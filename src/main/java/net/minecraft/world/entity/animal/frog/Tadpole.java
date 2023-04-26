@@ -71,12 +71,12 @@ public class Tadpole extends AbstractFish {
     }
 
     protected void customServerAiStep() {
-        this.level.getProfiler().push("tadpoleBrain");
-        this.getBrain().tick((ServerLevel)this.level, this);
-        this.level.getProfiler().pop();
-        this.level.getProfiler().push("tadpoleActivityUpdate");
+        this.level().getProfiler().push("tadpoleBrain");
+        this.getBrain().tick((ServerLevel)this.level(), this);
+        this.level().getProfiler().pop();
+        this.level().getProfiler().push("tadpoleActivityUpdate");
         TadpoleAi.updateActivity(this);
-        this.level.getProfiler().pop();
+        this.level().getProfiler().pop();
         super.customServerAiStep();
     }
 
@@ -86,7 +86,7 @@ public class Tadpole extends AbstractFish {
 
     public void aiStep() {
         super.aiStep();
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             this.setAge(this.age + 1);
         }
 
@@ -121,7 +121,7 @@ public class Tadpole extends AbstractFish {
         ItemStack itemStack = player.getItemInHand(interactionHand);
         if (this.isFood(itemStack)) {
             this.feed(player, itemStack);
-            return InteractionResult.sidedSuccess(this.level.isClientSide);
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
         } else {
             return (InteractionResult)Bucketable.bucketMobPickup(player, interactionHand, this).orElse(super.mobInteract(player, interactionHand));
         }
@@ -168,7 +168,7 @@ public class Tadpole extends AbstractFish {
     private void feed(Player player, ItemStack itemStack) {
         this.usePlayerItem(player, itemStack);
         this.ageUp(AgeableMob.getSpeedUpSecondsWhenFeeding(this.getTicksLeftUntilAdult()));
-        this.level.addParticle(ParticleTypes.HAPPY_VILLAGER, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), 0.0, 0.0, 0.0);
+        this.level().addParticle(ParticleTypes.HAPPY_VILLAGER, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), 0.0, 0.0, 0.0);
     }
 
     private void usePlayerItem(Player player, ItemStack itemStack) {
@@ -195,12 +195,12 @@ public class Tadpole extends AbstractFish {
     }
 
     private void ageUp() {
-        Level var2 = this.level;
+        Level var2 = this.level();
         if (var2 instanceof ServerLevel serverLevel) {
-            Frog frog = (Frog)EntityType.FROG.create(this.level);
+            Frog frog = (Frog)EntityType.FROG.create(this.level());
             if (frog != null) {
                 frog.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
-                frog.finalizeSpawn(serverLevel, this.level.getCurrentDifficultyAt(frog.blockPosition()), MobSpawnType.CONVERSION, (SpawnGroupData)null, (CompoundTag)null);
+                frog.finalizeSpawn(serverLevel, this.level().getCurrentDifficultyAt(frog.blockPosition()), MobSpawnType.CONVERSION, (SpawnGroupData)null, (CompoundTag)null);
                 frog.setNoAi(this.isNoAi());
                 if (this.hasCustomName()) {
                     frog.setCustomName(this.getCustomName());

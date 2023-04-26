@@ -1153,6 +1153,7 @@ public class Items {
     public static final Item MUSIC_DISC_11;
     public static final Item MUSIC_DISC_WAIT;
     public static final Item MUSIC_DISC_OTHERSIDE;
+    public static final Item MUSIC_DISC_RELIC;
     public static final Item MUSIC_DISC_5;
     public static final Item MUSIC_DISC_PIGSTEP;
     public static final Item DISC_FRAGMENT_5;
@@ -2450,6 +2451,7 @@ public class Items {
         MUSIC_DISC_11 = registerItem((String)"music_disc_11", new RecordItem(11, SoundEvents.MUSIC_DISC_11, (new Item.Properties()).stacksTo(1).rarity(Rarity.RARE), 71));
         MUSIC_DISC_WAIT = registerItem((String)"music_disc_wait", new RecordItem(12, SoundEvents.MUSIC_DISC_WAIT, (new Item.Properties()).stacksTo(1).rarity(Rarity.RARE), 238));
         MUSIC_DISC_OTHERSIDE = registerItem((String)"music_disc_otherside", new RecordItem(14, SoundEvents.MUSIC_DISC_OTHERSIDE, (new Item.Properties()).stacksTo(1).rarity(Rarity.RARE), 195));
+        MUSIC_DISC_RELIC = registerItem((String)"music_disc_relic", new RecordItem(14, SoundEvents.MUSIC_DISC_RELIC, (new Item.Properties()).stacksTo(1).rarity(Rarity.RARE), 218));
         MUSIC_DISC_5 = registerItem((String)"music_disc_5", new RecordItem(15, SoundEvents.MUSIC_DISC_5, (new Item.Properties()).stacksTo(1).rarity(Rarity.RARE), 178));
         MUSIC_DISC_PIGSTEP = registerItem((String)"music_disc_pigstep", new RecordItem(13, SoundEvents.MUSIC_DISC_PIGSTEP, (new Item.Properties()).stacksTo(1).rarity(Rarity.RARE), 149));
         DISC_FRAGMENT_5 = registerItem((String)"disc_fragment_5", new DiscFragmentItem(new Item.Properties()));

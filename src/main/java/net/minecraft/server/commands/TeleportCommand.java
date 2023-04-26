@@ -67,7 +67,7 @@ public class TeleportCommand {
 
         while(var3.hasNext()) {
             Entity entity2 = (Entity)var3.next();
-            performTeleport(commandSourceStack, entity2, (ServerLevel)entity.level, entity.getX(), entity.getY(), entity.getZ(), EnumSet.noneOf(RelativeMovement.class), entity.getYRot(), entity.getXRot(), (LookAt)null);
+            performTeleport(commandSourceStack, entity2, (ServerLevel)entity.level(), entity.getX(), entity.getY(), entity.getZ(), EnumSet.noneOf(RelativeMovement.class), entity.getYRot(), entity.getXRot(), (LookAt)null);
         }
 
         if (collection.size() == 1) {

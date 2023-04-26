@@ -357,7 +357,7 @@ public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
     public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
         Item item = itemStack.getItem();
-        if (this.level.isClientSide) {
+        if (this.level().isClientSide) {
             if (this.isTame() && this.isOwnedBy(player)) {
                 return InteractionResult.SUCCESS;
             } else {
@@ -398,9 +398,9 @@ public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
                 if (this.random.nextInt(3) == 0) {
                     this.tame(player);
                     this.setOrderedToSit(true);
-                    this.level.broadcastEntityEvent(this, (byte)7);
+                    this.level().broadcastEntityEvent(this, (byte)7);
                 } else {
-                    this.level.broadcastEntityEvent(this, (byte)6);
+                    this.level().broadcastEntityEvent(this, (byte)6);
                 }
 
                 this.setPersistenceRequired();
@@ -511,7 +511,7 @@ public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
                     }
 
                     BlockPos blockPos = this.ownerPlayer.blockPosition();
-                    BlockState blockState = this.cat.level.getBlockState(blockPos);
+                    BlockState blockState = this.cat.level().getBlockState(blockPos);
                     if (blockState.is(BlockTags.BEDS)) {
                         this.goalPos = (BlockPos)blockState.getOptionalValue(BedBlock.FACING).map((direction) -> {
                             return blockPos.relative(direction.getOpposite());
@@ -527,7 +527,7 @@ public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
         }
 
         private boolean spaceIsOccupied() {
-            List<Cat> list = this.cat.level.getEntitiesOfClass(Cat.class, (new AABB(this.goalPos)).inflate(2.0));
+            List<Cat> list = this.cat.level().getEntitiesOfClass(Cat.class, (new AABB(this.goalPos)).inflate(2.0));
             Iterator var2 = list.iterator();
 
             Cat cat;
@@ -558,8 +558,8 @@ public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
 
         public void stop() {
             this.cat.setLying(false);
-            float f = this.cat.level.getTimeOfDay(1.0F);
-            if (this.ownerPlayer.getSleepTimer() >= 100 && (double)f > 0.77 && (double)f < 0.8 && (double)this.cat.level.getRandom().nextFloat() < 0.7) {
+            float f = this.cat.level().getTimeOfDay(1.0F);
+            if (this.ownerPlayer.getSleepTimer() >= 100 && (double)f > 0.77 && (double)f < 0.8 && (double)this.cat.level().getRandom().nextFloat() < 0.7) {
                 this.giveMorningGift();
             }
 
@@ -574,14 +574,14 @@ public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
             mutableBlockPos.set(this.cat.isLeashed() ? this.cat.getLeashHolder().blockPosition() : this.cat.blockPosition());
             this.cat.randomTeleport((double)(mutableBlockPos.getX() + randomSource.nextInt(11) - 5), (double)(mutableBlockPos.getY() + randomSource.nextInt(5) - 2), (double)(mutableBlockPos.getZ() + randomSource.nextInt(11) - 5), false);
             mutableBlockPos.set(this.cat.blockPosition());
-            LootTable lootTable = this.cat.level.getServer().getLootData().getLootTable(BuiltInLootTables.CAT_MORNING_GIFT);
-            LootContext.Builder builder = (new LootContext.Builder((ServerLevel)this.cat.level)).withParameter(LootContextParams.ORIGIN, this.cat.position()).withParameter(LootContextParams.THIS_ENTITY, this.cat).withRandom(randomSource);
+            LootTable lootTable = this.cat.level().getServer().getLootData().getLootTable(BuiltInLootTables.CAT_MORNING_GIFT);
+            LootContext.Builder builder = (new LootContext.Builder((ServerLevel)this.cat.level())).withParameter(LootContextParams.ORIGIN, this.cat.position()).withParameter(LootContextParams.THIS_ENTITY, this.cat).withRandom(randomSource);
             List<ItemStack> list = lootTable.getRandomItems(builder.create(LootContextParamSets.GIFT));
             Iterator var6 = list.iterator();
 
             while(var6.hasNext()) {
                 ItemStack itemStack = (ItemStack)var6.next();
-                this.cat.level.addFreshEntity(new ItemEntity(this.cat.level, (double)mutableBlockPos.getX() - (double)Mth.sin(this.cat.yBodyRot * 0.017453292F), (double)mutableBlockPos.getY(), (double)mutableBlockPos.getZ() + (double)Mth.cos(this.cat.yBodyRot * 0.017453292F), itemStack));
+                this.cat.level().addFreshEntity(new ItemEntity(this.cat.level(), (double)mutableBlockPos.getX() - (double)Mth.sin(this.cat.yBodyRot * 0.017453292F), (double)mutableBlockPos.getY(), (double)mutableBlockPos.getZ() + (double)Mth.cos(this.cat.yBodyRot * 0.017453292F), itemStack));
             }
 
         }

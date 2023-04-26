@@ -64,7 +64,7 @@ public class AmphibiousNodeEvaluator extends WalkNodeEvaluator {
 
         for(int l = 0; l < i; ++l) {
             Node node4 = nodes[l];
-            if (node4.type == BlockPathTypes.WATER && this.prefersShallowSwimming && node4.y < this.mob.level.getSeaLevel() - 10) {
+            if (node4.type == BlockPathTypes.WATER && this.prefersShallowSwimming && node4.y < this.mob.level().getSeaLevel() - 10) {
                 ++node4.costMalus;
             }
         }

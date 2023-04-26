@@ -252,12 +252,12 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Varia
     }
 
     protected void customServerAiStep() {
-        this.level.getProfiler().push("axolotlBrain");
-        this.getBrain().tick((ServerLevel)this.level, this);
-        this.level.getProfiler().pop();
-        this.level.getProfiler().push("axolotlActivityUpdate");
+        this.level().getProfiler().push("axolotlBrain");
+        this.getBrain().tick((ServerLevel)this.level(), this);
+        this.level().getProfiler().pop();
+        this.level().getProfiler().push("axolotlActivityUpdate");
         AxolotlAi.updateActivity(this);
-        this.level.getProfiler().pop();
+        this.level().getProfiler().pop();
         if (!this.isNoAi()) {
             Optional<Integer> optional = this.getBrain().getMemory(MemoryModuleType.PLAY_DEAD_TICKS);
             this.setPlayingDead(optional.isPresent() && (Integer)optional.get() > 0);
@@ -285,7 +285,7 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Varia
 
     public boolean hurt(DamageSource damageSource, float f) {
         float g = this.getHealth();
-        if (!this.level.isClientSide && !this.isNoAi() && this.level.random.nextInt(3) == 0 && ((float)this.level.random.nextInt(3) < f || g / this.getMaxHealth() < 0.5F) && f < g && this.isInWater() && (damageSource.getEntity() != null || damageSource.getDirectEntity() != null) && !this.isPlayingDead()) {
+        if (!this.level().isClientSide && !this.isNoAi() && this.level().random.nextInt(3) == 0 && ((float)this.level().random.nextInt(3) < f || g / this.getMaxHealth() < 0.5F) && f < g && this.isInWater() && (damageSource.getEntity() != null || damageSource.getDirectEntity() != null) && !this.isPlayingDead()) {
             this.brain.setMemory(MemoryModuleType.PLAY_DEAD_TICKS, (int)200);
         }
 
@@ -346,7 +346,7 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Varia
     }
 
     public static void onStopAttacking(Axolotl axolotl, LivingEntity livingEntity) {
-        Level level = axolotl.level;
+        Level level = axolotl.level();
         if (livingEntity.isDeadOrDying()) {
             DamageSource damageSource = livingEntity.getLastDamageSource();
             if (damageSource != null) {

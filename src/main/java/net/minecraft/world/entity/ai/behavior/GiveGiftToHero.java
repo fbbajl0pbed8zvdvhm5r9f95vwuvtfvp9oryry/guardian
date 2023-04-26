@@ -117,8 +117,8 @@ public class GiveGiftToHero extends Behavior<Villager> {
         } else {
             VillagerProfession villagerProfession = villager.getVillagerData().getProfession();
             if (GIFTS.containsKey(villagerProfession)) {
-                LootTable lootTable = villager.level.getServer().getLootData().getLootTable((ResourceLocation)GIFTS.get(villagerProfession));
-                LootContext.Builder builder = (new LootContext.Builder((ServerLevel)villager.level)).withParameter(LootContextParams.ORIGIN, villager.position()).withParameter(LootContextParams.THIS_ENTITY, villager).withRandom(villager.getRandom());
+                LootTable lootTable = villager.level().getServer().getLootData().getLootTable((ResourceLocation)GIFTS.get(villagerProfession));
+                LootContext.Builder builder = (new LootContext.Builder((ServerLevel)villager.level())).withParameter(LootContextParams.ORIGIN, villager.position()).withParameter(LootContextParams.THIS_ENTITY, villager).withRandom(villager.getRandom());
                 return lootTable.getRandomItems(builder.create(LootContextParamSets.GIFT));
             } else {
                 return ImmutableList.of(new ItemStack(Items.WHEAT_SEEDS));

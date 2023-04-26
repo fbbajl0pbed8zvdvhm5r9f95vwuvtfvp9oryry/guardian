@@ -95,7 +95,7 @@ public class SnifferAi {
             }
         }), Pair.of(1, new FollowTemptation((livingEntity) -> {
             return 1.25F;
-        }) {
+        }, 3.5) {
             protected void start(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {
                 SnifferAi.resetSniffing((Sniffer)pathfinderMob);
                 super.start(serverLevel, pathfinderMob, l);

@@ -107,7 +107,7 @@ public class PolarBear extends Animal implements NeutralMob {
 
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.readPersistentAngerSaveData(this.level, compoundTag);
+        this.readPersistentAngerSaveData(this.level(), compoundTag);
     }
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {
@@ -167,7 +167,7 @@ public class PolarBear extends Animal implements NeutralMob {
 
     public void tick() {
         super.tick();
-        if (this.level.isClientSide) {
+        if (this.level().isClientSide) {
             if (this.clientSideStandAnimation != this.clientSideStandAnimationO) {
                 this.refreshDimensions();
             }
@@ -184,8 +184,8 @@ public class PolarBear extends Animal implements NeutralMob {
             --this.warningSoundTicks;
         }
 
-        if (!this.level.isClientSide) {
-            this.updatePersistentAnger((ServerLevel)this.level, true);
+        if (!this.level().isClientSide) {
+            this.updatePersistentAnger((ServerLevel)this.level(), true);
         }
 
     }
@@ -318,7 +318,7 @@ public class PolarBear extends Animal implements NeutralMob {
                 return false;
             } else {
                 if (super.canUse()) {
-                    List<PolarBear> list = PolarBear.this.level.getEntitiesOfClass(PolarBear.class, PolarBear.this.getBoundingBox().inflate(8.0, 4.0, 8.0));
+                    List<PolarBear> list = PolarBear.this.level().getEntitiesOfClass(PolarBear.class, PolarBear.this.getBoundingBox().inflate(8.0, 4.0, 8.0));
                     Iterator var2 = list.iterator();
 
                     while(var2.hasNext()) {

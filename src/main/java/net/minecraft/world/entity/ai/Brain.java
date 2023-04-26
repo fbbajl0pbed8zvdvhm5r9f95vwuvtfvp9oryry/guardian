@@ -483,7 +483,7 @@ public class Brain<E extends LivingEntity> {
     }
 
     public void stopAll(ServerLevel serverLevel, E livingEntity) {
-        long l = livingEntity.level.getGameTime();
+        long l = livingEntity.level().getGameTime();
         Iterator var5 = this.getRunningBehaviors().iterator();
 
         while(var5.hasNext()) {

@@ -1,14 +1,19 @@
 package net.minecraft.world.level.block;
 
-import java.util.Iterator;
 import java.util.List;
+import java.util.stream.Stream;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BlockGetter;
@@ -33,8 +38,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
+    public static final ResourceLocation SHERDS_DYNAMIC_DROP_ID = new ResourceLocation("sherds");
     private static final VoxelShape BOUNDING_BOX = Block.box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
-    public static final ResourceLocation SHERDS = new ResourceLocation("sherds");
     private static final DirectionProperty HORIZONTAL_FACING;
     private static final BooleanProperty CRACKED;
     private static final BooleanProperty WATERLOGGED;
@@ -76,14 +81,8 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
     public List<ItemStack> getDrops(BlockState blockState, LootContext.Builder builder) {
         BlockEntity blockEntity = (BlockEntity)builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
         if (blockEntity instanceof DecoratedPotBlockEntity decoratedPotBlockEntity) {
-            builder.withDynamicDrop(SHERDS, (lootContext, consumer) -> {
-                Iterator var3 = decoratedPotBlockEntity.getSherds().iterator();
-
-                while(var3.hasNext()) {
-                    Item item = (Item)var3.next();
-                    consumer.accept(item.getDefaultInstance());
-                }
-
+            builder.withDynamicDrop(SHERDS_DYNAMIC_DROP_ID, (lootContext, consumer) -> {
+                decoratedPotBlockEntity.getDecorations().sorted().map(Item::getDefaultInstance).forEach(consumer);
             });
         }
 
@@ -107,6 +106,17 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
 
     public SoundType getSoundType(BlockState blockState) {
         return (Boolean)blockState.getValue(CRACKED) ? SoundType.DECORATED_POT_CRACKED : SoundType.DECORATED_POT;
+    }
+
+    public void appendHoverText(ItemStack itemStack, @Nullable BlockGetter blockGetter, List<Component> list, TooltipFlag tooltipFlag) {
+        super.appendHoverText(itemStack, blockGetter, list, tooltipFlag);
+        DecoratedPotBlockEntity.Decorations decorations = DecoratedPotBlockEntity.Decorations.load(BlockItem.getBlockEntityData(itemStack));
+        if (decorations != DecoratedPotBlockEntity.Decorations.EMPTY) {
+            list.add(CommonComponents.EMPTY);
+            Stream.of(decorations.front(), decorations.left(), decorations.right(), decorations.back()).forEach((item) -> {
+                list.add((new ItemStack(item, 1)).getHoverName().plainCopy().withStyle(ChatFormatting.GRAY));
+            });
+        }
     }
 
     static {

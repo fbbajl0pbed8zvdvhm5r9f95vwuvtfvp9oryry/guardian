@@ -71,8 +71,8 @@ public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> exten
         BlockPos blockPos2 = BlockPos.containing(entity.getEyePosition(f));
         int r = this.getBlockLightLevel(mob, blockPos);
         int s = this.entityRenderDispatcher.getRenderer(entity).getBlockLightLevel(entity, blockPos2);
-        int t = mob.level.getBrightness(LightLayer.SKY, blockPos);
-        int u = mob.level.getBrightness(LightLayer.SKY, blockPos2);
+        int t = mob.level().getBrightness(LightLayer.SKY, blockPos);
+        int u = mob.level().getBrightness(LightLayer.SKY, blockPos2);
 
         int w;
         for(w = 0; w <= 24; ++w) {

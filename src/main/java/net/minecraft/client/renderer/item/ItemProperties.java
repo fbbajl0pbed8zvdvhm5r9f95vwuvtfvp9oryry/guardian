@@ -125,8 +125,8 @@ public class ItemProperties {
                 if (entity == null) {
                     return 0.0F;
                 } else {
-                    if (clientLevel == null && ((Entity)entity).level instanceof ClientLevel) {
-                        clientLevel = (ClientLevel)((Entity)entity).level;
+                    if (clientLevel == null && ((Entity)entity).level() instanceof ClientLevel) {
+                        clientLevel = (ClientLevel)((Entity)entity).level();
                     }
 
                     if (clientLevel == null) {

@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 
 public record ClientboundDamageEventPacket(int entityId, int sourceTypeId, int sourceCauseId, int sourceDirectId, Optional<Vec3> sourcePosition) implements Packet<ClientGamePacketListener> {
     public ClientboundDamageEventPacket(Entity entity, DamageSource damageSource) {
-        this(entity.getId(), entity.getLevel().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getId(damageSource.type()), damageSource.getEntity() != null ? damageSource.getEntity().getId() : -1, damageSource.getDirectEntity() != null ? damageSource.getDirectEntity().getId() : -1, Optional.ofNullable(damageSource.sourcePositionRaw()));
+        this(entity.getId(), entity.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getId(damageSource.type()), damageSource.getEntity() != null ? damageSource.getEntity().getId() : -1, damageSource.getDirectEntity() != null ? damageSource.getDirectEntity().getId() : -1, Optional.ofNullable(damageSource.sourcePositionRaw()));
     }
 
     public ClientboundDamageEventPacket(FriendlyByteBuf friendlyByteBuf) {

@@ -194,7 +194,7 @@ public abstract class DisplayRenderer<T extends Display, S> extends EntityRender
         public void renderInner(Display.ItemDisplay itemDisplay, Display.ItemDisplay.ItemRenderState itemRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, float f) {
             Matrix4f matrix4f = poseStack.last().pose();
             matrix4f.rotate(3.1415927F, 0.0F, 1.0F, 0.0F);
-            this.itemRenderer.renderStatic(itemRenderState.itemStack(), itemRenderState.itemTransform(), i, OverlayTexture.NO_OVERLAY, poseStack, multiBufferSource, itemDisplay.getLevel(), itemDisplay.getId());
+            this.itemRenderer.renderStatic(itemRenderState.itemStack(), itemRenderState.itemTransform(), i, OverlayTexture.NO_OVERLAY, poseStack, multiBufferSource, itemDisplay.level(), itemDisplay.getId());
         }
     }
 

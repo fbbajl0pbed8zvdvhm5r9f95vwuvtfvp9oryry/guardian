@@ -36,7 +36,7 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
 
     public void destroy(DamageSource damageSource) {
         super.destroy(damageSource);
-        this.chestVehicleDestroyed(damageSource, this.level, this);
+        this.chestVehicleDestroyed(damageSource, this.level(), this);
     }
 
     public ItemStack getItem(int i) {
@@ -67,8 +67,8 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
     }
 
     public void remove(Entity.RemovalReason removalReason) {
-        if (!this.level.isClientSide && removalReason.shouldDestroy()) {
-            Containers.dropContents(this.level, (Entity)this, (Container)this);
+        if (!this.level().isClientSide && removalReason.shouldDestroy()) {
+            Containers.dropContents(this.level(), (Entity)this, (Container)this);
         }
 
         super.remove(removalReason);

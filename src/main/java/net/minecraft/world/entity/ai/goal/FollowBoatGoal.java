@@ -25,7 +25,7 @@ public class FollowBoatGoal extends Goal {
     }
 
     public boolean canUse() {
-        List<Boat> list = this.mob.level.getEntitiesOfClass(Boat.class, this.mob.getBoundingBox().inflate(5.0));
+        List<Boat> list = this.mob.level().getEntitiesOfClass(Boat.class, this.mob.getBoundingBox().inflate(5.0));
         boolean bl = false;
         Iterator var3 = list.iterator();
 
@@ -50,7 +50,7 @@ public class FollowBoatGoal extends Goal {
     }
 
     public void start() {
-        List<Boat> list = this.mob.level.getEntitiesOfClass(Boat.class, this.mob.getBoundingBox().inflate(5.0));
+        List<Boat> list = this.mob.level().getEntitiesOfClass(Boat.class, this.mob.getBoundingBox().inflate(5.0));
         Iterator var2 = list.iterator();
 
         while(var2.hasNext()) {

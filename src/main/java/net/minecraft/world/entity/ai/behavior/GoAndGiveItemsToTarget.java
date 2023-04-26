@@ -93,7 +93,7 @@ public class GoAndGiveItemsToTarget<E extends LivingEntity & InventoryCarrier> e
     public static void throwItem(LivingEntity livingEntity, ItemStack itemStack, Vec3 vec3) {
         Vec3 vec32 = new Vec3(0.20000000298023224, 0.30000001192092896, 0.20000000298023224);
         BehaviorUtils.throwItem(livingEntity, itemStack, vec3, vec32, 0.2F);
-        Level level = livingEntity.level;
+        Level level = livingEntity.level();
         if (level.getGameTime() % 7L == 0L && level.random.nextDouble() < 0.9) {
             float f = (Float)Util.getRandom((List)Allay.THROW_SOUND_PITCHES, level.getRandom());
             level.playSound((Player)null, (Entity)livingEntity, SoundEvents.ALLAY_THROW, SoundSource.NEUTRAL, 1.0F, f);

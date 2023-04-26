@@ -41,7 +41,7 @@ public class FollowMobGoal extends Goal {
     }
 
     public boolean canUse() {
-        List<Mob> list = this.mob.level.getEntitiesOfClass(Mob.class, this.mob.getBoundingBox().inflate((double)this.areaSize), this.followPredicate);
+        List<Mob> list = this.mob.level().getEntitiesOfClass(Mob.class, this.mob.getBoundingBox().inflate((double)this.areaSize), this.followPredicate);
         if (!list.isEmpty()) {
             Iterator var2 = list.iterator();
 

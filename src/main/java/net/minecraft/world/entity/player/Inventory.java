@@ -236,7 +236,7 @@ public class Inventory implements Container, Nameable {
 
             for(int i = 0; i < nonNullList.size(); ++i) {
                 if (!((ItemStack)nonNullList.get(i)).isEmpty()) {
-                    ((ItemStack)nonNullList.get(i)).inventoryTick(this.player.level, this.player, i, this.selected == i);
+                    ((ItemStack)nonNullList.get(i)).inventoryTick(this.player.level(), this.player, i, this.selected == i);
                 }
             }
         }

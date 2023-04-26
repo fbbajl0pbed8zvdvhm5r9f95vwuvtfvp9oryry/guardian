@@ -52,7 +52,7 @@ public class MinecartChest extends AbstractMinecartContainer {
     }
 
     public void stopOpen(Player player) {
-        this.level.gameEvent(GameEvent.CONTAINER_CLOSE, this.position(), GameEvent.Context.of((Entity)player));
+        this.level().gameEvent(GameEvent.CONTAINER_CLOSE, this.position(), GameEvent.Context.of((Entity)player));
     }
 
     public InteractionResult interact(Player player, InteractionHand interactionHand) {

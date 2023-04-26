@@ -14,7 +14,7 @@ public class TryFindWaterGoal extends Goal {
     }
 
     public boolean canUse() {
-        return this.mob.isOnGround() && !this.mob.level.getFluidState(this.mob.blockPosition()).is(FluidTags.WATER);
+        return this.mob.onGround() && !this.mob.level().getFluidState(this.mob.blockPosition()).is(FluidTags.WATER);
     }
 
     public void start() {
@@ -24,7 +24,7 @@ public class TryFindWaterGoal extends Goal {
 
         while(var3.hasNext()) {
             BlockPos blockPos2 = (BlockPos)var3.next();
-            if (this.mob.level.getFluidState(blockPos2).is(FluidTags.WATER)) {
+            if (this.mob.level().getFluidState(blockPos2).is(FluidTags.WATER)) {
                 blockPos = blockPos2;
                 break;
             }

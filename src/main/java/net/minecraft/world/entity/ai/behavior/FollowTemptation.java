@@ -18,8 +18,13 @@ public class FollowTemptation extends Behavior<PathfinderMob> {
     public static final int TEMPTATION_COOLDOWN = 100;
     public static final double CLOSE_ENOUGH_DIST = 2.5;
     private final Function<LivingEntity, Float> speedModifier;
+    private final double closeEnoughDistance;
 
     public FollowTemptation(Function<LivingEntity, Float> function) {
+        this(function, 2.5);
+    }
+
+    public FollowTemptation(Function<LivingEntity, Float> function, double d) {
         super((Map)Util.make(() -> {
             ImmutableMap.Builder<MemoryModuleType<?>, MemoryStatus> builder = ImmutableMap.builder();
             builder.put(MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED);
@@ -32,6 +37,7 @@ public class FollowTemptation extends Behavior<PathfinderMob> {
             return builder.build();
         }));
         this.speedModifier = function;
+        this.closeEnoughDistance = d;
     }
 
     protected float getSpeedModifier(PathfinderMob pathfinderMob) {
@@ -66,7 +72,7 @@ public class FollowTemptation extends Behavior<PathfinderMob> {
         Player player = (Player)this.getTemptingPlayer(pathfinderMob).get();
         Brain<?> brain = pathfinderMob.getBrain();
         brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new EntityTracker(player, true)));
-        if (pathfinderMob.distanceToSqr(player) < 6.25) {
+        if (pathfinderMob.distanceToSqr(player) < this.closeEnoughDistance * this.closeEnoughDistance) {
             brain.eraseMemory(MemoryModuleType.WALK_TARGET);
         } else {
             brain.setMemory(MemoryModuleType.WALK_TARGET, (Object)(new WalkTarget(new EntityTracker(player, false), this.getSpeedModifier(pathfinderMob), 2)));

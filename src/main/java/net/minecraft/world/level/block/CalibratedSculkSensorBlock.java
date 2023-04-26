@@ -60,7 +60,7 @@ public class CalibratedSculkSensorBlock extends SculkSensorBlock {
     }
 
     public int getActiveTicks() {
-        return 20;
+        return 10;
     }
 
     static {

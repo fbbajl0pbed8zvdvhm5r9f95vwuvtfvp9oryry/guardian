@@ -35,7 +35,7 @@ public class ArmorStandRenderer extends LivingEntityRenderer<ArmorStand, ArmorSt
 
     protected void setupRotations(ArmorStand armorStand, PoseStack poseStack, float f, float g, float h) {
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - g));
-        float i = (float)(armorStand.level.getGameTime() - armorStand.lastHit) + h;
+        float i = (float)(armorStand.level().getGameTime() - armorStand.lastHit) + h;
         if (i < 5.0F) {
             poseStack.mulPose(Axis.YP.rotationDegrees(Mth.sin(i / 1.5F * 3.1415927F) * 3.0F));
         }

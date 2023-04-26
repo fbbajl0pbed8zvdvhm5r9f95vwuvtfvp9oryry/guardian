@@ -128,7 +128,7 @@ public class DebugPackets {
 
     private static void writeBrain(LivingEntity livingEntity, FriendlyByteBuf friendlyByteBuf) {
         Brain<?> brain = livingEntity.getBrain();
-        long l = livingEntity.level.getGameTime();
+        long l = livingEntity.level().getGameTime();
         if (livingEntity instanceof InventoryCarrier) {
             Container container = ((InventoryCarrier)livingEntity).getInventory();
             friendlyByteBuf.writeUtf(container.isEmpty() ? "" : container.toString());
@@ -215,10 +215,10 @@ public class DebugPackets {
                     long m = l - (Long)object;
                     string4 = "" + m + " ticks ago";
                 } else if (expirableValue.canExpire()) {
-                    String var10000 = getShortDescription((ServerLevel)livingEntity.level, object);
+                    String var10000 = getShortDescription((ServerLevel)livingEntity.level(), object);
                     string4 = var10000 + " (ttl: " + expirableValue.getTimeToLive() + ")";
                 } else {
-                    string4 = getShortDescription((ServerLevel)livingEntity.level, object);
+                    string4 = getShortDescription((ServerLevel)livingEntity.level(), object);
                 }
             } else {
                 string4 = "-";

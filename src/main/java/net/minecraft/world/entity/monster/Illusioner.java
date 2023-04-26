@@ -93,7 +93,7 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
 
     public void aiStep() {
         super.aiStep();
-        if (this.level.isClientSide && this.isInvisible()) {
+        if (this.level().isClientSide && this.isInvisible()) {
             --this.clientSideIllusionTicks;
             if (this.clientSideIllusionTicks < 0) {
                 this.clientSideIllusionTicks = 0;
@@ -120,10 +120,10 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
                 }
 
                 for(k = 0; k < 16; ++k) {
-                    this.level.addParticle(ParticleTypes.CLOUD, this.getRandomX(0.5), this.getRandomY(), this.getZ(0.5), 0.0, 0.0, 0.0);
+                    this.level().addParticle(ParticleTypes.CLOUD, this.getRandomX(0.5), this.getRandomY(), this.getZ(0.5), 0.0, 0.0, 0.0);
                 }
 
-                this.level.playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.ILLUSIONER_MIRROR_MOVE, this.getSoundSource(), 1.0F, 1.0F, false);
+                this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.ILLUSIONER_MIRROR_MOVE, this.getSoundSource(), 1.0F, 1.0F, false);
             }
         }
 
@@ -185,9 +185,9 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
         double e = livingEntity.getY(0.3333333333333333) - abstractArrow.getY();
         double g = livingEntity.getZ() - this.getZ();
         double h = Math.sqrt(d * d + g * g);
-        abstractArrow.shoot(d, e + h * 0.20000000298023224, g, 1.6F, (float)(14 - this.level.getDifficulty().getId() * 4));
+        abstractArrow.shoot(d, e + h * 0.20000000298023224, g, 1.6F, (float)(14 - this.level().getDifficulty().getId() * 4));
         this.playSound(SoundEvents.SKELETON_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
-        this.level.addFreshEntity(abstractArrow);
+        this.level().addFreshEntity(abstractArrow);
     }
 
     public AbstractIllager.IllagerArmPose getArmPose() {
@@ -248,7 +248,7 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
             } else if (Illusioner.this.getTarget().getId() == this.lastTargetId) {
                 return false;
             } else {
-                return Illusioner.this.level.getCurrentDifficultyAt(Illusioner.this.blockPosition()).isHarderThan((float)Difficulty.NORMAL.ordinal());
+                return Illusioner.this.level().getCurrentDifficultyAt(Illusioner.this.blockPosition()).isHarderThan((float)Difficulty.NORMAL.ordinal());
             }
         }
 

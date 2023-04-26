@@ -33,17 +33,16 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class WalkNodeEvaluator extends NodeEvaluator {
     public static final double SPACE_BETWEEN_WALL_POSTS = 0.5;
     private static final double DEFAULT_MOB_JUMP_HEIGHT = 1.125;
-    protected float oldWaterCost;
     private final Long2ObjectMap<BlockPathTypes> pathTypesByPosCache = new Long2ObjectOpenHashMap();
     private final Object2BooleanMap<AABB> collisionCache = new Object2BooleanOpenHashMap();
 
     public void prepare(PathNavigationRegion pathNavigationRegion, Mob mob) {
         super.prepare(pathNavigationRegion, mob);
-        this.oldWaterCost = mob.getPathfindingMalus(BlockPathTypes.WATER);
+        mob.onPathfindingStart();
     }
 
     public void done() {
-        this.mob.setPathfindingMalus(BlockPathTypes.WATER, this.oldWaterCost);
+        this.mob.onPathfindingDone();
         this.pathTypesByPosCache.clear();
         this.collisionCache.clear();
         super.done();
@@ -65,10 +64,10 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                     ++i;
                     blockState = this.level.getBlockState(mutableBlockPos.set(this.mob.getX(), (double)i, this.mob.getZ()));
                 }
-            } else if (this.mob.isOnGround()) {
+            } else if (this.mob.onGround()) {
                 i = Mth.floor(this.mob.getY() + 0.5);
             } else {
-                for(blockPos = this.mob.blockPosition(); (this.level.getBlockState(blockPos).isAir() || this.level.getBlockState(blockPos).isPathfindable(this.level, blockPos, PathComputationType.LAND)) && blockPos.getY() > this.mob.level.getMinBuildHeight(); blockPos = blockPos.below()) {
+                for(blockPos = this.mob.blockPosition(); (this.level.getBlockState(blockPos).isAir() || this.level.getBlockState(blockPos).isPathfindable(this.level, blockPos, PathComputationType.LAND)) && blockPos.getY() > this.mob.level().getMinBuildHeight(); blockPos = blockPos.below()) {
                 }
 
                 i = blockPos.above().getY();
@@ -261,7 +260,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                         return node;
                     }
 
-                    while(j > this.mob.level.getMinBuildHeight()) {
+                    while(j > this.mob.level().getMinBuildHeight()) {
                         --j;
                         blockPathTypes2 = this.getCachedBlockType(this.mob, i, j, k);
                         if (blockPathTypes2 != BlockPathTypes.WATER) {
@@ -278,7 +277,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
 
                     while(blockPathTypes2 == BlockPathTypes.OPEN) {
                         --j;
-                        if (j < this.mob.level.getMinBuildHeight()) {
+                        if (j < this.mob.level().getMinBuildHeight()) {
                             return this.getBlockedNode(i, o, k);
                         }
 
@@ -518,14 +517,12 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                         return BlockPathTypes.RAIL;
                     } else if (block instanceof LeavesBlock) {
                         return BlockPathTypes.LEAVES;
-                    } else if (!blockState.is(BlockTags.FENCES) && !blockState.is(BlockTags.WALLS) && (!(block instanceof FenceGateBlock) || (Boolean)blockState.getValue(FenceGateBlock.OPEN))) {
-                        if (!blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND)) {
-                            return BlockPathTypes.BLOCKED;
-                        } else {
-                            return fluidState.is(FluidTags.WATER) ? BlockPathTypes.WATER : BlockPathTypes.OPEN;
-                        }
-                    } else {
+                    } else if (blockState.is(BlockTags.FENCES) || blockState.is(BlockTags.WALLS) || block instanceof FenceGateBlock && !(Boolean)blockState.getValue(FenceGateBlock.OPEN)) {
                         return BlockPathTypes.FENCE;
+                    } else if (!blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND)) {
+                        return BlockPathTypes.BLOCKED;
+                    } else {
+                        return fluidState.is(FluidTags.WATER) ? BlockPathTypes.WATER : BlockPathTypes.OPEN;
                     }
                 } else {
                     return BlockPathTypes.DAMAGE_CAUTIOUS;

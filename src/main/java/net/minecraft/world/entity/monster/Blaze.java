@@ -75,17 +75,17 @@ public class Blaze extends Monster {
     }
 
     public void aiStep() {
-        if (!this.onGround && this.getDeltaMovement().y < 0.0) {
+        if (!this.onGround() && this.getDeltaMovement().y < 0.0) {
             this.setDeltaMovement(this.getDeltaMovement().multiply(1.0, 0.6, 1.0));
         }
 
-        if (this.level.isClientSide) {
+        if (this.level().isClientSide) {
             if (this.random.nextInt(24) == 0 && !this.isSilent()) {
-                this.level.playLocalSound(this.getX() + 0.5, this.getY() + 0.5, this.getZ() + 0.5, SoundEvents.BLAZE_BURN, this.getSoundSource(), 1.0F + this.random.nextFloat(), this.random.nextFloat() * 0.7F + 0.3F, false);
+                this.level().playLocalSound(this.getX() + 0.5, this.getY() + 0.5, this.getZ() + 0.5, SoundEvents.BLAZE_BURN, this.getSoundSource(), 1.0F + this.random.nextFloat(), this.random.nextFloat() * 0.7F + 0.3F, false);
             }
 
             for(int i = 0; i < 2; ++i) {
-                this.level.addParticle(ParticleTypes.LARGE_SMOKE, this.getRandomX(0.5), this.getRandomY(), this.getRandomZ(0.5), 0.0, 0.0, 0.0);
+                this.level().addParticle(ParticleTypes.LARGE_SMOKE, this.getRandomX(0.5), this.getRandomY(), this.getRandomZ(0.5), 0.0, 0.0, 0.0);
             }
         }
 
@@ -208,13 +208,13 @@ public class Blaze extends Monster {
                         if (this.attackStep > 1) {
                             double h = Math.sqrt(Math.sqrt(d)) * 0.5;
                             if (!this.blaze.isSilent()) {
-                                this.blaze.level.levelEvent((Player)null, 1018, this.blaze.blockPosition(), 0);
+                                this.blaze.level().levelEvent((Player)null, 1018, this.blaze.blockPosition(), 0);
                             }
 
                             for(int i = 0; i < 1; ++i) {
-                                SmallFireball smallFireball = new SmallFireball(this.blaze.level, this.blaze, this.blaze.getRandom().triangle(e, 2.297 * h), f, this.blaze.getRandom().triangle(g, 2.297 * h));
+                                SmallFireball smallFireball = new SmallFireball(this.blaze.level(), this.blaze, this.blaze.getRandom().triangle(e, 2.297 * h), f, this.blaze.getRandom().triangle(g, 2.297 * h));
                                 smallFireball.setPos(smallFireball.getX(), this.blaze.getY(0.5) + 0.5, smallFireball.getZ());
-                                this.blaze.level.addFreshEntity(smallFireball);
+                                this.blaze.level().addFreshEntity(smallFireball);
                             }
                         }
                     }

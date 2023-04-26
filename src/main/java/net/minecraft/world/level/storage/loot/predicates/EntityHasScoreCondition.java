@@ -43,7 +43,7 @@ public class EntityHasScoreCondition implements LootItemCondition {
         if (entity == null) {
             return false;
         } else {
-            Scoreboard scoreboard = entity.level.getScoreboard();
+            Scoreboard scoreboard = entity.level().getScoreboard();
             Iterator var4 = this.scores.entrySet().iterator();
 
             Map.Entry entry;

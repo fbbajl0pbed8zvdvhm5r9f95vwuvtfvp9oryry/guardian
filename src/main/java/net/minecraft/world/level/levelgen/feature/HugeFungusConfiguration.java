@@ -1,9 +1,10 @@
 package net.minecraft.world.level.levelgen.feature;
 
-import com.mojang.datafixers.util.Function5;
+import com.mojang.datafixers.util.Function6;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
 public class HugeFungusConfiguration implements FeatureConfiguration {
@@ -16,21 +17,25 @@ public class HugeFungusConfiguration implements FeatureConfiguration {
             return hugeFungusConfiguration.hatState;
         }), BlockState.CODEC.fieldOf("decor_state").forGetter((hugeFungusConfiguration) -> {
             return hugeFungusConfiguration.decorState;
+        }), BlockPredicate.CODEC.fieldOf("replaceable_blocks").forGetter((hugeFungusConfiguration) -> {
+            return hugeFungusConfiguration.replaceableBlocks;
         }), Codec.BOOL.fieldOf("planted").orElse(false).forGetter((hugeFungusConfiguration) -> {
             return hugeFungusConfiguration.planted;
-        })).apply(instance, (Function5)(HugeFungusConfiguration::new));
+        })).apply(instance, (Function6)(HugeFungusConfiguration::new));
     });
     public final BlockState validBaseState;
     public final BlockState stemState;
     public final BlockState hatState;
     public final BlockState decorState;
+    public final BlockPredicate replaceableBlocks;
     public final boolean planted;
 
-    public HugeFungusConfiguration(BlockState blockState, BlockState blockState2, BlockState blockState3, BlockState blockState4, boolean bl) {
+    public HugeFungusConfiguration(BlockState blockState, BlockState blockState2, BlockState blockState3, BlockState blockState4, BlockPredicate blockPredicate, boolean bl) {
         this.validBaseState = blockState;
         this.stemState = blockState2;
         this.hatState = blockState3;
         this.decorState = blockState4;
+        this.replaceableBlocks = blockPredicate;
         this.planted = bl;
     }
 }

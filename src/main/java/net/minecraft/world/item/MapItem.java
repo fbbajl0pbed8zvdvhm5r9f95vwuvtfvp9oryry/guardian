@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.MaterialColor;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 public class MapItem extends ComplexItem {
@@ -117,7 +117,7 @@ public class MapItem extends ComplexItem {
                             boolean bl2 = q > (n - 2) * (n - 2);
                             int r = (j / i + o - 64) * i;
                             int s = (k / i + p - 64) * i;
-                            Multiset<MaterialColor> multiset = LinkedHashMultiset.create();
+                            Multiset<MapColor> multiset = LinkedHashMultiset.create();
                             LevelChunk levelChunk = level.getChunk(SectionPos.blockToSectionCoord(r), SectionPos.blockToSectionCoord(s));
                             if (!levelChunk.isEmpty()) {
                                 int t = 0;
@@ -146,7 +146,7 @@ public class MapItem extends ComplexItem {
                                                     --x;
                                                     mutableBlockPos.setY(x);
                                                     blockState = levelChunk.getBlockState(mutableBlockPos);
-                                                } while(blockState.getMapColor(level, mutableBlockPos) == MaterialColor.NONE && x > level.getMinBuildHeight());
+                                                } while(blockState.getMapColor(level, mutableBlockPos) == MapColor.NONE && x > level.getMinBuildHeight());
 
                                                 if (x > level.getMinBuildHeight() && !blockState.getFluidState().isEmpty()) {
                                                     int y = x - 1;
@@ -171,32 +171,32 @@ public class MapItem extends ComplexItem {
                                 }
 
                                 t /= i * i;
-                                MaterialColor materialColor = (MaterialColor)Iterables.getFirst(Multisets.copyHighestCountFirst(multiset), MaterialColor.NONE);
-                                MaterialColor.Brightness brightness6;
+                                MapColor mapColor = (MapColor)Iterables.getFirst(Multisets.copyHighestCountFirst(multiset), MapColor.NONE);
+                                MapColor.Brightness brightness6;
                                 double f;
-                                if (materialColor == MaterialColor.WATER) {
+                                if (mapColor == MapColor.WATER) {
                                     f = (double)t * 0.1 + (double)(o + p & 1) * 0.2;
                                     if (f < 0.5) {
-                                        brightness6 = MaterialColor.Brightness.HIGH;
+                                        brightness6 = MapColor.Brightness.HIGH;
                                     } else if (f > 0.9) {
-                                        brightness6 = MaterialColor.Brightness.LOW;
+                                        brightness6 = MapColor.Brightness.LOW;
                                     } else {
-                                        brightness6 = MaterialColor.Brightness.NORMAL;
+                                        brightness6 = MapColor.Brightness.NORMAL;
                                     }
                                 } else {
                                     f = (e - d) * 4.0 / (double)(i + 4) + ((double)(o + p & 1) - 0.5) * 0.4;
                                     if (f > 0.6) {
-                                        brightness6 = MaterialColor.Brightness.HIGH;
+                                        brightness6 = MapColor.Brightness.HIGH;
                                     } else if (f < -0.6) {
-                                        brightness6 = MaterialColor.Brightness.LOW;
+                                        brightness6 = MapColor.Brightness.LOW;
                                     } else {
-                                        brightness6 = MaterialColor.Brightness.NORMAL;
+                                        brightness6 = MapColor.Brightness.NORMAL;
                                     }
                                 }
 
                                 d = e;
                                 if (p >= 0 && q < n * n && (!bl2 || (o + p & 1) != 0)) {
-                                    bl |= mapItemSavedData.updateColor(o, p, materialColor.getPackedId(brightness6));
+                                    bl |= mapItemSavedData.updateColor(o, p, mapColor.getPackedId(brightness6));
                                 }
                             }
                         }
@@ -249,43 +249,43 @@ public class MapItem extends ComplexItem {
                             }
                         }
 
-                        MaterialColor.Brightness brightness = MaterialColor.Brightness.LOWEST;
-                        MaterialColor materialColor = MaterialColor.NONE;
+                        MapColor.Brightness brightness = MapColor.Brightness.LOWEST;
+                        MapColor mapColor = MapColor.NONE;
                         if (isBiomeWatery(bls, p, q)) {
-                            materialColor = MaterialColor.COLOR_ORANGE;
+                            mapColor = MapColor.COLOR_ORANGE;
                             if (r > 7 && q % 2 == 0) {
                                 switch ((p + (int)(Mth.sin((float)q + 0.0F) * 7.0F)) / 8 % 5) {
                                     case 0:
                                     case 4:
-                                        brightness = MaterialColor.Brightness.LOW;
+                                        brightness = MapColor.Brightness.LOW;
                                         break;
                                     case 1:
                                     case 3:
-                                        brightness = MaterialColor.Brightness.NORMAL;
+                                        brightness = MapColor.Brightness.NORMAL;
                                         break;
                                     case 2:
-                                        brightness = MaterialColor.Brightness.HIGH;
+                                        brightness = MapColor.Brightness.HIGH;
                                 }
                             } else if (r > 7) {
-                                materialColor = MaterialColor.NONE;
+                                mapColor = MapColor.NONE;
                             } else if (r > 5) {
-                                brightness = MaterialColor.Brightness.NORMAL;
+                                brightness = MapColor.Brightness.NORMAL;
                             } else if (r > 3) {
-                                brightness = MaterialColor.Brightness.LOW;
+                                brightness = MapColor.Brightness.LOW;
                             } else if (r > 1) {
-                                brightness = MaterialColor.Brightness.LOW;
+                                brightness = MapColor.Brightness.LOW;
                             }
                         } else if (r > 0) {
-                            materialColor = MaterialColor.COLOR_BROWN;
+                            mapColor = MapColor.COLOR_BROWN;
                             if (r > 3) {
-                                brightness = MaterialColor.Brightness.NORMAL;
+                                brightness = MapColor.Brightness.NORMAL;
                             } else {
-                                brightness = MaterialColor.Brightness.LOWEST;
+                                brightness = MapColor.Brightness.LOWEST;
                             }
                         }
 
-                        if (materialColor != MaterialColor.NONE) {
-                            mapItemSavedData.setColor(p, q, materialColor.getPackedId(brightness));
+                        if (mapColor != MapColor.NONE) {
+                            mapItemSavedData.setColor(p, q, mapColor.getPackedId(brightness));
                         }
                     }
                 }

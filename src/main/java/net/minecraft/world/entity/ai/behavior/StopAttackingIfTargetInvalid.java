@@ -35,7 +35,7 @@ public class StopAttackingIfTargetInvalid {
             return instance.group(instance.present(MemoryModuleType.ATTACK_TARGET), instance.registered(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE)).apply(instance, (BiFunction)((memoryAccessor, memoryAccessor2) -> {
                 return (serverLevel, mob, l) -> {
                     LivingEntity livingEntity = (LivingEntity)instance.get(memoryAccessor);
-                    if (mob.canAttack(livingEntity) && (!bl || !isTiredOfTryingToReachTarget(mob, instance.tryGet(memoryAccessor2))) && livingEntity.isAlive() && livingEntity.level == mob.level && !predicate.test(livingEntity)) {
+                    if (mob.canAttack(livingEntity) && (!bl || !isTiredOfTryingToReachTarget(mob, instance.tryGet(memoryAccessor2))) && livingEntity.isAlive() && livingEntity.level() == mob.level() && !predicate.test(livingEntity)) {
                         return true;
                     } else {
                         biConsumer.accept(mob, livingEntity);
@@ -48,7 +48,7 @@ public class StopAttackingIfTargetInvalid {
     }
 
     private static boolean isTiredOfTryingToReachTarget(LivingEntity livingEntity, Optional<Long> optional) {
-        return optional.isPresent() && livingEntity.level.getGameTime() - (Long)optional.get() > 200L;
+        return optional.isPresent() && livingEntity.level().getGameTime() - (Long)optional.get() > 200L;
     }
 }
 

@@ -49,7 +49,7 @@ public class GoatAi {
     private static final UniformInt TIME_BETWEEN_RAMS = UniformInt.of(600, 6000);
     private static final UniformInt TIME_BETWEEN_RAMS_SCREAMER = UniformInt.of(100, 300);
     private static final TargetingConditions RAM_TARGET_CONDITIONS = TargetingConditions.forCombat().selector((livingEntity) -> {
-        return !livingEntity.getType().equals(EntityType.GOAT) && livingEntity.level.getWorldBorder().isWithinBounds(livingEntity.getBoundingBox());
+        return !livingEntity.getType().equals(EntityType.GOAT) && livingEntity.level().getWorldBorder().isWithinBounds(livingEntity.getBoundingBox());
     });
     private static final float SPEED_MULTIPLIER_WHEN_RAMMING = 3.0F;
     public static final int RAM_MIN_DISTANCE = 4;

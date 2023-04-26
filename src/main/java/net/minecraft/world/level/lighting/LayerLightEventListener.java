@@ -27,21 +27,21 @@ public interface LayerLightEventListener extends LightEventListener {
         public void checkBlock(BlockPos blockPos) {
         }
 
-        public void onBlockEmissionIncrease(BlockPos blockPos, int i) {
-        }
-
         public boolean hasLightWork() {
             return false;
         }
 
-        public int runUpdates(int i, boolean bl, boolean bl2) {
-            return i;
+        public int runLightUpdates() {
+            return 0;
         }
 
         public void updateSectionStatus(SectionPos sectionPos, boolean bl) {
         }
 
-        public void enableLightSources(ChunkPos chunkPos, boolean bl) {
+        public void setLightEnabled(ChunkPos chunkPos, boolean bl) {
+        }
+
+        public void propagateLightSources(ChunkPos chunkPos) {
         }
     }
 }

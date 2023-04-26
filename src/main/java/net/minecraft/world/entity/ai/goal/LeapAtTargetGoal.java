@@ -26,7 +26,7 @@ public class LeapAtTargetGoal extends Goal {
             } else {
                 double d = this.mob.distanceToSqr(this.target);
                 if (!(d < 4.0) && !(d > 16.0)) {
-                    if (!this.mob.isOnGround()) {
+                    if (!this.mob.onGround()) {
                         return false;
                     } else {
                         return this.mob.getRandom().nextInt(reducedTickDelay(5)) == 0;
@@ -39,7 +39,7 @@ public class LeapAtTargetGoal extends Goal {
     }
 
     public boolean canContinueToUse() {
-        return !this.mob.isOnGround();
+        return !this.mob.onGround();
     }
 
     public void start() {

@@ -52,6 +52,7 @@ import net.minecraft.util.datafix.fixes.CavesAndCliffsRenames;
 import net.minecraft.util.datafix.fixes.ChunkBedBlockEntityInjecterFix;
 import net.minecraft.util.datafix.fixes.ChunkBiomeFix;
 import net.minecraft.util.datafix.fixes.ChunkDeleteIgnoredLightDataFix;
+import net.minecraft.util.datafix.fixes.ChunkDeleteLightFix;
 import net.minecraft.util.datafix.fixes.ChunkHeightAndBiomeFix;
 import net.minecraft.util.datafix.fixes.ChunkLightRemoveFix;
 import net.minecraft.util.datafix.fixes.ChunkPalettedStorageFix;
@@ -741,9 +742,9 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new CriteriaRenameFix(schema166, "Migrate cat variant advancement for british shorthair", "minecraft:husbandry/complete_catalogue", (string) -> {
             return (String)map.getOrDefault(string, string);
         }));
-        Set var193 = Set.of("minecraft:unemployed", "minecraft:nitwit");
-        Objects.requireNonNull(var193);
-        dataFixerBuilder.addFixer(new PoiTypeRemoveFix(schema166, "Remove unpopulated villager PoI types", var193::contains));
+        Set var194 = Set.of("minecraft:unemployed", "minecraft:nitwit");
+        Objects.requireNonNull(var194);
+        dataFixerBuilder.addFixer(new PoiTypeRemoveFix(schema166, "Remove unpopulated villager PoI types", var194::contains));
         Schema schema167 = dataFixerBuilder.addSchema(3108, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new BlendingDataRemoveFromNetherEndFix(schema167));
         Schema schema168 = dataFixerBuilder.addSchema(3201, SAME_NAMESPACED);
@@ -783,14 +784,16 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new FeatureFlagRemoveFix(schema182, "Remove 1.20 feature toggle", Set.of("minecraft:update_1_20")));
         Schema schema183 = dataFixerBuilder.addSchema(3441, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new BlendingDataFix(schema183));
-        Schema schema184 = dataFixerBuilder.addSchema(3446, SAME_NAMESPACED);
-        dataFixerBuilder.addFixer(new RemapChunkStatusFix(schema184, "Remove liquid_carvers and heightmap chunk statuses", createRenamer(Map.of("liquid_carvers", "carvers", "heightmaps", "spawn"))));
-        Schema schema185 = dataFixerBuilder.addSchema(3447, SAME_NAMESPACED);
-        dataFixerBuilder.addFixer(ItemRenameFix.create(schema185, "Pottery shard item renaming to Pottery sherd", createRenamer((Map)Stream.of("minecraft:angler_pottery_shard", "minecraft:archer_pottery_shard", "minecraft:arms_up_pottery_shard", "minecraft:blade_pottery_shard", "minecraft:brewer_pottery_shard", "minecraft:burn_pottery_shard", "minecraft:danger_pottery_shard", "minecraft:explorer_pottery_shard", "minecraft:friend_pottery_shard", "minecraft:heart_pottery_shard", "minecraft:heartbreak_pottery_shard", "minecraft:howl_pottery_shard", "minecraft:miner_pottery_shard", "minecraft:mourner_pottery_shard", "minecraft:plenty_pottery_shard", "minecraft:prize_pottery_shard", "minecraft:sheaf_pottery_shard", "minecraft:shelter_pottery_shard", "minecraft:skull_pottery_shard", "minecraft:snort_pottery_shard").collect(Collectors.toMap(Function.identity(), (string) -> {
+        Schema schema184 = dataFixerBuilder.addSchema(3447, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(ItemRenameFix.create(schema184, "Pottery shard item renaming to Pottery sherd", createRenamer((Map)Stream.of("minecraft:angler_pottery_shard", "minecraft:archer_pottery_shard", "minecraft:arms_up_pottery_shard", "minecraft:blade_pottery_shard", "minecraft:brewer_pottery_shard", "minecraft:burn_pottery_shard", "minecraft:danger_pottery_shard", "minecraft:explorer_pottery_shard", "minecraft:friend_pottery_shard", "minecraft:heart_pottery_shard", "minecraft:heartbreak_pottery_shard", "minecraft:howl_pottery_shard", "minecraft:miner_pottery_shard", "minecraft:mourner_pottery_shard", "minecraft:plenty_pottery_shard", "minecraft:prize_pottery_shard", "minecraft:sheaf_pottery_shard", "minecraft:shelter_pottery_shard", "minecraft:skull_pottery_shard", "minecraft:snort_pottery_shard").collect(Collectors.toMap(Function.identity(), (string) -> {
             return string.replace("_pottery_shard", "_pottery_sherd");
         })))));
-        Schema schema186 = dataFixerBuilder.addSchema(3448, V3448::new);
-        dataFixerBuilder.addFixer(new DecoratedPotFieldRenameFix(schema186));
+        Schema schema185 = dataFixerBuilder.addSchema(3448, V3448::new);
+        dataFixerBuilder.addFixer(new DecoratedPotFieldRenameFix(schema185));
+        Schema schema186 = dataFixerBuilder.addSchema(3450, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new RemapChunkStatusFix(schema186, "Remove liquid_carvers and heightmap chunk statuses", createRenamer(Map.of("liquid_carvers", "carvers", "heightmaps", "spawn"))));
+        Schema schema187 = dataFixerBuilder.addSchema(3451, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new ChunkDeleteLightFix(schema187));
     }
 
     private static UnaryOperator<String> createRenamer(Map<String, String> map) {

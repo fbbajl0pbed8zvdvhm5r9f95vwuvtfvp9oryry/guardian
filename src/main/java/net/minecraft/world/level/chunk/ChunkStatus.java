@@ -58,12 +58,14 @@ public class ChunkStatus {
     private final EnumSet<Heightmap.Types> heightmapsAfter;
 
     private static CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> initializeLight(ThreadedLevelLightEngine threadedLevelLightEngine, ChunkAccess chunkAccess) {
+        chunkAccess.initializeLightSources();
         ((ProtoChunk)chunkAccess).setLightEngine(threadedLevelLightEngine);
-        return threadedLevelLightEngine.initializeLight(chunkAccess).thenApply(Either::left);
+        boolean bl = isLighted(chunkAccess);
+        return threadedLevelLightEngine.initializeLight(chunkAccess, bl).thenApply(Either::left);
     }
 
-    private static CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> lightChunk(ChunkStatus chunkStatus, ThreadedLevelLightEngine threadedLevelLightEngine, ChunkAccess chunkAccess) {
-        boolean bl = isLighted(chunkStatus, chunkAccess);
+    private static CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> lightChunk(ThreadedLevelLightEngine threadedLevelLightEngine, ChunkAccess chunkAccess) {
+        boolean bl = isLighted(chunkAccess);
         return threadedLevelLightEngine.lightChunk(chunkAccess, bl).thenApply(Either::left);
     }
 
@@ -92,8 +94,8 @@ public class ChunkStatus {
         return list;
     }
 
-    private static boolean isLighted(ChunkStatus chunkStatus, ChunkAccess chunkAccess) {
-        return chunkAccess.getStatus().isOrAfter(chunkStatus) && chunkAccess.isLightCorrect();
+    private static boolean isLighted(ChunkAccess chunkAccess) {
+        return chunkAccess.getStatus().isOrAfter(LIGHT) && chunkAccess.isLightCorrect();
     }
 
     public static ChunkStatus getStatusAroundFullChunk(int i) {
@@ -255,9 +257,9 @@ public class ChunkStatus {
             return initializeLight(threadedLevelLightEngine, chunkAccess);
         });
         LIGHT = register("light", INITIALIZE_LIGHT, 1, true, POST_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, executor, serverLevel, chunkGenerator, structureTemplateManager, threadedLevelLightEngine, function, list, chunkAccess) -> {
-            return lightChunk(chunkStatus, threadedLevelLightEngine, chunkAccess);
+            return lightChunk(threadedLevelLightEngine, chunkAccess);
         }, (chunkStatus, serverLevel, structureTemplateManager, threadedLevelLightEngine, function, chunkAccess) -> {
-            return lightChunk(chunkStatus, threadedLevelLightEngine, chunkAccess);
+            return lightChunk(threadedLevelLightEngine, chunkAccess);
         });
         SPAWN = registerSimple("spawn", LIGHT, 0, POST_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> {
             if (!chunkAccess.isUpgrading()) {

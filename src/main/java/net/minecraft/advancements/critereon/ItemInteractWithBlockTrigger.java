@@ -27,9 +27,9 @@ public class ItemInteractWithBlockTrigger extends SimpleCriterionTrigger<Trigger
     }
 
     public void trigger(ServerPlayer serverPlayer, BlockPos blockPos, ItemStack itemStack) {
-        BlockState blockState = serverPlayer.getLevel().getBlockState(blockPos);
+        BlockState blockState = serverPlayer.level().getBlockState(blockPos);
         this.trigger(serverPlayer, (triggerInstance) -> {
-            return triggerInstance.matches(blockState, serverPlayer.getLevel(), blockPos, itemStack);
+            return triggerInstance.matches(blockState, serverPlayer.serverLevel(), blockPos, itemStack);
         });
     }
 

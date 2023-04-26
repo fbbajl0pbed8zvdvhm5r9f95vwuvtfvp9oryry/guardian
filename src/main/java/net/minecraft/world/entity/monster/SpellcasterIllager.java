@@ -50,7 +50,7 @@ public abstract class SpellcasterIllager extends AbstractIllager {
     }
 
     public boolean isCastingSpell() {
-        if (this.level.isClientSide) {
+        if (this.level().isClientSide) {
             return (Byte)this.entityData.get(DATA_SPELL_CASTING_ID) > 0;
         } else {
             return this.spellCastingTickCount > 0;
@@ -63,7 +63,7 @@ public abstract class SpellcasterIllager extends AbstractIllager {
     }
 
     protected IllagerSpell getCurrentSpell() {
-        return !this.level.isClientSide ? this.currentSpell : SpellcasterIllager.IllagerSpell.byId((Byte)this.entityData.get(DATA_SPELL_CASTING_ID));
+        return !this.level().isClientSide ? this.currentSpell : SpellcasterIllager.IllagerSpell.byId((Byte)this.entityData.get(DATA_SPELL_CASTING_ID));
     }
 
     protected void customServerAiStep() {
@@ -76,7 +76,7 @@ public abstract class SpellcasterIllager extends AbstractIllager {
 
     public void tick() {
         super.tick();
-        if (this.level.isClientSide && this.isCastingSpell()) {
+        if (this.level().isClientSide && this.isCastingSpell()) {
             IllagerSpell illagerSpell = this.getCurrentSpell();
             double d = illagerSpell.spellColor[0];
             double e = illagerSpell.spellColor[1];
@@ -84,8 +84,8 @@ public abstract class SpellcasterIllager extends AbstractIllager {
             float g = this.yBodyRot * 0.017453292F + Mth.cos((float)this.tickCount * 0.6662F) * 0.25F;
             float h = Mth.cos(g);
             float i = Mth.sin(g);
-            this.level.addParticle(ParticleTypes.ENTITY_EFFECT, this.getX() + (double)h * 0.6, this.getY() + 1.8, this.getZ() + (double)i * 0.6, d, e, f);
-            this.level.addParticle(ParticleTypes.ENTITY_EFFECT, this.getX() - (double)h * 0.6, this.getY() + 1.8, this.getZ() - (double)i * 0.6, d, e, f);
+            this.level().addParticle(ParticleTypes.ENTITY_EFFECT, this.getX() + (double)h * 0.6, this.getY() + 1.8, this.getZ() + (double)i * 0.6, d, e, f);
+            this.level().addParticle(ParticleTypes.ENTITY_EFFECT, this.getX() - (double)h * 0.6, this.getY() + 1.8, this.getZ() - (double)i * 0.6, d, e, f);
         }
 
     }

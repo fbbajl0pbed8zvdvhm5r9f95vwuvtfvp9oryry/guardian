@@ -55,7 +55,7 @@ public class StonecutterMenu extends AbstractContainerMenu {
         };
         this.resultContainer = new ResultContainer();
         this.access = containerLevelAccess;
-        this.level = inventory.player.level;
+        this.level = inventory.player.level();
         this.inputSlot = this.addSlot(new Slot(this.container, 0, 20, 33));
         this.resultSlot = this.addSlot(new Slot(this.resultContainer, 1, 143, 33) {
             public boolean mayPlace(ItemStack itemStack) {
@@ -63,7 +63,7 @@ public class StonecutterMenu extends AbstractContainerMenu {
             }
 
             public void onTake(Player player, ItemStack itemStack) {
-                itemStack.onCraftedBy(player.level, player, itemStack.getCount());
+                itemStack.onCraftedBy(player.level(), player, itemStack.getCount());
                 StonecutterMenu.this.resultContainer.awardUsedRecipes(player, this.getRelevantItems());
                 ItemStack itemStack2 = StonecutterMenu.this.inputSlot.remove(1);
                 if (!itemStack2.isEmpty()) {
@@ -189,7 +189,7 @@ public class StonecutterMenu extends AbstractContainerMenu {
             Item item = itemStack2.getItem();
             itemStack = itemStack2.copy();
             if (i == 1) {
-                item.onCraftedBy(itemStack2, player.level, player);
+                item.onCraftedBy(itemStack2, player.level(), player);
                 if (!this.moveItemStackTo(itemStack2, 2, 38, true)) {
                     return ItemStack.EMPTY;
                 }

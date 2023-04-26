@@ -1157,7 +1157,7 @@ public class BlockModelGenerators {
         ResourceLocation resourceLocation2 = ModelLocationUtils.getModelLocation(Blocks.SCULK_SENSOR, "_active");
         this.delegateItemModel(Blocks.SCULK_SENSOR, resourceLocation);
         this.blockStateOutput.accept(MultiVariantGenerator.multiVariant(Blocks.SCULK_SENSOR).with(PropertyDispatch.property(BlockStateProperties.SCULK_SENSOR_PHASE).generate((sculkSensorPhase) -> {
-            return Variant.variant().with(VariantProperties.MODEL, sculkSensorPhase == SculkSensorPhase.ACTIVE ? resourceLocation2 : resourceLocation);
+            return Variant.variant().with(VariantProperties.MODEL, sculkSensorPhase != SculkSensorPhase.ACTIVE && sculkSensorPhase != SculkSensorPhase.COOLDOWN ? resourceLocation : resourceLocation2);
         })));
     }
 
@@ -1166,7 +1166,7 @@ public class BlockModelGenerators {
         ResourceLocation resourceLocation2 = ModelLocationUtils.getModelLocation(Blocks.CALIBRATED_SCULK_SENSOR, "_active");
         this.delegateItemModel(Blocks.CALIBRATED_SCULK_SENSOR, resourceLocation);
         this.blockStateOutput.accept(MultiVariantGenerator.multiVariant(Blocks.CALIBRATED_SCULK_SENSOR).with(PropertyDispatch.property(BlockStateProperties.SCULK_SENSOR_PHASE).generate((sculkSensorPhase) -> {
-            return Variant.variant().with(VariantProperties.MODEL, sculkSensorPhase == SculkSensorPhase.ACTIVE ? resourceLocation2 : resourceLocation);
+            return Variant.variant().with(VariantProperties.MODEL, sculkSensorPhase != SculkSensorPhase.ACTIVE && sculkSensorPhase != SculkSensorPhase.COOLDOWN ? resourceLocation : resourceLocation2);
         })).with(createHorizontalFacingDispatch()));
     }
 

@@ -201,8 +201,8 @@ public class Llama extends AbstractChestedHorse implements VariantHolder<Variant
         }
 
         if (this.isBaby() && i > 0) {
-            this.level.addParticle(ParticleTypes.HAPPY_VILLAGER, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), 0.0, 0.0, 0.0);
-            if (!this.level.isClientSide) {
+            this.level().addParticle(ParticleTypes.HAPPY_VILLAGER, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), 0.0, 0.0, 0.0);
+            if (!this.level().isClientSide) {
                 this.ageUp(i);
             }
 
@@ -211,7 +211,7 @@ public class Llama extends AbstractChestedHorse implements VariantHolder<Variant
 
         if (j > 0 && (bl || !this.isTamed()) && this.getTemper() < this.getMaxTemper()) {
             bl = true;
-            if (!this.level.isClientSide) {
+            if (!this.level().isClientSide) {
                 this.modifyTemper(j);
             }
         }
@@ -219,7 +219,7 @@ public class Llama extends AbstractChestedHorse implements VariantHolder<Variant
         if (bl && !this.isSilent()) {
             SoundEvent soundEvent = this.getEatingSound();
             if (soundEvent != null) {
-                this.level.playSound((Player)null, this.getX(), this.getY(), this.getZ(), this.getEatingSound(), this.getSoundSource(), 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
+                this.level().playSound((Player)null, this.getX(), this.getY(), this.getZ(), this.getEatingSound(), this.getSoundSource(), 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
             }
         }
 
@@ -310,7 +310,7 @@ public class Llama extends AbstractChestedHorse implements VariantHolder<Variant
     }
 
     protected void updateContainerEquipment() {
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             super.updateContainerEquipment();
             this.setSwag(getDyeColor(this.inventory.getItem(1)));
         }
@@ -360,21 +360,21 @@ public class Llama extends AbstractChestedHorse implements VariantHolder<Variant
 
     @Nullable
     protected Llama makeNewLlama() {
-        return (Llama)EntityType.LLAMA.create(this.level);
+        return (Llama)EntityType.LLAMA.create(this.level());
     }
 
     private void spit(LivingEntity livingEntity) {
-        LlamaSpit llamaSpit = new LlamaSpit(this.level, this);
+        LlamaSpit llamaSpit = new LlamaSpit(this.level(), this);
         double d = livingEntity.getX() - this.getX();
         double e = livingEntity.getY(0.3333333333333333) - llamaSpit.getY();
         double f = livingEntity.getZ() - this.getZ();
         double g = Math.sqrt(d * d + f * f) * 0.20000000298023224;
         llamaSpit.shoot(d, e + g, f, 1.5F, 10.0F);
         if (!this.isSilent()) {
-            this.level.playSound((Player)null, this.getX(), this.getY(), this.getZ(), SoundEvents.LLAMA_SPIT, this.getSoundSource(), 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
+            this.level().playSound((Player)null, this.getX(), this.getY(), this.getZ(), SoundEvents.LLAMA_SPIT, this.getSoundSource(), 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
         }
 
-        this.level.addFreshEntity(llamaSpit);
+        this.level().addFreshEntity(llamaSpit);
         this.didSpit = true;
     }
 

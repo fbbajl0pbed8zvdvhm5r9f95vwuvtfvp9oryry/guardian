@@ -178,8 +178,8 @@ public class MapItemSavedData extends SavedData {
             HoldingPlayer holdingPlayer2 = (HoldingPlayer)this.carriedBy.get(i);
             String string = holdingPlayer2.player.getName().getString();
             if (!holdingPlayer2.player.isRemoved() && (holdingPlayer2.player.getInventory().contains(itemStack) || itemStack.isFramed())) {
-                if (!itemStack.isFramed() && holdingPlayer2.player.level.dimension() == this.dimension && this.trackingPosition) {
-                    this.addDecoration(MapDecoration.Type.PLAYER, holdingPlayer2.player.level, string, holdingPlayer2.player.getX(), holdingPlayer2.player.getZ(), (double)holdingPlayer2.player.getYRot(), (Component)null);
+                if (!itemStack.isFramed() && holdingPlayer2.player.level().dimension() == this.dimension && this.trackingPosition) {
+                    this.addDecoration(MapDecoration.Type.PLAYER, holdingPlayer2.player.level(), string, holdingPlayer2.player.getX(), holdingPlayer2.player.getZ(), (double)holdingPlayer2.player.getYRot(), (Component)null);
                 }
             } else {
                 this.carriedByPlayers.remove(holdingPlayer2.player);
@@ -197,7 +197,7 @@ public class MapItemSavedData extends SavedData {
             }
 
             MapFrame mapFrame2 = new MapFrame(blockPos, itemFrame.getDirection().get2DDataValue() * 90, itemFrame.getId());
-            this.addDecoration(MapDecoration.Type.FRAME, player.level, "frame-" + itemFrame.getId(), (double)blockPos.getX(), (double)blockPos.getZ(), (double)(itemFrame.getDirection().get2DDataValue() * 90), (Component)null);
+            this.addDecoration(MapDecoration.Type.FRAME, player.level(), "frame-" + itemFrame.getId(), (double)blockPos.getX(), (double)blockPos.getZ(), (double)(itemFrame.getDirection().get2DDataValue() * 90), (Component)null);
             this.frameMarkers.put(mapFrame2.getId(), mapFrame2);
         }
 
@@ -208,7 +208,7 @@ public class MapItemSavedData extends SavedData {
             for(int j = 0; j < listTag.size(); ++j) {
                 CompoundTag compoundTag2 = listTag.getCompound(j);
                 if (!this.decorations.containsKey(compoundTag2.getString("id"))) {
-                    this.addDecoration(MapDecoration.Type.byIcon(compoundTag2.getByte("type")), player.level, compoundTag2.getString("id"), compoundTag2.getDouble("x"), compoundTag2.getDouble("z"), compoundTag2.getDouble("rot"), (Component)null);
+                    this.addDecoration(MapDecoration.Type.byIcon(compoundTag2.getByte("type")), player.level(), compoundTag2.getString("id"), compoundTag2.getDouble("x"), compoundTag2.getDouble("z"), compoundTag2.getDouble("rot"), (Component)null);
                 }
             }
         }

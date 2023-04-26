@@ -13,6 +13,8 @@ import java.nio.channels.ReadableByteChannel;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.Path;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.IntUnaryOperator;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -104,6 +106,10 @@ public class TextureUtil {
     }
 
     public static void writeAsPNG(Path path, String string, int i, int j, int k, int l) {
+        writeAsPNG(path, string, i, j, k, l, (IntUnaryOperator)null);
+    }
+
+    public static void writeAsPNG(Path path, String string, int i, int j, int k, int l, @Nullable IntUnaryOperator intUnaryOperator) {
         RenderSystem.assertOnRenderThread();
         bind(i);
 
@@ -116,22 +122,26 @@ public class TextureUtil {
 
                 try {
                     nativeImage.downloadTexture(m, false);
+                    if (intUnaryOperator != null) {
+                        nativeImage.applyToAllPixels(intUnaryOperator);
+                    }
+
                     Path path2 = path.resolve(string + "_" + m + ".png");
                     nativeImage.writeToFile(path2);
                     LOGGER.debug((String)"Exported png to: {}", (Object)path2.toAbsolutePath());
-                } catch (Throwable var13) {
+                } catch (Throwable var14) {
                     try {
                         nativeImage.close();
-                    } catch (Throwable var12) {
-                        var13.addSuppressed(var12);
+                    } catch (Throwable var13) {
+                        var14.addSuppressed(var13);
                     }
 
-                    throw var13;
+                    throw var14;
                 }
 
                 nativeImage.close();
-            } catch (IOException var14) {
-                LOGGER.debug((String)"Unable to write: ", (Throwable)var14);
+            } catch (IOException var15) {
+                LOGGER.debug((String)"Unable to write: ", (Throwable)var15);
             }
         }
 

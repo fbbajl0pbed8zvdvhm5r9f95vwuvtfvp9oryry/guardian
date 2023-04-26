@@ -287,7 +287,7 @@ public class ArmorStand extends LivingEntity {
     }
 
     protected void pushEntities() {
-        List<Entity> list = this.level.getEntities((Entity)this, this.getBoundingBox(), RIDABLE_MINECARTS);
+        List<Entity> list = this.level().getEntities((Entity)this, this.getBoundingBox(), RIDABLE_MINECARTS);
 
         for(int i = 0; i < list.size(); ++i) {
             Entity entity = (Entity)list.get(i);
@@ -303,7 +303,7 @@ public class ArmorStand extends LivingEntity {
         if (!this.isMarker() && !itemStack.is(Items.NAME_TAG)) {
             if (player.isSpectator()) {
                 return InteractionResult.SUCCESS;
-            } else if (player.level.isClientSide) {
+            } else if (player.level().isClientSide) {
                 return InteractionResult.CONSUME;
             } else {
                 EquipmentSlot equipmentSlot = Mob.getEquipmentSlotForItem(itemStack);
@@ -382,7 +382,7 @@ public class ArmorStand extends LivingEntity {
     }
 
     public boolean hurt(DamageSource damageSource, float f) {
-        if (!this.level.isClientSide && !this.isRemoved()) {
+        if (!this.level().isClientSide && !this.isRemoved()) {
             if (damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
                 this.kill();
                 return false;
@@ -423,9 +423,9 @@ public class ArmorStand extends LivingEntity {
                             this.kill();
                             return bl2;
                         } else {
-                            long l = this.level.getGameTime();
+                            long l = this.level().getGameTime();
                             if (l - this.lastHit > 5L && !bl) {
-                                this.level.broadcastEntityEvent(this, (byte)32);
+                                this.level().broadcastEntityEvent(this, (byte)32);
                                 this.gameEvent(GameEvent.ENTITY_DAMAGE, damageSource.getEntity());
                                 this.lastHit = l;
                             } else {
@@ -448,9 +448,9 @@ public class ArmorStand extends LivingEntity {
 
     public void handleEntityEvent(byte b) {
         if (b == 32) {
-            if (this.level.isClientSide) {
-                this.level.playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.ARMOR_STAND_HIT, this.getSoundSource(), 0.3F, 1.0F, false);
-                this.lastHit = this.level.getGameTime();
+            if (this.level().isClientSide) {
+                this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.ARMOR_STAND_HIT, this.getSoundSource(), 0.3F, 1.0F, false);
+                this.lastHit = this.level().getGameTime();
             }
         } else {
             super.handleEntityEvent(b);
@@ -469,8 +469,8 @@ public class ArmorStand extends LivingEntity {
     }
 
     private void showBreakingParticles() {
-        if (this.level instanceof ServerLevel) {
-            ((ServerLevel)this.level).sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.OAK_PLANKS.defaultBlockState()), this.getX(), this.getY(0.6666666666666666), this.getZ(), 10, (double)(this.getBbWidth() / 4.0F), (double)(this.getBbHeight() / 4.0F), (double)(this.getBbWidth() / 4.0F), 0.05);
+        if (this.level() instanceof ServerLevel) {
+            ((ServerLevel)this.level()).sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.OAK_PLANKS.defaultBlockState()), this.getX(), this.getY(0.6666666666666666), this.getZ(), 10, (double)(this.getBbWidth() / 4.0F), (double)(this.getBbHeight() / 4.0F), (double)(this.getBbWidth() / 4.0F), 0.05);
         }
 
     }
@@ -494,7 +494,7 @@ public class ArmorStand extends LivingEntity {
             itemStack.setHoverName(this.getCustomName());
         }
 
-        Block.popResource(this.level, this.blockPosition(), itemStack);
+        Block.popResource(this.level(), this.blockPosition(), itemStack);
         this.brokenByAnything(damageSource);
     }
 
@@ -507,7 +507,7 @@ public class ArmorStand extends LivingEntity {
         for(j = 0; j < this.handItems.size(); ++j) {
             itemStack2 = (ItemStack)this.handItems.get(j);
             if (!itemStack2.isEmpty()) {
-                Block.popResource(this.level, this.blockPosition().above(), itemStack2);
+                Block.popResource(this.level(), this.blockPosition().above(), itemStack2);
                 this.handItems.set(j, ItemStack.EMPTY);
             }
         }
@@ -515,7 +515,7 @@ public class ArmorStand extends LivingEntity {
         for(j = 0; j < this.armorItems.size(); ++j) {
             itemStack2 = (ItemStack)this.armorItems.get(j);
             if (!itemStack2.isEmpty()) {
-                Block.popResource(this.level, this.blockPosition().above(), itemStack2);
+                Block.popResource(this.level(), this.blockPosition().above(), itemStack2);
                 this.armorItems.set(j, ItemStack.EMPTY);
             }
         }
@@ -523,7 +523,7 @@ public class ArmorStand extends LivingEntity {
     }
 
     private void playBrokenSound() {
-        this.level.playSound((Player)null, this.getX(), this.getY(), this.getZ(), SoundEvents.ARMOR_STAND_BREAK, this.getSoundSource(), 1.0F, 1.0F);
+        this.level().playSound((Player)null, this.getX(), this.getY(), this.getZ(), SoundEvents.ARMOR_STAND_BREAK, this.getSoundSource(), 1.0F, 1.0F);
     }
 
     protected float tickHeadTurn(float f, float g) {
@@ -717,7 +717,7 @@ public class ArmorStand extends LivingEntity {
     }
 
     public boolean skipAttackInteraction(Entity entity) {
-        return entity instanceof Player && !this.level.mayInteract((Player)entity, this.blockPosition());
+        return entity instanceof Player && !this.level().mayInteract((Player)entity, this.blockPosition());
     }
 
     public HumanoidArm getMainArm() {
@@ -779,7 +779,7 @@ public class ArmorStand extends LivingEntity {
 
             while(var5.hasNext()) {
                 BlockPos blockPos2 = (BlockPos)var5.next();
-                int j = Math.max(this.level.getBrightness(LightLayer.BLOCK, blockPos2), this.level.getBrightness(LightLayer.SKY, blockPos2));
+                int j = Math.max(this.level().getBrightness(LightLayer.BLOCK, blockPos2), this.level().getBrightness(LightLayer.SKY, blockPos2));
                 if (j == 15) {
                     return Vec3.atCenterOf(blockPos2);
                 }

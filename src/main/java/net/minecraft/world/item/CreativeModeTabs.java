@@ -1220,6 +1220,7 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.MUSIC_DISC_OTHERSIDE);
             output.accept((ItemLike)Items.MUSIC_DISC_5);
             output.accept((ItemLike)Items.MUSIC_DISC_PIGSTEP);
+            output.accept((ItemLike)Items.MUSIC_DISC_RELIC);
         }).build());
         Registry.register(registry, (ResourceKey)COMBAT, CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 1).title(Component.translatable("itemGroup.combat")).icon(() -> {
             return new ItemStack(Items.NETHERITE_SWORD);

@@ -122,7 +122,7 @@ public class ItemInHandRenderer {
 
     public void renderItem(LivingEntity livingEntity, ItemStack itemStack, ItemDisplayContext itemDisplayContext, boolean bl, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
         if (!itemStack.isEmpty()) {
-            this.itemRenderer.renderStatic(livingEntity, itemStack, itemDisplayContext, bl, poseStack, multiBufferSource, livingEntity.level, i, OverlayTexture.NO_OVERLAY, livingEntity.getId() + itemDisplayContext.ordinal());
+            this.itemRenderer.renderStatic(livingEntity, itemStack, itemDisplayContext, bl, poseStack, multiBufferSource, livingEntity.level(), i, OverlayTexture.NO_OVERLAY, livingEntity.getId() + itemDisplayContext.ordinal());
         }
     }
 

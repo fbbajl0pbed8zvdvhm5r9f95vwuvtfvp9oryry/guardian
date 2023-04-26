@@ -43,7 +43,7 @@ public class BreathAirGoal extends Goal {
 
         while(var3.hasNext()) {
             BlockPos blockPos2 = (BlockPos)var3.next();
-            if (this.givesAir(this.mob.level, blockPos2)) {
+            if (this.givesAir(this.mob.level(), blockPos2)) {
                 blockPos = blockPos2;
                 break;
             }

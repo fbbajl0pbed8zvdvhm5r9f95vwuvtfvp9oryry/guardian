@@ -45,7 +45,6 @@ public class ChunkHolder {
     private static final CompletableFuture<Either<LevelChunk, ChunkLoadingFailure>> UNLOADED_LEVEL_CHUNK_FUTURE;
     private static final List<ChunkStatus> CHUNK_STATUSES;
     private static final FullChunkStatus[] FULL_CHUNK_STATUSES;
-    private static final int BLOCKS_BEFORE_RESEND_FUDGE = 64;
     private final AtomicReferenceArray<CompletableFuture<Either<ChunkAccess, ChunkLoadingFailure>>> futures;
     private final LevelHeightAccessor levelHeightAccessor;
     private volatile CompletableFuture<Either<LevelChunk, ChunkLoadingFailure>> fullChunkFuture;
@@ -66,7 +65,6 @@ public class ChunkHolder {
     private final LevelChangeListener onLevelChange;
     private final PlayerProvider playerProvider;
     private boolean wasAccessibleSinceLastSave;
-    private boolean resendLight;
     private CompletableFuture<Void> pendingFullStateConfirmation;
 
     public ChunkHolder(ChunkPos chunkPos, int i, LevelHeightAccessor levelHeightAccessor, LevelLightEngine levelLightEngine, LevelChangeListener levelChangeListener, PlayerProvider playerProvider) {
@@ -199,40 +197,32 @@ public class ChunkHolder {
     public void broadcastChanges(LevelChunk levelChunk) {
         if (this.hasChangedSections || !this.skyChangedLightSectionFilter.isEmpty() || !this.blockChangedLightSectionFilter.isEmpty()) {
             Level level = levelChunk.getLevel();
-            int i = 0;
-
-            int k;
-            for(k = 0; k < this.changedBlocksPerSection.length; ++k) {
-                i += this.changedBlocksPerSection[k] != null ? this.changedBlocksPerSection[k].size() : 0;
-            }
-
-            this.resendLight |= i >= 64;
             if (!this.skyChangedLightSectionFilter.isEmpty() || !this.blockChangedLightSectionFilter.isEmpty()) {
-                this.broadcast(new ClientboundLightUpdatePacket(levelChunk.getPos(), this.lightEngine, this.skyChangedLightSectionFilter, this.blockChangedLightSectionFilter, true), !this.resendLight);
+                this.broadcast(new ClientboundLightUpdatePacket(levelChunk.getPos(), this.lightEngine, this.skyChangedLightSectionFilter, this.blockChangedLightSectionFilter), true);
                 this.skyChangedLightSectionFilter.clear();
                 this.blockChangedLightSectionFilter.clear();
             }
 
-            for(k = 0; k < this.changedBlocksPerSection.length; ++k) {
-                ShortSet shortSet = this.changedBlocksPerSection[k];
+            for(int i = 0; i < this.changedBlocksPerSection.length; ++i) {
+                ShortSet shortSet = this.changedBlocksPerSection[i];
                 if (shortSet != null) {
-                    int l = this.levelHeightAccessor.getSectionYFromSectionIndex(k);
-                    SectionPos sectionPos = SectionPos.of(levelChunk.getPos(), l);
+                    int j = this.levelHeightAccessor.getSectionYFromSectionIndex(i);
+                    SectionPos sectionPos = SectionPos.of(levelChunk.getPos(), j);
                     if (shortSet.size() == 1) {
                         BlockPos blockPos = sectionPos.relativeToBlockPos(shortSet.iterator().nextShort());
                         BlockState blockState = level.getBlockState(blockPos);
                         this.broadcast(new ClientboundBlockUpdatePacket(blockPos, blockState), false);
                         this.broadcastBlockEntityIfNeeded(level, blockPos, blockState);
                     } else {
-                        LevelChunkSection levelChunkSection = levelChunk.getSection(k);
-                        ClientboundSectionBlocksUpdatePacket clientboundSectionBlocksUpdatePacket = new ClientboundSectionBlocksUpdatePacket(sectionPos, shortSet, levelChunkSection, this.resendLight);
+                        LevelChunkSection levelChunkSection = levelChunk.getSection(i);
+                        ClientboundSectionBlocksUpdatePacket clientboundSectionBlocksUpdatePacket = new ClientboundSectionBlocksUpdatePacket(sectionPos, shortSet, levelChunkSection);
                         this.broadcast(clientboundSectionBlocksUpdatePacket, false);
                         clientboundSectionBlocksUpdatePacket.runUpdates((blockPosx, blockStatex) -> {
                             this.broadcastBlockEntityIfNeeded(level, blockPosx, blockStatex);
                         });
                     }
 
-                    this.changedBlocksPerSection[k] = null;
+                    this.changedBlocksPerSection[i] = null;
                 }
             }
 

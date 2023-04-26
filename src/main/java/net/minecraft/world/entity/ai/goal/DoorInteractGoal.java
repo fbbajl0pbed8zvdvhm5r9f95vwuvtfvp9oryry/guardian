@@ -29,7 +29,7 @@ public abstract class DoorInteractGoal extends Goal {
         if (!this.hasDoor) {
             return false;
         } else {
-            BlockState blockState = this.mob.level.getBlockState(this.doorPos);
+            BlockState blockState = this.mob.level().getBlockState(this.doorPos);
             if (!(blockState.getBlock() instanceof DoorBlock)) {
                 this.hasDoor = false;
                 return false;
@@ -41,9 +41,9 @@ public abstract class DoorInteractGoal extends Goal {
 
     protected void setOpen(boolean bl) {
         if (this.hasDoor) {
-            BlockState blockState = this.mob.level.getBlockState(this.doorPos);
+            BlockState blockState = this.mob.level().getBlockState(this.doorPos);
             if (blockState.getBlock() instanceof DoorBlock) {
-                ((DoorBlock)blockState.getBlock()).setOpen(this.mob, this.mob.level, blockState, this.doorPos, bl);
+                ((DoorBlock)blockState.getBlock()).setOpen(this.mob, this.mob.level(), blockState, this.doorPos, bl);
             }
         }
 
@@ -62,7 +62,7 @@ public abstract class DoorInteractGoal extends Goal {
                     Node node = path.getNode(i);
                     this.doorPos = new BlockPos(node.x, node.y + 1, node.z);
                     if (!(this.mob.distanceToSqr((double)this.doorPos.getX(), this.mob.getY(), (double)this.doorPos.getZ()) > 2.25)) {
-                        this.hasDoor = DoorBlock.isWoodenDoor(this.mob.level, this.doorPos);
+                        this.hasDoor = DoorBlock.isWoodenDoor(this.mob.level(), this.doorPos);
                         if (this.hasDoor) {
                             return true;
                         }
@@ -70,7 +70,7 @@ public abstract class DoorInteractGoal extends Goal {
                 }
 
                 this.doorPos = this.mob.blockPosition().above();
-                this.hasDoor = DoorBlock.isWoodenDoor(this.mob.level, this.doorPos);
+                this.hasDoor = DoorBlock.isWoodenDoor(this.mob.level(), this.doorPos);
                 return this.hasDoor;
             } else {
                 return false;

@@ -223,6 +223,12 @@ public class BlockPos extends Vec3i {
         return randomBetweenClosed(randomSource, i, blockPos.getX() - j, blockPos.getY() - j, blockPos.getZ() - j, blockPos.getX() + j, blockPos.getY() + j, blockPos.getZ() + j);
     }
 
+    /** @deprecated */
+    @Deprecated
+    public static Stream<BlockPos> squareOutSouthEast(BlockPos blockPos) {
+        return Stream.of(blockPos, blockPos.south(), blockPos.east(), blockPos.south().east());
+    }
+
     public static Iterable<BlockPos> randomBetweenClosed(RandomSource randomSource, int i, int j, int k, int l, int m, int n, int o) {
         int p = m - j + 1;
         int q = n - k + 1;

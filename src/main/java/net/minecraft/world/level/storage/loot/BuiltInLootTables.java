@@ -86,6 +86,7 @@ public class BuiltInLootTables {
     public static final ResourceLocation SHEPHERD_GIFT;
     public static final ResourceLocation TOOLSMITH_GIFT;
     public static final ResourceLocation WEAPONSMITH_GIFT;
+    public static final ResourceLocation SNIFFER_DIGGING;
     public static final ResourceLocation PIGLIN_BARTERING;
     public static final ResourceLocation DESERT_WELL_ARCHAEOLOGY;
     public static final ResourceLocation DESERT_PYRAMID_ARCHAEOLOGY;
@@ -190,6 +191,7 @@ public class BuiltInLootTables {
         SHEPHERD_GIFT = register("gameplay/hero_of_the_village/shepherd_gift");
         TOOLSMITH_GIFT = register("gameplay/hero_of_the_village/toolsmith_gift");
         WEAPONSMITH_GIFT = register("gameplay/hero_of_the_village/weaponsmith_gift");
+        SNIFFER_DIGGING = register("gameplay/sniffer_digging");
         PIGLIN_BARTERING = register("gameplay/piglin_bartering");
         DESERT_WELL_ARCHAEOLOGY = register("archaeology/desert_well");
         DESERT_PYRAMID_ARCHAEOLOGY = register("archaeology/desert_pyramid");

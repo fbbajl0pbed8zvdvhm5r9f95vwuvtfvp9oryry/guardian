@@ -83,7 +83,7 @@ public class Pufferfish extends AbstractFish {
     }
 
     public void tick() {
-        if (!this.level.isClientSide && this.isAlive() && this.isEffectiveAi()) {
+        if (!this.level().isClientSide && this.isAlive() && this.isEffectiveAi()) {
             if (this.inflateCounter > 0) {
                 if (this.getPuffState() == 0) {
                     this.playSound(SoundEvents.PUFFER_FISH_BLOW_UP, this.getSoundVolume(), this.getVoicePitch());
@@ -113,7 +113,7 @@ public class Pufferfish extends AbstractFish {
     public void aiStep() {
         super.aiStep();
         if (this.isAlive() && this.getPuffState() > 0) {
-            List<Mob> list = this.level.getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(0.3), (mobx) -> {
+            List<Mob> list = this.level().getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(0.3), (mobx) -> {
                 return targetingConditions.test(this, mobx);
             });
             Iterator var2 = list.iterator();
@@ -200,7 +200,7 @@ public class Pufferfish extends AbstractFish {
         }
 
         public boolean canUse() {
-            List<LivingEntity> list = this.fish.level.getEntitiesOfClass(LivingEntity.class, this.fish.getBoundingBox().inflate(2.0), (livingEntity) -> {
+            List<LivingEntity> list = this.fish.level().getEntitiesOfClass(LivingEntity.class, this.fish.getBoundingBox().inflate(2.0), (livingEntity) -> {
                 return Pufferfish.targetingConditions.test(this.fish, livingEntity);
             });
             return !list.isEmpty();

@@ -7,12 +7,12 @@ import com.google.gson.JsonParseException;
 import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.TrueTypeGlyphProvider;
 import com.mojang.blaze3d.platform.TextureUtil;
+import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
@@ -72,8 +72,11 @@ public class TrueTypeGlyphProviderBuilder implements GlyphProviderBuilder {
         return new TrueTypeGlyphProviderBuilder(new ResourceLocation(GsonHelper.getAsString(jsonObject, "file")), GsonHelper.getAsFloat(jsonObject, "size", 11.0F), GsonHelper.getAsFloat(jsonObject, "oversample", 1.0F), f, g, stringBuilder.toString());
     }
 
-    @Nullable
-    public GlyphProvider create(ResourceManager resourceManager) {
+    public Either<GlyphProviderBuilder.Loader, GlyphProviderBuilder.Reference> build() {
+        return Either.left(this::load);
+    }
+
+    private GlyphProvider load(ResourceManager resourceManager) throws IOException {
         STBTTFontinfo sTBTTFontinfo = null;
         ByteBuffer byteBuffer = null;
 
@@ -110,13 +113,12 @@ public class TrueTypeGlyphProviderBuilder implements GlyphProviderBuilder {
 
             return var5;
         } catch (Exception var9) {
-            LOGGER.error((String)"Couldn't load truetype font {}", (Object)this.location, (Object)var9);
             if (sTBTTFontinfo != null) {
                 sTBTTFontinfo.free();
             }
 
             MemoryUtil.memFree((Buffer)byteBuffer);
-            return null;
+            throw var9;
         }
     }
 }

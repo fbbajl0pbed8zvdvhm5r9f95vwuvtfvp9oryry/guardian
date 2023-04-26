@@ -23,7 +23,9 @@ public class RemapChunkStatusFix extends DataFix {
     protected TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped(this.name, this.getInputSchema().getType(References.CHUNK), (typed) -> {
             return typed.update(DSL.remainderFinder(), (dynamic) -> {
-                return dynamic.update("Status", this::fixStatus);
+                return dynamic.update("Status", this::fixStatus).update("below_zero_retrogen", (dynamicx) -> {
+                    return dynamicx.update("target_status", this::fixStatus);
+                });
             });
         });
     }

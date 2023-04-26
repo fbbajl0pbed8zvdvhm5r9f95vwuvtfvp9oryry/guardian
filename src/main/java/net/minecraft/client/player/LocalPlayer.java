@@ -183,10 +183,10 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     public void tick() {
-        if (this.level.hasChunkAt(this.getBlockX(), this.getBlockZ())) {
+        if (this.level().hasChunkAt(this.getBlockX(), this.getBlockZ())) {
             super.tick();
             if (this.isPassenger()) {
-                this.connection.send((Packet)(new ServerboundMovePlayerPacket.Rot(this.getYRot(), this.getXRot(), this.onGround)));
+                this.connection.send((Packet)(new ServerboundMovePlayerPacket.Rot(this.getYRot(), this.getXRot(), this.onGround())));
                 this.connection.send((Packet)(new ServerboundPlayerInputPacket(this.xxa, this.zza, this.input.jumping, this.input.shiftKeyDown)));
                 Entity entity = this.getRootVehicle();
                 if (entity != this && entity.isControlledByLocalInstance()) {
@@ -242,16 +242,16 @@ public class LocalPlayer extends AbstractClientPlayer {
             boolean bl3 = g != 0.0 || h != 0.0;
             if (this.isPassenger()) {
                 Vec3 vec3 = this.getDeltaMovement();
-                this.connection.send((Packet)(new ServerboundMovePlayerPacket.PosRot(vec3.x, -999.0, vec3.z, this.getYRot(), this.getXRot(), this.onGround)));
+                this.connection.send((Packet)(new ServerboundMovePlayerPacket.PosRot(vec3.x, -999.0, vec3.z, this.getYRot(), this.getXRot(), this.onGround())));
                 bl2 = false;
             } else if (bl2 && bl3) {
-                this.connection.send((Packet)(new ServerboundMovePlayerPacket.PosRot(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot(), this.onGround)));
+                this.connection.send((Packet)(new ServerboundMovePlayerPacket.PosRot(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot(), this.onGround())));
             } else if (bl2) {
-                this.connection.send((Packet)(new ServerboundMovePlayerPacket.Pos(this.getX(), this.getY(), this.getZ(), this.onGround)));
+                this.connection.send((Packet)(new ServerboundMovePlayerPacket.Pos(this.getX(), this.getY(), this.getZ(), this.onGround())));
             } else if (bl3) {
-                this.connection.send((Packet)(new ServerboundMovePlayerPacket.Rot(this.getYRot(), this.getXRot(), this.onGround)));
-            } else if (this.lastOnGround != this.onGround) {
-                this.connection.send((Packet)(new ServerboundMovePlayerPacket.StatusOnly(this.onGround)));
+                this.connection.send((Packet)(new ServerboundMovePlayerPacket.Rot(this.getYRot(), this.getXRot(), this.onGround())));
+            } else if (this.lastOnGround != this.onGround()) {
+                this.connection.send((Packet)(new ServerboundMovePlayerPacket.StatusOnly(this.onGround())));
             }
 
             if (bl2) {
@@ -266,7 +266,7 @@ public class LocalPlayer extends AbstractClientPlayer {
                 this.xRotLast = this.getXRot();
             }
 
-            this.lastOnGround = this.onGround;
+            this.lastOnGround = this.onGround();
             this.autoJumpEnabled = (Boolean)this.minecraft.options.autoJump().get();
         }
 
@@ -437,7 +437,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     private boolean suffocatesAt(BlockPos blockPos) {
         AABB aABB = this.getBoundingBox();
         AABB aABB2 = (new AABB((double)blockPos.getX(), aABB.minY, (double)blockPos.getZ(), (double)blockPos.getX() + 1.0, aABB.maxY, (double)blockPos.getZ() + 1.0)).deflate(1.0E-7);
-        return this.level.collidesWithSuffocatingBlock(this, aABB2);
+        return this.level().collidesWithSuffocatingBlock(this, aABB2);
     }
 
     public void setExperienceValues(float f, int i, int j) {
@@ -468,11 +468,11 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     public void playSound(SoundEvent soundEvent, float f, float g) {
-        this.level.playLocalSound(this.getX(), this.getY(), this.getZ(), soundEvent, this.getSoundSource(), f, g, false);
+        this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), soundEvent, this.getSoundSource(), f, g, false);
     }
 
     public void playNotifySound(SoundEvent soundEvent, SoundSource soundSource, float f, float g) {
-        this.level.playLocalSound(this.getX(), this.getY(), this.getZ(), soundEvent, soundSource, f, g, false);
+        this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), soundEvent, soundSource, f, g, false);
     }
 
     public boolean isEffectiveAi() {
@@ -614,10 +614,10 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     public void resetPos() {
         this.setPose(Pose.STANDING);
-        if (this.level != null) {
-            for(double d = this.getY(); d > (double)this.level.getMinBuildHeight() && d < (double)this.level.getMaxBuildHeight(); ++d) {
+        if (this.level() != null) {
+            for(double d = this.getY(); d > (double)this.level().getMinBuildHeight() && d < (double)this.level().getMaxBuildHeight(); ++d) {
                 this.setPos(this.getX(), d, this.getZ());
-                if (this.level.noCollision(this)) {
+                if (this.level().noCollision(this)) {
                     break;
                 }
             }
@@ -670,7 +670,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
 
         boolean bl5 = this.canStartSprinting();
-        boolean bl6 = this.isPassenger() ? this.getVehicle().isOnGround() : this.onGround;
+        boolean bl6 = this.isPassenger() ? this.getVehicle().onGround() : this.onGround();
         boolean bl7 = !bl2 && !bl3;
         if ((bl6 || this.isUnderWater()) && bl7 && bl5) {
             if (this.sprintTriggerTime <= 0 && !this.minecraft.options.keySprint.isDown()) {
@@ -689,7 +689,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             bl10 = !this.input.hasForwardImpulse() || !this.hasEnoughFoodToStartSprinting();
             boolean bl9 = bl10 || this.horizontalCollision && !this.minorHorizontalCollision || this.isInWater() && !this.isUnderWater();
             if (this.isSwimming()) {
-                if (!this.onGround && !this.input.shiftKeyDown && bl10 || !this.isInWater()) {
+                if (!this.onGround() && !this.input.shiftKeyDown && bl10 || !this.isInWater()) {
                     this.setSprinting(false);
                 }
             } else if (bl9) {
@@ -782,7 +782,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
 
         super.aiStep();
-        if (this.onGround && this.getAbilities().flying && !this.minecraft.gameMode.isAlwaysFlying()) {
+        if (this.onGround() && this.getAbilities().flying && !this.minecraft.gameMode.isAlwaysFlying()) {
             this.getAbilities().flying = false;
             this.onUpdateAbilities();
         }
@@ -900,11 +900,11 @@ public class LocalPlayer extends AbstractClientPlayer {
             if (!(o < -0.15F)) {
                 CollisionContext collisionContext = CollisionContext.of(this);
                 BlockPos blockPos = BlockPos.containing(this.getX(), this.getBoundingBox().maxY, this.getZ());
-                BlockState blockState = this.level.getBlockState(blockPos);
-                if (blockState.getCollisionShape(this.level, blockPos, collisionContext).isEmpty()) {
+                BlockState blockState = this.level().getBlockState(blockPos);
+                if (blockState.getCollisionShape(this.level(), blockPos, collisionContext).isEmpty()) {
                     blockPos = blockPos.above();
-                    BlockState blockState2 = this.level.getBlockState(blockPos);
-                    if (blockState2.getCollisionShape(this.level, blockPos, collisionContext).isEmpty()) {
+                    BlockState blockState2 = this.level().getBlockState(blockPos);
+                    if (blockState2.getCollisionShape(this.level(), blockPos, collisionContext).isEmpty()) {
                         float p = 7.0F;
                         float q = 1.2F;
                         if (this.hasEffect(MobEffects.JUMP)) {
@@ -924,7 +924,7 @@ public class LocalPlayer extends AbstractClientPlayer {
                         Vec3 vec311 = vec37.subtract(vec39);
                         Vec3 vec312 = vec36.add(vec39);
                         Vec3 vec313 = vec37.add(vec39);
-                        Iterable<VoxelShape> iterable = this.level.getCollisions(this, aABB);
+                        Iterable<VoxelShape> iterable = this.level().getCollisions(this, aABB);
                         Iterator<AABB> iterator = StreamSupport.stream(iterable.spliterator(), false).flatMap((voxelShapex) -> {
                             return voxelShapex.toAabbs().stream();
                         }).iterator();
@@ -945,9 +945,9 @@ public class LocalPlayer extends AbstractClientPlayer {
                                     }
 
                                     BlockPos blockPos3 = blockPos2.above(v);
-                                    BlockState blockState3 = this.level.getBlockState(blockPos3);
+                                    BlockState blockState3 = this.level().getBlockState(blockPos3);
                                     VoxelShape voxelShape;
-                                    if (!(voxelShape = blockState3.getCollisionShape(this.level, blockPos3, collisionContext)).isEmpty()) {
+                                    if (!(voxelShape = blockState3.getCollisionShape(this.level(), blockPos3, collisionContext)).isEmpty()) {
                                         u = (float)voxelShape.max(Direction.Axis.Y) + (float)blockPos3.getY();
                                         if ((double)u - this.getY() > (double)q) {
                                             return;
@@ -956,8 +956,8 @@ public class LocalPlayer extends AbstractClientPlayer {
 
                                     if (v > 1) {
                                         blockPos = blockPos.above();
-                                        BlockState blockState4 = this.level.getBlockState(blockPos);
-                                        if (!blockState4.getCollisionShape(this.level, blockPos, collisionContext).isEmpty()) {
+                                        BlockState blockState4 = this.level().getBlockState(blockPos);
+                                        if (!blockState4.getCollisionShape(this.level(), blockPos, collisionContext).isEmpty()) {
                                             return;
                                         }
                                     }
@@ -997,7 +997,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     private boolean canAutoJump() {
-        return this.isAutoJumpEnabled() && this.autoJumpTime <= 0 && this.onGround && !this.isStayingOnGroundSurface() && !this.isPassenger() && this.isMoving() && (double)this.getBlockJumpFactor() >= 1.0;
+        return this.isAutoJumpEnabled() && this.autoJumpTime <= 0 && this.onGround() && !this.isStayingOnGroundSurface() && !this.isPassenger() && this.isMoving() && (double)this.getBlockJumpFactor() >= 1.0;
     }
 
     private boolean isMoving() {
@@ -1049,12 +1049,12 @@ public class LocalPlayer extends AbstractClientPlayer {
             return this.wasUnderwater;
         } else {
             if (!bl && bl2) {
-                this.level.playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.AMBIENT_UNDERWATER_ENTER, SoundSource.AMBIENT, 1.0F, 1.0F, false);
+                this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.AMBIENT_UNDERWATER_ENTER, SoundSource.AMBIENT, 1.0F, 1.0F, false);
                 this.minecraft.getSoundManager().play(new UnderwaterAmbientSoundInstances.UnderwaterAmbientSoundInstance(this));
             }
 
             if (bl && !bl2) {
-                this.level.playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.AMBIENT_UNDERWATER_EXIT, SoundSource.AMBIENT, 1.0F, 1.0F, false);
+                this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.AMBIENT_UNDERWATER_EXIT, SoundSource.AMBIENT, 1.0F, 1.0F, false);
             }
 
             return this.wasUnderwater;

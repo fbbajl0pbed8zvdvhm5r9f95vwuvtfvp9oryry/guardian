@@ -33,7 +33,7 @@ public class FollowFlockLeaderGoal extends Goal {
             Predicate<AbstractSchoolingFish> predicate = (abstractSchoolingFishx) -> {
                 return abstractSchoolingFishx.canBeFollowed() || !abstractSchoolingFishx.isFollower();
             };
-            List<? extends AbstractSchoolingFish> list = this.mob.level.getEntitiesOfClass(this.mob.getClass(), this.mob.getBoundingBox().inflate(8.0, 8.0, 8.0), predicate);
+            List<? extends AbstractSchoolingFish> list = this.mob.level().getEntitiesOfClass(this.mob.getClass(), this.mob.getBoundingBox().inflate(8.0, 8.0, 8.0), predicate);
             AbstractSchoolingFish abstractSchoolingFish = (AbstractSchoolingFish)DataFixUtils.orElse(list.stream().filter(AbstractSchoolingFish::canBeFollowed).findAny(), this.mob);
             abstractSchoolingFish.addFollowers(list.stream().filter((abstractSchoolingFishx) -> {
                 return !abstractSchoolingFishx.isFollower();

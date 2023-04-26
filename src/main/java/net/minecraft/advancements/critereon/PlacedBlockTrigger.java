@@ -47,9 +47,9 @@ public class PlacedBlockTrigger extends SimpleCriterionTrigger<TriggerInstance> 
     }
 
     public void trigger(ServerPlayer serverPlayer, BlockPos blockPos, ItemStack itemStack) {
-        BlockState blockState = serverPlayer.getLevel().getBlockState(blockPos);
+        BlockState blockState = serverPlayer.level().getBlockState(blockPos);
         this.trigger(serverPlayer, (triggerInstance) -> {
-            return triggerInstance.matches(blockState, blockPos, serverPlayer.getLevel(), itemStack);
+            return triggerInstance.matches(blockState, blockPos, serverPlayer.serverLevel(), itemStack);
         });
     }
 

@@ -136,7 +136,7 @@ public class WardenAi {
     }
 
     public static void setDisturbanceLocation(Warden warden, BlockPos blockPos) {
-        if (warden.level.getWorldBorder().isWithinBounds(blockPos) && !warden.getEntityAngryAt().isPresent() && !warden.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).isPresent()) {
+        if (warden.level().getWorldBorder().isWithinBounds(blockPos) && !warden.getEntityAngryAt().isPresent() && !warden.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).isPresent()) {
             setDigCooldown(warden);
             warden.getBrain().setMemoryWithExpiry(MemoryModuleType.SNIFF_COOLDOWN, Unit.INSTANCE, 100L);
             warden.getBrain().setMemoryWithExpiry(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(blockPos), 100L);

@@ -81,6 +81,7 @@ public class ExtraCodecs {
     public static final Codec<PropertyMap> PROPERTY_MAP;
     public static final Codec<GameProfile> GAME_PROFILE;
     public static final Codec<String> NON_EMPTY_STRING;
+    public static final Codec<Integer> CODEPOINT;
 
     public static <F, S> Codec<Either<F, S>> xor(Codec<F> codec, Codec<S> codec2) {
         return new XorCodec(codec, codec2);
@@ -536,6 +537,12 @@ public class ExtraCodecs {
                 return "Expected non-empty string";
             }) : DataResult.success(string);
         });
+        CODEPOINT = Codec.STRING.comapFlatMap((string) -> {
+            int[] is = string.codePoints().toArray();
+            return is.length != 1 ? DataResult.error(() -> {
+                return "Expected one codepoint, got: " + string;
+            }) : DataResult.success(is[0]);
+        }, Character::toString);
     }
 
     private static final class XorCodec<F, S> implements Codec<Either<F, S>> {

@@ -31,7 +31,7 @@ public class FlyingMoveControl extends MoveControl {
             float h = (float)(Mth.atan2(f, d) * 57.2957763671875) - 90.0F;
             this.mob.setYRot(this.rotlerp(this.mob.getYRot(), h, 90.0F));
             float j;
-            if (this.mob.isOnGround()) {
+            if (this.mob.onGround()) {
                 j = (float)(this.speedModifier * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED));
             } else {
                 j = (float)(this.speedModifier * this.mob.getAttributeValue(Attributes.FLYING_SPEED));

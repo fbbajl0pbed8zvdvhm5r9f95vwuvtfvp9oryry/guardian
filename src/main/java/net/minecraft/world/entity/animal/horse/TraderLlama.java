@@ -32,7 +32,7 @@ public class TraderLlama extends Llama {
 
     @Nullable
     protected Llama makeNewLlama() {
-        return (Llama)EntityType.TRADER_LLAMA.create(this.level);
+        return (Llama)EntityType.TRADER_LLAMA.create(this.level());
     }
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {
@@ -67,7 +67,7 @@ public class TraderLlama extends Llama {
 
     public void aiStep() {
         super.aiStep();
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             this.maybeDespawn();
         }
 

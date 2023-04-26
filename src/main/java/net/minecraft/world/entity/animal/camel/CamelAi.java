@@ -106,7 +106,7 @@ public class CamelAi {
         }
 
         protected boolean checkExtraStartConditions(ServerLevel serverLevel, Camel camel) {
-            return !camel.isInWater() && camel.getPoseTime() >= (long)this.minimalPoseTicks && !camel.isLeashed() && camel.isOnGround() && !camel.hasControllingPassenger();
+            return !camel.isInWater() && camel.getPoseTime() >= (long)this.minimalPoseTicks && !camel.isLeashed() && camel.onGround() && !camel.hasControllingPassenger();
         }
 
         protected void start(ServerLevel serverLevel, Camel camel, long l) {

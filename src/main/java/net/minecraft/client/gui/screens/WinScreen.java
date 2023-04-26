@@ -27,6 +27,7 @@ import net.minecraft.sounds.Musics;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -48,6 +49,7 @@ public class WinScreen extends Screen {
     private final IntSet speedupModifiers = new IntOpenHashSet();
     private float scrollSpeed;
     private final float unmodifiedScrollSpeed;
+    private int direction;
     private final LogoRenderer logoRenderer = new LogoRenderer(false);
 
     public WinScreen(boolean bl, Runnable runnable) {
@@ -60,11 +62,12 @@ public class WinScreen extends Screen {
             this.unmodifiedScrollSpeed = 0.5F;
         }
 
+        this.direction = 1;
         this.scrollSpeed = this.unmodifiedScrollSpeed;
     }
 
     private float calculateScrollSpeed() {
-        return this.speedupActive ? this.unmodifiedScrollSpeed * (5.0F + (float)this.speedupModifiers.size() * 15.0F) : this.unmodifiedScrollSpeed;
+        return this.speedupActive ? this.unmodifiedScrollSpeed * (5.0F + (float)this.speedupModifiers.size() * 15.0F) * (float)this.direction : this.unmodifiedScrollSpeed * (float)this.direction;
     }
 
     public void tick() {
@@ -78,7 +81,9 @@ public class WinScreen extends Screen {
     }
 
     public boolean keyPressed(int i, int j, int k) {
-        if (i != 341 && i != 345) {
+        if (i == 265) {
+            this.direction = -1;
+        } else if (i != 341 && i != 345) {
             if (i == 32) {
                 this.speedupActive = true;
             }
@@ -91,6 +96,10 @@ public class WinScreen extends Screen {
     }
 
     public boolean keyReleased(int i, int j, int k) {
+        if (i == 265) {
+            this.direction = 1;
+        }
+
         if (i == 32) {
             this.speedupActive = false;
         } else if (i == 341 || i == 345) {
@@ -190,25 +199,39 @@ public class WinScreen extends Screen {
             this.addCreditsLine(SECTION_HEADING, true);
             this.addEmptyLine();
             this.addEmptyLine();
-            JsonArray jsonArray2 = jsonObject.getAsJsonArray("titles");
+            JsonArray jsonArray2 = jsonObject.getAsJsonArray("disciplines");
             Iterator var8 = jsonArray2.iterator();
 
             while(var8.hasNext()) {
                 JsonElement jsonElement2 = (JsonElement)var8.next();
                 JsonObject jsonObject2 = jsonElement2.getAsJsonObject();
-                String string2 = jsonObject2.get("title").getAsString();
-                JsonArray jsonArray3 = jsonObject2.getAsJsonArray("names");
-                this.addCreditsLine(Component.literal(string2).withStyle(ChatFormatting.GRAY), false);
+                String string2 = jsonObject2.get("discipline").getAsString();
+                if (StringUtils.isNotEmpty(string2)) {
+                    this.addCreditsLine(Component.literal(string2).withStyle(ChatFormatting.YELLOW), true);
+                    this.addEmptyLine();
+                    this.addEmptyLine();
+                }
+
+                JsonArray jsonArray3 = jsonObject2.getAsJsonArray("titles");
                 Iterator var13 = jsonArray3.iterator();
 
                 while(var13.hasNext()) {
                     JsonElement jsonElement3 = (JsonElement)var13.next();
-                    String string3 = jsonElement3.getAsString();
-                    this.addCreditsLine(Component.literal("           ").append(string3).withStyle(ChatFormatting.WHITE), false);
-                }
+                    JsonObject jsonObject3 = jsonElement3.getAsJsonObject();
+                    String string3 = jsonObject3.get("title").getAsString();
+                    JsonArray jsonArray4 = jsonObject3.getAsJsonArray("names");
+                    this.addCreditsLine(Component.literal(string3).withStyle(ChatFormatting.GRAY), false);
+                    Iterator var18 = jsonArray4.iterator();
 
-                this.addEmptyLine();
-                this.addEmptyLine();
+                    while(var18.hasNext()) {
+                        JsonElement jsonElement4 = (JsonElement)var18.next();
+                        String string4 = jsonElement4.getAsString();
+                        this.addCreditsLine(Component.literal("           ").append(string4).withStyle(ChatFormatting.WHITE), false);
+                    }
+
+                    this.addEmptyLine();
+                    this.addEmptyLine();
+                }
             }
         }
 
@@ -254,7 +277,7 @@ public class WinScreen extends Screen {
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.scroll += f * this.scrollSpeed;
+        this.scroll = Math.max(0.0F, this.scroll + f * this.scrollSpeed);
         this.renderBg(guiGraphics);
         int k = this.width / 2 - 128;
         int l = this.height + 50;

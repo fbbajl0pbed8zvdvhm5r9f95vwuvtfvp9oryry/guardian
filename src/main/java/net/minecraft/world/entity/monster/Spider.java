@@ -77,7 +77,7 @@ public class Spider extends Monster {
 
     public void tick() {
         super.tick();
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             this.setClimbing(this.horizontalCollision);
         }
 
@@ -142,7 +142,7 @@ public class Spider extends Monster {
         SpawnGroupData spawnGroupData = super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
         RandomSource randomSource = serverLevelAccessor.getRandom();
         if (randomSource.nextInt(100) == 0) {
-            Skeleton skeleton = (Skeleton)EntityType.SKELETON.create(this.level);
+            Skeleton skeleton = (Skeleton)EntityType.SKELETON.create(this.level());
             if (skeleton != null) {
                 skeleton.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
                 skeleton.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)null, (CompoundTag)null);

@@ -2,17 +2,20 @@ package net.minecraft.server;
 
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
+import com.mojang.authlib.yggdrasil.ServicesKeySet;
+import com.mojang.authlib.yggdrasil.ServicesKeyType;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import java.io.File;
+import javax.annotation.Nullable;
 import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.util.SignatureValidator;
 
-public record Services(MinecraftSessionService sessionService, SignatureValidator serviceSignatureValidator, GameProfileRepository profileRepository, GameProfileCache profileCache) {
+public record Services(MinecraftSessionService sessionService, ServicesKeySet servicesKeySet, GameProfileRepository profileRepository, GameProfileCache profileCache) {
     private static final String USERID_CACHE_FILE = "usercache.json";
 
-    public Services(MinecraftSessionService minecraftSessionService, SignatureValidator signatureValidator, GameProfileRepository gameProfileRepository, GameProfileCache gameProfileCache) {
+    public Services(MinecraftSessionService minecraftSessionService, ServicesKeySet servicesKeySet, GameProfileRepository gameProfileRepository, GameProfileCache gameProfileCache) {
         this.sessionService = minecraftSessionService;
-        this.serviceSignatureValidator = signatureValidator;
+        this.servicesKeySet = servicesKeySet;
         this.profileRepository = gameProfileRepository;
         this.profileCache = gameProfileCache;
     }
@@ -21,16 +24,20 @@ public record Services(MinecraftSessionService sessionService, SignatureValidato
         MinecraftSessionService minecraftSessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
         GameProfileRepository gameProfileRepository = yggdrasilAuthenticationService.createProfileRepository();
         GameProfileCache gameProfileCache = new GameProfileCache(gameProfileRepository, new File(file, "usercache.json"));
-        SignatureValidator signatureValidator = SignatureValidator.from(yggdrasilAuthenticationService.getServicesKey());
-        return new Services(minecraftSessionService, signatureValidator, gameProfileRepository, gameProfileCache);
+        return new Services(minecraftSessionService, yggdrasilAuthenticationService.getServicesKeySet(), gameProfileRepository, gameProfileCache);
+    }
+
+    @Nullable
+    public SignatureValidator profileKeySignatureValidator() {
+        return SignatureValidator.from(this.servicesKeySet, ServicesKeyType.PROFILE_KEY);
     }
 
     public MinecraftSessionService sessionService() {
         return this.sessionService;
     }
 
-    public SignatureValidator serviceSignatureValidator() {
-        return this.serviceSignatureValidator;
+    public ServicesKeySet servicesKeySet() {
+        return this.servicesKeySet;
     }
 
     public GameProfileRepository profileRepository() {

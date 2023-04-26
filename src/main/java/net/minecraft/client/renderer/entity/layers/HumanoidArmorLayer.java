@@ -68,7 +68,7 @@ public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<
                     this.renderModel(poseStack, multiBufferSource, i, armorItem2, bl2, humanoidModel, bl, 1.0F, 1.0F, 1.0F, (String)null);
                 }
 
-                ArmorTrim.getTrim(livingEntity.level.registryAccess(), itemStack).ifPresent((armorTrim) -> {
+                ArmorTrim.getTrim(livingEntity.level().registryAccess(), itemStack).ifPresent((armorTrim) -> {
                     this.renderTrim(armorItem2.getMaterial(), poseStack, multiBufferSource, i, armorTrim, bl2, humanoidModel, bl, 1.0F, 1.0F, 1.0F);
                 });
             }

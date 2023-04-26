@@ -23,7 +23,7 @@ public class GoToWantedItem {
             return instance.group(instance.registered(MemoryModuleType.LOOK_TARGET), behaviorBuilder, instance.present(MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM), instance.registered(MemoryModuleType.ITEM_PICKUP_COOLDOWN_TICKS)).apply(instance, (Function4)((memoryAccessor, memoryAccessor2, memoryAccessor3, memoryAccessor4) -> {
                 return (serverLevel, livingEntity, l) -> {
                     ItemEntity itemEntity = (ItemEntity)instance.get(memoryAccessor3);
-                    if (instance.tryGet(memoryAccessor4).isEmpty() && predicate.test(livingEntity) && itemEntity.closerThan(livingEntity, (double)i) && livingEntity.level.getWorldBorder().isWithinBounds(itemEntity.blockPosition())) {
+                    if (instance.tryGet(memoryAccessor4).isEmpty() && predicate.test(livingEntity) && itemEntity.closerThan(livingEntity, (double)i) && livingEntity.level().getWorldBorder().isWithinBounds(itemEntity.blockPosition())) {
                         WalkTarget walkTarget = new WalkTarget(new EntityTracker(itemEntity, false), f, 0);
                         memoryAccessor.set(new EntityTracker(itemEntity, true));
                         memoryAccessor2.set(walkTarget);

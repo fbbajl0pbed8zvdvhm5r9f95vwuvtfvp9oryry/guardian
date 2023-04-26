@@ -21,7 +21,7 @@ public class TryLaySpawnOnWaterNearLand {
         return BehaviorBuilder.create((instance) -> {
             return instance.group(instance.absent(MemoryModuleType.ATTACK_TARGET), instance.present(MemoryModuleType.WALK_TARGET), instance.present(MemoryModuleType.IS_PREGNANT)).apply(instance, (Function3)((memoryAccessor, memoryAccessor2, memoryAccessor3) -> {
                 return (serverLevel, livingEntity, l) -> {
-                    if (!livingEntity.isInWater() && livingEntity.isOnGround()) {
+                    if (!livingEntity.isInWater() && livingEntity.onGround()) {
                         BlockPos blockPos = livingEntity.blockPosition().below();
                         Iterator var7 = Direction.Plane.HORIZONTAL.iterator();
 

@@ -235,23 +235,23 @@ public class Dolphin extends WaterAnimal {
                     this.hurt(this.damageSources().dryOut(), 1.0F);
                 }
 
-                if (this.onGround) {
+                if (this.onGround()) {
                     this.setDeltaMovement(this.getDeltaMovement().add((double)((this.random.nextFloat() * 2.0F - 1.0F) * 0.2F), 0.5, (double)((this.random.nextFloat() * 2.0F - 1.0F) * 0.2F)));
                     this.setYRot(this.random.nextFloat() * 360.0F);
-                    this.onGround = false;
+                    this.setOnGround(false);
                     this.hasImpulse = true;
                 }
             }
 
-            if (this.level.isClientSide && this.isInWater() && this.getDeltaMovement().lengthSqr() > 0.03) {
+            if (this.level().isClientSide && this.isInWater() && this.getDeltaMovement().lengthSqr() > 0.03) {
                 Vec3 vec3 = this.getViewVector(0.0F);
                 float f = Mth.cos(this.getYRot() * 0.017453292F) * 0.3F;
                 float g = Mth.sin(this.getYRot() * 0.017453292F) * 0.3F;
                 float h = 1.2F - this.random.nextFloat() * 0.7F;
 
                 for(int i = 0; i < 2; ++i) {
-                    this.level.addParticle(ParticleTypes.DOLPHIN, this.getX() - vec3.x * (double)h + (double)f, this.getY() - vec3.y, this.getZ() - vec3.z * (double)h + (double)g, 0.0, 0.0, 0.0);
-                    this.level.addParticle(ParticleTypes.DOLPHIN, this.getX() - vec3.x * (double)h - (double)f, this.getY() - vec3.y, this.getZ() - vec3.z * (double)h - (double)g, 0.0, 0.0, 0.0);
+                    this.level().addParticle(ParticleTypes.DOLPHIN, this.getX() - vec3.x * (double)h + (double)f, this.getY() - vec3.y, this.getZ() - vec3.z * (double)h + (double)g, 0.0, 0.0, 0.0);
+                    this.level().addParticle(ParticleTypes.DOLPHIN, this.getX() - vec3.x * (double)h - (double)f, this.getY() - vec3.y, this.getZ() - vec3.z * (double)h - (double)g, 0.0, 0.0, 0.0);
                 }
             }
 
@@ -272,7 +272,7 @@ public class Dolphin extends WaterAnimal {
             double d = this.random.nextGaussian() * 0.01;
             double e = this.random.nextGaussian() * 0.01;
             double f = this.random.nextGaussian() * 0.01;
-            this.level.addParticle(particleOptions, this.getRandomX(1.0), this.getRandomY() + 0.2, this.getRandomZ(1.0), d, e, f);
+            this.level().addParticle(particleOptions, this.getRandomX(1.0), this.getRandomY() + 0.2, this.getRandomZ(1.0), d, e, f);
         }
 
     }
@@ -280,7 +280,7 @@ public class Dolphin extends WaterAnimal {
     protected InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
         if (!itemStack.isEmpty() && itemStack.is(ItemTags.FISHES)) {
-            if (!this.level.isClientSide) {
+            if (!this.level().isClientSide) {
                 this.playSound(SoundEvents.DOLPHIN_EAT, 1.0F, 1.0F);
             }
 
@@ -289,7 +289,7 @@ public class Dolphin extends WaterAnimal {
                 itemStack.shrink(1);
             }
 
-            return InteractionResult.sidedSuccess(this.level.isClientSide);
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
         } else {
             return super.mobInteract(player, interactionHand);
         }
@@ -373,8 +373,8 @@ public class Dolphin extends WaterAnimal {
         }
 
         public void start() {
-            if (this.dolphin.level instanceof ServerLevel) {
-                ServerLevel serverLevel = (ServerLevel)this.dolphin.level;
+            if (this.dolphin.level() instanceof ServerLevel) {
+                ServerLevel serverLevel = (ServerLevel)this.dolphin.level();
                 this.stuck = false;
                 this.dolphin.getNavigation().stop();
                 BlockPos blockPos = this.dolphin.blockPosition();
@@ -397,7 +397,7 @@ public class Dolphin extends WaterAnimal {
         }
 
         public void tick() {
-            Level level = this.dolphin.level;
+            Level level = this.dolphin.level();
             if (this.dolphin.closeToNextPos() || this.dolphin.getNavigation().isDone()) {
                 Vec3 vec3 = Vec3.atCenterOf(this.dolphin.getTreasurePos());
                 Vec3 vec32 = DefaultRandomPos.getPosTowards(this.dolphin, 16, 1, vec3, 0.39269909262657166);
@@ -440,7 +440,7 @@ public class Dolphin extends WaterAnimal {
         }
 
         public boolean canUse() {
-            this.player = this.dolphin.level.getNearestPlayer(Dolphin.SWIM_WITH_PLAYER_TARGETING, this.dolphin);
+            this.player = this.dolphin.level().getNearestPlayer(Dolphin.SWIM_WITH_PLAYER_TARGETING, this.dolphin);
             if (this.player == null) {
                 return false;
             } else {
@@ -469,7 +469,7 @@ public class Dolphin extends WaterAnimal {
                 this.dolphin.getNavigation().moveTo((Entity)this.player, this.speedModifier);
             }
 
-            if (this.player.isSwimming() && this.player.level.random.nextInt(6) == 0) {
+            if (this.player.isSwimming() && this.player.level().random.nextInt(6) == 0) {
                 this.player.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 100), this.dolphin);
             }
 
@@ -486,13 +486,13 @@ public class Dolphin extends WaterAnimal {
             if (this.cooldown > Dolphin.this.tickCount) {
                 return false;
             } else {
-                List<ItemEntity> list = Dolphin.this.level.getEntitiesOfClass(ItemEntity.class, Dolphin.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Dolphin.ALLOWED_ITEMS);
+                List<ItemEntity> list = Dolphin.this.level().getEntitiesOfClass(ItemEntity.class, Dolphin.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Dolphin.ALLOWED_ITEMS);
                 return !list.isEmpty() || !Dolphin.this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty();
             }
         }
 
         public void start() {
-            List<ItemEntity> list = Dolphin.this.level.getEntitiesOfClass(ItemEntity.class, Dolphin.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Dolphin.ALLOWED_ITEMS);
+            List<ItemEntity> list = Dolphin.this.level().getEntitiesOfClass(ItemEntity.class, Dolphin.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Dolphin.ALLOWED_ITEMS);
             if (!list.isEmpty()) {
                 Dolphin.this.getNavigation().moveTo((Entity)list.get(0), 1.2000000476837158);
                 Dolphin.this.playSound(SoundEvents.DOLPHIN_PLAY, 1.0F, 1.0F);
@@ -512,7 +512,7 @@ public class Dolphin extends WaterAnimal {
         }
 
         public void tick() {
-            List<ItemEntity> list = Dolphin.this.level.getEntitiesOfClass(ItemEntity.class, Dolphin.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Dolphin.ALLOWED_ITEMS);
+            List<ItemEntity> list = Dolphin.this.level().getEntitiesOfClass(ItemEntity.class, Dolphin.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Dolphin.ALLOWED_ITEMS);
             ItemStack itemStack = Dolphin.this.getItemBySlot(EquipmentSlot.MAINHAND);
             if (!itemStack.isEmpty()) {
                 this.drop(itemStack);
@@ -526,14 +526,14 @@ public class Dolphin extends WaterAnimal {
         private void drop(ItemStack itemStack) {
             if (!itemStack.isEmpty()) {
                 double d = Dolphin.this.getEyeY() - 0.30000001192092896;
-                ItemEntity itemEntity = new ItemEntity(Dolphin.this.level, Dolphin.this.getX(), d, Dolphin.this.getZ(), itemStack);
+                ItemEntity itemEntity = new ItemEntity(Dolphin.this.level(), Dolphin.this.getX(), d, Dolphin.this.getZ(), itemStack);
                 itemEntity.setPickUpDelay(40);
                 itemEntity.setThrower(Dolphin.this.getUUID());
                 float f = 0.3F;
                 float g = Dolphin.this.random.nextFloat() * 6.2831855F;
                 float h = 0.02F * Dolphin.this.random.nextFloat();
                 itemEntity.setDeltaMovement((double)(0.3F * -Mth.sin(Dolphin.this.getYRot() * 0.017453292F) * Mth.cos(Dolphin.this.getXRot() * 0.017453292F) + Mth.cos(g) * h), (double)(0.3F * Mth.sin(Dolphin.this.getXRot() * 0.017453292F) * 1.5F), (double)(0.3F * Mth.cos(Dolphin.this.getYRot() * 0.017453292F) * Mth.cos(Dolphin.this.getXRot() * 0.017453292F) + Mth.sin(g) * h));
-                Dolphin.this.level.addFreshEntity(itemEntity);
+                Dolphin.this.level().addFreshEntity(itemEntity);
             }
         }
     }

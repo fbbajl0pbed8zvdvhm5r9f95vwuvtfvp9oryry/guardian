@@ -112,7 +112,7 @@ public class Frog extends Animal implements VariantHolder<FrogVariant> {
 
     public Optional<Entity> getTongueTarget() {
         IntStream var10000 = ((OptionalInt)this.entityData.get(DATA_TONGUE_TARGET_ID)).stream();
-        Level var10001 = this.level;
+        Level var10001 = this.level();
         Objects.requireNonNull(var10001);
         return var10000.mapToObj(var10001::getEntity).filter(Objects::nonNull).findFirst();
     }
@@ -156,17 +156,17 @@ public class Frog extends Animal implements VariantHolder<FrogVariant> {
     }
 
     protected void customServerAiStep() {
-        this.level.getProfiler().push("frogBrain");
-        this.getBrain().tick((ServerLevel)this.level, this);
-        this.level.getProfiler().pop();
-        this.level.getProfiler().push("frogActivityUpdate");
+        this.level().getProfiler().push("frogBrain");
+        this.getBrain().tick((ServerLevel)this.level(), this);
+        this.level().getProfiler().pop();
+        this.level().getProfiler().push("frogActivityUpdate");
         FrogAi.updateActivity(this);
-        this.level.getProfiler().pop();
+        this.level().getProfiler().pop();
         super.customServerAiStep();
     }
 
     public void tick() {
-        if (this.level.isClientSide()) {
+        if (this.level().isClientSide()) {
             this.swimIdleAnimationState.animateWhen(this.isInWaterOrBubble() && !this.walkAnimation.isMoving(), this.tickCount);
         }
 

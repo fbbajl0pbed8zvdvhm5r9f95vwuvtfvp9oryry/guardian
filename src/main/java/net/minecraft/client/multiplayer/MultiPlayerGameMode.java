@@ -162,7 +162,7 @@ public class MultiPlayerGameMode {
                         blockState2.attack(this.minecraft.level, blockPos, this.minecraft.player);
                     }
 
-                    if (bl && blockState2.getDestroyProgress(this.minecraft.player, this.minecraft.player.level, blockPos) >= 1.0F) {
+                    if (bl && blockState2.getDestroyProgress(this.minecraft.player, this.minecraft.player.level(), blockPos) >= 1.0F) {
                         this.destroyBlock(blockPos);
                     } else {
                         this.isDestroying = true;
@@ -216,7 +216,7 @@ public class MultiPlayerGameMode {
                     this.isDestroying = false;
                     return false;
                 } else {
-                    this.destroyProgress += blockState2.getDestroyProgress(this.minecraft.player, this.minecraft.player.level, blockPos);
+                    this.destroyProgress += blockState2.getDestroyProgress(this.minecraft.player, this.minecraft.player.level(), blockPos);
                     if (this.destroyTicks % 4.0F == 0.0F) {
                         SoundType soundType = blockState2.getSoundType();
                         this.minecraft.getSoundManager().play(new SimpleSoundInstance(soundType.getHitSound(), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 8.0F, soundType.getPitch() * 0.5F, SoundInstance.createUnseededRandom(), blockPos));
@@ -359,7 +359,7 @@ public class MultiPlayerGameMode {
             return InteractionResult.PASS;
         } else {
             this.ensureHasSentCarriedItem();
-            this.connection.send((Packet)(new ServerboundMovePlayerPacket.PosRot(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(), player.isOnGround())));
+            this.connection.send((Packet)(new ServerboundMovePlayerPacket.PosRot(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(), player.onGround())));
             MutableObject<InteractionResult> mutableObject = new MutableObject();
             this.startPrediction(this.minecraft.level, (i) -> {
                 ServerboundUseItemPacket serverboundUseItemPacket = new ServerboundUseItemPacket(interactionHand, i);

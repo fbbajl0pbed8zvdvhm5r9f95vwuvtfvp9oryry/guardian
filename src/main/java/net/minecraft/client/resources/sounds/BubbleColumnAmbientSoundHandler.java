@@ -20,7 +20,7 @@ public class BubbleColumnAmbientSoundHandler implements AmbientSoundHandler {
     }
 
     public void tick() {
-        Level level = this.player.level;
+        Level level = this.player.level();
         BlockState blockState = (BlockState)level.getBlockStatesIfLoaded(this.player.getBoundingBox().inflate(0.0, -0.4000000059604645, 0.0).deflate(1.0E-6)).filter((blockStatex) -> {
             return blockStatex.is(Blocks.BUBBLE_COLUMN);
         }).findFirst().orElse((Object)null);

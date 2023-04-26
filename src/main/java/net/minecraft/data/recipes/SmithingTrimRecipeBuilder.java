@@ -37,10 +37,6 @@ public class SmithingTrimRecipeBuilder {
         return this;
     }
 
-    public void save(Consumer<FinishedRecipe> consumer, String string) {
-        this.save(consumer, new ResourceLocation(string));
-    }
-
     public void save(Consumer<FinishedRecipe> consumer, ResourceLocation resourceLocation) {
         this.ensureValid(resourceLocation);
         this.advancement.parent(RecipeBuilder.ROOT_RECIPE_ADVANCEMENT).addCriterion("has_the_recipe", (CriterionTriggerInstance)RecipeUnlockedTrigger.unlocked(resourceLocation)).rewards(AdvancementRewards.Builder.recipe(resourceLocation)).requirements(RequirementsStrategy.OR);

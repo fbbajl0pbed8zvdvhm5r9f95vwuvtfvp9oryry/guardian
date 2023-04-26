@@ -2,13 +2,11 @@ package net.minecraft.world.level.chunk;
 
 import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
-import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -31,6 +29,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.lighting.LevelLightEngine;
+import net.minecraft.world.level.lighting.LightEngine;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -43,7 +42,6 @@ public class ProtoChunk extends ChunkAccess {
     private volatile LevelLightEngine lightEngine;
     private volatile ChunkStatus status;
     private final List<CompoundTag> entities;
-    private final List<BlockPos> lights;
     private final Map<GenerationStep.Carving, CarvingMask> carvingMasks;
     @Nullable
     private BelowZeroRetrogen belowZeroRetrogen;
@@ -58,7 +56,6 @@ public class ProtoChunk extends ChunkAccess {
         super(chunkPos, upgradeData, levelHeightAccessor, registry, 0L, levelChunkSections, blendingData);
         this.status = ChunkStatus.EMPTY;
         this.entities = Lists.newArrayList();
-        this.lights = Lists.newArrayList();
         this.carvingMasks = new Object2ObjectArrayMap();
         this.blockTicks = protoChunkTicks;
         this.fluidTicks = protoChunkTicks2;
@@ -96,30 +93,6 @@ public class ProtoChunk extends ChunkAccess {
         }
     }
 
-    public Stream<BlockPos> getLights() {
-        return this.lights.stream();
-    }
-
-    public ShortList[] getPackedLights() {
-        ShortList[] shortLists = new ShortList[this.getSectionsCount()];
-        Iterator var2 = this.lights.iterator();
-
-        while(var2.hasNext()) {
-            BlockPos blockPos = (BlockPos)var2.next();
-            ChunkAccess.getOrCreateOffsetList(shortLists, this.getSectionIndex(blockPos.getY())).add(packOffsetCoordinates(blockPos));
-        }
-
-        return shortLists;
-    }
-
-    public void addLight(short s, int i) {
-        this.addLight(unpackOffsetCoordinates(s, this.getSectionYFromSectionIndex(i), this.chunkPos));
-    }
-
-    public void addLight(BlockPos blockPos) {
-        this.lights.add(blockPos.immutable());
-    }
-
     @Nullable
     public BlockState setBlockState(BlockPos blockPos, BlockState blockState, boolean bl) {
         int i = blockPos.getX();
@@ -127,26 +100,34 @@ public class ProtoChunk extends ChunkAccess {
         int k = blockPos.getZ();
         if (j >= this.getMinBuildHeight() && j < this.getMaxBuildHeight()) {
             int l = this.getSectionIndex(j);
-            if (this.sections[l].hasOnlyAir() && blockState.is(Blocks.AIR)) {
+            LevelChunkSection levelChunkSection = this.getSection(l);
+            boolean bl2 = levelChunkSection.hasOnlyAir();
+            if (bl2 && blockState.is(Blocks.AIR)) {
                 return blockState;
             } else {
-                if (blockState.getLightEmission() > 0) {
-                    this.lights.add(new BlockPos((i & 15) + this.getPos().getMinBlockX(), j, (k & 15) + this.getPos().getMinBlockZ()));
-                }
+                int m = SectionPos.sectionRelative(i);
+                int n = SectionPos.sectionRelative(j);
+                int o = SectionPos.sectionRelative(k);
+                BlockState blockState2 = levelChunkSection.setBlockState(m, n, o, blockState);
+                if (this.status.isOrAfter(ChunkStatus.INITIALIZE_LIGHT)) {
+                    boolean bl3 = levelChunkSection.hasOnlyAir();
+                    if (bl3 != bl2) {
+                        this.lightEngine.updateSectionStatus(blockPos, bl3);
+                    }
 
-                LevelChunkSection levelChunkSection = this.getSection(l);
-                BlockState blockState2 = levelChunkSection.setBlockState(i & 15, j & 15, k & 15, blockState);
-                if (this.status.isOrAfter(ChunkStatus.INITIALIZE_LIGHT) && blockState != blockState2 && (blockState.getLightBlock(this, blockPos) != blockState2.getLightBlock(this, blockPos) || blockState.getLightEmission() != blockState2.getLightEmission() || blockState.useShapeForLightOcclusion() || blockState2.useShapeForLightOcclusion())) {
-                    this.lightEngine.checkBlock(blockPos);
+                    if (LightEngine.hasDifferentLightProperties(this, blockPos, blockState2, blockState)) {
+                        this.skyLightSources.update(this, m, j, o);
+                        this.lightEngine.checkBlock(blockPos);
+                    }
                 }
 
                 EnumSet<Heightmap.Types> enumSet = this.getStatus().heightmapsAfter();
                 EnumSet<Heightmap.Types> enumSet2 = null;
-                Iterator var12 = enumSet.iterator();
+                Iterator var16 = enumSet.iterator();
 
                 Heightmap.Types types2;
-                while(var12.hasNext()) {
-                    types2 = (Heightmap.Types)var12.next();
+                while(var16.hasNext()) {
+                    types2 = (Heightmap.Types)var16.next();
                     Heightmap heightmap = (Heightmap)this.heightmaps.get(types2);
                     if (heightmap == null) {
                         if (enumSet2 == null) {
@@ -161,11 +142,11 @@ public class ProtoChunk extends ChunkAccess {
                     Heightmap.primeHeightmaps(this, enumSet2);
                 }
 
-                var12 = enumSet.iterator();
+                var16 = enumSet.iterator();
 
-                while(var12.hasNext()) {
-                    types2 = (Heightmap.Types)var12.next();
-                    ((Heightmap)this.heightmaps.get(types2)).update(i & 15, j, k & 15, blockState);
+                while(var16.hasNext()) {
+                    types2 = (Heightmap.Types)var16.next();
+                    ((Heightmap)this.heightmaps.get(types2)).update(m, j, o, blockState);
                 }
 
                 return blockState2;
@@ -231,10 +212,10 @@ public class ProtoChunk extends ChunkAccess {
     }
 
     public Holder<Biome> getNoiseBiome(int i, int j, int k) {
-        if (!this.getStatus().isOrAfter(ChunkStatus.BIOMES) && (this.belowZeroRetrogen == null || !this.belowZeroRetrogen.targetStatus().isOrAfter(ChunkStatus.BIOMES))) {
-            throw new IllegalStateException("Asking for biomes before we have biomes");
-        } else {
+        if (this.getHighestGeneratedStatus().isOrAfter(ChunkStatus.BIOMES)) {
             return super.getNoiseBiome(i, j, k);
+        } else {
+            throw new IllegalStateException("Asking for biomes before we have biomes");
         }
     }
 

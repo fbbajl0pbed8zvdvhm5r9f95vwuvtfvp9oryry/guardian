@@ -27,13 +27,13 @@ public class DyeItem extends Item implements SignApplicator {
     public InteractionResult interactLivingEntity(ItemStack itemStack, Player player, LivingEntity livingEntity, InteractionHand interactionHand) {
         if (livingEntity instanceof Sheep sheep) {
             if (sheep.isAlive() && !sheep.isSheared() && sheep.getColor() != this.dyeColor) {
-                sheep.level.playSound((Player)player, (Entity)sheep, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
-                if (!player.level.isClientSide) {
+                sheep.level().playSound((Player)player, (Entity)sheep, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+                if (!player.level().isClientSide) {
                     sheep.setColor(this.dyeColor);
                     itemStack.shrink(1);
                 }
 
-                return InteractionResult.sidedSuccess(player.level.isClientSide);
+                return InteractionResult.sidedSuccess(player.level().isClientSide);
             }
         }
 

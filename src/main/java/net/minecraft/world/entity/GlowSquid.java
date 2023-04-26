@@ -65,7 +65,7 @@ public class GlowSquid extends Squid {
             this.setDarkTicks(i - 1);
         }
 
-        this.level.addParticle(ParticleTypes.GLOW, this.getRandomX(0.6), this.getRandomY(), this.getRandomZ(0.6), 0.0, 0.0, 0.0);
+        this.level().addParticle(ParticleTypes.GLOW, this.getRandomX(0.6), this.getRandomY(), this.getRandomZ(0.6), 0.0, 0.0, 0.0);
     }
 
     public boolean hurt(DamageSource damageSource, float f) {

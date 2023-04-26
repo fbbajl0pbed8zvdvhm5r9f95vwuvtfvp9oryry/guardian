@@ -136,7 +136,7 @@ public class ExecuteCommand {
 
             while(var2.hasNext()) {
                 Entity entity = (Entity)var2.next();
-                list.add(((CommandSourceStack)commandContext.getSource()).withLevel((ServerLevel)entity.level).withPosition(entity.position()).withRotation(entity.getRotationVector()));
+                list.add(((CommandSourceStack)commandContext.getSource()).withLevel((ServerLevel)entity.level()).withPosition(entity.position()).withRotation(entity.getRotationVector()));
             }
 
             return list;

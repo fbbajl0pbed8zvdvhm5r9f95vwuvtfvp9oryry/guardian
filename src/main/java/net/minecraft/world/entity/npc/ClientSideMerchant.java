@@ -41,7 +41,7 @@ public class ClientSideMerchant implements Merchant {
     }
 
     public boolean isClientSide() {
-        return this.source.getLevel().isClientSide;
+        return this.source.level().isClientSide;
     }
 
     public int getVillagerXp() {

@@ -25,11 +25,11 @@ public class PathfindToRaidGoal<T extends Raider> extends Goal {
     }
 
     public boolean canUse() {
-        return this.mob.getTarget() == null && !this.mob.isVehicle() && this.mob.hasActiveRaid() && !this.mob.getCurrentRaid().isOver() && !((ServerLevel)this.mob.level).isVillage(this.mob.blockPosition());
+        return this.mob.getTarget() == null && !this.mob.isVehicle() && this.mob.hasActiveRaid() && !this.mob.getCurrentRaid().isOver() && !((ServerLevel)this.mob.level()).isVillage(this.mob.blockPosition());
     }
 
     public boolean canContinueToUse() {
-        return this.mob.hasActiveRaid() && !this.mob.getCurrentRaid().isOver() && this.mob.level instanceof ServerLevel && !((ServerLevel)this.mob.level).isVillage(this.mob.blockPosition());
+        return this.mob.hasActiveRaid() && !this.mob.getCurrentRaid().isOver() && this.mob.level() instanceof ServerLevel && !((ServerLevel)this.mob.level()).isVillage(this.mob.blockPosition());
     }
 
     public void tick() {
@@ -53,7 +53,7 @@ public class PathfindToRaidGoal<T extends Raider> extends Goal {
     private void recruitNearby(Raid raid) {
         if (raid.isActive()) {
             Set<Raider> set = Sets.newHashSet();
-            List<Raider> list = this.mob.level.getEntitiesOfClass(Raider.class, this.mob.getBoundingBox().inflate(16.0), (raiderx) -> {
+            List<Raider> list = this.mob.level().getEntitiesOfClass(Raider.class, this.mob.getBoundingBox().inflate(16.0), (raiderx) -> {
                 return !raiderx.hasActiveRaid() && Raids.canJoinRaid(raiderx, raid);
             });
             set.addAll(list);

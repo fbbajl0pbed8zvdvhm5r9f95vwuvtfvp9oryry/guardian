@@ -145,7 +145,7 @@ public class Ravager extends Raider {
                 this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(Mth.lerp(0.1, e, d));
             }
 
-            if (this.horizontalCollision && this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+            if (this.horizontalCollision && this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
                 boolean bl = false;
                 AABB aABB = this.getBoundingBox().inflate(0.2);
                 Iterator var8 = BlockPos.betweenClosed(Mth.floor(aABB.minX), Mth.floor(aABB.minY), Mth.floor(aABB.minZ), Mth.floor(aABB.maxX), Mth.floor(aABB.maxY), Mth.floor(aABB.maxZ)).iterator();
@@ -156,18 +156,18 @@ public class Ravager extends Raider {
                     Block block;
                     do {
                         if (!var8.hasNext()) {
-                            if (!bl && this.onGround) {
+                            if (!bl && this.onGround()) {
                                 this.jumpFromGround();
                             }
                             break label60;
                         }
 
                         blockPos = (BlockPos)var8.next();
-                        BlockState blockState = this.level.getBlockState(blockPos);
+                        BlockState blockState = this.level().getBlockState(blockPos);
                         block = blockState.getBlock();
                     } while(!(block instanceof LeavesBlock));
 
-                    bl = this.level.destroyBlock(blockPos, true, this) || bl;
+                    bl = this.level().destroyBlock(blockPos, true, this) || bl;
                 }
             }
 
@@ -199,7 +199,7 @@ public class Ravager extends Raider {
             double d = this.getX() - (double)this.getBbWidth() * Math.sin((double)(this.yBodyRot * 0.017453292F)) + (this.random.nextDouble() * 0.6 - 0.3);
             double e = this.getY() + (double)this.getBbHeight() - 0.3;
             double f = this.getZ() + (double)this.getBbWidth() * Math.cos((double)(this.yBodyRot * 0.017453292F)) + (this.random.nextDouble() * 0.6 - 0.3);
-            this.level.addParticle(ParticleTypes.ENTITY_EFFECT, d, e, f, 0.4980392156862745, 0.5137254901960784, 0.5725490196078431);
+            this.level().addParticle(ParticleTypes.ENTITY_EFFECT, d, e, f, 0.4980392156862745, 0.5137254901960784, 0.5725490196078431);
         }
 
     }
@@ -217,7 +217,7 @@ public class Ravager extends Raider {
             if (this.random.nextDouble() < 0.5) {
                 this.stunnedTick = 40;
                 this.playSound(SoundEvents.RAVAGER_STUNNED, 1.0F, 1.0F);
-                this.level.broadcastEntityEvent(this, (byte)39);
+                this.level().broadcastEntityEvent(this, (byte)39);
                 livingEntity.push(this);
             } else {
                 this.strongKnockback(livingEntity);
@@ -230,7 +230,7 @@ public class Ravager extends Raider {
 
     private void roar() {
         if (this.isAlive()) {
-            List<? extends LivingEntity> list = this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0), NO_RAVAGER_AND_ALIVE);
+            List<? extends LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0), NO_RAVAGER_AND_ALIVE);
 
             LivingEntity livingEntity;
             for(Iterator var2 = list.iterator(); var2.hasNext(); this.strongKnockback(livingEntity)) {
@@ -246,7 +246,7 @@ public class Ravager extends Raider {
                 double d = this.random.nextGaussian() * 0.2;
                 double e = this.random.nextGaussian() * 0.2;
                 double f = this.random.nextGaussian() * 0.2;
-                this.level.addParticle(ParticleTypes.POOF, vec3.x, vec3.y, vec3.z, d, e, f);
+                this.level().addParticle(ParticleTypes.POOF, vec3.x, vec3.y, vec3.z, d, e, f);
             }
 
             this.gameEvent(GameEvent.ENTITY_ROAR);
@@ -286,7 +286,7 @@ public class Ravager extends Raider {
 
     public boolean doHurtTarget(Entity entity) {
         this.attackTick = 10;
-        this.level.broadcastEntityEvent(this, (byte)4);
+        this.level().broadcastEntityEvent(this, (byte)4);
         this.playSound(SoundEvents.RAVAGER_ATTACK, 1.0F, 1.0F);
         return super.doHurtTarget(entity);
     }

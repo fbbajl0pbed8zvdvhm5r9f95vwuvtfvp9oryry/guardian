@@ -84,7 +84,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         this.imageHeight = 136;
         this.imageWidth = 195;
         this.displayOperatorCreativeTab = bl;
-        CreativeModeTabs.tryRebuildTabContents(featureFlagSet, this.hasPermissions(player), player.level.registryAccess());
+        CreativeModeTabs.tryRebuildTabContents(featureFlagSet, this.hasPermissions(player), player.level().registryAccess());
     }
 
     private boolean hasPermissions(Player player) {
@@ -135,7 +135,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         super.containerTick();
         if (this.minecraft != null) {
             if (this.minecraft.player != null) {
-                this.tryRefreshInvalidatedTabs(this.minecraft.player.connection.enabledFeatures(), this.hasPermissions(this.minecraft.player), this.minecraft.player.level.registryAccess());
+                this.tryRefreshInvalidatedTabs(this.minecraft.player.connection.enabledFeatures(), this.hasPermissions(this.minecraft.player), this.minecraft.player.level().registryAccess());
             }
 
             if (!this.minecraft.gameMode.hasInfiniteItems()) {
@@ -787,7 +787,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         if (bl) {
             for(k = 0; k < Inventory.getSelectionSize(); ++k) {
                 ItemStack itemStack = (ItemStack)hotbar.get(k);
-                ItemStack itemStack2 = itemStack.isItemEnabled(localPlayer.level.enabledFeatures()) ? itemStack.copy() : ItemStack.EMPTY;
+                ItemStack itemStack2 = itemStack.isItemEnabled(localPlayer.level().enabledFeatures()) ? itemStack.copy() : ItemStack.EMPTY;
                 localPlayer.getInventory().setItem(k, itemStack2);
                 minecraft.gameMode.handleCreativeModeItemAdd(itemStack2, 36 + k);
             }
@@ -972,7 +972,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         public boolean mayPickup(Player player) {
             ItemStack itemStack = this.getItem();
             if (super.mayPickup(player) && !itemStack.isEmpty()) {
-                return itemStack.isItemEnabled(player.level.enabledFeatures()) && itemStack.getTagElement("CustomCreativeLock") == null;
+                return itemStack.isItemEnabled(player.level().enabledFeatures()) && itemStack.getTagElement("CustomCreativeLock") == null;
             } else {
                 return itemStack.isEmpty();
             }

@@ -60,8 +60,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.level.material.Material;
-import net.minecraft.world.level.material.MaterialColor;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
@@ -78,7 +77,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public abstract class BlockBehaviour implements FeatureElement {
     protected static final Direction[] UPDATE_SHAPE_ORDER;
-    protected final Material material;
     protected final boolean hasCollision;
     protected final float explosionResistance;
     protected final boolean isRandomlyTicking;
@@ -93,7 +91,6 @@ public abstract class BlockBehaviour implements FeatureElement {
     protected ResourceLocation drops;
 
     public BlockBehaviour(Properties properties) {
-        this.material = properties.material;
         this.hasCollision = properties.hasCollision;
         this.drops = properties.drops;
         this.explosionResistance = properties.explosionResistance;
@@ -408,8 +405,8 @@ public abstract class BlockBehaviour implements FeatureElement {
 
     protected abstract Block asBlock();
 
-    public MaterialColor defaultMaterialColor() {
-        return (MaterialColor)this.properties.materialColor.apply(this.asBlock().defaultBlockState());
+    public MapColor defaultMapColor() {
+        return (MapColor)this.properties.mapColor.apply(this.asBlock().defaultBlockState());
     }
 
     public float defaultDestroyTime() {
@@ -421,9 +418,10 @@ public abstract class BlockBehaviour implements FeatureElement {
     }
 
     public static class Properties {
-        Material material;
-        Function<BlockState, MaterialColor> materialColor;
-        boolean hasCollision;
+        Function<BlockState, MapColor> mapColor = (blockState) -> {
+            return MapColor.NONE;
+        };
+        boolean hasCollision = true;
         SoundType soundType;
         ToIntFunction<BlockState> lightEmission;
         float explosionResistance;
@@ -458,14 +456,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         FeatureFlagSet requiredFeatures;
         Optional<OffsetFunction> offsetFunction;
 
-        private Properties(Material material, MaterialColor materialColor) {
-            this(material, (blockState) -> {
-                return materialColor;
-            });
-        }
-
-        private Properties(Material material, Function<BlockState, MaterialColor> function) {
-            this.hasCollision = true;
+        private Properties() {
             this.soundType = SoundType.STONE;
             this.lightEmission = (blockState) -> {
                 return 0;
@@ -481,7 +472,7 @@ public abstract class BlockBehaviour implements FeatureElement {
                 return blockState.isFaceSturdy(blockGetter, blockPos, Direction.UP) && blockState.getLightEmission() < 14;
             };
             this.isRedstoneConductor = (blockState, blockGetter, blockPos) -> {
-                return blockState.getMaterial().isSolidBlocking() && blockState.isCollisionShapeFullBlock(blockGetter, blockPos);
+                return blockState.isCollisionShapeFullBlock(blockGetter, blockPos);
             };
             this.isSuffocating = (blockState, blockGetter, blockPos) -> {
                 return blockState.blocksMotion() && blockState.isCollisionShapeFullBlock(blockGetter, blockPos);
@@ -495,35 +486,20 @@ public abstract class BlockBehaviour implements FeatureElement {
             };
             this.requiredFeatures = FeatureFlags.VANILLA_SET;
             this.offsetFunction = Optional.empty();
-            this.material = material;
-            this.materialColor = function;
         }
 
-        public static Properties of(Material material) {
-            return of(material, material.getColor());
-        }
-
-        public static Properties of(Material material, DyeColor dyeColor) {
-            return of(material, dyeColor.getMaterialColor());
-        }
-
-        public static Properties of(Material material, MaterialColor materialColor) {
-            return new Properties(material, materialColor);
-        }
-
-        public static Properties of(Material material, Function<BlockState, MaterialColor> function) {
-            return new Properties(material, function);
+        public static Properties of() {
+            return new Properties();
         }
 
         public static Properties copy(BlockBehaviour blockBehaviour) {
-            Properties properties = new Properties(blockBehaviour.material, blockBehaviour.properties.materialColor);
-            properties.material = blockBehaviour.properties.material;
+            Properties properties = new Properties();
             properties.destroyTime = blockBehaviour.properties.destroyTime;
             properties.explosionResistance = blockBehaviour.properties.explosionResistance;
             properties.hasCollision = blockBehaviour.properties.hasCollision;
             properties.isRandomlyTicking = blockBehaviour.properties.isRandomlyTicking;
             properties.lightEmission = blockBehaviour.properties.lightEmission;
-            properties.materialColor = blockBehaviour.properties.materialColor;
+            properties.mapColor = blockBehaviour.properties.mapColor;
             properties.soundType = blockBehaviour.properties.soundType;
             properties.friction = blockBehaviour.properties.friction;
             properties.speedFactor = blockBehaviour.properties.speedFactor;
@@ -543,6 +519,25 @@ public abstract class BlockBehaviour implements FeatureElement {
             properties.instrument = blockBehaviour.properties.instrument;
             properties.replaceable = blockBehaviour.properties.replaceable;
             return properties;
+        }
+
+        public Properties mapColor(DyeColor dyeColor) {
+            this.mapColor = (blockState) -> {
+                return dyeColor.getMapColor();
+            };
+            return this;
+        }
+
+        public Properties mapColor(MapColor mapColor) {
+            this.mapColor = (blockState) -> {
+                return mapColor;
+            };
+            return this;
+        }
+
+        public Properties mapColor(Function<BlockState, MapColor> function) {
+            this.mapColor = function;
+            return this;
         }
 
         public Properties noCollission() {
@@ -681,13 +676,6 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this;
         }
 
-        public Properties color(MaterialColor materialColor) {
-            this.materialColor = (blockState) -> {
-                return materialColor;
-            };
-            return this;
-        }
-
         public Properties destroyTime(float f) {
             this.destroyTime = f;
             return this;
@@ -773,8 +761,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         @Deprecated
         private boolean legacySolid;
         private final PushReaction pushReaction;
-        private final Material material;
-        private final MaterialColor materialColor;
+        private final MapColor mapColor;
         private final float destroySpeed;
         private final boolean requiresCorrectToolForDrops;
         private final boolean canOcclude;
@@ -802,8 +789,7 @@ public abstract class BlockBehaviour implements FeatureElement {
             this.ignitedByLava = properties.ignitedByLava;
             this.liquid = properties.liquid;
             this.pushReaction = properties.pushReaction;
-            this.material = properties.material;
-            this.materialColor = (MaterialColor)properties.materialColor.apply(this.asState());
+            this.mapColor = (MapColor)properties.mapColor.apply(this.asState());
             this.destroySpeed = properties.destroyTime;
             this.requiresCorrectToolForDrops = properties.requiresCorrectToolForDrops;
             this.canOcclude = properties.canOcclude;
@@ -856,12 +842,6 @@ public abstract class BlockBehaviour implements FeatureElement {
 
         public Holder<Block> getBlockHolder() {
             return ((Block)this.owner).builtInRegistryHolder();
-        }
-
-        /** @deprecated */
-        @Deprecated
-        public Material getMaterial() {
-            return this.material;
         }
 
         /** @deprecated */
@@ -923,8 +903,8 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.liquid;
         }
 
-        public MaterialColor getMapColor(BlockGetter blockGetter, BlockPos blockPos) {
-            return this.materialColor;
+        public MapColor getMapColor(BlockGetter blockGetter, BlockPos blockPos) {
+            return this.mapColor;
         }
 
         public BlockState rotate(Rotation rotation) {
