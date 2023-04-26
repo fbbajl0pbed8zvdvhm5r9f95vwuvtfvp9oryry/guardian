@@ -8,9 +8,8 @@ import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.SheetGlyphInfo;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import it.unimi.dsi.fastutil.ints.IntSets;
 import java.io.IOException;
@@ -20,6 +19,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.font.CodepointMap;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -30,11 +30,11 @@ import org.slf4j.Logger;
 public class BitmapProvider implements GlyphProvider {
     static final Logger LOGGER = LogUtils.getLogger();
     private final NativeImage image;
-    private final Int2ObjectMap<BitmapProvider.Glyph> glyphs;
+    private final CodepointMap<BitmapProvider.Glyph> glyphs;
 
-    BitmapProvider(NativeImage nativeImage, Int2ObjectMap<BitmapProvider.Glyph> int2ObjectMap) {
+    BitmapProvider(NativeImage nativeImage, CodepointMap<BitmapProvider.Glyph> codepointMap) {
         this.image = nativeImage;
-        this.glyphs = int2ObjectMap;
+        this.glyphs = codepointMap;
     }
 
     @Override
@@ -84,7 +84,7 @@ public class BitmapProvider implements GlyphProvider {
                     int l = list.get(0).length;
                     if (is.length != l) {
                         throw new JsonParseException(
-                            "Elements of chars have to be the same length (found: " + is.length + ", expected: " + l + "), pad with space or \\u0000"
+                            "Elements of chars have to be the same length (found: " + is.length + ", expected: " + l + "), pad with \\u0000"
                         );
                     }
                 }
@@ -99,9 +99,13 @@ public class BitmapProvider implements GlyphProvider {
             }
         }
 
-        @Nullable
         @Override
-        public GlyphProvider create(ResourceManager resourceManager) {
+        public Either<GlyphProviderBuilder.Loader, GlyphProviderBuilder.Reference> build() {
+            return Either.left(this::load);
+        }
+
+        private GlyphProvider load(ResourceManager resourceManager) throws IOException {
+            BitmapProvider var21;
             try (InputStream inputStream = resourceManager.open(this.texture)) {
                 NativeImage nativeImage = NativeImage.read(NativeImage.Format.RGBA, inputStream);
                 int i = nativeImage.getWidth();
@@ -109,7 +113,7 @@ public class BitmapProvider implements GlyphProvider {
                 int k = i / this.chars.get(0).length;
                 int l = j / this.chars.size();
                 float f = (float)this.height / l;
-                Int2ObjectMap<BitmapProvider.Glyph> int2ObjectMap = new Int2ObjectOpenHashMap<>();
+                CodepointMap<BitmapProvider.Glyph> codepointMap = new CodepointMap<>(BitmapProvider.Glyph[]::new, BitmapProvider.Glyph[][]::new);
 
                 for (int m = 0; m < this.chars.size(); m++) {
                     int n = 0;
@@ -118,7 +122,7 @@ public class BitmapProvider implements GlyphProvider {
                         int p = n++;
                         if (o != 0) {
                             int q = this.getActualGlyphWidth(nativeImage, k, l, p, m);
-                            BitmapProvider.Glyph glyph = int2ObjectMap.put(
+                            BitmapProvider.Glyph glyph = codepointMap.put(
                                 o, new BitmapProvider.Glyph(f, nativeImage, p * k, m * l, k, l, (int)(0.5 + q * f) + 1, this.ascent)
                             );
                             if (glyph != null) {
@@ -128,10 +132,10 @@ public class BitmapProvider implements GlyphProvider {
                     }
                 }
 
-                return new BitmapProvider(nativeImage, int2ObjectMap);
-            } catch (IOException iOException) {
-                throw new RuntimeException(iOException.getMessage());
+                var21 = new BitmapProvider(nativeImage, codepointMap);
             }
+
+            return var21;
         }
 
         private int getActualGlyphWidth(NativeImage nativeImage, int i, int j, int k, int l) {

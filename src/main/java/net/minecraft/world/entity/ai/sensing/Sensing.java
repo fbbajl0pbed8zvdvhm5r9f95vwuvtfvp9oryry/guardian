@@ -29,9 +29,9 @@ public class Sensing {
             return false;
         }
 
-        this.mob.level.getProfiler().push("hasLineOfSight");
+        this.mob.level().getProfiler().push("hasLineOfSight");
         boolean bl = this.mob.hasLineOfSight(entity);
-        this.mob.level.getProfiler().pop();
+        this.mob.level().getProfiler().pop();
         if (bl) {
             this.seen.add(i);
         } else {

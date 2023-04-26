@@ -19,7 +19,7 @@ public class OfferFlowerGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!this.golem.level.isDay()) {
+        if (!this.golem.level().isDay()) {
             return false;
         }
 
@@ -28,7 +28,7 @@ public class OfferFlowerGoal extends Goal {
         }
 
         this.villager = this.golem
-            .level
+            .level()
             .getNearestEntity(
                 Villager.class,
                 OFFER_TARGER_CONTEXT,

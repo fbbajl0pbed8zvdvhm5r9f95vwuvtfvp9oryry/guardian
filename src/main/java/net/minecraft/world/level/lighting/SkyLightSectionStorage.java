@@ -2,8 +2,6 @@ package net.minecraft.world.level.lighting;
 
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -12,13 +10,6 @@ import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 
 public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSectionStorage.SkyDataLayerStorageMap> {
-    private static final Direction[] HORIZONTALS = new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
-    private final LongSet sectionsWithSources = new LongOpenHashSet();
-    private final LongSet sectionsToAddSourcesTo = new LongOpenHashSet();
-    private final LongSet sectionsToRemoveSourcesFrom = new LongOpenHashSet();
-    private final LongSet columnsWithSkySources = new LongOpenHashSet();
-    private volatile boolean hasSourceInconsistencies;
-
     protected SkyLightSectionStorage(LightChunkGetter lightChunkGetter) {
         super(
             LightLayer.SKY,
@@ -69,40 +60,12 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
         int j = this.updatingSectionData.topSections.get(m);
         if (j < i + 1) {
             this.updatingSectionData.topSections.put(m, i + 1);
-            if (this.columnsWithSkySources.contains(m)) {
-                this.queueAddSource(l);
-                if (j > this.updatingSectionData.currentLowestY) {
-                    long n = SectionPos.asLong(SectionPos.x(l), j - 1, SectionPos.z(l));
-                    this.queueRemoveSource(n);
-                }
-
-                this.recheckInconsistencyFlag();
-            }
         }
-    }
-
-    private void queueRemoveSource(long l) {
-        this.sectionsToRemoveSourcesFrom.add(l);
-        this.sectionsToAddSourcesTo.remove(l);
-    }
-
-    private void queueAddSource(long l) {
-        this.sectionsToAddSourcesTo.add(l);
-        this.sectionsToRemoveSourcesFrom.remove(l);
-    }
-
-    private void recheckInconsistencyFlag() {
-        this.hasSourceInconsistencies = !this.sectionsToAddSourcesTo.isEmpty() || !this.sectionsToRemoveSourcesFrom.isEmpty();
     }
 
     @Override
     protected void onNodeRemoved(long l) {
         long m = SectionPos.getZeroNode(l);
-        boolean bl = this.columnsWithSkySources.contains(m);
-        if (bl) {
-            this.queueRemoveSource(l);
-        }
-
         int i = SectionPos.y(l);
         if (this.updatingSectionData.topSections.get(m) == i + 1) {
             long n;
@@ -112,37 +75,10 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
 
             if (this.storingLightForSection(n)) {
                 this.updatingSectionData.topSections.put(m, i + 1);
-                if (bl) {
-                    this.queueAddSource(n);
-                }
             } else {
                 this.updatingSectionData.topSections.remove(m);
             }
         }
-
-        if (bl) {
-            this.recheckInconsistencyFlag();
-        }
-    }
-
-    @Override
-    protected void enableLightSources(long l, boolean bl) {
-        this.runAllUpdates();
-        if (bl && this.columnsWithSkySources.add(l)) {
-            int i = this.updatingSectionData.topSections.get(l);
-            if (i != this.updatingSectionData.currentLowestY) {
-                long m = SectionPos.asLong(SectionPos.x(l), i - 1, SectionPos.z(l));
-                this.queueAddSource(m);
-                this.recheckInconsistencyFlag();
-            }
-        } else if (!bl) {
-            this.columnsWithSkySources.remove(l);
-        }
-    }
-
-    @Override
-    protected boolean hasInconsistencies() {
-        return super.hasInconsistencies() || this.hasSourceInconsistencies;
     }
 
     @Override
@@ -182,116 +118,6 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
         return new DataLayer(cs);
     }
 
-    @Override
-    protected void markNewInconsistencies(LayerLightEngine<SkyLightSectionStorage.SkyDataLayerStorageMap, ?> layerLightEngine, boolean bl, boolean bl2) {
-        super.markNewInconsistencies(layerLightEngine, bl, bl2);
-        if (bl) {
-            if (!this.sectionsToAddSourcesTo.isEmpty()) {
-                for (long l : this.sectionsToAddSourcesTo) {
-                    int i = this.getLevel(l);
-                    if (i != 2 && !this.sectionsToRemoveSourcesFrom.contains(l) && this.sectionsWithSources.add(l)) {
-                        if (i == 1) {
-                            this.clearQueuedSectionBlocks(layerLightEngine, l);
-                            if (!this.getDataLayer(l, true).isDefinitelyFilledWith(15)) {
-                                this.updatingSectionData.setLayer(l, new DataLayer(15));
-                                this.updatingSectionData.clearCache();
-                                this.changedSections.add(l);
-                                this.markSectionAndNeighborsAsAffected(l);
-                            }
-
-                            int j = SectionPos.sectionToBlockCoord(SectionPos.x(l));
-                            int k = SectionPos.sectionToBlockCoord(SectionPos.y(l));
-                            int m = SectionPos.sectionToBlockCoord(SectionPos.z(l));
-
-                            for (Direction direction : HORIZONTALS) {
-                                long n = SectionPos.offset(l, direction);
-                                if ((
-                                        this.sectionsToRemoveSourcesFrom.contains(n)
-                                            || !this.sectionsWithSources.contains(n) && !this.sectionsToAddSourcesTo.contains(n)
-                                    )
-                                    && this.storingLightForSection(n)) {
-                                    for (int o = 0; o < 16; o++) {
-                                        for (int p = 0; p < 16; p++) {
-                                            long q;
-                                            long r;
-                                            switch (direction) {
-                                                case NORTH:
-                                                    q = BlockPos.asLong(j + o, k + p, m);
-                                                    r = BlockPos.asLong(j + o, k + p, m - 1);
-                                                    break;
-                                                case SOUTH:
-                                                    q = BlockPos.asLong(j + o, k + p, m + 16 - 1);
-                                                    r = BlockPos.asLong(j + o, k + p, m + 16);
-                                                    break;
-                                                case WEST:
-                                                    q = BlockPos.asLong(j, k + o, m + p);
-                                                    r = BlockPos.asLong(j - 1, k + o, m + p);
-                                                    break;
-                                                default:
-                                                    q = BlockPos.asLong(j + 16 - 1, k + o, m + p);
-                                                    r = BlockPos.asLong(j + 16, k + o, m + p);
-                                            }
-
-                                            layerLightEngine.checkEdge(q, r, layerLightEngine.computeLevelFromNeighbor(q, r, 0), true);
-                                        }
-                                    }
-                                }
-                            }
-
-                            for (int y = 0; y < 16; y++) {
-                                for (int z = 0; z < 16; z++) {
-                                    long ab = BlockPos.asLong(
-                                        SectionPos.sectionToBlockCoord(SectionPos.x(l), y),
-                                        SectionPos.sectionToBlockCoord(SectionPos.y(l)),
-                                        SectionPos.sectionToBlockCoord(SectionPos.z(l), z)
-                                    );
-                                    long bb = BlockPos.asLong(
-                                        SectionPos.sectionToBlockCoord(SectionPos.x(l), y),
-                                        SectionPos.sectionToBlockCoord(SectionPos.y(l)) - 1,
-                                        SectionPos.sectionToBlockCoord(SectionPos.z(l), z)
-                                    );
-                                    layerLightEngine.checkEdge(ab, bb, layerLightEngine.computeLevelFromNeighbor(ab, bb, 0), true);
-                                }
-                            }
-                        } else {
-                            for (int cb = 0; cb < 16; cb++) {
-                                for (int db = 0; db < 16; db++) {
-                                    long eb = BlockPos.asLong(
-                                        SectionPos.sectionToBlockCoord(SectionPos.x(l), cb),
-                                        SectionPos.sectionToBlockCoord(SectionPos.y(l), 15),
-                                        SectionPos.sectionToBlockCoord(SectionPos.z(l), db)
-                                    );
-                                    layerLightEngine.checkEdge(Long.MAX_VALUE, eb, 0, true);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            this.sectionsToAddSourcesTo.clear();
-            if (!this.sectionsToRemoveSourcesFrom.isEmpty()) {
-                for (long fb : this.sectionsToRemoveSourcesFrom) {
-                    if (this.sectionsWithSources.remove(fb) && this.storingLightForSection(fb)) {
-                        for (int gb = 0; gb < 16; gb++) {
-                            for (int hb = 0; hb < 16; hb++) {
-                                long ib = BlockPos.asLong(
-                                    SectionPos.sectionToBlockCoord(SectionPos.x(fb), gb),
-                                    SectionPos.sectionToBlockCoord(SectionPos.y(fb), 15),
-                                    SectionPos.sectionToBlockCoord(SectionPos.z(fb), hb)
-                                );
-                                layerLightEngine.checkEdge(Long.MAX_VALUE, ib, 15, false);
-                            }
-                        }
-                    }
-                }
-            }
-
-            this.sectionsToRemoveSourcesFrom.clear();
-            this.hasSourceInconsistencies = false;
-        }
-    }
-
     protected boolean hasLightDataAtOrBelow(int i) {
         return i >= this.updatingSectionData.currentLowestY;
     }
@@ -302,9 +128,12 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
         return i == this.updatingSectionData.currentLowestY || SectionPos.y(l) >= i;
     }
 
-    protected boolean lightOnInSection(long l) {
-        long m = SectionPos.getZeroNode(l);
-        return this.columnsWithSkySources.contains(m);
+    protected int getTopSectionY(long l) {
+        return this.updatingSectionData.topSections.get(l);
+    }
+
+    protected int getBottomSectionY() {
+        return this.updatingSectionData.currentLowestY;
     }
 
     protected static final class SkyDataLayerStorageMap extends DataLayerStorageMap<SkyLightSectionStorage.SkyDataLayerStorageMap> {

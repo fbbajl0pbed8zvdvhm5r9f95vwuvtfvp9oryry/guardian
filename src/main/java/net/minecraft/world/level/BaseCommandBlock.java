@@ -185,7 +185,7 @@ public abstract class BaseCommandBlock implements CommandSource {
             player.openMinecartCommandBlock(this);
         }
 
-        return InteractionResult.sidedSuccess(player.level.isClientSide);
+        return InteractionResult.sidedSuccess(player.level().isClientSide);
     }
 
     public abstract Vec3 getPosition();

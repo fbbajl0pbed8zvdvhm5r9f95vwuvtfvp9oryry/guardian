@@ -268,7 +268,6 @@ public class ChunkHeightAndBiomeFix extends DataFix {
         }
 
         dynamic = updateHeightmaps(dynamic);
-        dynamic = addPaddingEntries(dynamic, "Lights");
         dynamic = addPaddingEntries(dynamic, "LiquidsToBeTicked");
         dynamic = addPaddingEntries(dynamic, "PostProcessing");
         dynamic = addPaddingEntries(dynamic, "ToBeTicked");

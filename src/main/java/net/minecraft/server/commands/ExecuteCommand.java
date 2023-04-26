@@ -142,7 +142,7 @@ public class ExecuteCommand {
                                         for (Entity entity : EntityArgument.getOptionalEntities(commandContext, "targets")) {
                                             list.add(
                                                 commandContext.getSource()
-                                                    .withLevel((ServerLevel)entity.level)
+                                                    .withLevel((ServerLevel)entity.level())
                                                     .withPosition(entity.position())
                                                     .withRotation(entity.getRotationVector())
                                             );

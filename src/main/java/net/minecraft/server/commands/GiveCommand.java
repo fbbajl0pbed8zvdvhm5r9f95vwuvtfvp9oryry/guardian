@@ -75,7 +75,7 @@ public class GiveCommand {
                         itemEntity2.makeFakeItem();
                     }
 
-                    serverPlayer.level
+                    serverPlayer.level()
                         .playSound(
                             null,
                             serverPlayer.getX(),
