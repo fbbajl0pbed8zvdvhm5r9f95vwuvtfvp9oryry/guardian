@@ -66,8 +66,8 @@ public class LoadingOverlay extends Overlay {
 
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        int k = this.minecraft.getWindow().getGuiScaledWidth();
-        int l = this.minecraft.getWindow().getGuiScaledHeight();
+        int k = guiGraphics.guiWidth();
+        int l = guiGraphics.guiHeight();
         long m = Util.getMillis();
         if (this.fadeIn && this.fadeInStart == -1L) {
             this.fadeInStart = m;
@@ -102,9 +102,9 @@ public class LoadingOverlay extends Overlay {
             o = 1.0F;
         }
 
-        int w = (int)(this.minecraft.getWindow().getGuiScaledWidth() * 0.5);
-        int x = (int)(this.minecraft.getWindow().getGuiScaledHeight() * 0.5);
-        double d = Math.min(this.minecraft.getWindow().getGuiScaledWidth() * 0.75, this.minecraft.getWindow().getGuiScaledHeight()) * 0.25;
+        int w = (int)(guiGraphics.guiWidth() * 0.5);
+        int x = (int)(guiGraphics.guiHeight() * 0.5);
+        double d = Math.min(guiGraphics.guiWidth() * 0.75, guiGraphics.guiHeight()) * 0.25;
         int y = (int)(d * 0.5);
         double e = d * 4.0;
         int z = (int)(e * 0.5);
@@ -116,7 +116,7 @@ public class LoadingOverlay extends Overlay {
         guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
-        int ab = (int)(this.minecraft.getWindow().getGuiScaledHeight() * 0.8325);
+        int ab = (int)(guiGraphics.guiHeight() * 0.8325);
         float bb = this.reload.getActualProgress();
         this.currentProgress = Mth.clamp(this.currentProgress * 0.95F + bb * 0.050000012F, 0.0F, 1.0F);
         if (g < 1.0F) {
@@ -137,7 +137,7 @@ public class LoadingOverlay extends Overlay {
 
             this.fadeOutStart = Util.getMillis();
             if (this.minecraft.screen != null) {
-                this.minecraft.screen.init(this.minecraft, this.minecraft.getWindow().getGuiScaledWidth(), this.minecraft.getWindow().getGuiScaledHeight());
+                this.minecraft.screen.init(this.minecraft, guiGraphics.guiWidth(), guiGraphics.guiHeight());
             }
         }
     }
