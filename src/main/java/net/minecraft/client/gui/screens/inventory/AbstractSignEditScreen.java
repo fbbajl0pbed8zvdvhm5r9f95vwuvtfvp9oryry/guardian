@@ -1,8 +1,6 @@
 package net.minecraft.client.gui.screens.inventory;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -12,6 +10,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
@@ -194,10 +193,7 @@ public abstract class AbstractSignEditScreen extends Screen {
                     int x = this.font.width(string2.substring(0, v)) - this.font.width(string2) / 2;
                     int y = Math.min(w, x);
                     int z = Math.max(w, x);
-                    RenderSystem.enableColorLogicOp();
-                    RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
-                    guiGraphics.fill(y, m, z, m + this.sign.getTextLineHeight(), -16776961);
-                    RenderSystem.disableColorLogicOp();
+                    guiGraphics.fill(RenderType.guiTextHighlight(), y, m, z, m + this.sign.getTextLineHeight(), -16776961);
                 }
             }
         }

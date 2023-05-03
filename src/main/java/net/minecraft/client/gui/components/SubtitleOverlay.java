@@ -75,12 +75,7 @@ public class SubtitleOverlay implements SoundEventListener {
                 int p = Mth.floor(Mth.clampedLerp(255.0F, 75.0F, (float)(Util.getMillis() - subtitle2.getTime()) / (float)(3000.0 * d)));
                 int q = p << 16 | p << 8 | p;
                 guiGraphics.pose().pushPose();
-                guiGraphics.pose()
-                    .translate(
-                        this.minecraft.getWindow().getGuiScaledWidth() - l * 1.0F - 2.0F,
-                        this.minecraft.getWindow().getGuiScaledHeight() - 35 - i * (m + 1) * 1.0F,
-                        0.0F
-                    );
+                guiGraphics.pose().translate(guiGraphics.guiWidth() - l * 1.0F - 2.0F, guiGraphics.guiHeight() - 35 - i * (m + 1) * 1.0F, 0.0F);
                 guiGraphics.pose().scale(1.0F, 1.0F, 1.0F);
                 guiGraphics.fill(-l - 1, -n - 1, l + 1, n + 1, this.minecraft.options.getBackgroundColor(0.8F));
                 int r = q + -16777216;

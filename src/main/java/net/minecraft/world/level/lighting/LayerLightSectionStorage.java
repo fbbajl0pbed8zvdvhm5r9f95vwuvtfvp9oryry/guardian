@@ -156,7 +156,6 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
                 if (this.storingLightForSection(n)) {
                     DataLayer dataLayer3 = entry.getValue();
                     if (this.updatingSectionData.getLayer(n) != dataLayer3) {
-                        lightEngine.clearQueuedSectionBlocks(n);
                         this.updatingSectionData.setLayer(n, dataLayer3);
                         this.changedSections.add(n);
                     }

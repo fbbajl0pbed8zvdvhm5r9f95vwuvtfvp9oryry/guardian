@@ -57,18 +57,20 @@ public class RealmsConnect {
                             return;
                         }
 
-                        RealmsConnect.this.connection
-                            .setListener(
-                                new ClientHandshakePacketListenerImpl(
-                                    RealmsConnect.this.connection,
-                                    minecraft,
-                                    realmsServer.toServerData(string),
-                                    RealmsConnect.this.onlineScreen,
-                                    false,
-                                    null,
-                                    component -> {}
-                                )
-                            );
+                        ClientHandshakePacketListenerImpl clientHandshakePacketListenerImpl = new ClientHandshakePacketListenerImpl(
+                            RealmsConnect.this.connection,
+                            minecraft,
+                            realmsServer.toServerData(string),
+                            RealmsConnect.this.onlineScreen,
+                            false,
+                            null,
+                            component -> {}
+                        );
+                        if (realmsServer.worldType == RealmsServer.WorldType.MINIGAME) {
+                            clientHandshakePacketListenerImpl.setMinigameName(realmsServer.minigameName);
+                        }
+
+                        RealmsConnect.this.connection.setListener(clientHandshakePacketListenerImpl);
                         if (RealmsConnect.this.aborted) {
                             return;
                         }
