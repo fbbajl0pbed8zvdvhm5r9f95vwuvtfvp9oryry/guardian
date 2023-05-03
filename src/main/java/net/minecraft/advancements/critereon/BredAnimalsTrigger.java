@@ -15,11 +15,11 @@ public class BredAnimalsTrigger extends SimpleCriterionTrigger<TriggerInstance> 
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
-        EntityPredicate.Composite composite2 = EntityPredicate.Composite.fromJson(jsonObject, "parent", deserializationContext);
-        EntityPredicate.Composite composite3 = EntityPredicate.Composite.fromJson(jsonObject, "partner", deserializationContext);
-        EntityPredicate.Composite composite4 = EntityPredicate.Composite.fromJson(jsonObject, "child", deserializationContext);
-        return new TriggerInstance(composite, composite2, composite3, composite4);
+    public TriggerInstance createInstance(JsonObject jsonObject, ContextAwarePredicate contextAwarePredicate, DeserializationContext deserializationContext) {
+        ContextAwarePredicate contextAwarePredicate2 = EntityPredicate.fromJson(jsonObject, "parent", deserializationContext);
+        ContextAwarePredicate contextAwarePredicate3 = EntityPredicate.fromJson(jsonObject, "partner", deserializationContext);
+        ContextAwarePredicate contextAwarePredicate4 = EntityPredicate.fromJson(jsonObject, "child", deserializationContext);
+        return new TriggerInstance(contextAwarePredicate, contextAwarePredicate2, contextAwarePredicate3, contextAwarePredicate4);
     }
 
     public void trigger(ServerPlayer serverPlayer, Animal animal, Animal animal2, @Nullable AgeableMob ageableMob) {
@@ -32,31 +32,31 @@ public class BredAnimalsTrigger extends SimpleCriterionTrigger<TriggerInstance> 
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final EntityPredicate.Composite parent;
-        private final EntityPredicate.Composite partner;
-        private final EntityPredicate.Composite child;
+        private final ContextAwarePredicate parent;
+        private final ContextAwarePredicate partner;
+        private final ContextAwarePredicate child;
 
-        public TriggerInstance(EntityPredicate.Composite composite, EntityPredicate.Composite composite2, EntityPredicate.Composite composite3, EntityPredicate.Composite composite4) {
-            super(BredAnimalsTrigger.ID, composite);
-            this.parent = composite2;
-            this.partner = composite3;
-            this.child = composite4;
+        public TriggerInstance(ContextAwarePredicate contextAwarePredicate, ContextAwarePredicate contextAwarePredicate2, ContextAwarePredicate contextAwarePredicate3, ContextAwarePredicate contextAwarePredicate4) {
+            super(BredAnimalsTrigger.ID, contextAwarePredicate);
+            this.parent = contextAwarePredicate2;
+            this.partner = contextAwarePredicate3;
+            this.child = contextAwarePredicate4;
         }
 
         public static TriggerInstance bredAnimals() {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, EntityPredicate.Composite.ANY, EntityPredicate.Composite.ANY, EntityPredicate.Composite.ANY);
+            return new TriggerInstance(ContextAwarePredicate.ANY, ContextAwarePredicate.ANY, ContextAwarePredicate.ANY, ContextAwarePredicate.ANY);
         }
 
         public static TriggerInstance bredAnimals(EntityPredicate.Builder builder) {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, EntityPredicate.Composite.ANY, EntityPredicate.Composite.ANY, EntityPredicate.Composite.wrap(builder.build()));
+            return new TriggerInstance(ContextAwarePredicate.ANY, ContextAwarePredicate.ANY, ContextAwarePredicate.ANY, EntityPredicate.wrap(builder.build()));
         }
 
         public static TriggerInstance bredAnimals(EntityPredicate entityPredicate, EntityPredicate entityPredicate2, EntityPredicate entityPredicate3) {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, EntityPredicate.Composite.wrap(entityPredicate), EntityPredicate.Composite.wrap(entityPredicate2), EntityPredicate.Composite.wrap(entityPredicate3));
+            return new TriggerInstance(ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicate), EntityPredicate.wrap(entityPredicate2), EntityPredicate.wrap(entityPredicate3));
         }
 
         public boolean matches(LootContext lootContext, LootContext lootContext2, @Nullable LootContext lootContext3) {
-            if (this.child == EntityPredicate.Composite.ANY || lootContext3 != null && this.child.matches(lootContext3)) {
+            if (this.child == ContextAwarePredicate.ANY || lootContext3 != null && this.child.matches(lootContext3)) {
                 return this.parent.matches(lootContext) && this.partner.matches(lootContext2) || this.parent.matches(lootContext2) && this.partner.matches(lootContext);
             } else {
                 return false;

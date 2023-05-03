@@ -38,14 +38,16 @@ public class Advancement {
     private final String[][] requirements;
     private final Set<Advancement> children = Sets.newLinkedHashSet();
     private final Component chatComponent;
+    private final boolean sendsTelemetryEvent;
 
-    public Advancement(ResourceLocation resourceLocation, @Nullable Advancement advancement, @Nullable DisplayInfo displayInfo, AdvancementRewards advancementRewards, Map<String, Criterion> map, String[][] strings) {
+    public Advancement(ResourceLocation resourceLocation, @Nullable Advancement advancement, @Nullable DisplayInfo displayInfo, AdvancementRewards advancementRewards, Map<String, Criterion> map, String[][] strings, boolean bl) {
         this.id = resourceLocation;
         this.display = displayInfo;
         this.criteria = ImmutableMap.copyOf(map);
         this.parent = advancement;
         this.rewards = advancementRewards;
         this.requirements = strings;
+        this.sendsTelemetryEvent = bl;
         if (advancement != null) {
             advancement.addChild(this);
         }
@@ -65,7 +67,7 @@ public class Advancement {
     }
 
     public Builder deconstruct() {
-        return new Builder(this.parent == null ? null : this.parent.getId(), this.display, this.rewards, this.criteria, this.requirements);
+        return new Builder(this.parent == null ? null : this.parent.getId(), this.display, this.rewards, this.criteria, this.requirements, this.sendsTelemetryEvent);
     }
 
     @Nullable
@@ -95,13 +97,17 @@ public class Advancement {
         return this.display;
     }
 
+    public boolean sendsTelemetryEvent() {
+        return this.sendsTelemetryEvent;
+    }
+
     public AdvancementRewards getRewards() {
         return this.rewards;
     }
 
     public String toString() {
         ResourceLocation var10000 = this.getId();
-        return "SimpleAdvancement{id=" + var10000 + ", parent=" + (this.parent == null ? "null" : this.parent.getId()) + ", display=" + this.display + ", rewards=" + this.rewards + ", criteria=" + this.criteria + ", requirements=" + Arrays.deepToString(this.requirements) + "}";
+        return "SimpleAdvancement{id=" + var10000 + ", parent=" + (this.parent == null ? "null" : this.parent.getId()) + ", display=" + this.display + ", rewards=" + this.rewards + ", criteria=" + this.criteria + ", requirements=" + Arrays.deepToString(this.requirements) + ", sendsTelemetryEvent=" + this.sendsTelemetryEvent + "}";
     }
 
     public Iterable<Advancement> getChildren() {
@@ -159,8 +165,9 @@ public class Advancement {
         @Nullable
         private String[][] requirements;
         private RequirementsStrategy requirementsStrategy;
+        private final boolean sendsTelemetryEvent;
 
-        Builder(@Nullable ResourceLocation resourceLocation, @Nullable DisplayInfo displayInfo, AdvancementRewards advancementRewards, Map<String, Criterion> map, String[][] strings) {
+        Builder(@Nullable ResourceLocation resourceLocation, @Nullable DisplayInfo displayInfo, AdvancementRewards advancementRewards, Map<String, Criterion> map, String[][] strings, boolean bl) {
             this.rewards = AdvancementRewards.EMPTY;
             this.criteria = Maps.newLinkedHashMap();
             this.requirementsStrategy = RequirementsStrategy.AND;
@@ -169,16 +176,22 @@ public class Advancement {
             this.rewards = advancementRewards;
             this.criteria = map;
             this.requirements = strings;
+            this.sendsTelemetryEvent = bl;
         }
 
-        private Builder() {
+        private Builder(boolean bl) {
             this.rewards = AdvancementRewards.EMPTY;
             this.criteria = Maps.newLinkedHashMap();
             this.requirementsStrategy = RequirementsStrategy.AND;
+            this.sendsTelemetryEvent = bl;
         }
 
         public static Builder advancement() {
-            return new Builder();
+            return new Builder(true);
+        }
+
+        public static Builder recipeAdvancement() {
+            return new Builder(false);
         }
 
         public Builder parent(Advancement advancement) {
@@ -258,7 +271,7 @@ public class Advancement {
                     this.requirements = this.requirementsStrategy.createRequirements(this.criteria.keySet());
                 }
 
-                return new Advancement(resourceLocation, this.parent, this.display, this.rewards, this.criteria, this.requirements);
+                return new Advancement(resourceLocation, this.parent, this.display, this.rewards, this.criteria, this.requirements, this.sendsTelemetryEvent);
             }
         }
 
@@ -313,6 +326,7 @@ public class Advancement {
             }
 
             jsonObject.add("requirements", jsonArray);
+            jsonObject.addProperty("sends_telemetry_event", this.sendsTelemetryEvent);
             return jsonObject;
         }
 
@@ -342,11 +356,12 @@ public class Advancement {
                 }
             }
 
+            friendlyByteBuf.writeBoolean(this.sendsTelemetryEvent);
         }
 
         public String toString() {
             ResourceLocation var10000 = this.parentId;
-            return "Task Advancement{parentId=" + var10000 + ", display=" + this.display + ", rewards=" + this.rewards + ", criteria=" + this.criteria + ", requirements=" + Arrays.deepToString(this.requirements) + "}";
+            return "Task Advancement{parentId=" + var10000 + ", display=" + this.display + ", rewards=" + this.rewards + ", criteria=" + this.criteria + ", requirements=" + Arrays.deepToString(this.requirements) + ", sends_telemetry_event=" + this.sendsTelemetryEvent + "}";
         }
 
         public static Builder fromJson(JsonObject jsonObject, DeserializationContext deserializationContext) {
@@ -408,16 +423,17 @@ public class Advancement {
                 boolean bl;
                 do {
                     if (!var19.hasNext()) {
-                        return new Builder(resourceLocation, displayInfo, advancementRewards, map, strings);
+                        boolean bl2 = GsonHelper.getAsBoolean(jsonObject, "sends_telemetry_event", false);
+                        return new Builder(resourceLocation, displayInfo, advancementRewards, map, strings, bl2);
                     }
 
                     string3 = (String)var19.next();
                     bl = false;
-                    String[][] var22 = strings;
-                    int var24 = strings.length;
+                    String[][] var23 = strings;
+                    int var25 = strings.length;
 
-                    for(var13 = 0; var13 < var24; ++var13) {
-                        String[] strings3 = var22[var13];
+                    for(var13 = 0; var13 < var25; ++var13) {
+                        String[] strings3 = var23[var13];
                         if (ArrayUtils.contains(strings3, string3)) {
                             bl = true;
                             break;
@@ -443,7 +459,8 @@ public class Advancement {
                 }
             }
 
-            return new Builder(resourceLocation, displayInfo, AdvancementRewards.EMPTY, map, strings);
+            boolean bl = friendlyByteBuf.readBoolean();
+            return new Builder(resourceLocation, displayInfo, AdvancementRewards.EMPTY, map, strings, bl);
         }
 
         public Map<String, Criterion> getCriteria() {

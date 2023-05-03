@@ -18,11 +18,11 @@ public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<TriggerInsta
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
+    public TriggerInstance createInstance(JsonObject jsonObject, ContextAwarePredicate contextAwarePredicate, DeserializationContext deserializationContext) {
         Block block = deserializeBlock(jsonObject);
         ItemPredicate itemPredicate = ItemPredicate.fromJson(jsonObject.get("item"));
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(jsonObject.get("num_bees_inside"));
-        return new TriggerInstance(composite, block, itemPredicate, ints);
+        return new TriggerInstance(contextAwarePredicate, block, itemPredicate, ints);
     }
 
     @Nullable
@@ -49,15 +49,15 @@ public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<TriggerInsta
         private final ItemPredicate item;
         private final MinMaxBounds.Ints numBees;
 
-        public TriggerInstance(EntityPredicate.Composite composite, @Nullable Block block, ItemPredicate itemPredicate, MinMaxBounds.Ints ints) {
-            super(BeeNestDestroyedTrigger.ID, composite);
+        public TriggerInstance(ContextAwarePredicate contextAwarePredicate, @Nullable Block block, ItemPredicate itemPredicate, MinMaxBounds.Ints ints) {
+            super(BeeNestDestroyedTrigger.ID, contextAwarePredicate);
             this.block = block;
             this.item = itemPredicate;
             this.numBees = ints;
         }
 
         public static TriggerInstance destroyedBeeNest(Block block, ItemPredicate.Builder builder, MinMaxBounds.Ints ints) {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, block, builder.build(), ints);
+            return new TriggerInstance(ContextAwarePredicate.ANY, block, builder.build(), ints);
         }
 
         public boolean matches(BlockState blockState, ItemStack itemStack, int i) {

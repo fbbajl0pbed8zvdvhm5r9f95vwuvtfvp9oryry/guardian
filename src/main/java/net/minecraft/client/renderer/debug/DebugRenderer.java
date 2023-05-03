@@ -30,6 +30,7 @@ public class DebugRenderer {
     public final SimpleDebugRenderer chunkBorderRenderer;
     public final SimpleDebugRenderer heightMapRenderer;
     public final SimpleDebugRenderer collisionBoxRenderer;
+    public final SimpleDebugRenderer supportBlockRenderer;
     public final SimpleDebugRenderer neighborsUpdateRenderer;
     public final StructureRenderer structureRenderer;
     public final SimpleDebugRenderer lightDebugRenderer;
@@ -51,6 +52,7 @@ public class DebugRenderer {
         this.chunkBorderRenderer = new ChunkBorderRenderer(minecraft);
         this.heightMapRenderer = new HeightMapRenderer(minecraft);
         this.collisionBoxRenderer = new CollisionBoxRenderer(minecraft);
+        this.supportBlockRenderer = new SupportBlockRenderer(minecraft);
         this.neighborsUpdateRenderer = new NeighborsUpdateRenderer(minecraft);
         this.structureRenderer = new StructureRenderer(minecraft);
         this.lightDebugRenderer = new LightDebugRenderer(minecraft);
@@ -73,6 +75,7 @@ public class DebugRenderer {
         this.chunkBorderRenderer.clear();
         this.heightMapRenderer.clear();
         this.collisionBoxRenderer.clear();
+        this.supportBlockRenderer.clear();
         this.neighborsUpdateRenderer.clear();
         this.structureRenderer.clear();
         this.lightDebugRenderer.clear();

@@ -31,7 +31,7 @@ public enum Direction implements StringRepresentable {
     EAST(5, 4, 3, "east", Direction.AxisDirection.POSITIVE, Direction.Axis.X, new Vec3i(1, 0, 0));
 
     public static final StringRepresentable.EnumCodec<Direction> CODEC = StringRepresentable.fromEnum(Direction::values);
-    public static final Codec<Direction> VERTICAL_CODEC = ExtraCodecs.validate(CODEC, Direction::verifyVertical);
+    public static final Codec<Direction> VERTICAL_CODEC = ExtraCodecs.validate((Codec)CODEC, Direction::verifyVertical);
     private final int data3d;
     private final int oppositeIndex;
     private final int data2d;

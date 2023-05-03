@@ -18,10 +18,10 @@ public class LightningStrikeTrigger extends SimpleCriterionTrigger<TriggerInstan
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
-        EntityPredicate.Composite composite2 = EntityPredicate.Composite.fromJson(jsonObject, "lightning", deserializationContext);
-        EntityPredicate.Composite composite3 = EntityPredicate.Composite.fromJson(jsonObject, "bystander", deserializationContext);
-        return new TriggerInstance(composite, composite2, composite3);
+    public TriggerInstance createInstance(JsonObject jsonObject, ContextAwarePredicate contextAwarePredicate, DeserializationContext deserializationContext) {
+        ContextAwarePredicate contextAwarePredicate2 = EntityPredicate.fromJson(jsonObject, "lightning", deserializationContext);
+        ContextAwarePredicate contextAwarePredicate3 = EntityPredicate.fromJson(jsonObject, "bystander", deserializationContext);
+        return new TriggerInstance(contextAwarePredicate, contextAwarePredicate2, contextAwarePredicate3);
     }
 
     public void trigger(ServerPlayer serverPlayer, LightningBolt lightningBolt, List<Entity> list) {
@@ -35,26 +35,26 @@ public class LightningStrikeTrigger extends SimpleCriterionTrigger<TriggerInstan
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final EntityPredicate.Composite lightning;
-        private final EntityPredicate.Composite bystander;
+        private final ContextAwarePredicate lightning;
+        private final ContextAwarePredicate bystander;
 
-        public TriggerInstance(EntityPredicate.Composite composite, EntityPredicate.Composite composite2, EntityPredicate.Composite composite3) {
-            super(LightningStrikeTrigger.ID, composite);
-            this.lightning = composite2;
-            this.bystander = composite3;
+        public TriggerInstance(ContextAwarePredicate contextAwarePredicate, ContextAwarePredicate contextAwarePredicate2, ContextAwarePredicate contextAwarePredicate3) {
+            super(LightningStrikeTrigger.ID, contextAwarePredicate);
+            this.lightning = contextAwarePredicate2;
+            this.bystander = contextAwarePredicate3;
         }
 
         public static TriggerInstance lighthingStrike(EntityPredicate entityPredicate, EntityPredicate entityPredicate2) {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, EntityPredicate.Composite.wrap(entityPredicate), EntityPredicate.Composite.wrap(entityPredicate2));
+            return new TriggerInstance(ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicate), EntityPredicate.wrap(entityPredicate2));
         }
 
         public boolean matches(LootContext lootContext, List<LootContext> list) {
             if (!this.lightning.matches(lootContext)) {
                 return false;
             } else {
-                if (this.bystander != EntityPredicate.Composite.ANY) {
+                if (this.bystander != ContextAwarePredicate.ANY) {
                     Stream var10000 = list.stream();
-                    EntityPredicate.Composite var10001 = this.bystander;
+                    ContextAwarePredicate var10001 = this.bystander;
                     Objects.requireNonNull(var10001);
                     if (var10000.noneMatch(var10001::matches)) {
                         return false;

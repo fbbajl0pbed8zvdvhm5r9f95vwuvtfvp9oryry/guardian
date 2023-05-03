@@ -6,22 +6,25 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.core.Vec3i;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 
 public class RandomSpreadStructurePlacement extends StructurePlacement {
-    public static final Codec<RandomSpreadStructurePlacement> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+    public static final Codec<RandomSpreadStructurePlacement> CODEC = ExtraCodecs.validate(RecordCodecBuilder.mapCodec((instance) -> {
         return placementCodec(instance).and(instance.group(Codec.intRange(0, 4096).fieldOf("spacing").forGetter(RandomSpreadStructurePlacement::spacing), Codec.intRange(0, 4096).fieldOf("separation").forGetter(RandomSpreadStructurePlacement::separation), RandomSpreadType.CODEC.optionalFieldOf("spread_type", RandomSpreadType.LINEAR).forGetter(RandomSpreadStructurePlacement::spreadType))).apply(instance, (Function8)(RandomSpreadStructurePlacement::new));
-    }).flatXmap((randomSpreadStructurePlacement) -> {
-        return randomSpreadStructurePlacement.spacing <= randomSpreadStructurePlacement.separation ? DataResult.error(() -> {
-            return "Spacing has to be larger than separation";
-        }) : DataResult.success(randomSpreadStructurePlacement);
-    }, DataResult::success).codec();
+    }), RandomSpreadStructurePlacement::validate).codec();
     private final int spacing;
     private final int separation;
     private final RandomSpreadType spreadType;
+
+    private static DataResult<RandomSpreadStructurePlacement> validate(RandomSpreadStructurePlacement randomSpreadStructurePlacement) {
+        return randomSpreadStructurePlacement.spacing <= randomSpreadStructurePlacement.separation ? DataResult.error(() -> {
+            return "Spacing has to be larger than separation";
+        }) : DataResult.success(randomSpreadStructurePlacement);
+    }
 
     public RandomSpreadStructurePlacement(Vec3i vec3i, StructurePlacement.FrequencyReductionMethod frequencyReductionMethod, float f, int i, Optional<StructurePlacement.ExclusionZone> optional, int j, int k, RandomSpreadType randomSpreadType) {
         super(vec3i, frequencyReductionMethod, f, i, optional);

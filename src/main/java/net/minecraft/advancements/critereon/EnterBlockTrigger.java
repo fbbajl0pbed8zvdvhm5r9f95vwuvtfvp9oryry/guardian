@@ -17,7 +17,7 @@ public class EnterBlockTrigger extends SimpleCriterionTrigger<TriggerInstance> {
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
+    public TriggerInstance createInstance(JsonObject jsonObject, ContextAwarePredicate contextAwarePredicate, DeserializationContext deserializationContext) {
         Block block = deserializeBlock(jsonObject);
         StatePropertiesPredicate statePropertiesPredicate = StatePropertiesPredicate.fromJson(jsonObject.get("state"));
         if (block != null) {
@@ -26,7 +26,7 @@ public class EnterBlockTrigger extends SimpleCriterionTrigger<TriggerInstance> {
             });
         }
 
-        return new TriggerInstance(composite, block, statePropertiesPredicate);
+        return new TriggerInstance(contextAwarePredicate, block, statePropertiesPredicate);
     }
 
     @Nullable
@@ -52,14 +52,14 @@ public class EnterBlockTrigger extends SimpleCriterionTrigger<TriggerInstance> {
         private final Block block;
         private final StatePropertiesPredicate state;
 
-        public TriggerInstance(EntityPredicate.Composite composite, @Nullable Block block, StatePropertiesPredicate statePropertiesPredicate) {
-            super(EnterBlockTrigger.ID, composite);
+        public TriggerInstance(ContextAwarePredicate contextAwarePredicate, @Nullable Block block, StatePropertiesPredicate statePropertiesPredicate) {
+            super(EnterBlockTrigger.ID, contextAwarePredicate);
             this.block = block;
             this.state = statePropertiesPredicate;
         }
 
         public static TriggerInstance entersBlock(Block block) {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, block, StatePropertiesPredicate.ANY);
+            return new TriggerInstance(ContextAwarePredicate.ANY, block, StatePropertiesPredicate.ANY);
         }
 
         public JsonObject serializeToJson(SerializationContext serializationContext) {

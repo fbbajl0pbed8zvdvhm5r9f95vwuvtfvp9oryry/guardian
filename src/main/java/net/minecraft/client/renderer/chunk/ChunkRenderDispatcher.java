@@ -295,7 +295,7 @@ public class ChunkRenderDispatcher {
             this.buffers = (Map)RenderType.chunkBufferLayers().stream().collect(Collectors.toMap((renderType) -> {
                 return renderType;
             }, (renderType) -> {
-                return new VertexBuffer();
+                return new VertexBuffer(VertexBuffer.Usage.STATIC);
             }));
             this.dirty = true;
             this.origin = new BlockPos.MutableBlockPos(-1, -1, -1);

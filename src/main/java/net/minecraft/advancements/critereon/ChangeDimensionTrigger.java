@@ -16,10 +16,10 @@ public class ChangeDimensionTrigger extends SimpleCriterionTrigger<TriggerInstan
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
+    public TriggerInstance createInstance(JsonObject jsonObject, ContextAwarePredicate contextAwarePredicate, DeserializationContext deserializationContext) {
         ResourceKey<Level> resourceKey = jsonObject.has("from") ? ResourceKey.create(Registries.DIMENSION, new ResourceLocation(GsonHelper.getAsString(jsonObject, "from"))) : null;
         ResourceKey<Level> resourceKey2 = jsonObject.has("to") ? ResourceKey.create(Registries.DIMENSION, new ResourceLocation(GsonHelper.getAsString(jsonObject, "to"))) : null;
-        return new TriggerInstance(composite, resourceKey, resourceKey2);
+        return new TriggerInstance(contextAwarePredicate, resourceKey, resourceKey2);
     }
 
     public void trigger(ServerPlayer serverPlayer, ResourceKey<Level> resourceKey, ResourceKey<Level> resourceKey2) {
@@ -34,26 +34,26 @@ public class ChangeDimensionTrigger extends SimpleCriterionTrigger<TriggerInstan
         @Nullable
         private final ResourceKey<Level> to;
 
-        public TriggerInstance(EntityPredicate.Composite composite, @Nullable ResourceKey<Level> resourceKey, @Nullable ResourceKey<Level> resourceKey2) {
-            super(ChangeDimensionTrigger.ID, composite);
+        public TriggerInstance(ContextAwarePredicate contextAwarePredicate, @Nullable ResourceKey<Level> resourceKey, @Nullable ResourceKey<Level> resourceKey2) {
+            super(ChangeDimensionTrigger.ID, contextAwarePredicate);
             this.from = resourceKey;
             this.to = resourceKey2;
         }
 
         public static TriggerInstance changedDimension() {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, (ResourceKey)null, (ResourceKey)null);
+            return new TriggerInstance(ContextAwarePredicate.ANY, (ResourceKey)null, (ResourceKey)null);
         }
 
         public static TriggerInstance changedDimension(ResourceKey<Level> resourceKey, ResourceKey<Level> resourceKey2) {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, resourceKey, resourceKey2);
+            return new TriggerInstance(ContextAwarePredicate.ANY, resourceKey, resourceKey2);
         }
 
         public static TriggerInstance changedDimensionTo(ResourceKey<Level> resourceKey) {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, (ResourceKey)null, resourceKey);
+            return new TriggerInstance(ContextAwarePredicate.ANY, (ResourceKey)null, resourceKey);
         }
 
         public static TriggerInstance changedDimensionFrom(ResourceKey<Level> resourceKey) {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, resourceKey, (ResourceKey)null);
+            return new TriggerInstance(ContextAwarePredicate.ANY, resourceKey, (ResourceKey)null);
         }
 
         public boolean matches(ResourceKey<Level> resourceKey, ResourceKey<Level> resourceKey2) {

@@ -212,8 +212,12 @@ public class ExtraCodecs {
         return codec.flatXmap(function, function);
     }
 
+    public static <T> MapCodec<T> validate(MapCodec<T> mapCodec, Function<T, DataResult<T>> function) {
+        return mapCodec.flatXmap(function, function);
+    }
+
     private static Codec<Integer> intRangeWithMessage(int i, int j, Function<Integer, String> function) {
-        return validate(Codec.INT, (integer) -> {
+        return validate((Codec)Codec.INT, (integer) -> {
             return integer.compareTo(i) >= 0 && integer.compareTo(j) <= 0 ? DataResult.success(integer) : DataResult.error(() -> {
                 return (String)function.apply(integer);
             });
@@ -227,7 +231,7 @@ public class ExtraCodecs {
     }
 
     private static Codec<Float> floatRangeMinExclusiveWithMessage(float f, float g, Function<Float, String> function) {
-        return validate(Codec.FLOAT, (float_) -> {
+        return validate((Codec)Codec.FLOAT, (float_) -> {
             return float_.compareTo(f) > 0 && float_.compareTo(g) <= 0 ? DataResult.success(float_) : DataResult.error(() -> {
                 return (String)function.apply(float_);
             });
@@ -343,7 +347,7 @@ public class ExtraCodecs {
     }
 
     public static Codec<String> sizeLimitedString(int i, int j) {
-        return validate(Codec.STRING, (string) -> {
+        return validate((Codec)Codec.STRING, (string) -> {
             int k = string.length();
             if (k < i) {
                 return DataResult.error(() -> {
@@ -532,7 +536,7 @@ public class ExtraCodecs {
                 return gameProfile;
             }));
         });
-        NON_EMPTY_STRING = validate(Codec.STRING, (string) -> {
+        NON_EMPTY_STRING = validate((Codec)Codec.STRING, (string) -> {
             return string.isEmpty() ? DataResult.error(() -> {
                 return "Expected non-empty string";
             }) : DataResult.success(string);

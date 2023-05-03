@@ -18,9 +18,9 @@ public class ChanneledLightningTrigger extends SimpleCriterionTrigger<TriggerIns
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
-        EntityPredicate.Composite[] composites = EntityPredicate.Composite.fromJsonArray(jsonObject, "victims", deserializationContext);
-        return new TriggerInstance(composite, composites);
+    public TriggerInstance createInstance(JsonObject jsonObject, ContextAwarePredicate contextAwarePredicate, DeserializationContext deserializationContext) {
+        ContextAwarePredicate[] contextAwarePredicates = EntityPredicate.fromJsonArray(jsonObject, "victims", deserializationContext);
+        return new TriggerInstance(contextAwarePredicate, contextAwarePredicates);
     }
 
     public void trigger(ServerPlayer serverPlayer, Collection<? extends Entity> collection) {
@@ -33,31 +33,31 @@ public class ChanneledLightningTrigger extends SimpleCriterionTrigger<TriggerIns
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final EntityPredicate.Composite[] victims;
+        private final ContextAwarePredicate[] victims;
 
-        public TriggerInstance(EntityPredicate.Composite composite, EntityPredicate.Composite[] composites) {
-            super(ChanneledLightningTrigger.ID, composite);
-            this.victims = composites;
+        public TriggerInstance(ContextAwarePredicate contextAwarePredicate, ContextAwarePredicate[] contextAwarePredicates) {
+            super(ChanneledLightningTrigger.ID, contextAwarePredicate);
+            this.victims = contextAwarePredicates;
         }
 
         public static TriggerInstance channeledLightning(EntityPredicate... entityPredicates) {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, (EntityPredicate.Composite[])Stream.of(entityPredicates).map(EntityPredicate.Composite::wrap).toArray((i) -> {
-                return new EntityPredicate.Composite[i];
+            return new TriggerInstance(ContextAwarePredicate.ANY, (ContextAwarePredicate[])Stream.of(entityPredicates).map(EntityPredicate::wrap).toArray((i) -> {
+                return new ContextAwarePredicate[i];
             }));
         }
 
         public boolean matches(Collection<? extends LootContext> collection) {
-            EntityPredicate.Composite[] var2 = this.victims;
+            ContextAwarePredicate[] var2 = this.victims;
             int var3 = var2.length;
 
             for(int var4 = 0; var4 < var3; ++var4) {
-                EntityPredicate.Composite composite = var2[var4];
+                ContextAwarePredicate contextAwarePredicate = var2[var4];
                 boolean bl = false;
                 Iterator var7 = collection.iterator();
 
                 while(var7.hasNext()) {
                     LootContext lootContext = (LootContext)var7.next();
-                    if (composite.matches(lootContext)) {
+                    if (contextAwarePredicate.matches(lootContext)) {
                         bl = true;
                         break;
                     }
@@ -73,7 +73,7 @@ public class ChanneledLightningTrigger extends SimpleCriterionTrigger<TriggerIns
 
         public JsonObject serializeToJson(SerializationContext serializationContext) {
             JsonObject jsonObject = super.serializeToJson(serializationContext);
-            jsonObject.add("victims", EntityPredicate.Composite.toJson(this.victims, serializationContext));
+            jsonObject.add("victims", ContextAwarePredicate.toJson(this.victims, serializationContext));
             return jsonObject;
         }
     }

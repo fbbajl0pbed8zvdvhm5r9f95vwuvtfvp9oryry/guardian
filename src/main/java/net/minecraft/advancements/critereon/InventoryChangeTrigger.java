@@ -21,13 +21,13 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<TriggerInstan
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
+    public TriggerInstance createInstance(JsonObject jsonObject, ContextAwarePredicate contextAwarePredicate, DeserializationContext deserializationContext) {
         JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "slots", new JsonObject());
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(jsonObject2.get("occupied"));
         MinMaxBounds.Ints ints2 = MinMaxBounds.Ints.fromJson(jsonObject2.get("full"));
         MinMaxBounds.Ints ints3 = MinMaxBounds.Ints.fromJson(jsonObject2.get("empty"));
         ItemPredicate[] itemPredicates = ItemPredicate.fromJsonArray(jsonObject.get("items"));
-        return new TriggerInstance(composite, ints, ints2, ints3, itemPredicates);
+        return new TriggerInstance(contextAwarePredicate, ints, ints2, ints3, itemPredicates);
     }
 
     public void trigger(ServerPlayer serverPlayer, Inventory inventory, ItemStack itemStack) {
@@ -62,8 +62,8 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<TriggerInstan
         private final MinMaxBounds.Ints slotsEmpty;
         private final ItemPredicate[] predicates;
 
-        public TriggerInstance(EntityPredicate.Composite composite, MinMaxBounds.Ints ints, MinMaxBounds.Ints ints2, MinMaxBounds.Ints ints3, ItemPredicate[] itemPredicates) {
-            super(InventoryChangeTrigger.ID, composite);
+        public TriggerInstance(ContextAwarePredicate contextAwarePredicate, MinMaxBounds.Ints ints, MinMaxBounds.Ints ints2, MinMaxBounds.Ints ints3, ItemPredicate[] itemPredicates) {
+            super(InventoryChangeTrigger.ID, contextAwarePredicate);
             this.slotsOccupied = ints;
             this.slotsFull = ints2;
             this.slotsEmpty = ints3;
@@ -71,7 +71,7 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<TriggerInstan
         }
 
         public static TriggerInstance hasItems(ItemPredicate... itemPredicates) {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, itemPredicates);
+            return new TriggerInstance(ContextAwarePredicate.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, itemPredicates);
         }
 
         public static TriggerInstance hasItems(ItemLike... itemLikes) {

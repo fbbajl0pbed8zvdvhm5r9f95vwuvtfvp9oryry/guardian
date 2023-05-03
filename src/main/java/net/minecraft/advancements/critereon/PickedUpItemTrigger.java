@@ -20,10 +20,10 @@ public class PickedUpItemTrigger extends SimpleCriterionTrigger<TriggerInstance>
         return this.id;
     }
 
-    protected TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
+    protected TriggerInstance createInstance(JsonObject jsonObject, ContextAwarePredicate contextAwarePredicate, DeserializationContext deserializationContext) {
         ItemPredicate itemPredicate = ItemPredicate.fromJson(jsonObject.get("item"));
-        EntityPredicate.Composite composite2 = EntityPredicate.Composite.fromJson(jsonObject, "entity", deserializationContext);
-        return new TriggerInstance(this.id, composite, itemPredicate, composite2);
+        ContextAwarePredicate contextAwarePredicate2 = EntityPredicate.fromJson(jsonObject, "entity", deserializationContext);
+        return new TriggerInstance(this.id, contextAwarePredicate, itemPredicate, contextAwarePredicate2);
     }
 
     public void trigger(ServerPlayer serverPlayer, ItemStack itemStack, @Nullable Entity entity) {
@@ -35,20 +35,20 @@ public class PickedUpItemTrigger extends SimpleCriterionTrigger<TriggerInstance>
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ItemPredicate item;
-        private final EntityPredicate.Composite entity;
+        private final ContextAwarePredicate entity;
 
-        public TriggerInstance(ResourceLocation resourceLocation, EntityPredicate.Composite composite, ItemPredicate itemPredicate, EntityPredicate.Composite composite2) {
-            super(resourceLocation, composite);
+        public TriggerInstance(ResourceLocation resourceLocation, ContextAwarePredicate contextAwarePredicate, ItemPredicate itemPredicate, ContextAwarePredicate contextAwarePredicate2) {
+            super(resourceLocation, contextAwarePredicate);
             this.item = itemPredicate;
-            this.entity = composite2;
+            this.entity = contextAwarePredicate2;
         }
 
-        public static TriggerInstance thrownItemPickedUpByEntity(EntityPredicate.Composite composite, ItemPredicate itemPredicate, EntityPredicate.Composite composite2) {
-            return new TriggerInstance(CriteriaTriggers.THROWN_ITEM_PICKED_UP_BY_ENTITY.getId(), composite, itemPredicate, composite2);
+        public static TriggerInstance thrownItemPickedUpByEntity(ContextAwarePredicate contextAwarePredicate, ItemPredicate itemPredicate, ContextAwarePredicate contextAwarePredicate2) {
+            return new TriggerInstance(CriteriaTriggers.THROWN_ITEM_PICKED_UP_BY_ENTITY.getId(), contextAwarePredicate, itemPredicate, contextAwarePredicate2);
         }
 
-        public static TriggerInstance thrownItemPickedUpByPlayer(EntityPredicate.Composite composite, ItemPredicate itemPredicate, EntityPredicate.Composite composite2) {
-            return new TriggerInstance(CriteriaTriggers.THROWN_ITEM_PICKED_UP_BY_PLAYER.getId(), composite, itemPredicate, composite2);
+        public static TriggerInstance thrownItemPickedUpByPlayer(ContextAwarePredicate contextAwarePredicate, ItemPredicate itemPredicate, ContextAwarePredicate contextAwarePredicate2) {
+            return new TriggerInstance(CriteriaTriggers.THROWN_ITEM_PICKED_UP_BY_PLAYER.getId(), contextAwarePredicate, itemPredicate, contextAwarePredicate2);
         }
 
         public boolean matches(ServerPlayer serverPlayer, ItemStack itemStack, LootContext lootContext) {

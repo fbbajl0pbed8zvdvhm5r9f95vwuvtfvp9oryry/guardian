@@ -46,6 +46,7 @@ public class RealmsConnect {
             public void run() {
                 InetSocketAddress inetSocketAddress = null;
 
+                String stringx;
                 try {
                     inetSocketAddress = new InetSocketAddress(string, i);
                     if (RealmsConnect.this.aborted) {
@@ -57,8 +58,13 @@ public class RealmsConnect {
                         return;
                     }
 
-                    RealmsConnect.this.connection.setListener(new ClientHandshakePacketListenerImpl(RealmsConnect.this.connection, minecraft, realmsServer.toServerData(string), RealmsConnect.this.onlineScreen, false, (Duration)null, (component) -> {
-                    }));
+                    ClientHandshakePacketListenerImpl clientHandshakePacketListenerImpl = new ClientHandshakePacketListenerImpl(RealmsConnect.this.connection, minecraft, realmsServer.toServerData(string), RealmsConnect.this.onlineScreen, false, (Duration)null, (component) -> {
+                    });
+                    if (realmsServer.worldType == RealmsServer.WorldType.MINIGAME) {
+                        clientHandshakePacketListenerImpl.setMinigameName(realmsServer.minigameName);
+                    }
+
+                    RealmsConnect.this.connection.setListener(clientHandshakePacketListenerImpl);
                     if (RealmsConnect.this.aborted) {
                         return;
                     }
@@ -68,7 +74,7 @@ public class RealmsConnect {
                         return;
                     }
 
-                    String stringx = minecraft.getUser().getName();
+                    stringx = minecraft.getUser().getName();
                     UUID uUID = minecraft.getUser().getProfileId();
                     RealmsConnect.this.connection.send(new ServerboundHelloPacket(stringx, Optional.ofNullable(uUID)));
                     minecraft.updateReportEnvironment(ReportEnvironment.realm(realmsServer));
@@ -80,13 +86,13 @@ public class RealmsConnect {
                     }
 
                     RealmsConnect.LOGGER.error((String)"Couldn't connect to world", (Throwable)var5);
-                    String string2 = var5.toString();
+                    stringx = var5.toString();
                     if (inetSocketAddress != null) {
                         String string3 = "" + inetSocketAddress + ":" + i;
-                        string2 = string2.replaceAll(string3, "");
+                        stringx = stringx.replaceAll(string3, "");
                     }
 
-                    DisconnectedRealmsScreen disconnectedRealmsScreen = new DisconnectedRealmsScreen(RealmsConnect.this.onlineScreen, CommonComponents.CONNECT_FAILED, Component.translatable("disconnect.genericReason", string2));
+                    DisconnectedRealmsScreen disconnectedRealmsScreen = new DisconnectedRealmsScreen(RealmsConnect.this.onlineScreen, CommonComponents.CONNECT_FAILED, Component.translatable("disconnect.genericReason", stringx));
                     minecraft.execute(() -> {
                         minecraft.setScreen(disconnectedRealmsScreen);
                     });

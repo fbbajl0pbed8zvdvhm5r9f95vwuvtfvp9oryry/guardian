@@ -4,7 +4,6 @@ import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.common.collect.UnmodifiableIterator;
 import com.mojang.blaze3d.platform.GlUtil;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.DataFixUtils;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
@@ -33,6 +32,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.PostChain;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -111,17 +111,19 @@ public class DebugScreenOverlay {
         Entity entity = this.minecraft.getCameraEntity();
         this.block = entity.pick(20.0, 0.0F, false);
         this.liquid = entity.pick(20.0, 0.0F, true);
-        this.drawGameInformation(guiGraphics);
-        this.drawSystemInformation(guiGraphics);
-        if (this.minecraft.options.renderFpsChart) {
-            int i = this.minecraft.getWindow().getGuiScaledWidth();
-            this.drawChart(guiGraphics, this.minecraft.getFrameTimer(), 0, i / 2, true);
-            IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
-            if (integratedServer != null) {
-                this.drawChart(guiGraphics, integratedServer.getFrameTimer(), i - Math.min(i / 2, 240), i / 2, false);
+        guiGraphics.drawManaged(() -> {
+            this.drawGameInformation(guiGraphics);
+            this.drawSystemInformation(guiGraphics);
+            if (this.minecraft.options.renderFpsChart) {
+                int i = guiGraphics.guiWidth();
+                this.drawChart(guiGraphics, this.minecraft.getFrameTimer(), 0, i / 2, true);
+                IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
+                if (integratedServer != null) {
+                    this.drawChart(guiGraphics, integratedServer.getFrameTimer(), i - Math.min(i / 2, 240), i / 2, false);
+                }
             }
-        }
 
+        });
         this.minecraft.getProfiler().pop();
     }
 
@@ -132,35 +134,40 @@ public class DebugScreenOverlay {
         String var10001 = this.minecraft.options.renderDebugCharts ? "visible" : "hidden";
         list.add("Debug: Pie [shift]: " + var10001 + (bl ? " FPS + TPS" : " FPS") + " [alt]: " + (this.minecraft.options.renderFpsChart ? "visible" : "hidden"));
         list.add("For help: press F3 + Q");
-
-        for(int i = 0; i < list.size(); ++i) {
-            String string = (String)list.get(i);
-            if (!Strings.isNullOrEmpty(string)) {
-                Objects.requireNonNull(this.font);
-                int j = 9;
-                int k = this.font.width(string);
-                int l = true;
-                int m = 2 + j * i;
-                guiGraphics.fill(1, m - 1, 2 + k + 1, m + j - 1, -1873784752);
-                guiGraphics.drawString(this.font, (String)string, 2, m, 14737632, false);
-            }
-        }
-
+        this.renderLines(guiGraphics, list, true);
     }
 
     protected void drawSystemInformation(GuiGraphics guiGraphics) {
         List<String> list = this.getSystemInformation();
+        this.renderLines(guiGraphics, list, false);
+    }
 
-        for(int i = 0; i < list.size(); ++i) {
-            String string = (String)list.get(i);
-            if (!Strings.isNullOrEmpty(string)) {
-                Objects.requireNonNull(this.font);
-                int j = 9;
-                int k = this.font.width(string);
-                int l = this.minecraft.getWindow().getGuiScaledWidth() - 2 - k;
-                int m = 2 + j * i;
-                guiGraphics.fill(l - 1, m - 1, l + k + 1, m + j - 1, -1873784752);
-                guiGraphics.drawString(this.font, string, l, m, 14737632, false);
+    private void renderLines(GuiGraphics guiGraphics, List<String> list, boolean bl) {
+        Objects.requireNonNull(this.font);
+        int i = 9;
+
+        int n;
+        String string2;
+        int o;
+        int p;
+        int q;
+        for(n = 0; n < list.size(); ++n) {
+            string2 = (String)list.get(n);
+            if (!Strings.isNullOrEmpty(string2)) {
+                o = this.font.width(string2);
+                p = bl ? 2 : guiGraphics.guiWidth() - 2 - o;
+                q = 2 + i * n;
+                guiGraphics.fill(p - 1, q - 1, p + o + 1, q + i - 1, -1873784752);
+            }
+        }
+
+        for(n = 0; n < list.size(); ++n) {
+            string2 = (String)list.get(n);
+            if (!Strings.isNullOrEmpty(string2)) {
+                o = this.font.width(string2);
+                p = bl ? 2 : guiGraphics.guiWidth() - 2 - o;
+                q = 2 + i * n;
+                guiGraphics.drawString(this.font, string2, p, q, 14737632, false);
             }
         }
 
@@ -478,7 +485,6 @@ public class DebugScreenOverlay {
     }
 
     private void drawChart(GuiGraphics guiGraphics, FrameTimer frameTimer, int i, int j, boolean bl) {
-        RenderSystem.disableDepthTest();
         int k = frameTimer.getLogStart();
         int l = frameTimer.getLogEnd();
         long[] ls = frameTimer.getLog();
@@ -499,37 +505,37 @@ public class DebugScreenOverlay {
             q += (long)z;
         }
 
-        v = this.minecraft.getWindow().getGuiScaledHeight();
-        guiGraphics.fill(i, v - 60, i + p, v, -1873784752);
+        v = guiGraphics.guiHeight();
+        guiGraphics.fill(RenderType.guiOverlay(), i, v - 60, i + p, v, -1873784752);
 
         while(m != l) {
             z = frameTimer.scaleSampleTo(ls[m], bl ? 30 : 60, bl ? 60 : 20);
             int x = bl ? 100 : 60;
             int y = this.getSampleColor(Mth.clamp(z, 0, x), 0, x / 2, x);
-            guiGraphics.fill(n, v - z, n + 1, v, y);
+            guiGraphics.fill(RenderType.guiOverlay(), n, v - z, n + 1, v, y);
             ++n;
             m = frameTimer.wrapIndex(m + 1);
         }
 
         if (bl) {
-            guiGraphics.fill(i + 1, v - 30 + 1, i + 14, v - 30 + 10, -1873784752);
+            guiGraphics.fill(RenderType.guiOverlay(), i + 1, v - 30 + 1, i + 14, v - 30 + 10, -1873784752);
             guiGraphics.drawString(this.font, "60 FPS", i + 2, v - 30 + 2, 14737632, false);
-            guiGraphics.hLine(i, i + p - 1, v - 30, -1);
-            guiGraphics.fill(i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
+            guiGraphics.hLine(RenderType.guiOverlay(), i, i + p - 1, v - 30, -1);
+            guiGraphics.fill(RenderType.guiOverlay(), i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
             guiGraphics.drawString(this.font, "30 FPS", i + 2, v - 60 + 2, 14737632, false);
-            guiGraphics.hLine(i, i + p - 1, v - 60, -1);
+            guiGraphics.hLine(RenderType.guiOverlay(), i, i + p - 1, v - 60, -1);
         } else {
-            guiGraphics.fill(i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
+            guiGraphics.fill(RenderType.guiOverlay(), i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
             guiGraphics.drawString(this.font, "20 TPS", i + 2, v - 60 + 2, 14737632, false);
-            guiGraphics.hLine(i, i + p - 1, v - 60, -1);
+            guiGraphics.hLine(RenderType.guiOverlay(), i, i + p - 1, v - 60, -1);
         }
 
-        guiGraphics.hLine(i, i + p - 1, v - 1, -1);
-        guiGraphics.vLine(i, v - 60, v, -1);
-        guiGraphics.vLine(i + p - 1, v - 60, v, -1);
+        guiGraphics.hLine(RenderType.guiOverlay(), i, i + p - 1, v - 1, -1);
+        guiGraphics.vLine(RenderType.guiOverlay(), i, v - 60, v, -1);
+        guiGraphics.vLine(RenderType.guiOverlay(), i + p - 1, v - 60, v, -1);
         z = (Integer)this.minecraft.options.framerateLimit().get();
         if (bl && z > 0 && z <= 250) {
-            guiGraphics.hLine(i, i + p - 1, v - 1 - (int)(1800.0 / (double)z), -16711681);
+            guiGraphics.hLine(RenderType.guiOverlay(), i, i + p - 1, v - 1 - (int)(1800.0 / (double)z), -16711681);
         }
 
         String string = "" + r + " ms min";

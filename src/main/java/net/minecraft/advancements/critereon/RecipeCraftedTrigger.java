@@ -17,10 +17,10 @@ public class RecipeCraftedTrigger extends SimpleCriterionTrigger<TriggerInstance
         return ID;
     }
 
-    protected TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
+    protected TriggerInstance createInstance(JsonObject jsonObject, ContextAwarePredicate contextAwarePredicate, DeserializationContext deserializationContext) {
         ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "recipe_id"));
         ItemPredicate[] itemPredicates = ItemPredicate.fromJsonArray(jsonObject.get("ingredients"));
-        return new TriggerInstance(composite, resourceLocation, List.of(itemPredicates));
+        return new TriggerInstance(contextAwarePredicate, resourceLocation, List.of(itemPredicates));
     }
 
     public void trigger(ServerPlayer serverPlayer, ResourceLocation resourceLocation, List<ItemStack> list) {
@@ -33,18 +33,18 @@ public class RecipeCraftedTrigger extends SimpleCriterionTrigger<TriggerInstance
         private final ResourceLocation recipeId;
         private final List<ItemPredicate> predicates;
 
-        public TriggerInstance(EntityPredicate.Composite composite, ResourceLocation resourceLocation, List<ItemPredicate> list) {
-            super(RecipeCraftedTrigger.ID, composite);
+        public TriggerInstance(ContextAwarePredicate contextAwarePredicate, ResourceLocation resourceLocation, List<ItemPredicate> list) {
+            super(RecipeCraftedTrigger.ID, contextAwarePredicate);
             this.recipeId = resourceLocation;
             this.predicates = list;
         }
 
         public static TriggerInstance craftedItem(ResourceLocation resourceLocation, List<ItemPredicate> list) {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, resourceLocation, list);
+            return new TriggerInstance(ContextAwarePredicate.ANY, resourceLocation, list);
         }
 
         public static TriggerInstance craftedItem(ResourceLocation resourceLocation) {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, resourceLocation, List.of());
+            return new TriggerInstance(ContextAwarePredicate.ANY, resourceLocation, List.of());
         }
 
         boolean matches(ResourceLocation resourceLocation, List<ItemStack> list) {

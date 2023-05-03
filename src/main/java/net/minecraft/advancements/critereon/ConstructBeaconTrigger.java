@@ -11,9 +11,9 @@ public class ConstructBeaconTrigger extends SimpleCriterionTrigger<TriggerInstan
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
+    public TriggerInstance createInstance(JsonObject jsonObject, ContextAwarePredicate contextAwarePredicate, DeserializationContext deserializationContext) {
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(jsonObject.get("level"));
-        return new TriggerInstance(composite, ints);
+        return new TriggerInstance(contextAwarePredicate, ints);
     }
 
     public void trigger(ServerPlayer serverPlayer, int i) {
@@ -25,17 +25,17 @@ public class ConstructBeaconTrigger extends SimpleCriterionTrigger<TriggerInstan
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final MinMaxBounds.Ints level;
 
-        public TriggerInstance(EntityPredicate.Composite composite, MinMaxBounds.Ints ints) {
-            super(ConstructBeaconTrigger.ID, composite);
+        public TriggerInstance(ContextAwarePredicate contextAwarePredicate, MinMaxBounds.Ints ints) {
+            super(ConstructBeaconTrigger.ID, contextAwarePredicate);
             this.level = ints;
         }
 
         public static TriggerInstance constructedBeacon() {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, MinMaxBounds.Ints.ANY);
+            return new TriggerInstance(ContextAwarePredicate.ANY, MinMaxBounds.Ints.ANY);
         }
 
         public static TriggerInstance constructedBeacon(MinMaxBounds.Ints ints) {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, ints);
+            return new TriggerInstance(ContextAwarePredicate.ANY, ints);
         }
 
         public boolean matches(int i) {

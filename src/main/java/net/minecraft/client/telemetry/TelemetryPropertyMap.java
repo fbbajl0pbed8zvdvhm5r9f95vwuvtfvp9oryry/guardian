@@ -103,6 +103,14 @@ public class TelemetryPropertyMap {
             return this;
         }
 
+        public <T> Builder putIfNotNull(TelemetryProperty<T> telemetryProperty, @Nullable T object) {
+            if (object != null) {
+                this.entries.put(telemetryProperty, object);
+            }
+
+            return this;
+        }
+
         public Builder putAll(TelemetryPropertyMap telemetryPropertyMap) {
             this.entries.putAll(telemetryPropertyMap.entries);
             return this;

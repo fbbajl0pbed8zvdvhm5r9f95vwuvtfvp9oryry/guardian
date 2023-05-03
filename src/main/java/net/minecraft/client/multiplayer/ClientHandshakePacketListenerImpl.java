@@ -54,6 +54,8 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     private final boolean newWorld;
     @Nullable
     private final Duration worldLoadDuration;
+    @Nullable
+    private String minigameName;
 
     public ClientHandshakePacketListenerImpl(Connection connection, Minecraft minecraft, @Nullable ServerData serverData, @Nullable Screen screen, boolean bl, @Nullable Duration duration, Consumer<Component> consumer) {
         this.connection = connection;
@@ -127,7 +129,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         this.updateStatus.accept(Component.translatable("connect.joining"));
         this.localGameProfile = clientboundGameProfilePacket.getGameProfile();
         this.connection.setProtocol(ConnectionProtocol.PLAY);
-        this.connection.setListener(new ClientPacketListener(this.minecraft, this.parent, this.connection, this.serverData, this.localGameProfile, this.minecraft.getTelemetryManager().createWorldSessionManager(this.newWorld, this.worldLoadDuration)));
+        this.connection.setListener(new ClientPacketListener(this.minecraft, this.parent, this.connection, this.serverData, this.localGameProfile, this.minecraft.getTelemetryManager().createWorldSessionManager(this.newWorld, this.worldLoadDuration, this.minigameName)));
     }
 
     public void onDisconnect(Component component) {
@@ -157,6 +159,10 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     public void handleCustomQuery(ClientboundCustomQueryPacket clientboundCustomQueryPacket) {
         this.updateStatus.accept(Component.translatable("connect.negotiating"));
         this.connection.send(new ServerboundCustomQueryPacket(clientboundCustomQueryPacket.getTransactionId(), (FriendlyByteBuf)null));
+    }
+
+    public void setMinigameName(String string) {
+        this.minigameName = string;
     }
 }
 

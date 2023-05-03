@@ -4,12 +4,15 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
 import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.io.Reader;
@@ -34,8 +37,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.font.providers.GlyphProviderBuilder;
-import net.minecraft.client.gui.font.providers.GlyphProviderBuilderType;
+import net.minecraft.client.gui.font.providers.GlyphProviderDefinition;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
@@ -43,7 +45,6 @@ import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.DependencySorter;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.slf4j.Logger;
 
@@ -85,14 +86,14 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
             Map.Entry<ResourceLocation, List<Resource>> entry = (Map.Entry)var4.next();
             ResourceLocation resourceLocation = FONT_DEFINITIONS.fileToId((ResourceLocation)entry.getKey());
             list.add(CompletableFuture.supplyAsync(() -> {
-                List<Pair<BuilderId, GlyphProviderBuilder>> list = loadResourceStack((List)entry.getValue(), resourceLocation);
+                List<Pair<BuilderId, GlyphProviderDefinition>> list = loadResourceStack((List)entry.getValue(), resourceLocation);
                 UnresolvedBuilderBundle unresolvedBuilderBundle = new UnresolvedBuilderBundle(resourceLocation);
                 Iterator var7 = list.iterator();
 
                 while(var7.hasNext()) {
-                    Pair<BuilderId, GlyphProviderBuilder> pair = (Pair)var7.next();
+                    Pair<BuilderId, GlyphProviderDefinition> pair = (Pair)var7.next();
                     BuilderId builderId = (BuilderId)pair.getFirst();
-                    ((GlyphProviderBuilder)pair.getSecond()).build().ifLeft((loader) -> {
+                    ((GlyphProviderDefinition)pair.getSecond()).unpack().ifLeft((loader) -> {
                         CompletableFuture<Optional<GlyphProvider>> completableFuture = this.safeLoad(builderId, loader, resourceManager, executor);
                         unresolvedBuilderBundle.add(builderId, completableFuture);
                     }).ifRight((reference) -> {
@@ -125,7 +126,7 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
         });
     }
 
-    private CompletableFuture<Optional<GlyphProvider>> safeLoad(BuilderId builderId, GlyphProviderBuilder.Loader loader, ResourceManager resourceManager, Executor executor) {
+    private CompletableFuture<Optional<GlyphProvider>> safeLoad(BuilderId builderId, GlyphProviderDefinition.Loader loader, ResourceManager resourceManager, Executor executor) {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 return Optional.of(loader.load(resourceManager));
@@ -197,8 +198,8 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
         }
     }
 
-    private static List<Pair<BuilderId, GlyphProviderBuilder>> loadResourceStack(List<Resource> list, ResourceLocation resourceLocation) {
-        List<Pair<BuilderId, GlyphProviderBuilder>> list2 = new ArrayList();
+    private static List<Pair<BuilderId, GlyphProviderDefinition>> loadResourceStack(List<Resource> list, ResourceLocation resourceLocation) {
+        List<Pair<BuilderId, GlyphProviderDefinition>> list2 = new ArrayList();
         Iterator var3 = list.iterator();
 
         while(var3.hasNext()) {
@@ -208,32 +209,31 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
                 Reader reader = resource.openAsReader();
 
                 try {
-                    JsonArray jsonArray = GsonHelper.getAsJsonArray((JsonObject)GsonHelper.fromJson(GSON, (Reader)reader, (Class)JsonObject.class), "providers");
+                    JsonElement jsonElement = (JsonElement)GSON.fromJson((Reader)reader, (Class)JsonElement.class);
+                    FontDefinitionFile fontDefinitionFile = (FontDefinitionFile)Util.getOrThrow(FontManager.FontDefinitionFile.CODEC.parse(JsonOps.INSTANCE, jsonElement), JsonParseException::new);
+                    List<GlyphProviderDefinition> list3 = fontDefinitionFile.providers;
 
-                    for(int i = jsonArray.size() - 1; i >= 0; --i) {
-                        JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonArray.get(i), "providers[" + i + "]");
-                        String string = GsonHelper.getAsString(jsonObject, "type");
-                        GlyphProviderBuilderType glyphProviderBuilderType = GlyphProviderBuilderType.byName(string);
+                    for(int i = list3.size() - 1; i >= 0; --i) {
                         BuilderId builderId = new BuilderId(resourceLocation, resource.sourcePackId(), i);
-                        list2.add(Pair.of(builderId, glyphProviderBuilderType.create(jsonObject)));
+                        list2.add(Pair.of(builderId, (GlyphProviderDefinition)list3.get(i)));
                     }
-                } catch (Throwable var13) {
+                } catch (Throwable var12) {
                     if (reader != null) {
                         try {
                             reader.close();
-                        } catch (Throwable var12) {
-                            var13.addSuppressed(var12);
+                        } catch (Throwable var11) {
+                            var12.addSuppressed(var11);
                         }
                     }
 
-                    throw var13;
+                    throw var12;
                 }
 
                 if (reader != null) {
                     reader.close();
                 }
-            } catch (Exception var14) {
-                LOGGER.warn("Unable to load font '{}' in {} in resourcepack: '{}'", resourceLocation, "fonts.json", resource.sourcePackId(), var14);
+            } catch (Exception var13) {
+                LOGGER.warn("Unable to load font '{}' in {} in resourcepack: '{}'", resourceLocation, "fonts.json", resource.sourcePackId(), var13);
             }
         }
 
@@ -308,6 +308,21 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
+    static record FontDefinitionFile(List<GlyphProviderDefinition> providers) {
+        public static final Codec<FontDefinitionFile> CODEC = RecordCodecBuilder.create((instance) -> {
+            return instance.group(GlyphProviderDefinition.CODEC.listOf().fieldOf("providers").forGetter(FontDefinitionFile::providers)).apply(instance, (Function)(FontDefinitionFile::new));
+        });
+
+        private FontDefinitionFile(List<GlyphProviderDefinition> list) {
+            this.providers = list;
+        }
+
+        public List<GlyphProviderDefinition> providers() {
+            return this.providers;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     static record UnresolvedBuilderBundle(ResourceLocation fontId, List<BuilderResult> builders, Set<ResourceLocation> dependencies) implements DependencySorter.Entry<ResourceLocation> {
         public UnresolvedBuilderBundle(ResourceLocation resourceLocation) {
             this(resourceLocation, new ArrayList(), new HashSet());
@@ -319,7 +334,7 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
             this.dependencies = set;
         }
 
-        public void add(BuilderId builderId, GlyphProviderBuilder.Reference reference) {
+        public void add(BuilderId builderId, GlyphProviderDefinition.Reference reference) {
             this.builders.add(new BuilderResult(builderId, Either.right(reference.id())));
             this.dependencies.add(reference.id());
         }

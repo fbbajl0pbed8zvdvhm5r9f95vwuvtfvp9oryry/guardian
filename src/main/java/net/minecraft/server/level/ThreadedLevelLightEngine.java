@@ -49,7 +49,7 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
 
     public void checkBlock(BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.immutable();
-        this.addTask(SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getZ()), ThreadedLevelLightEngine.TaskType.POST_UPDATE, Util.name(() -> {
+        this.addTask(SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getZ()), ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> {
             super.checkBlock(blockPos2);
         }, () -> {
             return "checkBlock " + blockPos2;

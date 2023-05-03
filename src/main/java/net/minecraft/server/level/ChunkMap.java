@@ -229,22 +229,15 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         long p = (long)Math.max(0, Math.max(n, o) - 1);
         long q = (long)Math.min(n, o);
         long r = q * q + p * p;
-        int s = m - 1;
-        int t = s * s;
-        return r <= (long)t;
+        int s = m * m;
+        return r < (long)s;
     }
 
     private static boolean isChunkOnRangeBorder(int i, int j, int k, int l, int m) {
         if (!isChunkInRange(i, j, k, l, m)) {
             return false;
-        } else if (!isChunkInRange(i + 1, j, k, l, m)) {
-            return true;
-        } else if (!isChunkInRange(i, j + 1, k, l, m)) {
-            return true;
-        } else if (!isChunkInRange(i - 1, j, k, l, m)) {
-            return true;
         } else {
-            return !isChunkInRange(i, j - 1, k, l, m);
+            return !isChunkInRange(i + 1, j + 1, k, l, m) || !isChunkInRange(i - 1, j + 1, k, l, m) || !isChunkInRange(i + 1, j - 1, k, l, m) || !isChunkInRange(i - 1, j - 1, k, l, m);
         }
     }
 
@@ -885,11 +878,11 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     }
 
     protected void setViewDistance(int i) {
-        int j = Mth.clamp(i + 1, 3, 33);
+        int j = Mth.clamp(i, 2, 32);
         if (j != this.viewDistance) {
             int k = this.viewDistance;
             this.viewDistance = j;
-            this.distanceManager.updatePlayerTickets(this.viewDistance + 1);
+            this.distanceManager.updatePlayerTickets(this.viewDistance + 2);
             ObjectIterator var4 = this.updatingChunkMap.values().iterator();
 
             while(var4.hasNext()) {
@@ -1125,40 +1118,41 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
         int k = sectionPos.x();
         int n = sectionPos.z();
-        int w;
+        int o = this.viewDistance + 1;
         int x;
-        if (Math.abs(k - i) <= this.viewDistance * 2 && Math.abs(n - j) <= this.viewDistance * 2) {
-            w = Math.min(i, k) - this.viewDistance - 1;
-            x = Math.min(j, n) - this.viewDistance - 1;
-            int q = Math.max(i, k) + this.viewDistance + 1;
-            int r = Math.max(j, n) + this.viewDistance + 1;
+        int y;
+        if (Math.abs(k - i) <= o * 2 && Math.abs(n - j) <= o * 2) {
+            x = Math.min(i, k) - o;
+            y = Math.min(j, n) - o;
+            int r = Math.max(i, k) + o;
+            int s = Math.max(j, n) + o;
 
-            for(int s = w; s <= q; ++s) {
-                for(int t = x; t <= r; ++t) {
-                    boolean bl4 = isChunkInRange(s, t, k, n, this.viewDistance);
-                    boolean bl5 = isChunkInRange(s, t, i, j, this.viewDistance);
-                    this.updateChunkTracking(serverPlayer, new ChunkPos(s, t), new MutableObject(), bl4, bl5);
+            for(int t = x; t <= r; ++t) {
+                for(int u = y; u <= s; ++u) {
+                    boolean bl4 = isChunkInRange(t, u, k, n, this.viewDistance);
+                    boolean bl5 = isChunkInRange(t, u, i, j, this.viewDistance);
+                    this.updateChunkTracking(serverPlayer, new ChunkPos(t, u), new MutableObject(), bl4, bl5);
                 }
             }
         } else {
             boolean bl8;
             boolean bl9;
-            for(w = k - this.viewDistance - 1; w <= k + this.viewDistance + 1; ++w) {
-                for(x = n - this.viewDistance - 1; x <= n + this.viewDistance + 1; ++x) {
-                    if (isChunkInRange(w, x, k, n, this.viewDistance)) {
+            for(x = k - o; x <= k + o; ++x) {
+                for(y = n - o; y <= n + o; ++y) {
+                    if (isChunkInRange(x, y, k, n, this.viewDistance)) {
                         bl8 = true;
                         bl9 = false;
-                        this.updateChunkTracking(serverPlayer, new ChunkPos(w, x), new MutableObject(), true, false);
+                        this.updateChunkTracking(serverPlayer, new ChunkPos(x, y), new MutableObject(), true, false);
                     }
                 }
             }
 
-            for(w = i - this.viewDistance - 1; w <= i + this.viewDistance + 1; ++w) {
-                for(x = j - this.viewDistance - 1; x <= j + this.viewDistance + 1; ++x) {
-                    if (isChunkInRange(w, x, i, j, this.viewDistance)) {
+            for(x = i - o; x <= i + o; ++x) {
+                for(y = j - o; y <= j + o; ++y) {
+                    if (isChunkInRange(x, y, i, j, this.viewDistance)) {
                         bl8 = false;
                         bl9 = true;
-                        this.updateChunkTracking(serverPlayer, new ChunkPos(w, x), new MutableObject(), false, true);
+                        this.updateChunkTracking(serverPlayer, new ChunkPos(x, y), new MutableObject(), false, true);
                     }
                 }
             }
@@ -1461,7 +1455,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         public void updatePlayer(ServerPlayer serverPlayer) {
             if (serverPlayer != this.entity) {
                 Vec3 vec3 = serverPlayer.position().subtract(this.entity.position());
-                double d = (double)Math.min(this.getEffectiveRange(), (ChunkMap.this.viewDistance - 1) * 16);
+                double d = (double)Math.min(this.getEffectiveRange(), ChunkMap.this.viewDistance * 16);
                 double e = vec3.x * vec3.x + vec3.z * vec3.z;
                 double f = d * d;
                 boolean bl = e <= f && this.entity.broadcastToPlayer(serverPlayer);

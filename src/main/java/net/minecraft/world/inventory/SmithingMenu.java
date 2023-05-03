@@ -44,11 +44,11 @@ public class SmithingMenu extends ItemCombinerMenu {
             });
         }).withSlot(1, 26, 48, (itemStack) -> {
             return this.recipes.stream().anyMatch((smithingRecipe) -> {
-                return smithingRecipe.isBaseIngredient(itemStack) && smithingRecipe.isTemplateIngredient(((Slot)this.slots.get(0)).getItem());
+                return smithingRecipe.isBaseIngredient(itemStack);
             });
         }).withSlot(2, 44, 48, (itemStack) -> {
             return this.recipes.stream().anyMatch((smithingRecipe) -> {
-                return smithingRecipe.isAdditionIngredient(itemStack) && smithingRecipe.isTemplateIngredient(((Slot)this.slots.get(0)).getItem());
+                return smithingRecipe.isAdditionIngredient(itemStack);
             });
         }).withResultSlot(3, 98, 48).build();
     }

@@ -13,6 +13,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.telemetry.events.GameLoadTimesEvent;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -29,12 +30,14 @@ public record TelemetryProperty<T>(String id, String exportKey, Codec<T> codec, 
     public static final TelemetryProperty<String> OPERATING_SYSTEM;
     public static final TelemetryProperty<String> PLATFORM;
     public static final TelemetryProperty<Boolean> CLIENT_MODDED;
+    public static final TelemetryProperty<String> LAUNCHER_NAME;
     public static final TelemetryProperty<UUID> WORLD_SESSION_ID;
     public static final TelemetryProperty<Boolean> SERVER_MODDED;
     public static final TelemetryProperty<ServerType> SERVER_TYPE;
     public static final TelemetryProperty<Boolean> OPT_IN;
     public static final TelemetryProperty<Instant> EVENT_TIMESTAMP_UTC;
     public static final TelemetryProperty<GameMode> GAME_MODE;
+    public static final TelemetryProperty<String> REALMS_MAP_CONTENT;
     public static final TelemetryProperty<Integer> SECONDS_SINCE_LOAD;
     public static final TelemetryProperty<Integer> TICKS_SINCE_LOAD;
     public static final TelemetryProperty<LongList> FRAME_RATE_SAMPLES;
@@ -45,6 +48,12 @@ public record TelemetryProperty<T>(String id, String exportKey, Codec<T> codec, 
     public static final TelemetryProperty<Integer> DEDICATED_MEMORY_KB;
     public static final TelemetryProperty<Integer> WORLD_LOAD_TIME_MS;
     public static final TelemetryProperty<Boolean> NEW_WORLD;
+    public static final TelemetryProperty<GameLoadTimesEvent.Measurement> LOAD_TIME_TOTAL_TIME_MS;
+    public static final TelemetryProperty<GameLoadTimesEvent.Measurement> LOAD_TIME_PRE_WINDOW_MS;
+    public static final TelemetryProperty<GameLoadTimesEvent.Measurement> LOAD_TIME_BOOTSTRAP_MS;
+    public static final TelemetryProperty<GameLoadTimesEvent.Measurement> LOAD_TIME_LOADING_OVERLAY_MS;
+    public static final TelemetryProperty<String> ADVANCEMENT_ID;
+    public static final TelemetryProperty<Long> ADVANCEMENT_GAME_TIME;
 
     public TelemetryProperty(String string, String string2, Codec<T> codec, Exporter<T> exporter) {
         this.id = string;
@@ -69,9 +78,19 @@ public record TelemetryProperty<T>(String id, String exportKey, Codec<T> codec, 
         return create(string, string2, Codec.INT, TelemetryPropertyContainer::addProperty);
     }
 
+    public static TelemetryProperty<Long> makeLong(String string, String string2) {
+        return create(string, string2, Codec.LONG, TelemetryPropertyContainer::addProperty);
+    }
+
     public static TelemetryProperty<UUID> uuid(String string, String string2) {
         return create(string, string2, UUIDUtil.STRING_CODEC, (telemetryPropertyContainer, stringx, uUID) -> {
             telemetryPropertyContainer.addProperty(stringx, uUID.toString());
+        });
+    }
+
+    public static TelemetryProperty<GameLoadTimesEvent.Measurement> gameLoadMeasurement(String string, String string2) {
+        return create(string, string2, GameLoadTimesEvent.Measurement.CODEC, (telemetryPropertyContainer, stringx, measurement) -> {
+            telemetryPropertyContainer.addProperty(stringx, measurement.millis());
         });
     }
 
@@ -124,6 +143,7 @@ public record TelemetryProperty<T>(String id, String exportKey, Codec<T> codec, 
         OPERATING_SYSTEM = string("operating_system", "buildPlatform");
         PLATFORM = string("platform", "platform");
         CLIENT_MODDED = bool("client_modded", "clientModded");
+        LAUNCHER_NAME = string("launcher_name", "launcherName");
         WORLD_SESSION_ID = uuid("world_session_id", "worldSessionId");
         SERVER_MODDED = bool("server_modded", "serverModded");
         SERVER_TYPE = create("server_type", "serverType", TelemetryProperty.ServerType.CODEC, (telemetryPropertyContainer, string, serverType) -> {
@@ -136,6 +156,7 @@ public record TelemetryProperty<T>(String id, String exportKey, Codec<T> codec, 
         GAME_MODE = create("game_mode", "playerGameMode", TelemetryProperty.GameMode.CODEC, (telemetryPropertyContainer, string, gameMode) -> {
             telemetryPropertyContainer.addProperty(string, gameMode.id());
         });
+        REALMS_MAP_CONTENT = string("realms_map_content", "realmsMapContent");
         SECONDS_SINCE_LOAD = integer("seconds_since_load", "secondsSinceLoad");
         TICKS_SINCE_LOAD = integer("ticks_since_load", "ticksSinceLoad");
         FRAME_RATE_SAMPLES = longSamples("frame_rate_samples", "serializedFpsSamples");
@@ -146,6 +167,12 @@ public record TelemetryProperty<T>(String id, String exportKey, Codec<T> codec, 
         DEDICATED_MEMORY_KB = integer("dedicated_memory_kb", "dedicatedMemoryKb");
         WORLD_LOAD_TIME_MS = integer("world_load_time_ms", "worldLoadTimeMs");
         NEW_WORLD = bool("new_world", "newWorld");
+        LOAD_TIME_TOTAL_TIME_MS = gameLoadMeasurement("load_time_total_time_ms", "loadTimeTotalTimeMs");
+        LOAD_TIME_PRE_WINDOW_MS = gameLoadMeasurement("load_time_pre_window_ms", "loadTimePreWindowMs");
+        LOAD_TIME_BOOTSTRAP_MS = gameLoadMeasurement("load_time_bootstrap_ms", "loadTimeBootstrapMs");
+        LOAD_TIME_LOADING_OVERLAY_MS = gameLoadMeasurement("load_time_loading_overlay_ms", "loadTimeLoadingOverlayMs");
+        ADVANCEMENT_ID = string("advancement_id", "advancementId");
+        ADVANCEMENT_GAME_TIME = makeLong("advancement_game_time", "advancementGameTime");
     }
 
     @Environment(EnvType.CLIENT)

@@ -12,10 +12,10 @@ public class EnchantedItemTrigger extends SimpleCriterionTrigger<TriggerInstance
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
+    public TriggerInstance createInstance(JsonObject jsonObject, ContextAwarePredicate contextAwarePredicate, DeserializationContext deserializationContext) {
         ItemPredicate itemPredicate = ItemPredicate.fromJson(jsonObject.get("item"));
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(jsonObject.get("levels"));
-        return new TriggerInstance(composite, itemPredicate, ints);
+        return new TriggerInstance(contextAwarePredicate, itemPredicate, ints);
     }
 
     public void trigger(ServerPlayer serverPlayer, ItemStack itemStack, int i) {
@@ -28,14 +28,14 @@ public class EnchantedItemTrigger extends SimpleCriterionTrigger<TriggerInstance
         private final ItemPredicate item;
         private final MinMaxBounds.Ints levels;
 
-        public TriggerInstance(EntityPredicate.Composite composite, ItemPredicate itemPredicate, MinMaxBounds.Ints ints) {
-            super(EnchantedItemTrigger.ID, composite);
+        public TriggerInstance(ContextAwarePredicate contextAwarePredicate, ItemPredicate itemPredicate, MinMaxBounds.Ints ints) {
+            super(EnchantedItemTrigger.ID, contextAwarePredicate);
             this.item = itemPredicate;
             this.levels = ints;
         }
 
         public static TriggerInstance enchantedItem() {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, ItemPredicate.ANY, MinMaxBounds.Ints.ANY);
+            return new TriggerInstance(ContextAwarePredicate.ANY, ItemPredicate.ANY, MinMaxBounds.Ints.ANY);
         }
 
         public boolean matches(ItemStack itemStack, int i) {

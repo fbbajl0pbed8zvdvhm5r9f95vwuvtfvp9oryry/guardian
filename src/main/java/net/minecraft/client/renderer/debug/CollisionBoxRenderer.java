@@ -39,7 +39,7 @@ public class CollisionBoxRenderer implements DebugRenderer.SimpleDebugRenderer {
 
         while(var12.hasNext()) {
             VoxelShape voxelShape = (VoxelShape)var12.next();
-            LevelRenderer.renderVoxelShape(poseStack, vertexConsumer, voxelShape, -d, -e, -f, 1.0F, 1.0F, 1.0F, 1.0F);
+            LevelRenderer.renderVoxelShape(poseStack, vertexConsumer, voxelShape, -d, -e, -f, 1.0F, 1.0F, 1.0F, 1.0F, true);
         }
 
     }

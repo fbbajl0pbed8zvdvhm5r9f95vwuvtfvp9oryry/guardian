@@ -12,9 +12,9 @@ public class LootTableTrigger extends SimpleCriterionTrigger<TriggerInstance> {
         return ID;
     }
 
-    protected TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
+    protected TriggerInstance createInstance(JsonObject jsonObject, ContextAwarePredicate contextAwarePredicate, DeserializationContext deserializationContext) {
         ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "loot_table"));
-        return new TriggerInstance(composite, resourceLocation);
+        return new TriggerInstance(contextAwarePredicate, resourceLocation);
     }
 
     public void trigger(ServerPlayer serverPlayer, ResourceLocation resourceLocation) {
@@ -26,13 +26,13 @@ public class LootTableTrigger extends SimpleCriterionTrigger<TriggerInstance> {
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ResourceLocation lootTable;
 
-        public TriggerInstance(EntityPredicate.Composite composite, ResourceLocation resourceLocation) {
-            super(LootTableTrigger.ID, composite);
+        public TriggerInstance(ContextAwarePredicate contextAwarePredicate, ResourceLocation resourceLocation) {
+            super(LootTableTrigger.ID, contextAwarePredicate);
             this.lootTable = resourceLocation;
         }
 
         public static TriggerInstance lootTableUsed(ResourceLocation resourceLocation) {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, resourceLocation);
+            return new TriggerInstance(ContextAwarePredicate.ANY, resourceLocation);
         }
 
         public boolean matches(ResourceLocation resourceLocation) {

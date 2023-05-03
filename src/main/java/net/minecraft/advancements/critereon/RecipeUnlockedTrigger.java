@@ -13,9 +13,9 @@ public class RecipeUnlockedTrigger extends SimpleCriterionTrigger<TriggerInstanc
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
+    public TriggerInstance createInstance(JsonObject jsonObject, ContextAwarePredicate contextAwarePredicate, DeserializationContext deserializationContext) {
         ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "recipe"));
-        return new TriggerInstance(composite, resourceLocation);
+        return new TriggerInstance(contextAwarePredicate, resourceLocation);
     }
 
     public void trigger(ServerPlayer serverPlayer, Recipe<?> recipe) {
@@ -25,14 +25,14 @@ public class RecipeUnlockedTrigger extends SimpleCriterionTrigger<TriggerInstanc
     }
 
     public static TriggerInstance unlocked(ResourceLocation resourceLocation) {
-        return new TriggerInstance(EntityPredicate.Composite.ANY, resourceLocation);
+        return new TriggerInstance(ContextAwarePredicate.ANY, resourceLocation);
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ResourceLocation recipe;
 
-        public TriggerInstance(EntityPredicate.Composite composite, ResourceLocation resourceLocation) {
-            super(RecipeUnlockedTrigger.ID, composite);
+        public TriggerInstance(ContextAwarePredicate contextAwarePredicate, ResourceLocation resourceLocation) {
+            super(RecipeUnlockedTrigger.ID, contextAwarePredicate);
             this.recipe = resourceLocation;
         }
 

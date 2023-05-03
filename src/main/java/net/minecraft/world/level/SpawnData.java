@@ -2,11 +2,13 @@ package net.minecraft.world.level;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.InclusiveRange;
 import net.minecraft.util.random.SimpleWeightedRandomList;
 
@@ -62,9 +64,9 @@ public record SpawnData(CompoundTag entityToSpawn, Optional<CustomSpawnRules> cu
     public static record CustomSpawnRules(InclusiveRange<Integer> blockLightLimit, InclusiveRange<Integer> skyLightLimit) {
         private static final InclusiveRange<Integer> LIGHT_RANGE = new InclusiveRange(0, 15);
         public static final Codec<CustomSpawnRules> CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(InclusiveRange.INT.optionalFieldOf("block_light_limit", LIGHT_RANGE).flatXmap(CustomSpawnRules::checkLightBoundaries, CustomSpawnRules::checkLightBoundaries).forGetter((customSpawnRules) -> {
+            return instance.group(lightLimit("block_light_limit").forGetter((customSpawnRules) -> {
                 return customSpawnRules.blockLightLimit;
-            }), InclusiveRange.INT.optionalFieldOf("sky_light_limit", LIGHT_RANGE).flatXmap(CustomSpawnRules::checkLightBoundaries, CustomSpawnRules::checkLightBoundaries).forGetter((customSpawnRules) -> {
+            }), lightLimit("sky_light_limit").forGetter((customSpawnRules) -> {
                 return customSpawnRules.skyLightLimit;
             })).apply(instance, (BiFunction)(CustomSpawnRules::new));
         });
@@ -78,6 +80,10 @@ public record SpawnData(CompoundTag entityToSpawn, Optional<CustomSpawnRules> cu
             return !LIGHT_RANGE.contains(inclusiveRange) ? DataResult.error(() -> {
                 return "Light values must be withing range " + LIGHT_RANGE;
             }) : DataResult.success(inclusiveRange);
+        }
+
+        private static MapCodec<InclusiveRange<Integer>> lightLimit(String string) {
+            return ExtraCodecs.validate(InclusiveRange.INT.optionalFieldOf(string, LIGHT_RANGE), CustomSpawnRules::checkLightBoundaries);
         }
 
         public InclusiveRange<Integer> blockLightLimit() {

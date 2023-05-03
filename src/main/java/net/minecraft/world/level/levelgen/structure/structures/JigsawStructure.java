@@ -5,10 +5,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
@@ -20,7 +20,7 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 public final class JigsawStructure extends Structure {
     public static final int MAX_TOTAL_STRUCTURE_RANGE = 128;
-    public static final Codec<JigsawStructure> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+    public static final Codec<JigsawStructure> CODEC = ExtraCodecs.validate(RecordCodecBuilder.mapCodec((instance) -> {
         return instance.group(settingsCodec(instance), StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter((jigsawStructure) -> {
             return jigsawStructure.startPool;
         }), ResourceLocation.CODEC.optionalFieldOf("start_jigsaw_name").forGetter((jigsawStructure) -> {
@@ -36,7 +36,7 @@ public final class JigsawStructure extends Structure {
         }), Codec.intRange(1, 128).fieldOf("max_distance_from_center").forGetter((jigsawStructure) -> {
             return jigsawStructure.maxDistanceFromCenter;
         })).apply(instance, (Function8)(JigsawStructure::new));
-    }).flatXmap(verifyRange(), verifyRange()).codec();
+    }), JigsawStructure::verifyRange).codec();
     private final Holder<StructureTemplatePool> startPool;
     private final Optional<ResourceLocation> startJigsawName;
     private final int maxDepth;
@@ -45,27 +45,25 @@ public final class JigsawStructure extends Structure {
     private final Optional<Heightmap.Types> projectStartToHeightmap;
     private final int maxDistanceFromCenter;
 
-    private static Function<JigsawStructure, DataResult<JigsawStructure>> verifyRange() {
-        return (jigsawStructure) -> {
-            byte var10000;
-            switch (jigsawStructure.terrainAdaptation()) {
-                case NONE:
-                    var10000 = 0;
-                    break;
-                case BURY:
-                case BEARD_THIN:
-                case BEARD_BOX:
-                    var10000 = 12;
-                    break;
-                default:
-                    throw new IncompatibleClassChangeError();
-            }
+    private static DataResult<JigsawStructure> verifyRange(JigsawStructure jigsawStructure) {
+        byte var10000;
+        switch (jigsawStructure.terrainAdaptation()) {
+            case NONE:
+                var10000 = 0;
+                break;
+            case BURY:
+            case BEARD_THIN:
+            case BEARD_BOX:
+                var10000 = 12;
+                break;
+            default:
+                throw new IncompatibleClassChangeError();
+        }
 
-            int i = var10000;
-            return jigsawStructure.maxDistanceFromCenter + i > 128 ? DataResult.error(() -> {
-                return "Structure size including terrain adaptation must not exceed 128";
-            }) : DataResult.success(jigsawStructure);
-        };
+        int i = var10000;
+        return jigsawStructure.maxDistanceFromCenter + i > 128 ? DataResult.error(() -> {
+            return "Structure size including terrain adaptation must not exceed 128";
+        }) : DataResult.success(jigsawStructure);
     }
 
     public JigsawStructure(Structure.StructureSettings structureSettings, Holder<StructureTemplatePool> holder, Optional<ResourceLocation> optional, int i, HeightProvider heightProvider, boolean bl, Optional<Heightmap.Types> optional2, int j) {

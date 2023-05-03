@@ -12,9 +12,9 @@ public class EntityHurtPlayerTrigger extends SimpleCriterionTrigger<TriggerInsta
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
+    public TriggerInstance createInstance(JsonObject jsonObject, ContextAwarePredicate contextAwarePredicate, DeserializationContext deserializationContext) {
         DamagePredicate damagePredicate = DamagePredicate.fromJson(jsonObject.get("damage"));
-        return new TriggerInstance(composite, damagePredicate);
+        return new TriggerInstance(contextAwarePredicate, damagePredicate);
     }
 
     public void trigger(ServerPlayer serverPlayer, DamageSource damageSource, float f, float g, boolean bl) {
@@ -26,21 +26,21 @@ public class EntityHurtPlayerTrigger extends SimpleCriterionTrigger<TriggerInsta
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final DamagePredicate damage;
 
-        public TriggerInstance(EntityPredicate.Composite composite, DamagePredicate damagePredicate) {
-            super(EntityHurtPlayerTrigger.ID, composite);
+        public TriggerInstance(ContextAwarePredicate contextAwarePredicate, DamagePredicate damagePredicate) {
+            super(EntityHurtPlayerTrigger.ID, contextAwarePredicate);
             this.damage = damagePredicate;
         }
 
         public static TriggerInstance entityHurtPlayer() {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, DamagePredicate.ANY);
+            return new TriggerInstance(ContextAwarePredicate.ANY, DamagePredicate.ANY);
         }
 
         public static TriggerInstance entityHurtPlayer(DamagePredicate damagePredicate) {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, damagePredicate);
+            return new TriggerInstance(ContextAwarePredicate.ANY, damagePredicate);
         }
 
         public static TriggerInstance entityHurtPlayer(DamagePredicate.Builder builder) {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, builder.build());
+            return new TriggerInstance(ContextAwarePredicate.ANY, builder.build());
         }
 
         public boolean matches(ServerPlayer serverPlayer, DamageSource damageSource, float f, float g, boolean bl) {

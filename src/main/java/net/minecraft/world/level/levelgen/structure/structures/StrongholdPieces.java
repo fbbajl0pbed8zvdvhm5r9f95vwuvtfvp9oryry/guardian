@@ -496,7 +496,7 @@ public class StrongholdPieces {
                         this.placeBlock(worldGenLevel, Blocks.COBBLESTONE.defaultBlockState(), 6, m, 6, boundingBox);
                     }
 
-                    this.placeBlock(worldGenLevel, Blocks.TORCH.defaultBlockState(), 5, 3, 5, boundingBox);
+                    this.placeBlock(worldGenLevel, Blocks.WALL_TORCH.defaultBlockState(), 5, 3, 5, boundingBox);
 
                     for(m = 2; m <= 8; ++m) {
                         this.placeBlock(worldGenLevel, Blocks.OAK_PLANKS.defaultBlockState(), 2, 3, m, boundingBox);

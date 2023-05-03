@@ -263,7 +263,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
     }
 
     protected void executeRidersJump(float f, Vec3 vec3) {
-        double d = this.getAttributeValue(Attributes.JUMP_STRENGTH) * (double)this.getBlockJumpFactor() + this.getJumpBoostPower();
+        double d = this.getAttributeValue(Attributes.JUMP_STRENGTH) * (double)this.getBlockJumpFactor() + (double)this.getJumpBoostPower();
         this.addDeltaMovement(this.getLookAngle().multiply(1.0, 0.0, 1.0).normalize().scale((double)(22.2222F * f) * this.getAttributeValue(Attributes.MOVEMENT_SPEED) * (double)this.getBlockSpeedFactor()).add(0.0, (double)(1.4285F * f) * d, 0.0));
         this.dashCooldown = 55;
         this.setDashing(true);

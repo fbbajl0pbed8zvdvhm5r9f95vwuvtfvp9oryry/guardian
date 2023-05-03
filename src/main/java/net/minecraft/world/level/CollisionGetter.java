@@ -74,7 +74,9 @@ public interface CollisionGetter extends BlockGetter {
 
     default Iterable<VoxelShape> getBlockCollisions(@Nullable Entity entity, AABB aABB) {
         return () -> {
-            return new BlockCollisions(this, entity, aABB);
+            return new BlockCollisions(this, entity, aABB, false, (mutableBlockPos, voxelShape) -> {
+                return voxelShape;
+            });
         };
     }
 
@@ -85,7 +87,9 @@ public interface CollisionGetter extends BlockGetter {
     }
 
     default boolean collidesWithSuffocatingBlock(@Nullable Entity entity, AABB aABB) {
-        BlockCollisions blockCollisions = new BlockCollisions(this, entity, aABB, true);
+        BlockCollisions<VoxelShape> blockCollisions = new BlockCollisions(this, entity, aABB, true, (mutableBlockPos, voxelShape) -> {
+            return voxelShape;
+        });
 
         do {
             if (!blockCollisions.hasNext()) {
@@ -94,6 +98,30 @@ public interface CollisionGetter extends BlockGetter {
         } while(((VoxelShape)blockCollisions.next()).isEmpty());
 
         return true;
+    }
+
+    default Optional<BlockPos> findSupportingBlock(Entity entity, AABB aABB) {
+        BlockPos blockPos = null;
+        double d = Double.MAX_VALUE;
+        BlockCollisions<BlockPos> blockCollisions = new BlockCollisions(this, entity, aABB, false, (mutableBlockPos, voxelShape) -> {
+            return mutableBlockPos;
+        });
+
+        while(true) {
+            BlockPos blockPos2;
+            double e;
+            do {
+                if (!blockCollisions.hasNext()) {
+                    return Optional.ofNullable(blockPos);
+                }
+
+                blockPos2 = (BlockPos)blockCollisions.next();
+                e = blockPos2.distToCenterSqr(entity.position());
+            } while(!(e < d) && (e != d || blockPos != null && blockPos.compareTo(blockPos2) >= 0));
+
+            blockPos = blockPos2.immutable();
+            d = e;
+        }
     }
 
     default Optional<Vec3> findFreePosition(@Nullable Entity entity, VoxelShape voxelShape, Vec3 vec3, double d, double e, double f) {

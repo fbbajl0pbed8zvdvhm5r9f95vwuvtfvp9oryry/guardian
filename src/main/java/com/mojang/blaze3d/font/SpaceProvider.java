@@ -1,35 +1,31 @@
 package com.mojang.blaze3d.font;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import com.mojang.datafixers.util.Either;
-import it.unimi.dsi.fastutil.ints.Int2FloatMap;
-import it.unimi.dsi.fastutil.ints.Int2FloatMaps;
-import it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import it.unimi.dsi.fastutil.ints.IntSets;
-import java.util.Arrays;
-import java.util.Iterator;
 import java.util.Map;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.font.providers.GlyphProviderBuilder;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.client.gui.font.providers.GlyphProviderDefinition;
+import net.minecraft.client.gui.font.providers.GlyphProviderType;
+import net.minecraft.util.ExtraCodecs;
 
 @Environment(EnvType.CLIENT)
 public class SpaceProvider implements GlyphProvider {
     private final Int2ObjectMap<GlyphInfo.SpaceGlyphInfo> glyphs;
 
-    public SpaceProvider(Int2FloatMap int2FloatMap) {
-        this.glyphs = new Int2ObjectOpenHashMap(int2FloatMap.size());
-        Int2FloatMaps.fastForEach(int2FloatMap, (entry) -> {
-            float f = entry.getFloatValue();
-            this.glyphs.put(entry.getIntKey(), () -> {
-                return f;
+    public SpaceProvider(Map<Integer, Float> map) {
+        this.glyphs = new Int2ObjectOpenHashMap(map.size());
+        map.forEach((integer, float_) -> {
+            this.glyphs.put(integer, () -> {
+                return float_;
             });
         });
     }
@@ -43,28 +39,30 @@ public class SpaceProvider implements GlyphProvider {
         return IntSets.unmodifiable(this.glyphs.keySet());
     }
 
-    public static GlyphProviderBuilder builderFromJson(JsonObject jsonObject) {
-        Int2FloatMap int2FloatMap = new Int2FloatOpenHashMap();
-        JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "advances");
-        Iterator var3 = jsonObject2.entrySet().iterator();
+    @Environment(EnvType.CLIENT)
+    public static record Definition(Map<Integer, Float> advances) implements GlyphProviderDefinition {
+        public static final MapCodec<Definition> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+            return instance.group(Codec.unboundedMap(ExtraCodecs.CODEPOINT, Codec.FLOAT).fieldOf("advances").forGetter(Definition::advances)).apply(instance, (Function)(Definition::new));
+        });
 
-        while(var3.hasNext()) {
-            Map.Entry<String, JsonElement> entry = (Map.Entry)var3.next();
-            int[] is = ((String)entry.getKey()).codePoints().toArray();
-            if (is.length != 1) {
-                throw new JsonParseException("Expected single codepoint, got " + Arrays.toString(is));
-            }
-
-            float f = GsonHelper.convertToFloat((JsonElement)entry.getValue(), "advance");
-            int2FloatMap.put(is[0], f);
+        public Definition(Map<Integer, Float> map) {
+            this.advances = map;
         }
 
-        GlyphProviderBuilder.Loader loader = (resourceManager) -> {
-            return new SpaceProvider(int2FloatMap);
-        };
-        return () -> {
+        public GlyphProviderType type() {
+            return GlyphProviderType.SPACE;
+        }
+
+        public Either<GlyphProviderDefinition.Loader, GlyphProviderDefinition.Reference> unpack() {
+            GlyphProviderDefinition.Loader loader = (resourceManager) -> {
+                return new SpaceProvider(this.advances);
+            };
             return Either.left(loader);
-        };
+        }
+
+        public Map<Integer, Float> advances() {
+            return this.advances;
+        }
     }
 }
 

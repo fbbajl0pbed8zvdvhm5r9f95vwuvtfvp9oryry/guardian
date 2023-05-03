@@ -1067,6 +1067,7 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.CHISELED_BOOKSHELF);
             output.accept((ItemLike)Items.FURNACE);
             output.accept((ItemLike)Items.TRAPPED_CHEST);
+            output.accept((ItemLike)Items.JUKEBOX);
             output.accept((ItemLike)Items.OBSERVER);
             output.accept((ItemLike)Items.NOTE_BLOCK);
             output.accept((ItemLike)Items.COMPOSTER);

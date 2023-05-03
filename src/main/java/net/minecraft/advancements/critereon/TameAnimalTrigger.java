@@ -13,9 +13,9 @@ public class TameAnimalTrigger extends SimpleCriterionTrigger<TriggerInstance> {
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
-        EntityPredicate.Composite composite2 = EntityPredicate.Composite.fromJson(jsonObject, "entity", deserializationContext);
-        return new TriggerInstance(composite, composite2);
+    public TriggerInstance createInstance(JsonObject jsonObject, ContextAwarePredicate contextAwarePredicate, DeserializationContext deserializationContext) {
+        ContextAwarePredicate contextAwarePredicate2 = EntityPredicate.fromJson(jsonObject, "entity", deserializationContext);
+        return new TriggerInstance(contextAwarePredicate, contextAwarePredicate2);
     }
 
     public void trigger(ServerPlayer serverPlayer, Animal animal) {
@@ -26,19 +26,19 @@ public class TameAnimalTrigger extends SimpleCriterionTrigger<TriggerInstance> {
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final EntityPredicate.Composite entity;
+        private final ContextAwarePredicate entity;
 
-        public TriggerInstance(EntityPredicate.Composite composite, EntityPredicate.Composite composite2) {
-            super(TameAnimalTrigger.ID, composite);
-            this.entity = composite2;
+        public TriggerInstance(ContextAwarePredicate contextAwarePredicate, ContextAwarePredicate contextAwarePredicate2) {
+            super(TameAnimalTrigger.ID, contextAwarePredicate);
+            this.entity = contextAwarePredicate2;
         }
 
         public static TriggerInstance tamedAnimal() {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, EntityPredicate.Composite.ANY);
+            return new TriggerInstance(ContextAwarePredicate.ANY, ContextAwarePredicate.ANY);
         }
 
         public static TriggerInstance tamedAnimal(EntityPredicate entityPredicate) {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, EntityPredicate.Composite.wrap(entityPredicate));
+            return new TriggerInstance(ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicate));
         }
 
         public boolean matches(LootContext lootContext) {

@@ -66,8 +66,6 @@ public abstract class RenderStateShard {
         RenderSystem.defaultBlendFunc();
     });
     protected static final ShaderStateShard NO_SHADER = new ShaderStateShard();
-    protected static final ShaderStateShard BLOCK_SHADER = new ShaderStateShard(GameRenderer::getBlockShader);
-    protected static final ShaderStateShard NEW_ENTITY_SHADER = new ShaderStateShard(GameRenderer::getNewEntityShader);
     protected static final ShaderStateShard POSITION_COLOR_LIGHTMAP_SHADER = new ShaderStateShard(GameRenderer::getPositionColorLightmapShader);
     protected static final ShaderStateShard POSITION_SHADER = new ShaderStateShard(GameRenderer::getPositionShader);
     protected static final ShaderStateShard POSITION_COLOR_TEX_SHADER = new ShaderStateShard(GameRenderer::getPositionColorTexShader);
@@ -119,6 +117,10 @@ public abstract class RenderStateShard {
     protected static final ShaderStateShard RENDERTYPE_END_PORTAL_SHADER = new ShaderStateShard(GameRenderer::getRendertypeEndPortalShader);
     protected static final ShaderStateShard RENDERTYPE_END_GATEWAY_SHADER = new ShaderStateShard(GameRenderer::getRendertypeEndGatewayShader);
     protected static final ShaderStateShard RENDERTYPE_LINES_SHADER = new ShaderStateShard(GameRenderer::getRendertypeLinesShader);
+    protected static final ShaderStateShard RENDERTYPE_GUI_SHADER = new ShaderStateShard(GameRenderer::getRendertypeGuiShader);
+    protected static final ShaderStateShard RENDERTYPE_GUI_OVERLAY_SHADER = new ShaderStateShard(GameRenderer::getRendertypeGuiOverlayShader);
+    protected static final ShaderStateShard RENDERTYPE_GUI_TEXT_HIGHLIGHT_SHADER = new ShaderStateShard(GameRenderer::getRendertypeGuiTextHighlightShader);
+    protected static final ShaderStateShard RENDERTYPE_GUI_GHOST_RECIPE_OVERLAY_SHADER = new ShaderStateShard(GameRenderer::getRendertypeGuiGhostRecipeOverlayShader);
     protected static final TextureStateShard BLOCK_SHEET_MIPPED;
     protected static final TextureStateShard BLOCK_SHEET;
     protected static final EmptyTextureStateShard NO_TEXTURE;
@@ -134,6 +136,7 @@ public abstract class RenderStateShard {
     protected static final DepthTestStateShard NO_DEPTH_TEST;
     protected static final DepthTestStateShard EQUAL_DEPTH_TEST;
     protected static final DepthTestStateShard LEQUAL_DEPTH_TEST;
+    protected static final DepthTestStateShard GREATER_DEPTH_TEST;
     protected static final WriteMaskStateShard COLOR_DEPTH_WRITE;
     protected static final WriteMaskStateShard COLOR_WRITE;
     protected static final WriteMaskStateShard DEPTH_WRITE;
@@ -148,6 +151,8 @@ public abstract class RenderStateShard {
     protected static final OutputStateShard CLOUDS_TARGET;
     protected static final OutputStateShard ITEM_ENTITY_TARGET;
     protected static final LineStateShard DEFAULT_LINE;
+    protected static final ColorLogicStateShard NO_COLOR_LOGIC;
+    protected static final ColorLogicStateShard OR_REVERSE_COLOR_LOGIC;
 
     public RenderStateShard(String string, Runnable runnable, Runnable runnable2) {
         this.name = string;
@@ -202,6 +207,7 @@ public abstract class RenderStateShard {
         NO_DEPTH_TEST = new DepthTestStateShard("always", 519);
         EQUAL_DEPTH_TEST = new DepthTestStateShard("==", 514);
         LEQUAL_DEPTH_TEST = new DepthTestStateShard("<=", 515);
+        GREATER_DEPTH_TEST = new DepthTestStateShard(">", 516);
         COLOR_DEPTH_WRITE = new WriteMaskStateShard(true, true);
         COLOR_WRITE = new WriteMaskStateShard(true, false);
         DEPTH_WRITE = new WriteMaskStateShard(false, true);
@@ -289,6 +295,16 @@ public abstract class RenderStateShard {
 
         });
         DEFAULT_LINE = new LineStateShard(OptionalDouble.of(1.0));
+        NO_COLOR_LOGIC = new ColorLogicStateShard("no_color_logic", () -> {
+            RenderSystem.disableColorLogicOp();
+        }, () -> {
+        });
+        OR_REVERSE_COLOR_LOGIC = new ColorLogicStateShard("or_reverse", () -> {
+            RenderSystem.enableColorLogicOp();
+            RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
+        }, () -> {
+            RenderSystem.disableColorLogicOp();
+        });
     }
 
     @Environment(EnvType.CLIENT)
@@ -527,6 +543,13 @@ public abstract class RenderStateShard {
         public String toString() {
             String var10000 = this.name;
             return var10000 + "[" + (this.width.isPresent() ? this.width.getAsDouble() : "window_scale") + "]";
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected static class ColorLogicStateShard extends RenderStateShard {
+        public ColorLogicStateShard(String string, Runnable runnable, Runnable runnable2) {
+            super(string, runnable, runnable2);
         }
     }
 

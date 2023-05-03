@@ -76,6 +76,10 @@ public abstract class RenderType extends RenderStateShard {
     private static final CompositeRenderType DEBUG_FILLED_BOX;
     private static final CompositeRenderType DEBUG_QUADS;
     private static final CompositeRenderType DEBUG_SECTION_QUADS;
+    private static final CompositeRenderType GUI;
+    private static final CompositeRenderType GUI_OVERLAY;
+    private static final CompositeRenderType GUI_TEXT_HIGHLIGHT;
+    private static final CompositeRenderType GUI_GHOST_RECIPE_OVERLAY;
     private static final ImmutableList<RenderType> CHUNK_BUFFER_LAYERS;
     private final VertexFormat format;
     private final VertexFormat.Mode mode;
@@ -320,6 +324,22 @@ public abstract class RenderType extends RenderStateShard {
         return DEBUG_SECTION_QUADS;
     }
 
+    public static RenderType gui() {
+        return GUI;
+    }
+
+    public static RenderType guiOverlay() {
+        return GUI_OVERLAY;
+    }
+
+    public static RenderType guiTextHighlight() {
+        return GUI_TEXT_HIGHLIGHT;
+    }
+
+    public static RenderType guiGhostRecipeOverlay() {
+        return GUI_GHOST_RECIPE_OVERLAY;
+    }
+
     public RenderType(String string, VertexFormat vertexFormat, VertexFormat.Mode mode, int i, boolean bl, boolean bl2, Runnable runnable, Runnable runnable2) {
         super(string, runnable, runnable2);
         this.format = vertexFormat;
@@ -507,6 +527,10 @@ public abstract class RenderType extends RenderStateShard {
         DEBUG_FILLED_BOX = create("debug_filled_box", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLE_STRIP, 131072, false, true, RenderType.CompositeState.builder().setShaderState(POSITION_COLOR_SHADER).setLayeringState(VIEW_OFFSET_Z_LAYERING).setTransparencyState(TRANSLUCENT_TRANSPARENCY).createCompositeState(false));
         DEBUG_QUADS = create("debug_quads", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 131072, false, true, RenderType.CompositeState.builder().setShaderState(POSITION_COLOR_SHADER).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setCullState(NO_CULL).createCompositeState(false));
         DEBUG_SECTION_QUADS = create("debug_section_quads", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 131072, false, true, RenderType.CompositeState.builder().setShaderState(POSITION_COLOR_SHADER).setLayeringState(VIEW_OFFSET_Z_LAYERING).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setCullState(CULL).createCompositeState(false));
+        GUI = create("gui", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 256, RenderType.CompositeState.builder().setShaderState(RENDERTYPE_GUI_SHADER).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setDepthTestState(LEQUAL_DEPTH_TEST).createCompositeState(false));
+        GUI_OVERLAY = create("gui_overlay", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 256, RenderType.CompositeState.builder().setShaderState(RENDERTYPE_GUI_OVERLAY_SHADER).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setDepthTestState(NO_DEPTH_TEST).setWriteMaskState(COLOR_WRITE).createCompositeState(false));
+        GUI_TEXT_HIGHLIGHT = create("gui_text_highlight", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 256, RenderType.CompositeState.builder().setShaderState(RENDERTYPE_GUI_TEXT_HIGHLIGHT_SHADER).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setDepthTestState(NO_DEPTH_TEST).setColorLogicState(OR_REVERSE_COLOR_LOGIC).createCompositeState(false));
+        GUI_GHOST_RECIPE_OVERLAY = create("gui_ghost_recipe_overlay", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 256, RenderType.CompositeState.builder().setShaderState(RENDERTYPE_GUI_GHOST_RECIPE_OVERLAY_SHADER).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setDepthTestState(GREATER_DEPTH_TEST).setWriteMaskState(COLOR_WRITE).createCompositeState(false));
         CHUNK_BUFFER_LAYERS = ImmutableList.of(solid(), cutoutMipped(), cutout(), translucent(), tripwire());
     }
 
@@ -524,10 +548,11 @@ public abstract class RenderType extends RenderStateShard {
         private final RenderStateShard.TexturingStateShard texturingState;
         private final RenderStateShard.WriteMaskStateShard writeMaskState;
         private final RenderStateShard.LineStateShard lineState;
+        private final RenderStateShard.ColorLogicStateShard colorLogicState;
         final OutlineProperty outlineProperty;
         final ImmutableList<RenderStateShard> states;
 
-        CompositeState(RenderStateShard.EmptyTextureStateShard emptyTextureStateShard, RenderStateShard.ShaderStateShard shaderStateShard, RenderStateShard.TransparencyStateShard transparencyStateShard, RenderStateShard.DepthTestStateShard depthTestStateShard, RenderStateShard.CullStateShard cullStateShard, RenderStateShard.LightmapStateShard lightmapStateShard, RenderStateShard.OverlayStateShard overlayStateShard, RenderStateShard.LayeringStateShard layeringStateShard, RenderStateShard.OutputStateShard outputStateShard, RenderStateShard.TexturingStateShard texturingStateShard, RenderStateShard.WriteMaskStateShard writeMaskStateShard, RenderStateShard.LineStateShard lineStateShard, OutlineProperty outlineProperty) {
+        CompositeState(RenderStateShard.EmptyTextureStateShard emptyTextureStateShard, RenderStateShard.ShaderStateShard shaderStateShard, RenderStateShard.TransparencyStateShard transparencyStateShard, RenderStateShard.DepthTestStateShard depthTestStateShard, RenderStateShard.CullStateShard cullStateShard, RenderStateShard.LightmapStateShard lightmapStateShard, RenderStateShard.OverlayStateShard overlayStateShard, RenderStateShard.LayeringStateShard layeringStateShard, RenderStateShard.OutputStateShard outputStateShard, RenderStateShard.TexturingStateShard texturingStateShard, RenderStateShard.WriteMaskStateShard writeMaskStateShard, RenderStateShard.LineStateShard lineStateShard, RenderStateShard.ColorLogicStateShard colorLogicStateShard, OutlineProperty outlineProperty) {
             this.textureState = emptyTextureStateShard;
             this.shaderState = shaderStateShard;
             this.transparencyState = transparencyStateShard;
@@ -540,8 +565,9 @@ public abstract class RenderType extends RenderStateShard {
             this.texturingState = texturingStateShard;
             this.writeMaskState = writeMaskStateShard;
             this.lineState = lineStateShard;
+            this.colorLogicState = colorLogicStateShard;
             this.outlineProperty = outlineProperty;
-            this.states = ImmutableList.of(this.textureState, this.shaderState, this.transparencyState, this.depthTestState, this.cullState, this.lightmapState, this.overlayState, this.layeringState, this.outputState, this.texturingState, this.writeMaskState, this.lineState);
+            this.states = ImmutableList.of(this.textureState, this.shaderState, this.transparencyState, this.depthTestState, this.cullState, this.lightmapState, this.overlayState, this.layeringState, this.outputState, this.texturingState, this.writeMaskState, this.colorLogicState, this.lineState);
         }
 
         public String toString() {
@@ -566,6 +592,7 @@ public abstract class RenderType extends RenderStateShard {
             private RenderStateShard.TexturingStateShard texturingState;
             private RenderStateShard.WriteMaskStateShard writeMaskState;
             private RenderStateShard.LineStateShard lineState;
+            private RenderStateShard.ColorLogicStateShard colorLogicState;
 
             CompositeStateBuilder() {
                 this.textureState = RenderStateShard.NO_TEXTURE;
@@ -580,6 +607,7 @@ public abstract class RenderType extends RenderStateShard {
                 this.texturingState = RenderStateShard.DEFAULT_TEXTURING;
                 this.writeMaskState = RenderStateShard.COLOR_DEPTH_WRITE;
                 this.lineState = RenderStateShard.DEFAULT_LINE;
+                this.colorLogicState = RenderStateShard.NO_COLOR_LOGIC;
             }
 
             public CompositeStateBuilder setTextureState(RenderStateShard.EmptyTextureStateShard emptyTextureStateShard) {
@@ -642,12 +670,17 @@ public abstract class RenderType extends RenderStateShard {
                 return this;
             }
 
+            public CompositeStateBuilder setColorLogicState(RenderStateShard.ColorLogicStateShard colorLogicStateShard) {
+                this.colorLogicState = colorLogicStateShard;
+                return this;
+            }
+
             public CompositeState createCompositeState(boolean bl) {
                 return this.createCompositeState(bl ? RenderType.OutlineProperty.AFFECTS_OUTLINE : RenderType.OutlineProperty.NONE);
             }
 
             public CompositeState createCompositeState(OutlineProperty outlineProperty) {
-                return new CompositeState(this.textureState, this.shaderState, this.transparencyState, this.depthTestState, this.cullState, this.lightmapState, this.overlayState, this.layeringState, this.outputState, this.texturingState, this.writeMaskState, this.lineState, outlineProperty);
+                return new CompositeState(this.textureState, this.shaderState, this.transparencyState, this.depthTestState, this.cullState, this.lightmapState, this.overlayState, this.layeringState, this.outputState, this.texturingState, this.writeMaskState, this.lineState, this.colorLogicState, outlineProperty);
             }
         }
     }

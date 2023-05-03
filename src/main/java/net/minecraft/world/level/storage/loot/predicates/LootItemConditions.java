@@ -9,7 +9,8 @@ import net.minecraft.world.level.storage.loot.Serializer;
 
 public class LootItemConditions {
     public static final LootItemConditionType INVERTED = register("inverted", new InvertedLootItemCondition.Serializer());
-    public static final LootItemConditionType ALTERNATIVE = register("alternative", new AlternativeLootItemCondition.Serializer());
+    public static final LootItemConditionType ANY_OF = register("any_of", new AnyOfCondition.Serializer());
+    public static final LootItemConditionType ALL_OF = register("all_of", new AllOfCondition.Serializer());
     public static final LootItemConditionType RANDOM_CHANCE = register("random_chance", new LootItemRandomChanceCondition.Serializer());
     public static final LootItemConditionType RANDOM_CHANCE_WITH_LOOTING = register("random_chance_with_looting", new LootItemRandomChanceWithLootingCondition.Serializer());
     public static final LootItemConditionType ENTITY_PROPERTIES = register("entity_properties", new LootItemEntityPropertyCondition.Serializer());
@@ -35,17 +36,21 @@ public class LootItemConditions {
     }
 
     public static <T> Predicate<T> andConditions(Predicate<T>[] predicates) {
+        Predicate var10000;
         switch (predicates.length) {
             case 0:
-                return (object) -> {
+                var10000 = (object) -> {
                     return true;
                 };
+                break;
             case 1:
-                return predicates[0];
+                var10000 = predicates[0];
+                break;
             case 2:
-                return predicates[0].and(predicates[1]);
+                var10000 = predicates[0].and(predicates[1]);
+                break;
             default:
-                return (object) -> {
+                var10000 = (object) -> {
                     Predicate[] var2 = predicates;
                     int var3 = predicates.length;
 
@@ -59,20 +64,26 @@ public class LootItemConditions {
                     return true;
                 };
         }
+
+        return var10000;
     }
 
     public static <T> Predicate<T> orConditions(Predicate<T>[] predicates) {
+        Predicate var10000;
         switch (predicates.length) {
             case 0:
-                return (object) -> {
+                var10000 = (object) -> {
                     return false;
                 };
+                break;
             case 1:
-                return predicates[0];
+                var10000 = predicates[0];
+                break;
             case 2:
-                return predicates[0].or(predicates[1]);
+                var10000 = predicates[0].or(predicates[1]);
+                break;
             default:
-                return (object) -> {
+                var10000 = (object) -> {
                     Predicate[] var2 = predicates;
                     int var3 = predicates.length;
 
@@ -86,6 +97,8 @@ public class LootItemConditions {
                     return false;
                 };
         }
+
+        return var10000;
     }
 }
 

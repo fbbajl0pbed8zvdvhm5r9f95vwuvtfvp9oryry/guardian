@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.font.providers;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.gson.JsonObject;
 import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.SheetGlyphInfo;
@@ -12,7 +11,6 @@ import com.mojang.datafixers.util.Function3;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.bytes.ByteArrayList;
@@ -477,23 +475,27 @@ public class UnihexProvider implements GlyphProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Builder implements GlyphProviderBuilder {
-        public static final Codec<Builder> CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(ResourceLocation.CODEC.fieldOf("hex_file").forGetter((builder) -> {
-                return builder.hexFile;
-            }), UnihexProvider.OverrideRange.CODEC.listOf().fieldOf("size_overrides").forGetter((builder) -> {
-                return builder.sizeOverrides;
-            })).apply(instance, (BiFunction)(Builder::new));
+    public static class Definition implements GlyphProviderDefinition {
+        public static final MapCodec<Definition> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+            return instance.group(ResourceLocation.CODEC.fieldOf("hex_file").forGetter((definition) -> {
+                return definition.hexFile;
+            }), UnihexProvider.OverrideRange.CODEC.listOf().fieldOf("size_overrides").forGetter((definition) -> {
+                return definition.sizeOverrides;
+            })).apply(instance, (BiFunction)(Definition::new));
         });
         private final ResourceLocation hexFile;
         private final List<OverrideRange> sizeOverrides;
 
-        private Builder(ResourceLocation resourceLocation, List<OverrideRange> list) {
+        private Definition(ResourceLocation resourceLocation, List<OverrideRange> list) {
             this.hexFile = resourceLocation;
             this.sizeOverrides = list;
         }
 
-        public Either<GlyphProviderBuilder.Loader, GlyphProviderBuilder.Reference> build() {
+        public GlyphProviderType type() {
+            return GlyphProviderType.UNIHEX;
+        }
+
+        public Either<GlyphProviderDefinition.Loader, GlyphProviderDefinition.Reference> unpack() {
             return Either.left(this::load);
         }
 
@@ -595,11 +597,6 @@ public class UnihexProvider implements GlyphProvider {
             zipInputStream.close();
             return var17;
         }
-
-        public static GlyphProviderBuilder fromJson(JsonObject jsonObject) {
-            return (GlyphProviderBuilder)CODEC.parse(JsonOps.INSTANCE, jsonObject).getOrThrow(false, (string) -> {
-            });
-        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -644,7 +641,7 @@ public class UnihexProvider implements GlyphProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    static record OverrideRange(int from, int to, Dimensions dimensions) {
+    private static record OverrideRange(int from, int to, Dimensions dimensions) {
         private static final Codec<OverrideRange> RAW_CODEC = RecordCodecBuilder.create((instance) -> {
             return instance.group(ExtraCodecs.CODEPOINT.fieldOf("from").forGetter(OverrideRange::from), ExtraCodecs.CODEPOINT.fieldOf("to").forGetter(OverrideRange::to), UnihexProvider.Dimensions.MAP_CODEC.forGetter(OverrideRange::dimensions)).apply(instance, (Function3)(OverrideRange::new));
         });

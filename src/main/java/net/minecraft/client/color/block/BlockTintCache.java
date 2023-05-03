@@ -84,38 +84,42 @@ public class BlockTintCache {
 
         CacheData cacheData2;
         CacheData cacheData3;
-        try {
-            cacheData2 = (CacheData)this.cache.get(l);
-            if (cacheData2 != null) {
+        label125: {
+            try {
+                cacheData2 = (CacheData)this.cache.get(l);
+                if (cacheData2 == null) {
+                    break label125;
+                }
+
                 cacheData3 = cacheData2;
-                return cacheData3;
+            } finally {
+                this.lock.readLock().unlock();
             }
-        } finally {
-            this.lock.readLock().unlock();
+
+            return cacheData3;
         }
 
         this.lock.writeLock().lock();
 
-        CacheData var7;
         try {
             cacheData2 = (CacheData)this.cache.get(l);
-            if (cacheData2 != null) {
-                cacheData3 = cacheData2;
-                return cacheData3;
+            if (cacheData2 == null) {
+                cacheData3 = new CacheData();
+                if (this.cache.size() >= 256) {
+                    this.cache.removeFirst();
+                }
+
+                this.cache.put(l, cacheData3);
+                CacheData var7 = cacheData3;
+                return var7;
             }
 
-            cacheData3 = new CacheData();
-            if (this.cache.size() >= 256) {
-                this.cache.removeFirst();
-            }
-
-            this.cache.put(l, cacheData3);
-            var7 = cacheData3;
+            cacheData3 = cacheData2;
         } finally {
             this.lock.writeLock().unlock();
         }
 
-        return var7;
+        return cacheData3;
     }
 
     @Environment(EnvType.CLIENT)
