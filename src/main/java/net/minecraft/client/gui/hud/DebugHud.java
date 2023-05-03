@@ -3,7 +3,6 @@ package net.minecraft.client.gui.hud;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.GlDebugInfo;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.DataFixUtils;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
@@ -31,6 +30,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.PostEffectProcessor;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.fluid.FluidState;
@@ -109,21 +109,22 @@ public class DebugHud {
         Entity entity = this.client.getCameraEntity();
         this.blockHit = entity.raycast(20.0, 0.0F, false);
         this.fluidHit = entity.raycast(20.0, 0.0F, true);
-        this.renderLeftText(context);
-        this.renderRightText(context);
-        if (this.client.options.debugTpsEnabled) {
-            int i = this.client.getWindow().getScaledWidth();
-            this.drawMetricsData(context, this.client.getMetricsData(), 0, i / 2, true);
-            IntegratedServer integratedServer = this.client.getServer();
-            if (integratedServer != null) {
-                this.drawMetricsData(context, integratedServer.getMetricsData(), i - Math.min(i / 2, 240), i / 2, false);
+        context.draw(() -> {
+            this.drawLeftText(context);
+            this.drawRightText(context);
+            if (this.client.options.debugTpsEnabled) {
+                int i = context.getScaledWindowWidth();
+                this.drawMetricsData(context, this.client.getMetricsData(), 0, i / 2, true);
+                IntegratedServer integratedServer = this.client.getServer();
+                if (integratedServer != null) {
+                    this.drawMetricsData(context, integratedServer.getMetricsData(), i - Math.min(i / 2, 240), i / 2, false);
+                }
             }
-        }
-
+        });
         this.client.getProfiler().pop();
     }
 
-    protected void renderLeftText(DrawContext context) {
+    protected void drawLeftText(DrawContext context) {
         List<String> list = this.getLeftText();
         list.add("");
         boolean bl = this.client.getServer() != null;
@@ -135,32 +136,34 @@ public class DebugHud {
                 + (this.client.options.debugTpsEnabled ? "visible" : "hidden")
         );
         list.add("For help: press F3 + Q");
-
-        for (int i = 0; i < list.size(); i++) {
-            String string = list.get(i);
-            if (!Strings.isNullOrEmpty(string)) {
-                int j = 9;
-                int k = this.textRenderer.getWidth(string);
-                int l = 2;
-                int m = 2 + j * i;
-                context.fill(1, m - 1, 2 + k + 1, m + j - 1, -1873784752);
-                context.drawText(this.textRenderer, string, 2, m, 14737632, false);
-            }
-        }
+        this.drawText(context, list, true);
     }
 
-    protected void renderRightText(DrawContext context) {
+    protected void drawRightText(DrawContext context) {
         List<String> list = this.getRightText();
+        this.drawText(context, list, false);
+    }
 
-        for (int i = 0; i < list.size(); i++) {
-            String string = list.get(i);
+    private void drawText(DrawContext context, List<String> text, boolean left) {
+        int i = 9;
+
+        for (int j = 0; j < text.size(); j++) {
+            String string = text.get(j);
             if (!Strings.isNullOrEmpty(string)) {
-                int j = 9;
                 int k = this.textRenderer.getWidth(string);
-                int l = this.client.getWindow().getScaledWidth() - 2 - k;
-                int m = 2 + j * i;
-                context.fill(l - 1, m - 1, l + k + 1, m + j - 1, -1873784752);
-                context.drawText(this.textRenderer, string, l, m, 14737632, false);
+                int l = left ? 2 : context.getScaledWindowWidth() - 2 - k;
+                int m = 2 + i * j;
+                context.fill(l - 1, m - 1, l + k + 1, m + i - 1, -1873784752);
+            }
+        }
+
+        for (int n = 0; n < text.size(); n++) {
+            String string2 = text.get(n);
+            if (!Strings.isNullOrEmpty(string2)) {
+                int o = this.textRenderer.getWidth(string2);
+                int p = left ? 2 : context.getScaledWindowWidth() - 2 - o;
+                int q = 2 + i * n;
+                context.drawText(this.textRenderer, string2, p, q, 14737632, false);
             }
         }
     }
@@ -511,7 +514,6 @@ public class DebugHud {
     }
 
     private void drawMetricsData(DrawContext context, MetricsData metricsData, int x, int width, boolean showFps) {
-        RenderSystem.disableDepthTest();
         int i = metricsData.getStartIndex();
         int j = metricsData.getCurrentIndex();
         long[] ls = metricsData.getSamples();
@@ -531,37 +533,37 @@ public class DebugHud {
             o += s;
         }
 
-        int t = this.client.getWindow().getScaledHeight();
-        context.fill(x, t - 60, x + n, t, -1873784752);
+        int t = context.getScaledWindowHeight();
+        context.fill(RenderLayer.getGuiOverlay(), x, t - 60, x + n, t, -1873784752);
 
         while (k != j) {
             int u = metricsData.scaleSample(ls[k], showFps ? 30 : 60, showFps ? 60 : 20);
             int v = showFps ? 100 : 60;
             int w = this.getMetricsLineColor(MathHelper.clamp(u, 0, v), 0, v / 2, v);
-            context.fill(l, t - u, l + 1, t, w);
+            context.fill(RenderLayer.getGuiOverlay(), l, t - u, l + 1, t, w);
             l++;
             k = metricsData.wrapIndex(k + 1);
         }
 
         if (showFps) {
-            context.fill(x + 1, t - 30 + 1, x + 14, t - 30 + 10, -1873784752);
+            context.fill(RenderLayer.getGuiOverlay(), x + 1, t - 30 + 1, x + 14, t - 30 + 10, -1873784752);
             context.drawText(this.textRenderer, "60 FPS", x + 2, t - 30 + 2, 14737632, false);
-            context.drawHorizontalLine(x, x + n - 1, t - 30, -1);
-            context.fill(x + 1, t - 60 + 1, x + 14, t - 60 + 10, -1873784752);
+            context.drawHorizontalLine(RenderLayer.getGuiOverlay(), x, x + n - 1, t - 30, -1);
+            context.fill(RenderLayer.getGuiOverlay(), x + 1, t - 60 + 1, x + 14, t - 60 + 10, -1873784752);
             context.drawText(this.textRenderer, "30 FPS", x + 2, t - 60 + 2, 14737632, false);
-            context.drawHorizontalLine(x, x + n - 1, t - 60, -1);
+            context.drawHorizontalLine(RenderLayer.getGuiOverlay(), x, x + n - 1, t - 60, -1);
         } else {
-            context.fill(x + 1, t - 60 + 1, x + 14, t - 60 + 10, -1873784752);
+            context.fill(RenderLayer.getGuiOverlay(), x + 1, t - 60 + 1, x + 14, t - 60 + 10, -1873784752);
             context.drawText(this.textRenderer, "20 TPS", x + 2, t - 60 + 2, 14737632, false);
-            context.drawHorizontalLine(x, x + n - 1, t - 60, -1);
+            context.drawHorizontalLine(RenderLayer.getGuiOverlay(), x, x + n - 1, t - 60, -1);
         }
 
-        context.drawHorizontalLine(x, x + n - 1, t - 1, -1);
-        context.drawVerticalLine(x, t - 60, t, -1);
-        context.drawVerticalLine(x + n - 1, t - 60, t, -1);
+        context.drawHorizontalLine(RenderLayer.getGuiOverlay(), x, x + n - 1, t - 1, -1);
+        context.drawVerticalLine(RenderLayer.getGuiOverlay(), x, t - 60, t, -1);
+        context.drawVerticalLine(RenderLayer.getGuiOverlay(), x + n - 1, t - 60, t, -1);
         int y = this.client.options.getMaxFps().getValue();
         if (showFps && y > 0 && y <= 250) {
-            context.drawHorizontalLine(x, x + n - 1, t - 1 - (int)(1800.0 / y), -16711681);
+            context.drawHorizontalLine(RenderLayer.getGuiOverlay(), x, x + n - 1, t - 1 - (int)(1800.0 / y), -16711681);
         }
 
         String string = p + " ms min";

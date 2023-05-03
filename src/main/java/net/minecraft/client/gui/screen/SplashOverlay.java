@@ -64,8 +64,8 @@ public class SplashOverlay extends Overlay {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        int i = this.client.getWindow().getScaledWidth();
-        int j = this.client.getWindow().getScaledHeight();
+        int i = context.getScaledWindowWidth();
+        int j = context.getScaledWindowHeight();
         long l = Util.getMeasuringTimeMs();
         if (this.reloading && this.reloadStartTime == -1L) {
             this.reloadStartTime = l;
@@ -100,9 +100,9 @@ public class SplashOverlay extends Overlay {
             h = 1.0F;
         }
 
-        int t = (int)(this.client.getWindow().getScaledWidth() * 0.5);
-        int u = (int)(this.client.getWindow().getScaledHeight() * 0.5);
-        double d = Math.min(this.client.getWindow().getScaledWidth() * 0.75, this.client.getWindow().getScaledHeight()) * 0.25;
+        int t = (int)(context.getScaledWindowWidth() * 0.5);
+        int u = (int)(context.getScaledWindowHeight() * 0.5);
+        double d = Math.min(context.getScaledWindowWidth() * 0.75, context.getScaledWindowHeight()) * 0.25;
         int v = (int)(d * 0.5);
         double e = d * 4.0;
         int w = (int)(e * 0.5);
@@ -114,7 +114,7 @@ public class SplashOverlay extends Overlay {
         context.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
-        int x = (int)(this.client.getWindow().getScaledHeight() * 0.8325);
+        int x = (int)(context.getScaledWindowHeight() * 0.8325);
         float y = this.reload.getProgress();
         this.progress = MathHelper.clamp(this.progress * 0.95F + y * 0.050000012F, 0.0F, 1.0F);
         if (f < 1.0F) {
@@ -135,7 +135,7 @@ public class SplashOverlay extends Overlay {
 
             this.reloadCompleteTime = Util.getMeasuringTimeMs();
             if (this.client.currentScreen != null) {
-                this.client.currentScreen.init(this.client, this.client.getWindow().getScaledWidth(), this.client.getWindow().getScaledHeight());
+                this.client.currentScreen.init(this.client, context.getScaledWindowWidth(), context.getScaledWindowHeight());
             }
         }
     }

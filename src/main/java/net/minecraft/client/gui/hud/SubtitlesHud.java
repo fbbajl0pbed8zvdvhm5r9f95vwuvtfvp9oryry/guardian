@@ -81,9 +81,7 @@ public class SubtitlesHud implements SoundInstanceListener {
                 int q = p << 16 | p << 8 | p;
                 context.getMatrices().push();
                 context.getMatrices()
-                    .translate(
-                        this.client.getWindow().getScaledWidth() - l * 1.0F - 2.0F, this.client.getWindow().getScaledHeight() - 35 - i * (m + 1) * 1.0F, 0.0F
-                    );
+                    .translate(context.getScaledWindowWidth() - l * 1.0F - 2.0F, context.getScaledWindowHeight() - 35 - i * (m + 1) * 1.0F, 0.0F);
                 context.getMatrices().scale(1.0F, 1.0F, 1.0F);
                 context.fill(-l - 1, -n - 1, l + 1, n + 1, this.client.options.getTextBackgroundColor(0.8F));
                 int r = q + -16777216;

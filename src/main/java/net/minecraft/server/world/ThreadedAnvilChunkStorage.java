@@ -236,21 +236,17 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
         long l = Math.max(0, Math.max(i, j) - 1);
         long m = Math.min(i, j);
         long n = m * m + l * l;
-        int k = distance - 1;
-        int o = k * k;
-        return n <= o;
+        int k = distance * distance;
+        return n < k;
     }
 
     private static boolean isOnDistanceEdge(int x1, int z1, int x2, int z2, int distance) {
-        if (!isWithinDistance(x1, z1, x2, z2, distance)) {
-            return false;
-        } else if (!isWithinDistance(x1 + 1, z1, x2, z2, distance)) {
-            return true;
-        } else if (!isWithinDistance(x1, z1 + 1, x2, z2, distance)) {
-            return true;
-        } else {
-            return !isWithinDistance(x1 - 1, z1, x2, z2, distance) ? true : !isWithinDistance(x1, z1 - 1, x2, z2, distance);
-        }
+        return !isWithinDistance(x1, z1, x2, z2, distance)
+            ? false
+            : !isWithinDistance(x1 + 1, z1 + 1, x2, z2, distance)
+                || !isWithinDistance(x1 - 1, z1 + 1, x2, z2, distance)
+                || !isWithinDistance(x1 + 1, z1 - 1, x2, z2, distance)
+                || !isWithinDistance(x1 - 1, z1 - 1, x2, z2, distance);
     }
 
     protected ServerLightingProvider getLightingProvider() {
@@ -874,11 +870,11 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
     }
 
     protected void setViewDistance(int watchDistance) {
-        int i = MathHelper.clamp(watchDistance + 1, 3, 33);
+        int i = MathHelper.clamp(watchDistance, 2, 32);
         if (i != this.watchDistance) {
             int j = this.watchDistance;
             this.watchDistance = i;
-            this.ticketManager.setWatchDistance(this.watchDistance + 1);
+            this.ticketManager.setWatchDistance(this.watchDistance + 2);
 
             for (ChunkHolder chunkHolder : this.currentChunkHolders.values()) {
                 ChunkPos chunkPos = chunkHolder.getPos();
@@ -1136,36 +1132,37 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
 
         int k = chunkSectionPos.getSectionX();
         int n = chunkSectionPos.getSectionZ();
-        if (Math.abs(k - i) <= this.watchDistance * 2 && Math.abs(n - j) <= this.watchDistance * 2) {
-            int o = Math.min(i, k) - this.watchDistance - 1;
-            int p = Math.min(j, n) - this.watchDistance - 1;
-            int q = Math.max(i, k) + this.watchDistance + 1;
-            int r = Math.max(j, n) + this.watchDistance + 1;
+        int o = this.watchDistance + 1;
+        if (Math.abs(k - i) <= o * 2 && Math.abs(n - j) <= o * 2) {
+            int p = Math.min(i, k) - o;
+            int q = Math.min(j, n) - o;
+            int r = Math.max(i, k) + o;
+            int s = Math.max(j, n) + o;
 
-            for (int s = o; s <= q; s++) {
-                for (int t = p; t <= r; t++) {
-                    boolean bl4 = isWithinDistance(s, t, k, n, this.watchDistance);
-                    boolean bl5 = isWithinDistance(s, t, i, j, this.watchDistance);
-                    this.sendWatchPackets(player, new ChunkPos(s, t), new MutableObject<>(), bl4, bl5);
+            for (int t = p; t <= r; t++) {
+                for (int u = q; u <= s; u++) {
+                    boolean bl4 = isWithinDistance(t, u, k, n, this.watchDistance);
+                    boolean bl5 = isWithinDistance(t, u, i, j, this.watchDistance);
+                    this.sendWatchPackets(player, new ChunkPos(t, u), new MutableObject<>(), bl4, bl5);
                 }
             }
         } else {
-            for (int u = k - this.watchDistance - 1; u <= k + this.watchDistance + 1; u++) {
-                for (int v = n - this.watchDistance - 1; v <= n + this.watchDistance + 1; v++) {
-                    if (isWithinDistance(u, v, k, n, this.watchDistance)) {
+            for (int v = k - o; v <= k + o; v++) {
+                for (int w = n - o; w <= n + o; w++) {
+                    if (isWithinDistance(v, w, k, n, this.watchDistance)) {
                         boolean bl6 = true;
                         boolean bl7 = false;
-                        this.sendWatchPackets(player, new ChunkPos(u, v), new MutableObject<>(), true, false);
+                        this.sendWatchPackets(player, new ChunkPos(v, w), new MutableObject<>(), true, false);
                     }
                 }
             }
 
-            for (int w = i - this.watchDistance - 1; w <= i + this.watchDistance + 1; w++) {
-                for (int x = j - this.watchDistance - 1; x <= j + this.watchDistance + 1; x++) {
-                    if (isWithinDistance(w, x, i, j, this.watchDistance)) {
+            for (int x = i - o; x <= i + o; x++) {
+                for (int y = j - o; y <= j + o; y++) {
+                    if (isWithinDistance(x, y, i, j, this.watchDistance)) {
                         boolean bl8 = false;
                         boolean bl9 = true;
-                        this.sendWatchPackets(player, new ChunkPos(w, x), new MutableObject<>(), false, true);
+                        this.sendWatchPackets(player, new ChunkPos(x, y), new MutableObject<>(), false, true);
                     }
                 }
             }
@@ -1431,7 +1428,7 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
         public void updateTrackedStatus(ServerPlayerEntity player) {
             if (player != this.entity) {
                 Vec3d vec3d = player.getPos().subtract(this.entity.getPos());
-                double d = Math.min(this.getMaxTrackDistance(), (ThreadedAnvilChunkStorage.this.watchDistance - 1) * 16);
+                double d = Math.min(this.getMaxTrackDistance(), ThreadedAnvilChunkStorage.this.watchDistance * 16);
                 double e = vec3d.x * vec3d.x + vec3d.z * vec3d.z;
                 double f = d * d;
                 boolean bl = e <= f && this.entity.canBeSpectated(player);

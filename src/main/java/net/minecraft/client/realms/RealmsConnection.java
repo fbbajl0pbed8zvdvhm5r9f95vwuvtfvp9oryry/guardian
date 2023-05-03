@@ -58,18 +58,20 @@ public class RealmsConnection {
                             return;
                         }
 
-                        RealmsConnection.this.connection
-                            .setPacketListener(
-                                new ClientLoginNetworkHandler(
-                                    RealmsConnection.this.connection,
-                                    minecraftClient,
-                                    server.createServerInfo(string),
-                                    RealmsConnection.this.onlineScreen,
-                                    false,
-                                    null,
-                                    status -> {}
-                                )
-                            );
+                        ClientLoginNetworkHandler clientLoginNetworkHandler = new ClientLoginNetworkHandler(
+                            RealmsConnection.this.connection,
+                            minecraftClient,
+                            server.createServerInfo(string),
+                            RealmsConnection.this.onlineScreen,
+                            false,
+                            null,
+                            status -> {}
+                        );
+                        if (server.worldType == RealmsServer.WorldType.MINIGAME) {
+                            clientLoginNetworkHandler.setMinigameName(server.minigameName);
+                        }
+
+                        RealmsConnection.this.connection.setPacketListener(clientLoginNetworkHandler);
                         if (RealmsConnection.this.aborted) {
                             return;
                         }

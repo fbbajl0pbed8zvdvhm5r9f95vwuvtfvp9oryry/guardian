@@ -1,16 +1,13 @@
 package net.minecraft.client.gui;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.ints.IntIterator;
 import java.util.ArrayDeque;
-import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -28,7 +25,9 @@ import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
@@ -63,6 +62,7 @@ public class DrawContext {
     private final MatrixStack matrices;
     private final VertexConsumerProvider.Immediate vertexConsumers;
     private final DrawContext.ScissorStack scissorStack = new DrawContext.ScissorStack();
+    private boolean runningDrawCallback;
 
     private DrawContext(MinecraftClient client, MatrixStack matrices, VertexConsumerProvider.Immediate vertexConsumers) {
         this.client = client;
@@ -72,6 +72,22 @@ public class DrawContext {
 
     public DrawContext(MinecraftClient client, VertexConsumerProvider.Immediate vertexConsumers) {
         this(client, new MatrixStack(), vertexConsumers);
+    }
+
+    @Deprecated
+    public void draw(Runnable drawCallback) {
+        this.draw();
+        this.runningDrawCallback = true;
+        drawCallback.run();
+        this.runningDrawCallback = false;
+        this.draw();
+    }
+
+    @Deprecated
+    private void tryDraw() {
+        if (!this.runningDrawCallback) {
+            this.draw();
+        }
     }
 
     public int getScaledWindowWidth() {
@@ -91,38 +107,49 @@ public class DrawContext {
     }
 
     public void draw() {
+        RenderSystem.disableDepthTest();
         this.vertexConsumers.draw();
+        RenderSystem.enableDepthTest();
     }
 
     public void drawHorizontalLine(int x1, int x2, int y, int color) {
+        this.drawHorizontalLine(RenderLayer.getGui(), x1, x2, y, color);
+    }
+
+    public void drawHorizontalLine(RenderLayer layer, int x1, int x2, int y, int color) {
         if (x2 < x1) {
             int i = x1;
             x1 = x2;
             x2 = i;
         }
 
-        this.fill(x1, y, x2 + 1, y + 1, color);
+        this.fill(layer, x1, y, x2 + 1, y + 1, color);
     }
 
     public void drawVerticalLine(int x, int y1, int y2, int color) {
+        this.drawVerticalLine(RenderLayer.getGui(), x, y1, y2, color);
+    }
+
+    public void drawVerticalLine(RenderLayer layer, int x, int y1, int y2, int color) {
         if (y2 < y1) {
             int i = y1;
             y1 = y2;
             y2 = i;
         }
 
-        this.fill(x, y1 + 1, x + 1, y2, color);
+        this.fill(layer, x, y1 + 1, x + 1, y2, color);
     }
 
     public void enableScissor(int x1, int y1, int x2, int y2) {
-        setScissor(this.scissorStack.push(new ScreenRect(x1, y1, x2 - x1, y2 - y1)));
+        this.setScissor(this.scissorStack.push(new ScreenRect(x1, y1, x2 - x1, y2 - y1)));
     }
 
     public void disableScissor() {
-        setScissor(this.scissorStack.pop());
+        this.setScissor(this.scissorStack.pop());
     }
 
-    private static void setScissor(@Nullable ScreenRect rect) {
+    private void setScissor(@Nullable ScreenRect rect) {
+        this.draw();
         if (rect != null) {
             Window window = MinecraftClient.getInstance().getWindow();
             int i = window.getFramebufferHeight();
@@ -138,6 +165,7 @@ public class DrawContext {
     }
 
     public void setShaderColor(float red, float green, float blue, float alpha) {
+        this.draw();
         RenderSystem.setShaderColor(red, green, blue, alpha);
     }
 
@@ -146,16 +174,24 @@ public class DrawContext {
     }
 
     public void fill(int x1, int y1, int x2, int y2, int z, int color) {
+        this.fill(RenderLayer.getGui(), x1, y1, x2, y2, z, color);
+    }
+
+    public void fill(RenderLayer layer, int x1, int x2, int y1, int y2, int color) {
+        this.fill(layer, x1, x2, y1, y2, 0, color);
+    }
+
+    public void fill(RenderLayer layer, int x1, int x2, int y1, int y2, int z, int color) {
         Matrix4f matrix4f = this.matrices.peek().getPositionMatrix();
-        if (x1 < x2) {
+        if (x1 < y1) {
             int i = x1;
-            x1 = x2;
-            x2 = i;
+            x1 = y1;
+            y1 = i;
         }
 
-        if (y1 < y2) {
-            int j = y1;
-            y1 = y2;
+        if (x2 < y2) {
+            int j = x2;
+            x2 = y2;
             y2 = j;
         }
 
@@ -163,16 +199,12 @@ public class DrawContext {
         float g = ColorHelper.Argb.getRed(color) / 255.0F;
         float h = ColorHelper.Argb.getGreen(color) / 255.0F;
         float k = ColorHelper.Argb.getBlue(color) / 255.0F;
-        BufferBuilder bufferBuilder = Tessellator.getInstance().getBuffer();
-        RenderSystem.enableBlend();
-        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-        bufferBuilder.vertex(matrix4f, x1, y1, z).color(g, h, k, f).next();
-        bufferBuilder.vertex(matrix4f, x1, y2, z).color(g, h, k, f).next();
-        bufferBuilder.vertex(matrix4f, x2, y2, z).color(g, h, k, f).next();
-        bufferBuilder.vertex(matrix4f, x2, y1, z).color(g, h, k, f).next();
-        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
-        RenderSystem.disableBlend();
+        VertexConsumer vertexConsumer = this.vertexConsumers.getBuffer(layer);
+        vertexConsumer.vertex(matrix4f, x1, x2, z).color(g, h, k, f).next();
+        vertexConsumer.vertex(matrix4f, x1, y2, z).color(g, h, k, f).next();
+        vertexConsumer.vertex(matrix4f, y1, y2, z).color(g, h, k, f).next();
+        vertexConsumer.vertex(matrix4f, y1, x2, z).color(g, h, k, f).next();
+        this.tryDraw();
     }
 
     public void fillGradient(int startX, int startY, int endX, int endY, int colorStart, int colorEnd) {
@@ -180,17 +212,16 @@ public class DrawContext {
     }
 
     public void fillGradient(int startX, int startY, int endX, int endY, int z, int colorStart, int colorEnd) {
-        RenderSystem.enableBlend();
-        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-        this.fillGradient(bufferBuilder, startX, startY, endX, endY, z, colorStart, colorEnd);
-        tessellator.draw();
-        RenderSystem.disableBlend();
+        this.fillGradient(RenderLayer.getGui(), startX, startY, endX, endY, colorStart, colorEnd, z);
     }
 
-    void fillGradient(BufferBuilder bufferBuilder, int startX, int startY, int endX, int endY, int z, int colorStart, int colorEnd) {
+    public void fillGradient(RenderLayer layer, int startX, int startY, int endX, int endY, int colorStart, int colorEnd, int z) {
+        VertexConsumer vertexConsumer = this.vertexConsumers.getBuffer(layer);
+        this.fillGradient(vertexConsumer, startX, startY, endX, endY, z, colorStart, colorEnd);
+        this.tryDraw();
+    }
+
+    private void fillGradient(VertexConsumer vertexConsumer, int startX, int startY, int endX, int endY, int z, int colorStart, int colorEnd) {
         float f = ColorHelper.Argb.getAlpha(colorStart) / 255.0F;
         float g = ColorHelper.Argb.getRed(colorStart) / 255.0F;
         float h = ColorHelper.Argb.getGreen(colorStart) / 255.0F;
@@ -200,10 +231,10 @@ public class DrawContext {
         float l = ColorHelper.Argb.getGreen(colorEnd) / 255.0F;
         float m = ColorHelper.Argb.getBlue(colorEnd) / 255.0F;
         Matrix4f matrix4f = this.matrices.peek().getPositionMatrix();
-        bufferBuilder.vertex(matrix4f, startX, startY, z).color(g, h, i, f).next();
-        bufferBuilder.vertex(matrix4f, startX, endY, z).color(k, l, m, j).next();
-        bufferBuilder.vertex(matrix4f, endX, endY, z).color(k, l, m, j).next();
-        bufferBuilder.vertex(matrix4f, endX, startY, z).color(g, h, i, f).next();
+        vertexConsumer.vertex(matrix4f, startX, startY, z).color(g, h, i, f).next();
+        vertexConsumer.vertex(matrix4f, startX, endY, z).color(k, l, m, j).next();
+        vertexConsumer.vertex(matrix4f, endX, endY, z).color(k, l, m, j).next();
+        vertexConsumer.vertex(matrix4f, endX, startY, z).color(g, h, i, f).next();
     }
 
     public void drawCenteredTextWithShadow(TextRenderer textRenderer, String text, int centerX, int y, int color) {
@@ -241,7 +272,7 @@ public class DrawContext {
             15728880,
             textRenderer.isRightToLeft()
         );
-        this.draw();
+        this.tryDraw();
         return i;
     }
 
@@ -253,7 +284,7 @@ public class DrawContext {
         int i = textRenderer.draw(
             text, x, y, color, shadow, this.matrices.peek().getPositionMatrix(), this.vertexConsumers, TextRenderer.TextLayerType.NORMAL, 0, 15728880
         );
-        this.draw();
+        this.tryDraw();
         return i;
     }
 
@@ -270,24 +301,6 @@ public class DrawContext {
             this.drawText(textRenderer, orderedText, x, y, color, false);
             y += 9;
         }
-    }
-
-    /**
-     * @param renderAction the action to render both the content and the outline, taking x and y positions as input
-     */
-    public void drawWithOutline(int x, int y, BiConsumer<Integer, Integer> renderAction) {
-        RenderSystem.blendFuncSeparate(
-            GlStateManager.SrcFactor.ZERO,
-            GlStateManager.DstFactor.ONE_MINUS_SRC_ALPHA,
-            GlStateManager.SrcFactor.SRC_ALPHA,
-            GlStateManager.DstFactor.ONE_MINUS_SRC_ALPHA
-        );
-        renderAction.accept(x + 1, y);
-        renderAction.accept(x - 1, y);
-        renderAction.accept(x, y + 1);
-        renderAction.accept(x, y - 1);
-        RenderSystem.defaultBlendFunc();
-        renderAction.accept(x, y);
     }
 
     public void drawSprite(int x, int y, int z, int width, int height, Sprite sprite) {
@@ -624,7 +637,6 @@ public class DrawContext {
                         stack, ModelTransformationMode.GUI, false, this.matrices, this.getVertexConsumers(), 15728880, OverlayTexture.DEFAULT_UV, bakedModel
                     );
                 this.draw();
-                RenderSystem.enableDepthTest();
                 if (bl) {
                     DiffuseLighting.enableGuiDepthLighting();
                 }
@@ -656,14 +668,12 @@ public class DrawContext {
             }
 
             if (stack.isItemBarVisible()) {
-                RenderSystem.disableDepthTest();
                 int i = stack.getItemBarStep();
                 int j = stack.getItemBarColor();
                 int k = x + 2;
                 int l = y + 13;
-                this.fill(k, l, k + 13, l + 2, -16777216);
-                this.fill(k, l, k + i, l + 1, j | 0xFF000000);
-                RenderSystem.enableDepthTest();
+                this.fill(RenderLayer.getGuiOverlay(), k, l, k + 13, l + 2, -16777216);
+                this.fill(RenderLayer.getGuiOverlay(), k, l, k + i, l + 1, j | 0xFF000000);
             }
 
             ClientPlayerEntity clientPlayerEntity = this.client.player;
@@ -671,11 +681,9 @@ public class DrawContext {
                 ? 0.0F
                 : clientPlayerEntity.getItemCooldownManager().getCooldownProgress(stack.getItem(), this.client.getTickDelta());
             if (f > 0.0F) {
-                RenderSystem.disableDepthTest();
                 int m = y + MathHelper.floor(16.0F * (1.0F - f));
                 int n = m + MathHelper.ceil(16.0F * f);
-                this.fill(x, m, x + 16, n, Integer.MAX_VALUE);
-                RenderSystem.enableDepthTest();
+                this.fill(RenderLayer.getGuiOverlay(), x, m, x + 16, n, Integer.MAX_VALUE);
             }
 
             this.matrices.pop();
@@ -693,7 +701,7 @@ public class DrawContext {
     }
 
     public void drawTooltip(TextRenderer textRenderer, Text text, int x, int y) {
-        this.drawOrderedTooltip(textRenderer, Arrays.asList(text.asOrderedText()), x, y);
+        this.drawOrderedTooltip(textRenderer, List.of(text.asOrderedText()), x, y);
     }
 
     public void drawTooltip(TextRenderer textRenderer, List<Text> text, int x, int y) {
@@ -729,7 +737,7 @@ public class DrawContext {
             int o = vector2ic.y();
             this.matrices.push();
             int p = 400;
-            TooltipBackgroundRenderer.render(this, n, o, l, m, 400);
+            this.draw(() -> TooltipBackgroundRenderer.render(this, n, o, l, m, 400));
             this.matrices.translate(0.0F, 0.0F, 400.0F);
             int q = o;
 
@@ -743,7 +751,7 @@ public class DrawContext {
 
             for (int s = 0; s < components.size(); s++) {
                 TooltipComponent tooltipComponent3 = components.get(s);
-                tooltipComponent3.drawText(textRenderer, n, q, this.matrices.peek().getPositionMatrix(), this.vertexConsumers);
+                tooltipComponent3.drawItems(textRenderer, n, q, this);
                 q += tooltipComponent3.getHeight() + (s == 0 ? 2 : 0);
             }
 

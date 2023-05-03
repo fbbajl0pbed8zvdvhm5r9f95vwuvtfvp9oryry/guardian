@@ -21,7 +21,7 @@ public class SignText {
     private static final Codec<Text[]> MESSAGES_CODEC = Codecs.STRINGIFIED_TEXT
         .listOf()
         .comapFlatMap(
-            messages -> Util.toArray((List<Text>)messages, 4).map(list -> new Text[]{list.get(0), list.get(1), list.get(2), list.get(3)}),
+            messages -> Util.decodeFixedLengthList((List<Text>)messages, 4).map(list -> new Text[]{list.get(0), list.get(1), list.get(2), list.get(3)}),
             messages -> List.of(messages[0], messages[1], messages[2], messages[3])
         );
     public static final Codec<SignText> CODEC = RecordCodecBuilder.create(

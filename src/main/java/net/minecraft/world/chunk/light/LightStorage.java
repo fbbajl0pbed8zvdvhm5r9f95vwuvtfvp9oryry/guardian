@@ -175,7 +175,6 @@ public abstract class LightStorage<M extends ChunkToNibbleArrayMap<M>> {
                 if (this.hasSection(n)) {
                     ChunkNibbleArray chunkNibbleArray3 = entry.getValue();
                     if (this.storage.get(n) != chunkNibbleArray3) {
-                        lightProvider.markSectionAsChecked(n);
                         this.storage.put(n, chunkNibbleArray3);
                         this.dirtySections.add(n);
                     }

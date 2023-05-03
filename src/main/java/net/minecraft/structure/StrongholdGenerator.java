@@ -1506,7 +1506,7 @@ public class StrongholdGenerator {
                         this.addBlock(world, Blocks.COBBLESTONE.getDefaultState(), 6, l, 6, chunkBox);
                     }
 
-                    this.addBlock(world, Blocks.TORCH.getDefaultState(), 5, 3, 5, chunkBox);
+                    this.addBlock(world, Blocks.WALL_TORCH.getDefaultState(), 5, 3, 5, chunkBox);
 
                     for (int m = 2; m <= 8; m++) {
                         this.addBlock(world, Blocks.OAK_PLANKS.getDefaultState(), 2, 3, m, chunkBox);
