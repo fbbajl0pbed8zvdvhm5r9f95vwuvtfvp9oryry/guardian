@@ -716,7 +716,7 @@ public class RealmsMainScreen extends RealmsScreen {
             this.minecraft
                 .setScreen(
                     new RealmsLongConfirmationScreen(
-                        bl -> this.leaveServer(bl, realmsServer), RealmsLongConfirmationScreen.Type.Info, component, component2, true
+                        bl -> this.leaveServer(bl, realmsServer), RealmsLongConfirmationScreen.Type.INFO, component, component2, true
                     )
                 );
         }

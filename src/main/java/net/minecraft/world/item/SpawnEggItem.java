@@ -100,8 +100,8 @@ public class SpawnEggItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
-        HitResult hitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
-        if (hitResult.getType() != HitResult.Type.BLOCK) {
+        BlockHitResult blockHitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
+        if (blockHitResult.getType() != HitResult.Type.BLOCK) {
             return InteractionResultHolder.pass(itemStack);
         }
 
@@ -109,13 +109,13 @@ public class SpawnEggItem extends Item {
             return InteractionResultHolder.success(itemStack);
         }
 
-        BlockHitResult blockHitResult = (BlockHitResult)hitResult;
-        BlockPos blockPos = blockHitResult.getBlockPos();
+        BlockHitResult blockHitResult2 = blockHitResult;
+        BlockPos blockPos = blockHitResult2.getBlockPos();
         if (!(level.getBlockState(blockPos).getBlock() instanceof LiquidBlock)) {
             return InteractionResultHolder.pass(itemStack);
         }
 
-        if (level.mayInteract(player, blockPos) && player.mayUseItemAt(blockPos, blockHitResult.getDirection(), itemStack)) {
+        if (level.mayInteract(player, blockPos) && player.mayUseItemAt(blockPos, blockHitResult2.getDirection(), itemStack)) {
             EntityType<?> entityType = this.getType(itemStack.getTag());
             Entity entity = entityType.spawn((ServerLevel)level, itemStack, player, blockPos, MobSpawnType.SPAWN_EGG, false, false);
             if (entity == null) {
