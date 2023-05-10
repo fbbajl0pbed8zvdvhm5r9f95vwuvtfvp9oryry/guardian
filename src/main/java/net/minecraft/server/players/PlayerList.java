@@ -144,9 +144,15 @@ public abstract class PlayerList {
     public void placeNewPlayer(Connection connection, ServerPlayer serverPlayer) {
         GameProfile gameProfile = serverPlayer.getGameProfile();
         GameProfileCache gameProfileCache = this.server.getProfileCache();
-        Optional<GameProfile> optional = gameProfileCache.get(gameProfile.getId());
-        String string = optional.map(GameProfile::getName).orElse(gameProfile.getName());
-        gameProfileCache.add(gameProfile);
+        String string;
+        if (gameProfileCache != null) {
+            Optional<GameProfile> optional = gameProfileCache.get(gameProfile.getId());
+            string = optional.map(GameProfile::getName).orElse(gameProfile.getName());
+            gameProfileCache.add(gameProfile);
+        } else {
+            string = gameProfile.getName();
+        }
+
         CompoundTag compoundTag = this.load(serverPlayer);
         ResourceKey<Level> resourceKey = compoundTag != null
             ? DimensionType.parseLegacy(new Dynamic<>(NbtOps.INSTANCE, compoundTag.get("Dimension"))).resultOrPartial(LOGGER::error).orElse(Level.OVERWORLD)
@@ -161,15 +167,15 @@ public abstract class PlayerList {
         }
 
         serverPlayer.setServerLevel(serverLevel2);
-        String string2 = "local";
+        String string3 = "local";
         if (connection.getRemoteAddress() != null) {
-            string2 = connection.getRemoteAddress().toString();
+            string3 = connection.getRemoteAddress().toString();
         }
 
         LOGGER.info(
             "{}[{}] logged in with entity id {} at ({}, {}, {})",
             serverPlayer.getName().getString(),
-            string2,
+            string3,
             serverPlayer.getId(),
             serverPlayer.getX(),
             serverPlayer.getY(),
@@ -199,7 +205,8 @@ public abstract class PlayerList {
                 !bl,
                 serverLevel2.isDebug(),
                 serverLevel2.isFlat(),
-                serverPlayer.getLastDeathLocation()
+                serverPlayer.getLastDeathLocation(),
+                serverPlayer.getPortalCooldown()
             )
         );
         serverGamePacketListenerImpl.send(new ClientboundUpdateEnabledFeaturesPacket(FeatureFlags.REGISTRY.toNames(serverLevel2.enabledFeatures())));
@@ -522,7 +529,8 @@ public abstract class PlayerList {
                     serverPlayer2.level().isDebug(),
                     serverPlayer2.serverLevel().isFlat(),
                     b,
-                    serverPlayer2.getLastDeathLocation()
+                    serverPlayer2.getLastDeathLocation(),
+                    serverPlayer2.getPortalCooldown()
                 )
             );
         serverPlayer2.connection.teleport(serverPlayer2.getX(), serverPlayer2.getY(), serverPlayer2.getZ(), serverPlayer2.getYRot(), serverPlayer2.getXRot());

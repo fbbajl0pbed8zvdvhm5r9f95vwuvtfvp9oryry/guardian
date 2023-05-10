@@ -40,6 +40,7 @@ public class LootTableProvider implements DataProvider {
     public CompletableFuture<?> run(CachedOutput cachedOutput) {
         final Map<ResourceLocation, LootTable> map = Maps.newHashMap();
         this.subProviders.forEach(subProviderEntry -> subProviderEntry.provider().get().generate((resourceLocationx, builder) -> {
+            builder.setRandomSequence(resourceLocationx);
             if (map.put(resourceLocationx, builder.setParamSet(subProviderEntry.paramSet).build()) != null) {
                 throw new IllegalStateException("Duplicate loot table " + resourceLocationx);
             }

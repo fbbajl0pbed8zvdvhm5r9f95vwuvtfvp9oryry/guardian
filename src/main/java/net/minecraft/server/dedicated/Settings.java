@@ -4,7 +4,13 @@ import com.google.common.base.MoreObjects;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CharsetDecoder;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Objects;
@@ -26,20 +32,41 @@ public abstract class Settings<T extends Settings<T>> {
     }
 
     public static Properties loadFromFile(Path path) {
-        Properties properties = new Properties();
+        try {
+            try {
+                Properties var13;
+                try (InputStream inputStream = Files.newInputStream(path)) {
+                    CharsetDecoder charsetDecoder = StandardCharsets.UTF_8
+                        .newDecoder()
+                        .onMalformedInput(CodingErrorAction.REPORT)
+                        .onUnmappableCharacter(CodingErrorAction.REPORT);
+                    Properties properties = new Properties();
+                    properties.load(new InputStreamReader(inputStream, charsetDecoder));
+                    var13 = properties;
+                }
 
-        try (InputStream inputStream = Files.newInputStream(path)) {
-            properties.load(inputStream);
+                return var13;
+            } catch (CharacterCodingException characterCodingException) {
+                LOGGER.info("Failed to load properties as UTF-8 from file {}, trying ISO_8859_1", path);
+
+                Properties var4;
+                try (Reader reader = Files.newBufferedReader(path, StandardCharsets.ISO_8859_1)) {
+                    Properties properties2 = new Properties();
+                    properties2.load(reader);
+                    var4 = properties2;
+                }
+
+                return var4;
+            }
         } catch (IOException iOException) {
-            LOGGER.error("Failed to load properties from file: {}", path);
+            LOGGER.error("Failed to load properties from file: {}", path, iOException);
+            return new Properties();
         }
-
-        return properties;
     }
 
     public void store(Path path) {
-        try (OutputStream outputStream = Files.newOutputStream(path)) {
-            this.properties.store(outputStream, "Minecraft server properties");
+        try (Writer writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
+            this.properties.store(writer, "Minecraft server properties");
         } catch (IOException iOException) {
             LOGGER.error("Failed to store properties to file: {}", path);
         }

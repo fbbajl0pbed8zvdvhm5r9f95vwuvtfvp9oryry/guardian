@@ -389,7 +389,7 @@ public abstract class AbstractContainerMenu {
 
                 ItemStack itemStack4 = this.quickMoveStack(player, i);
 
-                while (!itemStack4.isEmpty() && ItemStack.isSame(slot3.getItem(), itemStack4)) {
+                while (!itemStack4.isEmpty() && ItemStack.isSameItem(slot3.getItem(), itemStack4)) {
                     itemStack4 = this.quickMoveStack(player, i);
                 }
             } else {
