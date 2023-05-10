@@ -25,8 +25,9 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
     private final boolean isFlat;
     private final byte dataToKeep;
     private final Optional<GlobalPos> lastDeathLocation;
+    private final int portalCooldown;
 
-    public ClientboundRespawnPacket(ResourceKey<DimensionType> resourceKey, ResourceKey<Level> resourceKey2, long l, GameType gameType, @Nullable GameType gameType2, boolean bl, boolean bl2, byte b, Optional<GlobalPos> optional) {
+    public ClientboundRespawnPacket(ResourceKey<DimensionType> resourceKey, ResourceKey<Level> resourceKey2, long l, GameType gameType, @Nullable GameType gameType2, boolean bl, boolean bl2, byte b, Optional<GlobalPos> optional, int i) {
         this.dimensionType = resourceKey;
         this.dimension = resourceKey2;
         this.seed = l;
@@ -36,6 +37,7 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
         this.isFlat = bl2;
         this.dataToKeep = b;
         this.lastDeathLocation = optional;
+        this.portalCooldown = i;
     }
 
     public ClientboundRespawnPacket(FriendlyByteBuf friendlyByteBuf) {
@@ -48,6 +50,7 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
         this.isFlat = friendlyByteBuf.readBoolean();
         this.dataToKeep = friendlyByteBuf.readByte();
         this.lastDeathLocation = friendlyByteBuf.readOptional(FriendlyByteBuf::readGlobalPos);
+        this.portalCooldown = friendlyByteBuf.readVarInt();
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {
@@ -60,6 +63,7 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
         friendlyByteBuf.writeBoolean(this.isFlat);
         friendlyByteBuf.writeByte(this.dataToKeep);
         friendlyByteBuf.writeOptional(this.lastDeathLocation, FriendlyByteBuf::writeGlobalPos);
+        friendlyByteBuf.writeVarInt(this.portalCooldown);
     }
 
     public void handle(ClientGamePacketListener clientGamePacketListener) {
@@ -101,6 +105,10 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
 
     public Optional<GlobalPos> getLastDeathLocation() {
         return this.lastDeathLocation;
+    }
+
+    public int getPortalCooldown() {
+        return this.portalCooldown;
     }
 }
 

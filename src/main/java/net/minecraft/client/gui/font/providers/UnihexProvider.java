@@ -35,7 +35,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.FastBufferedInputStream;
-import org.lwjgl.system.MemoryStack;
+import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -430,29 +430,10 @@ public class UnihexProvider implements GlyphProvider {
                 }
 
                 public void upload(int i, int j) {
-                    MemoryStack memoryStack = MemoryStack.stackPush();
-
-                    try {
-                        IntBuffer intBuffer = memoryStack.mallocInt(Glyph.this.width() * 16);
-                        UnihexProvider.unpackBitsToBytes(intBuffer, Glyph.this.contents, Glyph.this.left, Glyph.this.right);
-                        intBuffer.rewind();
-                        GlStateManager.upload(0, i, j, Glyph.this.width(), 16, NativeImage.Format.RGBA, intBuffer);
-                    } catch (Throwable var7) {
-                        if (memoryStack != null) {
-                            try {
-                                memoryStack.close();
-                            } catch (Throwable var6) {
-                                var7.addSuppressed(var6);
-                            }
-                        }
-
-                        throw var7;
-                    }
-
-                    if (memoryStack != null) {
-                        memoryStack.close();
-                    }
-
+                    IntBuffer intBuffer = MemoryUtil.memAllocInt(Glyph.this.width() * 16);
+                    UnihexProvider.unpackBitsToBytes(intBuffer, Glyph.this.contents, Glyph.this.left, Glyph.this.right);
+                    intBuffer.rewind();
+                    GlStateManager.upload(0, i, j, Glyph.this.width(), 16, NativeImage.Format.RGBA, intBuffer, MemoryUtil::memFree);
                 }
 
                 public boolean isColored() {

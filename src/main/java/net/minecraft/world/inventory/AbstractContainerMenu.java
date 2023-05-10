@@ -434,7 +434,7 @@ public abstract class AbstractContainerMenu {
                         return;
                     }
 
-                    for(itemStack5 = this.quickMoveStack(player, i); !itemStack5.isEmpty() && ItemStack.isSame(slot4.getItem(), itemStack5); itemStack5 = this.quickMoveStack(player, i)) {
+                    for(itemStack5 = this.quickMoveStack(player, i); !itemStack5.isEmpty() && ItemStack.isSameItem(slot4.getItem(), itemStack5); itemStack5 = this.quickMoveStack(player, i)) {
                     }
                 } else {
                     if (i < 0) {

@@ -14,7 +14,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.monster.Phantom;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.NaturalSpawner;
@@ -51,7 +50,7 @@ public class PhantomSpawner implements CustomSpawner {
                             BlockPos blockPos;
                             int j;
                             do {
-                                Player player;
+                                ServerPlayer serverPlayer;
                                 do {
                                     do {
                                         do {
@@ -59,16 +58,16 @@ public class PhantomSpawner implements CustomSpawner {
                                                 return i;
                                             }
 
-                                            player = (Player)var6.next();
-                                        } while(player.isSpectator());
+                                            serverPlayer = (ServerPlayer)var6.next();
+                                        } while(serverPlayer.isSpectator());
 
-                                        blockPos = player.blockPosition();
+                                        blockPos = serverPlayer.blockPosition();
                                     } while(serverLevel.dimensionType().hasSkyLight() && (blockPos.getY() < serverLevel.getSeaLevel() || !serverLevel.canSeeSky(blockPos)));
 
                                     difficultyInstance = serverLevel.getCurrentDifficultyAt(blockPos);
                                 } while(!difficultyInstance.isHarderThan(randomSource.nextFloat() * 3.0F));
 
-                                ServerStatsCounter serverStatsCounter = ((ServerPlayer)player).getStats();
+                                ServerStatsCounter serverStatsCounter = serverPlayer.getStats();
                                 j = Mth.clamp(serverStatsCounter.getValue(Stats.CUSTOM.get(Stats.TIME_SINCE_REST)), 1, Integer.MAX_VALUE);
                                 int k = true;
                             } while(randomSource.nextInt(j) < 72000);

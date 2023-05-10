@@ -33,23 +33,19 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.util.SortedArraySet;
 import net.minecraft.util.thread.ProcessorHandle;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.slf4j.Logger;
 
 public abstract class DistanceManager {
     static final Logger LOGGER = LogUtils.getLogger();
-    private static final int ENTITY_TICKING_RANGE = 2;
     static final int PLAYER_TICKET_LEVEL;
     private static final int INITIAL_TICKET_LIST_CAPACITY = 4;
-    private static final int ENTITY_TICKING_LEVEL_THRESHOLD = 32;
-    private static final int BLOCK_TICKING_LEVEL_THRESHOLD = 33;
     final Long2ObjectMap<ObjectSet<ServerPlayer>> playersPerChunk = new Long2ObjectOpenHashMap();
     final Long2ObjectOpenHashMap<SortedArraySet<Ticket<?>>> tickets = new Long2ObjectOpenHashMap();
     private final ChunkTicketTracker ticketTracker = new ChunkTicketTracker();
     private final FixedPlayerDistanceChunkTracker naturalSpawnChunkCounter = new FixedPlayerDistanceChunkTracker(8);
     private final TickingTracker tickingTicketsTracker = new TickingTracker();
-    private final PlayerTicketTracker playerTicketManager = new PlayerTicketTracker(33);
+    private final PlayerTicketTracker playerTicketManager = new PlayerTicketTracker(32);
     final Set<ChunkHolder> chunksToUpdateFutures = Sets.newHashSet();
     final ChunkTaskPriorityQueueSorter ticketThrottler;
     final ProcessorHandle<ChunkTaskPriorityQueueSorter.Message<Runnable>> ticketThrottlerInput;
@@ -99,7 +95,7 @@ public abstract class DistanceManager {
     }
 
     private static int getTicketLevelAt(SortedArraySet<Ticket<?>> sortedArraySet) {
-        return !sortedArraySet.isEmpty() ? ((Ticket)sortedArraySet.first()).getTicketLevel() : ChunkMap.MAX_CHUNK_DISTANCE + 1;
+        return !sortedArraySet.isEmpty() ? ((Ticket)sortedArraySet.first()).getTicketLevel() : ChunkLevel.MAX_LEVEL + 1;
     }
 
     protected abstract boolean isChunkToRemove(long var1);
@@ -189,14 +185,14 @@ public abstract class DistanceManager {
     }
 
     public <T> void addRegionTicket(TicketType<T> ticketType, ChunkPos chunkPos, int i, T object) {
-        Ticket<T> ticket = new Ticket(ticketType, 33 - i, object);
+        Ticket<T> ticket = new Ticket(ticketType, ChunkLevel.byStatus(FullChunkStatus.FULL) - i, object);
         long l = chunkPos.toLong();
         this.addTicket(l, ticket);
         this.tickingTicketsTracker.addTicket(l, ticket);
     }
 
     public <T> void removeRegionTicket(TicketType<T> ticketType, ChunkPos chunkPos, int i, T object) {
-        Ticket<T> ticket = new Ticket(ticketType, 33 - i, object);
+        Ticket<T> ticket = new Ticket(ticketType, ChunkLevel.byStatus(FullChunkStatus.FULL) - i, object);
         long l = chunkPos.toLong();
         this.removeTicket(l, ticket);
         this.tickingTicketsTracker.removeTicket(l, ticket);
@@ -209,7 +205,7 @@ public abstract class DistanceManager {
     }
 
     protected void updateChunkForced(ChunkPos chunkPos, boolean bl) {
-        Ticket<ChunkPos> ticket = new Ticket(TicketType.FORCED, 31, chunkPos);
+        Ticket<ChunkPos> ticket = new Ticket(TicketType.FORCED, ChunkMap.FORCED_TICKET_LEVEL, chunkPos);
         long l = chunkPos.toLong();
         if (bl) {
             this.addTicket(l, ticket);
@@ -247,15 +243,15 @@ public abstract class DistanceManager {
     }
 
     private int getPlayerTicketLevel() {
-        return Math.max(0, 31 - this.simulationDistance);
+        return Math.max(0, ChunkLevel.byStatus(FullChunkStatus.ENTITY_TICKING) - this.simulationDistance);
     }
 
     public boolean inEntityTickingRange(long l) {
-        return this.tickingTicketsTracker.getLevel(l) < 32;
+        return ChunkLevel.isEntityTicking(this.tickingTicketsTracker.getLevel(l));
     }
 
     public boolean inBlockTickingRange(long l) {
-        return this.tickingTicketsTracker.getLevel(l) < 33;
+        return ChunkLevel.isBlockTicking(this.tickingTicketsTracker.getLevel(l));
     }
 
     protected String getTicketDebugString(long l) {
@@ -363,12 +359,14 @@ public abstract class DistanceManager {
     }
 
     static {
-        PLAYER_TICKET_LEVEL = 33 + ChunkStatus.getDistance(ChunkStatus.FULL) - 2;
+        PLAYER_TICKET_LEVEL = ChunkLevel.byStatus(FullChunkStatus.ENTITY_TICKING);
     }
 
     class ChunkTicketTracker extends ChunkTracker {
+        private static final int MAX_LEVEL;
+
         public ChunkTicketTracker() {
-            super(ChunkMap.MAX_CHUNK_DISTANCE + 2, 16, 256);
+            super(MAX_LEVEL + 1, 16, 256);
         }
 
         protected int getLevelFromSource(long l) {
@@ -388,12 +386,12 @@ public abstract class DistanceManager {
                 }
             }
 
-            return ChunkMap.MAX_CHUNK_DISTANCE + 1;
+            return MAX_LEVEL;
         }
 
         protected void setLevel(long l, int i) {
             ChunkHolder chunkHolder = DistanceManager.this.getChunk(l);
-            int j = chunkHolder == null ? ChunkMap.MAX_CHUNK_DISTANCE + 1 : chunkHolder.getTicketLevel();
+            int j = chunkHolder == null ? MAX_LEVEL : chunkHolder.getTicketLevel();
             if (j != i) {
                 chunkHolder = DistanceManager.this.updateChunkScheduling(l, i, chunkHolder, j);
                 if (chunkHolder != null) {
@@ -405,6 +403,10 @@ public abstract class DistanceManager {
 
         public int runDistanceUpdates(int i) {
             return this.runUpdates(i);
+        }
+
+        static {
+            MAX_LEVEL = ChunkLevel.MAX_LEVEL + 1;
         }
     }
 
@@ -501,7 +503,7 @@ public abstract class DistanceManager {
                 Long2ByteMap.Entry entry = (Long2ByteMap.Entry)var2.next();
                 byte b = entry.getByteValue();
                 long l = entry.getLongKey();
-                this.onLevelChange(l, b, this.haveTicketFor(b), b <= i - 2);
+                this.onLevelChange(l, b, this.haveTicketFor(b), b <= i);
             }
 
             this.viewDistance = i;
@@ -566,7 +568,7 @@ public abstract class DistanceManager {
         }
 
         private boolean haveTicketFor(int i) {
-            return i <= this.viewDistance - 2;
+            return i <= this.viewDistance;
         }
     }
 }

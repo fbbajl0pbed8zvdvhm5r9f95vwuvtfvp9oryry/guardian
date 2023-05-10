@@ -1,5 +1,6 @@
 package net.minecraft.world.level.dimension.end;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ContiguousSet;
 import com.google.common.collect.DiscreteDomain;
 import com.google.common.collect.Lists;
@@ -25,7 +26,7 @@ import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ChunkHolder;
+import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -64,15 +65,16 @@ public class EndDragonFight {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_TICKS_BEFORE_DRAGON_RESPAWN = 1200;
     private static final int TIME_BETWEEN_CRYSTAL_SCANS = 100;
-    private static final int TIME_BETWEEN_PLAYER_SCANS = 20;
+    public static final int TIME_BETWEEN_PLAYER_SCANS = 20;
     private static final int ARENA_SIZE_CHUNKS = 8;
     public static final int ARENA_TICKET_LEVEL = 9;
     private static final int GATEWAY_COUNT = 20;
     private static final int GATEWAY_DISTANCE = 96;
     public static final int DRAGON_SPAWN_Y = 128;
-    private static final Predicate<Entity> VALID_PLAYER;
+    private final Predicate<Entity> validPlayer;
     private final ServerBossEvent dragonEvent;
     private final ServerLevel level;
+    private final BlockPos origin;
     private final ObjectArrayList<Integer> gateways;
     private final BlockPattern exitPortalPattern;
     private int ticksSinceDragonSeen;
@@ -81,6 +83,7 @@ public class EndDragonFight {
     private int ticksSinceLastPlayerScan;
     private boolean dragonKilled;
     private boolean previouslyKilled;
+    private boolean skipArenaLoadedCheck;
     @Nullable
     private UUID dragonUUID;
     private boolean needsStateScanning;
@@ -93,10 +96,18 @@ public class EndDragonFight {
     private List<EndCrystal> respawnCrystals;
 
     public EndDragonFight(ServerLevel serverLevel, long l, CompoundTag compoundTag) {
+        this(serverLevel, l, compoundTag, BlockPos.ZERO);
+    }
+
+    public EndDragonFight(ServerLevel serverLevel, long l, CompoundTag compoundTag, BlockPos blockPos) {
         this.dragonEvent = (ServerBossEvent)(new ServerBossEvent(Component.translatable("entity.minecraft.ender_dragon"), BossEvent.BossBarColor.PINK, BossEvent.BossBarOverlay.PROGRESS)).setPlayBossMusic(true).setCreateWorldFog(true);
         this.gateways = new ObjectArrayList();
+        this.ticksSinceLastPlayerScan = 21;
+        this.skipArenaLoadedCheck = false;
         this.needsStateScanning = true;
         this.level = serverLevel;
+        this.origin = blockPos;
+        this.validPlayer = EntitySelector.ENTITY_STILL_ALIVE.and(EntitySelector.withinDistance((double)blockPos.getX(), (double)(128 + blockPos.getY()), (double)blockPos.getZ(), 192.0));
         if (compoundTag.contains("NeedsStateScanning")) {
             this.needsStateScanning = compoundTag.getBoolean("NeedsStateScanning");
         }
@@ -116,8 +127,8 @@ public class EndDragonFight {
                 this.portalLocation = NbtUtils.readBlockPos(compoundTag.getCompound("ExitPortalLocation"));
             }
         } else {
-            this.dragonKilled = true;
-            this.previouslyKilled = true;
+            this.dragonKilled = false;
+            this.previouslyKilled = false;
         }
 
         if (compoundTag.contains("Gateways", 9)) {
@@ -132,6 +143,13 @@ public class EndDragonFight {
         }
 
         this.exitPortalPattern = BlockPatternBuilder.start().aisle("       ", "       ", "       ", "   #   ", "       ", "       ", "       ").aisle("       ", "       ", "       ", "   #   ", "       ", "       ", "       ").aisle("       ", "       ", "       ", "   #   ", "       ", "       ", "       ").aisle("  ###  ", " #   # ", "#     #", "#  #  #", "#     #", " #   # ", "  ###  ").aisle("       ", "  ###  ", " ##### ", " ##### ", " ##### ", "  ###  ", "       ").where('#', BlockInWorld.hasState(BlockPredicate.forBlock(Blocks.BEDROCK))).build();
+    }
+
+    /** @deprecated */
+    @Deprecated
+    @VisibleForTesting
+    public void skipArenaLoadedCheck() {
+        this.skipArenaLoadedCheck = true;
     }
 
     public CompoundTag saveData() {
@@ -291,15 +309,16 @@ public class EndDragonFight {
 
     @Nullable
     private BlockPattern.BlockPatternMatch findExitPortal() {
-        int i;
-        int l;
-        for(i = -8; i <= 8; ++i) {
-            for(l = -8; l <= 8; ++l) {
-                LevelChunk levelChunk = this.level.getChunk(i, l);
-                Iterator var4 = levelChunk.getBlockEntities().values().iterator();
+        ChunkPos chunkPos = new ChunkPos(this.origin);
 
-                while(var4.hasNext()) {
-                    BlockEntity blockEntity = (BlockEntity)var4.next();
+        int j;
+        for(int i = -8 + chunkPos.x; i <= 8 + chunkPos.x; ++i) {
+            for(j = -8 + chunkPos.z; j <= 8 + chunkPos.z; ++j) {
+                LevelChunk levelChunk = this.level.getChunk(i, j);
+                Iterator var5 = levelChunk.getBlockEntities().values().iterator();
+
+                while(var5.hasNext()) {
+                    BlockEntity blockEntity = (BlockEntity)var5.next();
                     if (blockEntity instanceof TheEndPortalBlockEntity) {
                         BlockPattern.BlockPatternMatch blockPatternMatch = this.exitPortalPattern.find(this.level, blockEntity.getBlockPos());
                         if (blockPatternMatch != null) {
@@ -315,10 +334,11 @@ public class EndDragonFight {
             }
         }
 
-        i = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, EndPodiumFeature.END_PODIUM_LOCATION).getY();
+        BlockPos blockPos2 = EndPodiumFeature.getLocation(this.origin);
+        j = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockPos2).getY();
 
-        for(l = i; l >= this.level.getMinBuildHeight(); --l) {
-            BlockPattern.BlockPatternMatch blockPatternMatch2 = this.exitPortalPattern.find(this.level, new BlockPos(EndPodiumFeature.END_PODIUM_LOCATION.getX(), l, EndPodiumFeature.END_PODIUM_LOCATION.getZ()));
+        for(int l = j; l >= this.level.getMinBuildHeight(); --l) {
+            BlockPattern.BlockPatternMatch blockPatternMatch2 = this.exitPortalPattern.find(this.level, new BlockPos(blockPos2.getX(), l, blockPos2.getZ()));
             if (blockPatternMatch2 != null) {
                 if (this.portalLocation == null) {
                     this.portalLocation = blockPatternMatch2.getBlock(3, 3, 3).getPos();
@@ -332,26 +352,32 @@ public class EndDragonFight {
     }
 
     private boolean isArenaLoaded() {
-        for(int i = -8; i <= 8; ++i) {
-            for(int j = 8; j <= 8; ++j) {
-                ChunkAccess chunkAccess = this.level.getChunk(i, j, ChunkStatus.FULL, false);
-                if (!(chunkAccess instanceof LevelChunk)) {
-                    return false;
-                }
+        if (this.skipArenaLoadedCheck) {
+            return true;
+        } else {
+            ChunkPos chunkPos = new ChunkPos(this.origin);
 
-                ChunkHolder.FullChunkStatus fullChunkStatus = ((LevelChunk)chunkAccess).getFullStatus();
-                if (!fullChunkStatus.isOrAfter(ChunkHolder.FullChunkStatus.TICKING)) {
-                    return false;
+            for(int i = -8 + chunkPos.x; i <= 8 + chunkPos.x; ++i) {
+                for(int j = 8 + chunkPos.z; j <= 8 + chunkPos.z; ++j) {
+                    ChunkAccess chunkAccess = this.level.getChunk(i, j, ChunkStatus.FULL, false);
+                    if (!(chunkAccess instanceof LevelChunk)) {
+                        return false;
+                    }
+
+                    FullChunkStatus fullChunkStatus = ((LevelChunk)chunkAccess).getFullStatus();
+                    if (!fullChunkStatus.isOrAfter(FullChunkStatus.BLOCK_TICKING)) {
+                        return false;
+                    }
                 }
             }
-        }
 
-        return true;
+            return true;
+        }
     }
 
     private void updatePlayers() {
         Set<ServerPlayer> set = Sets.newHashSet();
-        Iterator var2 = this.level.getPlayers(VALID_PLAYER).iterator();
+        Iterator var2 = this.level.getPlayers(this.validPlayer).iterator();
 
         while(var2.hasNext()) {
             ServerPlayer serverPlayer = (ServerPlayer)var2.next();
@@ -389,13 +415,20 @@ public class EndDragonFight {
             this.spawnExitPortal(true);
             this.spawnNewGateway();
             if (!this.previouslyKilled) {
-                this.level.setBlockAndUpdate(this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, EndPodiumFeature.END_PODIUM_LOCATION), Blocks.DRAGON_EGG.defaultBlockState());
+                this.level.setBlockAndUpdate(this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, EndPodiumFeature.getLocation(this.origin)), Blocks.DRAGON_EGG.defaultBlockState());
             }
 
             this.previouslyKilled = true;
             this.dragonKilled = true;
         }
 
+    }
+
+    /** @deprecated */
+    @Deprecated
+    @VisibleForTesting
+    public void removeAllGateways() {
+        this.gateways.clear();
     }
 
     private void spawnNewGateway() {
@@ -419,7 +452,7 @@ public class EndDragonFight {
     private void spawnExitPortal(boolean bl) {
         EndPodiumFeature endPodiumFeature = new EndPodiumFeature(bl);
         if (this.portalLocation == null) {
-            for(this.portalLocation = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.END_PODIUM_LOCATION).below(); this.level.getBlockState(this.portalLocation).is(Blocks.BEDROCK) && this.portalLocation.getY() > this.level.getSeaLevel(); this.portalLocation = this.portalLocation.below()) {
+            for(this.portalLocation = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.getLocation(this.origin)).below(); this.level.getBlockState(this.portalLocation).is(Blocks.BEDROCK) && this.portalLocation.getY() > this.level.getSeaLevel(); this.portalLocation = this.portalLocation.below()) {
             }
         }
 
@@ -428,11 +461,13 @@ public class EndDragonFight {
 
     @Nullable
     private EnderDragon createNewDragon() {
-        this.level.getChunkAt(new BlockPos(0, 128, 0));
+        this.level.getChunkAt(new BlockPos(this.origin.getX(), 128 + this.origin.getY(), this.origin.getZ()));
         EnderDragon enderDragon = (EnderDragon)EntityType.ENDER_DRAGON.create(this.level);
         if (enderDragon != null) {
+            enderDragon.setDragonFight(this);
+            enderDragon.setFightOrigin(this.origin);
             enderDragon.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
-            enderDragon.moveTo(0.0, 128.0, 0.0, this.level.random.nextFloat() * 360.0F, 0.0F);
+            enderDragon.moveTo((double)this.origin.getX(), (double)(128 + this.origin.getY()), (double)this.origin.getZ(), this.level.random.nextFloat() * 360.0F, 0.0F);
             this.level.addFreshEntity(enderDragon);
             this.dragonUUID = enderDragon.getUUID();
         }
@@ -550,10 +585,6 @@ public class EndDragonFight {
             }
         }
 
-    }
-
-    static {
-        VALID_PLAYER = EntitySelector.ENTITY_STILL_ALIVE.and(EntitySelector.withinDistance(0.0, 128.0, 0.0, 192.0));
     }
 }
 

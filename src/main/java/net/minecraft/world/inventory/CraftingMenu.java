@@ -33,7 +33,7 @@ public class CraftingMenu extends RecipeBookMenu<CraftingContainer> {
 
     public CraftingMenu(int i, Inventory inventory, ContainerLevelAccess containerLevelAccess) {
         super(MenuType.CRAFTING, i);
-        this.craftSlots = new CraftingContainer(this, 3, 3);
+        this.craftSlots = new TransientCraftingContainer(this, 3, 3);
         this.resultSlots = new ResultContainer();
         this.access = containerLevelAccess;
         this.player = inventory.player;

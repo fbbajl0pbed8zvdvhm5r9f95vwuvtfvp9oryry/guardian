@@ -167,7 +167,7 @@ public class ServerPlaceRecipe<C extends Container> implements PlaceRecipe<Integ
 
                         while(var6.hasNext()) {
                             ItemStack itemStack2 = (ItemStack)var6.next();
-                            if (itemStack2.sameItem(itemStack) && itemStack2.getCount() != itemStack2.getMaxStackSize() && itemStack2.getCount() + itemStack.getCount() <= itemStack2.getMaxStackSize()) {
+                            if (ItemStack.isSameItem(itemStack2, itemStack) && itemStack2.getCount() != itemStack2.getMaxStackSize() && itemStack2.getCount() + itemStack.getCount() <= itemStack2.getMaxStackSize()) {
                                 itemStack2.grow(itemStack.getCount());
                                 itemStack.setCount(0);
                                 break;

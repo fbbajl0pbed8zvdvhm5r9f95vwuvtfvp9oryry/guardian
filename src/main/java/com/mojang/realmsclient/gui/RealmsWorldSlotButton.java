@@ -28,6 +28,7 @@ public class RealmsWorldSlotButton extends Button {
     private static final Component SLOT_ACTIVE_TOOLTIP = Component.translatable("mco.configure.world.slot.tooltip.active");
     private static final Component SWITCH_TO_MINIGAME_SLOT_TOOLTIP = Component.translatable("mco.configure.world.slot.tooltip.minigame");
     private static final Component SWITCH_TO_WORLD_SLOT_TOOLTIP = Component.translatable("mco.configure.world.slot.tooltip");
+    private static final Component MINIGAME = Component.translatable("mco.worldSlot.minigame");
     private final Supplier<RealmsServer> serverDataProvider;
     private final Consumer<Component> toolTipSetter;
     private final int slotIndex;
@@ -58,7 +59,7 @@ public class RealmsWorldSlotButton extends Button {
             boolean bl5;
             if (bl) {
                 bl4 = realmsServer.worldType == RealmsServer.WorldType.MINIGAME;
-                string3 = "Minigame";
+                string3 = MINIGAME.getString();
                 m = (long)realmsServer.minigameId;
                 string4 = realmsServer.minigameImage;
                 bl5 = realmsServer.minigameId == -1;

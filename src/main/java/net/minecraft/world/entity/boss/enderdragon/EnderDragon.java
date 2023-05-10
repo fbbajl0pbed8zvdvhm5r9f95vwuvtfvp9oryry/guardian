@@ -63,14 +63,14 @@ public class EnderDragon extends Mob implements Enemy {
     public final double[][] positions = new double[64][3];
     public int posPointer = -1;
     private final EnderDragonPart[] subEntities;
-    public final EnderDragonPart head = new EnderDragonPart(this, "head", 1.0F, 1.0F);
-    private final EnderDragonPart neck = new EnderDragonPart(this, "neck", 3.0F, 3.0F);
-    private final EnderDragonPart body = new EnderDragonPart(this, "body", 5.0F, 3.0F);
-    private final EnderDragonPart tail1 = new EnderDragonPart(this, "tail", 2.0F, 2.0F);
-    private final EnderDragonPart tail2 = new EnderDragonPart(this, "tail", 2.0F, 2.0F);
-    private final EnderDragonPart tail3 = new EnderDragonPart(this, "tail", 2.0F, 2.0F);
-    private final EnderDragonPart wing1 = new EnderDragonPart(this, "wing", 4.0F, 2.0F);
-    private final EnderDragonPart wing2 = new EnderDragonPart(this, "wing", 4.0F, 2.0F);
+    public final EnderDragonPart head;
+    private final EnderDragonPart neck;
+    private final EnderDragonPart body;
+    private final EnderDragonPart tail1;
+    private final EnderDragonPart tail2;
+    private final EnderDragonPart tail3;
+    private final EnderDragonPart wing1;
+    private final EnderDragonPart wing2;
     public float oFlapTime;
     public float flapTime;
     public boolean inWall;
@@ -79,27 +79,47 @@ public class EnderDragon extends Mob implements Enemy {
     @Nullable
     public EndCrystal nearestCrystal;
     @Nullable
-    private final EndDragonFight dragonFight;
+    private EndDragonFight dragonFight;
+    private BlockPos fightOrigin;
     private final EnderDragonPhaseManager phaseManager;
-    private int growlTime = 100;
+    private int growlTime;
     private float sittingDamageReceived;
-    private final Node[] nodes = new Node[24];
-    private final int[] nodeAdjacency = new int[24];
-    private final BinaryHeap openSet = new BinaryHeap();
+    private final Node[] nodes;
+    private final int[] nodeAdjacency;
+    private final BinaryHeap openSet;
 
     public EnderDragon(EntityType<? extends EnderDragon> entityType, Level level) {
         super(EntityType.ENDER_DRAGON, level);
+        this.fightOrigin = BlockPos.ZERO;
+        this.growlTime = 100;
+        this.nodes = new Node[24];
+        this.nodeAdjacency = new int[24];
+        this.openSet = new BinaryHeap();
+        this.head = new EnderDragonPart(this, "head", 1.0F, 1.0F);
+        this.neck = new EnderDragonPart(this, "neck", 3.0F, 3.0F);
+        this.body = new EnderDragonPart(this, "body", 5.0F, 3.0F);
+        this.tail1 = new EnderDragonPart(this, "tail", 2.0F, 2.0F);
+        this.tail2 = new EnderDragonPart(this, "tail", 2.0F, 2.0F);
+        this.tail3 = new EnderDragonPart(this, "tail", 2.0F, 2.0F);
+        this.wing1 = new EnderDragonPart(this, "wing", 4.0F, 2.0F);
+        this.wing2 = new EnderDragonPart(this, "wing", 4.0F, 2.0F);
         this.subEntities = new EnderDragonPart[]{this.head, this.neck, this.body, this.tail1, this.tail2, this.tail3, this.wing1, this.wing2};
         this.setHealth(this.getMaxHealth());
         this.noPhysics = true;
         this.noCulling = true;
-        if (level instanceof ServerLevel) {
-            this.dragonFight = ((ServerLevel)level).dragonFight();
-        } else {
-            this.dragonFight = null;
-        }
-
         this.phaseManager = new EnderDragonPhaseManager(this);
+    }
+
+    public void setDragonFight(EndDragonFight endDragonFight) {
+        this.dragonFight = endDragonFight;
+    }
+
+    public void setFightOrigin(BlockPos blockPos) {
+        this.fightOrigin = blockPos;
+    }
+
+    public BlockPos getFightOrigin() {
+        return this.fightOrigin;
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -778,7 +798,7 @@ public class EnderDragon extends Mob implements Enemy {
                 h = es[1] - ds[1];
             }
         } else {
-            BlockPos blockPos = this.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.END_PODIUM_LOCATION);
+            BlockPos blockPos = this.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.getLocation(this.fightOrigin));
             double d = Math.max(Math.sqrt(blockPos.distToCenterSqr(this.position())) / 4.0, 1.0);
             h = (double)i / d;
         }
@@ -802,7 +822,7 @@ public class EnderDragon extends Mob implements Enemy {
                 vec32 = this.getViewVector(f);
             }
         } else {
-            BlockPos blockPos = this.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.END_PODIUM_LOCATION);
+            BlockPos blockPos = this.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.getLocation(this.fightOrigin));
             l = Math.max((float)Math.sqrt(blockPos.distToCenterSqr(this.position())) / 4.0F, 1.0F);
             float h = 6.0F / l;
             float i = this.getXRot();

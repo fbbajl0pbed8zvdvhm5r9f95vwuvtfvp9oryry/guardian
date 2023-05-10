@@ -13,11 +13,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
 public class RealmsUtil {
     static final MinecraftSessionService SESSION_SERVICE = Minecraft.getInstance().getMinecraftSessionService();
+    private static final Component RIGHT_NOW = Component.translatable("mco.util.time.now");
     private static final LoadingCache<String, GameProfile> GAME_PROFILE_CACHE;
     private static final int MINUTES = 60;
     private static final int HOURS = 3600;
@@ -31,35 +33,30 @@ public class RealmsUtil {
         return (GameProfile)GAME_PROFILE_CACHE.getUnchecked(string);
     }
 
-    public static String convertToAgePresentation(long l) {
+    public static Component convertToAgePresentation(long l) {
         if (l < 0L) {
-            return "right now";
+            return RIGHT_NOW;
         } else {
             long m = l / 1000L;
-            String var10000;
             if (m < 60L) {
-                var10000 = m == 1L ? "1 second" : "" + m + " seconds";
-                return var10000 + " ago";
+                return Component.translatable("mco.time.secondsAgo", m);
             } else {
                 long p;
                 if (m < 3600L) {
                     p = m / 60L;
-                    var10000 = p == 1L ? "1 minute" : "" + p + " minutes";
-                    return var10000 + " ago";
+                    return Component.translatable("mco.time.minutesAgo", p);
                 } else if (m < 86400L) {
                     p = m / 3600L;
-                    var10000 = p == 1L ? "1 hour" : "" + p + " hours";
-                    return var10000 + " ago";
+                    return Component.translatable("mco.time.hoursAgo", p);
                 } else {
                     p = m / 86400L;
-                    var10000 = p == 1L ? "1 day" : "" + p + " days";
-                    return var10000 + " ago";
+                    return Component.translatable("mco.time.daysAgo", p);
                 }
             }
         }
     }
 
-    public static String convertToAgePresentationFromInstant(Date date) {
+    public static Component convertToAgePresentationFromInstant(Date date) {
         return convertToAgePresentation(System.currentTimeMillis() - date.getTime());
     }
 

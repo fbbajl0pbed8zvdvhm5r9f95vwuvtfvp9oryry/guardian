@@ -44,7 +44,6 @@ import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -276,8 +275,8 @@ public class DebugPackets {
         Iterator var4 = serverLevel.players().iterator();
 
         while(var4.hasNext()) {
-            Player player = (Player)var4.next();
-            ((ServerPlayer)player).connection.send(packet);
+            ServerPlayer serverPlayer = (ServerPlayer)var4.next();
+            serverPlayer.connection.send(packet);
         }
 
     }

@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundSetCommandBlockPacket;
 import net.minecraft.world.level.BaseCommandBlock;
@@ -37,15 +38,22 @@ public class CommandBlockEditScreen extends AbstractCommandBlockEditScreen {
     protected void init() {
         super.init();
         this.modeButton = (CycleButton)this.addRenderableWidget(CycleButton.builder((mode) -> {
+            MutableComponent var10000;
             switch (mode) {
                 case SEQUENCE:
-                    return Component.translatable("advMode.mode.sequence");
+                    var10000 = Component.translatable("advMode.mode.sequence");
+                    break;
                 case AUTO:
-                    return Component.translatable("advMode.mode.auto");
+                    var10000 = Component.translatable("advMode.mode.auto");
+                    break;
                 case REDSTONE:
+                    var10000 = Component.translatable("advMode.mode.redstone");
+                    break;
                 default:
-                    return Component.translatable("advMode.mode.redstone");
+                    throw new IncompatibleClassChangeError();
             }
+
+            return var10000;
         }).withValues((Object[])CommandBlockEntity.Mode.values()).displayOnlyValue().withInitialValue(this.mode).create(this.width / 2 - 50 - 100 - 4, 165, 100, 20, Component.translatable("advMode.mode"), (cycleButton, mode) -> {
             this.mode = mode;
         }));

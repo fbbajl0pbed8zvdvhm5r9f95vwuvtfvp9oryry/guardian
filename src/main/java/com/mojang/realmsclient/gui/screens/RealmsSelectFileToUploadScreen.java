@@ -26,6 +26,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Component UNABLE_TO_LOAD_WORLD = Component.translatable("selectWorld.unable_to_load");
     static final Component WORLD_TEXT = Component.translatable("selectWorld.world");
     static final Component HARDCORE_TEXT = Component.translatable("mco.upload.hardcore").withStyle((style) -> {
         return style.withColor(-65536);
@@ -70,7 +71,7 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
             this.loadLevelList();
         } catch (Exception var2) {
             LOGGER.error((String)"Couldn't load level list", (Throwable)var2);
-            this.minecraft.setScreen(new RealmsGenericErrorScreen(Component.literal("Unable to load worlds"), Component.nullToEmpty(var2.getMessage()), this.lastScreen));
+            this.minecraft.setScreen(new RealmsGenericErrorScreen(UNABLE_TO_LOAD_WORLD, Component.nullToEmpty(var2.getMessage()), this.lastScreen));
             return;
         }
 
@@ -154,14 +155,13 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     private class Entry extends ObjectSelectionList.Entry<Entry> {
         private final LevelSummary levelSummary;
         private final String name;
-        private final String id;
+        private final Component id;
         private final Component info;
 
         public Entry(LevelSummary levelSummary) {
             this.levelSummary = levelSummary;
             this.name = levelSummary.getLevelName();
-            String var10001 = levelSummary.getLevelId();
-            this.id = var10001 + " (" + RealmsSelectFileToUploadScreen.formatLastPlayed(levelSummary) + ")";
+            this.id = Component.translatable("mco.upload.entry.id", levelSummary.getLevelId(), RealmsSelectFileToUploadScreen.formatLastPlayed(levelSummary));
             Object component2;
             if (levelSummary.isHardcore()) {
                 component2 = RealmsSelectFileToUploadScreen.HARDCORE_TEXT;
@@ -170,7 +170,7 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
             }
 
             if (levelSummary.hasCheats()) {
-                component2 = ((Component)component2).copy().append(", ").append(RealmsSelectFileToUploadScreen.CHEATS_TEXT);
+                component2 = Component.translatable("mco.upload.entry.cheats", ((Component)component2).getString(), RealmsSelectFileToUploadScreen.CHEATS_TEXT);
             }
 
             this.info = (Component)component2;

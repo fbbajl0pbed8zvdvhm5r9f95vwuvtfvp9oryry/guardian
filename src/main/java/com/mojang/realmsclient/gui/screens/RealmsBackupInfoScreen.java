@@ -5,7 +5,6 @@ import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
@@ -18,13 +17,13 @@ import net.minecraft.world.level.GameType;
 
 @Environment(EnvType.CLIENT)
 public class RealmsBackupInfoScreen extends RealmsScreen {
-    private static final Component TEXT_UNKNOWN = Component.literal("UNKNOWN");
+    private static final Component UNKNOWN = Component.translatable("mco.backup.unknown");
     private final Screen lastScreen;
     final Backup backup;
     private BackupInfoList backupInfoList;
 
     public RealmsBackupInfoScreen(Screen screen, Backup backup) {
-        super(Component.literal("Changes from last backup"));
+        super(Component.translatable("mco.backup.info.title"));
         this.lastScreen = screen;
         this.backup = backup;
     }
@@ -70,7 +69,7 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
         try {
             return ((Difficulty)RealmsSlotOptionsScreen.DIFFICULTIES.get(Integer.parseInt(string))).getDisplayName();
         } catch (Exception var3) {
-            return TEXT_UNKNOWN;
+            return UNKNOWN;
         }
     }
 
@@ -78,7 +77,7 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
         try {
             return ((GameType)RealmsSlotOptionsScreen.GAME_MODES.get(Integer.parseInt(string))).getShortDisplayName();
         } catch (Exception var3) {
-            return TEXT_UNKNOWN;
+            return UNKNOWN;
         }
     }
 
@@ -98,6 +97,17 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
 
     @Environment(EnvType.CLIENT)
     class BackupInfoListEntry extends ObjectSelectionList.Entry<BackupInfoListEntry> {
+        private static final Component TEMPLATE_NAME = Component.translatable("mco.backup.entry.templateName");
+        private static final Component GAME_DIFFICULTY = Component.translatable("mco.backup.entry.gameDifficulty");
+        private static final Component NAME = Component.translatable("mco.backup.entry.name");
+        private static final Component GAME_SERVER_VERSION = Component.translatable("mco.backup.entry.gameServerVersion");
+        private static final Component UPLOADED = Component.translatable("mco.backup.entry.uploaded");
+        private static final Component ENABLED_PACK = Component.translatable("mco.backup.entry.enabledPack");
+        private static final Component DESCRIPTION = Component.translatable("mco.backup.entry.description");
+        private static final Component GAME_MODE = Component.translatable("mco.backup.entry.gameMode");
+        private static final Component SEED = Component.translatable("mco.backup.entry.seed");
+        private static final Component WORLD_TYPE = Component.translatable("mco.backup.entry.worldType");
+        private static final Component UNDEFINED = Component.translatable("mco.backup.entry.undefined");
         private final String key;
         private final String value;
 
@@ -107,9 +117,48 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
         }
 
         public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            Font font = RealmsBackupInfoScreen.this.minecraft.font;
-            guiGraphics.drawString(font, this.key, k, j, 10526880);
-            guiGraphics.drawString(font, RealmsBackupInfoScreen.this.checkForSpecificMetadata(this.key, this.value), k, j + 12, 16777215);
+            guiGraphics.drawString(RealmsBackupInfoScreen.this.font, this.translateKey(this.key), k, j, 10526880);
+            guiGraphics.drawString(RealmsBackupInfoScreen.this.font, RealmsBackupInfoScreen.this.checkForSpecificMetadata(this.key, this.value), k, j + 12, 16777215);
+        }
+
+        private Component translateKey(String string) {
+            Component var10000;
+            switch (string) {
+                case "template_name":
+                    var10000 = TEMPLATE_NAME;
+                    break;
+                case "game_difficulty":
+                    var10000 = GAME_DIFFICULTY;
+                    break;
+                case "name":
+                    var10000 = NAME;
+                    break;
+                case "game_server_version":
+                    var10000 = GAME_SERVER_VERSION;
+                    break;
+                case "uploaded":
+                    var10000 = UPLOADED;
+                    break;
+                case "enabled_pack":
+                    var10000 = ENABLED_PACK;
+                    break;
+                case "description":
+                    var10000 = DESCRIPTION;
+                    break;
+                case "game_mode":
+                    var10000 = GAME_MODE;
+                    break;
+                case "seed":
+                    var10000 = SEED;
+                    break;
+                case "world_type":
+                    var10000 = WORLD_TYPE;
+                    break;
+                default:
+                    var10000 = UNDEFINED;
+            }
+
+            return var10000;
         }
 
         public Component getNarration() {

@@ -131,7 +131,7 @@ public class ChunkTaskPriorityQueue<T> {
     }
 
     static {
-        PRIORITY_LEVEL_COUNT = ChunkMap.MAX_CHUNK_DISTANCE + 2;
+        PRIORITY_LEVEL_COUNT = ChunkLevel.MAX_LEVEL + 2;
     }
 }
 

@@ -105,7 +105,7 @@ public abstract class StateHolder<O, S> {
         Comparable<?> comparable2 = (Comparable)this.values.get(property);
         if (comparable2 == null) {
             throw new IllegalArgumentException("Cannot set property " + property + " as it does not exist in " + this.owner);
-        } else if (comparable2 == comparable) {
+        } else if (comparable2.equals(comparable)) {
             return this;
         } else {
             S object = this.neighbours.get(property, comparable);
@@ -119,7 +119,7 @@ public abstract class StateHolder<O, S> {
 
     public <T extends Comparable<T>, V extends T> S trySetValue(Property<T> property, V comparable) {
         Comparable<?> comparable2 = (Comparable)this.values.get(property);
-        if (comparable2 != null && comparable2 != comparable) {
+        if (comparable2 != null && !comparable2.equals(comparable)) {
             S object = this.neighbours.get(property, comparable);
             if (object == null) {
                 throw new IllegalArgumentException("Cannot set property " + property + " to " + comparable + " on " + this.owner + ", it is not an allowed value");
@@ -145,7 +145,7 @@ public abstract class StateHolder<O, S> {
 
                 while(var6.hasNext()) {
                     Comparable<?> comparable = (Comparable)var6.next();
-                    if (comparable != entry.getValue()) {
+                    if (!comparable.equals(entry.getValue())) {
                         table.put(property, comparable, map.get(this.makeNeighbourValues(property, comparable)));
                     }
                 }

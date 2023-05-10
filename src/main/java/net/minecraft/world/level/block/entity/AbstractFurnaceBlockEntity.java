@@ -314,7 +314,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
                 ItemStack itemStack2 = (ItemStack)nonNullList.get(2);
                 if (itemStack2.isEmpty()) {
                     return true;
-                } else if (!itemStack2.sameItem(itemStack)) {
+                } else if (!ItemStack.isSameItem(itemStack2, itemStack)) {
                     return false;
                 } else if (itemStack2.getCount() < i && itemStack2.getCount() < itemStack2.getMaxStackSize()) {
                     return true;
@@ -419,7 +419,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
 
     public void setItem(int i, ItemStack itemStack) {
         ItemStack itemStack2 = (ItemStack)this.items.get(i);
-        boolean bl = !itemStack.isEmpty() && itemStack.sameItem(itemStack2) && ItemStack.tagMatches(itemStack, itemStack2);
+        boolean bl = !itemStack.isEmpty() && ItemStack.isSameItemSameTags(itemStack2, itemStack);
         this.items.set(i, itemStack);
         if (itemStack.getCount() > this.getMaxStackSize()) {
             itemStack.setCount(this.getMaxStackSize());

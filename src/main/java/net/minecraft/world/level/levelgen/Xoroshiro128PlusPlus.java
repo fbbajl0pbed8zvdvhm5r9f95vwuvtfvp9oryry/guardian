@@ -1,8 +1,13 @@
 package net.minecraft.world.level.levelgen;
 
+import com.mojang.serialization.Codec;
+import java.util.stream.LongStream;
+import net.minecraft.Util;
+
 public class Xoroshiro128PlusPlus {
     private long seedLo;
     private long seedHi;
+    public static final Codec<Xoroshiro128PlusPlus> CODEC;
 
     public Xoroshiro128PlusPlus(RandomSupport.Seed128bit seed128bit) {
         this(seed128bit.seedLo(), seed128bit.seedHi());
@@ -26,6 +31,16 @@ public class Xoroshiro128PlusPlus {
         this.seedLo = Long.rotateLeft(l, 49) ^ m ^ m << 21;
         this.seedHi = Long.rotateLeft(m, 28);
         return n;
+    }
+
+    static {
+        CODEC = Codec.LONG_STREAM.comapFlatMap((longStream) -> {
+            return Util.fixedSize((LongStream)longStream, 2).map((ls) -> {
+                return new Xoroshiro128PlusPlus(ls[0], ls[1]);
+            });
+        }, (xoroshiro128PlusPlus) -> {
+            return LongStream.of(new long[]{xoroshiro128PlusPlus.seedLo, xoroshiro128PlusPlus.seedHi});
+        });
     }
 }
 

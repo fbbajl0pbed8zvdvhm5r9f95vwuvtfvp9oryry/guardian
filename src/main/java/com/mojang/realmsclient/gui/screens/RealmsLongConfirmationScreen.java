@@ -12,6 +12,8 @@ import net.minecraft.realms.RealmsScreen;
 
 @Environment(EnvType.CLIENT)
 public class RealmsLongConfirmationScreen extends RealmsScreen {
+    static final Component WARNING = Component.translatable("mco.warning");
+    static final Component INFO = Component.translatable("mco.info");
     private final Type type;
     private final Component line2;
     private final Component line3;
@@ -36,7 +38,7 @@ public class RealmsLongConfirmationScreen extends RealmsScreen {
                 this.callback.accept(false);
             }).bounds(this.width / 2 + 5, row(8), 100, 20).build());
         } else {
-            this.addRenderableWidget(Button.builder(Component.translatable("mco.gui.ok"), (button) -> {
+            this.addRenderableWidget(Button.builder(CommonComponents.GUI_OK, (button) -> {
                 this.callback.accept(true);
             }).bounds(this.width / 2 - 50, row(8), 100, 20).build());
         }
@@ -66,14 +68,14 @@ public class RealmsLongConfirmationScreen extends RealmsScreen {
 
     @Environment(EnvType.CLIENT)
     public static enum Type {
-        Warning("Warning!", 16711680),
-        Info("Info!", 8226750);
+        WARNING(RealmsLongConfirmationScreen.WARNING, 16711680),
+        INFO(RealmsLongConfirmationScreen.INFO, 8226750);
 
         public final int colorCode;
         public final Component text;
 
-        private Type(String string, int i) {
-            this.text = Component.literal(string);
+        private Type(Component component, int i) {
+            this.text = component;
             this.colorCode = i;
         }
     }

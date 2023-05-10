@@ -5,12 +5,14 @@ import com.google.common.base.Charsets;
 import com.google.common.hash.HashFunction;
 import com.google.common.hash.Hashing;
 import com.google.common.primitives.Longs;
+import com.mojang.serialization.Codec;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 public class XoroshiroRandomSource implements RandomSource {
     private static final float FLOAT_UNIT = 5.9604645E-8F;
     private static final double DOUBLE_UNIT = 1.1102230246251565E-16;
+    public static final Codec<XoroshiroRandomSource> CODEC;
     private Xoroshiro128PlusPlus randomNumberGenerator;
     private final MarsagliaPolarGaussian gaussianSource = new MarsagliaPolarGaussian(this);
 
@@ -20,6 +22,10 @@ public class XoroshiroRandomSource implements RandomSource {
 
     public XoroshiroRandomSource(long l, long m) {
         this.randomNumberGenerator = new Xoroshiro128PlusPlus(l, m);
+    }
+
+    private XoroshiroRandomSource(Xoroshiro128PlusPlus xoroshiro128PlusPlus) {
+        this.randomNumberGenerator = xoroshiro128PlusPlus;
     }
 
     public RandomSource fork() {
@@ -87,6 +93,14 @@ public class XoroshiroRandomSource implements RandomSource {
 
     private long nextBits(int i) {
         return this.randomNumberGenerator.nextLong() >>> 64 - i;
+    }
+
+    static {
+        CODEC = Xoroshiro128PlusPlus.CODEC.xmap((xoroshiro128PlusPlus) -> {
+            return new XoroshiroRandomSource(xoroshiro128PlusPlus);
+        }, (xoroshiroRandomSource) -> {
+            return xoroshiroRandomSource.randomNumberGenerator;
+        });
     }
 
     public static class XoroshiroPositionalRandomFactory implements PositionalRandomFactory {

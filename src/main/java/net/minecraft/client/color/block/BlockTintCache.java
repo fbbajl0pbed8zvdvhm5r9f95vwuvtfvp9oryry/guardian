@@ -71,6 +71,7 @@ public class BlockTintCache {
     public void invalidateAll() {
         try {
             this.lock.writeLock().lock();
+            this.cache.values().forEach(CacheData::invalidate);
             this.cache.clear();
         } finally {
             this.lock.writeLock().unlock();
@@ -84,19 +85,14 @@ public class BlockTintCache {
 
         CacheData cacheData2;
         CacheData cacheData3;
-        label125: {
-            try {
-                cacheData2 = (CacheData)this.cache.get(l);
-                if (cacheData2 == null) {
-                    break label125;
-                }
-
+        try {
+            cacheData2 = (CacheData)this.cache.get(l);
+            if (cacheData2 != null) {
                 cacheData3 = cacheData2;
-            } finally {
-                this.lock.readLock().unlock();
+                return cacheData3;
             }
-
-            return cacheData3;
+        } finally {
+            this.lock.readLock().unlock();
         }
 
         this.lock.writeLock().lock();
@@ -105,13 +101,17 @@ public class BlockTintCache {
             cacheData2 = (CacheData)this.cache.get(l);
             if (cacheData2 == null) {
                 cacheData3 = new CacheData();
+                CacheData cacheData4;
                 if (this.cache.size() >= 256) {
-                    this.cache.removeFirst();
+                    cacheData4 = (CacheData)this.cache.removeFirst();
+                    if (cacheData4 != null) {
+                        cacheData4.invalidate();
+                    }
                 }
 
                 this.cache.put(l, cacheData3);
-                CacheData var7 = cacheData3;
-                return var7;
+                cacheData4 = cacheData3;
+                return cacheData4;
             }
 
             cacheData3 = cacheData2;

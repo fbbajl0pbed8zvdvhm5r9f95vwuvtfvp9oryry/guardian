@@ -178,13 +178,13 @@ public class DataCommands {
                                 return manipulateData(commandContext, dataProvider, dataManipulator, stringifyTagList(resolveSourcePath(commandContext, dataProvider2), (string) -> {
                                     return string;
                                 }));
-                            })).then(((RequiredArgumentBuilder)Commands.argument("start", IntegerArgumentType.integer(0)).executes((commandContext) -> {
+                            })).then(((RequiredArgumentBuilder)Commands.argument("start", IntegerArgumentType.integer()).executes((commandContext) -> {
                                 return manipulateData(commandContext, dataProvider, dataManipulator, stringifyTagList(resolveSourcePath(commandContext, dataProvider2), (string) -> {
-                                    return string.substring(IntegerArgumentType.getInteger(commandContext, "start"));
+                                    return substring(string, IntegerArgumentType.getInteger(commandContext, "start"));
                                 }));
-                            })).then(Commands.argument("end", IntegerArgumentType.integer(0)).executes((commandContext) -> {
+                            })).then(Commands.argument("end", IntegerArgumentType.integer()).executes((commandContext) -> {
                                 return manipulateData(commandContext, dataProvider, dataManipulator, stringifyTagList(resolveSourcePath(commandContext, dataProvider2), (string) -> {
-                                    return string.substring(IntegerArgumentType.getInteger(commandContext, "start"), IntegerArgumentType.getInteger(commandContext, "end"));
+                                    return substring(string, IntegerArgumentType.getInteger(commandContext, "start"), IntegerArgumentType.getInteger(commandContext, "end"));
                                 }));
                             }))));
                         });
@@ -202,6 +202,19 @@ public class DataCommands {
         }
 
         return literalArgumentBuilder;
+    }
+
+    private static String substring(String string, int i, int j) {
+        int k = string.length();
+        return string.substring(getOffset(i, k), getOffset(j, k));
+    }
+
+    private static String substring(String string, int i) {
+        return string.substring(getOffset(i, string.length()));
+    }
+
+    private static int getOffset(int i, int j) {
+        return i >= 0 ? i : j + i;
     }
 
     private static List<Tag> getSingletonSource(CommandContext<CommandSourceStack> commandContext, DataProvider dataProvider) throws CommandSyntaxException {

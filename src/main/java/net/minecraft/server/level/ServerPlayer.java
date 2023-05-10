@@ -218,7 +218,6 @@ public class ServerPlayer extends Player {
         this.recipeBook = new ServerRecipeBook();
         this.lastSectionPos = SectionPos.of(0, 0, 0);
         this.respawnDimension = Level.OVERWORLD;
-        this.allowsListing = true;
         this.wardenSpawnTracker = new WardenSpawnTracker(0, 0, 0);
         this.containerSynchronizer = new ContainerSynchronizer() {
             public void sendInitialData(AbstractContainerMenu abstractContainerMenu, NonNullList<ItemStack> nonNullList, ItemStack itemStack, int[] is) {
@@ -757,7 +756,7 @@ public class ServerPlayer extends Player {
             return this;
         } else {
             LevelData levelData = serverLevel.getLevelData();
-            this.connection.send(new ClientboundRespawnPacket(serverLevel.dimensionTypeId(), serverLevel.dimension(), BiomeManager.obfuscateSeed(serverLevel.getSeed()), this.gameMode.getGameModeForPlayer(), this.gameMode.getPreviousGameModeForPlayer(), serverLevel.isDebug(), serverLevel.isFlat(), (byte)3, this.getLastDeathLocation()));
+            this.connection.send(new ClientboundRespawnPacket(serverLevel.dimensionTypeId(), serverLevel.dimension(), BiomeManager.obfuscateSeed(serverLevel.getSeed()), this.gameMode.getGameModeForPlayer(), this.gameMode.getPreviousGameModeForPlayer(), serverLevel.isDebug(), serverLevel.isFlat(), (byte)3, this.getLastDeathLocation(), this.getPortalCooldown()));
             this.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
             PlayerList playerList = this.server.getPlayerList();
             playerList.sendPlayerPermissionLevel(this);
@@ -1440,7 +1439,7 @@ public class ServerPlayer extends Player {
         } else {
             ServerLevel serverLevel2 = this.serverLevel();
             LevelData levelData = serverLevel.getLevelData();
-            this.connection.send(new ClientboundRespawnPacket(serverLevel.dimensionTypeId(), serverLevel.dimension(), BiomeManager.obfuscateSeed(serverLevel.getSeed()), this.gameMode.getGameModeForPlayer(), this.gameMode.getPreviousGameModeForPlayer(), serverLevel.isDebug(), serverLevel.isFlat(), (byte)3, this.getLastDeathLocation()));
+            this.connection.send(new ClientboundRespawnPacket(serverLevel.dimensionTypeId(), serverLevel.dimension(), BiomeManager.obfuscateSeed(serverLevel.getSeed()), this.gameMode.getGameModeForPlayer(), this.gameMode.getPreviousGameModeForPlayer(), serverLevel.isDebug(), serverLevel.isFlat(), (byte)3, this.getLastDeathLocation(), this.getPortalCooldown()));
             this.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
             this.server.getPlayerList().sendPlayerPermissionLevel(this);
             serverLevel2.removePlayerImmediately(this, Entity.RemovalReason.CHANGED_DIMENSION);

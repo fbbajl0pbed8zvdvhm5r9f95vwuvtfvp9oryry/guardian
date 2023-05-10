@@ -14,6 +14,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
@@ -83,7 +84,7 @@ public class LoadingOverlay extends Overlay {
             }
 
             p = Mth.ceil((1.0F - Mth.clamp(g - 1.0F, 0.0F, 1.0F)) * 255.0F);
-            guiGraphics.fill(0, 0, k, l, replaceAlpha(BRAND_BACKGROUND.getAsInt(), p));
+            guiGraphics.fill(RenderType.guiOverlay(), 0, 0, k, l, replaceAlpha(BRAND_BACKGROUND.getAsInt(), p));
             v = 1.0F - Mth.clamp(g - 1.0F, 0.0F, 1.0F);
         } else if (this.fadeIn) {
             if (this.minecraft.screen != null && h < 1.0F) {
@@ -91,7 +92,7 @@ public class LoadingOverlay extends Overlay {
             }
 
             p = Mth.ceil(Mth.clamp((double)h, 0.15, 1.0) * 255.0);
-            guiGraphics.fill(0, 0, k, l, replaceAlpha(BRAND_BACKGROUND.getAsInt(), p));
+            guiGraphics.fill(RenderType.guiOverlay(), 0, 0, k, l, replaceAlpha(BRAND_BACKGROUND.getAsInt(), p));
             v = Mth.clamp(h, 0.0F, 1.0F);
         } else {
             p = BRAND_BACKGROUND.getAsInt();
@@ -109,6 +110,8 @@ public class LoadingOverlay extends Overlay {
         int y = (int)(d * 0.5);
         double e = d * 4.0;
         int z = (int)(e * 0.5);
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(770, 1);
         guiGraphics.setColor(1.0F, 1.0F, 1.0F, v);
@@ -117,6 +120,8 @@ public class LoadingOverlay extends Overlay {
         guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableDepthTest();
         int ab = (int)((double)guiGraphics.guiHeight() * 0.8325);
         float bb = this.reload.getActualProgress();
         this.currentProgress = Mth.clamp(this.currentProgress * 0.95F + bb * 0.050000012F, 0.0F, 1.0F);

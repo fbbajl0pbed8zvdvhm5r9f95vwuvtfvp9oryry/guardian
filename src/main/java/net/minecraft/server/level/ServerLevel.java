@@ -63,6 +63,7 @@ import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerScoreboard;
 import net.minecraft.server.level.progress.ChunkProgressListener;
@@ -74,11 +75,13 @@ import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.util.CsvOutput;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProgressListener;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.Unit;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.RandomSequences;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -188,11 +191,12 @@ public class ServerLevel extends Level implements WorldGenLevel {
     private boolean handlingTick;
     private final List<CustomSpawner> customSpawners;
     @Nullable
-    private final EndDragonFight dragonFight;
+    private EndDragonFight dragonFight;
     final Int2ObjectMap<EnderDragonPart> dragonParts;
     private final StructureManager structureManager;
     private final StructureCheck structureCheck;
     private final boolean tickTime;
+    private final RandomSequences randomSequences;
 
     public ServerLevel(MinecraftServer minecraftServer, Executor executor, LevelStorageSource.LevelStorageAccess levelStorageAccess, ServerLevelData serverLevelData, ResourceKey<Level> resourceKey, LevelStem levelStem, ChunkProgressListener chunkProgressListener, boolean bl, long l, List<CustomSpawner> list, boolean bl2) {
         RegistryAccess.Frozen var10003 = minecraftServer.registryAccess();
@@ -249,6 +253,18 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         this.sleepStatus = new SleepStatus();
         this.gameEventDispatcher = new GameEventDispatcher(this);
+        this.randomSequences = (RandomSequences)this.getDataStorage().computeIfAbsent((compoundTag) -> {
+            return RandomSequences.load(m, compoundTag);
+        }, () -> {
+            return new RandomSequences(m);
+        }, "random_sequences");
+    }
+
+    /** @deprecated */
+    @Deprecated
+    @VisibleForTesting
+    public void setDragonFight(@Nullable EndDragonFight endDragonFight) {
+        this.dragonFight = endDragonFight;
     }
 
     public void setWeatherParameters(int i, int j, boolean bl, boolean bl2) {
@@ -1283,8 +1299,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer != null) {
                 try {
                     writer.close();
-                } catch (Throwable var14) {
-                    var22.addSuppressed(var14);
+                } catch (Throwable var11) {
+                    var22.addSuppressed(var11);
                 }
             }
 
@@ -1305,8 +1321,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer2 != null) {
                 try {
                     writer2.close();
-                } catch (Throwable var12) {
-                    var18.addSuppressed(var12);
+                } catch (Throwable var13) {
+                    var18.addSuppressed(var13);
                 }
             }
 
@@ -1326,8 +1342,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer3 != null) {
                 try {
                     writer3.close();
-                } catch (Throwable var11) {
-                    var17.addSuppressed(var11);
+                } catch (Throwable var16) {
+                    var17.addSuppressed(var16);
                 }
             }
 
@@ -1347,8 +1363,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer4 != null) {
                 try {
                     writer4.close();
-                } catch (Throwable var16) {
-                    var21.addSuppressed(var16);
+                } catch (Throwable var14) {
+                    var21.addSuppressed(var14);
                 }
             }
 
@@ -1368,8 +1384,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer5 != null) {
                 try {
                     writer5.close();
-                } catch (Throwable var13) {
-                    var19.addSuppressed(var13);
+                } catch (Throwable var15) {
+                    var19.addSuppressed(var15);
                 }
             }
 
@@ -1389,8 +1405,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer6 != null) {
                 try {
                     writer6.close();
-                } catch (Throwable var15) {
-                    var20.addSuppressed(var15);
+                } catch (Throwable var12) {
+                    var20.addSuppressed(var12);
                 }
             }
 
@@ -1463,7 +1479,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     @Nullable
-    public EndDragonFight dragonFight() {
+    public EndDragonFight getDragonFight() {
         return this.dragonFight;
     }
 
@@ -1565,6 +1581,10 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     public FeatureFlagSet enabledFeatures() {
         return this.server.getWorldData().enabledFeatures();
+    }
+
+    public RandomSource getRandomSequence(ResourceLocation resourceLocation) {
+        return this.randomSequences.get(resourceLocation);
     }
 
     final class EntityCallbacks implements LevelCallback<Entity> {

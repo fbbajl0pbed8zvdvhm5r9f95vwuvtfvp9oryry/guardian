@@ -261,7 +261,7 @@ public abstract class AbstractMinecart extends Entity {
             this.setDamage(this.getDamage() - 1.0F);
         }
 
-        this.checkOutOfWorld();
+        this.checkBelowWorld();
         this.handleNetherPortal();
         double h;
         if (this.level().isClientSide) {

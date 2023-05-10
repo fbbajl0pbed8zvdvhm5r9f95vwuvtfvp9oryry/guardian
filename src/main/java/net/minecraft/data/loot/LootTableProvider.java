@@ -41,6 +41,7 @@ public class LootTableProvider implements DataProvider {
         final Map<ResourceLocation, LootTable> map = Maps.newHashMap();
         this.subProviders.forEach((subProviderEntry) -> {
             ((LootTableSubProvider)subProviderEntry.provider().get()).generate((resourceLocation, builder) -> {
+                builder.setRandomSequence(resourceLocation);
                 if (map.put(resourceLocation, builder.setParamSet(subProviderEntry.paramSet).build()) != null) {
                     throw new IllegalStateException("Duplicate loot table " + resourceLocation);
                 }

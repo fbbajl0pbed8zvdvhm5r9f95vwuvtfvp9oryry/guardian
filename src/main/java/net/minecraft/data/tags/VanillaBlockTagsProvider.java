@@ -193,7 +193,7 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
         var10000.forEach(intrinsicTagAppender::add);
         this.tag(BlockTags.ENCHANTMENT_POWER_PROVIDER).add((Object)Blocks.BOOKSHELF);
         this.tag(BlockTags.ENCHANTMENT_POWER_TRANSMITTER).addTag(BlockTags.REPLACEABLE);
-        this.tag(BlockTags.MAINTAINS_FARMLAND).add((Object[])(Blocks.PUMPKIN_STEM, Blocks.PUMPKIN, Blocks.ATTACHED_PUMPKIN_STEM, Blocks.MELON_STEM, Blocks.MELON, Blocks.ATTACHED_MELON_STEM, Blocks.BEETROOTS, Blocks.CARROTS, Blocks.POTATOES, Blocks.TORCHFLOWER_CROP, Blocks.TORCHFLOWER, Blocks.PITCHER_CROP, Blocks.WHEAT));
+        this.tag(BlockTags.MAINTAINS_FARMLAND).add((Object[])(Blocks.PUMPKIN_STEM, Blocks.ATTACHED_PUMPKIN_STEM, Blocks.MELON_STEM, Blocks.ATTACHED_MELON_STEM, Blocks.BEETROOTS, Blocks.CARROTS, Blocks.POTATOES, Blocks.TORCHFLOWER_CROP, Blocks.TORCHFLOWER, Blocks.PITCHER_CROP, Blocks.WHEAT));
     }
 }
 

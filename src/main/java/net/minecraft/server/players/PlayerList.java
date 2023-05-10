@@ -154,9 +154,15 @@ public abstract class PlayerList {
     public void placeNewPlayer(Connection connection, ServerPlayer serverPlayer) {
         GameProfile gameProfile = serverPlayer.getGameProfile();
         GameProfileCache gameProfileCache = this.server.getProfileCache();
-        Optional<GameProfile> optional = gameProfileCache.get(gameProfile.getId());
-        String string = (String)optional.map(GameProfile::getName).orElse(gameProfile.getName());
-        gameProfileCache.add(gameProfile);
+        String string2;
+        if (gameProfileCache != null) {
+            Optional<GameProfile> optional = gameProfileCache.get(gameProfile.getId());
+            string2 = (String)optional.map(GameProfile::getName).orElse(gameProfile.getName());
+            gameProfileCache.add(gameProfile);
+        } else {
+            string2 = gameProfile.getName();
+        }
+
         CompoundTag compoundTag = this.load(serverPlayer);
         ResourceKey var24;
         if (compoundTag != null) {
@@ -179,19 +185,19 @@ public abstract class PlayerList {
         }
 
         serverPlayer.setServerLevel(serverLevel3);
-        String string2 = "local";
+        String string3 = "local";
         if (connection.getRemoteAddress() != null) {
-            string2 = connection.getRemoteAddress().toString();
+            string3 = connection.getRemoteAddress().toString();
         }
 
-        LOGGER.info("{}[{}] logged in with entity id {} at ({}, {}, {})", serverPlayer.getName().getString(), string2, serverPlayer.getId(), serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ());
+        LOGGER.info("{}[{}] logged in with entity id {} at ({}, {}, {})", serverPlayer.getName().getString(), string3, serverPlayer.getId(), serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ());
         LevelData levelData = serverLevel3.getLevelData();
         serverPlayer.loadGameTypes(compoundTag);
         ServerGamePacketListenerImpl serverGamePacketListenerImpl = new ServerGamePacketListenerImpl(this.server, connection, serverPlayer);
         GameRules gameRules = serverLevel3.getGameRules();
         boolean bl = gameRules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN);
         boolean bl2 = gameRules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO);
-        serverGamePacketListenerImpl.send(new ClientboundLoginPacket(serverPlayer.getId(), levelData.isHardcore(), serverPlayer.gameMode.getGameModeForPlayer(), serverPlayer.gameMode.getPreviousGameModeForPlayer(), this.server.levelKeys(), this.synchronizedRegistries, serverLevel3.dimensionTypeId(), serverLevel3.dimension(), BiomeManager.obfuscateSeed(serverLevel3.getSeed()), this.getMaxPlayers(), this.viewDistance, this.simulationDistance, bl2, !bl, serverLevel3.isDebug(), serverLevel3.isFlat(), serverPlayer.getLastDeathLocation()));
+        serverGamePacketListenerImpl.send(new ClientboundLoginPacket(serverPlayer.getId(), levelData.isHardcore(), serverPlayer.gameMode.getGameModeForPlayer(), serverPlayer.gameMode.getPreviousGameModeForPlayer(), this.server.levelKeys(), this.synchronizedRegistries, serverLevel3.dimensionTypeId(), serverLevel3.dimension(), BiomeManager.obfuscateSeed(serverLevel3.getSeed()), this.getMaxPlayers(), this.viewDistance, this.simulationDistance, bl2, !bl, serverLevel3.isDebug(), serverLevel3.isFlat(), serverPlayer.getLastDeathLocation(), serverPlayer.getPortalCooldown()));
         serverGamePacketListenerImpl.send(new ClientboundUpdateEnabledFeaturesPacket(FeatureFlags.REGISTRY.toNames(serverLevel3.enabledFeatures())));
         serverGamePacketListenerImpl.send(new ClientboundCustomPayloadPacket(ClientboundCustomPayloadPacket.BRAND, (new FriendlyByteBuf(Unpooled.buffer())).writeUtf(this.getServer().getServerModName())));
         serverGamePacketListenerImpl.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
@@ -205,10 +211,10 @@ public abstract class PlayerList {
         this.updateEntireScoreboard(serverLevel3.getScoreboard(), serverPlayer);
         this.server.invalidateStatus();
         MutableComponent mutableComponent2;
-        if (serverPlayer.getGameProfile().getName().equalsIgnoreCase(string)) {
+        if (serverPlayer.getGameProfile().getName().equalsIgnoreCase(string2)) {
             mutableComponent2 = Component.translatable("multiplayer.player.joined", serverPlayer.getDisplayName());
         } else {
-            mutableComponent2 = Component.translatable("multiplayer.player.joined.renamed", serverPlayer.getDisplayName(), string);
+            mutableComponent2 = Component.translatable("multiplayer.player.joined.renamed", serverPlayer.getDisplayName(), string2);
         }
 
         this.broadcastSystemMessage(mutableComponent2.withStyle(ChatFormatting.YELLOW), false);
@@ -228,10 +234,10 @@ public abstract class PlayerList {
         this.server.getServerResourcePack().ifPresent((serverResourcePackInfo) -> {
             serverPlayer.sendTexturePack(serverResourcePackInfo.url(), serverResourcePackInfo.hash(), serverResourcePackInfo.isRequired(), serverResourcePackInfo.prompt());
         });
-        Iterator var19 = serverPlayer.getActiveEffects().iterator();
+        Iterator var18 = serverPlayer.getActiveEffects().iterator();
 
-        while(var19.hasNext()) {
-            MobEffectInstance mobEffectInstance = (MobEffectInstance)var19.next();
+        while(var18.hasNext()) {
+            MobEffectInstance mobEffectInstance = (MobEffectInstance)var18.next();
             serverGamePacketListenerImpl.send(new ClientboundUpdateMobEffectPacket(serverPlayer.getId(), mobEffectInstance));
         }
 
@@ -248,15 +254,15 @@ public abstract class PlayerList {
                     uUID2 = null;
                 }
 
-                Iterator var22;
+                Iterator var21;
                 Entity entity3;
                 if (entity.getUUID().equals(uUID2)) {
                     serverPlayer.startRiding(entity, true);
                 } else {
-                    var22 = entity.getIndirectPassengers().iterator();
+                    var21 = entity.getIndirectPassengers().iterator();
 
-                    while(var22.hasNext()) {
-                        entity3 = (Entity)var22.next();
+                    while(var21.hasNext()) {
+                        entity3 = (Entity)var21.next();
                         if (entity3.getUUID().equals(uUID2)) {
                             serverPlayer.startRiding(entity3, true);
                             break;
@@ -267,10 +273,10 @@ public abstract class PlayerList {
                 if (!serverPlayer.isPassenger()) {
                     LOGGER.warn("Couldn't reattach entity to player");
                     entity.discard();
-                    var22 = entity.getIndirectPassengers().iterator();
+                    var21 = entity.getIndirectPassengers().iterator();
 
-                    while(var22.hasNext()) {
-                        entity3 = (Entity)var22.next();
+                    while(var21.hasNext()) {
+                        entity3 = (Entity)var21.next();
                         entity3.discard();
                     }
                 }
@@ -501,7 +507,7 @@ public abstract class PlayerList {
 
         byte b = bl ? 1 : 0;
         LevelData levelData = serverPlayer2.level().getLevelData();
-        serverPlayer2.connection.send(new ClientboundRespawnPacket(serverPlayer2.level().dimensionTypeId(), serverPlayer2.level().dimension(), BiomeManager.obfuscateSeed(serverPlayer2.serverLevel().getSeed()), serverPlayer2.gameMode.getGameModeForPlayer(), serverPlayer2.gameMode.getPreviousGameModeForPlayer(), serverPlayer2.level().isDebug(), serverPlayer2.serverLevel().isFlat(), (byte)b, serverPlayer2.getLastDeathLocation()));
+        serverPlayer2.connection.send(new ClientboundRespawnPacket(serverPlayer2.level().dimensionTypeId(), serverPlayer2.level().dimension(), BiomeManager.obfuscateSeed(serverPlayer2.serverLevel().getSeed()), serverPlayer2.gameMode.getGameModeForPlayer(), serverPlayer2.gameMode.getPreviousGameModeForPlayer(), serverPlayer2.level().isDebug(), serverPlayer2.serverLevel().isFlat(), (byte)b, serverPlayer2.getLastDeathLocation(), serverPlayer2.getPortalCooldown()));
         serverPlayer2.connection.teleport(serverPlayer2.getX(), serverPlayer2.getY(), serverPlayer2.getZ(), serverPlayer2.getYRot(), serverPlayer2.getXRot());
         serverPlayer2.connection.send(new ClientboundSetDefaultSpawnPositionPacket(serverLevel2.getSharedSpawnPos(), serverLevel2.getSharedSpawnAngle()));
         serverPlayer2.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));

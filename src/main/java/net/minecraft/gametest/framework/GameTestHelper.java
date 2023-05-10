@@ -15,7 +15,10 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -221,6 +224,20 @@ public class GameTestHelper {
         };
     }
 
+    public ServerPlayer makeMockServerPlayerInLevel() {
+        ServerPlayer serverPlayer = new ServerPlayer(this.getLevel().getServer(), this.getLevel(), new GameProfile(UUID.randomUUID(), "test-mock-player")) {
+            public boolean isSpectator() {
+                return false;
+            }
+
+            public boolean isCreative() {
+                return true;
+            }
+        };
+        this.getLevel().getServer().getPlayerList().placeNewPlayer(new Connection(PacketFlow.SERVERBOUND), serverPlayer);
+        return serverPlayer;
+    }
+
     public void pullLever(int i, int j, int k) {
         this.pullLever(new BlockPos(i, j, k));
     }
@@ -411,10 +428,10 @@ public class GameTestHelper {
         Iterator var9 = list.iterator();
 
         while(var9.hasNext()) {
-            Entity entity = (Entity)var9.next();
-            ItemEntity itemEntity = (ItemEntity)entity;
-            if (itemEntity.getItem().getItem().equals(item)) {
-                j += itemEntity.getItem().getCount();
+            ItemEntity itemEntity = (ItemEntity)var9.next();
+            ItemStack itemStack = itemEntity.getItem();
+            if (itemStack.is(item)) {
+                j += itemStack.getCount();
             }
         }
 

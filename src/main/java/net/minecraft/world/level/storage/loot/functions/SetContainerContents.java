@@ -14,6 +14,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.item.BlockItem;
@@ -46,8 +47,9 @@ public class SetContainerContents extends LootItemConditionalFunction {
             NonNullList<ItemStack> nonNullList = NonNullList.create();
             this.entries.forEach((lootPoolEntryContainer) -> {
                 lootPoolEntryContainer.expand(lootContext, (lootPoolEntry) -> {
+                    ServerLevel var10001 = lootContext.getLevel();
                     Objects.requireNonNull(nonNullList);
-                    lootPoolEntry.createItemStack(LootTable.createStackSplitter(lootContext, nonNullList::add), lootContext);
+                    lootPoolEntry.createItemStack(LootTable.createStackSplitter(var10001, nonNullList::add), lootContext);
                 });
             });
             CompoundTag compoundTag = new CompoundTag();

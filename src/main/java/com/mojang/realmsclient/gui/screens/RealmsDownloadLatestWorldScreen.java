@@ -89,7 +89,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
                     this.checked = true;
                     this.minecraft.setScreen(this);
                     this.downloadSave();
-                }, RealmsLongConfirmationScreen.Type.Warning, component, component2, false));
+                }, RealmsLongConfirmationScreen.Type.WARNING, component, component2, false));
             } else {
                 this.downloadSave();
             }
@@ -182,7 +182,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
         int j = i + (int)Math.round(200.0 * d);
         guiGraphics.fill(i - 1, 79, j + 1, 96, -2501934);
         guiGraphics.fill(i, 80, j, 95, -8355712);
-        guiGraphics.drawCenteredString(this.font, (String)(this.progress + " %"), this.width / 2, 84, 16777215);
+        guiGraphics.drawCenteredString(this.font, (Component)Component.translatable("mco.download.percent", this.progress), this.width / 2, 84, 16777215);
     }
 
     private void drawDownloadSpeed(GuiGraphics guiGraphics) {
@@ -208,8 +208,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     private void drawDownloadSpeed0(GuiGraphics guiGraphics, long l) {
         if (l > 0L) {
             int i = this.font.width(this.progress);
-            String string = "(" + Unit.humanReadable(l) + "/s)";
-            guiGraphics.drawString(this.font, (String)string, this.width / 2 + i / 2 + 15, 84, 16777215, false);
+            guiGraphics.drawString(this.font, (Component)Component.translatable("mco.download.speed", Unit.humanReadable(l)), this.width / 2 + i / 2 + 15, 84, 16777215, false);
         }
 
     }
@@ -217,17 +216,12 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     private void downloadSave() {
         (new Thread(() -> {
             try {
-                try {
-                    if (!DOWNLOAD_LOCK.tryLock(1L, TimeUnit.SECONDS)) {
-                        this.status = Component.translatable("mco.download.failed");
-                        return;
-                    }
+                if (!DOWNLOAD_LOCK.tryLock(1L, TimeUnit.SECONDS)) {
+                    this.status = Component.translatable("mco.download.failed");
+                    return;
+                }
 
-                    if (this.cancelled) {
-                        this.downloadCancelled();
-                        return;
-                    }
-
+                if (!this.cancelled) {
                     this.status = Component.translatable("mco.download.downloading", this.worldName);
                     FileDownload fileDownload = new FileDownload();
                     fileDownload.contentLength(this.worldDownload.downloadLink);
@@ -266,22 +260,26 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
                     this.status = Component.translatable("mco.download.done");
                     this.cancelButton.setMessage(CommonComponents.GUI_DONE);
                     return;
-                } catch (InterruptedException var9) {
-                    LOGGER.error("Could not acquire upload lock");
-                } catch (Exception var10) {
-                    this.errorMessage = Component.translatable("mco.download.failed");
-                    var10.printStackTrace();
                 }
 
+                this.downloadCancelled();
+            } catch (InterruptedException var9) {
+                LOGGER.error("Could not acquire upload lock");
+                return;
+            } catch (Exception var10) {
+                this.errorMessage = Component.translatable("mco.download.failed");
+                var10.printStackTrace();
+                return;
             } finally {
                 if (!DOWNLOAD_LOCK.isHeldByCurrentThread()) {
                     return;
-                } else {
-                    DOWNLOAD_LOCK.unlock();
-                    this.showDots = false;
-                    this.finished = true;
                 }
+
+                DOWNLOAD_LOCK.unlock();
+                this.showDots = false;
+                this.finished = true;
             }
+
         })).start();
     }
 

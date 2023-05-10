@@ -74,6 +74,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BaseCommandBlock;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
 import net.minecraft.world.level.block.entity.HangingSignBlockEntity;
 import net.minecraft.world.level.block.entity.JigsawBlockEntity;
@@ -124,8 +125,8 @@ public class LocalPlayer extends AbstractClientPlayer {
     public float xBobO;
     private int jumpRidingTicks;
     private float jumpRidingScale;
-    public float portalTime;
-    public float oPortalTime;
+    public float spinningEffectIntensity;
+    public float oSpinningEffectIntensity;
     private boolean startedUsingItem;
     @Nullable
     private InteractionHand usingItemHand;
@@ -635,7 +636,10 @@ public class LocalPlayer extends AbstractClientPlayer {
             --this.sprintTriggerTime;
         }
 
-        this.handleNetherPortalClient();
+        if (!(this.minecraft.screen instanceof ReceivingLevelScreen)) {
+            this.handleNetherPortalClient();
+        }
+
         boolean bl = this.input.jumping;
         boolean bl2 = this.input.shiftKeyDown;
         boolean bl3 = this.hasEnoughImpulseToStartSprinting();
@@ -798,9 +802,10 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     private void handleNetherPortalClient() {
-        this.oPortalTime = this.portalTime;
+        this.oSpinningEffectIntensity = this.spinningEffectIntensity;
+        float f = 0.0F;
         if (this.isInsidePortal) {
-            if (this.minecraft.screen != null && !this.minecraft.screen.isPauseScreen() && !(this.minecraft.screen instanceof DeathScreen) && !(this.minecraft.screen instanceof ReceivingLevelScreen)) {
+            if (this.minecraft.screen != null && !this.minecraft.screen.isPauseScreen() && !(this.minecraft.screen instanceof DeathScreen)) {
                 if (this.minecraft.screen instanceof AbstractContainerScreen) {
                     this.closeContainer();
                 }
@@ -808,31 +813,19 @@ public class LocalPlayer extends AbstractClientPlayer {
                 this.minecraft.setScreen((Screen)null);
             }
 
-            if (this.portalTime == 0.0F) {
+            if (this.spinningEffectIntensity == 0.0F) {
                 this.minecraft.getSoundManager().play(SimpleSoundInstance.forLocalAmbience(SoundEvents.PORTAL_TRIGGER, this.random.nextFloat() * 0.4F + 0.8F, 0.25F));
             }
 
-            this.portalTime += 0.0125F;
-            if (this.portalTime >= 1.0F) {
-                this.portalTime = 1.0F;
-            }
-
+            f = 0.0125F;
             this.isInsidePortal = false;
         } else if (this.hasEffect(MobEffects.CONFUSION) && !this.getEffect(MobEffects.CONFUSION).endsWithin(60)) {
-            this.portalTime += 0.006666667F;
-            if (this.portalTime > 1.0F) {
-                this.portalTime = 1.0F;
-            }
-        } else {
-            if (this.portalTime > 0.0F) {
-                this.portalTime -= 0.05F;
-            }
-
-            if (this.portalTime < 0.0F) {
-                this.portalTime = 0.0F;
-            }
+            f = 0.006666667F;
+        } else if (this.spinningEffectIntensity > 0.0F) {
+            f = -0.05F;
         }
 
+        this.spinningEffectIntensity = Mth.clamp(this.spinningEffectIntensity + f, 0.0F, 1.0F);
         this.processPortalCooldown();
     }
 
@@ -854,8 +847,8 @@ public class LocalPlayer extends AbstractClientPlayer {
     @Nullable
     public MobEffectInstance removeEffectNoUpdate(@Nullable MobEffect mobEffect) {
         if (mobEffect == MobEffects.CONFUSION) {
-            this.oPortalTime = 0.0F;
-            this.portalTime = 0.0F;
+            this.oSpinningEffectIntensity = 0.0F;
+            this.spinningEffectIntensity = 0.0F;
         }
 
         return super.removeEffectNoUpdate(mobEffect);
@@ -1036,6 +1029,13 @@ public class LocalPlayer extends AbstractClientPlayer {
                 return h * 0.6F + i * 0.39999998F;
             }
         }
+    }
+
+    public void onGameModeChanged(GameType gameType) {
+        if (gameType == GameType.SPECTATOR) {
+            this.setDeltaMovement(this.getDeltaMovement().with(Direction.Axis.Y, 0.0));
+        }
+
     }
 
     public boolean isUnderWater() {

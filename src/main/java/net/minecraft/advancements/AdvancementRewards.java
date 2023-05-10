@@ -20,7 +20,7 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
@@ -44,14 +44,14 @@ public class AdvancementRewards {
 
     public void grant(ServerPlayer serverPlayer) {
         serverPlayer.giveExperiencePoints(this.experience);
-        LootContext lootContext = (new LootContext.Builder(serverPlayer.serverLevel())).withParameter(LootContextParams.THIS_ENTITY, serverPlayer).withParameter(LootContextParams.ORIGIN, serverPlayer.position()).withRandom(serverPlayer.getRandom()).create(LootContextParamSets.ADVANCEMENT_REWARD);
+        LootParams lootParams = (new LootParams.Builder(serverPlayer.serverLevel())).withParameter(LootContextParams.THIS_ENTITY, serverPlayer).withParameter(LootContextParams.ORIGIN, serverPlayer.position()).create(LootContextParamSets.ADVANCEMENT_REWARD);
         boolean bl = false;
         ResourceLocation[] var4 = this.loot;
         int var5 = var4.length;
 
         for(int var6 = 0; var6 < var5; ++var6) {
             ResourceLocation resourceLocation = var4[var6];
-            ObjectListIterator var8 = serverPlayer.server.getLootData().getLootTable(resourceLocation).getRandomItems(lootContext).iterator();
+            ObjectListIterator var8 = serverPlayer.server.getLootData().getLootTable(resourceLocation).getRandomItems(lootParams).iterator();
 
             while(var8.hasNext()) {
                 ItemStack itemStack = (ItemStack)var8.next();

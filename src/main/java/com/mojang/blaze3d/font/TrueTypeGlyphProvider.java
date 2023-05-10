@@ -22,8 +22,10 @@ import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class TrueTypeGlyphProvider implements GlyphProvider {
-    private final ByteBuffer fontMemory;
-    final STBTTFontinfo font;
+    @Nullable
+    private ByteBuffer fontMemory;
+    @Nullable
+    private STBTTFontinfo font;
     final float oversample;
     private final IntSet skip = new IntArraySet();
     final float shiftX;
@@ -70,6 +72,7 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
 
     @Nullable
     public GlyphInfo getGlyph(int i) {
+        STBTTFontinfo sTBTTFontinfo = this.validateFontOpen();
         if (this.skip.contains(i)) {
             return null;
         } else {
@@ -77,11 +80,11 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
 
             IntBuffer intBuffer;
             label61: {
-                Glyph var16;
+                Glyph var17;
                 label62: {
-                    GlyphInfo.SpaceGlyphInfo var13;
+                    GlyphInfo.SpaceGlyphInfo var14;
                     try {
-                        int j = STBTruetype.stbtt_FindGlyphIndex(this.font, i);
+                        int j = STBTruetype.stbtt_FindGlyphIndex(sTBTTFontinfo, i);
                         if (j == 0) {
                             intBuffer = null;
                             break label61;
@@ -93,43 +96,43 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
                         IntBuffer intBuffer4 = memoryStack.mallocInt(1);
                         IntBuffer intBuffer5 = memoryStack.mallocInt(1);
                         IntBuffer intBuffer6 = memoryStack.mallocInt(1);
-                        STBTruetype.stbtt_GetGlyphHMetrics(this.font, j, intBuffer5, intBuffer6);
-                        STBTruetype.stbtt_GetGlyphBitmapBoxSubpixel(this.font, j, this.pointScale, this.pointScale, this.shiftX, this.shiftY, intBuffer, intBuffer2, intBuffer3, intBuffer4);
+                        STBTruetype.stbtt_GetGlyphHMetrics(sTBTTFontinfo, j, intBuffer5, intBuffer6);
+                        STBTruetype.stbtt_GetGlyphBitmapBoxSubpixel(sTBTTFontinfo, j, this.pointScale, this.pointScale, this.shiftX, this.shiftY, intBuffer, intBuffer2, intBuffer3, intBuffer4);
                         float f = (float)intBuffer5.get(0) * this.pointScale;
                         int k = intBuffer3.get(0) - intBuffer.get(0);
                         int l = intBuffer4.get(0) - intBuffer2.get(0);
                         if (k > 0 && l > 0) {
-                            var16 = new Glyph(intBuffer.get(0), intBuffer3.get(0), -intBuffer2.get(0), -intBuffer4.get(0), f, (float)intBuffer6.get(0) * this.pointScale, j);
+                            var17 = new Glyph(intBuffer.get(0), intBuffer3.get(0), -intBuffer2.get(0), -intBuffer4.get(0), f, (float)intBuffer6.get(0) * this.pointScale, j);
                             break label62;
                         }
 
-                        var13 = () -> {
+                        var14 = () -> {
                             return f / this.oversample;
                         };
-                    } catch (Throwable var15) {
+                    } catch (Throwable var16) {
                         if (memoryStack != null) {
                             try {
                                 memoryStack.close();
-                            } catch (Throwable var14) {
-                                var15.addSuppressed(var14);
+                            } catch (Throwable var15) {
+                                var16.addSuppressed(var15);
                             }
                         }
 
-                        throw var15;
+                        throw var16;
                     }
 
                     if (memoryStack != null) {
                         memoryStack.close();
                     }
 
-                    return var13;
+                    return var14;
                 }
 
                 if (memoryStack != null) {
                     memoryStack.close();
                 }
 
-                return var16;
+                return var17;
             }
 
             if (memoryStack != null) {
@@ -140,9 +143,22 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
         }
     }
 
+    STBTTFontinfo validateFontOpen() {
+        if (this.fontMemory != null && this.font != null) {
+            return this.font;
+        } else {
+            throw new IllegalArgumentException("Provider already closed");
+        }
+    }
+
     public void close() {
-        this.font.free();
+        if (this.font != null) {
+            this.font.free();
+            this.font = null;
+        }
+
         MemoryUtil.memFree((Buffer)this.fontMemory);
+        this.fontMemory = null;
     }
 
     public IntSet getSupportedGlyphs() {
@@ -196,8 +212,9 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
                 }
 
                 public void upload(int i, int j) {
+                    STBTTFontinfo sTBTTFontinfo = TrueTypeGlyphProvider.this.validateFontOpen();
                     NativeImage nativeImage = new NativeImage(NativeImage.Format.LUMINANCE, Glyph.this.width, Glyph.this.height, false);
-                    nativeImage.copyFromFont(TrueTypeGlyphProvider.this.font, Glyph.this.index, Glyph.this.width, Glyph.this.height, TrueTypeGlyphProvider.this.pointScale, TrueTypeGlyphProvider.this.pointScale, TrueTypeGlyphProvider.this.shiftX, TrueTypeGlyphProvider.this.shiftY, 0, 0);
+                    nativeImage.copyFromFont(sTBTTFontinfo, Glyph.this.index, Glyph.this.width, Glyph.this.height, TrueTypeGlyphProvider.this.pointScale, TrueTypeGlyphProvider.this.pointScale, TrueTypeGlyphProvider.this.shiftX, TrueTypeGlyphProvider.this.shiftY, 0, 0);
                     nativeImage.upload(0, i, j, 0, 0, Glyph.this.width, Glyph.this.height, false, true);
                 }
 
