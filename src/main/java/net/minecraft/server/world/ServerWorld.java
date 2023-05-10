@@ -90,6 +90,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.structure.StructureTemplateManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.CsvWriter;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.TypeFilter;
 import net.minecraft.util.Unit;
@@ -107,6 +108,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.intprovider.IntProvider;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
+import net.minecraft.util.math.random.Random;
+import net.minecraft.util.math.random.RandomSequencesState;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
@@ -186,11 +189,12 @@ public class ServerWorld extends World implements StructureWorldAccess {
     private boolean inBlockTick;
     private final List<Spawner> spawners;
     @Nullable
-    private final EnderDragonFight enderDragonFight;
+    private EnderDragonFight enderDragonFight;
     final Int2ObjectMap<EnderDragonPart> dragonParts = new Int2ObjectOpenHashMap<>();
     private final StructureAccessor structureAccessor;
     private final StructureLocator structureLocator;
     private final boolean shouldTickTime;
+    private final RandomSequencesState randomSequences;
 
     public ServerWorld(
         MinecraftServer server,
@@ -274,6 +278,14 @@ public class ServerWorld extends World implements StructureWorldAccess {
 
         this.sleepManager = new SleepManager();
         this.gameEventDispatchManager = new GameEventDispatchManager(this);
+        this.randomSequences = this.getPersistentStateManager()
+            .getOrCreate(nbt -> RandomSequencesState.fromNbt(l, nbt), () -> new RandomSequencesState(l), "random_sequences");
+    }
+
+    @Deprecated
+    @VisibleForTesting
+    public void setEnderDragonFight(@Nullable EnderDragonFight enderDragonFight) {
+        this.enderDragonFight = enderDragonFight;
     }
 
     /**
@@ -1769,6 +1781,10 @@ public class ServerWorld extends World implements StructureWorldAccess {
     @Override
     public FeatureSet getEnabledFeatures() {
         return this.server.getSaveProperties().getEnabledFeatures();
+    }
+
+    public Random getOrCreateRandom(Identifier id) {
+        return this.randomSequences.getOrCreate(id);
     }
 
     final class ServerEntityHandler implements EntityHandler<Entity> {

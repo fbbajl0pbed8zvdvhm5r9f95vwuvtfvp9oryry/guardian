@@ -101,8 +101,8 @@ public class SpawnEggItem extends Item {
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack itemStack = user.getStackInHand(hand);
-        HitResult hitResult = raycast(world, user, RaycastContext.FluidHandling.SOURCE_ONLY);
-        if (hitResult.getType() != HitResult.Type.BLOCK) {
+        BlockHitResult blockHitResult = raycast(world, user, RaycastContext.FluidHandling.SOURCE_ONLY);
+        if (blockHitResult.getType() != HitResult.Type.BLOCK) {
             return TypedActionResult.pass(itemStack);
         }
 
@@ -110,13 +110,13 @@ public class SpawnEggItem extends Item {
             return TypedActionResult.success(itemStack);
         }
 
-        BlockHitResult blockHitResult = (BlockHitResult)hitResult;
-        BlockPos blockPos = blockHitResult.getBlockPos();
+        BlockHitResult blockHitResult2 = blockHitResult;
+        BlockPos blockPos = blockHitResult2.getBlockPos();
         if (!(world.getBlockState(blockPos).getBlock() instanceof FluidBlock)) {
             return TypedActionResult.pass(itemStack);
         }
 
-        if (world.canPlayerModifyAt(user, blockPos) && user.canPlaceOn(blockPos, blockHitResult.getSide(), itemStack)) {
+        if (world.canPlayerModifyAt(user, blockPos) && user.canPlaceOn(blockPos, blockHitResult2.getSide(), itemStack)) {
             EntityType<?> entityType = this.getEntityType(itemStack.getNbt());
             Entity entity = entityType.spawnFromItemStack((ServerWorld)world, itemStack, user, blockPos, SpawnReason.SPAWN_EGG, false, false);
             if (entity == null) {

@@ -53,8 +53,7 @@ public class NetherFossilStructure extends Structure {
         BlockPos blockPos = new BlockPos(i, l, j);
         return Optional.of(
             new Structure.StructurePosition(
-                blockPos,
-                structurePiecesCollector -> NetherFossilGenerator.addPieces(context.structureTemplateManager(), structurePiecesCollector, chunkRandom, blockPos)
+                blockPos, holder -> NetherFossilGenerator.addPieces(context.structureTemplateManager(), holder, chunkRandom, blockPos)
             )
         );
     }

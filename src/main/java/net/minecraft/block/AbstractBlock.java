@@ -30,7 +30,7 @@ import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.LootTables;
-import net.minecraft.loot.context.LootContext;
+import net.minecraft.loot.context.LootContextParameterSet;
 import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.registry.Registries;
@@ -690,16 +690,16 @@ public abstract class AbstractBlock implements ToggleableFeature {
      * @see net.minecraft.loot.context.LootContextParameters
      */
     @Deprecated
-    public List<ItemStack> getDroppedStacks(BlockState state, LootContext.Builder builder) {
+    public List<ItemStack> getDroppedStacks(BlockState state, LootContextParameterSet.Builder builder) {
         Identifier identifier = this.getLootTableId();
         if (identifier == LootTables.EMPTY) {
             return Collections.emptyList();
         }
 
-        LootContext lootContext = builder.parameter(LootContextParameters.BLOCK_STATE, state).build(LootContextTypes.BLOCK);
-        ServerWorld serverWorld = lootContext.getWorld();
+        LootContextParameterSet lootContextParameterSet = builder.add(LootContextParameters.BLOCK_STATE, state).build(LootContextTypes.BLOCK);
+        ServerWorld serverWorld = lootContextParameterSet.getWorld();
         LootTable lootTable = serverWorld.getServer().getLootManager().getLootTable(identifier);
-        return lootTable.generateLoot(lootContext);
+        return lootTable.generateLoot(lootContextParameterSet);
     }
 
     /**
@@ -1427,7 +1427,7 @@ public abstract class AbstractBlock implements ToggleableFeature {
             this.getBlock().onStacksDropped(this.asBlockState(), world, pos, tool, dropExperience);
         }
 
-        public List<ItemStack> getDroppedStacks(LootContext.Builder builder) {
+        public List<ItemStack> getDroppedStacks(LootContextParameterSet.Builder builder) {
             return this.getBlock().getDroppedStacks(this.asBlockState(), builder);
         }
 
@@ -1688,7 +1688,7 @@ public abstract class AbstractBlock implements ToggleableFeature {
         private Settings() {
         }
 
-        public static AbstractBlock.Settings of() {
+        public static AbstractBlock.Settings create() {
             return new AbstractBlock.Settings();
         }
 

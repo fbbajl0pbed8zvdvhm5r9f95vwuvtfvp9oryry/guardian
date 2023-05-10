@@ -169,7 +169,7 @@ public class ServerEntityManager<T extends EntityLike> implements AutoCloseable 
      * @param chunkPos the chunk to update
      * @param levelType the updated level type of the chunk
      */
-    public void updateTrackingStatus(ChunkPos chunkPos, ChunkHolder.LevelType levelType) {
+    public void updateTrackingStatus(ChunkPos chunkPos, ChunkLevelType levelType) {
         EntityTrackingStatus entityTrackingStatus = EntityTrackingStatus.fromLevelType(levelType);
         this.updateTrackingStatus(chunkPos, entityTrackingStatus);
     }

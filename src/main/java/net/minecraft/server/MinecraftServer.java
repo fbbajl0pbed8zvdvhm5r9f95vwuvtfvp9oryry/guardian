@@ -1353,6 +1353,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return this.apiServices.profileRepository();
     }
 
+    @Nullable
     public UserCache getUserCache() {
         return this.apiServices.userCache();
     }

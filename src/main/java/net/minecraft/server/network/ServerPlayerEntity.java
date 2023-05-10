@@ -206,7 +206,7 @@ public class ServerPlayerEntity extends PlayerEntity {
     private float spawnAngle;
     private final TextStream textStream;
     private boolean filterText;
-    private boolean allowServerListing = true;
+    private boolean allowServerListing;
     private SculkShriekerWarningManager sculkShriekerWarningManager = new SculkShriekerWarningManager(0, 0, 0);
     private final ScreenHandlerSyncHandler screenHandlerSyncHandler = new ScreenHandlerSyncHandler() {
         @Override
@@ -765,7 +765,8 @@ public class ServerPlayerEntity extends PlayerEntity {
                         destination.isDebugWorld(),
                         destination.isFlat(),
                         (byte)3,
-                        this.getLastDeathPos()
+                        this.getLastDeathPos(),
+                        this.getPortalCooldown()
                     )
                 );
             this.networkHandler.sendPacket(new DifficultyS2CPacket(worldProperties.getDifficulty(), worldProperties.isDifficultyLocked()));
@@ -1506,7 +1507,8 @@ public class ServerPlayerEntity extends PlayerEntity {
                         targetWorld.isDebugWorld(),
                         targetWorld.isFlat(),
                         (byte)3,
-                        this.getLastDeathPos()
+                        this.getLastDeathPos(),
+                        this.getPortalCooldown()
                     )
                 );
             this.networkHandler.sendPacket(new DifficultyS2CPacket(worldProperties.getDifficulty(), worldProperties.isDifficultyLocked()));

@@ -22,9 +22,9 @@ public class RotationCalculator {
         this.degreesPerRotation = 360.0F / i;
     }
 
-    public boolean method_48123(int i, int j) {
-        int k = this.getMax() >> 1;
-        return (i & k) == (j & k);
+    public boolean areRotationsParallel(int alpha, int beta) {
+        int i = this.getMax() >> 1;
+        return (alpha & i) == (beta & i);
     }
 
     public int toRotation(Direction direction) {

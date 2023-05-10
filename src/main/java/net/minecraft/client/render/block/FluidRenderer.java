@@ -190,7 +190,7 @@ public class FluidRenderer {
                 this.vertex(vertexConsumer, d + 0.0, e + r, ab + 1.0, bc, cc, dc, fb, gb, ac);
                 this.vertex(vertexConsumer, d + 1.0, e + q, ab + 1.0, bc, cc, dc, hb, ib, ac);
                 this.vertex(vertexConsumer, d + 1.0, e + o, ab + 0.0, bc, cc, dc, jb, kb, ac);
-                if (fluidState.method_15756(world, pos.up())) {
+                if (fluidState.canFlowTo(world, pos.up())) {
                     this.vertex(vertexConsumer, d + 0.0, e + p, ab + 0.0, bc, cc, dc, db, eb, ac);
                     this.vertex(vertexConsumer, d + 1.0, e + o, ab + 0.0, bc, cc, dc, jb, kb, ac);
                     this.vertex(vertexConsumer, d + 1.0, e + q, ab + 1.0, bc, cc, dc, hb, ib, ac);

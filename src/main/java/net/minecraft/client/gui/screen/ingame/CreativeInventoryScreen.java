@@ -219,7 +219,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
                     return;
                 }
 
-                if (!itemStack3.isEmpty() && !itemStack4.isEmpty() && itemStack3.isItemEqual(itemStack4) && ItemStack.areNbtEqual(itemStack3, itemStack4)) {
+                if (!itemStack3.isEmpty() && !itemStack4.isEmpty() && ItemStack.canCombine(itemStack3, itemStack4)) {
                     if (button == 0) {
                         if (bl) {
                             itemStack3.setCount(itemStack3.getMaxCount());

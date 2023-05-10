@@ -41,7 +41,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.LootTables;
-import net.minecraft.loot.context.LootContext;
+import net.minecraft.loot.context.LootContextParameterSet;
 import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.nbt.NbtCompound;
@@ -572,12 +572,12 @@ public class CatEntity extends TameableEntity implements VariantHolder<CatVarian
             this.cat.teleport(mutable.getX() + random.nextInt(11) - 5, mutable.getY() + random.nextInt(5) - 2, mutable.getZ() + random.nextInt(11) - 5, false);
             mutable.set(this.cat.getBlockPos());
             LootTable lootTable = this.cat.method_48926().getServer().getLootManager().getLootTable(LootTables.CAT_MORNING_GIFT_GAMEPLAY);
-            LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.cat.method_48926())
-                .parameter(LootContextParameters.ORIGIN, this.cat.getPos())
-                .parameter(LootContextParameters.THIS_ENTITY, this.cat)
-                .random(random);
+            LootContextParameterSet lootContextParameterSet = new LootContextParameterSet.Builder((ServerWorld)this.cat.method_48926())
+                .add(LootContextParameters.ORIGIN, this.cat.getPos())
+                .add(LootContextParameters.THIS_ENTITY, this.cat)
+                .build(LootContextTypes.GIFT);
 
-            for (ItemStack itemStack : lootTable.generateLoot(builder.build(LootContextTypes.GIFT))) {
+            for (ItemStack itemStack : lootTable.generateLoot(lootContextParameterSet)) {
                 this.cat
                     .method_48926()
                     .spawnEntity(

@@ -40,12 +40,48 @@ public class MathHelper {
     private static final int[] MULTIPLY_DE_BRUIJN_BIT_POSITION = new int[]{
         0, 1, 28, 2, 29, 14, 24, 3, 30, 22, 20, 15, 25, 17, 4, 8, 31, 27, 13, 23, 21, 19, 16, 7, 26, 12, 18, 6, 11, 5, 10, 9
     };
-    private static final double field_29857 = 0.16666666666666666;
+    /**
+     * Used for the third-order Maclaurin series approximation of the arcsin function,
+     * x + x^3/6.
+     */
+    private static final double ARCSINE_MACLAURIN_3 = 0.16666666666666666;
     private static final int field_29858 = 8;
-    private static final int field_29859 = 257;
-    private static final double SMALLEST_FRACTION_FREE_DOUBLE = Double.longBitsToDouble(4805340802404319232L);
+    /**
+     * The total number of entries in {@link MathHelper#ARCSINE_TABLE} and
+     * {@link MathHelper#COSINE_OF_ARCSINE_TABLE}.
+     * 
+     * <p>These tables have 257 elements because they store values for multiples of
+     * 1/256 from 0 to 1, inclusive.
+     */
+    private static final int ARCSINE_TABLE_LENGTH = 257;
+    /**
+     * A constant for rounding a double to the nearest multiple of 1/256.
+     * 
+     * <p>When this constant is added to a double that is not too large, then the
+     * bits of the result's mantissa reflect the original number times 256.
+     * Consequently, adding this constant and then subtracting it rounds such
+     * doubles to the nearest multiple of 1/256.
+     * 
+     * <p>This is used by {@link MathHelper#atan2} to produce an index into
+     * {@link MathHelper#ARCSINE_TABLE} and {@link MathHelper#COSINE_OF_ARCSINE_TABLE}.
+     */
+    private static final double ROUNDER_256THS = Double.longBitsToDouble(4805340802404319232L);
+    /**
+     * Holds values of arcsin(x): {@code ARCSINE_TABLE[i]} is equal to
+     * {@code Math.arcsin(i / 256.0)}.
+     * 
+     * <p>This is used by {@link MathHelper#atan2} to approximate the inverse
+     * tangent function.
+     */
     private static final double[] ARCSINE_TABLE = new double[257];
-    private static final double[] COSINE_TABLE = new double[257];
+    /**
+     * Holds values of cos(arcsin(x)): {@code COSINE_OF_ARCSINE_TABLE[i]} is equal to
+     * {@code Math.cos(Math.arcsin(i / 256.0))}.
+     * 
+     * <p>This is used by {@link MathHelper#atan2} to approximate the inverse
+     * tangent function.
+     */
+    private static final double[] COSINE_OF_ARCSINE_TABLE = new double[257];
 
     public static float sin(float value) {
         return SINE_TABLE[(int)(value * 10430.378F) & 65535];
@@ -364,45 +400,59 @@ public class MathHelper {
         return (value - start) / (end - start);
     }
 
-    public static boolean method_34945(Vec3d vec3d, Vec3d vec3d2, Box box) {
+    public static boolean method_34945(Vec3d origin, Vec3d direction, Box box) {
         double d = (box.minX + box.maxX) * 0.5;
         double e = (box.maxX - box.minX) * 0.5;
-        double f = vec3d.x - d;
-        if (Math.abs(f) > e && f * vec3d2.x >= 0.0) {
+        double f = origin.x - d;
+        if (Math.abs(f) > e && f * direction.x >= 0.0) {
             return false;
         }
 
         double g = (box.minY + box.maxY) * 0.5;
         double h = (box.maxY - box.minY) * 0.5;
-        double i = vec3d.y - g;
-        if (Math.abs(i) > h && i * vec3d2.y >= 0.0) {
+        double i = origin.y - g;
+        if (Math.abs(i) > h && i * direction.y >= 0.0) {
             return false;
         }
 
         double j = (box.minZ + box.maxZ) * 0.5;
         double k = (box.maxZ - box.minZ) * 0.5;
-        double l = vec3d.z - j;
-        if (Math.abs(l) > k && l * vec3d2.z >= 0.0) {
+        double l = origin.z - j;
+        if (Math.abs(l) > k && l * direction.z >= 0.0) {
             return false;
         }
 
-        double m = Math.abs(vec3d2.x);
-        double n = Math.abs(vec3d2.y);
-        double o = Math.abs(vec3d2.z);
-        double p = vec3d2.y * l - vec3d2.z * i;
+        double m = Math.abs(direction.x);
+        double n = Math.abs(direction.y);
+        double o = Math.abs(direction.z);
+        double p = direction.y * l - direction.z * i;
         if (Math.abs(p) > h * o + k * n) {
             return false;
         }
 
-        p = vec3d2.z * f - vec3d2.x * l;
+        p = direction.z * f - direction.x * l;
         if (Math.abs(p) > e * o + k * m) {
             return false;
         }
 
-        p = vec3d2.x * i - vec3d2.y * f;
+        p = direction.x * i - direction.y * f;
         return Math.abs(p) < e * n + h * m;
     }
 
+    /**
+     * {@return an approximation of {@code Math.atan2(y, x)}}
+     * 
+     * @implNote This implementation transforms the arguments such that they
+     * lie in the first quadrant. If {@code y > x}, then {@code x} and {@code y}
+     * are swapped to minimize the error of the initial approximation.
+     * {@code x} and {@code y} are normalized, and an initial approximation
+     * of the result and the sine of the deviation from the true value are
+     * obtained using the {@link MathHelper#ARCSINE_TABLE} and
+     * {@link MathHelper#COSINE_OF_ARCSINE_TABLE} lookup tables. The error
+     * itself is approximated using the third-order Maclaurin series polynomial
+     * for arcsin. Finally, the implementation undoes any transformations that
+     * were performed initially.
+     */
     public static double atan2(double y, double x) {
         double d = x * x + y * y;
         if (Double.isNaN(d)) {
@@ -429,11 +479,11 @@ public class MathHelper {
         double f = fastInverseSqrt(d);
         x *= f;
         y *= f;
-        double g = SMALLEST_FRACTION_FREE_DOUBLE + y;
+        double g = ROUNDER_256THS + y;
         int i = (int)Double.doubleToRawLongBits(g);
         double h = ARCSINE_TABLE[i];
-        double j = COSINE_TABLE[i];
-        double k = g - SMALLEST_FRACTION_FREE_DOUBLE;
+        double j = COSINE_OF_ARCSINE_TABLE[i];
+        double k = g - ROUNDER_256THS;
         double l = y * j - x * k;
         double m = (6.0 + l * l) * l * 0.16666666666666666;
         double n = h + m;
@@ -866,7 +916,7 @@ public class MathHelper {
         for (int i = 0; i < 257; i++) {
             double d = i / 256.0;
             double e = Math.asin(d);
-            COSINE_TABLE[i] = Math.cos(e);
+            COSINE_OF_ARCSINE_TABLE[i] = Math.cos(e);
             ARCSINE_TABLE[i] = e;
         }
     }

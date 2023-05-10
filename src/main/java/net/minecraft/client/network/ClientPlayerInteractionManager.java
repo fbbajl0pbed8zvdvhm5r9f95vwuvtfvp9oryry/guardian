@@ -155,30 +155,25 @@ public class ClientPlayerInteractionManager {
 
             BlockState blockState2 = this.client.world.getBlockState(pos);
             this.client.getTutorialManager().onBlockBreaking(this.client.world, pos, blockState2, 0.0F);
-            this.sendSequencedPacket(
-                this.client.world,
-                sequence -> {
-                    boolean bl = !blockState2.isAir();
-                    if (bl && this.currentBreakingProgress == 0.0F) {
-                        blockState2.onBlockBreakStart(this.client.world, pos, this.client.player);
-                    }
-
-                    if (bl && blockState2.calcBlockBreakingDelta(this.client.player, this.client.player.getWorld(), pos) >= 1.0F) {
-                        this.breakBlock(pos);
-                    } else {
-                        this.breakingBlock = true;
-                        this.currentBreakingPos = pos;
-                        this.selectedStack = this.client.player.getMainHandStack();
-                        this.currentBreakingProgress = 0.0F;
-                        this.blockBreakingSoundCooldown = 0.0F;
-                        this.client
-                            .world
-                            .setBlockBreakingInfo(this.client.player.getId(), this.currentBreakingPos, (int)(this.currentBreakingProgress * 10.0F) - 1);
-                    }
-
-                    return new PlayerActionC2SPacket(PlayerActionC2SPacket.Action.START_DESTROY_BLOCK, pos, direction, sequence);
+            this.sendSequencedPacket(this.client.world, sequence -> {
+                boolean bl = !blockState2.isAir();
+                if (bl && this.currentBreakingProgress == 0.0F) {
+                    blockState2.onBlockBreakStart(this.client.world, pos, this.client.player);
                 }
-            );
+
+                if (bl && blockState2.calcBlockBreakingDelta(this.client.player, this.client.player.getWorld(), pos) >= 1.0F) {
+                    this.breakBlock(pos);
+                } else {
+                    this.breakingBlock = true;
+                    this.currentBreakingPos = pos;
+                    this.selectedStack = this.client.player.getMainHandStack();
+                    this.currentBreakingProgress = 0.0F;
+                    this.blockBreakingSoundCooldown = 0.0F;
+                    this.client.world.setBlockBreakingInfo(this.client.player.getId(), this.currentBreakingPos, this.getBlockBreakingProgress());
+                }
+
+                return new PlayerActionC2SPacket(PlayerActionC2SPacket.Action.START_DESTROY_BLOCK, pos, direction, sequence);
+            });
         }
 
         return true;
@@ -253,7 +248,7 @@ public class ClientPlayerInteractionManager {
                 this.blockBreakingCooldown = 5;
             }
 
-            this.client.world.setBlockBreakingInfo(this.client.player.getId(), this.currentBreakingPos, (int)(this.currentBreakingProgress * 10.0F) - 1);
+            this.client.world.setBlockBreakingInfo(this.client.player.getId(), this.currentBreakingPos, this.getBlockBreakingProgress());
             return true;
         } else {
             return this.attackBlock(pos, direction);
@@ -283,14 +278,7 @@ public class ClientPlayerInteractionManager {
 
     private boolean isCurrentlyBreaking(BlockPos pos) {
         ItemStack itemStack = this.client.player.getMainHandStack();
-        boolean bl = this.selectedStack.isEmpty() && itemStack.isEmpty();
-        if (!this.selectedStack.isEmpty() && !itemStack.isEmpty()) {
-            bl = itemStack.isOf(this.selectedStack.getItem())
-                && ItemStack.areNbtEqual(itemStack, this.selectedStack)
-                && (itemStack.isDamageable() || itemStack.getDamage() == this.selectedStack.getDamage());
-        }
-
-        return pos.equals(this.currentBreakingPos) && bl;
+        return pos.equals(this.currentBreakingPos) && ItemStack.canCombine(itemStack, this.selectedStack);
     }
 
     private void syncSelectedSlot() {
@@ -509,6 +497,10 @@ public class ClientPlayerInteractionManager {
 
     public boolean isBreakingBlock() {
         return this.breakingBlock;
+    }
+
+    public int getBlockBreakingProgress() {
+        return (int)(this.currentBreakingProgress * 10.0F);
     }
 
     public void pickFromInventory(int slot) {

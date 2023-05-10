@@ -88,8 +88,8 @@ public class LargeOakTrunkPlacer extends TrunkPlacer {
     }
 
     private boolean makeOrCheckBranch(
-        TestableWorld testableWorld,
-        BiConsumer<BlockPos, BlockState> biConsumer,
+        TestableWorld world,
+        BiConsumer<BlockPos, BlockState> replacer,
         Random random,
         BlockPos startPos,
         BlockPos branchPos,
@@ -110,9 +110,9 @@ public class LargeOakTrunkPlacer extends TrunkPlacer {
             BlockPos blockPos2 = startPos.add(MathHelper.floor(0.5F + j * f), MathHelper.floor(0.5F + j * g), MathHelper.floor(0.5F + j * h));
             if (make) {
                 this.getAndSetState(
-                    testableWorld, biConsumer, random, blockPos2, config, state -> state.withIfExists(PillarBlock.AXIS, this.getLogAxis(startPos, blockPos2))
+                    world, replacer, random, blockPos2, config, state -> state.withIfExists(PillarBlock.AXIS, this.getLogAxis(startPos, blockPos2))
                 );
-            } else if (!this.canReplaceOrIsLog(testableWorld, blockPos2)) {
+            } else if (!this.canReplaceOrIsLog(world, blockPos2)) {
                 return false;
             }
         }

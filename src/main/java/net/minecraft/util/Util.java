@@ -63,6 +63,7 @@ import java.util.function.ToIntFunction;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.LongStream;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Bootstrap;
@@ -841,6 +842,16 @@ public class Util {
             return is.length >= length ? DataResult.error(supplier, Arrays.copyOf(is, length)) : DataResult.error(supplier);
         } else {
             return DataResult.success(is);
+        }
+    }
+
+    public static DataResult<long[]> decodeFixedLengthArray(LongStream stream, int length) {
+        long[] ls = stream.limit(length + 1).toArray();
+        if (ls.length != length) {
+            Supplier<String> supplier = () -> "Input is not a list of " + length + " longs";
+            return ls.length >= length ? DataResult.error(supplier, Arrays.copyOf(ls, length)) : DataResult.error(supplier);
+        } else {
+            return DataResult.success(ls);
         }
     }
 

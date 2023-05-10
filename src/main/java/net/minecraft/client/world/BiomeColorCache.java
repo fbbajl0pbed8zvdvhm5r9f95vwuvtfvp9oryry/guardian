@@ -70,6 +70,7 @@ public class BiomeColorCache {
     public void reset() {
         try {
             this.lock.writeLock().lock();
+            this.colors.values().forEach(BiomeColorCache.Colors::setNeedsCacheRefresh);
             this.colors.clear();
         } finally {
             this.lock.writeLock().unlock();
@@ -99,7 +100,10 @@ public class BiomeColorCache {
 
             BiomeColorCache.Colors colors3 = new BiomeColorCache.Colors();
             if (this.colors.size() >= 256) {
-                this.colors.removeFirst();
+                BiomeColorCache.Colors colors4 = this.colors.removeFirst();
+                if (colors4 != null) {
+                    colors4.setNeedsCacheRefresh();
+                }
             }
 
             this.colors.put(l, colors3);
