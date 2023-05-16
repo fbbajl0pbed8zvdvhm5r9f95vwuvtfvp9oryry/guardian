@@ -31,7 +31,9 @@ public class DifficultyCommand {
             return commandSourceStack.hasPermission(2);
         })).executes((commandContext) -> {
             Difficulty difficulty = ((CommandSourceStack)commandContext.getSource()).getLevel().getDifficulty();
-            ((CommandSourceStack)commandContext.getSource()).sendSuccess(Component.translatable("commands.difficulty.query", difficulty.getDisplayName()), false);
+            ((CommandSourceStack)commandContext.getSource()).sendSuccess(() -> {
+                return Component.translatable("commands.difficulty.query", difficulty.getDisplayName());
+            }, false);
             return difficulty.getId();
         }));
     }
@@ -42,7 +44,9 @@ public class DifficultyCommand {
             throw ERROR_ALREADY_DIFFICULT.create(difficulty.getKey());
         } else {
             minecraftServer.setDifficulty(difficulty, true);
-            commandSourceStack.sendSuccess(Component.translatable("commands.difficulty.success", difficulty.getDisplayName()), true);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.translatable("commands.difficulty.success", difficulty.getDisplayName());
+            }, true);
             return 0;
         }
     }

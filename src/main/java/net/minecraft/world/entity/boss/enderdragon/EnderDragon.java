@@ -173,6 +173,17 @@ public class EnderDragon extends Mob implements Enemy {
             }
         }
 
+        if (this.dragonFight == null) {
+            Level var2 = this.level();
+            if (var2 instanceof ServerLevel) {
+                ServerLevel serverLevel = (ServerLevel)var2;
+                EndDragonFight endDragonFight = serverLevel.getDragonFight();
+                if (endDragonFight != null && this.getUUID().equals(endDragonFight.getDragonUUID())) {
+                    this.dragonFight = endDragonFight;
+                }
+            }
+        }
+
         this.oFlapTime = this.flapTime;
         float i;
         if (this.isDeadOrDying()) {

@@ -89,7 +89,9 @@ public class DataPackCommand {
         PackRepository packRepository = commandSourceStack.getServer().getPackRepository();
         List<Pack> list = Lists.newArrayList((Iterable)packRepository.getSelectedPacks());
         inserter.apply(list, pack);
-        commandSourceStack.sendSuccess(Component.translatable("commands.datapack.modify.enable", pack.getChatLink(true)), true);
+        commandSourceStack.sendSuccess(() -> {
+            return Component.translatable("commands.datapack.modify.enable", pack.getChatLink(true));
+        }, true);
         ReloadCommand.reloadPacks((Collection)list.stream().map(Pack::getId).collect(Collectors.toList()), commandSourceStack);
         return list.size();
     }
@@ -98,7 +100,9 @@ public class DataPackCommand {
         PackRepository packRepository = commandSourceStack.getServer().getPackRepository();
         List<Pack> list = Lists.newArrayList((Iterable)packRepository.getSelectedPacks());
         list.remove(pack);
-        commandSourceStack.sendSuccess(Component.translatable("commands.datapack.modify.disable", pack.getChatLink(true)), true);
+        commandSourceStack.sendSuccess(() -> {
+            return Component.translatable("commands.datapack.modify.disable", pack.getChatLink(true));
+        }, true);
         ReloadCommand.reloadPacks((Collection)list.stream().map(Pack::getId).collect(Collectors.toList()), commandSourceStack);
         return list.size();
     }
@@ -117,11 +121,15 @@ public class DataPackCommand {
             return !collection.contains(pack) && pack.getRequestedFeatures().isSubsetOf(featureFlagSet);
         }).toList();
         if (list.isEmpty()) {
-            commandSourceStack.sendSuccess(Component.translatable("commands.datapack.list.available.none"), false);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.translatable("commands.datapack.list.available.none");
+            }, false);
         } else {
-            commandSourceStack.sendSuccess(Component.translatable("commands.datapack.list.available.success", list.size(), ComponentUtils.formatList(list, (Function)((pack) -> {
-                return pack.getChatLink(false);
-            }))), false);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.translatable("commands.datapack.list.available.success", list.size(), ComponentUtils.formatList(list, (Function)((pack) -> {
+                    return pack.getChatLink(false);
+                })));
+            }, false);
         }
 
         return list.size();
@@ -132,11 +140,15 @@ public class DataPackCommand {
         packRepository.reload();
         Collection<? extends Pack> collection = packRepository.getSelectedPacks();
         if (collection.isEmpty()) {
-            commandSourceStack.sendSuccess(Component.translatable("commands.datapack.list.enabled.none"), false);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.translatable("commands.datapack.list.enabled.none");
+            }, false);
         } else {
-            commandSourceStack.sendSuccess(Component.translatable("commands.datapack.list.enabled.success", collection.size(), ComponentUtils.formatList(collection, (pack) -> {
-                return pack.getChatLink(true);
-            })), false);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.translatable("commands.datapack.list.enabled.success", collection.size(), ComponentUtils.formatList(collection, (pack) -> {
+                    return pack.getChatLink(true);
+                }));
+            }, false);
         }
 
         return collection.size();

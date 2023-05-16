@@ -199,6 +199,14 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
         return (BlockState)this.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, blockPlaceContext.getHorizontalDirection().getOpposite());
     }
 
+    public BlockState rotate(BlockState blockState, Rotation rotation) {
+        return (BlockState)blockState.setValue(HorizontalDirectionalBlock.FACING, rotation.rotate((Direction)blockState.getValue(HorizontalDirectionalBlock.FACING)));
+    }
+
+    public BlockState mirror(BlockState blockState, Mirror mirror) {
+        return blockState.rotate(mirror.getRotation((Direction)blockState.getValue(HorizontalDirectionalBlock.FACING)));
+    }
+
     public boolean hasAnalogOutputSignal(BlockState blockState) {
         return true;
     }

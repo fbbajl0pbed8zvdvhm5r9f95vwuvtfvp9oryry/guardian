@@ -4,6 +4,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.nio.file.Path;
 import java.util.Iterator;
 import java.util.List;
@@ -12,10 +13,13 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.RandomSequence;
+import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.storage.loot.LootDataId;
 import net.minecraft.world.level.storage.loot.LootDataResolver;
 import net.minecraft.world.level.storage.loot.LootDataType;
@@ -39,8 +43,14 @@ public class LootTableProvider implements DataProvider {
 
     public CompletableFuture<?> run(CachedOutput cachedOutput) {
         final Map<ResourceLocation, LootTable> map = Maps.newHashMap();
+        Map<RandomSupport.Seed128bit, ResourceLocation> map2 = new Object2ObjectOpenHashMap();
         this.subProviders.forEach((subProviderEntry) -> {
             ((LootTableSubProvider)subProviderEntry.provider().get()).generate((resourceLocation, builder) -> {
+                ResourceLocation resourceLocation2 = (ResourceLocation)map2.put(RandomSequence.seedForKey(resourceLocation), resourceLocation);
+                if (resourceLocation2 != null) {
+                    Util.logAndPauseIfInIde("Loot table random sequence seed collision on " + resourceLocation2 + " and " + resourceLocation);
+                }
+
                 builder.setRandomSequence(resourceLocation);
                 if (map.put(resourceLocation, builder.setParamSet(subProviderEntry.paramSet).build()) != null) {
                     throw new IllegalStateException("Duplicate loot table " + resourceLocation);
@@ -54,10 +64,10 @@ public class LootTableProvider implements DataProvider {
             }
         });
         Set<ResourceLocation> set = Sets.difference(this.requiredTables, map.keySet());
-        Iterator var5 = set.iterator();
+        Iterator var6 = set.iterator();
 
-        while(var5.hasNext()) {
-            ResourceLocation resourceLocation = (ResourceLocation)var5.next();
+        while(var6.hasNext()) {
+            ResourceLocation resourceLocation = (ResourceLocation)var6.next();
             validationContext.reportProblem("Missing built-in table: " + resourceLocation);
         }
 

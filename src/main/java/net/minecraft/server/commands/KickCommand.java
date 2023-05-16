@@ -29,7 +29,9 @@ public class KickCommand {
         while(var3.hasNext()) {
             ServerPlayer serverPlayer = (ServerPlayer)var3.next();
             serverPlayer.connection.disconnect(component);
-            commandSourceStack.sendSuccess(Component.translatable("commands.kick.success", serverPlayer.getDisplayName(), component), true);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.translatable("commands.kick.success", serverPlayer.getDisplayName(), component);
+            }, true);
         }
 
         return collection.size();

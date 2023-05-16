@@ -66,15 +66,17 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
     }
 
     private void onNameChanged(String string) {
-        if (!string.isEmpty()) {
+        Slot slot = ((AnvilMenu)this.menu).getSlot(0);
+        if (slot.hasItem()) {
             String string2 = string;
-            Slot slot = ((AnvilMenu)this.menu).getSlot(0);
-            if (slot != null && slot.hasItem() && !slot.getItem().hasCustomHoverName() && string.equals(slot.getItem().getHoverName().getString())) {
+            if (!slot.getItem().hasCustomHoverName() && string.equals(slot.getItem().getHoverName().getString())) {
                 string2 = "";
             }
 
-            ((AnvilMenu)this.menu).setItemName(string2);
-            this.minecraft.player.connection.send((Packet)(new ServerboundRenameItemPacket(string2)));
+            if (((AnvilMenu)this.menu).setItemName(string2)) {
+                this.minecraft.player.connection.send((Packet)(new ServerboundRenameItemPacket(string2)));
+            }
+
         }
     }
 

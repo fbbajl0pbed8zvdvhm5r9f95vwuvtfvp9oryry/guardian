@@ -95,7 +95,9 @@ public class SnifferAi {
             }
         }), Pair.of(1, new FollowTemptation((livingEntity) -> {
             return 1.25F;
-        }, 3.5) {
+        }, (livingEntity) -> {
+            return livingEntity.isBaby() ? 2.5 : 3.5;
+        }) {
             protected void start(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {
                 SnifferAi.resetSniffing((Sniffer)pathfinderMob);
                 super.start(serverLevel, pathfinderMob, l);
@@ -220,7 +222,7 @@ public class SnifferAi {
 
     static class Scenting extends Behavior<Sniffer> {
         Scenting(int i, int j) {
-            super(Map.of(MemoryModuleType.IS_PANICKING, MemoryStatus.VALUE_ABSENT, MemoryModuleType.SNIFFER_DIGGING, MemoryStatus.VALUE_ABSENT, MemoryModuleType.SNIFFER_SNIFFING_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.SNIFFER_HAPPY, MemoryStatus.VALUE_ABSENT), i, j);
+            super(Map.of(MemoryModuleType.IS_PANICKING, MemoryStatus.VALUE_ABSENT, MemoryModuleType.SNIFFER_DIGGING, MemoryStatus.VALUE_ABSENT, MemoryModuleType.SNIFFER_SNIFFING_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.SNIFFER_HAPPY, MemoryStatus.VALUE_ABSENT, MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT), i, j);
         }
 
         protected boolean checkExtraStartConditions(ServerLevel serverLevel, Sniffer sniffer) {

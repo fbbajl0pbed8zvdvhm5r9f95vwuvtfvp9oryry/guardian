@@ -704,6 +704,8 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.ACACIA_LOG);
             output.accept((ItemLike)Items.DARK_OAK_LOG);
             output.accept((ItemLike)Items.MANGROVE_LOG);
+            output.accept((ItemLike)Items.MANGROVE_ROOTS);
+            output.accept((ItemLike)Items.MUDDY_MANGROVE_ROOTS);
             output.accept((ItemLike)Items.CHERRY_LOG);
             output.accept((ItemLike)Items.MUSHROOM_STEM);
             output.accept((ItemLike)Items.CRIMSON_STEM);
@@ -715,8 +717,6 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.ACACIA_LEAVES);
             output.accept((ItemLike)Items.DARK_OAK_LEAVES);
             output.accept((ItemLike)Items.MANGROVE_LEAVES);
-            output.accept((ItemLike)Items.MANGROVE_ROOTS);
-            output.accept((ItemLike)Items.MUDDY_MANGROVE_ROOTS);
             output.accept((ItemLike)Items.CHERRY_LEAVES);
             output.accept((ItemLike)Items.AZALEA_LEAVES);
             output.accept((ItemLike)Items.FLOWERING_AZALEA_LEAVES);
@@ -755,12 +755,12 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.CORNFLOWER);
             output.accept((ItemLike)Items.LILY_OF_THE_VALLEY);
             output.accept((ItemLike)Items.TORCHFLOWER);
+            output.accept((ItemLike)Items.WITHER_ROSE);
             output.accept((ItemLike)Items.PINK_PETALS);
             output.accept((ItemLike)Items.SPORE_BLOSSOM);
             output.accept((ItemLike)Items.BAMBOO);
             output.accept((ItemLike)Items.SUGAR_CANE);
             output.accept((ItemLike)Items.CACTUS);
-            output.accept((ItemLike)Items.WITHER_ROSE);
             output.accept((ItemLike)Items.CRIMSON_ROOTS);
             output.accept((ItemLike)Items.WARPED_ROOTS);
             output.accept((ItemLike)Items.NETHER_SPROUTS);
@@ -813,11 +813,11 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.BUBBLE_CORAL);
             output.accept((ItemLike)Items.FIRE_CORAL);
             output.accept((ItemLike)Items.HORN_CORAL);
+            output.accept((ItemLike)Items.DEAD_TUBE_CORAL);
             output.accept((ItemLike)Items.DEAD_BRAIN_CORAL);
             output.accept((ItemLike)Items.DEAD_BUBBLE_CORAL);
             output.accept((ItemLike)Items.DEAD_FIRE_CORAL);
             output.accept((ItemLike)Items.DEAD_HORN_CORAL);
-            output.accept((ItemLike)Items.DEAD_TUBE_CORAL);
             output.accept((ItemLike)Items.TUBE_CORAL_FAN);
             output.accept((ItemLike)Items.BRAIN_CORAL_FAN);
             output.accept((ItemLike)Items.BUBBLE_CORAL_FAN);
@@ -1142,10 +1142,10 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.NETHERITE_HOE);
             output.accept((ItemLike)Items.BUCKET);
             output.accept((ItemLike)Items.WATER_BUCKET);
-            output.accept((ItemLike)Items.PUFFERFISH_BUCKET);
-            output.accept((ItemLike)Items.SALMON_BUCKET);
             output.accept((ItemLike)Items.COD_BUCKET);
+            output.accept((ItemLike)Items.SALMON_BUCKET);
             output.accept((ItemLike)Items.TROPICAL_FISH_BUCKET);
+            output.accept((ItemLike)Items.PUFFERFISH_BUCKET);
             output.accept((ItemLike)Items.AXOLOTL_BUCKET);
             output.accept((ItemLike)Items.TADPOLE_BUCKET);
             output.accept((ItemLike)Items.LAVA_BUCKET);

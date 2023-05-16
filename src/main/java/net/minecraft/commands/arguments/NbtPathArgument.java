@@ -49,6 +49,7 @@ public class NbtPathArgument implements ArgumentType<NbtPath> {
     private static final char KEY_MATCH_START = '{';
     private static final char KEY_MATCH_END = '}';
     private static final char QUOTED_KEY_START = '"';
+    private static final char SINGLE_QUOTED_KEY_START = '\'';
 
     public static NbtPathArgument nbtPath() {
         return new NbtPathArgument();
@@ -81,39 +82,41 @@ public class NbtPathArgument implements ArgumentType<NbtPath> {
     }
 
     private static Node parseNode(StringReader stringReader, boolean bl) throws CommandSyntaxException {
-        String string;
+        Object var10000;
         switch (stringReader.peek()) {
             case '"':
-                string = stringReader.readString();
-                return readObjectNode(stringReader, string);
+            case '\'':
+                var10000 = readObjectNode(stringReader, stringReader.readString());
+                break;
             case '[':
                 stringReader.skip();
                 int i = stringReader.peek();
                 if (i == '{') {
                     CompoundTag compoundTag2 = (new TagParser(stringReader)).readStruct();
                     stringReader.expect(']');
-                    return new MatchElementNode(compoundTag2);
+                    var10000 = new MatchElementNode(compoundTag2);
+                } else if (i == ']') {
+                    stringReader.skip();
+                    var10000 = NbtPathArgument.AllElementsNode.INSTANCE;
                 } else {
-                    if (i == ']') {
-                        stringReader.skip();
-                        return NbtPathArgument.AllElementsNode.INSTANCE;
-                    }
-
                     int j = stringReader.readInt();
                     stringReader.expect(']');
-                    return new IndexedElementNode(j);
+                    var10000 = new IndexedElementNode(j);
                 }
+                break;
             case '{':
                 if (!bl) {
                     throw ERROR_INVALID_NODE.createWithContext(stringReader);
                 }
 
                 CompoundTag compoundTag = (new TagParser(stringReader)).readStruct();
-                return new MatchRootObjectNode(compoundTag);
+                var10000 = new MatchRootObjectNode(compoundTag);
+                break;
             default:
-                string = readUnquotedName(stringReader);
-                return readObjectNode(stringReader, string);
+                var10000 = readObjectNode(stringReader, readUnquotedName(stringReader));
         }
+
+        return (Node)var10000;
     }
 
     private static Node readObjectNode(StringReader stringReader, String string) throws CommandSyntaxException {
@@ -144,7 +147,7 @@ public class NbtPathArgument implements ArgumentType<NbtPath> {
     }
 
     private static boolean isAllowedInUnquotedName(char c) {
-        return c != ' ' && c != '"' && c != '[' && c != ']' && c != '.' && c != '{' && c != '}';
+        return c != ' ' && c != '"' && c != '\'' && c != '[' && c != ']' && c != '.' && c != '{' && c != '}';
     }
 
     static Predicate<Tag> createTagPredicate(CompoundTag compoundTag) {

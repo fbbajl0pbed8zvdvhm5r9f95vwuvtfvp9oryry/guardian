@@ -50,7 +50,9 @@ public class ExperienceCommand {
 
     private static int queryExperience(CommandSourceStack commandSourceStack, ServerPlayer serverPlayer, Type type) {
         int i = type.query.applyAsInt(serverPlayer);
-        commandSourceStack.sendSuccess(Component.translatable("commands.experience.query." + type.name, serverPlayer.getDisplayName(), i), false);
+        commandSourceStack.sendSuccess(() -> {
+            return Component.translatable("commands.experience.query." + type.name, serverPlayer.getDisplayName(), i);
+        }, false);
         return i;
     }
 
@@ -63,9 +65,13 @@ public class ExperienceCommand {
         }
 
         if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(Component.translatable("commands.experience.add." + type.name + ".success.single", i, ((ServerPlayer)collection.iterator().next()).getDisplayName()), true);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.translatable("commands.experience.add." + type.name + ".success.single", i, ((ServerPlayer)collection.iterator().next()).getDisplayName());
+            }, true);
         } else {
-            commandSourceStack.sendSuccess(Component.translatable("commands.experience.add." + type.name + ".success.multiple", i, collection.size()), true);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.translatable("commands.experience.add." + type.name + ".success.multiple", i, collection.size());
+            }, true);
         }
 
         return collection.size();
@@ -86,9 +92,13 @@ public class ExperienceCommand {
             throw ERROR_SET_POINTS_INVALID.create();
         } else {
             if (collection.size() == 1) {
-                commandSourceStack.sendSuccess(Component.translatable("commands.experience.set." + type.name + ".success.single", i, ((ServerPlayer)collection.iterator().next()).getDisplayName()), true);
+                commandSourceStack.sendSuccess(() -> {
+                    return Component.translatable("commands.experience.set." + type.name + ".success.single", i, ((ServerPlayer)collection.iterator().next()).getDisplayName());
+                }, true);
             } else {
-                commandSourceStack.sendSuccess(Component.translatable("commands.experience.set." + type.name + ".success.multiple", i, collection.size()), true);
+                commandSourceStack.sendSuccess(() -> {
+                    return Component.translatable("commands.experience.set." + type.name + ".success.multiple", i, collection.size());
+                }, true);
             }
 
             return collection.size();

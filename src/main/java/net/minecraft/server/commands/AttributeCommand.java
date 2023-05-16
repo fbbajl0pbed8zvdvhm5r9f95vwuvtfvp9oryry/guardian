@@ -97,14 +97,18 @@ public class AttributeCommand {
     private static int getAttributeValue(CommandSourceStack commandSourceStack, Entity entity, Holder<Attribute> holder, double d) throws CommandSyntaxException {
         LivingEntity livingEntity = getEntityWithAttribute(entity, holder);
         double e = livingEntity.getAttributeValue(holder);
-        commandSourceStack.sendSuccess(Component.translatable("commands.attribute.value.get.success", getAttributeDescription(holder), entity.getName(), e), false);
+        commandSourceStack.sendSuccess(() -> {
+            return Component.translatable("commands.attribute.value.get.success", getAttributeDescription(holder), entity.getName(), e);
+        }, false);
         return (int)(e * d);
     }
 
     private static int getAttributeBase(CommandSourceStack commandSourceStack, Entity entity, Holder<Attribute> holder, double d) throws CommandSyntaxException {
         LivingEntity livingEntity = getEntityWithAttribute(entity, holder);
         double e = livingEntity.getAttributeBaseValue(holder);
-        commandSourceStack.sendSuccess(Component.translatable("commands.attribute.base_value.get.success", getAttributeDescription(holder), entity.getName(), e), false);
+        commandSourceStack.sendSuccess(() -> {
+            return Component.translatable("commands.attribute.base_value.get.success", getAttributeDescription(holder), entity.getName(), e);
+        }, false);
         return (int)(e * d);
     }
 
@@ -115,14 +119,18 @@ public class AttributeCommand {
             throw ERROR_NO_SUCH_MODIFIER.create(entity.getName(), getAttributeDescription(holder), uUID);
         } else {
             double e = attributeMap.getModifierValue(holder, uUID);
-            commandSourceStack.sendSuccess(Component.translatable("commands.attribute.modifier.value.get.success", uUID, getAttributeDescription(holder), entity.getName(), e), false);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.translatable("commands.attribute.modifier.value.get.success", uUID, getAttributeDescription(holder), entity.getName(), e);
+            }, false);
             return (int)(e * d);
         }
     }
 
     private static int setAttributeBase(CommandSourceStack commandSourceStack, Entity entity, Holder<Attribute> holder, double d) throws CommandSyntaxException {
         getAttributeInstance(entity, holder).setBaseValue(d);
-        commandSourceStack.sendSuccess(Component.translatable("commands.attribute.base_value.set.success", getAttributeDescription(holder), entity.getName(), d), false);
+        commandSourceStack.sendSuccess(() -> {
+            return Component.translatable("commands.attribute.base_value.set.success", getAttributeDescription(holder), entity.getName(), d);
+        }, false);
         return 1;
     }
 
@@ -133,7 +141,9 @@ public class AttributeCommand {
             throw ERROR_MODIFIER_ALREADY_PRESENT.create(entity.getName(), getAttributeDescription(holder), uUID);
         } else {
             attributeInstance.addPermanentModifier(attributeModifier);
-            commandSourceStack.sendSuccess(Component.translatable("commands.attribute.modifier.add.success", uUID, getAttributeDescription(holder), entity.getName()), false);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.translatable("commands.attribute.modifier.add.success", uUID, getAttributeDescription(holder), entity.getName());
+            }, false);
             return 1;
         }
     }
@@ -141,7 +151,9 @@ public class AttributeCommand {
     private static int removeModifier(CommandSourceStack commandSourceStack, Entity entity, Holder<Attribute> holder, UUID uUID) throws CommandSyntaxException {
         AttributeInstance attributeInstance = getAttributeInstance(entity, holder);
         if (attributeInstance.removePermanentModifier(uUID)) {
-            commandSourceStack.sendSuccess(Component.translatable("commands.attribute.modifier.remove.success", uUID, getAttributeDescription(holder), entity.getName()), false);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.translatable("commands.attribute.modifier.remove.success", uUID, getAttributeDescription(holder), entity.getName());
+            }, false);
             return 1;
         } else {
             throw ERROR_NO_SUCH_MODIFIER.create(entity.getName(), getAttributeDescription(holder), uUID);

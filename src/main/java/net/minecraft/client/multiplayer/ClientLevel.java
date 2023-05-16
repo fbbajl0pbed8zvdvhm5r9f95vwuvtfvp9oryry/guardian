@@ -208,6 +208,10 @@ public class ClientLevel extends Level {
     public void tick(BooleanSupplier booleanSupplier) {
         this.getWorldBorder().tick();
         this.tickTime();
+        if (this.skyFlashTime > 0) {
+            this.setSkyFlashTime(this.skyFlashTime - 1);
+        }
+
         this.getProfiler().push("blocks");
         this.chunkSource.tick(booleanSupplier, true);
         this.getProfiler().pop();
@@ -615,34 +619,36 @@ public class ClientLevel extends Level {
         float k = (float)vec33.z * h;
         float l = this.getRainLevel(f);
         float o;
-        float r;
+        float p;
         if (l > 0.0F) {
             o = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.6F;
-            r = 1.0F - l * 0.75F;
-            i = i * r + o * (1.0F - r);
-            j = j * r + o * (1.0F - r);
-            k = k * r + o * (1.0F - r);
+            p = 1.0F - l * 0.75F;
+            i = i * p + o * (1.0F - p);
+            j = j * p + o * (1.0F - p);
+            k = k * p + o * (1.0F - p);
         }
 
         o = this.getThunderLevel(f);
+        float s;
         if (o > 0.0F) {
-            r = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.2F;
-            float q = 1.0F - o * 0.75F;
-            i = i * q + r * (1.0F - q);
-            j = j * q + r * (1.0F - q);
-            k = k * q + r * (1.0F - q);
+            p = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.2F;
+            s = 1.0F - o * 0.75F;
+            i = i * s + p * (1.0F - s);
+            j = j * s + p * (1.0F - s);
+            k = k * s + p * (1.0F - s);
         }
 
-        if (!(Boolean)this.minecraft.options.hideLightningFlash().get() && this.skyFlashTime > 0) {
-            r = (float)this.skyFlashTime - f;
-            if (r > 1.0F) {
-                r = 1.0F;
+        int r = this.getSkyFlashTime();
+        if (r > 0) {
+            s = (float)r - f;
+            if (s > 1.0F) {
+                s = 1.0F;
             }
 
-            r *= 0.45F;
-            i = i * (1.0F - r) + 0.8F * r;
-            j = j * (1.0F - r) + 0.8F * r;
-            k = k * (1.0F - r) + 1.0F * r;
+            s *= 0.45F;
+            i = i * (1.0F - s) + 0.8F * s;
+            j = j * (1.0F - s) + 0.8F * s;
+            k = k * (1.0F - s) + 1.0F * s;
         }
 
         return new Vec3((double)i, (double)j, (double)k);
@@ -689,7 +695,7 @@ public class ClientLevel extends Level {
     }
 
     public int getSkyFlashTime() {
-        return this.skyFlashTime;
+        return (Boolean)this.minecraft.options.hideLightningFlash().get() ? 0 : this.skyFlashTime;
     }
 
     public void setSkyFlashTime(int i) {

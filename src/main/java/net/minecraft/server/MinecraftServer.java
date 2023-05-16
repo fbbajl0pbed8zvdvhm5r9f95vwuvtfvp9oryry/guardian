@@ -120,6 +120,7 @@ import net.minecraft.util.profiling.metrics.profiling.ServerMetricsSamplersProvi
 import net.minecraft.util.profiling.metrics.storage.MetricsPersister;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.RandomSequences;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.village.VillageSiege;
 import net.minecraft.world.entity.npc.CatSpawner;
@@ -356,7 +357,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         long m = BiomeManager.obfuscateSeed(l);
         List<CustomSpawner> list = ImmutableList.of(new PhantomSpawner(), new PatrolSpawner(), new CatSpawner(), new VillageSiege(), new WanderingTraderSpawner(serverLevelData));
         LevelStem levelStem = (LevelStem)registry.get(LevelStem.OVERWORLD);
-        ServerLevel serverLevel = new ServerLevel(this, this.executor, this.storageSource, serverLevelData, Level.OVERWORLD, levelStem, chunkProgressListener, bl, m, list, true);
+        ServerLevel serverLevel = new ServerLevel(this, this.executor, this.storageSource, serverLevelData, Level.OVERWORLD, levelStem, chunkProgressListener, bl, m, list, true, (RandomSequences)null);
         this.levels.put(Level.OVERWORLD, serverLevel);
         DimensionDataStorage dimensionDataStorage = serverLevel.getDataStorage();
         this.readScoreboard(dimensionDataStorage);
@@ -369,12 +370,12 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 if (bl) {
                     this.setupDebugLevel(this.worldData);
                 }
-            } catch (Throwable var22) {
-                CrashReport crashReport = CrashReport.forThrowable(var22, "Exception initializing level");
+            } catch (Throwable var23) {
+                CrashReport crashReport = CrashReport.forThrowable(var23, "Exception initializing level");
 
                 try {
                     serverLevel.fillReportDetails(crashReport);
-                } catch (Throwable var21) {
+                } catch (Throwable var22) {
                 }
 
                 throw new ReportedException(crashReport);
@@ -388,15 +389,16 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             this.getCustomBossEvents().load(this.worldData.getCustomBossEvents());
         }
 
-        Iterator var15 = registry.entrySet().iterator();
+        RandomSequences randomSequences = serverLevel.getRandomSequences();
+        Iterator var24 = registry.entrySet().iterator();
 
-        while(var15.hasNext()) {
-            Map.Entry<ResourceKey<LevelStem>, LevelStem> entry = (Map.Entry)var15.next();
+        while(var24.hasNext()) {
+            Map.Entry<ResourceKey<LevelStem>, LevelStem> entry = (Map.Entry)var24.next();
             ResourceKey<LevelStem> resourceKey = (ResourceKey)entry.getKey();
             if (resourceKey != LevelStem.OVERWORLD) {
                 ResourceKey<Level> resourceKey2 = ResourceKey.create(Registries.DIMENSION, resourceKey.location());
                 DerivedLevelData derivedLevelData = new DerivedLevelData(this.worldData, serverLevelData);
-                ServerLevel serverLevel2 = new ServerLevel(this, this.executor, this.storageSource, derivedLevelData, resourceKey2, (LevelStem)entry.getValue(), chunkProgressListener, bl, m, ImmutableList.of(), false);
+                ServerLevel serverLevel2 = new ServerLevel(this, this.executor, this.storageSource, derivedLevelData, resourceKey2, (LevelStem)entry.getValue(), chunkProgressListener, bl, m, ImmutableList.of(), false, randomSequences);
                 worldBorder.addListener(new BorderChangeListener.DelegateBorderChangeListener(serverLevel2.getWorldBorder()));
                 this.levels.put(resourceKey2, serverLevel2);
             }

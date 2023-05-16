@@ -49,13 +49,17 @@ public class ChaseCommand {
     private static int stop(CommandSourceStack commandSourceStack) {
         if (chaseClient != null) {
             chaseClient.stop();
-            commandSourceStack.sendSuccess(Component.literal("You have now stopped chasing"), false);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.literal("You have now stopped chasing");
+            }, false);
             chaseClient = null;
         }
 
         if (chaseServer != null) {
             chaseServer.stop();
-            commandSourceStack.sendSuccess(Component.literal("You are no longer being chased"), false);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.literal("You are no longer being chased");
+            }, false);
             chaseServer = null;
         }
 
@@ -82,7 +86,9 @@ public class ChaseCommand {
 
             try {
                 chaseServer.start();
-                commandSourceStack.sendSuccess(Component.literal("Chase server is now running on port " + i + ". Clients can follow you using /chase follow <ip> <port>"), false);
+                commandSourceStack.sendSuccess(() -> {
+                    return Component.literal("Chase server is now running on port " + i + ". Clients can follow you using /chase follow <ip> <port>");
+                }, false);
             } catch (IOException var4) {
                 var4.printStackTrace();
                 commandSourceStack.sendFailure(Component.literal("Failed to start chase server on port " + i));
@@ -99,7 +105,9 @@ public class ChaseCommand {
         } else {
             chaseClient = new ChaseClient(string, i, commandSourceStack.getServer());
             chaseClient.start();
-            commandSourceStack.sendSuccess(Component.literal("You are now chasing " + string + ":" + i + ". If that server does '/chase lead' then you will automatically go to the same position. Use '/chase stop' to stop chasing."), false);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.literal("You are now chasing " + string + ":" + i + ". If that server does '/chase lead' then you will automatically go to the same position. Use '/chase stop' to stop chasing.");
+            }, false);
             return 0;
         }
     }

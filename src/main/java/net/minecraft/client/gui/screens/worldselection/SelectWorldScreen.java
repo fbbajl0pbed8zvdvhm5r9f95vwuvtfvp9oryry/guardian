@@ -29,10 +29,6 @@ public class SelectWorldScreen extends Screen {
         this.lastScreen = screen;
     }
 
-    public boolean mouseScrolled(double d, double e, double f) {
-        return super.mouseScrolled(d, e, f);
-    }
-
     public void tick() {
         this.searchBox.tick();
     }

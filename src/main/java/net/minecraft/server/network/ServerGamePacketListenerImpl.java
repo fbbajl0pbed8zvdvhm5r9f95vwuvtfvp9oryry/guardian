@@ -142,6 +142,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.HasCustomInventoryScreen;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.RelativeMovement;
@@ -421,6 +422,13 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
                 m = h - this.vehicleLastGoodY - 1.0E-6;
                 n = i - this.vehicleLastGoodZ;
                 boolean bl2 = entity.verticalCollisionBelow;
+                if (entity instanceof LivingEntity) {
+                    LivingEntity livingEntity = (LivingEntity)entity;
+                    if (livingEntity.onClimbable()) {
+                        livingEntity.resetFallDistance();
+                    }
+                }
+
                 entity.move(MoverType.PLAYER, new Vec3(l, m, n));
                 double q = m;
                 l = g - entity.getX();
@@ -620,10 +628,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
                 return;
             }
 
-            String string = SharedConstants.filterText(serverboundRenameItemPacket.getName());
-            if (string.length() <= 50) {
-                anvilMenu.setItemName(string);
-            }
+            anvilMenu.setItemName(serverboundRenameItemPacket.getName());
         }
 
     }
@@ -930,8 +935,8 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
                                 LOGGER.warn((String)"{} moved wrongly!", (Object)this.player.getName().getString());
                             }
 
-                            this.player.absMoveTo(d, e, f, g, h);
-                            if (this.player.noPhysics || this.player.isSleeping() || (!bl3 || !serverLevel.noCollision(this.player, aABB)) && !this.isPlayerCollidingWithAnythingNew(serverLevel, aABB)) {
+                            if (this.player.noPhysics || this.player.isSleeping() || (!bl3 || !serverLevel.noCollision(this.player, aABB)) && !this.isPlayerCollidingWithAnythingNew(serverLevel, aABB, d, e, f)) {
+                                this.player.absMoveTo(d, e, f, g, h);
                                 this.clientIsFloating = t >= -0.03125 && !bl2 && this.player.gameMode.getGameModeForPlayer() != GameType.SPECTATOR && !this.server.isFlightAllowed() && !this.player.getAbilities().mayfly && !this.player.hasEffect(MobEffects.LEVITATION) && !this.player.isFallFlying() && !this.player.isAutoSpinAttack() && this.noBlocksAround(this.player);
                                 this.player.serverLevel().getChunkSource().move(this.player);
                                 this.player.doCheckFallDamage(this.player.getY() - l, serverboundMovePlayerPacket.isOnGround());
@@ -955,18 +960,19 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         }
     }
 
-    private boolean isPlayerCollidingWithAnythingNew(LevelReader levelReader, AABB aABB) {
-        Iterable<VoxelShape> iterable = levelReader.getCollisions(this.player, this.player.getBoundingBox().deflate(9.999999747378752E-6));
+    private boolean isPlayerCollidingWithAnythingNew(LevelReader levelReader, AABB aABB, double d, double e, double f) {
+        AABB aABB2 = this.player.getBoundingBox().move(d - this.player.getX(), e - this.player.getY(), f - this.player.getZ());
+        Iterable<VoxelShape> iterable = levelReader.getCollisions(this.player, aABB2.deflate(9.999999747378752E-6));
         VoxelShape voxelShape = Shapes.create(aABB.deflate(9.999999747378752E-6));
-        Iterator var5 = iterable.iterator();
+        Iterator var12 = iterable.iterator();
 
         VoxelShape voxelShape2;
         do {
-            if (!var5.hasNext()) {
+            if (!var12.hasNext()) {
                 return false;
             }
 
-            voxelShape2 = (VoxelShape)var5.next();
+            voxelShape2 = (VoxelShape)var12.next();
         } while(Shapes.joinIsNotEmpty(voxelShape2, voxelShape, BooleanOp.AND));
 
         return true;

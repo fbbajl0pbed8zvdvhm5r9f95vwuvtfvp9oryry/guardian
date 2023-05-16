@@ -153,7 +153,9 @@ public class TestCommand {
             String string2 = "" + var10000 + ", " + blockPos2.getY() + ", " + blockPos2.getZ();
             String string3 = structureBlockEntity.getStructurePath();
             Component component = Component.literal(string2).setStyle(Style.EMPTY.withBold(true).withColor(ChatFormatting.GREEN).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to copy to clipboard"))).withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, "final BlockPos " + string + " = new BlockPos(" + string2 + ");")));
-            commandSourceStack.sendSuccess(Component.literal("Position relative to " + string3 + ": ").append((Component)component), false);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.literal("Position relative to " + string3 + ": ").append(component);
+            }, false);
             DebugPackets.sendGameTestAddMarker(serverLevel, new BlockPos(blockPos), string2, -2147418368, 10000);
             return 1;
         }
@@ -305,7 +307,9 @@ public class TestCommand {
     }
 
     private static void say(CommandSourceStack commandSourceStack, String string) {
-        commandSourceStack.sendSuccess(Component.literal(string), false);
+        commandSourceStack.sendSuccess(() -> {
+            return Component.literal(string);
+        }, false);
     }
 
     private static int exportNearestTestStructure(CommandSourceStack commandSourceStack) {

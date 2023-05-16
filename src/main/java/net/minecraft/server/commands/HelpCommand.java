@@ -24,7 +24,9 @@ public class HelpCommand {
 
             while(var3.hasNext()) {
                 String string = (String)var3.next();
-                ((CommandSourceStack)commandContext.getSource()).sendSuccess(Component.literal("/" + string), false);
+                ((CommandSourceStack)commandContext.getSource()).sendSuccess(() -> {
+                    return Component.literal("/" + string);
+                }, false);
             }
 
             return map.size();
@@ -38,9 +40,10 @@ public class HelpCommand {
 
                 while(var4.hasNext()) {
                     String string = (String)var4.next();
-                    CommandSourceStack var10000 = (CommandSourceStack)commandContext.getSource();
-                    String var10001 = parseResults.getReader().getString();
-                    var10000.sendSuccess(Component.literal("/" + var10001 + " " + string), false);
+                    ((CommandSourceStack)commandContext.getSource()).sendSuccess(() -> {
+                        String var10000 = parseResults.getReader().getString();
+                        return Component.literal("/" + var10000 + " " + string);
+                    }, false);
                 }
 
                 return map.size();

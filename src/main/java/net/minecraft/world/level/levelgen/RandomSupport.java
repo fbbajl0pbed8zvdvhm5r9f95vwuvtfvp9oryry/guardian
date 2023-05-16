@@ -1,11 +1,16 @@
 package net.minecraft.world.level.levelgen;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.google.common.base.Charsets;
+import com.google.common.hash.HashFunction;
+import com.google.common.hash.Hashing;
+import com.google.common.primitives.Longs;
 import java.util.concurrent.atomic.AtomicLong;
 
 public final class RandomSupport {
     public static final long GOLDEN_RATIO_64 = -7046029254386353131L;
     public static final long SILVER_RATIO_64 = 7640891576956012809L;
+    private static final HashFunction MD5_128 = Hashing.md5();
     private static final AtomicLong SEED_UNIQUIFIER = new AtomicLong(8682522807148012L);
 
     @VisibleForTesting
@@ -21,6 +26,13 @@ public final class RandomSupport {
         return new Seed128bit(mixStafford13(m), mixStafford13(n));
     }
 
+    public static Seed128bit seedFromHashOf(String string) {
+        byte[] bs = MD5_128.hashString(string, Charsets.UTF_8).asBytes();
+        long l = Longs.fromBytes(bs[0], bs[1], bs[2], bs[3], bs[4], bs[5], bs[6], bs[7]);
+        long m = Longs.fromBytes(bs[8], bs[9], bs[10], bs[11], bs[12], bs[13], bs[14], bs[15]);
+        return new Seed128bit(l, m);
+    }
+
     public static long generateUniqueSeed() {
         return SEED_UNIQUIFIER.updateAndGet((l) -> {
             return l * 1181783497276652981L;
@@ -31,6 +43,14 @@ public final class RandomSupport {
         public Seed128bit(long l, long m) {
             this.seedLo = l;
             this.seedHi = m;
+        }
+
+        public Seed128bit xor(long l, long m) {
+            return new Seed128bit(this.seedLo ^ l, this.seedHi ^ m);
+        }
+
+        public Seed128bit xor(Seed128bit seed128bit) {
+            return this.xor(seed128bit.seedLo, seed128bit.seedHi);
         }
 
         public long seedLo() {

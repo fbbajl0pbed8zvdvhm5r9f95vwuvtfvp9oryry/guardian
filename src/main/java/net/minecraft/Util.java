@@ -818,6 +818,14 @@ public class Util {
         }
     }
 
+    public static boolean isWhitespace(int i) {
+        return Character.isWhitespace(i) || Character.isSpaceChar(i);
+    }
+
+    public static boolean isBlank(@Nullable String string) {
+        return string != null && string.length() != 0 ? string.chars().allMatch(Util::isWhitespace) : true;
+    }
+
     static {
         FILENAME_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss", Locale.ROOT);
         timeSource = System::nanoTime;

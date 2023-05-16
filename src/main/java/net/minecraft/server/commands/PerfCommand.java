@@ -53,7 +53,9 @@ public class PerfCommand {
                 saveResults(commandSourceStack, path, minecraftServer);
             };
             minecraftServer.startRecordingMetrics(consumer, consumer2);
-            commandSourceStack.sendSuccess(Component.translatable("commands.perf.started"), false);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.translatable("commands.perf.started");
+            }, false);
             return 0;
         }
     }
@@ -103,14 +105,18 @@ public class PerfCommand {
             LOGGER.warn((String)"Failed to delete temporary profiling file {}", (Object)path, (Object)var9);
         }
 
-        commandSourceStack.sendSuccess(Component.translatable("commands.perf.reportSaved", string3), false);
+        commandSourceStack.sendSuccess(() -> {
+            return Component.translatable("commands.perf.reportSaved", string3);
+        }, false);
     }
 
     private static void whenStopped(CommandSourceStack commandSourceStack, ProfileResults profileResults) {
         if (profileResults != EmptyProfileResults.EMPTY) {
             int i = profileResults.getTickDuration();
             double d = (double)profileResults.getNanoDuration() / (double)TimeUtil.NANOSECONDS_PER_SECOND;
-            commandSourceStack.sendSuccess(Component.translatable("commands.perf.stopped", String.format(Locale.ROOT, "%.2f", d), i, String.format(Locale.ROOT, "%.2f", (double)i / d)), false);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.translatable("commands.perf.stopped", String.format(Locale.ROOT, "%.2f", d), i, String.format(Locale.ROOT, "%.2f", (double)i / d));
+            }, false);
         }
     }
 }

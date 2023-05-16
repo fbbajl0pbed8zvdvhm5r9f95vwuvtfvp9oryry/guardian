@@ -417,13 +417,15 @@ public class EditBox extends AbstractWidget implements Renderable {
 
             int var10003;
             int var10004;
+            int var10005;
             if (bl2) {
                 if (bl3) {
-                    int var10002 = p - 1;
-                    var10003 = r + 1;
-                    var10004 = p + 1;
+                    RenderType var10001 = RenderType.guiOverlay();
+                    var10003 = p - 1;
+                    var10004 = r + 1;
+                    var10005 = p + 1;
                     Objects.requireNonNull(this.font);
-                    guiGraphics.fill(r, var10002, var10003, var10004 + 9, -3092272);
+                    guiGraphics.fill(var10001, r, var10003, var10004, var10005 + 9, -3092272);
                 } else {
                     guiGraphics.drawString(this.font, "_", r, p, l);
                 }
@@ -433,7 +435,7 @@ public class EditBox extends AbstractWidget implements Renderable {
                 int s = o + this.font.width(string.substring(0, n));
                 var10003 = p - 1;
                 var10004 = s - 1;
-                int var10005 = p + 1;
+                var10005 = p + 1;
                 Objects.requireNonNull(this.font);
                 this.renderHighlight(guiGraphics, r, var10003, var10004, var10005 + 9);
             }

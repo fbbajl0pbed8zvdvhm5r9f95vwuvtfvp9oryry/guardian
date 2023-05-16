@@ -3,11 +3,13 @@ package net.minecraft.client.gui.screens;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.network.chat.CommonComponents;
@@ -29,17 +31,34 @@ public class LanguageSelectScreen extends OptionsSubScreen {
         this.addWidget(this.packSelectionList);
         this.addRenderableWidget(this.options.forceUnicodeFont().createButton(this.options, this.width / 2 - 155, this.height - 38, 150));
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, (button) -> {
-            LanguageSelectionList.Entry entry = (LanguageSelectionList.Entry)this.packSelectionList.getSelected();
-            if (entry != null && !entry.code.equals(this.languageManager.getSelected())) {
-                this.languageManager.setSelected(entry.code);
-                this.options.languageCode = entry.code;
-                this.minecraft.reloadResourcePacks();
-                this.options.save();
-            }
-
-            this.minecraft.setScreen(this.lastScreen);
+            this.onDone();
         }).bounds(this.width / 2 - 155 + 160, this.height - 38, 150, 20).build());
         super.init();
+    }
+
+    void onDone() {
+        LanguageSelectionList.Entry entry = (LanguageSelectionList.Entry)this.packSelectionList.getSelected();
+        if (entry != null && !entry.code.equals(this.languageManager.getSelected())) {
+            this.languageManager.setSelected(entry.code);
+            this.options.languageCode = entry.code;
+            this.minecraft.reloadResourcePacks();
+            this.options.save();
+        }
+
+        this.minecraft.setScreen(this.lastScreen);
+    }
+
+    public boolean keyPressed(int i, int j, int k) {
+        if (CommonInputs.selected(i)) {
+            LanguageSelectionList.Entry entry = (LanguageSelectionList.Entry)this.packSelectionList.getSelected();
+            if (entry != null) {
+                entry.select();
+                this.onDone();
+                return true;
+            }
+        }
+
+        return super.keyPressed(i, j, k);
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
@@ -88,6 +107,7 @@ public class LanguageSelectScreen extends OptionsSubScreen {
         public class Entry extends ObjectSelectionList.Entry<Entry> {
             final String code;
             private final Component language;
+            private long lastClickTime;
 
             public Entry(String string, LanguageInfo languageInfo) {
                 this.code = string;
@@ -101,13 +121,19 @@ public class LanguageSelectScreen extends OptionsSubScreen {
             public boolean mouseClicked(double d, double e, int i) {
                 if (i == 0) {
                     this.select();
+                    if (Util.getMillis() - this.lastClickTime < 250L) {
+                        LanguageSelectScreen.this.onDone();
+                    }
+
+                    this.lastClickTime = Util.getMillis();
                     return true;
                 } else {
+                    this.lastClickTime = Util.getMillis();
                     return false;
                 }
             }
 
-            private void select() {
+            void select() {
                 LanguageSelectionList.this.setSelected(this);
             }
 

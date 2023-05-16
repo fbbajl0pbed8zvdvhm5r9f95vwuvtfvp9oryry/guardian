@@ -291,13 +291,14 @@ public final class SkyLightEngine extends LightEngine<SkyLightSectionStorage.Sky
         super.setLightEnabled(chunkPos, bl);
         if (bl) {
             ChunkSkyLightSources chunkSkyLightSources = (ChunkSkyLightSources)Objects.requireNonNullElse(this.getChunkSources(chunkPos.x, chunkPos.z), this.emptyChunkSources);
-            int i = SectionPos.blockToSectionCoord(chunkSkyLightSources.getHighestLowestSourceY());
+            int i = chunkSkyLightSources.getHighestLowestSourceY() - 1;
+            int j = SectionPos.blockToSectionCoord(i) + 1;
             long l = SectionPos.getZeroNode(chunkPos.x, chunkPos.z);
-            int j = ((SkyLightSectionStorage)this.storage).getTopSectionY(l);
-            int k = Math.max(((SkyLightSectionStorage)this.storage).getBottomSectionY(), i);
+            int k = ((SkyLightSectionStorage)this.storage).getTopSectionY(l);
+            int m = Math.max(((SkyLightSectionStorage)this.storage).getBottomSectionY(), j);
 
-            for(int m = j - 1; m >= k; --m) {
-                DataLayer dataLayer = ((SkyLightSectionStorage)this.storage).getDataLayerToWrite(SectionPos.asLong(chunkPos.x, m, chunkPos.z));
+            for(int n = k - 1; n >= m; --n) {
+                DataLayer dataLayer = ((SkyLightSectionStorage)this.storage).getDataLayerToWrite(SectionPos.asLong(chunkPos.x, n, chunkPos.z));
                 if (dataLayer != null && dataLayer.isEmpty()) {
                     dataLayer.fill(15);
                 }

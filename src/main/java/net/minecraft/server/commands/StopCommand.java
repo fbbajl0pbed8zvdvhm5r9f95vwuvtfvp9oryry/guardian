@@ -11,7 +11,9 @@ public class StopCommand {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("stop").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(4);
         })).executes((commandContext) -> {
-            ((CommandSourceStack)commandContext.getSource()).sendSuccess(Component.translatable("commands.stop.stopping"), true);
+            ((CommandSourceStack)commandContext.getSource()).sendSuccess(() -> {
+                return Component.translatable("commands.stop.stopping");
+            }, true);
             ((CommandSourceStack)commandContext.getSource()).getServer().halt(false);
             return 1;
         }));

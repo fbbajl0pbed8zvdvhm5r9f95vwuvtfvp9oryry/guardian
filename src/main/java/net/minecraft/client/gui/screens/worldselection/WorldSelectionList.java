@@ -36,6 +36,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.screens.AlertScreen;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -107,6 +108,18 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
 
     void reloadWorldList() {
         this.pendingLevels = this.loadLevels();
+    }
+
+    public boolean keyPressed(int i, int j, int k) {
+        if (CommonInputs.selected(i)) {
+            Optional<WorldListEntry> optional = this.getSelectedOpt();
+            if (optional.isPresent()) {
+                ((WorldListEntry)optional.get()).joinWorld();
+                return true;
+            }
+        }
+
+        return super.keyPressed(i, j, k);
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {

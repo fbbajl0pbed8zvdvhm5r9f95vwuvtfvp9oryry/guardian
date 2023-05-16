@@ -105,7 +105,9 @@ public class ItemCommands {
         if (i >= 0 && i < container.getContainerSize()) {
             ItemStack itemStack = applyModifier(commandSourceStack, lootItemFunction, container.getItem(i));
             container.setItem(i, itemStack);
-            commandSourceStack.sendSuccess(Component.translatable("commands.item.block.set.success", blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack.getDisplayName()), true);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.translatable("commands.item.block.set.success", blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack.getDisplayName());
+            }, true);
             return 1;
         } else {
             throw ERROR_TARGET_INAPPLICABLE_SLOT.create(i);
@@ -135,9 +137,13 @@ public class ItemCommands {
         } else {
             if (map.size() == 1) {
                 Map.Entry<Entity, ItemStack> entry = (Map.Entry)map.entrySet().iterator().next();
-                commandSourceStack.sendSuccess(Component.translatable("commands.item.entity.set.success.single", ((Entity)entry.getKey()).getDisplayName(), ((ItemStack)entry.getValue()).getDisplayName()), true);
+                commandSourceStack.sendSuccess(() -> {
+                    return Component.translatable("commands.item.entity.set.success.single", ((Entity)entry.getKey()).getDisplayName(), ((ItemStack)entry.getValue()).getDisplayName());
+                }, true);
             } else {
-                commandSourceStack.sendSuccess(Component.translatable("commands.item.entity.set.success.multiple", map.size()), true);
+                commandSourceStack.sendSuccess(() -> {
+                    return Component.translatable("commands.item.entity.set.success.multiple", map.size());
+                }, true);
             }
 
             return map.size();
@@ -148,7 +154,9 @@ public class ItemCommands {
         Container container = getContainer(commandSourceStack, blockPos, ERROR_TARGET_NOT_A_CONTAINER);
         if (i >= 0 && i < container.getContainerSize()) {
             container.setItem(i, itemStack);
-            commandSourceStack.sendSuccess(Component.translatable("commands.item.block.set.success", blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack.getDisplayName()), true);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.translatable("commands.item.block.set.success", blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack.getDisplayName());
+            }, true);
             return 1;
         } else {
             throw ERROR_TARGET_INAPPLICABLE_SLOT.create(i);
@@ -183,9 +191,13 @@ public class ItemCommands {
             throw ERROR_TARGET_NO_CHANGES_KNOWN_ITEM.create(itemStack.getDisplayName(), i);
         } else {
             if (list.size() == 1) {
-                commandSourceStack.sendSuccess(Component.translatable("commands.item.entity.set.success.single", ((Entity)list.iterator().next()).getDisplayName(), itemStack.getDisplayName()), true);
+                commandSourceStack.sendSuccess(() -> {
+                    return Component.translatable("commands.item.entity.set.success.single", ((Entity)list.iterator().next()).getDisplayName(), itemStack.getDisplayName());
+                }, true);
             } else {
-                commandSourceStack.sendSuccess(Component.translatable("commands.item.entity.set.success.multiple", list.size(), itemStack.getDisplayName()), true);
+                commandSourceStack.sendSuccess(() -> {
+                    return Component.translatable("commands.item.entity.set.success.multiple", list.size(), itemStack.getDisplayName());
+                }, true);
             }
 
             return list.size();

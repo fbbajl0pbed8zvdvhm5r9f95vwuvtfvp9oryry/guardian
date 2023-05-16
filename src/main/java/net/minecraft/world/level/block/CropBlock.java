@@ -32,14 +32,14 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPE_BY_AGE[(Integer)blockState.getValue(this.getAgeProperty())];
+        return SHAPE_BY_AGE[this.getAge(blockState)];
     }
 
     protected boolean mayPlaceOn(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         return blockState.is(Blocks.FARMLAND);
     }
 
-    public IntegerProperty getAgeProperty() {
+    protected IntegerProperty getAgeProperty() {
         return AGE;
     }
 
@@ -47,7 +47,7 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
         return 7;
     }
 
-    protected int getAge(BlockState blockState) {
+    public int getAge(BlockState blockState) {
         return (Integer)blockState.getValue(this.getAgeProperty());
     }
 
@@ -55,8 +55,8 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
         return (BlockState)this.defaultBlockState().setValue(this.getAgeProperty(), i);
     }
 
-    public boolean isMaxAge(BlockState blockState) {
-        return (Integer)blockState.getValue(this.getAgeProperty()) >= this.getMaxAge();
+    public final boolean isMaxAge(BlockState blockState) {
+        return this.getAge(blockState) >= this.getMaxAge();
     }
 
     public boolean isRandomlyTicking(BlockState blockState) {

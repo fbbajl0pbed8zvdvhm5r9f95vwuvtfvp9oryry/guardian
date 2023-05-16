@@ -41,6 +41,10 @@ public class CommandBlockEntity extends BlockEntity {
             Direction direction = (Direction)CommandBlockEntity.this.getBlockState().getValue(CommandBlock.FACING);
             return new CommandSourceStack(this, Vec3.atCenterOf(CommandBlockEntity.this.worldPosition), new Vec2(0.0F, direction.toYRot()), this.getLevel(), 2, this.getName().getString(), this.getName(), this.getLevel().getServer(), (Entity)null);
         }
+
+        public boolean isValid() {
+            return !CommandBlockEntity.this.isRemoved();
+        }
     };
 
     public CommandBlockEntity(BlockPos blockPos, BlockState blockState) {

@@ -135,7 +135,9 @@ public class SpawnArmorTrimsCommand {
             }
         }
 
-        commandSourceStack.sendSuccess(Component.literal("Armorstands with trimmed armor spawned around you"), true);
+        commandSourceStack.sendSuccess(() -> {
+            return Component.literal("Armorstands with trimmed armor spawned around you");
+        }, true);
         return 1;
     }
 

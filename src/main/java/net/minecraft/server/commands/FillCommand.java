@@ -87,7 +87,9 @@ public class FillCommand {
                             throw ERROR_FAILED.create();
                         }
 
-                        commandSourceStack.sendSuccess(Component.translatable("commands.fill.success", k), true);
+                        commandSourceStack.sendSuccess(() -> {
+                            return Component.translatable("commands.fill.success", k);
+                        }, true);
                         return k;
                     }
 

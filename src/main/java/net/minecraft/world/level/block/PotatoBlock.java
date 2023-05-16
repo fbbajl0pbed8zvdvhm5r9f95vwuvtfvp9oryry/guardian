@@ -21,7 +21,7 @@ public class PotatoBlock extends CropBlock {
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPE_BY_AGE[(Integer)blockState.getValue(this.getAgeProperty())];
+        return SHAPE_BY_AGE[this.getAge(blockState)];
     }
 }
 

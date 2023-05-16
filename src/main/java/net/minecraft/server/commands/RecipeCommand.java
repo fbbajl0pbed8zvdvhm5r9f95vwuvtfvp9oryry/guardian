@@ -47,9 +47,13 @@ public class RecipeCommand {
             throw ERROR_GIVE_FAILED.create();
         } else {
             if (collection.size() == 1) {
-                commandSourceStack.sendSuccess(Component.translatable("commands.recipe.give.success.single", collection2.size(), ((ServerPlayer)collection.iterator().next()).getDisplayName()), true);
+                commandSourceStack.sendSuccess(() -> {
+                    return Component.translatable("commands.recipe.give.success.single", collection2.size(), ((ServerPlayer)collection.iterator().next()).getDisplayName());
+                }, true);
             } else {
-                commandSourceStack.sendSuccess(Component.translatable("commands.recipe.give.success.multiple", collection2.size(), collection.size()), true);
+                commandSourceStack.sendSuccess(() -> {
+                    return Component.translatable("commands.recipe.give.success.multiple", collection2.size(), collection.size());
+                }, true);
             }
 
             return i;
@@ -68,9 +72,13 @@ public class RecipeCommand {
             throw ERROR_TAKE_FAILED.create();
         } else {
             if (collection.size() == 1) {
-                commandSourceStack.sendSuccess(Component.translatable("commands.recipe.take.success.single", collection2.size(), ((ServerPlayer)collection.iterator().next()).getDisplayName()), true);
+                commandSourceStack.sendSuccess(() -> {
+                    return Component.translatable("commands.recipe.take.success.single", collection2.size(), ((ServerPlayer)collection.iterator().next()).getDisplayName());
+                }, true);
             } else {
-                commandSourceStack.sendSuccess(Component.translatable("commands.recipe.take.success.multiple", collection2.size(), collection.size()), true);
+                commandSourceStack.sendSuccess(() -> {
+                    return Component.translatable("commands.recipe.take.success.multiple", collection2.size(), collection.size());
+                }, true);
             }
 
             return i;

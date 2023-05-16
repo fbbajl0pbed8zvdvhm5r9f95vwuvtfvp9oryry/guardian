@@ -22,7 +22,7 @@ public class SimpleCookingSerializer<T extends AbstractCookingRecipe> implements
         String string = GsonHelper.getAsString(jsonObject, "group", "");
         CookingBookCategory cookingBookCategory = (CookingBookCategory)CookingBookCategory.CODEC.byName(GsonHelper.getAsString(jsonObject, "category", (String)null), CookingBookCategory.MISC);
         JsonElement jsonElement = GsonHelper.isArrayNode(jsonObject, "ingredient") ? GsonHelper.getAsJsonArray(jsonObject, "ingredient") : GsonHelper.getAsJsonObject(jsonObject, "ingredient");
-        Ingredient ingredient = Ingredient.fromJson((JsonElement)jsonElement);
+        Ingredient ingredient = Ingredient.fromJson((JsonElement)jsonElement, false);
         String string2 = GsonHelper.getAsString(jsonObject, "result");
         ResourceLocation resourceLocation2 = new ResourceLocation(string2);
         ItemStack itemStack = new ItemStack((ItemLike)BuiltInRegistries.ITEM.getOptional(resourceLocation2).orElseThrow(() -> {

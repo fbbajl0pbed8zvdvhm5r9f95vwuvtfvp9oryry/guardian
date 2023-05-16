@@ -57,6 +57,7 @@ public abstract class AbstractMinecart extends Entity {
     private static final ImmutableMap<Pose, ImmutableList<Integer>> POSE_DISMOUNT_HEIGHTS;
     protected static final float WATER_SLOWDOWN_FACTOR = 0.95F;
     private boolean flipped;
+    private boolean onRails;
     private static final Map<RailShape, Pair<Vec3i, Vec3i>> EXITS;
     private int lSteps;
     private double lx;
@@ -295,7 +296,8 @@ public abstract class AbstractMinecart extends Entity {
 
             BlockPos blockPos = new BlockPos(i, j, k);
             BlockState blockState = this.level().getBlockState(blockPos);
-            if (BaseRailBlock.isRail(blockState)) {
+            this.onRails = BaseRailBlock.isRail(blockState);
+            if (this.onRails) {
                 this.moveAlongTrack(blockPos, blockState);
                 if (blockState.is(Blocks.ACTIVATOR_RAIL)) {
                     this.activateMinecart(i, j, k, (Boolean)blockState.getValue(PoweredRailBlock.POWERED));
@@ -540,6 +542,10 @@ public abstract class AbstractMinecart extends Entity {
             }
         }
 
+    }
+
+    public boolean isOnRails() {
+        return this.onRails;
     }
 
     private boolean isRedstoneConductor(BlockPos blockPos) {

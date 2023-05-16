@@ -28,14 +28,20 @@ public class BanListCommands {
 
     private static int showList(CommandSourceStack commandSourceStack, Collection<? extends BanListEntry<?>> collection) {
         if (collection.isEmpty()) {
-            commandSourceStack.sendSuccess(Component.translatable("commands.banlist.none"), false);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.translatable("commands.banlist.none");
+            }, false);
         } else {
-            commandSourceStack.sendSuccess(Component.translatable("commands.banlist.list", collection.size()), false);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.translatable("commands.banlist.list", collection.size());
+            }, false);
             Iterator var2 = collection.iterator();
 
             while(var2.hasNext()) {
                 BanListEntry<?> banListEntry = (BanListEntry)var2.next();
-                commandSourceStack.sendSuccess(Component.translatable("commands.banlist.entry", banListEntry.getDisplayName(), banListEntry.getSource(), banListEntry.getReason()), false);
+                commandSourceStack.sendSuccess(() -> {
+                    return Component.translatable("commands.banlist.entry", banListEntry.getDisplayName(), banListEntry.getSource(), banListEntry.getReason());
+                }, false);
             }
         }
 

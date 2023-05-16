@@ -24,7 +24,7 @@ public class BeetrootBlock extends CropBlock {
         super(properties);
     }
 
-    public IntegerProperty getAgeProperty() {
+    protected IntegerProperty getAgeProperty() {
         return AGE;
     }
 
@@ -52,7 +52,7 @@ public class BeetrootBlock extends CropBlock {
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPE_BY_AGE[(Integer)blockState.getValue(this.getAgeProperty())];
+        return SHAPE_BY_AGE[this.getAge(blockState)];
     }
 
     static {

@@ -89,9 +89,13 @@ public class EffectCommands {
             throw ERROR_GIVE_FAILED.create();
         } else {
             if (collection.size() == 1) {
-                commandSourceStack.sendSuccess(Component.translatable("commands.effect.give.success.single", mobEffect.getDisplayName(), ((Entity)collection.iterator().next()).getDisplayName(), o / 20), true);
+                commandSourceStack.sendSuccess(() -> {
+                    return Component.translatable("commands.effect.give.success.single", mobEffect.getDisplayName(), ((Entity)collection.iterator().next()).getDisplayName(), o / 20);
+                }, true);
             } else {
-                commandSourceStack.sendSuccess(Component.translatable("commands.effect.give.success.multiple", mobEffect.getDisplayName(), collection.size(), o / 20), true);
+                commandSourceStack.sendSuccess(() -> {
+                    return Component.translatable("commands.effect.give.success.multiple", mobEffect.getDisplayName(), collection.size(), o / 20);
+                }, true);
             }
 
             return j;
@@ -113,9 +117,13 @@ public class EffectCommands {
             throw ERROR_CLEAR_EVERYTHING_FAILED.create();
         } else {
             if (collection.size() == 1) {
-                commandSourceStack.sendSuccess(Component.translatable("commands.effect.clear.everything.success.single", ((Entity)collection.iterator().next()).getDisplayName()), true);
+                commandSourceStack.sendSuccess(() -> {
+                    return Component.translatable("commands.effect.clear.everything.success.single", ((Entity)collection.iterator().next()).getDisplayName());
+                }, true);
             } else {
-                commandSourceStack.sendSuccess(Component.translatable("commands.effect.clear.everything.success.multiple", collection.size()), true);
+                commandSourceStack.sendSuccess(() -> {
+                    return Component.translatable("commands.effect.clear.everything.success.multiple", collection.size());
+                }, true);
             }
 
             return i;
@@ -138,9 +146,13 @@ public class EffectCommands {
             throw ERROR_CLEAR_SPECIFIC_FAILED.create();
         } else {
             if (collection.size() == 1) {
-                commandSourceStack.sendSuccess(Component.translatable("commands.effect.clear.specific.success.single", mobEffect.getDisplayName(), ((Entity)collection.iterator().next()).getDisplayName()), true);
+                commandSourceStack.sendSuccess(() -> {
+                    return Component.translatable("commands.effect.clear.specific.success.single", mobEffect.getDisplayName(), ((Entity)collection.iterator().next()).getDisplayName());
+                }, true);
             } else {
-                commandSourceStack.sendSuccess(Component.translatable("commands.effect.clear.specific.success.multiple", mobEffect.getDisplayName(), collection.size()), true);
+                commandSourceStack.sendSuccess(() -> {
+                    return Component.translatable("commands.effect.clear.specific.success.multiple", mobEffect.getDisplayName(), collection.size());
+                }, true);
             }
 
             return i;

@@ -10,6 +10,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.ArrayList;
@@ -46,6 +47,9 @@ public class DataCommands {
     });
     private static final DynamicCommandExceptionType ERROR_EXPECTED_VALUE = new DynamicCommandExceptionType((object) -> {
         return Component.translatable("commands.data.modify.expected_value", object);
+    });
+    private static final Dynamic2CommandExceptionType ERROR_INVALID_SUBSTRING = new Dynamic2CommandExceptionType((object, object2) -> {
+        return Component.translatable("commands.data.modify.invalid_substring", object, object2);
     });
     public static final List<Function<String, DataProvider>> ALL_PROVIDERS;
     public static final List<DataProvider> TARGET_PROVIDERS;
@@ -134,14 +138,14 @@ public class DataCommands {
         }
     }
 
-    private static List<Tag> stringifyTagList(List<Tag> list, Function<String, String> function) throws CommandSyntaxException {
+    private static List<Tag> stringifyTagList(List<Tag> list, StringProcessor stringProcessor) throws CommandSyntaxException {
         List<Tag> list2 = new ArrayList(list.size());
         Iterator var3 = list.iterator();
 
         while(var3.hasNext()) {
             Tag tag = (Tag)var3.next();
             String string = getAsText(tag);
-            list2.add(StringTag.valueOf((String)function.apply(string)));
+            list2.add(StringTag.valueOf(stringProcessor.process(string)));
         }
 
         return list2;
@@ -204,13 +208,24 @@ public class DataCommands {
         return literalArgumentBuilder;
     }
 
-    private static String substring(String string, int i, int j) {
-        int k = string.length();
-        return string.substring(getOffset(i, k), getOffset(j, k));
+    private static String validatedSubstring(String string, int i, int j) throws CommandSyntaxException {
+        if (i >= 0 && j <= string.length() && i <= j) {
+            return string.substring(i, j);
+        } else {
+            throw ERROR_INVALID_SUBSTRING.create(i, j);
+        }
     }
 
-    private static String substring(String string, int i) {
-        return string.substring(getOffset(i, string.length()));
+    private static String substring(String string, int i, int j) throws CommandSyntaxException {
+        int k = string.length();
+        int l = getOffset(i, k);
+        int m = getOffset(j, k);
+        return validatedSubstring(string, l, m);
+    }
+
+    private static String substring(String string, int i) throws CommandSyntaxException {
+        int j = string.length();
+        return validatedSubstring(string, getOffset(i, j), j);
     }
 
     private static int getOffset(int i, int j) {
@@ -237,7 +252,9 @@ public class DataCommands {
             throw ERROR_MERGE_UNCHANGED.create();
         } else {
             dataAccessor.setData(compoundTag);
-            ((CommandSourceStack)commandContext.getSource()).sendSuccess(dataAccessor.getModifiedSuccess(), true);
+            ((CommandSourceStack)commandContext.getSource()).sendSuccess(() -> {
+                return dataAccessor.getModifiedSuccess();
+            }, true);
             return i;
         }
     }
@@ -249,7 +266,9 @@ public class DataCommands {
             throw ERROR_MERGE_UNCHANGED.create();
         } else {
             dataAccessor.setData(compoundTag);
-            commandSourceStack.sendSuccess(dataAccessor.getModifiedSuccess(), true);
+            commandSourceStack.sendSuccess(() -> {
+                return dataAccessor.getModifiedSuccess();
+            }, true);
             return i;
         }
     }
@@ -282,7 +301,9 @@ public class DataCommands {
             m = tag.getAsString().length();
         }
 
-        commandSourceStack.sendSuccess(dataAccessor.getPrintSuccess(tag), false);
+        commandSourceStack.sendSuccess(() -> {
+            return dataAccessor.getPrintSuccess(tag);
+        }, false);
         return m;
     }
 
@@ -292,13 +313,18 @@ public class DataCommands {
             throw ERROR_GET_NOT_NUMBER.create(nbtPath.toString());
         } else {
             int i = Mth.floor(((NumericTag)tag).getAsDouble() * d);
-            commandSourceStack.sendSuccess(dataAccessor.getPrintSuccess(nbtPath, d, i), false);
+            commandSourceStack.sendSuccess(() -> {
+                return dataAccessor.getPrintSuccess(nbtPath, d, i);
+            }, false);
             return i;
         }
     }
 
     private static int getData(CommandSourceStack commandSourceStack, DataAccessor dataAccessor) throws CommandSyntaxException {
-        commandSourceStack.sendSuccess(dataAccessor.getPrintSuccess(dataAccessor.getData()), false);
+        CompoundTag compoundTag = dataAccessor.getData();
+        commandSourceStack.sendSuccess(() -> {
+            return dataAccessor.getPrintSuccess(compoundTag);
+        }, false);
         return 1;
     }
 
@@ -312,7 +338,9 @@ public class DataCommands {
                 throw ERROR_MERGE_UNCHANGED.create();
             } else {
                 dataAccessor.setData(compoundTag3);
-                commandSourceStack.sendSuccess(dataAccessor.getModifiedSuccess(), true);
+                commandSourceStack.sendSuccess(() -> {
+                    return dataAccessor.getModifiedSuccess();
+                }, true);
                 return 1;
             }
         }
@@ -334,10 +362,17 @@ public class DataCommands {
         ArgumentBuilder<CommandSourceStack, ?> wrap(ArgumentBuilder<CommandSourceStack, ?> var1, Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> var2);
     }
 
+    @FunctionalInterface
+    interface StringProcessor {
+        String process(String var1) throws CommandSyntaxException;
+    }
+
+    @FunctionalInterface
     private interface DataManipulator {
         int modify(CommandContext<CommandSourceStack> var1, CompoundTag var2, NbtPathArgument.NbtPath var3, List<Tag> var4) throws CommandSyntaxException;
     }
 
+    @FunctionalInterface
     private interface DataManipulatorDecorator {
         ArgumentBuilder<CommandSourceStack, ?> create(DataManipulator var1);
     }

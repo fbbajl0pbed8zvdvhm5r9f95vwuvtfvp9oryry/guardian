@@ -234,7 +234,7 @@ public final class NativeImage implements AutoCloseable {
 
     public void setPixelRGBA(int i, int j, int k) {
         if (this.format != NativeImage.Format.RGBA) {
-            throw new IllegalArgumentException(String.format(Locale.ROOT, "getPixelRGBA only works on RGBA images; have %s", this.format));
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "setPixelRGBA only works on RGBA images; have %s", this.format));
         } else if (this.isOutsideBounds(i, j)) {
             throw new IllegalArgumentException(String.format(Locale.ROOT, "(%s, %s) outside of image bounds (%s, %s)", i, j, this.width, this.height));
         } else {
@@ -588,13 +588,13 @@ public final class NativeImage implements AutoCloseable {
                 LOGGER.warn((String)"Dropping image height from {} to {} to fit the size into 32-bit signed int", (Object)this.getHeight(), (Object)i);
             }
 
-            if (STBImageWrite.nstbi_write_png_to_func(writeCallback.address(), 0L, this.getWidth(), i, this.format.components(), this.pixels, 0) != 0) {
-                writeCallback.throwIfException();
-                var4 = true;
+            if (STBImageWrite.nstbi_write_png_to_func(writeCallback.address(), 0L, this.getWidth(), i, this.format.components(), this.pixels, 0) == 0) {
+                var4 = false;
                 return var4;
             }
 
-            var4 = false;
+            writeCallback.throwIfException();
+            var4 = true;
         } finally {
             writeCallback.free();
         }

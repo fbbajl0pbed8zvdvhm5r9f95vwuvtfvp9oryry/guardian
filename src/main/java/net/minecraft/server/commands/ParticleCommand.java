@@ -58,7 +58,9 @@ public class ParticleCommand {
         if (j == 0) {
             throw ERROR_FAILED.create();
         } else {
-            commandSourceStack.sendSuccess(Component.translatable("commands.particle.success", BuiltInRegistries.PARTICLE_TYPE.getKey(particleOptions.getType()).toString()), true);
+            commandSourceStack.sendSuccess(() -> {
+                return Component.translatable("commands.particle.success", BuiltInRegistries.PARTICLE_TYPE.getKey(particleOptions.getType()).toString());
+            }, true);
             return j;
         }
     }

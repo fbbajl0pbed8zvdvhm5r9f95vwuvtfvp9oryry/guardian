@@ -44,7 +44,9 @@ public class BanPlayerCommands {
                 UserBanListEntry userBanListEntry = new UserBanListEntry(gameProfile, (Date)null, commandSourceStack.getTextName(), (Date)null, component == null ? null : component.getString());
                 userBanList.add(userBanListEntry);
                 ++i;
-                commandSourceStack.sendSuccess(Component.translatable("commands.ban.success", ComponentUtils.getDisplayName(gameProfile), userBanListEntry.getReason()), true);
+                commandSourceStack.sendSuccess(() -> {
+                    return Component.translatable("commands.ban.success", ComponentUtils.getDisplayName(gameProfile), userBanListEntry.getReason());
+                }, true);
                 ServerPlayer serverPlayer = commandSourceStack.getServer().getPlayerList().getPlayer(gameProfile.getId());
                 if (serverPlayer != null) {
                     serverPlayer.connection.disconnect(Component.translatable("multiplayer.disconnect.banned"));
