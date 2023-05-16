@@ -277,7 +277,7 @@ public class AdvancementCommand {
             if (selection.size() == 1) {
                 if (targets.size() == 1) {
                     source.sendFeedback(
-                        Text.translatable(
+                        () -> Text.translatable(
                             operation.getCommandPrefix() + ".one.to.one.success",
                             selection.iterator().next().toHoverableText(),
                             targets.iterator().next().getDisplayName()
@@ -286,17 +286,19 @@ public class AdvancementCommand {
                     );
                 } else {
                     source.sendFeedback(
-                        Text.translatable(operation.getCommandPrefix() + ".one.to.many.success", selection.iterator().next().toHoverableText(), targets.size()),
+                        () -> Text.translatable(
+                            operation.getCommandPrefix() + ".one.to.many.success", selection.iterator().next().toHoverableText(), targets.size()
+                        ),
                         true
                     );
                 }
             } else if (targets.size() == 1) {
                 source.sendFeedback(
-                    Text.translatable(operation.getCommandPrefix() + ".many.to.one.success", selection.size(), targets.iterator().next().getDisplayName()),
+                    () -> Text.translatable(operation.getCommandPrefix() + ".many.to.one.success", selection.size(), targets.iterator().next().getDisplayName()),
                     true
                 );
             } else {
-                source.sendFeedback(Text.translatable(operation.getCommandPrefix() + ".many.to.many.success", selection.size(), targets.size()), true);
+                source.sendFeedback(() -> Text.translatable(operation.getCommandPrefix() + ".many.to.many.success", selection.size(), targets.size()), true);
             }
 
             return i;
@@ -335,7 +337,7 @@ public class AdvancementCommand {
         } else {
             if (targets.size() == 1) {
                 source.sendFeedback(
-                    Text.translatable(
+                    () -> Text.translatable(
                         operation.getCommandPrefix() + ".criterion.to.one.success",
                         criterion,
                         advancement.toHoverableText(),
@@ -345,7 +347,9 @@ public class AdvancementCommand {
                 );
             } else {
                 source.sendFeedback(
-                    Text.translatable(operation.getCommandPrefix() + ".criterion.to.many.success", criterion, advancement.toHoverableText(), targets.size()),
+                    () -> Text.translatable(
+                        operation.getCommandPrefix() + ".criterion.to.many.success", criterion, advancement.toHoverableText(), targets.size()
+                    ),
                     true
                 );
             }

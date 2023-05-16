@@ -42,7 +42,7 @@ public class PardonIpCommand {
         }
 
         bannedIpList.remove(target);
-        source.sendFeedback(Text.translatable("commands.pardonip.success", target), true);
+        source.sendFeedback(() -> Text.translatable("commands.pardonip.success", target), true);
         return 1;
     }
 }

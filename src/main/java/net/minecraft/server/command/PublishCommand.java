@@ -67,7 +67,7 @@ public class PublishCommand {
             throw FAILED_EXCEPTION.create();
         }
 
-        source.sendFeedback(getStartedText(port), true);
+        source.sendFeedback(() -> getStartedText(port), true);
         return port;
     }
 

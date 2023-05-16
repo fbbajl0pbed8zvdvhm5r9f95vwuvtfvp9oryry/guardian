@@ -211,6 +211,10 @@ public class ClientWorld extends World {
     public void tick(BooleanSupplier shouldKeepTicking) {
         this.getWorldBorder().tick();
         this.tickTime();
+        if (this.lightningTicksLeft > 0) {
+            this.setLightningTicksLeft(this.lightningTicksLeft - 1);
+        }
+
         this.getProfiler().push("blocks");
         this.chunkManager.tick(shouldKeepTicking, true);
         this.getProfiler().pop();
@@ -670,16 +674,17 @@ public class ClientWorld extends World {
             j = j * p + o * (1.0F - p);
         }
 
-        if (!this.client.options.getHideLightningFlashes().getValue() && this.lightningTicksLeft > 0) {
-            float q = this.lightningTicksLeft - tickDelta;
-            if (q > 1.0F) {
-                q = 1.0F;
+        int q = this.getLightningTicksLeft();
+        if (q > 0) {
+            float r = q - tickDelta;
+            if (r > 1.0F) {
+                r = 1.0F;
             }
 
-            q *= 0.45F;
-            h = h * (1.0F - q) + 0.8F * q;
-            i = i * (1.0F - q) + 0.8F * q;
-            j = j * (1.0F - q) + 1.0F * q;
+            r *= 0.45F;
+            h = h * (1.0F - r) + 0.8F * r;
+            i = i * (1.0F - r) + 0.8F * r;
+            j = j * (1.0F - r) + 1.0F * r;
         }
 
         return new Vec3d(h, i, j);
@@ -724,7 +729,7 @@ public class ClientWorld extends World {
     }
 
     public int getLightningTicksLeft() {
-        return this.lightningTicksLeft;
+        return this.client.options.getHideLightningFlashes().getValue() ? 0 : this.lightningTicksLeft;
     }
 
     @Override

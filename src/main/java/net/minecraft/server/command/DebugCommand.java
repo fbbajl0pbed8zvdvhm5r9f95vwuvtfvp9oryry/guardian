@@ -56,7 +56,7 @@ public class DebugCommand {
         }
 
         minecraftServer.startDebug();
-        source.sendFeedback(Text.translatable("commands.debug.started"), true);
+        source.sendFeedback(() -> Text.translatable("commands.debug.started"), true);
         return 0;
     }
 
@@ -70,7 +70,7 @@ public class DebugCommand {
         double d = (double)profileResult.getTimeSpan() / TimeHelper.SECOND_IN_NANOS;
         double e = profileResult.getTickSpan() / d;
         source.sendFeedback(
-            Text.translatable(
+            () -> Text.translatable(
                 "commands.debug.stopped", String.format(Locale.ROOT, "%.2f", d), profileResult.getTickSpan(), String.format(Locale.ROOT, "%.2f", e)
             ),
             true
@@ -101,10 +101,11 @@ public class DebugCommand {
             source.sendError(Text.translatable("commands.debug.function.traceFailed"));
         }
 
+        int j = i;
         if (functions.size() == 1) {
-            source.sendFeedback(Text.translatable("commands.debug.function.success.single", i, functions.iterator().next().getId(), string), true);
+            source.sendFeedback(() -> Text.translatable("commands.debug.function.success.single", j, functions.iterator().next().getId(), string), true);
         } else {
-            source.sendFeedback(Text.translatable("commands.debug.function.success.multiple", i, functions.size(), string), true);
+            source.sendFeedback(() -> Text.translatable("commands.debug.function.success.multiple", j, functions.size(), string), true);
         }
 
         return i;

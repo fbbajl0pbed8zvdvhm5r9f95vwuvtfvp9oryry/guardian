@@ -169,7 +169,9 @@ public class ResetChunksCommand {
         LOGGER.debug("blockChanged took " + (System.currentTimeMillis() - w) + " ms");
         long z = System.currentTimeMillis() - o;
         source.sendFeedback(
-            Text.literal(String.format(Locale.ROOT, "%d chunks have been reset. This took %d ms for %d chunks, or %02f ms per chunk", p, z, p, (float)z / p)),
+            () -> Text.literal(
+                String.format(Locale.ROOT, "%d chunks have been reset. This took %d ms for %d chunks, or %02f ms per chunk", p, z, p, (float)z / p)
+            ),
             true
         );
         return 1;

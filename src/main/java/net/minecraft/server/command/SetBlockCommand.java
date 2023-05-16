@@ -102,7 +102,7 @@ public class SetBlockCommand {
         }
 
         serverWorld.updateNeighbors(pos, block.getBlockState().getBlock());
-        source.sendFeedback(Text.translatable("commands.setblock.success", pos.getX(), pos.getY(), pos.getZ()), true);
+        source.sendFeedback(() -> Text.translatable("commands.setblock.success", pos.getX(), pos.getY(), pos.getZ()), true);
         return 1;
     }
 

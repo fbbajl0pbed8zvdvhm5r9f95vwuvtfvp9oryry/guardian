@@ -51,7 +51,7 @@ public class BanCommand {
                 );
                 bannedPlayerList.add(bannedPlayerEntry);
                 i++;
-                source.sendFeedback(Text.translatable("commands.ban.success", Texts.toText(gameProfile), bannedPlayerEntry.getReason()), true);
+                source.sendFeedback(() -> Text.translatable("commands.ban.success", Texts.toText(gameProfile), bannedPlayerEntry.getReason()), true);
                 ServerPlayerEntity serverPlayerEntity = source.getServer().getPlayerManager().getPlayer(gameProfile.getId());
                 if (serverPlayerEntity != null) {
                     serverPlayerEntity.networkHandler.disconnect(Text.translatable("multiplayer.disconnect.banned"));

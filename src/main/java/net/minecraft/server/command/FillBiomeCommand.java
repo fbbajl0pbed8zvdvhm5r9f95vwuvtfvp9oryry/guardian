@@ -139,7 +139,7 @@ public class FillBiomeCommand {
 
         serverWorld.getChunkManager().threadedAnvilChunkStorage.sendChunkBiomePackets(list);
         source.sendFeedback(
-            Text.translatable(
+            () -> Text.translatable(
                 "commands.fillbiome.success.count",
                 mutableInt.getValue(),
                 blockBox.getMinX(),

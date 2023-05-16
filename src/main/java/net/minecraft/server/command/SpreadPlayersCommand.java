@@ -115,7 +115,7 @@ public class SpreadPlayersCommand {
         spread(center, spreadDistance, serverWorld, random, d, e, f, g, maxY, piles, respectTeams);
         double h = getMinDistance(players, serverWorld, piles, maxY, respectTeams);
         source.sendFeedback(
-            Text.translatable(
+            () -> Text.translatable(
                 "commands.spreadplayers.success." + (respectTeams ? "teams" : "entities"),
                 piles.length,
                 center.x,

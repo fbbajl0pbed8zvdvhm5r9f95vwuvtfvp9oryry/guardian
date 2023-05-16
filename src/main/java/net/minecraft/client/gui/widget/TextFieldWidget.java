@@ -420,7 +420,7 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
 
             if (bl2) {
                 if (bl3) {
-                    context.fill(p, n - 1, p + 1, n + 1 + 9, -3092272);
+                    context.fill(RenderLayer.getGuiOverlay(), p, n - 1, p + 1, n + 1 + 9, -3092272);
                 } else {
                     context.drawTextWithShadow(this.textRenderer, "_", p, n, j);
                 }

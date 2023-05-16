@@ -85,6 +85,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -475,10 +476,9 @@ public class ExecuteCommand {
     }
 
     private static boolean isLoaded(ServerWorld world, BlockPos pos) {
-        int i = ChunkSectionPos.getSectionCoord(pos.getX());
-        int j = ChunkSectionPos.getSectionCoord(pos.getZ());
-        WorldChunk worldChunk = world.getChunkManager().getWorldChunk(i, j);
-        return worldChunk != null ? worldChunk.getLevelType() == ChunkLevelType.ENTITY_TICKING : false;
+        ChunkPos chunkPos = new ChunkPos(pos);
+        WorldChunk worldChunk = world.getChunkManager().getWorldChunk(chunkPos.x, chunkPos.z);
+        return worldChunk == null ? false : worldChunk.getLevelType() == ChunkLevelType.ENTITY_TICKING && world.isChunkLoaded(chunkPos.toLong());
     }
 
     private static ArgumentBuilder<ServerCommandSource, ?> addConditionArguments(
@@ -711,7 +711,7 @@ public class ExecuteCommand {
         return positive ? context -> {
             int i = condition.test(context);
             if (i > 0) {
-                context.getSource().sendFeedback(Text.translatable("commands.execute.conditional.pass_count", i), false);
+                context.getSource().sendFeedback(() -> Text.translatable("commands.execute.conditional.pass_count", i), false);
                 return i;
             } else {
                 throw CONDITIONAL_FAIL_EXCEPTION.create();
@@ -719,7 +719,7 @@ public class ExecuteCommand {
         } : context -> {
             int i = condition.test(context);
             if (i == 0) {
-                context.getSource().sendFeedback(Text.translatable("commands.execute.conditional.pass"), false);
+                context.getSource().sendFeedback(() -> Text.translatable("commands.execute.conditional.pass"), false);
                 return 1;
             } else {
                 throw CONDITIONAL_FAIL_COUNT_EXCEPTION.create(i);
@@ -777,7 +777,7 @@ public class ExecuteCommand {
     ) {
         return builder.fork(root, context -> getSourceOrEmptyForConditionFork(context, positive, condition.test(context))).executes(context -> {
             if (positive == condition.test(context)) {
-                context.getSource().sendFeedback(Text.translatable("commands.execute.conditional.pass"), false);
+                context.getSource().sendFeedback(() -> Text.translatable("commands.execute.conditional.pass"), false);
                 return 1;
             } else {
                 throw CONDITIONAL_FAIL_EXCEPTION.create();
@@ -795,7 +795,7 @@ public class ExecuteCommand {
     private static int executePositiveBlockCondition(CommandContext<ServerCommandSource> context, boolean masked) throws CommandSyntaxException {
         OptionalInt optionalInt = testBlocksCondition(context, masked);
         if (optionalInt.isPresent()) {
-            context.getSource().sendFeedback(Text.translatable("commands.execute.conditional.pass_count", optionalInt.getAsInt()), false);
+            context.getSource().sendFeedback(() -> Text.translatable("commands.execute.conditional.pass_count", optionalInt.getAsInt()), false);
             return optionalInt.getAsInt();
         } else {
             throw CONDITIONAL_FAIL_EXCEPTION.create();
@@ -808,7 +808,7 @@ public class ExecuteCommand {
             throw CONDITIONAL_FAIL_COUNT_EXCEPTION.create(optionalInt.getAsInt());
         }
 
-        context.getSource().sendFeedback(Text.translatable("commands.execute.conditional.pass"), false);
+        context.getSource().sendFeedback(() -> Text.translatable("commands.execute.conditional.pass"), false);
         return 1;
     }
 

@@ -339,9 +339,9 @@ public class TeamCommand {
         }
 
         if (members.size() == 1) {
-            source.sendFeedback(Text.translatable("commands.team.leave.success.single", members.iterator().next()), true);
+            source.sendFeedback(() -> Text.translatable("commands.team.leave.success.single", members.iterator().next()), true);
         } else {
-            source.sendFeedback(Text.translatable("commands.team.leave.success.multiple", members.size()), true);
+            source.sendFeedback(() -> Text.translatable("commands.team.leave.success.multiple", members.size()), true);
         }
 
         return members.size();
@@ -355,9 +355,9 @@ public class TeamCommand {
         }
 
         if (members.size() == 1) {
-            source.sendFeedback(Text.translatable("commands.team.join.success.single", members.iterator().next(), team.getFormattedName()), true);
+            source.sendFeedback(() -> Text.translatable("commands.team.join.success.single", members.iterator().next(), team.getFormattedName()), true);
         } else {
-            source.sendFeedback(Text.translatable("commands.team.join.success.multiple", members.size(), team.getFormattedName()), true);
+            source.sendFeedback(() -> Text.translatable("commands.team.join.success.multiple", members.size(), team.getFormattedName()), true);
         }
 
         return members.size();
@@ -369,7 +369,9 @@ public class TeamCommand {
         }
 
         team.setNameTagVisibilityRule(visibility);
-        source.sendFeedback(Text.translatable("commands.team.option.nametagVisibility.success", team.getFormattedName(), visibility.getDisplayName()), true);
+        source.sendFeedback(
+            () -> Text.translatable("commands.team.option.nametagVisibility.success", team.getFormattedName(), visibility.getDisplayName()), true
+        );
         return 0;
     }
 
@@ -380,7 +382,7 @@ public class TeamCommand {
 
         team.setDeathMessageVisibilityRule(visibility);
         source.sendFeedback(
-            Text.translatable("commands.team.option.deathMessageVisibility.success", team.getFormattedName(), visibility.getDisplayName()), true
+            () -> Text.translatable("commands.team.option.deathMessageVisibility.success", team.getFormattedName(), visibility.getDisplayName()), true
         );
         return 0;
     }
@@ -391,7 +393,9 @@ public class TeamCommand {
         }
 
         team.setCollisionRule(collisionRule);
-        source.sendFeedback(Text.translatable("commands.team.option.collisionRule.success", team.getFormattedName(), collisionRule.getDisplayName()), true);
+        source.sendFeedback(
+            () -> Text.translatable("commands.team.option.collisionRule.success", team.getFormattedName(), collisionRule.getDisplayName()), true
+        );
         return 0;
     }
 
@@ -405,7 +409,7 @@ public class TeamCommand {
         } else {
             team.setShowFriendlyInvisibles(allowed);
             source.sendFeedback(
-                Text.translatable("commands.team.option.seeFriendlyInvisibles." + (allowed ? "enabled" : "disabled"), team.getFormattedName()), true
+                () -> Text.translatable("commands.team.option.seeFriendlyInvisibles." + (allowed ? "enabled" : "disabled"), team.getFormattedName()), true
             );
             return 0;
         }
@@ -420,7 +424,9 @@ public class TeamCommand {
             }
         } else {
             team.setFriendlyFireAllowed(allowed);
-            source.sendFeedback(Text.translatable("commands.team.option.friendlyfire." + (allowed ? "enabled" : "disabled"), team.getFormattedName()), true);
+            source.sendFeedback(
+                () -> Text.translatable("commands.team.option.friendlyfire." + (allowed ? "enabled" : "disabled"), team.getFormattedName()), true
+            );
             return 0;
         }
     }
@@ -431,7 +437,7 @@ public class TeamCommand {
         }
 
         team.setDisplayName(displayName);
-        source.sendFeedback(Text.translatable("commands.team.option.name.success", team.getFormattedName()), true);
+        source.sendFeedback(() -> Text.translatable("commands.team.option.name.success", team.getFormattedName()), true);
         return 0;
     }
 
@@ -441,7 +447,7 @@ public class TeamCommand {
         }
 
         team.setColor(color);
-        source.sendFeedback(Text.translatable("commands.team.option.color.success", team.getFormattedName(), color.getName()), true);
+        source.sendFeedback(() -> Text.translatable("commands.team.option.color.success", team.getFormattedName(), color.getName()), true);
         return 0;
     }
 
@@ -456,14 +462,14 @@ public class TeamCommand {
             scoreboard.removePlayerFromTeam(string, team);
         }
 
-        source.sendFeedback(Text.translatable("commands.team.empty.success", collection.size(), team.getFormattedName()), true);
+        source.sendFeedback(() -> Text.translatable("commands.team.empty.success", collection.size(), team.getFormattedName()), true);
         return collection.size();
     }
 
     private static int executeRemove(ServerCommandSource source, Team team) {
         Scoreboard scoreboard = source.getServer().getScoreboard();
         scoreboard.removeTeam(team);
-        source.sendFeedback(Text.translatable("commands.team.remove.success", team.getFormattedName()), true);
+        source.sendFeedback(() -> Text.translatable("commands.team.remove.success", team.getFormattedName()), true);
         return scoreboard.getTeams().size();
     }
 
@@ -479,17 +485,17 @@ public class TeamCommand {
 
         Team team2 = scoreboard.addTeam(team);
         team2.setDisplayName(displayName);
-        source.sendFeedback(Text.translatable("commands.team.add.success", team2.getFormattedName()), true);
+        source.sendFeedback(() -> Text.translatable("commands.team.add.success", team2.getFormattedName()), true);
         return scoreboard.getTeams().size();
     }
 
     private static int executeListMembers(ServerCommandSource source, Team team) {
         Collection<String> collection = team.getPlayerList();
         if (collection.isEmpty()) {
-            source.sendFeedback(Text.translatable("commands.team.list.members.empty", team.getFormattedName()), false);
+            source.sendFeedback(() -> Text.translatable("commands.team.list.members.empty", team.getFormattedName()), false);
         } else {
             source.sendFeedback(
-                Text.translatable("commands.team.list.members.success", team.getFormattedName(), collection.size(), Texts.joinOrdered(collection)), false
+                () -> Text.translatable("commands.team.list.members.success", team.getFormattedName(), collection.size(), Texts.joinOrdered(collection)), false
             );
         }
 
@@ -499,9 +505,11 @@ public class TeamCommand {
     private static int executeListTeams(ServerCommandSource source) {
         Collection<Team> collection = source.getServer().getScoreboard().getTeams();
         if (collection.isEmpty()) {
-            source.sendFeedback(Text.translatable("commands.team.list.teams.empty"), false);
+            source.sendFeedback(() -> Text.translatable("commands.team.list.teams.empty"), false);
         } else {
-            source.sendFeedback(Text.translatable("commands.team.list.teams.success", collection.size(), Texts.join(collection, Team::getFormattedName)), false);
+            source.sendFeedback(
+                () -> Text.translatable("commands.team.list.teams.success", collection.size(), Texts.join(collection, Team::getFormattedName)), false
+            );
         }
 
         return collection.size();
@@ -509,13 +517,13 @@ public class TeamCommand {
 
     private static int executeModifyPrefix(ServerCommandSource source, Team team, Text prefix) {
         team.setPrefix(prefix);
-        source.sendFeedback(Text.translatable("commands.team.option.prefix.success", prefix), false);
+        source.sendFeedback(() -> Text.translatable("commands.team.option.prefix.success", prefix), false);
         return 1;
     }
 
     private static int executeModifySuffix(ServerCommandSource source, Team team, Text suffix) {
         team.setSuffix(suffix);
-        source.sendFeedback(Text.translatable("commands.team.option.suffix.success", suffix), false);
+        source.sendFeedback(() -> Text.translatable("commands.team.option.suffix.success", suffix), false);
         return 1;
     }
 }

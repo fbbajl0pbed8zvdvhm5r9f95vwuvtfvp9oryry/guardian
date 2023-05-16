@@ -38,7 +38,7 @@ public class JfrCommand {
             throw JFR_START_FAILED_EXCEPTION.create();
         }
 
-        source.sendFeedback(Text.translatable("commands.jfr.started"), false);
+        source.sendFeedback(() -> Text.translatable("commands.jfr.started"), false);
         return 1;
     }
 
@@ -52,7 +52,7 @@ public class JfrCommand {
                     style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, path2.toString()))
                         .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.translatable("chat.copy.click")))
                 );
-            source.sendFeedback(Text.translatable("commands.jfr.stopped", text), false);
+            source.sendFeedback(() -> Text.translatable("commands.jfr.stopped", text), false);
             return 1;
         } catch (Throwable throwable) {
             throw JFR_DUMP_FAILED_EXCEPTION.create(throwable.getMessage());

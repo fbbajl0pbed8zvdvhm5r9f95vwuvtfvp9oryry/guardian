@@ -77,7 +77,7 @@ public class RideCommand {
             throw GENERIC_FAILURE_EXCEPTION.create(rider.getDisplayName(), vehicle.getDisplayName());
         }
 
-        source.sendFeedback(Text.translatable("commands.ride.mount.success", rider.getDisplayName(), vehicle.getDisplayName()), true);
+        source.sendFeedback(() -> Text.translatable("commands.ride.mount.success", rider.getDisplayName(), vehicle.getDisplayName()), true);
         return 1;
     }
 
@@ -88,7 +88,7 @@ public class RideCommand {
         }
 
         rider.stopRiding();
-        source.sendFeedback(Text.translatable("commands.ride.dismount.success", rider.getDisplayName(), entity.getDisplayName()), true);
+        source.sendFeedback(() -> Text.translatable("commands.ride.dismount.success", rider.getDisplayName(), entity.getDisplayName()), true);
         return 1;
     }
 }

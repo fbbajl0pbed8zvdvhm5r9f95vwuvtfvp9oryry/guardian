@@ -241,7 +241,7 @@ public class PlaceCommand {
         }
 
         String string = feature.registryKey().getValue().toString();
-        source.sendFeedback(Text.translatable("commands.place.feature.success", string, pos.getX(), pos.getY(), pos.getZ()), true);
+        source.sendFeedback(() -> Text.translatable("commands.place.feature.success", string, pos.getX(), pos.getY(), pos.getZ()), true);
         return 1;
     }
 
@@ -251,7 +251,7 @@ public class PlaceCommand {
             throw JIGSAW_FAILED_EXCEPTION.create();
         }
 
-        source.sendFeedback(Text.translatable("commands.place.jigsaw.success", pos.getX(), pos.getY(), pos.getZ()), true);
+        source.sendFeedback(() -> Text.translatable("commands.place.jigsaw.success", pos.getX(), pos.getY(), pos.getZ()), true);
         return 1;
     }
 
@@ -293,7 +293,7 @@ public class PlaceCommand {
                 )
             );
         String string = structure.registryKey().getValue().toString();
-        source.sendFeedback(Text.translatable("commands.place.structure.success", string, pos.getX(), pos.getY(), pos.getZ()), true);
+        source.sendFeedback(() -> Text.translatable("commands.place.structure.success", string, pos.getX(), pos.getY(), pos.getZ()), true);
         return 1;
     }
 
@@ -328,7 +328,7 @@ public class PlaceCommand {
             throw TEMPLATE_FAILED_EXCEPTION.create();
         }
 
-        source.sendFeedback(Text.translatable("commands.place.template.success", id, pos.getX(), pos.getY(), pos.getZ()), true);
+        source.sendFeedback(() -> Text.translatable("commands.place.template.success", id, pos.getX(), pos.getY(), pos.getZ()), true);
         return 1;
     }
 

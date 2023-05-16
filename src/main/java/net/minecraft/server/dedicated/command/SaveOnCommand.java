@@ -26,7 +26,7 @@ public class SaveOnCommand {
                 throw ALREADY_ON_EXCEPTION.create();
             }
 
-            serverCommandSource.sendFeedback(Text.translatable("commands.save.enabled"), true);
+            serverCommandSource.sendFeedback(() -> Text.translatable("commands.save.enabled"), true);
             return 1;
         }));
     }

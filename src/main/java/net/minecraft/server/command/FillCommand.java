@@ -186,7 +186,8 @@ public class FillCommand {
             throw FAILED_EXCEPTION.create();
         }
 
-        source.sendFeedback(Text.translatable("commands.fill.success", k), true);
+        int l = k;
+        source.sendFeedback(() -> Text.translatable("commands.fill.success", l), true);
         return k;
     }
 

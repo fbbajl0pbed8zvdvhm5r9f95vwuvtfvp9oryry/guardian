@@ -327,7 +327,8 @@ public class CloneCommand {
                 throw FAILED_EXCEPTION.create();
             }
 
-            source.sendFeedback(Text.translatable("commands.clone.success", n), true);
+            int o = n;
+            source.sendFeedback(() -> Text.translatable("commands.clone.success", o), true);
             return n;
         } else {
             throw BlockPosArgumentType.UNLOADED_EXCEPTION.create();

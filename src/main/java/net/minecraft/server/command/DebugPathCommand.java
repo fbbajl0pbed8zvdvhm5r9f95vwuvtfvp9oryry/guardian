@@ -43,7 +43,7 @@ public class DebugPathCommand {
                 throw TARGET_NOT_REACHED_EXCEPTION.create();
             }
 
-            source.sendFeedback(Text.literal("Made path"), true);
+            source.sendFeedback(() -> Text.literal("Made path"), true);
             return 1;
         }
     }

@@ -1032,7 +1032,7 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput {
         }
 
         boolean bl = this.canClimb(state);
-        if ((this.isOnGround() || bl || this.isInSneakingPose() && movement.y == 0.0) && !this.isSwimming()) {
+        if ((this.isOnGround() || bl || this.isInSneakingPose() && movement.y == 0.0 || this.isOnRail()) && !this.isSwimming()) {
             if (playSound) {
                 this.playStepSounds(pos, state);
             }
@@ -3204,6 +3204,10 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput {
         return abstractTeam != null && player != null && player.getScoreboardTeam() == abstractTeam && abstractTeam.shouldShowFriendlyInvisibles()
             ? false
             : this.isInvisible();
+    }
+
+    public boolean isOnRail() {
+        return false;
     }
 
     /**
