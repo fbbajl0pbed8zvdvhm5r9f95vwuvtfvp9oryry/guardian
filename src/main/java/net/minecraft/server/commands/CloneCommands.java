@@ -332,7 +332,8 @@ public class CloneCommands {
                 throw ERROR_FAILED.create();
             }
 
-            commandSourceStack.sendSuccess(Component.translatable("commands.clone.success", n), true);
+            int o = n;
+            commandSourceStack.sendSuccess(() -> Component.translatable("commands.clone.success", o), true);
             return n;
         } else {
             throw BlockPosArgument.ERROR_NOT_LOADED.create();

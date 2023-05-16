@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockSource;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.entity.vehicle.ChestBoat;
 import net.minecraft.world.item.ItemStack;
@@ -28,22 +29,23 @@ public class BoatDispenseItemBehavior extends DefaultDispenseItemBehavior {
     public ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
         Direction direction = blockSource.getBlockState().getValue(DispenserBlock.FACING);
         Level level = blockSource.getLevel();
-        double d = blockSource.x() + direction.getStepX() * 1.125F;
-        double e = blockSource.y() + direction.getStepY() * 1.125F;
-        double f = blockSource.z() + direction.getStepZ() * 1.125F;
+        double d = 0.5625 + EntityType.BOAT.getWidth() / 2.0;
+        double e = blockSource.x() + direction.getStepX() * d;
+        double f = blockSource.y() + direction.getStepY() - EntityType.BOAT.getHeight();
+        double g = blockSource.z() + direction.getStepZ() * d;
         BlockPos blockPos = blockSource.getPos().relative(direction);
-        double g;
+        double h;
         if (level.getFluidState(blockPos).is(FluidTags.WATER)) {
-            g = 1.0;
+            h = 1.0;
         } else {
             if (!level.getBlockState(blockPos).isAir() || !level.getFluidState(blockPos.below()).is(FluidTags.WATER)) {
                 return this.defaultDispenseItemBehavior.dispense(blockSource, itemStack);
             }
 
-            g = 0.0;
+            h = 0.0;
         }
 
-        Boat boat = this.isChestBoat ? new ChestBoat(level, d, e + g, f) : new Boat(level, d, e + g, f);
+        Boat boat = this.isChestBoat ? new ChestBoat(level, e, f + h, g) : new Boat(level, e, f + h, g);
         boat.setVariant(this.type);
         boat.setYRot(direction.toYRot());
         level.addFreshEntity(boat);

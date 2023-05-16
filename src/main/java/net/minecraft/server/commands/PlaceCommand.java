@@ -244,7 +244,7 @@ public class PlaceCommand {
 
         String string = reference.key().location().toString();
         commandSourceStack.sendSuccess(
-            Component.translatable("commands.place.feature.success", string, blockPos.getX(), blockPos.getY(), blockPos.getZ()), true
+            () -> Component.translatable("commands.place.feature.success", string, blockPos.getX(), blockPos.getY(), blockPos.getZ()), true
         );
         return 1;
     }
@@ -257,7 +257,7 @@ public class PlaceCommand {
             throw ERROR_JIGSAW_FAILED.create();
         }
 
-        commandSourceStack.sendSuccess(Component.translatable("commands.place.jigsaw.success", blockPos.getX(), blockPos.getY(), blockPos.getZ()), true);
+        commandSourceStack.sendSuccess(() -> Component.translatable("commands.place.jigsaw.success", blockPos.getX(), blockPos.getY(), blockPos.getZ()), true);
         return 1;
     }
 
@@ -305,7 +305,7 @@ public class PlaceCommand {
             );
         String string = reference.key().location().toString();
         commandSourceStack.sendSuccess(
-            Component.translatable("commands.place.structure.success", string, blockPos.getX(), blockPos.getY(), blockPos.getZ()), true
+            () -> Component.translatable("commands.place.structure.success", string, blockPos.getX(), blockPos.getY(), blockPos.getZ()), true
         );
         return 1;
     }
@@ -340,7 +340,7 @@ public class PlaceCommand {
         }
 
         commandSourceStack.sendSuccess(
-            Component.translatable("commands.place.template.success", resourceLocation, blockPos.getX(), blockPos.getY(), blockPos.getZ()), true
+            () -> Component.translatable("commands.place.template.success", resourceLocation, blockPos.getX(), blockPos.getY(), blockPos.getZ()), true
         );
         return 1;
     }

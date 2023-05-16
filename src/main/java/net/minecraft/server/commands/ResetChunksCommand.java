@@ -170,7 +170,7 @@ public class ResetChunksCommand {
         LOGGER.debug("blockChanged took " + (System.currentTimeMillis() - x) + " ms");
         long ab = System.currentTimeMillis() - p;
         commandSourceStack.sendSuccess(
-            Component.literal(
+            () -> Component.literal(
                 String.format(Locale.ROOT, "%d chunks have been reset. This took %d ms for %d chunks, or %02f ms per chunk", q, ab, q, (float)ab / q)
             ),
             true

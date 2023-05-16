@@ -101,10 +101,13 @@ public class EnchantCommand {
 
         if (collection.size() == 1) {
             commandSourceStack.sendSuccess(
-                Component.translatable("commands.enchant.success.single", enchantment.getFullname(i), collection.iterator().next().getDisplayName()), true
+                () -> Component.translatable("commands.enchant.success.single", enchantment.getFullname(i), collection.iterator().next().getDisplayName()),
+                true
             );
         } else {
-            commandSourceStack.sendSuccess(Component.translatable("commands.enchant.success.multiple", enchantment.getFullname(i), collection.size()), true);
+            commandSourceStack.sendSuccess(
+                () -> Component.translatable("commands.enchant.success.multiple", enchantment.getFullname(i), collection.size()), true
+            );
         }
 
         return j;

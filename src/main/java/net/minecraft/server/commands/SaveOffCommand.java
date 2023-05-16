@@ -27,7 +27,7 @@ public class SaveOffCommand {
                     throw ERROR_ALREADY_OFF.create();
                 }
 
-                commandSourceStack.sendSuccess(Component.translatable("commands.save.disabled"), true);
+                commandSourceStack.sendSuccess(() -> Component.translatable("commands.save.disabled"), true);
                 return 1;
             })
         );

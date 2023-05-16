@@ -42,7 +42,7 @@ public class PardonIpCommand {
         }
 
         ipBanList.remove(string);
-        commandSourceStack.sendSuccess(Component.translatable("commands.pardonip.success", string), true);
+        commandSourceStack.sendSuccess(() -> Component.translatable("commands.pardonip.success", string), true);
         return 1;
     }
 }

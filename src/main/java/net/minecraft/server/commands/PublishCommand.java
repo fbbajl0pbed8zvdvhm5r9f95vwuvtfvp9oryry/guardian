@@ -69,7 +69,7 @@ public class PublishCommand {
             throw ERROR_FAILED.create();
         }
 
-        commandSourceStack.sendSuccess(getSuccessMessage(i), true);
+        commandSourceStack.sendSuccess(() -> getSuccessMessage(i), true);
         return i;
     }
 

@@ -82,16 +82,21 @@ public class ClearInventoryCommands {
                 throw ERROR_MULTIPLE.create(collection.size());
             }
         } else {
+            int k = j;
             if (i == 0) {
                 if (collection.size() == 1) {
-                    commandSourceStack.sendSuccess(Component.translatable("commands.clear.test.single", j, collection.iterator().next().getDisplayName()), true);
+                    commandSourceStack.sendSuccess(
+                        () -> Component.translatable("commands.clear.test.single", k, collection.iterator().next().getDisplayName()), true
+                    );
                 } else {
-                    commandSourceStack.sendSuccess(Component.translatable("commands.clear.test.multiple", j, collection.size()), true);
+                    commandSourceStack.sendSuccess(() -> Component.translatable("commands.clear.test.multiple", k, collection.size()), true);
                 }
             } else if (collection.size() == 1) {
-                commandSourceStack.sendSuccess(Component.translatable("commands.clear.success.single", j, collection.iterator().next().getDisplayName()), true);
+                commandSourceStack.sendSuccess(
+                    () -> Component.translatable("commands.clear.success.single", k, collection.iterator().next().getDisplayName()), true
+                );
             } else {
-                commandSourceStack.sendSuccess(Component.translatable("commands.clear.success.multiple", j, collection.size()), true);
+                commandSourceStack.sendSuccess(() -> Component.translatable("commands.clear.success.multiple", k, collection.size()), true);
             }
 
             return j;

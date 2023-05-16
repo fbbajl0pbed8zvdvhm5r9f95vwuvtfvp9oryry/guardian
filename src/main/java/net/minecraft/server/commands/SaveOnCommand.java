@@ -26,7 +26,7 @@ public class SaveOnCommand {
                 throw ERROR_ALREADY_ON.create();
             }
 
-            commandSourceStack.sendSuccess(Component.translatable("commands.save.enabled"), true);
+            commandSourceStack.sendSuccess(() -> Component.translatable("commands.save.enabled"), true);
             return 1;
         }));
     }

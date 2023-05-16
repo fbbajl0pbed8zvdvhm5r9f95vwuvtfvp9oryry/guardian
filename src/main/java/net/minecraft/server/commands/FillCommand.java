@@ -194,7 +194,8 @@ public class FillCommand {
             throw ERROR_FAILED.create();
         }
 
-        commandSourceStack.sendSuccess(Component.translatable("commands.fill.success", k), true);
+        int l = k;
+        commandSourceStack.sendSuccess(() -> Component.translatable("commands.fill.success", l), true);
         return k;
     }
 

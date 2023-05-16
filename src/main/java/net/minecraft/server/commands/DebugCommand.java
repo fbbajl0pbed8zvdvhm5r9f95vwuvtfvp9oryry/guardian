@@ -59,7 +59,7 @@ public class DebugCommand {
         }
 
         minecraftServer.startTimeProfiler();
-        commandSourceStack.sendSuccess(Component.translatable("commands.debug.started"), true);
+        commandSourceStack.sendSuccess(() -> Component.translatable("commands.debug.started"), true);
         return 0;
     }
 
@@ -73,7 +73,7 @@ public class DebugCommand {
         double d = (double)profileResults.getNanoDuration() / TimeUtil.NANOSECONDS_PER_SECOND;
         double e = profileResults.getTickDuration() / d;
         commandSourceStack.sendSuccess(
-            Component.translatable(
+            () -> Component.translatable(
                 "commands.debug.stopped", String.format(Locale.ROOT, "%.2f", d), profileResults.getTickDuration(), String.format(Locale.ROOT, "%.2f", e)
             ),
             true
@@ -106,12 +106,13 @@ public class DebugCommand {
             commandSourceStack.sendFailure(Component.translatable("commands.debug.function.traceFailed"));
         }
 
+        int j = i;
         if (collection.size() == 1) {
             commandSourceStack.sendSuccess(
-                Component.translatable("commands.debug.function.success.single", i, collection.iterator().next().getId(), string), true
+                () -> Component.translatable("commands.debug.function.success.single", j, collection.iterator().next().getId(), string), true
             );
         } else {
-            commandSourceStack.sendSuccess(Component.translatable("commands.debug.function.success.multiple", i, collection.size(), string), true);
+            commandSourceStack.sendSuccess(() -> Component.translatable("commands.debug.function.success.multiple", j, collection.size(), string), true);
         }
 
         return i;
