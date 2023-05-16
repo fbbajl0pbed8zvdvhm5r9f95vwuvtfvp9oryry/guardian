@@ -174,11 +174,12 @@ public class TeleportCommand {
 
         if (collection.size() == 1) {
             commandSourceStack.sendSuccess(
-                Component.translatable("commands.teleport.success.entity.single", collection.iterator().next().getDisplayName(), entity.getDisplayName()), true
+                () -> Component.translatable("commands.teleport.success.entity.single", collection.iterator().next().getDisplayName(), entity.getDisplayName()),
+                true
             );
         } else {
             commandSourceStack.sendSuccess(
-                Component.translatable("commands.teleport.success.entity.multiple", collection.size(), entity.getDisplayName()), true
+                () -> Component.translatable("commands.teleport.success.entity.multiple", collection.size(), entity.getDisplayName()), true
             );
         }
 
@@ -231,7 +232,7 @@ public class TeleportCommand {
 
         if (collection.size() == 1) {
             commandSourceStack.sendSuccess(
-                Component.translatable(
+                () -> Component.translatable(
                     "commands.teleport.success.location.single",
                     collection.iterator().next().getDisplayName(),
                     formatDouble(vec3.x),
@@ -242,7 +243,7 @@ public class TeleportCommand {
             );
         } else {
             commandSourceStack.sendSuccess(
-                Component.translatable(
+                () -> Component.translatable(
                     "commands.teleport.success.location.multiple", collection.size(), formatDouble(vec3.x), formatDouble(vec3.y), formatDouble(vec3.z)
                 ),
                 true

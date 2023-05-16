@@ -77,7 +77,7 @@ public class WhitelistCommand {
 
     private static int reload(CommandSourceStack commandSourceStack) {
         commandSourceStack.getServer().getPlayerList().reloadWhiteList();
-        commandSourceStack.sendSuccess(Component.translatable("commands.whitelist.reloaded"), true);
+        commandSourceStack.sendSuccess(() -> Component.translatable("commands.whitelist.reloaded"), true);
         commandSourceStack.getServer().kickUnlistedPlayers(commandSourceStack);
         return 1;
     }
@@ -90,7 +90,7 @@ public class WhitelistCommand {
             if (!userWhiteList.isWhiteListed(gameProfile)) {
                 UserWhiteListEntry userWhiteListEntry = new UserWhiteListEntry(gameProfile);
                 userWhiteList.add(userWhiteListEntry);
-                commandSourceStack.sendSuccess(Component.translatable("commands.whitelist.add.success", ComponentUtils.getDisplayName(gameProfile)), true);
+                commandSourceStack.sendSuccess(() -> Component.translatable("commands.whitelist.add.success", ComponentUtils.getDisplayName(gameProfile)), true);
                 i++;
             }
         }
@@ -110,7 +110,9 @@ public class WhitelistCommand {
             if (userWhiteList.isWhiteListed(gameProfile)) {
                 UserWhiteListEntry userWhiteListEntry = new UserWhiteListEntry(gameProfile);
                 userWhiteList.remove(userWhiteListEntry);
-                commandSourceStack.sendSuccess(Component.translatable("commands.whitelist.remove.success", ComponentUtils.getDisplayName(gameProfile)), true);
+                commandSourceStack.sendSuccess(
+                    () -> Component.translatable("commands.whitelist.remove.success", ComponentUtils.getDisplayName(gameProfile)), true
+                );
                 i++;
             }
         }
@@ -130,7 +132,7 @@ public class WhitelistCommand {
         }
 
         playerList.setUsingWhiteList(true);
-        commandSourceStack.sendSuccess(Component.translatable("commands.whitelist.enabled"), true);
+        commandSourceStack.sendSuccess(() -> Component.translatable("commands.whitelist.enabled"), true);
         commandSourceStack.getServer().kickUnlistedPlayers(commandSourceStack);
         return 1;
     }
@@ -142,16 +144,16 @@ public class WhitelistCommand {
         }
 
         playerList.setUsingWhiteList(false);
-        commandSourceStack.sendSuccess(Component.translatable("commands.whitelist.disabled"), true);
+        commandSourceStack.sendSuccess(() -> Component.translatable("commands.whitelist.disabled"), true);
         return 1;
     }
 
     private static int showList(CommandSourceStack commandSourceStack) {
         String[] strings = commandSourceStack.getServer().getPlayerList().getWhiteListNames();
         if (strings.length == 0) {
-            commandSourceStack.sendSuccess(Component.translatable("commands.whitelist.none"), false);
+            commandSourceStack.sendSuccess(() -> Component.translatable("commands.whitelist.none"), false);
         } else {
-            commandSourceStack.sendSuccess(Component.translatable("commands.whitelist.list", strings.length, String.join(", ", strings)), false);
+            commandSourceStack.sendSuccess(() -> Component.translatable("commands.whitelist.list", strings.length, String.join(", ", strings)), false);
         }
 
         return strings.length;

@@ -40,7 +40,7 @@ public class JfrCommand {
             throw START_FAILED.create();
         }
 
-        commandSourceStack.sendSuccess(Component.translatable("commands.jfr.started"), false);
+        commandSourceStack.sendSuccess(() -> Component.translatable("commands.jfr.started"), false);
         return 1;
     }
 
@@ -54,7 +54,7 @@ public class JfrCommand {
                     style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, path2.toString()))
                         .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("chat.copy.click")))
                 );
-            commandSourceStack.sendSuccess(Component.translatable("commands.jfr.stopped", component), false);
+            commandSourceStack.sendSuccess(() -> Component.translatable("commands.jfr.stopped", component), false);
             return 1;
         } catch (Throwable throwable) {
             throw DUMP_FAILED.create(throwable.getMessage());

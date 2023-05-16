@@ -414,7 +414,7 @@ public class EditBox extends AbstractWidget implements Renderable {
 
             if (bl2) {
                 if (bl3) {
-                    guiGraphics.fill(r, p - 1, r + 1, p + 1 + 9, -3092272);
+                    guiGraphics.fill(RenderType.guiOverlay(), r, p - 1, r + 1, p + 1 + 9, -3092272);
                 } else {
                     guiGraphics.drawString(this.font, "_", r, p, l);
                 }

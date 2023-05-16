@@ -74,13 +74,13 @@ public class ChaseCommand {
     private static int stop(CommandSourceStack commandSourceStack) {
         if (chaseClient != null) {
             chaseClient.stop();
-            commandSourceStack.sendSuccess(Component.literal("You have now stopped chasing"), false);
+            commandSourceStack.sendSuccess(() -> Component.literal("You have now stopped chasing"), false);
             chaseClient = null;
         }
 
         if (chaseServer != null) {
             chaseServer.stop();
-            commandSourceStack.sendSuccess(Component.literal("You are no longer being chased"), false);
+            commandSourceStack.sendSuccess(() -> Component.literal("You are no longer being chased"), false);
             chaseServer = null;
         }
 
@@ -109,7 +109,7 @@ public class ChaseCommand {
         try {
             chaseServer.start();
             commandSourceStack.sendSuccess(
-                Component.literal("Chase server is now running on port " + i + ". Clients can follow you using /chase follow <ip> <port>"), false
+                () -> Component.literal("Chase server is now running on port " + i + ". Clients can follow you using /chase follow <ip> <port>"), false
             );
         } catch (IOException iOException) {
             iOException.printStackTrace();
@@ -128,7 +128,7 @@ public class ChaseCommand {
         chaseClient = new ChaseClient(string, i, commandSourceStack.getServer());
         chaseClient.start();
         commandSourceStack.sendSuccess(
-            Component.literal(
+            () -> Component.literal(
                 "You are now chasing "
                     + string
                     + ":"

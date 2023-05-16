@@ -136,7 +136,7 @@ public class FillBiomeCommand {
 
         serverLevel.getChunkSource().chunkMap.resendBiomesForChunks(list);
         commandSourceStack.sendSuccess(
-            Component.translatable(
+            () -> Component.translatable(
                 "commands.fillbiome.success.count",
                 mutableInt.getValue(),
                 boundingBox.minX(),

@@ -43,7 +43,7 @@ dependencies {
     implementation("com.mojang:datafixerupper:6.0.8")
     implementation("com.mojang:logging:1.1.1")
     implementation("com.mojang:patchy:2.2.10")
-    implementation("com.mojang:text2speech:1.16.8")
+    implementation("com.mojang:text2speech:1.17.9")
     implementation("commons-codec:commons-codec:1.15")
     implementation("commons-io:commons-io:2.11.0")
     implementation("commons-logging:commons-logging:1.2")

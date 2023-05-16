@@ -45,7 +45,7 @@ public class DebugPathCommand {
                 throw ERROR_NOT_COMPLETE.create();
             }
 
-            commandSourceStack.sendSuccess(Component.literal("Made path"), true);
+            commandSourceStack.sendSuccess(() -> Component.literal("Made path"), true);
             return 1;
         }
     }

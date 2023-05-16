@@ -218,6 +218,10 @@ public class ClientLevel extends Level {
     public void tick(BooleanSupplier booleanSupplier) {
         this.getWorldBorder().tick();
         this.tickTime();
+        if (this.skyFlashTime > 0) {
+            this.setSkyFlashTime(this.skyFlashTime - 1);
+        }
+
         this.getProfiler().push("blocks");
         this.chunkSource.tick(booleanSupplier, true);
         this.getProfiler().pop();
@@ -665,16 +669,17 @@ public class ClientLevel extends Level {
             k = k * q + p * (1.0F - q);
         }
 
-        if (!this.minecraft.options.hideLightningFlash().get() && this.skyFlashTime > 0) {
-            float r = this.skyFlashTime - f;
-            if (r > 1.0F) {
-                r = 1.0F;
+        int r = this.getSkyFlashTime();
+        if (r > 0) {
+            float s = r - f;
+            if (s > 1.0F) {
+                s = 1.0F;
             }
 
-            r *= 0.45F;
-            i = i * (1.0F - r) + 0.8F * r;
-            j = j * (1.0F - r) + 0.8F * r;
-            k = k * (1.0F - r) + 1.0F * r;
+            s *= 0.45F;
+            i = i * (1.0F - s) + 0.8F * s;
+            j = j * (1.0F - s) + 0.8F * s;
+            k = k * (1.0F - s) + 1.0F * s;
         }
 
         return new Vec3(i, j, k);
@@ -719,7 +724,7 @@ public class ClientLevel extends Level {
     }
 
     public int getSkyFlashTime() {
-        return this.skyFlashTime;
+        return this.minecraft.options.hideLightningFlash().get() ? 0 : this.skyFlashTime;
     }
 
     @Override
