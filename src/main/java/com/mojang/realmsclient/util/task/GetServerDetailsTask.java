@@ -105,19 +105,19 @@ public class GetServerDetailsTask extends LongRunningTask {
     private RealmsLongConfirmationScreen resourcePackDownloadConfirmationScreen(RealmsServerAddress realmsServerAddress, Function<RealmsServerAddress, Screen> function) {
         BooleanConsumer booleanConsumer = (bl) -> {
             try {
-                if (!bl) {
-                    setScreen(this.lastScreen);
+                if (bl) {
+                    this.scheduleResourcePackDownload(realmsServerAddress).thenRun(() -> {
+                        setScreen((Screen)function.apply(realmsServerAddress));
+                    }).exceptionally((throwable) -> {
+                        Minecraft.getInstance().getDownloadedPackSource().clearServerPack();
+                        LOGGER.error((String)"Failed to download resource pack from {}", (Object)realmsServerAddress, (Object)throwable);
+                        setScreen(new RealmsGenericErrorScreen(Component.translatable("mco.download.resourcePack.fail"), this.lastScreen));
+                        return null;
+                    });
                     return;
                 }
 
-                this.scheduleResourcePackDownload(realmsServerAddress).thenRun(() -> {
-                    setScreen((Screen)function.apply(realmsServerAddress));
-                }).exceptionally((throwable) -> {
-                    Minecraft.getInstance().getDownloadedPackSource().clearServerPack();
-                    LOGGER.error((String)"Failed to download resource pack from {}", (Object)realmsServerAddress, (Object)throwable);
-                    setScreen(new RealmsGenericErrorScreen(Component.translatable("mco.download.resourcePack.fail"), this.lastScreen));
-                    return null;
-                });
+                setScreen(this.lastScreen);
             } finally {
                 if (this.connectLock.isHeldByCurrentThread()) {
                     this.connectLock.unlock();

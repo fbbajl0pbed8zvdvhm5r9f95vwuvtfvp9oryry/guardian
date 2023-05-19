@@ -63,11 +63,6 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
         this.screen = joinMultiplayerScreen;
     }
 
-    protected void clearEntries() {
-        this.children().forEach(Entry::close);
-        super.clearEntries();
-    }
-
     private void refreshEntries() {
         this.clearEntries();
         this.onlineServers.forEach((entry) -> {
@@ -132,7 +127,6 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
     }
 
     public void removed() {
-        this.clearEntries();
     }
 
     static {
