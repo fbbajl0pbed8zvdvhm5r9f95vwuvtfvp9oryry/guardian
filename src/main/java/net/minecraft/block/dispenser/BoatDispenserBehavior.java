@@ -32,7 +32,7 @@ public class BoatDispenserBehavior extends ItemDispenserBehavior {
         World world = pointer.getWorld();
         double d = 0.5625 + EntityType.BOAT.getWidth() / 2.0;
         double e = pointer.getX() + direction.getOffsetX() * d;
-        double f = pointer.getY() + direction.getOffsetY() - EntityType.BOAT.getHeight();
+        double f = pointer.getY() + direction.getOffsetY() * 1.125F;
         double g = pointer.getZ() + direction.getOffsetZ() * d;
         BlockPos blockPos = pointer.getPos().offset(direction);
         double h;

@@ -956,8 +956,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
             if (amount != 0.0F) {
                 this.addExhaustion(source.getExhaustion());
-                float h = this.getHealth();
-                this.getDamageTracker().onDamage(source, h, amount);
+                this.getDamageTracker().onDamage(source, amount);
                 this.setHealth(this.getHealth() - amount);
                 if (amount < 3.4028235E37F) {
                     this.increaseStat(Stats.DAMAGE_TAKEN, Math.round(amount * 10.0F));
