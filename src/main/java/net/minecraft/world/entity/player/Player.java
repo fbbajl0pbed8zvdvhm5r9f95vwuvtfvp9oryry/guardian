@@ -929,8 +929,7 @@ public abstract class Player extends LivingEntity {
 
             if (f != 0.0F) {
                 this.causeFoodExhaustion(damageSource.getFoodExhaustion());
-                float i = this.getHealth();
-                this.getCombatTracker().recordDamage(damageSource, i, f);
+                this.getCombatTracker().recordDamage(damageSource, f);
                 this.setHealth(this.getHealth() - f);
                 if (f < 3.4028235E37F) {
                     this.awardStat(Stats.DAMAGE_TAKEN, Math.round(f * 10.0F));
