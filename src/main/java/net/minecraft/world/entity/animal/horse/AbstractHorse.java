@@ -981,14 +981,16 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     @Override
-    public void positionRider(Entity entity) {
-        super.positionRider(entity);
+    protected void positionRider(Entity entity, Entity.MoveFunction moveFunction) {
+        super.positionRider(entity, moveFunction);
         if (this.standAnimO > 0.0F) {
             float f = Mth.sin(this.yBodyRot * (float) (Math.PI / 180.0));
             float g = Mth.cos(this.yBodyRot * (float) (Math.PI / 180.0));
             float h = 0.7F * this.standAnimO;
             float i = 0.15F * this.standAnimO;
-            entity.setPos(this.getX() + h * f, this.getY() + this.getPassengersRidingOffset() + entity.getMyRidingOffset() + i, this.getZ() - h * g);
+            moveFunction.accept(
+                entity, this.getX() + h * f, this.getY() + this.getPassengersRidingOffset() + entity.getMyRidingOffset() + i, this.getZ() - h * g
+            );
             if (entity instanceof LivingEntity) {
                 ((LivingEntity)entity).yBodyRot = this.yBodyRot;
             }

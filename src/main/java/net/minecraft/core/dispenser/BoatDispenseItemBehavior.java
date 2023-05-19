@@ -31,7 +31,7 @@ public class BoatDispenseItemBehavior extends DefaultDispenseItemBehavior {
         Level level = blockSource.getLevel();
         double d = 0.5625 + EntityType.BOAT.getWidth() / 2.0;
         double e = blockSource.x() + direction.getStepX() * d;
-        double f = blockSource.y() + direction.getStepY() - EntityType.BOAT.getHeight();
+        double f = blockSource.y() + direction.getStepY() * 1.125F;
         double g = blockSource.z() + direction.getStepZ() * d;
         BlockPos blockPos = blockSource.getPos().relative(direction);
         double h;
