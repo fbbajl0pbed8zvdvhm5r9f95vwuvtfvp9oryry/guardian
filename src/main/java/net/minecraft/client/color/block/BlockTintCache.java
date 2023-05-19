@@ -85,46 +85,41 @@ public class BlockTintCache {
 
         CacheData cacheData2;
         CacheData cacheData3;
-        label128: {
-            try {
-                cacheData2 = (CacheData)this.cache.get(l);
-                if (cacheData2 == null) {
-                    break label128;
-                }
-
+        try {
+            cacheData2 = (CacheData)this.cache.get(l);
+            if (cacheData2 != null) {
                 cacheData3 = cacheData2;
-            } finally {
-                this.lock.readLock().unlock();
+                return cacheData3;
             }
-
-            return cacheData3;
+        } finally {
+            this.lock.readLock().unlock();
         }
 
         this.lock.writeLock().lock();
 
+        CacheData cacheData4;
         try {
             cacheData2 = (CacheData)this.cache.get(l);
-            if (cacheData2 == null) {
-                cacheData3 = new CacheData();
-                CacheData cacheData4;
-                if (this.cache.size() >= 256) {
-                    cacheData4 = (CacheData)this.cache.removeFirst();
-                    if (cacheData4 != null) {
-                        cacheData4.invalidate();
-                    }
-                }
-
-                this.cache.put(l, cacheData3);
-                cacheData4 = cacheData3;
-                return cacheData4;
+            if (cacheData2 != null) {
+                cacheData3 = cacheData2;
+                return cacheData3;
             }
 
-            cacheData3 = cacheData2;
+            cacheData3 = new CacheData();
+            if (this.cache.size() >= 256) {
+                cacheData4 = (CacheData)this.cache.removeFirst();
+                if (cacheData4 != null) {
+                    cacheData4.invalidate();
+                }
+            }
+
+            this.cache.put(l, cacheData3);
+            cacheData4 = cacheData3;
         } finally {
             this.lock.writeLock().unlock();
         }
 
-        return cacheData3;
+        return cacheData4;
     }
 
     @Environment(EnvType.CLIENT)

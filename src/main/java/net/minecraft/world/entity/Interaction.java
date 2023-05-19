@@ -126,6 +126,10 @@ public class Interaction extends Entity implements Attackable, Targeting {
         return PushReaction.IGNORE;
     }
 
+    public boolean isIgnoringBlockTriggers() {
+        return true;
+    }
+
     public boolean skipAttackInteraction(Entity entity) {
         if (entity instanceof Player player) {
             this.attack = new PlayerAction(player.getUUID(), this.level().getGameTime());

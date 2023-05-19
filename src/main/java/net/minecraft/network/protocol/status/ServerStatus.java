@@ -103,8 +103,6 @@ public record ServerStatus(Component description, Optional<Players> players, Opt
     }
 
     public static record Favicon(byte[] iconBytes) {
-        public static final int WIDTH = 64;
-        public static final int HEIGHT = 64;
         private static final String PREFIX = "data:image/png;base64,";
         public static final Codec<Favicon> CODEC;
 

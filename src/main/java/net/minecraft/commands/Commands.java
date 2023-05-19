@@ -242,7 +242,6 @@ public class Commands {
             return "/" + string;
         });
 
-        byte var19;
         try {
             byte var18;
             try {
@@ -294,13 +293,12 @@ public class Commands {
                     LOGGER.error((String)"'/{}' threw an exception", (Object)string, (Object)var15);
                 }
 
-                var19 = 0;
+                byte var19 = 0;
+                return var19;
             }
         } finally {
             commandSourceStack.getServer().getProfiler().pop();
         }
-
-        return var19;
     }
 
     public void sendCommands(ServerPlayer serverPlayer) {

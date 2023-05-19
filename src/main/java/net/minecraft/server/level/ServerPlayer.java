@@ -597,14 +597,14 @@ public class ServerPlayer extends Player {
         boolean bl = this.level().getGameRules().getBoolean(GameRules.RULE_SHOWDEATHMESSAGES);
         if (bl) {
             Component component = this.getCombatTracker().getDeathMessage();
-            this.connection.send(new ClientboundPlayerCombatKillPacket(this.getCombatTracker(), component), PacketSendListener.exceptionallySend(() -> {
+            this.connection.send(new ClientboundPlayerCombatKillPacket(this.getId(), component), PacketSendListener.exceptionallySend(() -> {
                 int i = true;
                 String string = component.getString(256);
                 Component component2 = Component.translatable("death.attack.message_too_long", Component.literal(string).withStyle(ChatFormatting.YELLOW));
                 Component component3 = Component.translatable("death.attack.even_more_magic", this.getDisplayName()).withStyle((style) -> {
                     return style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, component2));
                 });
-                return new ClientboundPlayerCombatKillPacket(this.getCombatTracker(), component3);
+                return new ClientboundPlayerCombatKillPacket(this.getId(), component3);
             }));
             Team team = this.getTeam();
             if (team != null && team.getDeathMessageVisibility() != Team.Visibility.ALWAYS) {
@@ -617,7 +617,7 @@ public class ServerPlayer extends Player {
                 this.server.getPlayerList().broadcastSystemMessage(component, false);
             }
         } else {
-            this.connection.send(new ClientboundPlayerCombatKillPacket(this.getCombatTracker(), CommonComponents.EMPTY));
+            this.connection.send(new ClientboundPlayerCombatKillPacket(this.getId(), CommonComponents.EMPTY));
         }
 
         this.removeEntitiesOnShoulder();
@@ -1222,7 +1222,7 @@ public class ServerPlayer extends Player {
     }
 
     public void moveTo(double d, double e, double f) {
-        this.teleportTo(d, e, f);
+        super.moveTo(d, e, f);
         this.connection.resetPosition();
     }
 
@@ -1636,13 +1636,37 @@ public class ServerPlayer extends Player {
     }
 
     public boolean startRiding(Entity entity, boolean bl) {
-        if (super.startRiding(entity, bl)) {
+        if (!super.startRiding(entity, bl)) {
+            return false;
+        } else {
             entity.positionRider(this);
             this.connection.teleport(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
+            if (entity instanceof LivingEntity) {
+                LivingEntity livingEntity = (LivingEntity)entity;
+                Iterator var4 = livingEntity.getActiveEffects().iterator();
+
+                while(var4.hasNext()) {
+                    MobEffectInstance mobEffectInstance = (MobEffectInstance)var4.next();
+                    this.connection.send(new ClientboundUpdateMobEffectPacket(entity.getId(), mobEffectInstance));
+                }
+            }
+
             return true;
-        } else {
-            return false;
         }
+    }
+
+    public void stopRiding() {
+        Entity entity = this.getVehicle();
+        super.stopRiding();
+        if (entity instanceof LivingEntity livingEntity) {
+            Iterator var3 = livingEntity.getActiveEffects().iterator();
+
+            while(var3.hasNext()) {
+                MobEffectInstance mobEffectInstance = (MobEffectInstance)var3.next();
+                this.connection.send(new ClientboundRemoveMobEffectPacket(entity.getId(), mobEffectInstance.getEffect()));
+            }
+        }
+
     }
 }
 

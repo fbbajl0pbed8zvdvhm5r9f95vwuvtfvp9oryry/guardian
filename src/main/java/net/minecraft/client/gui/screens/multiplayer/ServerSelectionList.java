@@ -1,8 +1,6 @@
 package net.minecraft.client.gui.screens.multiplayer;
 
-import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
-import com.google.common.hash.Hashing;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -26,13 +24,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.screens.FaviconTexture;
 import net.minecraft.client.gui.screens.LoadingDotsText;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.server.LanServer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -47,7 +43,7 @@ import org.slf4j.Logger;
 public class ServerSelectionList extends ObjectSelectionList<Entry> {
     static final Logger LOGGER = LogUtils.getLogger();
     static final ThreadPoolExecutor THREAD_POOL;
-    static final ResourceLocation ICON_MISSING;
+    private static final ResourceLocation ICON_MISSING;
     static final ResourceLocation ICON_OVERLAY_LOCATION;
     static final ResourceLocation GUI_ICONS_LOCATION;
     static final Component SCANNING_LABEL;
@@ -65,6 +61,11 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
     public ServerSelectionList(JoinMultiplayerScreen joinMultiplayerScreen, Minecraft minecraft, int i, int j, int k, int l, int m) {
         super(minecraft, i, j, k, l, m);
         this.screen = joinMultiplayerScreen;
+    }
+
+    protected void clearEntries() {
+        this.children().forEach(Entry::close);
+        super.clearEntries();
     }
 
     private void refreshEntries() {
@@ -130,6 +131,10 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
         return super.getRowWidth() + 85;
     }
 
+    public void removed() {
+        this.clearEntries();
+    }
+
     static {
         THREAD_POOL = new ScheduledThreadPoolExecutor(5, (new ThreadFactoryBuilder()).setNameFormat("Server Pinger #%d").setDaemon(true).setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER)).build());
         ICON_MISSING = new ResourceLocation("textures/misc/unknown_server.png");
@@ -170,7 +175,9 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
     }
 
     @Environment(EnvType.CLIENT)
-    public abstract static class Entry extends ObjectSelectionList.Entry<Entry> {
+    public abstract static class Entry extends ObjectSelectionList.Entry<Entry> implements AutoCloseable {
+        public void close() {
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -186,23 +193,16 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
         private final JoinMultiplayerScreen screen;
         private final Minecraft minecraft;
         private final ServerData serverData;
-        private final ResourceLocation iconLocation;
+        private final FaviconTexture icon;
         @Nullable
         private byte[] lastIconBytes;
-        @Nullable
-        private DynamicTexture icon;
         private long lastClickTime;
 
         protected OnlineServerEntry(JoinMultiplayerScreen joinMultiplayerScreen, ServerData serverData) {
             this.screen = joinMultiplayerScreen;
             this.serverData = serverData;
             this.minecraft = Minecraft.getInstance();
-            this.iconLocation = new ResourceLocation("servers/" + Hashing.sha1().hashUnencodedChars(serverData.ip) + "/icon");
-            AbstractTexture abstractTexture = this.minecraft.getTextureManager().getTexture(this.iconLocation, MissingTextureAtlasSprite.getTexture());
-            if (abstractTexture != MissingTextureAtlasSprite.getTexture() && abstractTexture instanceof DynamicTexture) {
-                this.icon = (DynamicTexture)abstractTexture;
-            }
-
+            this.icon = FaviconTexture.forServer(this.minecraft.getTextureManager(), serverData.ip);
         }
 
         public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
@@ -246,10 +246,10 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
             int r = 0;
             int y;
             List list5;
-            Object component5;
+            Object component3;
             if (bl2) {
                 y = 5;
-                component5 = ServerSelectionList.INCOMPATIBLE_STATUS;
+                component3 = ServerSelectionList.INCOMPATIBLE_STATUS;
                 list5 = this.serverData.playerList;
             } else if (this.pingCompleted()) {
                 if (this.serverData.ping < 0L) {
@@ -267,10 +267,10 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                 }
 
                 if (this.serverData.ping < 0L) {
-                    component5 = ServerSelectionList.NO_CONNECTION_STATUS;
+                    component3 = ServerSelectionList.NO_CONNECTION_STATUS;
                     list5 = Collections.emptyList();
                 } else {
-                    component5 = Component.translatable("multiplayer.status.ping", this.serverData.ping);
+                    component3 = Component.translatable("multiplayer.status.ping", this.serverData.ping);
                     list5 = this.serverData.playerList;
                 }
             } else {
@@ -280,7 +280,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                     y = 8 - y;
                 }
 
-                component5 = ServerSelectionList.PINGING_STATUS;
+                component3 = ServerSelectionList.PINGING_STATUS;
                 list5 = Collections.emptyList();
             }
 
@@ -295,16 +295,11 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                 }
             }
 
-            if (this.icon == null) {
-                this.drawIcon(guiGraphics, k, j, ServerSelectionList.ICON_MISSING);
-            } else {
-                this.drawIcon(guiGraphics, k, j, this.iconLocation);
-            }
-
+            this.drawIcon(guiGraphics, k, j, this.icon.textureLocation());
             int ab = n - k;
             int bb = o - j;
             if (ab >= l - 15 && ab <= l - 5 && bb >= 0 && bb <= 8) {
-                this.screen.setToolTip(Collections.singletonList(component5));
+                this.screen.setToolTip(Collections.singletonList(component3));
             } else if (ab >= l - q - 15 - 2 && ab <= l - 15 - 2 && bb >= 0 && bb <= 8) {
                 this.screen.setToolTip(list5);
             }
@@ -364,25 +359,10 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
 
         private boolean uploadServerIcon(@Nullable byte[] bs) {
             if (bs == null) {
-                this.minecraft.getTextureManager().release(this.iconLocation);
-                if (this.icon != null && this.icon.getPixels() != null) {
-                    this.icon.getPixels().close();
-                }
-
-                this.icon = null;
+                this.icon.clear();
             } else {
                 try {
-                    NativeImage nativeImage = NativeImage.read(bs);
-                    Preconditions.checkState(nativeImage.getWidth() == 64, "Must be 64 pixels wide");
-                    Preconditions.checkState(nativeImage.getHeight() == 64, "Must be 64 pixels high");
-                    if (this.icon == null) {
-                        this.icon = new DynamicTexture(nativeImage);
-                    } else {
-                        this.icon.setPixels(nativeImage);
-                        this.icon.upload();
-                    }
-
-                    this.minecraft.getTextureManager().register((ResourceLocation)this.iconLocation, (AbstractTexture)this.icon);
+                    this.icon.upload(NativeImage.read(bs));
                 } catch (Throwable var3) {
                     ServerSelectionList.LOGGER.error("Invalid icon for server {} ({})", this.serverData.name, this.serverData.ip, var3);
                     return false;
@@ -481,6 +461,10 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
             }
 
             return mutableComponent;
+        }
+
+        public void close() {
+            this.icon.close();
         }
     }
 

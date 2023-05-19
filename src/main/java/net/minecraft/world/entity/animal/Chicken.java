@@ -153,13 +153,13 @@ public class Chicken extends Animal {
         return this.isChickenJockey();
     }
 
-    public void positionRider(Entity entity) {
-        super.positionRider(entity);
+    protected void positionRider(Entity entity, Entity.MoveFunction moveFunction) {
+        super.positionRider(entity, moveFunction);
         float f = Mth.sin(this.yBodyRot * 0.017453292F);
         float g = Mth.cos(this.yBodyRot * 0.017453292F);
         float h = 0.1F;
         float i = 0.0F;
-        entity.setPos(this.getX() + (double)(0.1F * f), this.getY(0.5) + entity.getMyRidingOffset() + 0.0, this.getZ() - (double)(0.1F * g));
+        moveFunction.accept(entity, this.getX() + (double)(0.1F * f), this.getY(0.5) + entity.getMyRidingOffset() + 0.0, this.getZ() - (double)(0.1F * g));
         if (entity instanceof LivingEntity) {
             ((LivingEntity)entity).yBodyRot = this.yBodyRot;
         }

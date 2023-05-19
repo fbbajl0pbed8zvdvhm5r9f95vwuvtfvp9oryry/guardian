@@ -48,5 +48,9 @@ public class Marker extends Entity {
     public PushReaction getPistonPushReaction() {
         return PushReaction.IGNORE;
     }
+
+    public boolean isIgnoringBlockTriggers() {
+        return true;
+    }
 }
 

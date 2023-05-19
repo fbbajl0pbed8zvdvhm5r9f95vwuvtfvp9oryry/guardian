@@ -616,6 +616,10 @@ public class ArmorStand extends LivingEntity {
         return this.isMarker() ? PushReaction.IGNORE : super.getPistonPushReaction();
     }
 
+    public boolean isIgnoringBlockTriggers() {
+        return this.isMarker();
+    }
+
     private void setSmall(boolean bl) {
         this.entityData.set(DATA_CLIENT_FLAGS, this.setBit((Byte)this.entityData.get(DATA_CLIENT_FLAGS), 1, bl));
     }

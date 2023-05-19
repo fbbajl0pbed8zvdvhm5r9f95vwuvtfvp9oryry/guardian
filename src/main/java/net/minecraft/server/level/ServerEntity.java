@@ -231,12 +231,12 @@ public class ServerEntity {
     public void addPairing(ServerPlayer serverPlayer) {
         List<Packet<ClientGamePacketListener>> list = new ArrayList();
         Objects.requireNonNull(list);
-        this.sendPairingData(list::add);
+        this.sendPairingData(serverPlayer, list::add);
         serverPlayer.connection.send(new ClientboundBundlePacket(list));
         this.entity.startSeenByPlayer(serverPlayer);
     }
 
-    public void sendPairingData(Consumer<Packet<ClientGamePacketListener>> consumer) {
+    public void sendPairingData(ServerPlayer serverPlayer, Consumer<Packet<ClientGamePacketListener>> consumer) {
         if (this.entity.isRemoved()) {
             LOGGER.warn((String)"Fetching packet for removed entity {}", (Object)this.entity);
         }
@@ -267,11 +267,11 @@ public class ServerEntity {
 
         if (this.entity instanceof LivingEntity) {
             List<Pair<EquipmentSlot, ItemStack>> list = Lists.newArrayList();
-            EquipmentSlot[] var5 = EquipmentSlot.values();
-            int var6 = var5.length;
+            EquipmentSlot[] var6 = EquipmentSlot.values();
+            int var7 = var6.length;
 
-            for(int var7 = 0; var7 < var6; ++var7) {
-                EquipmentSlot equipmentSlot = var5[var7];
+            for(int var8 = 0; var8 < var7; ++var8) {
+                EquipmentSlot equipmentSlot = var6[var8];
                 ItemStack itemStack = ((LivingEntity)this.entity).getItemBySlot(equipmentSlot);
                 if (!itemStack.isEmpty()) {
                     list.add(Pair.of(equipmentSlot, itemStack.copy()));
@@ -283,13 +283,15 @@ public class ServerEntity {
             }
         }
 
-        if (this.entity instanceof LivingEntity) {
-            LivingEntity livingEntity = (LivingEntity)this.entity;
-            Iterator var13 = livingEntity.getActiveEffects().iterator();
+        Entity var14 = this.entity;
+        if (var14 instanceof LivingEntity livingEntity) {
+            if (livingEntity.getControllingPassenger() == serverPlayer) {
+                Iterator var15 = livingEntity.getActiveEffects().iterator();
 
-            while(var13.hasNext()) {
-                MobEffectInstance mobEffectInstance = (MobEffectInstance)var13.next();
-                consumer.accept(new ClientboundUpdateMobEffectPacket(this.entity.getId(), mobEffectInstance));
+                while(var15.hasNext()) {
+                    MobEffectInstance mobEffectInstance = (MobEffectInstance)var15.next();
+                    consumer.accept(new ClientboundUpdateMobEffectPacket(this.entity.getId(), mobEffectInstance));
+                }
             }
         }
 

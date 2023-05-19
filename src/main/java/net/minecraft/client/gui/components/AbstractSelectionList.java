@@ -107,7 +107,7 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
         return this.children;
     }
 
-    protected final void clearEntries() {
+    protected void clearEntries() {
         this.children.clear();
         this.selected = null;
     }

@@ -1,68 +1,29 @@
 package net.minecraft.world.damagesource;
 
 import javax.annotation.Nullable;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 
-public class CombatEntry {
-    private final DamageSource source;
-    private final int time;
-    private final float damage;
-    private final float health;
-    @Nullable
-    private final String location;
-    private final float fallDistance;
-
-    public CombatEntry(DamageSource damageSource, int i, float f, float g, @Nullable String string, float h) {
+public record CombatEntry(DamageSource source, float damage, @Nullable FallLocation fallLocation, float fallDistance) {
+    public CombatEntry(DamageSource damageSource, float f, @Nullable FallLocation fallLocation, float g) {
         this.source = damageSource;
-        this.time = i;
-        this.damage = g;
-        this.health = f;
-        this.location = string;
-        this.fallDistance = h;
+        this.damage = f;
+        this.fallLocation = fallLocation;
+        this.fallDistance = g;
     }
 
-    public DamageSource getSource() {
+    public DamageSource source() {
         return this.source;
     }
 
-    public int getTime() {
-        return this.time;
-    }
-
-    public float getDamage() {
+    public float damage() {
         return this.damage;
     }
 
-    public float getHealthBeforeDamage() {
-        return this.health;
-    }
-
-    public float getHealthAfterDamage() {
-        return this.health - this.damage;
-    }
-
-    public boolean isCombatRelated() {
-        return this.source.getEntity() instanceof LivingEntity;
-    }
-
     @Nullable
-    public String getLocation() {
-        return this.location;
+    public FallLocation fallLocation() {
+        return this.fallLocation;
     }
 
-    @Nullable
-    public Component getAttackerName() {
-        return this.getSource().getEntity() == null ? null : this.getSource().getEntity().getDisplayName();
-    }
-
-    @Nullable
-    public Entity getAttacker() {
-        return this.getSource().getEntity();
-    }
-
-    public float getFallDistance() {
+    public float fallDistance() {
         return this.fallDistance;
     }
 }

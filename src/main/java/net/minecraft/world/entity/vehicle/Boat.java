@@ -652,7 +652,7 @@ public class Boat extends Entity implements VariantHolder<Type> {
         return entity.getBbWidth() < this.getBbWidth();
     }
 
-    public void positionRider(Entity entity) {
+    protected void positionRider(Entity entity, Entity.MoveFunction moveFunction) {
         if (this.hasPassenger(entity)) {
             float f = this.getSinglePassengerXOffset();
             float g = (float)((this.isRemoved() ? 0.009999999776482582 : this.getPassengersRidingOffset()) + entity.getMyRidingOffset());
@@ -670,7 +670,7 @@ public class Boat extends Entity implements VariantHolder<Type> {
             }
 
             Vec3 vec3 = (new Vec3((double)f, 0.0, 0.0)).yRot(-this.getYRot() * 0.017453292F - 1.5707964F);
-            entity.setPos(this.getX() + vec3.x, this.getY() + (double)g, this.getZ() + vec3.z);
+            moveFunction.accept(entity, this.getX() + vec3.x, this.getY() + (double)g, this.getZ() + vec3.z);
             entity.setYRot(entity.getYRot() + this.deltaRotation);
             entity.setYHeadRot(entity.getYHeadRot() + this.deltaRotation);
             this.clampRotation(entity);
