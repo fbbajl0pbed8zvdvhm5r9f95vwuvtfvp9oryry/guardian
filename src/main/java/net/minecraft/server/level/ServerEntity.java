@@ -26,11 +26,9 @@ import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
-import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.network.protocol.game.VecDeltaCodec;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -280,18 +278,6 @@ public class ServerEntity {
 
             if (!list.isEmpty()) {
                 consumer.accept(new ClientboundSetEquipmentPacket(this.entity.getId(), list));
-            }
-        }
-
-        Entity var14 = this.entity;
-        if (var14 instanceof LivingEntity livingEntity) {
-            if (livingEntity.getControllingPassenger() == serverPlayer) {
-                Iterator var15 = livingEntity.getActiveEffects().iterator();
-
-                while(var15.hasNext()) {
-                    MobEffectInstance mobEffectInstance = (MobEffectInstance)var15.next();
-                    consumer.accept(new ClientboundUpdateMobEffectPacket(this.entity.getId(), mobEffectInstance));
-                }
             }
         }
 

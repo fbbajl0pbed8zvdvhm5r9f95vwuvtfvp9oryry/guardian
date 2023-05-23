@@ -221,21 +221,20 @@ public class FallingBlockEntity extends Entity {
             if (i < 0) {
                 return false;
             } else {
+                Predicate<Entity> predicate = EntitySelector.NO_CREATIVE_OR_SPECTATOR.and(EntitySelector.LIVING_ENTITY_STILL_ALIVE);
                 Block var8 = this.blockState.getBlock();
-                Predicate predicate2;
-                DamageSource damageSource3;
+                DamageSource var10000;
                 if (var8 instanceof Fallable) {
                     Fallable fallable = (Fallable)var8;
-                    predicate2 = fallable.getHurtsEntitySelector();
-                    damageSource3 = fallable.getFallDamageSource(this);
+                    var10000 = fallable.getFallDamageSource(this);
                 } else {
-                    predicate2 = EntitySelector.NO_SPECTATORS;
-                    damageSource3 = this.damageSources().fallingBlock(this);
+                    var10000 = this.damageSources().fallingBlock(this);
                 }
 
+                DamageSource damageSource2 = var10000;
                 float h = (float)Math.min(Mth.floor((float)i * this.fallDamagePerDistance), this.fallDamageMax);
-                this.level().getEntities((Entity)this, this.getBoundingBox(), predicate2).forEach((entity) -> {
-                    entity.hurt(damageSource3, h);
+                this.level().getEntities((Entity)this, this.getBoundingBox(), predicate).forEach((entity) -> {
+                    entity.hurt(damageSource2, h);
                 });
                 boolean bl = this.blockState.is(BlockTags.ANVIL);
                 if (bl && h > 0.0F && this.random.nextFloat() < 0.05F + (float)i * 0.05F) {

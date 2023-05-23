@@ -88,7 +88,7 @@ public class JfrResultJsonSerializer {
             JsonObject var10000 = new JsonObject();
             Objects.requireNonNull(jsonArray);
             JsonObject jsonObject2 = (JsonObject)Util.make(var10000, jsonArray::add);
-            jsonObject2.addProperty("state", ((ChunkStatus)pair.getFirst()).getName());
+            jsonObject2.addProperty("state", ((ChunkStatus)pair.getFirst()).toString());
             jsonObject2.addProperty("count", (Number)timedStatSummary.count());
             jsonObject2.addProperty("durationNanosTotal", (Number)timedStatSummary.totalDuration().toNanos());
             jsonObject2.addProperty("durationNanosAvg", (Number)(timedStatSummary.totalDuration().toNanos() / (long)timedStatSummary.count()));

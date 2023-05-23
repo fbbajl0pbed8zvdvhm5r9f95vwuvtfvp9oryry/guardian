@@ -139,9 +139,7 @@ public class ResetChunksCommand {
             MinecraftServer var36 = commandSourceStack.getServer();
             Objects.requireNonNull(completableFuture);
             var36.managedBlock(completableFuture::isDone);
-            Logger var37 = LOGGER;
-            String var39 = chunkStatus.getName();
-            var37.debug(var39 + " took " + (System.currentTimeMillis() - ab) + " ms");
+            LOGGER.debug("" + chunkStatus + " took " + (System.currentTimeMillis() - ab) + " ms");
         }
 
         long x = System.currentTimeMillis();
@@ -151,10 +149,10 @@ public class ResetChunksCommand {
                 ChunkPos chunkPos4 = new ChunkPos(z, y);
                 LevelChunk levelChunk3 = serverChunkCache.getChunk(z, y, false);
                 if (levelChunk3 != null && (!bl || !levelChunk3.isOldNoiseGeneration())) {
-                    Iterator var42 = BlockPos.betweenClosed(chunkPos4.getMinBlockX(), serverLevel.getMinBuildHeight(), chunkPos4.getMinBlockZ(), chunkPos4.getMaxBlockX(), serverLevel.getMaxBuildHeight() - 1, chunkPos4.getMaxBlockZ()).iterator();
+                    Iterator var40 = BlockPos.betweenClosed(chunkPos4.getMinBlockX(), serverLevel.getMinBuildHeight(), chunkPos4.getMinBlockZ(), chunkPos4.getMaxBlockX(), serverLevel.getMaxBuildHeight() - 1, chunkPos4.getMaxBlockZ()).iterator();
 
-                    while(var42.hasNext()) {
-                        BlockPos blockPos2 = (BlockPos)var42.next();
+                    while(var40.hasNext()) {
+                        BlockPos blockPos2 = (BlockPos)var40.next();
                         serverChunkCache.blockChanged(blockPos2);
                     }
                 }

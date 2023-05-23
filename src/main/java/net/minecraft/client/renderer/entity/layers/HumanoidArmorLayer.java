@@ -11,7 +11,6 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -56,21 +55,25 @@ public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<
                 ((HumanoidModel)this.getParentModel()).copyPropertiesTo(humanoidModel);
                 this.setPartVisibility(humanoidModel, equipmentSlot);
                 boolean bl = this.usesInnerModel(equipmentSlot);
-                boolean bl2 = itemStack.hasFoil();
                 if (armorItem2 instanceof DyeableArmorItem) {
-                    int j = ((DyeableArmorItem)armorItem2).getColor(itemStack);
+                    DyeableArmorItem dyeableArmorItem = (DyeableArmorItem)armorItem2;
+                    int j = dyeableArmorItem.getColor(itemStack);
                     float f = (float)(j >> 16 & 255) / 255.0F;
                     float g = (float)(j >> 8 & 255) / 255.0F;
                     float h = (float)(j & 255) / 255.0F;
-                    this.renderModel(poseStack, multiBufferSource, i, armorItem2, bl2, humanoidModel, bl, f, g, h, (String)null);
-                    this.renderModel(poseStack, multiBufferSource, i, armorItem2, bl2, humanoidModel, bl, 1.0F, 1.0F, 1.0F, "overlay");
+                    this.renderModel(poseStack, multiBufferSource, i, armorItem2, humanoidModel, bl, f, g, h, (String)null);
+                    this.renderModel(poseStack, multiBufferSource, i, armorItem2, humanoidModel, bl, 1.0F, 1.0F, 1.0F, "overlay");
                 } else {
-                    this.renderModel(poseStack, multiBufferSource, i, armorItem2, bl2, humanoidModel, bl, 1.0F, 1.0F, 1.0F, (String)null);
+                    this.renderModel(poseStack, multiBufferSource, i, armorItem2, humanoidModel, bl, 1.0F, 1.0F, 1.0F, (String)null);
                 }
 
                 ArmorTrim.getTrim(livingEntity.level().registryAccess(), itemStack).ifPresent((armorTrim) -> {
-                    this.renderTrim(armorItem2.getMaterial(), poseStack, multiBufferSource, i, armorTrim, bl2, humanoidModel, bl, 1.0F, 1.0F, 1.0F);
+                    this.renderTrim(armorItem2.getMaterial(), poseStack, multiBufferSource, i, armorTrim, humanoidModel, bl);
                 });
+                if (itemStack.hasFoil()) {
+                    this.renderGlint(poseStack, multiBufferSource, i, humanoidModel);
+                }
+
             }
         }
     }
@@ -99,15 +102,19 @@ public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<
 
     }
 
-    private void renderModel(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, ArmorItem armorItem, boolean bl, A humanoidModel, boolean bl2, float f, float g, float h, @Nullable String string) {
-        VertexConsumer vertexConsumer = ItemRenderer.getArmorFoilBuffer(multiBufferSource, RenderType.armorCutoutNoCull(this.getArmorLocation(armorItem, bl2, string)), false, bl);
+    private void renderModel(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, ArmorItem armorItem, A humanoidModel, boolean bl, float f, float g, float h, @Nullable String string) {
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.armorCutoutNoCull(this.getArmorLocation(armorItem, bl, string)));
         humanoidModel.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, f, g, h, 1.0F);
     }
 
-    private void renderTrim(ArmorMaterial armorMaterial, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, ArmorTrim armorTrim, boolean bl, A humanoidModel, boolean bl2, float f, float g, float h) {
-        TextureAtlasSprite textureAtlasSprite = this.armorTrimAtlas.getSprite(bl2 ? armorTrim.innerTexture(armorMaterial) : armorTrim.outerTexture(armorMaterial));
-        VertexConsumer vertexConsumer = textureAtlasSprite.wrap(ItemRenderer.getFoilBufferDirect(multiBufferSource, Sheets.armorTrimsSheet(), true, bl));
-        humanoidModel.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, f, g, h, 1.0F);
+    private void renderTrim(ArmorMaterial armorMaterial, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, ArmorTrim armorTrim, A humanoidModel, boolean bl) {
+        TextureAtlasSprite textureAtlasSprite = this.armorTrimAtlas.getSprite(bl ? armorTrim.innerTexture(armorMaterial) : armorTrim.outerTexture(armorMaterial));
+        VertexConsumer vertexConsumer = textureAtlasSprite.wrap(multiBufferSource.getBuffer(Sheets.armorTrimsSheet()));
+        humanoidModel.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    private void renderGlint(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, A humanoidModel) {
+        humanoidModel.renderToBuffer(poseStack, multiBufferSource.getBuffer(RenderType.armorEntityGlint()), i, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     private A getArmorModel(EquipmentSlot equipmentSlot) {

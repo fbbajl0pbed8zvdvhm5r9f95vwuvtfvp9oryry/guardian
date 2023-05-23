@@ -791,7 +791,7 @@ public class DataFixers {
         Schema schema185 = dataFixerBuilder.addSchema(3448, V3448::new);
         dataFixerBuilder.addFixer(new DecoratedPotFieldRenameFix(schema185));
         Schema schema186 = dataFixerBuilder.addSchema(3450, SAME_NAMESPACED);
-        dataFixerBuilder.addFixer(new RemapChunkStatusFix(schema186, "Remove liquid_carvers and heightmap chunk statuses", createRenamer(Map.of("liquid_carvers", "carvers", "heightmaps", "spawn"))));
+        dataFixerBuilder.addFixer(new RemapChunkStatusFix(schema186, "Remove liquid_carvers and heightmap chunk statuses", createRenamer(Map.of("minecraft:liquid_carvers", "minecraft:carvers", "minecraft:heightmaps", "minecraft:spawn"))));
         Schema schema187 = dataFixerBuilder.addSchema(3451, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new ChunkDeleteLightFix(schema187));
     }

@@ -989,15 +989,19 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.effectsDirty = true;
         if (!this.level().isClientSide) {
             mobEffectInstance.getEffect().addAttributeModifiers(this, this.getAttributes(), mobEffectInstance.getAmplifier());
-            this.sendEffectToRider(mobEffectInstance);
+            this.sendEffectToPassengers(mobEffectInstance);
         }
 
     }
 
-    public void sendEffectToRider(MobEffectInstance mobEffectInstance) {
-        LivingEntity var3 = this.getControllingPassenger();
-        if (var3 instanceof ServerPlayer serverPlayer) {
-            serverPlayer.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), mobEffectInstance));
+    public void sendEffectToPassengers(MobEffectInstance mobEffectInstance) {
+        Iterator var2 = this.getPassengers().iterator();
+
+        while(var2.hasNext()) {
+            Entity entity = (Entity)var2.next();
+            if (entity instanceof ServerPlayer serverPlayer) {
+                serverPlayer.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), mobEffectInstance));
+            }
         }
 
     }
@@ -1011,7 +1015,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         }
 
         if (!this.level().isClientSide) {
-            this.sendEffectToRider(mobEffectInstance);
+            this.sendEffectToPassengers(mobEffectInstance);
         }
 
     }
@@ -1020,10 +1024,14 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.effectsDirty = true;
         if (!this.level().isClientSide) {
             mobEffectInstance.getEffect().removeAttributeModifiers(this, this.getAttributes(), mobEffectInstance.getAmplifier());
-            LivingEntity var3 = this.getControllingPassenger();
-            if (var3 instanceof ServerPlayer) {
-                ServerPlayer serverPlayer = (ServerPlayer)var3;
-                serverPlayer.connection.send(new ClientboundRemoveMobEffectPacket(this.getId(), mobEffectInstance.getEffect()));
+            Iterator var2 = this.getPassengers().iterator();
+
+            while(var2.hasNext()) {
+                Entity entity = (Entity)var2.next();
+                if (entity instanceof ServerPlayer) {
+                    ServerPlayer serverPlayer = (ServerPlayer)entity;
+                    serverPlayer.connection.send(new ClientboundRemoveMobEffectPacket(this.getId(), mobEffectInstance.getEffect()));
+                }
             }
         }
 

@@ -96,9 +96,9 @@ public class VanillaRecipeProvider extends RecipeProvider {
         List<Item> list2 = List.of(Items.BLACK_WOOL, Items.BLUE_WOOL, Items.BROWN_WOOL, Items.CYAN_WOOL, Items.GRAY_WOOL, Items.GREEN_WOOL, Items.LIGHT_BLUE_WOOL, Items.LIGHT_GRAY_WOOL, Items.LIME_WOOL, Items.MAGENTA_WOOL, Items.ORANGE_WOOL, Items.PINK_WOOL, Items.PURPLE_WOOL, Items.RED_WOOL, Items.YELLOW_WOOL, Items.WHITE_WOOL);
         List<Item> list3 = List.of(Items.BLACK_BED, Items.BLUE_BED, Items.BROWN_BED, Items.CYAN_BED, Items.GRAY_BED, Items.GREEN_BED, Items.LIGHT_BLUE_BED, Items.LIGHT_GRAY_BED, Items.LIME_BED, Items.MAGENTA_BED, Items.ORANGE_BED, Items.PINK_BED, Items.PURPLE_BED, Items.RED_BED, Items.YELLOW_BED, Items.WHITE_BED);
         List<Item> list4 = List.of(Items.BLACK_CARPET, Items.BLUE_CARPET, Items.BROWN_CARPET, Items.CYAN_CARPET, Items.GRAY_CARPET, Items.GREEN_CARPET, Items.LIGHT_BLUE_CARPET, Items.LIGHT_GRAY_CARPET, Items.LIME_CARPET, Items.MAGENTA_CARPET, Items.ORANGE_CARPET, Items.PINK_CARPET, Items.PURPLE_CARPET, Items.RED_CARPET, Items.YELLOW_CARPET, Items.WHITE_CARPET);
-        colorBlockWithDye(consumer, list, list2);
-        colorBlockWithDye(consumer, list, list3);
-        colorBlockWithDye(consumer, list, list4);
+        colorBlockWithDye(consumer, list, list2, "wool");
+        colorBlockWithDye(consumer, list, list3, "bed");
+        colorBlockWithDye(consumer, list, list4, "carpet");
         carpet(consumer, Blocks.BLACK_CARPET, Blocks.BLACK_WOOL);
         bedFromPlanksAndWool(consumer, Items.BLACK_BED, Blocks.BLACK_WOOL);
         banner(consumer, Items.BLACK_BANNER, Blocks.BLACK_WOOL);

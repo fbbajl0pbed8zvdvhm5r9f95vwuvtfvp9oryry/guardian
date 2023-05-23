@@ -9,6 +9,7 @@ import com.mojang.serialization.Dynamic;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
+import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class RemapChunkStatusFix extends DataFix {
     private final String name;
@@ -31,9 +32,10 @@ public class RemapChunkStatusFix extends DataFix {
     }
 
     private <T> Dynamic<T> fixStatus(Dynamic<T> dynamic) {
-        Optional var10000 = dynamic.asString().result().map(this.mapper);
+        Optional var10000 = dynamic.asString().result().map(NamespacedSchema::ensureNamespaced).map(this.mapper);
         Objects.requireNonNull(dynamic);
-        return (Dynamic)DataFixUtils.orElse(var10000.map(dynamic::createString), dynamic);
+        Optional<Dynamic<T>> optional = var10000.map(dynamic::createString);
+        return (Dynamic)DataFixUtils.orElse(optional, dynamic);
     }
 }
 

@@ -47,7 +47,6 @@ public class ChunkStatus {
     public static final ChunkStatus FULL;
     private static final List<ChunkStatus> STATUS_BY_RANGE;
     private static final IntList RANGE_BY_STATUS;
-    private final String name;
     private final int index;
     private final ChunkStatus parent;
     private final GenerationTask generationTask;
@@ -78,7 +77,7 @@ public class ChunkStatus {
     }
 
     private static ChunkStatus register(String string, @Nullable ChunkStatus chunkStatus, int i, boolean bl, EnumSet<Heightmap.Types> enumSet, ChunkType chunkType, GenerationTask generationTask, LoadingTask loadingTask) {
-        return (ChunkStatus)Registry.register(BuiltInRegistries.CHUNK_STATUS, (String)string, new ChunkStatus(string, chunkStatus, i, bl, enumSet, chunkType, generationTask, loadingTask));
+        return (ChunkStatus)Registry.register(BuiltInRegistries.CHUNK_STATUS, (String)string, new ChunkStatus(chunkStatus, i, bl, enumSet, chunkType, generationTask, loadingTask));
     }
 
     public static List<ChunkStatus> getStatusList() {
@@ -114,8 +113,7 @@ public class ChunkStatus {
         return RANGE_BY_STATUS.getInt(chunkStatus.getIndex());
     }
 
-    ChunkStatus(String string, @Nullable ChunkStatus chunkStatus, int i, boolean bl, EnumSet<Heightmap.Types> enumSet, ChunkType chunkType, GenerationTask generationTask, LoadingTask loadingTask) {
-        this.name = string;
+    ChunkStatus(@Nullable ChunkStatus chunkStatus, int i, boolean bl, EnumSet<Heightmap.Types> enumSet, ChunkType chunkType, GenerationTask generationTask, LoadingTask loadingTask) {
         this.parent = chunkStatus == null ? this : chunkStatus;
         this.generationTask = generationTask;
         this.loadingTask = loadingTask;
@@ -130,17 +128,13 @@ public class ChunkStatus {
         return this.index;
     }
 
-    public String getName() {
-        return this.name;
-    }
-
     public ChunkStatus getParent() {
         return this.parent;
     }
 
     public CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> generate(Executor executor, ServerLevel serverLevel, ChunkGenerator chunkGenerator, StructureTemplateManager structureTemplateManager, ThreadedLevelLightEngine threadedLevelLightEngine, Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> function, List<ChunkAccess> list) {
         ChunkAccess chunkAccess = (ChunkAccess)list.get(list.size() / 2);
-        ProfiledDuration profiledDuration = JvmProfiler.INSTANCE.onChunkGenerate(chunkAccess.getPos(), serverLevel.dimension(), this.name);
+        ProfiledDuration profiledDuration = JvmProfiler.INSTANCE.onChunkGenerate(chunkAccess.getPos(), serverLevel.dimension(), this.toString());
         return this.generationTask.doWork(this, executor, serverLevel, chunkGenerator, structureTemplateManager, threadedLevelLightEngine, function, list, chunkAccess).thenApply((either) -> {
             if (chunkAccess instanceof ProtoChunk protoChunk) {
                 if (!protoChunk.getStatus().isOrAfter(this)) {

@@ -646,7 +646,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             return this.getDependencyStatus(chunkStatus, i);
         });
         this.level.getProfiler().incrementCounter(() -> {
-            return "chunkGenerate " + chunkStatus.getName();
+            return "chunkGenerate " + chunkStatus;
         });
         Executor executor = (runnable) -> {
             this.worldgenMailbox.tell(ChunkTaskPriorityQueueSorter.message(chunkHolder, runnable));

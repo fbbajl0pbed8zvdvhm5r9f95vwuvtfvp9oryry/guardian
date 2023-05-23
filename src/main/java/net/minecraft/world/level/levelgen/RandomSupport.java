@@ -20,10 +20,14 @@ public final class RandomSupport {
         return l ^ l >>> 31;
     }
 
-    public static Seed128bit upgradeSeedTo128bit(long l) {
+    public static Seed128bit upgradeSeedTo128bitUnmixed(long l) {
         long m = l ^ 7640891576956012809L;
         long n = m + -7046029254386353131L;
-        return new Seed128bit(mixStafford13(m), mixStafford13(n));
+        return new Seed128bit(m, n);
+    }
+
+    public static Seed128bit upgradeSeedTo128bit(long l) {
+        return upgradeSeedTo128bitUnmixed(l).mixed();
     }
 
     public static Seed128bit seedFromHashOf(String string) {
@@ -51,6 +55,10 @@ public final class RandomSupport {
 
         public Seed128bit xor(Seed128bit seed128bit) {
             return this.xor(seed128bit.seedLo, seed128bit.seedHi);
+        }
+
+        public Seed128bit mixed() {
+            return new Seed128bit(RandomSupport.mixStafford13(this.seedLo), RandomSupport.mixStafford13(this.seedHi));
         }
 
         public long seedLo() {

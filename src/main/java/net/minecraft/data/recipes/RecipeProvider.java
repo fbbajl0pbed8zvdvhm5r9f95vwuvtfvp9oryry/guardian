@@ -201,13 +201,13 @@ public abstract class RecipeProvider implements DataProvider {
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, itemLike, 6).group("hanging_sign").define('#', itemLike2).define('X', (ItemLike)Items.CHAIN).pattern("X X").pattern("###").pattern("###").unlockedBy("has_stripped_logs", has(itemLike2)).save(consumer);
     }
 
-    protected static void colorBlockWithDye(Consumer<FinishedRecipe> consumer, List<Item> list, List<Item> list2) {
+    protected static void colorBlockWithDye(Consumer<FinishedRecipe> consumer, List<Item> list, List<Item> list2, String string) {
         for(int i = 0; i < list.size(); ++i) {
             Item item = (Item)list.get(i);
             Item item2 = (Item)list2.get(i);
             ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, item2).requires((ItemLike)item).requires(Ingredient.of(list2.stream().filter((item2x) -> {
                 return !item2x.equals(item2);
-            }).map(ItemStack::new))).group(BuiltInRegistries.ITEM.getKey(item2).getPath()).unlockedBy("has_needed_dye", has((ItemLike)item)).save(consumer, "dye_" + getItemName(item2));
+            }).map(ItemStack::new))).group(string).unlockedBy("has_needed_dye", has((ItemLike)item)).save(consumer, "dye_" + getItemName(item2));
         }
 
     }

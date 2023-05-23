@@ -101,16 +101,23 @@ public class PlayerPredicate implements EntitySubPredicate {
             }
 
             if (!this.advancements.isEmpty()) {
-                PlayerAdvancements playerAdvancements = serverPlayer.getAdvancements();
-                ServerAdvancementManager serverAdvancementManager = serverPlayer.getServer().getAdvancements();
-                Iterator var9 = this.advancements.entrySet().iterator();
+                label88: {
+                    PlayerAdvancements playerAdvancements = serverPlayer.getAdvancements();
+                    ServerAdvancementManager serverAdvancementManager = serverPlayer.getServer().getAdvancements();
+                    Iterator var9 = this.advancements.entrySet().iterator();
 
-                while(var9.hasNext()) {
-                    Map.Entry<ResourceLocation, AdvancementPredicate> entry3 = (Map.Entry)var9.next();
-                    Advancement advancement = serverAdvancementManager.getAdvancement((ResourceLocation)entry3.getKey());
-                    if (advancement == null || !((AdvancementPredicate)entry3.getValue()).test(playerAdvancements.getOrStartProgress(advancement))) {
-                        return false;
-                    }
+                    Map.Entry entry3;
+                    Advancement advancement;
+                    do {
+                        if (!var9.hasNext()) {
+                            break label88;
+                        }
+
+                        entry3 = (Map.Entry)var9.next();
+                        advancement = serverAdvancementManager.getAdvancement((ResourceLocation)entry3.getKey());
+                    } while(advancement != null && ((AdvancementPredicate)entry3.getValue()).test(playerAdvancements.getOrStartProgress(advancement)));
+
+                    return false;
                 }
             }
 
