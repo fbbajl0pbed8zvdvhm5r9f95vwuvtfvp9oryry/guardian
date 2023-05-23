@@ -31,6 +31,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -100,18 +101,9 @@ public class RealmsClient {
         String string2 = minecraft.getUser().getSessionId();
         if (!initialized) {
             initialized = true;
-            String string3 = System.getenv("realms.environment");
-            if (string3 == null) {
-                string3 = System.getProperty("realms.environment");
-            }
-
-            if (string3 != null) {
-                if ("LOCAL".equals(string3)) {
-                    switchToLocal();
-                } else if ("STAGE".equals(string3)) {
-                    switchToStage();
-                }
-            }
+            Optional<String> optional = Optional.ofNullable(System.getenv("realms.environment"))
+                .or(() -> Optional.ofNullable(System.getProperty("realms.environment")));
+            optional.flatMap(RealmsClient.Environment::byName).ifPresent(environment -> currentEnvironment = environment);
         }
 
         return new RealmsClient(string2, string, minecraft);
@@ -481,6 +473,15 @@ public class RealmsClient {
         Environment(String string, String string2) {
             this.baseUrl = string;
             this.protocol = string2;
+        }
+
+        public static Optional<RealmsClient.Environment> byName(String string) {
+            return switch (string.toLowerCase(Locale.ROOT)) {
+                case "production" -> Optional.of(PRODUCTION);
+                case "local" -> Optional.of(LOCAL);
+                case "stage" -> Optional.of(STAGE);
+                default -> Optional.empty();
+            };
         }
     }
 }
