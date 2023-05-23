@@ -1100,8 +1100,10 @@ public abstract class LivingEntity extends Entity implements Attackable {
     }
 
     public void sendEffectToControllingPlayer(StatusEffectInstance effect) {
-        if (this.getControllingPassenger() instanceof ServerPlayerEntity serverPlayerEntity) {
-            serverPlayerEntity.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(this.getId(), effect));
+        for (Entity entity : this.getPassengerList()) {
+            if (entity instanceof ServerPlayerEntity serverPlayerEntity) {
+                serverPlayerEntity.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(this.getId(), effect));
+            }
         }
     }
 
@@ -1122,8 +1124,11 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.effectsChanged = true;
         if (!this.getWorld().isClient) {
             effect.getEffectType().onRemoved(this, this.getAttributes(), effect.getAmplifier());
-            if (this.getControllingPassenger() instanceof ServerPlayerEntity serverPlayerEntity) {
-                serverPlayerEntity.networkHandler.sendPacket(new RemoveEntityStatusEffectS2CPacket(this.getId(), effect.getEffectType()));
+
+            for (Entity entity : this.getPassengerList()) {
+                if (entity instanceof ServerPlayerEntity serverPlayerEntity) {
+                    serverPlayerEntity.networkHandler.sendPacket(new RemoveEntityStatusEffectS2CPacket(this.getId(), effect.getEffectType()));
+                }
             }
         }
     }
