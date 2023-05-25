@@ -276,9 +276,9 @@ public class ShapedRecipe implements CraftingRecipe {
         }
     }
 
-    private static Item itemFromJson(JsonObject jsonObject) {
+    public static Item itemFromJson(JsonObject jsonObject) {
         String string = GsonHelper.getAsString(jsonObject, "item");
-        Item item = (Item)BuiltInRegistries.ITEM.getOptional(new ResourceLocation(string)).orElseThrow(() -> {
+        Item item = (Item)BuiltInRegistries.ITEM.getOptional(ResourceLocation.tryParse(string)).orElseThrow(() -> {
             return new JsonSyntaxException("Unknown item '" + string + "'");
         });
         if (item == Items.AIR) {

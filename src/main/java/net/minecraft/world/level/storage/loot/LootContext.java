@@ -167,17 +167,19 @@ public class LootContext {
             return this.params.getLevel();
         }
 
-        public LootContext create(ResourceLocation resourceLocation) {
+        public LootContext create(@Nullable ResourceLocation resourceLocation) {
             ServerLevel serverLevel = this.getLevel();
             MinecraftServer minecraftServer = serverLevel.getServer();
-            RandomSource randomSource2;
+            RandomSource randomSource3;
             if (this.random != null) {
-                randomSource2 = this.random;
+                randomSource3 = this.random;
+            } else if (resourceLocation != null) {
+                randomSource3 = serverLevel.getRandomSequence(resourceLocation);
             } else {
-                randomSource2 = serverLevel.getRandomSequence(resourceLocation);
+                randomSource3 = serverLevel.getRandom();
             }
 
-            return new LootContext(this.params, randomSource2, minecraftServer.getLootData());
+            return new LootContext(this.params, randomSource3, minecraftServer.getLootData());
         }
     }
 }

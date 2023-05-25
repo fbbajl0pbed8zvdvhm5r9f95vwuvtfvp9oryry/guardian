@@ -80,6 +80,18 @@ public class KeyMapping implements Comparable<KeyMapping> {
 
     }
 
+    public static void resetToggleKeys() {
+        Iterator var0 = ALL.values().iterator();
+
+        while(var0.hasNext()) {
+            KeyMapping keyMapping = (KeyMapping)var0.next();
+            if (keyMapping instanceof ToggleKeyMapping toggleKeyMapping) {
+                toggleKeyMapping.reset();
+            }
+        }
+
+    }
+
     public static void resetMapping() {
         MAP.clear();
         Iterator var0 = ALL.values().iterator();

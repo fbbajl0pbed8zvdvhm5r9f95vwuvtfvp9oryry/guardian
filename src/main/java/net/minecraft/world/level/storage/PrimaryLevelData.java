@@ -39,6 +39,7 @@ import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.dimension.end.EndDragonFight;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.timers.TimerCallbacks;
@@ -74,7 +75,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private boolean initialized;
     private boolean difficultyLocked;
     private WorldBorder.Settings worldBorder;
-    private CompoundTag endDragonFightData;
+    private EndDragonFight.Data endDragonFightData;
     @Nullable
     private CompoundTag customBossEvents;
     private int wanderingTraderSpawnDelay;
@@ -86,7 +87,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private final Set<String> removedFeatureFlags;
     private final TimerQueue<MinecraftServer> scheduledEvents;
 
-    private PrimaryLevelData(@Nullable DataFixer dataFixer, int i, @Nullable CompoundTag compoundTag, boolean bl, int j, int k, int l, float f, long m, long n, int o, int p, int q, boolean bl2, int r, boolean bl3, boolean bl4, boolean bl5, WorldBorder.Settings settings, int s, int t, @Nullable UUID uUID, Set<String> set, Set<String> set2, TimerQueue<MinecraftServer> timerQueue, @Nullable CompoundTag compoundTag2, CompoundTag compoundTag3, LevelSettings levelSettings, WorldOptions worldOptions, SpecialWorldProperty specialWorldProperty, Lifecycle lifecycle) {
+    private PrimaryLevelData(@Nullable DataFixer dataFixer, int i, @Nullable CompoundTag compoundTag, boolean bl, int j, int k, int l, float f, long m, long n, int o, int p, int q, boolean bl2, int r, boolean bl3, boolean bl4, boolean bl5, WorldBorder.Settings settings, int s, int t, @Nullable UUID uUID, Set<String> set, Set<String> set2, TimerQueue<MinecraftServer> timerQueue, @Nullable CompoundTag compoundTag2, EndDragonFight.Data data, LevelSettings levelSettings, WorldOptions worldOptions, SpecialWorldProperty specialWorldProperty, Lifecycle lifecycle) {
         this.fixerUpper = dataFixer;
         this.wasModded = bl;
         this.xSpawn = j;
@@ -113,7 +114,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         this.playerDataVersion = i;
         this.scheduledEvents = timerQueue;
         this.customBossEvents = compoundTag2;
-        this.endDragonFightData = compoundTag3;
+        this.endDragonFightData = data;
         this.settings = levelSettings;
         this.worldOptions = worldOptions;
         this.specialWorldProperty = specialWorldProperty;
@@ -121,19 +122,41 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     public PrimaryLevelData(LevelSettings levelSettings, WorldOptions worldOptions, SpecialWorldProperty specialWorldProperty, Lifecycle lifecycle) {
-        this((DataFixer)null, SharedConstants.getCurrentVersion().getDataVersion().getVersion(), (CompoundTag)null, false, 0, 0, 0, 0.0F, 0L, 0L, 19133, 0, 0, false, 0, false, false, false, WorldBorder.DEFAULT_SETTINGS, 0, 0, (UUID)null, Sets.newLinkedHashSet(), new HashSet(), new TimerQueue(TimerCallbacks.SERVER_CALLBACKS), (CompoundTag)null, new CompoundTag(), levelSettings.copy(), worldOptions, specialWorldProperty, lifecycle);
+        this((DataFixer)null, SharedConstants.getCurrentVersion().getDataVersion().getVersion(), (CompoundTag)null, false, 0, 0, 0, 0.0F, 0L, 0L, 19133, 0, 0, false, 0, false, false, false, WorldBorder.DEFAULT_SETTINGS, 0, 0, (UUID)null, Sets.newLinkedHashSet(), new HashSet(), new TimerQueue(TimerCallbacks.SERVER_CALLBACKS), (CompoundTag)null, EndDragonFight.Data.DEFAULT, levelSettings.copy(), worldOptions, specialWorldProperty, lifecycle);
     }
 
     public static <T> PrimaryLevelData parse(Dynamic<T> dynamic, DataFixer dataFixer, int i, @Nullable CompoundTag compoundTag, LevelSettings levelSettings, LevelVersion levelVersion, SpecialWorldProperty specialWorldProperty, WorldOptions worldOptions, Lifecycle lifecycle) {
         long l = dynamic.get("Time").asLong(0L);
-        CompoundTag compoundTag2 = (CompoundTag)((Dynamic)dynamic.get("DragonFight").result().orElseGet(() -> {
-            return dynamic.get("DimensionData").get("1").get("DragonFight").orElseEmptyMap();
-        })).convert(NbtOps.INSTANCE).getValue();
-        return new PrimaryLevelData(dataFixer, i, compoundTag, dynamic.get("WasModded").asBoolean(false), dynamic.get("SpawnX").asInt(0), dynamic.get("SpawnY").asInt(0), dynamic.get("SpawnZ").asInt(0), dynamic.get("SpawnAngle").asFloat(0.0F), l, dynamic.get("DayTime").asLong(l), levelVersion.levelDataVersion(), dynamic.get("clearWeatherTime").asInt(0), dynamic.get("rainTime").asInt(0), dynamic.get("raining").asBoolean(false), dynamic.get("thunderTime").asInt(0), dynamic.get("thundering").asBoolean(false), dynamic.get("initialized").asBoolean(true), dynamic.get("DifficultyLocked").asBoolean(false), WorldBorder.Settings.read(dynamic, WorldBorder.DEFAULT_SETTINGS), dynamic.get("WanderingTraderSpawnDelay").asInt(0), dynamic.get("WanderingTraderSpawnChance").asInt(0), (UUID)dynamic.get("WanderingTraderId").read(UUIDUtil.CODEC).result().orElse((Object)null), (Set)dynamic.get("ServerBrands").asStream().flatMap((dynamicx) -> {
+        boolean var10005 = dynamic.get("WasModded").asBoolean(false);
+        int var10006 = dynamic.get("SpawnX").asInt(0);
+        int var10007 = dynamic.get("SpawnY").asInt(0);
+        int var10008 = dynamic.get("SpawnZ").asInt(0);
+        float var10009 = dynamic.get("SpawnAngle").asFloat(0.0F);
+        long var10011 = dynamic.get("DayTime").asLong(l);
+        int var10012 = levelVersion.levelDataVersion();
+        int var10013 = dynamic.get("clearWeatherTime").asInt(0);
+        int var10014 = dynamic.get("rainTime").asInt(0);
+        boolean var10015 = dynamic.get("raining").asBoolean(false);
+        int var10016 = dynamic.get("thunderTime").asInt(0);
+        boolean var10017 = dynamic.get("thundering").asBoolean(false);
+        boolean var10018 = dynamic.get("initialized").asBoolean(true);
+        boolean var10019 = dynamic.get("DifficultyLocked").asBoolean(false);
+        WorldBorder.Settings var10020 = WorldBorder.Settings.read(dynamic, WorldBorder.DEFAULT_SETTINGS);
+        int var10021 = dynamic.get("WanderingTraderSpawnDelay").asInt(0);
+        int var10022 = dynamic.get("WanderingTraderSpawnChance").asInt(0);
+        UUID var10023 = (UUID)dynamic.get("WanderingTraderId").read(UUIDUtil.CODEC).result().orElse((Object)null);
+        Set var10024 = (Set)dynamic.get("ServerBrands").asStream().flatMap((dynamicx) -> {
             return dynamicx.asString().result().stream();
-        }).collect(Collectors.toCollection(Sets::newLinkedHashSet)), (Set)dynamic.get("removed_features").asStream().flatMap((dynamicx) -> {
+        }).collect(Collectors.toCollection(Sets::newLinkedHashSet));
+        Set var10025 = (Set)dynamic.get("removed_features").asStream().flatMap((dynamicx) -> {
             return dynamicx.asString().result().stream();
-        }).collect(Collectors.toSet()), new TimerQueue(TimerCallbacks.SERVER_CALLBACKS, dynamic.get("ScheduledEvents").asStream()), (CompoundTag)dynamic.get("CustomBossEvents").orElseEmptyMap().getValue(), compoundTag2, levelSettings, worldOptions, specialWorldProperty, lifecycle);
+        }).collect(Collectors.toSet());
+        TimerQueue var10026 = new TimerQueue(TimerCallbacks.SERVER_CALLBACKS, dynamic.get("ScheduledEvents").asStream());
+        CompoundTag var10027 = (CompoundTag)dynamic.get("CustomBossEvents").orElseEmptyMap().getValue();
+        DataResult var10028 = dynamic.get("DragonFight").read(EndDragonFight.Data.CODEC);
+        Logger var10029 = LOGGER;
+        Objects.requireNonNull(var10029);
+        return new PrimaryLevelData(dataFixer, i, compoundTag, var10005, var10006, var10007, var10008, var10009, l, var10011, var10012, var10013, var10014, var10015, var10016, var10017, var10018, var10019, var10020, var10021, var10022, var10023, var10024, var10025, var10026, var10027, (EndDragonFight.Data)var10028.resultOrPartial(var10029::error).orElse(EndDragonFight.Data.DEFAULT), levelSettings, worldOptions, specialWorldProperty, lifecycle);
     }
 
     public CompoundTag createTag(RegistryAccess registryAccess, @Nullable CompoundTag compoundTag) {
@@ -190,7 +213,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         compoundTag.putByte("Difficulty", (byte)this.settings.difficulty().getId());
         compoundTag.putBoolean("DifficultyLocked", this.difficultyLocked);
         compoundTag.put("GameRules", this.settings.gameRules().createTag());
-        compoundTag.put("DragonFight", this.endDragonFightData);
+        compoundTag.put("DragonFight", (Tag)Util.getOrThrow(EndDragonFight.Data.CODEC.encodeStart(NbtOps.INSTANCE, this.endDragonFightData), IllegalStateException::new));
         if (compoundTag2 != null) {
             compoundTag.put("Player", compoundTag2);
         }
@@ -421,12 +444,12 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         return this.worldGenSettingsLifecycle;
     }
 
-    public CompoundTag endDragonFightData() {
+    public EndDragonFight.Data endDragonFightData() {
         return this.endDragonFightData;
     }
 
-    public void setEndDragonFightData(CompoundTag compoundTag) {
-        this.endDragonFightData = compoundTag;
+    public void setEndDragonFightData(EndDragonFight.Data data) {
+        this.endDragonFightData = data;
     }
 
     public WorldDataConfiguration getDataConfiguration() {

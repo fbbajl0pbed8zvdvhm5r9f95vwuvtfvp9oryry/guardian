@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -35,16 +36,16 @@ import org.slf4j.Logger;
 
 public class LootTable {
     static final Logger LOGGER = LogUtils.getLogger();
-    public static final ResourceLocation DEFAULT_RANDOM_SEQUENCE = new ResourceLocation("default");
     public static final LootTable EMPTY;
     public static final LootContextParamSet DEFAULT_PARAM_SET;
     final LootContextParamSet paramSet;
+    @Nullable
     final ResourceLocation randomSequence;
     final LootPool[] pools;
     final LootItemFunction[] functions;
     private final BiFunction<ItemStack, LootContext, ItemStack> compositeFunction;
 
-    LootTable(LootContextParamSet lootContextParamSet, ResourceLocation resourceLocation, LootPool[] lootPools, LootItemFunction[] lootItemFunctions) {
+    LootTable(LootContextParamSet lootContextParamSet, @Nullable ResourceLocation resourceLocation, LootPool[] lootPools, LootItemFunction[] lootItemFunctions) {
         this.paramSet = lootContextParamSet;
         this.randomSequence = resourceLocation;
         this.pools = lootPools;
@@ -214,7 +215,7 @@ public class LootTable {
     }
 
     static {
-        EMPTY = new LootTable(LootContextParamSets.EMPTY, DEFAULT_RANDOM_SEQUENCE, new LootPool[0], new LootItemFunction[0]);
+        EMPTY = new LootTable(LootContextParamSets.EMPTY, (ResourceLocation)null, new LootPool[0], new LootItemFunction[0]);
         DEFAULT_PARAM_SET = LootContextParamSets.ALL_PARAMS;
     }
 
@@ -222,11 +223,12 @@ public class LootTable {
         private final List<LootPool> pools = Lists.newArrayList();
         private final List<LootItemFunction> functions = Lists.newArrayList();
         private LootContextParamSet paramSet;
+        @Nullable
         private ResourceLocation randomSequence;
 
         public Builder() {
             this.paramSet = LootTable.DEFAULT_PARAM_SET;
-            this.randomSequence = LootTable.DEFAULT_RANDOM_SEQUENCE;
+            this.randomSequence = null;
         }
 
         public Builder withPool(LootPool.Builder builder) {
@@ -273,7 +275,7 @@ public class LootTable {
                 String string2 = GsonHelper.getAsString(jsonObject, "random_sequence");
                 resourceLocation2 = new ResourceLocation(string2);
             } else {
-                resourceLocation2 = LootTable.DEFAULT_RANDOM_SEQUENCE;
+                resourceLocation2 = null;
             }
 
             LootItemFunction[] lootItemFunctions = (LootItemFunction[])GsonHelper.getAsObject(jsonObject, "functions", new LootItemFunction[0], jsonDeserializationContext, LootItemFunction[].class);
@@ -291,7 +293,10 @@ public class LootTable {
                 }
             }
 
-            jsonObject.addProperty("random_sequence", lootTable.randomSequence.toString());
+            if (lootTable.randomSequence != null) {
+                jsonObject.addProperty("random_sequence", lootTable.randomSequence.toString());
+            }
+
             if (lootTable.pools.length > 0) {
                 jsonObject.add("pools", jsonSerializationContext.serialize(lootTable.pools));
             }

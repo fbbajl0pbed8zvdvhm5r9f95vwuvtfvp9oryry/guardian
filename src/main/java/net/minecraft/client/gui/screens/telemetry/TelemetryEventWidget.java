@@ -83,10 +83,6 @@ public class TelemetryEventWidget extends AbstractScrollWidget {
         return this.content.container().getHeight();
     }
 
-    protected boolean scrollbarVisible() {
-        return this.getInnerHeight() > this.height;
-    }
-
     protected double scrollRate() {
         Objects.requireNonNull(this.font);
         return 9.0;

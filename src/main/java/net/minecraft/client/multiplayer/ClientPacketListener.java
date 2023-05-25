@@ -1078,37 +1078,43 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
             localPlayer.closeContainer();
         }
 
-        LocalPlayer localPlayer2 = this.minecraft.gameMode.createPlayer(this.level, localPlayer.getStats(), localPlayer.getRecipeBook(), localPlayer.isShiftKeyDown(), localPlayer.isSprinting());
-        localPlayer2.setId(i);
-        this.minecraft.player = localPlayer2;
+        LocalPlayer localPlayer3;
+        if (clientboundRespawnPacket.shouldKeep((byte)2)) {
+            localPlayer3 = this.minecraft.gameMode.createPlayer(this.level, localPlayer.getStats(), localPlayer.getRecipeBook(), localPlayer.isShiftKeyDown(), localPlayer.isSprinting());
+        } else {
+            localPlayer3 = this.minecraft.gameMode.createPlayer(this.level, localPlayer.getStats(), localPlayer.getRecipeBook());
+        }
+
+        localPlayer3.setId(i);
+        this.minecraft.player = localPlayer3;
         if (resourceKey != localPlayer.level().dimension()) {
             this.minecraft.getMusicManager().stopPlaying();
         }
 
-        this.minecraft.cameraEntity = localPlayer2;
+        this.minecraft.cameraEntity = localPlayer3;
         if (clientboundRespawnPacket.shouldKeep((byte)2)) {
             List<SynchedEntityData.DataValue<?>> list = localPlayer.getEntityData().getNonDefaultValues();
             if (list != null) {
-                localPlayer2.getEntityData().assignValues(list);
+                localPlayer3.getEntityData().assignValues(list);
             }
         }
 
         if (clientboundRespawnPacket.shouldKeep((byte)1)) {
-            localPlayer2.getAttributes().assignValues(localPlayer.getAttributes());
+            localPlayer3.getAttributes().assignValues(localPlayer.getAttributes());
         }
 
-        localPlayer2.resetPos();
-        localPlayer2.setServerBrand(string);
-        this.level.addPlayer(i, localPlayer2);
-        localPlayer2.setYRot(-180.0F);
-        localPlayer2.input = new KeyboardInput(this.minecraft.options);
-        this.minecraft.gameMode.adjustPlayer(localPlayer2);
-        localPlayer2.setReducedDebugInfo(localPlayer.isReducedDebugInfo());
-        localPlayer2.setShowDeathScreen(localPlayer.shouldShowDeathScreen());
-        localPlayer2.setLastDeathLocation(clientboundRespawnPacket.getLastDeathLocation());
-        localPlayer2.setPortalCooldown(clientboundRespawnPacket.getPortalCooldown());
-        localPlayer2.spinningEffectIntensity = localPlayer.spinningEffectIntensity;
-        localPlayer2.oSpinningEffectIntensity = localPlayer.oSpinningEffectIntensity;
+        localPlayer3.resetPos();
+        localPlayer3.setServerBrand(string);
+        this.level.addPlayer(i, localPlayer3);
+        localPlayer3.setYRot(-180.0F);
+        localPlayer3.input = new KeyboardInput(this.minecraft.options);
+        this.minecraft.gameMode.adjustPlayer(localPlayer3);
+        localPlayer3.setReducedDebugInfo(localPlayer.isReducedDebugInfo());
+        localPlayer3.setShowDeathScreen(localPlayer.shouldShowDeathScreen());
+        localPlayer3.setLastDeathLocation(clientboundRespawnPacket.getLastDeathLocation());
+        localPlayer3.setPortalCooldown(clientboundRespawnPacket.getPortalCooldown());
+        localPlayer3.spinningEffectIntensity = localPlayer.spinningEffectIntensity;
+        localPlayer3.oSpinningEffectIntensity = localPlayer.oSpinningEffectIntensity;
         if (this.minecraft.screen instanceof DeathScreen || this.minecraft.screen instanceof DeathScreen.TitleConfirmScreen) {
             this.minecraft.setScreen((Screen)null);
         }

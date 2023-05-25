@@ -130,6 +130,7 @@ import net.minecraft.util.datafix.fixes.ItemWrittenBookPagesStrictJsonFix;
 import net.minecraft.util.datafix.fixes.JigsawPropertiesFix;
 import net.minecraft.util.datafix.fixes.JigsawRotationFix;
 import net.minecraft.util.datafix.fixes.LeavesFix;
+import net.minecraft.util.datafix.fixes.LegacyDragonFightFix;
 import net.minecraft.util.datafix.fixes.LevelDataGeneratorOptionsFix;
 import net.minecraft.util.datafix.fixes.LevelFlatGeneratorInfoFix;
 import net.minecraft.util.datafix.fixes.LevelUUIDFix;
@@ -742,9 +743,9 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new CriteriaRenameFix(schema166, "Migrate cat variant advancement for british shorthair", "minecraft:husbandry/complete_catalogue", (string) -> {
             return (String)map.getOrDefault(string, string);
         }));
-        Set var194 = Set.of("minecraft:unemployed", "minecraft:nitwit");
-        Objects.requireNonNull(var194);
-        dataFixerBuilder.addFixer(new PoiTypeRemoveFix(schema166, "Remove unpopulated villager PoI types", var194::contains));
+        Set var195 = Set.of("minecraft:unemployed", "minecraft:nitwit");
+        Objects.requireNonNull(var195);
+        dataFixerBuilder.addFixer(new PoiTypeRemoveFix(schema166, "Remove unpopulated villager PoI types", var195::contains));
         Schema schema167 = dataFixerBuilder.addSchema(3108, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new BlendingDataRemoveFromNetherEndFix(schema167));
         Schema schema168 = dataFixerBuilder.addSchema(3201, SAME_NAMESPACED);
@@ -794,6 +795,8 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new RemapChunkStatusFix(schema186, "Remove liquid_carvers and heightmap chunk statuses", createRenamer(Map.of("minecraft:liquid_carvers", "minecraft:carvers", "minecraft:heightmaps", "minecraft:spawn"))));
         Schema schema187 = dataFixerBuilder.addSchema(3451, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new ChunkDeleteLightFix(schema187));
+        Schema schema188 = dataFixerBuilder.addSchema(3459, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new LegacyDragonFightFix(schema188));
     }
 
     private static UnaryOperator<String> createRenamer(Map<String, String> map) {
