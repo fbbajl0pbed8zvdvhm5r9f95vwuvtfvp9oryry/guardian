@@ -27,6 +27,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.world.level.validation.ContentValidationException;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream;
@@ -327,12 +328,14 @@ public class FileDownload {
                 file.delete();
             }
 
-            try (LevelStorageSource.LevelStorageAccess levelStorageAccess3 = levelStorageSource.createAccess(string4)) {
+            try (LevelStorageSource.LevelStorageAccess levelStorageAccess3 = levelStorageSource.validateAndCreateAccess(string4)) {
                 levelStorageAccess3.renameLevel(string4.trim());
                 Path path3 = levelStorageAccess3.getLevelPath(LevelResource.LEVEL_DATA_FILE);
                 deletePlayerTag(path3.toFile());
             } catch (IOException iOException3) {
                 LOGGER.error("Failed to rename unpacked realms level {}", string4, iOException3);
+            } catch (ContentValidationException contentValidationException3) {
+                LOGGER.warn("{}", contentValidationException3.getMessage());
             }
 
             this.resourcePackPath = new File(file2, string4 + File.separator + "resources.zip");

@@ -10,6 +10,7 @@ import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
 import java.io.BufferedOutputStream;
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -34,6 +35,7 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import javax.annotation.Nullable;
@@ -64,6 +66,10 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.validation.ContentValidationException;
+import net.minecraft.world.level.validation.DirectoryValidator;
+import net.minecraft.world.level.validation.ForbiddenSymlinkInfo;
+import net.minecraft.world.level.validation.PathAllowList;
 import org.slf4j.Logger;
 
 public class LevelStorageSource {
@@ -85,25 +91,47 @@ public class LevelStorageSource {
         "RandomSeed", "generatorName", "generatorOptions", "generatorVersion", "legacy_custom_options", "MapFeatures", "BonusChest"
     );
     private static final String TAG_DATA = "Data";
-    final Path baseDir;
+    private static final PathAllowList NO_SYMLINKS_ALLOWED = new PathAllowList(List.of());
+    public static final String ALLOWED_SYMLINKS_CONFIG_NAME = "allowed_symlinks.txt";
+    private final Path baseDir;
     private final Path backupDir;
     final DataFixer fixerUpper;
+    private final DirectoryValidator worldDirValidator;
 
-    public LevelStorageSource(Path path, Path path2, DataFixer dataFixer) {
+    public LevelStorageSource(Path path, Path path2, DirectoryValidator directoryValidator, DataFixer dataFixer) {
         this.fixerUpper = dataFixer;
 
         try {
             FileUtil.createDirectoriesSafe(path);
         } catch (IOException iOException) {
-            throw new RuntimeException(iOException);
+            throw new UncheckedIOException(iOException);
         }
 
         this.baseDir = path;
         this.backupDir = path2;
+        this.worldDirValidator = directoryValidator;
+    }
+
+    public static DirectoryValidator parseValidator(Path path) {
+        if (Files.exists(path)) {
+            try {
+                DirectoryValidator var2;
+                try (BufferedReader bufferedReader = Files.newBufferedReader(path)) {
+                    var2 = new DirectoryValidator(PathAllowList.readPlain(bufferedReader));
+                }
+
+                return var2;
+            } catch (Exception exception) {
+                LOGGER.error("Failed to parse {}, disallowing all symbolic links", "allowed_symlinks.txt", exception);
+            }
+        }
+
+        return new DirectoryValidator(NO_SYMLINKS_ALLOWED);
     }
 
     public static LevelStorageSource createDefault(Path path) {
-        return new LevelStorageSource(path, path.resolve("../backups"), DataFixers.getDataFixer());
+        DirectoryValidator directoryValidator = parseValidator(path.resolve("allowed_symlinks.txt"));
+        return new LevelStorageSource(path, path.resolve("../backups"), directoryValidator, DataFixers.getDataFixer());
     }
 
     private static <T> DataResult<WorldGenSettings> readWorldGenSettings(Dynamic<T> dynamic, DataFixer dataFixer, int i) {
@@ -133,9 +161,8 @@ public class LevelStorageSource {
             throw new LevelStorageException(Component.translatable("selectWorld.load_folder_access"));
         }
 
-        try {
-            List<LevelStorageSource.LevelDirectory> list = Files.list(this.baseDir)
-                .filter(path -> Files.isDirectory(path))
+        try (Stream<Path> stream = Files.list(this.baseDir)) {
+            List<LevelStorageSource.LevelDirectory> list = stream.filter(path -> Files.isDirectory(path))
                 .map(LevelStorageSource.LevelDirectory::new)
                 .filter(levelDirectory -> Files.isRegularFile(levelDirectory.dataFile()) || Files.isRegularFile(levelDirectory.oldDataFile()))
                 .toList();
@@ -257,6 +284,15 @@ public class LevelStorageSource {
     BiFunction<Path, DataFixer, LevelSummary> levelSummaryReader(LevelStorageSource.LevelDirectory levelDirectory, boolean bl) {
         return (path, dataFixer) -> {
             try {
+                if (Files.isSymbolicLink(path)) {
+                    List<ForbiddenSymlinkInfo> list = new ArrayList<>();
+                    this.worldDirValidator.validateSymlink(path, list);
+                    if (!list.isEmpty()) {
+                        LOGGER.warn(ContentValidationException.getMessage(path, list));
+                        return new LevelSummary.SymlinkLevelSummary(levelDirectory.directoryName(), levelDirectory.iconFile());
+                    }
+                }
+
                 if (readLightweightData(path) instanceof CompoundTag compoundTag) {
                     CompoundTag compoundTag2 = compoundTag.getCompound("Data");
                     int i = NbtUtils.getDataVersion(compoundTag2, -1);
@@ -303,7 +339,7 @@ public class LevelStorageSource {
 
     public boolean isNewLevelIdAcceptable(String string) {
         try {
-            Path path = this.baseDir.resolve(string);
+            Path path = this.getLevelPath(string);
             Files.createDirectory(path);
             Files.deleteIfExists(path);
             return true;
@@ -313,7 +349,11 @@ public class LevelStorageSource {
     }
 
     public boolean levelExists(String string) {
-        return Files.isDirectory(this.baseDir.resolve(string));
+        return Files.isDirectory(this.getLevelPath(string));
+    }
+
+    private Path getLevelPath(String string) {
+        return this.baseDir.resolve(string);
     }
 
     public Path getBaseDir() {
@@ -324,8 +364,23 @@ public class LevelStorageSource {
         return this.backupDir;
     }
 
+    public LevelStorageSource.LevelStorageAccess validateAndCreateAccess(String string) throws IOException, ContentValidationException {
+        Path path = this.getLevelPath(string);
+        List<ForbiddenSymlinkInfo> list = this.worldDirValidator.validateSave(path, true);
+        if (!list.isEmpty()) {
+            throw new ContentValidationException(path, list);
+        } else {
+            return new LevelStorageSource.LevelStorageAccess(string, path);
+        }
+    }
+
     public LevelStorageSource.LevelStorageAccess createAccess(String string) throws IOException {
-        return new LevelStorageSource.LevelStorageAccess(string);
+        Path path = this.getLevelPath(string);
+        return new LevelStorageSource.LevelStorageAccess(string, path);
+    }
+
+    public DirectoryValidator getWorldDirValidator() {
+        return this.worldDirValidator;
     }
 
     public record LevelCandidates(List<LevelStorageSource.LevelDirectory> levels) implements Iterable<LevelStorageSource.LevelDirectory> {
@@ -375,10 +430,10 @@ public class LevelStorageSource {
         private final String levelId;
         private final Map<LevelResource, Path> resources = Maps.newHashMap();
 
-        public LevelStorageAccess(String string) throws IOException {
+        LevelStorageAccess(String string, Path path) throws IOException {
             this.levelId = string;
-            this.levelDirectory = new LevelStorageSource.LevelDirectory(LevelStorageSource.this.baseDir.resolve(string));
-            this.lock = DirectoryLock.create(this.levelDirectory.path());
+            this.levelDirectory = new LevelStorageSource.LevelDirectory(path);
+            this.lock = DirectoryLock.create(path);
         }
 
         public String getLevelId() {
@@ -470,7 +525,7 @@ public class LevelStorageSource {
                             return FileVisitResult.CONTINUE;
                         }
 
-                        public FileVisitResult postVisitDirectory(Path pathx, IOException iOExceptionx) throws IOException {
+                        public FileVisitResult postVisitDirectory(Path pathx, @Nullable IOException iOExceptionx) throws IOException {
                             if (iOExceptionx != null) {
                                 throw iOExceptionx;
                             }
