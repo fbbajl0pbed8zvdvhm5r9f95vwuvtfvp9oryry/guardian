@@ -24,6 +24,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
+import net.minecraft.world.level.validation.ContentValidationException;
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 
@@ -128,7 +129,7 @@ public class EditWorldScreen extends Screen {
         boolean bl = false;
 
         try {
-            LevelStorageSource.LevelStorageAccess levelStorageAccess = levelStorageSource.createAccess(string);
+            LevelStorageSource.LevelStorageAccess levelStorageAccess = levelStorageSource.validateAndCreateAccess(string);
 
             try {
                 bl = true;
@@ -154,6 +155,9 @@ public class EditWorldScreen extends Screen {
             }
 
             LOGGER.warn((String)"Failed to create backup of level {}", (Object)string, (Object)var8);
+        } catch (ContentValidationException var9) {
+            LOGGER.warn((String)"{}", (Object)var9.getMessage());
+            SystemToast.onWorldAccessFailure(Minecraft.getInstance(), string);
         }
 
     }

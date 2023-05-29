@@ -29,6 +29,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.world.level.validation.ContentValidationException;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream;
@@ -103,8 +104,8 @@ public class FileDownload {
                 FileOutputStream outputStream4;
                 DownloadCountingOutputStream downloadCountingOutputStream4;
                 ResourcePackProgressListener resourcePackProgressListener3;
-                label1405: {
-                    label1406: {
+                label1404: {
+                    label1405: {
                         try {
                             var90 = true;
                             this.tempFile = File.createTempFile("backup", ".tar.gz");
@@ -119,7 +120,7 @@ public class FileDownload {
                                 downloadCountingOutputStream4.setListener(progressListener);
                                 IOUtils.copy((InputStream)httpResponse4.getEntity().getContent(), (OutputStream)downloadCountingOutputStream4);
                                 var90 = false;
-                                break label1405;
+                                break label1404;
                             }
 
                             this.error = true;
@@ -129,7 +130,7 @@ public class FileDownload {
                             LOGGER.error((String)"Caught exception while downloading: {}", (Object)var103.getMessage());
                             this.error = true;
                             var90 = false;
-                            break label1406;
+                            break label1405;
                         } finally {
                             if (var90) {
                                 this.request.releaseConnection();
@@ -390,10 +391,10 @@ public class FileDownload {
         string = findAvailableFolderName(string);
 
         try {
-            Iterator var47 = levelStorageSource.findLevelCandidates().iterator();
+            Iterator var53 = levelStorageSource.findLevelCandidates().iterator();
 
-            while(var47.hasNext()) {
-                LevelStorageSource.LevelDirectory levelDirectory = (LevelStorageSource.LevelDirectory)var47.next();
+            while(var53.hasNext()) {
+                LevelStorageSource.LevelDirectory levelDirectory = (LevelStorageSource.LevelDirectory)var53.next();
                 String string2 = levelDirectory.directoryName();
                 if (string2.toLowerCase(Locale.ROOT).startsWith(string.toLowerCase(Locale.ROOT))) {
                     Matcher matcher = pattern.matcher(string2);
@@ -407,8 +408,8 @@ public class FileDownload {
                     }
                 }
             }
-        } catch (Exception var46) {
-            LOGGER.error((String)"Error getting level list", (Throwable)var46);
+        } catch (Exception var52) {
+            LOGGER.error((String)"Error getting level list", (Throwable)var52);
             this.error = true;
             return;
         }
@@ -433,13 +434,13 @@ public class FileDownload {
 
         TarArchiveInputStream tarArchiveInputStream = null;
         File file2 = new File(Minecraft.getInstance().gameDirectory.getAbsolutePath(), "saves");
-        boolean var32 = false;
+        boolean var35 = false;
 
         LevelStorageSource.LevelStorageAccess levelStorageAccess2;
         Path path2;
-        label454: {
+        label463: {
             try {
-                var32 = true;
+                var35 = true;
                 file2.mkdir();
                 tarArchiveInputStream = new TarArchiveInputStream(new GzipCompressorInputStream(new BufferedInputStream(new FileInputStream(file))));
 
@@ -453,28 +454,28 @@ public class FileDownload {
 
                         try {
                             IOUtils.copy((InputStream)tarArchiveInputStream, (OutputStream)fileOutputStream);
-                        } catch (Throwable var37) {
+                        } catch (Throwable var40) {
                             try {
                                 fileOutputStream.close();
-                            } catch (Throwable var35) {
-                                var37.addSuppressed(var35);
+                            } catch (Throwable var38) {
+                                var40.addSuppressed(var38);
                             }
 
-                            throw var37;
+                            throw var40;
                         }
 
                         fileOutputStream.close();
                     }
                 }
 
-                var32 = false;
-                break label454;
-            } catch (Exception var44) {
-                LOGGER.error((String)"Error extracting world", (Throwable)var44);
+                var35 = false;
+                break label463;
+            } catch (Exception var50) {
+                LOGGER.error((String)"Error extracting world", (Throwable)var50);
                 this.error = true;
-                var32 = false;
+                var35 = false;
             } finally {
-                if (var32) {
+                if (var35) {
                     if (tarArchiveInputStream != null) {
                         tarArchiveInputStream.close();
                     }
@@ -484,29 +485,31 @@ public class FileDownload {
                     }
 
                     try {
-                        LevelStorageSource.LevelStorageAccess levelStorageAccess3 = levelStorageSource.createAccess(string4);
+                        LevelStorageSource.LevelStorageAccess levelStorageAccess3 = levelStorageSource.validateAndCreateAccess(string4);
 
                         try {
                             levelStorageAccess3.renameLevel(string4.trim());
                             Path path3 = levelStorageAccess3.getLevelPath(LevelResource.LEVEL_DATA_FILE);
                             deletePlayerTag(path3.toFile());
-                        } catch (Throwable var38) {
+                        } catch (Throwable var41) {
                             if (levelStorageAccess3 != null) {
                                 try {
                                     levelStorageAccess3.close();
-                                } catch (Throwable var33) {
-                                    var38.addSuppressed(var33);
+                                } catch (Throwable var36) {
+                                    var41.addSuppressed(var36);
                                 }
                             }
 
-                            throw var38;
+                            throw var41;
                         }
 
                         if (levelStorageAccess3 != null) {
                             levelStorageAccess3.close();
                         }
-                    } catch (IOException var39) {
-                        LOGGER.error((String)"Failed to rename unpacked realms level {}", (Object)string4, (Object)var39);
+                    } catch (IOException var42) {
+                        LOGGER.error((String)"Failed to rename unpacked realms level {}", (Object)string4, (Object)var42);
+                    } catch (ContentValidationException var43) {
+                        LOGGER.warn((String)"{}", (Object)var43.getMessage());
                     }
 
                     this.resourcePackPath = new File(file2, string4 + File.separator + "resources.zip");
@@ -522,29 +525,31 @@ public class FileDownload {
             }
 
             try {
-                levelStorageAccess2 = levelStorageSource.createAccess(string4);
+                levelStorageAccess2 = levelStorageSource.validateAndCreateAccess(string4);
 
                 try {
                     levelStorageAccess2.renameLevel(string4.trim());
                     path2 = levelStorageAccess2.getLevelPath(LevelResource.LEVEL_DATA_FILE);
                     deletePlayerTag(path2.toFile());
-                } catch (Throwable var40) {
+                } catch (Throwable var44) {
                     if (levelStorageAccess2 != null) {
                         try {
                             levelStorageAccess2.close();
-                        } catch (Throwable var34) {
-                            var40.addSuppressed(var34);
+                        } catch (Throwable var37) {
+                            var44.addSuppressed(var37);
                         }
                     }
 
-                    throw var40;
+                    throw var44;
                 }
 
                 if (levelStorageAccess2 != null) {
                     levelStorageAccess2.close();
                 }
-            } catch (IOException var41) {
-                LOGGER.error((String)"Failed to rename unpacked realms level {}", (Object)string4, (Object)var41);
+            } catch (IOException var45) {
+                LOGGER.error((String)"Failed to rename unpacked realms level {}", (Object)string4, (Object)var45);
+            } catch (ContentValidationException var46) {
+                LOGGER.warn((String)"{}", (Object)var46.getMessage());
             }
 
             this.resourcePackPath = new File(file2, string4 + File.separator + "resources.zip");
@@ -560,29 +565,31 @@ public class FileDownload {
         }
 
         try {
-            levelStorageAccess2 = levelStorageSource.createAccess(string4);
+            levelStorageAccess2 = levelStorageSource.validateAndCreateAccess(string4);
 
             try {
                 levelStorageAccess2.renameLevel(string4.trim());
                 path2 = levelStorageAccess2.getLevelPath(LevelResource.LEVEL_DATA_FILE);
                 deletePlayerTag(path2.toFile());
-            } catch (Throwable var42) {
+            } catch (Throwable var47) {
                 if (levelStorageAccess2 != null) {
                     try {
                         levelStorageAccess2.close();
-                    } catch (Throwable var36) {
-                        var42.addSuppressed(var36);
+                    } catch (Throwable var39) {
+                        var47.addSuppressed(var39);
                     }
                 }
 
-                throw var42;
+                throw var47;
             }
 
             if (levelStorageAccess2 != null) {
                 levelStorageAccess2.close();
             }
-        } catch (IOException var43) {
-            LOGGER.error((String)"Failed to rename unpacked realms level {}", (Object)string4, (Object)var43);
+        } catch (IOException var48) {
+            LOGGER.error((String)"Failed to rename unpacked realms level {}", (Object)string4, (Object)var48);
+        } catch (ContentValidationException var49) {
+            LOGGER.warn((String)"{}", (Object)var49.getMessage());
         }
 
         this.resourcePackPath = new File(file2, string4 + File.separator + "resources.zip");

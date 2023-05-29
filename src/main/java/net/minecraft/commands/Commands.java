@@ -242,42 +242,37 @@ public class Commands {
             return "/" + string;
         });
 
-        byte var19;
+        byte var18;
         try {
-            byte var18;
-            try {
-                int var4 = this.dispatcher.execute(parseResults);
-                return var4;
-            } catch (CommandRuntimeException var13) {
-                commandSourceStack.sendFailure(var13.getComponent());
-                var18 = 0;
-                return var18;
-            } catch (CommandSyntaxException var14) {
-                commandSourceStack.sendFailure(ComponentUtils.fromMessage(var14.getRawMessage()));
-                if (var14.getInput() != null && var14.getCursor() >= 0) {
-                    int i = Math.min(var14.getInput().length(), var14.getCursor());
-                    MutableComponent mutableComponent = Component.empty().withStyle(ChatFormatting.GRAY).withStyle((style) -> {
-                        return style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/" + string));
-                    });
-                    if (i > 10) {
-                        mutableComponent.append(CommonComponents.ELLIPSIS);
-                    }
-
-                    mutableComponent.append(var14.getInput().substring(Math.max(0, i - 10), i));
-                    if (i < var14.getInput().length()) {
-                        Component component = Component.literal(var14.getInput().substring(i)).withStyle(ChatFormatting.RED, ChatFormatting.UNDERLINE);
-                        mutableComponent.append((Component)component);
-                    }
-
-                    mutableComponent.append((Component)Component.translatable("command.context.here").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));
-                    commandSourceStack.sendFailure(mutableComponent);
+            int var4 = this.dispatcher.execute(parseResults);
+            return var4;
+        } catch (CommandRuntimeException var13) {
+            commandSourceStack.sendFailure(var13.getComponent());
+            var18 = 0;
+            return var18;
+        } catch (CommandSyntaxException var14) {
+            commandSourceStack.sendFailure(ComponentUtils.fromMessage(var14.getRawMessage()));
+            if (var14.getInput() != null && var14.getCursor() >= 0) {
+                int i = Math.min(var14.getInput().length(), var14.getCursor());
+                MutableComponent mutableComponent = Component.empty().withStyle(ChatFormatting.GRAY).withStyle((style) -> {
+                    return style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/" + string));
+                });
+                if (i > 10) {
+                    mutableComponent.append(CommonComponents.ELLIPSIS);
                 }
 
-                var18 = 0;
-                return var18;
-            } catch (Exception var15) {
+                mutableComponent.append(var14.getInput().substring(Math.max(0, i - 10), i));
+                if (i < var14.getInput().length()) {
+                    Component component = Component.literal(var14.getInput().substring(i)).withStyle(ChatFormatting.RED, ChatFormatting.UNDERLINE);
+                    mutableComponent.append((Component)component);
+                }
+
+                mutableComponent.append((Component)Component.translatable("command.context.here").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));
+                commandSourceStack.sendFailure(mutableComponent);
             }
 
+            var18 = 0;
+        } catch (Exception var15) {
             MutableComponent mutableComponent2 = Component.literal(var15.getMessage() == null ? var15.getClass().getName() : var15.getMessage());
             if (LOGGER.isDebugEnabled()) {
                 LOGGER.error((String)"Command exception: /{}", (Object)string, (Object)var15);
@@ -296,12 +291,13 @@ public class Commands {
                 LOGGER.error((String)"'/{}' threw an exception", (Object)string, (Object)var15);
             }
 
-            var19 = 0;
+            byte var19 = 0;
+            return var19;
         } finally {
             commandSourceStack.getServer().getProfiler().pop();
         }
 
-        return var19;
+        return var18;
     }
 
     public void sendCommands(ServerPlayer serverPlayer) {

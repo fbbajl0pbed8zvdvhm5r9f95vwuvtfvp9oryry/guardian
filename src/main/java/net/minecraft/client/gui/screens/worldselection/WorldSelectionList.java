@@ -9,9 +9,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
@@ -44,6 +47,7 @@ import net.minecraft.client.gui.screens.GenericDirtMessageScreen;
 import net.minecraft.client.gui.screens.LoadingDotsText;
 import net.minecraft.client.gui.screens.ProgressScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.SymlinkWarningScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
@@ -58,6 +62,8 @@ import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageException;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
+import net.minecraft.world.level.validation.ContentValidationException;
+import net.minecraft.world.level.validation.ForbiddenSymlinkInfo;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 
@@ -302,15 +308,40 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
             this.summary = levelSummary;
             this.icon = FaviconTexture.forWorld(this.minecraft.getTextureManager(), levelSummary.getLevelId());
             this.iconFile = levelSummary.getIcon();
-            if (!Files.isRegularFile(this.iconFile, new LinkOption[0])) {
-                this.iconFile = null;
-            }
-
+            this.validateIconFile();
             this.loadIcon();
         }
 
+        private void validateIconFile() {
+            if (this.iconFile != null) {
+                try {
+                    BasicFileAttributes basicFileAttributes = Files.readAttributes(this.iconFile, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+                    if (basicFileAttributes.isSymbolicLink()) {
+                        List<ForbiddenSymlinkInfo> list = new ArrayList();
+                        this.minecraft.getLevelSource().getWorldDirValidator().validateSymlink(this.iconFile, list);
+                        if (!list.isEmpty()) {
+                            WorldSelectionList.LOGGER.warn(ContentValidationException.getMessage(this.iconFile, list));
+                            this.iconFile = null;
+                        } else {
+                            basicFileAttributes = Files.readAttributes(this.iconFile, BasicFileAttributes.class);
+                        }
+                    }
+
+                    if (!basicFileAttributes.isRegularFile()) {
+                        this.iconFile = null;
+                    }
+                } catch (NoSuchFileException var3) {
+                    this.iconFile = null;
+                } catch (IOException var4) {
+                    WorldSelectionList.LOGGER.error((String)"could not validate symlink", (Throwable)var4);
+                    this.iconFile = null;
+                }
+
+            }
+        }
+
         public Component getNarration() {
-            Component component = Component.translatable("narrator.select.world", this.summary.getLevelName(), new Date(this.summary.getLastPlayed()), this.summary.isHardcore() ? Component.translatable("gameMode.hardcore") : Component.translatable("gameMode." + this.summary.getGameMode().getName()), this.summary.hasCheats() ? Component.translatable("selectWorld.cheats") : CommonComponents.EMPTY, this.summary.getWorldVersionName());
+            Component component = Component.translatable("narrator.select.world_info", this.summary.getLevelName(), new Date(this.summary.getLastPlayed()), this.summary.getInfo());
             MutableComponent component3;
             if (this.summary.isLocked()) {
                 component3 = CommonComponents.joinForNarration(component, WorldSelectionList.WORLD_LOCKED_TOOLTIP);
@@ -323,10 +354,14 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
 
         public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             String string = this.summary.getLevelName();
-            String var10000 = this.summary.getLevelId();
-            String string2 = var10000 + " (" + WorldSelectionList.DATE_FORMAT.format(new Date(this.summary.getLastPlayed())) + ")";
+            String string2 = this.summary.getLevelId();
+            long p = this.summary.getLastPlayed();
+            if (p != -1L) {
+                string2 = string2 + " (" + WorldSelectionList.DATE_FORMAT.format(new Date(p)) + ")";
+            }
+
             if (StringUtils.isEmpty(string)) {
-                var10000 = I18n.get("selectWorld.world");
+                String var10000 = I18n.get("selectWorld.world");
                 string = var10000 + " " + (i + 1);
             }
 
@@ -347,34 +382,40 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
             RenderSystem.disableBlend();
             if ((Boolean)this.minecraft.options.touchscreen().get() || bl) {
                 guiGraphics.fill(k, j, k + 32, j + 32, -1601138544);
-                int p = n - k;
-                boolean bl2 = p < 32;
-                int q = bl2 ? 32 : 0;
+                int q = n - k;
+                boolean bl2 = q < 32;
+                int r = bl2 ? 32 : 0;
+                if (this.summary instanceof LevelSummary.SymlinkLevelSummary) {
+                    guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 96.0F, (float)r, 32, 32, 256, 256);
+                    guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 32.0F, (float)r, 32, 32, 256, 256);
+                    return;
+                }
+
                 if (this.summary.isLocked()) {
-                    guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 96.0F, (float)q, 32, 32, 256, 256);
+                    guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 96.0F, (float)r, 32, 32, 256, 256);
                     if (bl2) {
                         this.screen.setTooltipForNextRenderPass(this.minecraft.font.split(WorldSelectionList.WORLD_LOCKED_TOOLTIP, 175));
                     }
                 } else if (this.summary.requiresManualConversion()) {
-                    guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 96.0F, (float)q, 32, 32, 256, 256);
+                    guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 96.0F, (float)r, 32, 32, 256, 256);
                     if (bl2) {
                         this.screen.setTooltipForNextRenderPass(this.minecraft.font.split(WorldSelectionList.WORLD_REQUIRES_CONVERSION, 175));
                     }
                 } else if (this.summary.markVersionInList()) {
-                    guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 32.0F, (float)q, 32, 32, 256, 256);
+                    guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 32.0F, (float)r, 32, 32, 256, 256);
                     if (this.summary.askToOpenWorld()) {
-                        guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 96.0F, (float)q, 32, 32, 256, 256);
+                        guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 96.0F, (float)r, 32, 32, 256, 256);
                         if (bl2) {
                             this.screen.setTooltipForNextRenderPass(ImmutableList.of(WorldSelectionList.FROM_NEWER_TOOLTIP_1.getVisualOrderText(), WorldSelectionList.FROM_NEWER_TOOLTIP_2.getVisualOrderText()));
                         }
                     } else if (!SharedConstants.getCurrentVersion().isStable()) {
-                        guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 64.0F, (float)q, 32, 32, 256, 256);
+                        guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 64.0F, (float)r, 32, 32, 256, 256);
                         if (bl2) {
                             this.screen.setTooltipForNextRenderPass(ImmutableList.of(WorldSelectionList.SNAPSHOT_TOOLTIP_1.getVisualOrderText(), WorldSelectionList.SNAPSHOT_TOOLTIP_2.getVisualOrderText()));
                         }
                     }
                 } else {
-                    guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 0.0F, (float)q, 32, 32, 256, 256);
+                    guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 0.0F, (float)r, 32, 32, 256, 256);
                 }
             }
 
@@ -400,68 +441,75 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
 
         public void joinWorld() {
             if (!this.summary.isDisabled()) {
-                LevelSummary.BackupStatus backupStatus = this.summary.backupStatus();
-                if (backupStatus.shouldBackup()) {
-                    String string = "selectWorld.backupQuestion." + backupStatus.getTranslationKey();
-                    String string2 = "selectWorld.backupWarning." + backupStatus.getTranslationKey();
-                    MutableComponent mutableComponent = Component.translatable(string);
-                    if (backupStatus.isSevere()) {
-                        mutableComponent.withStyle(ChatFormatting.BOLD, ChatFormatting.RED);
-                    }
+                if (this.summary instanceof LevelSummary.SymlinkLevelSummary) {
+                    this.minecraft.setScreen(new SymlinkWarningScreen(this.screen));
+                } else {
+                    LevelSummary.BackupStatus backupStatus = this.summary.backupStatus();
+                    if (backupStatus.shouldBackup()) {
+                        String string = "selectWorld.backupQuestion." + backupStatus.getTranslationKey();
+                        String string2 = "selectWorld.backupWarning." + backupStatus.getTranslationKey();
+                        MutableComponent mutableComponent = Component.translatable(string);
+                        if (backupStatus.isSevere()) {
+                            mutableComponent.withStyle(ChatFormatting.BOLD, ChatFormatting.RED);
+                        }
 
-                    Component component = Component.translatable(string2, this.summary.getWorldVersionName(), SharedConstants.getCurrentVersion().getName());
-                    this.minecraft.setScreen(new BackupConfirmScreen(this.screen, (bl, bl2) -> {
-                        if (bl) {
-                            String string = this.summary.getLevelId();
-
-                            try {
-                                LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess(string);
+                        Component component = Component.translatable(string2, this.summary.getWorldVersionName(), SharedConstants.getCurrentVersion().getName());
+                        this.minecraft.setScreen(new BackupConfirmScreen(this.screen, (bl, bl2) -> {
+                            if (bl) {
+                                String string = this.summary.getLevelId();
 
                                 try {
-                                    EditWorldScreen.makeBackupAndShowToast(levelStorageAccess);
-                                } catch (Throwable var8) {
-                                    if (levelStorageAccess != null) {
-                                        try {
-                                            levelStorageAccess.close();
-                                        } catch (Throwable var7) {
-                                            var8.addSuppressed(var7);
+                                    LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().validateAndCreateAccess(string);
+
+                                    try {
+                                        EditWorldScreen.makeBackupAndShowToast(levelStorageAccess);
+                                    } catch (Throwable var8) {
+                                        if (levelStorageAccess != null) {
+                                            try {
+                                                levelStorageAccess.close();
+                                            } catch (Throwable var7) {
+                                                var8.addSuppressed(var7);
+                                            }
                                         }
+
+                                        throw var8;
                                     }
 
-                                    throw var8;
+                                    if (levelStorageAccess != null) {
+                                        levelStorageAccess.close();
+                                    }
+                                } catch (IOException var9) {
+                                    SystemToast.onWorldAccessFailure(this.minecraft, string);
+                                    WorldSelectionList.LOGGER.error((String)"Failed to backup level {}", (Object)string, (Object)var9);
+                                } catch (ContentValidationException var10) {
+                                    WorldSelectionList.LOGGER.warn((String)"{}", (Object)var10.getMessage());
+                                    this.minecraft.setScreen(new SymlinkWarningScreen(this.screen));
                                 }
-
-                                if (levelStorageAccess != null) {
-                                    levelStorageAccess.close();
-                                }
-                            } catch (IOException var9) {
-                                SystemToast.onWorldAccessFailure(this.minecraft, string);
-                                WorldSelectionList.LOGGER.error((String)"Failed to backup level {}", (Object)string, (Object)var9);
                             }
-                        }
 
+                            this.loadWorld();
+                        }, mutableComponent, component, false));
+                    } else if (this.summary.askToOpenWorld()) {
+                        this.minecraft.setScreen(new ConfirmScreen((bl) -> {
+                            if (bl) {
+                                try {
+                                    this.loadWorld();
+                                } catch (Exception var3) {
+                                    WorldSelectionList.LOGGER.error((String)"Failure to open 'future world'", (Throwable)var3);
+                                    this.minecraft.setScreen(new AlertScreen(() -> {
+                                        this.minecraft.setScreen(this.screen);
+                                    }, Component.translatable("selectWorld.futureworld.error.title"), Component.translatable("selectWorld.futureworld.error.text")));
+                                }
+                            } else {
+                                this.minecraft.setScreen(this.screen);
+                            }
+
+                        }, Component.translatable("selectWorld.versionQuestion"), Component.translatable("selectWorld.versionWarning", this.summary.getWorldVersionName()), Component.translatable("selectWorld.versionJoinButton"), CommonComponents.GUI_CANCEL));
+                    } else {
                         this.loadWorld();
-                    }, mutableComponent, component, false));
-                } else if (this.summary.askToOpenWorld()) {
-                    this.minecraft.setScreen(new ConfirmScreen((bl) -> {
-                        if (bl) {
-                            try {
-                                this.loadWorld();
-                            } catch (Exception var3) {
-                                WorldSelectionList.LOGGER.error((String)"Failure to open 'future world'", (Throwable)var3);
-                                this.minecraft.setScreen(new AlertScreen(() -> {
-                                    this.minecraft.setScreen(this.screen);
-                                }, Component.translatable("selectWorld.futureworld.error.title"), Component.translatable("selectWorld.futureworld.error.text")));
-                            }
-                        } else {
-                            this.minecraft.setScreen(this.screen);
-                        }
+                    }
 
-                    }, Component.translatable("selectWorld.versionQuestion"), Component.translatable("selectWorld.versionWarning", this.summary.getWorldVersionName()), Component.translatable("selectWorld.versionJoinButton"), CommonComponents.GUI_CANCEL));
-                } else {
-                    this.loadWorld();
                 }
-
             }
         }
 
@@ -509,72 +557,86 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
         }
 
         public void editWorld() {
-            this.queueLoadScreen();
-            String string = this.summary.getLevelId();
+            if (this.summary instanceof LevelSummary.SymlinkLevelSummary) {
+                this.minecraft.setScreen(new SymlinkWarningScreen(this.screen));
+            } else {
+                this.queueLoadScreen();
+                String string = this.summary.getLevelId();
 
-            try {
-                LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess(string);
-                this.minecraft.setScreen(new EditWorldScreen((bl) -> {
-                    try {
-                        levelStorageAccess.close();
-                    } catch (IOException var5) {
-                        WorldSelectionList.LOGGER.error((String)"Failed to unlock level {}", (Object)string, (Object)var5);
-                    }
+                try {
+                    LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().validateAndCreateAccess(string);
+                    this.minecraft.setScreen(new EditWorldScreen((bl) -> {
+                        try {
+                            levelStorageAccess.close();
+                        } catch (IOException var5) {
+                            WorldSelectionList.LOGGER.error((String)"Failed to unlock level {}", (Object)string, (Object)var5);
+                        }
 
-                    if (bl) {
-                        WorldSelectionList.this.reloadWorldList();
-                    }
+                        if (bl) {
+                            WorldSelectionList.this.reloadWorldList();
+                        }
 
-                    this.minecraft.setScreen(this.screen);
-                }, levelStorageAccess));
-            } catch (IOException var3) {
-                SystemToast.onWorldAccessFailure(this.minecraft, string);
-                WorldSelectionList.LOGGER.error((String)"Failed to access level {}", (Object)string, (Object)var3);
-                WorldSelectionList.this.reloadWorldList();
+                        this.minecraft.setScreen(this.screen);
+                    }, levelStorageAccess));
+                } catch (IOException var3) {
+                    SystemToast.onWorldAccessFailure(this.minecraft, string);
+                    WorldSelectionList.LOGGER.error((String)"Failed to access level {}", (Object)string, (Object)var3);
+                    WorldSelectionList.this.reloadWorldList();
+                } catch (ContentValidationException var4) {
+                    WorldSelectionList.LOGGER.warn((String)"{}", (Object)var4.getMessage());
+                    this.minecraft.setScreen(new SymlinkWarningScreen(this.screen));
+                }
+
             }
-
         }
 
         public void recreateWorld() {
-            this.queueLoadScreen();
-
-            try {
-                LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess(this.summary.getLevelId());
+            if (this.summary instanceof LevelSummary.SymlinkLevelSummary) {
+                this.minecraft.setScreen(new SymlinkWarningScreen(this.screen));
+            } else {
+                this.queueLoadScreen();
 
                 try {
-                    Pair<LevelSettings, WorldCreationContext> pair = this.minecraft.createWorldOpenFlows().recreateWorldData(levelStorageAccess);
-                    LevelSettings levelSettings = (LevelSettings)pair.getFirst();
-                    WorldCreationContext worldCreationContext = (WorldCreationContext)pair.getSecond();
-                    Path path = CreateWorldScreen.createTempDataPackDirFromExistingWorld(levelStorageAccess.getLevelPath(LevelResource.DATAPACK_DIR), this.minecraft);
-                    if (worldCreationContext.options().isOldCustomizedWorld()) {
-                        this.minecraft.setScreen(new ConfirmScreen((bl) -> {
-                            this.minecraft.setScreen((Screen)(bl ? CreateWorldScreen.createFromExisting(this.minecraft, this.screen, levelSettings, worldCreationContext, path) : this.screen));
-                        }, Component.translatable("selectWorld.recreate.customized.title"), Component.translatable("selectWorld.recreate.customized.text"), CommonComponents.GUI_PROCEED, CommonComponents.GUI_CANCEL));
-                    } else {
-                        this.minecraft.setScreen(CreateWorldScreen.createFromExisting(this.minecraft, this.screen, levelSettings, worldCreationContext, path));
-                    }
-                } catch (Throwable var7) {
-                    if (levelStorageAccess != null) {
-                        try {
-                            levelStorageAccess.close();
-                        } catch (Throwable var6) {
-                            var7.addSuppressed(var6);
+                    LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().validateAndCreateAccess(this.summary.getLevelId());
+
+                    try {
+                        Pair<LevelSettings, WorldCreationContext> pair = this.minecraft.createWorldOpenFlows().recreateWorldData(levelStorageAccess);
+                        LevelSettings levelSettings = (LevelSettings)pair.getFirst();
+                        WorldCreationContext worldCreationContext = (WorldCreationContext)pair.getSecond();
+                        Path path = CreateWorldScreen.createTempDataPackDirFromExistingWorld(levelStorageAccess.getLevelPath(LevelResource.DATAPACK_DIR), this.minecraft);
+                        if (worldCreationContext.options().isOldCustomizedWorld()) {
+                            this.minecraft.setScreen(new ConfirmScreen((bl) -> {
+                                this.minecraft.setScreen((Screen)(bl ? CreateWorldScreen.createFromExisting(this.minecraft, this.screen, levelSettings, worldCreationContext, path) : this.screen));
+                            }, Component.translatable("selectWorld.recreate.customized.title"), Component.translatable("selectWorld.recreate.customized.text"), CommonComponents.GUI_PROCEED, CommonComponents.GUI_CANCEL));
+                        } else {
+                            this.minecraft.setScreen(CreateWorldScreen.createFromExisting(this.minecraft, this.screen, levelSettings, worldCreationContext, path));
                         }
+                    } catch (Throwable var7) {
+                        if (levelStorageAccess != null) {
+                            try {
+                                levelStorageAccess.close();
+                            } catch (Throwable var6) {
+                                var7.addSuppressed(var6);
+                            }
+                        }
+
+                        throw var7;
                     }
 
-                    throw var7;
+                    if (levelStorageAccess != null) {
+                        levelStorageAccess.close();
+                    }
+                } catch (ContentValidationException var8) {
+                    WorldSelectionList.LOGGER.warn((String)"{}", (Object)var8.getMessage());
+                    this.minecraft.setScreen(new SymlinkWarningScreen(this.screen));
+                } catch (Exception var9) {
+                    WorldSelectionList.LOGGER.error((String)"Unable to recreate world", (Throwable)var9);
+                    this.minecraft.setScreen(new AlertScreen(() -> {
+                        this.minecraft.setScreen(this.screen);
+                    }, Component.translatable("selectWorld.recreate.error.title"), Component.translatable("selectWorld.recreate.error.text")));
                 }
 
-                if (levelStorageAccess != null) {
-                    levelStorageAccess.close();
-                }
-            } catch (Exception var8) {
-                WorldSelectionList.LOGGER.error((String)"Unable to recreate world", (Throwable)var8);
-                this.minecraft.setScreen(new AlertScreen(() -> {
-                    this.minecraft.setScreen(this.screen);
-                }, Component.translatable("selectWorld.recreate.error.title"), Component.translatable("selectWorld.recreate.error.text")));
             }
-
         }
 
         private void loadWorld() {
