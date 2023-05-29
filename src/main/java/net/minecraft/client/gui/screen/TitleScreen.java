@@ -254,7 +254,7 @@ public class TitleScreen extends Screen {
                     button -> {
                         LevelStorage levelStorage = this.client.getLevelStorage();
 
-                        try (LevelStorage.Session session = levelStorage.createSession("Demo_World")) {
+                        try (LevelStorage.Session session = levelStorage.createSessionWithoutSymlinkCheck("Demo_World")) {
                             LevelSummary levelSummary = session.getLevelSummary();
                             if (levelSummary != null) {
                                 this.client
@@ -281,7 +281,7 @@ public class TitleScreen extends Screen {
     }
 
     private boolean canReadDemoWorldData() {
-        try (LevelStorage.Session session = this.client.getLevelStorage().createSession("Demo_World")) {
+        try (LevelStorage.Session session = this.client.getLevelStorage().createSessionWithoutSymlinkCheck("Demo_World")) {
             return session.getLevelSummary() != null;
         } catch (IOException iOException) {
             SystemToast.addWorldAccessFailureToast(this.client, "Demo_World");
@@ -369,7 +369,7 @@ public class TitleScreen extends Screen {
 
     private void onDemoDeletionConfirmed(boolean delete) {
         if (delete) {
-            try (LevelStorage.Session session = this.client.getLevelStorage().createSession("Demo_World")) {
+            try (LevelStorage.Session session = this.client.getLevelStorage().createSessionWithoutSymlinkCheck("Demo_World")) {
                 session.deleteSessionLock();
             } catch (IOException iOException) {
                 SystemToast.addWorldDeleteFailureToast(this.client, "Demo_World");

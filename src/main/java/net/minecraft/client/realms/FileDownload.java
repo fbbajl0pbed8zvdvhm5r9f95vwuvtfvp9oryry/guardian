@@ -26,6 +26,7 @@ import net.minecraft.client.realms.gui.screen.RealmsDownloadLatestWorldScreen;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.util.WorldSavePath;
+import net.minecraft.util.path.SymlinkValidationException;
 import net.minecraft.world.level.storage.LevelStorage;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
@@ -325,6 +326,8 @@ public class FileDownload {
                 readNbtFile(path3.toFile());
             } catch (IOException iOException3) {
                 LOGGER.error("Failed to rename unpacked realms level {}", string3, iOException3);
+            } catch (SymlinkValidationException symlinkValidationException3) {
+                LOGGER.warn("{}", symlinkValidationException3.getMessage());
             }
 
             this.resourcePackPath = new File(file, string3 + File.separator + "resources.zip");

@@ -336,6 +336,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             .addTag(BlockTags.STONE_PRESSURE_PLATES);
         this.getOrCreateTagBuilder(BlockTags.STAIRS)
             .addTag(BlockTags.WOODEN_STAIRS)
+            .add(Blocks.BAMBOO_MOSAIC_STAIRS)
             .add(
                 Blocks.COBBLESTONE_STAIRS,
                 Blocks.SANDSTONE_STAIRS,
@@ -381,6 +382,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             );
         this.getOrCreateTagBuilder(BlockTags.SLABS)
             .addTag(BlockTags.WOODEN_SLABS)
+            .add(Blocks.BAMBOO_MOSAIC_SLAB)
             .add(
                 Blocks.STONE_SLAB,
                 Blocks.SMOOTH_STONE_SLAB,
