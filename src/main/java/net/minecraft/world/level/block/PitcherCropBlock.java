@@ -66,11 +66,10 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
     }
 
     public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        if (blockState.getValue(HALF) == DoubleBlockHalf.LOWER && (Integer)blockState.getValue(AGE) >= 3) {
-            BlockState blockState2 = levelReader.getBlockState(blockPos.above());
-            return blockState2.is(this) && blockState2.getValue(HALF) == DoubleBlockHalf.UPPER && this.mayPlaceOn(levelReader.getBlockState(blockPos.below()), levelReader, blockPos);
+        if (!isLower(blockState)) {
+            return super.canSurvive(blockState, levelReader, blockPos);
         } else {
-            return (levelReader.getRawBrightness(blockPos, 0) >= 8 || levelReader.canSeeSky(blockPos)) && super.canSurvive(blockState, levelReader, blockPos);
+            return this.mayPlaceOn(levelReader.getBlockState(blockPos.below()), levelReader, blockPos.below()) && sufficientLight(levelReader, blockPos) && ((Integer)blockState.getValue(AGE) < 3 || isUpper(levelReader.getBlockState(blockPos.above())));
         }
     }
 
@@ -113,53 +112,51 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
 
     private void grow(ServerLevel serverLevel, BlockState blockState, BlockPos blockPos, int i) {
         int j = Math.min((Integer)blockState.getValue(AGE) + i, 4);
-        if (j < 3 || canGrowInto(serverLevel, isLower(blockState) ? blockPos.above() : blockPos)) {
+        if (this.canGrow(serverLevel, blockPos, blockState, j)) {
             serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(AGE, j), 2);
             if (j >= 3) {
-                BlockPos blockPos2;
-                if (isLower(blockState)) {
-                    blockPos2 = blockPos.above();
-                    serverLevel.setBlock(blockPos2, copyWaterloggedFrom(serverLevel, blockPos, (BlockState)((BlockState)this.defaultBlockState().setValue(AGE, j)).setValue(HALF, DoubleBlockHalf.UPPER)), 3);
-                } else {
-                    blockPos2 = blockPos.below();
-                    serverLevel.setBlock(blockPos2, copyWaterloggedFrom(serverLevel, blockPos, (BlockState)((BlockState)this.defaultBlockState().setValue(AGE, j)).setValue(HALF, DoubleBlockHalf.LOWER)), 3);
-                }
-
+                BlockPos blockPos2 = blockPos.above();
+                serverLevel.setBlock(blockPos2, copyWaterloggedFrom(serverLevel, blockPos, (BlockState)((BlockState)this.defaultBlockState().setValue(AGE, j)).setValue(HALF, DoubleBlockHalf.UPPER)), 3);
             }
+
         }
     }
 
-    private static boolean canGrowInto(ServerLevel serverLevel, BlockPos blockPos) {
-        BlockState blockState = serverLevel.getBlockState(blockPos);
+    private static boolean canGrowInto(LevelReader levelReader, BlockPos blockPos) {
+        BlockState blockState = levelReader.getBlockState(blockPos);
         return blockState.isAir() || blockState.is(Blocks.PITCHER_CROP);
     }
 
+    private static boolean sufficientLight(LevelReader levelReader, BlockPos blockPos) {
+        return levelReader.getRawBrightness(blockPos, 0) >= 8 || levelReader.canSeeSky(blockPos);
+    }
+
     private static boolean isLower(BlockState blockState) {
-        return blockState.getValue(HALF) == DoubleBlockHalf.LOWER;
+        return blockState.is(Blocks.PITCHER_CROP) && blockState.getValue(HALF) == DoubleBlockHalf.LOWER;
+    }
+
+    private static boolean isUpper(BlockState blockState) {
+        return blockState.is(Blocks.PITCHER_CROP) && blockState.getValue(HALF) == DoubleBlockHalf.UPPER;
+    }
+
+    private boolean canGrow(LevelReader levelReader, BlockPos blockPos, BlockState blockState, int i) {
+        return !this.isMaxAge(blockState) && sufficientLight(levelReader, blockPos) && (i < 3 || canGrowInto(levelReader, blockPos.above()));
+    }
+
+    @Nullable
+    private PosAndState getLowerHalf(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
+        if (isLower(blockState)) {
+            return new PosAndState(blockPos, blockState);
+        } else {
+            BlockPos blockPos2 = blockPos.below();
+            BlockState blockState2 = levelReader.getBlockState(blockPos2);
+            return isLower(blockState2) ? new PosAndState(blockPos2, blockState2) : null;
+        }
     }
 
     public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
-        boolean var10000;
-        label32: {
-            if (!this.isMaxAge(blockState)) {
-                if ((Integer)blockState.getValue(AGE) < 2) {
-                    break label32;
-                }
-
-                if (levelReader instanceof ServerLevel) {
-                    ServerLevel serverLevel = (ServerLevel)levelReader;
-                    if (canGrowInto(serverLevel, isLower(blockState) ? blockPos.above() : blockPos)) {
-                        break label32;
-                    }
-                }
-            }
-
-            var10000 = false;
-            return var10000;
-        }
-
-        var10000 = true;
-        return var10000;
+        PosAndState posAndState = this.getLowerHalf(levelReader, blockPos, blockState);
+        return posAndState == null ? false : this.canGrow(levelReader, posAndState.pos, posAndState.state, (Integer)posAndState.state.getValue(AGE) + 1);
     }
 
     public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
@@ -167,7 +164,10 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
     }
 
     public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        this.grow(serverLevel, blockState, blockPos, 1);
+        PosAndState posAndState = this.getLowerHalf(serverLevel, blockPos, blockState);
+        if (posAndState != null) {
+            this.grow(serverLevel, posAndState.state, posAndState.pos, 1);
+        }
     }
 
     static {
@@ -178,6 +178,21 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
         COLLISION_SHAPE_CROP = Block.box(3.0, -1.0, 3.0, 13.0, 5.0, 13.0);
         UPPER_SHAPE_BY_AGE = new VoxelShape[]{Block.box(3.0, 0.0, 3.0, 13.0, 11.0, 13.0), FULL_UPPER_SHAPE};
         LOWER_SHAPE_BY_AGE = new VoxelShape[]{COLLISION_SHAPE_BULB, Block.box(3.0, -1.0, 3.0, 13.0, 14.0, 13.0), FULL_LOWER_SHAPE, FULL_LOWER_SHAPE, FULL_LOWER_SHAPE};
+    }
+
+    private static record PosAndState(BlockPos pos, BlockState state) {
+        PosAndState(BlockPos blockPos, BlockState blockState) {
+            this.pos = blockPos;
+            this.state = blockState;
+        }
+
+        public BlockPos pos() {
+            return this.pos;
+        }
+
+        public BlockState state() {
+            return this.state;
+        }
     }
 }
 
