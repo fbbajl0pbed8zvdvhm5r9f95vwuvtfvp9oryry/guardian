@@ -84,6 +84,8 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     private float averageSentPackets;
     private int tickCount;
     private boolean handlingFault;
+    @Nullable
+    private volatile Component delayedDisconnect;
 
     public Connection(PacketFlow packetFlow) {
         this.receiving = packetFlow;
@@ -98,6 +100,10 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
             this.setProtocol(ConnectionProtocol.HANDSHAKING);
         } catch (Throwable var3) {
             LOGGER.error(LogUtils.FATAL_MARKER, "Failed to change protocol to handshake", var3);
+        }
+
+        if (this.delayedDisconnect != null) {
+            this.disconnect(this.delayedDisconnect);
         }
 
     }
@@ -279,7 +285,11 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     }
 
     public void disconnect(Component component) {
-        if (this.channel.isOpen()) {
+        if (this.channel == null) {
+            this.delayedDisconnect = component;
+        }
+
+        if (this.isConnected()) {
             this.channel.close().awaitUninterruptibly();
             this.disconnectedReason = component;
         }
@@ -299,7 +309,13 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     }
 
     public static Connection connectToServer(InetSocketAddress inetSocketAddress, boolean bl) {
-        final Connection connection = new Connection(PacketFlow.CLIENTBOUND);
+        Connection connection = new Connection(PacketFlow.CLIENTBOUND);
+        ChannelFuture channelFuture = connect(inetSocketAddress, bl, connection);
+        channelFuture.syncUninterruptibly();
+        return connection;
+    }
+
+    public static ChannelFuture connect(InetSocketAddress inetSocketAddress, boolean bl, final Connection connection) {
         Class class_2;
         LazyLoadedValue lazyLoadedValue2;
         if (Epoll.isAvailable() && bl) {
@@ -310,7 +326,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
             lazyLoadedValue2 = NETWORK_WORKER_GROUP;
         }
 
-        ((Bootstrap)((Bootstrap)((Bootstrap)(new Bootstrap()).group((EventLoopGroup)lazyLoadedValue2.get())).handler(new ChannelInitializer<Channel>() {
+        return ((Bootstrap)((Bootstrap)((Bootstrap)(new Bootstrap()).group((EventLoopGroup)lazyLoadedValue2.get())).handler(new ChannelInitializer<Channel>() {
             protected void initChannel(Channel channel) {
                 try {
                     channel.config().setOption(ChannelOption.TCP_NODELAY, true);
@@ -321,8 +337,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
                 Connection.configureSerialization(channelPipeline, PacketFlow.CLIENTBOUND);
                 channelPipeline.addLast((String)"packet_handler", (ChannelHandler)connection);
             }
-        })).channel(class_2)).connect(inetSocketAddress.getAddress(), inetSocketAddress.getPort()).syncUninterruptibly();
-        return connection;
+        })).channel(class_2)).connect(inetSocketAddress.getAddress(), inetSocketAddress.getPort());
     }
 
     public static void configureSerialization(ChannelPipeline channelPipeline, PacketFlow packetFlow) {

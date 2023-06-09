@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.logging.LogUtils;
+import io.netty.channel.ChannelFuture;
 import java.net.InetSocketAddress;
 import java.time.Duration;
 import java.util.Optional;
@@ -26,6 +27,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 import org.slf4j.Logger;
@@ -35,9 +37,12 @@ public class ConnectScreen extends Screen {
     private static final AtomicInteger UNIQUE_THREAD_ID = new AtomicInteger(0);
     static final Logger LOGGER = LogUtils.getLogger();
     private static final long NARRATION_DELAY_MS = 2000L;
+    static final Component ABORT_CONNECTION = Component.translatable("connect.aborted");
     public static final Component UNKNOWN_HOST_MESSAGE = Component.translatable("disconnect.genericReason", Component.translatable("disconnect.unknownHost"));
     @Nullable
     volatile Connection connection;
+    @Nullable
+    ChannelFuture channelFuture;
     volatile boolean aborted;
     final Screen parent;
     private Component status = Component.translatable("connect.connecting");
@@ -88,30 +93,43 @@ public class ConnectScreen extends Screen {
                     }
 
                     inetSocketAddress = (InetSocketAddress)optional.get();
+                    Connection connection2;
                     synchronized(ConnectScreen.this) {
                         if (ConnectScreen.this.aborted) {
                             return;
                         }
 
-                        ConnectScreen.this.connection = Connection.connectToServer(inetSocketAddress, minecraft.options.useNativeTransport());
-                        ConnectScreen.this.connection.setListener(new ClientHandshakePacketListenerImpl(ConnectScreen.this.connection, minecraft, serverData, ConnectScreen.this.parent, false, (Duration)null, ConnectScreen.this::updateStatus));
-                        ConnectScreen.this.connection.send(new ClientIntentionPacket(inetSocketAddress.getHostName(), inetSocketAddress.getPort(), ConnectionProtocol.LOGIN));
-                        ConnectScreen.this.connection.send(new ServerboundHelloPacket(minecraft.getUser().getName(), Optional.ofNullable(minecraft.getUser().getProfileId())));
+                        connection2 = new Connection(PacketFlow.CLIENTBOUND);
+                        ConnectScreen.this.channelFuture = Connection.connect(inetSocketAddress, minecraft.options.useNativeTransport(), connection2);
                     }
-                } catch (Exception var7) {
+
+                    ConnectScreen.this.channelFuture.syncUninterruptibly();
+                    synchronized(ConnectScreen.this) {
+                        if (ConnectScreen.this.aborted) {
+                            connection2.disconnect(ConnectScreen.ABORT_CONNECTION);
+                            return;
+                        }
+
+                        ConnectScreen.this.connection = connection2;
+                    }
+
+                    ConnectScreen.this.connection.setListener(new ClientHandshakePacketListenerImpl(ConnectScreen.this.connection, minecraft, serverData, ConnectScreen.this.parent, false, (Duration)null, ConnectScreen.this::updateStatus));
+                    ConnectScreen.this.connection.send(new ClientIntentionPacket(inetSocketAddress.getHostName(), inetSocketAddress.getPort(), ConnectionProtocol.LOGIN));
+                    ConnectScreen.this.connection.send(new ServerboundHelloPacket(minecraft.getUser().getName(), Optional.ofNullable(minecraft.getUser().getProfileId())));
+                } catch (Exception var9) {
                     if (ConnectScreen.this.aborted) {
                         return;
                     }
 
-                    Throwable var5 = var7.getCause();
+                    Throwable var5 = var9.getCause();
                     Exception exception4;
                     if (var5 instanceof Exception exception2) {
                         exception4 = exception2;
                     } else {
-                        exception4 = var7;
+                        exception4 = var9;
                     }
 
-                    ConnectScreen.LOGGER.error((String)"Couldn't connect to server", (Throwable)var7);
+                    ConnectScreen.LOGGER.error((String)"Couldn't connect to server", (Throwable)var9);
                     String string = inetSocketAddress == null ? exception4.getMessage() : exception4.getMessage().replaceAll(inetSocketAddress.getHostName() + ":" + inetSocketAddress.getPort(), "").replaceAll(inetSocketAddress.toString(), "");
                     minecraft.execute(() -> {
                         minecraft.setScreen(new DisconnectedScreen(ConnectScreen.this.parent, ConnectScreen.this.connectFailedTitle, Component.translatable("disconnect.genericReason", string)));
@@ -147,8 +165,13 @@ public class ConnectScreen extends Screen {
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, (button) -> {
             synchronized(this) {
                 this.aborted = true;
+                if (this.channelFuture != null) {
+                    this.channelFuture.cancel(true);
+                    this.channelFuture = null;
+                }
+
                 if (this.connection != null) {
-                    this.connection.disconnect(Component.translatable("connect.aborted"));
+                    this.connection.disconnect(ABORT_CONNECTION);
                 }
             }
 

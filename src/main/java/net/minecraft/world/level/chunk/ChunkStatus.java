@@ -136,12 +136,14 @@ public class ChunkStatus {
         ChunkAccess chunkAccess = (ChunkAccess)list.get(list.size() / 2);
         ProfiledDuration profiledDuration = JvmProfiler.INSTANCE.onChunkGenerate(chunkAccess.getPos(), serverLevel.dimension(), this.toString());
         return this.generationTask.doWork(this, executor, serverLevel, chunkGenerator, structureTemplateManager, threadedLevelLightEngine, function, list, chunkAccess).thenApply((either) -> {
-            if (chunkAccess instanceof ProtoChunk protoChunk) {
-                if (!protoChunk.getStatus().isOrAfter(this)) {
-                    protoChunk.setStatus(this);
+            either.ifLeft((chunkAccess) -> {
+                if (chunkAccess instanceof ProtoChunk protoChunk) {
+                    if (!protoChunk.getStatus().isOrAfter(this)) {
+                        protoChunk.setStatus(this);
+                    }
                 }
-            }
 
+            });
             if (profiledDuration != null) {
                 profiledDuration.finish();
             }

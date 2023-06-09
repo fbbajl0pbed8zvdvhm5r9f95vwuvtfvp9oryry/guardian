@@ -121,7 +121,7 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         return Component.translatable("gui.narrate.button", component);
     }
 
-    public abstract void renderWidget(GuiGraphics var1, int var2, int var3, float var4);
+    protected abstract void renderWidget(GuiGraphics var1, int var2, int var3, float var4);
 
     protected static void renderScrollingString(GuiGraphics guiGraphics, Font font, Component component, int i, int j, int k, int l, int m) {
         int n = font.width((FormattedText)component);
