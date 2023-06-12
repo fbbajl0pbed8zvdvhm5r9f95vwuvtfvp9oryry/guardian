@@ -188,7 +188,11 @@ public abstract class FlowingFluid extends Fluid {
             return this.getFlowing(8, true);
         } else {
             int k = i - this.getDropOff(level);
-            return k <= 0 ? Fluids.EMPTY.defaultFluidState() : this.getFlowing(k, false);
+            if (k <= 0) {
+                return Fluids.EMPTY.defaultFluidState();
+            } else {
+                return this.getFlowing(k, false);
+            }
         }
     }
 
