@@ -138,18 +138,18 @@ public class ChunkPalettedStorageFix extends DataFix {
         super(outputSchema, changesType);
     }
 
-    private static void buildSkull(Map<String, Dynamic<?>> out, int i, String mob, String block) {
-        out.put(i + "north", BlockStateFlattening.parseState("{Name:'minecraft:" + mob + "_wall_" + block + "',Properties:{facing:'north'}}"));
-        out.put(i + "east", BlockStateFlattening.parseState("{Name:'minecraft:" + mob + "_wall_" + block + "',Properties:{facing:'east'}}"));
-        out.put(i + "south", BlockStateFlattening.parseState("{Name:'minecraft:" + mob + "_wall_" + block + "',Properties:{facing:'south'}}"));
-        out.put(i + "west", BlockStateFlattening.parseState("{Name:'minecraft:" + mob + "_wall_" + block + "',Properties:{facing:'west'}}"));
+    private static void buildSkull(Map<String, Dynamic<?>> out, int variant, String mob, String block) {
+        out.put(variant + "north", BlockStateFlattening.parseState("{Name:'minecraft:" + mob + "_wall_" + block + "',Properties:{facing:'north'}}"));
+        out.put(variant + "east", BlockStateFlattening.parseState("{Name:'minecraft:" + mob + "_wall_" + block + "',Properties:{facing:'east'}}"));
+        out.put(variant + "south", BlockStateFlattening.parseState("{Name:'minecraft:" + mob + "_wall_" + block + "',Properties:{facing:'south'}}"));
+        out.put(variant + "west", BlockStateFlattening.parseState("{Name:'minecraft:" + mob + "_wall_" + block + "',Properties:{facing:'west'}}"));
 
-        for (int j = 0; j < 16; j++) {
-            out.put("" + i + j, BlockStateFlattening.parseState("{Name:'minecraft:" + mob + "_" + block + "',Properties:{rotation:'" + j + "'}}"));
+        for (int i = 0; i < 16; i++) {
+            out.put("" + variant + i, BlockStateFlattening.parseState("{Name:'minecraft:" + mob + "_" + block + "',Properties:{rotation:'" + i + "'}}"));
         }
     }
 
-    private static void buildDoor(Map<String, Dynamic<?>> out, String name, int i) {
+    private static void buildDoor(Map<String, Dynamic<?>> out, String name, int firstStateId) {
         out.put(
             "minecraft:" + name + "eastlowerleftfalsefalse",
             BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'east',half:'lower',hinge:'left',open:'false',powered:'false'}}")
@@ -166,18 +166,18 @@ public class ChunkPalettedStorageFix extends DataFix {
             "minecraft:" + name + "eastlowerlefttruetrue",
             BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'east',half:'lower',hinge:'left',open:'true',powered:'true'}}")
         );
-        out.put("minecraft:" + name + "eastlowerrightfalsefalse", BlockStateFlattening.lookupState(i));
+        out.put("minecraft:" + name + "eastlowerrightfalsefalse", BlockStateFlattening.lookupState(firstStateId));
         out.put(
             "minecraft:" + name + "eastlowerrightfalsetrue",
             BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'east',half:'lower',hinge:'right',open:'false',powered:'true'}}")
         );
-        out.put("minecraft:" + name + "eastlowerrighttruefalse", BlockStateFlattening.lookupState(i + 4));
+        out.put("minecraft:" + name + "eastlowerrighttruefalse", BlockStateFlattening.lookupState(firstStateId + 4));
         out.put(
             "minecraft:" + name + "eastlowerrighttruetrue",
             BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'east',half:'lower',hinge:'right',open:'true',powered:'true'}}")
         );
-        out.put("minecraft:" + name + "eastupperleftfalsefalse", BlockStateFlattening.lookupState(i + 8));
-        out.put("minecraft:" + name + "eastupperleftfalsetrue", BlockStateFlattening.lookupState(i + 10));
+        out.put("minecraft:" + name + "eastupperleftfalsefalse", BlockStateFlattening.lookupState(firstStateId + 8));
+        out.put("minecraft:" + name + "eastupperleftfalsetrue", BlockStateFlattening.lookupState(firstStateId + 10));
         out.put(
             "minecraft:" + name + "eastupperlefttruefalse",
             BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'east',half:'upper',hinge:'left',open:'true',powered:'false'}}")
@@ -186,8 +186,8 @@ public class ChunkPalettedStorageFix extends DataFix {
             "minecraft:" + name + "eastupperlefttruetrue",
             BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'east',half:'upper',hinge:'left',open:'true',powered:'true'}}")
         );
-        out.put("minecraft:" + name + "eastupperrightfalsefalse", BlockStateFlattening.lookupState(i + 9));
-        out.put("minecraft:" + name + "eastupperrightfalsetrue", BlockStateFlattening.lookupState(i + 11));
+        out.put("minecraft:" + name + "eastupperrightfalsefalse", BlockStateFlattening.lookupState(firstStateId + 9));
+        out.put("minecraft:" + name + "eastupperrightfalsetrue", BlockStateFlattening.lookupState(firstStateId + 11));
         out.put(
             "minecraft:" + name + "eastupperrighttruefalse",
             BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'east',half:'upper',hinge:'right',open:'true',powered:'false'}}")
@@ -214,14 +214,14 @@ public class ChunkPalettedStorageFix extends DataFix {
             "minecraft:" + name + "northlowerlefttruetrue",
             BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'north',half:'lower',hinge:'left',open:'true',powered:'true'}}")
         );
-        out.put("minecraft:" + name + "northlowerrightfalsefalse", BlockStateFlattening.lookupState(i + 3));
+        out.put("minecraft:" + name + "northlowerrightfalsefalse", BlockStateFlattening.lookupState(firstStateId + 3));
         out.put(
             "minecraft:" + name + "northlowerrightfalsetrue",
             BlockStateFlattening.parseState(
                 "{Name:'minecraft:" + name + "',Properties:{facing:'north',half:'lower',hinge:'right',open:'false',powered:'true'}}"
             )
         );
-        out.put("minecraft:" + name + "northlowerrighttruefalse", BlockStateFlattening.lookupState(i + 7));
+        out.put("minecraft:" + name + "northlowerrighttruefalse", BlockStateFlattening.lookupState(firstStateId + 7));
         out.put(
             "minecraft:" + name + "northlowerrighttruetrue",
             BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'north',half:'lower',hinge:'right',open:'true',powered:'true'}}")
@@ -284,14 +284,14 @@ public class ChunkPalettedStorageFix extends DataFix {
             "minecraft:" + name + "southlowerlefttruetrue",
             BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'south',half:'lower',hinge:'left',open:'true',powered:'true'}}")
         );
-        out.put("minecraft:" + name + "southlowerrightfalsefalse", BlockStateFlattening.lookupState(i + 1));
+        out.put("minecraft:" + name + "southlowerrightfalsefalse", BlockStateFlattening.lookupState(firstStateId + 1));
         out.put(
             "minecraft:" + name + "southlowerrightfalsetrue",
             BlockStateFlattening.parseState(
                 "{Name:'minecraft:" + name + "',Properties:{facing:'south',half:'lower',hinge:'right',open:'false',powered:'true'}}"
             )
         );
-        out.put("minecraft:" + name + "southlowerrighttruefalse", BlockStateFlattening.lookupState(i + 5));
+        out.put("minecraft:" + name + "southlowerrighttruefalse", BlockStateFlattening.lookupState(firstStateId + 5));
         out.put(
             "minecraft:" + name + "southlowerrighttruetrue",
             BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'south',half:'lower',hinge:'right',open:'true',powered:'true'}}")
@@ -352,12 +352,12 @@ public class ChunkPalettedStorageFix extends DataFix {
             "minecraft:" + name + "westlowerlefttruetrue",
             BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'west',half:'lower',hinge:'left',open:'true',powered:'true'}}")
         );
-        out.put("minecraft:" + name + "westlowerrightfalsefalse", BlockStateFlattening.lookupState(i + 2));
+        out.put("minecraft:" + name + "westlowerrightfalsefalse", BlockStateFlattening.lookupState(firstStateId + 2));
         out.put(
             "minecraft:" + name + "westlowerrightfalsetrue",
             BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'west',half:'lower',hinge:'right',open:'false',powered:'true'}}")
         );
-        out.put("minecraft:" + name + "westlowerrighttruefalse", BlockStateFlattening.lookupState(i + 6));
+        out.put("minecraft:" + name + "westlowerrighttruefalse", BlockStateFlattening.lookupState(firstStateId + 6));
         out.put(
             "minecraft:" + name + "westlowerrighttruetrue",
             BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'west',half:'lower',hinge:'right',open:'true',powered:'true'}}")
@@ -398,64 +398,66 @@ public class ChunkPalettedStorageFix extends DataFix {
         );
     }
 
-    private static void buildBed(Map<String, Dynamic<?>> out, int i, String color) {
+    private static void buildBed(Map<String, Dynamic<?>> out, int colorId, String color) {
         out.put(
-            "southfalsefoot" + i,
+            "southfalsefoot" + colorId,
             BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'south',occupied:'false',part:'foot'}}")
         );
         out.put(
-            "westfalsefoot" + i,
+            "westfalsefoot" + colorId,
             BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'west',occupied:'false',part:'foot'}}")
         );
         out.put(
-            "northfalsefoot" + i,
+            "northfalsefoot" + colorId,
             BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'north',occupied:'false',part:'foot'}}")
         );
         out.put(
-            "eastfalsefoot" + i,
+            "eastfalsefoot" + colorId,
             BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'east',occupied:'false',part:'foot'}}")
         );
         out.put(
-            "southfalsehead" + i,
+            "southfalsehead" + colorId,
             BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'south',occupied:'false',part:'head'}}")
         );
         out.put(
-            "westfalsehead" + i,
+            "westfalsehead" + colorId,
             BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'west',occupied:'false',part:'head'}}")
         );
         out.put(
-            "northfalsehead" + i,
+            "northfalsehead" + colorId,
             BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'north',occupied:'false',part:'head'}}")
         );
         out.put(
-            "eastfalsehead" + i,
+            "eastfalsehead" + colorId,
             BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'east',occupied:'false',part:'head'}}")
         );
         out.put(
-            "southtruehead" + i,
+            "southtruehead" + colorId,
             BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'south',occupied:'true',part:'head'}}")
         );
         out.put(
-            "westtruehead" + i, BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'west',occupied:'true',part:'head'}}")
+            "westtruehead" + colorId,
+            BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'west',occupied:'true',part:'head'}}")
         );
         out.put(
-            "northtruehead" + i,
+            "northtruehead" + colorId,
             BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'north',occupied:'true',part:'head'}}")
         );
         out.put(
-            "easttruehead" + i, BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'east',occupied:'true',part:'head'}}")
+            "easttruehead" + colorId,
+            BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'east',occupied:'true',part:'head'}}")
         );
     }
 
-    private static void buildBanner(Map<String, Dynamic<?>> out, int i, String color) {
-        for (int j = 0; j < 16; j++) {
-            out.put(j + "_" + i, BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_banner',Properties:{rotation:'" + j + "'}}"));
+    private static void buildBanner(Map<String, Dynamic<?>> out, int colorId, String color) {
+        for (int i = 0; i < 16; i++) {
+            out.put(i + "_" + colorId, BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_banner',Properties:{rotation:'" + i + "'}}"));
         }
 
-        out.put("north_" + i, BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_wall_banner',Properties:{facing:'north'}}"));
-        out.put("south_" + i, BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_wall_banner',Properties:{facing:'south'}}"));
-        out.put("west_" + i, BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_wall_banner',Properties:{facing:'west'}}"));
-        out.put("east_" + i, BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_wall_banner',Properties:{facing:'east'}}"));
+        out.put("north_" + colorId, BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_wall_banner',Properties:{facing:'north'}}"));
+        out.put("south_" + colorId, BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_wall_banner',Properties:{facing:'south'}}"));
+        out.put("west_" + colorId, BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_wall_banner',Properties:{facing:'west'}}"));
+        out.put("east_" + colorId, BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_wall_banner',Properties:{facing:'east'}}"));
     }
 
     public static String getName(Dynamic<?> dynamic) {
@@ -580,7 +582,7 @@ public class ChunkPalettedStorageFix extends DataFix {
     }
 
     static class ChunkNibbleArray {
-        private static final int field_29879 = 2048;
+        private static final int CONTENTS_LENGTH = 2048;
         private static final int field_29880 = 4;
         private final byte[] contents;
 
@@ -588,16 +590,16 @@ public class ChunkPalettedStorageFix extends DataFix {
             this.contents = new byte[2048];
         }
 
-        public ChunkNibbleArray(byte[] bs) {
-            this.contents = bs;
-            if (bs.length != 2048) {
-                throw new IllegalArgumentException("ChunkNibbleArrays should be 2048 bytes not: " + bs.length);
+        public ChunkNibbleArray(byte[] contents) {
+            this.contents = contents;
+            if (contents.length != 2048) {
+                throw new IllegalArgumentException("ChunkNibbleArrays should be 2048 bytes not: " + contents.length);
             }
         }
 
-        public int get(int x, int y, int i) {
-            int j = this.getRawIndex(y << 8 | i << 4 | x);
-            return this.usesLowNibble(y << 8 | i << 4 | x) ? this.contents[j] & 15 : this.contents[j] >> 4 & 15;
+        public int get(int x, int y, int z) {
+            int i = this.getRawIndex(y << 8 | z << 4 | x);
+            return this.usesLowNibble(y << 8 | z << 4 | x) ? this.contents[i] & 15 : this.contents[i] >> 4 & 15;
         }
 
         private boolean usesLowNibble(int index) {
@@ -645,8 +647,8 @@ public class ChunkPalettedStorageFix extends DataFix {
 
             private final int offset;
 
-            Direction(int i) {
-                this.offset = i;
+            Direction(int offset) {
+                this.offset = offset;
             }
 
             public int getOffset() {
@@ -663,22 +665,22 @@ public class ChunkPalettedStorageFix extends DataFix {
         private final int z;
         private final Int2ObjectMap<Dynamic<?>> blockEntities = new Int2ObjectLinkedOpenHashMap<>(16);
 
-        public Level(Dynamic<?> dynamic) {
-            this.level = dynamic;
-            this.x = dynamic.get("xPos").asInt(0) << 4;
-            this.z = dynamic.get("zPos").asInt(0) << 4;
-            dynamic.get("TileEntities").asStreamOpt().result().ifPresent(stream -> stream.forEach(dynamicx -> {
-                int ix = dynamicx.get("x").asInt(0) - this.x & 15;
-                int j = dynamicx.get("y").asInt(0);
-                int k = dynamicx.get("z").asInt(0) - this.z & 15;
+        public Level(Dynamic<?> chunkTag) {
+            this.level = chunkTag;
+            this.x = chunkTag.get("xPos").asInt(0) << 4;
+            this.z = chunkTag.get("zPos").asInt(0) << 4;
+            chunkTag.get("TileEntities").asStreamOpt().result().ifPresent(stream -> stream.forEach(blockEntityTag -> {
+                int ix = blockEntityTag.get("x").asInt(0) - this.x & 15;
+                int j = blockEntityTag.get("y").asInt(0);
+                int k = blockEntityTag.get("z").asInt(0) - this.z & 15;
                 int l = j << 8 | k << 4 | ix;
-                if (this.blockEntities.put(l, dynamicx) != null) {
+                if (this.blockEntities.put(l, (Dynamic<?>)blockEntityTag) != null) {
                     ChunkPalettedStorageFix.LOGGER.warn("In chunk: {}x{} found a duplicate block entity at position: [{}, {}, {}]", this.x, this.z, ix, j, k);
                 }
             }));
-            boolean bl = dynamic.get("convertedFromAlphaFormat").asBoolean(false);
-            dynamic.get("Sections").asStreamOpt().result().ifPresent(stream -> stream.forEach(dynamicx -> {
-                ChunkPalettedStorageFix.Section sectionx = new ChunkPalettedStorageFix.Section(dynamicx);
+            boolean bl = chunkTag.get("convertedFromAlphaFormat").asBoolean(false);
+            chunkTag.get("Sections").asStreamOpt().result().ifPresent(stream -> stream.forEach(sectionTag -> {
+                ChunkPalettedStorageFix.Section sectionx = new ChunkPalettedStorageFix.Section((Dynamic<?>)sectionTag);
                 this.sidesToUpgrade = sectionx.visit(this.sidesToUpgrade);
                 this.sections[sectionx.y] = sectionx;
             }));
@@ -691,8 +693,8 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 2:
                                 for (int j : entry.getValue()) {
                                     j |= i;
-                                    Dynamic<?> dynamic2 = this.getBlock(j);
-                                    if ("minecraft:grass_block".equals(ChunkPalettedStorageFix.getName(dynamic2))) {
+                                    Dynamic<?> dynamic = this.getBlock(j);
+                                    if ("minecraft:grass_block".equals(ChunkPalettedStorageFix.getName(dynamic))) {
                                         String string = ChunkPalettedStorageFix.getName(this.getBlock(adjacentTo(j, ChunkPalettedStorageFix.Facing.UP)));
                                         if ("minecraft:snow".equals(string) || "minecraft:snow_layer".equals(string)) {
                                             this.setBlock(j, ChunkPalettedStorageFix.SNOWY_GRASS);
@@ -703,8 +705,8 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 3:
                                 for (int k : entry.getValue()) {
                                     k |= i;
-                                    Dynamic<?> dynamic3 = this.getBlock(k);
-                                    if ("minecraft:podzol".equals(ChunkPalettedStorageFix.getName(dynamic3))) {
+                                    Dynamic<?> dynamic2 = this.getBlock(k);
+                                    if ("minecraft:podzol".equals(ChunkPalettedStorageFix.getName(dynamic2))) {
                                         String string2 = ChunkPalettedStorageFix.getName(this.getBlock(adjacentTo(k, ChunkPalettedStorageFix.Facing.UP)));
                                         if ("minecraft:snow".equals(string2) || "minecraft:snow_layer".equals(string2)) {
                                             this.setBlock(k, ChunkPalettedStorageFix.PODZOL);
@@ -715,10 +717,10 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 25:
                                 for (int m : entry.getValue()) {
                                     m |= i;
-                                    Dynamic<?> dynamic5 = this.removeBlockEntity(m);
-                                    if (dynamic5 != null) {
-                                        String string4 = Boolean.toString(dynamic5.get("powered").asBoolean(false))
-                                            + (byte)Math.min(Math.max(dynamic5.get("note").asInt(0), 0), 24);
+                                    Dynamic<?> dynamic4 = this.removeBlockEntity(m);
+                                    if (dynamic4 != null) {
+                                        String string4 = Boolean.toString(dynamic4.get("powered").asBoolean(false))
+                                            + (byte)Math.min(Math.max(dynamic4.get("note").asInt(0), 0), 24);
                                         this.setBlock(
                                             m, ChunkPalettedStorageFix.NOTE_BLOCK.getOrDefault(string4, ChunkPalettedStorageFix.NOTE_BLOCK.get("false0"))
                                         );
@@ -728,14 +730,14 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 26:
                                 for (int n : entry.getValue()) {
                                     n |= i;
-                                    Dynamic<?> dynamic6 = this.getBlockEntity(n);
-                                    Dynamic<?> dynamic7 = this.getBlock(n);
-                                    if (dynamic6 != null) {
-                                        int o = dynamic6.get("color").asInt(0);
+                                    Dynamic<?> dynamic5 = this.getBlockEntity(n);
+                                    Dynamic<?> dynamic6 = this.getBlock(n);
+                                    if (dynamic5 != null) {
+                                        int o = dynamic5.get("color").asInt(0);
                                         if (o != 14 && o >= 0 && o < 16) {
-                                            String string5 = ChunkPalettedStorageFix.getProperty(dynamic7, "facing")
-                                                + ChunkPalettedStorageFix.getProperty(dynamic7, "occupied")
-                                                + ChunkPalettedStorageFix.getProperty(dynamic7, "part")
+                                            String string5 = ChunkPalettedStorageFix.getProperty(dynamic6, "facing")
+                                                + ChunkPalettedStorageFix.getProperty(dynamic6, "occupied")
+                                                + ChunkPalettedStorageFix.getProperty(dynamic6, "part")
                                                 + o;
                                             if (ChunkPalettedStorageFix.BED.containsKey(string5)) {
                                                 this.setBlock(n, ChunkPalettedStorageFix.BED.get(string5));
@@ -753,18 +755,18 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 197:
                                 for (int u : entry.getValue()) {
                                     u |= i;
-                                    Dynamic<?> dynamic13 = this.getBlock(u);
-                                    if (ChunkPalettedStorageFix.getName(dynamic13).endsWith("_door")) {
-                                        Dynamic<?> dynamic14 = this.getBlock(u);
-                                        if ("lower".equals(ChunkPalettedStorageFix.getProperty(dynamic14, "half"))) {
+                                    Dynamic<?> dynamic12 = this.getBlock(u);
+                                    if (ChunkPalettedStorageFix.getName(dynamic12).endsWith("_door")) {
+                                        Dynamic<?> dynamic13 = this.getBlock(u);
+                                        if ("lower".equals(ChunkPalettedStorageFix.getProperty(dynamic13, "half"))) {
                                             int v = adjacentTo(u, ChunkPalettedStorageFix.Facing.UP);
-                                            Dynamic<?> dynamic15 = this.getBlock(v);
-                                            String string13 = ChunkPalettedStorageFix.getName(dynamic14);
-                                            if (string13.equals(ChunkPalettedStorageFix.getName(dynamic15))) {
-                                                String string14 = ChunkPalettedStorageFix.getProperty(dynamic14, "facing");
-                                                String string15 = ChunkPalettedStorageFix.getProperty(dynamic14, "open");
-                                                String string16 = bl ? "left" : ChunkPalettedStorageFix.getProperty(dynamic15, "hinge");
-                                                String string17 = bl ? "false" : ChunkPalettedStorageFix.getProperty(dynamic15, "powered");
+                                            Dynamic<?> dynamic14 = this.getBlock(v);
+                                            String string13 = ChunkPalettedStorageFix.getName(dynamic13);
+                                            if (string13.equals(ChunkPalettedStorageFix.getName(dynamic14))) {
+                                                String string14 = ChunkPalettedStorageFix.getProperty(dynamic13, "facing");
+                                                String string15 = ChunkPalettedStorageFix.getProperty(dynamic13, "open");
+                                                String string16 = bl ? "left" : ChunkPalettedStorageFix.getProperty(dynamic14, "hinge");
+                                                String string17 = bl ? "false" : ChunkPalettedStorageFix.getProperty(dynamic14, "powered");
                                                 this.setBlock(
                                                     u, ChunkPalettedStorageFix.DOOR.get(string13 + string14 + "lower" + string16 + string15 + string17)
                                                 );
@@ -779,8 +781,8 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 86:
                                 for (int r : entry.getValue()) {
                                     r |= i;
-                                    Dynamic<?> dynamic10 = this.getBlock(r);
-                                    if ("minecraft:carved_pumpkin".equals(ChunkPalettedStorageFix.getName(dynamic10))) {
+                                    Dynamic<?> dynamic9 = this.getBlock(r);
+                                    if ("minecraft:carved_pumpkin".equals(ChunkPalettedStorageFix.getName(dynamic9))) {
                                         String string7 = ChunkPalettedStorageFix.getName(this.getBlock(adjacentTo(r, ChunkPalettedStorageFix.Facing.DOWN)));
                                         if ("minecraft:grass_block".equals(string7) || "minecraft:dirt".equals(string7)) {
                                             this.setBlock(r, ChunkPalettedStorageFix.PUMPKIN);
@@ -791,8 +793,8 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 110:
                                 for (int l : entry.getValue()) {
                                     l |= i;
-                                    Dynamic<?> dynamic4 = this.getBlock(l);
-                                    if ("minecraft:mycelium".equals(ChunkPalettedStorageFix.getName(dynamic4))) {
+                                    Dynamic<?> dynamic3 = this.getBlock(l);
+                                    if ("minecraft:mycelium".equals(ChunkPalettedStorageFix.getName(dynamic3))) {
                                         String string3 = ChunkPalettedStorageFix.getName(this.getBlock(adjacentTo(l, ChunkPalettedStorageFix.Facing.UP)));
                                         if ("minecraft:snow".equals(string3) || "minecraft:snow_layer".equals(string3)) {
                                             this.setBlock(l, ChunkPalettedStorageFix.SNOWY_MYCELIUM);
@@ -803,9 +805,9 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 140:
                                 for (int s : entry.getValue()) {
                                     s |= i;
-                                    Dynamic<?> dynamic11 = this.removeBlockEntity(s);
-                                    if (dynamic11 != null) {
-                                        String string8 = dynamic11.get("Item").asString("") + dynamic11.get("Data").asInt(0);
+                                    Dynamic<?> dynamic10 = this.removeBlockEntity(s);
+                                    if (dynamic10 != null) {
+                                        String string8 = dynamic10.get("Item").asString("") + dynamic10.get("Data").asInt(0);
                                         this.setBlock(
                                             s,
                                             ChunkPalettedStorageFix.FLOWER_POT.getOrDefault(string8, ChunkPalettedStorageFix.FLOWER_POT.get("minecraft:air0"))
@@ -816,20 +818,20 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 144:
                                 for (int t : entry.getValue()) {
                                     t |= i;
-                                    Dynamic<?> dynamic12 = this.getBlockEntity(t);
-                                    if (dynamic12 != null) {
-                                        String string9 = String.valueOf(dynamic12.get("SkullType").asInt(0));
+                                    Dynamic<?> dynamic11 = this.getBlockEntity(t);
+                                    if (dynamic11 != null) {
+                                        String string9 = String.valueOf(dynamic11.get("SkullType").asInt(0));
                                         String string10 = ChunkPalettedStorageFix.getProperty(this.getBlock(t), "facing");
                                         String string12;
                                         if (!"up".equals(string10) && !"down".equals(string10)) {
                                             string12 = string9 + string10;
                                         } else {
-                                            string12 = string9 + dynamic12.get("Rot").asInt(0);
+                                            string12 = string9 + dynamic11.get("Rot").asInt(0);
                                         }
 
-                                        dynamic12.remove("SkullType");
-                                        dynamic12.remove("facing");
-                                        dynamic12.remove("Rot");
+                                        dynamic11.remove("SkullType");
+                                        dynamic11.remove("facing");
+                                        dynamic11.remove("Rot");
                                         this.setBlock(t, ChunkPalettedStorageFix.SKULL.getOrDefault(string12, ChunkPalettedStorageFix.SKULL.get("0north")));
                                     }
                                 }
@@ -837,10 +839,10 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 175:
                                 for (int w : entry.getValue()) {
                                     w |= i;
-                                    Dynamic<?> dynamic16 = this.getBlock(w);
-                                    if ("upper".equals(ChunkPalettedStorageFix.getProperty(dynamic16, "half"))) {
-                                        Dynamic<?> dynamic17 = this.getBlock(adjacentTo(w, ChunkPalettedStorageFix.Facing.DOWN));
-                                        String string18 = ChunkPalettedStorageFix.getName(dynamic17);
+                                    Dynamic<?> dynamic15 = this.getBlock(w);
+                                    if ("upper".equals(ChunkPalettedStorageFix.getProperty(dynamic15, "half"))) {
+                                        Dynamic<?> dynamic16 = this.getBlock(adjacentTo(w, ChunkPalettedStorageFix.Facing.DOWN));
+                                        String string18 = ChunkPalettedStorageFix.getName(dynamic16);
                                         if ("minecraft:sunflower".equals(string18)) {
                                             this.setBlock(w, ChunkPalettedStorageFix.SUNFLOWER_UPPER);
                                         } else if ("minecraft:lilac".equals(string18)) {
@@ -861,12 +863,12 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 177:
                                 for (int p : entry.getValue()) {
                                     p |= i;
-                                    Dynamic<?> dynamic8 = this.getBlockEntity(p);
-                                    Dynamic<?> dynamic9 = this.getBlock(p);
-                                    if (dynamic8 != null) {
-                                        int q = dynamic8.get("Base").asInt(0);
+                                    Dynamic<?> dynamic7 = this.getBlockEntity(p);
+                                    Dynamic<?> dynamic8 = this.getBlock(p);
+                                    if (dynamic7 != null) {
+                                        int q = dynamic7.get("Base").asInt(0);
                                         if (q != 15 && q >= 0 && q < 16) {
-                                            String string6 = ChunkPalettedStorageFix.getProperty(dynamic9, entry.getKey() == 176 ? "rotation" : "facing")
+                                            String string6 = ChunkPalettedStorageFix.getProperty(dynamic8, entry.getKey() == 176 ? "rotation" : "facing")
                                                 + "_"
                                                 + q;
                                             if (ChunkPalettedStorageFix.BANNER.containsKey(string6)) {
@@ -882,50 +884,50 @@ public class ChunkPalettedStorageFix extends DataFix {
         }
 
         @Nullable
-        private Dynamic<?> getBlockEntity(int i) {
-            return this.blockEntities.get(i);
+        private Dynamic<?> getBlockEntity(int packedLocalPos) {
+            return this.blockEntities.get(packedLocalPos);
         }
 
         @Nullable
-        private Dynamic<?> removeBlockEntity(int i) {
-            return this.blockEntities.remove(i);
+        private Dynamic<?> removeBlockEntity(int packedLocalPos) {
+            return this.blockEntities.remove(packedLocalPos);
         }
 
-        public static int adjacentTo(int i, ChunkPalettedStorageFix.Facing direction) {
+        public static int adjacentTo(int packedLocalPos, ChunkPalettedStorageFix.Facing direction) {
             switch (direction.getAxis()) {
                 case X:
-                    int j = (i & 15) + direction.getDirection().getOffset();
-                    return j >= 0 && j <= 15 ? i & -16 | j : -1;
+                    int i = (packedLocalPos & 15) + direction.getDirection().getOffset();
+                    return i >= 0 && i <= 15 ? packedLocalPos & -16 | i : -1;
                 case Y:
-                    int k = (i >> 8) + direction.getDirection().getOffset();
-                    return k >= 0 && k <= 255 ? i & 0xFF | k << 8 : -1;
+                    int j = (packedLocalPos >> 8) + direction.getDirection().getOffset();
+                    return j >= 0 && j <= 255 ? packedLocalPos & 0xFF | j << 8 : -1;
                 case Z:
-                    int l = (i >> 4 & 15) + direction.getDirection().getOffset();
-                    return l >= 0 && l <= 15 ? i & -241 | l << 4 : -1;
+                    int k = (packedLocalPos >> 4 & 15) + direction.getDirection().getOffset();
+                    return k >= 0 && k <= 15 ? packedLocalPos & -241 | k << 4 : -1;
                 default:
                     return -1;
             }
         }
 
-        private void setBlock(int i, Dynamic<?> dynamic) {
-            if (i >= 0 && i <= 65535) {
-                ChunkPalettedStorageFix.Section section = this.getSection(i);
+        private void setBlock(int packedLocalPos, Dynamic<?> dynamic) {
+            if (packedLocalPos >= 0 && packedLocalPos <= 65535) {
+                ChunkPalettedStorageFix.Section section = this.getSection(packedLocalPos);
                 if (section != null) {
-                    section.setBlock(i & 4095, dynamic);
+                    section.setBlock(packedLocalPos & 4095, dynamic);
                 }
             }
         }
 
         @Nullable
-        private ChunkPalettedStorageFix.Section getSection(int i) {
-            int j = i >> 12;
-            return j < this.sections.length ? this.sections[j] : null;
+        private ChunkPalettedStorageFix.Section getSection(int packedLocalPos) {
+            int i = packedLocalPos >> 12;
+            return i < this.sections.length ? this.sections[i] : null;
         }
 
-        public Dynamic<?> getBlock(int i) {
-            if (i >= 0 && i <= 65535) {
-                ChunkPalettedStorageFix.Section section = this.getSection(i);
-                return section == null ? ChunkPalettedStorageFix.AIR : section.getBlock(i & 4095);
+        public Dynamic<?> getBlock(int packedLocalPos) {
+            if (packedLocalPos >= 0 && packedLocalPos <= 65535) {
+                ChunkPalettedStorageFix.Section section = this.getSection(packedLocalPos);
+                return section == null ? ChunkPalettedStorageFix.AIR : section.getBlock(packedLocalPos & 4095);
             } else {
                 return ChunkPalettedStorageFix.AIR;
             }

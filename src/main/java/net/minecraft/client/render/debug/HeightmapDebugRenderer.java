@@ -47,7 +47,7 @@ public class HeightmapDebugRenderer implements DebugRenderer.Renderer {
                             int m = ChunkSectionPos.getOffsetPos(chunkPos.x, k);
                             int n = ChunkSectionPos.getOffsetPos(chunkPos.z, l);
                             float f = (float)(worldAccess.getTopY(type, m, n) + type.ordinal() * 0.09375F - cameraY);
-                            WorldRenderer.method_3258(
+                            WorldRenderer.renderFilledBox(
                                 matrices,
                                 vertexConsumer,
                                 m + 0.25F - cameraX,

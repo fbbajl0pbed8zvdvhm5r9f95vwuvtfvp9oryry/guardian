@@ -29,7 +29,7 @@ public class LookAtMobWithIntervalTask {
                     context,
                     (lookTarget, visibleMobs) -> (world, entity, time) -> {
                         Optional<LivingEntity> optional = context.<LivingTargetCache>getValue(visibleMobs)
-                            .findFirst(predicate.and(entityx -> entityx.squaredDistanceTo(entity) <= f));
+                            .findFirst(predicate.and(other -> other.squaredDistanceTo(entity) <= f));
                         if (optional.isEmpty()) {
                             return false;
                         }

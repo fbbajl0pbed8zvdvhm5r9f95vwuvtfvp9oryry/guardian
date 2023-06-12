@@ -41,7 +41,7 @@ public class CaveCarver extends Carver<CaveCarverConfig> {
             double g = caveCarverConfig.horizontalRadiusMultiplier.get(random);
             double h = caveCarverConfig.verticalRadiusMultiplier.get(random);
             double l = caveCarverConfig.floorLevel.get(random);
-            Carver.SkipPredicate skipPredicate = (context, scaledRelativeX, scaledRelativeY, scaledRelativeZ, y) -> isPositionExcluded(
+            Carver.SkipPredicate skipPredicate = (contextx, scaledRelativeX, scaledRelativeY, scaledRelativeZ, y) -> isPositionExcluded(
                 scaledRelativeX, scaledRelativeY, scaledRelativeZ, l
             );
             int m = 1;

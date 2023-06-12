@@ -1298,7 +1298,7 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
             }
         }
 
-        map.forEach((player, chunksx) -> player.networkHandler.sendPacket(ChunkBiomeDataS2CPacket.create(chunksx)));
+        map.forEach((player, chunksx) -> player.networkHandler.sendPacket(ChunkBiomeDataS2CPacket.create((List<WorldChunk>)chunksx)));
     }
 
     private void sendChunkDataPackets(ServerPlayerEntity player, MutableObject<ChunkDataS2CPacket> cachedDataPacket, WorldChunk chunk) {

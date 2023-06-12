@@ -59,7 +59,10 @@ public class TestUtil {
                     return Streams.stream(Iterables.partition(collection, 100))
                         .map(
                             testFunctionsx -> new GameTestBatch(
-                                string + ":" + mutableInt.incrementAndGet(), ImmutableList.copyOf(testFunctionsx), consumer, consumer2
+                                string + ":" + mutableInt.incrementAndGet(),
+                                ImmutableList.copyOf((Collection<? extends TestFunction>)testFunctionsx),
+                                consumer,
+                                consumer2
                             )
                         );
                 }
