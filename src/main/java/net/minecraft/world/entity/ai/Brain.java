@@ -199,8 +199,8 @@ public class Brain<E extends LivingEntity> {
     }
 
     @Nullable
-    public <U> Optional<U> getMemoryInternal(MemoryModuleType<U> memoryModuleType) {
-        Optional<? extends ExpirableValue<?>> optional = this.memories.get(memoryModuleType);
+    public <U> Optional<U> getMemoryInternal(MemoryModuleType<U> type) {
+        Optional<? extends ExpirableValue<?>> optional = this.memories.get(type);
         return optional == null ? null : optional.map(ExpirableValue::getValue);
     }
 
@@ -423,7 +423,7 @@ public class Brain<E extends LivingEntity> {
     }
 
     public void stopAll(ServerLevel level, E owner) {
-        long l = owner.level.getGameTime();
+        long l = owner.level().getGameTime();
 
         for (BehaviorControl<? super E> behaviorControl : this.getRunningBehaviors()) {
             behaviorControl.doStop(level, owner, l);

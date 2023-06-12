@@ -113,8 +113,8 @@ public interface SharedSuggestionProvider {
         return builder.buildFuture();
     }
 
-    static CompletableFuture<Suggestions> suggestResource(Stream<ResourceLocation> stream, SuggestionsBuilder suggestionsBuilder, String string) {
-        return suggestResource(stream::iterator, suggestionsBuilder, string);
+    static CompletableFuture<Suggestions> suggestResource(Stream<ResourceLocation> resources, SuggestionsBuilder builder, String prefix) {
+        return suggestResource(resources::iterator, builder, prefix);
     }
 
     static CompletableFuture<Suggestions> suggestResource(Iterable<ResourceLocation> resources, SuggestionsBuilder builder) {

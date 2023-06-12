@@ -165,8 +165,8 @@ public final class ImprovedNoise {
     }
 
     @VisibleForTesting
-    public void parityConfigString(StringBuilder stringBuilder) {
-        NoiseUtils.parityNoiseOctaveConfigString(stringBuilder, this.xo, this.yo, this.zo, this.p);
+    public void parityConfigString(StringBuilder builder) {
+        NoiseUtils.parityNoiseOctaveConfigString(builder, this.xo, this.yo, this.zo, this.p);
     }
 }
 

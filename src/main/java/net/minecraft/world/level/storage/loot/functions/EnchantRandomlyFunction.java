@@ -58,7 +58,7 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
             List<Enchantment> list = BuiltInRegistries.ENCHANTMENT
                 .stream()
                 .filter(Enchantment::isDiscoverable)
-                .filter(enchantmentx -> bl || enchantmentx.canEnchant(stack))
+                .filter(discoverableEnchant -> bl || discoverableEnchant.canEnchant(stack))
                 .collect(Collectors.toList());
             if (list.isEmpty()) {
                 LOGGER.warn("Couldn't find a compatible enchantment for {}", stack);
@@ -90,7 +90,7 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> randomApplicableEnchantment() {
-        return simpleBuilder(lootItemConditions -> new EnchantRandomlyFunction(lootItemConditions, ImmutableList.of()));
+        return simpleBuilder(conditions -> new EnchantRandomlyFunction(conditions, ImmutableList.of()));
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<EnchantRandomlyFunction.Builder> {
@@ -113,14 +113,14 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<EnchantRandomlyFunction> {
         /**
-         * Serialize the value by putting its data into the JsonObject.
+         * Serialize the {@link LootItemConditionalFunction} by putting its data into the JsonObject.
          */
-        public void serialize(JsonObject json, EnchantRandomlyFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            if (!value.enchantments.isEmpty()) {
+        public void serialize(JsonObject json, EnchantRandomlyFunction lootItemConditionalFunction, JsonSerializationContext serializationContext) {
+            super.serialize(json, lootItemConditionalFunction, serializationContext);
+            if (!lootItemConditionalFunction.enchantments.isEmpty()) {
                 JsonArray jsonArray = new JsonArray();
 
-                for (Enchantment enchantment : value.enchantments) {
+                for (Enchantment enchantment : lootItemConditionalFunction.enchantments) {
                     ResourceLocation resourceLocation = BuiltInRegistries.ENCHANTMENT.getKey(enchantment);
                     if (resourceLocation == null) {
                         throw new IllegalArgumentException("Don't know how to serialize enchantment " + enchantment);

@@ -14,13 +14,13 @@ import net.minecraft.world.entity.EntityType;
 
 public class RideCommand {
     private static final DynamicCommandExceptionType ERROR_NOT_RIDING = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.ride.not_riding", object)
+        target -> Component.translatable("commands.ride.not_riding", target)
     );
     private static final Dynamic2CommandExceptionType ERROR_ALREADY_RIDING = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatable("commands.ride.already_riding", object, object2)
+        (target, vehicle) -> Component.translatable("commands.ride.already_riding", target, vehicle)
     );
     private static final Dynamic2CommandExceptionType ERROR_MOUNT_FAILED = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatable("commands.ride.mount.failure.generic", object, object2)
+        (target, vehicle) -> Component.translatable("commands.ride.mount.failure.generic", target, vehicle)
     );
     private static final SimpleCommandExceptionType ERROR_MOUNTING_PLAYER = new SimpleCommandExceptionType(
         Component.translatable("commands.ride.mount.failure.cant_ride_players")
@@ -35,7 +35,7 @@ public class RideCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("ride")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.argument("target", EntityArgument.entity())
                         .then(
@@ -43,18 +43,13 @@ public class RideCommand {
                                 .then(
                                     Commands.argument("vehicle", EntityArgument.entity())
                                         .executes(
-                                            commandContext -> mount(
-                                                commandContext.getSource(),
-                                                EntityArgument.getEntity(commandContext, "target"),
-                                                EntityArgument.getEntity(commandContext, "vehicle")
+                                            context -> mount(
+                                                context.getSource(), EntityArgument.getEntity(context, "target"), EntityArgument.getEntity(context, "vehicle")
                                             )
                                         )
                                 )
                         )
-                        .then(
-                            Commands.literal("dismount")
-                                .executes(commandContext -> dismount(commandContext.getSource(), EntityArgument.getEntity(commandContext, "target")))
-                        )
+                        .then(Commands.literal("dismount").executes(context -> dismount(context.getSource(), EntityArgument.getEntity(context, "target"))))
                 )
         );
     }
@@ -69,11 +64,11 @@ public class RideCommand {
             throw ERROR_MOUNTING_PLAYER.create();
         }
 
-        if (target.getSelfAndPassengers().anyMatch(entity2 -> entity2 == vehicle)) {
+        if (target.getSelfAndPassengers().anyMatch(passenger -> passenger == vehicle)) {
             throw ERROR_MOUNTING_LOOP.create();
         }
 
-        if (target.getLevel() != vehicle.getLevel()) {
+        if (target.level() != vehicle.level()) {
             throw ERROR_WRONG_DIMENSION.create();
         }
 
@@ -81,7 +76,7 @@ public class RideCommand {
             throw ERROR_MOUNT_FAILED.create(target.getDisplayName(), vehicle.getDisplayName());
         }
 
-        source.sendSuccess(Component.translatable("commands.ride.mount.success", target.getDisplayName(), vehicle.getDisplayName()), true);
+        source.sendSuccess(() -> Component.translatable("commands.ride.mount.success", target.getDisplayName(), vehicle.getDisplayName()), true);
         return 1;
     }
 
@@ -92,7 +87,7 @@ public class RideCommand {
         }
 
         target.stopRiding();
-        source.sendSuccess(Component.translatable("commands.ride.dismount.success", target.getDisplayName(), entity.getDisplayName()), true);
+        source.sendSuccess(() -> Component.translatable("commands.ride.dismount.success", target.getDisplayName(), entity.getDisplayName()), true);
         return 1;
     }
 }

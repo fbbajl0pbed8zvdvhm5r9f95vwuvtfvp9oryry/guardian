@@ -21,13 +21,13 @@ public class SaddleItem extends Item {
         if (target instanceof Saddleable && target.isAlive()) {
             Saddleable saddleable = (Saddleable)target;
             if (!saddleable.isSaddled() && saddleable.isSaddleable()) {
-                if (!player.level.isClientSide) {
+                if (!player.level().isClientSide) {
                     saddleable.equipSaddle(SoundSource.NEUTRAL);
-                    target.level.gameEvent(target, GameEvent.EQUIP, target.position());
+                    target.level().gameEvent(target, GameEvent.EQUIP, target.position());
                     stack.shrink(1);
                 }
 
-                return InteractionResult.sidedSuccess(player.level.isClientSide);
+                return InteractionResult.sidedSuccess(player.level().isClientSide);
             }
         }
 

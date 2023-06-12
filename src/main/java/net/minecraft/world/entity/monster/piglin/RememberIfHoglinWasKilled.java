@@ -13,7 +13,7 @@ public class RememberIfHoglinWasKilled {
                 .apply(instance, (attackTarget, huntedRecently) -> (level, entity, gameTime) -> {
                     LivingEntity livingEntity = instance.get(attackTarget);
                     if (livingEntity.getType() == EntityType.HOGLIN && livingEntity.isDeadOrDying()) {
-                        huntedRecently.setWithExpiry(true, PiglinAi.TIME_BETWEEN_HUNTS.sample(entity.level.random));
+                        huntedRecently.setWithExpiry(true, PiglinAi.TIME_BETWEEN_HUNTS.sample(entity.level().random));
                     }
 
                     return true;

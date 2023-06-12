@@ -46,7 +46,7 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
 
     public static <T> Codec<PalettedContainerRO<T>> codecRO(IdMap<T> registry, Codec<T> codec, PalettedContainer.Strategy strategy, T value) {
         PalettedContainerRO.Unpacker<T, PalettedContainerRO<T>> unpacker = (idMap, strategyx, packedData) -> unpack(idMap, strategyx, packedData)
-            .map(palettedContainer -> (PalettedContainerRO<T>)palettedContainer);
+            .map(container -> (PalettedContainerRO<T>)container);
         return codec(registry, codec, strategy, value, unpacker);
     }
 
@@ -54,15 +54,14 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
         IdMap<T> registry, Codec<T> codec, PalettedContainer.Strategy strategy, T value, PalettedContainerRO.Unpacker<T, C> unpacker
     ) {
         return RecordCodecBuilder.<PalettedContainerRO.PackedData>create(
-                codecx -> codecx.group(
+                instance -> instance.group(
                         codec.mapResult(ExtraCodecs.orElsePartial(value)).listOf().fieldOf("palette").forGetter(PalettedContainerRO.PackedData::paletteEntries),
                         Codec.LONG_STREAM.optionalFieldOf("data").forGetter(PalettedContainerRO.PackedData::storage)
                     )
-                    .apply(codecx, PalettedContainerRO.PackedData::new)
+                    .apply(instance, PalettedContainerRO.PackedData::new)
             )
             .comapFlatMap(
-                packedData -> unpacker.read(registry, strategy, (PalettedContainerRO.PackedData<T>)packedData),
-                palettedContainerRO -> palettedContainerRO.pack(registry, strategy)
+                packedData -> unpacker.read(registry, strategy, (PalettedContainerRO.PackedData<T>)packedData), container -> container.pack(registry, strategy)
             );
     }
 
@@ -157,7 +156,7 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
         Palette<T> palette = this.data.palette();
         IntSet intSet = new IntArraySet();
         this.data.storage.getAll(intSet::add);
-        intSet.forEach(i -> consumer.accept(palette.valueFor(i)));
+        intSet.forEach(id -> consumer.accept(palette.valueFor(id)));
     }
 
     public void read(FriendlyByteBuf buffer) {
@@ -186,12 +185,12 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
     }
 
     private static <T> DataResult<PalettedContainer<T>> unpack(
-        IdMap<T> idMap, PalettedContainer.Strategy strategy, PalettedContainerRO.PackedData<T> packedData
+        IdMap<T> registry, PalettedContainer.Strategy strategy, PalettedContainerRO.PackedData<T> packedData
     ) {
         List<T> list = packedData.paletteEntries();
         int i = strategy.size();
-        int j = strategy.calculateBitsForSerialization(idMap, list.size());
-        PalettedContainer.Configuration<T> configuration = strategy.getConfiguration(idMap, j);
+        int j = strategy.calculateBitsForSerialization(registry, list.size());
+        PalettedContainer.Configuration<T> configuration = strategy.getConfiguration(registry, j);
         BitStorage bitStorage;
         if (j == 0) {
             bitStorage = new ZeroBitStorage(i);
@@ -205,11 +204,11 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
 
             try {
                 if (configuration.factory() == PalettedContainer.Strategy.GLOBAL_PALETTE_FACTORY) {
-                    Palette<T> palette = new HashMapPalette<>(idMap, j, (ix, object) -> 0, list);
+                    Palette<T> palette = new HashMapPalette<>(registry, j, (ix, object) -> 0, list);
                     SimpleBitStorage simpleBitStorage = new SimpleBitStorage(j, i, ls);
                     int[] is = new int[i];
                     simpleBitStorage.unpack(is);
-                    swapPalette(is, ix -> idMap.getId(palette.valueFor(ix)));
+                    swapPalette(is, id -> registry.getId(palette.valueFor(id)));
                     bitStorage = new SimpleBitStorage(configuration.bits(), i, is);
                 } else {
                     bitStorage = new SimpleBitStorage(configuration.bits(), i, ls);
@@ -219,20 +218,20 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
             }
         }
 
-        return DataResult.success(new PalettedContainer<>(idMap, strategy, configuration, bitStorage, list));
+        return DataResult.success(new PalettedContainer<>(registry, strategy, configuration, bitStorage, list));
     }
 
     @Override
-    public PalettedContainerRO.PackedData<T> pack(IdMap<T> idMap, PalettedContainer.Strategy strategy) {
+    public PalettedContainerRO.PackedData<T> pack(IdMap<T> registry, PalettedContainer.Strategy strategy) {
         this.acquire();
 
         try {
-            HashMapPalette<T> hashMapPalette = new HashMapPalette<>(idMap, this.data.storage.getBits(), this.dummyPaletteResize);
+            HashMapPalette<T> hashMapPalette = new HashMapPalette<>(registry, this.data.storage.getBits(), this.dummyPaletteResize);
             int i = strategy.size();
             int[] is = new int[i];
             this.data.storage.unpack(is);
-            swapPalette(is, ix -> hashMapPalette.idFor(this.data.palette.valueFor(ix)));
-            int j = strategy.calculateBitsForSerialization(idMap, hashMapPalette.getSize());
+            swapPalette(is, id -> hashMapPalette.idFor(this.data.palette.valueFor(id)));
+            int j = strategy.calculateBitsForSerialization(registry, hashMapPalette.getSize());
             Optional<LongStream> optional;
             if (j != 0) {
                 SimpleBitStorage simpleBitStorage = new SimpleBitStorage(j, i, is);
@@ -291,8 +290,9 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
             countConsumer.accept(this.data.palette.valueFor(0), this.data.storage.getSize());
         } else {
             Int2IntOpenHashMap int2IntOpenHashMap = new Int2IntOpenHashMap();
-            this.data.storage.getAll(i -> int2IntOpenHashMap.addTo(i, 1));
-            int2IntOpenHashMap.int2IntEntrySet().forEach(entry -> countConsumer.accept(this.data.palette.valueFor(entry.getIntKey()), entry.getIntValue()));
+            this.data.storage.getAll(id -> int2IntOpenHashMap.addTo(id, 1));
+            int2IntOpenHashMap.int2IntEntrySet()
+                .forEach(idEntry -> countConsumer.accept(this.data.palette.valueFor(idEntry.getIntKey()), idEntry.getIntValue()));
         }
     }
 
@@ -339,21 +339,21 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
         static final Palette.Factory GLOBAL_PALETTE_FACTORY = GlobalPalette::create;
         public static final PalettedContainer.Strategy SECTION_STATES = new PalettedContainer.Strategy(4) {
             @Override
-            public <A> PalettedContainer.Configuration<A> getConfiguration(IdMap<A> registry, int id) {
-                return switch (id) {
-                    case 0 -> new PalettedContainer.Configuration(SINGLE_VALUE_PALETTE_FACTORY, id);
+            public <A> PalettedContainer.Configuration<A> getConfiguration(IdMap<A> registry, int size) {
+                return switch (size) {
+                    case 0 -> new PalettedContainer.Configuration(SINGLE_VALUE_PALETTE_FACTORY, size);
                     case 1, 2, 3, 4 -> new PalettedContainer.Configuration(LINEAR_PALETTE_FACTORY, 4);
-                    case 5, 6, 7, 8 -> new PalettedContainer.Configuration(HASHMAP_PALETTE_FACTORY, id);
+                    case 5, 6, 7, 8 -> new PalettedContainer.Configuration(HASHMAP_PALETTE_FACTORY, size);
                     default -> new PalettedContainer.Configuration(PalettedContainer.Strategy.GLOBAL_PALETTE_FACTORY, Mth.ceillog2(registry.size()));
                 };
             }
         };
         public static final PalettedContainer.Strategy SECTION_BIOMES = new PalettedContainer.Strategy(2) {
             @Override
-            public <A> PalettedContainer.Configuration<A> getConfiguration(IdMap<A> registry, int id) {
-                return switch (id) {
-                    case 0 -> new PalettedContainer.Configuration(SINGLE_VALUE_PALETTE_FACTORY, id);
-                    case 1, 2, 3 -> new PalettedContainer.Configuration(LINEAR_PALETTE_FACTORY, id);
+            public <A> PalettedContainer.Configuration<A> getConfiguration(IdMap<A> registry, int size) {
+                return switch (size) {
+                    case 0 -> new PalettedContainer.Configuration(SINGLE_VALUE_PALETTE_FACTORY, size);
+                    case 1, 2, 3 -> new PalettedContainer.Configuration(LINEAR_PALETTE_FACTORY, size);
                     default -> new PalettedContainer.Configuration(PalettedContainer.Strategy.GLOBAL_PALETTE_FACTORY, Mth.ceillog2(registry.size()));
                 };
             }
@@ -372,7 +372,7 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
             return (y << this.sizeBits | z) << this.sizeBits | x;
         }
 
-        public abstract <A> PalettedContainer.Configuration<A> getConfiguration(IdMap<A> registry, int id);
+        public abstract <A> PalettedContainer.Configuration<A> getConfiguration(IdMap<A> registry, int size);
 
         <A> int calculateBitsForSerialization(IdMap<A> registry, int size) {
             int i = Mth.ceillog2(size);

@@ -13,23 +13,19 @@ public class KickCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("kick")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
+                .requires(source -> source.hasPermission(3))
                 .then(
                     Commands.argument("targets", EntityArgument.players())
                         .executes(
-                            commandContext -> kickPlayers(
-                                commandContext.getSource(),
-                                EntityArgument.getPlayers(commandContext, "targets"),
-                                Component.translatable("multiplayer.disconnect.kicked")
+                            context -> kickPlayers(
+                                context.getSource(), EntityArgument.getPlayers(context, "targets"), Component.translatable("multiplayer.disconnect.kicked")
                             )
                         )
                         .then(
                             Commands.argument("reason", MessageArgument.message())
                                 .executes(
-                                    commandContext -> kickPlayers(
-                                        commandContext.getSource(),
-                                        EntityArgument.getPlayers(commandContext, "targets"),
-                                        MessageArgument.getMessage(commandContext, "reason")
+                                    context -> kickPlayers(
+                                        context.getSource(), EntityArgument.getPlayers(context, "targets"), MessageArgument.getMessage(context, "reason")
                                     )
                                 )
                         )
@@ -40,7 +36,7 @@ public class KickCommand {
     private static int kickPlayers(CommandSourceStack source, Collection<ServerPlayer> players, Component reason) {
         for (ServerPlayer serverPlayer : players) {
             serverPlayer.connection.disconnect(reason);
-            source.sendSuccess(Component.translatable("commands.kick.success", serverPlayer.getDisplayName(), reason), true);
+            source.sendSuccess(() -> Component.translatable("commands.kick.success", serverPlayer.getDisplayName(), reason), true);
         }
 
         return players.size();

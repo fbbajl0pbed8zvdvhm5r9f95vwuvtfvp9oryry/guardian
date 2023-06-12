@@ -1,15 +1,13 @@
 package net.minecraft.client.gui.components.toasts;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -62,40 +60,36 @@ public class SystemToast implements Toast {
         return 20 + Math.max(this.messageLines.size(), 1) * 12;
     }
 
-    /**
-     * @param timeSinceLastVisible time in milliseconds
-     */
     @Override
-    public Toast.Visibility render(PoseStack poseStack, ToastComponent toastComponent, long timeSinceLastVisible) {
+    public Toast.Visibility render(GuiGraphics guiGraphics, ToastComponent toastComponent, long timeSinceLastVisible) {
         if (this.changed) {
             this.lastChanged = timeSinceLastVisible;
             this.changed = false;
         }
 
-        RenderSystem.setShaderTexture(0, TEXTURE);
         int i = this.width();
         if (i == 160 && this.messageLines.size() <= 1) {
-            GuiComponent.blit(poseStack, 0, 0, 0, 64, i, this.height());
+            guiGraphics.blit(TEXTURE, 0, 0, 0, 64, i, this.height());
         } else {
             int j = this.height();
             int k = 28;
             int l = Math.min(4, j - 28);
-            this.renderBackgroundRow(poseStack, toastComponent, i, 0, 0, 28);
+            this.renderBackgroundRow(guiGraphics, toastComponent, i, 0, 0, 28);
 
             for (int m = 28; m < j - l; m += 10) {
-                this.renderBackgroundRow(poseStack, toastComponent, i, 16, m, Math.min(16, j - m - l));
+                this.renderBackgroundRow(guiGraphics, toastComponent, i, 16, m, Math.min(16, j - m - l));
             }
 
-            this.renderBackgroundRow(poseStack, toastComponent, i, 32 - l, j - l, l);
+            this.renderBackgroundRow(guiGraphics, toastComponent, i, 32 - l, j - l, l);
         }
 
         if (this.messageLines == null) {
-            toastComponent.getMinecraft().font.draw(poseStack, this.title, 18.0F, 12.0F, -256);
+            guiGraphics.drawString(toastComponent.getMinecraft().font, this.title, 18, 12, -256, false);
         } else {
-            toastComponent.getMinecraft().font.draw(poseStack, this.title, 18.0F, 7.0F, -256);
+            guiGraphics.drawString(toastComponent.getMinecraft().font, this.title, 18, 7, -256, false);
 
             for (int n = 0; n < this.messageLines.size(); n++) {
-                toastComponent.getMinecraft().font.draw(poseStack, this.messageLines.get(n), 18.0F, 18 + n * 12, -1);
+                guiGraphics.drawString(toastComponent.getMinecraft().font, this.messageLines.get(n), 18, 18 + n * 12, -1, false);
             }
         }
 
@@ -104,16 +98,16 @@ public class SystemToast implements Toast {
             : Toast.Visibility.HIDE;
     }
 
-    private void renderBackgroundRow(PoseStack poseStack, ToastComponent toastComponent, int i, int j, int k, int l) {
-        int m = j == 0 ? 20 : 5;
-        int n = Math.min(60, i - m);
-        GuiComponent.blit(poseStack, 0, k, 0, 64 + j, m, l);
+    private void renderBackgroundRow(GuiGraphics guiGraphics, ToastComponent toastComponent, int width, int i, int j, int k) {
+        int l = i == 0 ? 20 : 5;
+        int m = Math.min(60, width - l);
+        guiGraphics.blit(TEXTURE, 0, j, 0, 64 + i, l, k);
 
-        for (int o = m; o < i - n; o += 64) {
-            GuiComponent.blit(poseStack, o, k, 32, 64 + j, Math.min(64, i - o - n), l);
+        for (int n = l; n < width - m; n += 64) {
+            guiGraphics.blit(TEXTURE, n, j, 32, 64 + i, Math.min(64, width - n - m), k);
         }
 
-        GuiComponent.blit(poseStack, i - n, k, 160 - n, 64 + j, n, l);
+        guiGraphics.blit(TEXTURE, width - m, j, 160 - m, 64 + i, m, k);
     }
 
     public void reset(Component title, @Nullable Component message) {
@@ -174,8 +168,8 @@ public class SystemToast implements Toast {
 
         final long displayTime;
 
-        SystemToastIds(long l) {
-            this.displayTime = l;
+        SystemToastIds(long displayTime) {
+            this.displayTime = displayTime;
         }
 
         SystemToastIds() {

@@ -1,7 +1,6 @@
 package com.mojang.realmsclient.gui.screens;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.dto.RealmsWorldOptions;
 import java.util.List;
@@ -9,6 +8,7 @@ import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -94,17 +94,17 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         }
     }
 
-    private static <T> T findByIndex(List<T> list, int i, int j) {
+    private static <T> T findByIndex(List<T> list, int index, int fallback) {
         try {
-            return list.get(i);
+            return list.get(index);
         } catch (IndexOutOfBoundsException indexOutOfBoundsException) {
-            return list.get(j);
+            return list.get(fallback);
         }
     }
 
-    private static <T> int findIndex(List<T> list, T object, int i) {
-        int j = list.indexOf(object);
-        return j == -1 ? i : j;
+    private static <T> int findIndex(List<T> list, T object, int fallback) {
+        int i = list.indexOf(object);
+        return i == -1 ? fallback : i;
     }
 
     @Override
@@ -158,7 +158,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                     this.columnWidth,
                     20,
                     Component.translatable("mco.configure.world.spawnAnimals"),
-                    this.confirmDangerousOption(component4, boolean_ -> this.spawnAnimals = boolean_)
+                    this.confirmDangerousOption(component4, spawnAnimals -> this.spawnAnimals = spawnAnimals)
                 )
         );
         CycleButton<Boolean> cycleButton3 = CycleButton.onOffBuilder(this.difficulty != Difficulty.PEACEFUL && this.spawnMonsters)
@@ -168,7 +168,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                 this.columnWidth,
                 20,
                 Component.translatable("mco.configure.world.spawnMonsters"),
-                this.confirmDangerousOption(component4, boolean_ -> this.spawnMonsters = boolean_)
+                this.confirmDangerousOption(component4, spawnMonsters -> this.spawnMonsters = spawnMonsters)
             );
         this.addRenderableWidget(
             CycleButton.builder(Difficulty::getDisplayName)
@@ -195,7 +195,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                     this.columnWidth,
                     20,
                     Component.translatable("mco.configure.world.spawnNPCs"),
-                    this.confirmDangerousOption(Component.translatable("mco.configure.world.spawn_toggle.message.npc"), boolean_ -> this.spawnNPCs = boolean_)
+                    this.confirmDangerousOption(Component.translatable("mco.configure.world.spawn_toggle.message.npc"), spawnNPCs -> this.spawnNPCs = spawnNPCs)
                 )
         );
         CycleButton<Boolean> cycleButton5 = this.addRenderableWidget(
@@ -245,18 +245,18 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         this.addWidget(this.nameEdit);
     }
 
-    private CycleButton.OnValueChange<Boolean> confirmDangerousOption(Component component, Consumer<Boolean> consumer) {
+    private CycleButton.OnValueChange<Boolean> confirmDangerousOption(Component question, Consumer<Boolean> onPress) {
         return (cycleButton, boolean_) -> {
             if (boolean_) {
-                consumer.accept(true);
+                onPress.accept(true);
             } else {
                 this.minecraft.setScreen(new ConfirmScreen(bl -> {
                     if (bl) {
-                        consumer.accept(false);
+                        onPress.accept(false);
                     }
 
                     this.minecraft.setScreen(this);
-                }, SPAWN_WARNING_TITLE, component, CommonComponents.GUI_PROCEED, CommonComponents.GUI_CANCEL));
+                }, SPAWN_WARNING_TITLE, question, CommonComponents.GUI_PROCEED, CommonComponents.GUI_CANCEL));
             }
         };
     }
@@ -266,20 +266,28 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         return CommonComponents.joinForNarration(this.getTitle(), this.createLabelNarration());
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 17, 16777215);
-        this.font.draw(poseStack, NAME_LABEL, this.column1X + this.columnWidth / 2 - this.font.width(NAME_LABEL) / 2, row(0) - 5, 16777215);
-        this.nameEdit.render(poseStack, mouseX, mouseY, partialTick);
-        super.render(poseStack, mouseX, mouseY, partialTick);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 17, 16777215);
+        guiGraphics.drawString(this.font, NAME_LABEL, this.column1X + this.columnWidth / 2 - this.font.width(NAME_LABEL) / 2, row(0) - 5, 16777215, false);
+        this.nameEdit.render(guiGraphics, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
-    private void setWorldName(String string) {
-        if (string.equals(this.defaultSlotName)) {
+    private void setWorldName(String name) {
+        if (name.equals(this.defaultSlotName)) {
             this.worldName = "";
         } else {
-            this.worldName = string;
+            this.worldName = name;
         }
     }
 

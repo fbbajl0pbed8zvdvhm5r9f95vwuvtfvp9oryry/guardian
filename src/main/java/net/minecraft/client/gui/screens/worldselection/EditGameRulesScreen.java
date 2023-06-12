@@ -5,7 +5,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableList.Builder;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -16,7 +15,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
@@ -69,12 +68,20 @@ public class EditGameRulesScreen extends Screen {
         this.exitCallback.accept(Optional.empty());
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.tooltip = null;
-        this.rules.render(poseStack, mouseX, mouseY, partialTick);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 20, 16777215);
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        this.rules.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     private void updateDoneButton() {
@@ -95,23 +102,23 @@ public class EditGameRulesScreen extends Screen {
     public class BooleanRuleEntry extends EditGameRulesScreen.GameRuleEntry {
         private final CycleButton<Boolean> checkbox;
 
-        public BooleanRuleEntry(Component label, List<FormattedCharSequence> tooltip, String string, GameRules.BooleanValue booleanValue) {
+        public BooleanRuleEntry(Component label, List<FormattedCharSequence> tooltip, String string, GameRules.BooleanValue value) {
             super(tooltip, label);
-            this.checkbox = CycleButton.onOffBuilder(booleanValue.get())
+            this.checkbox = CycleButton.onOffBuilder(value.get())
                 .displayOnlyValue()
                 .withCustomNarration(cycleButton -> cycleButton.createDefaultNarrationMessage().append("\n").append(string))
-                .create(10, 5, 44, 20, label, (cycleButton, boolean_) -> booleanValue.set(boolean_, null));
+                .create(10, 5, 44, 20, label, (cycleButton, boolean_) -> value.set(boolean_, null));
             this.children.add(this.checkbox);
         }
 
         @Override
         public void render(
-            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
-            this.renderLabel(poseStack, top, left);
+            this.renderLabel(guiGraphics, top, left);
             this.checkbox.setX(left + width - 45);
             this.checkbox.setY(top);
-            this.checkbox.render(poseStack, mouseX, mouseY, partialTick);
+            this.checkbox.render(guiGraphics, mouseX, mouseY, partialTick);
         }
     }
 
@@ -126,11 +133,14 @@ public class EditGameRulesScreen extends Screen {
 
         @Override
         public void render(
-            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
-            GuiComponent.drawCenteredString(poseStack, EditGameRulesScreen.this.minecraft.font, this.label, left + width / 2, top + 5, 16777215);
+            guiGraphics.drawCenteredString(EditGameRulesScreen.this.minecraft.font, this.label, left + width / 2, top + 5, 16777215);
         }
 
+        /**
+         * {@return a List containing all GUI element children of this GUI element}
+         */
         @Override
         public List<? extends GuiEventListener> children() {
             return ImmutableList.of();
@@ -168,6 +178,9 @@ public class EditGameRulesScreen extends Screen {
             this.label = EditGameRulesScreen.this.minecraft.font.split(label, 175);
         }
 
+        /**
+         * {@return a List containing all GUI element children of this GUI element}
+         */
         @Override
         public List<? extends GuiEventListener> children() {
             return this.children;
@@ -178,12 +191,12 @@ public class EditGameRulesScreen extends Screen {
             return this.children;
         }
 
-        protected void renderLabel(PoseStack poseStack, int x, int y) {
+        protected void renderLabel(GuiGraphics guiGraphics, int x, int y) {
             if (this.label.size() == 1) {
-                EditGameRulesScreen.this.minecraft.font.draw(poseStack, this.label.get(0), y, x + 5, 16777215);
+                guiGraphics.drawString(EditGameRulesScreen.this.minecraft.font, this.label.get(0), y, x + 5, 16777215, false);
             } else if (this.label.size() >= 2) {
-                EditGameRulesScreen.this.minecraft.font.draw(poseStack, this.label.get(0), y, x, 16777215);
-                EditGameRulesScreen.this.minecraft.font.draw(poseStack, this.label.get(1), y, x + 10, 16777215);
+                guiGraphics.drawString(EditGameRulesScreen.this.minecraft.font, this.label.get(0), y, x, 16777215, false);
+                guiGraphics.drawString(EditGameRulesScreen.this.minecraft.font, this.label.get(1), y, x + 10, 16777215, false);
             }
         }
     }
@@ -192,12 +205,12 @@ public class EditGameRulesScreen extends Screen {
     public class IntegerRuleEntry extends EditGameRulesScreen.GameRuleEntry {
         private final EditBox input;
 
-        public IntegerRuleEntry(Component label, List<FormattedCharSequence> tooltip, String string, GameRules.IntegerValue integerValue) {
+        public IntegerRuleEntry(Component label, List<FormattedCharSequence> tooltip, String string, GameRules.IntegerValue value) {
             super(tooltip, label);
             this.input = new EditBox(EditGameRulesScreen.this.minecraft.font, 10, 5, 42, 20, label.copy().append("\n").append(string).append("\n"));
-            this.input.setValue(Integer.toString(integerValue.get()));
+            this.input.setValue(Integer.toString(value.get()));
             this.input.setResponder(stringx -> {
-                if (integerValue.tryDeserialize(stringx)) {
+                if (value.tryDeserialize(stringx)) {
                     this.input.setTextColor(14737632);
                     EditGameRulesScreen.this.clearInvalid(this);
                 } else {
@@ -210,12 +223,12 @@ public class EditGameRulesScreen extends Screen {
 
         @Override
         public void render(
-            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
-            this.renderLabel(poseStack, top, left);
+            this.renderLabel(guiGraphics, top, left);
             this.input.setX(left + width - 44);
             this.input.setY(top);
-            this.input.render(poseStack, mouseX, mouseY, partialTick);
+            this.input.render(guiGraphics, mouseX, mouseY, partialTick);
         }
     }
 
@@ -259,7 +272,7 @@ public class EditGameRulesScreen extends Screen {
                         );
                     }
 
-                    private <T extends GameRules.Value<T>> void addEntry(GameRules.Key<T> key, EditGameRulesScreen.EntryFactory<T> entryFactory) {
+                    private <T extends GameRules.Value<T>> void addEntry(GameRules.Key<T> key, EditGameRulesScreen.EntryFactory<T> factory) {
                         Component component = Component.translatable(key.getDescriptionId());
                         Component component2 = Component.literal(key.getId()).withStyle(ChatFormatting.YELLOW);
                         T value = gameRules.getRule(key);
@@ -279,7 +292,7 @@ public class EditGameRulesScreen extends Screen {
                             string3 = component3.getString();
                         }
 
-                        map.computeIfAbsent(key.getCategory(), category -> Maps.newHashMap()).put(key, entryFactory.create(component, list, string3, value));
+                        map.computeIfAbsent(key.getCategory(), category -> Maps.newHashMap()).put(key, factory.create(component, list, string3, value));
                     }
                 }
             );
@@ -302,9 +315,17 @@ public class EditGameRulesScreen extends Screen {
                 );
         }
 
+        /**
+         * Renders the graphical user interface (GUI) element.
+         * 
+         * @param guiGraphics the GuiGraphics object used for rendering.
+         * @param mouseX the x-coordinate of the mouse cursor.
+         * @param mouseY the y-coordinate of the mouse cursor.
+         * @param partialTick the partial tick time.
+         */
         @Override
-        public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-            super.render(poseStack, mouseX, mouseY, partialTick);
+        public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+            super.render(guiGraphics, mouseX, mouseY, partialTick);
             EditGameRulesScreen.RuleEntry ruleEntry = this.getHovered();
             if (ruleEntry != null && ruleEntry.tooltip != null) {
                 EditGameRulesScreen.this.setTooltipForNextRenderPass(ruleEntry.tooltip);

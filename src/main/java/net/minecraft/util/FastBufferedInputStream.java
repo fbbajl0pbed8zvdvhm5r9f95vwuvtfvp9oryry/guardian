@@ -56,22 +56,22 @@ public class FastBufferedInputStream extends InputStream {
     }
 
     @Override
-    public long skip(long l) throws IOException {
-        if (l <= 0L) {
+    public long skip(long amount) throws IOException {
+        if (amount <= 0L) {
             return 0L;
         }
 
-        long m = this.bytesInBuffer();
-        if (m <= 0L) {
-            return this.in.skip(l);
+        long l = this.bytesInBuffer();
+        if (l <= 0L) {
+            return this.in.skip(amount);
         }
 
-        if (l > m) {
-            l = m;
+        if (amount > l) {
+            amount = l;
         }
 
-        this.position = (int)(this.position + l);
-        return l;
+        this.position = (int)(this.position + amount);
+        return amount;
     }
 
     @Override

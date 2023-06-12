@@ -177,12 +177,14 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
             );
     }
 
-    private ModelManager.ReloadState loadModels(ProfilerFiller profilerFiller, Map<ResourceLocation, AtlasSet.StitchResult> map, ModelBakery modelBakery) {
+    private ModelManager.ReloadState loadModels(
+        ProfilerFiller profilerFiller, Map<ResourceLocation, AtlasSet.StitchResult> atlasPreparations, ModelBakery modelBakery
+    ) {
         profilerFiller.push("load");
         profilerFiller.popPush("baking");
         Multimap<ResourceLocation, Material> multimap = HashMultimap.create();
         modelBakery.bakeModels((resourceLocation, material) -> {
-            AtlasSet.StitchResult stitchResult = map.get(material.atlasLocation());
+            AtlasSet.StitchResult stitchResult = atlasPreparations.get(material.atlasLocation());
             TextureAtlasSprite textureAtlasSprite = stitchResult.getSprite(material.texture());
             if (textureAtlasSprite != null) {
                 return textureAtlasSprite;
@@ -203,38 +205,38 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
                 )
             );
         profilerFiller.popPush("dispatch");
-        Map<ResourceLocation, BakedModel> map2 = modelBakery.getBakedTopLevelModels();
-        BakedModel bakedModel = map2.get(ModelBakery.MISSING_MODEL_LOCATION);
-        Map<BlockState, BakedModel> map3 = new IdentityHashMap<>();
+        Map<ResourceLocation, BakedModel> map = modelBakery.getBakedTopLevelModels();
+        BakedModel bakedModel = map.get(ModelBakery.MISSING_MODEL_LOCATION);
+        Map<BlockState, BakedModel> map2 = new IdentityHashMap<>();
 
         for (Block block : BuiltInRegistries.BLOCK) {
             block.getStateDefinition().getPossibleStates().forEach(blockState -> {
                 ResourceLocation resourceLocation = blockState.getBlock().builtInRegistryHolder().key().location();
-                BakedModel bakedModel2 = map2.getOrDefault(BlockModelShaper.stateToModelLocation(resourceLocation, blockState), bakedModel);
-                map3.put(blockState, bakedModel2);
+                BakedModel bakedModel2 = map.getOrDefault(BlockModelShaper.stateToModelLocation(resourceLocation, blockState), bakedModel);
+                map2.put(blockState, bakedModel2);
             });
         }
 
         CompletableFuture<Void> completableFuture = CompletableFuture.allOf(
-            map.values().stream().map(AtlasSet.StitchResult::readyForUpload).toArray(CompletableFuture[]::new)
+            atlasPreparations.values().stream().map(AtlasSet.StitchResult::readyForUpload).toArray(CompletableFuture[]::new)
         );
         profilerFiller.pop();
         profilerFiller.endTick();
-        return new ModelManager.ReloadState(modelBakery, bakedModel, map3, map, completableFuture);
+        return new ModelManager.ReloadState(modelBakery, bakedModel, map2, atlasPreparations, completableFuture);
     }
 
-    private void apply(ModelManager.ReloadState reloadState, ProfilerFiller profilerFiller) {
-        profilerFiller.startTick();
-        profilerFiller.push("upload");
+    private void apply(ModelManager.ReloadState reloadState, ProfilerFiller profiler) {
+        profiler.startTick();
+        profiler.push("upload");
         reloadState.atlasPreparations.values().forEach(AtlasSet.StitchResult::upload);
         ModelBakery modelBakery = reloadState.modelBakery;
         this.bakedRegistry = modelBakery.getBakedTopLevelModels();
         this.modelGroups = modelBakery.getModelGroups();
         this.missingModel = reloadState.missingModel;
-        profilerFiller.popPush("cache");
+        profiler.popPush("cache");
         this.blockModelShaper.replaceCache(reloadState.modelCache);
-        profilerFiller.pop();
-        profilerFiller.endTick();
+        profiler.pop();
+        profiler.endTick();
     }
 
     public boolean requiresRender(BlockState oldState, BlockState newState) {

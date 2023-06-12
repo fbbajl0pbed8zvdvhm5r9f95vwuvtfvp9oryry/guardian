@@ -32,10 +32,10 @@ import net.minecraft.tags.TagKey;
 public class ResourceOrTagArgument<T> implements ArgumentType<ResourceOrTagArgument.Result<T>> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "012", "#skeletons", "#minecraft:skeletons");
     private static final Dynamic2CommandExceptionType ERROR_UNKNOWN_TAG = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatable("argument.resource_tag.not_found", object, object2)
+        (tagName, tagType) -> Component.translatable("argument.resource_tag.not_found", tagName, tagType)
     );
     private static final Dynamic3CommandExceptionType ERROR_INVALID_TAG_TYPE = new Dynamic3CommandExceptionType(
-        (object, object2, object3) -> Component.translatable("argument.resource_tag.invalid_type", object, object2, object3)
+        (tagName, actualTagType, expectedTagType) -> Component.translatable("argument.resource_tag.invalid_type", tagName, actualTagType, expectedTagType)
     );
     private final HolderLookup<T> registryLookup;
     final ResourceKey<? extends Registry<T>> registryKey;
@@ -54,11 +54,11 @@ public class ResourceOrTagArgument<T> implements ArgumentType<ResourceOrTagArgum
     ) throws CommandSyntaxException {
         ResourceOrTagArgument.Result<?> result = context.getArgument(argument, ResourceOrTagArgument.Result.class);
         Optional<ResourceOrTagArgument.Result<T>> optional = result.cast(registryKey);
-        return optional.orElseThrow(() -> result.unwrap().map(reference -> {
-            ResourceKey<?> resourceKey2 = reference.key();
+        return optional.orElseThrow(() -> result.unwrap().map(holder -> {
+            ResourceKey<?> resourceKey2 = holder.key();
             return ResourceArgument.ERROR_INVALID_RESOURCE_TYPE.create(resourceKey2.location(), resourceKey2.registry(), registryKey.location());
-        }, named -> {
-            TagKey<?> tagKey = named.key();
+        }, holderSet -> {
+            TagKey<?> tagKey = holderSet.key();
             return ERROR_INVALID_TAG_TYPE.create(tagKey.location(), tagKey.registry(), registryKey.location());
         }));
     }
@@ -90,9 +90,9 @@ public class ResourceOrTagArgument<T> implements ArgumentType<ResourceOrTagArgum
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        SharedSuggestionProvider.suggestResource(this.registryLookup.listTagIds().map(TagKey::location), suggestionsBuilder, "#");
-        return SharedSuggestionProvider.suggestResource(this.registryLookup.listElementIds().map(ResourceKey::location), suggestionsBuilder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+        SharedSuggestionProvider.suggestResource(this.registryLookup.listTagIds().map(TagKey::location), builder, "#");
+        return SharedSuggestionProvider.suggestResource(this.registryLookup.listElementIds().map(ResourceKey::location), builder);
     }
 
     @Override

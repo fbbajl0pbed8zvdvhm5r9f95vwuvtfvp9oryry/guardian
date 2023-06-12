@@ -21,14 +21,14 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChan
     }
 
     public InventoryChangeTrigger.TriggerInstance createInstance(
-        JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser
+        JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext
     ) {
         JsonObject jsonObject = GsonHelper.getAsJsonObject(json, "slots", new JsonObject());
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(jsonObject.get("occupied"));
         MinMaxBounds.Ints ints2 = MinMaxBounds.Ints.fromJson(jsonObject.get("full"));
         MinMaxBounds.Ints ints3 = MinMaxBounds.Ints.fromJson(jsonObject.get("empty"));
         ItemPredicate[] itemPredicates = ItemPredicate.fromJsonArray(json.get("items"));
-        return new InventoryChangeTrigger.TriggerInstance(entityPredicate, ints, ints2, ints3, itemPredicates);
+        return new InventoryChangeTrigger.TriggerInstance(predicate, ints, ints2, ints3, itemPredicates);
     }
 
     public void trigger(ServerPlayer player, Inventory inventory, ItemStack stack) {
@@ -62,7 +62,7 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChan
         private final ItemPredicate[] predicates;
 
         public TriggerInstance(
-            EntityPredicate.Composite player,
+            ContextAwarePredicate player,
             MinMaxBounds.Ints slotsOccupied,
             MinMaxBounds.Ints slotsFull,
             MinMaxBounds.Ints slotsEmpty,
@@ -77,7 +77,7 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChan
 
         public static InventoryChangeTrigger.TriggerInstance hasItems(ItemPredicate... items) {
             return new InventoryChangeTrigger.TriggerInstance(
-                EntityPredicate.Composite.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, items
+                ContextAwarePredicate.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, items
             );
         }
 

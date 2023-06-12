@@ -36,7 +36,7 @@ public class CommandStorage {
     }
 
     public Stream<ResourceLocation> keys() {
-        return this.namespaces.entrySet().stream().flatMap(entry -> entry.getValue().getKeys(entry.getKey()));
+        return this.namespaces.entrySet().stream().flatMap(namespaceEntry -> namespaceEntry.getValue().getKeys(namespaceEntry.getKey()));
     }
 
     private static String createId(String namespace) {
@@ -65,7 +65,7 @@ public class CommandStorage {
         @Override
         public CompoundTag save(CompoundTag compound) {
             CompoundTag compoundTag = new CompoundTag();
-            this.storage.forEach((string, compoundTag2) -> compoundTag.put(string, compoundTag2.copy()));
+            this.storage.forEach((key, storageCompoundTag) -> compoundTag.put(key, storageCompoundTag.copy()));
             compound.put("contents", compoundTag);
             return compound;
         }
@@ -86,7 +86,7 @@ public class CommandStorage {
         }
 
         public Stream<ResourceLocation> getKeys(String namespace) {
-            return this.storage.keySet().stream().map(string2 -> new ResourceLocation(namespace, string2));
+            return this.storage.keySet().stream().map(key -> new ResourceLocation(namespace, key));
         }
     }
 }

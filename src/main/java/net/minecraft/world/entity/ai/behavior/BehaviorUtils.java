@@ -80,15 +80,15 @@ public class BehaviorUtils {
         throwItem(livingEntity, stack, offset, vec3, 0.3F);
     }
 
-    public static void throwItem(LivingEntity entity, ItemStack stack, Vec3 vec3, Vec3 vec32, float yOffset) {
+    public static void throwItem(LivingEntity entity, ItemStack stack, Vec3 offset, Vec3 speedMultiplier, float yOffset) {
         double d = entity.getEyeY() - yOffset;
-        ItemEntity itemEntity = new ItemEntity(entity.level, entity.getX(), d, entity.getZ(), stack);
+        ItemEntity itemEntity = new ItemEntity(entity.level(), entity.getX(), d, entity.getZ(), stack);
         itemEntity.setThrower(entity.getUUID());
-        Vec3 vec33 = vec3.subtract(entity.position());
-        vec33 = vec33.normalize().multiply(vec32.x, vec32.y, vec32.z);
-        itemEntity.setDeltaMovement(vec33);
+        Vec3 vec3 = offset.subtract(entity.position());
+        vec3 = vec3.normalize().multiply(speedMultiplier.x, speedMultiplier.y, speedMultiplier.z);
+        itemEntity.setDeltaMovement(vec3);
         itemEntity.setDefaultPickUpDelay();
-        entity.level.addFreshEntity(itemEntity);
+        entity.level().addFreshEntity(itemEntity);
     }
 
     public static SectionPos findSectionClosestToVillage(ServerLevel serverLevel, SectionPos sectionPos, int radius) {
@@ -138,7 +138,7 @@ public class BehaviorUtils {
 
     public static Optional<LivingEntity> getLivingEntityFromUUIDMemory(LivingEntity livingEntity, MemoryModuleType<UUID> targetMemory) {
         Optional<UUID> optional = livingEntity.getBrain().getMemory(targetMemory);
-        return optional.<Entity>map(identifier -> ((ServerLevel)livingEntity.level).getEntity(identifier))
+        return optional.<Entity>map(identifier -> ((ServerLevel)livingEntity.level()).getEntity(identifier))
             .map(entity -> entity instanceof LivingEntity livingEntityx ? livingEntityx : null);
     }
 
@@ -149,9 +149,9 @@ public class BehaviorUtils {
 
         while (
             vec3 != null
-                && !pathfinder.level
+                && !pathfinder.level()
                     .getBlockState(BlockPos.containing(vec3))
-                    .isPathfindable(pathfinder.level, BlockPos.containing(vec3), PathComputationType.WATER)
+                    .isPathfindable(pathfinder.level(), BlockPos.containing(vec3), PathComputationType.WATER)
                 && i++ < 10
         ) {
             vec3 = DefaultRandomPos.getPos(pathfinder, radius, verticalDistance);

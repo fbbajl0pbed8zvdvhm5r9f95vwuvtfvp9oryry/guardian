@@ -36,16 +36,17 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         path -> Component.translatable("arguments.nbtpath.nothing_found", path)
     );
     static final DynamicCommandExceptionType ERROR_EXPECTED_LIST = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.data.modify.expected_list", object)
+        actualType -> Component.translatable("commands.data.modify.expected_list", actualType)
     );
     static final DynamicCommandExceptionType ERROR_INVALID_INDEX = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.data.modify.invalid_index", object)
+        invalidIndex -> Component.translatable("commands.data.modify.invalid_index", invalidIndex)
     );
     private static final char INDEX_MATCH_START = '[';
     private static final char INDEX_MATCH_END = ']';
     private static final char KEY_MATCH_START = '{';
     private static final char KEY_MATCH_END = '}';
     private static final char QUOTED_KEY_START = '"';
+    private static final char SINGLE_QUOTED_KEY_START = '\'';
 
     public static NbtPathArgument nbtPath() {
         return new NbtPathArgument();
@@ -78,38 +79,34 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
     }
 
     private static NbtPathArgument.Node parseNode(StringReader reader, boolean first) throws CommandSyntaxException {
-        switch (reader.peek()) {
-            case '"':
-                String string = reader.readString();
-                return readObjectNode(reader, string);
-            case '[':
+        return switch (reader.peek()) {
+            case '"', '\'' -> readObjectNode(reader, reader.readString());
+            case '[' -> {
                 reader.skip();
                 int i = reader.peek();
                 if (i == 123) {
                     CompoundTag compoundTag2 = new TagParser(reader).readStruct();
                     reader.expect(']');
-                    return new NbtPathArgument.MatchElementNode(compoundTag2);
+                    yield new NbtPathArgument.MatchElementNode(compoundTag2);
+                } else if (i == 93) {
+                    reader.skip();
+                    yield NbtPathArgument.AllElementsNode.INSTANCE;
                 } else {
-                    if (i == 93) {
-                        reader.skip();
-                        return NbtPathArgument.AllElementsNode.INSTANCE;
-                    }
-
                     int j = reader.readInt();
                     reader.expect(']');
-                    return new NbtPathArgument.IndexedElementNode(j);
+                    yield new NbtPathArgument.IndexedElementNode(j);
                 }
-            case '{':
+            }
+            case '{' -> {
                 if (!first) {
                     throw ERROR_INVALID_NODE.createWithContext(reader);
                 }
 
                 CompoundTag compoundTag = new TagParser(reader).readStruct();
-                return new NbtPathArgument.MatchRootObjectNode(compoundTag);
-            default:
-                String string2 = readUnquotedName(reader);
-                return readObjectNode(reader, string2);
-        }
+                yield new NbtPathArgument.MatchRootObjectNode(compoundTag);
+            }
+            default -> readObjectNode(reader, readUnquotedName(reader));
+        };
     }
 
     private static NbtPathArgument.Node readObjectNode(StringReader reader, String name) throws CommandSyntaxException {
@@ -147,7 +144,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
      * @return {@code true} if the given character is normal for a tag name; otherwise {@code false} if it has special meaning for paths.
      */
     private static boolean isAllowedInUnquotedName(char ch) {
-        return ch != ' ' && ch != '"' && ch != '[' && ch != ']' && ch != '.' && ch != '{' && ch != '}';
+        return ch != ' ' && ch != '"' && ch != '\'' && ch != '[' && ch != ']' && ch != '.' && ch != '{' && ch != '}';
     }
 
     static Predicate<Tag> createTagPredicate(CompoundTag tag) {
@@ -649,7 +646,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
 
             NbtPathArgument.Node node = this.nodes[this.nodes.length - 1];
             MutableBoolean mutableBoolean = new MutableBoolean(false);
-            return apply(list, tag2x -> node.setTag(tag2x, () -> {
+            return apply(list, listElementTag -> node.setTag(listElementTag, () -> {
                 if (mutableBoolean.isFalse()) {
                     mutableBoolean.setTrue();
                     return tag2;

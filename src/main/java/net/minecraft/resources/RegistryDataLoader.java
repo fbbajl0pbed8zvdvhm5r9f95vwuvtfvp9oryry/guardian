@@ -140,35 +140,35 @@ public class RegistryDataLoader {
         LOGGER.error("Registry loading errors:\n{}", stringWriter);
     }
 
-    private static String registryDirPath(ResourceLocation resourceLocation) {
-        return resourceLocation.getPath();
+    private static String registryDirPath(ResourceLocation location) {
+        return location.getPath();
     }
 
     static <E> void loadRegistryContents(
-        RegistryOps.RegistryInfoLookup registryInfoLookup,
-        ResourceManager resourceManager,
-        ResourceKey<? extends Registry<E>> resourceKey,
-        WritableRegistry<E> writableRegistry,
+        RegistryOps.RegistryInfoLookup lookup,
+        ResourceManager manager,
+        ResourceKey<? extends Registry<E>> registryKey,
+        WritableRegistry<E> registry,
         Decoder<E> decoder,
-        Map<ResourceKey<?>, Exception> map
+        Map<ResourceKey<?>, Exception> exceptions
     ) {
-        String string = registryDirPath(resourceKey.location());
+        String string = registryDirPath(registryKey.location());
         FileToIdConverter fileToIdConverter = FileToIdConverter.json(string);
-        RegistryOps<JsonElement> registryOps = RegistryOps.create(JsonOps.INSTANCE, registryInfoLookup);
+        RegistryOps<JsonElement> registryOps = RegistryOps.create(JsonOps.INSTANCE, lookup);
 
-        for (Entry<ResourceLocation, Resource> entry : fileToIdConverter.listMatchingResources(resourceManager).entrySet()) {
+        for (Entry<ResourceLocation, Resource> entry : fileToIdConverter.listMatchingResources(manager).entrySet()) {
             ResourceLocation resourceLocation = entry.getKey();
-            ResourceKey<E> resourceKey2 = ResourceKey.create(resourceKey, fileToIdConverter.fileToId(resourceLocation));
+            ResourceKey<E> resourceKey = ResourceKey.create(registryKey, fileToIdConverter.fileToId(resourceLocation));
             Resource resource = entry.getValue();
 
             try (Reader reader = resource.openAsReader()) {
                 JsonElement jsonElement = JsonParser.parseReader(reader);
                 DataResult<E> dataResult = decoder.parse(registryOps, jsonElement);
                 E object = dataResult.getOrThrow(false, stringx -> {});
-                writableRegistry.register(resourceKey2, object, resource.isBuiltin() ? Lifecycle.stable() : dataResult.lifecycle());
+                registry.register(resourceKey, object, resource.isBuiltin() ? Lifecycle.stable() : dataResult.lifecycle());
             } catch (Exception exception) {
-                map.put(
-                    resourceKey2,
+                exceptions.put(
+                    resourceKey,
                     new IllegalStateException(
                         String.format(Locale.ROOT, "Failed to parse %s from pack %s", resourceLocation, resource.sourcePackId()), exception
                     )
@@ -182,10 +182,10 @@ public class RegistryDataLoader {
     }
 
     public record RegistryData<T>(ResourceKey<? extends Registry<T>> key, Codec<T> elementCodec) {
-        Pair<WritableRegistry<?>, RegistryDataLoader.Loader> create(Lifecycle registryLifecycle, Map<ResourceKey<?>, Exception> map) {
+        Pair<WritableRegistry<?>, RegistryDataLoader.Loader> create(Lifecycle registryLifecycle, Map<ResourceKey<?>, Exception> exceptions) {
             WritableRegistry<T> writableRegistry = new MappedRegistry<>(this.key, registryLifecycle);
             RegistryDataLoader.Loader loader = (resourceManager, registryInfoLookup) -> RegistryDataLoader.loadRegistryContents(
-                registryInfoLookup, resourceManager, this.key, writableRegistry, this.elementCodec, map
+                registryInfoLookup, resourceManager, this.key, writableRegistry, this.elementCodec, exceptions
             );
             return Pair.of(writableRegistry, loader);
         }

@@ -51,16 +51,16 @@ public class DualNoiseProvider extends NoiseProvider {
     }
 
     @Override
-    public BlockState getState(RandomSource random, BlockPos state) {
-        double d = this.getSlowNoiseValue(state);
+    public BlockState getState(RandomSource random, BlockPos pos) {
+        double d = this.getSlowNoiseValue(pos);
         int i = (int)Mth.clampedMap(d, -1.0, 1.0, this.variety.minInclusive().intValue(), this.variety.maxInclusive() + 1);
         List<BlockState> list = Lists.newArrayListWithCapacity(i);
 
         for (int j = 0; j < i; j++) {
-            list.add(this.getRandomState(this.states, this.getSlowNoiseValue(state.offset(j * 54545, 0, j * 34234))));
+            list.add(this.getRandomState(this.states, this.getSlowNoiseValue(pos.offset(j * 54545, 0, j * 34234))));
         }
 
-        return this.getRandomState(list, state, this.scale);
+        return this.getRandomState(list, pos, this.scale);
     }
 
     protected double getSlowNoiseValue(BlockPos pos) {

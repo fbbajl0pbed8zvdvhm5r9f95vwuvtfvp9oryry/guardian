@@ -32,7 +32,7 @@ public class SnowGolemHeadLayer extends RenderLayer<SnowGolem, SnowGolemModel<Sn
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         SnowGolem livingEntity,
@@ -46,22 +46,22 @@ public class SnowGolemHeadLayer extends RenderLayer<SnowGolem, SnowGolemModel<Sn
         if (livingEntity.hasPumpkin()) {
             boolean bl = Minecraft.getInstance().shouldEntityAppearGlowing(livingEntity) && livingEntity.isInvisible();
             if (!livingEntity.isInvisible() || bl) {
-                matrixStack.pushPose();
-                this.getParentModel().getHead().translateAndRotate(matrixStack);
+                poseStack.pushPose();
+                this.getParentModel().getHead().translateAndRotate(poseStack);
                 float f = 0.625F;
-                matrixStack.translate(0.0F, -0.34375F, 0.0F);
-                matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F));
-                matrixStack.scale(0.625F, -0.625F, -0.625F);
+                poseStack.translate(0.0F, -0.34375F, 0.0F);
+                poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+                poseStack.scale(0.625F, -0.625F, -0.625F);
                 ItemStack itemStack = new ItemStack(Blocks.CARVED_PUMPKIN);
                 if (bl) {
                     BlockState blockState = Blocks.CARVED_PUMPKIN.defaultBlockState();
                     BakedModel bakedModel = this.blockRenderer.getBlockModel(blockState);
                     int i = LivingEntityRenderer.getOverlayCoords(livingEntity, 0.0F);
-                    matrixStack.translate(-0.5F, -0.5F, -0.5F);
+                    poseStack.translate(-0.5F, -0.5F, -0.5F);
                     this.blockRenderer
                         .getModelRenderer()
                         .renderModel(
-                            matrixStack.last(),
+                            poseStack.last(),
                             buffer.getBuffer(RenderType.outline(TextureAtlas.LOCATION_BLOCKS)),
                             blockState,
                             bakedModel,
@@ -78,16 +78,16 @@ public class SnowGolemHeadLayer extends RenderLayer<SnowGolem, SnowGolemModel<Sn
                             itemStack,
                             ItemDisplayContext.HEAD,
                             false,
-                            matrixStack,
+                            poseStack,
                             buffer,
-                            livingEntity.level,
+                            livingEntity.level(),
                             packedLight,
                             LivingEntityRenderer.getOverlayCoords(livingEntity, 0.0F),
                             livingEntity.getId()
                         );
                 }
 
-                matrixStack.popPose();
+                poseStack.popPose();
             }
         }
     }

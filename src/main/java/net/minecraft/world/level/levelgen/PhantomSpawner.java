@@ -12,7 +12,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.monster.Phantom;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.NaturalSpawner;
@@ -45,13 +44,13 @@ public class PhantomSpawner implements CustomSpawner {
 
         int i = 0;
 
-        for (Player player : level.players()) {
-            if (!player.isSpectator()) {
-                BlockPos blockPos = player.blockPosition();
+        for (ServerPlayer serverPlayer : level.players()) {
+            if (!serverPlayer.isSpectator()) {
+                BlockPos blockPos = serverPlayer.blockPosition();
                 if (!level.dimensionType().hasSkyLight() || blockPos.getY() >= level.getSeaLevel() && level.canSeeSky(blockPos)) {
                     DifficultyInstance difficultyInstance = level.getCurrentDifficultyAt(blockPos);
                     if (difficultyInstance.isHarderThan(randomSource.nextFloat() * 3.0F)) {
-                        ServerStatsCounter serverStatsCounter = ((ServerPlayer)player).getStats();
+                        ServerStatsCounter serverStatsCounter = serverPlayer.getStats();
                         int j = Mth.clamp(serverStatsCounter.getValue(Stats.CUSTOM.get(Stats.TIME_SINCE_REST)), 1, Integer.MAX_VALUE);
                         int k = 24000;
                         if (randomSource.nextInt(j) >= 72000) {

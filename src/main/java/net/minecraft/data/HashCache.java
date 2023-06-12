@@ -66,12 +66,12 @@ public class HashCache {
         this.initialCount = i;
     }
 
-    private static HashCache.ProviderCache readCache(Path path, Path path2) {
-        if (Files.isReadable(path2)) {
+    private static HashCache.ProviderCache readCache(Path rootDir, Path cachePath) {
+        if (Files.isReadable(cachePath)) {
             try {
-                return HashCache.ProviderCache.load(path, path2);
+                return HashCache.ProviderCache.load(rootDir, cachePath);
             } catch (Exception exception) {
-                LOGGER.warn("Failed to parse cache {}, discarding", path2, exception);
+                LOGGER.warn("Failed to parse cache {}, discarding", cachePath, exception);
             }
         }
 
@@ -193,8 +193,8 @@ public class HashCache {
             return this.data.size();
         }
 
-        public static HashCache.ProviderCache load(Path path, Path path2) throws IOException {
-            try (BufferedReader bufferedReader = Files.newBufferedReader(path2, StandardCharsets.UTF_8)) {
+        public static HashCache.ProviderCache load(Path rootDir, Path cachePath) throws IOException {
+            try (BufferedReader bufferedReader = Files.newBufferedReader(cachePath, StandardCharsets.UTF_8)) {
                 String string = bufferedReader.readLine();
                 if (!string.startsWith("// ")) {
                     throw new IllegalStateException("Missing cache file header");
@@ -205,28 +205,28 @@ public class HashCache {
                 Builder<Path, HashCode> builder = ImmutableMap.builder();
                 bufferedReader.lines().forEach(stringx -> {
                     int i = stringx.indexOf(32);
-                    builder.put(path.resolve(stringx.substring(i + 1)), HashCode.fromString(stringx.substring(0, i)));
+                    builder.put(rootDir.resolve(stringx.substring(i + 1)), HashCode.fromString(stringx.substring(0, i)));
                 });
                 return new HashCache.ProviderCache(string2, builder.build());
             }
         }
 
-        public void save(Path path, Path path2, String string) {
-            try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path2, StandardCharsets.UTF_8)) {
+        public void save(Path rootDir, Path cachePath, String date) {
+            try (BufferedWriter bufferedWriter = Files.newBufferedWriter(cachePath, StandardCharsets.UTF_8)) {
                 bufferedWriter.write("// ");
                 bufferedWriter.write(this.version);
                 bufferedWriter.write(9);
-                bufferedWriter.write(string);
+                bufferedWriter.write(date);
                 bufferedWriter.newLine();
 
                 for (Entry<Path, HashCode> entry : this.data.entrySet()) {
                     bufferedWriter.write(entry.getValue().toString());
                     bufferedWriter.write(32);
-                    bufferedWriter.write(path.relativize(entry.getKey()).toString());
+                    bufferedWriter.write(rootDir.relativize(entry.getKey()).toString());
                     bufferedWriter.newLine();
                 }
             } catch (IOException iOException) {
-                HashCache.LOGGER.warn("Unable write cachefile {}: {}", path2, iOException);
+                HashCache.LOGGER.warn("Unable write cachefile {}: {}", cachePath, iOException);
             }
         }
     }

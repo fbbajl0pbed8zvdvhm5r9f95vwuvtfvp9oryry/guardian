@@ -15,10 +15,8 @@ public class ConsumeItemTrigger extends SimpleCriterionTrigger<ConsumeItemTrigge
         return ID;
     }
 
-    public ConsumeItemTrigger.TriggerInstance createInstance(
-        JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser
-    ) {
-        return new ConsumeItemTrigger.TriggerInstance(entityPredicate, ItemPredicate.fromJson(json.get("item")));
+    public ConsumeItemTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
+        return new ConsumeItemTrigger.TriggerInstance(predicate, ItemPredicate.fromJson(json.get("item")));
     }
 
     public void trigger(ServerPlayer player, ItemStack item) {
@@ -28,22 +26,22 @@ public class ConsumeItemTrigger extends SimpleCriterionTrigger<ConsumeItemTrigge
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ItemPredicate item;
 
-        public TriggerInstance(EntityPredicate.Composite player, ItemPredicate item) {
+        public TriggerInstance(ContextAwarePredicate player, ItemPredicate item) {
             super(ConsumeItemTrigger.ID, player);
             this.item = item;
         }
 
         public static ConsumeItemTrigger.TriggerInstance usedItem() {
-            return new ConsumeItemTrigger.TriggerInstance(EntityPredicate.Composite.ANY, ItemPredicate.ANY);
+            return new ConsumeItemTrigger.TriggerInstance(ContextAwarePredicate.ANY, ItemPredicate.ANY);
         }
 
         public static ConsumeItemTrigger.TriggerInstance usedItem(ItemPredicate item) {
-            return new ConsumeItemTrigger.TriggerInstance(EntityPredicate.Composite.ANY, item);
+            return new ConsumeItemTrigger.TriggerInstance(ContextAwarePredicate.ANY, item);
         }
 
         public static ConsumeItemTrigger.TriggerInstance usedItem(ItemLike item) {
             return new ConsumeItemTrigger.TriggerInstance(
-                EntityPredicate.Composite.ANY,
+                ContextAwarePredicate.ANY,
                 new ItemPredicate(
                     null,
                     ImmutableSet.of(item.asItem()),

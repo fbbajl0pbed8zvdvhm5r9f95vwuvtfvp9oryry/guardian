@@ -1,9 +1,9 @@
 package net.minecraft.client.gui.screens.multiplayer;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.screens.Screen;
@@ -51,17 +51,25 @@ public abstract class WarningScreen extends Screen {
         return this.narration;
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        this.renderTitle(poseStack);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
+        this.renderTitle(guiGraphics);
         int i = this.width / 2 - this.message.getWidth() / 2;
-        this.message.renderLeftAligned(poseStack, i, 70, this.getLineHeight(), 16777215);
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        this.message.renderLeftAligned(guiGraphics, i, 70, this.getLineHeight(), 16777215);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
-    protected void renderTitle(PoseStack poseStack) {
-        drawString(poseStack, this.font, this.title, 25, 30, 16777215);
+    protected void renderTitle(GuiGraphics guiGraphics) {
+        guiGraphics.drawString(this.font, this.title, 25, 30, 16777215);
     }
 
     protected int getLineHeight() {

@@ -294,13 +294,13 @@ public class VillagerGoalPackages {
         );
     }
 
-    private static boolean raidExistsAndActive(ServerLevel serverLevel, LivingEntity livingEntity) {
-        Raid raid = serverLevel.getRaidAt(livingEntity.blockPosition());
+    private static boolean raidExistsAndActive(ServerLevel level, LivingEntity entity) {
+        Raid raid = level.getRaidAt(entity.blockPosition());
         return raid != null && raid.isActive() && !raid.isVictory() && !raid.isLoss();
     }
 
-    private static boolean raidExistsAndNotVictory(ServerLevel serverLevel, LivingEntity livingEntity) {
-        Raid raid = serverLevel.getRaidAt(livingEntity.blockPosition());
+    private static boolean raidExistsAndNotVictory(ServerLevel level, LivingEntity entity) {
+        Raid raid = level.getRaidAt(entity.blockPosition());
         return raid != null && raid.isVictory();
     }
 }

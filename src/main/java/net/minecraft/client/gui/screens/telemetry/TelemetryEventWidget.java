@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screens.telemetry;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -11,6 +10,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractScrollWidget;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.layouts.GridLayout;
@@ -82,23 +82,18 @@ public class TelemetryEventWidget extends AbstractScrollWidget {
     }
 
     @Override
-    protected boolean scrollbarVisible() {
-        return this.getInnerHeight() > this.height;
-    }
-
-    @Override
     protected double scrollRate() {
         return 9.0;
     }
 
     @Override
-    protected void renderContents(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    protected void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         int i = this.getY() + this.innerPadding();
         int j = this.getX() + this.innerPadding();
-        poseStack.pushPose();
-        poseStack.translate(j, i, 0.0);
-        this.content.container().visitWidgets(abstractWidget -> abstractWidget.render(poseStack, mouseX, mouseY, partialTick));
-        poseStack.popPose();
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(j, i, 0.0);
+        this.content.container().visitWidgets(abstractWidget -> abstractWidget.render(guiGraphics, mouseX, mouseY, partialTick));
+        guiGraphics.pose().popPose();
     }
 
     @Override

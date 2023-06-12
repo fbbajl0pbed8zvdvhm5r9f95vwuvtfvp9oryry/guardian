@@ -9,26 +9,33 @@ public final class Graph {
     private Graph() {
     }
 
-    public static <T> boolean depthFirstSearch(Map<T, Set<T>> map, Set<T> set, Set<T> set2, Consumer<T> consumer, T object) {
-        if (set.contains(object)) {
+    /**
+     * Detects if a cycle is present in the given graph, via a depth first search, and returns {@code true} if a cycle was found.
+     * 
+     * @param nonCyclicalNodes Nodes that are verified to have no cycles involving them.
+     * @param pathSet The current collection of seen nodes. When invoked not recursively, this should be an empty set.
+     * @param onNonCyclicalNodeFound Invoked on each node as we prove that no cycles can be reached starting from this node.
+     */
+    public static <T> boolean depthFirstSearch(Map<T, Set<T>> graph, Set<T> nonCyclicalNodes, Set<T> pathSet, Consumer<T> onNonCyclicalNodeFound, T currentNode) {
+        if (nonCyclicalNodes.contains(currentNode)) {
             return false;
         }
 
-        if (set2.contains(object)) {
+        if (pathSet.contains(currentNode)) {
             return true;
         }
 
-        set2.add(object);
+        pathSet.add(currentNode);
 
-        for (T object2 : map.getOrDefault(object, ImmutableSet.of())) {
-            if (depthFirstSearch(map, set, set2, consumer, object2)) {
+        for (T object : graph.getOrDefault(currentNode, ImmutableSet.of())) {
+            if (depthFirstSearch(graph, nonCyclicalNodes, pathSet, onNonCyclicalNodeFound, object)) {
                 return true;
             }
         }
 
-        set2.remove(object);
-        set.add(object);
-        consumer.accept(object);
+        pathSet.remove(currentNode);
+        nonCyclicalNodes.add(currentNode);
+        onNonCyclicalNodeFound.accept(currentNode);
         return false;
     }
 }

@@ -49,21 +49,21 @@ public class SetItemCountFunction extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> setCount(NumberProvider countValue) {
-        return simpleBuilder(lootItemConditions -> new SetItemCountFunction(lootItemConditions, countValue, false));
+        return simpleBuilder(conditions -> new SetItemCountFunction(conditions, countValue, false));
     }
 
     public static LootItemConditionalFunction.Builder<?> setCount(NumberProvider countValue, boolean add) {
-        return simpleBuilder(lootItemConditions -> new SetItemCountFunction(lootItemConditions, countValue, add));
+        return simpleBuilder(conditions -> new SetItemCountFunction(conditions, countValue, add));
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetItemCountFunction> {
         /**
-         * Serialize the value by putting its data into the JsonObject.
+         * Serialize the {@link SetItemCountFunction} by putting its data into the JsonObject.
          */
-        public void serialize(JsonObject json, SetItemCountFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.add("count", serializationContext.serialize(value.value));
-            json.addProperty("add", value.add);
+        public void serialize(JsonObject json, SetItemCountFunction setItemCountFunction, JsonSerializationContext serializationContext) {
+            super.serialize(json, setItemCountFunction, serializationContext);
+            json.add("count", serializationContext.serialize(setItemCountFunction.value));
+            json.addProperty("add", setItemCountFunction.add);
         }
 
         public SetItemCountFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

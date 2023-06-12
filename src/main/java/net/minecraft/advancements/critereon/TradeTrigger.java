@@ -15,10 +15,10 @@ public class TradeTrigger extends SimpleCriterionTrigger<TradeTrigger.TriggerIns
         return ID;
     }
 
-    public TradeTrigger.TriggerInstance createInstance(JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser) {
-        EntityPredicate.Composite composite = EntityPredicate.Composite.fromJson(json, "villager", conditionsParser);
+    public TradeTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
+        ContextAwarePredicate contextAwarePredicate = EntityPredicate.fromJson(json, "villager", deserializationContext);
         ItemPredicate itemPredicate = ItemPredicate.fromJson(json.get("item"));
-        return new TradeTrigger.TriggerInstance(entityPredicate, composite, itemPredicate);
+        return new TradeTrigger.TriggerInstance(predicate, contextAwarePredicate, itemPredicate);
     }
 
     public void trigger(ServerPlayer player, AbstractVillager villager, ItemStack stack) {
@@ -27,21 +27,21 @@ public class TradeTrigger extends SimpleCriterionTrigger<TradeTrigger.TriggerIns
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final EntityPredicate.Composite villager;
+        private final ContextAwarePredicate villager;
         private final ItemPredicate item;
 
-        public TriggerInstance(EntityPredicate.Composite player, EntityPredicate.Composite villager, ItemPredicate item) {
+        public TriggerInstance(ContextAwarePredicate player, ContextAwarePredicate villager, ItemPredicate item) {
             super(TradeTrigger.ID, player);
             this.villager = villager;
             this.item = item;
         }
 
         public static TradeTrigger.TriggerInstance tradedWithVillager() {
-            return new TradeTrigger.TriggerInstance(EntityPredicate.Composite.ANY, EntityPredicate.Composite.ANY, ItemPredicate.ANY);
+            return new TradeTrigger.TriggerInstance(ContextAwarePredicate.ANY, ContextAwarePredicate.ANY, ItemPredicate.ANY);
         }
 
         public static TradeTrigger.TriggerInstance tradedWithVillager(EntityPredicate.Builder villager) {
-            return new TradeTrigger.TriggerInstance(EntityPredicate.Composite.wrap(villager.build()), EntityPredicate.Composite.ANY, ItemPredicate.ANY);
+            return new TradeTrigger.TriggerInstance(EntityPredicate.wrap(villager.build()), ContextAwarePredicate.ANY, ItemPredicate.ANY);
         }
 
         public boolean matches(LootContext context, ItemStack stack) {

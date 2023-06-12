@@ -104,8 +104,8 @@ public abstract class HangingEntity extends Entity {
      */
     @Override
     public void tick() {
-        if (!this.level.isClientSide) {
-            this.checkOutOfWorld();
+        if (!this.level().isClientSide) {
+            this.checkBelowWorld();
             if (this.checkInterval++ == 100) {
                 this.checkInterval = 0;
                 if (!this.isRemoved() && !this.survives()) {
@@ -120,7 +120,7 @@ public abstract class HangingEntity extends Entity {
      * Checks to make sure the {@code HangingEntity} can be placed there.
      */
     public boolean survives() {
-        if (!this.level.noCollision(this)) {
+        if (!this.level().noCollision(this)) {
             return false;
         }
 
@@ -135,14 +135,14 @@ public abstract class HangingEntity extends Entity {
                 int m = (i - 1) / -2;
                 int n = (j - 1) / -2;
                 mutableBlockPos.set(blockPos).move(direction, k + m).move(Direction.UP, l + n);
-                BlockState blockState = this.level.getBlockState(mutableBlockPos);
-                if (!blockState.getMaterial().isSolid() && !DiodeBlock.isDiode(blockState)) {
+                BlockState blockState = this.level().getBlockState(mutableBlockPos);
+                if (!blockState.isSolid() && !DiodeBlock.isDiode(blockState)) {
                     return false;
                 }
             }
         }
 
-        return this.level.getEntities(this, this.getBoundingBox(), HANGING_ENTITY).isEmpty();
+        return this.level().getEntities(this, this.getBoundingBox(), HANGING_ENTITY).isEmpty();
     }
 
     /**
@@ -159,7 +159,7 @@ public abstract class HangingEntity extends Entity {
     @Override
     public boolean skipAttackInteraction(Entity entity) {
         if (entity instanceof Player player) {
-            return !this.level.mayInteract(player, this.pos) ? true : this.hurt(this.damageSources().playerAttack(player), 0.0F);
+            return !this.level().mayInteract(player, this.pos) ? true : this.hurt(this.damageSources().playerAttack(player), 0.0F);
         } else {
             return false;
         }
@@ -182,7 +182,7 @@ public abstract class HangingEntity extends Entity {
             return false;
         }
 
-        if (!this.isRemoved() && !this.level.isClientSide) {
+        if (!this.isRemoved() && !this.level().isClientSide) {
             this.kill();
             this.markHurt();
             this.dropItem(source.getEntity());
@@ -193,7 +193,7 @@ public abstract class HangingEntity extends Entity {
 
     @Override
     public void move(MoverType type, Vec3 pos) {
-        if (!this.level.isClientSide && !this.isRemoved() && pos.lengthSqr() > 0.0) {
+        if (!this.level().isClientSide && !this.isRemoved() && pos.lengthSqr() > 0.0) {
             this.kill();
             this.dropItem(null);
         }
@@ -204,7 +204,7 @@ public abstract class HangingEntity extends Entity {
      */
     @Override
     public void push(double x, double y, double z) {
-        if (!this.level.isClientSide && !this.isRemoved() && x * x + y * y + z * z > 0.0) {
+        if (!this.level().isClientSide && !this.isRemoved() && x * x + y * y + z * z > 0.0) {
             this.kill();
             this.dropItem(null);
         }
@@ -248,10 +248,10 @@ public abstract class HangingEntity extends Entity {
     @Override
     public ItemEntity spawnAtLocation(ItemStack stack, float offsetY) {
         ItemEntity itemEntity = new ItemEntity(
-            this.level, this.getX() + this.direction.getStepX() * 0.15F, this.getY() + offsetY, this.getZ() + this.direction.getStepZ() * 0.15F, stack
+            this.level(), this.getX() + this.direction.getStepX() * 0.15F, this.getY() + offsetY, this.getZ() + this.direction.getStepZ() * 0.15F, stack
         );
         itemEntity.setDefaultPickUpDelay();
-        this.level.addFreshEntity(itemEntity);
+        this.level().addFreshEntity(itemEntity);
         return itemEntity;
     }
 

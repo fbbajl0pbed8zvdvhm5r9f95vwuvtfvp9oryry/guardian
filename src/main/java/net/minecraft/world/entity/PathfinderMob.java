@@ -15,7 +15,7 @@ public abstract class PathfinderMob extends Mob {
     }
 
     public float getWalkTargetValue(BlockPos pos) {
-        return this.getWalkTargetValue(pos, this.level);
+        return this.getWalkTargetValue(pos, this.level());
     }
 
     public float getWalkTargetValue(BlockPos pos, LevelReader level) {
@@ -41,7 +41,7 @@ public abstract class PathfinderMob extends Mob {
     protected void tickLeash() {
         super.tickLeash();
         Entity entity = this.getLeashHolder();
-        if (entity != null && entity.level == this.level) {
+        if (entity != null && entity.level() == this.level()) {
             this.restrictTo(entity.blockPosition(), 5);
             float f = this.distanceTo(entity);
             if (this instanceof TamableAnimal && ((TamableAnimal)this).isInSittingPose()) {

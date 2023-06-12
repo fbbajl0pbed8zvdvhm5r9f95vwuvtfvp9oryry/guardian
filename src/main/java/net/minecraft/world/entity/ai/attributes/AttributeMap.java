@@ -48,16 +48,16 @@ public class AttributeMap {
     }
 
     @Nullable
-    public AttributeInstance getInstance(Holder<Attribute> holder) {
-        return this.getInstance(holder.value());
+    public AttributeInstance getInstance(Holder<Attribute> attribute) {
+        return this.getInstance(attribute.value());
     }
 
     public boolean hasAttribute(Attribute attribute) {
         return this.attributes.get(attribute) != null || this.supplier.hasAttribute(attribute);
     }
 
-    public boolean hasAttribute(Holder<Attribute> holder) {
-        return this.hasAttribute(holder.value());
+    public boolean hasAttribute(Holder<Attribute> attribute) {
+        return this.hasAttribute(attribute.value());
     }
 
     public boolean hasModifier(Attribute attribute, UUID uuid) {
@@ -65,8 +65,8 @@ public class AttributeMap {
         return attributeInstance != null ? attributeInstance.getModifier(uuid) != null : this.supplier.hasModifier(attribute, uuid);
     }
 
-    public boolean hasModifier(Holder<Attribute> holder, UUID uUID) {
-        return this.hasModifier(holder.value(), uUID);
+    public boolean hasModifier(Holder<Attribute> attribute, UUID uuid) {
+        return this.hasModifier(attribute.value(), uuid);
     }
 
     public double getValue(Attribute attribute) {
@@ -84,8 +84,8 @@ public class AttributeMap {
         return attributeInstance != null ? attributeInstance.getModifier(uuid).getAmount() : this.supplier.getModifierValue(attribute, uuid);
     }
 
-    public double getModifierValue(Holder<Attribute> holder, UUID uUID) {
-        return this.getModifierValue(holder.value(), uUID);
+    public double getModifierValue(Holder<Attribute> attribute, UUID uuid) {
+        return this.getModifierValue(attribute.value(), uuid);
     }
 
     public void removeAttributeModifiers(Multimap<Attribute, AttributeModifier> map) {

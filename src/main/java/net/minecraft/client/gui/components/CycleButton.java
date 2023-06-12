@@ -86,6 +86,15 @@ public class CycleButton<T> extends AbstractButton {
         return list.get(Mth.positiveModulo(this.index + delta, list.size()));
     }
 
+    /**
+     * Called when the mouse wheel is scrolled within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param delta the scrolling delta.
+     */
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         if (delta > 0.0) {

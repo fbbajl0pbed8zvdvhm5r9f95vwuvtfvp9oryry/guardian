@@ -13,11 +13,9 @@ public class FilledBucketTrigger extends SimpleCriterionTrigger<FilledBucketTrig
         return ID;
     }
 
-    public FilledBucketTrigger.TriggerInstance createInstance(
-        JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser
-    ) {
+    public FilledBucketTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
         ItemPredicate itemPredicate = ItemPredicate.fromJson(json.get("item"));
-        return new FilledBucketTrigger.TriggerInstance(entityPredicate, itemPredicate);
+        return new FilledBucketTrigger.TriggerInstance(predicate, itemPredicate);
     }
 
     public void trigger(ServerPlayer player, ItemStack stack) {
@@ -27,13 +25,13 @@ public class FilledBucketTrigger extends SimpleCriterionTrigger<FilledBucketTrig
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ItemPredicate item;
 
-        public TriggerInstance(EntityPredicate.Composite player, ItemPredicate item) {
+        public TriggerInstance(ContextAwarePredicate player, ItemPredicate item) {
             super(FilledBucketTrigger.ID, player);
             this.item = item;
         }
 
         public static FilledBucketTrigger.TriggerInstance filledBucket(ItemPredicate item) {
-            return new FilledBucketTrigger.TriggerInstance(EntityPredicate.Composite.ANY, item);
+            return new FilledBucketTrigger.TriggerInstance(ContextAwarePredicate.ANY, item);
         }
 
         public boolean matches(ItemStack stack) {

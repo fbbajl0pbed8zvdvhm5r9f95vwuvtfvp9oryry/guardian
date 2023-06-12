@@ -2,8 +2,6 @@ package net.minecraft.client.gui.screens;
 
 import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import java.util.Collections;
 import java.util.Iterator;
@@ -15,10 +13,11 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
@@ -219,6 +218,15 @@ public class PresetFlatWorldScreen extends Screen {
         this.updateButtonValidity(this.list.getSelected() != null);
     }
 
+    /**
+     * Called when the mouse wheel is scrolled within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param delta the scrolling delta.
+     */
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         return this.list.mouseScrolled(mouseX, mouseY, delta);
@@ -236,18 +244,26 @@ public class PresetFlatWorldScreen extends Screen {
         this.minecraft.setScreen(this.parent);
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        this.list.render(poseStack, mouseX, mouseY, partialTick);
-        poseStack.pushPose();
-        poseStack.translate(0.0F, 0.0F, 400.0F);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 8, 16777215);
-        drawString(poseStack, this.font, this.shareText, 50, 30, 10526880);
-        drawString(poseStack, this.font, this.listText, 50, 70, 10526880);
-        poseStack.popPose();
-        this.export.render(poseStack, mouseX, mouseY, partialTick);
-        super.render(poseStack, mouseX, mouseY, partialTick);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
+        this.list.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(0.0F, 0.0F, 400.0F);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
+        guiGraphics.drawString(this.font, this.shareText, 50, 30, 10526880);
+        guiGraphics.drawString(this.font, this.listText, 50, 70, 10526880);
+        guiGraphics.pose().popPose();
+        this.export.render(guiGraphics, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Override
@@ -299,13 +315,22 @@ public class PresetFlatWorldScreen extends Screen {
             PresetFlatWorldScreen.this.updateButtonValidity(entry != null);
         }
 
+        /**
+         * Called when a keyboard key is pressed within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param keyCode the key code of the pressed key.
+         * @param scanCode the scan code of the pressed key.
+         * @param modifiers the keyboard modifiers.
+         */
         @Override
         public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
             if (super.keyPressed(keyCode, scanCode, modifiers)) {
                 return true;
             }
 
-            if ((keyCode == 257 || keyCode == 335) && this.getSelected() != null) {
+            if (CommonInputs.selected(keyCode) && this.getSelected() != null) {
                 this.getSelected().select();
             }
 
@@ -314,6 +339,7 @@ public class PresetFlatWorldScreen extends Screen {
 
         @Environment(EnvType.CLIENT)
         public class Entry extends ObjectSelectionList.Entry<PresetFlatWorldScreen.PresetsList.Entry> {
+            private static final ResourceLocation STATS_ICON_LOCATION = new ResourceLocation("textures/gui/container/stats_icons.png");
             private final FlatLevelGeneratorPreset preset;
             private final Component name;
 
@@ -326,12 +352,21 @@ public class PresetFlatWorldScreen extends Screen {
 
             @Override
             public void render(
-                PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+                GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
             ) {
-                this.blitSlot(poseStack, left, top, this.preset.displayItem().value());
-                PresetFlatWorldScreen.this.font.draw(poseStack, this.name, left + 18 + 5, top + 6, 16777215);
+                this.blitSlot(guiGraphics, left, top, this.preset.displayItem().value());
+                guiGraphics.drawString(PresetFlatWorldScreen.this.font, this.name, left + 18 + 5, top + 6, 16777215, false);
             }
 
+            /**
+             * Called when a mouse button is clicked within the GUI element.
+             * <p>
+             * @return {@code true} if the event is consumed, {@code false} otherwise.
+             * 
+             * @param mouseX the X coordinate of the mouse.
+             * @param mouseY the Y coordinate of the mouse.
+             * @param button the button that was clicked.
+             */
             @Override
             public boolean mouseClicked(double mouseX, double mouseY, int button) {
                 if (button == 0) {
@@ -348,14 +383,13 @@ public class PresetFlatWorldScreen extends Screen {
                 PresetFlatWorldScreen.this.export.moveCursorToStart();
             }
 
-            private void blitSlot(PoseStack poseStack, int x, int y, Item item) {
-                this.blitSlotBg(poseStack, x + 1, y + 1);
-                PresetFlatWorldScreen.this.itemRenderer.renderGuiItem(poseStack, new ItemStack(item), x + 2, y + 2);
+            private void blitSlot(GuiGraphics guiGraphics, int x, int y, Item item) {
+                this.blitSlotBg(guiGraphics, x + 1, y + 1);
+                guiGraphics.renderFakeItem(new ItemStack(item), x + 2, y + 2);
             }
 
-            private void blitSlotBg(PoseStack poseStack, int x, int y) {
-                RenderSystem.setShaderTexture(0, GuiComponent.STATS_ICON_LOCATION);
-                GuiComponent.blit(poseStack, x, y, 0, 0.0F, 0.0F, 18, 18, 128, 128);
+            private void blitSlotBg(GuiGraphics guiGraphics, int x, int y) {
+                guiGraphics.blit(STATS_ICON_LOCATION, x, y, 0, 0.0F, 0.0F, 18, 18, 128, 128);
             }
 
             @Override

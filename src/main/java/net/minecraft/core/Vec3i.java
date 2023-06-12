@@ -24,12 +24,12 @@ public class Vec3i implements Comparable<Vec3i> {
     private int y;
     private int z;
 
-    public static Codec<Vec3i> offsetCodec(int i) {
+    public static Codec<Vec3i> offsetCodec(int maxOffset) {
         return ExtraCodecs.validate(
             CODEC,
-            vec3i -> Math.abs(vec3i.getX()) < i && Math.abs(vec3i.getY()) < i && Math.abs(vec3i.getZ()) < i
+            vec3i -> Math.abs(vec3i.getX()) < maxOffset && Math.abs(vec3i.getY()) < maxOffset && Math.abs(vec3i.getZ()) < maxOffset
                 ? DataResult.success(vec3i)
-                : DataResult.error(() -> "Position out of range, expected at most " + i + ": " + vec3i)
+                : DataResult.error(() -> "Position out of range, expected at most " + maxOffset + ": " + vec3i)
         );
     }
 

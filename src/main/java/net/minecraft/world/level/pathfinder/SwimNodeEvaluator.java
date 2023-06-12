@@ -80,21 +80,21 @@ public class SwimNodeEvaluator extends NodeEvaluator {
         return node != null && !node.closed;
     }
 
-    protected boolean isDiagonalNodeValid(@Nullable Node node, @Nullable Node node2, @Nullable Node node3) {
-        return this.isNodeValid(node) && node2 != null && node2.costMalus >= 0.0F && node3 != null && node3.costMalus >= 0.0F;
+    protected boolean isDiagonalNodeValid(@Nullable Node root, @Nullable Node horizontal, @Nullable Node clockwise) {
+        return this.isNodeValid(root) && horizontal != null && horizontal.costMalus >= 0.0F && clockwise != null && clockwise.costMalus >= 0.0F;
     }
 
     @Nullable
-    protected Node findAcceptedNode(int i, int j, int k) {
+    protected Node findAcceptedNode(int x, int y, int z) {
         Node node = null;
-        BlockPathTypes blockPathTypes = this.getCachedBlockType(i, j, k);
+        BlockPathTypes blockPathTypes = this.getCachedBlockType(x, y, z);
         if (this.allowBreaching && blockPathTypes == BlockPathTypes.BREACH || blockPathTypes == BlockPathTypes.WATER) {
             float f = this.mob.getPathfindingMalus(blockPathTypes);
             if (f >= 0.0F) {
-                node = this.getNode(i, j, k);
+                node = this.getNode(x, y, z);
                 node.type = blockPathTypes;
                 node.costMalus = Math.max(node.costMalus, f);
-                if (this.level.getFluidState(new BlockPos(i, j, k)).isEmpty()) {
+                if (this.level.getFluidState(new BlockPos(x, y, z)).isEmpty()) {
                     node.costMalus += 8.0F;
                 }
             }
@@ -104,7 +104,7 @@ public class SwimNodeEvaluator extends NodeEvaluator {
     }
 
     protected BlockPathTypes getCachedBlockType(int x, int y, int z) {
-        return this.pathTypesByPosCache.computeIfAbsent(BlockPos.asLong(x, y, z), l -> this.getBlockPathType(this.level, x, y, z));
+        return this.pathTypesByPosCache.computeIfAbsent(BlockPos.asLong(x, y, z), key -> this.getBlockPathType(this.level, x, y, z));
     }
 
     /**

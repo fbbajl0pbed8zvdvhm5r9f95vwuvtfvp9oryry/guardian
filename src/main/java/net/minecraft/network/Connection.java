@@ -94,6 +94,8 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     private float averageSentPackets;
     private int tickCount;
     private boolean handlingFault;
+    @Nullable
+    private volatile Component delayedDisconnect;
 
     public Connection(PacketFlow receiving) {
         this.receiving = receiving;
@@ -109,6 +111,10 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
             this.setProtocol(ConnectionProtocol.HANDSHAKING);
         } catch (Throwable throwable) {
             LOGGER.error(LogUtils.FATAL_MARKER, "Failed to change protocol to handshake", throwable);
+        }
+
+        if (this.delayedDisconnect != null) {
+            this.disconnect(this.delayedDisconnect);
         }
     }
 
@@ -306,7 +312,11 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
      * Closing the channel this way does not send any disconnection packets, it simply terminates the underlying netty channel.
      */
     public void disconnect(Component message) {
-        if (this.channel.isOpen()) {
+        if (this.channel == null) {
+            this.delayedDisconnect = message;
+        }
+
+        if (this.isConnected()) {
             this.channel.close().awaitUninterruptibly();
             this.disconnectedReason = message;
         }
@@ -340,7 +350,13 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
      * @param useEpollIfAvailable whether to use an Epoll channel if it is available
      */
     public static Connection connectToServer(InetSocketAddress address, boolean useEpollIfAvailable) {
-        final Connection connection = new Connection(PacketFlow.CLIENTBOUND);
+        Connection connection = new Connection(PacketFlow.CLIENTBOUND);
+        ChannelFuture channelFuture = connect(address, useEpollIfAvailable, connection);
+        channelFuture.syncUninterruptibly();
+        return connection;
+    }
+
+    public static ChannelFuture connect(InetSocketAddress address, boolean useEpollIfAvailable, final Connection connection) {
         Class<? extends SocketChannel> class_;
         LazyLoadedValue<? extends EventLoopGroup> lazyLoadedValue;
         if (Epoll.isAvailable() && useEpollIfAvailable) {
@@ -351,7 +367,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
             lazyLoadedValue = NETWORK_WORKER_GROUP;
         }
 
-        new Bootstrap().group(lazyLoadedValue.get()).handler(new ChannelInitializer<Channel>() {
+        return new Bootstrap().group(lazyLoadedValue.get()).handler(new ChannelInitializer<Channel>() {
             @Override
             protected void initChannel(Channel channel) {
                 try {
@@ -363,8 +379,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
                 Connection.configureSerialization(channelPipeline, PacketFlow.CLIENTBOUND);
                 channelPipeline.addLast("packet_handler", connection);
             }
-        }).channel(class_).connect(address.getAddress(), address.getPort()).syncUninterruptibly();
-        return connection;
+        }).channel(class_).connect(address.getAddress(), address.getPort());
     }
 
     public static void configureSerialization(ChannelPipeline pipeline, PacketFlow flow) {
@@ -445,7 +460,9 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
      * Switches the channel to manual reading modus
      */
     public void setReadOnly() {
-        this.channel.config().setAutoRead(false);
+        if (this.channel != null) {
+            this.channel.config().setAutoRead(false);
+        }
     }
 
     /**

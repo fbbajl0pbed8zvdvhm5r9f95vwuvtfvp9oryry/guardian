@@ -20,7 +20,9 @@ public class TransientEntitySectionManager<T extends EntityAccess> {
 
     public TransientEntitySectionManager(Class<T> clazz, LevelCallback<T> callbacks) {
         this.entityStorage = new EntityLookup<>();
-        this.sectionStorage = new EntitySectionStorage<>(clazz, l -> this.tickingChunks.contains(l) ? Visibility.TICKING : Visibility.TRACKED);
+        this.sectionStorage = new EntitySectionStorage<>(
+            clazz, packedChunkPos -> this.tickingChunks.contains(packedChunkPos) ? Visibility.TICKING : Visibility.TRACKED
+        );
         this.callbacks = callbacks;
         this.entityGetter = new LevelEntityGetterAdapter<>(this.entityStorage, this.sectionStorage);
     }

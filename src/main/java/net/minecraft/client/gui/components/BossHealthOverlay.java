@@ -2,20 +2,19 @@ package net.minecraft.client.gui.components;
 
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.BossEvent;
 
 @Environment(EnvType.CLIENT)
-public class BossHealthOverlay extends GuiComponent {
+public class BossHealthOverlay {
     private static final ResourceLocation GUI_BARS_LOCATION = new ResourceLocation("textures/gui/bars.png");
     private static final int BAR_WIDTH = 182;
     private static final int BAR_HEIGHT = 5;
@@ -27,42 +26,41 @@ public class BossHealthOverlay extends GuiComponent {
         this.minecraft = minecraft;
     }
 
-    public void render(PoseStack poseStack) {
+    public void render(GuiGraphics guiGraphics) {
         if (!this.events.isEmpty()) {
-            int i = this.minecraft.getWindow().getGuiScaledWidth();
+            int i = guiGraphics.guiWidth();
             int j = 12;
 
             for (LerpingBossEvent lerpingBossEvent : this.events.values()) {
                 int k = i / 2 - 91;
                 int l = j;
-                RenderSystem.setShaderTexture(0, GUI_BARS_LOCATION);
-                this.drawBar(poseStack, k, l, lerpingBossEvent);
+                this.drawBar(guiGraphics, k, l, lerpingBossEvent);
                 Component component = lerpingBossEvent.getName();
                 int m = this.minecraft.font.width(component);
                 int n = i / 2 - m / 2;
                 int o = l - 9;
-                this.minecraft.font.drawShadow(poseStack, component, n, o, 16777215);
+                guiGraphics.drawString(this.minecraft.font, component, n, o, 16777215);
                 j += 10 + 9;
-                if (j >= this.minecraft.getWindow().getGuiScaledHeight() / 3) {
+                if (j >= guiGraphics.guiHeight() / 3) {
                     break;
                 }
             }
         }
     }
 
-    private void drawBar(PoseStack poseStack, int x, int y, BossEvent bossEvent) {
-        this.drawBar(poseStack, x, y, bossEvent, 182, 0);
+    private void drawBar(GuiGraphics guiGraphics, int x, int y, BossEvent bossEvent) {
+        this.drawBar(guiGraphics, x, y, bossEvent, 182, 0);
         int i = (int)(bossEvent.getProgress() * 183.0F);
         if (i > 0) {
-            this.drawBar(poseStack, x, y, bossEvent, i, 5);
+            this.drawBar(guiGraphics, x, y, bossEvent, i, 5);
         }
     }
 
-    private void drawBar(PoseStack poseStack, int x, int y, BossEvent bossEvent, int i, int j) {
-        blit(poseStack, x, y, 0, bossEvent.getColor().ordinal() * 5 * 2 + j, i, 5);
+    private void drawBar(GuiGraphics guiGraphics, int x, int y, BossEvent bossEvent, int width, int i) {
+        guiGraphics.blit(GUI_BARS_LOCATION, x, y, 0, bossEvent.getColor().ordinal() * 5 * 2 + i, width, 5);
         if (bossEvent.getOverlay() != BossEvent.BossBarOverlay.PROGRESS) {
             RenderSystem.enableBlend();
-            blit(poseStack, x, y, 0, 80 + (bossEvent.getOverlay().ordinal() - 1) * 5 * 2 + j, i, 5);
+            guiGraphics.blit(GUI_BARS_LOCATION, x, y, 0, 80 + (bossEvent.getOverlay().ordinal() - 1) * 5 * 2 + i, width, 5);
             RenderSystem.disableBlend();
         }
     }

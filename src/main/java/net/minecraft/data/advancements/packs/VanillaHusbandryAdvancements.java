@@ -13,19 +13,20 @@ import net.minecraft.advancements.critereon.BeeNestDestroyedTrigger;
 import net.minecraft.advancements.critereon.BlockPredicate;
 import net.minecraft.advancements.critereon.BredAnimalsTrigger;
 import net.minecraft.advancements.critereon.ConsumeItemTrigger;
+import net.minecraft.advancements.critereon.ContextAwarePredicate;
 import net.minecraft.advancements.critereon.EffectsChangedTrigger;
 import net.minecraft.advancements.critereon.EnchantmentPredicate;
+import net.minecraft.advancements.critereon.EntityFlagsPredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.EntitySubPredicate;
 import net.minecraft.advancements.critereon.FilledBucketTrigger;
 import net.minecraft.advancements.critereon.FishingRodHookedTrigger;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.advancements.critereon.ItemInteractWithBlockTrigger;
 import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.critereon.ItemUsedOnLocationTrigger;
 import net.minecraft.advancements.critereon.LocationPredicate;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.advancements.critereon.PickedUpItemTrigger;
-import net.minecraft.advancements.critereon.PlacedBlockTrigger;
 import net.minecraft.advancements.critereon.PlayerInteractTrigger;
 import net.minecraft.advancements.critereon.StartRidingTrigger;
 import net.minecraft.advancements.critereon.TameAnimalTrigger;
@@ -36,6 +37,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.HoneycombItem;
 import net.minecraft.world.item.Item;
@@ -64,9 +66,10 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
         EntityType.HOGLIN,
         EntityType.STRIDER,
         EntityType.GOAT,
-        EntityType.AXOLOTL
+        EntityType.AXOLOTL,
+        EntityType.CAMEL
     );
-    public static final List<EntityType<?>> INDIRECTLY_BREEDABLE_ANIMALS = List.of(EntityType.TURTLE, EntityType.FROG);
+    public static final List<EntityType<?>> INDIRECTLY_BREEDABLE_ANIMALS = List.of(EntityType.TURTLE, EntityType.FROG, EntityType.SNIFFER);
     private static final Item[] FISH = new Item[]{Items.COD, Items.TROPICAL_FISH, Items.PUFFERFISH, Items.SALMON};
     private static final Item[] FISH_BUCKETS = new Item[]{Items.COD_BUCKET, Items.TROPICAL_FISH_BUCKET, Items.PUFFERFISH_BUCKET, Items.SALMON_BUCKET};
     private static final Item[] EDIBLE_ITEMS = new Item[]{
@@ -143,12 +146,13 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                 false
             )
             .requirements(RequirementsStrategy.OR)
-            .addCriterion("wheat", PlacedBlockTrigger.TriggerInstance.placedBlock(Blocks.WHEAT))
-            .addCriterion("pumpkin_stem", PlacedBlockTrigger.TriggerInstance.placedBlock(Blocks.PUMPKIN_STEM))
-            .addCriterion("melon_stem", PlacedBlockTrigger.TriggerInstance.placedBlock(Blocks.MELON_STEM))
-            .addCriterion("beetroots", PlacedBlockTrigger.TriggerInstance.placedBlock(Blocks.BEETROOTS))
-            .addCriterion("nether_wart", PlacedBlockTrigger.TriggerInstance.placedBlock(Blocks.NETHER_WART))
-            .addCriterion("torchflower", PlacedBlockTrigger.TriggerInstance.placedBlock(Blocks.TORCHFLOWER_CROP))
+            .addCriterion("wheat", ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(Blocks.WHEAT))
+            .addCriterion("pumpkin_stem", ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(Blocks.PUMPKIN_STEM))
+            .addCriterion("melon_stem", ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(Blocks.MELON_STEM))
+            .addCriterion("beetroots", ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(Blocks.BEETROOTS))
+            .addCriterion("nether_wart", ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(Blocks.NETHER_WART))
+            .addCriterion("torchflower", ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(Blocks.TORCHFLOWER_CROP))
+            .addCriterion("pitcher_pod", ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(Blocks.PITCHER_CROP))
             .save(writer, "husbandry/plant_seed");
         Advancement advancement3 = Advancement.Builder.advancement()
             .parent(advancement)
@@ -166,7 +170,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
             .addCriterion("bred", BredAnimalsTrigger.TriggerInstance.bredAnimals())
             .save(writer, "husbandry/breed_an_animal");
         createBreedAllAnimalsAdvancement(advancement3, writer, BREEDABLE_ANIMALS.stream(), INDIRECTLY_BREEDABLE_ANIMALS.stream());
-        this.addFood(Advancement.Builder.advancement())
+        addFood(Advancement.Builder.advancement())
             .parent(advancement2)
             .display(
                 Items.APPLE,
@@ -209,7 +213,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
             )
             .addCriterion("tamed_animal", TameAnimalTrigger.TriggerInstance.tamedAnimal())
             .save(writer, "husbandry/tame_an_animal");
-        Advancement advancement5 = this.addFish(Advancement.Builder.advancement())
+        Advancement advancement5 = addFish(Advancement.Builder.advancement())
             .parent(advancement)
             .requirements(RequirementsStrategy.OR)
             .display(
@@ -223,7 +227,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                 false
             )
             .save(writer, "husbandry/fishy_business");
-        Advancement advancement6 = this.addFishBuckets(Advancement.Builder.advancement())
+        Advancement advancement6 = addFishBuckets(Advancement.Builder.advancement())
             .parent(advancement5)
             .requirements(RequirementsStrategy.OR)
             .display(
@@ -271,7 +275,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                 false
             )
             .save(writer, "husbandry/kill_axolotl_target");
-        this.addCatVariants(Advancement.Builder.advancement())
+        addCatVariants(Advancement.Builder.advancement())
             .parent(advancement4)
             .display(
                 Items.COD,
@@ -289,7 +293,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
             .parent(advancement)
             .addCriterion(
                 "safely_harvest_honey",
-                ItemInteractWithBlockTrigger.TriggerInstance.itemUsedOnBlock(
+                ItemUsedOnLocationTrigger.TriggerInstance.itemUsedOnBlock(
                     LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(BlockTags.BEEHIVES).build()).setSmokey(true),
                     ItemPredicate.Builder.item().of(Items.GLASS_BOTTLE)
                 )
@@ -319,7 +323,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
             )
             .addCriterion(
                 "wax_on",
-                ItemInteractWithBlockTrigger.TriggerInstance.itemUsedOnBlock(
+                ItemUsedOnLocationTrigger.TriggerInstance.itemUsedOnBlock(
                     LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(HoneycombItem.WAXABLES.get().keySet()).build()),
                     ItemPredicate.Builder.item().of(Items.HONEYCOMB)
                 )
@@ -339,7 +343,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
             )
             .addCriterion(
                 "wax_off",
-                ItemInteractWithBlockTrigger.TriggerInstance.itemUsedOnBlock(
+                ItemUsedOnLocationTrigger.TriggerInstance.itemUsedOnBlock(
                     LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(HoneycombItem.WAX_OFF_BY_BLOCK.get().keySet()).build()),
                     ItemPredicate.Builder.item().of(WAX_SCRAPING_TOOLS)
                 )
@@ -362,7 +366,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                 false
             )
             .save(writer, "husbandry/tadpole_in_a_bucket");
-        Advancement advancement11 = this.addLeashedFrogVariants(Advancement.Builder.advancement())
+        Advancement advancement11 = addLeashedFrogVariants(Advancement.Builder.advancement())
             .parent(advancement10)
             .display(
                 Items.LEAD,
@@ -451,7 +455,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
             )
             .addCriterion(
                 "make_a_sign_glow",
-                ItemInteractWithBlockTrigger.TriggerInstance.itemUsedOnBlock(
+                ItemUsedOnLocationTrigger.TriggerInstance.itemUsedOnBlock(
                     LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(BlockTags.ALL_SIGNS).build()),
                     ItemPredicate.Builder.item().of(Items.GLOW_INK_SAC)
                 )
@@ -472,9 +476,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
             .addCriterion(
                 "allay_deliver_item_to_player",
                 PickedUpItemTrigger.TriggerInstance.thrownItemPickedUpByPlayer(
-                    EntityPredicate.Composite.ANY,
-                    ItemPredicate.ANY,
-                    EntityPredicate.Composite.wrap(EntityPredicate.Builder.entity().of(EntityType.ALLAY).build())
+                    ContextAwarePredicate.ANY, ItemPredicate.ANY, EntityPredicate.wrap(EntityPredicate.Builder.entity().of(EntityType.ALLAY).build())
                 )
             )
             .save(writer, "husbandry/allay_deliver_item_to_player");
@@ -492,12 +494,64 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
             )
             .addCriterion(
                 "allay_deliver_cake_to_note_block",
-                ItemInteractWithBlockTrigger.TriggerInstance.allayDropItemOnBlock(
+                ItemUsedOnLocationTrigger.TriggerInstance.allayDropItemOnBlock(
                     LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(Blocks.NOTE_BLOCK).build()),
                     ItemPredicate.Builder.item().of(Items.CAKE)
                 )
             )
             .save(writer, "husbandry/allay_deliver_cake_to_note_block");
+        Advancement advancement13 = Advancement.Builder.advancement()
+            .parent(advancement)
+            .display(
+                Items.SNIFFER_EGG,
+                Component.translatable("advancements.husbandry.obtain_sniffer_egg.title"),
+                Component.translatable("advancements.husbandry.obtain_sniffer_egg.description"),
+                null,
+                FrameType.TASK,
+                true,
+                true,
+                true
+            )
+            .addCriterion("obtain_sniffer_egg", InventoryChangeTrigger.TriggerInstance.hasItems(Items.SNIFFER_EGG))
+            .save(writer, "husbandry/obtain_sniffer_egg");
+        Advancement advancement14 = Advancement.Builder.advancement()
+            .parent(advancement13)
+            .display(
+                Items.TORCHFLOWER_SEEDS,
+                Component.translatable("advancements.husbandry.feed_snifflet.title"),
+                Component.translatable("advancements.husbandry.feed_snifflet.description"),
+                null,
+                FrameType.TASK,
+                true,
+                true,
+                true
+            )
+            .addCriterion(
+                "feed_snifflet",
+                PlayerInteractTrigger.TriggerInstance.itemUsedOnEntity(
+                    ItemPredicate.Builder.item().of(ItemTags.SNIFFER_FOOD),
+                    EntityPredicate.wrap(
+                        EntityPredicate.Builder.entity().of(EntityType.SNIFFER).flags(EntityFlagsPredicate.Builder.flags().setIsBaby(true).build()).build()
+                    )
+                )
+            )
+            .save(writer, "husbandry/feed_snifflet");
+        Advancement.Builder.advancement()
+            .parent(advancement14)
+            .display(
+                Items.PITCHER_POD,
+                Component.translatable("advancements.husbandry.plant_any_sniffer_seed.title"),
+                Component.translatable("advancements.husbandry.plant_any_sniffer_seed.description"),
+                null,
+                FrameType.TASK,
+                true,
+                true,
+                true
+            )
+            .requirements(RequirementsStrategy.OR)
+            .addCriterion("torchflower", ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(Blocks.TORCHFLOWER_CROP))
+            .addCriterion("pitcher_pod", ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(Blocks.PITCHER_CROP))
+            .save(writer, "husbandry/plant_any_sniffer_seed");
     }
 
     public static Advancement createBreedAllAnimalsAdvancement(
@@ -519,7 +573,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
             .save(writer, "husbandry/bred_all_animals");
     }
 
-    private Advancement.Builder addLeashedFrogVariants(Advancement.Builder builder) {
+    private static Advancement.Builder addLeashedFrogVariants(Advancement.Builder builder) {
         BuiltInRegistries.FROG_VARIANT
             .holders()
             .forEach(
@@ -527,7 +581,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                     reference.key().location().toString(),
                     PlayerInteractTrigger.TriggerInstance.itemUsedOnEntity(
                         ItemPredicate.Builder.item().of(Items.LEAD),
-                        EntityPredicate.Composite.wrap(
+                        EntityPredicate.wrap(
                             EntityPredicate.Builder.entity().of(EntityType.FROG).subPredicate(EntitySubPredicate.variant(reference.value())).build()
                         )
                     )
@@ -539,7 +593,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
     /**
      * Adds all the items in {@link #EDIBLE_ITEMS} to the given advancement's criteria
      */
-    private Advancement.Builder addFood(Advancement.Builder builder) {
+    private static Advancement.Builder addFood(Advancement.Builder builder) {
         for (Item item : EDIBLE_ITEMS) {
             builder.addCriterion(BuiltInRegistries.ITEM.getKey(item).getPath(), ConsumeItemTrigger.TriggerInstance.usedItem(item));
         }
@@ -569,7 +623,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
         return builder;
     }
 
-    private Advancement.Builder addFishBuckets(Advancement.Builder builder) {
+    private static Advancement.Builder addFishBuckets(Advancement.Builder builder) {
         for (Item item : FISH_BUCKETS) {
             builder.addCriterion(
                 BuiltInRegistries.ITEM.getKey(item).getPath(), FilledBucketTrigger.TriggerInstance.filledBucket(ItemPredicate.Builder.item().of(item).build())
@@ -579,7 +633,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
         return builder;
     }
 
-    private Advancement.Builder addFish(Advancement.Builder builder) {
+    private static Advancement.Builder addFish(Advancement.Builder builder) {
         for (Item item : FISH) {
             builder.addCriterion(
                 BuiltInRegistries.ITEM.getKey(item).getPath(),
@@ -590,7 +644,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
         return builder;
     }
 
-    private Advancement.Builder addCatVariants(Advancement.Builder builder) {
+    private static Advancement.Builder addCatVariants(Advancement.Builder builder) {
         BuiltInRegistries.CAT_VARIANT
             .entrySet()
             .stream()

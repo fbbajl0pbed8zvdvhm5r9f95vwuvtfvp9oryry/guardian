@@ -32,13 +32,13 @@ public class TimerQueue<T> {
         return Comparator.<TimerQueue.Event<T>>comparingLong(event -> event.triggerTime).thenComparing(event -> event.sequentialId);
     }
 
-    public TimerQueue(TimerCallbacks<T> callbacksRegistry, Stream<? extends Dynamic<?>> stream) {
+    public TimerQueue(TimerCallbacks<T> callbacksRegistry, Stream<? extends Dynamic<?>> scheduledEventsDynamic) {
         this(callbacksRegistry);
         this.queue.clear();
         this.events.clear();
         this.sequentialId = UnsignedLong.ZERO;
-        stream.forEach(dynamic -> {
-            Tag tag = dynamic.convert(NbtOps.INSTANCE).getValue();
+        scheduledEventsDynamic.forEach(scheduledEventDynamic -> {
+            Tag tag = scheduledEventDynamic.convert(NbtOps.INSTANCE).getValue();
             if (tag instanceof CompoundTag compoundTag) {
                 this.loadEvent(compoundTag);
             } else {
@@ -51,7 +51,7 @@ public class TimerQueue<T> {
         this.callbacksRegistry = callbacksRegistry;
     }
 
-    public void tick(T object, long gameTime) {
+    public void tick(T obj, long gameTime) {
         while (true) {
             TimerQueue.Event<T> event = this.queue.peek();
             if (event == null || event.triggerTime > gameTime) {
@@ -60,7 +60,7 @@ public class TimerQueue<T> {
 
             this.queue.remove();
             this.events.remove(event.id, gameTime);
-            event.callback.handle(object, this, gameTime);
+            event.callback.handle(obj, this, gameTime);
         }
     }
 
@@ -73,8 +73,8 @@ public class TimerQueue<T> {
         }
     }
 
-    public int remove(String string) {
-        Collection<TimerQueue.Event<T>> collection = this.events.row(string).values();
+    public int remove(String eventId) {
+        Collection<TimerQueue.Event<T>> collection = this.events.row(eventId).values();
         collection.forEach(this.queue::remove);
         int i = collection.size();
         collection.clear();

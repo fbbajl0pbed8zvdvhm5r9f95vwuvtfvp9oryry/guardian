@@ -111,7 +111,7 @@ public class VertexFormat {
     public VertexBuffer getImmediateDrawVertexBuffer() {
         VertexBuffer vertexBuffer = this.immediateDrawVertexBuffer;
         if (vertexBuffer == null) {
-            this.immediateDrawVertexBuffer = vertexBuffer = new VertexBuffer();
+            this.immediateDrawVertexBuffer = vertexBuffer = new VertexBuffer(VertexBuffer.Usage.DYNAMIC);
         }
 
         return vertexBuffer;
@@ -119,7 +119,6 @@ public class VertexFormat {
 
     @Environment(EnvType.CLIENT)
     public enum IndexType {
-        BYTE(5121, 1),
         SHORT(5123, 2),
         INT(5125, 4);
 
@@ -132,11 +131,7 @@ public class VertexFormat {
         }
 
         public static VertexFormat.IndexType least(int indexCount) {
-            if ((indexCount & -65536) != 0) {
-                return INT;
-            } else {
-                return (indexCount & 0xFF00) != 0 ? SHORT : BYTE;
-            }
+            return (indexCount & -65536) != 0 ? INT : SHORT;
         }
     }
 

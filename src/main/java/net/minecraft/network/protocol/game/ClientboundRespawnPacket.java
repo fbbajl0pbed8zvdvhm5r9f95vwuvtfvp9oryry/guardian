@@ -28,6 +28,7 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
     private final boolean isFlat;
     private final byte dataToKeep;
     private final Optional<GlobalPos> lastDeathLocation;
+    private final int portalCooldown;
 
     public ClientboundRespawnPacket(
         ResourceKey<DimensionType> dimensionType,
@@ -38,7 +39,8 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
         boolean isDebug,
         boolean isFlat,
         byte dataToKeep,
-        Optional<GlobalPos> lastDeathLocation
+        Optional<GlobalPos> lastDeathLocation,
+        int portalCooldown
     ) {
         this.dimensionType = dimensionType;
         this.dimension = dimension;
@@ -49,6 +51,7 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
         this.isFlat = isFlat;
         this.dataToKeep = dataToKeep;
         this.lastDeathLocation = lastDeathLocation;
+        this.portalCooldown = portalCooldown;
     }
 
     public ClientboundRespawnPacket(FriendlyByteBuf buffer) {
@@ -61,6 +64,7 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
         this.isFlat = buffer.readBoolean();
         this.dataToKeep = buffer.readByte();
         this.lastDeathLocation = buffer.readOptional(FriendlyByteBuf::readGlobalPos);
+        this.portalCooldown = buffer.readVarInt();
     }
 
     /**
@@ -77,6 +81,7 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
         buffer.writeBoolean(this.isFlat);
         buffer.writeByte(this.dataToKeep);
         buffer.writeOptional(this.lastDeathLocation, FriendlyByteBuf::writeGlobalPos);
+        buffer.writeVarInt(this.portalCooldown);
     }
 
     /**
@@ -121,6 +126,10 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
 
     public Optional<GlobalPos> getLastDeathLocation() {
         return this.lastDeathLocation;
+    }
+
+    public int getPortalCooldown() {
+        return this.portalCooldown;
     }
 }
 

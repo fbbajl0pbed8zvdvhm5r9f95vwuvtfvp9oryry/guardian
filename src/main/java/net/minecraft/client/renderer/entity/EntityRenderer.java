@@ -36,11 +36,11 @@ public abstract class EntityRenderer<T extends Entity> {
     }
 
     protected int getSkyLightLevel(T entity, BlockPos pos) {
-        return entity.level.getBrightness(LightLayer.SKY, pos);
+        return entity.level().getBrightness(LightLayer.SKY, pos);
     }
 
     protected int getBlockLightLevel(T entity, BlockPos pos) {
-        return entity.isOnFire() ? 15 : entity.level.getBrightness(LightLayer.BLOCK, pos);
+        return entity.isOnFire() ? 15 : entity.level().getBrightness(LightLayer.BLOCK, pos);
     }
 
     public boolean shouldRender(T livingEntity, Frustum camera, double camX, double camY, double camZ) {
@@ -93,17 +93,17 @@ public abstract class EntityRenderer<T extends Entity> {
         return this.font;
     }
 
-    protected void renderNameTag(T entity, Component displayName, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
+    protected void renderNameTag(T entity, Component displayName, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         double d = this.entityRenderDispatcher.distanceToSqr(entity);
         if (!(d > 4096.0)) {
             boolean bl = !entity.isDiscrete();
-            float f = entity.getBbHeight() + 0.5F;
+            float f = entity.getNameTagOffsetY();
             int i = "deadmau5".equals(displayName.getString()) ? -10 : 0;
-            matrixStack.pushPose();
-            matrixStack.translate(0.0F, f, 0.0F);
-            matrixStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-            matrixStack.scale(-0.025F, -0.025F, 0.025F);
-            Matrix4f matrix4f = matrixStack.last().pose();
+            poseStack.pushPose();
+            poseStack.translate(0.0F, f, 0.0F);
+            poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+            poseStack.scale(-0.025F, -0.025F, 0.025F);
+            Matrix4f matrix4f = poseStack.last().pose();
             float g = Minecraft.getInstance().options.getBackgroundOpacity(0.25F);
             int j = (int)(g * 255.0F) << 24;
             Font font = this.getFont();
@@ -113,7 +113,7 @@ public abstract class EntityRenderer<T extends Entity> {
                 font.drawInBatch(displayName, h, i, -1, false, matrix4f, buffer, Font.DisplayMode.NORMAL, 0, packedLight);
             }
 
-            matrixStack.popPose();
+            poseStack.popPose();
         }
     }
 }

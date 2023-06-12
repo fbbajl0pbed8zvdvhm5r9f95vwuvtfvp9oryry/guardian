@@ -41,7 +41,7 @@ public class SpinAttackEffectLayer<T extends LivingEntity> extends RenderLayer<T
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         T livingEntity,
@@ -56,14 +56,14 @@ public class SpinAttackEffectLayer<T extends LivingEntity> extends RenderLayer<T
             VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
 
             for (int i = 0; i < 3; i++) {
-                matrixStack.pushPose();
+                poseStack.pushPose();
                 float f = ageInTicks * -(45 + i * 5);
-                matrixStack.mulPose(Axis.YP.rotationDegrees(f));
+                poseStack.mulPose(Axis.YP.rotationDegrees(f));
                 float g = 0.75F * i;
-                matrixStack.scale(g, g, g);
-                matrixStack.translate(0.0F, -0.2F + 0.6F * i, 0.0F);
-                this.box.render(matrixStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
-                matrixStack.popPose();
+                poseStack.scale(g, g, g);
+                poseStack.translate(0.0F, -0.2F + 0.6F * i, 0.0F);
+                this.box.render(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
+                poseStack.popPose();
             }
         }
     }

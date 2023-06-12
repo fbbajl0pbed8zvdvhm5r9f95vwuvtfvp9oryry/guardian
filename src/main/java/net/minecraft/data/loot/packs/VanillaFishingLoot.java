@@ -36,8 +36,8 @@ public class VanillaFishingLoot implements LootTableSubProvider {
     );
 
     @Override
-    public void generate(BiConsumer<ResourceLocation, LootTable.Builder> biConsumer) {
-        biConsumer.accept(
+    public void generate(BiConsumer<ResourceLocation, LootTable.Builder> output) {
+        output.accept(
             BuiltInLootTables.FISHING,
             LootTable.lootTable()
                 .withPool(
@@ -57,8 +57,8 @@ public class VanillaFishingLoot implements LootTableSubProvider {
                         .add(LootTableReference.lootTableReference(BuiltInLootTables.FISHING_FISH).setWeight(85).setQuality(-1))
                 )
         );
-        biConsumer.accept(BuiltInLootTables.FISHING_FISH, fishingFishLootTable());
-        biConsumer.accept(
+        output.accept(BuiltInLootTables.FISHING_FISH, fishingFishLootTable());
+        output.accept(
             BuiltInLootTables.FISHING_JUNK,
             LootTable.lootTable()
                 .withPool(
@@ -84,7 +84,7 @@ public class VanillaFishingLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Blocks.BAMBOO).when(IN_JUNGLE.or(IN_SPARSE_JUNGLE).or(IN_BAMBOO_JUNGLE)).setWeight(10))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.FISHING_TREASURE,
             LootTable.lootTable()
                 .withPool(

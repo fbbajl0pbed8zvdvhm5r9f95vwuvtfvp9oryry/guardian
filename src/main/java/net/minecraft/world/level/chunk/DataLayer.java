@@ -1,5 +1,6 @@
 package net.minecraft.world.level.chunk;
 
+import java.util.Arrays;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.util.VisibleForDebug;
@@ -7,26 +8,29 @@ import net.minecraft.util.VisibleForDebug;
 /**
  * A representation of a 16x16x16 cube of nibbles (half-bytes).
  */
-public final class DataLayer {
+public class DataLayer {
     public static final int LAYER_COUNT = 16;
     public static final int LAYER_SIZE = 128;
     public static final int SIZE = 2048;
     private static final int NIBBLE_SIZE = 4;
     @Nullable
     protected byte[] data;
+    private int defaultValue;
 
     public DataLayer() {
+        this(0);
+    }
+
+    public DataLayer(int size) {
+        this.defaultValue = size;
     }
 
     public DataLayer(byte[] data) {
         this.data = data;
+        this.defaultValue = 0;
         if (data.length != 2048) {
             throw (IllegalArgumentException)Util.pauseInIde(new IllegalArgumentException("DataLayer should be 2048 bytes not: " + data.length));
         }
-    }
-
-    protected DataLayer(int size) {
-        this.data = new byte[size];
     }
 
     /**
@@ -51,7 +55,7 @@ public final class DataLayer {
 
     private int get(int index) {
         if (this.data == null) {
-            return 0;
+            return this.defaultValue;
         }
 
         int i = getByteIndex(index);
@@ -60,15 +64,12 @@ public final class DataLayer {
     }
 
     private void set(int index, int value) {
-        if (this.data == null) {
-            this.data = new byte[2048];
-        }
-
+        byte[] bs = this.getData();
         int i = getByteIndex(index);
         int j = getNibbleIndex(index);
         int k = ~(15 << 4 * j);
         int l = (value & 15) << 4 * j;
-        this.data[i] = (byte)(this.data[i] & k | l);
+        bs[i] = (byte)(bs[i] & k | l);
     }
 
     private static int getNibbleIndex(int index) {
@@ -79,16 +80,34 @@ public final class DataLayer {
         return index >> 1;
     }
 
+    public void fill(int defaultValue) {
+        this.defaultValue = defaultValue;
+        this.data = null;
+    }
+
+    private static byte packFilled(int value) {
+        byte b = (byte)value;
+
+        for (int i = 4; i < 8; i += 4) {
+            b = (byte)(b | value << i);
+        }
+
+        return b;
+    }
+
     public byte[] getData() {
         if (this.data == null) {
             this.data = new byte[2048];
+            if (this.defaultValue != 0) {
+                Arrays.fill(this.data, packFilled(this.defaultValue));
+            }
         }
 
         return this.data;
     }
 
     public DataLayer copy() {
-        return this.data == null ? new DataLayer() : new DataLayer((byte[])this.data.clone());
+        return this.data == null ? new DataLayer(this.defaultValue) : new DataLayer((byte[])this.data.clone());
     }
 
     @Override
@@ -123,8 +142,16 @@ public final class DataLayer {
         return stringBuilder.toString();
     }
 
-    public boolean isEmpty() {
+    public boolean isDefinitelyHomogenous() {
         return this.data == null;
+    }
+
+    public boolean isDefinitelyFilledWith(int value) {
+        return this.data == null && this.defaultValue == value;
+    }
+
+    public boolean isEmpty() {
+        return this.data == null && this.defaultValue == 0;
     }
 }
 

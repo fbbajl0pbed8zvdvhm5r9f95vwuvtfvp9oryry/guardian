@@ -32,7 +32,7 @@ public class SmallFireball extends Fireball {
     @Override
     protected void onHitEntity(EntityHitResult result) {
         super.onHitEntity(result);
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             Entity entity = result.getEntity();
             Entity entity2 = this.getOwner();
             int i = entity.getRemainingFireTicks();
@@ -48,12 +48,12 @@ public class SmallFireball extends Fireball {
     @Override
     protected void onHitBlock(BlockHitResult result) {
         super.onHitBlock(result);
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             Entity entity = this.getOwner();
-            if (!(entity instanceof Mob) || this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+            if (!(entity instanceof Mob) || this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
                 BlockPos blockPos = result.getBlockPos().relative(result.getDirection());
-                if (this.level.isEmptyBlock(blockPos)) {
-                    this.level.setBlockAndUpdate(blockPos, BaseFireBlock.getState(this.level, blockPos));
+                if (this.level().isEmptyBlock(blockPos)) {
+                    this.level().setBlockAndUpdate(blockPos, BaseFireBlock.getState(this.level(), blockPos));
                 }
             }
         }
@@ -65,7 +65,7 @@ public class SmallFireball extends Fireball {
     @Override
     protected void onHit(HitResult result) {
         super.onHit(result);
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             this.discard();
         }
     }

@@ -52,8 +52,8 @@ public class LayeredRegistryAccess<T> {
         return this.getCompositeAccessForLayers(i, this.values.size());
     }
 
-    private RegistryAccess.Frozen getCompositeAccessForLayers(int i, int j) {
-        return new RegistryAccess.ImmutableRegistryAccess(collectRegistries(this.values.subList(i, j).stream())).freeze();
+    private RegistryAccess.Frozen getCompositeAccessForLayers(int startIndex, int endIndex) {
+        return new RegistryAccess.ImmutableRegistryAccess(collectRegistries(this.values.subList(startIndex, endIndex).stream())).freeze();
     }
 
     public LayeredRegistryAccess<T> replaceFrom(T key, RegistryAccess.Frozen... values) {
@@ -85,11 +85,11 @@ public class LayeredRegistryAccess<T> {
         return this.composite;
     }
 
-    private static Map<ResourceKey<? extends Registry<?>>, Registry<?>> collectRegistries(Stream<? extends RegistryAccess> stream) {
+    private static Map<ResourceKey<? extends Registry<?>>, Registry<?>> collectRegistries(Stream<? extends RegistryAccess> accesses) {
         Map<ResourceKey<? extends Registry<?>>, Registry<?>> map = new HashMap<>();
-        stream.forEach(registryAccess -> registryAccess.registries().forEach(registryEntry -> {
-            if (map.put(registryEntry.key(), registryEntry.value()) != null) {
-                throw new IllegalStateException("Duplicated registry " + registryEntry.key());
+        accesses.forEach(access -> access.registries().forEach(registry -> {
+            if (map.put(registry.key(), registry.value()) != null) {
+                throw new IllegalStateException("Duplicated registry " + registry.key());
             }
         }));
         return map;

@@ -61,7 +61,7 @@ public class Mth {
     }
 
     /**
-     * Returns the greatest integer less than or equal to the float argument
+     * {@return the greatest integer less than or equal to the float argument}
      */
     public static int floor(float value) {
         int i = (int)value;
@@ -69,7 +69,7 @@ public class Mth {
     }
 
     /**
-     * Returns the greatest integer less than or equal to the double argument
+     * {@return the greatest integer less than or equal to the double argument}
      */
     public static int floor(double value) {
         int i = (int)value;
@@ -89,7 +89,7 @@ public class Mth {
     }
 
     /**
-     * Returns the unsigned value of an int.
+     * {@return the unsigned value of an int}
      */
     public static int abs(int value) {
         return Math.abs(value);
@@ -106,7 +106,7 @@ public class Mth {
     }
 
     /**
-     * Returns the given value if between the lower and the upper bound. If the value is less than the lower bound, returns the lower bound. If the value is greater than the upper bound, returns the upper bound.
+     * {@return the given value if between the lower and the upper bound. If the value is less than the lower bound, returns the lower bound} If the value is greater than the upper bound, returns the upper bound.
      * 
      * @param value The value that is clamped.
      * @param min The lower bound for the clamp.
@@ -117,7 +117,7 @@ public class Mth {
     }
 
     /**
-     * Returns the given value if between the lower and the upper bound. If the value is less than the lower bound, returns the lower bound. If the value is greater than the upper bound, returns the upper bound.
+     * {@return the given value if between the lower and the upper bound. If the value is less than the lower bound, returns the lower bound} If the value is greater than the upper bound, returns the upper bound.
      * 
      * @param value The value that is clamped.
      * @param min The lower bound for the clamp.
@@ -128,7 +128,7 @@ public class Mth {
     }
 
     /**
-     * Returns the given value if between the lower and the upper bound. If the value is less than the lower bound, returns the lower bound. If the value is greater than the upper bound, returns the upper bound.
+     * {@return the given value if between the lower and the upper bound. If the value is less than the lower bound, returns the lower bound} If the value is greater than the upper bound, returns the upper bound.
      * 
      * @param value The value that is clamped.
      * @param min The lower bound for the clamp.
@@ -169,7 +169,7 @@ public class Mth {
     }
 
     /**
-     * Maximum of the absolute value of two numbers.
+     * {@return the maximum of the absolute value of two numbers}
      */
     public static double absMax(double x, double y) {
         if (x < 0.0) {
@@ -272,14 +272,14 @@ public class Mth {
     }
 
     /**
-     * Gets the difference between two angles in degrees.
+     * {@return the difference between two angles in degrees}
      */
     public static float degreesDifference(float start, float end) {
         return wrapDegrees(end - start);
     }
 
     /**
-     * Gets the absolute of the difference between two angles in degrees.
+     * {@return the absolute of the difference between two angles in degrees}
      */
     public static float degreesDifferenceAbs(float start, float end) {
         return abs(degreesDifference(start, end));
@@ -324,7 +324,7 @@ public class Mth {
     }
 
     /**
-     * Returns the input value rounded up to the next highest power of two.
+     * {@return the input value rounded up to the next highest power of two}
      */
     public static int smallestEncompassingPowerOfTwo(int value) {
         int i = value - 1;
@@ -597,8 +597,8 @@ public class Mth {
         return min;
     }
 
-    public static int lerpInt(float f, int i, int j) {
-        return i + floor(f * (j - i));
+    public static int lerpInt(float delta, int start, int end) {
+        return start + floor(delta * (end - start));
     }
 
     /**

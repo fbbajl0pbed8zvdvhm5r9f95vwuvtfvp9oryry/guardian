@@ -47,27 +47,27 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
         return entity.getType() == EntityType.GLOW_ITEM_FRAME ? Math.max(5, super.getBlockLightLevel(entity, pos)) : super.getBlockLightLevel(entity, pos);
     }
 
-    public void render(T entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
-        super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
-        matrixStack.pushPose();
+    public void render(T entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+        poseStack.pushPose();
         Direction direction = entity.getDirection();
         Vec3 vec3 = this.getRenderOffset(entity, partialTicks);
-        matrixStack.translate(-vec3.x(), -vec3.y(), -vec3.z());
+        poseStack.translate(-vec3.x(), -vec3.y(), -vec3.z());
         double d = 0.46875;
-        matrixStack.translate(direction.getStepX() * 0.46875, direction.getStepY() * 0.46875, direction.getStepZ() * 0.46875);
-        matrixStack.mulPose(Axis.XP.rotationDegrees(entity.getXRot()));
-        matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F - entity.getYRot()));
+        poseStack.translate(direction.getStepX() * 0.46875, direction.getStepY() * 0.46875, direction.getStepZ() * 0.46875);
+        poseStack.mulPose(Axis.XP.rotationDegrees(entity.getXRot()));
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entity.getYRot()));
         boolean bl = entity.isInvisible();
         ItemStack itemStack = entity.getItem();
         if (!bl) {
             ModelManager modelManager = this.blockRenderer.getBlockModelShaper().getModelManager();
             ModelResourceLocation modelResourceLocation = this.getFrameModelResourceLoc(entity, itemStack);
-            matrixStack.pushPose();
-            matrixStack.translate(-0.5F, -0.5F, -0.5F);
+            poseStack.pushPose();
+            poseStack.translate(-0.5F, -0.5F, -0.5F);
             this.blockRenderer
                 .getModelRenderer()
                 .renderModel(
-                    matrixStack.last(),
+                    poseStack.last(),
                     buffer.getBuffer(Sheets.solidBlockSheet()),
                     null,
                     modelManager.getModel(modelResourceLocation),
@@ -77,39 +77,39 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
                     packedLight,
                     OverlayTexture.NO_OVERLAY
                 );
-            matrixStack.popPose();
+            poseStack.popPose();
         }
 
         if (!itemStack.isEmpty()) {
             OptionalInt optionalInt = entity.getFramedMapId();
             if (bl) {
-                matrixStack.translate(0.0F, 0.0F, 0.5F);
+                poseStack.translate(0.0F, 0.0F, 0.5F);
             } else {
-                matrixStack.translate(0.0F, 0.0F, 0.4375F);
+                poseStack.translate(0.0F, 0.0F, 0.4375F);
             }
 
             int i = optionalInt.isPresent() ? entity.getRotation() % 4 * 2 : entity.getRotation();
-            matrixStack.mulPose(Axis.ZP.rotationDegrees(i * 360.0F / 8.0F));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(i * 360.0F / 8.0F));
             if (optionalInt.isPresent()) {
-                matrixStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+                poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
                 float f = 0.0078125F;
-                matrixStack.scale(0.0078125F, 0.0078125F, 0.0078125F);
-                matrixStack.translate(-64.0F, -64.0F, 0.0F);
-                MapItemSavedData mapItemSavedData = MapItem.getSavedData(optionalInt.getAsInt(), entity.level);
-                matrixStack.translate(0.0F, 0.0F, -1.0F);
+                poseStack.scale(0.0078125F, 0.0078125F, 0.0078125F);
+                poseStack.translate(-64.0F, -64.0F, 0.0F);
+                MapItemSavedData mapItemSavedData = MapItem.getSavedData(optionalInt.getAsInt(), entity.level());
+                poseStack.translate(0.0F, 0.0F, -1.0F);
                 if (mapItemSavedData != null) {
                     int j = this.getLightVal(entity, 15728850, packedLight);
-                    Minecraft.getInstance().gameRenderer.getMapRenderer().render(matrixStack, buffer, optionalInt.getAsInt(), mapItemSavedData, true, j);
+                    Minecraft.getInstance().gameRenderer.getMapRenderer().render(poseStack, buffer, optionalInt.getAsInt(), mapItemSavedData, true, j);
                 }
             } else {
                 int k = this.getLightVal(entity, 15728880, packedLight);
-                matrixStack.scale(0.5F, 0.5F, 0.5F);
+                poseStack.scale(0.5F, 0.5F, 0.5F);
                 this.itemRenderer
-                    .renderStatic(itemStack, ItemDisplayContext.FIXED, k, OverlayTexture.NO_OVERLAY, matrixStack, buffer, entity.level, entity.getId());
+                    .renderStatic(itemStack, ItemDisplayContext.FIXED, k, OverlayTexture.NO_OVERLAY, poseStack, buffer, entity.level(), entity.getId());
             }
         }
 
-        matrixStack.popPose();
+        poseStack.popPose();
     }
 
     private int getLightVal(T itemFrame, int glowLightVal, int regularLightVal) {
@@ -149,8 +149,8 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
         }
     }
 
-    protected void renderNameTag(T entity, Component displayName, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
-        super.renderNameTag(entity, entity.getItem().getHoverName(), matrixStack, buffer, packedLight);
+    protected void renderNameTag(T entity, Component displayName, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        super.renderNameTag(entity, entity.getItem().getHoverName(), poseStack, buffer, packedLight);
     }
 }
 

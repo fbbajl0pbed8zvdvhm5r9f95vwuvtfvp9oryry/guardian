@@ -8,7 +8,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 
 public class GoToTargetLocation {
     private static BlockPos getNearbyPos(Mob mob, BlockPos pos) {
-        RandomSource randomSource = mob.level.random;
+        RandomSource randomSource = mob.level().random;
         return pos.offset(getRandomOffset(randomSource), 0, getRandomOffset(randomSource));
     }
 

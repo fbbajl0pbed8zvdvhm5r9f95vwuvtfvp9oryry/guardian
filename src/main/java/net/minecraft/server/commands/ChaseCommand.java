@@ -33,54 +33,52 @@ public class ChaseCommand {
                     Commands.literal("follow")
                         .then(
                             Commands.argument("host", StringArgumentType.string())
-                                .executes(commandContext -> follow(commandContext.getSource(), StringArgumentType.getString(commandContext, "host"), 10000))
+                                .executes(context -> follow(context.getSource(), StringArgumentType.getString(context, "host"), 10000))
                                 .then(
                                     Commands.argument("port", IntegerArgumentType.integer(1, 65535))
                                         .executes(
-                                            commandContext -> follow(
-                                                commandContext.getSource(),
-                                                StringArgumentType.getString(commandContext, "host"),
-                                                IntegerArgumentType.getInteger(commandContext, "port")
+                                            context -> follow(
+                                                context.getSource(),
+                                                StringArgumentType.getString(context, "host"),
+                                                IntegerArgumentType.getInteger(context, "port")
                                             )
                                         )
                                 )
                         )
-                        .executes(commandContext -> follow(commandContext.getSource(), "localhost", 10000))
+                        .executes(context -> follow(context.getSource(), "localhost", 10000))
                 )
                 .then(
                     Commands.literal("lead")
                         .then(
                             Commands.argument("bind_address", StringArgumentType.string())
-                                .executes(
-                                    commandContext -> lead(commandContext.getSource(), StringArgumentType.getString(commandContext, "bind_address"), 10000)
-                                )
+                                .executes(context -> lead(context.getSource(), StringArgumentType.getString(context, "bind_address"), 10000))
                                 .then(
                                     Commands.argument("port", IntegerArgumentType.integer(1024, 65535))
                                         .executes(
-                                            commandContext -> lead(
-                                                commandContext.getSource(),
-                                                StringArgumentType.getString(commandContext, "bind_address"),
-                                                IntegerArgumentType.getInteger(commandContext, "port")
+                                            context -> lead(
+                                                context.getSource(),
+                                                StringArgumentType.getString(context, "bind_address"),
+                                                IntegerArgumentType.getInteger(context, "port")
                                             )
                                         )
                                 )
                         )
-                        .executes(commandContext -> lead(commandContext.getSource(), "0.0.0.0", 10000))
+                        .executes(context -> lead(context.getSource(), "0.0.0.0", 10000))
                 )
-                .then(Commands.literal("stop").executes(commandContext -> stop(commandContext.getSource())))
+                .then(Commands.literal("stop").executes(context -> stop(context.getSource())))
         );
     }
 
     private static int stop(CommandSourceStack source) {
         if (chaseClient != null) {
             chaseClient.stop();
-            source.sendSuccess(Component.literal("You have now stopped chasing"), false);
+            source.sendSuccess(() -> Component.literal("You have now stopped chasing"), false);
             chaseClient = null;
         }
 
         if (chaseServer != null) {
             chaseServer.stop();
-            source.sendSuccess(Component.literal("You are no longer being chased"), false);
+            source.sendSuccess(() -> Component.literal("You are no longer being chased"), false);
             chaseServer = null;
         }
 
@@ -109,7 +107,7 @@ public class ChaseCommand {
         try {
             chaseServer.start();
             source.sendSuccess(
-                Component.literal("Chase server is now running on port " + port + ". Clients can follow you using /chase follow <ip> <port>"), false
+                () -> Component.literal("Chase server is now running on port " + port + ". Clients can follow you using /chase follow <ip> <port>"), false
             );
         } catch (IOException iOException) {
             iOException.printStackTrace();
@@ -128,7 +126,7 @@ public class ChaseCommand {
         chaseClient = new ChaseClient(host, port, source.getServer());
         chaseClient.start();
         source.sendSuccess(
-            Component.literal(
+            () -> Component.literal(
                 "You are now chasing "
                     + host
                     + ":"

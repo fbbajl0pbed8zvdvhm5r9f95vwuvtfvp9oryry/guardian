@@ -69,9 +69,9 @@ public class FixedBiomeSource extends BiomeSource implements BiomeManager.NoiseB
     @Nullable
     @Override
     public Pair<BlockPos, Holder<Biome>> findClosestBiome3d(
-        BlockPos blockPos, int i, int j, int k, Predicate<Holder<Biome>> predicate, Climate.Sampler sampler, LevelReader levelReader
+        BlockPos pos, int radius, int horizontalStep, int verticalStep, Predicate<Holder<Biome>> biomePredicate, Climate.Sampler sampler, LevelReader level
     ) {
-        return predicate.test(this.biome) ? Pair.of(blockPos, this.biome) : null;
+        return biomePredicate.test(this.biome) ? Pair.of(pos, this.biome) : null;
     }
 
     @Override

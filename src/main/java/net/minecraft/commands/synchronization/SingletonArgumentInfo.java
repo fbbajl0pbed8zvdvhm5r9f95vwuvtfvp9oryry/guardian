@@ -15,7 +15,7 @@ public class SingletonArgumentInfo<A extends ArgumentType<?>> implements Argumen
     }
 
     public static <T extends ArgumentType<?>> SingletonArgumentInfo<T> contextFree(Supplier<T> argumentTypeSupplier) {
-        return new SingletonArgumentInfo<>(commandBuildContext -> argumentTypeSupplier.get());
+        return new SingletonArgumentInfo<>(context -> argumentTypeSupplier.get());
     }
 
     public static <T extends ArgumentType<?>> SingletonArgumentInfo<T> contextAware(Function<CommandBuildContext, T> argumentType) {

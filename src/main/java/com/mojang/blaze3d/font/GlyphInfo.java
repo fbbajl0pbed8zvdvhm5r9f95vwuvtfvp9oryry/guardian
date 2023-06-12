@@ -22,12 +22,12 @@ public interface GlyphInfo {
         return 1.0F;
     }
 
-    BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> function);
+    BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> glyphProvider);
 
     @Environment(EnvType.CLIENT)
     interface SpaceGlyphInfo extends GlyphInfo {
         @Override
-        default BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> function) {
+        default BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> glyphProvider) {
             return EmptyGlyph.INSTANCE;
         }
     }

@@ -9,9 +9,9 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.material.Material;
 
 public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
     private static final float HUGE_PROBABILITY = 0.06F;
@@ -63,25 +63,26 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
         return true;
     }
 
-    private static boolean isReplaceable(LevelAccessor level, BlockPos pos, boolean replacePlants) {
-        return level.isStateAtPosition(pos, state -> {
-            Material material = state.getMaterial();
-            return state.canBeReplaced() || replacePlants && material == Material.PLANT;
-        });
+    private static boolean isReplaceable(WorldGenLevel level, BlockPos pos, HugeFungusConfiguration config, boolean checkConfig) {
+        if (level.isStateAtPosition(pos, BlockBehaviour.BlockStateBase::canBeReplaced)) {
+            return true;
+        } else {
+            return checkConfig ? config.replaceableBlocks.test(level, pos) : false;
+        }
     }
 
-    private void placeStem(LevelAccessor level, RandomSource random, HugeFungusConfiguration config, BlockPos pos, int height, boolean doubleWide) {
+    private void placeStem(WorldGenLevel level, RandomSource random, HugeFungusConfiguration config, BlockPos pos, int height, boolean huge) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         BlockState blockState = config.stemState;
-        int i = doubleWide ? 1 : 0;
+        int i = huge ? 1 : 0;
 
         for (int j = -i; j <= i; j++) {
             for (int k = -i; k <= i; k++) {
-                boolean bl = doubleWide && Mth.abs(j) == i && Mth.abs(k) == i;
+                boolean bl = huge && Mth.abs(j) == i && Mth.abs(k) == i;
 
                 for (int l = 0; l < height; l++) {
                     mutableBlockPos.setWithOffset(pos, j, l, k);
-                    if (isReplaceable(level, mutableBlockPos, true)) {
+                    if (isReplaceable(level, mutableBlockPos, config, true)) {
                         if (config.planted) {
                             if (!level.getBlockState(mutableBlockPos.below()).isAir()) {
                                 level.destroyBlock(mutableBlockPos, true);
@@ -101,7 +102,7 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
         }
     }
 
-    private void placeHat(LevelAccessor level, RandomSource random, HugeFungusConfiguration config, BlockPos pos, int height, boolean doubleWide) {
+    private void placeHat(WorldGenLevel level, RandomSource random, HugeFungusConfiguration config, BlockPos pos, int height, boolean huge) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         boolean bl = config.hatState.is(Blocks.NETHER_WART_BLOCK);
         int i = Math.min(random.nextInt(1 + height / 3) + 5, height);
@@ -113,7 +114,7 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
                 l = 3;
             }
 
-            if (doubleWide) {
+            if (huge) {
                 l++;
             }
 
@@ -125,7 +126,7 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
                     boolean bl5 = bl2 && bl3;
                     boolean bl6 = k < j + 3;
                     mutableBlockPos.setWithOffset(pos, m, k, n);
-                    if (isReplaceable(level, mutableBlockPos, false)) {
+                    if (isReplaceable(level, mutableBlockPos, config, false)) {
                         if (config.planted && !level.getBlockState(mutableBlockPos.below()).isAir()) {
                             level.destroyBlock(mutableBlockPos, true);
                         }

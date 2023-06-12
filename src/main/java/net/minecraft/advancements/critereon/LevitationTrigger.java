@@ -13,10 +13,10 @@ public class LevitationTrigger extends SimpleCriterionTrigger<LevitationTrigger.
         return ID;
     }
 
-    public LevitationTrigger.TriggerInstance createInstance(JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser) {
+    public LevitationTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
         DistancePredicate distancePredicate = DistancePredicate.fromJson(json.get("distance"));
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(json.get("duration"));
-        return new LevitationTrigger.TriggerInstance(entityPredicate, distancePredicate, ints);
+        return new LevitationTrigger.TriggerInstance(predicate, distancePredicate, ints);
     }
 
     public void trigger(ServerPlayer player, Vec3 startPos, int duration) {
@@ -27,14 +27,14 @@ public class LevitationTrigger extends SimpleCriterionTrigger<LevitationTrigger.
         private final DistancePredicate distance;
         private final MinMaxBounds.Ints duration;
 
-        public TriggerInstance(EntityPredicate.Composite player, DistancePredicate distance, MinMaxBounds.Ints duration) {
+        public TriggerInstance(ContextAwarePredicate player, DistancePredicate distance, MinMaxBounds.Ints duration) {
             super(LevitationTrigger.ID, player);
             this.distance = distance;
             this.duration = duration;
         }
 
         public static LevitationTrigger.TriggerInstance levitated(DistancePredicate distance) {
-            return new LevitationTrigger.TriggerInstance(EntityPredicate.Composite.ANY, distance, MinMaxBounds.Ints.ANY);
+            return new LevitationTrigger.TriggerInstance(ContextAwarePredicate.ANY, distance, MinMaxBounds.Ints.ANY);
         }
 
         public boolean matches(ServerPlayer player, Vec3 startPos, int duration) {

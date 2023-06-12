@@ -30,8 +30,8 @@ public class GiantMobRenderer extends MobRenderer<Giant, HumanoidModel<Giant>> {
         );
     }
 
-    protected void scale(Giant livingEntity, PoseStack matrixStack, float partialTickTime) {
-        matrixStack.scale(this.scale, this.scale, this.scale);
+    protected void scale(Giant livingEntity, PoseStack poseStack, float partialTickTime) {
+        poseStack.scale(this.scale, this.scale, this.scale);
     }
 
     /**

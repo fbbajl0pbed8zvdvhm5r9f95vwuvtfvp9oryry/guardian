@@ -142,8 +142,8 @@ public class VexModel extends HierarchicalModel<Vex> implements ArmedModel {
         this.offsetStackPosition(poseStack, bl);
     }
 
-    private void offsetStackPosition(PoseStack poseStack, boolean bl) {
-        if (bl) {
+    private void offsetStackPosition(PoseStack poseStack, boolean rightSide) {
+        if (rightSide) {
             poseStack.translate(0.046875, -0.15625, 0.078125);
         } else {
             poseStack.translate(-0.046875, -0.15625, 0.078125);

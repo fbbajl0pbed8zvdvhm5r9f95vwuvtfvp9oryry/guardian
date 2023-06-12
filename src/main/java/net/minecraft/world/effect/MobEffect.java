@@ -44,8 +44,8 @@ public class MobEffect {
         return BuiltInRegistries.MOB_EFFECT.getId(potion);
     }
 
-    public static int getIdFromNullable(@Nullable MobEffect mobEffect) {
-        return BuiltInRegistries.MOB_EFFECT.getId(mobEffect);
+    public static int getIdFromNullable(@Nullable MobEffect potion) {
+        return BuiltInRegistries.MOB_EFFECT.getId(potion);
     }
 
     protected MobEffect(MobEffectCategory category, int color) {
@@ -71,7 +71,7 @@ public class MobEffect {
         } else if (this == MobEffects.HUNGER && livingEntity instanceof Player) {
             ((Player)livingEntity).causeFoodExhaustion(0.005F * (amplifier + 1));
         } else if (this == MobEffects.SATURATION && livingEntity instanceof Player) {
-            if (!livingEntity.level.isClientSide) {
+            if (!livingEntity.level().isClientSide) {
                 ((Player)livingEntity).getFoodData().eat(amplifier + 1, 1.0F);
             }
         } else if ((this != MobEffects.HEAL || livingEntity.isInvertedHealAndHarm()) && (this != MobEffects.HARM || !livingEntity.isInvertedHealAndHarm())) {
@@ -165,8 +165,8 @@ public class MobEffect {
         return this;
     }
 
-    public MobEffect setFactorDataFactory(Supplier<MobEffectInstance.FactorData> supplier) {
-        this.factorDataFactory = supplier;
+    public MobEffect setFactorDataFactory(Supplier<MobEffectInstance.FactorData> factorDataFactory) {
+        this.factorDataFactory = factorDataFactory;
         return this;
     }
 

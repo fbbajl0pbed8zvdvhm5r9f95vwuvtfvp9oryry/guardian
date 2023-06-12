@@ -46,14 +46,14 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
     public CompletableFuture<ChunkEntities<Entity>> loadEntities(ChunkPos pos) {
         return this.emptyChunks.contains(pos.toLong())
             ? CompletableFuture.completedFuture(emptyChunk(pos))
-            : this.worker.loadAsync(pos).thenApplyAsync(optional -> {
-                if (optional.isEmpty()) {
+            : this.worker.loadAsync(pos).thenApplyAsync(entitiesTag -> {
+                if (entitiesTag.isEmpty()) {
                     this.emptyChunks.add(pos.toLong());
                     return emptyChunk(pos);
                 }
 
                 try {
-                    ChunkPos chunkPos2 = readChunkPos(optional.get());
+                    ChunkPos chunkPos2 = readChunkPos(entitiesTag.get());
                     if (!Objects.equals(pos, chunkPos2)) {
                         LOGGER.error("Chunk file at {} is in the wrong location. (Expected {}, got {})", pos, pos, chunkPos2);
                     }
@@ -61,7 +61,7 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
                     LOGGER.warn("Failed to parse chunk {} position info", pos, exception);
                 }
 
-                CompoundTag compoundTag = this.upgradeChunkTag(optional.get());
+                CompoundTag compoundTag = this.upgradeChunkTag(entitiesTag.get());
                 ListTag listTag = compoundTag.getList("Entities", 10);
                 List<Entity> list = EntityType.loadEntitiesRecursive(listTag, this.level).collect(ImmutableList.toImmutableList());
                 return new ChunkEntities<>(pos, list);

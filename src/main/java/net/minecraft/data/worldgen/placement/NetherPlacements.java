@@ -39,8 +39,8 @@ public class NetherPlacements {
     public static final ResourceKey<PlacedFeature> PATCH_SOUL_FIRE = PlacementUtils.createKey("patch_soul_fire");
     public static final ResourceKey<PlacedFeature> PATCH_FIRE = PlacementUtils.createKey("patch_fire");
 
-    public static void bootstrap(BootstapContext<PlacedFeature> bootstapContext) {
-        HolderGetter<ConfiguredFeature<?, ?>> holderGetter = bootstapContext.lookup(Registries.CONFIGURED_FEATURE);
+    public static void bootstrap(BootstapContext<PlacedFeature> context) {
+        HolderGetter<ConfiguredFeature<?, ?>> holderGetter = context.lookup(Registries.CONFIGURED_FEATURE);
         Holder<ConfiguredFeature<?, ?>> holder = holderGetter.getOrThrow(NetherFeatures.DELTA);
         Holder<ConfiguredFeature<?, ?>> holder2 = holderGetter.getOrThrow(NetherFeatures.SMALL_BASALT_COLUMNS);
         Holder<ConfiguredFeature<?, ?>> holder3 = holderGetter.getOrThrow(NetherFeatures.LARGE_BASALT_COLUMNS);
@@ -59,17 +59,17 @@ public class NetherPlacements {
         Holder<ConfiguredFeature<?, ?>> holder16 = holderGetter.getOrThrow(NetherFeatures.SPRING_NETHER_OPEN);
         Holder<ConfiguredFeature<?, ?>> holder17 = holderGetter.getOrThrow(NetherFeatures.PATCH_SOUL_FIRE);
         Holder<ConfiguredFeature<?, ?>> holder18 = holderGetter.getOrThrow(NetherFeatures.PATCH_FIRE);
-        PlacementUtils.register(bootstapContext, DELTA, holder, CountOnEveryLayerPlacement.of(40), BiomeFilter.biome());
-        PlacementUtils.register(bootstapContext, SMALL_BASALT_COLUMNS, holder2, CountOnEveryLayerPlacement.of(4), BiomeFilter.biome());
-        PlacementUtils.register(bootstapContext, LARGE_BASALT_COLUMNS, holder3, CountOnEveryLayerPlacement.of(2), BiomeFilter.biome());
+        PlacementUtils.register(context, DELTA, holder, CountOnEveryLayerPlacement.of(40), BiomeFilter.biome());
+        PlacementUtils.register(context, SMALL_BASALT_COLUMNS, holder2, CountOnEveryLayerPlacement.of(4), BiomeFilter.biome());
+        PlacementUtils.register(context, LARGE_BASALT_COLUMNS, holder3, CountOnEveryLayerPlacement.of(2), BiomeFilter.biome());
         PlacementUtils.register(
-            bootstapContext, BASALT_BLOBS, holder4, CountPlacement.of(75), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
+            context, BASALT_BLOBS, holder4, CountPlacement.of(75), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstapContext, BLACKSTONE_BLOBS, holder5, CountPlacement.of(25), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
+            context, BLACKSTONE_BLOBS, holder5, CountPlacement.of(25), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstapContext,
+            context,
             GLOWSTONE_EXTRA,
             holder6,
             CountPlacement.of(BiasedToBottomInt.of(0, 9)),
@@ -77,39 +77,35 @@ public class NetherPlacements {
             PlacementUtils.RANGE_4_4,
             BiomeFilter.biome()
         );
+        PlacementUtils.register(context, GLOWSTONE, holder6, CountPlacement.of(10), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome());
+        PlacementUtils.register(context, CRIMSON_FOREST_VEGETATION, holder7, CountOnEveryLayerPlacement.of(6), BiomeFilter.biome());
+        PlacementUtils.register(context, WARPED_FOREST_VEGETATION, holder8, CountOnEveryLayerPlacement.of(5), BiomeFilter.biome());
+        PlacementUtils.register(context, NETHER_SPROUTS, holder9, CountOnEveryLayerPlacement.of(4), BiomeFilter.biome());
         PlacementUtils.register(
-            bootstapContext, GLOWSTONE, holder6, CountPlacement.of(10), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
-        );
-        PlacementUtils.register(bootstapContext, CRIMSON_FOREST_VEGETATION, holder7, CountOnEveryLayerPlacement.of(6), BiomeFilter.biome());
-        PlacementUtils.register(bootstapContext, WARPED_FOREST_VEGETATION, holder8, CountOnEveryLayerPlacement.of(5), BiomeFilter.biome());
-        PlacementUtils.register(bootstapContext, NETHER_SPROUTS, holder9, CountOnEveryLayerPlacement.of(4), BiomeFilter.biome());
-        PlacementUtils.register(
-            bootstapContext, TWISTING_VINES, holder10, CountPlacement.of(10), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
+            context, TWISTING_VINES, holder10, CountPlacement.of(10), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstapContext, WEEPING_VINES, holder11, CountPlacement.of(10), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
+            context, WEEPING_VINES, holder11, CountPlacement.of(10), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
         );
-        PlacementUtils.register(bootstapContext, PATCH_CRIMSON_ROOTS, holder12, PlacementUtils.FULL_RANGE, BiomeFilter.biome());
+        PlacementUtils.register(context, PATCH_CRIMSON_ROOTS, holder12, PlacementUtils.FULL_RANGE, BiomeFilter.biome());
         PlacementUtils.register(
-            bootstapContext, BASALT_PILLAR, holder13, CountPlacement.of(10), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
-        );
-        PlacementUtils.register(
-            bootstapContext, SPRING_DELTA, holder14, CountPlacement.of(16), InSquarePlacement.spread(), PlacementUtils.RANGE_4_4, BiomeFilter.biome()
+            context, BASALT_PILLAR, holder13, CountPlacement.of(10), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstapContext, SPRING_CLOSED, holder15, CountPlacement.of(16), InSquarePlacement.spread(), PlacementUtils.RANGE_10_10, BiomeFilter.biome()
+            context, SPRING_DELTA, holder14, CountPlacement.of(16), InSquarePlacement.spread(), PlacementUtils.RANGE_4_4, BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstapContext, SPRING_CLOSED_DOUBLE, holder15, CountPlacement.of(32), InSquarePlacement.spread(), PlacementUtils.RANGE_10_10, BiomeFilter.biome()
+            context, SPRING_CLOSED, holder15, CountPlacement.of(16), InSquarePlacement.spread(), PlacementUtils.RANGE_10_10, BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstapContext, SPRING_OPEN, holder16, CountPlacement.of(8), InSquarePlacement.spread(), PlacementUtils.RANGE_4_4, BiomeFilter.biome()
+            context, SPRING_CLOSED_DOUBLE, holder15, CountPlacement.of(32), InSquarePlacement.spread(), PlacementUtils.RANGE_10_10, BiomeFilter.biome()
         );
+        PlacementUtils.register(context, SPRING_OPEN, holder16, CountPlacement.of(8), InSquarePlacement.spread(), PlacementUtils.RANGE_4_4, BiomeFilter.biome());
         List<PlacementModifier> list = List.of(
             CountPlacement.of(UniformInt.of(0, 5)), InSquarePlacement.spread(), PlacementUtils.RANGE_4_4, BiomeFilter.biome()
         );
-        PlacementUtils.register(bootstapContext, PATCH_SOUL_FIRE, holder17, list);
-        PlacementUtils.register(bootstapContext, PATCH_FIRE, holder18, list);
+        PlacementUtils.register(context, PATCH_SOUL_FIRE, holder17, list);
+        PlacementUtils.register(context, PATCH_FIRE, holder18, list);
     }
 }
 

@@ -26,16 +26,16 @@ public class PhantomRenderer extends MobRenderer<Phantom, PhantomModel<Phantom>>
         return PHANTOM_LOCATION;
     }
 
-    protected void scale(Phantom livingEntity, PoseStack matrixStack, float partialTickTime) {
+    protected void scale(Phantom livingEntity, PoseStack poseStack, float partialTickTime) {
         int i = livingEntity.getPhantomSize();
         float f = 1.0F + 0.15F * i;
-        matrixStack.scale(f, f, f);
-        matrixStack.translate(0.0F, 1.3125F, 0.1875F);
+        poseStack.scale(f, f, f);
+        poseStack.translate(0.0F, 1.3125F, 0.1875F);
     }
 
-    protected void setupRotations(Phantom entityLiving, PoseStack matrixStack, float ageInTicks, float rotationYaw, float partialTicks) {
-        super.setupRotations(entityLiving, matrixStack, ageInTicks, rotationYaw, partialTicks);
-        matrixStack.mulPose(Axis.XP.rotationDegrees(entityLiving.getXRot()));
+    protected void setupRotations(Phantom entityLiving, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
+        super.setupRotations(entityLiving, poseStack, ageInTicks, rotationYaw, partialTicks);
+        poseStack.mulPose(Axis.XP.rotationDegrees(entityLiving.getXRot()));
     }
 }
 

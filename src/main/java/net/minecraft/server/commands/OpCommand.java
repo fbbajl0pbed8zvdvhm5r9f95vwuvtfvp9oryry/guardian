@@ -18,22 +18,22 @@ public class OpCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("op")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
+                .requires(source -> source.hasPermission(3))
                 .then(
                     Commands.argument("targets", GameProfileArgument.gameProfile())
                         .suggests(
-                            (commandContext, suggestionsBuilder) -> {
-                                PlayerList playerList = commandContext.getSource().getServer().getPlayerList();
+                            (context, builder) -> {
+                                PlayerList playerList = context.getSource().getServer().getPlayerList();
                                 return SharedSuggestionProvider.suggest(
                                     playerList.getPlayers()
                                         .stream()
-                                        .filter(serverPlayer -> !playerList.isOp(serverPlayer.getGameProfile()))
-                                        .map(serverPlayer -> serverPlayer.getGameProfile().getName()),
-                                    suggestionsBuilder
+                                        .filter(player -> !playerList.isOp(player.getGameProfile()))
+                                        .map(player -> player.getGameProfile().getName()),
+                                    builder
                                 );
                             }
                         )
-                        .executes(commandContext -> opPlayers(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))
+                        .executes(context -> opPlayers(context.getSource(), GameProfileArgument.getGameProfiles(context, "targets")))
                 )
         );
     }
@@ -46,7 +46,7 @@ public class OpCommand {
             if (!playerList.isOp(gameProfile)) {
                 playerList.op(gameProfile);
                 i++;
-                source.sendSuccess(Component.translatable("commands.op.success", gameProfiles.iterator().next().getName()), true);
+                source.sendSuccess(() -> Component.translatable("commands.op.success", gameProfiles.iterator().next().getName()), true);
             }
         }
 

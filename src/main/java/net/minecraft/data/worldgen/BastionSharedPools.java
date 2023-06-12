@@ -9,11 +9,11 @@ import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 public class BastionSharedPools {
-    public static void bootstrap(BootstapContext<StructureTemplatePool> bootstapContext) {
-        HolderGetter<StructureTemplatePool> holderGetter = bootstapContext.lookup(Registries.TEMPLATE_POOL);
+    public static void bootstrap(BootstapContext<StructureTemplatePool> context) {
+        HolderGetter<StructureTemplatePool> holderGetter = context.lookup(Registries.TEMPLATE_POOL);
         Holder<StructureTemplatePool> holder = holderGetter.getOrThrow(Pools.EMPTY);
         Pools.register(
-            bootstapContext,
+            context,
             "bastion/mobs/piglin",
             new StructureTemplatePool(
                 holder,
@@ -27,7 +27,7 @@ public class BastionSharedPools {
             )
         );
         Pools.register(
-            bootstapContext,
+            context,
             "bastion/mobs/hoglin",
             new StructureTemplatePool(
                 holder,
@@ -36,7 +36,7 @@ public class BastionSharedPools {
             )
         );
         Pools.register(
-            bootstapContext,
+            context,
             "bastion/blocks/gold",
             new StructureTemplatePool(
                 holder,
@@ -45,7 +45,7 @@ public class BastionSharedPools {
             )
         );
         Pools.register(
-            bootstapContext,
+            context,
             "bastion/mobs/piglin_melee",
             new StructureTemplatePool(
                 holder,

@@ -87,7 +87,7 @@ public class MinecartCommandBlock extends AbstractMinecart {
     @Override
     public void activateMinecart(int x, int y, int z, boolean receivingPower) {
         if (receivingPower && this.tickCount - this.lastActivated >= 4) {
-            this.getCommandBlock().performCommand(this.level);
+            this.getCommandBlock().performCommand(this.level());
             this.lastActivated = this.tickCount;
         }
     }
@@ -121,7 +121,7 @@ public class MinecartCommandBlock extends AbstractMinecart {
     public class MinecartCommandBase extends BaseCommandBlock {
         @Override
         public ServerLevel getLevel() {
-            return (ServerLevel)MinecartCommandBlock.this.level;
+            return (ServerLevel)MinecartCommandBlock.this.level();
         }
 
         @Override
@@ -152,6 +152,11 @@ public class MinecartCommandBlock extends AbstractMinecart {
                 this.getLevel().getServer(),
                 MinecartCommandBlock.this
             );
+        }
+
+        @Override
+        public boolean isValid() {
+            return !MinecartCommandBlock.this.isRemoved();
         }
     }
 }

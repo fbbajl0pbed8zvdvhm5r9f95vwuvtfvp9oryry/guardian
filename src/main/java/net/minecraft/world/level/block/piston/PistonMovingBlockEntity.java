@@ -117,9 +117,9 @@ public class PistonMovingBlockEntity extends BlockEntity {
             : this.movedState;
     }
 
-    private static void moveCollidedEntities(Level level, BlockPos pos, float f, PistonMovingBlockEntity piston) {
+    private static void moveCollidedEntities(Level level, BlockPos pos, float partialTick, PistonMovingBlockEntity piston) {
         Direction direction = piston.getMovementDirection();
-        double d = f - piston.progress;
+        double d = partialTick - piston.progress;
         VoxelShape voxelShape = piston.getCollisionRelatedBlockState().getCollisionShape(level, pos);
         if (!voxelShape.isEmpty()) {
             AABB aABB = moveByPositionAndProgress(pos, voxelShape.bounds(), piston);
@@ -145,41 +145,41 @@ public class PistonMovingBlockEntity extends BlockEntity {
                             if (!(entity instanceof ServerPlayer)) {
                                 Vec3 vec3 = entity.getDeltaMovement();
                                 double e = vec3.x;
-                                double g = vec3.y;
-                                double h = vec3.z;
+                                double f = vec3.y;
+                                double g = vec3.z;
                                 switch (direction.getAxis()) {
                                     case X:
                                         e = direction.getStepX();
                                         break;
                                     case Y:
-                                        g = direction.getStepY();
+                                        f = direction.getStepY();
                                         break;
                                     case Z:
-                                        h = direction.getStepZ();
+                                        g = direction.getStepZ();
                                 }
 
-                                entity.setDeltaMovement(e, g, h);
+                                entity.setDeltaMovement(e, f, g);
                                 break;
                             }
                         }
                     }
 
-                    double i = 0.0;
+                    double h = 0.0;
 
                     for (AABB aABB2 : list2) {
                         AABB aABB3 = PistonMath.getMovementArea(moveByPositionAndProgress(pos, aABB2, piston), direction, d);
                         AABB aABB4 = entity.getBoundingBox();
                         if (aABB3.intersects(aABB4)) {
-                            i = Math.max(i, getMovement(aABB3, direction, aABB4));
-                            if (i >= d) {
+                            h = Math.max(h, getMovement(aABB3, direction, aABB4));
+                            if (h >= d) {
                                 break;
                             }
                         }
                     }
 
-                    if (!(i <= 0.0)) {
-                        i = Math.min(i, d) + 0.01;
-                        moveEntityByPiston(direction, entity, i, direction);
+                    if (!(h <= 0.0)) {
+                        h = Math.min(h, d) + 0.01;
+                        moveEntityByPiston(direction, entity, h, direction);
                         if (!piston.extending && piston.isSourcePiston) {
                             fixEntityWithinPistonBase(pos, entity, direction, d);
                         }
@@ -195,28 +195,25 @@ public class PistonMovingBlockEntity extends BlockEntity {
         NOCLIP.set(null);
     }
 
-    private static void moveStuckEntities(Level level, BlockPos pos, float f, PistonMovingBlockEntity piston) {
+    private static void moveStuckEntities(Level level, BlockPos pos, float partialTick, PistonMovingBlockEntity piston) {
         if (piston.isStickyForEntities()) {
             Direction direction = piston.getMovementDirection();
             if (direction.getAxis().isHorizontal()) {
                 double d = piston.movedState.getCollisionShape(level, pos).max(Direction.Axis.Y);
-                AABB aABB = moveByPositionAndProgress(pos, new AABB(0.0, d, 0.0, 1.0, 1.5000000999999998, 1.0), piston);
-                double e = f - piston.progress;
+                AABB aABB = moveByPositionAndProgress(pos, new AABB(0.0, d, 0.0, 1.0, 1.5000010000000001, 1.0), piston);
+                double e = partialTick - piston.progress;
 
-                for (Entity entity : level.getEntities((Entity)null, aABB, entityx -> matchesStickyCritera(aABB, entityx))) {
+                for (Entity entity : level.getEntities((Entity)null, aABB, collidedEntity -> matchesStickyCritera(aABB, collidedEntity, pos))) {
                     moveEntityByPiston(direction, entity, e, direction);
                 }
             }
         }
     }
 
-    private static boolean matchesStickyCritera(AABB shape, Entity entity) {
+    private static boolean matchesStickyCritera(AABB box, Entity entity, BlockPos pos) {
         return entity.getPistonPushReaction() == PushReaction.NORMAL
-            && entity.isOnGround()
-            && entity.getX() >= shape.minX
-            && entity.getX() <= shape.maxX
-            && entity.getZ() >= shape.minZ
-            && entity.getZ() <= shape.maxZ;
+            && entity.onGround()
+            && (entity.isSupportedBy(pos) || entity.getX() >= box.minX && entity.getX() <= box.maxX && entity.getZ() >= box.minZ && entity.getZ() <= box.maxZ);
     }
 
     private boolean isStickyForEntities() {

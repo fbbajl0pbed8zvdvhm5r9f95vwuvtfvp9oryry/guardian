@@ -75,19 +75,19 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
     }
 
     public <C extends Container, T extends Recipe<C>> Optional<Pair<ResourceLocation, T>> getRecipeFor(
-        RecipeType<T> recipeType, C container, Level level, @Nullable ResourceLocation resourceLocation
+        RecipeType<T> recipeType, C inventory, Level level, @Nullable ResourceLocation lastRecipe
     ) {
         Map<ResourceLocation, T> map = this.byType(recipeType);
-        if (resourceLocation != null) {
-            T recipe = (T)map.get(resourceLocation);
-            if (recipe != null && recipe.matches(container, level)) {
-                return Optional.of(Pair.of(resourceLocation, recipe));
+        if (lastRecipe != null) {
+            T recipe = (T)map.get(lastRecipe);
+            if (recipe != null && recipe.matches(inventory, level)) {
+                return Optional.of(Pair.of(lastRecipe, recipe));
             }
         }
 
         return map.entrySet()
             .stream()
-            .filter(entry -> entry.getValue().matches(container, level))
+            .filter(entry -> entry.getValue().matches(inventory, level))
             .findFirst()
             .map(entry -> Pair.of(entry.getKey(), entry.getValue()));
     }

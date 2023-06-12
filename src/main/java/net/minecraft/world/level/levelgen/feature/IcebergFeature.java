@@ -10,7 +10,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
-import net.minecraft.world.level.material.Material;
 
 /**
  * This feature generates part of the icebergs found in frozen oceans.
@@ -189,7 +188,7 @@ public class IcebergFeature extends Feature<BlockStateConfiguration> {
         BlockPos pos, LevelAccessor level, RandomSource random, int heightRemaining, int height, boolean elliptical, boolean placeSnow, BlockState state
     ) {
         BlockState blockState = level.getBlockState(pos);
-        if (blockState.getMaterial() == Material.AIR || blockState.is(Blocks.SNOW_BLOCK) || blockState.is(Blocks.ICE) || blockState.is(Blocks.WATER)) {
+        if (blockState.isAir() || blockState.is(Blocks.SNOW_BLOCK) || blockState.is(Blocks.ICE) || blockState.is(Blocks.WATER)) {
             boolean bl = !elliptical || random.nextDouble() > 0.05;
             int i = elliptical ? 3 : 2;
             if (placeSnow && !blockState.is(Blocks.WATER) && heightRemaining <= random.nextInt(Math.max(1, height / i)) + height * 0.6 && bl) {
@@ -276,7 +275,7 @@ public class IcebergFeature extends Feature<BlockStateConfiguration> {
     }
 
     private boolean belowIsAir(BlockGetter level, BlockPos pos) {
-        return level.getBlockState(pos.below()).getMaterial() == Material.AIR;
+        return level.getBlockState(pos.below()).isAir();
     }
 
     /**

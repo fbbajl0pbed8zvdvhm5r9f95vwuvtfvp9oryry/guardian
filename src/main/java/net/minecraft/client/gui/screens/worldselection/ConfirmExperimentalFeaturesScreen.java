@@ -1,12 +1,11 @@
 package net.minecraft.client.gui.screens.worldselection;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.util.Collection;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
@@ -73,10 +72,18 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
         FrameLayout.alignInRectangle(this.layout, 0, 0, this.width, this.height, 0.5F, 0.5F);
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        super.render(poseStack, mouseX, mouseY, partialTick);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Override
@@ -107,12 +114,20 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
             this.addWidget(this.packList);
         }
 
+        /**
+         * Renders the graphical user interface (GUI) element.
+         * 
+         * @param guiGraphics the GuiGraphics object used for rendering.
+         * @param mouseX the x-coordinate of the mouse cursor.
+         * @param mouseY the y-coordinate of the mouse cursor.
+         * @param partialTick the partial tick time.
+         */
         @Override
-        public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-            this.renderBackground(poseStack);
-            this.packList.render(poseStack, mouseX, mouseY, partialTick);
-            drawCenteredString(poseStack, this.font, this.title, this.width / 2, 10, 16777215);
-            super.render(poseStack, mouseX, mouseY, partialTick);
+        public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+            this.renderBackground(guiGraphics);
+            this.packList.render(guiGraphics, mouseX, mouseY, partialTick);
+            guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 10, 16777215);
+            super.render(guiGraphics, mouseX, mouseY, partialTick);
         }
 
         @Environment(EnvType.CLIENT)
@@ -154,10 +169,10 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
 
             @Override
             public void render(
-                PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+                GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
             ) {
-                GuiComponent.drawString(poseStack, DetailsScreen.this.minecraft.font, this.packId, left, top, 16777215);
-                this.splitMessage.renderLeftAligned(poseStack, left, top + 12, 9, 16777215);
+                guiGraphics.drawString(DetailsScreen.this.minecraft.font, this.packId, left, top, 16777215);
+                this.splitMessage.renderLeftAligned(guiGraphics, left, top + 12, 9, 16777215);
             }
 
             @Override

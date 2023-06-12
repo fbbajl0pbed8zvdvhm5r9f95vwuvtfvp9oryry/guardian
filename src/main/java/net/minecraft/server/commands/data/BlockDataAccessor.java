@@ -20,10 +20,10 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class BlockDataAccessor implements DataAccessor {
     static final SimpleCommandExceptionType ERROR_NOT_A_BLOCK_ENTITY = new SimpleCommandExceptionType(Component.translatable("commands.data.block.invalid"));
-    public static final Function<String, DataCommands.DataProvider> PROVIDER = string -> new DataCommands.DataProvider() {
+    public static final Function<String, DataCommands.DataProvider> PROVIDER = argumentName -> new DataCommands.DataProvider() {
         @Override
         public DataAccessor access(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-            BlockPos blockPos = BlockPosArgument.getLoadedBlockPos(context, string + "Pos");
+            BlockPos blockPos = BlockPosArgument.getLoadedBlockPos(context, argumentName + "Pos");
             BlockEntity blockEntity = context.getSource().getLevel().getBlockEntity(blockPos);
             if (blockEntity == null) {
                 throw BlockDataAccessor.ERROR_NOT_A_BLOCK_ENTITY.create();
@@ -36,7 +36,7 @@ public class BlockDataAccessor implements DataAccessor {
         public ArgumentBuilder<CommandSourceStack, ?> wrap(
             ArgumentBuilder<CommandSourceStack, ?> builder, Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> action
         ) {
-            return builder.then(Commands.literal("block").then(action.apply(Commands.argument(string + "Pos", BlockPosArgument.blockPos()))));
+            return builder.then(Commands.literal("block").then(action.apply(Commands.argument(argumentName + "Pos", BlockPosArgument.blockPos()))));
         }
     };
     private final BlockEntity entity;

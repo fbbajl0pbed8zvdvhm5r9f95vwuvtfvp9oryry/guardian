@@ -23,8 +23,8 @@ public class ServerScoreboard extends Scoreboard {
     private final Set<Objective> trackedObjectives = Sets.newHashSet();
     private final List<Runnable> dirtyListeners = Lists.newArrayList();
 
-    public ServerScoreboard(MinecraftServer minecraftServer) {
-        this.server = minecraftServer;
+    public ServerScoreboard(MinecraftServer server) {
+        this.server = server;
     }
 
     @Override
@@ -236,8 +236,8 @@ public class ServerScoreboard extends Scoreboard {
         return scoreboardSaveData;
     }
 
-    public ScoreboardSaveData createData(CompoundTag compoundTag) {
-        return this.createData().load(compoundTag);
+    public ScoreboardSaveData createData(CompoundTag tag) {
+        return this.createData().load(tag);
     }
 
     public enum Method {

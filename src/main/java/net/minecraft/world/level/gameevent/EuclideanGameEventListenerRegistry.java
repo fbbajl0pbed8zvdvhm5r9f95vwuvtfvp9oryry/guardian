@@ -16,9 +16,13 @@ public class EuclideanGameEventListenerRegistry implements GameEventListenerRegi
     private final List<GameEventListener> listenersToAdd = Lists.newArrayList();
     private boolean processing;
     private final ServerLevel level;
+    private final int sectionY;
+    private final EuclideanGameEventListenerRegistry.OnEmptyAction onEmptyAction;
 
-    public EuclideanGameEventListenerRegistry(ServerLevel level) {
+    public EuclideanGameEventListenerRegistry(ServerLevel level, int sectionY, EuclideanGameEventListenerRegistry.OnEmptyAction onEmptyAction) {
         this.level = level;
+        this.sectionY = sectionY;
+        this.onEmptyAction = onEmptyAction;
     }
 
     @Override
@@ -43,6 +47,10 @@ public class EuclideanGameEventListenerRegistry implements GameEventListenerRegi
             this.listenersToRemove.add(listener);
         } else {
             this.listeners.remove(listener);
+        }
+
+        if (this.listeners.isEmpty()) {
+            this.onEmptyAction.apply(this.sectionY);
         }
     }
 
@@ -92,6 +100,11 @@ public class EuclideanGameEventListenerRegistry implements GameEventListenerRegi
         double d = optional.get().distanceToSqr(pos);
         int i = listener.getListenerRadius() * listener.getListenerRadius();
         return d > i ? Optional.empty() : optional;
+    }
+
+    @FunctionalInterface
+    public interface OnEmptyAction {
+        void apply(int sectionY);
     }
 }
 

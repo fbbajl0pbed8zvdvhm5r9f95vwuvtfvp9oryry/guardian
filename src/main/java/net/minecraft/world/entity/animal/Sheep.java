@@ -46,6 +46,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
@@ -133,7 +134,7 @@ public class Sheep extends Animal implements Shearable {
      */
     @Override
     public void aiStep() {
-        if (this.level.isClientSide) {
+        if (this.level().isClientSide) {
             this.eatAnimationTick = Math.max(0, this.eatAnimationTick - 1);
         }
 
@@ -211,7 +212,7 @@ public class Sheep extends Animal implements Shearable {
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
         if (itemStack.is(Items.SHEARS)) {
-            if (!this.level.isClientSide && this.readyForShearing()) {
+            if (!this.level().isClientSide && this.readyForShearing()) {
                 this.shear(SoundSource.PLAYERS);
                 this.gameEvent(GameEvent.SHEAR, player);
                 itemStack.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(hand));
@@ -226,7 +227,7 @@ public class Sheep extends Animal implements Shearable {
 
     @Override
     public void shear(SoundSource category) {
-        this.level.playSound(null, this, SoundEvents.SHEEP_SHEAR, category, 1.0F, 1.0F);
+        this.level().playSound(null, this, SoundEvents.SHEEP_SHEAR, category, 1.0F, 1.0F);
         this.setSheared(true);
         int i = 1 + this.random.nextInt(3);
 
@@ -374,19 +375,19 @@ public class Sheep extends Animal implements Shearable {
         DyeColor dyeColor = ((Sheep)father).getColor();
         DyeColor dyeColor2 = ((Sheep)mother).getColor();
         CraftingContainer craftingContainer = makeContainer(dyeColor, dyeColor2);
-        return this.level
+        return this.level()
             .getRecipeManager()
-            .getRecipeFor(RecipeType.CRAFTING, craftingContainer, this.level)
-            .map(craftingRecipe2 -> craftingRecipe2.assemble(craftingContainer, this.level.registryAccess()))
+            .getRecipeFor(RecipeType.CRAFTING, craftingContainer, this.level())
+            .map(craftingRecipe2 -> craftingRecipe2.assemble(craftingContainer, this.level().registryAccess()))
             .map(ItemStack::getItem)
             .filter(DyeItem.class::isInstance)
             .map(DyeItem.class::cast)
             .map(DyeItem::getDyeColor)
-            .orElseGet(() -> this.level.random.nextBoolean() ? dyeColor : dyeColor2);
+            .orElseGet(() -> this.level().random.nextBoolean() ? dyeColor : dyeColor2);
     }
 
     private static CraftingContainer makeContainer(DyeColor fatherColor, DyeColor motherColor) {
-        CraftingContainer craftingContainer = new CraftingContainer(new AbstractContainerMenu(null, -1) {
+        CraftingContainer craftingContainer = new TransientCraftingContainer(new AbstractContainerMenu(null, -1) {
             @Override
             public ItemStack quickMoveStack(Player player, int index) {
                 return ItemStack.EMPTY;

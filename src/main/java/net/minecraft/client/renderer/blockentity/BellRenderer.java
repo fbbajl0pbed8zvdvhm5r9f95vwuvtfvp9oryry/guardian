@@ -43,7 +43,7 @@ public class BellRenderer implements BlockEntityRenderer<BellBlockEntity> {
         return LayerDefinition.create(meshDefinition, 32, 32);
     }
 
-    public void render(BellBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+    public void render(BellBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
         float f = blockEntity.ticks + partialTick;
         float g = 0.0F;
         float h = 0.0F;
@@ -62,7 +62,7 @@ public class BellRenderer implements BlockEntityRenderer<BellBlockEntity> {
 
         this.bellBody.xRot = g;
         this.bellBody.zRot = h;
-        VertexConsumer vertexConsumer = BELL_RESOURCE_LOCATION.buffer(bufferSource, RenderType::entitySolid);
+        VertexConsumer vertexConsumer = BELL_RESOURCE_LOCATION.buffer(buffer, RenderType::entitySolid);
         this.bellBody.render(poseStack, vertexConsumer, packedLight, packedOverlay);
     }
 }

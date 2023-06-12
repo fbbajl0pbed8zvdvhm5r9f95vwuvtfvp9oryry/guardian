@@ -98,8 +98,8 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
     public NoiseChunk(
         int cellCountXZ,
         RandomState random,
-        int i,
-        int j,
+        int firstNoiseX,
+        int firstNoiseZ,
         NoiseSettings noiseSettings,
         DensityFunctions.BeardifierOrMarker beardifier,
         NoiseGeneratorSettings noiseGeneratorSettings,
@@ -112,28 +112,28 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         this.cellCountXZ = cellCountXZ;
         this.cellCountY = Mth.floorDiv(noiseSettings.height(), this.cellHeight);
         this.cellNoiseMinY = Mth.floorDiv(noiseSettings.minY(), this.cellHeight);
-        this.firstCellX = Math.floorDiv(i, this.cellWidth);
-        this.firstCellZ = Math.floorDiv(j, this.cellWidth);
+        this.firstCellX = Math.floorDiv(firstNoiseX, this.cellWidth);
+        this.firstCellZ = Math.floorDiv(firstNoiseZ, this.cellWidth);
         this.interpolators = Lists.newArrayList();
         this.cellCaches = Lists.newArrayList();
-        this.firstNoiseX = QuartPos.fromBlock(i);
-        this.firstNoiseZ = QuartPos.fromBlock(j);
+        this.firstNoiseX = QuartPos.fromBlock(firstNoiseX);
+        this.firstNoiseZ = QuartPos.fromBlock(firstNoiseZ);
         this.noiseSizeXZ = QuartPos.fromBlock(cellCountXZ * this.cellWidth);
         this.blender = blendifier;
         this.beardifier = beardifier;
         this.blendAlpha = new NoiseChunk.FlatCache(new NoiseChunk.BlendAlpha(), false);
         this.blendOffset = new NoiseChunk.FlatCache(new NoiseChunk.BlendOffset(), false);
 
-        for (int k = 0; k <= this.noiseSizeXZ; k++) {
-            int l = this.firstNoiseX + k;
-            int m = QuartPos.toBlock(l);
+        for (int i = 0; i <= this.noiseSizeXZ; i++) {
+            int j = this.firstNoiseX + i;
+            int k = QuartPos.toBlock(j);
 
-            for (int n = 0; n <= this.noiseSizeXZ; n++) {
-                int o = this.firstNoiseZ + n;
-                int p = QuartPos.toBlock(o);
-                Blender.BlendingOutput blendingOutput = blendifier.blendOffsetAndFactor(m, p);
-                this.blendAlpha.values[k][n] = blendingOutput.alpha();
-                this.blendOffset.values[k][n] = blendingOutput.blendingOffset();
+            for (int l = 0; l <= this.noiseSizeXZ; l++) {
+                int m = this.firstNoiseZ + l;
+                int n = QuartPos.toBlock(m);
+                Blender.BlendingOutput blendingOutput = blendifier.blendOffsetAndFactor(k, n);
+                this.blendAlpha.values[i][l] = blendingOutput.alpha();
+                this.blendOffset.values[i][l] = blendingOutput.blendingOffset();
             }
         }
 
@@ -142,10 +142,10 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         if (!noiseGeneratorSettings.isAquifersEnabled()) {
             this.aquifer = Aquifer.createDisabled(fluidPicker);
         } else {
-            int q = SectionPos.blockToSectionCoord(i);
-            int r = SectionPos.blockToSectionCoord(j);
+            int o = SectionPos.blockToSectionCoord(firstNoiseX);
+            int p = SectionPos.blockToSectionCoord(firstNoiseZ);
             this.aquifer = Aquifer.create(
-                this, new ChunkPos(q, r), noiseRouter2, random.aquiferRandom(), noiseSettings.minY(), noiseSettings.height(), fluidPicker
+                this, new ChunkPos(o, p), noiseRouter2, random.aquiferRandom(), noiseSettings.minY(), noiseSettings.height(), fluidPicker
             );
         }
 
@@ -299,20 +299,20 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         this.fillingCell = false;
     }
 
-    public void updateForY(int cellEndBlockY, double d) {
+    public void updateForY(int cellEndBlockY, double y) {
         this.inCellY = cellEndBlockY - this.cellStartBlockY;
-        this.interpolators.forEach(noiseInterpolator -> noiseInterpolator.updateForY(d));
+        this.interpolators.forEach(noiseInterpolator -> noiseInterpolator.updateForY(y));
     }
 
-    public void updateForX(int cellEndBlockX, double d) {
+    public void updateForX(int cellEndBlockX, double x) {
         this.inCellX = cellEndBlockX - this.cellStartBlockX;
-        this.interpolators.forEach(noiseInterpolator -> noiseInterpolator.updateForX(d));
+        this.interpolators.forEach(noiseInterpolator -> noiseInterpolator.updateForX(x));
     }
 
-    public void updateForZ(int cellEndBlockZ, double d) {
+    public void updateForZ(int cellEndBlockZ, double z) {
         this.inCellZ = cellEndBlockZ - this.cellStartBlockZ;
         this.interpolationCounter++;
-        this.interpolators.forEach(noiseInterpolator -> noiseInterpolator.updateForZ(d));
+        this.interpolators.forEach(noiseInterpolator -> noiseInterpolator.updateForZ(z));
     }
 
     public void stopInterpolation() {
@@ -610,10 +610,10 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         private final DensityFunction noiseFiller;
         final double[][] values;
 
-        FlatCache(DensityFunction noiseFiller, boolean bl) {
+        FlatCache(DensityFunction noiseFiller, boolean computeValues) {
             this.noiseFiller = noiseFiller;
             this.values = new double[NoiseChunk.this.noiseSizeXZ + 1][NoiseChunk.this.noiseSizeXZ + 1];
-            if (bl) {
+            if (computeValues) {
                 for (int i = 0; i <= NoiseChunk.this.noiseSizeXZ; i++) {
                     int j = NoiseChunk.this.firstNoiseX + i;
                     int k = QuartPos.toBlock(j);
@@ -694,43 +694,43 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
             NoiseChunk.this.interpolators.add(this);
         }
 
-        private double[][] allocateSlice(int i, int j) {
-            int k = j + 1;
-            int l = i + 1;
-            double[][] ds = new double[k][l];
+        private double[][] allocateSlice(int cellCountY, int cellCountXZ) {
+            int i = cellCountXZ + 1;
+            int j = cellCountY + 1;
+            double[][] ds = new double[i][j];
 
-            for (int m = 0; m < k; m++) {
-                ds[m] = new double[l];
+            for (int k = 0; k < i; k++) {
+                ds[k] = new double[j];
             }
 
             return ds;
         }
 
-        void selectCellYZ(int i, int j) {
-            this.noise000 = this.slice0[j][i];
-            this.noise001 = this.slice0[j + 1][i];
-            this.noise100 = this.slice1[j][i];
-            this.noise101 = this.slice1[j + 1][i];
-            this.noise010 = this.slice0[j][i + 1];
-            this.noise011 = this.slice0[j + 1][i + 1];
-            this.noise110 = this.slice1[j][i + 1];
-            this.noise111 = this.slice1[j + 1][i + 1];
+        void selectCellYZ(int y, int z) {
+            this.noise000 = this.slice0[z][y];
+            this.noise001 = this.slice0[z + 1][y];
+            this.noise100 = this.slice1[z][y];
+            this.noise101 = this.slice1[z + 1][y];
+            this.noise010 = this.slice0[z][y + 1];
+            this.noise011 = this.slice0[z + 1][y + 1];
+            this.noise110 = this.slice1[z][y + 1];
+            this.noise111 = this.slice1[z + 1][y + 1];
         }
 
-        void updateForY(double d) {
-            this.valueXZ00 = Mth.lerp(d, this.noise000, this.noise010);
-            this.valueXZ10 = Mth.lerp(d, this.noise100, this.noise110);
-            this.valueXZ01 = Mth.lerp(d, this.noise001, this.noise011);
-            this.valueXZ11 = Mth.lerp(d, this.noise101, this.noise111);
+        void updateForY(double y) {
+            this.valueXZ00 = Mth.lerp(y, this.noise000, this.noise010);
+            this.valueXZ10 = Mth.lerp(y, this.noise100, this.noise110);
+            this.valueXZ01 = Mth.lerp(y, this.noise001, this.noise011);
+            this.valueXZ11 = Mth.lerp(y, this.noise101, this.noise111);
         }
 
-        void updateForX(double d) {
-            this.valueZ0 = Mth.lerp(d, this.valueXZ00, this.valueXZ10);
-            this.valueZ1 = Mth.lerp(d, this.valueXZ01, this.valueXZ11);
+        void updateForX(double x) {
+            this.valueZ0 = Mth.lerp(x, this.valueXZ00, this.valueXZ10);
+            this.valueZ1 = Mth.lerp(x, this.valueXZ01, this.valueXZ11);
         }
 
-        void updateForZ(double d) {
-            this.value = Mth.lerp(d, this.valueZ0, this.valueZ1);
+        void updateForZ(double z) {
+            this.value = Mth.lerp(z, this.valueZ0, this.valueZ1);
         }
 
         @Override

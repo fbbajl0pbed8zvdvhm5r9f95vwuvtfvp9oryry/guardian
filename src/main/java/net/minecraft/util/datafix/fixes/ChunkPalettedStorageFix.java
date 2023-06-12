@@ -137,14 +137,14 @@ public class ChunkPalettedStorageFix extends DataFix {
         super(outputSchema, changesType);
     }
 
-    private static void mapSkull(Map<String, Dynamic<?>> map, int i, String wallId, String string) {
-        map.put(i + "north", BlockStateData.parse("{Name:'minecraft:" + wallId + "_wall_" + string + "',Properties:{facing:'north'}}"));
-        map.put(i + "east", BlockStateData.parse("{Name:'minecraft:" + wallId + "_wall_" + string + "',Properties:{facing:'east'}}"));
-        map.put(i + "south", BlockStateData.parse("{Name:'minecraft:" + wallId + "_wall_" + string + "',Properties:{facing:'south'}}"));
-        map.put(i + "west", BlockStateData.parse("{Name:'minecraft:" + wallId + "_wall_" + string + "',Properties:{facing:'west'}}"));
+    private static void mapSkull(Map<String, Dynamic<?>> map, int id, String skullType, String suffix) {
+        map.put(id + "north", BlockStateData.parse("{Name:'minecraft:" + skullType + "_wall_" + suffix + "',Properties:{facing:'north'}}"));
+        map.put(id + "east", BlockStateData.parse("{Name:'minecraft:" + skullType + "_wall_" + suffix + "',Properties:{facing:'east'}}"));
+        map.put(id + "south", BlockStateData.parse("{Name:'minecraft:" + skullType + "_wall_" + suffix + "',Properties:{facing:'south'}}"));
+        map.put(id + "west", BlockStateData.parse("{Name:'minecraft:" + skullType + "_wall_" + suffix + "',Properties:{facing:'west'}}"));
 
-        for (int j = 0; j < 16; j++) {
-            map.put("" + i + j, BlockStateData.parse("{Name:'minecraft:" + wallId + "_" + string + "',Properties:{rotation:'" + j + "'}}"));
+        for (int i = 0; i < 16; i++) {
+            map.put("" + id + i, BlockStateData.parse("{Name:'minecraft:" + skullType + "_" + suffix + "',Properties:{rotation:'" + i + "'}}"));
         }
     }
 
@@ -371,30 +371,30 @@ public class ChunkPalettedStorageFix extends DataFix {
         );
     }
 
-    private static void addBeds(Map<String, Dynamic<?>> map, int i, String bedColor) {
-        map.put("southfalsefoot" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'south',occupied:'false',part:'foot'}}"));
-        map.put("westfalsefoot" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'west',occupied:'false',part:'foot'}}"));
-        map.put("northfalsefoot" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'north',occupied:'false',part:'foot'}}"));
-        map.put("eastfalsefoot" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'east',occupied:'false',part:'foot'}}"));
-        map.put("southfalsehead" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'south',occupied:'false',part:'head'}}"));
-        map.put("westfalsehead" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'west',occupied:'false',part:'head'}}"));
-        map.put("northfalsehead" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'north',occupied:'false',part:'head'}}"));
-        map.put("eastfalsehead" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'east',occupied:'false',part:'head'}}"));
-        map.put("southtruehead" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'south',occupied:'true',part:'head'}}"));
-        map.put("westtruehead" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'west',occupied:'true',part:'head'}}"));
-        map.put("northtruehead" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'north',occupied:'true',part:'head'}}"));
-        map.put("easttruehead" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'east',occupied:'true',part:'head'}}"));
+    private static void addBeds(Map<String, Dynamic<?>> map, int id, String bedColor) {
+        map.put("southfalsefoot" + id, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'south',occupied:'false',part:'foot'}}"));
+        map.put("westfalsefoot" + id, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'west',occupied:'false',part:'foot'}}"));
+        map.put("northfalsefoot" + id, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'north',occupied:'false',part:'foot'}}"));
+        map.put("eastfalsefoot" + id, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'east',occupied:'false',part:'foot'}}"));
+        map.put("southfalsehead" + id, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'south',occupied:'false',part:'head'}}"));
+        map.put("westfalsehead" + id, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'west',occupied:'false',part:'head'}}"));
+        map.put("northfalsehead" + id, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'north',occupied:'false',part:'head'}}"));
+        map.put("eastfalsehead" + id, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'east',occupied:'false',part:'head'}}"));
+        map.put("southtruehead" + id, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'south',occupied:'true',part:'head'}}"));
+        map.put("westtruehead" + id, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'west',occupied:'true',part:'head'}}"));
+        map.put("northtruehead" + id, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'north',occupied:'true',part:'head'}}"));
+        map.put("easttruehead" + id, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'east',occupied:'true',part:'head'}}"));
     }
 
-    private static void addBanners(Map<String, Dynamic<?>> map, int i, String bannerColor) {
-        for (int j = 0; j < 16; j++) {
-            map.put(j + "_" + i, BlockStateData.parse("{Name:'minecraft:" + bannerColor + "_banner',Properties:{rotation:'" + j + "'}}"));
+    private static void addBanners(Map<String, Dynamic<?>> map, int id, String bannerColor) {
+        for (int i = 0; i < 16; i++) {
+            map.put(i + "_" + id, BlockStateData.parse("{Name:'minecraft:" + bannerColor + "_banner',Properties:{rotation:'" + i + "'}}"));
         }
 
-        map.put("north_" + i, BlockStateData.parse("{Name:'minecraft:" + bannerColor + "_wall_banner',Properties:{facing:'north'}}"));
-        map.put("south_" + i, BlockStateData.parse("{Name:'minecraft:" + bannerColor + "_wall_banner',Properties:{facing:'south'}}"));
-        map.put("west_" + i, BlockStateData.parse("{Name:'minecraft:" + bannerColor + "_wall_banner',Properties:{facing:'west'}}"));
-        map.put("east_" + i, BlockStateData.parse("{Name:'minecraft:" + bannerColor + "_wall_banner',Properties:{facing:'east'}}"));
+        map.put("north_" + id, BlockStateData.parse("{Name:'minecraft:" + bannerColor + "_wall_banner',Properties:{facing:'north'}}"));
+        map.put("south_" + id, BlockStateData.parse("{Name:'minecraft:" + bannerColor + "_wall_banner',Properties:{facing:'south'}}"));
+        map.put("west_" + id, BlockStateData.parse("{Name:'minecraft:" + bannerColor + "_wall_banner',Properties:{facing:'west'}}"));
+        map.put("east_" + id, BlockStateData.parse("{Name:'minecraft:" + bannerColor + "_wall_banner',Properties:{facing:'east'}}"));
     }
 
     public static String getName(Dynamic<?> dynamic) {
@@ -621,12 +621,12 @@ public class ChunkPalettedStorageFix extends DataFix {
             }
         }
 
-        public void setBlock(int i, Dynamic<?> dynamic) {
+        public void setBlock(int index, Dynamic<?> dynamic) {
             if (this.seen.add(dynamic)) {
                 this.listTag.add("%%FILTER_ME%%".equals(ChunkPalettedStorageFix.getName(dynamic)) ? ChunkPalettedStorageFix.AIR : dynamic);
             }
 
-            this.buffer[i] = ChunkPalettedStorageFix.idFor(this.palette, dynamic);
+            this.buffer[index] = ChunkPalettedStorageFix.idFor(this.palette, dynamic);
         }
 
         public int upgrade(int i) {
@@ -937,13 +937,13 @@ public class ChunkPalettedStorageFix extends DataFix {
         }
 
         @Nullable
-        private Dynamic<?> getBlockEntity(int i) {
-            return this.blockEntities.get(i);
+        private Dynamic<?> getBlockEntity(int index) {
+            return this.blockEntities.get(index);
         }
 
         @Nullable
-        private Dynamic<?> removeBlockEntity(int i) {
-            return this.blockEntities.remove(i);
+        private Dynamic<?> removeBlockEntity(int index) {
+            return this.blockEntities.remove(index);
         }
 
         public static int relative(int i, ChunkPalettedStorageFix.Direction direction) {

@@ -60,7 +60,7 @@ public record ChatType(ChatTypeDecoration chat, ChatTypeDecoration narration) {
     }
 
     public static ChatType.Bound bind(ResourceKey<ChatType> chatTypeKey, Entity entity) {
-        return bind(chatTypeKey, entity.level.registryAccess(), entity.getDisplayName());
+        return bind(chatTypeKey, entity.level().registryAccess(), entity.getDisplayName());
     }
 
     public static ChatType.Bound bind(ResourceKey<ChatType> chatTypeKey, CommandSourceStack source) {

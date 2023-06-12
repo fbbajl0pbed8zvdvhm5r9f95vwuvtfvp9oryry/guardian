@@ -1,9 +1,8 @@
 package net.minecraft.client.gui.screens.inventory;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.screens.recipebook.AbstractFurnaceRecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
@@ -39,7 +38,7 @@ public abstract class AbstractFurnaceScreen<T extends AbstractFurnaceMenu> exten
         this.addRenderableWidget(new ImageButton(this.leftPos + 20, this.height / 2 - 49, 20, 18, 0, 0, 19, RECIPE_BUTTON_LOCATION, recipeButton -> {
             this.recipeBookComponent.toggleVisibility();
             this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
-            ((ImageButton)recipeButton).setPosition(this.leftPos + 20, this.height / 2 - 49);
+            recipeButton.setPosition(this.leftPos + 20, this.height / 2 - 49);
         }));
         this.titleLabelX = (this.imageWidth - this.font.width(this.title)) / 2;
     }
@@ -50,37 +49,53 @@ public abstract class AbstractFurnaceScreen<T extends AbstractFurnaceMenu> exten
         this.recipeBookComponent.tick();
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
         if (this.recipeBookComponent.isVisible() && this.widthTooNarrow) {
-            this.renderBg(poseStack, partialTick, mouseX, mouseY);
-            this.recipeBookComponent.render(poseStack, mouseX, mouseY, partialTick);
+            this.renderBg(guiGraphics, partialTick, mouseX, mouseY);
+            this.recipeBookComponent.render(guiGraphics, mouseX, mouseY, partialTick);
         } else {
-            this.recipeBookComponent.render(poseStack, mouseX, mouseY, partialTick);
-            super.render(poseStack, mouseX, mouseY, partialTick);
-            this.recipeBookComponent.renderGhostRecipe(poseStack, this.leftPos, this.topPos, true, partialTick);
+            this.recipeBookComponent.render(guiGraphics, mouseX, mouseY, partialTick);
+            super.render(guiGraphics, mouseX, mouseY, partialTick);
+            this.recipeBookComponent.renderGhostRecipe(guiGraphics, this.leftPos, this.topPos, true, partialTick);
         }
 
-        this.renderTooltip(poseStack, mouseX, mouseY);
-        this.recipeBookComponent.renderTooltip(poseStack, this.leftPos, this.topPos, mouseX, mouseY);
+        this.renderTooltip(guiGraphics, mouseX, mouseY);
+        this.recipeBookComponent.renderTooltip(guiGraphics, this.leftPos, this.topPos, mouseX, mouseY);
     }
 
     @Override
-    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
-        RenderSystem.setShaderTexture(0, this.texture);
+    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
         int i = this.leftPos;
         int j = this.topPos;
-        blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        guiGraphics.blit(this.texture, i, j, 0, 0, this.imageWidth, this.imageHeight);
         if (this.menu.isLit()) {
             int k = this.menu.getLitProgress();
-            blit(poseStack, i + 56, j + 36 + 12 - k, 176, 12 - k, 14, k + 1);
+            guiGraphics.blit(this.texture, i + 56, j + 36 + 12 - k, 176, 12 - k, 14, k + 1);
         }
 
         int l = this.menu.getBurnProgress();
-        blit(poseStack, i + 79, j + 34, 176, 14, l + 1, 16);
+        guiGraphics.blit(this.texture, i + 79, j + 34, 176, 14, l + 1, 16);
     }
 
+    /**
+     * Called when a mouse button is clicked within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was clicked.
+     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (this.recipeBookComponent.mouseClicked(mouseX, mouseY, button)) {
@@ -99,6 +114,15 @@ public abstract class AbstractFurnaceScreen<T extends AbstractFurnaceMenu> exten
         this.recipeBookComponent.slotClicked(slot);
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         return this.recipeBookComponent.keyPressed(keyCode, scanCode, modifiers) ? false : super.keyPressed(keyCode, scanCode, modifiers);
@@ -110,6 +134,14 @@ public abstract class AbstractFurnaceScreen<T extends AbstractFurnaceMenu> exten
         return this.recipeBookComponent.hasClickedOutside(mouseX, mouseY, this.leftPos, this.topPos, this.imageWidth, this.imageHeight, mouseButton) && bl;
     }
 
+    /**
+     * Called when a character is typed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param codePoint the code point of the typed character.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean charTyped(char codePoint, int modifiers) {
         return this.recipeBookComponent.charTyped(codePoint, modifiers) ? true : super.charTyped(codePoint, modifiers);

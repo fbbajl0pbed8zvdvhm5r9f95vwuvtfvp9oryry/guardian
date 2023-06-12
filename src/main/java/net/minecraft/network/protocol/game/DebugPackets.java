@@ -43,7 +43,6 @@ import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -127,7 +126,7 @@ public class DebugPackets {
 
     private static void writeBrain(LivingEntity livingEntity, FriendlyByteBuf buffer) {
         Brain<?> brain = livingEntity.getBrain();
-        long l = livingEntity.level.getGameTime();
+        long l = livingEntity.level().getGameTime();
         if (livingEntity instanceof InventoryCarrier) {
             Container container = ((InventoryCarrier)livingEntity).getInventory();
             buffer.writeUtf(container.isEmpty() ? "" : container.toString());
@@ -195,8 +194,8 @@ public class DebugPackets {
         }
     }
 
-    private static List<String> getMemoryDescriptions(LivingEntity livingEntity, long l) {
-        Map<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> map = livingEntity.getBrain().getMemories();
+    private static List<String> getMemoryDescriptions(LivingEntity entity, long gameTime) {
+        Map<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> map = entity.getBrain().getMemories();
         List<String> list = Lists.newArrayList();
 
         for (Entry<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> entry : map.entrySet()) {
@@ -207,12 +206,12 @@ public class DebugPackets {
                 ExpirableValue<?> expirableValue = (ExpirableValue<?>)optional.get();
                 Object object = expirableValue.getValue();
                 if (memoryModuleType == MemoryModuleType.HEARD_BELL_TIME) {
-                    long m = l - (Long)object;
-                    string = m + " ticks ago";
+                    long l = gameTime - (Long)object;
+                    string = l + " ticks ago";
                 } else if (expirableValue.canExpire()) {
-                    string = getShortDescription((ServerLevel)livingEntity.level, object) + " (ttl: " + expirableValue.getTimeToLive() + ")";
+                    string = getShortDescription((ServerLevel)entity.level(), object) + " (ttl: " + expirableValue.getTimeToLive() + ")";
                 } else {
-                    string = getShortDescription((ServerLevel)livingEntity.level, object);
+                    string = getShortDescription((ServerLevel)entity.level(), object);
                 }
             } else {
                 string = "-";
@@ -280,8 +279,8 @@ public class DebugPackets {
     private static void sendPacketToAllPlayers(ServerLevel level, FriendlyByteBuf buffer, ResourceLocation identifier) {
         Packet<?> packet = new ClientboundCustomPayloadPacket(identifier, buffer);
 
-        for (Player player : level.players()) {
-            ((ServerPlayer)player).connection.send(packet);
+        for (ServerPlayer serverPlayer : level.players()) {
+            serverPlayer.connection.send(packet);
         }
     }
 }

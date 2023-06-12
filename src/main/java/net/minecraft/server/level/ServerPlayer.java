@@ -205,16 +205,16 @@ public class ServerPlayer extends Player {
     private float respawnAngle;
     private final TextFilter textFilter;
     private boolean textFilteringEnabled;
-    private boolean allowsListing = true;
+    private boolean allowsListing;
     private WardenSpawnTracker wardenSpawnTracker = new WardenSpawnTracker(0, 0, 0);
     private final ContainerSynchronizer containerSynchronizer = new ContainerSynchronizer() {
         @Override
-        public void sendInitialData(AbstractContainerMenu container, NonNullList<ItemStack> items, ItemStack carriedItem, int[] is) {
+        public void sendInitialData(AbstractContainerMenu container, NonNullList<ItemStack> items, ItemStack carriedItem, int[] initialData) {
             ServerPlayer.this.connection
                 .send(new ClientboundContainerSetContentPacket(container.containerId, container.incrementStateId(), items, carriedItem));
 
-            for (int i = 0; i < is.length; i++) {
-                this.broadcastDataValue(container, i, is[i]);
+            for (int i = 0; i < initialData.length; i++) {
+                this.broadcastDataValue(container, i, initialData[i]);
             }
         }
 
@@ -309,8 +309,8 @@ public class ServerPlayer extends Player {
         }
     }
 
-    private int getCoprime(int i) {
-        return i <= 16 ? i - 1 : 17;
+    private int getCoprime(int spawnArea) {
+        return spawnArea <= 16 ? spawnArea - 1 : 17;
     }
 
     /**
@@ -382,7 +382,7 @@ public class ServerPlayer extends Player {
         }
 
         compound.put("recipeBook", this.recipeBook.toNbt());
-        compound.putString("Dimension", this.level.dimension().location().toString());
+        compound.putString("Dimension", this.level().dimension().location().toString());
         if (this.respawnPosition != null) {
             compound.putInt("SpawnX", this.respawnPosition.getX());
             compound.putInt("SpawnY", this.respawnPosition.getY());
@@ -473,7 +473,7 @@ public class ServerPlayer extends Player {
         }
 
         this.containerMenu.broadcastChanges();
-        if (!this.level.isClientSide && !this.containerMenu.stillValid(this)) {
+        if (!this.level().isClientSide && !this.containerMenu.stillValid(this)) {
             this.closeContainer();
             this.containerMenu = this.inventoryMenu;
         }
@@ -482,7 +482,7 @@ public class ServerPlayer extends Player {
         if (entity != this) {
             if (entity.isAlive()) {
                 this.absMoveTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
-                this.getLevel().getChunkSource().move(this);
+                this.serverLevel().getChunkSource().move(this);
                 if (this.wantsToStopRiding()) {
                     this.setCamera(this);
                 }
@@ -510,7 +510,7 @@ public class ServerPlayer extends Player {
             for (int i = 0; i < this.getInventory().getContainerSize(); i++) {
                 ItemStack itemStack = this.getInventory().getItem(i);
                 if (itemStack.getItem().isComplex()) {
-                    Packet<?> packet = ((ComplexItem)itemStack.getItem()).getUpdatePacket(itemStack, this.level, this);
+                    Packet<?> packet = ((ComplexItem)itemStack.getItem()).getUpdatePacket(itemStack, this.level(), this);
                     if (packet != null) {
                         this.connection.send(packet);
                     }
@@ -612,12 +612,12 @@ public class ServerPlayer extends Player {
     @Override
     public void die(DamageSource cause) {
         this.gameEvent(GameEvent.ENTITY_DIE);
-        boolean bl = this.level.getGameRules().getBoolean(GameRules.RULE_SHOWDEATHMESSAGES);
+        boolean bl = this.level().getGameRules().getBoolean(GameRules.RULE_SHOWDEATHMESSAGES);
         if (bl) {
             Component component = this.getCombatTracker().getDeathMessage();
             this.connection
                 .send(
-                    new ClientboundPlayerCombatKillPacket(this.getCombatTracker(), component),
+                    new ClientboundPlayerCombatKillPacket(this.getId(), component),
                     PacketSendListener.exceptionallySend(
                         () -> {
                             int i = 256;
@@ -627,7 +627,7 @@ public class ServerPlayer extends Player {
                             );
                             Component component3 = Component.translatable("death.attack.even_more_magic", this.getDisplayName())
                                 .withStyle(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, component2)));
-                            return new ClientboundPlayerCombatKillPacket(this.getCombatTracker(), component3);
+                            return new ClientboundPlayerCombatKillPacket(this.getId(), component3);
                         }
                     )
                 );
@@ -640,11 +640,11 @@ public class ServerPlayer extends Player {
                 this.server.getPlayerList().broadcastSystemToAllExceptTeam(this, component);
             }
         } else {
-            this.connection.send(new ClientboundPlayerCombatKillPacket(this.getCombatTracker(), CommonComponents.EMPTY));
+            this.connection.send(new ClientboundPlayerCombatKillPacket(this.getId(), CommonComponents.EMPTY));
         }
 
         this.removeEntitiesOnShoulder();
-        if (this.level.getGameRules().getBoolean(GameRules.RULE_FORGIVE_DEAD_PLAYERS)) {
+        if (this.level().getGameRules().getBoolean(GameRules.RULE_FORGIVE_DEAD_PLAYERS)) {
             this.tellNeutralMobsThatIDied();
         }
 
@@ -660,7 +660,7 @@ public class ServerPlayer extends Player {
             this.createWitherRose(livingEntity);
         }
 
-        this.level.broadcastEntityEvent(this, (byte)3);
+        this.level().broadcastEntityEvent(this, (byte)3);
         this.awardStat(Stats.DEATHS);
         this.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_DEATH));
         this.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
@@ -668,12 +668,12 @@ public class ServerPlayer extends Player {
         this.setTicksFrozen(0);
         this.setSharedFlagOnFire(false);
         this.getCombatTracker().recheckStatus();
-        this.setLastDeathLocation(Optional.of(GlobalPos.of(this.level.dimension(), this.blockPosition())));
+        this.setLastDeathLocation(Optional.of(GlobalPos.of(this.level().dimension(), this.blockPosition())));
     }
 
     private void tellNeutralMobsThatIDied() {
         AABB aABB = new AABB(this.blockPosition()).inflate(32.0, 10.0, 32.0);
-        this.level
+        this.level()
             .getEntitiesOfClass(Mob.class, aABB, EntitySelector.NO_SPECTATORS)
             .stream()
             .filter(mob -> mob instanceof NeutralMob)
@@ -701,12 +701,12 @@ public class ServerPlayer extends Player {
         }
     }
 
-    private void handleTeamKill(String string, String string2, ObjectiveCriteria[] objectiveCriterias) {
-        PlayerTeam playerTeam = this.getScoreboard().getPlayersTeam(string2);
+    private void handleTeamKill(String scoreboardName, String username, ObjectiveCriteria[] criteria) {
+        PlayerTeam playerTeam = this.getScoreboard().getPlayersTeam(username);
         if (playerTeam != null) {
             int i = playerTeam.getColor().getId();
-            if (i >= 0 && i < objectiveCriterias.length) {
-                this.getScoreboard().forAllObjectives(objectiveCriterias[i], string, Score::increment);
+            if (i >= 0 && i < criteria.length) {
+                this.getScoreboard().forAllObjectives(criteria[i], scoreboardName, Score::increment);
             }
         }
     }
@@ -751,7 +751,7 @@ public class ServerPlayer extends Player {
     @Override
     protected PortalInfo findDimensionEntryPoint(ServerLevel destination) {
         PortalInfo portalInfo = super.findDimensionEntryPoint(destination);
-        if (portalInfo != null && this.level.dimension() == Level.OVERWORLD && destination.dimension() == Level.END) {
+        if (portalInfo != null && this.level().dimension() == Level.OVERWORLD && destination.dimension() == Level.END) {
             Vec3 vec3 = portalInfo.pos.add(0.0, -1.0, 0.0);
             return new PortalInfo(vec3, Vec3.ZERO, 90.0F, 0.0F);
         } else {
@@ -763,11 +763,11 @@ public class ServerPlayer extends Player {
     @Override
     public Entity changeDimension(ServerLevel server) {
         this.isChangingDimension = true;
-        ServerLevel serverLevel = this.getLevel();
+        ServerLevel serverLevel = this.serverLevel();
         ResourceKey<Level> resourceKey = serverLevel.dimension();
         if (resourceKey == Level.END && server.dimension() == Level.OVERWORLD) {
             this.unRide();
-            this.getLevel().removePlayerImmediately(this, Entity.RemovalReason.CHANGED_DIMENSION);
+            this.serverLevel().removePlayerImmediately(this, Entity.RemovalReason.CHANGED_DIMENSION);
             if (!this.wonGame) {
                 this.wonGame = true;
                 this.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.WIN_GAME, this.seenCredits ? 0.0F : 1.0F));
@@ -788,7 +788,8 @@ public class ServerPlayer extends Player {
                         server.isDebug(),
                         server.isFlat(),
                         (byte)3,
-                        this.getLastDeathLocation()
+                        this.getLastDeathLocation(),
+                        this.getPortalCooldown()
                     )
                 );
             this.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
@@ -807,7 +808,7 @@ public class ServerPlayer extends Player {
 
                 serverLevel.getProfiler().pop();
                 serverLevel.getProfiler().push("placing");
-                this.setLevel(server);
+                this.setServerLevel(server);
                 this.connection.teleport(portalInfo.pos.x, portalInfo.pos.y, portalInfo.pos.z, portalInfo.yRot, portalInfo.xRot);
                 this.connection.resetPosition();
                 server.addDuringPortalTeleport(this);
@@ -854,7 +855,7 @@ public class ServerPlayer extends Player {
             return optional;
         }
 
-        Direction.Axis axis = this.level.getBlockState(this.portalEntrancePos).getOptionalValue(NetherPortalBlock.AXIS).orElse(Direction.Axis.X);
+        Direction.Axis axis = this.level().getBlockState(this.portalEntrancePos).getOptionalValue(NetherPortalBlock.AXIS).orElse(Direction.Axis.X);
         Optional<BlockUtil.FoundRectangle> optional2 = destination.getPortalForcer().createPortal(findFrom, axis);
         if (!optional2.isPresent()) {
             LOGGER.error("Unable to create a portal, likely target out of worldborder");
@@ -865,7 +866,7 @@ public class ServerPlayer extends Player {
 
     private void triggerDimensionChangeTriggers(ServerLevel level) {
         ResourceKey<Level> resourceKey = level.dimension();
-        ResourceKey<Level> resourceKey2 = this.level.dimension();
+        ResourceKey<Level> resourceKey2 = this.level().dimension();
         CriteriaTriggers.CHANGED_DIMENSION.trigger(this, resourceKey, resourceKey2);
         if (resourceKey == Level.NETHER && resourceKey2 == Level.OVERWORLD && this.enteredNetherPosition != null) {
             CriteriaTriggers.NETHER_TRAVEL.trigger(this, this.enteredNetherPosition);
@@ -896,12 +897,12 @@ public class ServerPlayer extends Player {
 
     @Override
     public Either<Player.BedSleepingProblem, Unit> startSleepInBed(BlockPos at) {
-        Direction direction = this.level.getBlockState(at).getValue(HorizontalDirectionalBlock.FACING);
+        Direction direction = this.level().getBlockState(at).getValue(HorizontalDirectionalBlock.FACING);
         if (this.isSleeping() || !this.isAlive()) {
             return Either.left(Player.BedSleepingProblem.OTHER_PROBLEM);
         }
 
-        if (!this.level.dimensionType().natural()) {
+        if (!this.level().dimensionType().natural()) {
             return Either.left(Player.BedSleepingProblem.NOT_POSSIBLE_HERE);
         }
 
@@ -913,8 +914,8 @@ public class ServerPlayer extends Player {
             return Either.left(Player.BedSleepingProblem.OBSTRUCTED);
         }
 
-        this.setRespawnPosition(this.level.dimension(), at, this.getYRot(), false, true);
-        if (this.level.isDay()) {
+        this.setRespawnPosition(this.level().dimension(), at, this.getYRot(), false, true);
+        if (this.level().isDay()) {
             return Either.left(Player.BedSleepingProblem.NOT_POSSIBLE_NOW);
         }
 
@@ -922,7 +923,7 @@ public class ServerPlayer extends Player {
             double d = 8.0;
             double e = 5.0;
             Vec3 vec3 = Vec3.atBottomCenterOf(at);
-            List<Monster> list = this.level
+            List<Monster> list = this.level()
                 .getEntitiesOfClass(
                     Monster.class,
                     new AABB(vec3.x() - 8.0, vec3.y() - 5.0, vec3.z() - 8.0, vec3.x() + 8.0, vec3.y() + 5.0, vec3.z() + 8.0),
@@ -937,11 +938,11 @@ public class ServerPlayer extends Player {
             this.awardStat(Stats.SLEEP_IN_BED);
             CriteriaTriggers.SLEPT_IN_BED.trigger(this);
         });
-        if (!this.getLevel().canSleepThroughNights()) {
+        if (!this.serverLevel().canSleepThroughNights()) {
             this.displayClientMessage(Component.translatable("sleep.not_possible"), true);
         }
 
-        ((ServerLevel)this.level).updateSleepingPlayerList();
+        ((ServerLevel)this.level()).updateSleepingPlayerList();
         return either;
     }
 
@@ -968,7 +969,7 @@ public class ServerPlayer extends Player {
     @Override
     public void stopSleepInBed(boolean wakeImmediately, boolean updateLevelForSleepingPlayers) {
         if (this.isSleeping()) {
-            this.getLevel().getChunkSource().broadcastAndSend(this, new ClientboundAnimatePacket(this, 2));
+            this.serverLevel().getChunkSource().broadcastAndSend(this, new ClientboundAnimatePacket(this, 2));
         }
 
         super.stopSleepInBed(wakeImmediately, updateLevelForSleepingPlayers);
@@ -1002,21 +1003,18 @@ public class ServerPlayer extends Player {
         }
     }
 
-    /**
-     * Process player falling based on movement packet.
-     */
-    public void doCheckFallDamage(double y, boolean onGround) {
+    public void doCheckFallDamage(double movementX, double movementY, double movementZ, boolean onGround) {
         if (!this.touchingUnloadedChunk()) {
+            this.checkSupportingBlock(onGround, new Vec3(movementX, movementY, movementZ));
             BlockPos blockPos = this.getOnPosLegacy();
-            super.checkFallDamage(y, onGround, this.level.getBlockState(blockPos), blockPos);
+            super.checkFallDamage(movementY, onGround, this.level().getBlockState(blockPos), blockPos);
         }
     }
 
     @Override
-    public void openTextEdit(SignBlockEntity signBlockEntity) {
-        signBlockEntity.setAllowedPlayerEditor(this.getUUID());
-        this.connection.send(new ClientboundBlockUpdatePacket(this.level, signBlockEntity.getBlockPos()));
-        this.connection.send(new ClientboundOpenSignEditorPacket(signBlockEntity.getBlockPos()));
+    public void openTextEdit(SignBlockEntity signEntity, boolean isFrontText) {
+        this.connection.send(new ClientboundBlockUpdatePacket(this.level(), signEntity.getBlockPos()));
+        this.connection.send(new ClientboundOpenSignEditorPacket(signEntity.getBlockPos(), isFrontText));
     }
 
     /**
@@ -1140,6 +1138,11 @@ public class ServerPlayer extends Player {
     }
 
     @Override
+    public void triggerRecipeCrafted(Recipe<?> recipe, List<ItemStack> items) {
+        CriteriaTriggers.RECIPE_CRAFTED.trigger(this, recipe.getId(), items);
+    }
+
+    @Override
     public void awardRecipesByKey(ResourceLocation[] recipesKeys) {
         List<Recipe<?>> list = Lists.newArrayList();
 
@@ -1223,7 +1226,7 @@ public class ServerPlayer extends Player {
             this.experienceProgress = that.experienceProgress;
             this.setScore(that.getScore());
             this.portalEntrancePos = that.portalEntrancePos;
-        } else if (this.level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) || that.isSpectator()) {
+        } else if (this.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) || that.isSpectator()) {
             this.getInventory().replaceWith(that.getInventory());
             this.experienceLevel = that.experienceLevel;
             this.totalExperience = that.totalExperience;
@@ -1246,10 +1249,10 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    protected void onEffectAdded(MobEffectInstance instance, @Nullable Entity entity) {
-        super.onEffectAdded(instance, entity);
-        this.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), instance));
-        if (instance.getEffect() == MobEffects.LEVITATION) {
+    protected void onEffectAdded(MobEffectInstance effectInstance, @Nullable Entity entity) {
+        super.onEffectAdded(effectInstance, entity);
+        this.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), effectInstance));
+        if (effectInstance.getEffect() == MobEffects.LEVITATION) {
             this.levitationStartTime = this.tickCount;
             this.levitationStartPos = this.position();
         }
@@ -1297,7 +1300,7 @@ public class ServerPlayer extends Player {
             this.stopSleepInBed(true, true);
         }
 
-        if (level == this.level) {
+        if (level == this.level()) {
             this.connection.teleport(x, y, z, yRot, xRot, relativeMovements);
         } else {
             this.teleportTo(level, x, y, z, yRot, xRot);
@@ -1309,7 +1312,7 @@ public class ServerPlayer extends Player {
 
     @Override
     public void moveTo(double x, double y, double z) {
-        this.teleportTo(x, y, z);
+        super.moveTo(x, y, z);
         this.connection.resetPosition();
     }
 
@@ -1318,12 +1321,12 @@ public class ServerPlayer extends Player {
      */
     @Override
     public void crit(Entity entityHit) {
-        this.getLevel().getChunkSource().broadcastAndSend(this, new ClientboundAnimatePacket(entityHit, 4));
+        this.serverLevel().getChunkSource().broadcastAndSend(this, new ClientboundAnimatePacket(entityHit, 4));
     }
 
     @Override
     public void magicCrit(Entity entityHit) {
-        this.getLevel().getChunkSource().broadcastAndSend(this, new ClientboundAnimatePacket(entityHit, 5));
+        this.serverLevel().getChunkSource().broadcastAndSend(this, new ClientboundAnimatePacket(entityHit, 5));
     }
 
     /**
@@ -1337,8 +1340,8 @@ public class ServerPlayer extends Player {
         }
     }
 
-    public ServerLevel getLevel() {
-        return (ServerLevel)this.level;
+    public ServerLevel serverLevel() {
+        return (ServerLevel)this.level();
     }
 
     public boolean setGameMode(GameType gameMode) {
@@ -1491,12 +1494,12 @@ public class ServerPlayer extends Player {
         Entity entity = this.getCamera();
         this.camera = entityToSpectate == null ? this : entityToSpectate;
         if (entity != this.camera) {
-            if (this.camera.getLevel() instanceof ServerLevel serverLevel) {
+            if (this.camera.level() instanceof ServerLevel serverLevel) {
                 this.teleportTo(serverLevel, this.camera.getX(), this.camera.getY(), this.camera.getZ(), Set.of(), this.getYRot(), this.getXRot());
             }
 
             if (entityToSpectate != null) {
-                this.getLevel().getChunkSource().move(this);
+                this.serverLevel().getChunkSource().move(this);
             }
 
             this.connection.send(new ClientboundSetCameraPacket(this.camera));
@@ -1559,10 +1562,10 @@ public class ServerPlayer extends Player {
     public void teleportTo(ServerLevel newLevel, double x, double y, double z, float yaw, float pitch) {
         this.setCamera(this);
         this.stopRiding();
-        if (newLevel == this.level) {
+        if (newLevel == this.level()) {
             this.connection.teleport(x, y, z, yaw, pitch);
         } else {
-            ServerLevel serverLevel = this.getLevel();
+            ServerLevel serverLevel = this.serverLevel();
             LevelData levelData = newLevel.getLevelData();
             this.connection
                 .send(
@@ -1575,7 +1578,8 @@ public class ServerPlayer extends Player {
                         newLevel.isDebug(),
                         newLevel.isFlat(),
                         (byte)3,
-                        this.getLastDeathLocation()
+                        this.getLastDeathLocation(),
+                        this.getPortalCooldown()
                     )
                 );
             this.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
@@ -1583,7 +1587,7 @@ public class ServerPlayer extends Player {
             serverLevel.removePlayerImmediately(this, Entity.RemovalReason.CHANGED_DIMENSION);
             this.unsetRemoved();
             this.moveTo(x, y, z, yaw, pitch);
-            this.setLevel(newLevel);
+            this.setServerLevel(newLevel);
             newLevel.addDuringCommandTeleport(this);
             this.triggerDimensionChangeTriggers(serverLevel);
             this.connection.teleport(x, y, z, yaw, pitch);
@@ -1671,7 +1675,7 @@ public class ServerPlayer extends Player {
             return null;
         }
 
-        this.level.addFreshEntity(itemEntity);
+        this.level().addFreshEntity(itemEntity);
         ItemStack itemStack = itemEntity.getItem();
         if (traceItem) {
             if (!itemStack.isEmpty()) {
@@ -1688,14 +1692,14 @@ public class ServerPlayer extends Player {
         return this.textFilter;
     }
 
-    public void setLevel(ServerLevel level) {
-        this.level = level;
+    public void setServerLevel(ServerLevel level) {
+        this.setLevel(level);
         this.gameMode.setLevel(level);
     }
 
     @Nullable
-    private static GameType readPlayerMode(@Nullable CompoundTag tag, String string) {
-        return tag != null && tag.contains(string, 99) ? GameType.byId(tag.getInt(string)) : null;
+    private static GameType readPlayerMode(@Nullable CompoundTag tag, String key) {
+        return tag != null && tag.contains(key, 99) ? GameType.byId(tag.getInt(key)) : null;
     }
 
     private GameType calculateGameModeForNewPlayer(@Nullable GameType gameType) {
@@ -1768,19 +1772,50 @@ public class ServerPlayer extends Player {
         }
     }
 
-    public void setChatSession(RemoteChatSession remoteChatSession) {
-        this.chatSession = remoteChatSession;
+    public void setChatSession(RemoteChatSession chatSession) {
+        this.chatSession = chatSession;
     }
 
     @Nullable
     public RemoteChatSession getChatSession() {
-        return this.chatSession;
+        return this.chatSession != null && this.chatSession.hasExpired() ? null : this.chatSession;
     }
 
     @Override
-    public void indicateDamage(double d, double e) {
-        this.hurtDir = (float)(Mth.atan2(e, d) * 180.0F / (float)Math.PI - this.getYRot());
+    public void indicateDamage(double xDistance, double zDistance) {
+        this.hurtDir = (float)(Mth.atan2(zDistance, xDistance) * 180.0F / (float)Math.PI - this.getYRot());
         this.connection.send(new ClientboundHurtAnimationPacket(this));
+    }
+
+    @Override
+    public boolean startRiding(Entity vehicle, boolean force) {
+        if (!super.startRiding(vehicle, force)) {
+            return false;
+        }
+
+        vehicle.positionRider(this);
+        this.connection.teleport(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
+        if (vehicle instanceof LivingEntity livingEntity) {
+            for (MobEffectInstance mobEffectInstance : livingEntity.getActiveEffects()) {
+                this.connection.send(new ClientboundUpdateMobEffectPacket(vehicle.getId(), mobEffectInstance));
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Dismounts this entity from the entity it is riding.
+     */
+    @Override
+    public void stopRiding() {
+        Entity entity = this.getVehicle();
+        super.stopRiding();
+        if (entity instanceof LivingEntity livingEntity) {
+            for (MobEffectInstance mobEffectInstance : livingEntity.getActiveEffects()) {
+                this.connection.send(new ClientboundRemoveMobEffectPacket(entity.getId(), mobEffectInstance.getEffect()));
+            }
+        }
     }
 }
 

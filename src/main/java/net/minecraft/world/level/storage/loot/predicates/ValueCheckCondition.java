@@ -36,8 +36,8 @@ public class ValueCheckCondition implements LootItemCondition {
         return Sets.union(this.provider.getReferencedContextParams(), this.range.getReferencedContextParams());
     }
 
-    public boolean test(LootContext lootContext) {
-        return this.range.test(lootContext, this.provider.getInt(lootContext));
+    public boolean test(LootContext context) {
+        return this.range.test(context, this.provider.getInt(context));
     }
 
     public static LootItemCondition.Builder hasValue(NumberProvider provider, IntRange range) {

@@ -44,10 +44,12 @@ public abstract class HierarchicalModel<E extends Entity> extends EntityModel<E>
         this.animate(animationState, animationDefinition, ageInTicks, 1.0F);
     }
 
-    protected void animateWalk(AnimationDefinition animationDefinition, float f, float g, float h, float i) {
-        long l = (long)(f * 50.0F * h);
-        float j = Math.min(g * i, 1.0F);
-        KeyframeAnimations.animate(this, animationDefinition, l, j, ANIMATION_VECTOR_CACHE);
+    protected void animateWalk(
+        AnimationDefinition animationDefinition, float limbSwing, float limbSwingAmount, float maxAnimationSpeed, float animationScaleFactor
+    ) {
+        long l = (long)(limbSwing * 50.0F * maxAnimationSpeed);
+        float f = Math.min(limbSwingAmount * animationScaleFactor, 1.0F);
+        KeyframeAnimations.animate(this, animationDefinition, l, f, ANIMATION_VECTOR_CACHE);
     }
 
     protected void animate(AnimationState animationState, AnimationDefinition animationDefinition, float ageInTicks, float speed) {
@@ -55,6 +57,10 @@ public abstract class HierarchicalModel<E extends Entity> extends EntityModel<E>
         animationState.ifStarted(
             animationStatex -> KeyframeAnimations.animate(this, animationDefinition, animationStatex.getAccumulatedTime(), 1.0F, ANIMATION_VECTOR_CACHE)
         );
+    }
+
+    protected void applyStatic(AnimationDefinition animationDefinition) {
+        KeyframeAnimations.animate(this, animationDefinition, 0L, 1.0F, ANIMATION_VECTOR_CACHE);
     }
 }
 

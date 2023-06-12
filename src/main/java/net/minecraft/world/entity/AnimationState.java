@@ -19,9 +19,9 @@ public class AnimationState {
         }
     }
 
-    public void animateWhen(boolean bl, int i) {
-        if (bl) {
-            this.startIfStopped(i);
+    public void animateWhen(boolean condition, int tickCount) {
+        if (condition) {
+            this.startIfStopped(tickCount);
         } else {
             this.stop();
         }

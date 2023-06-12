@@ -1,6 +1,5 @@
 package com.mojang.realmsclient.gui.screens;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsServer;
@@ -15,12 +14,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.MultiLineTextWidget;
+import net.minecraft.client.gui.components.FittingMultiLineTextWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.util.CommonLinks;
 import org.slf4j.Logger;
@@ -34,10 +33,6 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
     private static final Component DAYS_LEFT_LABEL = Component.translatable("mco.configure.world.subscription.recurring.daysleft");
     private static final Component SUBSCRIPTION_EXPIRED_TEXT = Component.translatable("mco.configure.world.subscription.expired");
     private static final Component SUBSCRIPTION_LESS_THAN_A_DAY_TEXT = Component.translatable("mco.configure.world.subscription.less_than_a_day");
-    private static final Component MONTH_SUFFIX = Component.translatable("mco.configure.world.subscription.month");
-    private static final Component MONTHS_SUFFIX = Component.translatable("mco.configure.world.subscription.months");
-    private static final Component DAY_SUFFIX = Component.translatable("mco.configure.world.subscription.day");
-    private static final Component DAYS_SUFFIX = Component.translatable("mco.configure.world.subscription.days");
     private static final Component UNKNOWN = Component.translatable("mco.configure.world.subscription.unknown");
     private static final Component RECURRING_INFO = Component.translatable("mco.configure.world.subscription.recurring.info");
     private final Screen lastScreen;
@@ -63,11 +58,6 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
             this.minecraft.keyboardHandler.setClipboard(string);
             Util.getPlatform().openUri(string);
         }).bounds(this.width / 2 - 100, row(6), 200, 20).build());
-        this.addRenderableWidget(
-            Button.builder(CommonComponents.GUI_BACK, button -> this.minecraft.setScreen(this.lastScreen))
-                .bounds(this.width / 2 - 100, row(12), 200, 20)
-                .build()
-        );
         if (this.serverData.expired) {
             this.addRenderableWidget(
                 Button.builder(
@@ -77,7 +67,7 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
                             Component component2 = Component.translatable("mco.configure.world.delete.question.line2");
                             this.minecraft
                                 .setScreen(
-                                    new RealmsLongConfirmationScreen(this::deleteRealm, RealmsLongConfirmationScreen.Type.Warning, component, component2, true)
+                                    new RealmsLongConfirmationScreen(this::deleteRealm, RealmsLongConfirmationScreen.Type.WARNING, component, component2, true)
                                 );
                         }
                     )
@@ -85,8 +75,14 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
                     .build()
             );
         } else {
-            this.addRenderableWidget(new MultiLineTextWidget(this.width / 2 - 100, row(8), RECURRING_INFO, this.font).setColor(10526880).setMaxWidth(200));
+            this.addRenderableWidget(new FittingMultiLineTextWidget(this.width / 2 - 100, row(8), 200, 46, RECURRING_INFO, this.font).setColor(10526880));
         }
+
+        this.addRenderableWidget(
+            Button.builder(CommonComponents.GUI_BACK, button -> this.minecraft.setScreen(this.lastScreen))
+                .bounds(this.width / 2 - 100, row(12), 200, 20)
+                .build()
+        );
     }
 
     @Override
@@ -146,58 +142,49 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
         }
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
         int i = this.width / 2 - 100;
-        drawCenteredString(poseStack, this.font, SUBSCRIPTION_TITLE, this.width / 2, 17, 16777215);
-        this.font.draw(poseStack, SUBSCRIPTION_START_LABEL, i, row(0), 10526880);
-        this.font.draw(poseStack, this.startDate, i, row(1), 16777215);
+        guiGraphics.drawCenteredString(this.font, SUBSCRIPTION_TITLE, this.width / 2, 17, 16777215);
+        guiGraphics.drawString(this.font, SUBSCRIPTION_START_LABEL, i, row(0), 10526880, false);
+        guiGraphics.drawString(this.font, this.startDate, i, row(1), 16777215, false);
         if (this.type == Subscription.SubscriptionType.NORMAL) {
-            this.font.draw(poseStack, TIME_LEFT_LABEL, i, row(3), 10526880);
+            guiGraphics.drawString(this.font, TIME_LEFT_LABEL, i, row(3), 10526880, false);
         } else if (this.type == Subscription.SubscriptionType.RECURRING) {
-            this.font.draw(poseStack, DAYS_LEFT_LABEL, i, row(3), 10526880);
+            guiGraphics.drawString(this.font, DAYS_LEFT_LABEL, i, row(3), 10526880, false);
         }
 
-        this.font.draw(poseStack, this.daysLeft, i, row(4), 16777215);
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        guiGraphics.drawString(this.font, this.daysLeft, i, row(4), 16777215, false);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     private Component daysLeftPresentation(int daysLeft) {
         if (daysLeft < 0 && this.serverData.expired) {
             return SUBSCRIPTION_EXPIRED_TEXT;
-        }
-
-        if (daysLeft <= 1) {
+        } else if (daysLeft <= 1) {
             return SUBSCRIPTION_LESS_THAN_A_DAY_TEXT;
-        }
-
-        int i = daysLeft / 30;
-        int j = daysLeft % 30;
-        MutableComponent mutableComponent = Component.empty();
-        if (i > 0) {
-            mutableComponent.append(Integer.toString(i)).append(CommonComponents.SPACE);
-            if (i == 1) {
-                mutableComponent.append(MONTH_SUFFIX);
+        } else {
+            int i = daysLeft / 30;
+            int j = daysLeft % 30;
+            boolean bl = i > 0;
+            boolean bl2 = j > 0;
+            if (bl && bl2) {
+                return Component.translatable("mco.configure.world.subscription.remaining.months.days", i, j);
+            } else if (bl) {
+                return Component.translatable("mco.configure.world.subscription.remaining.months", i);
             } else {
-                mutableComponent.append(MONTHS_SUFFIX);
+                return bl2 ? Component.translatable("mco.configure.world.subscription.remaining.days", j) : Component.empty();
             }
         }
-
-        if (j > 0) {
-            if (i > 0) {
-                mutableComponent.append(", ");
-            }
-
-            mutableComponent.append(Integer.toString(j)).append(CommonComponents.SPACE);
-            if (j == 1) {
-                mutableComponent.append(DAY_SUFFIX);
-            } else {
-                mutableComponent.append(DAYS_SUFFIX);
-            }
-        }
-
-        return mutableComponent;
     }
 }
 

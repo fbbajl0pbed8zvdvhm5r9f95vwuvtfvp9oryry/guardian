@@ -23,38 +23,38 @@ public class RealmsTextureManager {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final ResourceLocation TEMPLATE_ICON_LOCATION = new ResourceLocation("textures/gui/presets/isles.png");
 
-    public static ResourceLocation worldTemplate(String string, @Nullable String string2) {
-        return string2 == null ? TEMPLATE_ICON_LOCATION : getTexture(string, string2);
+    public static ResourceLocation worldTemplate(String key, @Nullable String image) {
+        return image == null ? TEMPLATE_ICON_LOCATION : getTexture(key, image);
     }
 
-    private static ResourceLocation getTexture(String string, String string2) {
-        RealmsTextureManager.RealmsTexture realmsTexture = TEXTURES.get(string);
-        if (realmsTexture != null && realmsTexture.image().equals(string2)) {
+    private static ResourceLocation getTexture(String key, String image) {
+        RealmsTextureManager.RealmsTexture realmsTexture = TEXTURES.get(key);
+        if (realmsTexture != null && realmsTexture.image().equals(image)) {
             return realmsTexture.textureId;
         } else {
-            NativeImage nativeImage = loadImage(string2);
+            NativeImage nativeImage = loadImage(image);
             if (nativeImage == null) {
                 ResourceLocation resourceLocation = MissingTextureAtlasSprite.getLocation();
-                TEXTURES.put(string, new RealmsTextureManager.RealmsTexture(string2, resourceLocation));
+                TEXTURES.put(key, new RealmsTextureManager.RealmsTexture(image, resourceLocation));
                 return resourceLocation;
             } else {
-                ResourceLocation resourceLocation2 = new ResourceLocation("realms", "dynamic/" + string);
+                ResourceLocation resourceLocation2 = new ResourceLocation("realms", "dynamic/" + key);
                 Minecraft.getInstance().getTextureManager().register(resourceLocation2, new DynamicTexture(nativeImage));
-                TEXTURES.put(string, new RealmsTextureManager.RealmsTexture(string2, resourceLocation2));
+                TEXTURES.put(key, new RealmsTextureManager.RealmsTexture(image, resourceLocation2));
                 return resourceLocation2;
             }
         }
     }
 
     @Nullable
-    private static NativeImage loadImage(String string) {
-        byte[] bs = Base64.getDecoder().decode(string);
+    private static NativeImage loadImage(String base64Image) {
+        byte[] bs = Base64.getDecoder().decode(base64Image);
         ByteBuffer byteBuffer = MemoryUtil.memAlloc(bs.length);
 
         try {
             return NativeImage.read(byteBuffer.put(bs).flip());
         } catch (IOException iOException) {
-            LOGGER.warn("Failed to load world image: {}", string, iOException);
+            LOGGER.warn("Failed to load world image: {}", base64Image, iOException);
         } finally {
             MemoryUtil.memFree(byteBuffer);
         }

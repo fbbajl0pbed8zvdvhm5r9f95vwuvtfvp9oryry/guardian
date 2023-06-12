@@ -259,7 +259,7 @@ public class Inventory implements Container, Nameable {
         for (NonNullList<ItemStack> nonNullList : this.compartments) {
             for (int i = 0; i < nonNullList.size(); i++) {
                 if (!nonNullList.get(i).isEmpty()) {
-                    nonNullList.get(i).inventoryTick(this.player.level, this.player, i, this.selected == i);
+                    nonNullList.get(i).inventoryTick(this.player.level(), this.player, i, this.selected == i);
                 }
             }
         }
@@ -287,9 +287,8 @@ public class Inventory implements Container, Nameable {
                 }
 
                 if (slot >= 0) {
-                    this.items.set(slot, stack.copy());
+                    this.items.set(slot, stack.copyAndClear());
                     this.items.get(slot).setPopTime(5);
-                    stack.setCount(0);
                     return true;
                 } else if (this.player.getAbilities().instabuild) {
                     stack.setCount(0);

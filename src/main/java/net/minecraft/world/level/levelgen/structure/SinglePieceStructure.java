@@ -32,7 +32,7 @@ public abstract class SinglePieceStructure extends Structure {
 
     @FunctionalInterface
     protected interface PieceConstructor {
-        StructurePiece construct(WorldgenRandom random, int i, int j);
+        StructurePiece construct(WorldgenRandom random, int minBlockX, int minBlockZ);
     }
 }
 

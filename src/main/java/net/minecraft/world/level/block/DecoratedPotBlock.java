@@ -1,12 +1,21 @@
 package net.minecraft.world.level.block;
 
+import java.util.List;
+import java.util.stream.Stream;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Containers;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -21,20 +30,29 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-public class DecoratedPotBlock extends BaseEntityBlock {
+public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
+    public static final ResourceLocation SHERDS_DYNAMIC_DROP_ID = new ResourceLocation("sherds");
     private static final VoxelShape BOUNDING_BOX = Block.box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
     private static final DirectionProperty HORIZONTAL_FACING = BlockStateProperties.HORIZONTAL_FACING;
+    private static final BooleanProperty CRACKED = BlockStateProperties.CRACKED;
     private static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
     protected DecoratedPotBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(HORIZONTAL_FACING, Direction.NORTH).setValue(WATERLOGGED, false));
+        this.registerDefaultState(this.stateDefinition.any().setValue(HORIZONTAL_FACING, Direction.NORTH).setValue(WATERLOGGED, false).setValue(CRACKED, false));
     }
 
+    /**
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
+     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
+     * Note that this method should ideally consider only the specific direction passed in.
+     */
     @Override
     public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         if (state.getValue(WATERLOGGED)) {
@@ -49,7 +67,8 @@ public class DecoratedPotBlock extends BaseEntityBlock {
         FluidState fluidState = context.getLevel().getFluidState(context.getClickedPos());
         return this.defaultBlockState()
             .setValue(HORIZONTAL_FACING, context.getHorizontalDirection())
-            .setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
+            .setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER)
+            .setValue(CRACKED, false);
     }
 
     @Override
@@ -64,7 +83,7 @@ public class DecoratedPotBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(HORIZONTAL_FACING, WATERLOGGED);
+        builder.add(HORIZONTAL_FACING, WATERLOGGED, CRACKED);
     }
 
     @Nullable
@@ -74,27 +93,52 @@ public class DecoratedPotBlock extends BaseEntityBlock {
     }
 
     @Override
-    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof DecoratedPotBlockEntity decoratedPotBlockEntity) {
-            decoratedPotBlockEntity.playerDestroy(level, pos, player.getMainHandItem(), player);
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        BlockEntity blockEntity = params.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
+        if (blockEntity instanceof DecoratedPotBlockEntity decoratedPotBlockEntity) {
+            params.withDynamicDrop(
+                SHERDS_DYNAMIC_DROP_ID, consumer -> decoratedPotBlockEntity.getDecorations().sorted().map(Item::getDefaultInstance).forEach(consumer)
+            );
         }
 
-        super.playerWillDestroy(level, pos, state, player);
+        return super.getDrops(state, params);
     }
 
+    /**
+     * Called before this block is destroyed by a player (regardless of whether the correct tool is used or not).
+     * This method is called before the block has been removed.
+     */
     @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof DecoratedPotBlockEntity decoratedPotBlockEntity && !decoratedPotBlockEntity.isBroken()) {
-            Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), decoratedPotBlockEntity.getItem());
-            level.playSound((Player)null, pos, SoundEvents.DECORATED_POT_BREAK, SoundSource.PLAYERS, 1.0F, 1.0F);
+    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        ItemStack itemStack = player.getMainHandItem();
+        BlockState blockState = state;
+        if (itemStack.is(ItemTags.BREAKS_DECORATED_POTS) && !EnchantmentHelper.hasSilkTouch(itemStack)) {
+            blockState = state.setValue(CRACKED, true);
+            level.setBlock(pos, blockState, 4);
         }
 
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        super.playerWillDestroy(level, pos, blockState, player);
     }
 
     @Override
     public FluidState getFluidState(BlockState state) {
         return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+    }
+
+    @Override
+    public SoundType getSoundType(BlockState state) {
+        return state.getValue(CRACKED) ? SoundType.DECORATED_POT_CRACKED : SoundType.DECORATED_POT;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, level, tooltip, flag);
+        DecoratedPotBlockEntity.Decorations decorations = DecoratedPotBlockEntity.Decorations.load(BlockItem.getBlockEntityData(stack));
+        if (!decorations.equals(DecoratedPotBlockEntity.Decorations.EMPTY)) {
+            tooltip.add(CommonComponents.EMPTY);
+            Stream.of(decorations.front(), decorations.left(), decorations.right(), decorations.back())
+                .forEach(item -> tooltip.add(new ItemStack(item, 1).getHoverName().plainCopy().withStyle(ChatFormatting.GRAY)));
+        }
     }
 }
 

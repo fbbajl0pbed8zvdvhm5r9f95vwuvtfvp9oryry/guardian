@@ -23,17 +23,15 @@ public class BanIpCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("ban-ip")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
+                .requires(source -> source.hasPermission(3))
                 .then(
                     Commands.argument("target", StringArgumentType.word())
-                        .executes(commandContext -> banIpOrName(commandContext.getSource(), StringArgumentType.getString(commandContext, "target"), null))
+                        .executes(context -> banIpOrName(context.getSource(), StringArgumentType.getString(context, "target"), null))
                         .then(
                             Commands.argument("reason", MessageArgument.message())
                                 .executes(
-                                    commandContext -> banIpOrName(
-                                        commandContext.getSource(),
-                                        StringArgumentType.getString(commandContext, "target"),
-                                        MessageArgument.getMessage(commandContext, "reason")
+                                    context -> banIpOrName(
+                                        context.getSource(), StringArgumentType.getString(context, "target"), MessageArgument.getMessage(context, "reason")
                                     )
                                 )
                         )
@@ -63,9 +61,9 @@ public class BanIpCommands {
         List<ServerPlayer> list = source.getServer().getPlayerList().getPlayersWithAddress(ip);
         IpBanListEntry ipBanListEntry = new IpBanListEntry(ip, null, source.getTextName(), null, reason == null ? null : reason.getString());
         ipBanList.add(ipBanListEntry);
-        source.sendSuccess(Component.translatable("commands.banip.success", ip, ipBanListEntry.getReason()), true);
+        source.sendSuccess(() -> Component.translatable("commands.banip.success", ip, ipBanListEntry.getReason()), true);
         if (!list.isEmpty()) {
-            source.sendSuccess(Component.translatable("commands.banip.info", list.size(), EntitySelector.joinNames(list)), true);
+            source.sendSuccess(() -> Component.translatable("commands.banip.info", list.size(), EntitySelector.joinNames(list)), true);
         }
 
         for (ServerPlayer serverPlayer : list) {

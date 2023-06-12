@@ -25,7 +25,6 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
@@ -113,7 +112,6 @@ public class BucketItem extends Item implements DispensibleContainerItem {
 
         BlockState blockState = level.getBlockState(pos);
         Block block = blockState.getBlock();
-        Material material = blockState.getMaterial();
         boolean bl = blockState.canBeReplaced(this.content);
         boolean bl2 = blockState.isAir()
             || bl
@@ -142,7 +140,7 @@ public class BucketItem extends Item implements DispensibleContainerItem {
                 return true;
             }
 
-            if (!level.isClientSide && bl && !material.isLiquid()) {
+            if (!level.isClientSide && bl && !blockState.liquid()) {
                 level.destroyBlock(pos, true);
             }
 

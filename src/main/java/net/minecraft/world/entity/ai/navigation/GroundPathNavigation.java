@@ -33,7 +33,7 @@ public class GroundPathNavigation extends PathNavigation {
      */
     @Override
     protected boolean canUpdatePath() {
-        return this.mob.isOnGround() || this.isInLiquid() || this.mob.isPassenger();
+        return this.mob.onGround() || this.isInLiquid() || this.mob.isPassenger();
     }
 
     @Override
@@ -64,13 +64,13 @@ public class GroundPathNavigation extends PathNavigation {
             pos = blockPos;
         }
 
-        if (!this.level.getBlockState(pos).getMaterial().isSolid()) {
+        if (!this.level.getBlockState(pos).isSolid()) {
             return super.createPath(pos, accuracy);
         }
 
         BlockPos blockPos2 = pos.above();
 
-        while (blockPos2.getY() < this.level.getMaxBuildHeight() && this.level.getBlockState(blockPos2).getMaterial().isSolid()) {
+        while (blockPos2.getY() < this.level.getMaxBuildHeight() && this.level.getBlockState(blockPos2).isSolid()) {
             blockPos2 = blockPos2.above();
         }
 
@@ -136,16 +136,16 @@ public class GroundPathNavigation extends PathNavigation {
         }
     }
 
-    public void setCanOpenDoors(boolean canBreakDoors) {
-        this.nodeEvaluator.setCanOpenDoors(canBreakDoors);
+    public void setCanOpenDoors(boolean canOpenDoors) {
+        this.nodeEvaluator.setCanOpenDoors(canOpenDoors);
     }
 
     public boolean canPassDoors() {
         return this.nodeEvaluator.canPassDoors();
     }
 
-    public void setCanPassDoors(boolean passDoors) {
-        this.nodeEvaluator.setCanPassDoors(passDoors);
+    public void setCanPassDoors(boolean canPassDoors) {
+        this.nodeEvaluator.setCanPassDoors(canPassDoors);
     }
 
     public boolean canOpenDoors() {
@@ -156,8 +156,8 @@ public class GroundPathNavigation extends PathNavigation {
         this.avoidSun = avoidSun;
     }
 
-    public void setCanWalkOverFences(boolean bl) {
-        this.nodeEvaluator.setCanWalkOverFences(bl);
+    public void setCanWalkOverFences(boolean canWalkOverFences) {
+        this.nodeEvaluator.setCanWalkOverFences(canWalkOverFences);
     }
 }
 

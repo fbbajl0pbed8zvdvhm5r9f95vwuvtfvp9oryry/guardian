@@ -50,7 +50,7 @@ public class CopyNameFunction extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> copyName(CopyNameFunction.NameSource source) {
-        return simpleBuilder(lootItemConditions -> new CopyNameFunction(lootItemConditions, source));
+        return simpleBuilder(conditions -> new CopyNameFunction(conditions, source));
     }
 
     public enum NameSource {
@@ -80,11 +80,11 @@ public class CopyNameFunction extends LootItemConditionalFunction {
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<CopyNameFunction> {
         /**
-         * Serialize the value by putting its data into the JsonObject.
+         * Serialize the {@link CopyNameFunction} by putting its data into the JsonObject.
          */
-        public void serialize(JsonObject json, CopyNameFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.addProperty("source", value.source.name);
+        public void serialize(JsonObject json, CopyNameFunction copyNameFunction, JsonSerializationContext serializationContext) {
+            super.serialize(json, copyNameFunction, serializationContext);
+            json.addProperty("source", copyNameFunction.source.name);
         }
 
         public CopyNameFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

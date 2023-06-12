@@ -69,8 +69,9 @@ public class MoveToTargetSink extends Behavior<Mob> {
     protected boolean canStillUse(ServerLevel level, Mob entity, long gameTime) {
         if (this.path != null && this.lastTargetPos != null) {
             Optional<WalkTarget> optional = entity.getBrain().getMemory(MemoryModuleType.WALK_TARGET);
+            boolean bl = optional.map(MoveToTargetSink::isWalkTargetSpectator).orElse(false);
             PathNavigation pathNavigation = entity.getNavigation();
-            return !pathNavigation.isDone() && optional.isPresent() && !this.reachedTarget(entity, optional.get());
+            return !pathNavigation.isDone() && optional.isPresent() && !this.reachedTarget(entity, optional.get()) && !bl;
         } else {
             return false;
         }
@@ -142,6 +143,10 @@ public class MoveToTargetSink extends Behavior<Mob> {
 
     private boolean reachedTarget(Mob mob, WalkTarget target) {
         return target.getTarget().currentBlockPosition().distManhattan(mob.blockPosition()) <= target.getCloseEnoughDist();
+    }
+
+    private static boolean isWalkTargetSpectator(WalkTarget walkTarget) {
+        return walkTarget.getTarget() instanceof EntityTracker entityTracker ? entityTracker.getEntity().isSpectator() : false;
     }
 }
 

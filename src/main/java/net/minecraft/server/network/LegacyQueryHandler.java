@@ -22,8 +22,8 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
     }
 
     @Override
-    public void channelRead(ChannelHandlerContext channelHandlerContext, Object object) {
-        ByteBuf byteBuf = (ByteBuf)object;
+    public void channelRead(ChannelHandlerContext context, Object message) {
+        ByteBuf byteBuf = (ByteBuf)message;
         byteBuf.markReaderIndex();
         boolean bl = true;
 
@@ -33,7 +33,7 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
                     return;
                 }
 
-                InetSocketAddress inetSocketAddress = (InetSocketAddress)channelHandlerContext.channel().remoteAddress();
+                InetSocketAddress inetSocketAddress = (InetSocketAddress)context.channel().remoteAddress();
                 MinecraftServer minecraftServer = this.serverConnectionListener.getServer();
                 int i = byteBuf.readableBytes();
                 switch (i) {
@@ -42,7 +42,7 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
                         String string = String.format(
                             Locale.ROOT, "%s§%d§%d", minecraftServer.getMotd(), minecraftServer.getPlayerCount(), minecraftServer.getMaxPlayers()
                         );
-                        this.sendFlushAndClose(channelHandlerContext, this.createReply(string));
+                        this.sendFlushAndClose(context, this.createReply(string));
                         break;
                     case 1:
                         if (byteBuf.readUnsignedByte() != 1) {
@@ -59,7 +59,7 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
                             minecraftServer.getPlayerCount(),
                             minecraftServer.getMaxPlayers()
                         );
-                        this.sendFlushAndClose(channelHandlerContext, this.createReply(string2));
+                        this.sendFlushAndClose(context, this.createReply(string2));
                         break;
                     default:
                         boolean bl2 = byteBuf.readUnsignedByte() == 1;
@@ -87,7 +87,7 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
                         ByteBuf byteBuf2 = this.createReply(string3);
 
                         try {
-                            this.sendFlushAndClose(channelHandlerContext, byteBuf2);
+                            this.sendFlushAndClose(context, byteBuf2);
                         } finally {
                             byteBuf2.release();
                         }
@@ -100,14 +100,14 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
         } finally {
             if (bl) {
                 byteBuf.resetReaderIndex();
-                channelHandlerContext.channel().pipeline().remove("legacy_query");
-                channelHandlerContext.fireChannelRead(object);
+                context.channel().pipeline().remove("legacy_query");
+                context.fireChannelRead(message);
             }
         }
     }
 
-    private void sendFlushAndClose(ChannelHandlerContext ctx, ByteBuf data) {
-        ctx.pipeline().firstContext().writeAndFlush(data).addListener(ChannelFutureListener.CLOSE);
+    private void sendFlushAndClose(ChannelHandlerContext context, ByteBuf data) {
+        context.pipeline().firstContext().writeAndFlush(data).addListener(ChannelFutureListener.CLOSE);
     }
 
     private ByteBuf createReply(String string) {

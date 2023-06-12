@@ -1,7 +1,5 @@
 package com.mojang.realmsclient.gui.screens;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsServer;
@@ -16,7 +14,7 @@ import com.mojang.realmsclient.util.task.SwitchSlotTask;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
@@ -216,37 +214,43 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         }
     }
 
-    private int frame(int i) {
-        return this.width / 2 - 130 + (i - 1) * 100;
+    private int frame(int index) {
+        return this.width / 2 - 130 + (index - 1) * 100;
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 7, 16777215);
-        super.render(poseStack, mouseX, mouseY, partialTick);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 7, 16777215);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
-    void drawFrame(PoseStack poseStack, int x, int y, Component text, ResourceLocation resourceLocation, boolean bl, boolean bl2) {
-        RenderSystem.setShaderTexture(0, resourceLocation);
-        if (bl) {
-            RenderSystem.setShaderColor(0.56F, 0.56F, 0.56F, 1.0F);
+    void drawFrame(GuiGraphics guiGraphics, int x, int y, Component text, ResourceLocation atlasLocation, boolean hoveredOrFocuced, boolean mouseOver) {
+        if (hoveredOrFocuced) {
+            guiGraphics.setColor(0.56F, 0.56F, 0.56F, 1.0F);
         }
 
-        GuiComponent.blit(poseStack, x + 2, y + 14, 0.0F, 0.0F, 56, 56, 56, 56);
-        RenderSystem.setShaderTexture(0, SLOT_FRAME_LOCATION);
-        GuiComponent.blit(poseStack, x, y + 12, 0.0F, 0.0F, 60, 60, 60, 60);
-        int i = bl ? 10526880 : 16777215;
-        drawCenteredString(poseStack, this.font, text, x + 30, y, i);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        guiGraphics.blit(atlasLocation, x + 2, y + 14, 0.0F, 0.0F, 56, 56, 56, 56);
+        guiGraphics.blit(SLOT_FRAME_LOCATION, x, y + 12, 0.0F, 0.0F, 60, 60, 60, 60);
+        int i = hoveredOrFocuced ? 10526880 : 16777215;
+        guiGraphics.drawCenteredString(this.font, text, x + 30, y, i);
+        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     private void startTask(LongRunningTask task) {
         this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, task));
     }
 
-    public void switchSlot(Runnable runnable) {
-        this.startTask(new SwitchSlotTask(this.serverData.id, this.slot, () -> this.minecraft.execute(runnable)));
+    public void switchSlot(Runnable callback) {
+        this.startTask(new SwitchSlotTask(this.serverData.id, this.slot, () -> this.minecraft.execute(callback)));
     }
 
     private void templateSelectionCallback(@Nullable WorldTemplate template) {
@@ -263,11 +267,11 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         }
     }
 
-    private void resetWorld(Runnable runnable) {
+    private void resetWorld(Runnable resetter) {
         if (this.slot == -1) {
-            runnable.run();
+            resetter.run();
         } else {
-            this.switchSlot(runnable);
+            this.switchSlot(resetter);
         }
     }
 
@@ -281,9 +285,9 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         }
 
         @Override
-        public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
             RealmsResetWorldScreen.this.drawFrame(
-                poseStack, this.getX(), this.getY(), this.getMessage(), this.image, this.isHoveredOrFocused(), this.isMouseOver(mouseX, mouseY)
+                guiGraphics, this.getX(), this.getY(), this.getMessage(), this.image, this.isHoveredOrFocused(), this.isMouseOver(mouseX, mouseY)
             );
         }
     }

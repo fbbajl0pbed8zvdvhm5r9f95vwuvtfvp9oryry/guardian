@@ -21,7 +21,7 @@ public class RecipeCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("recipe")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.literal("give")
                         .then(
@@ -30,20 +30,20 @@ public class RecipeCommand {
                                     Commands.argument("recipe", ResourceLocationArgument.id())
                                         .suggests(SuggestionProviders.ALL_RECIPES)
                                         .executes(
-                                            commandContext -> giveRecipes(
-                                                commandContext.getSource(),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
-                                                Collections.singleton(ResourceLocationArgument.getRecipe(commandContext, "recipe"))
+                                            context -> giveRecipes(
+                                                context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"),
+                                                Collections.singleton(ResourceLocationArgument.getRecipe(context, "recipe"))
                                             )
                                         )
                                 )
                                 .then(
                                     Commands.literal("*")
                                         .executes(
-                                            commandContext -> giveRecipes(
-                                                commandContext.getSource(),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
-                                                commandContext.getSource().getServer().getRecipeManager().getRecipes()
+                                            context -> giveRecipes(
+                                                context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"),
+                                                context.getSource().getServer().getRecipeManager().getRecipes()
                                             )
                                         )
                                 )
@@ -57,20 +57,20 @@ public class RecipeCommand {
                                     Commands.argument("recipe", ResourceLocationArgument.id())
                                         .suggests(SuggestionProviders.ALL_RECIPES)
                                         .executes(
-                                            commandContext -> takeRecipes(
-                                                commandContext.getSource(),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
-                                                Collections.singleton(ResourceLocationArgument.getRecipe(commandContext, "recipe"))
+                                            context -> takeRecipes(
+                                                context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"),
+                                                Collections.singleton(ResourceLocationArgument.getRecipe(context, "recipe"))
                                             )
                                         )
                                 )
                                 .then(
                                     Commands.literal("*")
                                         .executes(
-                                            commandContext -> takeRecipes(
-                                                commandContext.getSource(),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
-                                                commandContext.getSource().getServer().getRecipeManager().getRecipes()
+                                            context -> takeRecipes(
+                                                context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"),
+                                                context.getSource().getServer().getRecipeManager().getRecipes()
                                             )
                                         )
                                 )
@@ -91,9 +91,11 @@ public class RecipeCommand {
         }
 
         if (targets.size() == 1) {
-            source.sendSuccess(Component.translatable("commands.recipe.give.success.single", recipes.size(), targets.iterator().next().getDisplayName()), true);
+            source.sendSuccess(
+                () -> Component.translatable("commands.recipe.give.success.single", recipes.size(), targets.iterator().next().getDisplayName()), true
+            );
         } else {
-            source.sendSuccess(Component.translatable("commands.recipe.give.success.multiple", recipes.size(), targets.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.recipe.give.success.multiple", recipes.size(), targets.size()), true);
         }
 
         return i;
@@ -111,9 +113,11 @@ public class RecipeCommand {
         }
 
         if (targets.size() == 1) {
-            source.sendSuccess(Component.translatable("commands.recipe.take.success.single", recipes.size(), targets.iterator().next().getDisplayName()), true);
+            source.sendSuccess(
+                () -> Component.translatable("commands.recipe.take.success.single", recipes.size(), targets.iterator().next().getDisplayName()), true
+            );
         } else {
-            source.sendSuccess(Component.translatable("commands.recipe.take.success.multiple", recipes.size(), targets.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.recipe.take.success.multiple", recipes.size(), targets.size()), true);
         }
 
         return i;

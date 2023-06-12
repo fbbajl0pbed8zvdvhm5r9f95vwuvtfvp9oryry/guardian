@@ -181,12 +181,12 @@ public class StructureTemplateManager {
         return root.relativize(path).toString().replace(File.separator, "/");
     }
 
-    private Optional<StructureTemplate> loadFromSnbt(ResourceLocation resourceLocation, Path path) {
+    private Optional<StructureTemplate> loadFromSnbt(ResourceLocation id, Path path) {
         if (!Files.isDirectory(path)) {
             return Optional.empty();
         }
 
-        Path path2 = FileUtil.createPathToResource(path, resourceLocation.getPath(), ".snbt");
+        Path path2 = FileUtil.createPathToResource(path, id.getPath(), ".snbt");
 
         try (BufferedReader bufferedReader = Files.newBufferedReader(path2)) {
             String string = IOUtils.toString(bufferedReader);
@@ -199,13 +199,13 @@ public class StructureTemplateManager {
         }
     }
 
-    private Optional<StructureTemplate> load(StructureTemplateManager.InputStreamOpener inputStreamOpener, Consumer<Throwable> consumer) {
-        try (InputStream inputStream = inputStreamOpener.open()) {
-            return Optional.of(this.readStructure(inputStream));
+    private Optional<StructureTemplate> load(StructureTemplateManager.InputStreamOpener inputStream, Consumer<Throwable> onError) {
+        try (InputStream inputStream2 = inputStream.open()) {
+            return Optional.of(this.readStructure(inputStream2));
         } catch (FileNotFoundException fileNotFoundException) {
             return Optional.empty();
         } catch (Throwable throwable) {
-            consumer.accept(throwable);
+            onError.accept(throwable);
             return Optional.empty();
         }
     }

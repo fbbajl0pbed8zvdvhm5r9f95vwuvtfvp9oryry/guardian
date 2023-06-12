@@ -169,13 +169,13 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
      * Sets this entity's combat AI.
      */
     public void reassessWeaponGoal() {
-        if (this.level != null && !this.level.isClientSide) {
+        if (this.level() != null && !this.level().isClientSide) {
             this.goalSelector.removeGoal(this.meleeGoal);
             this.goalSelector.removeGoal(this.bowGoal);
             ItemStack itemStack = this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.BOW));
             if (itemStack.is(Items.BOW)) {
                 int i = 20;
-                if (this.level.getDifficulty() != Difficulty.HARD) {
+                if (this.level().getDifficulty() != Difficulty.HARD) {
                     i = 40;
                 }
 
@@ -198,9 +198,9 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
         double e = target.getY(0.3333333333333333) - abstractArrow.getY();
         double f = target.getZ() - this.getZ();
         double g = Math.sqrt(d * d + f * f);
-        abstractArrow.shoot(d, e + g * 0.2F, f, 1.6F, 14 - this.level.getDifficulty().getId() * 4);
+        abstractArrow.shoot(d, e + g * 0.2F, f, 1.6F, 14 - this.level().getDifficulty().getId() * 4);
         this.playSound(SoundEvents.SKELETON_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
-        this.level.addFreshEntity(abstractArrow);
+        this.level().addFreshEntity(abstractArrow);
     }
 
     /**
@@ -227,7 +227,7 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
     @Override
     public void setItemSlot(EquipmentSlot slot, ItemStack stack) {
         super.setItemSlot(slot, stack);
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             this.reassessWeaponGoal();
         }
     }

@@ -3,33 +3,28 @@ package net.minecraft.client.gui.font;
 import com.mojang.blaze3d.font.SheetGlyphInfo;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
+import java.nio.file.Path;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.Dumpable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 @Environment(EnvType.CLIENT)
-public class FontTexture extends AbstractTexture {
+public class FontTexture extends AbstractTexture implements Dumpable {
     private static final int SIZE = 256;
-    private final ResourceLocation name;
-    private final RenderType normalType;
-    private final RenderType seeThroughType;
-    private final RenderType polygonOffsetType;
+    private final GlyphRenderTypes renderTypes;
     private final boolean colored;
     private final FontTexture.Node root;
 
-    public FontTexture(ResourceLocation name, boolean colored) {
-        this.name = name;
+    public FontTexture(GlyphRenderTypes renderTypes, boolean colored) {
         this.colored = colored;
         this.root = new FontTexture.Node(0, 0, 256, 256);
         TextureUtil.prepareImage(colored ? NativeImage.InternalGlFormat.RGBA : NativeImage.InternalGlFormat.RED, this.getId(), 256, 256);
-        this.normalType = colored ? RenderType.text(name) : RenderType.textIntensity(name);
-        this.seeThroughType = colored ? RenderType.textSeeThrough(name) : RenderType.textIntensitySeeThrough(name);
-        this.polygonOffsetType = colored ? RenderType.textPolygonOffset(name) : RenderType.textIntensityPolygonOffset(name);
+        this.renderTypes = renderTypes;
     }
 
     @Override
@@ -54,9 +49,7 @@ public class FontTexture extends AbstractTexture {
                 float g = 256.0F;
                 float h = 0.01F;
                 return new BakedGlyph(
-                    this.normalType,
-                    this.seeThroughType,
-                    this.polygonOffsetType,
+                    this.renderTypes,
                     (node.x + 0.01F) / 256.0F,
                     (node.x - 0.01F + glyphInfo.getPixelWidth()) / 256.0F,
                     (node.y + 0.01F) / 256.0F,
@@ -72,8 +65,10 @@ public class FontTexture extends AbstractTexture {
         }
     }
 
-    public ResourceLocation getName() {
-        return this.name;
+    @Override
+    public void dumpContents(ResourceLocation resourceLocation, Path path) {
+        String string = resourceLocation.toDebugFileName();
+        TextureUtil.writeAsPNG(path, string, this.getId(), 0, 256, 256, i -> (i & 0xFF000000) == 0 ? -16777216 : i);
     }
 
     @Environment(EnvType.CLIENT)

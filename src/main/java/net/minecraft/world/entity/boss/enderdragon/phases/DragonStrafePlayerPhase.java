@@ -75,12 +75,12 @@ public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
                         double s = this.attackTarget.getY(0.5) - p;
                         double t = this.attackTarget.getZ() - q;
                         if (!this.dragon.isSilent()) {
-                            this.dragon.level.levelEvent(null, 1017, this.dragon.blockPosition(), 0);
+                            this.dragon.level().levelEvent(null, 1017, this.dragon.blockPosition(), 0);
                         }
 
-                        DragonFireball dragonFireball = new DragonFireball(this.dragon.level, this.dragon, r, s, t);
+                        DragonFireball dragonFireball = new DragonFireball(this.dragon.level(), this.dragon, r, s, t);
                         dragonFireball.moveTo(o, p, q, 0.0F, 0.0F);
-                        this.dragon.level.addFreshEntity(dragonFireball);
+                        this.dragon.level().addFreshEntity(dragonFireball);
                         this.fireballCharge = 0;
                         if (this.currentPath != null) {
                             while (!this.currentPath.isDone()) {

@@ -30,7 +30,7 @@ public class HurtBySensor extends Sensor<LivingEntity> {
         }
 
         brain.getMemory(MemoryModuleType.HURT_BY_ENTITY).ifPresent(attacker -> {
-            if (!attacker.isAlive() || attacker.level != level) {
+            if (!attacker.isAlive() || attacker.level() != level) {
                 brain.eraseMemory(MemoryModuleType.HURT_BY_ENTITY);
             }
         });

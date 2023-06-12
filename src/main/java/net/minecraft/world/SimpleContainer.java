@@ -99,6 +99,10 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
     }
 
     public ItemStack addItem(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+
         ItemStack itemStack = stack.copy();
         this.moveItemToOccupiedSlotsWithSameType(itemStack);
         if (itemStack.isEmpty()) {
@@ -210,8 +214,7 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
         for (int i = 0; i < this.size; i++) {
             ItemStack itemStack = this.getItem(i);
             if (itemStack.isEmpty()) {
-                this.setItem(i, stack.copy());
-                stack.setCount(0);
+                this.setItem(i, stack.copyAndClear());
                 return;
             }
         }

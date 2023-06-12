@@ -14,14 +14,12 @@ public class ClientboundLevelChunkWithLightPacket implements Packet<ClientGamePa
     private final ClientboundLevelChunkPacketData chunkData;
     private final ClientboundLightUpdatePacketData lightData;
 
-    public ClientboundLevelChunkWithLightPacket(
-        LevelChunk levelChunk, LevelLightEngine levelLightEngine, @Nullable BitSet skyLight, @Nullable BitSet blockLight, boolean trustEdges
-    ) {
-        ChunkPos chunkPos = levelChunk.getPos();
+    public ClientboundLevelChunkWithLightPacket(LevelChunk chunk, LevelLightEngine lightEngine, @Nullable BitSet skyLight, @Nullable BitSet blockLight) {
+        ChunkPos chunkPos = chunk.getPos();
         this.x = chunkPos.x;
         this.z = chunkPos.z;
-        this.chunkData = new ClientboundLevelChunkPacketData(levelChunk);
-        this.lightData = new ClientboundLightUpdatePacketData(chunkPos, levelLightEngine, skyLight, blockLight, trustEdges);
+        this.chunkData = new ClientboundLevelChunkPacketData(chunk);
+        this.lightData = new ClientboundLightUpdatePacketData(chunkPos, lightEngine, skyLight, blockLight);
     }
 
     public ClientboundLevelChunkWithLightPacket(FriendlyByteBuf buffer) {

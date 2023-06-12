@@ -57,6 +57,7 @@ public abstract class AbstractMinecart extends Entity {
     );
     protected static final float WATER_SLOWDOWN_FACTOR = 0.95F;
     private boolean flipped;
+    private boolean onRails;
     private static final Map<RailShape, Pair<Vec3i, Vec3i>> EXITS = Util.make(Maps.newEnumMap(RailShape.class), map -> {
         Vec3i vec3i = Direction.WEST.getNormal();
         Vec3i vec3i2 = Direction.EAST.getNormal();
@@ -176,15 +177,15 @@ public abstract class AbstractMinecart extends Entity {
             for (int i : POSE_DISMOUNT_HEIGHTS.get(pose)) {
                 for (int[] js : is) {
                     mutableBlockPos.set(blockPos.getX() + js[0], blockPos.getY() + i, blockPos.getZ() + js[1]);
-                    double d = this.level
+                    double d = this.level()
                         .getBlockFloorHeight(
-                            DismountHelper.nonClimbableShape(this.level, mutableBlockPos),
-                            () -> DismountHelper.nonClimbableShape(this.level, mutableBlockPos.below())
+                            DismountHelper.nonClimbableShape(this.level(), mutableBlockPos),
+                            () -> DismountHelper.nonClimbableShape(this.level(), mutableBlockPos.below())
                         );
                     if (DismountHelper.isBlockFloorValid(d)) {
                         AABB aABB = new AABB(-f, 0.0, -f, f, entityDimensions.height, f);
                         Vec3 vec3 = Vec3.upFromBottomCenterOf(mutableBlockPos, d);
-                        if (DismountHelper.canDismountTo(this.level, livingEntity, aABB.move(vec3))) {
+                        if (DismountHelper.canDismountTo(this.level(), livingEntity, aABB.move(vec3))) {
                             livingEntity.setPose(pose);
                             return vec3;
                         }
@@ -199,7 +200,7 @@ public abstract class AbstractMinecart extends Entity {
         for (Pose pose2 : immutableList) {
             double g = livingEntity.getDimensions(pose2).height;
             int j = Mth.ceil(e - mutableBlockPos.getY() + g);
-            double h = DismountHelper.findCeilingFrom(mutableBlockPos, j, pos -> this.level.getBlockState(pos).getCollisionShape(this.level, pos));
+            double h = DismountHelper.findCeilingFrom(mutableBlockPos, j, pos -> this.level().getBlockState(pos).getCollisionShape(this.level(), pos));
             if (e + g <= h) {
                 livingEntity.setPose(pose2);
                 break;
@@ -214,7 +215,7 @@ public abstract class AbstractMinecart extends Entity {
      */
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (this.level.isClientSide || this.isRemoved()) {
+        if (this.level().isClientSide || this.isRemoved()) {
             return true;
         }
 
@@ -242,13 +243,13 @@ public abstract class AbstractMinecart extends Entity {
 
     @Override
     protected float getBlockSpeedFactor() {
-        BlockState blockState = this.level.getBlockState(this.blockPosition());
+        BlockState blockState = this.level().getBlockState(this.blockPosition());
         return blockState.is(BlockTags.RAILS) ? 1.0F : super.getBlockSpeedFactor();
     }
 
     public void destroy(DamageSource damageSource) {
         this.kill();
-        if (this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+        if (this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
             ItemStack itemStack = new ItemStack(this.getDropItem());
             if (this.hasCustomName()) {
                 itemStack.setHoverName(this.getCustomName());
@@ -300,9 +301,9 @@ public abstract class AbstractMinecart extends Entity {
             this.setDamage(this.getDamage() - 1.0F);
         }
 
-        this.checkOutOfWorld();
+        this.checkBelowWorld();
         this.handleNetherPortal();
-        if (this.level.isClientSide) {
+        if (this.level().isClientSide) {
             if (this.lSteps > 0) {
                 double d = this.getX() + (this.lx - this.getX()) / this.lSteps;
                 double e = this.getY() + (this.ly - this.getY()) / this.lSteps;
@@ -326,13 +327,14 @@ public abstract class AbstractMinecart extends Entity {
             int i = Mth.floor(this.getX());
             int j = Mth.floor(this.getY());
             int k = Mth.floor(this.getZ());
-            if (this.level.getBlockState(new BlockPos(i, j - 1, k)).is(BlockTags.RAILS)) {
+            if (this.level().getBlockState(new BlockPos(i, j - 1, k)).is(BlockTags.RAILS)) {
                 j--;
             }
 
             BlockPos blockPos = new BlockPos(i, j, k);
-            BlockState blockState = this.level.getBlockState(blockPos);
-            if (BaseRailBlock.isRail(blockState)) {
+            BlockState blockState = this.level().getBlockState(blockPos);
+            this.onRails = BaseRailBlock.isRail(blockState);
+            if (this.onRails) {
                 this.moveAlongTrack(blockPos, blockState);
                 if (blockState.is(Blocks.ACTIVATOR_RAIL)) {
                     this.activateMinecart(i, j, k, blockState.getValue(PoweredRailBlock.POWERED));
@@ -360,7 +362,7 @@ public abstract class AbstractMinecart extends Entity {
 
             this.setRot(this.getYRot(), this.getXRot());
             if (this.getMinecartType() == AbstractMinecart.Type.RIDEABLE && this.getDeltaMovement().horizontalDistanceSqr() > 0.01) {
-                List<Entity> list = this.level.getEntities(this, this.getBoundingBox().inflate(0.2F, 0.0, 0.2F), EntitySelector.pushableBy(this));
+                List<Entity> list = this.level().getEntities(this, this.getBoundingBox().inflate(0.2F, 0.0, 0.2F), EntitySelector.pushableBy(this));
                 if (!list.isEmpty()) {
                     for (int o = 0; o < list.size(); o++) {
                         Entity entity = list.get(o);
@@ -376,7 +378,7 @@ public abstract class AbstractMinecart extends Entity {
                     }
                 }
             } else {
-                for (Entity entity2 : this.level.getEntities(this, this.getBoundingBox().inflate(0.2F, 0.0, 0.2F))) {
+                for (Entity entity2 : this.level().getEntities(this, this.getBoundingBox().inflate(0.2F, 0.0, 0.2F))) {
                     if (!this.hasPassenger(entity2) && entity2.isPushable() && entity2 instanceof AbstractMinecart) {
                         entity2.push(this);
                     }
@@ -413,12 +415,12 @@ public abstract class AbstractMinecart extends Entity {
         double d = this.getMaxSpeed();
         Vec3 vec3 = this.getDeltaMovement();
         this.setDeltaMovement(Mth.clamp(vec3.x, -d, d), vec3.y, Mth.clamp(vec3.z, -d, d));
-        if (this.onGround) {
+        if (this.onGround()) {
             this.setDeltaMovement(this.getDeltaMovement().scale(0.5));
         }
 
         this.move(MoverType.SELF, this.getDeltaMovement());
-        if (!this.onGround) {
+        if (!this.onGround()) {
             this.setDeltaMovement(this.getDeltaMovement().scale(0.95));
         }
     }
@@ -582,8 +584,13 @@ public abstract class AbstractMinecart extends Entity {
         }
     }
 
+    @Override
+    public boolean isOnRails() {
+        return this.onRails;
+    }
+
     private boolean isRedstoneConductor(BlockPos pos) {
-        return this.level.getBlockState(pos).isRedstoneConductor(this.level, pos);
+        return this.level().getBlockState(pos).isRedstoneConductor(this.level(), pos);
     }
 
     protected void applyNaturalSlowdown() {
@@ -602,11 +609,11 @@ public abstract class AbstractMinecart extends Entity {
         int i = Mth.floor(x);
         int j = Mth.floor(y);
         int k = Mth.floor(z);
-        if (this.level.getBlockState(new BlockPos(i, j - 1, k)).is(BlockTags.RAILS)) {
+        if (this.level().getBlockState(new BlockPos(i, j - 1, k)).is(BlockTags.RAILS)) {
             j--;
         }
 
-        BlockState blockState = this.level.getBlockState(new BlockPos(i, j, k));
+        BlockState blockState = this.level().getBlockState(new BlockPos(i, j, k));
         if (BaseRailBlock.isRail(blockState)) {
             RailShape railShape = blockState.getValue(((BaseRailBlock)blockState.getBlock()).getShapeProperty());
             y = j;
@@ -641,11 +648,11 @@ public abstract class AbstractMinecart extends Entity {
         int i = Mth.floor(x);
         int j = Mth.floor(y);
         int k = Mth.floor(z);
-        if (this.level.getBlockState(new BlockPos(i, j - 1, k)).is(BlockTags.RAILS)) {
+        if (this.level().getBlockState(new BlockPos(i, j - 1, k)).is(BlockTags.RAILS)) {
             j--;
         }
 
-        BlockState blockState = this.level.getBlockState(new BlockPos(i, j, k));
+        BlockState blockState = this.level().getBlockState(new BlockPos(i, j, k));
         if (BaseRailBlock.isRail(blockState)) {
             RailShape railShape = blockState.getValue(((BaseRailBlock)blockState.getBlock()).getShapeProperty());
             Pair<Vec3i, Vec3i> pair = exits(railShape);
@@ -701,7 +708,7 @@ public abstract class AbstractMinecart extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
         if (compound.getBoolean("CustomDisplayTile")) {
-            this.setDisplayBlockState(NbtUtils.readBlockState(this.level.holderLookup(Registries.BLOCK), compound.getCompound("DisplayState")));
+            this.setDisplayBlockState(NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), compound.getCompound("DisplayState")));
             this.setDisplayOffset(compound.getInt("DisplayOffset"));
         }
     }
@@ -720,7 +727,7 @@ public abstract class AbstractMinecart extends Entity {
      */
     @Override
     public void push(Entity entity) {
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             if (!entity.noPhysics && !this.noPhysics) {
                 if (!this.hasPassenger(entity)) {
                     double d = entity.getX() - this.getX();

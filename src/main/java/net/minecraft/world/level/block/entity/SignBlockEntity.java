@@ -1,53 +1,81 @@
 package net.minecraft.world.level.block.entity;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.logging.LogUtils;
+import java.util.List;
 import java.util.UUID;
-import java.util.function.Function;
+import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.server.network.FilteredText;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
 
 public class SignBlockEntity extends BlockEntity {
-    public static final int LINES = 4;
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_TEXT_LINE_WIDTH = 90;
     private static final int TEXT_LINE_HEIGHT = 10;
-    private static final String[] RAW_TEXT_FIELD_NAMES = new String[]{"Text1", "Text2", "Text3", "Text4"};
-    private static final String[] FILTERED_TEXT_FIELD_NAMES = new String[]{"FilteredText1", "FilteredText2", "FilteredText3", "FilteredText4"};
-    private final Component[] messages = new Component[]{CommonComponents.EMPTY, CommonComponents.EMPTY, CommonComponents.EMPTY, CommonComponents.EMPTY};
-    private final Component[] filteredMessages = new Component[]{
-        CommonComponents.EMPTY, CommonComponents.EMPTY, CommonComponents.EMPTY, CommonComponents.EMPTY
-    };
-    private boolean isEditable = true;
     @Nullable
     private UUID playerWhoMayEdit;
-    @Nullable
-    private FormattedCharSequence[] renderMessages;
-    private boolean renderMessagedFiltered;
-    private DyeColor color = DyeColor.BLACK;
-    private boolean hasGlowingText;
+    private SignText frontText = this.createDefaultSignText();
+    private SignText backText = this.createDefaultSignText();
+    private boolean isWaxed;
 
     public SignBlockEntity(BlockPos pos, BlockState blockState) {
-        super(BlockEntityType.SIGN, pos, blockState);
+        this(BlockEntityType.SIGN, pos, blockState);
     }
 
     public SignBlockEntity(BlockEntityType type, BlockPos pos, BlockState blockState) {
         super(type, pos, blockState);
+    }
+
+    protected SignText createDefaultSignText() {
+        return new SignText();
+    }
+
+    public boolean isFacingFrontText(Player player) {
+        if (this.getBlockState().getBlock() instanceof SignBlock signBlock) {
+            Vec3 vec3 = signBlock.getSignHitboxCenterPosition(this.getBlockState());
+            double d = player.getX() - (this.getBlockPos().getX() + vec3.x);
+            double e = player.getZ() - (this.getBlockPos().getZ() + vec3.z);
+            float f = signBlock.getYRotationDegrees(this.getBlockState());
+            float g = (float)(Mth.atan2(e, d) * 180.0F / (float)Math.PI) - 90.0F;
+            return Mth.degreesDifferenceAbs(f, g) <= 90.0F;
+        } else {
+            return false;
+        }
+    }
+
+    public SignText getTextFacingPlayer(Player player) {
+        return this.getText(this.isFacingFrontText(player));
+    }
+
+    public SignText getText(boolean isFrontText) {
+        return isFrontText ? this.frontText : this.backText;
+    }
+
+    public SignText getFrontText() {
+        return this.frontText;
+    }
+
+    public SignText getBackText() {
+        return this.backText;
     }
 
     public int getTextLineHeight() {
@@ -61,96 +89,136 @@ public class SignBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-
-        for (int i = 0; i < 4; i++) {
-            Component component = this.messages[i];
-            String string = Component.Serializer.toJson(component);
-            tag.putString(RAW_TEXT_FIELD_NAMES[i], string);
-            Component component2 = this.filteredMessages[i];
-            if (!component2.equals(component)) {
-                tag.putString(FILTERED_TEXT_FIELD_NAMES[i], Component.Serializer.toJson(component2));
-            }
-        }
-
-        tag.putString("Color", this.color.getName());
-        tag.putBoolean("GlowingText", this.hasGlowingText);
+        SignText.DIRECT_CODEC
+            .encodeStart(NbtOps.INSTANCE, this.frontText)
+            .resultOrPartial(LOGGER::error)
+            .ifPresent(frontTextTag -> tag.put("front_text", frontTextTag));
+        SignText.DIRECT_CODEC
+            .encodeStart(NbtOps.INSTANCE, this.backText)
+            .resultOrPartial(LOGGER::error)
+            .ifPresent(backTextTag -> tag.put("back_text", backTextTag));
+        tag.putBoolean("is_waxed", this.isWaxed);
     }
 
     @Override
     public void load(CompoundTag tag) {
-        this.isEditable = false;
         super.load(tag);
-        this.color = DyeColor.byName(tag.getString("Color"), DyeColor.BLACK);
-
-        for (int i = 0; i < 4; i++) {
-            String string = tag.getString(RAW_TEXT_FIELD_NAMES[i]);
-            Component component = this.loadLine(string);
-            this.messages[i] = component;
-            String string2 = FILTERED_TEXT_FIELD_NAMES[i];
-            if (tag.contains(string2, 8)) {
-                this.filteredMessages[i] = this.loadLine(tag.getString(string2));
-            } else {
-                this.filteredMessages[i] = component;
-            }
+        if (tag.contains("front_text")) {
+            SignText.DIRECT_CODEC
+                .parse(NbtOps.INSTANCE, tag.getCompound("front_text"))
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(signText -> this.frontText = this.loadLines(signText));
         }
 
-        this.renderMessages = null;
-        this.hasGlowingText = tag.getBoolean("GlowingText");
+        if (tag.contains("back_text")) {
+            SignText.DIRECT_CODEC
+                .parse(NbtOps.INSTANCE, tag.getCompound("back_text"))
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(signText -> this.backText = this.loadLines(signText));
+        }
+
+        this.isWaxed = tag.getBoolean("is_waxed");
     }
 
-    private Component loadLine(String line) {
-        Component component = this.deserializeTextSafe(line);
-        if (this.level instanceof ServerLevel) {
+    private SignText loadLines(SignText text) {
+        for (int i = 0; i < 4; i++) {
+            Component component = this.loadLine(text.getMessage(i, false));
+            Component component2 = this.loadLine(text.getMessage(i, true));
+            text = text.setMessage(i, component, component2);
+        }
+
+        return text;
+    }
+
+    private Component loadLine(Component lineText) {
+        if (this.level instanceof ServerLevel serverLevel) {
             try {
-                return ComponentUtils.updateForEntity(this.createCommandSourceStack(null), component, null, 0);
+                return ComponentUtils.updateForEntity(createCommandSourceStack(null, serverLevel, this.worldPosition), lineText, null, 0);
             } catch (CommandSyntaxException var4) {
             }
         }
 
-        return component;
+        return lineText;
     }
 
-    private Component deserializeTextSafe(String text) {
-        try {
-            Component component = Component.Serializer.fromJson(text);
-            if (component != null) {
-                return component;
-            }
-        } catch (Exception var3) {
+    public void updateSignText(Player player, boolean isFrontText, List<FilteredText> filteredText) {
+        if (!this.isWaxed() && player.getUUID().equals(this.getPlayerWhoMayEdit()) && this.level != null) {
+            this.updateText(signText -> this.setMessages(player, filteredText, signText), isFrontText);
+            this.setAllowedPlayerEditor(null);
+            this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), 3);
+        } else {
+            LOGGER.warn("Player {} just tried to change non-editable sign", player.getName().getString());
         }
-
-        return CommonComponents.EMPTY;
     }
 
-    public Component getMessage(int line, boolean filtered) {
-        return this.getMessages(filtered)[line];
+    public boolean updateText(UnaryOperator<SignText> updater, boolean isFrontText) {
+        SignText signText = this.getText(isFrontText);
+        return this.setText(updater.apply(signText), isFrontText);
     }
 
-    public void setMessage(int line, Component message) {
-        this.setMessage(line, message, message);
-    }
-
-    public void setMessage(int line, Component message, Component filteredMessage) {
-        this.messages[line] = message;
-        this.filteredMessages[line] = filteredMessage;
-        this.renderMessages = null;
-    }
-
-    public FormattedCharSequence[] getRenderMessages(boolean filtered, Function<Component, FormattedCharSequence> messageTransformer) {
-        if (this.renderMessages == null || this.renderMessagedFiltered != filtered) {
-            this.renderMessagedFiltered = filtered;
-            this.renderMessages = new FormattedCharSequence[4];
-
-            for (int i = 0; i < 4; i++) {
-                this.renderMessages[i] = messageTransformer.apply(this.getMessage(i, filtered));
+    private SignText setMessages(Player player, List<FilteredText> filteredText, SignText text) {
+        for (int i = 0; i < filteredText.size(); i++) {
+            FilteredText filteredText2 = filteredText.get(i);
+            Style style = text.getMessage(i, player.isTextFilteringEnabled()).getStyle();
+            if (player.isTextFilteringEnabled()) {
+                text = text.setMessage(i, Component.literal(filteredText2.filteredOrEmpty()).setStyle(style));
+            } else {
+                text = text.setMessage(
+                    i, Component.literal(filteredText2.raw()).setStyle(style), Component.literal(filteredText2.filteredOrEmpty()).setStyle(style)
+                );
             }
         }
 
-        return this.renderMessages;
+        return text;
     }
 
-    private Component[] getMessages(boolean filtered) {
-        return filtered ? this.filteredMessages : this.messages;
+    public boolean setText(SignText text, boolean isFrontText) {
+        return isFrontText ? this.setFrontText(text) : this.setBackText(text);
+    }
+
+    private boolean setBackText(SignText text) {
+        if (text != this.backText) {
+            this.backText = text;
+            this.markUpdated();
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    private boolean setFrontText(SignText text) {
+        if (text != this.frontText) {
+            this.frontText = text;
+            this.markUpdated();
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public boolean canExecuteClickCommands(boolean isFrontText, Player player) {
+        return this.isWaxed() && this.getText(isFrontText).hasAnyClickCommands(player);
+    }
+
+    public boolean executeClickCommandsIfPresent(Player player, Level level, BlockPos pos, boolean frontText) {
+        boolean bl = false;
+
+        for (Component component : this.getText(frontText).getMessages(player.isTextFilteringEnabled())) {
+            Style style = component.getStyle();
+            ClickEvent clickEvent = style.getClickEvent();
+            if (clickEvent != null && clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
+                player.getServer().getCommands().performPrefixedCommand(createCommandSourceStack(player, level, pos), clickEvent.getValue());
+                bl = true;
+            }
+        }
+
+        return bl;
+    }
+
+    private static CommandSourceStack createCommandSourceStack(@Nullable Player player, Level level, BlockPos pos) {
+        String string = player == null ? "Sign" : player.getName().getString();
+        Component component = player == null ? Component.literal("Sign") : player.getDisplayName();
+        return new CommandSourceStack(CommandSource.NULL, Vec3.atCenterOf(pos), Vec2.ZERO, (ServerLevel)level, 2, string, component, level.getServer(), player);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -167,18 +235,7 @@ public class SignBlockEntity extends BlockEntity {
         return true;
     }
 
-    public boolean isEditable() {
-        return this.isEditable;
-    }
-
-    public void setEditable(boolean isEditable) {
-        this.isEditable = isEditable;
-        if (!isEditable) {
-            this.playerWhoMayEdit = null;
-        }
-    }
-
-    public void setAllowedPlayerEditor(UUID playWhoMayEdit) {
+    public void setAllowedPlayerEditor(@Nullable UUID playWhoMayEdit) {
         this.playerWhoMayEdit = playWhoMayEdit;
     }
 
@@ -187,69 +244,41 @@ public class SignBlockEntity extends BlockEntity {
         return this.playerWhoMayEdit;
     }
 
-    public boolean hasAnyClickCommands(Player player) {
-        for (Component component : this.getMessages(player.isTextFilteringEnabled())) {
-            Style style = component.getStyle();
-            ClickEvent clickEvent = style.getClickEvent();
-            if (clickEvent != null && clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    public boolean executeClickCommands(ServerPlayer level) {
-        for (Component component : this.getMessages(level.isTextFilteringEnabled())) {
-            Style style = component.getStyle();
-            ClickEvent clickEvent = style.getClickEvent();
-            if (clickEvent != null && clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
-                level.getServer().getCommands().performPrefixedCommand(this.createCommandSourceStack(level), clickEvent.getValue());
-            }
-        }
-
-        return true;
-    }
-
-    public CommandSourceStack createCommandSourceStack(@Nullable ServerPlayer player) {
-        String string = player == null ? "Sign" : player.getName().getString();
-        Component component = player == null ? Component.literal("Sign") : player.getDisplayName();
-        return new CommandSourceStack(
-            CommandSource.NULL, Vec3.atCenterOf(this.worldPosition), Vec2.ZERO, (ServerLevel)this.level, 2, string, component, this.level.getServer(), player
-        );
-    }
-
-    public DyeColor getColor() {
-        return this.color;
-    }
-
-    public boolean setColor(DyeColor color) {
-        if (color != this.getColor()) {
-            this.color = color;
-            this.markUpdated();
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    public boolean hasGlowingText() {
-        return this.hasGlowingText;
-    }
-
-    public boolean setHasGlowingText(boolean hasGlowingText) {
-        if (this.hasGlowingText != hasGlowingText) {
-            this.hasGlowingText = hasGlowingText;
-            this.markUpdated();
-            return true;
-        } else {
-            return false;
-        }
-    }
-
     private void markUpdated() {
         this.setChanged();
         this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), 3);
+    }
+
+    public boolean isWaxed() {
+        return this.isWaxed;
+    }
+
+    public boolean setWaxed(boolean isWaxed) {
+        if (this.isWaxed != isWaxed) {
+            this.isWaxed = isWaxed;
+            this.markUpdated();
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public boolean playerIsTooFarAwayToEdit(UUID uuid) {
+        Player player = this.level.getPlayerByUUID(uuid);
+        return player == null || player.distanceToSqr(this.getBlockPos().getX(), this.getBlockPos().getY(), this.getBlockPos().getZ()) > 64.0;
+    }
+
+    public static void tick(Level level, BlockPos pos, BlockState state, SignBlockEntity sign) {
+        UUID uUID = sign.getPlayerWhoMayEdit();
+        if (uUID != null) {
+            sign.clearInvalidPlayerWhoMayEdit(sign, level, uUID);
+        }
+    }
+
+    private void clearInvalidPlayerWhoMayEdit(SignBlockEntity sign, Level level, UUID uuid) {
+        if (sign.playerIsTooFarAwayToEdit(uuid)) {
+            sign.setAllowedPlayerEditor(null);
+        }
     }
 }
 

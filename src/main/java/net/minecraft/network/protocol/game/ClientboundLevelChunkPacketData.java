@@ -151,7 +151,7 @@ public class ClientboundLevelChunkPacketData {
 
     @FunctionalInterface
     public interface BlockEntityTagOutput {
-        void accept(BlockPos blockPos, BlockEntityType<?> blockEntityType, @Nullable CompoundTag compoundTag);
+        void accept(BlockPos pos, BlockEntityType<?> type, @Nullable CompoundTag nbt);
     }
 }
 

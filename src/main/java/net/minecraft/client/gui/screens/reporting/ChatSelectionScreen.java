@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens.reporting;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.report.AbuseReportLimits;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -14,11 +13,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.Optionull;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.chat.ChatTrustLevel;
@@ -92,18 +92,26 @@ public class ChatSelectionScreen extends Screen {
         this.confirmSelectedButton.active = !this.report.reportedMessages().isEmpty();
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        this.chatSelectionList.render(poseStack, mouseX, mouseY, partialTick);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 16, 16777215);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
+        this.chatSelectionList.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 16, 16777215);
         AbuseReportLimits abuseReportLimits = this.reportingContext.sender().reportLimits();
         int i = this.report.reportedMessages().size();
         int j = abuseReportLimits.maxReportedMessageCount();
         Component component = Component.translatable("gui.chatSelection.selected", i, j);
-        drawCenteredString(poseStack, this.font, component, this.width / 2, 16 + 9 * 3 / 2, 10526880);
-        this.contextInfoLabel.renderCentered(poseStack, this.width / 2, this.chatSelectionList.getFooterTop());
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        guiGraphics.drawCenteredString(this.font, component, this.width / 2, 16 + 9 * 3 / 2, 10526880);
+        this.contextInfoLabel.renderCentered(guiGraphics, this.width / 2, this.chatSelectionList.getFooterTop());
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Override
@@ -184,15 +192,15 @@ public class ChatSelectionScreen extends Screen {
         }
 
         @Override
-        protected void renderItem(PoseStack poseStack, int mouseX, int mouseY, float partialTick, int index, int left, int top, int width, int height) {
+        protected void renderItem(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, int index, int left, int top, int width, int height) {
             ChatSelectionScreen.ChatSelectionList.Entry entry = this.getEntry(index);
             if (this.shouldHighlightEntry(entry)) {
                 boolean bl = this.getSelected() == entry;
                 int i = this.isFocused() && bl ? -1 : -8355712;
-                this.renderSelection(poseStack, top, width, height, i, -16777216);
+                this.renderSelection(guiGraphics, top, width, height, i, -16777216);
             }
 
-            entry.render(poseStack, index, top, left, width, height, mouseX, mouseY, this.getHovered() == entry, partialTick);
+            entry.render(guiGraphics, index, top, left, width, height, mouseX, mouseY, this.getHovered() == entry, partialTick);
         }
 
         private boolean shouldHighlightEntry(ChatSelectionScreen.ChatSelectionList.Entry entry) {
@@ -219,6 +227,15 @@ public class ChatSelectionScreen extends Screen {
             }
         }
 
+        /**
+         * Called when a keyboard key is pressed within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param keyCode the key code of the pressed key.
+         * @param scanCode the scan code of the pressed key.
+         * @param modifiers the keyboard modifiers.
+         */
         @Override
         public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
             ChatSelectionScreen.ChatSelectionList.Entry entry = this.getSelected();
@@ -240,14 +257,14 @@ public class ChatSelectionScreen extends Screen {
 
             @Override
             public void render(
-                PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+                GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
             ) {
                 int i = top + height / 2;
                 int j = left + width - 8;
                 int k = ChatSelectionScreen.this.font.width(this.text);
                 int l = (left + j - k) / 2;
                 int m = i - 9 / 2;
-                GuiComponent.drawString(poseStack, ChatSelectionScreen.this.font, this.text, l, m, -6250336);
+                guiGraphics.drawString(ChatSelectionScreen.this.font, this.text, l, m, -6250336);
             }
 
             @Override
@@ -325,41 +342,38 @@ public class ChatSelectionScreen extends Screen {
 
             @Override
             public void render(
-                PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+                GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
             ) {
                 if (this.isSelected() && this.canReport) {
-                    this.renderSelectedCheckmark(poseStack, top, left, height);
+                    this.renderSelectedCheckmark(guiGraphics, top, left, height);
                 }
 
                 int i = left + this.getTextIndent();
                 int j = top + 1 + (height - 9) / 2;
-                GuiComponent.drawString(
-                    poseStack, ChatSelectionScreen.this.font, Language.getInstance().getVisualOrder(this.text), i, j, this.canReport ? -1 : -1593835521
-                );
-                if (this.hoverText != null && isMouseOver) {
+                guiGraphics.drawString(ChatSelectionScreen.this.font, Language.getInstance().getVisualOrder(this.text), i, j, this.canReport ? -1 : -1593835521);
+                if (this.hoverText != null && hovering) {
                     ChatSelectionScreen.this.setTooltipForNextRenderPass(this.hoverText);
                 }
 
                 int k = ChatSelectionScreen.this.font.width(this.text);
-                this.renderTag(poseStack, i + k + 4, top, height, mouseX, mouseY);
+                this.renderTag(guiGraphics, i + k + 4, top, height, mouseX, mouseY);
             }
 
-            private void renderTag(PoseStack poseStack, int x, int y, int height, int mouseX, int mouseY) {
+            private void renderTag(GuiGraphics guiGraphics, int x, int y, int height, int mouseX, int mouseY) {
                 if (this.tagIcon != null) {
                     int i = y + (height - this.tagIcon.height) / 2;
-                    this.tagIcon.draw(poseStack, x, i);
+                    this.tagIcon.draw(guiGraphics, x, i);
                     if (this.tagHoverText != null && mouseX >= x && mouseX <= x + this.tagIcon.width && mouseY >= i && mouseY <= i + this.tagIcon.height) {
                         ChatSelectionScreen.this.setTooltipForNextRenderPass(this.tagHoverText);
                     }
                 }
             }
 
-            private void renderSelectedCheckmark(PoseStack poseStack, int top, int left, int height) {
+            private void renderSelectedCheckmark(GuiGraphics guiGraphics, int top, int left, int height) {
                 int i = left;
                 int j = top + (height - 8) / 2;
-                RenderSystem.setShaderTexture(0, CHECKMARK_TEXTURE);
                 RenderSystem.enableBlend();
-                GuiComponent.blit(poseStack, i, j, 0.0F, 0.0F, 9, 8, 9, 8);
+                guiGraphics.blit(CHECKMARK_TEXTURE, i, j, 0.0F, 0.0F, 9, 8, 9, 8);
                 RenderSystem.disableBlend();
             }
 
@@ -377,6 +391,15 @@ public class ChatSelectionScreen extends Screen {
                 return this.isSelected() ? Component.translatable("narrator.select", this.narration) : this.narration;
             }
 
+            /**
+             * Called when a mouse button is clicked within the GUI element.
+             * <p>
+             * @return {@code true} if the event is consumed, {@code false} otherwise.
+             * 
+             * @param mouseX the X coordinate of the mouse.
+             * @param mouseY the Y coordinate of the mouse.
+             * @param button the button that was clicked.
+             */
             @Override
             public boolean mouseClicked(double mouseX, double mouseY, int button) {
                 if (button == 0) {
@@ -387,9 +410,18 @@ public class ChatSelectionScreen extends Screen {
                 }
             }
 
+            /**
+             * Called when a keyboard key is pressed within the GUI element.
+             * <p>
+             * @return {@code true} if the event is consumed, {@code false} otherwise.
+             * 
+             * @param keyCode the key code of the pressed key.
+             * @param scanCode the scan code of the pressed key.
+             * @param modifiers the keyboard modifiers.
+             */
             @Override
             public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-                return keyCode != 257 && keyCode != 32 && keyCode != 335 ? false : this.toggleReport();
+                return CommonInputs.selected(keyCode) ? this.toggleReport() : false;
             }
 
             @Override
@@ -433,18 +465,13 @@ public class ChatSelectionScreen extends Screen {
 
             @Override
             public void render(
-                PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+                GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
             ) {
                 int i = left - 12 - 4;
                 int j = top + (height - 12) / 2;
-                this.renderFace(poseStack, i, j, this.skin);
+                PlayerFaceRenderer.draw(guiGraphics, this.skin, i, j, 12);
                 int k = top + 1 + (height - 9) / 2;
-                GuiComponent.drawString(poseStack, ChatSelectionScreen.this.font, this.heading, left, k, this.canReport ? -1 : -1593835521);
-            }
-
-            private void renderFace(PoseStack poseStack, int x, int y, ResourceLocation skinLocation) {
-                RenderSystem.setShaderTexture(0, skinLocation);
-                PlayerFaceRenderer.draw(poseStack, x, y, 12);
+                guiGraphics.drawString(ChatSelectionScreen.this.font, this.heading, left, k, this.canReport ? -1 : -1593835521);
             }
         }
 
@@ -452,7 +479,7 @@ public class ChatSelectionScreen extends Screen {
         public class PaddingEntry extends ChatSelectionScreen.ChatSelectionList.Entry {
             @Override
             public void render(
-                PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+                GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
             ) {
             }
         }

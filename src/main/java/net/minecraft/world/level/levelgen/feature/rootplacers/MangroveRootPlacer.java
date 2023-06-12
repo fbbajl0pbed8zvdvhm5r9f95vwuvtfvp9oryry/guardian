@@ -35,16 +35,16 @@ public class MangroveRootPlacer extends RootPlacer {
     @Override
     public boolean placeRoots(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> biConsumer,
+        BiConsumer<BlockPos, BlockState> blockSetter,
         RandomSource random,
-        BlockPos blockPos,
-        BlockPos blockPos2,
+        BlockPos pos,
+        BlockPos trunkOrigin,
         TreeConfiguration treeConfig
     ) {
         List<BlockPos> list = Lists.newArrayList();
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+        BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
 
-        while (mutableBlockPos.getY() < blockPos2.getY()) {
+        while (mutableBlockPos.getY() < trunkOrigin.getY()) {
             if (!this.canPlaceRoot(level, mutableBlockPos)) {
                 return false;
             }
@@ -52,35 +52,35 @@ public class MangroveRootPlacer extends RootPlacer {
             mutableBlockPos.move(Direction.UP);
         }
 
-        list.add(blockPos2.below());
+        list.add(trunkOrigin.below());
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            BlockPos blockPos3 = blockPos2.relative(direction);
+            BlockPos blockPos = trunkOrigin.relative(direction);
             List<BlockPos> list2 = Lists.newArrayList();
-            if (!this.simulateRoots(level, random, blockPos3, direction, blockPos2, list2, 0)) {
+            if (!this.simulateRoots(level, random, blockPos, direction, trunkOrigin, list2, 0)) {
                 return false;
             }
 
             list.addAll(list2);
-            list.add(blockPos2.relative(direction));
+            list.add(trunkOrigin.relative(direction));
         }
 
-        for (BlockPos blockPos4 : list) {
-            this.placeRoot(level, biConsumer, random, blockPos4, treeConfig);
+        for (BlockPos blockPos2 : list) {
+            this.placeRoot(level, blockSetter, random, blockPos2, treeConfig);
         }
 
         return true;
     }
 
     private boolean simulateRoots(
-        LevelSimulatedReader level, RandomSource random, BlockPos blockPos, Direction direction, BlockPos blockPos2, List<BlockPos> list, int length
+        LevelSimulatedReader level, RandomSource random, BlockPos pos, Direction direction, BlockPos trunkOrigin, List<BlockPos> roots, int length
     ) {
         int i = this.mangroveRootPlacement.maxRootLength();
-        if (length != i && list.size() <= i) {
-            for (BlockPos blockPos3 : this.potentialRootPositions(blockPos, direction, random, blockPos2)) {
-                if (this.canPlaceRoot(level, blockPos3)) {
-                    list.add(blockPos3);
-                    if (!this.simulateRoots(level, random, blockPos3, direction, blockPos2, list, length + 1)) {
+        if (length != i && roots.size() <= i) {
+            for (BlockPos blockPos : this.potentialRootPositions(pos, direction, random, trunkOrigin)) {
+                if (this.canPlaceRoot(level, blockPos)) {
+                    roots.add(blockPos);
+                    if (!this.simulateRoots(level, random, blockPos, direction, trunkOrigin, roots, length + 1)) {
                         return false;
                     }
                 }
@@ -92,20 +92,20 @@ public class MangroveRootPlacer extends RootPlacer {
         }
     }
 
-    protected List<BlockPos> potentialRootPositions(BlockPos blockPos, Direction direction, RandomSource random, BlockPos blockPos2) {
-        BlockPos blockPos3 = blockPos.below();
-        BlockPos blockPos4 = blockPos.relative(direction);
-        int i = blockPos.distManhattan(blockPos2);
+    protected List<BlockPos> potentialRootPositions(BlockPos pos, Direction direction, RandomSource random, BlockPos trunkOrigin) {
+        BlockPos blockPos = pos.below();
+        BlockPos blockPos2 = pos.relative(direction);
+        int i = pos.distManhattan(trunkOrigin);
         int j = this.mangroveRootPlacement.maxRootWidth();
         float f = this.mangroveRootPlacement.randomSkewChance();
         if (i > j - 3 && i <= j) {
-            return random.nextFloat() < f ? List.of(blockPos3, blockPos4.below()) : List.of(blockPos3);
+            return random.nextFloat() < f ? List.of(blockPos, blockPos2.below()) : List.of(blockPos);
         } else if (i > j) {
-            return List.of(blockPos3);
+            return List.of(blockPos);
         } else if (random.nextFloat() < f) {
-            return List.of(blockPos3);
+            return List.of(blockPos);
         } else {
-            return random.nextBoolean() ? List.of(blockPos4) : List.of(blockPos3);
+            return random.nextBoolean() ? List.of(blockPos2) : List.of(blockPos);
         }
     }
 
@@ -116,13 +116,13 @@ public class MangroveRootPlacer extends RootPlacer {
 
     @Override
     protected void placeRoot(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, RandomSource random, BlockPos pos, TreeConfiguration treeConfig
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, RandomSource random, BlockPos pos, TreeConfiguration treeConfig
     ) {
         if (level.isStateAtPosition(pos, blockStatex -> blockStatex.is(this.mangroveRootPlacement.muddyRootsIn()))) {
             BlockState blockState = this.mangroveRootPlacement.muddyRootsProvider().getState(random, pos);
-            biConsumer.accept(pos, this.getPotentiallyWaterloggedState(level, pos, blockState));
+            blockSetter.accept(pos, this.getPotentiallyWaterloggedState(level, pos, blockState));
         } else {
-            super.placeRoot(level, biConsumer, random, pos, treeConfig);
+            super.placeRoot(level, blockSetter, random, pos, treeConfig);
         }
     }
 

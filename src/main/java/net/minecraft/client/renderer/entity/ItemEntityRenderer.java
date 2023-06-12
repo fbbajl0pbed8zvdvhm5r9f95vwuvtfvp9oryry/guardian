@@ -51,20 +51,20 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
         return i;
     }
 
-    public void render(ItemEntity entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
-        matrixStack.pushPose();
+    public void render(ItemEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        poseStack.pushPose();
         ItemStack itemStack = entity.getItem();
         int i = itemStack.isEmpty() ? 187 : Item.getId(itemStack.getItem()) + itemStack.getDamageValue();
         this.random.setSeed(i);
-        BakedModel bakedModel = this.itemRenderer.getModel(itemStack, entity.level, null, entity.getId());
+        BakedModel bakedModel = this.itemRenderer.getModel(itemStack, entity.level(), null, entity.getId());
         boolean bl = bakedModel.isGui3d();
         int j = this.getRenderAmount(itemStack);
         float f = 0.25F;
         float g = Mth.sin((entity.getAge() + partialTicks) / 10.0F + entity.bobOffs) * 0.1F + 0.1F;
         float h = bakedModel.getTransforms().getTransform(ItemDisplayContext.GROUND).scale.y();
-        matrixStack.translate(0.0F, g + 0.25F * h, 0.0F);
+        poseStack.translate(0.0F, g + 0.25F * h, 0.0F);
         float k = entity.getSpin(partialTicks);
-        matrixStack.mulPose(Axis.YP.rotation(k));
+        poseStack.mulPose(Axis.YP.rotation(k));
         float l = bakedModel.getTransforms().ground.scale.x();
         float m = bakedModel.getTransforms().ground.scale.y();
         float n = bakedModel.getTransforms().ground.scale.z();
@@ -72,33 +72,33 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
             float o = -0.0F * (j - 1) * 0.5F * l;
             float p = -0.0F * (j - 1) * 0.5F * m;
             float q = -0.09375F * (j - 1) * 0.5F * n;
-            matrixStack.translate(o, p, q);
+            poseStack.translate(o, p, q);
         }
 
         for (int r = 0; r < j; r++) {
-            matrixStack.pushPose();
+            poseStack.pushPose();
             if (r > 0) {
                 if (bl) {
                     float s = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
                     float t = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
                     float u = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    matrixStack.translate(s, t, u);
+                    poseStack.translate(s, t, u);
                 } else {
                     float v = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
                     float w = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
-                    matrixStack.translate(v, w, 0.0F);
+                    poseStack.translate(v, w, 0.0F);
                 }
             }
 
-            this.itemRenderer.render(itemStack, ItemDisplayContext.GROUND, false, matrixStack, buffer, packedLight, OverlayTexture.NO_OVERLAY, bakedModel);
-            matrixStack.popPose();
+            this.itemRenderer.render(itemStack, ItemDisplayContext.GROUND, false, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY, bakedModel);
+            poseStack.popPose();
             if (!bl) {
-                matrixStack.translate(0.0F * l, 0.0F * m, 0.09375F * n);
+                poseStack.translate(0.0F * l, 0.0F * m, 0.09375F * n);
             }
         }
 
-        matrixStack.popPose();
-        super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
+        poseStack.popPose();
+        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
     /**

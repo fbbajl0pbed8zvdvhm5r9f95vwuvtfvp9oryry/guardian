@@ -13,9 +13,9 @@ public class UsingItemTrigger extends SimpleCriterionTrigger<UsingItemTrigger.Tr
         return ID;
     }
 
-    public UsingItemTrigger.TriggerInstance createInstance(JsonObject json, EntityPredicate.Composite player, DeserializationContext context) {
+    public UsingItemTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
         ItemPredicate itemPredicate = ItemPredicate.fromJson(json.get("item"));
-        return new UsingItemTrigger.TriggerInstance(player, itemPredicate);
+        return new UsingItemTrigger.TriggerInstance(predicate, itemPredicate);
     }
 
     public void trigger(ServerPlayer player, ItemStack item) {
@@ -25,13 +25,13 @@ public class UsingItemTrigger extends SimpleCriterionTrigger<UsingItemTrigger.Tr
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ItemPredicate item;
 
-        public TriggerInstance(EntityPredicate.Composite player, ItemPredicate item) {
+        public TriggerInstance(ContextAwarePredicate player, ItemPredicate item) {
             super(UsingItemTrigger.ID, player);
             this.item = item;
         }
 
         public static UsingItemTrigger.TriggerInstance lookingAt(EntityPredicate.Builder entityPredicateBuilder, ItemPredicate.Builder itemPredicateBuilder) {
-            return new UsingItemTrigger.TriggerInstance(EntityPredicate.Composite.wrap(entityPredicateBuilder.build()), itemPredicateBuilder.build());
+            return new UsingItemTrigger.TriggerInstance(EntityPredicate.wrap(entityPredicateBuilder.build()), itemPredicateBuilder.build());
         }
 
         public boolean matches(ItemStack item) {

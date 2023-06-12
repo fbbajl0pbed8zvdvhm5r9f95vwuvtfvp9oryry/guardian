@@ -17,9 +17,9 @@ public class EntityPositionSource implements PositionSource {
     public static final Codec<EntityPositionSource> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 UUIDUtil.CODEC.fieldOf("source_entity").forGetter(EntityPositionSource::getUuid),
-                Codec.FLOAT.fieldOf("y_offset").orElse(0.0F).forGetter(entityPositionSource -> entityPositionSource.yOffset)
+                Codec.FLOAT.fieldOf("y_offset").orElse(0.0F).forGetter(positionSource -> positionSource.yOffset)
             )
-            .apply(instance, (uUID, float_) -> new EntityPositionSource(Either.right(Either.left(uUID)), float_))
+            .apply(instance, (sourceUuid, yOffset) -> new EntityPositionSource(Either.right(Either.left(sourceUuid)), yOffset))
     );
     private Either<Entity, Either<UUID, Integer>> entityOrUuidOrId;
     final float yOffset;
@@ -46,21 +46,21 @@ public class EntityPositionSource implements PositionSource {
         this.entityOrUuidOrId
             .map(
                 Optional::of,
-                either -> Optional.ofNullable(
-                    either.map(uUID -> level instanceof ServerLevel serverLevel ? serverLevel.getEntity(uUID) : null, level::getEntity)
+                entityUuidOrId -> Optional.ofNullable(
+                    entityUuidOrId.map(entityUuid -> level instanceof ServerLevel serverLevel ? serverLevel.getEntity(entityUuid) : null, level::getEntity)
                 )
             )
             .ifPresent(entity -> this.entityOrUuidOrId = Either.left(entity));
     }
 
     private UUID getUuid() {
-        return this.entityOrUuidOrId.map(Entity::getUUID, either -> either.map(Function.identity(), integer -> {
+        return this.entityOrUuidOrId.map(Entity::getUUID, entityUuidOrId -> entityUuidOrId.map(Function.identity(), entityId -> {
             throw new RuntimeException("Unable to get entityId from uuid");
         }));
     }
 
     int getId() {
-        return this.entityOrUuidOrId.map(Entity::getId, either -> either.map(uUID -> {
+        return this.entityOrUuidOrId.map(Entity::getId, entityUuidOrId -> entityUuidOrId.map(entityUuid -> {
             throw new IllegalStateException("Unable to get entityId from uuid");
         }, Function.identity()));
     }

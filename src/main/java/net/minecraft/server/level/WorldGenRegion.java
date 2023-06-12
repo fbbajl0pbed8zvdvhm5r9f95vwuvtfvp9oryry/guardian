@@ -101,8 +101,8 @@ public class WorldGenRegion implements WorldGenLevel {
         this.structureManager = level.structureManager().forWorldGenRegion(this);
     }
 
-    public boolean isOldChunkAround(ChunkPos chunkPos, int i) {
-        return this.level.getChunkSource().chunkMap.isOldChunkAround(chunkPos, i);
+    public boolean isOldChunkAround(ChunkPos pos, int radius) {
+        return this.level.getChunkSource().chunkMap.isOldChunkAround(pos, radius);
     }
 
     public ChunkPos getCenter() {

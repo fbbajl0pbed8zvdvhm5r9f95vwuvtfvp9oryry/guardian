@@ -32,14 +32,14 @@ public interface InventoryCarrier {
         }
     }
 
-    default void readInventoryFromTag(CompoundTag compoundTag) {
-        if (compoundTag.contains("Inventory", 9)) {
-            this.getInventory().fromTag(compoundTag.getList("Inventory", 10));
+    default void readInventoryFromTag(CompoundTag tag) {
+        if (tag.contains("Inventory", 9)) {
+            this.getInventory().fromTag(tag.getList("Inventory", 10));
         }
     }
 
-    default void writeInventoryToTag(CompoundTag compoundTag) {
-        compoundTag.put("Inventory", this.getInventory().createTag());
+    default void writeInventoryToTag(CompoundTag tag) {
+        tag.put("Inventory", this.getInventory().createTag());
     }
 }
 

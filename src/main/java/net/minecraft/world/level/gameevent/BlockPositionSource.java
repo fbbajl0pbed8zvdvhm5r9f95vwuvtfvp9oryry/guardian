@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class BlockPositionSource implements PositionSource {
     public static final Codec<BlockPositionSource> CODEC = RecordCodecBuilder.create(
-        codec -> codec.group(BlockPos.CODEC.fieldOf("pos").forGetter(blockPositionSource -> blockPositionSource.pos)).apply(codec, BlockPositionSource::new)
+        instance -> instance.group(BlockPos.CODEC.fieldOf("pos").forGetter(positionSource -> positionSource.pos)).apply(instance, BlockPositionSource::new)
     );
     final BlockPos pos;
 

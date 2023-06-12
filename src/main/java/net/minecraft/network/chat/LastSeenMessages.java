@@ -15,16 +15,16 @@ public record LastSeenMessages(List<MessageSignature> entries) {
     public static LastSeenMessages EMPTY = new LastSeenMessages(List.of());
     public static final int LAST_SEEN_MESSAGES_MAX_LENGTH = 20;
 
-    public void updateSignature(SignatureUpdater.Output output) throws SignatureException {
-        output.update(Ints.toByteArray(this.entries.size()));
+    public void updateSignature(SignatureUpdater.Output updaterOutput) throws SignatureException {
+        updaterOutput.update(Ints.toByteArray(this.entries.size()));
 
         for (MessageSignature messageSignature : this.entries) {
-            output.update(messageSignature.bytes());
+            updaterOutput.update(messageSignature.bytes());
         }
     }
 
-    public LastSeenMessages.Packed pack(MessageSignatureCache messageSignatureCache) {
-        return new LastSeenMessages.Packed(this.entries.stream().map(messageSignature -> messageSignature.pack(messageSignatureCache)).toList());
+    public LastSeenMessages.Packed pack(MessageSignatureCache signatureCache) {
+        return new LastSeenMessages.Packed(this.entries.stream().map(messageSignature -> messageSignature.pack(signatureCache)).toList());
     }
 
     public record Packed(List<MessageSignature.Packed> entries) {
@@ -38,11 +38,11 @@ public record LastSeenMessages(List<MessageSignature> entries) {
             buffer.writeCollection(this.entries, MessageSignature.Packed::write);
         }
 
-        public Optional<LastSeenMessages> unpack(MessageSignatureCache messageSignatureCache) {
+        public Optional<LastSeenMessages> unpack(MessageSignatureCache signatureCache) {
             List<MessageSignature> list = new ArrayList<>(this.entries.size());
 
             for (MessageSignature.Packed packed : this.entries) {
-                Optional<MessageSignature> optional = packed.unpack(messageSignatureCache);
+                Optional<MessageSignature> optional = packed.unpack(signatureCache);
                 if (optional.isEmpty()) {
                     return Optional.empty();
                 }

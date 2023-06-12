@@ -63,8 +63,8 @@ public class ZeroBitStorage implements BitStorage {
     }
 
     @Override
-    public void unpack(int[] is) {
-        Arrays.fill(is, 0, this.size, 0);
+    public void unpack(int[] array) {
+        Arrays.fill(array, 0, this.size, 0);
     }
 
     @Override

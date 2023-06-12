@@ -26,7 +26,7 @@ public class SaddleLayer<T extends Entity & Saddleable, M extends EntityModel<T>
 
     @Override
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         T livingEntity,
@@ -42,7 +42,7 @@ public class SaddleLayer<T extends Entity & Saddleable, M extends EntityModel<T>
             this.model.prepareMobModel(livingEntity, limbSwing, limbSwingAmount, partialTicks);
             this.model.setupAnim(livingEntity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
             VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(this.textureLocation));
-            this.model.renderToBuffer(matrixStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
         }
     }
 }

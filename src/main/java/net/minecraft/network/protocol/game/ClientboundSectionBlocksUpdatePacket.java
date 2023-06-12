@@ -15,28 +15,23 @@ public class ClientboundSectionBlocksUpdatePacket implements Packet<ClientGamePa
     private final SectionPos sectionPos;
     private final short[] positions;
     private final BlockState[] states;
-    private final boolean suppressLightUpdates;
 
-    public ClientboundSectionBlocksUpdatePacket(
-        SectionPos sectionPos, ShortSet changedBlocks, LevelChunkSection levelChunkSection, boolean suppressLightUpdates
-    ) {
+    public ClientboundSectionBlocksUpdatePacket(SectionPos sectionPos, ShortSet positions, LevelChunkSection section) {
         this.sectionPos = sectionPos;
-        this.suppressLightUpdates = suppressLightUpdates;
-        int i = changedBlocks.size();
+        int i = positions.size();
         this.positions = new short[i];
         this.states = new BlockState[i];
         int j = 0;
 
-        for (short s : changedBlocks) {
+        for (short s : positions) {
             this.positions[j] = s;
-            this.states[j] = levelChunkSection.getBlockState(SectionPos.sectionRelativeX(s), SectionPos.sectionRelativeY(s), SectionPos.sectionRelativeZ(s));
+            this.states[j] = section.getBlockState(SectionPos.sectionRelativeX(s), SectionPos.sectionRelativeY(s), SectionPos.sectionRelativeZ(s));
             j++;
         }
     }
 
     public ClientboundSectionBlocksUpdatePacket(FriendlyByteBuf buffer) {
         this.sectionPos = SectionPos.of(buffer.readLong());
-        this.suppressLightUpdates = buffer.readBoolean();
         int i = buffer.readVarInt();
         this.positions = new short[i];
         this.states = new BlockState[i];
@@ -54,7 +49,6 @@ public class ClientboundSectionBlocksUpdatePacket implements Packet<ClientGamePa
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeLong(this.sectionPos.asLong());
-        buffer.writeBoolean(this.suppressLightUpdates);
         buffer.writeVarInt(this.positions.length);
 
         for (int i = 0; i < this.positions.length; i++) {
@@ -77,10 +71,6 @@ public class ClientboundSectionBlocksUpdatePacket implements Packet<ClientGamePa
             mutableBlockPos.set(this.sectionPos.relativeToBlockX(s), this.sectionPos.relativeToBlockY(s), this.sectionPos.relativeToBlockZ(s));
             consumer.accept(mutableBlockPos, this.states[i]);
         }
-    }
-
-    public boolean shouldSuppressLightUpdates() {
-        return this.suppressLightUpdates;
     }
 }
 

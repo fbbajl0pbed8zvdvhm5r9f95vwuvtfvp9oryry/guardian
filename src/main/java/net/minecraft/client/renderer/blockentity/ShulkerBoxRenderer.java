@@ -25,9 +25,7 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
         this.model = new ShulkerModel(context.bakeLayer(ModelLayers.SHULKER));
     }
 
-    public void render(
-        ShulkerBoxBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
-    ) {
+    public void render(ShulkerBoxBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
         Direction direction = Direction.UP;
         if (blockEntity.hasLevel()) {
             BlockState blockState = blockEntity.getLevel().getBlockState(blockEntity.getBlockPos());
@@ -54,7 +52,7 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
         ModelPart modelPart = this.model.getLid();
         modelPart.setPos(0.0F, 24.0F - blockEntity.getProgress(partialTick) * 0.5F * 16.0F, 0.0F);
         modelPart.yRot = 270.0F * blockEntity.getProgress(partialTick) * (float) (Math.PI / 180.0);
-        VertexConsumer vertexConsumer = material.buffer(bufferSource, RenderType::entityCutoutNoCull);
+        VertexConsumer vertexConsumer = material.buffer(buffer, RenderType::entityCutoutNoCull);
         this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
         poseStack.popPose();
     }

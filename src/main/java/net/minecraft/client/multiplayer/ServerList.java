@@ -26,7 +26,6 @@ public class ServerList {
 
     public ServerList(Minecraft minecraft) {
         this.minecraft = minecraft;
-        this.load();
     }
 
     /**
@@ -96,15 +95,15 @@ public class ServerList {
     }
 
     @Nullable
-    public ServerData get(String string) {
+    public ServerData get(String ip) {
         for (ServerData serverData : this.serverList) {
-            if (serverData.ip.equals(string)) {
+            if (serverData.ip.equals(ip)) {
                 return serverData;
             }
         }
 
         for (ServerData serverData2 : this.hiddenServerList) {
-            if (serverData2.ip.equals(string)) {
+            if (serverData2.ip.equals(ip)) {
                 return serverData2;
             }
         }
@@ -113,10 +112,10 @@ public class ServerList {
     }
 
     @Nullable
-    public ServerData unhide(String string) {
+    public ServerData unhide(String ip) {
         for (int i = 0; i < this.hiddenServerList.size(); i++) {
             ServerData serverData = this.hiddenServerList.get(i);
-            if (serverData.ip.equals(string)) {
+            if (serverData.ip.equals(ip)) {
                 this.hiddenServerList.remove(i);
                 this.serverList.add(serverData);
                 return serverData;
@@ -165,11 +164,11 @@ public class ServerList {
         this.serverList.set(index, server);
     }
 
-    private static boolean set(ServerData serverData, List<ServerData> list) {
-        for (int i = 0; i < list.size(); i++) {
-            ServerData serverData2 = list.get(i);
-            if (serverData2.name.equals(serverData.name) && serverData2.ip.equals(serverData.ip)) {
-                list.set(i, serverData);
+    private static boolean set(ServerData server, List<ServerData> serverList) {
+        for (int i = 0; i < serverList.size(); i++) {
+            ServerData serverData = serverList.get(i);
+            if (serverData.name.equals(server.name) && serverData.ip.equals(server.ip)) {
+                serverList.set(i, server);
                 return true;
             }
         }

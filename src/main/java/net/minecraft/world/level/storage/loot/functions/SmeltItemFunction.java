@@ -42,9 +42,7 @@ public class SmeltItemFunction extends LootItemConditionalFunction {
         if (optional.isPresent()) {
             ItemStack itemStack = optional.get().getResultItem(context.getLevel().registryAccess());
             if (!itemStack.isEmpty()) {
-                ItemStack itemStack2 = itemStack.copy();
-                itemStack2.setCount(stack.getCount());
-                return itemStack2;
+                return itemStack.copyWithCount(stack.getCount());
             }
         }
 

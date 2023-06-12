@@ -68,10 +68,7 @@ public class BlockStateProperties {
     public static final EnumProperty<RailShape> RAIL_SHAPE_STRAIGHT = EnumProperty.create(
         "shape",
         RailShape.class,
-        railShape -> railShape != RailShape.NORTH_EAST
-            && railShape != RailShape.NORTH_WEST
-            && railShape != RailShape.SOUTH_EAST
-            && railShape != RailShape.SOUTH_WEST
+        shape -> shape != RailShape.NORTH_EAST && shape != RailShape.NORTH_WEST && shape != RailShape.SOUTH_EAST && shape != RailShape.SOUTH_WEST
     );
     public static final int MAX_AGE_1 = 1;
     public static final int MAX_AGE_2 = 2;
@@ -139,5 +136,6 @@ public class BlockStateProperties {
     public static final BooleanProperty CHISELED_BOOKSHELF_SLOT_4_OCCUPIED = BooleanProperty.create("slot_4_occupied");
     public static final BooleanProperty CHISELED_BOOKSHELF_SLOT_5_OCCUPIED = BooleanProperty.create("slot_5_occupied");
     public static final IntegerProperty DUSTED = IntegerProperty.create("dusted", 0, 3);
+    public static final BooleanProperty CRACKED = BooleanProperty.create("cracked");
 }
 

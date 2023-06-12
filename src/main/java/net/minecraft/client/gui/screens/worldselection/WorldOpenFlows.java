@@ -20,6 +20,7 @@ import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.DatapackLoadFailureScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.SymlinkWarningScreen;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.core.MappedRegistry;
@@ -46,6 +47,7 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.PrimaryLevelData;
 import net.minecraft.world.level.storage.WorldData;
+import net.minecraft.world.level.validation.ContentValidationException;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -96,11 +98,15 @@ public class WorldOpenFlows {
     @Nullable
     private LevelStorageSource.LevelStorageAccess createWorldAccess(String levelName) {
         try {
-            return this.levelSource.createAccess(levelName);
+            return this.levelSource.validateAndCreateAccess(levelName);
         } catch (IOException iOException) {
             LOGGER.warn("Failed to read level {} data", levelName, iOException);
             SystemToast.onWorldAccessFailure(this.minecraft, levelName);
             this.minecraft.setScreen(null);
+            return null;
+        } catch (ContentValidationException contentValidationException) {
+            LOGGER.warn("{}", contentValidationException.getMessage());
+            this.minecraft.setScreen(new SymlinkWarningScreen(null));
             return null;
         }
     }
@@ -312,15 +318,15 @@ public class WorldOpenFlows {
         }, component, component2, false));
     }
 
-    public static void confirmWorldCreation(Minecraft minecraft, CreateWorldScreen screen, Lifecycle lifecycle, Runnable loadWorld, boolean bl) {
-        BooleanConsumer booleanConsumer = blx -> {
-            if (blx) {
+    public static void confirmWorldCreation(Minecraft minecraft, CreateWorldScreen screen, Lifecycle lifecycle, Runnable loadWorld, boolean skipWarnings) {
+        BooleanConsumer booleanConsumer = bl -> {
+            if (bl) {
                 loadWorld.run();
             } else {
                 minecraft.setScreen(screen);
             }
         };
-        if (bl || lifecycle == Lifecycle.stable()) {
+        if (skipWarnings || lifecycle == Lifecycle.stable()) {
             loadWorld.run();
         } else if (lifecycle == Lifecycle.experimental()) {
             minecraft.setScreen(

@@ -1,10 +1,7 @@
 package net.minecraft.tags;
 
-import com.google.common.collect.HashMultimap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
-import com.google.common.collect.Multimap;
-import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableSet.Builder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
@@ -19,9 +16,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.Map.Entry;
-import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -29,6 +25,7 @@ import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.DependencySorter;
 import org.slf4j.Logger;
 
 public class TagLoader<T> {
@@ -69,46 +66,17 @@ public class TagLoader<T> {
         return map;
     }
 
-    private static void visitDependenciesAndElement(
-        Map<ResourceLocation, List<TagLoader.EntryWithSource>> builders,
-        Multimap<ResourceLocation, ResourceLocation> dependencyNames,
-        Set<ResourceLocation> names,
-        ResourceLocation name,
-        BiConsumer<ResourceLocation, List<TagLoader.EntryWithSource>> visitor
-    ) {
-        if (names.add(name)) {
-            dependencyNames.get(name).forEach(resourceLocation -> visitDependenciesAndElement(builders, dependencyNames, names, resourceLocation, visitor));
-            List<TagLoader.EntryWithSource> list = builders.get(name);
-            if (list != null) {
-                visitor.accept(name, list);
-            }
-        }
-    }
-
-    private static boolean isCyclic(Multimap<ResourceLocation, ResourceLocation> dependencyNames, ResourceLocation name, ResourceLocation dependencyName) {
-        Collection<ResourceLocation> collection = dependencyNames.get(dependencyName);
-        return collection.contains(name) ? true : collection.stream().anyMatch(resourceLocation2 -> isCyclic(dependencyNames, name, resourceLocation2));
-    }
-
-    private static void addDependencyIfNotCyclic(
-        Multimap<ResourceLocation, ResourceLocation> dependencyNames, ResourceLocation name, ResourceLocation dependencyName
-    ) {
-        if (!isCyclic(dependencyNames, name, dependencyName)) {
-            dependencyNames.put(name, dependencyName);
-        }
-    }
-
-    private Either<Collection<TagLoader.EntryWithSource>, Collection<T>> build(TagEntry.Lookup<T> lookup, List<TagLoader.EntryWithSource> list) {
+    private Either<Collection<TagLoader.EntryWithSource>, Collection<T>> build(TagEntry.Lookup<T> lookup, List<TagLoader.EntryWithSource> entries) {
         Builder<T> builder = ImmutableSet.builder();
-        List<TagLoader.EntryWithSource> list2 = new ArrayList<>();
+        List<TagLoader.EntryWithSource> list = new ArrayList<>();
 
-        for (TagLoader.EntryWithSource entryWithSource : list) {
+        for (TagLoader.EntryWithSource entryWithSource : entries) {
             if (!entryWithSource.entry().build(lookup, builder::add)) {
-                list2.add(entryWithSource);
+                list.add(entryWithSource);
             }
         }
 
-        return list2.isEmpty() ? Either.right(builder.build()) : Either.left(list2);
+        return list.isEmpty() ? Either.right(builder.build()) : Either.left(list);
     }
 
     public Map<ResourceLocation, Collection<T>> build(Map<ResourceLocation, List<TagLoader.EntryWithSource>> builders) {
@@ -126,38 +94,21 @@ public class TagLoader<T> {
                 return map.get(tagLocation);
             }
         };
-        Multimap<ResourceLocation, ResourceLocation> multimap = HashMultimap.create();
+        DependencySorter<ResourceLocation, TagLoader.SortingEntry> dependencySorter = new DependencySorter<>();
         builders.forEach(
-            (resourceLocation, list) -> list.forEach(
-                entryWithSource -> entryWithSource.entry
-                    .visitRequiredDependencies(resourceLocation2 -> addDependencyIfNotCyclic(multimap, resourceLocation, resourceLocation2))
-            )
+            (resourceLocation, list) -> dependencySorter.addEntry(resourceLocation, new TagLoader.SortingEntry((List<TagLoader.EntryWithSource>)list))
         );
-        builders.forEach(
-            (resourceLocation, list) -> list.forEach(
-                entryWithSource -> entryWithSource.entry
-                    .visitOptionalDependencies(resourceLocation2 -> addDependencyIfNotCyclic(multimap, resourceLocation, resourceLocation2))
-            )
-        );
-        Set<ResourceLocation> set = Sets.newHashSet();
-        builders.keySet()
-            .forEach(
-                resourceLocation -> visitDependenciesAndElement(
-                    builders,
-                    multimap,
-                    set,
-                    resourceLocation,
-                    (resourceLocationx, list) -> this.build(lookup, list)
-                        .ifLeft(
-                            collection -> LOGGER.error(
-                                "Couldn't load tag {} as it is missing following references: {}",
-                                resourceLocationx,
-                                collection.stream().map(Objects::toString).collect(Collectors.joining(", "))
-                            )
-                        )
-                        .ifRight(collection -> map.put(resourceLocationx, (Collection<T>)collection))
+        dependencySorter.orderByDependencies(
+            (resourceLocation, sortingEntry) -> this.build(lookup, sortingEntry.entries)
+                .ifLeft(
+                    collection -> LOGGER.error(
+                        "Couldn't load tag {} as it is missing following references: {}",
+                        resourceLocation,
+                        collection.stream().map(Objects::toString).collect(Collectors.joining(", "))
+                    )
                 )
-            );
+                .ifRight(collection -> map.put(resourceLocation, (Collection<T>)collection))
+        );
         return map;
     }
 
@@ -169,6 +120,18 @@ public class TagLoader<T> {
         @Override
         public String toString() {
             return this.entry + " (from " + this.source + ")";
+        }
+    }
+
+    record SortingEntry(List<TagLoader.EntryWithSource> entries) implements DependencySorter.Entry<ResourceLocation> {
+        @Override
+        public void visitRequiredDependencies(Consumer<ResourceLocation> visitor) {
+            this.entries.forEach(entryWithSource -> entryWithSource.entry.visitRequiredDependencies(visitor));
+        }
+
+        @Override
+        public void visitOptionalDependencies(Consumer<ResourceLocation> visitor) {
+            this.entries.forEach(entryWithSource -> entryWithSource.entry.visitOptionalDependencies(visitor));
         }
     }
 }

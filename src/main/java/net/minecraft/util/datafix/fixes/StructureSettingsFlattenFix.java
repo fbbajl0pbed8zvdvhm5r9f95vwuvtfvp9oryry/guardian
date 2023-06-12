@@ -25,10 +25,10 @@ public class StructureSettingsFlattenFix extends DataFix {
         }));
     }
 
-    private static Pair<Dynamic<?>, Dynamic<?>> fixDimension(Pair<Dynamic<?>, Dynamic<?>> pair) {
-        Dynamic<?> dynamic = pair.getSecond();
+    private static Pair<Dynamic<?>, Dynamic<?>> fixDimension(Pair<Dynamic<?>, Dynamic<?>> dimensions) {
+        Dynamic<?> dynamic = dimensions.getSecond();
         return Pair.of(
-            pair.getFirst(),
+            dimensions.getFirst(),
             dynamic.update(
                 "generator", dynamicx -> dynamicx.update("settings", dynamicxx -> dynamicxx.update("structures", StructureSettingsFlattenFix::fixStructures))
             )

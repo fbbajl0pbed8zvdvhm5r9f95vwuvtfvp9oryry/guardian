@@ -17,7 +17,7 @@ public class EnderDragonPart extends Entity {
     private final EntityDimensions size;
 
     public EnderDragonPart(EnderDragon parentMob, String name, float width, float height) {
-        super(parentMob.getType(), parentMob.level);
+        super(parentMob.getType(), parentMob.level());
         this.size = EntityDimensions.scalable(width, height);
         this.refreshDimensions();
         this.parentMob = parentMob;

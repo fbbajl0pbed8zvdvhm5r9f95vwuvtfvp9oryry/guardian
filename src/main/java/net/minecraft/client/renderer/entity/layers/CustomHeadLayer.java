@@ -19,6 +19,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.WalkAnimationState;
 import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.ArmorItem;
@@ -53,7 +54,7 @@ public class CustomHeadLayer<T extends LivingEntity, M extends EntityModel<T> & 
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         T livingEntity,
@@ -67,23 +68,23 @@ public class CustomHeadLayer<T extends LivingEntity, M extends EntityModel<T> & 
         ItemStack itemStack = livingEntity.getItemBySlot(EquipmentSlot.HEAD);
         if (!itemStack.isEmpty()) {
             Item item = itemStack.getItem();
-            matrixStack.pushPose();
-            matrixStack.scale(this.scaleX, this.scaleY, this.scaleZ);
+            poseStack.pushPose();
+            poseStack.scale(this.scaleX, this.scaleY, this.scaleZ);
             boolean bl = livingEntity instanceof Villager || livingEntity instanceof ZombieVillager;
             if (livingEntity.isBaby() && !(livingEntity instanceof Villager)) {
                 float f = 2.0F;
                 float g = 1.4F;
-                matrixStack.translate(0.0F, 0.03125F, 0.0F);
-                matrixStack.scale(0.7F, 0.7F, 0.7F);
-                matrixStack.translate(0.0F, 1.0F, 0.0F);
+                poseStack.translate(0.0F, 0.03125F, 0.0F);
+                poseStack.scale(0.7F, 0.7F, 0.7F);
+                poseStack.translate(0.0F, 1.0F, 0.0F);
             }
 
-            this.getParentModel().getHead().translateAndRotate(matrixStack);
+            this.getParentModel().getHead().translateAndRotate(poseStack);
             if (item instanceof BlockItem && ((BlockItem)item).getBlock() instanceof AbstractSkullBlock) {
                 float h = 1.1875F;
-                matrixStack.scale(1.1875F, -1.1875F, -1.1875F);
+                poseStack.scale(1.1875F, -1.1875F, -1.1875F);
                 if (bl) {
-                    matrixStack.translate(0.0F, 0.0625F, 0.0F);
+                    poseStack.translate(0.0F, 0.0625F, 0.0F);
                 }
 
                 GameProfile gameProfile = null;
@@ -94,17 +95,25 @@ public class CustomHeadLayer<T extends LivingEntity, M extends EntityModel<T> & 
                     }
                 }
 
-                matrixStack.translate(-0.5, 0.0, -0.5);
+                poseStack.translate(-0.5, 0.0, -0.5);
                 SkullBlock.Type type = ((AbstractSkullBlock)((BlockItem)item).getBlock()).getType();
                 SkullModelBase skullModelBase = this.skullModels.get(type);
                 RenderType renderType = SkullBlockRenderer.getRenderType(type, gameProfile);
-                SkullBlockRenderer.renderSkull(null, 180.0F, limbSwing, matrixStack, buffer, packedLight, skullModelBase, renderType);
+                WalkAnimationState walkAnimationState;
+                if (livingEntity.getVehicle() instanceof LivingEntity livingEntity2) {
+                    walkAnimationState = livingEntity2.walkAnimation;
+                } else {
+                    walkAnimationState = livingEntity.walkAnimation;
+                }
+
+                float i = walkAnimationState.position(partialTicks);
+                SkullBlockRenderer.renderSkull(null, 180.0F, i, poseStack, buffer, packedLight, skullModelBase, renderType);
             } else if (!(item instanceof ArmorItem armorItem && armorItem.getEquipmentSlot() == EquipmentSlot.HEAD)) {
-                translateToHead(matrixStack, bl);
-                this.itemInHandRenderer.renderItem(livingEntity, itemStack, ItemDisplayContext.HEAD, false, matrixStack, buffer, packedLight);
+                translateToHead(poseStack, bl);
+                this.itemInHandRenderer.renderItem(livingEntity, itemStack, ItemDisplayContext.HEAD, false, poseStack, buffer, packedLight);
             }
 
-            matrixStack.popPose();
+            poseStack.popPose();
         }
     }
 

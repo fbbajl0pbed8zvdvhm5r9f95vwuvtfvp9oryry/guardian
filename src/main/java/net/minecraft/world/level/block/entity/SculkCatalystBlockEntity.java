@@ -4,11 +4,16 @@ import com.google.common.annotations.VisibleForTesting;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SculkCatalystBlock;
 import net.minecraft.world.level.block.SculkSpreader;
@@ -19,83 +24,108 @@ import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.phys.Vec3;
 
-public class SculkCatalystBlockEntity extends BlockEntity implements GameEventListener {
-    private final BlockPositionSource blockPosSource = new BlockPositionSource(this.worldPosition);
-    private final SculkSpreader sculkSpreader = SculkSpreader.createLevelSpreader();
+public class SculkCatalystBlockEntity extends BlockEntity implements GameEventListener.Holder<SculkCatalystBlockEntity.CatalystListener> {
+    private final SculkCatalystBlockEntity.CatalystListener catalystListener;
 
     public SculkCatalystBlockEntity(BlockPos pos, BlockState blockState) {
         super(BlockEntityType.SCULK_CATALYST, pos, blockState);
-    }
-
-    /**
-     * Gets the position of the listener itself.
-     */
-    @Override
-    public PositionSource getListenerSource() {
-        return this.blockPosSource;
-    }
-
-    /**
-     * Gets the listening radius of the listener. Events within this radius will notify the listener when broadcasted.
-     */
-    @Override
-    public int getListenerRadius() {
-        return 8;
-    }
-
-    @Override
-    public GameEventListener.DeliveryMode getDeliveryMode() {
-        return GameEventListener.DeliveryMode.BY_DISTANCE;
-    }
-
-    @Override
-    public boolean handleGameEvent(ServerLevel level, GameEvent gameEvent, GameEvent.Context context, Vec3 pos) {
-        if (gameEvent == GameEvent.ENTITY_DIE && context.sourceEntity() instanceof LivingEntity livingEntity) {
-            if (!livingEntity.wasExperienceConsumed()) {
-                int i = livingEntity.getExperienceReward();
-                if (livingEntity.shouldDropExperience() && i > 0) {
-                    this.sculkSpreader.addCursors(BlockPos.containing(pos.relative(Direction.UP, 0.5)), i);
-                    this.tryAwardItSpreadsAdvancement(livingEntity);
-                }
-
-                livingEntity.skipDropExperience();
-                SculkCatalystBlock.bloom(level, this.worldPosition, this.getBlockState(), level.getRandom());
-            }
-
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    private void tryAwardItSpreadsAdvancement(LivingEntity entity) {
-        if (entity.getLastHurtByMob() instanceof ServerPlayer serverPlayer) {
-            DamageSource damageSource = entity.getLastDamageSource() == null
-                ? this.level.damageSources().playerAttack(serverPlayer)
-                : entity.getLastDamageSource();
-            CriteriaTriggers.KILL_MOB_NEAR_SCULK_CATALYST.trigger(serverPlayer, entity, damageSource);
-        }
+        this.catalystListener = new SculkCatalystBlockEntity.CatalystListener(blockState, new BlockPositionSource(pos));
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, SculkCatalystBlockEntity sculkCatalyst) {
-        sculkCatalyst.sculkSpreader.updateCursors(level, pos, level.getRandom(), true);
+        sculkCatalyst.catalystListener.getSculkSpreader().updateCursors(level, pos, level.getRandom(), true);
     }
 
     @Override
     public void load(CompoundTag tag) {
-        super.load(tag);
-        this.sculkSpreader.load(tag);
+        this.catalystListener.sculkSpreader.load(tag);
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag) {
-        this.sculkSpreader.save(tag);
+        this.catalystListener.sculkSpreader.save(tag);
         super.saveAdditional(tag);
     }
 
-    @VisibleForTesting
-    public SculkSpreader getSculkSpreader() {
-        return this.sculkSpreader;
+    public SculkCatalystBlockEntity.CatalystListener getListener() {
+        return this.catalystListener;
+    }
+
+    public static class CatalystListener implements GameEventListener {
+        public static final int PULSE_TICKS = 8;
+        final SculkSpreader sculkSpreader;
+        private final BlockState blockState;
+        private final PositionSource positionSource;
+
+        public CatalystListener(BlockState blockState, PositionSource positionSource) {
+            this.blockState = blockState;
+            this.positionSource = positionSource;
+            this.sculkSpreader = SculkSpreader.createLevelSpreader();
+        }
+
+        /**
+         * Gets the position of the listener itself.
+         */
+        @Override
+        public PositionSource getListenerSource() {
+            return this.positionSource;
+        }
+
+        /**
+         * Gets the listening radius of the listener. Events within this radius will notify the listener when broadcasted.
+         */
+        @Override
+        public int getListenerRadius() {
+            return 8;
+        }
+
+        @Override
+        public GameEventListener.DeliveryMode getDeliveryMode() {
+            return GameEventListener.DeliveryMode.BY_DISTANCE;
+        }
+
+        @Override
+        public boolean handleGameEvent(ServerLevel level, GameEvent gameEvent, GameEvent.Context context, Vec3 pos) {
+            if (gameEvent == GameEvent.ENTITY_DIE && context.sourceEntity() instanceof LivingEntity livingEntity) {
+                if (!livingEntity.wasExperienceConsumed()) {
+                    int i = livingEntity.getExperienceReward();
+                    if (livingEntity.shouldDropExperience() && i > 0) {
+                        this.sculkSpreader.addCursors(BlockPos.containing(pos.relative(Direction.UP, 0.5)), i);
+                        this.tryAwardItSpreadsAdvancement(level, livingEntity);
+                    }
+
+                    livingEntity.skipDropExperience();
+                    this.positionSource
+                        .getPosition(level)
+                        .ifPresent(position -> this.bloom(level, BlockPos.containing(position), this.blockState, level.getRandom()));
+                }
+
+                return true;
+            } else {
+                return false;
+            }
+        }
+
+        @VisibleForTesting
+        public SculkSpreader getSculkSpreader() {
+            return this.sculkSpreader;
+        }
+
+        private void bloom(ServerLevel level, BlockPos pos, BlockState state, RandomSource random) {
+            level.setBlock(pos, state.setValue(SculkCatalystBlock.PULSE, true), 3);
+            level.scheduleTick(pos, state.getBlock(), 8);
+            level.sendParticles(ParticleTypes.SCULK_SOUL, pos.getX() + 0.5, pos.getY() + 1.15, pos.getZ() + 0.5, 2, 0.2, 0.0, 0.2, 0.0);
+            level.playSound((Player)null, pos, SoundEvents.SCULK_CATALYST_BLOOM, SoundSource.BLOCKS, 2.0F, 0.6F + random.nextFloat() * 0.4F);
+        }
+
+        private void tryAwardItSpreadsAdvancement(Level level, LivingEntity entity) {
+            if (entity.getLastHurtByMob() instanceof ServerPlayer serverPlayer) {
+                DamageSource damageSource = entity.getLastDamageSource() == null
+                    ? level.damageSources().playerAttack(serverPlayer)
+                    : entity.getLastDamageSource();
+                CriteriaTriggers.KILL_MOB_NEAR_SCULK_CATALYST.trigger(serverPlayer, entity, damageSource);
+            }
+        }
     }
 }
 

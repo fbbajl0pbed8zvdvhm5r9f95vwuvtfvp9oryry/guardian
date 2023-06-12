@@ -673,6 +673,7 @@ public class VillagerTrades {
                 new VillagerTrades.ItemsForEmeralds(Items.JUNGLE_SAPLING, 5, 1, 8, 1),
                 new VillagerTrades.ItemsForEmeralds(Items.OAK_SAPLING, 5, 1, 8, 1),
                 new VillagerTrades.ItemsForEmeralds(Items.SPRUCE_SAPLING, 5, 1, 8, 1),
+                new VillagerTrades.ItemsForEmeralds(Items.CHERRY_SAPLING, 5, 1, 8, 1),
                 new VillagerTrades.ItemsForEmeralds(Items.MANGROVE_PROPAGULE, 5, 1, 8, 1),
                 new VillagerTrades.ItemsForEmeralds(Items.RED_DYE, 1, 3, 12, 1),
                 new VillagerTrades.ItemsForEmeralds(Items.WHITE_DYE, 1, 3, 12, 1),
@@ -716,9 +717,6 @@ public class VillagerTrades {
                 new VillagerTrades.ItemsForEmeralds(Items.PODZOL, 3, 3, 6, 1)
             }
         )
-    );
-    public static final Int2ObjectMap<VillagerTrades.ItemListing[]> WANDERING_TRADER_TRADES_1_20 = toIntMap(
-        ImmutableMap.of(1, new VillagerTrades.ItemListing[]{new VillagerTrades.ItemsForEmeralds(Items.CHERRY_SAPLING, 5, 1, 8, 1)})
     );
 
     private static Int2ObjectMap<VillagerTrades.ItemListing[]> toIntMap(ImmutableMap<Integer, VillagerTrades.ItemListing[]> map) {
@@ -1043,9 +1041,10 @@ public class VillagerTrades {
         @Nullable
         @Override
         public MerchantOffer getOffer(Entity trader, RandomSource random) {
-            if (!(trader.level instanceof ServerLevel serverLevel)) {
+            if (!(trader.level() instanceof ServerLevel)) {
                 return null;
             } else {
+                ServerLevel serverLevel = (ServerLevel)trader.level();
                 BlockPos blockPos = serverLevel.findNearestMapStructure(this.destination, trader.blockPosition(), 100, true);
                 if (blockPos != null) {
                     ItemStack itemStack = MapItem.create(serverLevel, blockPos.getX(), blockPos.getZ(), (byte)2, true, true);

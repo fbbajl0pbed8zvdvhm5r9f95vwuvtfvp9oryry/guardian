@@ -14,7 +14,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -42,19 +41,15 @@ public class NoteBlock extends Block {
         this.registerDefaultState(this.stateDefinition.any().setValue(INSTRUMENT, NoteBlockInstrument.HARP).setValue(NOTE, 0).setValue(POWERED, false));
     }
 
-    private static boolean isFeatureFlagEnabled(LevelAccessor level) {
-        return level.enabledFeatures().contains(FeatureFlags.UPDATE_1_20);
-    }
-
     private BlockState setInstrument(LevelAccessor level, BlockPos pos, BlockState state) {
-        if (isFeatureFlagEnabled(level)) {
-            BlockState blockState = level.getBlockState(pos.above());
-            return state.setValue(
-                INSTRUMENT, NoteBlockInstrument.byStateAbove(blockState).orElseGet(() -> NoteBlockInstrument.byStateBelow(level.getBlockState(pos.below())))
-            );
-        } else {
-            return state.setValue(INSTRUMENT, NoteBlockInstrument.byStateBelow(level.getBlockState(pos.below())));
+        NoteBlockInstrument noteBlockInstrument = level.getBlockState(pos.above()).instrument();
+        if (noteBlockInstrument.worksAboveNoteBlock()) {
+            return state.setValue(INSTRUMENT, noteBlockInstrument);
         }
+
+        NoteBlockInstrument noteBlockInstrument2 = level.getBlockState(pos.below()).instrument();
+        NoteBlockInstrument noteBlockInstrument3 = noteBlockInstrument2.worksAboveNoteBlock() ? NoteBlockInstrument.HARP : noteBlockInstrument2;
+        return state.setValue(INSTRUMENT, noteBlockInstrument3);
     }
 
     @Override
@@ -69,7 +64,7 @@ public class NoteBlock extends Block {
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        boolean bl = isFeatureFlagEnabled(level) ? facing.getAxis() == Direction.Axis.Y : facing == Direction.DOWN;
+        boolean bl = facing.getAxis() == Direction.Axis.Y;
         return bl ? this.setInstrument(level, currentPos, state) : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
     }
 
@@ -86,7 +81,7 @@ public class NoteBlock extends Block {
     }
 
     private void playNote(@Nullable Entity entity, BlockState state, Level level, BlockPos pos) {
-        if (!state.getValue(INSTRUMENT).requiresAirAbove() || level.getBlockState(pos.above()).isAir()) {
+        if (state.getValue(INSTRUMENT).worksAboveNoteBlock() || level.getBlockState(pos.above()).isAir()) {
             level.blockEvent(pos, this, 0, 0);
             level.gameEvent(entity, GameEvent.NOTE_BLOCK_PLAY, pos);
         }
@@ -94,11 +89,9 @@ public class NoteBlock extends Block {
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (isFeatureFlagEnabled(level)) {
-            ItemStack itemStack = player.getItemInHand(hand);
-            if (itemStack.is(ItemTags.NOTE_BLOCK_TOP_INSTRUMENTS) && hit.getDirection() == Direction.UP) {
-                return InteractionResult.PASS;
-            }
+        ItemStack itemStack = player.getItemInHand(hand);
+        if (itemStack.is(ItemTags.NOTE_BLOCK_TOP_INSTRUMENTS) && hit.getDirection() == Direction.UP) {
+            return InteractionResult.PASS;
         }
 
         if (level.isClientSide) {
@@ -120,6 +113,10 @@ public class NoteBlock extends Block {
         }
     }
 
+    public static float getPitchFromNote(int note) {
+        return (float)Math.pow(2.0, (note - 12) / 12.0);
+    }
+
     /**
      * Called on server when {@link net.minecraft.world.level.Level#blockEvent} is called. If server returns true, then also called on the client. On the Server, this may perform additional changes to the world, like pistons replacing the block with an extended base. On the client, the update may involve replacing block entities or effects such as sounds or particles
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#triggerEvent} whenever possible. Implementing/overriding is fine.
@@ -130,7 +127,7 @@ public class NoteBlock extends Block {
         float f;
         if (noteBlockInstrument.isTunable()) {
             int i = state.getValue(NOTE);
-            f = (float)Math.pow(2.0, (i - 12) / 12.0);
+            f = getPitchFromNote(i);
             level.addParticle(ParticleTypes.NOTE, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, i / 24.0, 0.0, 0.0);
         } else {
             f = 1.0F;

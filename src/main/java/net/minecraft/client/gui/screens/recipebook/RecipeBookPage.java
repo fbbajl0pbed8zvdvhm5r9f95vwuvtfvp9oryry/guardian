@@ -2,13 +2,13 @@ package net.minecraft.client.gui.screens.recipebook;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.StateSwitchingButton;
 import net.minecraft.stats.RecipeBook;
@@ -59,10 +59,10 @@ public class RecipeBookPage {
         this.showListeners.add(listener);
     }
 
-    public void updateCollections(List<RecipeCollection> recipeCollections, boolean bl) {
+    public void updateCollections(List<RecipeCollection> recipeCollections, boolean resetPageNumber) {
         this.recipeCollections = recipeCollections;
         this.totalPages = (int)Math.ceil(recipeCollections.size() / 20.0);
-        if (this.totalPages <= this.currentPage || bl) {
+        if (this.totalPages <= this.currentPage || resetPageNumber) {
             this.currentPage = 0;
         }
 
@@ -91,30 +91,30 @@ public class RecipeBookPage {
         this.backButton.visible = this.totalPages > 1 && this.currentPage > 0;
     }
 
-    public void render(PoseStack poseStack, int i, int j, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY, float partialTick) {
         if (this.totalPages > 1) {
             String string = this.currentPage + 1 + "/" + this.totalPages;
-            int k = this.minecraft.font.width(string);
-            this.minecraft.font.draw(poseStack, string, i - k / 2 + 73, j + 141, -1);
+            int i = this.minecraft.font.width(string);
+            guiGraphics.drawString(this.minecraft.font, string, x - i / 2 + 73, y + 141, -1, false);
         }
 
         this.hoveredButton = null;
 
         for (RecipeButton recipeButton : this.buttons) {
-            recipeButton.render(poseStack, mouseX, mouseY, partialTick);
+            recipeButton.render(guiGraphics, mouseX, mouseY, partialTick);
             if (recipeButton.visible && recipeButton.isHoveredOrFocused()) {
                 this.hoveredButton = recipeButton;
             }
         }
 
-        this.backButton.render(poseStack, mouseX, mouseY, partialTick);
-        this.forwardButton.render(poseStack, mouseX, mouseY, partialTick);
-        this.overlay.render(poseStack, mouseX, mouseY, partialTick);
+        this.backButton.render(guiGraphics, mouseX, mouseY, partialTick);
+        this.forwardButton.render(guiGraphics, mouseX, mouseY, partialTick);
+        this.overlay.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
-    public void renderTooltip(PoseStack poseStack, int x, int y) {
+    public void renderTooltip(GuiGraphics guiGraphics, int x, int y) {
         if (this.minecraft.screen != null && this.hoveredButton != null && !this.overlay.isVisible()) {
-            this.minecraft.screen.renderComponentTooltip(poseStack, this.hoveredButton.getTooltipText(this.minecraft.screen), x, y);
+            guiGraphics.renderComponentTooltip(this.minecraft.font, this.hoveredButton.getTooltipText(), x, y);
         }
     }
 

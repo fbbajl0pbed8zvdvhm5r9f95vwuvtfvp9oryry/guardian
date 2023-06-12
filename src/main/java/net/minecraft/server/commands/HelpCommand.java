@@ -17,11 +17,11 @@ public class HelpCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("help")
-                .executes(commandContext -> {
-                    Map<CommandNode<CommandSourceStack>, String> map = dispatcher.getSmartUsage(dispatcher.getRoot(), commandContext.getSource());
+                .executes(context -> {
+                    Map<CommandNode<CommandSourceStack>, String> map = dispatcher.getSmartUsage(dispatcher.getRoot(), context.getSource());
 
                     for (String string : map.values()) {
-                        commandContext.getSource().sendSuccess(Component.literal("/" + string), false);
+                        context.getSource().sendSuccess(() -> Component.literal("/" + string), false);
                     }
 
                     return map.size();
@@ -29,20 +29,20 @@ public class HelpCommand {
                 .then(
                     Commands.argument("command", StringArgumentType.greedyString())
                         .executes(
-                            commandContext -> {
+                            context -> {
                                 ParseResults<CommandSourceStack> parseResults = dispatcher.parse(
-                                    StringArgumentType.getString(commandContext, "command"), commandContext.getSource()
+                                    StringArgumentType.getString(context, "command"), context.getSource()
                                 );
                                 if (parseResults.getContext().getNodes().isEmpty()) {
                                     throw ERROR_FAILED.create();
                                 }
 
                                 Map<CommandNode<CommandSourceStack>, String> map = dispatcher.getSmartUsage(
-                                    Iterables.getLast(parseResults.getContext().getNodes()).getNode(), commandContext.getSource()
+                                    Iterables.getLast(parseResults.getContext().getNodes()).getNode(), context.getSource()
                                 );
 
                                 for (String string : map.values()) {
-                                    commandContext.getSource().sendSuccess(Component.literal("/" + parseResults.getReader().getString() + " " + string), false);
+                                    context.getSource().sendSuccess(() -> Component.literal("/" + parseResults.getReader().getString() + " " + string), false);
                                 }
 
                                 return map.size();

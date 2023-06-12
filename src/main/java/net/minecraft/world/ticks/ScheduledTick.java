@@ -24,13 +24,11 @@ public record ScheduledTick<T>(T type, BlockPos pos, long triggerTick, TickPrior
             return 31 * scheduledTick.pos().hashCode() + scheduledTick.type().hashCode();
         }
 
-        public boolean equals(@Nullable ScheduledTick<?> scheduledTick, @Nullable ScheduledTick<?> scheduledTick2) {
-            if (scheduledTick == scheduledTick2) {
+        public boolean equals(@Nullable ScheduledTick<?> first, @Nullable ScheduledTick<?> second) {
+            if (first == second) {
                 return true;
             } else {
-                return scheduledTick != null && scheduledTick2 != null
-                    ? scheduledTick.type() == scheduledTick2.type() && scheduledTick.pos().equals(scheduledTick2.pos())
-                    : false;
+                return first != null && second != null ? first.type() == second.type() && first.pos().equals(second.pos()) : false;
             }
         }
     };
@@ -43,8 +41,8 @@ public record ScheduledTick<T>(T type, BlockPos pos, long triggerTick, TickPrior
         pos = pos.immutable();
     }
 
-    public static <T> ScheduledTick<T> probe(T object, BlockPos blockPos) {
-        return new ScheduledTick<>(object, blockPos, 0L, TickPriority.NORMAL, 0L);
+    public static <T> ScheduledTick<T> probe(T type, BlockPos pos) {
+        return new ScheduledTick<>(type, pos, 0L, TickPriority.NORMAL, 0L);
     }
 }
 

@@ -15,29 +15,29 @@ public class WeatherCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("weather")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.literal("clear")
-                        .executes(commandContext -> setClear(commandContext.getSource(), -1))
+                        .executes(context -> setClear(context.getSource(), -1))
                         .then(
                             Commands.argument("duration", TimeArgument.time(1))
-                                .executes(commandContext -> setClear(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "duration")))
+                                .executes(context -> setClear(context.getSource(), IntegerArgumentType.getInteger(context, "duration")))
                         )
                 )
                 .then(
                     Commands.literal("rain")
-                        .executes(commandContext -> setRain(commandContext.getSource(), -1))
+                        .executes(context -> setRain(context.getSource(), -1))
                         .then(
                             Commands.argument("duration", TimeArgument.time(1))
-                                .executes(commandContext -> setRain(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "duration")))
+                                .executes(context -> setRain(context.getSource(), IntegerArgumentType.getInteger(context, "duration")))
                         )
                 )
                 .then(
                     Commands.literal("thunder")
-                        .executes(commandContext -> setThunder(commandContext.getSource(), -1))
+                        .executes(context -> setThunder(context.getSource(), -1))
                         .then(
                             Commands.argument("duration", TimeArgument.time(1))
-                                .executes(commandContext -> setThunder(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "duration")))
+                                .executes(context -> setThunder(context.getSource(), IntegerArgumentType.getInteger(context, "duration")))
                         )
                 )
         );
@@ -49,19 +49,19 @@ public class WeatherCommand {
 
     private static int setClear(CommandSourceStack source, int time) {
         source.getLevel().setWeatherParameters(getDuration(source, time, ServerLevel.RAIN_DELAY), 0, false, false);
-        source.sendSuccess(Component.translatable("commands.weather.set.clear"), true);
+        source.sendSuccess(() -> Component.translatable("commands.weather.set.clear"), true);
         return time;
     }
 
     private static int setRain(CommandSourceStack source, int time) {
         source.getLevel().setWeatherParameters(0, getDuration(source, time, ServerLevel.RAIN_DURATION), true, false);
-        source.sendSuccess(Component.translatable("commands.weather.set.rain"), true);
+        source.sendSuccess(() -> Component.translatable("commands.weather.set.rain"), true);
         return time;
     }
 
     private static int setThunder(CommandSourceStack source, int time) {
         source.getLevel().setWeatherParameters(0, getDuration(source, time, ServerLevel.THUNDER_DURATION), true, true);
-        source.sendSuccess(Component.translatable("commands.weather.set.thunder"), true);
+        source.sendSuccess(() -> Component.translatable("commands.weather.set.thunder"), true);
         return time;
     }
 }

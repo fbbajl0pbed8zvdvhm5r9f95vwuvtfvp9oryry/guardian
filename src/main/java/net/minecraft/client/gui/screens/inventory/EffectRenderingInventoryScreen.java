@@ -1,13 +1,12 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import com.google.common.collect.Ordering;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.MobEffectTextureManager;
 import net.minecraft.network.chat.CommonComponents;
@@ -25,10 +24,18 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
         super(menu, playerInventory, title);
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        super.render(poseStack, mouseX, mouseY, partialTick);
-        this.renderEffects(poseStack, mouseX, mouseY);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        this.renderEffects(guiGraphics, mouseX, mouseY);
     }
 
     public boolean canSeeEffects() {
@@ -37,7 +44,7 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
         return j >= 32;
     }
 
-    private void renderEffects(PoseStack poseStack, int mouseX, int mouseY) {
+    private void renderEffects(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         int i = this.leftPos + this.imageWidth + 2;
         int j = this.width - i;
         Collection<MobEffectInstance> collection = this.minecraft.player.getActiveEffects();
@@ -49,10 +56,10 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
             }
 
             Iterable<MobEffectInstance> iterable = Ordering.natural().sortedCopy(collection);
-            this.renderBackgrounds(poseStack, i, k, iterable, bl);
-            this.renderIcons(poseStack, i, k, iterable, bl);
+            this.renderBackgrounds(guiGraphics, i, k, iterable, bl);
+            this.renderIcons(guiGraphics, i, k, iterable, bl);
             if (bl) {
-                this.renderLabels(poseStack, i, k, iterable);
+                this.renderLabels(guiGraphics, i, k, iterable);
             } else if (mouseX >= i && mouseX <= i + 33) {
                 int l = this.topPos;
                 MobEffectInstance mobEffectInstance = null;
@@ -67,48 +74,46 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
 
                 if (mobEffectInstance != null) {
                     List<Component> list = List.of(this.getEffectName(mobEffectInstance), MobEffectUtil.formatDuration(mobEffectInstance, 1.0F));
-                    this.renderTooltip(poseStack, list, Optional.empty(), mouseX, mouseY);
+                    guiGraphics.renderTooltip(this.font, list, Optional.empty(), mouseX, mouseY);
                 }
             }
         }
     }
 
-    private void renderBackgrounds(PoseStack poseStack, int renderX, int yOffset, Iterable<MobEffectInstance> effects, boolean bl) {
-        RenderSystem.setShaderTexture(0, INVENTORY_LOCATION);
+    private void renderBackgrounds(GuiGraphics guiGraphics, int renderX, int yOffset, Iterable<MobEffectInstance> effects, boolean isSmall) {
         int i = this.topPos;
 
         for (MobEffectInstance mobEffectInstance : effects) {
-            if (bl) {
-                blit(poseStack, renderX, i, 0, 166, 120, 32);
+            if (isSmall) {
+                guiGraphics.blit(INVENTORY_LOCATION, renderX, i, 0, 166, 120, 32);
             } else {
-                blit(poseStack, renderX, i, 0, 198, 32, 32);
+                guiGraphics.blit(INVENTORY_LOCATION, renderX, i, 0, 198, 32, 32);
             }
 
             i += yOffset;
         }
     }
 
-    private void renderIcons(PoseStack poseStack, int renderX, int yOffset, Iterable<MobEffectInstance> effects, boolean bl) {
+    private void renderIcons(GuiGraphics guiGraphics, int renderX, int yOffset, Iterable<MobEffectInstance> effects, boolean isSmall) {
         MobEffectTextureManager mobEffectTextureManager = this.minecraft.getMobEffectTextures();
         int i = this.topPos;
 
         for (MobEffectInstance mobEffectInstance : effects) {
             MobEffect mobEffect = mobEffectInstance.getEffect();
             TextureAtlasSprite textureAtlasSprite = mobEffectTextureManager.get(mobEffect);
-            RenderSystem.setShaderTexture(0, textureAtlasSprite.atlasLocation());
-            blit(poseStack, renderX + (bl ? 6 : 7), i + 7, 0, 18, 18, textureAtlasSprite);
+            guiGraphics.blit(renderX + (isSmall ? 6 : 7), i + 7, 0, 18, 18, textureAtlasSprite);
             i += yOffset;
         }
     }
 
-    private void renderLabels(PoseStack poseStack, int renderX, int yOffset, Iterable<MobEffectInstance> effects) {
+    private void renderLabels(GuiGraphics guiGraphics, int renderX, int yOffset, Iterable<MobEffectInstance> effects) {
         int i = this.topPos;
 
         for (MobEffectInstance mobEffectInstance : effects) {
             Component component = this.getEffectName(mobEffectInstance);
-            this.font.drawShadow(poseStack, component, renderX + 10 + 18, i + 6, 16777215);
+            guiGraphics.drawString(this.font, component, renderX + 10 + 18, i + 6, 16777215);
             Component component2 = MobEffectUtil.formatDuration(mobEffectInstance, 1.0F);
-            this.font.drawShadow(poseStack, component2, renderX + 10 + 18, i + 6 + 10, 8355711);
+            guiGraphics.drawString(this.font, component2, renderX + 10 + 18, i + 6 + 10, 8355711);
             i += yOffset;
         }
     }

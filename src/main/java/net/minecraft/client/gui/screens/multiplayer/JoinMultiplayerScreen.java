@@ -1,16 +1,17 @@
 package net.minecraft.client.gui.screens.multiplayer;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.layouts.SpacerElement;
+import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DirectJoinServerScreen;
@@ -154,6 +155,7 @@ public class JoinMultiplayerScreen extends Screen {
         }
 
         this.pinger.removeAll();
+        this.serverSelectionList.removed();
     }
 
     private void refreshServerList() {
@@ -219,6 +221,15 @@ public class JoinMultiplayerScreen extends Screen {
         }
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (super.keyPressed(keyCode, scanCode, modifiers)) {
@@ -231,26 +242,34 @@ public class JoinMultiplayerScreen extends Screen {
         }
 
         if (this.serverSelectionList.getSelected() != null) {
-            if (keyCode != 257 && keyCode != 335) {
+            if (CommonInputs.selected(keyCode)) {
+                this.joinSelectedServer();
+                return true;
+            } else {
                 return this.serverSelectionList.keyPressed(keyCode, scanCode, modifiers);
             }
-
-            this.joinSelectedServer();
-            return true;
         } else {
             return false;
         }
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.toolTip = null;
-        this.renderBackground(poseStack);
-        this.serverSelectionList.render(poseStack, mouseX, mouseY, partialTick);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 20, 16777215);
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        this.renderBackground(guiGraphics);
+        this.serverSelectionList.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         if (this.toolTip != null) {
-            this.renderComponentTooltip(poseStack, this.toolTip, mouseX, mouseY);
+            guiGraphics.renderComponentTooltip(this.font, this.toolTip, mouseX, mouseY);
         }
     }
 
@@ -265,7 +284,7 @@ public class JoinMultiplayerScreen extends Screen {
     }
 
     private void join(ServerData server) {
-        ConnectScreen.startConnecting(this, this.minecraft, ServerAddress.parseString(server.ip), server);
+        ConnectScreen.startConnecting(this, this.minecraft, ServerAddress.parseString(server.ip), server, false);
     }
 
     public void setSelected(ServerSelectionList.Entry selected) {

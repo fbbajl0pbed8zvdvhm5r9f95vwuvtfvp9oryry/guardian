@@ -139,9 +139,9 @@ public class PeriodicNotificationManager
             this.elapsed = new AtomicLong(elapsed);
         }
 
-        public PeriodicNotificationManager.NotificationTask reset(List<PeriodicNotificationManager.Notification> list, long l) {
+        public PeriodicNotificationManager.NotificationTask reset(List<PeriodicNotificationManager.Notification> notifications, long period) {
             this.cancel();
-            return new PeriodicNotificationManager.NotificationTask(list, this.elapsed.get(), l);
+            return new PeriodicNotificationManager.NotificationTask(notifications, this.elapsed.get(), period);
         }
 
         @Override

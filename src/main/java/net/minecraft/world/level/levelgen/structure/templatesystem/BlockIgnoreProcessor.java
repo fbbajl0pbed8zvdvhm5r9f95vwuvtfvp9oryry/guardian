@@ -31,13 +31,13 @@ public class BlockIgnoreProcessor extends StructureProcessor {
     @Override
     public StructureTemplate.StructureBlockInfo processBlock(
         LevelReader level,
-        BlockPos blockPos,
+        BlockPos offset,
         BlockPos pos,
         StructureTemplate.StructureBlockInfo blockInfo,
         StructureTemplate.StructureBlockInfo relativeBlockInfo,
         StructurePlaceSettings settings
     ) {
-        return this.toIgnore.contains(relativeBlockInfo.state.getBlock()) ? null : relativeBlockInfo;
+        return this.toIgnore.contains(relativeBlockInfo.state().getBlock()) ? null : relativeBlockInfo;
     }
 
     @Override

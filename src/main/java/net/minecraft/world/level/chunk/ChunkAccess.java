@@ -13,9 +13,10 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
@@ -25,6 +26,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -46,12 +48,14 @@ import net.minecraft.world.level.levelgen.NoiseChunk;
 import net.minecraft.world.level.levelgen.blending.BlendingData;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.lighting.ChunkSkyLightSources;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.ticks.SerializableTickContainer;
 import net.minecraft.world.ticks.TickContainerAccess;
 import org.slf4j.Logger;
 
-public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiomeSource, StructureAccess {
+public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiomeSource, LightChunk, StructureAccess {
+    public static final int NO_FILLED_SECTION = -1;
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final LongSet EMPTY_REFERENCE_SET = new LongOpenHashSet();
     protected final ShortList[] postProcessing;
@@ -68,6 +72,7 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
     @Nullable
     protected BlendingData blendingData;
     protected final Map<Heightmap.Types, Heightmap> heightmaps = Maps.newEnumMap(Heightmap.Types.class);
+    protected ChunkSkyLightSources skyLightSources;
     private final Map<Structure, StructureStart> structureStarts = Maps.newHashMap();
     private final Map<Structure, LongSet> structuresRefences = Maps.newHashMap();
     protected final Map<BlockPos, CompoundTag> pendingBlockEntities = Maps.newHashMap();
@@ -91,6 +96,7 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
         this.inhabitedTime = inhabitedTime;
         this.postProcessing = new ShortList[levelHeightAccessor.getSectionsCount()];
         this.blendingData = blendingData;
+        this.skyLightSources = new ChunkSkyLightSources(levelHeightAccessor);
         if (sections != null) {
             if (this.sections.length == sections.length) {
                 System.arraycopy(sections, 0, this.sections, 0, this.sections.length);
@@ -99,18 +105,18 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
             }
         }
 
-        replaceMissingSections(levelHeightAccessor, biomeRegistry, this.sections);
+        replaceMissingSections(biomeRegistry, this.sections);
     }
 
-    private static void replaceMissingSections(LevelHeightAccessor levelHeightAccessor, Registry<Biome> biomeRegistry, LevelChunkSection[] sections) {
+    private static void replaceMissingSections(Registry<Biome> biomeRegistry, LevelChunkSection[] sections) {
         for (int i = 0; i < sections.length; i++) {
             if (sections[i] == null) {
-                sections[i] = new LevelChunkSection(levelHeightAccessor.getSectionYFromSectionIndex(i), biomeRegistry);
+                sections[i] = new LevelChunkSection(biomeRegistry);
             }
         }
     }
 
-    public GameEventListenerRegistry getListenerRegistry(int i) {
+    public GameEventListenerRegistry getListenerRegistry(int sectionY) {
         return GameEventListenerRegistry.NOOP;
     }
 
@@ -121,23 +127,23 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
 
     public abstract void addEntity(Entity entity);
 
-    @Nullable
-    public LevelChunkSection getHighestSection() {
+    public int getHighestFilledSectionIndex() {
         LevelChunkSection[] levelChunkSections = this.getSections();
 
         for (int i = levelChunkSections.length - 1; i >= 0; i--) {
             LevelChunkSection levelChunkSection = levelChunkSections[i];
             if (!levelChunkSection.hasOnlyAir()) {
-                return levelChunkSection;
+                return i;
             }
         }
 
-        return null;
+        return -1;
     }
 
+    @Deprecated(forRemoval = true)
     public int getHighestSectionPosition() {
-        LevelChunkSection levelChunkSection = this.getHighestSection();
-        return levelChunkSection == null ? this.getMinBuildHeight() : levelChunkSection.bottomBlockY();
+        int i = this.getHighestFilledSectionIndex();
+        return i == -1 ? this.getMinBuildHeight() : SectionPos.sectionToBlockCoord(this.getSectionYFromSectionIndex(i));
     }
 
     public Set<BlockPos> getBlockEntitiesPos() {
@@ -217,7 +223,7 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
 
     @Override
     public void addReferenceForStructure(Structure structure, long reference) {
-        this.structuresRefences.computeIfAbsent(structure, structurex -> new LongOpenHashSet()).add(reference);
+        this.structuresRefences.computeIfAbsent(structure, key -> new LongOpenHashSet()).add(reference);
         this.unsaved = true;
     }
 
@@ -261,6 +267,17 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
 
     public abstract ChunkStatus getStatus();
 
+    public ChunkStatus getHighestGeneratedStatus() {
+        ChunkStatus chunkStatus = this.getStatus();
+        BelowZeroRetrogen belowZeroRetrogen = this.getBelowZeroRetrogen();
+        if (belowZeroRetrogen != null) {
+            ChunkStatus chunkStatus2 = belowZeroRetrogen.targetStatus();
+            return chunkStatus2.isOrAfter(chunkStatus) ? chunkStatus2 : chunkStatus;
+        } else {
+            return chunkStatus;
+        }
+    }
+
     public abstract void removeBlockEntity(BlockPos pos);
 
     public void markPosForPostprocessing(BlockPos pos) {
@@ -287,7 +304,32 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
     @Nullable
     public abstract CompoundTag getBlockEntityNbtForSaving(BlockPos pos);
 
-    public abstract Stream<BlockPos> getLights();
+    @Override
+    public final void findBlockLightSources(BiConsumer<BlockPos, BlockState> output) {
+        this.findBlocks(state -> state.getLightEmission() != 0, output);
+    }
+
+    public void findBlocks(Predicate<BlockState> predicate, BiConsumer<BlockPos, BlockState> output) {
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+
+        for (int i = this.getMinSection(); i < this.getMaxSection(); i++) {
+            LevelChunkSection levelChunkSection = this.getSection(this.getSectionIndexFromSectionY(i));
+            if (levelChunkSection.maybeHas(predicate)) {
+                BlockPos blockPos = SectionPos.of(this.chunkPos, i).origin();
+
+                for (int j = 0; j < 16; j++) {
+                    for (int k = 0; k < 16; k++) {
+                        for (int l = 0; l < 16; l++) {
+                            BlockState blockState = levelChunkSection.getBlockState(l, j, k);
+                            if (predicate.test(blockState)) {
+                                output.accept(mutableBlockPos.setWithOffset(blockPos, l, j, k), blockState);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     public abstract TickContainerAccess<Block> getBlockTicks();
 
@@ -396,7 +438,8 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
 
         for (int k = levelHeightAccessor.getMinSection(); k < levelHeightAccessor.getMaxSection(); k++) {
             LevelChunkSection levelChunkSection = this.getSection(this.getSectionIndexFromSectionY(k));
-            levelChunkSection.fillBiomesFromNoise(resolver, sampler, i, j);
+            int l = QuartPos.fromSection(k);
+            levelChunkSection.fillBiomesFromNoise(resolver, sampler, i, l, j);
         }
     }
 
@@ -415,6 +458,15 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
 
     public LevelHeightAccessor getHeightAccessorForGeneration() {
         return this;
+    }
+
+    public void initializeLightSources() {
+        this.skyLightSources.fillFrom(this);
+    }
+
+    @Override
+    public ChunkSkyLightSources getSkyLightSources() {
+        return this.skyLightSources;
     }
 
     public record TicksToSave(SerializableTickContainer<Block> blocks, SerializableTickContainer<Fluid> fluids) {

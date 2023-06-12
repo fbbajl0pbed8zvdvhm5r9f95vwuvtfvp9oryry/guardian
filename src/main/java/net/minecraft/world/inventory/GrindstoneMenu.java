@@ -210,7 +210,7 @@ public class GrindstoneMenu extends AbstractContainerMenu {
      * Removes all enchantments from the {@linkplain net.minecraft.world.item.ItemStack}. Note that the curses are not removed.
      */
     private ItemStack removeNonCurses(ItemStack stack, int damage, int count) {
-        ItemStack itemStack = stack.copy();
+        ItemStack itemStack = stack.copyWithCount(count);
         itemStack.removeTagKey("Enchantments");
         itemStack.removeTagKey("StoredEnchantments");
         if (damage > 0) {
@@ -219,7 +219,6 @@ public class GrindstoneMenu extends AbstractContainerMenu {
             itemStack.removeTagKey("Damage");
         }
 
-        itemStack.setCount(count);
         Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(stack)
             .entrySet()
             .stream()

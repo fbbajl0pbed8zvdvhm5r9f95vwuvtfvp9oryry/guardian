@@ -76,7 +76,7 @@ public class RootSystemFeature extends Feature<RootSystemConfiguration> {
             mutablePos.move(Direction.UP);
             if (config.allowedTreePosition.test(level, mutablePos) && spaceForTree(level, config, mutablePos)) {
                 BlockPos blockPos = mutablePos.below();
-                if (level.getFluidState(blockPos).is(FluidTags.LAVA) || !level.getBlockState(blockPos).getMaterial().isSolid()) {
+                if (level.getFluidState(blockPos).is(FluidTags.LAVA) || !level.getBlockState(blockPos).isSolid()) {
                     return false;
                 }
 
@@ -90,13 +90,13 @@ public class RootSystemFeature extends Feature<RootSystemConfiguration> {
         return false;
     }
 
-    private static void placeDirt(BlockPos pos, int i, WorldGenLevel level, RootSystemConfiguration config, RandomSource random) {
-        int j = pos.getX();
-        int k = pos.getZ();
+    private static void placeDirt(BlockPos pos, int maxY, WorldGenLevel level, RootSystemConfiguration config, RandomSource random) {
+        int i = pos.getX();
+        int j = pos.getZ();
         BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
 
-        for (int l = pos.getY(); l < i; l++) {
-            placeRootedDirt(level, config, random, j, k, mutableBlockPos.set(j, l, k));
+        for (int k = pos.getY(); k < maxY; k++) {
+            placeRootedDirt(level, config, random, i, j, mutableBlockPos.set(i, k, j));
         }
     }
 

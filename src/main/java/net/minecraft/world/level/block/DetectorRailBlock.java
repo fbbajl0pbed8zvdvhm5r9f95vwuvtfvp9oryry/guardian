@@ -165,7 +165,7 @@ public class DetectorRailBlock extends BaseRailBlock {
     @Override
     public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
         if (blockState.getValue(POWERED)) {
-            List<MinecartCommandBlock> list = this.getInteractingMinecartOfType(level, pos, MinecartCommandBlock.class, entity -> true);
+            List<MinecartCommandBlock> list = this.getInteractingMinecartOfType(level, pos, MinecartCommandBlock.class, cartEntity -> true);
             if (!list.isEmpty()) {
                 return list.get(0).getCommandBlock().getSuccessCount();
             }

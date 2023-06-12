@@ -18,15 +18,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 public class AdvancementCommands {
-    private static final SuggestionProvider<CommandSourceStack> SUGGEST_ADVANCEMENTS = (commandContext, suggestionsBuilder) -> {
-        Collection<Advancement> collection = commandContext.getSource().getServer().getAdvancements().getAllAdvancements();
-        return SharedSuggestionProvider.suggestResource(collection.stream().map(Advancement::getId), suggestionsBuilder);
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_ADVANCEMENTS = (context, builder) -> {
+        Collection<Advancement> collection = context.getSource().getServer().getAdvancements().getAllAdvancements();
+        return SharedSuggestionProvider.suggestResource(collection.stream().map(Advancement::getId), builder);
     };
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("advancement")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.literal("grant")
                         .then(
@@ -37,31 +37,29 @@ public class AdvancementCommands {
                                             Commands.argument("advancement", ResourceLocationArgument.id())
                                                 .suggests(SUGGEST_ADVANCEMENTS)
                                                 .executes(
-                                                    commandContext -> perform(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                                    context -> perform(
+                                                        context.getSource(),
+                                                        EntityArgument.getPlayers(context, "targets"),
                                                         AdvancementCommands.Action.GRANT,
                                                         getAdvancements(
-                                                            ResourceLocationArgument.getAdvancement(commandContext, "advancement"),
-                                                            AdvancementCommands.Mode.ONLY
+                                                            ResourceLocationArgument.getAdvancement(context, "advancement"), AdvancementCommands.Mode.ONLY
                                                         )
                                                     )
                                                 )
                                                 .then(
                                                     Commands.argument("criterion", StringArgumentType.greedyString())
                                                         .suggests(
-                                                            (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-                                                                ResourceLocationArgument.getAdvancement(commandContext, "advancement").getCriteria().keySet(),
-                                                                suggestionsBuilder
+                                                            (context, builder) -> SharedSuggestionProvider.suggest(
+                                                                ResourceLocationArgument.getAdvancement(context, "advancement").getCriteria().keySet(), builder
                                                             )
                                                         )
                                                         .executes(
-                                                            commandContext -> performCriterion(
-                                                                commandContext.getSource(),
-                                                                EntityArgument.getPlayers(commandContext, "targets"),
+                                                            context -> performCriterion(
+                                                                context.getSource(),
+                                                                EntityArgument.getPlayers(context, "targets"),
                                                                 AdvancementCommands.Action.GRANT,
-                                                                ResourceLocationArgument.getAdvancement(commandContext, "advancement"),
-                                                                StringArgumentType.getString(commandContext, "criterion")
+                                                                ResourceLocationArgument.getAdvancement(context, "advancement"),
+                                                                StringArgumentType.getString(context, "criterion")
                                                             )
                                                         )
                                                 )
@@ -73,13 +71,12 @@ public class AdvancementCommands {
                                             Commands.argument("advancement", ResourceLocationArgument.id())
                                                 .suggests(SUGGEST_ADVANCEMENTS)
                                                 .executes(
-                                                    commandContext -> perform(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                                    context -> perform(
+                                                        context.getSource(),
+                                                        EntityArgument.getPlayers(context, "targets"),
                                                         AdvancementCommands.Action.GRANT,
                                                         getAdvancements(
-                                                            ResourceLocationArgument.getAdvancement(commandContext, "advancement"),
-                                                            AdvancementCommands.Mode.FROM
+                                                            ResourceLocationArgument.getAdvancement(context, "advancement"), AdvancementCommands.Mode.FROM
                                                         )
                                                     )
                                                 )
@@ -91,13 +88,12 @@ public class AdvancementCommands {
                                             Commands.argument("advancement", ResourceLocationArgument.id())
                                                 .suggests(SUGGEST_ADVANCEMENTS)
                                                 .executes(
-                                                    commandContext -> perform(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                                    context -> perform(
+                                                        context.getSource(),
+                                                        EntityArgument.getPlayers(context, "targets"),
                                                         AdvancementCommands.Action.GRANT,
                                                         getAdvancements(
-                                                            ResourceLocationArgument.getAdvancement(commandContext, "advancement"),
-                                                            AdvancementCommands.Mode.UNTIL
+                                                            ResourceLocationArgument.getAdvancement(context, "advancement"), AdvancementCommands.Mode.UNTIL
                                                         )
                                                     )
                                                 )
@@ -109,13 +105,12 @@ public class AdvancementCommands {
                                             Commands.argument("advancement", ResourceLocationArgument.id())
                                                 .suggests(SUGGEST_ADVANCEMENTS)
                                                 .executes(
-                                                    commandContext -> perform(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                                    context -> perform(
+                                                        context.getSource(),
+                                                        EntityArgument.getPlayers(context, "targets"),
                                                         AdvancementCommands.Action.GRANT,
                                                         getAdvancements(
-                                                            ResourceLocationArgument.getAdvancement(commandContext, "advancement"),
-                                                            AdvancementCommands.Mode.THROUGH
+                                                            ResourceLocationArgument.getAdvancement(context, "advancement"), AdvancementCommands.Mode.THROUGH
                                                         )
                                                     )
                                                 )
@@ -124,11 +119,11 @@ public class AdvancementCommands {
                                 .then(
                                     Commands.literal("everything")
                                         .executes(
-                                            commandContext -> perform(
-                                                commandContext.getSource(),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
+                                            context -> perform(
+                                                context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"),
                                                 AdvancementCommands.Action.GRANT,
-                                                commandContext.getSource().getServer().getAdvancements().getAllAdvancements()
+                                                context.getSource().getServer().getAdvancements().getAllAdvancements()
                                             )
                                         )
                                 )
@@ -144,31 +139,29 @@ public class AdvancementCommands {
                                             Commands.argument("advancement", ResourceLocationArgument.id())
                                                 .suggests(SUGGEST_ADVANCEMENTS)
                                                 .executes(
-                                                    commandContext -> perform(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                                    context -> perform(
+                                                        context.getSource(),
+                                                        EntityArgument.getPlayers(context, "targets"),
                                                         AdvancementCommands.Action.REVOKE,
                                                         getAdvancements(
-                                                            ResourceLocationArgument.getAdvancement(commandContext, "advancement"),
-                                                            AdvancementCommands.Mode.ONLY
+                                                            ResourceLocationArgument.getAdvancement(context, "advancement"), AdvancementCommands.Mode.ONLY
                                                         )
                                                     )
                                                 )
                                                 .then(
                                                     Commands.argument("criterion", StringArgumentType.greedyString())
                                                         .suggests(
-                                                            (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-                                                                ResourceLocationArgument.getAdvancement(commandContext, "advancement").getCriteria().keySet(),
-                                                                suggestionsBuilder
+                                                            (context, builder) -> SharedSuggestionProvider.suggest(
+                                                                ResourceLocationArgument.getAdvancement(context, "advancement").getCriteria().keySet(), builder
                                                             )
                                                         )
                                                         .executes(
-                                                            commandContext -> performCriterion(
-                                                                commandContext.getSource(),
-                                                                EntityArgument.getPlayers(commandContext, "targets"),
+                                                            context -> performCriterion(
+                                                                context.getSource(),
+                                                                EntityArgument.getPlayers(context, "targets"),
                                                                 AdvancementCommands.Action.REVOKE,
-                                                                ResourceLocationArgument.getAdvancement(commandContext, "advancement"),
-                                                                StringArgumentType.getString(commandContext, "criterion")
+                                                                ResourceLocationArgument.getAdvancement(context, "advancement"),
+                                                                StringArgumentType.getString(context, "criterion")
                                                             )
                                                         )
                                                 )
@@ -180,13 +173,12 @@ public class AdvancementCommands {
                                             Commands.argument("advancement", ResourceLocationArgument.id())
                                                 .suggests(SUGGEST_ADVANCEMENTS)
                                                 .executes(
-                                                    commandContext -> perform(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                                    context -> perform(
+                                                        context.getSource(),
+                                                        EntityArgument.getPlayers(context, "targets"),
                                                         AdvancementCommands.Action.REVOKE,
                                                         getAdvancements(
-                                                            ResourceLocationArgument.getAdvancement(commandContext, "advancement"),
-                                                            AdvancementCommands.Mode.FROM
+                                                            ResourceLocationArgument.getAdvancement(context, "advancement"), AdvancementCommands.Mode.FROM
                                                         )
                                                     )
                                                 )
@@ -198,13 +190,12 @@ public class AdvancementCommands {
                                             Commands.argument("advancement", ResourceLocationArgument.id())
                                                 .suggests(SUGGEST_ADVANCEMENTS)
                                                 .executes(
-                                                    commandContext -> perform(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                                    context -> perform(
+                                                        context.getSource(),
+                                                        EntityArgument.getPlayers(context, "targets"),
                                                         AdvancementCommands.Action.REVOKE,
                                                         getAdvancements(
-                                                            ResourceLocationArgument.getAdvancement(commandContext, "advancement"),
-                                                            AdvancementCommands.Mode.UNTIL
+                                                            ResourceLocationArgument.getAdvancement(context, "advancement"), AdvancementCommands.Mode.UNTIL
                                                         )
                                                     )
                                                 )
@@ -216,13 +207,12 @@ public class AdvancementCommands {
                                             Commands.argument("advancement", ResourceLocationArgument.id())
                                                 .suggests(SUGGEST_ADVANCEMENTS)
                                                 .executes(
-                                                    commandContext -> perform(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                                    context -> perform(
+                                                        context.getSource(),
+                                                        EntityArgument.getPlayers(context, "targets"),
                                                         AdvancementCommands.Action.REVOKE,
                                                         getAdvancements(
-                                                            ResourceLocationArgument.getAdvancement(commandContext, "advancement"),
-                                                            AdvancementCommands.Mode.THROUGH
+                                                            ResourceLocationArgument.getAdvancement(context, "advancement"), AdvancementCommands.Mode.THROUGH
                                                         )
                                                     )
                                                 )
@@ -231,11 +221,11 @@ public class AdvancementCommands {
                                 .then(
                                     Commands.literal("everything")
                                         .executes(
-                                            commandContext -> perform(
-                                                commandContext.getSource(),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
+                                            context -> perform(
+                                                context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"),
                                                 AdvancementCommands.Action.REVOKE,
-                                                commandContext.getSource().getServer().getAdvancements().getAllAdvancements()
+                                                context.getSource().getServer().getAdvancements().getAllAdvancements()
                                             )
                                         )
                                 )
@@ -284,7 +274,7 @@ public class AdvancementCommands {
             if (advancements.size() == 1) {
                 if (targets.size() == 1) {
                     source.sendSuccess(
-                        Component.translatable(
+                        () -> Component.translatable(
                             action.getKey() + ".one.to.one.success",
                             advancements.iterator().next().getChatComponent(),
                             targets.iterator().next().getDisplayName()
@@ -293,16 +283,19 @@ public class AdvancementCommands {
                     );
                 } else {
                     source.sendSuccess(
-                        Component.translatable(action.getKey() + ".one.to.many.success", advancements.iterator().next().getChatComponent(), targets.size()),
+                        () -> Component.translatable(
+                            action.getKey() + ".one.to.many.success", advancements.iterator().next().getChatComponent(), targets.size()
+                        ),
                         true
                     );
                 }
             } else if (targets.size() == 1) {
                 source.sendSuccess(
-                    Component.translatable(action.getKey() + ".many.to.one.success", advancements.size(), targets.iterator().next().getDisplayName()), true
+                    () -> Component.translatable(action.getKey() + ".many.to.one.success", advancements.size(), targets.iterator().next().getDisplayName()),
+                    true
                 );
             } else {
-                source.sendSuccess(Component.translatable(action.getKey() + ".many.to.many.success", advancements.size(), targets.size()), true);
+                source.sendSuccess(() -> Component.translatable(action.getKey() + ".many.to.many.success", advancements.size(), targets.size()), true);
             }
 
             return i;
@@ -346,7 +339,7 @@ public class AdvancementCommands {
         } else {
             if (targets.size() == 1) {
                 source.sendSuccess(
-                    Component.translatable(
+                    () -> Component.translatable(
                         action.getKey() + ".criterion.to.one.success",
                         criterionName,
                         advancement.getChatComponent(),
@@ -356,7 +349,8 @@ public class AdvancementCommands {
                 );
             } else {
                 source.sendSuccess(
-                    Component.translatable(action.getKey() + ".criterion.to.many.success", criterionName, advancement.getChatComponent(), targets.size()), true
+                    () -> Component.translatable(action.getKey() + ".criterion.to.many.success", criterionName, advancement.getChatComponent(), targets.size()),
+                    true
                 );
             }
 

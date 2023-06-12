@@ -1,11 +1,11 @@
 package net.minecraft.client.gui.components;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.SingleKeyCache;
 
@@ -61,16 +61,16 @@ public class MultiLineTextWidget extends AbstractStringWidget {
     }
 
     @Override
-    public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         MultiLineLabel multiLineLabel = this.cache.getValue(this.getFreshCacheKey());
         int i = this.getX();
         int j = this.getY();
         int k = 9;
         int l = this.getColor();
         if (this.centered) {
-            multiLineLabel.renderCentered(poseStack, i + this.getWidth() / 2, j, k, l);
+            multiLineLabel.renderCentered(guiGraphics, i + this.getWidth() / 2, j, k, l);
         } else {
-            multiLineLabel.renderLeftAligned(poseStack, i, j, k, l);
+            multiLineLabel.renderLeftAligned(guiGraphics, i, j, k, l);
         }
     }
 

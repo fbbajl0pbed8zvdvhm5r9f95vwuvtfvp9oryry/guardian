@@ -29,9 +29,9 @@ public class OptionsAddTextBackgroundFix extends DataFix {
         );
     }
 
-    private double calculateBackground(String string) {
+    private double calculateBackground(String oldBackground) {
         try {
-            double d = 0.9 * Double.parseDouble(string) + 0.1;
+            double d = 0.9 * Double.parseDouble(oldBackground) + 0.1;
             return d / 2.0;
         } catch (NumberFormatException numberFormatException) {
             return 0.5;

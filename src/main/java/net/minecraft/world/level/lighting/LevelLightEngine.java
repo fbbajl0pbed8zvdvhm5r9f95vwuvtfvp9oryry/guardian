@@ -10,18 +10,17 @@ import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 
 public class LevelLightEngine implements LightEventListener {
-    public static final int MAX_SOURCE_LEVEL = 15;
     public static final int LIGHT_SECTION_PADDING = 1;
     protected final LevelHeightAccessor levelHeightAccessor;
     @Nullable
-    private final LayerLightEngine<?, ?> blockEngine;
+    private final LightEngine<?, ?> blockEngine;
     @Nullable
-    private final LayerLightEngine<?, ?> skyEngine;
+    private final LightEngine<?, ?> skyEngine;
 
-    public LevelLightEngine(LightChunkGetter lightChunkGetter, boolean bl, boolean bl2) {
+    public LevelLightEngine(LightChunkGetter lightChunkGetter, boolean blockLight, boolean skyLight) {
         this.levelHeightAccessor = lightChunkGetter.getLevel();
-        this.blockEngine = bl ? new BlockLightEngine(lightChunkGetter) : null;
-        this.skyEngine = bl2 ? new SkyLightEngine(lightChunkGetter) : null;
+        this.blockEngine = blockLight ? new BlockLightEngine(lightChunkGetter) : null;
+        this.skyEngine = skyLight ? new SkyLightEngine(lightChunkGetter) : null;
     }
 
     @Override
@@ -36,30 +35,22 @@ public class LevelLightEngine implements LightEventListener {
     }
 
     @Override
-    public void onBlockEmissionIncrease(BlockPos pos, int emissionLevel) {
-        if (this.blockEngine != null) {
-            this.blockEngine.onBlockEmissionIncrease(pos, emissionLevel);
-        }
-    }
-
-    @Override
     public boolean hasLightWork() {
         return this.skyEngine != null && this.skyEngine.hasLightWork() ? true : this.blockEngine != null && this.blockEngine.hasLightWork();
     }
 
     @Override
-    public int runUpdates(int pos, boolean isQueueEmpty, boolean updateBlockLight) {
-        if (this.blockEngine != null && this.skyEngine != null) {
-            int i = pos / 2;
-            int j = this.blockEngine.runUpdates(i, isQueueEmpty, updateBlockLight);
-            int k = pos - i + j;
-            int l = this.skyEngine.runUpdates(k, isQueueEmpty, updateBlockLight);
-            return j == 0 && l > 0 ? this.blockEngine.runUpdates(l, isQueueEmpty, updateBlockLight) : l;
-        } else if (this.blockEngine != null) {
-            return this.blockEngine.runUpdates(pos, isQueueEmpty, updateBlockLight);
-        } else {
-            return this.skyEngine != null ? this.skyEngine.runUpdates(pos, isQueueEmpty, updateBlockLight) : pos;
+    public int runLightUpdates() {
+        int i = 0;
+        if (this.blockEngine != null) {
+            i += this.blockEngine.runLightUpdates();
         }
+
+        if (this.skyEngine != null) {
+            i += this.skyEngine.runLightUpdates();
+        }
+
+        return i;
     }
 
     @Override
@@ -74,13 +65,24 @@ public class LevelLightEngine implements LightEventListener {
     }
 
     @Override
-    public void enableLightSources(ChunkPos chunkPos, boolean isQueueEmpty) {
+    public void setLightEnabled(ChunkPos chunkPos, boolean lightEnabled) {
         if (this.blockEngine != null) {
-            this.blockEngine.enableLightSources(chunkPos, isQueueEmpty);
+            this.blockEngine.setLightEnabled(chunkPos, lightEnabled);
         }
 
         if (this.skyEngine != null) {
-            this.skyEngine.enableLightSources(chunkPos, isQueueEmpty);
+            this.skyEngine.setLightEnabled(chunkPos, lightEnabled);
+        }
+    }
+
+    @Override
+    public void propagateLightSources(ChunkPos chunkPos) {
+        if (this.blockEngine != null) {
+            this.blockEngine.propagateLightSources(chunkPos);
+        }
+
+        if (this.skyEngine != null) {
+            this.skyEngine.propagateLightSources(chunkPos);
         }
     }
 
@@ -104,13 +106,25 @@ public class LevelLightEngine implements LightEventListener {
         return "n/a";
     }
 
-    public void queueSectionData(LightLayer type, SectionPos pos, @Nullable DataLayer array, boolean isQueueEmpty) {
-        if (type == LightLayer.BLOCK) {
+    public LayerLightSectionStorage.SectionType getDebugSectionType(LightLayer lightLayer, SectionPos sectionPos) {
+        if (lightLayer == LightLayer.BLOCK) {
             if (this.blockEngine != null) {
-                this.blockEngine.queueSectionData(pos.asLong(), array, isQueueEmpty);
+                return this.blockEngine.getDebugSectionType(sectionPos.asLong());
             }
         } else if (this.skyEngine != null) {
-            this.skyEngine.queueSectionData(pos.asLong(), array, isQueueEmpty);
+            return this.skyEngine.getDebugSectionType(sectionPos.asLong());
+        }
+
+        return LayerLightSectionStorage.SectionType.EMPTY;
+    }
+
+    public void queueSectionData(LightLayer lightLayer, SectionPos sectionPos, @Nullable DataLayer dataLayer) {
+        if (lightLayer == LightLayer.BLOCK) {
+            if (this.blockEngine != null) {
+                this.blockEngine.queueSectionData(sectionPos.asLong(), dataLayer);
+            }
+        } else if (this.skyEngine != null) {
+            this.skyEngine.queueSectionData(sectionPos.asLong(), dataLayer);
         }
     }
 
@@ -128,6 +142,12 @@ public class LevelLightEngine implements LightEventListener {
         int i = this.skyEngine == null ? 0 : this.skyEngine.getLightValue(blockPos) - amount;
         int j = this.blockEngine == null ? 0 : this.blockEngine.getLightValue(blockPos);
         return Math.max(j, i);
+    }
+
+    public boolean lightOnInSection(SectionPos sectionPos) {
+        long l = sectionPos.asLong();
+        return this.blockEngine == null
+            || this.blockEngine.storage.lightOnInSection(l) && (this.skyEngine == null || this.skyEngine.storage.lightOnInSection(l));
     }
 
     public int getLightSectionCount() {

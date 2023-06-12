@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.server.level.ChunkHolder;
+import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.util.CsvOutput;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.entity.Entity;
@@ -126,9 +126,9 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         this.visibleEntityStorage.remove(entity);
     }
 
-    public void updateChunkStatus(ChunkPos pos, ChunkHolder.FullChunkStatus status) {
-        Visibility visibility = Visibility.fromFullChunkStatus(status);
-        this.updateChunkStatus(pos, visibility);
+    public void updateChunkStatus(ChunkPos chunkPos, FullChunkStatus fullChunkStatus) {
+        Visibility visibility = Visibility.fromFullChunkStatus(fullChunkStatus);
+        this.updateChunkStatus(chunkPos, visibility);
     }
 
     public void updateChunkStatus(ChunkPos pos, Visibility visibility) {
@@ -149,17 +149,17 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
             boolean bl3 = visibility2.isTicking();
             boolean bl4 = visibility.isTicking();
             if (bl3 && !bl4) {
-                entitySection.getEntities().filter(entityAccess -> !entityAccess.isAlwaysTicking()).forEach(this::stopTicking);
+                entitySection.getEntities().filter(entity -> !entity.isAlwaysTicking()).forEach(this::stopTicking);
             }
 
             if (bl && !bl2) {
-                entitySection.getEntities().filter(entityAccess -> !entityAccess.isAlwaysTicking()).forEach(this::stopTracking);
+                entitySection.getEntities().filter(entity -> !entity.isAlwaysTicking()).forEach(this::stopTracking);
             } else if (!bl && bl2) {
-                entitySection.getEntities().filter(entityAccess -> !entityAccess.isAlwaysTicking()).forEach(this::startTracking);
+                entitySection.getEntities().filter(entity -> !entity.isAlwaysTicking()).forEach(this::startTracking);
             }
 
             if (!bl3 && bl4) {
-                entitySection.getEntities().filter(entityAccess -> !entityAccess.isAlwaysTicking()).forEach(this::startTicking);
+                entitySection.getEntities().filter(entity -> !entity.isAlwaysTicking()).forEach(this::startTicking);
             }
         });
     }
@@ -171,28 +171,28 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         }
     }
 
-    private boolean storeChunkSections(long l, Consumer<T> consumer) {
-        PersistentEntitySectionManager.ChunkLoadStatus chunkLoadStatus = this.chunkLoadStatuses.get(l);
+    private boolean storeChunkSections(long chunkPosValue, Consumer<T> entityAction) {
+        PersistentEntitySectionManager.ChunkLoadStatus chunkLoadStatus = this.chunkLoadStatuses.get(chunkPosValue);
         if (chunkLoadStatus == PersistentEntitySectionManager.ChunkLoadStatus.PENDING) {
             return false;
         }
 
         List<T> list = this.sectionStorage
-            .getExistingSectionsInChunk(l)
+            .getExistingSectionsInChunk(chunkPosValue)
             .flatMap(entitySection -> entitySection.getEntities().filter(EntityAccess::shouldBeSaved))
             .collect(Collectors.toList());
         if (list.isEmpty()) {
             if (chunkLoadStatus == PersistentEntitySectionManager.ChunkLoadStatus.LOADED) {
-                this.permanentStorage.storeEntities(new ChunkEntities<>(new ChunkPos(l), ImmutableList.of()));
+                this.permanentStorage.storeEntities(new ChunkEntities<>(new ChunkPos(chunkPosValue), ImmutableList.of()));
             }
 
             return true;
         } else if (chunkLoadStatus == PersistentEntitySectionManager.ChunkLoadStatus.FRESH) {
-            this.requestChunkLoad(l);
+            this.requestChunkLoad(chunkPosValue);
             return false;
         } else {
-            this.permanentStorage.storeEntities(new ChunkEntities<>(new ChunkPos(l), list));
-            list.forEach(consumer);
+            this.permanentStorage.storeEntities(new ChunkEntities<>(new ChunkPos(chunkPosValue), list));
+            list.forEach(entityAction);
             return true;
         }
     }
@@ -207,7 +207,7 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
     }
 
     private boolean processChunkUnload(long chunkPosValue) {
-        boolean bl = this.storeChunkSections(chunkPosValue, entityAccess -> entityAccess.getPassengersAndSelf().forEach(this::unloadEntity));
+        boolean bl = this.storeChunkSections(chunkPosValue, entity -> entity.getPassengersAndSelf().forEach(this::unloadEntity));
         if (!bl) {
             return false;
         }
@@ -222,13 +222,14 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
     }
 
     private void processUnloads() {
-        this.chunksToUnload.removeIf(l -> this.chunkVisibility.get(l) != Visibility.HIDDEN ? true : this.processChunkUnload(l));
+        this.chunksToUnload
+            .removeIf(packedChunkPos -> this.chunkVisibility.get(packedChunkPos) != Visibility.HIDDEN ? true : this.processChunkUnload(packedChunkPos));
     }
 
     private void processPendingLoads() {
         ChunkEntities<T> chunkEntities;
         while ((chunkEntities = this.loadingInbox.poll()) != null) {
-            chunkEntities.getEntities().forEach(entityAccess -> this.addEntity((T)entityAccess, true));
+            chunkEntities.getEntities().forEach(entity -> this.addEntity((T)entity, true));
             this.chunkLoadStatuses.put(chunkEntities.getPos().toLong(), PersistentEntitySectionManager.ChunkLoadStatus.LOADED);
         }
     }
@@ -251,12 +252,12 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
     }
 
     public void autoSave() {
-        this.getAllChunksToSave().forEach(l -> {
-            boolean bl = this.chunkVisibility.get(l) == Visibility.HIDDEN;
+        this.getAllChunksToSave().forEach(packedChunkPos -> {
+            boolean bl = this.chunkVisibility.get(packedChunkPos) == Visibility.HIDDEN;
             if (bl) {
-                this.processChunkUnload(l);
+                this.processChunkUnload(packedChunkPos);
             } else {
-                this.storeChunkSections(l, entityAccess -> {});
+                this.storeChunkSections(packedChunkPos, entity -> {});
             }
         });
     }
@@ -267,9 +268,9 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         while (!longSet.isEmpty()) {
             this.permanentStorage.flush(false);
             this.processPendingLoads();
-            longSet.removeIf(l -> {
-                boolean bl = this.chunkVisibility.get(l) == Visibility.HIDDEN;
-                return bl ? this.processChunkUnload(l) : this.storeChunkSections(l, entityAccess -> {});
+            longSet.removeIf(packedChunkPos -> {
+                boolean bl = this.chunkVisibility.get(packedChunkPos) == Visibility.HIDDEN;
+                return bl ? this.processChunkUnload(packedChunkPos) : this.storeChunkSections(packedChunkPos, entity -> {});
             });
         }
 
@@ -282,24 +283,24 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         this.permanentStorage.close();
     }
 
-    public boolean isLoaded(UUID uUID) {
-        return this.knownUuids.contains(uUID);
+    public boolean isLoaded(UUID uuid) {
+        return this.knownUuids.contains(uuid);
     }
 
     public LevelEntityGetter<T> getEntityGetter() {
         return this.entityGetter;
     }
 
-    public boolean canPositionTick(BlockPos blockPos) {
-        return this.chunkVisibility.get(ChunkPos.asLong(blockPos)).isTicking();
+    public boolean canPositionTick(BlockPos pos) {
+        return this.chunkVisibility.get(ChunkPos.asLong(pos)).isTicking();
     }
 
     public boolean canPositionTick(ChunkPos chunkPos) {
         return this.chunkVisibility.get(chunkPos.toLong()).isTicking();
     }
 
-    public boolean areEntitiesLoaded(long l) {
-        return this.chunkLoadStatuses.get(l) == PersistentEntitySectionManager.ChunkLoadStatus.LOADED;
+    public boolean areEntitiesLoaded(long chunkPos) {
+        return this.chunkLoadStatuses.get(chunkPos) == PersistentEntitySectionManager.ChunkLoadStatus.LOADED;
     }
 
     public void dumpSections(Writer writer) throws IOException {
@@ -314,19 +315,19 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         this.sectionStorage
             .getAllChunksWithExistingSections()
             .forEach(
-                l -> {
-                    PersistentEntitySectionManager.ChunkLoadStatus chunkLoadStatus = this.chunkLoadStatuses.get(l);
+                packedChunkPos -> {
+                    PersistentEntitySectionManager.ChunkLoadStatus chunkLoadStatus = this.chunkLoadStatuses.get(packedChunkPos);
                     this.sectionStorage
-                        .getExistingSectionPositionsInChunk(l)
+                        .getExistingSectionPositionsInChunk(packedChunkPos)
                         .forEach(
-                            lx -> {
-                                EntitySection<T> entitySection = this.sectionStorage.getSection(lx);
+                            packedSectionPos -> {
+                                EntitySection<T> entitySection = this.sectionStorage.getSection(packedSectionPos);
                                 if (entitySection != null) {
                                     try {
                                         csvOutput.writeRow(
-                                            SectionPos.x(lx),
-                                            SectionPos.y(lx),
-                                            SectionPos.z(lx),
+                                            SectionPos.x(packedSectionPos),
+                                            SectionPos.y(packedSectionPos),
+                                            SectionPos.z(packedSectionPos),
                                             entitySection.getStatus(),
                                             chunkLoadStatus,
                                             entitySection.size()
@@ -363,9 +364,9 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         private long currentSectionKey;
         private EntitySection<T> currentSection;
 
-        Callback(T entity, long l, EntitySection<T> currentSection) {
+        Callback(T entity, long currentSectionKey, EntitySection<T> currentSection) {
             this.entity = entity;
-            this.currentSectionKey = l;
+            this.currentSectionKey = currentSectionKey;
             this.currentSection = currentSection;
         }
 
@@ -389,24 +390,24 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
             }
         }
 
-        private void updateStatus(Visibility visibility, Visibility visibility2) {
-            Visibility visibility3 = PersistentEntitySectionManager.getEffectiveStatus(this.entity, visibility);
-            Visibility visibility4 = PersistentEntitySectionManager.getEffectiveStatus(this.entity, visibility2);
-            if (visibility3 == visibility4) {
-                if (visibility4.isAccessible()) {
+        private void updateStatus(Visibility oldVisibility, Visibility newVisibility) {
+            Visibility visibility = PersistentEntitySectionManager.getEffectiveStatus(this.entity, oldVisibility);
+            Visibility visibility2 = PersistentEntitySectionManager.getEffectiveStatus(this.entity, newVisibility);
+            if (visibility == visibility2) {
+                if (visibility2.isAccessible()) {
                     PersistentEntitySectionManager.this.callbacks.onSectionChange(this.entity);
                 }
             } else {
-                boolean bl = visibility3.isAccessible();
-                boolean bl2 = visibility4.isAccessible();
+                boolean bl = visibility.isAccessible();
+                boolean bl2 = visibility2.isAccessible();
                 if (bl && !bl2) {
                     PersistentEntitySectionManager.this.stopTracking(this.entity);
                 } else if (!bl && bl2) {
                     PersistentEntitySectionManager.this.startTracking(this.entity);
                 }
 
-                boolean bl3 = visibility3.isTicking();
-                boolean bl4 = visibility4.isTicking();
+                boolean bl3 = visibility.isTicking();
+                boolean bl4 = visibility2.isTicking();
                 if (bl3 && !bl4) {
                     PersistentEntitySectionManager.this.stopTicking(this.entity);
                 } else if (!bl3 && bl4) {

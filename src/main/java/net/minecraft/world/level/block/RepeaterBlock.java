@@ -72,8 +72,8 @@ public class RepeaterBlock extends DiodeBlock {
     }
 
     @Override
-    protected boolean isAlternateInput(BlockState state) {
-        return isDiode(state);
+    protected boolean sideInputDiodesOnly() {
+        return true;
     }
 
     /**

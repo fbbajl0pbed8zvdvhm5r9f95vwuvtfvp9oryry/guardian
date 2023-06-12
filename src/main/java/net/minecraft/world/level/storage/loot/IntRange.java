@@ -120,33 +120,29 @@ public class IntRange {
     }
 
     public static class Serializer implements JsonDeserializer<IntRange>, JsonSerializer<IntRange> {
-        public IntRange deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) {
-            if (jsonElement.isJsonPrimitive()) {
-                return IntRange.exact(jsonElement.getAsInt());
+        public IntRange deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) {
+            if (json.isJsonPrimitive()) {
+                return IntRange.exact(json.getAsInt());
             }
 
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "value");
-            NumberProvider numberProvider = jsonObject.has("min")
-                ? GsonHelper.getAsObject(jsonObject, "min", jsonDeserializationContext, NumberProvider.class)
-                : null;
-            NumberProvider numberProvider2 = jsonObject.has("max")
-                ? GsonHelper.getAsObject(jsonObject, "max", jsonDeserializationContext, NumberProvider.class)
-                : null;
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "value");
+            NumberProvider numberProvider = jsonObject.has("min") ? GsonHelper.getAsObject(jsonObject, "min", context, NumberProvider.class) : null;
+            NumberProvider numberProvider2 = jsonObject.has("max") ? GsonHelper.getAsObject(jsonObject, "max", context, NumberProvider.class) : null;
             return new IntRange(numberProvider, numberProvider2);
         }
 
-        public JsonElement serialize(IntRange intRange, Type type, JsonSerializationContext jsonSerializationContext) {
+        public JsonElement serialize(IntRange src, Type typeOfSrc, JsonSerializationContext context) {
             JsonObject jsonObject = new JsonObject();
-            if (Objects.equals(intRange.max, intRange.min)) {
-                return jsonSerializationContext.serialize(intRange.min);
+            if (Objects.equals(src.max, src.min)) {
+                return context.serialize(src.min);
             }
 
-            if (intRange.max != null) {
-                jsonObject.add("max", jsonSerializationContext.serialize(intRange.max));
+            if (src.max != null) {
+                jsonObject.add("max", context.serialize(src.max));
             }
 
-            if (intRange.min != null) {
-                jsonObject.add("min", jsonSerializationContext.serialize(intRange.min));
+            if (src.min != null) {
+                jsonObject.add("min", context.serialize(src.min));
             }
 
             return jsonObject;

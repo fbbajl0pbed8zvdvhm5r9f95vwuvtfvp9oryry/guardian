@@ -113,7 +113,7 @@ public class ShapelessRecipe implements CraftingRecipe {
             NonNullList<Ingredient> nonNullList = NonNullList.create();
 
             for (int i = 0; i < ingredientArray.size(); i++) {
-                Ingredient ingredient = Ingredient.fromJson(ingredientArray.get(i));
+                Ingredient ingredient = Ingredient.fromJson(ingredientArray.get(i), false);
                 if (!ingredient.isEmpty()) {
                     nonNullList.add(ingredient);
                 }

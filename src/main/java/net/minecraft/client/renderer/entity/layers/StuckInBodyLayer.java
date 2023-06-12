@@ -25,7 +25,7 @@ public abstract class StuckInBodyLayer<T extends LivingEntity, M extends PlayerM
     );
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         T livingEntity,
@@ -40,22 +40,22 @@ public abstract class StuckInBodyLayer<T extends LivingEntity, M extends PlayerM
         RandomSource randomSource = RandomSource.create(livingEntity.getId());
         if (i > 0) {
             for (int j = 0; j < i; j++) {
-                matrixStack.pushPose();
+                poseStack.pushPose();
                 ModelPart modelPart = this.getParentModel().getRandomModelPart(randomSource);
                 ModelPart.Cube cube = modelPart.getRandomCube(randomSource);
-                modelPart.translateAndRotate(matrixStack);
+                modelPart.translateAndRotate(poseStack);
                 float f = randomSource.nextFloat();
                 float g = randomSource.nextFloat();
                 float h = randomSource.nextFloat();
                 float k = Mth.lerp(f, cube.minX, cube.maxX) / 16.0F;
                 float l = Mth.lerp(g, cube.minY, cube.maxY) / 16.0F;
                 float m = Mth.lerp(h, cube.minZ, cube.maxZ) / 16.0F;
-                matrixStack.translate(k, l, m);
+                poseStack.translate(k, l, m);
                 f = -1.0F * (f * 2.0F - 1.0F);
                 g = -1.0F * (g * 2.0F - 1.0F);
                 h = -1.0F * (h * 2.0F - 1.0F);
-                this.renderStuckItem(matrixStack, buffer, packedLight, livingEntity, f, g, h, partialTicks);
-                matrixStack.popPose();
+                this.renderStuckItem(poseStack, buffer, packedLight, livingEntity, f, g, h, partialTicks);
+                poseStack.popPose();
             }
         }
     }

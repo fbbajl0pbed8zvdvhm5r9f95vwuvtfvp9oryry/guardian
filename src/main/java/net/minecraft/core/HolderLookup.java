@@ -69,15 +69,15 @@ public interface HolderLookup<T> extends HolderGetter<T> {
     interface Provider {
         <T> Optional<HolderLookup.RegistryLookup<T>> lookup(ResourceKey<? extends Registry<? extends T>> registryKey);
 
-        default <T> HolderLookup.RegistryLookup<T> lookupOrThrow(ResourceKey<? extends Registry<? extends T>> resourceKey) {
-            return this.lookup(resourceKey).orElseThrow(() -> new IllegalStateException("Registry " + resourceKey.location() + " not found"));
+        default <T> HolderLookup.RegistryLookup<T> lookupOrThrow(ResourceKey<? extends Registry<? extends T>> registryKey) {
+            return this.lookup(registryKey).orElseThrow(() -> new IllegalStateException("Registry " + registryKey.location() + " not found"));
         }
 
         default HolderGetter.Provider asGetterLookup() {
             return new HolderGetter.Provider() {
                 @Override
-                public <T> Optional<HolderGetter<T>> lookup(ResourceKey<? extends Registry<? extends T>> resourceKey) {
-                    return Provider.this.lookup(resourceKey).map(registryLookup -> (HolderGetter<T>)registryLookup);
+                public <T> Optional<HolderGetter<T>> lookup(ResourceKey<? extends Registry<? extends T>> registryKey) {
+                    return Provider.this.lookup(registryKey).map(registryLookup -> (HolderGetter<T>)registryLookup);
                 }
             };
         }

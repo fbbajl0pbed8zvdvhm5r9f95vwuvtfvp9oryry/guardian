@@ -19,15 +19,15 @@ public class PardonCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("pardon")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
+                .requires(source -> source.hasPermission(3))
                 .then(
                     Commands.argument("targets", GameProfileArgument.gameProfile())
                         .suggests(
-                            (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-                                commandContext.getSource().getServer().getPlayerList().getBans().getUserList(), suggestionsBuilder
+                            (context, builder) -> SharedSuggestionProvider.suggest(
+                                context.getSource().getServer().getPlayerList().getBans().getUserList(), builder
                             )
                         )
-                        .executes(commandContext -> pardonPlayers(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))
+                        .executes(context -> pardonPlayers(context.getSource(), GameProfileArgument.getGameProfiles(context, "targets")))
                 )
         );
     }
@@ -40,7 +40,7 @@ public class PardonCommand {
             if (userBanList.isBanned(gameProfile)) {
                 userBanList.remove(gameProfile);
                 i++;
-                source.sendSuccess(Component.translatable("commands.pardon.success", ComponentUtils.getDisplayName(gameProfile)), true);
+                source.sendSuccess(() -> Component.translatable("commands.pardon.success", ComponentUtils.getDisplayName(gameProfile)), true);
             }
         }
 

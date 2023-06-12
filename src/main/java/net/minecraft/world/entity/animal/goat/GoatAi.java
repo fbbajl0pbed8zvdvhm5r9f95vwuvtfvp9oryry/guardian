@@ -51,7 +51,7 @@ public class GoatAi {
     private static final TargetingConditions RAM_TARGET_CONDITIONS = TargetingConditions.forCombat()
         .selector(
             livingEntity -> !livingEntity.getType().equals(EntityType.GOAT)
-                && livingEntity.level.getWorldBorder().isWithinBounds(livingEntity.getBoundingBox())
+                && livingEntity.level().getWorldBorder().isWithinBounds(livingEntity.getBoundingBox())
         );
     private static final float SPEED_MULTIPLIER_WHEN_RAMMING = 3.0F;
     public static final int RAM_MIN_DISTANCE = 4;

@@ -14,22 +14,20 @@ public class WardenSpawnTrackerCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("warden_spawn_tracker")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.literal("clear")
-                        .executes(
-                            commandContext -> resetTracker(commandContext.getSource(), ImmutableList.of(commandContext.getSource().getPlayerOrException()))
-                        )
+                        .executes(context -> resetTracker(context.getSource(), ImmutableList.of(context.getSource().getPlayerOrException())))
                 )
                 .then(
                     Commands.literal("set")
                         .then(
                             Commands.argument("warning_level", IntegerArgumentType.integer(0, 4))
                                 .executes(
-                                    commandContext -> setWarningLevel(
-                                        commandContext.getSource(),
-                                        ImmutableList.of(commandContext.getSource().getPlayerOrException()),
-                                        IntegerArgumentType.getInteger(commandContext, "warning_level")
+                                    context -> setWarningLevel(
+                                        context.getSource(),
+                                        ImmutableList.of(context.getSource().getPlayerOrException()),
+                                        IntegerArgumentType.getInteger(context, "warning_level")
                                     )
                                 )
                         )
@@ -43,9 +41,11 @@ public class WardenSpawnTrackerCommand {
         }
 
         if (targets.size() == 1) {
-            source.sendSuccess(Component.translatable("commands.warden_spawn_tracker.set.success.single", targets.iterator().next().getDisplayName()), true);
+            source.sendSuccess(
+                () -> Component.translatable("commands.warden_spawn_tracker.set.success.single", targets.iterator().next().getDisplayName()), true
+            );
         } else {
-            source.sendSuccess(Component.translatable("commands.warden_spawn_tracker.set.success.multiple", targets.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.warden_spawn_tracker.set.success.multiple", targets.size()), true);
         }
 
         return targets.size();
@@ -57,9 +57,11 @@ public class WardenSpawnTrackerCommand {
         }
 
         if (targets.size() == 1) {
-            source.sendSuccess(Component.translatable("commands.warden_spawn_tracker.clear.success.single", targets.iterator().next().getDisplayName()), true);
+            source.sendSuccess(
+                () -> Component.translatable("commands.warden_spawn_tracker.clear.success.single", targets.iterator().next().getDisplayName()), true
+            );
         } else {
-            source.sendSuccess(Component.translatable("commands.warden_spawn_tracker.clear.success.multiple", targets.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.warden_spawn_tracker.clear.success.multiple", targets.size()), true);
         }
 
         return targets.size();

@@ -37,11 +37,11 @@ public class AxisAlignedLinearPosTest extends PosRuleTest {
     }
 
     @Override
-    public boolean test(BlockPos blockPos, BlockPos blockPos2, BlockPos blockPos3, RandomSource random) {
+    public boolean test(BlockPos localPos, BlockPos relativePos, BlockPos structurePos, RandomSource random) {
         Direction direction = Direction.get(Direction.AxisDirection.POSITIVE, this.axis);
-        float f = Math.abs((blockPos2.getX() - blockPos3.getX()) * direction.getStepX());
-        float g = Math.abs((blockPos2.getY() - blockPos3.getY()) * direction.getStepY());
-        float h = Math.abs((blockPos2.getZ() - blockPos3.getZ()) * direction.getStepZ());
+        float f = Math.abs((relativePos.getX() - structurePos.getX()) * direction.getStepX());
+        float g = Math.abs((relativePos.getY() - structurePos.getY()) * direction.getStepY());
+        float h = Math.abs((relativePos.getZ() - structurePos.getZ()) * direction.getStepZ());
         int i = (int)(f + g + h);
         float j = random.nextFloat();
         return j <= Mth.clampedLerp(this.minChance, this.maxChance, Mth.inverseLerp(i, this.minDist, this.maxDist));

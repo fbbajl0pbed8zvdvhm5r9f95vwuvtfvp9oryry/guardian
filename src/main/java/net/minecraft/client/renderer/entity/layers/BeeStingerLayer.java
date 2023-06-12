@@ -60,13 +60,13 @@ public class BeeStingerLayer<T extends LivingEntity, M extends PlayerModel<T>> e
         }
     }
 
-    private static void vertex(VertexConsumer consumer, Matrix4f matrix4f, Matrix3f matrix3f, float x, int y, float u, float v, int lightmapUV) {
-        consumer.vertex(matrix4f, x, y, 0.0F)
+    private static void vertex(VertexConsumer consumer, Matrix4f pose, Matrix3f normal, float x, int y, float u, float v, int lightmapUV) {
+        consumer.vertex(pose, x, y, 0.0F)
             .color(255, 255, 255, 255)
             .uv(u, v)
             .overlayCoords(OverlayTexture.NO_OVERLAY)
             .uv2(lightmapUV)
-            .normal(matrix3f, 0.0F, 1.0F, 0.0F)
+            .normal(normal, 0.0F, 1.0F, 0.0F)
             .endVertex();
     }
 }

@@ -59,27 +59,27 @@ public class TeamCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("team")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.literal("list")
-                        .executes(commandContext -> listTeams(commandContext.getSource()))
+                        .executes(context -> listTeams(context.getSource()))
                         .then(
                             Commands.argument("team", TeamArgument.team())
-                                .executes(commandContext -> listMembers(commandContext.getSource(), TeamArgument.getTeam(commandContext, "team")))
+                                .executes(context -> listMembers(context.getSource(), TeamArgument.getTeam(context, "team")))
                         )
                 )
                 .then(
                     Commands.literal("add")
                         .then(
                             Commands.argument("team", StringArgumentType.word())
-                                .executes(commandContext -> createTeam(commandContext.getSource(), StringArgumentType.getString(commandContext, "team")))
+                                .executes(context -> createTeam(context.getSource(), StringArgumentType.getString(context, "team")))
                                 .then(
                                     Commands.argument("displayName", ComponentArgument.textComponent())
                                         .executes(
-                                            commandContext -> createTeam(
-                                                commandContext.getSource(),
-                                                StringArgumentType.getString(commandContext, "team"),
-                                                ComponentArgument.getComponent(commandContext, "displayName")
+                                            context -> createTeam(
+                                                context.getSource(),
+                                                StringArgumentType.getString(context, "team"),
+                                                ComponentArgument.getComponent(context, "displayName")
                                             )
                                         )
                                 )
@@ -89,14 +89,14 @@ public class TeamCommand {
                     Commands.literal("remove")
                         .then(
                             Commands.argument("team", TeamArgument.team())
-                                .executes(commandContext -> deleteTeam(commandContext.getSource(), TeamArgument.getTeam(commandContext, "team")))
+                                .executes(context -> deleteTeam(context.getSource(), TeamArgument.getTeam(context, "team")))
                         )
                 )
                 .then(
                     Commands.literal("empty")
                         .then(
                             Commands.argument("team", TeamArgument.team())
-                                .executes(commandContext -> emptyTeam(commandContext.getSource(), TeamArgument.getTeam(commandContext, "team")))
+                                .executes(context -> emptyTeam(context.getSource(), TeamArgument.getTeam(context, "team")))
                         )
                 )
                 .then(
@@ -104,20 +104,20 @@ public class TeamCommand {
                         .then(
                             Commands.argument("team", TeamArgument.team())
                                 .executes(
-                                    commandContext -> joinTeam(
-                                        commandContext.getSource(),
-                                        TeamArgument.getTeam(commandContext, "team"),
-                                        Collections.singleton(commandContext.getSource().getEntityOrException().getScoreboardName())
+                                    context -> joinTeam(
+                                        context.getSource(),
+                                        TeamArgument.getTeam(context, "team"),
+                                        Collections.singleton(context.getSource().getEntityOrException().getScoreboardName())
                                     )
                                 )
                                 .then(
                                     Commands.argument("members", ScoreHolderArgument.scoreHolders())
                                         .suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS)
                                         .executes(
-                                            commandContext -> joinTeam(
-                                                commandContext.getSource(),
-                                                TeamArgument.getTeam(commandContext, "team"),
-                                                ScoreHolderArgument.getNamesWithDefaultWildcard(commandContext, "members")
+                                            context -> joinTeam(
+                                                context.getSource(),
+                                                TeamArgument.getTeam(context, "team"),
+                                                ScoreHolderArgument.getNamesWithDefaultWildcard(context, "members")
                                             )
                                         )
                                 )
@@ -128,11 +128,7 @@ public class TeamCommand {
                         .then(
                             Commands.argument("members", ScoreHolderArgument.scoreHolders())
                                 .suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS)
-                                .executes(
-                                    commandContext -> leaveTeam(
-                                        commandContext.getSource(), ScoreHolderArgument.getNamesWithDefaultWildcard(commandContext, "members")
-                                    )
-                                )
+                                .executes(context -> leaveTeam(context.getSource(), ScoreHolderArgument.getNamesWithDefaultWildcard(context, "members")))
                         )
                 )
                 .then(
@@ -144,10 +140,10 @@ public class TeamCommand {
                                         .then(
                                             Commands.argument("displayName", ComponentArgument.textComponent())
                                                 .executes(
-                                                    commandContext -> setDisplayName(
-                                                        commandContext.getSource(),
-                                                        TeamArgument.getTeam(commandContext, "team"),
-                                                        ComponentArgument.getComponent(commandContext, "displayName")
+                                                    context -> setDisplayName(
+                                                        context.getSource(),
+                                                        TeamArgument.getTeam(context, "team"),
+                                                        ComponentArgument.getComponent(context, "displayName")
                                                     )
                                                 )
                                         )
@@ -157,10 +153,8 @@ public class TeamCommand {
                                         .then(
                                             Commands.argument("value", ColorArgument.color())
                                                 .executes(
-                                                    commandContext -> setColor(
-                                                        commandContext.getSource(),
-                                                        TeamArgument.getTeam(commandContext, "team"),
-                                                        ColorArgument.getColor(commandContext, "value")
+                                                    context -> setColor(
+                                                        context.getSource(), TeamArgument.getTeam(context, "team"), ColorArgument.getColor(context, "value")
                                                     )
                                                 )
                                         )
@@ -170,10 +164,10 @@ public class TeamCommand {
                                         .then(
                                             Commands.argument("allowed", BoolArgumentType.bool())
                                                 .executes(
-                                                    commandContext -> setFriendlyFire(
-                                                        commandContext.getSource(),
-                                                        TeamArgument.getTeam(commandContext, "team"),
-                                                        BoolArgumentType.getBool(commandContext, "allowed")
+                                                    context -> setFriendlyFire(
+                                                        context.getSource(),
+                                                        TeamArgument.getTeam(context, "team"),
+                                                        BoolArgumentType.getBool(context, "allowed")
                                                     )
                                                 )
                                         )
@@ -183,10 +177,10 @@ public class TeamCommand {
                                         .then(
                                             Commands.argument("allowed", BoolArgumentType.bool())
                                                 .executes(
-                                                    commandContext -> setFriendlySight(
-                                                        commandContext.getSource(),
-                                                        TeamArgument.getTeam(commandContext, "team"),
-                                                        BoolArgumentType.getBool(commandContext, "allowed")
+                                                    context -> setFriendlySight(
+                                                        context.getSource(),
+                                                        TeamArgument.getTeam(context, "team"),
+                                                        BoolArgumentType.getBool(context, "allowed")
                                                     )
                                                 )
                                         )
@@ -196,36 +190,32 @@ public class TeamCommand {
                                         .then(
                                             Commands.literal("never")
                                                 .executes(
-                                                    commandContext -> setNametagVisibility(
-                                                        commandContext.getSource(), TeamArgument.getTeam(commandContext, "team"), Team.Visibility.NEVER
+                                                    context -> setNametagVisibility(
+                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.Visibility.NEVER
                                                     )
                                                 )
                                         )
                                         .then(
                                             Commands.literal("hideForOtherTeams")
                                                 .executes(
-                                                    commandContext -> setNametagVisibility(
-                                                        commandContext.getSource(),
-                                                        TeamArgument.getTeam(commandContext, "team"),
-                                                        Team.Visibility.HIDE_FOR_OTHER_TEAMS
+                                                    context -> setNametagVisibility(
+                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.Visibility.HIDE_FOR_OTHER_TEAMS
                                                     )
                                                 )
                                         )
                                         .then(
                                             Commands.literal("hideForOwnTeam")
                                                 .executes(
-                                                    commandContext -> setNametagVisibility(
-                                                        commandContext.getSource(),
-                                                        TeamArgument.getTeam(commandContext, "team"),
-                                                        Team.Visibility.HIDE_FOR_OWN_TEAM
+                                                    context -> setNametagVisibility(
+                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.Visibility.HIDE_FOR_OWN_TEAM
                                                     )
                                                 )
                                         )
                                         .then(
                                             Commands.literal("always")
                                                 .executes(
-                                                    commandContext -> setNametagVisibility(
-                                                        commandContext.getSource(), TeamArgument.getTeam(commandContext, "team"), Team.Visibility.ALWAYS
+                                                    context -> setNametagVisibility(
+                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.Visibility.ALWAYS
                                                     )
                                                 )
                                         )
@@ -235,36 +225,32 @@ public class TeamCommand {
                                         .then(
                                             Commands.literal("never")
                                                 .executes(
-                                                    commandContext -> setDeathMessageVisibility(
-                                                        commandContext.getSource(), TeamArgument.getTeam(commandContext, "team"), Team.Visibility.NEVER
+                                                    context -> setDeathMessageVisibility(
+                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.Visibility.NEVER
                                                     )
                                                 )
                                         )
                                         .then(
                                             Commands.literal("hideForOtherTeams")
                                                 .executes(
-                                                    commandContext -> setDeathMessageVisibility(
-                                                        commandContext.getSource(),
-                                                        TeamArgument.getTeam(commandContext, "team"),
-                                                        Team.Visibility.HIDE_FOR_OTHER_TEAMS
+                                                    context -> setDeathMessageVisibility(
+                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.Visibility.HIDE_FOR_OTHER_TEAMS
                                                     )
                                                 )
                                         )
                                         .then(
                                             Commands.literal("hideForOwnTeam")
                                                 .executes(
-                                                    commandContext -> setDeathMessageVisibility(
-                                                        commandContext.getSource(),
-                                                        TeamArgument.getTeam(commandContext, "team"),
-                                                        Team.Visibility.HIDE_FOR_OWN_TEAM
+                                                    context -> setDeathMessageVisibility(
+                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.Visibility.HIDE_FOR_OWN_TEAM
                                                     )
                                                 )
                                         )
                                         .then(
                                             Commands.literal("always")
                                                 .executes(
-                                                    commandContext -> setDeathMessageVisibility(
-                                                        commandContext.getSource(), TeamArgument.getTeam(commandContext, "team"), Team.Visibility.ALWAYS
+                                                    context -> setDeathMessageVisibility(
+                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.Visibility.ALWAYS
                                                     )
                                                 )
                                         )
@@ -274,36 +260,32 @@ public class TeamCommand {
                                         .then(
                                             Commands.literal("never")
                                                 .executes(
-                                                    commandContext -> setCollision(
-                                                        commandContext.getSource(), TeamArgument.getTeam(commandContext, "team"), Team.CollisionRule.NEVER
+                                                    context -> setCollision(
+                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.CollisionRule.NEVER
                                                     )
                                                 )
                                         )
                                         .then(
                                             Commands.literal("pushOwnTeam")
                                                 .executes(
-                                                    commandContext -> setCollision(
-                                                        commandContext.getSource(),
-                                                        TeamArgument.getTeam(commandContext, "team"),
-                                                        Team.CollisionRule.PUSH_OWN_TEAM
+                                                    context -> setCollision(
+                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.CollisionRule.PUSH_OWN_TEAM
                                                     )
                                                 )
                                         )
                                         .then(
                                             Commands.literal("pushOtherTeams")
                                                 .executes(
-                                                    commandContext -> setCollision(
-                                                        commandContext.getSource(),
-                                                        TeamArgument.getTeam(commandContext, "team"),
-                                                        Team.CollisionRule.PUSH_OTHER_TEAMS
+                                                    context -> setCollision(
+                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.CollisionRule.PUSH_OTHER_TEAMS
                                                     )
                                                 )
                                         )
                                         .then(
                                             Commands.literal("always")
                                                 .executes(
-                                                    commandContext -> setCollision(
-                                                        commandContext.getSource(), TeamArgument.getTeam(commandContext, "team"), Team.CollisionRule.ALWAYS
+                                                    context -> setCollision(
+                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.CollisionRule.ALWAYS
                                                     )
                                                 )
                                         )
@@ -313,10 +295,10 @@ public class TeamCommand {
                                         .then(
                                             Commands.argument("prefix", ComponentArgument.textComponent())
                                                 .executes(
-                                                    commandContext -> setPrefix(
-                                                        commandContext.getSource(),
-                                                        TeamArgument.getTeam(commandContext, "team"),
-                                                        ComponentArgument.getComponent(commandContext, "prefix")
+                                                    context -> setPrefix(
+                                                        context.getSource(),
+                                                        TeamArgument.getTeam(context, "team"),
+                                                        ComponentArgument.getComponent(context, "prefix")
                                                     )
                                                 )
                                         )
@@ -326,10 +308,10 @@ public class TeamCommand {
                                         .then(
                                             Commands.argument("suffix", ComponentArgument.textComponent())
                                                 .executes(
-                                                    commandContext -> setSuffix(
-                                                        commandContext.getSource(),
-                                                        TeamArgument.getTeam(commandContext, "team"),
-                                                        ComponentArgument.getComponent(commandContext, "suffix")
+                                                    context -> setSuffix(
+                                                        context.getSource(),
+                                                        TeamArgument.getTeam(context, "team"),
+                                                        ComponentArgument.getComponent(context, "suffix")
                                                     )
                                                 )
                                         )
@@ -350,9 +332,9 @@ public class TeamCommand {
         }
 
         if (players.size() == 1) {
-            source.sendSuccess(Component.translatable("commands.team.leave.success.single", players.iterator().next()), true);
+            source.sendSuccess(() -> Component.translatable("commands.team.leave.success.single", players.iterator().next()), true);
         } else {
-            source.sendSuccess(Component.translatable("commands.team.leave.success.multiple", players.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.team.leave.success.multiple", players.size()), true);
         }
 
         return players.size();
@@ -366,9 +348,11 @@ public class TeamCommand {
         }
 
         if (players.size() == 1) {
-            source.sendSuccess(Component.translatable("commands.team.join.success.single", players.iterator().next(), team.getFormattedDisplayName()), true);
+            source.sendSuccess(
+                () -> Component.translatable("commands.team.join.success.single", players.iterator().next(), team.getFormattedDisplayName()), true
+            );
         } else {
-            source.sendSuccess(Component.translatable("commands.team.join.success.multiple", players.size(), team.getFormattedDisplayName()), true);
+            source.sendSuccess(() -> Component.translatable("commands.team.join.success.multiple", players.size(), team.getFormattedDisplayName()), true);
         }
 
         return players.size();
@@ -381,7 +365,7 @@ public class TeamCommand {
 
         team.setNameTagVisibility(visibility);
         source.sendSuccess(
-            Component.translatable("commands.team.option.nametagVisibility.success", team.getFormattedDisplayName(), visibility.getDisplayName()), true
+            () -> Component.translatable("commands.team.option.nametagVisibility.success", team.getFormattedDisplayName(), visibility.getDisplayName()), true
         );
         return 0;
     }
@@ -393,7 +377,8 @@ public class TeamCommand {
 
         team.setDeathMessageVisibility(visibility);
         source.sendSuccess(
-            Component.translatable("commands.team.option.deathMessageVisibility.success", team.getFormattedDisplayName(), visibility.getDisplayName()), true
+            () -> Component.translatable("commands.team.option.deathMessageVisibility.success", team.getFormattedDisplayName(), visibility.getDisplayName()),
+            true
         );
         return 0;
     }
@@ -404,7 +389,9 @@ public class TeamCommand {
         }
 
         team.setCollisionRule(rule);
-        source.sendSuccess(Component.translatable("commands.team.option.collisionRule.success", team.getFormattedDisplayName(), rule.getDisplayName()), true);
+        source.sendSuccess(
+            () -> Component.translatable("commands.team.option.collisionRule.success", team.getFormattedDisplayName(), rule.getDisplayName()), true
+        );
         return 0;
     }
 
@@ -418,7 +405,8 @@ public class TeamCommand {
         } else {
             team.setSeeFriendlyInvisibles(value);
             source.sendSuccess(
-                Component.translatable("commands.team.option.seeFriendlyInvisibles." + (value ? "enabled" : "disabled"), team.getFormattedDisplayName()), true
+                () -> Component.translatable("commands.team.option.seeFriendlyInvisibles." + (value ? "enabled" : "disabled"), team.getFormattedDisplayName()),
+                true
             );
             return 0;
         }
@@ -434,7 +422,7 @@ public class TeamCommand {
         } else {
             team.setAllowFriendlyFire(value);
             source.sendSuccess(
-                Component.translatable("commands.team.option.friendlyfire." + (value ? "enabled" : "disabled"), team.getFormattedDisplayName()), true
+                () -> Component.translatable("commands.team.option.friendlyfire." + (value ? "enabled" : "disabled"), team.getFormattedDisplayName()), true
             );
             return 0;
         }
@@ -446,7 +434,7 @@ public class TeamCommand {
         }
 
         team.setDisplayName(value);
-        source.sendSuccess(Component.translatable("commands.team.option.name.success", team.getFormattedDisplayName()), true);
+        source.sendSuccess(() -> Component.translatable("commands.team.option.name.success", team.getFormattedDisplayName()), true);
         return 0;
     }
 
@@ -456,7 +444,7 @@ public class TeamCommand {
         }
 
         team.setColor(value);
-        source.sendSuccess(Component.translatable("commands.team.option.color.success", team.getFormattedDisplayName(), value.getName()), true);
+        source.sendSuccess(() -> Component.translatable("commands.team.option.color.success", team.getFormattedDisplayName(), value.getName()), true);
         return 0;
     }
 
@@ -471,14 +459,14 @@ public class TeamCommand {
             scoreboard.removePlayerFromTeam(string, team);
         }
 
-        source.sendSuccess(Component.translatable("commands.team.empty.success", collection.size(), team.getFormattedDisplayName()), true);
+        source.sendSuccess(() -> Component.translatable("commands.team.empty.success", collection.size(), team.getFormattedDisplayName()), true);
         return collection.size();
     }
 
     private static int deleteTeam(CommandSourceStack source, PlayerTeam team) {
         Scoreboard scoreboard = source.getServer().getScoreboard();
         scoreboard.removePlayerTeam(team);
-        source.sendSuccess(Component.translatable("commands.team.remove.success", team.getFormattedDisplayName()), true);
+        source.sendSuccess(() -> Component.translatable("commands.team.remove.success", team.getFormattedDisplayName()), true);
         return scoreboard.getPlayerTeams().size();
     }
 
@@ -494,17 +482,17 @@ public class TeamCommand {
 
         PlayerTeam playerTeam = scoreboard.addPlayerTeam(name);
         playerTeam.setDisplayName(displayName);
-        source.sendSuccess(Component.translatable("commands.team.add.success", playerTeam.getFormattedDisplayName()), true);
+        source.sendSuccess(() -> Component.translatable("commands.team.add.success", playerTeam.getFormattedDisplayName()), true);
         return scoreboard.getPlayerTeams().size();
     }
 
     private static int listMembers(CommandSourceStack source, PlayerTeam team) {
         Collection<String> collection = team.getPlayers();
         if (collection.isEmpty()) {
-            source.sendSuccess(Component.translatable("commands.team.list.members.empty", team.getFormattedDisplayName()), false);
+            source.sendSuccess(() -> Component.translatable("commands.team.list.members.empty", team.getFormattedDisplayName()), false);
         } else {
             source.sendSuccess(
-                Component.translatable(
+                () -> Component.translatable(
                     "commands.team.list.members.success", team.getFormattedDisplayName(), collection.size(), ComponentUtils.formatList(collection)
                 ),
                 false
@@ -517,10 +505,10 @@ public class TeamCommand {
     private static int listTeams(CommandSourceStack source) {
         Collection<PlayerTeam> collection = source.getServer().getScoreboard().getPlayerTeams();
         if (collection.isEmpty()) {
-            source.sendSuccess(Component.translatable("commands.team.list.teams.empty"), false);
+            source.sendSuccess(() -> Component.translatable("commands.team.list.teams.empty"), false);
         } else {
             source.sendSuccess(
-                Component.translatable(
+                () -> Component.translatable(
                     "commands.team.list.teams.success", collection.size(), ComponentUtils.formatList(collection, PlayerTeam::getFormattedDisplayName)
                 ),
                 false
@@ -532,13 +520,13 @@ public class TeamCommand {
 
     private static int setPrefix(CommandSourceStack source, PlayerTeam team, Component prefix) {
         team.setPlayerPrefix(prefix);
-        source.sendSuccess(Component.translatable("commands.team.option.prefix.success", prefix), false);
+        source.sendSuccess(() -> Component.translatable("commands.team.option.prefix.success", prefix), false);
         return 1;
     }
 
     private static int setSuffix(CommandSourceStack source, PlayerTeam team, Component suffix) {
         team.setPlayerSuffix(suffix);
-        source.sendSuccess(Component.translatable("commands.team.option.suffix.success", suffix), false);
+        source.sendSuccess(() -> Component.translatable("commands.team.option.suffix.success", suffix), false);
         return 1;
     }
 }

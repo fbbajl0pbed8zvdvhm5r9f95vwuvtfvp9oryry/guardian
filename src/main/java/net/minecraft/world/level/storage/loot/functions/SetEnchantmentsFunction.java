@@ -53,7 +53,7 @@ public class SetEnchantmentsFunction extends LootItemConditionalFunction {
         return this.enchantments
             .values()
             .stream()
-            .flatMap(numberProvider -> numberProvider.getReferencedContextParams().stream())
+            .flatMap(numProvider -> numProvider.getReferencedContextParams().stream())
             .collect(ImmutableSet.toImmutableSet());
     }
 
@@ -63,18 +63,18 @@ public class SetEnchantmentsFunction extends LootItemConditionalFunction {
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         Object2IntMap<Enchantment> object2IntMap = new Object2IntOpenHashMap<>();
-        this.enchantments.forEach((enchantment, numberProvider) -> object2IntMap.put(enchantment, numberProvider.getInt(context)));
+        this.enchantments.forEach((enchantment2, numberProvider) -> object2IntMap.put(enchantment2, numberProvider.getInt(context)));
         if (stack.getItem() == Items.BOOK) {
             ItemStack itemStack = new ItemStack(Items.ENCHANTED_BOOK);
-            object2IntMap.forEach((enchantment, integer) -> EnchantedBookItem.addEnchantment(itemStack, new EnchantmentInstance(enchantment, integer)));
+            object2IntMap.forEach((enchantment, lvl) -> EnchantedBookItem.addEnchantment(itemStack, new EnchantmentInstance(enchantment, lvl)));
             return itemStack;
         }
 
         Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(stack);
         if (this.add) {
-            object2IntMap.forEach((enchantment, integer) -> updateEnchantment(map, enchantment, Math.max(map.getOrDefault(enchantment, 0) + integer, 0)));
+            object2IntMap.forEach((enchantment, lvl) -> updateEnchantment(map, enchantment, Math.max(map.getOrDefault(enchantment, 0) + lvl, 0)));
         } else {
-            object2IntMap.forEach((enchantment, integer) -> updateEnchantment(map, enchantment, Math.max(integer, 0)));
+            object2IntMap.forEach((enchantment, lvl) -> updateEnchantment(map, enchantment, Math.max(lvl, 0)));
         }
 
         EnchantmentHelper.setEnchantments(map, stack);
@@ -117,41 +117,42 @@ public class SetEnchantmentsFunction extends LootItemConditionalFunction {
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetEnchantmentsFunction> {
-        public void serialize(JsonObject jsonObject, SetEnchantmentsFunction setEnchantmentsFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, setEnchantmentsFunction, jsonSerializationContext);
-            JsonObject jsonObject2 = new JsonObject();
-            setEnchantmentsFunction.enchantments.forEach((enchantment, numberProvider) -> {
+        /**
+         * Serialize the {@link LootItemConditionalFunction} by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, SetEnchantmentsFunction lootItemConditionalFunction, JsonSerializationContext serializationContext) {
+            super.serialize(json, lootItemConditionalFunction, serializationContext);
+            JsonObject jsonObject = new JsonObject();
+            lootItemConditionalFunction.enchantments.forEach((enchantment, numProvider) -> {
                 ResourceLocation resourceLocation = BuiltInRegistries.ENCHANTMENT.getKey(enchantment);
                 if (resourceLocation == null) {
                     throw new IllegalArgumentException("Don't know how to serialize enchantment " + enchantment);
                 }
 
-                jsonObject2.add(resourceLocation.toString(), jsonSerializationContext.serialize(numberProvider));
+                jsonObject.add(resourceLocation.toString(), serializationContext.serialize(numProvider));
             });
-            jsonObject.add("enchantments", jsonObject2);
-            jsonObject.addProperty("add", setEnchantmentsFunction.add);
+            json.add("enchantments", jsonObject);
+            json.addProperty("add", lootItemConditionalFunction.add);
         }
 
-        public SetEnchantmentsFunction deserialize(
-            JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions
-        ) {
+        public SetEnchantmentsFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
             Map<Enchantment, NumberProvider> map = Maps.newHashMap();
-            if (jsonObject.has("enchantments")) {
-                JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "enchantments");
+            if (object.has("enchantments")) {
+                JsonObject jsonObject = GsonHelper.getAsJsonObject(object, "enchantments");
 
-                for (Entry<String, JsonElement> entry : jsonObject2.entrySet()) {
+                for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
                     String string = entry.getKey();
                     JsonElement jsonElement = entry.getValue();
                     Enchantment enchantment = BuiltInRegistries.ENCHANTMENT
                         .getOptional(new ResourceLocation(string))
                         .orElseThrow(() -> new JsonSyntaxException("Unknown enchantment '" + string + "'"));
-                    NumberProvider numberProvider = jsonDeserializationContext.deserialize(jsonElement, NumberProvider.class);
+                    NumberProvider numberProvider = deserializationContext.deserialize(jsonElement, NumberProvider.class);
                     map.put(enchantment, numberProvider);
                 }
             }
 
-            boolean bl = GsonHelper.getAsBoolean(jsonObject, "add", false);
-            return new SetEnchantmentsFunction(lootItemConditions, map, bl);
+            boolean bl = GsonHelper.getAsBoolean(object, "add", false);
+            return new SetEnchantmentsFunction(conditions, map, bl);
         }
     }
 }

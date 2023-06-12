@@ -1,16 +1,15 @@
 package net.minecraft.world.level.levelgen;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.base.Charsets;
-import com.google.common.hash.HashFunction;
-import com.google.common.hash.Hashing;
-import com.google.common.primitives.Longs;
+import com.mojang.serialization.Codec;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 public class XoroshiroRandomSource implements RandomSource {
     private static final float FLOAT_UNIT = 5.9604645E-8F;
     private static final double DOUBLE_UNIT = 1.110223E-16F;
+    public static final Codec<XoroshiroRandomSource> CODEC = Xoroshiro128PlusPlus.CODEC
+        .xmap(xoroshiro128PlusPlus -> new XoroshiroRandomSource(xoroshiro128PlusPlus), xoroshiroRandomSource -> xoroshiroRandomSource.randomNumberGenerator);
     private Xoroshiro128PlusPlus randomNumberGenerator;
     private final MarsagliaPolarGaussian gaussianSource = new MarsagliaPolarGaussian(this);
 
@@ -18,8 +17,16 @@ public class XoroshiroRandomSource implements RandomSource {
         this.randomNumberGenerator = new Xoroshiro128PlusPlus(RandomSupport.upgradeSeedTo128bit(seed));
     }
 
+    public XoroshiroRandomSource(RandomSupport.Seed128bit seed) {
+        this.randomNumberGenerator = new Xoroshiro128PlusPlus(seed);
+    }
+
     public XoroshiroRandomSource(long seedLo, long seedHi) {
         this.randomNumberGenerator = new Xoroshiro128PlusPlus(seedLo, seedHi);
+    }
+
+    private XoroshiroRandomSource(Xoroshiro128PlusPlus randomNumberGenerator) {
+        this.randomNumberGenerator = randomNumberGenerator;
     }
 
     @Override
@@ -100,7 +107,6 @@ public class XoroshiroRandomSource implements RandomSource {
     }
 
     public static class XoroshiroPositionalRandomFactory implements PositionalRandomFactory {
-        private static final HashFunction MD5_128 = Hashing.md5();
         private final long seedLo;
         private final long seedHi;
 
@@ -118,10 +124,8 @@ public class XoroshiroRandomSource implements RandomSource {
 
         @Override
         public RandomSource fromHashOf(String name) {
-            byte[] bs = MD5_128.hashString(name, Charsets.UTF_8).asBytes();
-            long l = Longs.fromBytes(bs[0], bs[1], bs[2], bs[3], bs[4], bs[5], bs[6], bs[7]);
-            long m = Longs.fromBytes(bs[8], bs[9], bs[10], bs[11], bs[12], bs[13], bs[14], bs[15]);
-            return new XoroshiroRandomSource(l ^ this.seedLo, m ^ this.seedHi);
+            RandomSupport.Seed128bit seed128bit = RandomSupport.seedFromHashOf(name);
+            return new XoroshiroRandomSource(seed128bit.xor(this.seedLo, this.seedHi));
         }
 
         @VisibleForTesting

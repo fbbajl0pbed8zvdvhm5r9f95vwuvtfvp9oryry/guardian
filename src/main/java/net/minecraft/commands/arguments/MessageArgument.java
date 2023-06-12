@@ -50,7 +50,7 @@ public class MessageArgument implements SignedArgument<MessageArgument.Message> 
         MinecraftServer minecraftServer = source.getServer();
         CompletableFuture<FilteredText> completableFuture = filterPlainText(source, message);
         CompletableFuture<Component> completableFuture2 = minecraftServer.getChatDecorator().decorate(source.getPlayer(), message.decoratedContent());
-        source.getChatMessageChainer().append(executor -> CompletableFuture.allOf(completableFuture, completableFuture2).thenAcceptAsync(void_ -> {
+        source.getChatMessageChainer().append(executor -> CompletableFuture.allOf(completableFuture, completableFuture2).thenAcceptAsync(ignored -> {
             PlayerChatMessage playerChatMessage2 = message.withUnsignedContent(completableFuture2.join()).filter(completableFuture.join().mask());
             callback.accept(playerChatMessage2);
         }, executor));

@@ -34,45 +34,43 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
         return new HolderSetCodec<>(registryKey, holderCodec, disallowInline);
     }
 
-    private HolderSetCodec(ResourceKey<? extends Registry<E>> resourceKey, Codec<Holder<E>> codec, boolean bl) {
-        this.registryKey = resourceKey;
-        this.elementCodec = codec;
-        this.homogenousListCodec = homogenousList(codec, bl);
-        this.registryAwareCodec = Codec.either(TagKey.hashedCodec(resourceKey), this.homogenousListCodec);
+    private HolderSetCodec(ResourceKey<? extends Registry<E>> registryKey, Codec<Holder<E>> elementCodec, boolean disallowInline) {
+        this.registryKey = registryKey;
+        this.elementCodec = elementCodec;
+        this.homogenousListCodec = homogenousList(elementCodec, disallowInline);
+        this.registryAwareCodec = Codec.either(TagKey.hashedCodec(registryKey), this.homogenousListCodec);
     }
 
     @Override
-    public <T> DataResult<Pair<HolderSet<E>, T>> decode(DynamicOps<T> dynamicOps, T object) {
-        if (dynamicOps instanceof RegistryOps<T> registryOps) {
+    public <T> DataResult<Pair<HolderSet<E>, T>> decode(DynamicOps<T> ops, T input) {
+        if (ops instanceof RegistryOps<T> registryOps) {
             Optional<HolderGetter<E>> optional = registryOps.getter(this.registryKey);
             if (optional.isPresent()) {
                 HolderGetter<E> holderGetter = optional.get();
-                return this.registryAwareCodec
-                    .decode(dynamicOps, object)
-                    .map(pair -> pair.mapFirst(either -> either.map(holderGetter::getOrThrow, HolderSet::direct)));
+                return this.registryAwareCodec.decode(ops, input).map(pair -> pair.mapFirst(either -> either.map(holderGetter::getOrThrow, HolderSet::direct)));
             }
         }
 
-        return this.decodeWithoutRegistry(dynamicOps, object);
+        return this.decodeWithoutRegistry(ops, input);
     }
 
-    public <T> DataResult<T> encode(HolderSet<E> holderSet, DynamicOps<T> dynamicOps, T object) {
-        if (dynamicOps instanceof RegistryOps<T> registryOps) {
+    public <T> DataResult<T> encode(HolderSet<E> input, DynamicOps<T> ops, T prefix) {
+        if (ops instanceof RegistryOps<T> registryOps) {
             Optional<HolderOwner<E>> optional = registryOps.owner(this.registryKey);
             if (optional.isPresent()) {
-                if (!holderSet.canSerializeIn(optional.get())) {
-                    return DataResult.error(() -> "HolderSet " + holderSet + " is not valid in current registry set");
+                if (!input.canSerializeIn(optional.get())) {
+                    return DataResult.error(() -> "HolderSet " + input + " is not valid in current registry set");
                 }
 
-                return this.registryAwareCodec.encode(holderSet.unwrap().mapRight(List::copyOf), dynamicOps, object);
+                return this.registryAwareCodec.encode(input.unwrap().mapRight(List::copyOf), ops, prefix);
             }
         }
 
-        return this.encodeWithoutRegistry(holderSet, dynamicOps, object);
+        return this.encodeWithoutRegistry(input, ops, prefix);
     }
 
-    private <T> DataResult<Pair<HolderSet<E>, T>> decodeWithoutRegistry(DynamicOps<T> dynamicOps, T object) {
-        return this.elementCodec.listOf().decode(dynamicOps, object).flatMap(pair -> {
+    private <T> DataResult<Pair<HolderSet<E>, T>> decodeWithoutRegistry(DynamicOps<T> ops, T input) {
+        return this.elementCodec.listOf().decode(ops, input).flatMap(pair -> {
             List<Holder.Direct<E>> list = new ArrayList<>();
 
             for (Holder<E> holder : pair.getFirst()) {
@@ -87,8 +85,8 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
         });
     }
 
-    private <T> DataResult<T> encodeWithoutRegistry(HolderSet<E> holderSet, DynamicOps<T> dynamicOps, T object) {
-        return this.homogenousListCodec.encode(holderSet.stream().toList(), dynamicOps, object);
+    private <T> DataResult<T> encodeWithoutRegistry(HolderSet<E> input, DynamicOps<T> ops, T prefix) {
+        return this.homogenousListCodec.encode(input.stream().toList(), ops, prefix);
     }
 }
 

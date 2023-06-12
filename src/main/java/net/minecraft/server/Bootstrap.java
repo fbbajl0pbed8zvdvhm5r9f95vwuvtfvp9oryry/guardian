@@ -2,8 +2,11 @@ package net.minecraft.server;
 
 import com.mojang.logging.LogUtils;
 import java.io.PrintStream;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.SharedConstants;
@@ -17,6 +20,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -33,6 +37,7 @@ public class Bootstrap {
      */
     private static volatile boolean isBootstrapped;
     private static final Logger LOGGER = LogUtils.getLogger();
+    public static final AtomicLong bootstrapDuration = new AtomicLong(-1L);
 
     /**
      * Registers blocks, items, stats, etc.
@@ -40,6 +45,7 @@ public class Bootstrap {
     public static void bootStrap() {
         if (!isBootstrapped) {
             isBootstrapped = true;
+            Instant instant = Instant.now();
             if (BuiltInRegistries.REGISTRY.keySet().isEmpty()) {
                 throw new IllegalStateException("Unable to load registries");
             }
@@ -55,7 +61,9 @@ public class Bootstrap {
             DispenseItemBehavior.bootStrap();
             CauldronInteraction.bootStrap();
             BuiltInRegistries.bootStrap();
+            CreativeModeTabs.validate();
             wrapStreams();
+            bootstrapDuration.set(Duration.between(instant, Instant.now()).toMillis());
         }
     }
 
@@ -94,15 +102,15 @@ public class Bootstrap {
         return set;
     }
 
-    public static void checkBootstrapCalled(Supplier<String> supplier) {
+    public static void checkBootstrapCalled(Supplier<String> callSite) {
         if (!isBootstrapped) {
-            throw createBootstrapException(supplier);
+            throw createBootstrapException(callSite);
         }
     }
 
-    private static RuntimeException createBootstrapException(Supplier<String> supplier) {
+    private static RuntimeException createBootstrapException(Supplier<String> callSite) {
         try {
-            String string = supplier.get();
+            String string = callSite.get();
             return new IllegalArgumentException("Not bootstrapped (called from " + string + ")");
         } catch (Exception exception) {
             RuntimeException runtimeException = new IllegalArgumentException("Not bootstrapped (failed to resolve location)");

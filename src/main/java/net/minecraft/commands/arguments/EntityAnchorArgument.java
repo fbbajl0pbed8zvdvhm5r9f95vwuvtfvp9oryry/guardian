@@ -35,13 +35,13 @@ public class EntityAnchorArgument implements ArgumentType<EntityAnchorArgument.A
         return new EntityAnchorArgument();
     }
 
-    public EntityAnchorArgument.Anchor parse(StringReader stringReader) throws CommandSyntaxException {
-        int i = stringReader.getCursor();
-        String string = stringReader.readUnquotedString();
+    public EntityAnchorArgument.Anchor parse(StringReader reader) throws CommandSyntaxException {
+        int i = reader.getCursor();
+        String string = reader.readUnquotedString();
         EntityAnchorArgument.Anchor anchor = EntityAnchorArgument.Anchor.getByName(string);
         if (anchor == null) {
-            stringReader.setCursor(i);
-            throw ERROR_INVALID.createWithContext(stringReader, string);
+            reader.setCursor(i);
+            throw ERROR_INVALID.createWithContext(reader, string);
         } else {
             return anchor;
         }

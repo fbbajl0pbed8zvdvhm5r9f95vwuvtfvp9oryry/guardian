@@ -406,16 +406,16 @@ public class NoiseRouterData {
         );
     }
 
-    private static DensityFunction slideOverworld(boolean bl, DensityFunction densityFunction) {
-        return slide(densityFunction, -64, 384, bl ? 16 : 80, bl ? 0 : 64, -0.078125, 0, 24, bl ? 0.4 : 0.1171875);
+    private static DensityFunction slideOverworld(boolean amplified, DensityFunction densityFunction) {
+        return slide(densityFunction, -64, 384, amplified ? 16 : 80, amplified ? 0 : 64, -0.078125, 0, 24, amplified ? 0.4 : 0.1171875);
     }
 
-    private static DensityFunction slideNetherLike(HolderGetter<DensityFunction> densityFunctions, int i, int j) {
-        return slide(getFunction(densityFunctions, BASE_3D_NOISE_NETHER), i, j, 24, 0, 0.9375, -8, 24, 2.5);
+    private static DensityFunction slideNetherLike(HolderGetter<DensityFunction> densityFunctions, int minY, int maxY) {
+        return slide(getFunction(densityFunctions, BASE_3D_NOISE_NETHER), minY, maxY, 24, 0, 0.9375, -8, 24, 2.5);
     }
 
-    private static DensityFunction slideEndLike(DensityFunction densityFunction, int i, int j) {
-        return slide(densityFunction, i, j, 72, -184, -23.4375, 4, 32, -0.234375);
+    private static DensityFunction slideEndLike(DensityFunction densityFunction, int minY, int maxY) {
+        return slide(densityFunction, minY, maxY, 72, -184, -23.4375, 4, 32, -0.234375);
     }
 
     protected static NoiseRouter nether(HolderGetter<DensityFunction> densityFunctions, HolderGetter<NormalNoise.NoiseParameters> noiseParameters) {
@@ -476,48 +476,48 @@ public class NoiseRouterData {
         );
     }
 
-    private static DensityFunction splineWithBlending(DensityFunction densityFunction, DensityFunction densityFunction2) {
-        DensityFunction densityFunction3 = DensityFunctions.lerp(DensityFunctions.blendAlpha(), densityFunction2, densityFunction);
-        return DensityFunctions.flatCache(DensityFunctions.cache2d(densityFunction3));
+    private static DensityFunction splineWithBlending(DensityFunction minFunction, DensityFunction maxFunction) {
+        DensityFunction densityFunction = DensityFunctions.lerp(DensityFunctions.blendAlpha(), maxFunction, minFunction);
+        return DensityFunctions.flatCache(DensityFunctions.cache2d(densityFunction));
     }
 
-    private static DensityFunction noiseGradientDensity(DensityFunction densityFunction, DensityFunction densityFunction2) {
-        DensityFunction densityFunction3 = DensityFunctions.mul(densityFunction2, densityFunction);
-        return DensityFunctions.mul(DensityFunctions.constant(4.0), densityFunction3.quarterNegative());
+    private static DensityFunction noiseGradientDensity(DensityFunction minFunction, DensityFunction maxFunction) {
+        DensityFunction densityFunction = DensityFunctions.mul(maxFunction, minFunction);
+        return DensityFunctions.mul(DensityFunctions.constant(4.0), densityFunction.quarterNegative());
     }
 
     private static DensityFunction yLimitedInterpolatable(DensityFunction densityFunction, DensityFunction densityFunction2, int i, int j, int k) {
         return DensityFunctions.interpolated(DensityFunctions.rangeChoice(densityFunction, i, j + 1, densityFunction2, DensityFunctions.constant(k)));
     }
 
-    private static DensityFunction slide(DensityFunction densityFunction, int i, int j, int k, int l, double d, int m, int n, double e) {
+    private static DensityFunction slide(DensityFunction densityFunction, int minY, int maxY, int i, int j, double d, int k, int l, double e) {
         DensityFunction densityFunction2 = densityFunction;
-        DensityFunction densityFunction3 = DensityFunctions.yClampedGradient(i + j - k, i + j - l, 1.0, 0.0);
+        DensityFunction densityFunction3 = DensityFunctions.yClampedGradient(minY + maxY - i, minY + maxY - j, 1.0, 0.0);
         densityFunction2 = DensityFunctions.lerp(densityFunction3, d, densityFunction2);
-        DensityFunction densityFunction4 = DensityFunctions.yClampedGradient(i + m, i + n, 0.0, 1.0);
+        DensityFunction densityFunction4 = DensityFunctions.yClampedGradient(minY + k, minY + l, 0.0, 1.0);
         return DensityFunctions.lerp(densityFunction4, e, densityFunction2);
     }
 
     protected static final class QuantizedSpaghettiRarity {
-        protected static double getSphaghettiRarity2D(double d) {
-            if (d < -0.75) {
+        protected static double getSphaghettiRarity2D(double value) {
+            if (value < -0.75) {
                 return 0.5;
-            } else if (d < -0.5) {
+            } else if (value < -0.5) {
                 return 0.75;
-            } else if (d < 0.5) {
+            } else if (value < 0.5) {
                 return 1.0;
             } else {
-                return d < 0.75 ? 2.0 : 3.0;
+                return value < 0.75 ? 2.0 : 3.0;
             }
         }
 
-        protected static double getSpaghettiRarity3D(double d) {
-            if (d < -0.5) {
+        protected static double getSpaghettiRarity3D(double value) {
+            if (value < -0.5) {
                 return 0.75;
-            } else if (d < 0.0) {
+            } else if (value < 0.0) {
                 return 1.0;
             } else {
-                return d < 0.5 ? 1.5 : 2.0;
+                return value < 0.5 ? 1.5 : 2.0;
             }
         }
     }

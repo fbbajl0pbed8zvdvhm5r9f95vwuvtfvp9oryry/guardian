@@ -155,7 +155,7 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
      */
     @Override
     public double getPassengersRidingOffset() {
-        return this.getVariant() == Boat.Type.BAMBOO ? 0.3 : -0.1;
+        return this.getVariant() == Boat.Type.BAMBOO ? 0.25 : -0.1;
     }
 
     /**
@@ -167,7 +167,7 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
             return false;
         }
 
-        if (!this.level.isClientSide && !this.isRemoved()) {
+        if (!this.level().isClientSide && !this.isRemoved()) {
             this.setHurtDir(-this.getHurtDir());
             this.setHurtTime(10);
             this.setDamage(this.getDamage() + amount * 10.0F);
@@ -175,7 +175,7 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
             this.gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity());
             boolean bl = source.getEntity() instanceof Player && ((Player)source.getEntity()).getAbilities().instabuild;
             if (bl || this.getDamage() > 40.0F) {
-                if (!bl && this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                if (!bl && this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
                     this.destroy(source);
                 }
 
@@ -194,7 +194,7 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
 
     @Override
     public void onAboveBubbleCol(boolean downwards) {
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             this.isAboveBubbleColumn = true;
             this.bubbleColumnDirectionIsDown = downwards;
             if (this.getBubbleTime() == 0) {
@@ -202,10 +202,10 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
             }
         }
 
-        this.level
+        this.level()
             .addParticle(ParticleTypes.SPLASH, this.getX() + this.random.nextFloat(), this.getY() + 0.7, this.getZ() + this.random.nextFloat(), 0.0, 0.0, 0.0);
         if (this.random.nextInt(20) == 0) {
-            this.level
+            this.level()
                 .playLocalSound(
                     this.getX(), this.getY(), this.getZ(), this.getSwimSplashSound(), this.getSoundSource(), 1.0F, 0.8F + 0.4F * this.random.nextFloat(), false
                 );
@@ -290,7 +290,7 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
             this.outOfControlTicks++;
         }
 
-        if (!this.level.isClientSide && this.outOfControlTicks >= 60.0F) {
+        if (!this.level().isClientSide && this.outOfControlTicks >= 60.0F) {
             this.ejectPassengers();
         }
 
@@ -310,9 +310,9 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
             }
 
             this.floatBoat();
-            if (this.level.isClientSide) {
+            if (this.level().isClientSide) {
                 this.controlBoat();
-                this.level.sendPacketToServer(new ServerboundPaddleBoatPacket(this.getPaddleState(0), this.getPaddleState(1)));
+                this.level().sendPacketToServer(new ServerboundPaddleBoatPacket(this.getPaddleState(0), this.getPaddleState(1)));
             }
 
             this.move(MoverType.SELF, this.getDeltaMovement());
@@ -332,7 +332,7 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
                         Vec3 vec3 = this.getViewVector(1.0F);
                         double d = i == 1 ? -vec3.z : vec3.z;
                         double e = i == 1 ? vec3.x : -vec3.x;
-                        this.level
+                        this.level()
                             .playSound(
                                 null,
                                 this.getX() + d,
@@ -353,9 +353,9 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
         }
 
         this.checkInsideBlocks();
-        List<Entity> list = this.level.getEntities(this, this.getBoundingBox().inflate(0.2F, -0.01F, 0.2F), EntitySelector.pushableBy(this));
+        List<Entity> list = this.level().getEntities(this, this.getBoundingBox().inflate(0.2F, -0.01F, 0.2F), EntitySelector.pushableBy(this));
         if (!list.isEmpty()) {
-            boolean bl = !this.level.isClientSide && !(this.getControllingPassenger() instanceof Player);
+            boolean bl = !this.level().isClientSide && !(this.getControllingPassenger() instanceof Player);
 
             for (int j = 0; j < list.size(); j++) {
                 Entity entity = list.get(j);
@@ -377,7 +377,7 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
     }
 
     private void tickBubbleColumn() {
-        if (this.level.isClientSide) {
+        if (this.level().isClientSide) {
             int i = this.getBubbleTime();
             if (i > 0) {
                 this.bubbleMultiplier += 0.05F;
@@ -387,7 +387,7 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
 
             this.bubbleMultiplier = Mth.clamp(this.bubbleMultiplier, 0.0F, 1.0F);
             this.bubbleAngleO = this.bubbleAngle;
-            this.bubbleAngle = 10.0F * (float)Math.sin(0.5F * (float)this.level.getGameTime()) * this.bubbleMultiplier;
+            this.bubbleAngle = 10.0F * (float)Math.sin(0.5F * (float)this.level().getGameTime()) * this.bubbleMultiplier;
         } else {
             if (!this.isAboveBubbleColumn) {
                 this.setBubbleTime(0);
@@ -494,9 +494,9 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
             for (int p = i; p < j; p++) {
                 for (int q = m; q < n; q++) {
                     mutableBlockPos.set(p, o, q);
-                    FluidState fluidState = this.level.getFluidState(mutableBlockPos);
+                    FluidState fluidState = this.level().getFluidState(mutableBlockPos);
                     if (fluidState.is(FluidTags.WATER)) {
-                        f = Math.max(f, fluidState.getHeight(this.level, mutableBlockPos));
+                        f = Math.max(f, fluidState.getHeight(this.level(), mutableBlockPos));
                     }
 
                     if (f >= 1.0F) {
@@ -537,9 +537,9 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
                     for (int s = k; s < l; s++) {
                         if (r <= 0 || s != k && s != l - 1) {
                             mutableBlockPos.set(p, s, q);
-                            BlockState blockState = this.level.getBlockState(mutableBlockPos);
+                            BlockState blockState = this.level().getBlockState(mutableBlockPos);
                             if (!(blockState.getBlock() instanceof WaterlilyBlock)
-                                && Shapes.joinIsNotEmpty(blockState.getCollisionShape(this.level, mutableBlockPos).move(p, s, q), voxelShape, BooleanOp.AND)) {
+                                && Shapes.joinIsNotEmpty(blockState.getCollisionShape(this.level(), mutableBlockPos).move(p, s, q), voxelShape, BooleanOp.AND)) {
                                 f += blockState.getBlock().getFriction();
                                 o++;
                             }
@@ -568,9 +568,9 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
             for (int p = k; p < l; p++) {
                 for (int q = m; q < n; q++) {
                     mutableBlockPos.set(o, p, q);
-                    FluidState fluidState = this.level.getFluidState(mutableBlockPos);
+                    FluidState fluidState = this.level().getFluidState(mutableBlockPos);
                     if (fluidState.is(FluidTags.WATER)) {
-                        float f = p + fluidState.getHeight(this.level, mutableBlockPos);
+                        float f = p + fluidState.getHeight(this.level(), mutableBlockPos);
                         this.waterLevel = Math.max(f, this.waterLevel);
                         bl |= aABB.minY < f;
                     }
@@ -601,8 +601,8 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
             for (int p = k; p < l; p++) {
                 for (int q = m; q < n; q++) {
                     mutableBlockPos.set(o, p, q);
-                    FluidState fluidState = this.level.getFluidState(mutableBlockPos);
-                    if (fluidState.is(FluidTags.WATER) && d < mutableBlockPos.getY() + fluidState.getHeight(this.level, mutableBlockPos)) {
+                    FluidState fluidState = this.level().getFluidState(mutableBlockPos);
+                    if (fluidState.is(FluidTags.WATER) && d < mutableBlockPos.getY() + fluidState.getHeight(this.level(), mutableBlockPos)) {
                         if (!fluidState.isSource()) {
                             return Boat.Status.UNDER_FLOWING_WATER;
                         }
@@ -700,7 +700,7 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
     }
 
     @Override
-    public void positionRider(Entity passenger) {
+    protected void positionRider(Entity passenger, Entity.MoveFunction callback) {
         if (this.hasPassenger(passenger)) {
             float f = this.getSinglePassengerXOffset();
             float g = (float)((this.isRemoved() ? 0.01F : this.getPassengersRidingOffset()) + passenger.getMyRidingOffset());
@@ -718,7 +718,7 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
             }
 
             Vec3 vec3 = new Vec3(f, 0.0, 0.0).yRot(-this.getYRot() * (float) (Math.PI / 180.0) - (float) (Math.PI / 2));
-            passenger.setPos(this.getX() + vec3.x, this.getY() + g, this.getZ() + vec3.z);
+            callback.accept(passenger, this.getX() + vec3.x, this.getY() + g, this.getZ() + vec3.z);
             passenger.setYRot(passenger.getYRot() + this.deltaRotation);
             passenger.setYHeadRot(passenger.getYHeadRot() + this.deltaRotation);
             this.clampRotation(passenger);
@@ -737,21 +737,21 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
         double e = this.getZ() + vec3.z;
         BlockPos blockPos = BlockPos.containing(d, this.getBoundingBox().maxY, e);
         BlockPos blockPos2 = blockPos.below();
-        if (!this.level.isWaterAt(blockPos2)) {
+        if (!this.level().isWaterAt(blockPos2)) {
             List<Vec3> list = Lists.newArrayList();
-            double f = this.level.getBlockFloorHeight(blockPos);
+            double f = this.level().getBlockFloorHeight(blockPos);
             if (DismountHelper.isBlockFloorValid(f)) {
                 list.add(new Vec3(d, blockPos.getY() + f, e));
             }
 
-            double g = this.level.getBlockFloorHeight(blockPos2);
+            double g = this.level().getBlockFloorHeight(blockPos2);
             if (DismountHelper.isBlockFloorValid(g)) {
                 list.add(new Vec3(d, blockPos2.getY() + g, e));
             }
 
             for (Pose pose : livingEntity.getDismountPoses()) {
                 for (Vec3 vec32 : list) {
-                    if (DismountHelper.canDismountTo(this.level, vec32, livingEntity, pose)) {
+                    if (DismountHelper.canDismountTo(this.level(), vec32, livingEntity, pose)) {
                         livingEntity.setPose(pose);
                         return vec32;
                     }
@@ -804,7 +804,7 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
         }
 
         if (this.outOfControlTicks < 60.0F) {
-            if (!this.level.isClientSide) {
+            if (!this.level().isClientSide) {
                 return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
             } else {
                 return InteractionResult.SUCCESS;
@@ -826,9 +826,9 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
                     }
 
                     this.causeFallDamage(this.fallDistance, 1.0F, this.damageSources().fall());
-                    if (!this.level.isClientSide && !this.isRemoved()) {
+                    if (!this.level().isClientSide && !this.isRemoved()) {
                         this.kill();
-                        if (this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                        if (this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
                             for (int i = 0; i < 3; i++) {
                                 this.spawnAtLocation(this.getVariant().getPlanks());
                             }
@@ -841,7 +841,7 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
                 }
 
                 this.resetFallDistance();
-            } else if (!this.level.getFluidState(this.blockPosition().below()).is(FluidTags.WATER) && y < 0.0) {
+            } else if (!this.level().getFluidState(this.blockPosition().below()).is(FluidTags.WATER) && y < 0.0) {
                 this.fallDistance -= (float)y;
             }
         }

@@ -53,12 +53,12 @@ public abstract class StructurePoolElement {
         WorldGenLevel level,
         StructureManager structureManager,
         ChunkGenerator generator,
-        BlockPos blockPos,
-        BlockPos blockPos2,
+        BlockPos offset,
+        BlockPos pos,
         Rotation rotation,
         BoundingBox box,
         RandomSource random,
-        boolean bl
+        boolean keepJigsaws
     );
 
     public abstract StructurePoolElementType<?> getType();
@@ -90,30 +90,30 @@ public abstract class StructurePoolElement {
         return projection -> EmptyPoolElement.INSTANCE;
     }
 
-    public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String string) {
-        return projection -> new LegacySinglePoolElement(Either.left(new ResourceLocation(string)), EMPTY, projection);
+    public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String id) {
+        return projection -> new LegacySinglePoolElement(Either.left(new ResourceLocation(id)), EMPTY, projection);
     }
 
-    public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String string, Holder<StructureProcessorList> holder) {
-        return projection -> new LegacySinglePoolElement(Either.left(new ResourceLocation(string)), holder, projection);
+    public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String id, Holder<StructureProcessorList> processors) {
+        return projection -> new LegacySinglePoolElement(Either.left(new ResourceLocation(id)), processors, projection);
     }
 
-    public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String string) {
-        return projection -> new SinglePoolElement(Either.left(new ResourceLocation(string)), EMPTY, projection);
+    public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String id) {
+        return projection -> new SinglePoolElement(Either.left(new ResourceLocation(id)), EMPTY, projection);
     }
 
-    public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String string, Holder<StructureProcessorList> holder) {
-        return projection -> new SinglePoolElement(Either.left(new ResourceLocation(string)), holder, projection);
+    public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String id, Holder<StructureProcessorList> processors) {
+        return projection -> new SinglePoolElement(Either.left(new ResourceLocation(id)), processors, projection);
     }
 
-    public static Function<StructureTemplatePool.Projection, FeaturePoolElement> feature(Holder<PlacedFeature> holder) {
-        return projection -> new FeaturePoolElement(holder, projection);
+    public static Function<StructureTemplatePool.Projection, FeaturePoolElement> feature(Holder<PlacedFeature> feature) {
+        return projection -> new FeaturePoolElement(feature, projection);
     }
 
     public static Function<StructureTemplatePool.Projection, ListPoolElement> list(
-        List<Function<StructureTemplatePool.Projection, ? extends StructurePoolElement>> list
+        List<Function<StructureTemplatePool.Projection, ? extends StructurePoolElement>> elements
     ) {
-        return projection -> new ListPoolElement(list.stream().map(function -> function.apply(projection)).collect(Collectors.toList()), projection);
+        return projection -> new ListPoolElement(elements.stream().map(function -> function.apply(projection)).collect(Collectors.toList()), projection);
     }
 }
 

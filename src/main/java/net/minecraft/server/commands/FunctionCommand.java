@@ -3,6 +3,7 @@ package net.minecraft.server.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.Collection;
+import java.util.OptionalInt;
 import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -10,37 +11,57 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.item.FunctionArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.ServerFunctionManager;
+import org.apache.commons.lang3.mutable.MutableObject;
 
 public class FunctionCommand {
-    public static final SuggestionProvider<CommandSourceStack> SUGGEST_FUNCTION = (commandContext, suggestionsBuilder) -> {
-        ServerFunctionManager serverFunctionManager = commandContext.getSource().getServer().getFunctions();
-        SharedSuggestionProvider.suggestResource(serverFunctionManager.getTagNames(), suggestionsBuilder, "#");
-        return SharedSuggestionProvider.suggestResource(serverFunctionManager.getFunctionNames(), suggestionsBuilder);
+    public static final SuggestionProvider<CommandSourceStack> SUGGEST_FUNCTION = (context, builder) -> {
+        ServerFunctionManager serverFunctionManager = context.getSource().getServer().getFunctions();
+        SharedSuggestionProvider.suggestResource(serverFunctionManager.getTagNames(), builder, "#");
+        return SharedSuggestionProvider.suggestResource(serverFunctionManager.getFunctionNames(), builder);
     };
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("function")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.argument("name", FunctionArgument.functions())
                         .suggests(SUGGEST_FUNCTION)
-                        .executes(commandContext -> runFunction(commandContext.getSource(), FunctionArgument.getFunctions(commandContext, "name")))
+                        .executes(context -> runFunction(context.getSource(), FunctionArgument.getFunctions(context, "name")))
                 )
         );
     }
 
     private static int runFunction(CommandSourceStack source, Collection<CommandFunction> functions) {
         int i = 0;
+        boolean bl = false;
 
         for (CommandFunction commandFunction : functions) {
-            i += source.getServer().getFunctions().execute(commandFunction, source.withSuppressedOutput().withMaximumPermission(2));
+            MutableObject<OptionalInt> mutableObject = new MutableObject<>(OptionalInt.empty());
+            int j = source.getServer()
+                .getFunctions()
+                .execute(
+                    commandFunction,
+                    source.withSuppressedOutput()
+                        .withMaximumPermission(2)
+                        .withReturnValueConsumer(returnValue -> mutableObject.setValue(OptionalInt.of(returnValue)))
+                );
+            OptionalInt optionalInt = mutableObject.getValue();
+            i += optionalInt.orElse(j);
+            bl |= optionalInt.isPresent();
         }
 
+        int k = i;
         if (functions.size() == 1) {
-            source.sendSuccess(Component.translatable("commands.function.success.single", i, functions.iterator().next().getId()), true);
+            if (bl) {
+                source.sendSuccess(() -> Component.translatable("commands.function.success.single.result", k, functions.iterator().next().getId()), true);
+            } else {
+                source.sendSuccess(() -> Component.translatable("commands.function.success.single", k, functions.iterator().next().getId()), true);
+            }
+        } else if (bl) {
+            source.sendSuccess(() -> Component.translatable("commands.function.success.multiple.result", functions.size()), true);
         } else {
-            source.sendSuccess(Component.translatable("commands.function.success.multiple", i, functions.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.function.success.multiple", k, functions.size()), true);
         }
 
         return i;

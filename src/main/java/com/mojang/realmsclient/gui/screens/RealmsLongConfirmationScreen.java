@@ -1,10 +1,10 @@
 package com.mojang.realmsclient.gui.screens;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.GameNarrator;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -12,6 +12,8 @@ import net.minecraft.realms.RealmsScreen;
 
 @Environment(EnvType.CLIENT)
 public class RealmsLongConfirmationScreen extends RealmsScreen {
+    static final Component WARNING = Component.translatable("mco.warning");
+    static final Component INFO = Component.translatable("mco.info");
     private final RealmsLongConfirmationScreen.Type type;
     private final Component line2;
     private final Component line3;
@@ -40,7 +42,7 @@ public class RealmsLongConfirmationScreen extends RealmsScreen {
             );
         } else {
             this.addRenderableWidget(
-                Button.builder(Component.translatable("mco.gui.ok"), button -> this.callback.accept(true)).bounds(this.width / 2 - 50, row(8), 100, 20).build()
+                Button.builder(CommonComponents.GUI_OK, button -> this.callback.accept(true)).bounds(this.width / 2 - 50, row(8), 100, 20).build()
             );
         }
     }
@@ -60,25 +62,33 @@ public class RealmsLongConfirmationScreen extends RealmsScreen {
         }
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        drawCenteredString(poseStack, this.font, this.type.text, this.width / 2, row(2), this.type.colorCode);
-        drawCenteredString(poseStack, this.font, this.line2, this.width / 2, row(4), 16777215);
-        drawCenteredString(poseStack, this.font, this.line3, this.width / 2, row(6), 16777215);
-        super.render(poseStack, mouseX, mouseY, partialTick);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
+        guiGraphics.drawCenteredString(this.font, this.type.text, this.width / 2, row(2), this.type.colorCode);
+        guiGraphics.drawCenteredString(this.font, this.line2, this.width / 2, row(4), 16777215);
+        guiGraphics.drawCenteredString(this.font, this.line3, this.width / 2, row(6), 16777215);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Environment(EnvType.CLIENT)
     public enum Type {
-        Warning("Warning!", 16711680),
-        Info("Info!", 8226750);
+        WARNING(RealmsLongConfirmationScreen.WARNING, 16711680),
+        INFO(RealmsLongConfirmationScreen.INFO, 8226750);
 
         public final int colorCode;
         public final Component text;
 
-        Type(String text, int colorCode) {
-            this.text = Component.literal(text);
+        Type(Component text, int colorCode) {
+            this.text = text;
             this.colorCode = colorCode;
         }
     }

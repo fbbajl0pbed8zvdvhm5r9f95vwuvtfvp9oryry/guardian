@@ -77,7 +77,7 @@ public class PlayerPredicate implements EntitySubPredicate {
     }
 
     @Override
-    public boolean matches(Entity entity, ServerLevel level, @Nullable Vec3 vec3) {
+    public boolean matches(Entity entity, ServerLevel level, @Nullable Vec3 position) {
         if (!(entity instanceof ServerPlayer serverPlayer)) {
             return false;
         } else {
@@ -119,11 +119,11 @@ public class PlayerPredicate implements EntitySubPredicate {
             }
 
             if (this.lookingAt != EntityPredicate.ANY) {
-                Vec3 vec32 = serverPlayer.getEyePosition();
-                Vec3 vec33 = serverPlayer.getViewVector(1.0F);
-                Vec3 vec34 = vec32.add(vec33.x * 100.0, vec33.y * 100.0, vec33.z * 100.0);
+                Vec3 vec3 = serverPlayer.getEyePosition();
+                Vec3 vec32 = serverPlayer.getViewVector(1.0F);
+                Vec3 vec33 = vec3.add(vec32.x * 100.0, vec32.y * 100.0, vec32.z * 100.0);
                 EntityHitResult entityHitResult = ProjectileUtil.getEntityHitResult(
-                    serverPlayer.level, serverPlayer, vec32, vec34, new AABB(vec32, vec34).inflate(1.0), entityx -> !entityx.isSpectator(), 0.0F
+                    serverPlayer.level(), serverPlayer, vec3, vec33, new AABB(vec3, vec33).inflate(1.0), entityx -> !entityx.isSpectator(), 0.0F
                 );
                 if (entityHitResult == null || entityHitResult.getType() != HitResult.Type.ENTITY) {
                     return false;

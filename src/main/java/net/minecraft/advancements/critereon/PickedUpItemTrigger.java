@@ -21,10 +21,12 @@ public class PickedUpItemTrigger extends SimpleCriterionTrigger<PickedUpItemTrig
         return this.id;
     }
 
-    protected PickedUpItemTrigger.TriggerInstance createInstance(JsonObject json, EntityPredicate.Composite player, DeserializationContext context) {
+    protected PickedUpItemTrigger.TriggerInstance createInstance(
+        JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext
+    ) {
         ItemPredicate itemPredicate = ItemPredicate.fromJson(json.get("item"));
-        EntityPredicate.Composite composite = EntityPredicate.Composite.fromJson(json, "entity", context);
-        return new PickedUpItemTrigger.TriggerInstance(this.id, player, itemPredicate, composite);
+        ContextAwarePredicate contextAwarePredicate = EntityPredicate.fromJson(json, "entity", deserializationContext);
+        return new PickedUpItemTrigger.TriggerInstance(this.id, predicate, itemPredicate, contextAwarePredicate);
     }
 
     public void trigger(ServerPlayer player, ItemStack stack, @Nullable Entity entity) {
@@ -34,22 +36,22 @@ public class PickedUpItemTrigger extends SimpleCriterionTrigger<PickedUpItemTrig
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ItemPredicate item;
-        private final EntityPredicate.Composite entity;
+        private final ContextAwarePredicate entity;
 
-        public TriggerInstance(ResourceLocation criterion, EntityPredicate.Composite player, ItemPredicate item, EntityPredicate.Composite entity) {
+        public TriggerInstance(ResourceLocation criterion, ContextAwarePredicate player, ItemPredicate item, ContextAwarePredicate entity) {
             super(criterion, player);
             this.item = item;
             this.entity = entity;
         }
 
         public static PickedUpItemTrigger.TriggerInstance thrownItemPickedUpByEntity(
-            EntityPredicate.Composite player, ItemPredicate item, EntityPredicate.Composite entity
+            ContextAwarePredicate player, ItemPredicate item, ContextAwarePredicate entity
         ) {
             return new PickedUpItemTrigger.TriggerInstance(CriteriaTriggers.THROWN_ITEM_PICKED_UP_BY_ENTITY.getId(), player, item, entity);
         }
 
         public static PickedUpItemTrigger.TriggerInstance thrownItemPickedUpByPlayer(
-            EntityPredicate.Composite player, ItemPredicate item, EntityPredicate.Composite entity
+            ContextAwarePredicate player, ItemPredicate item, ContextAwarePredicate entity
         ) {
             return new PickedUpItemTrigger.TriggerInstance(CriteriaTriggers.THROWN_ITEM_PICKED_UP_BY_PLAYER.getId(), player, item, entity);
         }

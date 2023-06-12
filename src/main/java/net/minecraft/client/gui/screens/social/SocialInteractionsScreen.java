@@ -1,7 +1,5 @@
 package net.minecraft.client.gui.screens.social;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Collection;
 import java.util.Locale;
 import java.util.Set;
@@ -14,6 +12,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
@@ -189,46 +188,53 @@ public class SocialInteractionsScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(PoseStack poseStack) {
+    public void renderBackground(GuiGraphics guiGraphics) {
         int i = this.marginX() + 3;
-        super.renderBackground(poseStack);
-        RenderSystem.setShaderTexture(0, SOCIAL_INTERACTIONS_LOCATION);
-        blitNineSliced(poseStack, i, 64, 236, this.windowHeight() + 16, 8, 236, 34, 1, 1);
-        blit(poseStack, i + 10, 76, 243, 1, 12, 12);
+        super.renderBackground(guiGraphics);
+        guiGraphics.blitNineSliced(SOCIAL_INTERACTIONS_LOCATION, i, 64, 236, this.windowHeight() + 16, 8, 236, 34, 1, 1);
+        guiGraphics.blit(SOCIAL_INTERACTIONS_LOCATION, i + 10, 76, 243, 1, 12, 12);
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.updateServerLabel(this.minecraft);
-        this.renderBackground(poseStack);
+        this.renderBackground(guiGraphics);
         if (this.serverLabel != null) {
-            drawString(poseStack, this.minecraft.font, this.serverLabel, this.marginX() + 8, 35, -1);
+            guiGraphics.drawString(this.minecraft.font, this.serverLabel, this.marginX() + 8, 35, -1);
         }
 
         if (!this.socialInteractionsPlayerList.isEmpty()) {
-            this.socialInteractionsPlayerList.render(poseStack, mouseX, mouseY, partialTick);
+            this.socialInteractionsPlayerList.render(guiGraphics, mouseX, mouseY, partialTick);
         } else if (!this.searchBox.getValue().isEmpty()) {
-            drawCenteredString(poseStack, this.minecraft.font, EMPTY_SEARCH, this.width / 2, (72 + this.listEnd()) / 2, -1);
+            guiGraphics.drawCenteredString(this.minecraft.font, EMPTY_SEARCH, this.width / 2, (72 + this.listEnd()) / 2, -1);
         } else if (this.page == SocialInteractionsScreen.Page.HIDDEN) {
-            drawCenteredString(poseStack, this.minecraft.font, EMPTY_HIDDEN, this.width / 2, (72 + this.listEnd()) / 2, -1);
+            guiGraphics.drawCenteredString(this.minecraft.font, EMPTY_HIDDEN, this.width / 2, (72 + this.listEnd()) / 2, -1);
         } else if (this.page == SocialInteractionsScreen.Page.BLOCKED) {
-            drawCenteredString(poseStack, this.minecraft.font, EMPTY_BLOCKED, this.width / 2, (72 + this.listEnd()) / 2, -1);
+            guiGraphics.drawCenteredString(this.minecraft.font, EMPTY_BLOCKED, this.width / 2, (72 + this.listEnd()) / 2, -1);
         }
 
-        this.searchBox.render(poseStack, mouseX, mouseY, partialTick);
+        this.searchBox.render(guiGraphics, mouseX, mouseY, partialTick);
         this.blockingHintButton.visible = this.page == SocialInteractionsScreen.Page.BLOCKED;
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (this.searchBox.isFocused()) {
-            this.searchBox.mouseClicked(mouseX, mouseY, button);
-        }
-
-        return super.mouseClicked(mouseX, mouseY, button) || this.socialInteractionsPlayerList.mouseClicked(mouseX, mouseY, button);
-    }
-
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (!this.searchBox.isFocused() && this.minecraft.options.keySocialInteractions.matches(keyCode, scanCode)) {

@@ -1,12 +1,15 @@
 package net.minecraft.world.level.block;
 
+import com.google.common.annotations.VisibleForTesting;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustColorTransitionOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.world.entity.Entity;
@@ -30,7 +33,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.SculkSensorPhase;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.gameevent.GameEventListener;
+import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -38,22 +41,23 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
-    public static final int ACTIVE_TICKS = 40;
-    public static final int COOLDOWN_TICKS = 1;
+    public static final int ACTIVE_TICKS = 30;
+    public static final int COOLDOWN_TICKS = 10;
     public static final EnumProperty<SculkSensorPhase> PHASE = BlockStateProperties.SCULK_SENSOR_PHASE;
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     protected static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
-    private final int listenerRange;
+    private static final float[] RESONANCE_PITCH_BEND = Util.make(new float[16], pitchBends -> {
+        int[] is = new int[]{0, 0, 2, 4, 6, 7, 9, 10, 12, 14, 15, 18, 19, 21, 22, 24};
 
-    public SculkSensorBlock(BlockBehaviour.Properties properties, int listenerRange) {
+        for (int i = 0; i < 16; i++) {
+            pitchBends[i] = NoteBlock.getPitchFromNote(is[i]);
+        }
+    });
+
+    public SculkSensorBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(PHASE, SculkSensorPhase.INACTIVE).setValue(POWER, 0).setValue(WATERLOGGED, false));
-        this.listenerRange = listenerRange;
-    }
-
-    public int getListenerRange() {
-        return this.listenerRange;
     }
 
     @Nullable
@@ -74,6 +78,9 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
         if (getPhase(state) != SculkSensorPhase.ACTIVE) {
             if (getPhase(state) == SculkSensorPhase.COOLDOWN) {
                 level.setBlock(pos, state.setValue(PHASE, SculkSensorPhase.INACTIVE), 3);
+                if (!state.getValue(WATERLOGGED)) {
+                    level.playSound((Player)null, pos, SoundEvents.SCULK_CLICKING_STOP, SoundSource.BLOCKS, 1.0F, level.random.nextFloat() * 0.2F + 0.8F);
+                }
             }
         } else {
             deactivate(level, pos, state);
@@ -86,8 +93,9 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
             && canActivate(state)
             && entity.getType() != EntityType.WARDEN
             && level.getBlockEntity(pos) instanceof SculkSensorBlockEntity sculkSensorBlockEntity
-            && level instanceof ServerLevel serverLevel) {
-            sculkSensorBlockEntity.getListener().forceGameEvent(serverLevel, GameEvent.STEP, GameEvent.Context.of(entity), entity.position());
+            && level instanceof ServerLevel serverLevel
+            && sculkSensorBlockEntity.getVibrationUser().canReceiveVibration(serverLevel, pos, GameEvent.STEP, GameEvent.Context.of(state))) {
+            sculkSensorBlockEntity.getListener().forceScheduleVibration(serverLevel, GameEvent.STEP, GameEvent.Context.of(entity), entity.position());
         }
 
         super.stepOn(level, pos, state, entity);
@@ -99,8 +107,6 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
             if (state.getValue(POWER) > 0 && !level.getBlockTicks().hasScheduledTick(pos, this)) {
                 level.setBlock(pos, state.setValue(POWER, 0), 18);
             }
-
-            level.scheduleTick(new BlockPos(pos), state.getBlock(), 1);
         }
     }
 
@@ -108,7 +114,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock())) {
             if (getPhase(state) == SculkSensorPhase.ACTIVE) {
-                updateNeighbours(level, pos);
+                updateNeighbours(level, pos, state);
             }
 
             super.onRemove(state, level, pos, newState, movedByPiston);
@@ -129,9 +135,10 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
         return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
 
-    private static void updateNeighbours(Level level, BlockPos pos) {
-        level.updateNeighborsAt(pos, Blocks.SCULK_SENSOR);
-        level.updateNeighborsAt(pos.relative(Direction.UP.getOpposite()), Blocks.SCULK_SENSOR);
+    private static void updateNeighbours(Level level, BlockPos pos, BlockState state) {
+        Block block = state.getBlock();
+        level.updateNeighborsAt(pos, block);
+        level.updateNeighborsAt(pos.below(), block);
     }
 
     @Nullable
@@ -142,15 +149,15 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
 
     @Nullable
     @Override
-    public <T extends BlockEntity> GameEventListener getListener(ServerLevel level, T blockEntity) {
-        return blockEntity instanceof SculkSensorBlockEntity ? ((SculkSensorBlockEntity)blockEntity).getListener() : null;
-    }
-
-    @Nullable
-    @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
         return !level.isClientSide
-            ? createTickerHelper(blockEntityType, BlockEntityType.SCULK_SENSOR, (l, pos, blockState, blockEntity) -> blockEntity.getListener().tick(l))
+            ? createTickerHelper(
+                blockEntityType,
+                BlockEntityType.SCULK_SENSOR,
+                (levelx, blockPos, blockState, sculkSensorBlockEntity) -> VibrationSystem.Ticker.tick(
+                    levelx, sculkSensorBlockEntity.getVibrationData(), sculkSensorBlockEntity.getVibrationUser()
+                )
+            )
             : null;
     }
 
@@ -192,6 +199,20 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
         return state.getValue(POWER);
     }
 
+    /**
+     * Returns the direct signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     * 
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        return direction == Direction.UP ? state.getSignal(level, pos, direction) : 0;
+    }
+
     public static SculkSensorPhase getPhase(BlockState state) {
         return state.getValue(PHASE);
     }
@@ -202,18 +223,20 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
 
     public static void deactivate(Level level, BlockPos pos, BlockState state) {
         level.setBlock(pos, state.setValue(PHASE, SculkSensorPhase.COOLDOWN).setValue(POWER, 0), 3);
-        level.scheduleTick(pos, state.getBlock(), 1);
-        if (!state.getValue(WATERLOGGED)) {
-            level.playSound((Player)null, pos, SoundEvents.SCULK_CLICKING_STOP, SoundSource.BLOCKS, 1.0F, level.random.nextFloat() * 0.2F + 0.8F);
-        }
-
-        updateNeighbours(level, pos);
+        level.scheduleTick(pos, state.getBlock(), 10);
+        updateNeighbours(level, pos, state);
     }
 
-    public static void activate(@Nullable Entity entity, Level level, BlockPos pos, BlockState state, int power) {
+    @VisibleForTesting
+    public int getActiveTicks() {
+        return 30;
+    }
+
+    public void activate(@Nullable Entity entity, Level level, BlockPos pos, BlockState state, int power, int frequency) {
         level.setBlock(pos, state.setValue(PHASE, SculkSensorPhase.ACTIVE).setValue(POWER, power), 3);
-        level.scheduleTick(pos, state.getBlock(), 40);
-        updateNeighbours(level, pos);
+        level.scheduleTick(pos, state.getBlock(), this.getActiveTicks());
+        updateNeighbours(level, pos, state);
+        tryResonateVibration(entity, level, pos, frequency);
         level.gameEvent(entity, GameEvent.SCULK_SENSOR_TENDRILS_CLICKING, pos);
         if (!state.getValue(WATERLOGGED)) {
             level.playSound(
@@ -226,6 +249,18 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
                 1.0F,
                 level.random.nextFloat() * 0.2F + 0.8F
             );
+        }
+    }
+
+    public static void tryResonateVibration(@Nullable Entity entity, Level level, BlockPos pos, int frequency) {
+        for (Direction direction : Direction.values()) {
+            BlockPos blockPos = pos.relative(direction);
+            BlockState blockState = level.getBlockState(blockPos);
+            if (blockState.is(BlockTags.VIBRATION_RESONATORS)) {
+                level.gameEvent(VibrationSystem.getResonanceEventByFrequency(frequency), blockPos, GameEvent.Context.of(entity, blockState));
+                float f = RESONANCE_PITCH_BEND[frequency];
+                level.playSound((Player)null, blockPos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.0F, f);
+            }
         }
     }
 

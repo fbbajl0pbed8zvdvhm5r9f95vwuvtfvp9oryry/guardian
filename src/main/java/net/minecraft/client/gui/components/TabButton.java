@@ -1,11 +1,10 @@
 package net.minecraft.client.gui.components;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.tabs.Tab;
 import net.minecraft.client.gui.components.tabs.TabManager;
 import net.minecraft.client.gui.narration.NarratedElementType;
@@ -36,30 +35,29 @@ public class TabButton extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        RenderSystem.setShaderTexture(0, TEXTURE_LOCATION);
-        blitNineSliced(poseStack, this.getX(), this.getY(), this.width, this.height, 2, 2, 2, 0, 130, 24, 0, this.getTextureY());
+    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        guiGraphics.blitNineSliced(TEXTURE_LOCATION, this.getX(), this.getY(), this.width, this.height, 2, 2, 2, 0, 130, 24, 0, this.getTextureY());
         Font font = Minecraft.getInstance().font;
         int i = this.active ? -1 : -6250336;
-        this.renderString(poseStack, font, i);
+        this.renderString(guiGraphics, font, i);
         if (this.isSelected()) {
-            this.renderFocusUnderline(poseStack, font, i);
+            this.renderFocusUnderline(guiGraphics, font, i);
         }
     }
 
-    public void renderString(PoseStack poseStack, Font font, int color) {
+    public void renderString(GuiGraphics guiGraphics, Font font, int color) {
         int i = this.getX() + 1;
         int j = this.getY() + (this.isSelected() ? 0 : 3);
         int k = this.getX() + this.getWidth() - 1;
         int l = this.getY() + this.getHeight();
-        renderScrollingString(poseStack, font, this.getMessage(), i, j, k, l, color);
+        renderScrollingString(guiGraphics, font, this.getMessage(), i, j, k, l, color);
     }
 
-    private void renderFocusUnderline(PoseStack poseStack, Font font, int color) {
+    private void renderFocusUnderline(GuiGraphics guiGraphics, Font font, int color) {
         int i = Math.min(font.width(this.getMessage()), this.getWidth() - 4);
         int j = this.getX() + (this.getWidth() - i) / 2;
         int k = this.getY() + this.getHeight() - 2;
-        fill(poseStack, j, k, j + i, k + 1, color);
+        guiGraphics.fill(j, k, j + i, k + 1, color);
     }
 
     protected int getTextureY() {

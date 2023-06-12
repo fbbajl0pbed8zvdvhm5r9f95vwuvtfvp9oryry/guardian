@@ -20,11 +20,11 @@ public final class OreVeinifier {
     }
 
     protected static NoiseChunk.BlockStateFiller create(
-        DensityFunction densityFunction, DensityFunction densityFunction2, DensityFunction densityFunction3, PositionalRandomFactory positionalRandomFactory
+        DensityFunction veinToggle, DensityFunction veinRidged, DensityFunction veinGap, PositionalRandomFactory random
     ) {
         BlockState blockState = null;
         return functionContext -> {
-            double d = densityFunction.compute(functionContext);
+            double d = veinToggle.compute(functionContext);
             int i = functionContext.blockY();
             OreVeinifier.VeinType veinType = d > 0.0 ? OreVeinifier.VeinType.COPPER : OreVeinifier.VeinType.IRON;
             double e = Math.abs(d);
@@ -36,14 +36,14 @@ public final class OreVeinifier {
                 if (e + f < 0.4F) {
                     return blockState;
                 } else {
-                    RandomSource randomSource = positionalRandomFactory.at(functionContext.blockX(), i, functionContext.blockZ());
+                    RandomSource randomSource = random.at(functionContext.blockX(), i, functionContext.blockZ());
                     if (randomSource.nextFloat() > 0.7F) {
                         return blockState;
-                    } else if (densityFunction2.compute(functionContext) >= 0.0) {
+                    } else if (veinRidged.compute(functionContext) >= 0.0) {
                         return blockState;
                     } else {
                         double g = Mth.clampedMap(e, 0.4F, 0.6F, 0.1F, 0.3F);
-                        if (randomSource.nextFloat() < g && densityFunction3.compute(functionContext) > -0.3F) {
+                        if (randomSource.nextFloat() < g && veinGap.compute(functionContext) > -0.3F) {
                             return randomSource.nextFloat() < 0.02F ? veinType.rawOreBlock : veinType.ore;
                         } else {
                             return veinType.filler;

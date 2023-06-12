@@ -10,8 +10,8 @@ public class SingleThreadedRandomSource implements BitRandomSource {
     private long seed;
     private final MarsagliaPolarGaussian gaussianSource = new MarsagliaPolarGaussian(this);
 
-    public SingleThreadedRandomSource(long l) {
-        this.setSeed(l);
+    public SingleThreadedRandomSource(long seed) {
+        this.setSeed(seed);
     }
 
     @Override

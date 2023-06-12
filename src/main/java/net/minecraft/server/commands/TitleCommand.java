@@ -24,26 +24,20 @@ public class TitleCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("title")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.argument("targets", EntityArgument.players())
-                        .then(
-                            Commands.literal("clear")
-                                .executes(commandContext -> clearTitle(commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets")))
-                        )
-                        .then(
-                            Commands.literal("reset")
-                                .executes(commandContext -> resetTitle(commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets")))
-                        )
+                        .then(Commands.literal("clear").executes(context -> clearTitle(context.getSource(), EntityArgument.getPlayers(context, "targets"))))
+                        .then(Commands.literal("reset").executes(context -> resetTitle(context.getSource(), EntityArgument.getPlayers(context, "targets"))))
                         .then(
                             Commands.literal("title")
                                 .then(
                                     Commands.argument("title", ComponentArgument.textComponent())
                                         .executes(
-                                            commandContext -> showTitle(
-                                                commandContext.getSource(),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
-                                                ComponentArgument.getComponent(commandContext, "title"),
+                                            context -> showTitle(
+                                                context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"),
+                                                ComponentArgument.getComponent(context, "title"),
                                                 "title",
                                                 ClientboundSetTitleTextPacket::new
                                             )
@@ -55,10 +49,10 @@ public class TitleCommand {
                                 .then(
                                     Commands.argument("title", ComponentArgument.textComponent())
                                         .executes(
-                                            commandContext -> showTitle(
-                                                commandContext.getSource(),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
-                                                ComponentArgument.getComponent(commandContext, "title"),
+                                            context -> showTitle(
+                                                context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"),
+                                                ComponentArgument.getComponent(context, "title"),
                                                 "subtitle",
                                                 ClientboundSetSubtitleTextPacket::new
                                             )
@@ -70,10 +64,10 @@ public class TitleCommand {
                                 .then(
                                     Commands.argument("title", ComponentArgument.textComponent())
                                         .executes(
-                                            commandContext -> showTitle(
-                                                commandContext.getSource(),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
-                                                ComponentArgument.getComponent(commandContext, "title"),
+                                            context -> showTitle(
+                                                context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"),
+                                                ComponentArgument.getComponent(context, "title"),
                                                 "actionbar",
                                                 ClientboundSetActionBarTextPacket::new
                                             )
@@ -89,12 +83,12 @@ public class TitleCommand {
                                                 .then(
                                                     Commands.argument("fadeOut", TimeArgument.time())
                                                         .executes(
-                                                            commandContext -> setTimes(
-                                                                commandContext.getSource(),
-                                                                EntityArgument.getPlayers(commandContext, "targets"),
-                                                                IntegerArgumentType.getInteger(commandContext, "fadeIn"),
-                                                                IntegerArgumentType.getInteger(commandContext, "stay"),
-                                                                IntegerArgumentType.getInteger(commandContext, "fadeOut")
+                                                            context -> setTimes(
+                                                                context.getSource(),
+                                                                EntityArgument.getPlayers(context, "targets"),
+                                                                IntegerArgumentType.getInteger(context, "fadeIn"),
+                                                                IntegerArgumentType.getInteger(context, "stay"),
+                                                                IntegerArgumentType.getInteger(context, "fadeOut")
                                                             )
                                                         )
                                                 )
@@ -113,9 +107,9 @@ public class TitleCommand {
         }
 
         if (targets.size() == 1) {
-            source.sendSuccess(Component.translatable("commands.title.cleared.single", targets.iterator().next().getDisplayName()), true);
+            source.sendSuccess(() -> Component.translatable("commands.title.cleared.single", targets.iterator().next().getDisplayName()), true);
         } else {
-            source.sendSuccess(Component.translatable("commands.title.cleared.multiple", targets.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.title.cleared.multiple", targets.size()), true);
         }
 
         return targets.size();
@@ -129,25 +123,25 @@ public class TitleCommand {
         }
 
         if (targets.size() == 1) {
-            source.sendSuccess(Component.translatable("commands.title.reset.single", targets.iterator().next().getDisplayName()), true);
+            source.sendSuccess(() -> Component.translatable("commands.title.reset.single", targets.iterator().next().getDisplayName()), true);
         } else {
-            source.sendSuccess(Component.translatable("commands.title.reset.multiple", targets.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.title.reset.multiple", targets.size()), true);
         }
 
         return targets.size();
     }
 
     private static int showTitle(
-        CommandSourceStack source, Collection<ServerPlayer> targets, Component title, String string, Function<Component, Packet<?>> function
+        CommandSourceStack source, Collection<ServerPlayer> targets, Component title, String titleType, Function<Component, Packet<?>> packetGetter
     ) throws CommandSyntaxException {
         for (ServerPlayer serverPlayer : targets) {
-            serverPlayer.connection.send(function.apply(ComponentUtils.updateForEntity(source, title, serverPlayer, 0)));
+            serverPlayer.connection.send(packetGetter.apply(ComponentUtils.updateForEntity(source, title, serverPlayer, 0)));
         }
 
         if (targets.size() == 1) {
-            source.sendSuccess(Component.translatable("commands.title.show." + string + ".single", targets.iterator().next().getDisplayName()), true);
+            source.sendSuccess(() -> Component.translatable("commands.title.show." + titleType + ".single", targets.iterator().next().getDisplayName()), true);
         } else {
-            source.sendSuccess(Component.translatable("commands.title.show." + string + ".multiple", targets.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.title.show." + titleType + ".multiple", targets.size()), true);
         }
 
         return targets.size();
@@ -161,9 +155,9 @@ public class TitleCommand {
         }
 
         if (target.size() == 1) {
-            source.sendSuccess(Component.translatable("commands.title.times.single", target.iterator().next().getDisplayName()), true);
+            source.sendSuccess(() -> Component.translatable("commands.title.times.single", target.iterator().next().getDisplayName()), true);
         } else {
-            source.sendSuccess(Component.translatable("commands.title.times.multiple", target.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.title.times.multiple", target.size()), true);
         }
 
         return target.size();

@@ -564,14 +564,14 @@ public enum ConnectionProtocol implements BundlerInfo.Provider {
             }
         }
 
-        public <P extends BundlePacket<T>> ConnectionProtocol.PacketSet<T> withBundlePacket(Class<P> packetClass, Function<Iterable<Packet<T>>, P> function) {
+        public <P extends BundlePacket<T>> ConnectionProtocol.PacketSet<T> withBundlePacket(Class<P> packetClass, Function<Iterable<Packet<T>>, P> bundler) {
             if (this.bundlerInfo != BundlerInfo.EMPTY) {
                 throw new IllegalStateException("Bundle packet already configured");
             }
 
             BundleDelimiterPacket<T> bundleDelimiterPacket = new BundleDelimiterPacket<>();
             this.addPacket(BundleDelimiterPacket.class, friendlyByteBuf -> bundleDelimiterPacket);
-            this.bundlerInfo = BundlerInfo.createForPacket(packetClass, function, bundleDelimiterPacket);
+            this.bundlerInfo = BundlerInfo.createForPacket(packetClass, bundler, bundleDelimiterPacket);
             this.extraClasses.add(packetClass);
             return this;
         }

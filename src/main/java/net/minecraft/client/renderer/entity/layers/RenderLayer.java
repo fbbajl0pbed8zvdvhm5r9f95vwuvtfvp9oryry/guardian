@@ -25,7 +25,7 @@ public abstract class RenderLayer<T extends Entity, M extends EntityModel<T>> {
         EntityModel<T> modelParent,
         EntityModel<T> model,
         ResourceLocation textureLocation,
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         T entity,
@@ -43,14 +43,14 @@ public abstract class RenderLayer<T extends Entity, M extends EntityModel<T>> {
             modelParent.copyPropertiesTo(model);
             model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTicks);
             model.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-            renderColoredCutoutModel(model, textureLocation, matrixStack, buffer, packedLight, entity, red, green, blue);
+            renderColoredCutoutModel(model, textureLocation, poseStack, buffer, packedLight, entity, red, green, blue);
         }
     }
 
     protected static <T extends LivingEntity> void renderColoredCutoutModel(
         EntityModel<T> model,
         ResourceLocation textureLocation,
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         T entity,
@@ -59,7 +59,7 @@ public abstract class RenderLayer<T extends Entity, M extends EntityModel<T>> {
         float blue
     ) {
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(textureLocation));
-        model.renderToBuffer(matrixStack, vertexConsumer, packedLight, LivingEntityRenderer.getOverlayCoords(entity, 0.0F), red, green, blue, 1.0F);
+        model.renderToBuffer(poseStack, vertexConsumer, packedLight, LivingEntityRenderer.getOverlayCoords(entity, 0.0F), red, green, blue, 1.0F);
     }
 
     public M getParentModel() {

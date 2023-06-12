@@ -61,8 +61,8 @@ public interface RegistryAccess extends HolderLookup.Provider {
 
     default RegistryAccess.Frozen freeze() {
         class FrozenAccess extends RegistryAccess.ImmutableRegistryAccess implements RegistryAccess.Frozen {
-            protected FrozenAccess(Stream<RegistryAccess.RegistryEntry<?>> stream) {
-                super(stream);
+            protected FrozenAccess(Stream<RegistryAccess.RegistryEntry<?>> registries) {
+                super(registries);
             }
         }
 
@@ -79,8 +79,8 @@ public interface RegistryAccess extends HolderLookup.Provider {
     class ImmutableRegistryAccess implements RegistryAccess {
         private final Map<? extends ResourceKey<? extends Registry<?>>, ? extends Registry<?>> registries;
 
-        public ImmutableRegistryAccess(List<? extends Registry<?>> list) {
-            this.registries = list.stream().collect(Collectors.toUnmodifiableMap(Registry::key, registry -> registry));
+        public ImmutableRegistryAccess(List<? extends Registry<?>> registries) {
+            this.registries = registries.stream().collect(Collectors.toUnmodifiableMap(Registry::key, registry -> registry));
         }
 
         public ImmutableRegistryAccess(Map<? extends ResourceKey<? extends Registry<?>>, ? extends Registry<?>> registries) {

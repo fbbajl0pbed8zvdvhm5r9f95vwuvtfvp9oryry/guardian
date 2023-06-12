@@ -51,9 +51,9 @@ public record NoiseSettings(int minY, int height, int noiseSizeHorizontal, int n
         return QuartPos.toBlock(this.noiseSizeHorizontal());
     }
 
-    public NoiseSettings clampToHeightAccessor(LevelHeightAccessor levelHeightAccessor) {
-        int i = Math.max(this.minY, levelHeightAccessor.getMinBuildHeight());
-        int j = Math.min(this.minY + this.height, levelHeightAccessor.getMaxBuildHeight()) - i;
+    public NoiseSettings clampToHeightAccessor(LevelHeightAccessor heightAccessor) {
+        int i = Math.max(this.minY, heightAccessor.getMinBuildHeight());
+        int j = Math.min(this.minY + this.height, heightAccessor.getMaxBuildHeight()) - i;
         return new NoiseSettings(i, j, this.noiseSizeHorizontal, this.noiseSizeVertical);
     }
 }

@@ -45,8 +45,8 @@ public enum SpecialGlyphs implements GlyphInfo {
     }
 
     @Override
-    public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> function) {
-        return function.apply(new SheetGlyphInfo() {
+    public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> glyphProvider) {
+        return glyphProvider.apply(new SheetGlyphInfo() {
             @Override
             public int getPixelWidth() {
                 return SpecialGlyphs.this.image.getWidth();

@@ -38,14 +38,14 @@ public class LootItemRandomChanceWithLootingCondition implements LootItemConditi
         return ImmutableSet.of(LootContextParams.KILLER_ENTITY);
     }
 
-    public boolean test(LootContext lootContext) {
-        Entity entity = lootContext.getParamOrNull(LootContextParams.KILLER_ENTITY);
+    public boolean test(LootContext context) {
+        Entity entity = context.getParamOrNull(LootContextParams.KILLER_ENTITY);
         int i = 0;
         if (entity instanceof LivingEntity) {
             i = EnchantmentHelper.getMobLooting((LivingEntity)entity);
         }
 
-        return lootContext.getRandom().nextFloat() < this.percent + i * this.lootingMultiplier;
+        return context.getRandom().nextFloat() < this.percent + i * this.lootingMultiplier;
     }
 
     /**

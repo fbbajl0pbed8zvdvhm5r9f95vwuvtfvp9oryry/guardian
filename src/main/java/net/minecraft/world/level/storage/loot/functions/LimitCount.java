@@ -46,16 +46,16 @@ public class LimitCount extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> limitCount(IntRange countLimit) {
-        return simpleBuilder(lootItemConditions -> new LimitCount(lootItemConditions, countLimit));
+        return simpleBuilder(conditions -> new LimitCount(conditions, countLimit));
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<LimitCount> {
         /**
-         * Serialize the value by putting its data into the JsonObject.
+         * Serialize the {@link LimitCount} by putting its data into the JsonObject.
          */
-        public void serialize(JsonObject json, LimitCount value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.add("limit", serializationContext.serialize(value.limiter));
+        public void serialize(JsonObject json, LimitCount limitCount, JsonSerializationContext serializationContext) {
+            super.serialize(json, limitCount, serializationContext);
+            json.add("limit", serializationContext.serialize(limitCount.limiter));
         }
 
         public LimitCount deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

@@ -45,12 +45,12 @@ public class DolphinJumpGoal extends JumpGoal {
 
     private boolean waterIsClear(BlockPos pos, int dx, int dz, int scale) {
         BlockPos blockPos = pos.offset(dx * scale, 0, dz * scale);
-        return this.dolphin.level.getFluidState(blockPos).is(FluidTags.WATER) && !this.dolphin.level.getBlockState(blockPos).getMaterial().blocksMotion();
+        return this.dolphin.level().getFluidState(blockPos).is(FluidTags.WATER) && !this.dolphin.level().getBlockState(blockPos).blocksMotion();
     }
 
     private boolean surfaceIsClear(BlockPos pos, int dx, int dz, int scale) {
-        return this.dolphin.level.getBlockState(pos.offset(dx * scale, 1, dz * scale)).isAir()
-            && this.dolphin.level.getBlockState(pos.offset(dx * scale, 2, dz * scale)).isAir();
+        return this.dolphin.level().getBlockState(pos.offset(dx * scale, 1, dz * scale)).isAir()
+            && this.dolphin.level().getBlockState(pos.offset(dx * scale, 2, dz * scale)).isAir();
     }
 
     /**
@@ -60,7 +60,7 @@ public class DolphinJumpGoal extends JumpGoal {
     public boolean canContinueToUse() {
         double d = this.dolphin.getDeltaMovement().y;
         return (!(d * d < 0.03F) || this.dolphin.getXRot() == 0.0F || !(Math.abs(this.dolphin.getXRot()) < 10.0F) || !this.dolphin.isInWater())
-            && !this.dolphin.isOnGround();
+            && !this.dolphin.onGround();
     }
 
     @Override
@@ -93,7 +93,7 @@ public class DolphinJumpGoal extends JumpGoal {
     public void tick() {
         boolean bl = this.breached;
         if (!bl) {
-            FluidState fluidState = this.dolphin.level.getFluidState(this.dolphin.blockPosition());
+            FluidState fluidState = this.dolphin.level().getFluidState(this.dolphin.blockPosition());
             this.breached = fluidState.is(FluidTags.WATER);
         }
 

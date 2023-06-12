@@ -70,7 +70,7 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    public void render(BedBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+    public void render(BedBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
         Material material = Sheets.BED_TEXTURES[blockEntity.getColor().getId()];
         Level level = blockEntity.getLevel();
         if (level != null) {
@@ -88,7 +88,7 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
             int i = neighborCombineResult.apply(new BrightnessCombiner<>()).get(packedLight);
             this.renderPiece(
                 poseStack,
-                bufferSource,
+                buffer,
                 blockState.getValue(BedBlock.PART) == BedPart.HEAD ? this.headRoot : this.footRoot,
                 blockState.getValue(BedBlock.FACING),
                 material,
@@ -97,8 +97,8 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
                 false
             );
         } else {
-            this.renderPiece(poseStack, bufferSource, this.headRoot, Direction.SOUTH, material, packedLight, packedOverlay, false);
-            this.renderPiece(poseStack, bufferSource, this.footRoot, Direction.SOUTH, material, packedLight, packedOverlay, true);
+            this.renderPiece(poseStack, buffer, this.headRoot, Direction.SOUTH, material, packedLight, packedOverlay, false);
+            this.renderPiece(poseStack, buffer, this.footRoot, Direction.SOUTH, material, packedLight, packedOverlay, true);
         }
     }
 

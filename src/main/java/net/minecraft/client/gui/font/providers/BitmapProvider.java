@@ -1,38 +1,39 @@
 package net.minecraft.client.gui.font.providers;
 
-import com.google.common.collect.Lists;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.SheetGlyphInfo;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import it.unimi.dsi.fastutil.ints.IntSets;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.font.CodepointMap;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class BitmapProvider implements GlyphProvider {
     static final Logger LOGGER = LogUtils.getLogger();
     private final NativeImage image;
-    private final Int2ObjectMap<BitmapProvider.Glyph> glyphs;
+    private final CodepointMap<BitmapProvider.Glyph> glyphs;
 
-    BitmapProvider(NativeImage image, Int2ObjectMap<BitmapProvider.Glyph> glyphs) {
+    BitmapProvider(NativeImage image, CodepointMap<BitmapProvider.Glyph> glyphs) {
         this.image = image;
         this.glyphs = glyphs;
     }
@@ -54,94 +55,119 @@ public class BitmapProvider implements GlyphProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Builder implements GlyphProviderBuilder {
-        private final ResourceLocation texture;
-        private final List<int[]> chars;
-        private final int height;
-        private final int ascent;
+    public record Definition(ResourceLocation file, int height, int ascent, int[][] codepointGrid) implements GlyphProviderDefinition {
+        private static final Codec<int[][]> CODEPOINT_GRID_CODEC = ExtraCodecs.validate(Codec.STRING.listOf().xmap(list -> {
+            int i = list.size();
+            int[][] is = new int[i][];
 
-        public Builder(ResourceLocation texture, int height, int ascent, List<int[]> chars) {
-            this.texture = texture.withPrefix("textures/");
-            this.chars = chars;
-            this.height = height;
-            this.ascent = ascent;
-        }
-
-        public static BitmapProvider.Builder fromJson(JsonObject json) {
-            int i = GsonHelper.getAsInt(json, "height", 8);
-            int j = GsonHelper.getAsInt(json, "ascent");
-            if (j > i) {
-                throw new JsonParseException("Ascent " + j + " higher than height " + i);
+            for (int j = 0; j < i; j++) {
+                is[j] = list.get(j).codePoints().toArray();
             }
 
-            List<int[]> list = Lists.newArrayList();
-            JsonArray jsonArray = GsonHelper.getAsJsonArray(json, "chars");
+            return is;
+        }, is -> {
+            List<String> list = new ArrayList<>(is.length);
 
-            for (int k = 0; k < jsonArray.size(); k++) {
-                String string = GsonHelper.convertToString(jsonArray.get(k), "chars[" + k + "]");
-                int[] is = string.codePoints().toArray();
-                if (k > 0) {
-                    int l = list.get(0).length;
-                    if (is.length != l) {
-                        throw new JsonParseException(
-                            "Elements of chars have to be the same length (found: " + is.length + ", expected: " + l + "), pad with space or \\u0000"
-                        );
-                    }
+            for (int[] js : is) {
+                list.add(new String(js, 0, js.length));
+            }
+
+            return list;
+        }), BitmapProvider.Definition::validateDimensions);
+        public static final MapCodec<BitmapProvider.Definition> CODEC = ExtraCodecs.validate(
+            RecordCodecBuilder.mapCodec(
+                instance -> instance.group(
+                        ResourceLocation.CODEC.fieldOf("file").forGetter(BitmapProvider.Definition::file),
+                        Codec.INT.optionalFieldOf("height", 8).forGetter(BitmapProvider.Definition::height),
+                        Codec.INT.fieldOf("ascent").forGetter(BitmapProvider.Definition::ascent),
+                        CODEPOINT_GRID_CODEC.fieldOf("chars").forGetter(BitmapProvider.Definition::codepointGrid)
+                    )
+                    .apply(instance, BitmapProvider.Definition::new)
+            ),
+            BitmapProvider.Definition::validate
+        );
+
+        private static DataResult<int[][]> validateDimensions(int[][] dimensions) {
+            int i = dimensions.length;
+            if (i == 0) {
+                return DataResult.error(() -> "Expected to find data in codepoint grid");
+            }
+
+            int[] is = dimensions[0];
+            int j = is.length;
+            if (j == 0) {
+                return DataResult.error(() -> "Expected to find data in codepoint grid");
+            }
+
+            for (int k = 1; k < i; k++) {
+                int[] js = dimensions[k];
+                if (js.length != j) {
+                    return DataResult.error(
+                        () -> "Lines in codepoint grid have to be the same length (found: " + js.length + " codepoints, expected: " + j + "), pad with \\u0000"
+                    );
                 }
-
-                list.add(is);
             }
 
-            if (!list.isEmpty() && list.get(0).length != 0) {
-                return new BitmapProvider.Builder(new ResourceLocation(GsonHelper.getAsString(json, "file")), i, j, list);
-            } else {
-                throw new JsonParseException("Expected to find data in chars, found none.");
-            }
+            return DataResult.success(dimensions);
         }
 
-        @Nullable
+        private static DataResult<BitmapProvider.Definition> validate(BitmapProvider.Definition definition) {
+            return definition.ascent > definition.height
+                ? DataResult.error(() -> "Ascent " + definition.ascent + " higher than height " + definition.height)
+                : DataResult.success(definition);
+        }
+
         @Override
-        public GlyphProvider create(ResourceManager resourceManager) {
-            try (InputStream inputStream = resourceManager.open(this.texture)) {
+        public GlyphProviderType type() {
+            return GlyphProviderType.BITMAP;
+        }
+
+        @Override
+        public Either<GlyphProviderDefinition.Loader, GlyphProviderDefinition.Reference> unpack() {
+            return Either.left(this::load);
+        }
+
+        private GlyphProvider load(ResourceManager resoureManager) throws IOException {
+            ResourceLocation resourceLocation = this.file.withPrefix("textures/");
+
+            try (InputStream inputStream = resoureManager.open(resourceLocation)) {
                 NativeImage nativeImage = NativeImage.read(NativeImage.Format.RGBA, inputStream);
                 int i = nativeImage.getWidth();
                 int j = nativeImage.getHeight();
-                int k = i / this.chars.get(0).length;
-                int l = j / this.chars.size();
+                int k = i / this.codepointGrid[0].length;
+                int l = j / this.codepointGrid.length;
                 float f = (float)this.height / l;
-                Int2ObjectMap<BitmapProvider.Glyph> int2ObjectMap = new Int2ObjectOpenHashMap<>();
+                CodepointMap<BitmapProvider.Glyph> codepointMap = new CodepointMap<>(BitmapProvider.Glyph[]::new, BitmapProvider.Glyph[][]::new);
 
-                for (int m = 0; m < this.chars.size(); m++) {
+                for (int m = 0; m < this.codepointGrid.length; m++) {
                     int n = 0;
 
-                    for (int o : this.chars.get(m)) {
+                    for (int o : this.codepointGrid[m]) {
                         int p = n++;
                         if (o != 0) {
                             int q = this.getActualGlyphWidth(nativeImage, k, l, p, m);
-                            BitmapProvider.Glyph glyph = int2ObjectMap.put(
+                            BitmapProvider.Glyph glyph = codepointMap.put(
                                 o, new BitmapProvider.Glyph(f, nativeImage, p * k, m * l, k, l, (int)(0.5 + q * f) + 1, this.ascent)
                             );
                             if (glyph != null) {
-                                BitmapProvider.LOGGER.warn("Codepoint '{}' declared multiple times in {}", Integer.toHexString(o), this.texture);
+                                BitmapProvider.LOGGER.warn("Codepoint '{}' declared multiple times in {}", Integer.toHexString(o), resourceLocation);
                             }
                         }
                     }
                 }
 
-                return new BitmapProvider(nativeImage, int2ObjectMap);
-            } catch (IOException iOException) {
-                throw new RuntimeException(iOException.getMessage());
+                return new BitmapProvider(nativeImage, codepointMap);
             }
         }
 
-        private int getActualGlyphWidth(NativeImage nativeImage, int charWidth, int charHeightInsp, int column, int row) {
+        private int getActualGlyphWidth(NativeImage image, int width, int height, int x, int y) {
             int i;
-            for (i = charWidth - 1; i >= 0; i--) {
-                int j = column * charWidth + i;
+            for (i = width - 1; i >= 0; i--) {
+                int j = x * width + i;
 
-                for (int k = 0; k < charHeightInsp; k++) {
-                    int l = row * charHeightInsp + k;
-                    if (nativeImage.getLuminanceOrAlpha(j, l) != 0) {
+                for (int k = 0; k < height; k++) {
+                    int l = y * height + k;
+                    if (image.getLuminanceOrAlpha(j, l) != 0) {
                         return i + 1;
                     }
                 }
@@ -159,8 +185,8 @@ public class BitmapProvider implements GlyphProvider {
         }
 
         @Override
-        public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> function) {
-            return function.apply(new SheetGlyphInfo() {
+        public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> glyphProvider) {
+            return glyphProvider.apply(new SheetGlyphInfo() {
                 @Override
                 public float getOversample() {
                     return 1.0F / Glyph.this.scale;

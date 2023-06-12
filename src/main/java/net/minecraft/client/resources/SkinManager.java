@@ -9,7 +9,7 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.Maps;
 import com.google.common.hash.Hashing;
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.minecraft.InsecureTextureException;
+import com.mojang.authlib.minecraft.InsecurePublicKeyException;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
@@ -45,9 +45,9 @@ public class SkinManager {
         this.insecureSkinCache = CacheBuilder.newBuilder()
             .expireAfterAccess(15L, TimeUnit.SECONDS)
             .build(new CacheLoader<String, Map<Type, MinecraftProfileTexture>>() {
-                public Map<Type, MinecraftProfileTexture> load(String string) {
+                public Map<Type, MinecraftProfileTexture> load(String value) {
                     GameProfile gameProfile = new GameProfile(null, "dummy_mcdummyface");
-                    gameProfile.getProperties().put("textures", new Property("textures", string, ""));
+                    gameProfile.getProperties().put("textures", new Property("textures", value, ""));
 
                     try {
                         return sessionService.getTextures(gameProfile, false);
@@ -90,13 +90,13 @@ public class SkinManager {
         return resourceLocation;
     }
 
-    private static ResourceLocation getTextureLocation(Type type, String string) {
-        String string2 = switch (type) {
+    private static ResourceLocation getTextureLocation(Type type, String id) {
+        String string = switch (type) {
             case SKIN -> "skins";
             case CAPE -> "capes";
             case ELYTRA -> "elytra";
         };
-        return new ResourceLocation(string2 + "/" + string);
+        return new ResourceLocation(string + "/" + id);
     }
 
     public void registerSkins(GameProfile profile, SkinManager.SkinTextureCallback skinAvailableCallback, boolean requireSecure) {
@@ -105,7 +105,7 @@ public class SkinManager {
 
             try {
                 map.putAll(this.sessionService.getTextures(profile, requireSecure));
-            } catch (InsecureTextureException var7) {
+            } catch (InsecurePublicKeyException var7) {
             }
 
             if (map.isEmpty()) {
@@ -118,7 +118,7 @@ public class SkinManager {
 
                     try {
                         map.putAll(this.sessionService.getTextures(profile, requireSecure));
-                    } catch (InsecureTextureException var6) {
+                    } catch (InsecurePublicKeyException var6) {
                     }
                 }
             }

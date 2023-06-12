@@ -36,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
 public interface EntitySubPredicate {
     EntitySubPredicate ANY = new EntitySubPredicate() {
         @Override
-        public boolean matches(Entity entity, ServerLevel level, @Nullable Vec3 vec3) {
+        public boolean matches(Entity entity, ServerLevel level, @Nullable Vec3 position) {
             return true;
         }
 
@@ -51,9 +51,9 @@ public interface EntitySubPredicate {
         }
     };
 
-    static EntitySubPredicate fromJson(@Nullable JsonElement jsonElement) {
-        if (jsonElement != null && !jsonElement.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "type_specific");
+    static EntitySubPredicate fromJson(@Nullable JsonElement json) {
+        if (json != null && !json.isJsonNull()) {
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "type_specific");
             String string = GsonHelper.getAsString(jsonObject, "type", null);
             if (string == null) {
                 return ANY;
@@ -70,7 +70,7 @@ public interface EntitySubPredicate {
         }
     }
 
-    boolean matches(Entity entity, ServerLevel level, @Nullable Vec3 vec3);
+    boolean matches(Entity entity, ServerLevel level, @Nullable Vec3 position);
 
     JsonObject serializeCustomData();
 
@@ -87,16 +87,16 @@ public interface EntitySubPredicate {
 
     EntitySubPredicate.Type type();
 
-    static EntitySubPredicate variant(CatVariant catVariant) {
-        return EntitySubPredicate.Types.CAT.createPredicate(catVariant);
+    static EntitySubPredicate variant(CatVariant variant) {
+        return EntitySubPredicate.Types.CAT.createPredicate(variant);
     }
 
-    static EntitySubPredicate variant(FrogVariant frogVariant) {
-        return EntitySubPredicate.Types.FROG.createPredicate(frogVariant);
+    static EntitySubPredicate variant(FrogVariant variant) {
+        return EntitySubPredicate.Types.FROG.createPredicate(variant);
     }
 
     interface Type {
-        EntitySubPredicate deserialize(JsonObject jsonObject);
+        EntitySubPredicate deserialize(JsonObject json);
     }
 
     final class Types {

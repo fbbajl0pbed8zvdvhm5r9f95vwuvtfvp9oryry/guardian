@@ -15,6 +15,9 @@ public class MossBlock extends Block implements BonemealableBlock {
         super(properties);
     }
 
+    /**
+     * @return whether bonemeal can be used on this block
+     */
     @Override
     public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
         return level.getBlockState(pos.above()).isAir();
@@ -30,7 +33,7 @@ public class MossBlock extends Block implements BonemealableBlock {
         level.registryAccess()
             .registry(Registries.CONFIGURED_FEATURE)
             .flatMap(registry -> registry.getHolder(CaveFeatures.MOSS_PATCH_BONEMEAL))
-            .ifPresent(reference -> reference.value().place(level, level.getChunkSource().getGenerator(), random, pos.above()));
+            .ifPresent(configuredFeature -> configuredFeature.value().place(level, level.getChunkSource().getGenerator(), random, pos.above()));
     }
 }
 

@@ -16,8 +16,8 @@ public class ElderGuardianRenderer extends GuardianRenderer {
         super(context, 1.2F, ModelLayers.ELDER_GUARDIAN);
     }
 
-    protected void scale(Guardian livingEntity, PoseStack matrixStack, float partialTickTime) {
-        matrixStack.scale(ElderGuardian.ELDER_SIZE_SCALE, ElderGuardian.ELDER_SIZE_SCALE, ElderGuardian.ELDER_SIZE_SCALE);
+    protected void scale(Guardian livingEntity, PoseStack poseStack, float partialTickTime) {
+        poseStack.scale(ElderGuardian.ELDER_SIZE_SCALE, ElderGuardian.ELDER_SIZE_SCALE, ElderGuardian.ELDER_SIZE_SCALE);
     }
 
     /**

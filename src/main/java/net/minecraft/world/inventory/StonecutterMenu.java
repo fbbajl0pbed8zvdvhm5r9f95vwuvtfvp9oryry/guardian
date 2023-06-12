@@ -63,7 +63,7 @@ public class StonecutterMenu extends AbstractContainerMenu {
     public StonecutterMenu(int containerId, Inventory playerInventory, final ContainerLevelAccess access) {
         super(MenuType.STONECUTTER, containerId);
         this.access = access;
-        this.level = playerInventory.player.level;
+        this.level = playerInventory.player.level();
         this.inputSlot = this.addSlot(new Slot(this.container, 0, 20, 33));
         this.resultSlot = this.addSlot(new Slot(this.resultContainer, 1, 143, 33) {
             @Override
@@ -73,8 +73,8 @@ public class StonecutterMenu extends AbstractContainerMenu {
 
             @Override
             public void onTake(Player player, ItemStack stack) {
-                stack.onCraftedBy(player.level, player, stack.getCount());
-                StonecutterMenu.this.resultContainer.awardUsedRecipes(player);
+                stack.onCraftedBy(player.level(), player, stack.getCount());
+                StonecutterMenu.this.resultContainer.awardUsedRecipes(player, this.getRelevantItems());
                 ItemStack itemStack = StonecutterMenu.this.inputSlot.remove(1);
                 if (!itemStack.isEmpty()) {
                     StonecutterMenu.this.setupResultSlot();
@@ -88,6 +88,10 @@ public class StonecutterMenu extends AbstractContainerMenu {
                     }
                 });
                 super.onTake(player, stack);
+            }
+
+            private List<ItemStack> getRelevantItems() {
+                return List.of(StonecutterMenu.this.inputSlot.getItem());
             }
         });
 
@@ -215,7 +219,7 @@ public class StonecutterMenu extends AbstractContainerMenu {
             Item item = itemStack2.getItem();
             itemStack = itemStack2.copy();
             if (index == 1) {
-                item.onCraftedBy(itemStack2, player.level, player);
+                item.onCraftedBy(itemStack2, player.level(), player);
                 if (!this.moveItemStackTo(itemStack2, 2, 38, true)) {
                     return ItemStack.EMPTY;
                 }

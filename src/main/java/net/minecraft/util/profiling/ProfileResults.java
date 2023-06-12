@@ -28,8 +28,8 @@ public interface ProfileResults {
 
     String getProfilerResults();
 
-    static String demanglePath(String string) {
-        return string.replace('\u001e', '.');
+    static String demanglePath(String path) {
+        return path.replace('\u001e', '.');
     }
 }
 

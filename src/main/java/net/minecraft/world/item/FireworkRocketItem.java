@@ -120,8 +120,8 @@ public class FireworkRocketItem extends Item {
         }
     }
 
-    public static void setDuration(ItemStack itemStack, byte b) {
-        itemStack.getOrCreateTagElement("Fireworks").putByte("Flight", b);
+    public static void setDuration(ItemStack stack, byte flightDuration) {
+        stack.getOrCreateTagElement("Fireworks").putByte("Flight", flightDuration);
     }
 
     @Override

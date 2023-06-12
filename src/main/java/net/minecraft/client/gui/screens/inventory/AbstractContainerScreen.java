@@ -3,8 +3,8 @@ package net.minecraft.client.gui.screens.inventory;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
+import java.util.List;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -12,7 +12,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -118,49 +120,57 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         this.topPos = (this.height - this.imageHeight) / 2;
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         int i = this.leftPos;
         int j = this.topPos;
-        this.renderBg(poseStack, partialTick, mouseX, mouseY);
+        this.renderBg(guiGraphics, partialTick, mouseX, mouseY);
         RenderSystem.disableDepthTest();
-        super.render(poseStack, mouseX, mouseY, partialTick);
-        poseStack.pushPose();
-        poseStack.translate(i, j, 0.0F);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(i, j, 0.0F);
         this.hoveredSlot = null;
 
         for (int k = 0; k < this.menu.slots.size(); k++) {
             Slot slot = this.menu.slots.get(k);
             if (slot.isActive()) {
-                this.renderSlot(poseStack, slot);
+                this.renderSlot(guiGraphics, slot);
             }
 
             if (this.isHovering(slot, mouseX, mouseY) && slot.isActive()) {
                 this.hoveredSlot = slot;
                 int l = slot.x;
                 int m = slot.y;
-                renderSlotHighlight(poseStack, l, m, 0);
+                if (this.hoveredSlot.isHighlightable()) {
+                    renderSlotHighlight(guiGraphics, l, m, 0);
+                }
             }
         }
 
-        this.renderLabels(poseStack, mouseX, mouseY);
+        this.renderLabels(guiGraphics, mouseX, mouseY);
         ItemStack itemStack = this.draggingItem.isEmpty() ? this.menu.getCarried() : this.draggingItem;
         if (!itemStack.isEmpty()) {
             int n = 8;
             int o = this.draggingItem.isEmpty() ? 8 : 16;
             String string = null;
             if (!this.draggingItem.isEmpty() && this.isSplittingStack) {
-                itemStack = itemStack.copy();
-                itemStack.setCount(Mth.ceil(itemStack.getCount() / 2.0F));
+                itemStack = itemStack.copyWithCount(Mth.ceil(itemStack.getCount() / 2.0F));
             } else if (this.isQuickCrafting && this.quickCraftSlots.size() > 1) {
-                itemStack = itemStack.copy();
-                itemStack.setCount(this.quickCraftingRemainder);
+                itemStack = itemStack.copyWithCount(this.quickCraftingRemainder);
                 if (itemStack.isEmpty()) {
                     string = ChatFormatting.YELLOW + "0";
                 }
             }
 
-            this.renderFloatingItem(poseStack, itemStack, mouseX - i - 8, mouseY - j - o, string);
+            this.renderFloatingItem(guiGraphics, itemStack, mouseX - i - 8, mouseY - j - o, string);
         }
 
         if (!this.snapbackItem.isEmpty()) {
@@ -174,43 +184,44 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             int q = this.snapbackEnd.y - this.snapbackStartY;
             int r = this.snapbackStartX + (int)(p * f);
             int s = this.snapbackStartY + (int)(q * f);
-            this.renderFloatingItem(poseStack, this.snapbackItem, r, s, null);
+            this.renderFloatingItem(guiGraphics, this.snapbackItem, r, s, null);
         }
 
-        poseStack.popPose();
+        guiGraphics.pose().popPose();
         RenderSystem.enableDepthTest();
     }
 
-    public static void renderSlotHighlight(PoseStack poseStack, int x, int y, int blitOffset) {
-        RenderSystem.disableDepthTest();
-        RenderSystem.colorMask(true, true, true, false);
-        fillGradient(poseStack, x, y, x + 16, y + 16, -2130706433, -2130706433, blitOffset);
-        RenderSystem.colorMask(true, true, true, true);
-        RenderSystem.enableDepthTest();
+    public static void renderSlotHighlight(GuiGraphics guiGraphics, int x, int y, int blitOffset) {
+        guiGraphics.fillGradient(RenderType.guiOverlay(), x, y, x + 16, y + 16, -2130706433, -2130706433, blitOffset);
     }
 
-    protected void renderTooltip(PoseStack poseStack, int x, int y) {
+    protected void renderTooltip(GuiGraphics guiGraphics, int x, int y) {
         if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-            this.renderTooltip(poseStack, this.hoveredSlot.getItem(), x, y);
+            ItemStack itemStack = this.hoveredSlot.getItem();
+            guiGraphics.renderTooltip(this.font, this.getTooltipFromContainerItem(itemStack), itemStack.getTooltipImage(), x, y);
         }
     }
 
-    private void renderFloatingItem(PoseStack poseStack, ItemStack stack, int x, int y, String text) {
-        poseStack.pushPose();
-        poseStack.translate(0.0F, 0.0F, 232.0F);
-        this.itemRenderer.renderAndDecorateItem(poseStack, stack, x, y);
-        this.itemRenderer.renderGuiItemDecorations(poseStack, this.font, stack, x, y - (this.draggingItem.isEmpty() ? 0 : 8), text);
-        poseStack.popPose();
+    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
+        return getTooltipFromItem(this.minecraft, stack);
     }
 
-    protected void renderLabels(PoseStack poseStack, int mouseX, int mouseY) {
-        this.font.draw(poseStack, this.title, this.titleLabelX, this.titleLabelY, 4210752);
-        this.font.draw(poseStack, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 4210752);
+    private void renderFloatingItem(GuiGraphics guiGraphics, ItemStack stack, int x, int y, String text) {
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(0.0F, 0.0F, 232.0F);
+        guiGraphics.renderItem(stack, x, y);
+        guiGraphics.renderItemDecorations(this.font, stack, x, y - (this.draggingItem.isEmpty() ? 0 : 8), text);
+        guiGraphics.pose().popPose();
     }
 
-    protected abstract void renderBg(PoseStack poseStack, float partialTick, int mouseX, int mouseY);
+    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        guiGraphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 4210752, false);
+        guiGraphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 4210752, false);
+    }
 
-    private void renderSlot(PoseStack poseStack, Slot slot) {
+    protected abstract void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY);
+
+    private void renderSlot(GuiGraphics guiGraphics, Slot slot) {
         int i = slot.x;
         int j = slot.y;
         ItemStack itemStack = slot.getItem();
@@ -219,52 +230,50 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         ItemStack itemStack2 = this.menu.getCarried();
         String string = null;
         if (slot == this.clickedSlot && !this.draggingItem.isEmpty() && this.isSplittingStack && !itemStack.isEmpty()) {
-            itemStack = itemStack.copy();
-            itemStack.setCount(itemStack.getCount() / 2);
+            itemStack = itemStack.copyWithCount(itemStack.getCount() / 2);
         } else if (this.isQuickCrafting && this.quickCraftSlots.contains(slot) && !itemStack2.isEmpty()) {
             if (this.quickCraftSlots.size() == 1) {
                 return;
             }
 
             if (AbstractContainerMenu.canItemQuickReplace(slot, itemStack2, true) && this.menu.canDragTo(slot)) {
-                itemStack = itemStack2.copy();
                 bl = true;
-                AbstractContainerMenu.getQuickCraftSlotCount(
-                    this.quickCraftSlots, this.quickCraftingType, itemStack, slot.getItem().isEmpty() ? 0 : slot.getItem().getCount()
-                );
-                int k = Math.min(itemStack.getMaxStackSize(), slot.getMaxStackSize(itemStack));
-                if (itemStack.getCount() > k) {
+                int k = Math.min(itemStack2.getMaxStackSize(), slot.getMaxStackSize(itemStack2));
+                int l = slot.getItem().isEmpty() ? 0 : slot.getItem().getCount();
+                int m = AbstractContainerMenu.getQuickCraftPlaceCount(this.quickCraftSlots, this.quickCraftingType, itemStack2) + l;
+                if (m > k) {
+                    m = k;
                     string = ChatFormatting.YELLOW.toString() + k;
-                    itemStack.setCount(k);
                 }
+
+                itemStack = itemStack2.copyWithCount(m);
             } else {
                 this.quickCraftSlots.remove(slot);
                 this.recalculateQuickCraftRemaining();
             }
         }
 
-        poseStack.pushPose();
-        poseStack.translate(0.0F, 0.0F, 100.0F);
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(0.0F, 0.0F, 100.0F);
         if (itemStack.isEmpty() && slot.isActive()) {
             Pair<ResourceLocation, ResourceLocation> pair = slot.getNoItemIcon();
             if (pair != null) {
                 TextureAtlasSprite textureAtlasSprite = this.minecraft.getTextureAtlas(pair.getFirst()).apply(pair.getSecond());
-                RenderSystem.setShaderTexture(0, textureAtlasSprite.atlasLocation());
-                blit(poseStack, i, j, 0, 16, 16, textureAtlasSprite);
+                guiGraphics.blit(i, j, 0, 16, 16, textureAtlasSprite);
                 bl2 = true;
             }
         }
 
         if (!bl2) {
             if (bl) {
-                fill(poseStack, i, j, i + 16, j + 16, -2130706433);
+                guiGraphics.fill(i, j, i + 16, j + 16, -2130706433);
             }
 
-            this.itemRenderer.renderAndDecorateItem(poseStack, this.minecraft.player, itemStack, i, j, slot.x + slot.y * this.imageWidth);
-            this.itemRenderer.renderGuiItemDecorations(poseStack, this.font, itemStack, i, j, string);
+            guiGraphics.renderItem(itemStack, i, j, slot.x + slot.y * this.imageWidth);
+            guiGraphics.renderItemDecorations(this.font, itemStack, i, j, string);
         }
 
-        poseStack.popPose();
+        guiGraphics.pose().popPose();
     }
 
     private void recalculateQuickCraftRemaining() {
@@ -276,16 +285,11 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                 this.quickCraftingRemainder = itemStack.getCount();
 
                 for (Slot slot : this.quickCraftSlots) {
-                    ItemStack itemStack2 = itemStack.copy();
-                    ItemStack itemStack3 = slot.getItem();
-                    int i = itemStack3.isEmpty() ? 0 : itemStack3.getCount();
-                    AbstractContainerMenu.getQuickCraftSlotCount(this.quickCraftSlots, this.quickCraftingType, itemStack2, i);
-                    int j = Math.min(itemStack2.getMaxStackSize(), slot.getMaxStackSize(itemStack2));
-                    if (itemStack2.getCount() > j) {
-                        itemStack2.setCount(j);
-                    }
-
-                    this.quickCraftingRemainder = this.quickCraftingRemainder - (itemStack2.getCount() - i);
+                    ItemStack itemStack2 = slot.getItem();
+                    int i = itemStack2.isEmpty() ? 0 : itemStack2.getCount();
+                    int j = Math.min(itemStack.getMaxStackSize(), slot.getMaxStackSize(itemStack));
+                    int k = Math.min(AbstractContainerMenu.getQuickCraftPlaceCount(this.quickCraftSlots, this.quickCraftingType, itemStack) + i, j);
+                    this.quickCraftingRemainder -= k - i;
                 }
             }
         }
@@ -303,6 +307,15 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         return null;
     }
 
+    /**
+     * Called when a mouse button is clicked within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was clicked.
+     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (super.mouseClicked(mouseX, mouseY, button)) {
@@ -406,6 +419,17 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         return mouseX < guiLeft || mouseY < guiTop || mouseX >= guiLeft + this.imageWidth || mouseY >= guiTop + this.imageHeight;
     }
 
+    /**
+     * Called when the mouse is dragged within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that is being dragged.
+     * @param dragX the X distance of the drag.
+     * @param dragY the Y distance of the drag.
+     */
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         Slot slot = this.findSlot(mouseX, mouseY);
@@ -446,6 +470,15 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         return true;
     }
 
+    /**
+     * Called when a mouse button is released within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was released.
+     */
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         Slot slot = this.findSlot(mouseX, mouseY);
@@ -585,6 +618,15 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         this.minecraft.gameMode.handleInventoryMouseClick(this.menu.containerId, slotId, mouseButton, type, this.minecraft.player);
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (super.keyPressed(keyCode, scanCode, modifiers)) {

@@ -27,10 +27,10 @@ public class LocationCheck implements LootItemCondition {
         return LootItemConditions.LOCATION_CHECK;
     }
 
-    public boolean test(LootContext lootContext) {
-        Vec3 vec3 = lootContext.getParamOrNull(LootContextParams.ORIGIN);
+    public boolean test(LootContext context) {
+        Vec3 vec3 = context.getParamOrNull(LootContextParams.ORIGIN);
         return vec3 != null
-            && this.predicate.matches(lootContext.getLevel(), vec3.x() + this.offset.getX(), vec3.y() + this.offset.getY(), vec3.z() + this.offset.getZ());
+            && this.predicate.matches(context.getLevel(), vec3.x() + this.offset.getX(), vec3.y() + this.offset.getY(), vec3.z() + this.offset.getZ());
     }
 
     public static LootItemCondition.Builder checkLocation(LocationPredicate.Builder locationPredicateBuilder) {

@@ -63,16 +63,16 @@ public class LevelChunkTicks<T> implements SerializableTickContainer<T>, TickCon
         }
     }
 
-    private void scheduleUnchecked(ScheduledTick<T> scheduledTick) {
-        this.tickQueue.add(scheduledTick);
+    private void scheduleUnchecked(ScheduledTick<T> tick) {
+        this.tickQueue.add(tick);
         if (this.onTickAdded != null) {
-            this.onTickAdded.accept(this, scheduledTick);
+            this.onTickAdded.accept(this, tick);
         }
     }
 
     @Override
-    public boolean hasScheduledTick(BlockPos blockPos, T object) {
-        return this.ticksPerPosition.contains(ScheduledTick.probe(object, blockPos));
+    public boolean hasScheduledTick(BlockPos pos, T type) {
+        return this.ticksPerPosition.contains(ScheduledTick.probe(type, pos));
     }
 
     public void removeIf(Predicate<ScheduledTick<T>> predicate) {
@@ -96,36 +96,36 @@ public class LevelChunkTicks<T> implements SerializableTickContainer<T>, TickCon
         return this.tickQueue.size() + (this.pendingTicks != null ? this.pendingTicks.size() : 0);
     }
 
-    public ListTag save(long l, Function<T, String> function) {
+    public ListTag save(long gameTime, Function<T, String> idGetter) {
         ListTag listTag = new ListTag();
         if (this.pendingTicks != null) {
             for (SavedTick<T> savedTick : this.pendingTicks) {
-                listTag.add(savedTick.save(function));
+                listTag.add(savedTick.save(idGetter));
             }
         }
 
         for (ScheduledTick<T> scheduledTick : this.tickQueue) {
-            listTag.add(SavedTick.saveTick(scheduledTick, function, l));
+            listTag.add(SavedTick.saveTick(scheduledTick, idGetter, gameTime));
         }
 
         return listTag;
     }
 
-    public void unpack(long l) {
+    public void unpack(long gameTime) {
         if (this.pendingTicks != null) {
             int i = -this.pendingTicks.size();
 
             for (SavedTick<T> savedTick : this.pendingTicks) {
-                this.scheduleUnchecked(savedTick.unpack(l, i++));
+                this.scheduleUnchecked(savedTick.unpack(gameTime, i++));
             }
         }
 
         this.pendingTicks = null;
     }
 
-    public static <T> LevelChunkTicks<T> load(ListTag listTag, Function<String, Optional<T>> function, ChunkPos chunkPos) {
+    public static <T> LevelChunkTicks<T> load(ListTag tag, Function<String, Optional<T>> isParser, ChunkPos pos) {
         Builder<SavedTick<T>> builder = ImmutableList.builder();
-        SavedTick.loadTickList(listTag, function, chunkPos, builder::add);
+        SavedTick.loadTickList(tag, isParser, pos, builder::add);
         return new LevelChunkTicks<>(builder.build());
     }
 }

@@ -19,22 +19,22 @@ public class DistanceTrigger extends SimpleCriterionTrigger<DistanceTrigger.Trig
         return this.id;
     }
 
-    public DistanceTrigger.TriggerInstance createInstance(JsonObject json, EntityPredicate.Composite player, DeserializationContext context) {
+    public DistanceTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
         LocationPredicate locationPredicate = LocationPredicate.fromJson(json.get("start_position"));
         DistancePredicate distancePredicate = DistancePredicate.fromJson(json.get("distance"));
-        return new DistanceTrigger.TriggerInstance(this.id, player, locationPredicate, distancePredicate);
+        return new DistanceTrigger.TriggerInstance(this.id, predicate, locationPredicate, distancePredicate);
     }
 
     public void trigger(ServerPlayer player, Vec3 position) {
         Vec3 vec3 = player.position();
-        this.trigger(player, instance -> instance.matches(player.getLevel(), position, vec3));
+        this.trigger(player, instance -> instance.matches(player.serverLevel(), position, vec3));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final LocationPredicate startPosition;
         private final DistancePredicate distance;
 
-        public TriggerInstance(ResourceLocation criterion, EntityPredicate.Composite player, LocationPredicate startPosition, DistancePredicate distance) {
+        public TriggerInstance(ResourceLocation criterion, ContextAwarePredicate player, LocationPredicate startPosition, DistancePredicate distance) {
             super(criterion, player);
             this.startPosition = startPosition;
             this.distance = distance;
@@ -43,19 +43,17 @@ public class DistanceTrigger extends SimpleCriterionTrigger<DistanceTrigger.Trig
         public static DistanceTrigger.TriggerInstance fallFromHeight(
             EntityPredicate.Builder player, DistancePredicate distance, LocationPredicate startPosition
         ) {
-            return new DistanceTrigger.TriggerInstance(
-                CriteriaTriggers.FALL_FROM_HEIGHT.id, EntityPredicate.Composite.wrap(player.build()), startPosition, distance
-            );
+            return new DistanceTrigger.TriggerInstance(CriteriaTriggers.FALL_FROM_HEIGHT.id, EntityPredicate.wrap(player.build()), startPosition, distance);
         }
 
         public static DistanceTrigger.TriggerInstance rideEntityInLava(EntityPredicate.Builder player, DistancePredicate distance) {
             return new DistanceTrigger.TriggerInstance(
-                CriteriaTriggers.RIDE_ENTITY_IN_LAVA_TRIGGER.id, EntityPredicate.Composite.wrap(player.build()), LocationPredicate.ANY, distance
+                CriteriaTriggers.RIDE_ENTITY_IN_LAVA_TRIGGER.id, EntityPredicate.wrap(player.build()), LocationPredicate.ANY, distance
             );
         }
 
         public static DistanceTrigger.TriggerInstance travelledThroughNether(DistancePredicate distance) {
-            return new DistanceTrigger.TriggerInstance(CriteriaTriggers.NETHER_TRAVEL.id, EntityPredicate.Composite.ANY, LocationPredicate.ANY, distance);
+            return new DistanceTrigger.TriggerInstance(CriteriaTriggers.NETHER_TRAVEL.id, ContextAwarePredicate.ANY, LocationPredicate.ANY, distance);
         }
 
         @Override

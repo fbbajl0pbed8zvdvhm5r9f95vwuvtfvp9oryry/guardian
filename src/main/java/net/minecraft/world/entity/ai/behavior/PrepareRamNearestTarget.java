@@ -154,7 +154,7 @@ public class PrepareRamNearestTarget<E extends PathfinderMob> extends Behavior<E
 
     private boolean isWalkableBlock(PathfinderMob pathfinder, BlockPos pos) {
         return pathfinder.getNavigation().isStableDestination(pos)
-            && pathfinder.getPathfindingMalus(WalkNodeEvaluator.getBlockPathTypeStatic(pathfinder.level, pos.mutable())) == 0.0F;
+            && pathfinder.getPathfindingMalus(WalkNodeEvaluator.getBlockPathTypeStatic(pathfinder.level(), pos.mutable())) == 0.0F;
     }
 
     private void chooseRamPosition(PathfinderMob pathfinder, LivingEntity entity) {

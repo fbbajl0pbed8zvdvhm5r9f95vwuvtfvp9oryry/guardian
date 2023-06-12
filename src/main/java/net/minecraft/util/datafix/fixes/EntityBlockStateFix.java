@@ -343,17 +343,17 @@ public class EntityBlockStateFix extends DataFix {
         }).set(DSL.remainderFinder(), dynamic.remove("Data").remove("TileID").remove("Tile"));
     }
 
-    private Typed<?> updateBlockToBlockState(Typed<?> typed, String string, String string2, String string3) {
+    private Typed<?> updateBlockToBlockState(Typed<?> typed, String tileKey, String dataKey, String outputKey) {
         Type<Pair<String, Either<Integer, String>>> type = DSL.field(
-            string, DSL.named(References.BLOCK_NAME.typeName(), DSL.or(DSL.intType(), NamespacedSchema.namespacedString()))
+            tileKey, DSL.named(References.BLOCK_NAME.typeName(), DSL.or(DSL.intType(), NamespacedSchema.namespacedString()))
         );
-        Type<Pair<String, Dynamic<?>>> type2 = DSL.field(string3, DSL.named(References.BLOCK_STATE.typeName(), DSL.remainderType()));
+        Type<Pair<String, Dynamic<?>>> type2 = DSL.field(outputKey, DSL.named(References.BLOCK_STATE.typeName(), DSL.remainderType()));
         Dynamic<?> dynamic = typed.getOrCreate(DSL.remainderFinder());
         return typed.update(type.finder(), type2, pair -> {
             int i = pair.getSecond().map(integer -> (Integer)integer, EntityBlockStateFix::getBlockId);
-            int j = dynamic.get(string2).asInt(0) & 15;
+            int j = dynamic.get(dataKey).asInt(0) & 15;
             return Pair.of(References.BLOCK_STATE.typeName(), BlockStateData.getTag(i << 4 | j));
-        }).set(DSL.remainderFinder(), dynamic.remove(string2));
+        }).set(DSL.remainderFinder(), dynamic.remove(dataKey));
     }
 
     private Typed<?> updateEntity(Typed<?> typed, String choiceName, Function<Typed<?>, Typed<?>> updater) {

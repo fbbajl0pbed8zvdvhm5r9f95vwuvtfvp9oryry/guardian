@@ -93,7 +93,7 @@ public interface Bucketable {
             entity.saveToBucketTag(itemStack2);
             ItemStack itemStack3 = ItemUtils.createFilledResult(itemStack, player, itemStack2, false);
             player.setItemInHand(hand, itemStack3);
-            Level level = entity.level;
+            Level level = entity.level();
             if (!level.isClientSide) {
                 CriteriaTriggers.FILLED_BUCKET.trigger((ServerPlayer)player, itemStack2);
             }

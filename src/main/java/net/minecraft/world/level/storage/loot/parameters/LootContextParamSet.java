@@ -47,8 +47,7 @@ public class LootContextParamSet {
     @Override
     public String toString() {
         return "["
-            + Joiner.on(", ")
-                .join(this.all.stream().map(lootContextParam -> (this.required.contains(lootContextParam) ? "!" : "") + lootContextParam.getName()).iterator())
+            + Joiner.on(", ").join(this.all.stream().map(parameter -> (this.required.contains(parameter) ? "!" : "") + parameter.getName()).iterator())
             + "]";
     }
 

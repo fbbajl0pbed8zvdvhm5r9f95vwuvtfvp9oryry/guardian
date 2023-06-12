@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.RateLimiter;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import com.mojang.math.Axis;
 import com.mojang.realmsclient.client.Ping;
@@ -47,9 +46,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.ImageWidget;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
@@ -59,14 +59,17 @@ import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.layouts.SpacerElement;
+import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsObjectSelectionList;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.CommonLinks;
 import net.minecraft.util.Mth;
 import org.slf4j.Logger;
@@ -78,8 +81,8 @@ public class RealmsMainScreen extends RealmsScreen {
     private static final ResourceLocation OFF_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/off_icon.png");
     private static final ResourceLocation EXPIRED_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/expired_icon.png");
     private static final ResourceLocation EXPIRES_SOON_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/expires_soon_icon.png");
-    private static final ResourceLocation INVITATION_ICONS_LOCATION = new ResourceLocation("realms", "textures/gui/realms/invitation_icons.png");
-    private static final ResourceLocation INVITE_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/invite_icon.png");
+    static final ResourceLocation INVITATION_ICONS_LOCATION = new ResourceLocation("realms", "textures/gui/realms/invitation_icons.png");
+    static final ResourceLocation INVITE_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/invite_icon.png");
     static final ResourceLocation WORLDICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/world_icon.png");
     private static final ResourceLocation LOGO_LOCATION = new ResourceLocation("realms", "textures/gui/title/realms.png");
     private static final ResourceLocation NEWS_LOCATION = new ResourceLocation("realms", "textures/gui/realms/news_icon.png");
@@ -88,8 +91,6 @@ public class RealmsMainScreen extends RealmsScreen {
     static final ResourceLocation CROSS_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/cross_icon.png");
     private static final ResourceLocation TRIAL_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/trial_icon.png");
     static final ResourceLocation INFO_ICON_LOCATION = new ResourceLocation("minecraft", "textures/gui/info_icon.png");
-    static final Component NO_PENDING_INVITES_TEXT = Component.translatable("mco.invites.nopending");
-    static final Component PENDING_INVITES_TEXT = Component.translatable("mco.invites.pending");
     static final List<Component> TRIAL_MESSAGE_LINES = ImmutableList.of(
         Component.translatable("mco.trial.message.line1"), Component.translatable("mco.trial.message.line2")
     );
@@ -114,6 +115,12 @@ public class RealmsMainScreen extends RealmsScreen {
     private static final int BUTTON_TOP_ROW_WIDTH = 308;
     private static final int BUTTON_BOTTOM_ROW_WIDTH = 204;
     private static final int FOOTER_HEIGHT = 64;
+    private static final int LOGO_WIDTH = 128;
+    private static final int LOGO_HEIGHT = 34;
+    private static final int LOGO_TEXTURE_WIDTH = 128;
+    private static final int LOGO_TEXTURE_HEIGHT = 64;
+    private static final int LOGO_PADDING = 5;
+    private static final int HEADER_HEIGHT = 44;
     private static List<ResourceLocation> teaserImages = ImmutableList.of();
     @Nullable
     private DataFetcher.Subscription dataSubscription;
@@ -264,24 +271,24 @@ public class RealmsMainScreen extends RealmsScreen {
         this.newsButton = this.addRenderableWidget(new RealmsMainScreen.NewsButton());
         this.showPopupButton = this.addRenderableWidget(
             Button.builder(Component.translatable("mco.selectServer.purchase"), button -> this.popupOpenedByUser = !this.popupOpenedByUser)
-                .bounds(this.width - 90, 6, 80, 20)
+                .bounds(this.width - 90, 12, 80, 20)
                 .build()
         );
     }
 
     public void addMiddleButtons() {
-        this.createTrialButton = this.addRenderableWidget(Button.builder(Component.translatable("mco.selectServer.trial"), button -> {
+        this.createTrialButton = this.addWidget(Button.builder(Component.translatable("mco.selectServer.trial"), button -> {
             if (this.trialsAvailable && !this.createdTrial) {
                 Util.getPlatform().openUri("https://aka.ms/startjavarealmstrial");
                 this.minecraft.setScreen(this.lastScreen);
             }
         }).bounds(this.width / 2 + 52, this.popupY0() + 137 - 20, 98, 20).build());
-        this.buyARealmButton = this.addRenderableWidget(
+        this.buyARealmButton = this.addWidget(
             Button.builder(Component.translatable("mco.selectServer.buy"), button -> Util.getPlatform().openUri("https://aka.ms/BuyJavaRealms"))
                 .bounds(this.width / 2 + 52, this.popupY0() + 160 - 20, 98, 20)
                 .build()
         );
-        this.closeButton = this.addRenderableWidget(new RealmsMainScreen.CloseButton());
+        this.closeButton = this.addWidget(new RealmsMainScreen.CloseButton());
     }
 
     public void addFooterButtons() {
@@ -321,7 +328,7 @@ public class RealmsMainScreen extends RealmsScreen {
             this.createTrialButton.visible = bl;
             this.createTrialButton.active = bl;
             this.buyARealmButton.visible = this.shouldShowPopup();
-            this.closeButton.visible = this.shouldShowPopup() && this.popupOpenedByUser;
+            this.closeButton.visible = this.shouldShowPopup();
             this.newsButton.active = true;
             this.newsButton.visible = this.newsLink != null;
             this.pendingInvitesButton.active = true;
@@ -709,7 +716,7 @@ public class RealmsMainScreen extends RealmsScreen {
             this.minecraft
                 .setScreen(
                     new RealmsLongConfirmationScreen(
-                        bl -> this.leaveServer(bl, realmsServer), RealmsLongConfirmationScreen.Type.Info, component, component2, true
+                        bl -> this.leaveServer(bl, realmsServer), RealmsLongConfirmationScreen.Type.INFO, component, component2, true
                     )
                 );
         }
@@ -800,30 +807,46 @@ public class RealmsMainScreen extends RealmsScreen {
         }
     }
 
+    /**
+     * Called when a character is typed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param codePoint the code point of the typed character.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean charTyped(char codePoint, int modifiers) {
         this.keyCombos.forEach(keyCombo -> keyCombo.keyPressed(codePoint));
         return true;
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        this.realmSelectionList.render(poseStack, mouseX, mouseY, partialTick);
-        this.drawRealmsLogo(poseStack, this.width / 2 - 50, 7);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
+        this.realmSelectionList.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.blit(LOGO_LOCATION, this.width / 2 - 64, 5, 0.0F, 0.0F, 128, 34, 128, 64);
         if (RealmsClient.currentEnvironment == RealmsClient.Environment.STAGE) {
-            this.renderStage(poseStack);
+            this.renderStage(guiGraphics);
         }
 
         if (RealmsClient.currentEnvironment == RealmsClient.Environment.LOCAL) {
-            this.renderLocal(poseStack);
+            this.renderLocal(guiGraphics);
         }
 
         if (this.shouldShowPopup()) {
-            poseStack.pushPose();
-            poseStack.translate(0.0F, 0.0F, 100.0F);
-            this.drawPopup(poseStack);
-            poseStack.popPose();
+            guiGraphics.pose().pushPose();
+            guiGraphics.pose().translate(0.0F, 0.0F, 100.0F);
+            this.drawPopup(guiGraphics, mouseX, mouseY, partialTick);
+            guiGraphics.pose().popPose();
         } else {
             if (this.showingPopup) {
                 this.updateButtonStates(null);
@@ -838,9 +861,8 @@ public class RealmsMainScreen extends RealmsScreen {
             this.showingPopup = false;
         }
 
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         if (this.trialsAvailable && !this.createdTrial && this.shouldShowPopup()) {
-            RenderSystem.setShaderTexture(0, TRIAL_ICON_LOCATION);
             int i = 8;
             int j = 8;
             int k = 0;
@@ -848,8 +870,10 @@ public class RealmsMainScreen extends RealmsScreen {
                 k = 8;
             }
 
-            GuiComponent.blit(
-                poseStack,
+            guiGraphics.pose().pushPose();
+            guiGraphics.pose().translate(0.0F, 0.0F, 110.0F);
+            guiGraphics.blit(
+                TRIAL_ICON_LOCATION,
                 this.createTrialButton.getX() + this.createTrialButton.getWidth() - 8 - 4,
                 this.createTrialButton.getY() + this.createTrialButton.getHeight() / 2 - 4,
                 0.0F,
@@ -859,17 +883,19 @@ public class RealmsMainScreen extends RealmsScreen {
                 8,
                 16
             );
+            guiGraphics.pose().popPose();
         }
     }
 
-    private void drawRealmsLogo(PoseStack poseStack, int x, int y) {
-        RenderSystem.setShaderTexture(0, LOGO_LOCATION);
-        poseStack.pushPose();
-        poseStack.scale(0.5F, 0.5F, 0.5F);
-        GuiComponent.blit(poseStack, x * 2, y * 2 - 5, 0.0F, 0.0F, 200, 50, 200, 50);
-        poseStack.popPose();
-    }
-
+    /**
+     * Called when a mouse button is clicked within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was clicked.
+     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (this.isOutsidePopup(mouseX, mouseY) && this.popupOpenedByUser) {
@@ -887,7 +913,7 @@ public class RealmsMainScreen extends RealmsScreen {
         return mouseX < i - 5 || mouseX > i + 315 || mouseY < j - 5 || mouseY > j + 171;
     }
 
-    private void drawPopup(PoseStack poseStack) {
+    private void drawPopup(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         int i = this.popupX0();
         int j = this.popupY0();
         if (!this.showingPopup) {
@@ -907,19 +933,14 @@ public class RealmsMainScreen extends RealmsScreen {
             this.showingPopup = true;
         }
 
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 0.7F);
+        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 0.7F);
         RenderSystem.enableBlend();
-        RenderSystem.setShaderTexture(0, DARKEN_LOCATION);
-        int k = 0;
-        int l = 32;
-        GuiComponent.blit(poseStack, 0, 32, 0.0F, 0.0F, this.width, this.height - 40 - 32, 310, 166);
+        guiGraphics.blit(DARKEN_LOCATION, 0, 44, 0.0F, 0.0F, this.width, this.height - 44, 310, 166);
         RenderSystem.disableBlend();
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, POPUP_LOCATION);
-        GuiComponent.blit(poseStack, i, j, 0.0F, 0.0F, 310, 166, 310, 166);
+        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        guiGraphics.blit(POPUP_LOCATION, i, j, 0.0F, 0.0F, 310, 166, 310, 166);
         if (!teaserImages.isEmpty()) {
-            RenderSystem.setShaderTexture(0, teaserImages.get(this.carouselIndex));
-            GuiComponent.blit(poseStack, i + 7, j + 7, 0.0F, 0.0F, 195, 152, 195, 152);
+            guiGraphics.blit(teaserImages.get(this.carouselIndex), i + 7, j + 7, 0.0F, 0.0F, 195, 152, 195, 152);
             if (this.carouselTick % 95 < 5) {
                 if (!this.hasSwitchedCarouselImage) {
                     this.carouselIndex = (this.carouselIndex + 1) % teaserImages.size();
@@ -930,7 +951,10 @@ public class RealmsMainScreen extends RealmsScreen {
             }
         }
 
-        this.formattedPopup.renderLeftAlignedNoShadow(poseStack, this.width / 2 + 52, j + 7, 10, 16777215);
+        this.formattedPopup.renderLeftAlignedNoShadow(guiGraphics, this.width / 2 + 52, j + 7, 10, 16777215);
+        this.createTrialButton.render(guiGraphics, mouseX, mouseY, partialTick);
+        this.buyARealmButton.render(guiGraphics, mouseX, mouseY, partialTick);
+        this.closeButton.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     int popupX0() {
@@ -939,64 +963,6 @@ public class RealmsMainScreen extends RealmsScreen {
 
     int popupY0() {
         return this.height / 2 - 80;
-    }
-
-    void drawInvitationPendingIcon(PoseStack poseStack, int mouseX, int mouseY, int x, int y, boolean isHoveredOrFocused, boolean active) {
-        int i = this.numberOfPendingInvites;
-        boolean bl = this.inPendingInvitationArea(mouseX, mouseY);
-        boolean bl2 = active && isHoveredOrFocused;
-        if (bl2) {
-            float f = 0.25F + (1.0F + Mth.sin(this.animTick * 0.5F)) * 0.25F;
-            int j = 0xFF000000 | (int)(f * 64.0F) << 16 | (int)(f * 64.0F) << 8 | (int)(f * 64.0F) << 0;
-            int k = x - 2;
-            int l = x + 16;
-            int m = y + 1;
-            int n = y + 16;
-            fillGradient(poseStack, k, m, l, n, j, j);
-            j = 0xFF000000 | (int)(f * 255.0F) << 16 | (int)(f * 255.0F) << 8 | (int)(f * 255.0F) << 0;
-            fillGradient(poseStack, k, y, l, y + 1, j, j);
-            fillGradient(poseStack, k - 1, y, k, n + 1, j, j);
-            fillGradient(poseStack, l, y, l + 1, n, j, j);
-            fillGradient(poseStack, k, n, l + 1, n + 1, j, j);
-        }
-
-        RenderSystem.setShaderTexture(0, INVITE_ICON_LOCATION);
-        boolean bl3 = active && isHoveredOrFocused;
-        float g = bl3 ? 16.0F : 0.0F;
-        GuiComponent.blit(poseStack, x, y - 6, g, 0.0F, 15, 25, 31, 25);
-        boolean bl4 = active && i != 0;
-        if (bl4) {
-            int o = (Math.min(i, 6) - 1) * 8;
-            int p = (int)(Math.max(0.0F, Math.max(Mth.sin((10 + this.animTick) * 0.57F), Mth.cos(this.animTick * 0.35F))) * -6.0F);
-            RenderSystem.setShaderTexture(0, INVITATION_ICONS_LOCATION);
-            float h = bl ? 8.0F : 0.0F;
-            GuiComponent.blit(poseStack, x + 4, y + 4 + p, o, h, 8, 8, 48, 16);
-        }
-
-        int q = mouseX + 12;
-        int r = mouseY;
-        boolean bl5 = active && bl;
-        if (bl5) {
-            Component component = i == 0 ? NO_PENDING_INVITES_TEXT : PENDING_INVITES_TEXT;
-            int s = this.font.width(component);
-            fillGradient(poseStack, q - 3, r - 3, q + s + 3, r + 8 + 3, -1073741824, -1073741824);
-            this.font.drawShadow(poseStack, component, q, r, -1);
-        }
-    }
-
-    private boolean inPendingInvitationArea(double mouseX, double mouseY) {
-        int i = this.width / 2 + 50;
-        int j = this.width / 2 + 66;
-        int k = 11;
-        int l = 23;
-        if (this.numberOfPendingInvites != 0) {
-            i -= 3;
-            j += 3;
-            k -= 5;
-            l += 5;
-        }
-
-        return i <= mouseX && mouseX <= j && k <= mouseY && mouseY <= l;
     }
 
     public void play(@Nullable RealmsServer realmsServer, Screen lastScreen) {
@@ -1027,20 +993,18 @@ public class RealmsMainScreen extends RealmsScreen {
         return this.isSelfOwnedServer(server) && !server.expired;
     }
 
-    void drawExpired(PoseStack poseStack, int x, int y, int mouseX, int mouseY) {
-        RenderSystem.setShaderTexture(0, EXPIRED_ICON_LOCATION);
-        GuiComponent.blit(poseStack, x, y, 0.0F, 0.0F, 10, 28, 10, 28);
+    void drawExpired(GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY) {
+        guiGraphics.blit(EXPIRED_ICON_LOCATION, x, y, 0.0F, 0.0F, 10, 28, 10, 28);
         if (mouseX >= x && mouseX <= x + 9 && mouseY >= y && mouseY <= y + 27 && mouseY < this.height - 40 && mouseY > 32 && !this.shouldShowPopup()) {
             this.setTooltipForNextRenderPass(SERVER_EXPIRED_TOOLTIP);
         }
     }
 
-    void drawExpiring(PoseStack poseStack, int x, int y, int mouseX, int mouseY, int daysLeft) {
-        RenderSystem.setShaderTexture(0, EXPIRES_SOON_ICON_LOCATION);
+    void drawExpiring(GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY, int daysLeft) {
         if (this.animTick % 20 < 10) {
-            GuiComponent.blit(poseStack, x, y, 0.0F, 0.0F, 10, 28, 20, 28);
+            guiGraphics.blit(EXPIRES_SOON_ICON_LOCATION, x, y, 0.0F, 0.0F, 10, 28, 20, 28);
         } else {
-            GuiComponent.blit(poseStack, x, y, 10.0F, 0.0F, 10, 28, 20, 28);
+            guiGraphics.blit(EXPIRES_SOON_ICON_LOCATION, x, y, 10.0F, 0.0F, 10, 28, 20, 28);
         }
 
         if (mouseX >= x && mouseX <= x + 9 && mouseY >= y && mouseY <= y + 27 && mouseY < this.height - 40 && mouseY > 32 && !this.shouldShowPopup()) {
@@ -1054,66 +1018,62 @@ public class RealmsMainScreen extends RealmsScreen {
         }
     }
 
-    void drawOpen(PoseStack poseStack, int x, int y, int mouseX, int mouseY) {
-        RenderSystem.setShaderTexture(0, ON_ICON_LOCATION);
-        GuiComponent.blit(poseStack, x, y, 0.0F, 0.0F, 10, 28, 10, 28);
+    void drawOpen(GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY) {
+        guiGraphics.blit(ON_ICON_LOCATION, x, y, 0.0F, 0.0F, 10, 28, 10, 28);
         if (mouseX >= x && mouseX <= x + 9 && mouseY >= y && mouseY <= y + 27 && mouseY < this.height - 40 && mouseY > 32 && !this.shouldShowPopup()) {
             this.setTooltipForNextRenderPass(SERVER_OPEN_TOOLTIP);
         }
     }
 
-    void drawClose(PoseStack poseStack, int x, int y, int mouseX, int mouseY) {
-        RenderSystem.setShaderTexture(0, OFF_ICON_LOCATION);
-        GuiComponent.blit(poseStack, x, y, 0.0F, 0.0F, 10, 28, 10, 28);
+    void drawClose(GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY) {
+        guiGraphics.blit(OFF_ICON_LOCATION, x, y, 0.0F, 0.0F, 10, 28, 10, 28);
         if (mouseX >= x && mouseX <= x + 9 && mouseY >= y && mouseY <= y + 27 && mouseY < this.height - 40 && mouseY > 32 && !this.shouldShowPopup()) {
             this.setTooltipForNextRenderPass(SERVER_CLOSED_TOOLTIP);
         }
     }
 
-    void renderNews(PoseStack poseStack, int mouseX, int mouseY, boolean hasUnreadNews, int x, int y, boolean isHoveredOrFocused, boolean active) {
+    void renderNews(GuiGraphics guiGraphics, int mouseX, int mouseY, boolean hasUnreadNews, int x, int y, boolean isHoveredOrFocused, boolean active) {
         boolean bl = false;
         if (mouseX >= x && mouseX <= x + 20 && mouseY >= y && mouseY <= y + 20) {
             bl = true;
         }
 
-        RenderSystem.setShaderTexture(0, NEWS_LOCATION);
         if (!active) {
-            RenderSystem.setShaderColor(0.5F, 0.5F, 0.5F, 1.0F);
+            guiGraphics.setColor(0.5F, 0.5F, 0.5F, 1.0F);
         }
 
         boolean bl2 = active && isHoveredOrFocused;
         float f = bl2 ? 20.0F : 0.0F;
-        GuiComponent.blit(poseStack, x, y, f, 0.0F, 20, 20, 40, 20);
+        guiGraphics.blit(NEWS_LOCATION, x, y, f, 0.0F, 20, 20, 40, 20);
         if (bl && active) {
             this.setTooltipForNextRenderPass(NEWS_TOOLTIP);
         }
 
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         if (hasUnreadNews && active) {
             int i = bl ? 0 : (int)(Math.max(0.0F, Math.max(Mth.sin((10 + this.animTick) * 0.57F), Mth.cos(this.animTick * 0.35F))) * -6.0F);
-            RenderSystem.setShaderTexture(0, INVITATION_ICONS_LOCATION);
-            GuiComponent.blit(poseStack, x + 10, y + 2 + i, 40.0F, 0.0F, 8, 8, 48, 16);
+            guiGraphics.blit(INVITATION_ICONS_LOCATION, x + 10, y + 2 + i, 40.0F, 0.0F, 8, 8, 48, 16);
         }
     }
 
-    private void renderLocal(PoseStack poseStack) {
+    private void renderLocal(GuiGraphics guiGraphics) {
         String string = "LOCAL!";
-        poseStack.pushPose();
-        poseStack.translate(this.width / 2 - 25, 20.0F, 0.0F);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(-20.0F));
-        poseStack.scale(1.5F, 1.5F, 1.5F);
-        this.font.draw(poseStack, "LOCAL!", 0.0F, 0.0F, 8388479);
-        poseStack.popPose();
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(this.width / 2 - 25, 20.0F, 0.0F);
+        guiGraphics.pose().mulPose(Axis.ZP.rotationDegrees(-20.0F));
+        guiGraphics.pose().scale(1.5F, 1.5F, 1.5F);
+        guiGraphics.drawString(this.font, "LOCAL!", 0, 0, 8388479, false);
+        guiGraphics.pose().popPose();
     }
 
-    private void renderStage(PoseStack poseStack) {
+    private void renderStage(GuiGraphics guiGraphics) {
         String string = "STAGE!";
-        poseStack.pushPose();
-        poseStack.translate(this.width / 2 - 25, 20.0F, 0.0F);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(-20.0F));
-        poseStack.scale(1.5F, 1.5F, 1.5F);
-        this.font.draw(poseStack, "STAGE!", 0.0F, 0.0F, -256);
-        poseStack.popPose();
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(this.width / 2 - 25, 20.0F, 0.0F);
+        guiGraphics.pose().mulPose(Axis.ZP.rotationDegrees(-20.0F));
+        guiGraphics.pose().scale(1.5F, 1.5F, 1.5F);
+        guiGraphics.drawString(this.font, "STAGE!", 0, 0, -256, false);
+        guiGraphics.pose().popPose();
     }
 
     public RealmsMainScreen newScreen() {
@@ -1130,10 +1090,6 @@ public class RealmsMainScreen extends RealmsScreen {
         teaserImages = collection.stream().filter(resourceLocation -> resourceLocation.getNamespace().equals("realms")).toList();
     }
 
-    private void pendingButtonPress(Button button) {
-        this.minecraft.setScreen(new RealmsPendingInvitesScreen(this.lastScreen));
-    }
-
     @Environment(EnvType.CLIENT)
     class ButtonEntry extends RealmsMainScreen.Entry {
         private final Button button;
@@ -1143,11 +1099,30 @@ public class RealmsMainScreen extends RealmsScreen {
             this.button = button;
         }
 
+        /**
+         * Called when a mouse button is clicked within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param mouseX the X coordinate of the mouse.
+         * @param mouseY the Y coordinate of the mouse.
+         * @param button the button that was clicked.
+         */
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            return this.button.isMouseOver(mouseX, mouseY) ? this.button.mouseClicked(mouseX, mouseY, button) : false;
+            this.button.mouseClicked(mouseX, mouseY, button);
+            return true;
         }
 
+        /**
+         * Called when a keyboard key is pressed within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param keyCode the key code of the pressed key.
+         * @param scanCode the scan code of the pressed key.
+         * @param modifiers the keyboard modifiers.
+         */
         @Override
         public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
             return this.button.keyPressed(keyCode, scanCode, modifiers) ? true : super.keyPressed(keyCode, scanCode, modifiers);
@@ -1155,10 +1130,10 @@ public class RealmsMainScreen extends RealmsScreen {
 
         @Override
         public void render(
-            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
             this.button.setPosition(this.xPos, top + 4);
-            this.button.render(poseStack, mouseX, mouseY, partialTick);
+            this.button.render(guiGraphics, mouseX, mouseY, partialTick);
         }
 
         @Override
@@ -1191,10 +1166,9 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-            RenderSystem.setShaderTexture(0, RealmsMainScreen.CROSS_ICON_LOCATION);
+        public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
             float f = this.isHoveredOrFocused() ? 14.0F : 0.0F;
-            blit(poseStack, this.getX(), this.getY(), 0.0F, f, 14, 14, 14, 28);
+            guiGraphics.blit(RealmsMainScreen.CROSS_ICON_LOCATION, this.getX(), this.getY(), 0.0F, f, 14, 14, 14, 28);
         }
     }
 
@@ -1208,8 +1182,10 @@ public class RealmsMainScreen extends RealmsScreen {
 
     @Environment(EnvType.CLIENT)
     class NewsButton extends Button {
+        private static final int SIDE = 20;
+
         public NewsButton() {
-            super(RealmsMainScreen.this.width - 115, 6, 20, 20, Component.translatable("mco.news"), button -> {
+            super(RealmsMainScreen.this.width - 115, 12, 20, 20, Component.translatable("mco.news"), button -> {
                 if (RealmsMainScreen.this.newsLink != null) {
                     ConfirmLinkScreen.confirmLinkNow(RealmsMainScreen.this.newsLink, RealmsMainScreen.this, true);
                     if (RealmsMainScreen.this.hasUnreadNews) {
@@ -1223,9 +1199,9 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
             RealmsMainScreen.this.renderNews(
-                poseStack, mouseX, mouseY, RealmsMainScreen.this.hasUnreadNews, this.getX(), this.getY(), this.isHoveredOrFocused(), this.active
+                guiGraphics, mouseX, mouseY, RealmsMainScreen.this.hasUnreadNews, this.getX(), this.getY(), this.isHoveredOrFocused(), this.active
             );
         }
     }
@@ -1274,6 +1250,15 @@ public class RealmsMainScreen extends RealmsScreen {
             this.gridLayout.visitWidgets(this.children::add);
         }
 
+        /**
+         * Called when a keyboard key is pressed within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param keyCode the key code of the pressed key.
+         * @param scanCode the scan code of the pressed key.
+         * @param modifiers the keyboard modifiers.
+         */
         @Override
         public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
             return this.dismissButton != null && this.dismissButton.keyPressed(keyCode, scanCode, modifiers)
@@ -1297,24 +1282,37 @@ public class RealmsMainScreen extends RealmsScreen {
 
         @Override
         public void renderBack(
-            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
         ) {
-            super.renderBack(poseStack, index, top, left, width, height, mouseX, mouseY, isMouseOver, partialTick);
-            GuiComponent.renderOutline(poseStack, left - 2, top - 2, width, 70, -12303292);
+            super.renderBack(guiGraphics, index, top, left, width, height, mouseX, mouseY, isMouseOver, partialTick);
+            guiGraphics.renderOutline(left - 2, top - 2, width, 70, -12303292);
         }
 
         @Override
         public void render(
-            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
             this.gridLayout.setPosition(left, top);
             this.updateEntryWidth(width - 4);
-            this.children.forEach(abstractWidget -> abstractWidget.render(poseStack, mouseX, mouseY, partialTick));
+            this.children.forEach(abstractWidget -> abstractWidget.render(guiGraphics, mouseX, mouseY, partialTick));
         }
 
+        /**
+         * Called when a mouse button is clicked within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param mouseX the X coordinate of the mouse.
+         * @param mouseY the Y coordinate of the mouse.
+         * @param button the button that was clicked.
+         */
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            return this.dismissButton != null && this.dismissButton.mouseClicked(mouseX, mouseY, button) ? true : super.mouseClicked(mouseX, mouseY, button);
+            if (this.dismissButton != null) {
+                this.dismissButton.mouseClicked(mouseX, mouseY, button);
+            }
+
+            return true;
         }
 
         @Override
@@ -1324,59 +1322,62 @@ public class RealmsMainScreen extends RealmsScreen {
     }
 
     @Environment(EnvType.CLIENT)
-    class PendingInvitesButton extends Button {
+    class PendingInvitesButton extends ImageButton {
+        private static final Component TITLE = Component.translatable("mco.invites.title");
+        private static final Tooltip NO_PENDING_INVITES = Tooltip.create(Component.translatable("mco.invites.nopending"));
+        private static final Tooltip PENDING_INVITES = Tooltip.create(Component.translatable("mco.invites.pending"));
+        private static final int WIDTH = 18;
+        private static final int HEIGHT = 15;
+        private static final int X_OFFSET = 10;
+        private static final int INVITES_WIDTH = 8;
+        private static final int INVITES_HEIGHT = 8;
+        private static final int INVITES_OFFSET = 11;
+
         public PendingInvitesButton() {
-            super(RealmsMainScreen.this.width / 2 + 50, 6, 22, 22, CommonComponents.EMPTY, RealmsMainScreen.this::pendingButtonPress, DEFAULT_NARRATION);
+            super(
+                RealmsMainScreen.this.width / 2 + 64 + 10,
+                15,
+                18,
+                15,
+                0,
+                0,
+                15,
+                RealmsMainScreen.INVITE_ICON_LOCATION,
+                18,
+                30,
+                button -> RealmsMainScreen.this.minecraft.setScreen(new RealmsPendingInvitesScreen(RealmsMainScreen.this.lastScreen, TITLE)),
+                TITLE
+            );
+            this.setTooltip(NO_PENDING_INVITES);
         }
 
         public void tick() {
-            this.setMessage(
-                RealmsMainScreen.this.numberOfPendingInvites == 0 ? RealmsMainScreen.NO_PENDING_INVITES_TEXT : RealmsMainScreen.PENDING_INVITES_TEXT
-            );
+            this.setTooltip(RealmsMainScreen.this.numberOfPendingInvites == 0 ? NO_PENDING_INVITES : PENDING_INVITES);
         }
 
         @Override
-        public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-            RealmsMainScreen.this.drawInvitationPendingIcon(poseStack, mouseX, mouseY, this.getX(), this.getY(), this.isHoveredOrFocused(), this.active);
+        public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+            super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
+            this.drawInvitations(guiGraphics);
+        }
+
+        private void drawInvitations(GuiGraphics guiGraphics) {
+            boolean bl = this.active && RealmsMainScreen.this.numberOfPendingInvites != 0;
+            if (bl) {
+                int i = (Math.min(RealmsMainScreen.this.numberOfPendingInvites, 6) - 1) * 8;
+                int j = (int)(
+                    Math.max(0.0F, Math.max(Mth.sin((10 + RealmsMainScreen.this.animTick) * 0.57F), Mth.cos(RealmsMainScreen.this.animTick * 0.35F))) * -6.0F
+                );
+                float f = this.isHoveredOrFocused() ? 8.0F : 0.0F;
+                guiGraphics.blit(RealmsMainScreen.INVITATION_ICONS_LOCATION, this.getX() + 11, this.getY() + j, i, f, 8, 8, 48, 16);
+            }
         }
     }
 
     @Environment(EnvType.CLIENT)
     class RealmSelectionList extends RealmsObjectSelectionList<RealmsMainScreen.Entry> {
         public RealmSelectionList() {
-            super(RealmsMainScreen.this.width, RealmsMainScreen.this.height, 32, RealmsMainScreen.this.height - 64, 36);
-        }
-
-        @Override
-        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-            if (keyCode == 257 || keyCode == 32 || keyCode == 335) {
-                RealmsMainScreen.Entry entry = this.getSelected();
-                if (entry == null) {
-                    return super.keyPressed(keyCode, scanCode, modifiers);
-                }
-
-                entry.keyPressed(keyCode, scanCode, modifiers);
-            }
-
-            return super.keyPressed(keyCode, scanCode, modifiers);
-        }
-
-        @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            if (button == 0 && mouseX < this.getScrollbarPosition() && mouseY >= this.y0 && mouseY <= this.y1) {
-                int i = RealmsMainScreen.this.realmSelectionList.getRowLeft();
-                int j = this.getScrollbarPosition();
-                int k = (int)Math.floor(mouseY - this.y0) - this.headerHeight + (int)this.getScrollAmount() - 4;
-                int l = k / this.itemHeight;
-                if (mouseX >= i && mouseX <= j && l >= 0 && k >= 0 && l < this.getItemCount()) {
-                    this.itemClicked(k, l, mouseX, mouseY, this.width, button);
-                    this.selectItem(l);
-                }
-
-                return true;
-            } else {
-                return super.mouseClicked(mouseX, mouseY, button);
-            }
+            super(RealmsMainScreen.this.width, RealmsMainScreen.this.height, 44, RealmsMainScreen.this.height - 64, 36);
         }
 
         public void setSelected(@Nullable RealmsMainScreen.Entry entry) {
@@ -1385,31 +1386,6 @@ public class RealmsMainScreen extends RealmsScreen {
                 RealmsMainScreen.this.updateButtonStates(entry.getServer());
             } else {
                 RealmsMainScreen.this.updateButtonStates(null);
-            }
-        }
-
-        @Override
-        public void itemClicked(int i, int index, double mouseX, double mouseY, int j, int button) {
-            RealmsMainScreen.Entry entry = this.getEntry(index);
-            if (!entry.mouseClicked(mouseX, mouseY, button)) {
-                if (entry instanceof RealmsMainScreen.TrialEntry) {
-                    RealmsMainScreen.this.popupOpenedByUser = true;
-                } else {
-                    RealmsServer realmsServer = entry.getServer();
-                    if (realmsServer != null) {
-                        if (realmsServer.state == RealmsServer.State.UNINITIALIZED) {
-                            Minecraft.getInstance().setScreen(new RealmsCreateRealmScreen(realmsServer, RealmsMainScreen.this));
-                        } else {
-                            if (RealmsMainScreen.this.shouldPlayButtonBeActive(realmsServer)) {
-                                if (Util.getMillis() - RealmsMainScreen.this.lastClickTime < 250L && this.isSelectedItem(index)) {
-                                    RealmsMainScreen.this.play(realmsServer, RealmsMainScreen.this);
-                                }
-
-                                RealmsMainScreen.this.lastClickTime = Util.getMillis();
-                            }
-                        }
-                    }
-                }
             }
         }
 
@@ -1440,38 +1416,73 @@ public class RealmsMainScreen extends RealmsScreen {
 
         @Override
         public void render(
-            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
-            this.renderMcoServerItem(this.serverData, poseStack, left, top, mouseX, mouseY);
+            this.renderMcoServerItem(this.serverData, guiGraphics, left, top, mouseX, mouseY);
         }
 
+        /**
+         * Called when a mouse button is clicked within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param mouseX the X coordinate of the mouse.
+         * @param mouseY the Y coordinate of the mouse.
+         * @param button the button that was clicked.
+         */
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             if (this.serverData.state == RealmsServer.State.UNINITIALIZED) {
                 RealmsMainScreen.this.minecraft.setScreen(new RealmsCreateRealmScreen(this.serverData, RealmsMainScreen.this));
+            } else if (RealmsMainScreen.this.shouldPlayButtonBeActive(this.serverData)) {
+                if (Util.getMillis() - RealmsMainScreen.this.lastClickTime < 250L && this.isFocused()) {
+                    RealmsMainScreen.this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                    RealmsMainScreen.this.play(this.serverData, RealmsMainScreen.this);
+                }
+
+                RealmsMainScreen.this.lastClickTime = Util.getMillis();
             }
 
             return true;
         }
 
-        private void renderMcoServerItem(RealmsServer realmsServer, PoseStack poseStack, int x, int y, int mouseX, int mouseY) {
-            this.renderLegacy(realmsServer, poseStack, x + 36, y, mouseX, mouseY);
+        /**
+         * Called when a keyboard key is pressed within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param keyCode the key code of the pressed key.
+         * @param scanCode the scan code of the pressed key.
+         * @param modifiers the keyboard modifiers.
+         */
+        @Override
+        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+            if (CommonInputs.selected(keyCode) && RealmsMainScreen.this.shouldPlayButtonBeActive(this.serverData)) {
+                RealmsMainScreen.this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                RealmsMainScreen.this.play(this.serverData, RealmsMainScreen.this);
+                return true;
+            } else {
+                return super.keyPressed(keyCode, scanCode, modifiers);
+            }
         }
 
-        private void renderLegacy(RealmsServer realmsServer, PoseStack poseStack, int x, int y, int mouseX, int mouseY) {
+        private void renderMcoServerItem(RealmsServer realmsServer, GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY) {
+            this.renderLegacy(realmsServer, guiGraphics, x + 36, y, mouseX, mouseY);
+        }
+
+        private void renderLegacy(RealmsServer realmsServer, GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY) {
             if (realmsServer.state == RealmsServer.State.UNINITIALIZED) {
-                RenderSystem.setShaderTexture(0, RealmsMainScreen.WORLDICON_LOCATION);
-                GuiComponent.blit(poseStack, x + 10, y + 6, 0.0F, 0.0F, 40, 20, 40, 20);
+                guiGraphics.blit(RealmsMainScreen.WORLDICON_LOCATION, x + 10, y + 6, 0.0F, 0.0F, 40, 20, 40, 20);
                 float f = 0.5F + (1.0F + Mth.sin(RealmsMainScreen.this.animTick * 0.25F)) * 0.25F;
                 int i = 0xFF000000 | (int)(127.0F * f) << 16 | (int)(255.0F * f) << 8 | (int)(127.0F * f);
-                GuiComponent.drawCenteredString(poseStack, RealmsMainScreen.this.font, RealmsMainScreen.SERVER_UNITIALIZED_TEXT, x + 10 + 40 + 75, y + 12, i);
+                guiGraphics.drawCenteredString(RealmsMainScreen.this.font, RealmsMainScreen.SERVER_UNITIALIZED_TEXT, x + 10 + 40 + 75, y + 12, i);
             } else {
                 int j = 225;
                 int k = 2;
-                this.renderStatusLights(realmsServer, poseStack, x, y, mouseX, mouseY, 225, 2);
+                this.renderStatusLights(realmsServer, guiGraphics, x, y, mouseX, mouseY, 225, 2);
                 if (!"0".equals(realmsServer.serverPing.nrOfPlayers)) {
                     String string = ChatFormatting.GRAY + realmsServer.serverPing.nrOfPlayers;
-                    RealmsMainScreen.this.font.draw(poseStack, string, x + 207 - RealmsMainScreen.this.font.width(string), y + 3, 8421504);
+                    guiGraphics.drawString(RealmsMainScreen.this.font, string, x + 207 - RealmsMainScreen.this.font.width(string), y + 3, 8421504, false);
                     if (mouseX >= x + 207 - RealmsMainScreen.this.font.width(string)
                         && mouseX <= x + 207
                         && mouseY >= y + 1
@@ -1486,37 +1497,37 @@ public class RealmsMainScreen extends RealmsScreen {
                 if (RealmsMainScreen.this.isSelfOwnedServer(realmsServer) && realmsServer.expired) {
                     Component component = realmsServer.expiredTrial ? RealmsMainScreen.TRIAL_EXPIRED_TEXT : RealmsMainScreen.SUBSCRIPTION_EXPIRED_TEXT;
                     int l = y + 11 + 5;
-                    RealmsMainScreen.this.font.draw(poseStack, component, x + 2, l + 1, 15553363);
+                    guiGraphics.drawString(RealmsMainScreen.this.font, component, x + 2, l + 1, 15553363, false);
                 } else {
                     if (realmsServer.worldType == RealmsServer.WorldType.MINIGAME) {
                         int m = 13413468;
                         int n = RealmsMainScreen.this.font.width(RealmsMainScreen.SELECT_MINIGAME_PREFIX);
-                        RealmsMainScreen.this.font.draw(poseStack, RealmsMainScreen.SELECT_MINIGAME_PREFIX, x + 2, y + 12, 13413468);
-                        RealmsMainScreen.this.font.draw(poseStack, realmsServer.getMinigameName(), x + 2 + n, y + 12, 7105644);
+                        guiGraphics.drawString(RealmsMainScreen.this.font, RealmsMainScreen.SELECT_MINIGAME_PREFIX, x + 2, y + 12, 13413468, false);
+                        guiGraphics.drawString(RealmsMainScreen.this.font, realmsServer.getMinigameName(), x + 2 + n, y + 12, 7105644, false);
                     } else {
-                        RealmsMainScreen.this.font.draw(poseStack, realmsServer.getDescription(), x + 2, y + 12, 7105644);
+                        guiGraphics.drawString(RealmsMainScreen.this.font, realmsServer.getDescription(), x + 2, y + 12, 7105644, false);
                     }
 
                     if (!RealmsMainScreen.this.isSelfOwnedServer(realmsServer)) {
-                        RealmsMainScreen.this.font.draw(poseStack, realmsServer.owner, x + 2, y + 12 + 11, 5000268);
+                        guiGraphics.drawString(RealmsMainScreen.this.font, realmsServer.owner, x + 2, y + 12 + 11, 5000268, false);
                     }
                 }
 
-                RealmsMainScreen.this.font.draw(poseStack, realmsServer.getName(), x + 2, y + 1, 16777215);
-                RealmsUtil.renderPlayerFace(poseStack, x - 36, y, 32, realmsServer.ownerUUID);
+                guiGraphics.drawString(RealmsMainScreen.this.font, realmsServer.getName(), x + 2, y + 1, 16777215, false);
+                RealmsUtil.renderPlayerFace(guiGraphics, x - 36, y, 32, realmsServer.ownerUUID);
             }
         }
 
-        private void renderStatusLights(RealmsServer server, PoseStack poseStack, int x, int y, int mouseX, int mouseY, int i, int j) {
-            int k = x + i + 22;
-            if (server.expired) {
-                RealmsMainScreen.this.drawExpired(poseStack, k, y + j, mouseX, mouseY);
-            } else if (server.state == RealmsServer.State.CLOSED) {
-                RealmsMainScreen.this.drawClose(poseStack, k, y + j, mouseX, mouseY);
-            } else if (RealmsMainScreen.this.isSelfOwnedServer(server) && server.daysLeft < 7) {
-                RealmsMainScreen.this.drawExpiring(poseStack, k, y + j, mouseX, mouseY, server.daysLeft);
-            } else if (server.state == RealmsServer.State.OPEN) {
-                RealmsMainScreen.this.drawOpen(poseStack, k, y + j, mouseX, mouseY);
+        private void renderStatusLights(RealmsServer realmsServer, GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY, int width, int height) {
+            int i = x + width + 22;
+            if (realmsServer.expired) {
+                RealmsMainScreen.this.drawExpired(guiGraphics, i, y + height, mouseX, mouseY);
+            } else if (realmsServer.state == RealmsServer.State.CLOSED) {
+                RealmsMainScreen.this.drawClose(guiGraphics, i, y + height, mouseX, mouseY);
+            } else if (RealmsMainScreen.this.isSelfOwnedServer(realmsServer) && realmsServer.daysLeft < 7) {
+                RealmsMainScreen.this.drawExpiring(guiGraphics, i, y + height, mouseX, mouseY, realmsServer.daysLeft);
+            } else if (realmsServer.state == RealmsServer.State.OPEN) {
+                RealmsMainScreen.this.drawOpen(guiGraphics, i, y + height, mouseX, mouseY);
             }
         }
 
@@ -1538,18 +1549,27 @@ public class RealmsMainScreen extends RealmsScreen {
     class TrialEntry extends RealmsMainScreen.Entry {
         @Override
         public void render(
-            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
-            this.renderTrialItem(poseStack, index, left, top, mouseX, mouseY);
+            this.renderTrialItem(guiGraphics, index, left, top, mouseX, mouseY);
         }
 
+        /**
+         * Called when a mouse button is clicked within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param mouseX the X coordinate of the mouse.
+         * @param mouseY the Y coordinate of the mouse.
+         * @param button the button that was clicked.
+         */
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             RealmsMainScreen.this.popupOpenedByUser = true;
             return true;
         }
 
-        private void renderTrialItem(PoseStack poseStack, int index, int left, int top, int mouseX, int mouseY) {
+        private void renderTrialItem(GuiGraphics guiGraphics, int index, int left, int top, int mouseX, int mouseY) {
             int i = top + 8;
             int j = 0;
             boolean bl = false;
@@ -1563,7 +1583,7 @@ public class RealmsMainScreen extends RealmsScreen {
             }
 
             for (Component component : RealmsMainScreen.TRIAL_MESSAGE_LINES) {
-                GuiComponent.drawCenteredString(poseStack, RealmsMainScreen.this.font, component, RealmsMainScreen.this.width / 2, i + j, k);
+                guiGraphics.drawCenteredString(RealmsMainScreen.this.font, component, RealmsMainScreen.this.width / 2, i + j, k);
                 j += 10;
             }
         }

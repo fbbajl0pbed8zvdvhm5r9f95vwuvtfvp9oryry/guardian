@@ -15,8 +15,10 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -32,70 +34,92 @@ import org.slf4j.Logger;
 
 public class LootTable {
     static final Logger LOGGER = LogUtils.getLogger();
-    public static final LootTable EMPTY = new LootTable(LootContextParamSets.EMPTY, new LootPool[0], new LootItemFunction[0]);
+    public static final LootTable EMPTY = new LootTable(LootContextParamSets.EMPTY, null, new LootPool[0], new LootItemFunction[0]);
     public static final LootContextParamSet DEFAULT_PARAM_SET = LootContextParamSets.ALL_PARAMS;
     final LootContextParamSet paramSet;
+    @Nullable
+    final ResourceLocation randomSequence;
     final LootPool[] pools;
     final LootItemFunction[] functions;
     private final BiFunction<ItemStack, LootContext, ItemStack> compositeFunction;
 
-    LootTable(LootContextParamSet paramSet, LootPool[] pools, LootItemFunction[] functions) {
+    LootTable(LootContextParamSet paramSet, @Nullable ResourceLocation randomSequence, LootPool[] pools, LootItemFunction[] functions) {
         this.paramSet = paramSet;
+        this.randomSequence = randomSequence;
         this.pools = pools;
         this.functions = functions;
         this.compositeFunction = LootItemFunctions.compose(functions);
     }
 
-    /**
-     * Create a wrapped {@link Consumer} which will split stacks according to their maximum stack size before passing them on to the given {@code stackConsumer}.
-     */
-    public static Consumer<ItemStack> createStackSplitter(LootContext context, Consumer<ItemStack> stackConsumer) {
+    public static Consumer<ItemStack> createStackSplitter(ServerLevel level, Consumer<ItemStack> output) {
         return itemStack -> {
-            if (itemStack.isItemEnabled(context.getLevel().enabledFeatures())) {
+            if (itemStack.isItemEnabled(level.enabledFeatures())) {
                 if (itemStack.getCount() < itemStack.getMaxStackSize()) {
-                    stackConsumer.accept(itemStack);
+                    output.accept(itemStack);
                 } else {
                     int i = itemStack.getCount();
 
                     while (i > 0) {
-                        ItemStack itemStack2 = itemStack.copy();
-                        itemStack2.setCount(Math.min(itemStack.getMaxStackSize(), i));
+                        ItemStack itemStack2 = itemStack.copyWithCount(Math.min(itemStack.getMaxStackSize(), i));
                         i -= itemStack2.getCount();
-                        stackConsumer.accept(itemStack2);
+                        output.accept(itemStack2);
                     }
                 }
             }
         };
     }
 
+    public void getRandomItemsRaw(LootParams params, Consumer<ItemStack> output) {
+        this.getRandomItemsRaw(new LootContext.Builder(params).create(this.randomSequence), output);
+    }
+
     /**
      * Generate items to the given Consumer, ignoring maximum stack size.
      */
-    public void getRandomItemsRaw(LootContext context, Consumer<ItemStack> stacksOut) {
-        if (context.addVisitedTable(this)) {
-            Consumer<ItemStack> consumer = LootItemFunction.decorate(this.compositeFunction, stacksOut, context);
+    public void getRandomItemsRaw(LootContext context, Consumer<ItemStack> output) {
+        LootContext.VisitedEntry<?> visitedEntry = LootContext.createVisitedEntry(this);
+        if (context.pushVisitedElement(visitedEntry)) {
+            Consumer<ItemStack> consumer = LootItemFunction.decorate(this.compositeFunction, output, context);
 
             for (LootPool lootPool : this.pools) {
                 lootPool.addRandomItems(consumer, context);
             }
 
-            context.removeVisitedTable(this);
+            context.popVisitedElement(visitedEntry);
         } else {
             LOGGER.warn("Detected infinite loop in loot tables");
         }
     }
 
+    public void getRandomItems(LootParams params, long seed, Consumer<ItemStack> output) {
+        this.getRandomItemsRaw(
+            new LootContext.Builder(params).withOptionalRandomSeed(seed).create(this.randomSequence), createStackSplitter(params.getLevel(), output)
+        );
+    }
+
+    public void getRandomItems(LootParams params, Consumer<ItemStack> output) {
+        this.getRandomItemsRaw(params, createStackSplitter(params.getLevel(), output));
+    }
+
     /**
      * Generate random items to the given Consumer, ensuring they do not exceed their maximum stack size.
      */
-    public void getRandomItems(LootContext contextData, Consumer<ItemStack> stacksOut) {
-        this.getRandomItemsRaw(contextData, createStackSplitter(contextData, stacksOut));
+    public void getRandomItems(LootContext contextData, Consumer<ItemStack> output) {
+        this.getRandomItemsRaw(contextData, createStackSplitter(contextData.getLevel(), output));
+    }
+
+    public ObjectArrayList<ItemStack> getRandomItems(LootParams params, long seed) {
+        return this.getRandomItems(new LootContext.Builder(params).withOptionalRandomSeed(seed).create(this.randomSequence));
+    }
+
+    public ObjectArrayList<ItemStack> getRandomItems(LootParams params) {
+        return this.getRandomItems(new LootContext.Builder(params).create(this.randomSequence));
     }
 
     /**
      * Generate random items to a List.
      */
-    public ObjectArrayList<ItemStack> getRandomItems(LootContext context) {
+    private ObjectArrayList<ItemStack> getRandomItems(LootContext context) {
         ObjectArrayList<ItemStack> objectArrayList = new ObjectArrayList<>();
         this.getRandomItems(context, objectArrayList::add);
         return objectArrayList;
@@ -121,12 +145,10 @@ public class LootTable {
         }
     }
 
-    /**
-     * Fill the given container with random items from this loot table.
-     */
-    public void fill(Container container, LootContext context) {
-        ObjectArrayList<ItemStack> objectArrayList = this.getRandomItems(context);
-        RandomSource randomSource = context.getRandom();
+    public void fill(Container container, LootParams params, long seed) {
+        LootContext lootContext = new LootContext.Builder(params).withOptionalRandomSeed(seed).create(this.randomSequence);
+        ObjectArrayList<ItemStack> objectArrayList = this.getRandomItems(lootContext);
+        RandomSource randomSource = lootContext.getRandom();
         List<Integer> list = this.getAvailableSlots(container, randomSource);
         this.shuffleAndSplitItems(objectArrayList, list.size(), randomSource);
 
@@ -203,6 +225,8 @@ public class LootTable {
         private final List<LootPool> pools = Lists.newArrayList();
         private final List<LootItemFunction> functions = Lists.newArrayList();
         private LootContextParamSet paramSet = LootTable.DEFAULT_PARAM_SET;
+        @Nullable
+        private ResourceLocation randomSequence = null;
 
         public LootTable.Builder withPool(LootPool.Builder lootPool) {
             this.pools.add(lootPool.build());
@@ -211,6 +235,11 @@ public class LootTable {
 
         public LootTable.Builder setParamSet(LootContextParamSet parameterSet) {
             this.paramSet = parameterSet;
+            return this;
+        }
+
+        public LootTable.Builder setRandomSequence(ResourceLocation randomSequence) {
+            this.randomSequence = randomSequence;
             return this;
         }
 
@@ -224,43 +253,55 @@ public class LootTable {
         }
 
         public LootTable build() {
-            return new LootTable(this.paramSet, this.pools.toArray(new LootPool[0]), this.functions.toArray(new LootItemFunction[0]));
+            return new LootTable(this.paramSet, this.randomSequence, this.pools.toArray(new LootPool[0]), this.functions.toArray(new LootItemFunction[0]));
         }
     }
 
     public static class Serializer implements JsonDeserializer<LootTable>, JsonSerializer<LootTable> {
-        public LootTable deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "loot table");
-            LootPool[] lootPools = GsonHelper.getAsObject(jsonObject, "pools", new LootPool[0], jsonDeserializationContext, LootPool[].class);
+        public LootTable deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "loot table");
+            LootPool[] lootPools = GsonHelper.getAsObject(jsonObject, "pools", new LootPool[0], context, LootPool[].class);
             LootContextParamSet lootContextParamSet = null;
             if (jsonObject.has("type")) {
                 String string = GsonHelper.getAsString(jsonObject, "type");
                 lootContextParamSet = LootContextParamSets.get(new ResourceLocation(string));
             }
 
-            LootItemFunction[] lootItemFunctions = GsonHelper.getAsObject(
-                jsonObject, "functions", new LootItemFunction[0], jsonDeserializationContext, LootItemFunction[].class
+            ResourceLocation resourceLocation;
+            if (jsonObject.has("random_sequence")) {
+                String string2 = GsonHelper.getAsString(jsonObject, "random_sequence");
+                resourceLocation = new ResourceLocation(string2);
+            } else {
+                resourceLocation = null;
+            }
+
+            LootItemFunction[] lootItemFunctions = GsonHelper.getAsObject(jsonObject, "functions", new LootItemFunction[0], context, LootItemFunction[].class);
+            return new LootTable(
+                lootContextParamSet != null ? lootContextParamSet : LootContextParamSets.ALL_PARAMS, resourceLocation, lootPools, lootItemFunctions
             );
-            return new LootTable(lootContextParamSet != null ? lootContextParamSet : LootContextParamSets.ALL_PARAMS, lootPools, lootItemFunctions);
         }
 
-        public JsonElement serialize(LootTable lootTable, Type type, JsonSerializationContext jsonSerializationContext) {
+        public JsonElement serialize(LootTable src, Type typeOfSrc, JsonSerializationContext context) {
             JsonObject jsonObject = new JsonObject();
-            if (lootTable.paramSet != LootTable.DEFAULT_PARAM_SET) {
-                ResourceLocation resourceLocation = LootContextParamSets.getKey(lootTable.paramSet);
+            if (src.paramSet != LootTable.DEFAULT_PARAM_SET) {
+                ResourceLocation resourceLocation = LootContextParamSets.getKey(src.paramSet);
                 if (resourceLocation != null) {
                     jsonObject.addProperty("type", resourceLocation.toString());
                 } else {
-                    LootTable.LOGGER.warn("Failed to find id for param set {}", lootTable.paramSet);
+                    LootTable.LOGGER.warn("Failed to find id for param set {}", src.paramSet);
                 }
             }
 
-            if (lootTable.pools.length > 0) {
-                jsonObject.add("pools", jsonSerializationContext.serialize(lootTable.pools));
+            if (src.randomSequence != null) {
+                jsonObject.addProperty("random_sequence", src.randomSequence.toString());
             }
 
-            if (!ArrayUtils.isEmpty(lootTable.functions)) {
-                jsonObject.add("functions", jsonSerializationContext.serialize(lootTable.functions));
+            if (src.pools.length > 0) {
+                jsonObject.add("pools", context.serialize(src.pools));
+            }
+
+            if (!ArrayUtils.isEmpty(src.functions)) {
+                jsonObject.add("functions", context.serialize(src.functions));
             }
 
             return jsonObject;

@@ -59,6 +59,7 @@ import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerScoreboard;
 import net.minecraft.server.level.progress.ChunkProgressListener;
@@ -70,11 +71,13 @@ import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.util.CsvOutput;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProgressListener;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.Unit;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.RandomSequences;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -184,34 +187,36 @@ public class ServerLevel extends Level implements WorldGenLevel {
     private boolean handlingTick;
     private final List<CustomSpawner> customSpawners;
     @Nullable
-    private final EndDragonFight dragonFight;
+    private EndDragonFight dragonFight;
     final Int2ObjectMap<EnderDragonPart> dragonParts = new Int2ObjectOpenHashMap<>();
     private final StructureManager structureManager;
     private final StructureCheck structureCheck;
     private final boolean tickTime;
+    private final RandomSequences randomSequences;
 
     public ServerLevel(
         MinecraftServer server,
         Executor dispatcher,
         LevelStorageSource.LevelStorageAccess levelStorageAccess,
         ServerLevelData serverLevelData,
-        ResourceKey<Level> dimensionKey,
+        ResourceKey<Level> dimension,
         LevelStem levelStem,
         ChunkProgressListener progressListener,
         boolean isDebug,
-        long seed,
+        long biomeZoomSeed,
         List<CustomSpawner> customSpawners,
-        boolean tickTime
+        boolean tickTime,
+        @Nullable RandomSequences randomSequences
     ) {
         super(
             serverLevelData,
-            dimensionKey,
+            dimension,
             server.registryAccess(),
             levelStem.type(),
             server::getProfiler,
             false,
             isDebug,
-            seed,
+            biomeZoomSeed,
             server.getMaxChainedNeighborUpdates()
         );
         this.tickTime = tickTime;
@@ -222,7 +227,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         boolean bl = server.forceSynchronousWrites();
         DataFixer dataFixer = server.getFixerUpper();
         EntityPersistentStorage<Entity> entityPersistentStorage = new EntityStorage(
-            this, levelStorageAccess.getDimensionPath(dimensionKey).resolve("entities"), dataFixer, bl, server
+            this, levelStorageAccess.getDimensionPath(dimension).resolve("entities"), dataFixer, bl, server
         );
         this.entityManager = new PersistentEntitySectionManager<>(Entity.class, new ServerLevel.EntityCallbacks(), entityPersistentStorage);
         this.chunkSource = new ServerChunkCache(
@@ -255,7 +260,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
             this.chunkSource.chunkScanner(),
             this.registryAccess(),
             server.getStructureManager(),
-            dimensionKey,
+            dimension,
             chunkGenerator,
             this.chunkSource.randomState(),
             this,
@@ -272,6 +277,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         this.sleepStatus = new SleepStatus();
         this.gameEventDispatcher = new GameEventDispatcher(this);
+        this.randomSequences = Objects.requireNonNullElseGet(
+            randomSequences,
+            () -> this.getDataStorage().computeIfAbsent(compoundTag -> RandomSequences.load(l, compoundTag), () -> new RandomSequences(l), "random_sequences")
+        );
+    }
+
+    @Deprecated
+    @VisibleForTesting
+    public void setDragonFight(@Nullable EndDragonFight dragonFight) {
+        this.dragonFight = dragonFight;
     }
 
     public void setWeatherParameters(int clearTime, int weatherTime, boolean isRaining, boolean isThundering) {
@@ -486,14 +501,18 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         profilerFiller.popPush("tickBlocks");
         if (randomTickSpeed > 0) {
-            for (LevelChunkSection levelChunkSection : chunk.getSections()) {
-                if (levelChunkSection.isRandomlyTicking()) {
-                    int m = levelChunkSection.bottomBlockY();
+            LevelChunkSection[] levelChunkSections = chunk.getSections();
 
-                    for (int n = 0; n < randomTickSpeed; n++) {
-                        BlockPos blockPos4 = this.getBlockRandomPos(i, m, j, 15);
+            for (int m = 0; m < levelChunkSections.length; m++) {
+                LevelChunkSection levelChunkSection = levelChunkSections[m];
+                if (levelChunkSection.isRandomlyTicking()) {
+                    int n = chunk.getSectionYFromSectionIndex(m);
+                    int o = SectionPos.sectionToBlockCoord(n);
+
+                    for (int p = 0; p < randomTickSpeed; p++) {
+                        BlockPos blockPos4 = this.getBlockRandomPos(i, o, j, 15);
                         profilerFiller.push("randomTick");
-                        BlockState blockState4 = levelChunkSection.getBlockState(blockPos4.getX() - i, blockPos4.getY() - m, blockPos4.getZ() - j);
+                        BlockState blockState4 = levelChunkSection.getBlockState(blockPos4.getX() - i, blockPos4.getY() - o, blockPos4.getZ() - j);
                         if (blockState4.isRandomlyTicking()) {
                             blockState4.randomTick(this, blockPos4, this.random);
                         }
@@ -899,7 +918,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     @Override
     public void destroyBlockProgress(int breakerId, BlockPos pos, int progress) {
         for (ServerPlayer serverPlayer : this.server.getPlayerList().getPlayers()) {
-            if (serverPlayer != null && serverPlayer.level == this && serverPlayer.getId() != breakerId) {
+            if (serverPlayer != null && serverPlayer.level() == this && serverPlayer.getId() != breakerId) {
                 double d = pos.getX() - serverPlayer.getX();
                 double e = pos.getY() - serverPlayer.getY();
                 double f = pos.getZ() - serverPlayer.getZ();
@@ -1159,7 +1178,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     private boolean sendParticles(ServerPlayer player, boolean longDistance, double posX, double posY, double posZ, Packet<?> packet) {
-        if (player.getLevel() != this) {
+        if (player.level() != this) {
             return false;
         } else {
             BlockPos blockPos = player.blockPosition();
@@ -1473,7 +1492,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     @Nullable
-    public EndDragonFight dragonFight() {
+    public EndDragonFight getDragonFight() {
         return this.dragonFight;
     }
 
@@ -1498,12 +1517,12 @@ public class ServerLevel extends Level implements WorldGenLevel {
         );
     }
 
-    private static <T> String getTypeCount(Iterable<T> iterable, Function<T, String> function) {
+    private static <T> String getTypeCount(Iterable<T> objects, Function<T, String> typeGetter) {
         try {
             Object2IntOpenHashMap<String> object2IntOpenHashMap = new Object2IntOpenHashMap<>();
 
-            for (T object : iterable) {
-                String string = function.apply(object);
+            for (T object : objects) {
+                String string = typeGetter.apply(object);
                 object2IntOpenHashMap.addTo(string, 1);
             }
 
@@ -1587,6 +1606,14 @@ public class ServerLevel extends Level implements WorldGenLevel {
     @Override
     public FeatureFlagSet enabledFeatures() {
         return this.server.getWorldData().enabledFeatures();
+    }
+
+    public RandomSource getRandomSequence(ResourceLocation location) {
+        return this.randomSequences.get(location);
+    }
+
+    public RandomSequences getRandomSequences() {
+        return this.randomSequences;
     }
 
     final class EntityCallbacks implements LevelCallback<Entity> {

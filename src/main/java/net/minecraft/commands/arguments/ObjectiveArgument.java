@@ -49,8 +49,8 @@ public class ObjectiveArgument implements ArgumentType<String> {
         }
     }
 
-    public String parse(StringReader stringReader) throws CommandSyntaxException {
-        return stringReader.readUnquotedString();
+    public String parse(StringReader reader) throws CommandSyntaxException {
+        return reader.readUnquotedString();
     }
 
     @Override

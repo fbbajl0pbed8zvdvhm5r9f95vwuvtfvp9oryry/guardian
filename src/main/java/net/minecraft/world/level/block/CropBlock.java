@@ -42,7 +42,7 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE_BY_AGE[state.getValue(this.getAgeProperty())];
+        return SHAPE_BY_AGE[this.getAge(state)];
     }
 
     @Override
@@ -50,7 +50,7 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
         return state.is(Blocks.FARMLAND);
     }
 
-    public IntegerProperty getAgeProperty() {
+    protected IntegerProperty getAgeProperty() {
         return AGE;
     }
 
@@ -58,7 +58,7 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
         return 7;
     }
 
-    protected int getAge(BlockState state) {
+    public int getAge(BlockState state) {
         return state.getValue(this.getAgeProperty());
     }
 
@@ -66,8 +66,8 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
         return this.defaultBlockState().setValue(this.getAgeProperty(), age);
     }
 
-    public boolean isMaxAge(BlockState state) {
-        return state.getValue(this.getAgeProperty()) >= this.getMaxAge();
+    public final boolean isMaxAge(BlockState state) {
+        return this.getAge(state) >= this.getMaxAge();
     }
 
     /**

@@ -1,8 +1,6 @@
 package net.minecraft.client.gui.screens.social;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -12,7 +10,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
@@ -161,50 +159,53 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     }
 
     @Override
-    public void render(PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick) {
+    public void render(
+        GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
+    ) {
         int i = left + 4;
         int j = top + (height - 24) / 2;
         int k = i + 24 + 4;
         Component component = this.getStatusComponent();
         int l;
         if (component == CommonComponents.EMPTY) {
-            GuiComponent.fill(poseStack, left, top, left + width, top + height, BG_FILL);
+            guiGraphics.fill(left, top, left + width, top + height, BG_FILL);
             l = top + (height - 9) / 2;
         } else {
-            GuiComponent.fill(poseStack, left, top, left + width, top + height, BG_FILL_REMOVED);
+            guiGraphics.fill(left, top, left + width, top + height, BG_FILL_REMOVED);
             l = top + (height - (9 + 9)) / 2;
-            this.minecraft.font.draw(poseStack, component, k, l + 12, PLAYER_STATUS_COLOR);
+            guiGraphics.drawString(this.minecraft.font, component, k, l + 12, PLAYER_STATUS_COLOR, false);
         }
 
-        RenderSystem.setShaderTexture(0, this.skinGetter.get());
-        PlayerFaceRenderer.draw(poseStack, i, j, 24);
-        this.minecraft.font.draw(poseStack, this.playerName, k, l, PLAYERNAME_COLOR);
+        PlayerFaceRenderer.draw(guiGraphics, this.skinGetter.get(), i, j, 24);
+        guiGraphics.drawString(this.minecraft.font, this.playerName, k, l, PLAYERNAME_COLOR, false);
         if (this.isRemoved) {
-            GuiComponent.fill(poseStack, i, j, i + 24, j + 24, SKIN_SHADE);
+            guiGraphics.fill(i, j, i + 24, j + 24, SKIN_SHADE);
         }
 
         if (this.hideButton != null && this.showButton != null && this.reportButton != null) {
             float f = this.tooltipHoverTime;
             this.hideButton.setX(left + (width - this.hideButton.getWidth() - 4) - 20 - 4);
             this.hideButton.setY(top + (height - this.hideButton.getHeight()) / 2);
-            this.hideButton.render(poseStack, mouseX, mouseY, partialTick);
+            this.hideButton.render(guiGraphics, mouseX, mouseY, partialTick);
             this.showButton.setX(left + (width - this.showButton.getWidth() - 4) - 20 - 4);
             this.showButton.setY(top + (height - this.showButton.getHeight()) / 2);
-            this.showButton.render(poseStack, mouseX, mouseY, partialTick);
+            this.showButton.render(guiGraphics, mouseX, mouseY, partialTick);
             this.reportButton.setX(left + (width - this.showButton.getWidth() - 4));
             this.reportButton.setY(top + (height - this.showButton.getHeight()) / 2);
-            this.reportButton.render(poseStack, mouseX, mouseY, partialTick);
+            this.reportButton.render(guiGraphics, mouseX, mouseY, partialTick);
             if (f == this.tooltipHoverTime) {
                 this.tooltipHoverTime = 0.0F;
             }
         }
 
         if (this.hasDraftReport && this.reportButton != null) {
-            RenderSystem.setShaderTexture(0, AbstractWidget.WIDGETS_LOCATION);
-            GuiComponent.blit(poseStack, this.reportButton.getX() + 5, this.reportButton.getY() + 1, 182.0F, 24.0F, 15, 15, 256, 256);
+            guiGraphics.blit(AbstractWidget.WIDGETS_LOCATION, this.reportButton.getX() + 5, this.reportButton.getY() + 1, 182.0F, 24.0F, 15, 15, 256, 256);
         }
     }
 
+    /**
+     * {@return a List containing all GUI element children of this GUI element}
+     */
     @Override
     public List<? extends GuiEventListener> children() {
         return this.children;
@@ -249,10 +250,10 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         this.minecraft.getNarrator().sayNow(message);
     }
 
-    private void updateHideAndShowButton(boolean bl) {
-        this.showButton.visible = bl;
-        this.hideButton.visible = !bl;
-        this.children.set(0, bl ? this.showButton : this.hideButton);
+    private void updateHideAndShowButton(boolean visible) {
+        this.showButton.visible = visible;
+        this.hideButton.visible = !visible;
+        this.children.set(0, visible ? this.showButton : this.hideButton);
     }
 
     MutableComponent getEntryNarationMessage(MutableComponent component) {

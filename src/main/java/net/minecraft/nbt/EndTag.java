@@ -18,7 +18,7 @@ public class EndTag implements Tag {
         }
 
         @Override
-        public void skip(DataInput input, int i) {
+        public void skip(DataInput input, int entries) {
         }
 
         @Override

@@ -16,6 +16,6 @@ public interface TelemetryEventSender {
         });
     }
 
-    void send(TelemetryEventType telemetryEventType, Consumer<TelemetryPropertyMap.Builder> consumer);
+    void send(TelemetryEventType eventType, Consumer<TelemetryPropertyMap.Builder> consumer);
 }
 

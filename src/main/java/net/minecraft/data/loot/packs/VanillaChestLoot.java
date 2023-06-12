@@ -31,8 +31,8 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 public class VanillaChestLoot implements LootTableSubProvider {
     @Override
-    public void generate(BiConsumer<ResourceLocation, LootTable.Builder> biConsumer) {
-        biConsumer.accept(
+    public void generate(BiConsumer<ResourceLocation, LootTable.Builder> output) {
+        output.accept(
             BuiltInLootTables.ABANDONED_MINESHAFT,
             LootTable.lootTable()
                 .withPool(
@@ -90,11 +90,11 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Blocks.TORCH).setWeight(15).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 16.0F))))
                 )
         );
-        biConsumer.accept(BuiltInLootTables.BASTION_BRIDGE, bastionBridgeLootTable());
-        biConsumer.accept(BuiltInLootTables.BASTION_HOGLIN_STABLE, bastionHoglinStableLootTable());
-        biConsumer.accept(BuiltInLootTables.BASTION_OTHER, bastionOtherLootTable());
-        biConsumer.accept(BuiltInLootTables.BASTION_TREASURE, bastionTreasureLootTable());
-        biConsumer.accept(
+        output.accept(BuiltInLootTables.BASTION_BRIDGE, bastionBridgeLootTable());
+        output.accept(BuiltInLootTables.BASTION_HOGLIN_STABLE, bastionHoglinStableLootTable());
+        output.accept(BuiltInLootTables.BASTION_OTHER, bastionOtherLootTable());
+        output.accept(BuiltInLootTables.BASTION_TREASURE, bastionTreasureLootTable());
+        output.accept(
             BuiltInLootTables.BURIED_TREASURE,
             LootTable.lootTable()
                 .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.HEART_OF_THE_SEA)))
@@ -135,8 +135,8 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .apply(SetPotionFunction.setPotion(Potions.WATER_BREATHING))
                 )
         );
-        biConsumer.accept(BuiltInLootTables.ANCIENT_CITY, ancientCityLootTable());
-        biConsumer.accept(
+        output.accept(BuiltInLootTables.ANCIENT_CITY, ancientCityLootTable());
+        output.accept(
             BuiltInLootTables.ANCIENT_CITY_ICE_BOX,
             LootTable.lootTable()
                 .withPool(
@@ -164,9 +164,9 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.SNOWBALL).setWeight(4).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 6.0F))))
                 )
         );
-        biConsumer.accept(BuiltInLootTables.DESERT_PYRAMID, desertPyramidLootTable());
-        biConsumer.accept(BuiltInLootTables.END_CITY_TREASURE, endCityTreasureLootTable());
-        biConsumer.accept(
+        output.accept(BuiltInLootTables.DESERT_PYRAMID, desertPyramidLootTable());
+        output.accept(BuiltInLootTables.END_CITY_TREASURE, endCityTreasureLootTable());
+        output.accept(
             BuiltInLootTables.IGLOO_CHEST,
             LootTable.lootTable()
                 .withPool(
@@ -182,8 +182,8 @@ public class VanillaChestLoot implements LootTableSubProvider {
                 )
                 .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.GOLDEN_APPLE)))
         );
-        biConsumer.accept(BuiltInLootTables.JUNGLE_TEMPLE, jungleTempleLootTable());
-        biConsumer.accept(
+        output.accept(BuiltInLootTables.JUNGLE_TEMPLE, jungleTempleLootTable());
+        output.accept(
             BuiltInLootTables.JUNGLE_TEMPLE_DISPENSER,
             LootTable.lootTable()
                 .withPool(
@@ -192,12 +192,12 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.ARROW).setWeight(30).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 7.0F))))
                 )
         );
-        biConsumer.accept(BuiltInLootTables.NETHER_BRIDGE, netherBridgeLootTable());
-        biConsumer.accept(BuiltInLootTables.PILLAGER_OUTPOST, pillagerOutpostLootTable());
-        biConsumer.accept(BuiltInLootTables.SHIPWRECK_MAP, shipwreckMapLootTable());
-        biConsumer.accept(BuiltInLootTables.SHIPWRECK_SUPPLY, shipwreckSupplyLootTable());
-        biConsumer.accept(BuiltInLootTables.SHIPWRECK_TREASURE, shipwreckTreasureLootTable());
-        biConsumer.accept(
+        output.accept(BuiltInLootTables.NETHER_BRIDGE, netherBridgeLootTable());
+        output.accept(BuiltInLootTables.PILLAGER_OUTPOST, pillagerOutpostLootTable());
+        output.accept(BuiltInLootTables.SHIPWRECK_MAP, shipwreckMapLootTable());
+        output.accept(BuiltInLootTables.SHIPWRECK_SUPPLY, shipwreckSupplyLootTable());
+        output.accept(BuiltInLootTables.SHIPWRECK_TREASURE, shipwreckTreasureLootTable());
+        output.accept(
             BuiltInLootTables.SIMPLE_DUNGEON,
             LootTable.lootTable()
                 .withPool(
@@ -248,7 +248,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.STRING).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 8.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.SPAWN_BONUS_CHEST,
             LootTable.lootTable()
                 .withPool(
@@ -290,8 +290,8 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         )
                 )
         );
-        biConsumer.accept(BuiltInLootTables.STRONGHOLD_CORRIDOR, strongholdCorridorLootTable());
-        biConsumer.accept(
+        output.accept(BuiltInLootTables.STRONGHOLD_CORRIDOR, strongholdCorridorLootTable());
+        output.accept(
             BuiltInLootTables.STRONGHOLD_CROSSING,
             LootTable.lootTable()
                 .withPool(
@@ -309,8 +309,8 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         )
                 )
         );
-        biConsumer.accept(BuiltInLootTables.STRONGHOLD_LIBRARY, strongholdLibraryLootTable());
-        biConsumer.accept(
+        output.accept(BuiltInLootTables.STRONGHOLD_LIBRARY, strongholdLibraryLootTable());
+        output.accept(
             BuiltInLootTables.UNDERWATER_RUIN_BIG,
             LootTable.lootTable()
                 .withPool(
@@ -343,7 +343,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         )
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.UNDERWATER_RUIN_SMALL,
             LootTable.lootTable()
                 .withPool(
@@ -375,7 +375,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         )
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_WEAPONSMITH,
             LootTable.lootTable()
                 .withPool(
@@ -400,7 +400,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.DIAMOND_HORSE_ARMOR))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_TOOLSMITH,
             LootTable.lootTable()
                 .withPool(
@@ -416,7 +416,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.IRON_SHOVEL).setWeight(5))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_CARTOGRAPHER,
             LootTable.lootTable()
                 .withPool(
@@ -429,7 +429,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.STICK).setWeight(5).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_MASON,
             LootTable.lootTable()
                 .withPool(
@@ -445,7 +445,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.EMERALD).setWeight(1))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_ARMORER,
             LootTable.lootTable()
                 .withPool(
@@ -457,7 +457,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.EMERALD).setWeight(1))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_SHEPHERD,
             LootTable.lootTable()
                 .withPool(
@@ -477,7 +477,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.WHEAT).setWeight(6).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 6.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_BUTCHER,
             LootTable.lootTable()
                 .withPool(
@@ -491,7 +491,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.COAL).setWeight(3).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_FLETCHER,
             LootTable.lootTable()
                 .withPool(
@@ -505,7 +505,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.STICK).setWeight(6).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_FISHER,
             LootTable.lootTable()
                 .withPool(
@@ -520,7 +520,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.COAL).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_TANNERY,
             LootTable.lootTable()
                 .withPool(
@@ -536,7 +536,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.EMERALD).setWeight(1).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_TEMPLE,
             LootTable.lootTable()
                 .withPool(
@@ -550,7 +550,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.EMERALD).setWeight(1).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_PLAINS_HOUSE,
             LootTable.lootTable()
                 .withPool(
@@ -568,7 +568,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Blocks.OAK_SAPLING).setWeight(5).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_TAIGA_HOUSE,
             LootTable.lootTable()
                 .withPool(
@@ -596,7 +596,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.SPRUCE_LOG).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 5.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_SAVANNA_HOUSE,
             LootTable.lootTable()
                 .withPool(
@@ -618,7 +618,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.BUCKET).setWeight(1))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_SNOWY_HOUSE,
             LootTable.lootTable()
                 .withPool(
@@ -640,7 +640,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.COAL).setWeight(5).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_DESERT_HOUSE,
             LootTable.lootTable()
                 .withPool(
@@ -656,8 +656,8 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.EMERALD).setWeight(1).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
                 )
         );
-        biConsumer.accept(BuiltInLootTables.WOODLAND_MANSION, woodlandMansionLootTable());
-        biConsumer.accept(
+        output.accept(BuiltInLootTables.WOODLAND_MANSION, woodlandMansionLootTable());
+        output.accept(
             BuiltInLootTables.RUINED_PORTAL,
             LootTable.lootTable()
                 .withPool(
@@ -738,6 +738,16 @@ public class VanillaChestLoot implements LootTableSubProvider {
                     .add(LootItem.lootTableItem(Items.LEATHER_CHESTPLATE).setWeight(3).apply(EnchantRandomlyFunction.randomApplicableEnchantment()))
                     .add(LootItem.lootTableItem(Items.LEATHER_LEGGINGS).setWeight(3).apply(EnchantRandomlyFunction.randomApplicableEnchantment()))
                     .add(LootItem.lootTableItem(Items.LEATHER_BOOTS).setWeight(3).apply(EnchantRandomlyFunction.randomApplicableEnchantment()))
+            )
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1.0F))
+                    .add(EmptyLootItem.emptyItem().setWeight(5))
+                    .add(
+                        LootItem.lootTableItem(Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE)
+                            .setWeight(1)
+                            .apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F)))
+                    )
             );
     }
 
@@ -767,6 +777,16 @@ public class VanillaChestLoot implements LootTableSubProvider {
                     .add(LootItem.lootTableItem(Items.PAPER).setWeight(20).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 10.0F))))
                     .add(LootItem.lootTableItem(Items.FEATHER).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 5.0F))))
                     .add(LootItem.lootTableItem(Items.BOOK).setWeight(5).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 5.0F))))
+            )
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1.0F))
+                    .add(EmptyLootItem.emptyItem().setWeight(5))
+                    .add(
+                        LootItem.lootTableItem(Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE)
+                            .setWeight(1)
+                            .apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F)))
+                    )
             );
     }
 
@@ -817,6 +837,18 @@ public class VanillaChestLoot implements LootTableSubProvider {
                     .add(LootItem.lootTableItem(Items.COOKED_PORKCHOP).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 5.0F))))
                     .add(LootItem.lootTableItem(Blocks.CRIMSON_FUNGUS).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 7.0F))))
                     .add(LootItem.lootTableItem(Blocks.CRIMSON_ROOTS).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 7.0F))))
+            )
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1.0F))
+                    .add(EmptyLootItem.emptyItem().setWeight(11))
+                    .add(LootItem.lootTableItem(Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE).setWeight(1))
+            )
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1.0F))
+                    .add(EmptyLootItem.emptyItem().setWeight(9))
+                    .add(LootItem.lootTableItem(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE).setWeight(1))
             );
     }
 
@@ -876,6 +908,18 @@ public class VanillaChestLoot implements LootTableSubProvider {
                     .add(LootItem.lootTableItem(Items.ARROW).apply(SetItemCountFunction.setCount(UniformGenerator.between(5.0F, 17.0F))))
                     .add(LootItem.lootTableItem(Items.IRON_NUGGET).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 6.0F))))
                     .add(LootItem.lootTableItem(Items.GOLD_NUGGET).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 6.0F))))
+            )
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1.0F))
+                    .add(EmptyLootItem.emptyItem().setWeight(11))
+                    .add(LootItem.lootTableItem(Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE).setWeight(1))
+            )
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1.0F))
+                    .add(EmptyLootItem.emptyItem().setWeight(9))
+                    .add(LootItem.lootTableItem(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE).setWeight(1))
             );
     }
 
@@ -963,6 +1007,12 @@ public class VanillaChestLoot implements LootTableSubProvider {
                             .setWeight(3)
                             .apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(20.0F, 39.0F)).allowTreasure())
                     )
+            )
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1.0F))
+                    .add(EmptyLootItem.emptyItem().setWeight(14))
+                    .add(LootItem.lootTableItem(Items.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE).setWeight(1))
             );
     }
 
@@ -983,6 +1033,12 @@ public class VanillaChestLoot implements LootTableSubProvider {
                     .add(LootItem.lootTableItem(Items.IRON_HORSE_ARMOR).setWeight(5))
                     .add(LootItem.lootTableItem(Items.DIAMOND_HORSE_ARMOR).setWeight(3))
                     .add(LootItem.lootTableItem(Blocks.OBSIDIAN).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 4.0F))))
+            )
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1.0F))
+                    .add(EmptyLootItem.emptyItem().setWeight(14))
+                    .add(LootItem.lootTableItem(Items.RIB_ARMOR_TRIM_SMITHING_TEMPLATE).setWeight(1))
             );
     }
 
@@ -1045,6 +1101,15 @@ public class VanillaChestLoot implements LootTableSubProvider {
                     .add(LootItem.lootTableItem(Items.QUARTZ).apply(SetItemCountFunction.setCount(UniformGenerator.between(8.0F, 23.0F))))
                     .add(LootItem.lootTableItem(Blocks.GILDED_BLACKSTONE).apply(SetItemCountFunction.setCount(UniformGenerator.between(5.0F, 15.0F))))
                     .add(LootItem.lootTableItem(Items.MAGMA_CREAM).apply(SetItemCountFunction.setCount(UniformGenerator.between(3.0F, 8.0F))))
+            )
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1.0F))
+                    .add(EmptyLootItem.emptyItem().setWeight(11))
+                    .add(LootItem.lootTableItem(Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE).setWeight(1))
+            )
+            .withPool(
+                LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE).setWeight(1))
             );
     }
 
@@ -1126,6 +1191,18 @@ public class VanillaChestLoot implements LootTableSubProvider {
                     .add(LootItem.lootTableItem(Items.STRING).apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 6.0F))))
                     .add(LootItem.lootTableItem(Items.ARROW).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(5.0F, 17.0F))))
                     .add(LootItem.lootTableItem(Items.COOKED_PORKCHOP).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+            )
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1.0F))
+                    .add(EmptyLootItem.emptyItem().setWeight(11))
+                    .add(LootItem.lootTableItem(Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE).setWeight(1))
+            )
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1.0F))
+                    .add(EmptyLootItem.emptyItem().setWeight(9))
+                    .add(LootItem.lootTableItem(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE).setWeight(1))
             );
     }
 
@@ -1166,6 +1243,12 @@ public class VanillaChestLoot implements LootTableSubProvider {
                     .add(LootItem.lootTableItem(Items.GUNPOWDER).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 8.0F))))
                     .add(LootItem.lootTableItem(Items.ROTTEN_FLESH).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 8.0F))))
                     .add(LootItem.lootTableItem(Items.STRING).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 8.0F))))
+            )
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1.0F))
+                    .add(EmptyLootItem.emptyItem().setWeight(1))
+                    .add(LootItem.lootTableItem(Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE).setWeight(1))
             );
     }
 
@@ -1183,6 +1266,9 @@ public class VanillaChestLoot implements LootTableSubProvider {
                             .setWeight(10)
                             .apply(EnchantWithLevelsFunction.enchantWithLevels(ConstantValue.exactly(30.0F)).allowTreasure())
                     )
+            )
+            .withPool(
+                LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.EYE_ARMOR_TRIM_SMITHING_TEMPLATE).setWeight(1))
             );
     }
 
@@ -1211,6 +1297,12 @@ public class VanillaChestLoot implements LootTableSubProvider {
                     .add(LootItem.lootTableItem(Items.DIAMOND_HORSE_ARMOR))
                     .add(LootItem.lootTableItem(Items.MUSIC_DISC_OTHERSIDE))
                     .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantWithLevelsFunction.enchantWithLevels(ConstantValue.exactly(30.0F)).allowTreasure()))
+            )
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1.0F))
+                    .add(EmptyLootItem.emptyItem().setWeight(9))
+                    .add(LootItem.lootTableItem(Items.EYE_ARMOR_TRIM_SMITHING_TEMPLATE).setWeight(1))
             );
     }
 
@@ -1272,6 +1364,13 @@ public class VanillaChestLoot implements LootTableSubProvider {
                     .add(LootItem.lootTableItem(Items.BONE).setWeight(5).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 15.0F))))
                     .add(LootItem.lootTableItem(Items.SOUL_TORCH).setWeight(5).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 15.0F))))
                     .add(LootItem.lootTableItem(Items.COAL).setWeight(7).apply(SetItemCountFunction.setCount(UniformGenerator.between(6.0F, 15.0F))))
+            )
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1.0F))
+                    .add(EmptyLootItem.emptyItem().setWeight(75))
+                    .add(LootItem.lootTableItem(Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE).setWeight(4))
+                    .add(LootItem.lootTableItem(Items.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE).setWeight(1))
             );
     }
 
@@ -1292,6 +1391,16 @@ public class VanillaChestLoot implements LootTableSubProvider {
                     .add(LootItem.lootTableItem(Items.GOLDEN_HORSE_ARMOR))
                     .add(LootItem.lootTableItem(Items.DIAMOND_HORSE_ARMOR))
                     .add(LootItem.lootTableItem(Items.BOOK).apply(EnchantWithLevelsFunction.enchantWithLevels(ConstantValue.exactly(30.0F)).allowTreasure()))
+            )
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1.0F))
+                    .add(EmptyLootItem.emptyItem().setWeight(2))
+                    .add(
+                        LootItem.lootTableItem(Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE)
+                            .setWeight(1)
+                            .apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F)))
+                    )
             );
     }
 
@@ -1312,6 +1421,16 @@ public class VanillaChestLoot implements LootTableSubProvider {
                     .add(LootItem.lootTableItem(Items.IRON_NUGGET).setWeight(50).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 10.0F))))
                     .add(LootItem.lootTableItem(Items.GOLD_NUGGET).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 10.0F))))
                     .add(LootItem.lootTableItem(Items.LAPIS_LAZULI).setWeight(20).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 10.0F))))
+            )
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1.0F))
+                    .add(EmptyLootItem.emptyItem().setWeight(5))
+                    .add(
+                        LootItem.lootTableItem(Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE)
+                            .setWeight(1)
+                            .apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F)))
+                    )
             );
     }
 
@@ -1345,6 +1464,16 @@ public class VanillaChestLoot implements LootTableSubProvider {
                     .setRolls(UniformGenerator.between(0.0F, 1.0F))
                     .add(LootItem.lootTableItem(Items.GOAT_HORN))
                     .apply(SetInstrumentFunction.setInstrumentOptions(InstrumentTags.REGULAR_GOAT_HORNS))
+            )
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1.0F))
+                    .add(EmptyLootItem.emptyItem().setWeight(3))
+                    .add(
+                        LootItem.lootTableItem(Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE)
+                            .setWeight(1)
+                            .apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F)))
+                    )
             );
     }
 
@@ -1377,6 +1506,16 @@ public class VanillaChestLoot implements LootTableSubProvider {
                     .add(LootItem.lootTableItem(Items.ROTTEN_FLESH).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 8.0F))))
                     .add(LootItem.lootTableItem(Items.STRING).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 8.0F))))
                     .add(LootItem.lootTableItem(Blocks.SAND).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 8.0F))))
+            )
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1.0F))
+                    .add(EmptyLootItem.emptyItem().setWeight(6))
+                    .add(
+                        LootItem.lootTableItem(Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE)
+                            .setWeight(1)
+                            .apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F)))
+                    )
             );
     }
 }

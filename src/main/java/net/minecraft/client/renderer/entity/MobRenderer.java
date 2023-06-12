@@ -38,16 +38,16 @@ public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> exten
         return entity != null ? camera.isVisible(entity.getBoundingBoxForCulling()) : false;
     }
 
-    public void render(T entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
-        super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
+    public void render(T entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
         Entity entity2 = entity.getLeashHolder();
         if (entity2 != null) {
-            this.renderLeash(entity, partialTicks, matrixStack, buffer, entity2);
+            this.renderLeash(entity, partialTicks, poseStack, buffer, entity2);
         }
     }
 
-    private <E extends Entity> void renderLeash(T entityLiving, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, E leashHolder) {
-        matrixStack.pushPose();
+    private <E extends Entity> void renderLeash(T entityLiving, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, E leashHolder) {
+        poseStack.pushPose();
         Vec3 vec3 = leashHolder.getRopeHoldPosition(partialTicks);
         double d = Mth.lerp(partialTicks, entityLiving.yBodyRotO, entityLiving.yBodyRot) * (float) (Math.PI / 180.0) + (Math.PI / 2);
         Vec3 vec32 = entityLiving.getLeashOffset(partialTicks);
@@ -56,13 +56,13 @@ public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> exten
         double g = Mth.lerp(partialTicks, entityLiving.xo, entityLiving.getX()) + e;
         double h = Mth.lerp(partialTicks, entityLiving.yo, entityLiving.getY()) + vec32.y;
         double i = Mth.lerp(partialTicks, entityLiving.zo, entityLiving.getZ()) + f;
-        matrixStack.translate(e, vec32.y, f);
+        poseStack.translate(e, vec32.y, f);
         float j = (float)(vec3.x - g);
         float k = (float)(vec3.y - h);
         float l = (float)(vec3.z - i);
         float m = 0.025F;
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.leash());
-        Matrix4f matrix4f = matrixStack.last().pose();
+        Matrix4f matrix4f = poseStack.last().pose();
         float n = Mth.invSqrt(j * j + l * l) * 0.025F / 2.0F;
         float o = l * n;
         float p = j * n;
@@ -70,8 +70,8 @@ public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> exten
         BlockPos blockPos2 = BlockPos.containing(leashHolder.getEyePosition(partialTicks));
         int q = this.getBlockLightLevel(entityLiving, blockPos);
         int r = this.entityRenderDispatcher.getRenderer(leashHolder).getBlockLightLevel(leashHolder, blockPos2);
-        int s = entityLiving.level.getBrightness(LightLayer.SKY, blockPos);
-        int t = entityLiving.level.getBrightness(LightLayer.SKY, blockPos2);
+        int s = entityLiving.level().getBrightness(LightLayer.SKY, blockPos);
+        int t = entityLiving.level().getBrightness(LightLayer.SKY, blockPos2);
 
         for (int u = 0; u <= 24; u++) {
             addVertexPair(vertexConsumer, matrix4f, j, k, l, q, r, s, t, 0.025F, 0.025F, o, p, u, false);
@@ -81,25 +81,39 @@ public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> exten
             addVertexPair(vertexConsumer, matrix4f, j, k, l, q, r, s, t, 0.025F, 0.0F, o, p, v, true);
         }
 
-        matrixStack.popPose();
+        poseStack.popPose();
     }
 
     private static void addVertexPair(
-        VertexConsumer consumer, Matrix4f matrix, float f, float g, float h, int i, int j, int k, int l, float m, float n, float o, float p, int q, boolean bl
+        VertexConsumer consumer,
+        Matrix4f matrix,
+        float f,
+        float g,
+        float h,
+        int entityBlockLightLevel,
+        int leashHolderBlockLightLevel,
+        int entitySkyLightLevel,
+        int leashHolderSkyLightLevel,
+        float i,
+        float j,
+        float k,
+        float l,
+        int index,
+        boolean bl
     ) {
-        float r = q / 24.0F;
-        int s = (int)Mth.lerp(r, i, j);
-        int t = (int)Mth.lerp(r, k, l);
-        int u = LightTexture.pack(s, t);
-        float v = q % 2 == (bl ? 1 : 0) ? 0.7F : 1.0F;
-        float w = 0.5F * v;
-        float x = 0.4F * v;
-        float y = 0.3F * v;
-        float z = f * r;
-        float ab = g > 0.0F ? g * r * r : g - g * (1.0F - r) * (1.0F - r);
-        float bb = h * r;
-        consumer.vertex(matrix, z - o, ab + n, bb + p).color(w, x, y, 1.0F).uv2(u).endVertex();
-        consumer.vertex(matrix, z + o, ab + m - n, bb - p).color(w, x, y, 1.0F).uv2(u).endVertex();
+        float m = index / 24.0F;
+        int n = (int)Mth.lerp(m, entityBlockLightLevel, leashHolderBlockLightLevel);
+        int o = (int)Mth.lerp(m, entitySkyLightLevel, leashHolderSkyLightLevel);
+        int p = LightTexture.pack(n, o);
+        float q = index % 2 == (bl ? 1 : 0) ? 0.7F : 1.0F;
+        float r = 0.5F * q;
+        float s = 0.4F * q;
+        float t = 0.3F * q;
+        float u = f * m;
+        float v = g > 0.0F ? g * m * m : g - g * (1.0F - m) * (1.0F - m);
+        float w = h * m;
+        consumer.vertex(matrix, u - k, v + j, w + l).color(r, s, t, 1.0F).uv2(p).endVertex();
+        consumer.vertex(matrix, u + k, v + i - j, w - l).color(r, s, t, 1.0F).uv2(p).endVertex();
     }
 }
 

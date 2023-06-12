@@ -12,19 +12,19 @@ import net.minecraft.world.Difficulty;
 
 public class DifficultyCommand {
     private static final DynamicCommandExceptionType ERROR_ALREADY_DIFFICULT = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.difficulty.failure", object)
+        difficulty -> Component.translatable("commands.difficulty.failure", difficulty)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = Commands.literal("difficulty");
 
         for (Difficulty difficulty : Difficulty.values()) {
-            literalArgumentBuilder.then(Commands.literal(difficulty.getKey()).executes(commandContext -> setDifficulty(commandContext.getSource(), difficulty)));
+            literalArgumentBuilder.then(Commands.literal(difficulty.getKey()).executes(context -> setDifficulty(context.getSource(), difficulty)));
         }
 
-        dispatcher.register(literalArgumentBuilder.requires(commandSourceStack -> commandSourceStack.hasPermission(2)).executes(commandContext -> {
-            Difficulty difficultyx = commandContext.getSource().getLevel().getDifficulty();
-            commandContext.getSource().sendSuccess(Component.translatable("commands.difficulty.query", difficultyx.getDisplayName()), false);
+        dispatcher.register(literalArgumentBuilder.requires(source -> source.hasPermission(2)).executes(context -> {
+            Difficulty difficultyx = context.getSource().getLevel().getDifficulty();
+            context.getSource().sendSuccess(() -> Component.translatable("commands.difficulty.query", difficultyx.getDisplayName()), false);
             return difficultyx.getId();
         }));
     }
@@ -36,7 +36,7 @@ public class DifficultyCommand {
         }
 
         minecraftServer.setDifficulty(difficulty, true);
-        source.sendSuccess(Component.translatable("commands.difficulty.success", difficulty.getDisplayName()), true);
+        source.sendSuccess(() -> Component.translatable("commands.difficulty.success", difficulty.getDisplayName()), true);
         return 0;
     }
 }

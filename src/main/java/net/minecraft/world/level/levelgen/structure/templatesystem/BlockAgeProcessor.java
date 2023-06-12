@@ -35,20 +35,20 @@ public class BlockAgeProcessor extends StructureProcessor {
     @Override
     public StructureTemplate.StructureBlockInfo processBlock(
         LevelReader level,
-        BlockPos blockPos,
+        BlockPos offset,
         BlockPos pos,
         StructureTemplate.StructureBlockInfo blockInfo,
         StructureTemplate.StructureBlockInfo relativeBlockInfo,
         StructurePlaceSettings settings
     ) {
-        RandomSource randomSource = settings.getRandom(relativeBlockInfo.pos);
-        BlockState blockState = relativeBlockInfo.state;
-        BlockPos blockPos2 = relativeBlockInfo.pos;
+        RandomSource randomSource = settings.getRandom(relativeBlockInfo.pos());
+        BlockState blockState = relativeBlockInfo.state();
+        BlockPos blockPos = relativeBlockInfo.pos();
         BlockState blockState2 = null;
         if (blockState.is(Blocks.STONE_BRICKS) || blockState.is(Blocks.STONE) || blockState.is(Blocks.CHISELED_STONE_BRICKS)) {
             blockState2 = this.maybeReplaceFullStoneBlock(randomSource);
         } else if (blockState.is(BlockTags.STAIRS)) {
-            blockState2 = this.maybeReplaceStairs(randomSource, relativeBlockInfo.state);
+            blockState2 = this.maybeReplaceStairs(randomSource, relativeBlockInfo.state());
         } else if (blockState.is(BlockTags.SLABS)) {
             blockState2 = this.maybeReplaceSlab(randomSource);
         } else if (blockState.is(BlockTags.WALLS)) {
@@ -57,7 +57,7 @@ public class BlockAgeProcessor extends StructureProcessor {
             blockState2 = this.maybeReplaceObsidian(randomSource);
         }
 
-        return blockState2 != null ? new StructureTemplate.StructureBlockInfo(blockPos2, blockState2, relativeBlockInfo.nbt) : relativeBlockInfo;
+        return blockState2 != null ? new StructureTemplate.StructureBlockInfo(blockPos, blockState2, relativeBlockInfo.nbt()) : relativeBlockInfo;
     }
 
     @Nullable

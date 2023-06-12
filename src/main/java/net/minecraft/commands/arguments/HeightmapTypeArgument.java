@@ -10,7 +10,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 public class HeightmapTypeArgument extends StringRepresentableArgument<Heightmap.Types> {
     private static final Codec<Heightmap.Types> LOWER_CASE_CODEC = StringRepresentable.fromEnumWithMapping(
-        HeightmapTypeArgument::keptTypes, string -> string.toLowerCase(Locale.ROOT)
+        HeightmapTypeArgument::keptTypes, heightmapType -> heightmapType.toLowerCase(Locale.ROOT)
     );
 
     private static Heightmap.Types[] keptTypes() {

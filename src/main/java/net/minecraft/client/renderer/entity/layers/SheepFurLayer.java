@@ -28,7 +28,7 @@ public class SheepFurLayer extends RenderLayer<Sheep, SheepModel<Sheep>> {
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         Sheep livingEntity,
@@ -50,7 +50,7 @@ public class SheepFurLayer extends RenderLayer<Sheep, SheepModel<Sheep>> {
                     VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.outline(SHEEP_FUR_LOCATION));
                     this.model
                         .renderToBuffer(
-                            matrixStack, vertexConsumer, packedLight, LivingEntityRenderer.getOverlayCoords(livingEntity, 0.0F), 0.0F, 0.0F, 0.0F, 1.0F
+                            poseStack, vertexConsumer, packedLight, LivingEntityRenderer.getOverlayCoords(livingEntity, 0.0F), 0.0F, 0.0F, 0.0F, 1.0F
                         );
                 }
             } else {
@@ -80,7 +80,7 @@ public class SheepFurLayer extends RenderLayer<Sheep, SheepModel<Sheep>> {
                     this.getParentModel(),
                     this.model,
                     SHEEP_FUR_LOCATION,
-                    matrixStack,
+                    poseStack,
                     buffer,
                     packedLight,
                     livingEntity,

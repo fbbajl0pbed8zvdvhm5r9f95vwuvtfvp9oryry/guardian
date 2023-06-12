@@ -24,7 +24,7 @@ public class CapeLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         AbstractClientPlayer livingEntity,
@@ -41,8 +41,8 @@ public class CapeLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
             && livingEntity.getCloakTextureLocation() != null) {
             ItemStack itemStack = livingEntity.getItemBySlot(EquipmentSlot.CHEST);
             if (!itemStack.is(Items.ELYTRA)) {
-                matrixStack.pushPose();
-                matrixStack.translate(0.0F, 0.0F, 0.125F);
+                poseStack.pushPose();
+                poseStack.translate(0.0F, 0.0F, 0.125F);
                 double d = Mth.lerp(partialTicks, livingEntity.xCloakO, livingEntity.xCloak) - Mth.lerp(partialTicks, livingEntity.xo, livingEntity.getX());
                 double e = Mth.lerp(partialTicks, livingEntity.yCloakO, livingEntity.yCloak) - Mth.lerp(partialTicks, livingEntity.yo, livingEntity.getY());
                 double f = Mth.lerp(partialTicks, livingEntity.zCloakO, livingEntity.zCloak) - Mth.lerp(partialTicks, livingEntity.zo, livingEntity.getZ());
@@ -65,12 +65,12 @@ public class CapeLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
                     j += 25.0F;
                 }
 
-                matrixStack.mulPose(Axis.XP.rotationDegrees(6.0F + k / 2.0F + j));
-                matrixStack.mulPose(Axis.ZP.rotationDegrees(l / 2.0F));
-                matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F - l / 2.0F));
+                poseStack.mulPose(Axis.XP.rotationDegrees(6.0F + k / 2.0F + j));
+                poseStack.mulPose(Axis.ZP.rotationDegrees(l / 2.0F));
+                poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - l / 2.0F));
                 VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entitySolid(livingEntity.getCloakTextureLocation()));
-                this.getParentModel().renderCloak(matrixStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
-                matrixStack.popPose();
+                this.getParentModel().renderCloak(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
+                poseStack.popPose();
             }
         }
     }

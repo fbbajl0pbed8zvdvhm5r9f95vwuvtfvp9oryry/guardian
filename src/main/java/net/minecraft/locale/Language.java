@@ -38,14 +38,7 @@ public abstract class Language {
     private static Language loadDefault() {
         Builder<String, String> builder = ImmutableMap.builder();
         BiConsumer<String, String> biConsumer = builder::put;
-        String string = "/assets/minecraft/lang/en_us.json";
-
-        try (InputStream inputStream = Language.class.getResourceAsStream("/assets/minecraft/lang/en_us.json")) {
-            loadFromJson(inputStream, biConsumer);
-        } catch (IOException | JsonParseException exception) {
-            LOGGER.error("Couldn't read strings from {}", "/assets/minecraft/lang/en_us.json", exception);
-        }
-
+        parseTranslations(biConsumer, "/assets/minecraft/lang/en_us.json");
         final Map<String, String> map = builder.build();
         return new Language() {
             @Override
@@ -66,7 +59,7 @@ public abstract class Language {
             @Override
             public FormattedCharSequence getVisualOrder(FormattedText text) {
                 return formattedCharSink -> text.visit(
-                        (style, stringx) -> StringDecomposer.iterateFormatted(stringx, style, formattedCharSink)
+                        (style, string) -> StringDecomposer.iterateFormatted(string, style, formattedCharSink)
                             ? Optional.empty()
                             : FormattedText.STOP_ITERATION,
                         Style.EMPTY
@@ -74,6 +67,14 @@ public abstract class Language {
                     .isPresent();
             }
         };
+    }
+
+    private static void parseTranslations(BiConsumer<String, String> output, String languagePath) {
+        try (InputStream inputStream = Language.class.getResourceAsStream(languagePath)) {
+            loadFromJson(inputStream, output);
+        } catch (IOException | JsonParseException exception) {
+            LOGGER.error("Couldn't read strings from {}", languagePath, exception);
+        }
     }
 
     public static void loadFromJson(InputStream stream, BiConsumer<String, String> output) {

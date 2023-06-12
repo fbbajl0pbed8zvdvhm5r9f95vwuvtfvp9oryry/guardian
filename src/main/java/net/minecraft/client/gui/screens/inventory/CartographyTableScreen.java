@@ -1,12 +1,9 @@
 package net.minecraft.client.gui.screens.inventory;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -25,19 +22,26 @@ public class CartographyTableScreen extends AbstractContainerScreen<CartographyT
         this.titleLabelY -= 2;
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        super.render(poseStack, mouseX, mouseY, partialTick);
-        this.renderTooltip(poseStack, mouseX, mouseY);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
 
     @Override
-    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
-        this.renderBackground(poseStack);
-        RenderSystem.setShaderTexture(0, BG_LOCATION);
+    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
+        this.renderBackground(guiGraphics);
         int i = this.leftPos;
         int j = this.topPos;
-        blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        guiGraphics.blit(BG_LOCATION, i, j, 0, 0, this.imageWidth, this.imageHeight);
         ItemStack itemStack = this.menu.getSlot(1).getItem();
         boolean bl = itemStack.is(Items.MAP);
         boolean bl2 = itemStack.is(Items.PAPER);
@@ -53,13 +57,13 @@ public class CartographyTableScreen extends AbstractContainerScreen<CartographyT
                 if (mapItemSavedData.locked) {
                     bl4 = true;
                     if (bl2 || bl3) {
-                        blit(poseStack, i + 35, j + 31, this.imageWidth + 50, 132, 28, 21);
+                        guiGraphics.blit(BG_LOCATION, i + 35, j + 31, this.imageWidth + 50, 132, 28, 21);
                     }
                 }
 
                 if (bl2 && mapItemSavedData.scale >= 4) {
                     bl4 = true;
-                    blit(poseStack, i + 35, j + 31, this.imageWidth + 50, 132, 28, 21);
+                    guiGraphics.blit(BG_LOCATION, i + 35, j + 31, this.imageWidth + 50, 132, 28, 21);
                 }
             }
         } else {
@@ -67,11 +71,11 @@ public class CartographyTableScreen extends AbstractContainerScreen<CartographyT
             mapItemSavedData = null;
         }
 
-        this.renderResultingMap(poseStack, integer, mapItemSavedData, bl, bl2, bl3, bl4);
+        this.renderResultingMap(guiGraphics, integer, mapItemSavedData, bl, bl2, bl3, bl4);
     }
 
     private void renderResultingMap(
-        PoseStack poseStack,
+        GuiGraphics guiGraphics,
         @Nullable Integer mapId,
         @Nullable MapItemSavedData mapData,
         boolean hasMap,
@@ -82,40 +86,37 @@ public class CartographyTableScreen extends AbstractContainerScreen<CartographyT
         int i = this.leftPos;
         int j = this.topPos;
         if (hasPaper && !isMaxSize) {
-            blit(poseStack, i + 67, j + 13, this.imageWidth, 66, 66, 66);
-            this.renderMap(poseStack, mapId, mapData, i + 85, j + 31, 0.226F);
+            guiGraphics.blit(BG_LOCATION, i + 67, j + 13, this.imageWidth, 66, 66, 66);
+            this.renderMap(guiGraphics, mapId, mapData, i + 85, j + 31, 0.226F);
         } else if (hasMap) {
-            blit(poseStack, i + 67 + 16, j + 13, this.imageWidth, 132, 50, 66);
-            this.renderMap(poseStack, mapId, mapData, i + 86, j + 16, 0.34F);
-            RenderSystem.setShaderTexture(0, BG_LOCATION);
-            poseStack.pushPose();
-            poseStack.translate(0.0F, 0.0F, 1.0F);
-            blit(poseStack, i + 67, j + 13 + 16, this.imageWidth, 132, 50, 66);
-            this.renderMap(poseStack, mapId, mapData, i + 70, j + 32, 0.34F);
-            poseStack.popPose();
+            guiGraphics.blit(BG_LOCATION, i + 67 + 16, j + 13, this.imageWidth, 132, 50, 66);
+            this.renderMap(guiGraphics, mapId, mapData, i + 86, j + 16, 0.34F);
+            guiGraphics.pose().pushPose();
+            guiGraphics.pose().translate(0.0F, 0.0F, 1.0F);
+            guiGraphics.blit(BG_LOCATION, i + 67, j + 13 + 16, this.imageWidth, 132, 50, 66);
+            this.renderMap(guiGraphics, mapId, mapData, i + 70, j + 32, 0.34F);
+            guiGraphics.pose().popPose();
         } else if (hasGlassPane) {
-            blit(poseStack, i + 67, j + 13, this.imageWidth, 0, 66, 66);
-            this.renderMap(poseStack, mapId, mapData, i + 71, j + 17, 0.45F);
-            RenderSystem.setShaderTexture(0, BG_LOCATION);
-            poseStack.pushPose();
-            poseStack.translate(0.0F, 0.0F, 1.0F);
-            blit(poseStack, i + 66, j + 12, 0, this.imageHeight, 66, 66);
-            poseStack.popPose();
+            guiGraphics.blit(BG_LOCATION, i + 67, j + 13, this.imageWidth, 0, 66, 66);
+            this.renderMap(guiGraphics, mapId, mapData, i + 71, j + 17, 0.45F);
+            guiGraphics.pose().pushPose();
+            guiGraphics.pose().translate(0.0F, 0.0F, 1.0F);
+            guiGraphics.blit(BG_LOCATION, i + 66, j + 12, 0, this.imageHeight, 66, 66);
+            guiGraphics.pose().popPose();
         } else {
-            blit(poseStack, i + 67, j + 13, this.imageWidth, 0, 66, 66);
-            this.renderMap(poseStack, mapId, mapData, i + 71, j + 17, 0.45F);
+            guiGraphics.blit(BG_LOCATION, i + 67, j + 13, this.imageWidth, 0, 66, 66);
+            this.renderMap(guiGraphics, mapId, mapData, i + 71, j + 17, 0.45F);
         }
     }
 
-    private void renderMap(PoseStack poseStack, @Nullable Integer mapId, @Nullable MapItemSavedData mapData, int x, int y, float scale) {
+    private void renderMap(GuiGraphics guiGraphics, @Nullable Integer mapId, @Nullable MapItemSavedData mapData, int x, int y, float scale) {
         if (mapId != null && mapData != null) {
-            poseStack.pushPose();
-            poseStack.translate(x, y, 1.0F);
-            poseStack.scale(scale, scale, 1.0F);
-            MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-            this.minecraft.gameRenderer.getMapRenderer().render(poseStack, bufferSource, mapId, mapData, true, 15728880);
-            bufferSource.endBatch();
-            poseStack.popPose();
+            guiGraphics.pose().pushPose();
+            guiGraphics.pose().translate(x, y, 1.0F);
+            guiGraphics.pose().scale(scale, scale, 1.0F);
+            this.minecraft.gameRenderer.getMapRenderer().render(guiGraphics.pose(), guiGraphics.bufferSource(), mapId, mapData, true, 15728880);
+            guiGraphics.flush();
+            guiGraphics.pose().popPose();
         }
     }
 }

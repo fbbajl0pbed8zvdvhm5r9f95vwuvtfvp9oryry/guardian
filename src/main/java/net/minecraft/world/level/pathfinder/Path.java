@@ -95,8 +95,8 @@ public class Path {
         return new Vec3(d, e, f);
     }
 
-    public BlockPos getNodePos(int i) {
-        return this.nodes.get(i).asBlockPos();
+    public BlockPos getNodePos(int index) {
+        return this.nodes.get(index).asBlockPos();
     }
 
     /**

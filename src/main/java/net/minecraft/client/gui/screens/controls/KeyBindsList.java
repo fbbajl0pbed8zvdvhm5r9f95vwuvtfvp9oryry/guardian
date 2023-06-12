@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.controls;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -12,7 +11,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.Tooltip;
@@ -85,19 +84,34 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
 
         @Override
         public void render(
-            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
-            KeyBindsList.this.minecraft
-                .font
-                .draw(poseStack, this.name, KeyBindsList.this.minecraft.screen.width / 2 - this.width / 2, top + height - 9 - 1, 16777215);
+            guiGraphics.drawString(
+                KeyBindsList.this.minecraft.font,
+                this.name,
+                KeyBindsList.this.minecraft.screen.width / 2 - this.width / 2,
+                top + height - 9 - 1,
+                16777215,
+                false
+            );
         }
 
+        /**
+         * Retrieves the next focus path based on the given focus navigation event.
+         * <p>
+         * @return the next focus path as a ComponentPath, or {@code null} if there is no next focus path.
+         * 
+         * @param event the focus navigation event.
+         */
         @Nullable
         @Override
         public ComponentPath nextFocusPath(FocusNavigationEvent event) {
             return null;
         }
 
+        /**
+         * {@return a List containing all GUI element children of this GUI element}
+         */
         @Override
         public List<? extends GuiEventListener> children() {
             return Collections.emptyList();
@@ -165,24 +179,27 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
 
         @Override
         public void render(
-            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
-            float var10003 = left + 90 - KeyBindsList.this.maxNameWidth;
-            KeyBindsList.this.minecraft.font.draw(poseStack, this.name, var10003, top + height / 2 - 9 / 2, 16777215);
+            int var10003 = left + 90 - KeyBindsList.this.maxNameWidth;
+            guiGraphics.drawString(KeyBindsList.this.minecraft.font, this.name, var10003, top + height / 2 - 9 / 2, 16777215, false);
             this.resetButton.setX(left + 190);
             this.resetButton.setY(top);
-            this.resetButton.render(poseStack, mouseX, mouseY, partialTick);
+            this.resetButton.render(guiGraphics, mouseX, mouseY, partialTick);
             this.changeButton.setX(left + 105);
             this.changeButton.setY(top);
             if (this.hasCollision) {
                 int i = 3;
                 int j = this.changeButton.getX() - 6;
-                GuiComponent.fill(poseStack, j, top + 2, j + 3, top + height + 2, ChatFormatting.RED.getColor() | 0xFF000000);
+                guiGraphics.fill(j, top + 2, j + 3, top + height + 2, ChatFormatting.RED.getColor() | 0xFF000000);
             }
 
-            this.changeButton.render(poseStack, mouseX, mouseY, partialTick);
+            this.changeButton.render(guiGraphics, mouseX, mouseY, partialTick);
         }
 
+        /**
+         * {@return a List containing all GUI element children of this GUI element}
+         */
         @Override
         public List<? extends GuiEventListener> children() {
             return ImmutableList.of(this.changeButton, this.resetButton);

@@ -27,6 +27,7 @@ public class Pools {
         PillagerOutpostPools.bootstrap(context);
         VillagePools.bootstrap(context);
         AncientCityStructurePieces.bootstrap(context);
+        TrailRuinsStructurePools.bootstrap(context);
     }
 }
 

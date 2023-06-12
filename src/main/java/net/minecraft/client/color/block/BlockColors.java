@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Property;
-import net.minecraft.world.level.material.MaterialColor;
+import net.minecraft.world.level.material.MapColor;
 
 @Environment(EnvType.CLIENT)
 public class BlockColors {
@@ -100,8 +100,8 @@ public class BlockColors {
             return blockColor.getColor(state, null, null, 0);
         }
 
-        MaterialColor materialColor = state.getMapColor(level, pos);
-        return materialColor != null ? materialColor.col : -1;
+        MapColor mapColor = state.getMapColor(level, pos);
+        return mapColor != null ? mapColor.col : -1;
     }
 
     public int getColor(BlockState state, @Nullable BlockAndTintGetter level, @Nullable BlockPos pos, int tintIndex) {

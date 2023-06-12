@@ -48,12 +48,12 @@ public class GameTestRegistry {
     }
 
     private static <T extends Annotation> void registerBatchFunction(
-        Method testMethod, Class<T> annotationType, Function<T, String> function, Map<String, Consumer<ServerLevel>> map
+        Method testMethod, Class<T> annotationType, Function<T, String> valueGetter, Map<String, Consumer<ServerLevel>> positioning
     ) {
         T annotation = testMethod.getAnnotation(annotationType);
         if (annotation != null) {
-            String string = function.apply(annotation);
-            Consumer<ServerLevel> consumer = map.putIfAbsent(string, (Consumer<ServerLevel>)turnMethodIntoConsumer(testMethod));
+            String string = valueGetter.apply(annotation);
+            Consumer<ServerLevel> consumer = positioning.putIfAbsent(string, (Consumer<ServerLevel>)turnMethodIntoConsumer(testMethod));
             if (consumer != null) {
                 throw new RuntimeException("Hey, there should only be one " + annotationType + " method per batch. Batch '" + string + "' has more than one!");
             }

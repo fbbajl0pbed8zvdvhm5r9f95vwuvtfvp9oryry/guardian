@@ -83,6 +83,22 @@ public class SuspendedTownParticle extends TextureSheetParticle {
     }
 
     @Environment(EnvType.CLIENT)
+    public static class EggCrackProvider implements ParticleProvider<SimpleParticleType> {
+        private final SpriteSet sprite;
+
+        public EggCrackProvider(SpriteSet sprite) {
+            this.sprite = sprite;
+        }
+
+        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+            SuspendedTownParticle suspendedTownParticle = new SuspendedTownParticle(level, x, y, z, xSpeed, ySpeed, zSpeed);
+            suspendedTownParticle.pickSprite(this.sprite);
+            suspendedTownParticle.setColor(1.0F, 1.0F, 1.0F);
+            return suspendedTownParticle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public static class HappyVillagerProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 

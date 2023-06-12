@@ -17,8 +17,8 @@ public class WeightedListHeight extends HeightProvider {
     );
     private final SimpleWeightedRandomList<HeightProvider> distribution;
 
-    public WeightedListHeight(SimpleWeightedRandomList<HeightProvider> simpleWeightedRandomList) {
-        this.distribution = simpleWeightedRandomList;
+    public WeightedListHeight(SimpleWeightedRandomList<HeightProvider> distribution) {
+        this.distribution = distribution;
     }
 
     @Override

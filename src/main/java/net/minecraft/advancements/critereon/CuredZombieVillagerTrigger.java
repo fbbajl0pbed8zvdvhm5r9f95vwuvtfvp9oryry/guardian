@@ -16,11 +16,11 @@ public class CuredZombieVillagerTrigger extends SimpleCriterionTrigger<CuredZomb
     }
 
     public CuredZombieVillagerTrigger.TriggerInstance createInstance(
-        JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser
+        JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext
     ) {
-        EntityPredicate.Composite composite = EntityPredicate.Composite.fromJson(json, "zombie", conditionsParser);
-        EntityPredicate.Composite composite2 = EntityPredicate.Composite.fromJson(json, "villager", conditionsParser);
-        return new CuredZombieVillagerTrigger.TriggerInstance(entityPredicate, composite, composite2);
+        ContextAwarePredicate contextAwarePredicate = EntityPredicate.fromJson(json, "zombie", deserializationContext);
+        ContextAwarePredicate contextAwarePredicate2 = EntityPredicate.fromJson(json, "villager", deserializationContext);
+        return new CuredZombieVillagerTrigger.TriggerInstance(predicate, contextAwarePredicate, contextAwarePredicate2);
     }
 
     public void trigger(ServerPlayer player, Zombie zombie, Villager villager) {
@@ -30,17 +30,17 @@ public class CuredZombieVillagerTrigger extends SimpleCriterionTrigger<CuredZomb
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final EntityPredicate.Composite zombie;
-        private final EntityPredicate.Composite villager;
+        private final ContextAwarePredicate zombie;
+        private final ContextAwarePredicate villager;
 
-        public TriggerInstance(EntityPredicate.Composite player, EntityPredicate.Composite zombie, EntityPredicate.Composite villager) {
+        public TriggerInstance(ContextAwarePredicate player, ContextAwarePredicate zombie, ContextAwarePredicate villager) {
             super(CuredZombieVillagerTrigger.ID, player);
             this.zombie = zombie;
             this.villager = villager;
         }
 
         public static CuredZombieVillagerTrigger.TriggerInstance curedZombieVillager() {
-            return new CuredZombieVillagerTrigger.TriggerInstance(EntityPredicate.Composite.ANY, EntityPredicate.Composite.ANY, EntityPredicate.Composite.ANY);
+            return new CuredZombieVillagerTrigger.TriggerInstance(ContextAwarePredicate.ANY, ContextAwarePredicate.ANY, ContextAwarePredicate.ANY);
         }
 
         public boolean matches(LootContext zombie, LootContext villager) {

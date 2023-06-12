@@ -130,7 +130,7 @@ public class ItemInHandRenderer {
                     leftHand,
                     poseStack,
                     buffer,
-                    entity.level,
+                    entity.level(),
                     seed,
                     OverlayTexture.NO_OVERLAY,
                     entity.getId() + displayContext.ordinal()
@@ -262,44 +262,45 @@ public class ItemInHandRenderer {
         }
     }
 
-    private void applyEatTransform(PoseStack matrixStack, float partialTicks, HumanoidArm hand, ItemStack stack) {
+    private void applyEatTransform(PoseStack poseStack, float partialTicks, HumanoidArm hand, ItemStack stack) {
         float f = this.minecraft.player.getUseItemRemainingTicks() - partialTicks + 1.0F;
         float g = f / stack.getUseDuration();
         if (g < 0.8F) {
             float h = Mth.abs(Mth.cos(f / 4.0F * (float) Math.PI) * 0.1F);
-            matrixStack.translate(0.0F, h, 0.0F);
+            poseStack.translate(0.0F, h, 0.0F);
         }
 
         float i = 1.0F - (float)Math.pow(g, 27.0);
         int j = hand == HumanoidArm.RIGHT ? 1 : -1;
-        matrixStack.translate(i * 0.6F * j, i * -0.5F, i * 0.0F);
-        matrixStack.mulPose(Axis.YP.rotationDegrees(j * i * 90.0F));
-        matrixStack.mulPose(Axis.XP.rotationDegrees(i * 10.0F));
-        matrixStack.mulPose(Axis.ZP.rotationDegrees(j * i * 30.0F));
+        poseStack.translate(i * 0.6F * j, i * -0.5F, i * 0.0F);
+        poseStack.mulPose(Axis.YP.rotationDegrees(j * i * 90.0F));
+        poseStack.mulPose(Axis.XP.rotationDegrees(i * 10.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(j * i * 30.0F));
     }
 
     private void applyBrushTransform(PoseStack poseStack, float partialTick, HumanoidArm hand, ItemStack stack, float equippedProg) {
         this.applyItemArmTransform(poseStack, hand, equippedProg);
-        float f = this.minecraft.player.getUseItemRemainingTicks() - partialTick + 1.0F;
-        float g = 1.0F - f / stack.getUseDuration();
-        float h = -90.0F;
-        float i = 60.0F;
-        int j = 45;
+        float f = this.minecraft.player.getUseItemRemainingTicks() % 10;
+        float g = f - partialTick + 1.0F;
+        float h = 1.0F - g / 10.0F;
+        float i = -90.0F;
+        float j = 60.0F;
         float k = 150.0F;
         float l = -15.0F;
-        float m = -15.0F + 75.0F * Mth.cos(g * 45.0F * (float) Math.PI);
+        int m = 2;
+        float n = -15.0F + 75.0F * Mth.cos(h * 2.0F * (float) Math.PI);
         if (hand != HumanoidArm.RIGHT) {
             poseStack.translate(0.1, 0.83, 0.35);
             poseStack.mulPose(Axis.XP.rotationDegrees(-80.0F));
             poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
-            poseStack.mulPose(Axis.XP.rotationDegrees(m));
+            poseStack.mulPose(Axis.XP.rotationDegrees(n));
             poseStack.translate(-0.3, 0.22, 0.35);
         } else {
             poseStack.translate(-0.25, 0.22, 0.35);
             poseStack.mulPose(Axis.XP.rotationDegrees(-80.0F));
             poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
             poseStack.mulPose(Axis.ZP.rotationDegrees(0.0F));
-            poseStack.mulPose(Axis.XP.rotationDegrees(m));
+            poseStack.mulPose(Axis.XP.rotationDegrees(n));
         }
     }
 

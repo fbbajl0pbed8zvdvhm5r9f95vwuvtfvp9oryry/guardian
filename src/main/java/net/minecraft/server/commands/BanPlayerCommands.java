@@ -22,19 +22,17 @@ public class BanPlayerCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("ban")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
+                .requires(source -> source.hasPermission(3))
                 .then(
                     Commands.argument("targets", GameProfileArgument.gameProfile())
-                        .executes(
-                            commandContext -> banPlayers(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets"), null)
-                        )
+                        .executes(context -> banPlayers(context.getSource(), GameProfileArgument.getGameProfiles(context, "targets"), null))
                         .then(
                             Commands.argument("reason", MessageArgument.message())
                                 .executes(
-                                    commandContext -> banPlayers(
-                                        commandContext.getSource(),
-                                        GameProfileArgument.getGameProfiles(commandContext, "targets"),
-                                        MessageArgument.getMessage(commandContext, "reason")
+                                    context -> banPlayers(
+                                        context.getSource(),
+                                        GameProfileArgument.getGameProfiles(context, "targets"),
+                                        MessageArgument.getMessage(context, "reason")
                                     )
                                 )
                         )
@@ -54,7 +52,7 @@ public class BanPlayerCommands {
                 userBanList.add(userBanListEntry);
                 i++;
                 source.sendSuccess(
-                    Component.translatable("commands.ban.success", ComponentUtils.getDisplayName(gameProfile), userBanListEntry.getReason()), true
+                    () -> Component.translatable("commands.ban.success", ComponentUtils.getDisplayName(gameProfile), userBanListEntry.getReason()), true
                 );
                 ServerPlayer serverPlayer = source.getServer().getPlayerList().getPlayer(gameProfile.getId());
                 if (serverPlayer != null) {

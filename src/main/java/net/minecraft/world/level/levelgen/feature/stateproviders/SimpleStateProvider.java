@@ -22,7 +22,7 @@ public class SimpleStateProvider extends BlockStateProvider {
     }
 
     @Override
-    public BlockState getState(RandomSource random, BlockPos state) {
+    public BlockState getState(RandomSource random, BlockPos pos) {
         return this.state;
     }
 }

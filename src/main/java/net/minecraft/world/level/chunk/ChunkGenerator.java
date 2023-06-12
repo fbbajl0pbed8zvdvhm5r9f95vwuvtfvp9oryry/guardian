@@ -134,7 +134,7 @@ public abstract class ChunkGenerator {
 
         for (Holder<Structure> holder : structure) {
             for (StructurePlacement structurePlacement : chunkGeneratorStructureState.getPlacementsForStructure(holder)) {
-                map.computeIfAbsent(structurePlacement, structurePlacementx -> new ObjectArraySet<>()).add(holder);
+                map.computeIfAbsent(structurePlacement, key -> new ObjectArraySet<>()).add(holder);
             }
         }
 
@@ -324,8 +324,8 @@ public abstract class ChunkGenerator {
             WorldgenRandom worldgenRandom = new WorldgenRandom(new XoroshiroRandomSource(RandomSupport.generateUniqueSeed()));
             long l = worldgenRandom.setDecorationSeed(level.getSeed(), blockPos.getX(), blockPos.getZ());
             Set<Holder<Biome>> set = new ObjectArraySet<>();
-            ChunkPos.rangeClosed(sectionPos.chunk(), 1).forEach(chunkPosx -> {
-                ChunkAccess chunkAccess = level.getChunk(chunkPosx.x, chunkPosx.z);
+            ChunkPos.rangeClosed(sectionPos.chunk(), 1).forEach(chunkPos2 -> {
+                ChunkAccess chunkAccess = level.getChunk(chunkPos2.x, chunkPos2.z);
 
                 for (LevelChunkSection levelChunkSection : chunkAccess.getSections()) {
                     levelChunkSection.getBiomes().getAll(set::add);
@@ -373,7 +373,7 @@ public abstract class ChunkGenerator {
                                 FeatureSorter.StepFeatureData stepFeatureData = list.get(k);
                                 holderSet.stream()
                                     .map(Holder::value)
-                                    .forEach(placedFeaturex -> intSet.add(stepFeatureData.indexMapping().applyAsInt(placedFeaturex)));
+                                    .forEach(placedFeature2 -> intSet.add(stepFeatureData.indexMapping().applyAsInt(placedFeature2)));
                             }
                         }
 
@@ -472,9 +472,9 @@ public abstract class ChunkGenerator {
         RandomState randomState = structureState.randomState();
         structureState.possibleStructureSets()
             .forEach(
-                holder -> {
-                    StructurePlacement structurePlacement = holder.value().placement();
-                    List<StructureSet.StructureSelectionEntry> list = holder.value().structures();
+                structureSet -> {
+                    StructurePlacement structurePlacement = structureSet.value().placement();
+                    List<StructureSet.StructureSelectionEntry> list = structureSet.value().structures();
 
                     for (StructureSet.StructureSelectionEntry structureSelectionEntry : list) {
                         StructureStart structureStart = structureManager.getStartForStructure(sectionPos, structureSelectionEntry.structure().value(), chunk);

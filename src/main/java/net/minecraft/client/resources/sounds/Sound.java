@@ -49,15 +49,32 @@ public class Sound implements Weighted<Sound> {
         return this.pitch;
     }
 
+    /**
+     * {@return The weight of the element}
+     */
     @Override
     public int getWeight() {
         return this.weight;
     }
 
+    /**
+     * Retrieves the sound associated with the element.
+     * The sound is obtained using the provided random source.
+     * <p>
+     * @return The sound associated with the element
+     * 
+     * @param randomSource the random source used for sound selection
+     */
     public Sound getSound(RandomSource randomSource) {
         return this;
     }
 
+    /**
+     * Preloads the sound if required by the sound engine.
+     * This method is called to preload the sound associated with the element into the sound engine, ensuring it is ready for playback.
+     * 
+     * @param engine the sound engine used for sound preloading
+     */
     @Override
     public void preloadIfRequired(SoundEngine engine) {
         if (this.preload) {

@@ -112,16 +112,16 @@ public class ArgumentUtils {
         return set2;
     }
 
-    private static <T> void findUsedArgumentTypes(CommandNode<T> node, Set<ArgumentType<?>> types, Set<CommandNode<T>> set) {
-        if (set.add(node)) {
+    private static <T> void findUsedArgumentTypes(CommandNode<T> node, Set<ArgumentType<?>> types, Set<CommandNode<T>> nodes) {
+        if (nodes.add(node)) {
             if (node instanceof ArgumentCommandNode<?, ?> argumentCommandNode) {
                 types.add(argumentCommandNode.getType());
             }
 
-            node.getChildren().forEach(commandNodex -> findUsedArgumentTypes(commandNodex, types, set));
+            node.getChildren().forEach(childNode -> findUsedArgumentTypes((CommandNode<T>)childNode, types, nodes));
             CommandNode<T> commandNode = node.getRedirect();
             if (commandNode != null) {
-                findUsedArgumentTypes(commandNode, types, set);
+                findUsedArgumentTypes(commandNode, types, nodes);
             }
         }
     }

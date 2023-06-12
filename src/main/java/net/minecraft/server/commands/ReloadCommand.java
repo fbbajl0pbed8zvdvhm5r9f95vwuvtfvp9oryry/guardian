@@ -41,14 +41,14 @@ public class ReloadCommand {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("reload").requires(commandSourceStack -> commandSourceStack.hasPermission(2)).executes(commandContext -> {
-            CommandSourceStack commandSourceStack = commandContext.getSource();
+        dispatcher.register(Commands.literal("reload").requires(source -> source.hasPermission(2)).executes(context -> {
+            CommandSourceStack commandSourceStack = context.getSource();
             MinecraftServer minecraftServer = commandSourceStack.getServer();
             PackRepository packRepository = minecraftServer.getPackRepository();
             WorldData worldData = minecraftServer.getWorldData();
             Collection<String> collection = packRepository.getSelectedIds();
             Collection<String> collection2 = discoverNewPacks(packRepository, worldData, collection);
-            commandSourceStack.sendSuccess(Component.translatable("commands.reload.success"), true);
+            commandSourceStack.sendSuccess(() -> Component.translatable("commands.reload.success"), true);
             reloadPacks(collection2, commandSourceStack);
             return 0;
         }));

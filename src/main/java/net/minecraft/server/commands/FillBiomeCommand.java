@@ -31,13 +31,13 @@ import org.apache.commons.lang3.mutable.MutableInt;
 public class FillBiomeCommand {
     public static final SimpleCommandExceptionType ERROR_NOT_LOADED = new SimpleCommandExceptionType(Component.translatable("argument.pos.unloaded"));
     private static final Dynamic2CommandExceptionType ERROR_VOLUME_TOO_LARGE = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatable("commands.fillbiome.toobig", object, object2)
+        (maxBlocks, specifiedBlocks) -> Component.translatable("commands.fillbiome.toobig", maxBlocks, specifiedBlocks)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("fillbiome")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.argument("from", BlockPosArgument.blockPos())
                         .then(
@@ -45,12 +45,12 @@ public class FillBiomeCommand {
                                 .then(
                                     Commands.argument("biome", ResourceArgument.resource(context, Registries.BIOME))
                                         .executes(
-                                            commandContext -> fill(
-                                                commandContext.getSource(),
-                                                BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
-                                                BlockPosArgument.getLoadedBlockPos(commandContext, "to"),
-                                                ResourceArgument.getResource(commandContext, "biome", Registries.BIOME),
-                                                holder -> true
+                                            contextx -> fill(
+                                                (CommandSourceStack)contextx.getSource(),
+                                                BlockPosArgument.getLoadedBlockPos(contextx, "from"),
+                                                BlockPosArgument.getLoadedBlockPos(contextx, "to"),
+                                                ResourceArgument.getResource(contextx, "biome", Registries.BIOME),
+                                                biome -> true
                                             )
                                         )
                                         .then(
@@ -58,12 +58,12 @@ public class FillBiomeCommand {
                                                 .then(
                                                     Commands.argument("filter", ResourceOrTagArgument.resourceOrTag(context, Registries.BIOME))
                                                         .executes(
-                                                            commandContext -> fill(
-                                                                commandContext.getSource(),
-                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "from"),
-                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "to"),
-                                                                ResourceArgument.getResource(commandContext, "biome", Registries.BIOME),
-                                                                ResourceOrTagArgument.getResourceOrTag(commandContext, "filter", Registries.BIOME)::test
+                                                            contextx -> fill(
+                                                                (CommandSourceStack)contextx.getSource(),
+                                                                BlockPosArgument.getLoadedBlockPos(contextx, "from"),
+                                                                BlockPosArgument.getLoadedBlockPos(contextx, "to"),
+                                                                ResourceArgument.getResource(contextx, "biome", Registries.BIOME),
+                                                                ResourceOrTagArgument.getResourceOrTag(contextx, "filter", Registries.BIOME)::test
                                                             )
                                                         )
                                                 )
@@ -134,7 +134,7 @@ public class FillBiomeCommand {
 
         serverLevel.getChunkSource().chunkMap.resendBiomesForChunks(list);
         source.sendSuccess(
-            Component.translatable(
+            () -> Component.translatable(
                 "commands.fillbiome.success.count",
                 mutableInt.getValue(),
                 boundingBox.minX(),

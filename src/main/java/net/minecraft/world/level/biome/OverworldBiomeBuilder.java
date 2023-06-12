@@ -32,7 +32,6 @@ public final class OverworldBiomeBuilder {
     public static final float EROSION_INDEX_2_START = -0.375F;
     private static final float EROSION_DEEP_DARK_DRYNESS_THRESHOLD = -0.225F;
     private static final float DEPTH_DEEP_DARK_DRYNESS_THRESHOLD = 0.9F;
-    private final OverworldBiomeBuilder.Modifier modifier;
     private final Climate.Parameter FULL_RANGE = Climate.Parameter.span(-1.0F, 1.0F);
     private final Climate.Parameter[] temperatures = new Climate.Parameter[]{
         Climate.Parameter.span(-1.0F, -0.45F),
@@ -106,14 +105,6 @@ public final class OverworldBiomeBuilder {
         {null, null, null, null, null},
         {null, null, null, null, null}
     };
-
-    public OverworldBiomeBuilder() {
-        this(OverworldBiomeBuilder.Modifier.NONE);
-    }
-
-    public OverworldBiomeBuilder(OverworldBiomeBuilder.Modifier modifier) {
-        this.modifier = modifier;
-    }
 
     public List<Climate.ParameterPoint> spawnTarget() {
         Climate.Parameter parameter = Climate.Parameter.point(0.0F);
@@ -902,10 +893,14 @@ public final class OverworldBiomeBuilder {
     }
 
     private ResourceKey<Biome> pickPlateauBiome(int temperature, int humidity, Climate.Parameter param) {
-        ResourceKey<Biome> resourceKey = this.PLATEAU_BIOMES_VARIANT[temperature][humidity];
-        return param.max() >= 0L && resourceKey != null && (resourceKey != Biomes.CHERRY_GROVE || this.modifier == OverworldBiomeBuilder.Modifier.UPDATE_1_20)
-            ? resourceKey
-            : this.PLATEAU_BIOMES[temperature][humidity];
+        if (param.max() >= 0L) {
+            ResourceKey<Biome> resourceKey = this.PLATEAU_BIOMES_VARIANT[temperature][humidity];
+            if (resourceKey != null) {
+                return resourceKey;
+            }
+        }
+
+        return this.PLATEAU_BIOMES[temperature][humidity];
     }
 
     private ResourceKey<Biome> pickPeakBiome(int temperature, int humidity, Climate.Parameter param) {
@@ -969,8 +964,8 @@ public final class OverworldBiomeBuilder {
         consumer.accept(Pair.of(Climate.parameters(temerature, humidity, continentalness, erosion, Climate.Parameter.point(1.1F), depth, weirdness), key));
     }
 
-    public static boolean isDeepDarkRegion(DensityFunction densityFunction, DensityFunction densityFunction2, DensityFunction.FunctionContext functionContext) {
-        return densityFunction.compute(functionContext) < -0.225F && densityFunction2.compute(functionContext) > 0.9F;
+    public static boolean isDeepDarkRegion(DensityFunction erosionFunction, DensityFunction depthFunction, DensityFunction.FunctionContext functionContext) {
+        return erosionFunction.compute(functionContext) < -0.225F && depthFunction.compute(functionContext) > 0.9F;
     }
 
     public static String getDebugStringForPeaksAndValleys(double peaksAndValleysData) {
@@ -1068,11 +1063,6 @@ public final class OverworldBiomeBuilder {
     @VisibleForDebug
     public Climate.Parameter[] getWeirdnessThresholds() {
         return new Climate.Parameter[]{Climate.Parameter.span(-2.0F, 0.0F), Climate.Parameter.span(0.0F, 2.0F)};
-    }
-
-    public enum Modifier {
-        NONE,
-        UPDATE_1_20;
     }
 }
 

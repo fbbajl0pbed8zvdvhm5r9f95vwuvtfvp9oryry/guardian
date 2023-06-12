@@ -24,7 +24,7 @@ public class StrayClothingLayer<T extends Mob & RangedAttackMob, M extends Entit
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         T livingEntity,
@@ -39,7 +39,7 @@ public class StrayClothingLayer<T extends Mob & RangedAttackMob, M extends Entit
             this.getParentModel(),
             this.layerModel,
             STRAY_CLOTHES_LOCATION,
-            matrixStack,
+            poseStack,
             buffer,
             packedLight,
             livingEntity,

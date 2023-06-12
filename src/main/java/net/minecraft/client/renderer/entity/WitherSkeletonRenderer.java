@@ -23,8 +23,8 @@ public class WitherSkeletonRenderer extends SkeletonRenderer {
         return WITHER_SKELETON_LOCATION;
     }
 
-    protected void scale(AbstractSkeleton livingEntity, PoseStack matrixStack, float partialTickTime) {
-        matrixStack.scale(1.2F, 1.2F, 1.2F);
+    protected void scale(AbstractSkeleton livingEntity, PoseStack poseStack, float partialTickTime) {
+        poseStack.scale(1.2F, 1.2F, 1.2F);
     }
 }
 

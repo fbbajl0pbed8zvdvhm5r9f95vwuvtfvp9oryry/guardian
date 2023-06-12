@@ -1,9 +1,8 @@
 package net.minecraft.client.gui.screens.inventory;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
@@ -30,41 +29,47 @@ public class HorseInventoryScreen extends AbstractContainerScreen<HorseInventory
     public HorseInventoryScreen(HorseInventoryMenu menu, Inventory playerInventory, AbstractHorse horse) {
         super(menu, playerInventory, horse.getDisplayName());
         this.horse = horse;
-        this.passEvents = false;
     }
 
     @Override
-    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
-        RenderSystem.setShaderTexture(0, HORSE_INVENTORY_LOCATION);
+    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        guiGraphics.blit(HORSE_INVENTORY_LOCATION, i, j, 0, 0, this.imageWidth, this.imageHeight);
         if (this.horse instanceof AbstractChestedHorse abstractChestedHorse && abstractChestedHorse.hasChest()) {
-            blit(poseStack, i + 79, j + 17, 0, this.imageHeight, abstractChestedHorse.getInventoryColumns() * 18, 54);
+            guiGraphics.blit(HORSE_INVENTORY_LOCATION, i + 79, j + 17, 0, this.imageHeight, abstractChestedHorse.getInventoryColumns() * 18, 54);
         }
 
         if (this.horse.isSaddleable()) {
-            blit(poseStack, i + 7, j + 35 - 18, 18, this.imageHeight + 54, 18, 18);
+            guiGraphics.blit(HORSE_INVENTORY_LOCATION, i + 7, j + 35 - 18, 18, this.imageHeight + 54, 18, 18);
         }
 
         if (this.horse.canWearArmor()) {
             if (this.horse instanceof Llama) {
-                blit(poseStack, i + 7, j + 35, 36, this.imageHeight + 54, 18, 18);
+                guiGraphics.blit(HORSE_INVENTORY_LOCATION, i + 7, j + 35, 36, this.imageHeight + 54, 18, 18);
             } else {
-                blit(poseStack, i + 7, j + 35, 0, this.imageHeight + 54, 18, 18);
+                guiGraphics.blit(HORSE_INVENTORY_LOCATION, i + 7, j + 35, 0, this.imageHeight + 54, 18, 18);
             }
         }
 
-        InventoryScreen.renderEntityInInventoryFollowsMouse(poseStack, i + 51, j + 60, 17, i + 51 - this.xMouse, j + 75 - 50 - this.yMouse, this.horse);
+        InventoryScreen.renderEntityInInventoryFollowsMouse(guiGraphics, i + 51, j + 60, 17, i + 51 - this.xMouse, j + 75 - 50 - this.yMouse, this.horse);
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
         this.xMouse = mouseX;
         this.yMouse = mouseY;
-        super.render(poseStack, mouseX, mouseY, partialTick);
-        this.renderTooltip(poseStack, mouseX, mouseY);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
 }
 

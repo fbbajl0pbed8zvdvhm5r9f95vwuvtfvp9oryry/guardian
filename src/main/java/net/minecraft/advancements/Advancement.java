@@ -37,6 +37,7 @@ public class Advancement {
     private final String[][] requirements;
     private final Set<Advancement> children = Sets.newLinkedHashSet();
     private final Component chatComponent;
+    private final boolean sendsTelemetryEvent;
 
     public Advancement(
         ResourceLocation id,
@@ -44,7 +45,8 @@ public class Advancement {
         @Nullable DisplayInfo display,
         AdvancementRewards rewards,
         Map<String, Criterion> criteria,
-        String[][] requirements
+        String[][] requirements,
+        boolean sendsTelemetryEvent
     ) {
         this.id = id;
         this.display = display;
@@ -52,6 +54,7 @@ public class Advancement {
         this.parent = parent;
         this.rewards = rewards;
         this.requirements = requirements;
+        this.sendsTelemetryEvent = sendsTelemetryEvent;
         if (parent != null) {
             parent.addChild(this);
         }
@@ -73,7 +76,9 @@ public class Advancement {
      * Deconstructs this advancement into a {@link net.minecraft.advancements.Advancement#Builder}.
      */
     public Advancement.Builder deconstruct() {
-        return new Advancement.Builder(this.parent == null ? null : this.parent.getId(), this.display, this.rewards, this.criteria, this.requirements);
+        return new Advancement.Builder(
+            this.parent == null ? null : this.parent.getId(), this.display, this.rewards, this.criteria, this.requirements, this.sendsTelemetryEvent
+        );
     }
 
     /**
@@ -109,6 +114,10 @@ public class Advancement {
         return this.display;
     }
 
+    public boolean sendsTelemetryEvent() {
+        return this.sendsTelemetryEvent;
+    }
+
     public AdvancementRewards getRewards() {
         return this.rewards;
     }
@@ -127,6 +136,8 @@ public class Advancement {
             + this.criteria
             + ", requirements="
             + Arrays.deepToString(this.requirements)
+            + ", sendsTelemetryEvent="
+            + this.sendsTelemetryEvent
             + "}";
     }
 
@@ -202,26 +213,34 @@ public class Advancement {
         @Nullable
         private String[][] requirements;
         private RequirementsStrategy requirementsStrategy = RequirementsStrategy.AND;
+        private final boolean sendsTelemetryEvent;
 
         Builder(
             @Nullable ResourceLocation parentId,
             @Nullable DisplayInfo display,
             AdvancementRewards rewards,
             Map<String, Criterion> criteria,
-            String[][] requirements
+            String[][] requirements,
+            boolean sendsTelemetryEvent
         ) {
             this.parentId = parentId;
             this.display = display;
             this.rewards = rewards;
             this.criteria = criteria;
             this.requirements = requirements;
+            this.sendsTelemetryEvent = sendsTelemetryEvent;
         }
 
-        private Builder() {
+        private Builder(boolean sendsTelemetryEvent) {
+            this.sendsTelemetryEvent = sendsTelemetryEvent;
         }
 
         public static Advancement.Builder advancement() {
-            return new Advancement.Builder();
+            return new Advancement.Builder(true);
+        }
+
+        public static Advancement.Builder recipeAdvancement() {
+            return new Advancement.Builder(false);
         }
 
         public Advancement.Builder parent(Advancement parent) {
@@ -321,7 +340,7 @@ public class Advancement {
                 this.requirements = this.requirementsStrategy.createRequirements(this.criteria.keySet());
             }
 
-            return new Advancement(id, this.parent, this.display, this.rewards, this.criteria, this.requirements);
+            return new Advancement(id, this.parent, this.display, this.rewards, this.criteria, this.requirements, this.sendsTelemetryEvent);
         }
 
         public Advancement save(Consumer<Advancement> consumer, String id) {
@@ -367,6 +386,7 @@ public class Advancement {
             }
 
             jsonObject.add("requirements", jsonArray);
+            jsonObject.addProperty("sends_telemetry_event", this.sendsTelemetryEvent);
             return jsonObject;
         }
 
@@ -387,6 +407,8 @@ public class Advancement {
                     buffer.writeUtf(string);
                 }
             }
+
+            buffer.writeBoolean(this.sendsTelemetryEvent);
         }
 
         @Override
@@ -401,6 +423,8 @@ public class Advancement {
                 + this.criteria
                 + ", requirements="
                 + Arrays.deepToString(this.requirements)
+                + ", sends_telemetry_event="
+                + this.sendsTelemetryEvent
                 + "}";
         }
 
@@ -465,7 +489,8 @@ public class Advancement {
                 }
             }
 
-            return new Advancement.Builder(resourceLocation, displayInfo, advancementRewards, map, strings);
+            boolean bl2 = GsonHelper.getAsBoolean(json, "sends_telemetry_event", false);
+            return new Advancement.Builder(resourceLocation, displayInfo, advancementRewards, map, strings, bl2);
         }
 
         public static Advancement.Builder fromNetwork(FriendlyByteBuf buffer) {
@@ -482,7 +507,8 @@ public class Advancement {
                 }
             }
 
-            return new Advancement.Builder(resourceLocation, displayInfo, AdvancementRewards.EMPTY, map, strings);
+            boolean bl = buffer.readBoolean();
+            return new Advancement.Builder(resourceLocation, displayInfo, AdvancementRewards.EMPTY, map, strings, bl);
         }
 
         public Map<String, Criterion> getCriteria() {

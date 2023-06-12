@@ -307,7 +307,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
                 ItemStack itemStack2 = inventory.get(2);
                 if (itemStack2.isEmpty()) {
                     return true;
-                } else if (!itemStack2.sameItem(itemStack)) {
+                } else if (!ItemStack.isSameItem(itemStack2, itemStack)) {
                     return false;
                 } else {
                     return itemStack2.getCount() < maxStackSize && itemStack2.getCount() < itemStack2.getMaxStackSize()
@@ -433,7 +433,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     @Override
     public void setItem(int index, ItemStack stack) {
         ItemStack itemStack = this.items.get(index);
-        boolean bl = !stack.isEmpty() && stack.sameItem(itemStack) && ItemStack.tagMatches(stack, itemStack);
+        boolean bl = !stack.isEmpty() && ItemStack.isSameItemSameTags(itemStack, stack);
         this.items.set(index, stack);
         if (stack.getCount() > this.getMaxStackSize()) {
             stack.setCount(this.getMaxStackSize());
@@ -491,12 +491,19 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     }
 
     @Override
-    public void awardUsedRecipes(Player player) {
+    public void awardUsedRecipes(Player player, List<ItemStack> items) {
     }
 
     public void awardUsedRecipesAndPopExperience(ServerPlayer player) {
-        List<Recipe<?>> list = this.getRecipesToAwardAndPopExperience(player.getLevel(), player.position());
+        List<Recipe<?>> list = this.getRecipesToAwardAndPopExperience(player.serverLevel(), player.position());
         player.awardRecipes(list);
+
+        for (Recipe<?> recipe : list) {
+            if (recipe != null) {
+                player.triggerRecipeCrafted(recipe, this.items);
+            }
+        }
+
         this.recipesUsed.clear();
     }
 

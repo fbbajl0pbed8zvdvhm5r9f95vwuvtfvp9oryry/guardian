@@ -63,7 +63,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
-import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -177,14 +177,14 @@ public class EnderMan extends Monster implements NeutralMob {
         if (this.tickCount >= this.lastStareSound + 400) {
             this.lastStareSound = this.tickCount;
             if (!this.isSilent()) {
-                this.level.playLocalSound(this.getX(), this.getEyeY(), this.getZ(), SoundEvents.ENDERMAN_STARE, this.getSoundSource(), 2.5F, 1.0F, false);
+                this.level().playLocalSound(this.getX(), this.getEyeY(), this.getZ(), SoundEvents.ENDERMAN_STARE, this.getSoundSource(), 2.5F, 1.0F, false);
             }
         }
     }
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
-        if (DATA_CREEPY.equals(key) && this.hasBeenStaredAt() && this.level.isClientSide) {
+        if (DATA_CREEPY.equals(key) && this.hasBeenStaredAt() && this.level().isClientSide) {
             this.playStareSound();
         }
 
@@ -210,14 +210,14 @@ public class EnderMan extends Monster implements NeutralMob {
         super.readAdditionalSaveData(compound);
         BlockState blockState = null;
         if (compound.contains("carriedBlockState", 10)) {
-            blockState = NbtUtils.readBlockState(this.level.holderLookup(Registries.BLOCK), compound.getCompound("carriedBlockState"));
+            blockState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), compound.getCompound("carriedBlockState"));
             if (blockState.isAir()) {
                 blockState = null;
             }
         }
 
         this.setCarriedBlock(blockState);
-        this.readPersistentAngerSaveData(this.level, compound);
+        this.readPersistentAngerSaveData(this.level(), compound);
     }
 
     /**
@@ -247,9 +247,9 @@ public class EnderMan extends Monster implements NeutralMob {
      */
     @Override
     public void aiStep() {
-        if (this.level.isClientSide) {
+        if (this.level().isClientSide) {
             for (int i = 0; i < 2; i++) {
-                this.level
+                this.level()
                     .addParticle(
                         ParticleTypes.PORTAL,
                         this.getRandomX(0.5),
@@ -263,8 +263,8 @@ public class EnderMan extends Monster implements NeutralMob {
         }
 
         this.jumping = false;
-        if (!this.level.isClientSide) {
-            this.updatePersistentAnger((ServerLevel)this.level, true);
+        if (!this.level().isClientSide) {
+            this.updatePersistentAnger((ServerLevel)this.level(), true);
         }
 
         super.aiStep();
@@ -277,9 +277,9 @@ public class EnderMan extends Monster implements NeutralMob {
 
     @Override
     protected void customServerAiStep() {
-        if (this.level.isDay() && this.tickCount >= this.targetChangeTime + 600) {
+        if (this.level().isDay() && this.tickCount >= this.targetChangeTime + 600) {
             float f = this.getLightLevelDependentMagicValue();
-            if (f > 0.5F && this.level.canSeeSky(this.blockPosition()) && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F) {
+            if (f > 0.5F && this.level().canSeeSky(this.blockPosition()) && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F) {
                 this.setTarget(null);
                 this.teleport();
             }
@@ -292,7 +292,7 @@ public class EnderMan extends Monster implements NeutralMob {
      * Teleport the enderman to a random nearby position
      */
     protected boolean teleport() {
-        if (!this.level.isClientSide() && this.isAlive()) {
+        if (!this.level().isClientSide() && this.isAlive()) {
             double d = this.getX() + (this.random.nextDouble() - 0.5) * 64.0;
             double e = this.getY() + (this.random.nextInt(64) - 32);
             double f = this.getZ() + (this.random.nextDouble() - 0.5) * 64.0;
@@ -321,20 +321,20 @@ public class EnderMan extends Monster implements NeutralMob {
     private boolean teleport(double x, double y, double z) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(x, y, z);
 
-        while (mutableBlockPos.getY() > this.level.getMinBuildHeight() && !this.level.getBlockState(mutableBlockPos).getMaterial().blocksMotion()) {
+        while (mutableBlockPos.getY() > this.level().getMinBuildHeight() && !this.level().getBlockState(mutableBlockPos).blocksMotion()) {
             mutableBlockPos.move(Direction.DOWN);
         }
 
-        BlockState blockState = this.level.getBlockState(mutableBlockPos);
-        boolean bl = blockState.getMaterial().blocksMotion();
+        BlockState blockState = this.level().getBlockState(mutableBlockPos);
+        boolean bl = blockState.blocksMotion();
         boolean bl2 = blockState.getFluidState().is(FluidTags.WATER);
         if (bl && !bl2) {
             Vec3 vec3 = this.position();
             boolean bl3 = this.randomTeleport(x, y, z, true);
             if (bl3) {
-                this.level.gameEvent(GameEvent.TELEPORT, vec3, GameEvent.Context.of(this));
+                this.level().gameEvent(GameEvent.TELEPORT, vec3, GameEvent.Context.of(this));
                 if (!this.isSilent()) {
-                    this.level.playSound(null, this.xo, this.yo, this.zo, SoundEvents.ENDERMAN_TELEPORT, this.getSoundSource(), 1.0F, 1.0F);
+                    this.level().playSound(null, this.xo, this.yo, this.zo, SoundEvents.ENDERMAN_TELEPORT, this.getSoundSource(), 1.0F, 1.0F);
                     this.playSound(SoundEvents.ENDERMAN_TELEPORT, 1.0F, 1.0F);
                 }
             }
@@ -367,8 +367,7 @@ public class EnderMan extends Monster implements NeutralMob {
         if (blockState != null) {
             ItemStack itemStack = new ItemStack(Items.DIAMOND_AXE);
             itemStack.enchant(Enchantments.SILK_TOUCH, 1);
-            LootContext.Builder builder = new LootContext.Builder((ServerLevel)this.level)
-                .withRandom(this.level.getRandom())
+            LootParams.Builder builder = new LootParams.Builder((ServerLevel)this.level())
                 .withParameter(LootContextParams.ORIGIN, this.position())
                 .withParameter(LootContextParams.TOOL, itemStack)
                 .withOptionalParameter(LootContextParams.THIS_ENTITY, this);
@@ -400,7 +399,7 @@ public class EnderMan extends Monster implements NeutralMob {
         boolean bl = source.getDirectEntity() instanceof ThrownPotion;
         if (!source.is(DamageTypeTags.IS_PROJECTILE) && !bl) {
             boolean bl3 = super.hurt(source, amount);
-            if (!this.level.isClientSide() && !(source.getEntity() instanceof LivingEntity) && this.random.nextInt(10) != 0) {
+            if (!this.level().isClientSide() && !(source.getEntity() instanceof LivingEntity) && this.random.nextInt(10) != 0) {
                 this.teleport();
             }
 
@@ -499,7 +498,7 @@ public class EnderMan extends Monster implements NeutralMob {
             if (this.enderman.getCarriedBlock() == null) {
                 return false;
             } else {
-                return !this.enderman.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+                return !this.enderman.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
                     ? false
                     : this.enderman.getRandom().nextInt(reducedTickDelay(2000)) == 0;
             }
@@ -511,7 +510,7 @@ public class EnderMan extends Monster implements NeutralMob {
         @Override
         public void tick() {
             RandomSource randomSource = this.enderman.getRandom();
-            Level level = this.enderman.level;
+            Level level = this.enderman.level();
             int i = Mth.floor(this.enderman.getX() - 1.0 + randomSource.nextDouble() * 2.0);
             int j = Mth.floor(this.enderman.getY() + randomSource.nextDouble() * 2.0);
             int k = Mth.floor(this.enderman.getZ() - 1.0 + randomSource.nextDouble() * 2.0);
@@ -521,7 +520,7 @@ public class EnderMan extends Monster implements NeutralMob {
             BlockState blockState2 = level.getBlockState(blockPos2);
             BlockState blockState3 = this.enderman.getCarriedBlock();
             if (blockState3 != null) {
-                blockState3 = Block.updateFromNeighbourShapes(blockState3, this.enderman.level, blockPos);
+                blockState3 = Block.updateFromNeighbourShapes(blockState3, this.enderman.level(), blockPos);
                 if (this.canPlaceBlock(level, blockPos, blockState3, blockState, blockState2, blockPos2)) {
                     level.setBlock(blockPos, blockState3, 3);
                     level.gameEvent(GameEvent.BLOCK_PLACE, blockPos, GameEvent.Context.of(this.enderman, blockState3));
@@ -572,7 +571,7 @@ public class EnderMan extends Monster implements NeutralMob {
          */
         @Override
         public boolean canUse() {
-            this.pendingTarget = this.enderman.level.getNearestPlayer(this.startAggroTargetConditions, this.enderman);
+            this.pendingTarget = this.enderman.level().getNearestPlayer(this.startAggroTargetConditions, this.enderman);
             return this.pendingTarget != null;
         }
 
@@ -672,7 +671,7 @@ public class EnderMan extends Monster implements NeutralMob {
             if (this.enderman.getCarriedBlock() != null) {
                 return false;
             } else {
-                return !this.enderman.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+                return !this.enderman.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
                     ? false
                     : this.enderman.getRandom().nextInt(reducedTickDelay(20)) == 0;
             }
@@ -684,7 +683,7 @@ public class EnderMan extends Monster implements NeutralMob {
         @Override
         public void tick() {
             RandomSource randomSource = this.enderman.getRandom();
-            Level level = this.enderman.level;
+            Level level = this.enderman.level();
             int i = Mth.floor(this.enderman.getX() - 2.0 + randomSource.nextDouble() * 4.0);
             int j = Mth.floor(this.enderman.getY() + randomSource.nextDouble() * 3.0);
             int k = Mth.floor(this.enderman.getZ() - 2.0 + randomSource.nextDouble() * 4.0);

@@ -99,7 +99,7 @@ public class AllayAi {
 
     public static void hearNoteblock(LivingEntity entity, BlockPos pos) {
         Brain<?> brain = entity.getBrain();
-        GlobalPos globalPos = GlobalPos.of(entity.getLevel().dimension(), pos);
+        GlobalPos globalPos = GlobalPos.of(entity.level().dimension(), pos);
         Optional<GlobalPos> optional = brain.getMemory(MemoryModuleType.LIKED_NOTEBLOCK_POSITION);
         if (optional.isEmpty()) {
             brain.setMemory(MemoryModuleType.LIKED_NOTEBLOCK_POSITION, globalPos);
@@ -131,7 +131,7 @@ public class AllayAi {
 
     private static boolean shouldDepositItemsAtLikedNoteblock(LivingEntity entity, Brain<?> brain, GlobalPos pos) {
         Optional<Integer> optional = brain.getMemory(MemoryModuleType.LIKED_NOTEBLOCK_COOLDOWN_TICKS);
-        Level level = entity.getLevel();
+        Level level = entity.level();
         return level.dimension() == pos.dimension() && level.getBlockState(pos.pos()).is(Blocks.NOTE_BLOCK) && optional.isPresent();
     }
 
@@ -140,7 +140,7 @@ public class AllayAi {
     }
 
     public static Optional<ServerPlayer> getLikedPlayer(LivingEntity entity) {
-        Level level = entity.getLevel();
+        Level level = entity.level();
         if (!level.isClientSide() && level instanceof ServerLevel serverLevel) {
             Optional<UUID> optional = entity.getBrain().getMemory(MemoryModuleType.LIKED_PLAYER);
             if (optional.isPresent()) {

@@ -40,12 +40,12 @@ public class MetricSampler {
         return new MetricSampler(name, category, sampler, null, null);
     }
 
-    public static <T> MetricSampler create(String name, MetricCategory category, T context, ToDoubleFunction<T> toDoubleFunction) {
-        return builder(name, category, toDoubleFunction, context).build();
+    public static <T> MetricSampler create(String name, MetricCategory category, T context, ToDoubleFunction<T> sampler) {
+        return builder(name, category, sampler, context).build();
     }
 
-    public static <T> MetricSampler.MetricSamplerBuilder<T> builder(String name, MetricCategory category, ToDoubleFunction<T> toDoubleFunction, T context) {
-        return new MetricSampler.MetricSamplerBuilder<>(name, category, toDoubleFunction, context);
+    public static <T> MetricSampler.MetricSamplerBuilder<T> builder(String name, MetricCategory category, ToDoubleFunction<T> sampler, T context) {
+        return new MetricSampler.MetricSamplerBuilder<>(name, category, sampler, context);
     }
 
     public void onStartTick() {
@@ -58,11 +58,11 @@ public class MetricSampler {
         }
     }
 
-    public void onEndTick(int i) {
+    public void onEndTick(int tickTime) {
         this.verifyRunning();
         this.currentValue = this.sampler.getAsDouble();
         this.values.writeDouble(this.currentValue);
-        this.ticks.writeInt(i);
+        this.ticks.writeInt(tickTime);
     }
 
     public void onFinished() {
@@ -139,15 +139,15 @@ public class MetricSampler {
         @Nullable
         private MetricSampler.ThresholdTest thresholdTest;
 
-        public MetricSamplerBuilder(String name, MetricCategory category, ToDoubleFunction<T> toDoubleFunction, T context) {
+        public MetricSamplerBuilder(String name, MetricCategory category, ToDoubleFunction<T> sampler, T context) {
             this.name = name;
             this.category = category;
-            this.sampler = () -> toDoubleFunction.applyAsDouble(context);
+            this.sampler = () -> sampler.applyAsDouble(context);
             this.context = context;
         }
 
-        public MetricSampler.MetricSamplerBuilder<T> withBeforeTick(Consumer<T> consumer) {
-            this.beforeTick = () -> consumer.accept(this.context);
+        public MetricSampler.MetricSamplerBuilder<T> withBeforeTick(Consumer<T> beforeTick) {
+            this.beforeTick = () -> beforeTick.accept(this.context);
             return this;
         }
 

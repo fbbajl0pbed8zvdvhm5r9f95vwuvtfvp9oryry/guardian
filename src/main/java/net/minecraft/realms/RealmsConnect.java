@@ -13,6 +13,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl;
 import net.minecraft.client.multiplayer.chat.report.ReportEnvironment;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.client.quickplay.QuickPlayLog;
 import net.minecraft.network.Connection;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.chat.CommonComponents;
@@ -56,18 +57,20 @@ public class RealmsConnect {
                             return;
                         }
 
-                        RealmsConnect.this.connection
-                            .setListener(
-                                new ClientHandshakePacketListenerImpl(
-                                    RealmsConnect.this.connection,
-                                    minecraft,
-                                    server.toServerData(string),
-                                    RealmsConnect.this.onlineScreen,
-                                    false,
-                                    null,
-                                    component -> {}
-                                )
-                            );
+                        ClientHandshakePacketListenerImpl clientHandshakePacketListenerImpl = new ClientHandshakePacketListenerImpl(
+                            RealmsConnect.this.connection,
+                            minecraft,
+                            server.toServerData(string),
+                            RealmsConnect.this.onlineScreen,
+                            false,
+                            null,
+                            component -> {}
+                        );
+                        if (server.worldType == RealmsServer.WorldType.MINIGAME) {
+                            clientHandshakePacketListenerImpl.setMinigameName(server.minigameName);
+                        }
+
+                        RealmsConnect.this.connection.setListener(clientHandshakePacketListenerImpl);
                         if (RealmsConnect.this.aborted) {
                             return;
                         }
@@ -81,6 +84,7 @@ public class RealmsConnect {
                         UUID uUID = minecraft.getUser().getProfileId();
                         RealmsConnect.this.connection.send(new ServerboundHelloPacket(stringx, Optional.ofNullable(uUID)));
                         minecraft.updateReportEnvironment(ReportEnvironment.realm(server));
+                        minecraft.quickPlayLog().setWorldData(QuickPlayLog.Type.REALMS, String.valueOf(server.id), server.name);
                     } catch (Exception exception) {
                         minecraft.getDownloadedPackSource().clearServerPack();
                         if (RealmsConnect.this.aborted) {

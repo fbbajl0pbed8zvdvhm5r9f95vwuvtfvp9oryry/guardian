@@ -1,12 +1,9 @@
 package net.minecraft.client.gui.screens.multiplayer;
 
-import com.google.common.base.Preconditions;
 import com.google.common.collect.Lists;
-import com.google.common.hash.Hashing;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import java.net.UnknownHostException;
 import java.util.Arrays;
@@ -22,15 +19,13 @@ import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.screens.FaviconTexture;
 import net.minecraft.client.gui.screens.LoadingDotsText;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.server.LanServer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -51,8 +46,9 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             .setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER))
             .build()
     );
-    static final ResourceLocation ICON_MISSING = new ResourceLocation("textures/misc/unknown_server.png");
+    private static final ResourceLocation ICON_MISSING = new ResourceLocation("textures/misc/unknown_server.png");
     static final ResourceLocation ICON_OVERLAY_LOCATION = new ResourceLocation("textures/gui/server_selection.png");
+    static final ResourceLocation GUI_ICONS_LOCATION = new ResourceLocation("textures/gui/icons.png");
     static final Component SCANNING_LABEL = Component.translatable("lanServer.scanning");
     static final Component CANT_RESOLVE_TEXT = Component.translatable("multiplayer.status.cannot_resolve").withStyle(style -> style.withColor(-65536));
     static final Component CANT_CONNECT_TEXT = Component.translatable("multiplayer.status.cannot_connect").withStyle(style -> style.withColor(-65536));
@@ -82,6 +78,15 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         this.screen.onSelectedChange();
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         ServerSelectionList.Entry entry = this.getSelected();
@@ -129,8 +134,14 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         return super.getRowWidth() + 85;
     }
 
+    public void removed() {
+    }
+
     @Environment(EnvType.CLIENT)
-    public abstract static class Entry extends ObjectSelectionList.Entry<ServerSelectionList.Entry> {
+    public abstract static class Entry extends ObjectSelectionList.Entry<ServerSelectionList.Entry> implements AutoCloseable {
+        @Override
+        public void close() {
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -139,20 +150,19 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
 
         @Override
         public void render(
-            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
             int i = top + height / 2 - 9 / 2;
-            this.minecraft
-                .font
-                .draw(
-                    poseStack,
-                    ServerSelectionList.SCANNING_LABEL,
-                    this.minecraft.screen.width / 2 - this.minecraft.font.width(ServerSelectionList.SCANNING_LABEL) / 2,
-                    i,
-                    16777215
-                );
+            guiGraphics.drawString(
+                this.minecraft.font,
+                ServerSelectionList.SCANNING_LABEL,
+                this.minecraft.screen.width / 2 - this.minecraft.font.width(ServerSelectionList.SCANNING_LABEL) / 2,
+                i,
+                16777215,
+                false
+            );
             String string = LoadingDotsText.get(Util.getMillis());
-            this.minecraft.font.draw(poseStack, string, this.minecraft.screen.width / 2 - this.minecraft.font.width(string) / 2, i + 9, 8421504);
+            guiGraphics.drawString(this.minecraft.font, string, this.minecraft.screen.width / 2 - this.minecraft.font.width(string) / 2, i + 9, 8421504, false);
         }
 
         @Override
@@ -179,17 +189,26 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
 
         @Override
         public void render(
-            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
-            this.minecraft.font.draw(poseStack, LAN_SERVER_HEADER, left + 32 + 3, top + 1, 16777215);
-            this.minecraft.font.draw(poseStack, this.serverData.getMotd(), left + 32 + 3, top + 12, 8421504);
+            guiGraphics.drawString(this.minecraft.font, LAN_SERVER_HEADER, left + 32 + 3, top + 1, 16777215, false);
+            guiGraphics.drawString(this.minecraft.font, this.serverData.getMotd(), left + 32 + 3, top + 12, 8421504, false);
             if (this.minecraft.options.hideServerAddress) {
-                this.minecraft.font.draw(poseStack, HIDDEN_ADDRESS_TEXT, left + 32 + 3, top + 12 + 11, 3158064);
+                guiGraphics.drawString(this.minecraft.font, HIDDEN_ADDRESS_TEXT, left + 32 + 3, top + 12 + 11, 3158064, false);
             } else {
-                this.minecraft.font.draw(poseStack, this.serverData.getAddress(), left + 32 + 3, top + 12 + 11, 3158064);
+                guiGraphics.drawString(this.minecraft.font, this.serverData.getAddress(), left + 32 + 3, top + 12 + 11, 3158064, false);
             }
         }
 
+        /**
+         * Called when a mouse button is clicked within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param mouseX the X coordinate of the mouse.
+         * @param mouseY the Y coordinate of the mouse.
+         * @param button the button that was clicked.
+         */
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             this.screen.setSelected(this);
@@ -228,27 +247,21 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         private final JoinMultiplayerScreen screen;
         private final Minecraft minecraft;
         private final ServerData serverData;
-        private final ResourceLocation iconLocation;
+        private final FaviconTexture icon;
         @Nullable
         private byte[] lastIconBytes;
-        @Nullable
-        private DynamicTexture icon;
         private long lastClickTime;
 
         protected OnlineServerEntry(JoinMultiplayerScreen screen, ServerData serverData) {
             this.screen = screen;
             this.serverData = serverData;
             this.minecraft = Minecraft.getInstance();
-            this.iconLocation = new ResourceLocation("servers/" + Hashing.sha1().hashUnencodedChars(serverData.ip) + "/icon");
-            AbstractTexture abstractTexture = this.minecraft.getTextureManager().getTexture(this.iconLocation, MissingTextureAtlasSprite.getTexture());
-            if (abstractTexture != MissingTextureAtlasSprite.getTexture() && abstractTexture instanceof DynamicTexture) {
-                this.icon = (DynamicTexture)abstractTexture;
-            }
+            this.icon = FaviconTexture.forServer(this.minecraft.getTextureManager(), serverData.ip);
         }
 
         @Override
         public void render(
-            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
             if (!this.serverData.pinged) {
                 this.serverData.pinged = true;
@@ -269,16 +282,16 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             }
 
             boolean bl = !this.isCompatible();
-            this.minecraft.font.draw(poseStack, this.serverData.name, left + 32 + 3, top + 1, 16777215);
+            guiGraphics.drawString(this.minecraft.font, this.serverData.name, left + 32 + 3, top + 1, 16777215, false);
             List<FormattedCharSequence> list = this.minecraft.font.split(this.serverData.motd, width - 32 - 2);
 
             for (int i = 0; i < Math.min(list.size(), 2); i++) {
-                this.minecraft.font.draw(poseStack, list.get(i), left + 32 + 3, top + 12 + 9 * i, 8421504);
+                guiGraphics.drawString(this.minecraft.font, list.get(i), left + 32 + 3, top + 12 + 9 * i, 8421504, false);
             }
 
             Component component = bl ? this.serverData.version.copy().withStyle(ChatFormatting.RED) : this.serverData.status;
             int j = this.minecraft.font.width(component);
-            this.minecraft.font.draw(poseStack, component, left + width - j - 15 - 2, top + 1, 8421504);
+            guiGraphics.drawString(this.minecraft.font, component, left + width - j - 15 - 2, top + 1, 8421504, false);
             int k = 0;
             int l;
             List<Component> list2;
@@ -320,8 +333,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                 list2 = Collections.emptyList();
             }
 
-            RenderSystem.setShaderTexture(0, GuiComponent.GUI_ICONS_LOCATION);
-            GuiComponent.blit(poseStack, left + width - 15, top, k * 10, 176 + l * 8, 10, 8, 256, 256);
+            guiGraphics.blit(ServerSelectionList.GUI_ICONS_LOCATION, left + width - 15, top, k * 10, 176 + l * 8, 10, 8, 256, 256);
             byte[] bs = this.serverData.getIconBytes();
             if (!Arrays.equals(bs, this.lastIconBytes)) {
                 if (this.uploadServerIcon(bs)) {
@@ -332,12 +344,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                 }
             }
 
-            if (this.icon == null) {
-                this.drawIcon(poseStack, left, top, ServerSelectionList.ICON_MISSING);
-            } else {
-                this.drawIcon(poseStack, left, top, this.iconLocation);
-            }
-
+            this.drawIcon(guiGraphics, left, top, this.icon.textureLocation());
             int t = mouseX - left;
             int u = mouseY - top;
             if (t >= width - 15 && t <= width - 5 && u >= 0 && u <= 8) {
@@ -346,32 +353,31 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                 this.screen.setToolTip(list2);
             }
 
-            if (this.minecraft.options.touchscreen().get() || isMouseOver) {
-                RenderSystem.setShaderTexture(0, ServerSelectionList.ICON_OVERLAY_LOCATION);
-                GuiComponent.fill(poseStack, left, top, left + 32, top + 32, -1601138544);
+            if (this.minecraft.options.touchscreen().get() || hovering) {
+                guiGraphics.fill(left, top, left + 32, top + 32, -1601138544);
                 int v = mouseX - left;
                 int w = mouseY - top;
                 if (this.canJoin()) {
                     if (v < 32 && v > 16) {
-                        GuiComponent.blit(poseStack, left, top, 0.0F, 32.0F, 32, 32, 256, 256);
+                        guiGraphics.blit(ServerSelectionList.ICON_OVERLAY_LOCATION, left, top, 0.0F, 32.0F, 32, 32, 256, 256);
                     } else {
-                        GuiComponent.blit(poseStack, left, top, 0.0F, 0.0F, 32, 32, 256, 256);
+                        guiGraphics.blit(ServerSelectionList.ICON_OVERLAY_LOCATION, left, top, 0.0F, 0.0F, 32, 32, 256, 256);
                     }
                 }
 
                 if (index > 0) {
                     if (v < 16 && w < 16) {
-                        GuiComponent.blit(poseStack, left, top, 96.0F, 32.0F, 32, 32, 256, 256);
+                        guiGraphics.blit(ServerSelectionList.ICON_OVERLAY_LOCATION, left, top, 96.0F, 32.0F, 32, 32, 256, 256);
                     } else {
-                        GuiComponent.blit(poseStack, left, top, 96.0F, 0.0F, 32, 32, 256, 256);
+                        guiGraphics.blit(ServerSelectionList.ICON_OVERLAY_LOCATION, left, top, 96.0F, 0.0F, 32, 32, 256, 256);
                     }
                 }
 
                 if (index < this.screen.getServers().size() - 1) {
                     if (v < 16 && w > 16) {
-                        GuiComponent.blit(poseStack, left, top, 64.0F, 32.0F, 32, 32, 256, 256);
+                        guiGraphics.blit(ServerSelectionList.ICON_OVERLAY_LOCATION, left, top, 64.0F, 32.0F, 32, 32, 256, 256);
                     } else {
-                        GuiComponent.blit(poseStack, left, top, 64.0F, 0.0F, 32, 32, 256, 256);
+                        guiGraphics.blit(ServerSelectionList.ICON_OVERLAY_LOCATION, left, top, 64.0F, 0.0F, 32, 32, 256, 256);
                     }
                 }
             }
@@ -389,10 +395,9 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             this.screen.getServers().save();
         }
 
-        protected void drawIcon(PoseStack poseStack, int x, int y, ResourceLocation textureLocation) {
-            RenderSystem.setShaderTexture(0, textureLocation);
+        protected void drawIcon(GuiGraphics guiGraphics, int x, int y, ResourceLocation icon) {
             RenderSystem.enableBlend();
-            GuiComponent.blit(poseStack, x, y, 0.0F, 0.0F, 32, 32, 32, 32);
+            guiGraphics.blit(icon, x, y, 0.0F, 0.0F, 32, 32, 32, 32);
             RenderSystem.disableBlend();
         }
 
@@ -402,25 +407,10 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
 
         private boolean uploadServerIcon(@Nullable byte[] iconBytes) {
             if (iconBytes == null) {
-                this.minecraft.getTextureManager().release(this.iconLocation);
-                if (this.icon != null && this.icon.getPixels() != null) {
-                    this.icon.getPixels().close();
-                }
-
-                this.icon = null;
+                this.icon.clear();
             } else {
                 try {
-                    NativeImage nativeImage = NativeImage.read(iconBytes);
-                    Preconditions.checkState(nativeImage.getWidth() == 64, "Must be 64 pixels wide");
-                    Preconditions.checkState(nativeImage.getHeight() == 64, "Must be 64 pixels high");
-                    if (this.icon == null) {
-                        this.icon = new DynamicTexture(nativeImage);
-                    } else {
-                        this.icon.setPixels(nativeImage);
-                        this.icon.upload();
-                    }
-
-                    this.minecraft.getTextureManager().register(this.iconLocation, this.icon);
+                    this.icon.upload(NativeImage.read(iconBytes));
                 } catch (Throwable throwable) {
                     ServerSelectionList.LOGGER.error("Invalid icon for server {} ({})", this.serverData.name, this.serverData.ip, throwable);
                     return false;
@@ -430,6 +420,15 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             return true;
         }
 
+        /**
+         * Called when a keyboard key is pressed within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param keyCode the key code of the pressed key.
+         * @param scanCode the scan code of the pressed key.
+         * @param modifiers the keyboard modifiers.
+         */
         @Override
         public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
             if (Screen.hasShiftDown()) {
@@ -456,6 +455,15 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             ServerSelectionList.this.ensureVisible(entry);
         }
 
+        /**
+         * Called when a mouse button is clicked within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param mouseX the X coordinate of the mouse.
+         * @param mouseY the Y coordinate of the mouse.
+         * @param button the button that was clicked.
+         */
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             double d = mouseX - ServerSelectionList.this.getRowLeft();
@@ -524,6 +532,11 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             }
 
             return mutableComponent;
+        }
+
+        @Override
+        public void close() {
+            this.icon.close();
         }
     }
 }

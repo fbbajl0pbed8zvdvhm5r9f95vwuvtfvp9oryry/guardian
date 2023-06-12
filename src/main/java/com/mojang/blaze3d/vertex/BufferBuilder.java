@@ -1,10 +1,8 @@
 package com.mojang.blaze3d.vertex;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.primitives.Floats;
 import com.mojang.blaze3d.platform.MemoryTracker;
 import com.mojang.logging.LogUtils;
-import it.unimi.dsi.fastutil.ints.IntArrays;
 import it.unimi.dsi.fastutil.ints.IntConsumer;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
@@ -36,9 +34,8 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
     private boolean building;
     @Nullable
     private Vector3f[] sortingPoints;
-    private float sortX = Float.NaN;
-    private float sortY = Float.NaN;
-    private float sortZ = Float.NaN;
+    @Nullable
+    private VertexSorting sorting;
     private boolean indexOnly;
 
     public BufferBuilder(int capacity) {
@@ -74,21 +71,17 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         return j == 0 ? x : x + i - j;
     }
 
-    public void setQuadSortOrigin(float sortX, float sortY, float sortZ) {
+    public void setQuadSorting(VertexSorting quadSorting) {
         if (this.mode == VertexFormat.Mode.QUADS) {
-            if (this.sortX != sortX || this.sortY != sortY || this.sortZ != sortZ) {
-                this.sortX = sortX;
-                this.sortY = sortY;
-                this.sortZ = sortZ;
-                if (this.sortingPoints == null) {
-                    this.sortingPoints = this.makeQuadSortingPoints();
-                }
+            this.sorting = quadSorting;
+            if (this.sortingPoints == null) {
+                this.sortingPoints = this.makeQuadSortingPoints();
             }
         }
     }
 
     public BufferBuilder.SortState getSortState() {
-        return new BufferBuilder.SortState(this.mode, this.vertices, this.sortingPoints, this.sortX, this.sortY, this.sortZ);
+        return new BufferBuilder.SortState(this.mode, this.vertices, this.sortingPoints, this.sorting);
     }
 
     public void restoreSortState(BufferBuilder.SortState sortState) {
@@ -97,9 +90,7 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         this.vertices = sortState.vertices;
         this.nextElementByte = this.renderedBufferPointer;
         this.sortingPoints = sortState.sortingPoints;
-        this.sortX = sortState.sortX;
-        this.sortY = sortState.sortY;
-        this.sortZ = sortState.sortZ;
+        this.sorting = sortState.sorting;
         this.indexOnly = true;
     }
 
@@ -126,13 +117,12 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         }
     }
 
-    private IntConsumer intConsumer(int i, VertexFormat.IndexType indexType) {
-        MutableInt mutableInt = new MutableInt(i);
+    private IntConsumer intConsumer(int nextElementByte, VertexFormat.IndexType indexType) {
+        MutableInt mutableInt = new MutableInt(nextElementByte);
 
         return switch (indexType) {
-            case BYTE -> ix -> this.buffer.put(mutableInt.getAndIncrement(), (byte)ix);
-            case SHORT -> ix -> this.buffer.putShort(mutableInt.getAndAdd(2), (short)ix);
-            case INT -> ix -> this.buffer.putInt(mutableInt.getAndAdd(4), ix);
+            case SHORT -> i -> this.buffer.putShort(mutableInt.getAndAdd(2), (short)i);
+            case INT -> i -> this.buffer.putInt(mutableInt.getAndAdd(4), i);
         };
     }
 
@@ -161,26 +151,20 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
     }
 
     private void putSortedQuadIndices(VertexFormat.IndexType indexType) {
-        float[] fs = new float[this.sortingPoints.length];
-        int[] is = new int[this.sortingPoints.length];
+        if (this.sortingPoints != null && this.sorting != null) {
+            int[] is = this.sorting.sort(this.sortingPoints);
+            IntConsumer intConsumer = this.intConsumer(this.nextElementByte, indexType);
 
-        for (int i = 0; i < this.sortingPoints.length; is[i] = i++) {
-            float f = this.sortingPoints[i].x() - this.sortX;
-            float g = this.sortingPoints[i].y() - this.sortY;
-            float h = this.sortingPoints[i].z() - this.sortZ;
-            fs[i] = f * f + g * g + h * h;
-        }
-
-        IntArrays.mergeSort(is, (index1, index2) -> Floats.compare(fs[index2], fs[index1]));
-        IntConsumer intConsumer = this.intConsumer(this.nextElementByte, indexType);
-
-        for (int j : is) {
-            intConsumer.accept(j * this.mode.primitiveStride + 0);
-            intConsumer.accept(j * this.mode.primitiveStride + 1);
-            intConsumer.accept(j * this.mode.primitiveStride + 2);
-            intConsumer.accept(j * this.mode.primitiveStride + 2);
-            intConsumer.accept(j * this.mode.primitiveStride + 3);
-            intConsumer.accept(j * this.mode.primitiveStride + 0);
+            for (int i : is) {
+                intConsumer.accept(i * this.mode.primitiveStride + 0);
+                intConsumer.accept(i * this.mode.primitiveStride + 1);
+                intConsumer.accept(i * this.mode.primitiveStride + 2);
+                intConsumer.accept(i * this.mode.primitiveStride + 2);
+                intConsumer.accept(i * this.mode.primitiveStride + 3);
+                intConsumer.accept(i * this.mode.primitiveStride + 0);
+            }
+        } else {
+            throw new IllegalStateException("Sorting state uninitialized");
         }
     }
 
@@ -245,9 +229,7 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         this.currentElement = null;
         this.elementIndex = 0;
         this.sortingPoints = null;
-        this.sortX = Float.NaN;
-        this.sortY = Float.NaN;
-        this.sortZ = Float.NaN;
+        this.sorting = null;
         this.indexOnly = false;
     }
 
@@ -393,8 +375,8 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         return this.building;
     }
 
-    ByteBuffer bufferSlice(int i, int j) {
-        return MemoryUtil.memSlice(this.buffer, i, j - i);
+    ByteBuffer bufferSlice(int startPointer, int endPointer) {
+        return MemoryUtil.memSlice(this.buffer, startPointer, endPointer - startPointer);
     }
 
     @Environment(EnvType.CLIENT)
@@ -442,8 +424,8 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         private final BufferBuilder.DrawState drawState;
         private boolean released;
 
-        RenderedBuffer(int i, BufferBuilder.DrawState drawState) {
-            this.pointer = i;
+        RenderedBuffer(int pointer, BufferBuilder.DrawState drawState) {
+            this.pointer = pointer;
             this.drawState = drawState;
         }
 
@@ -483,17 +465,14 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         final int vertices;
         @Nullable
         final Vector3f[] sortingPoints;
-        final float sortX;
-        final float sortY;
-        final float sortZ;
+        @Nullable
+        final VertexSorting sorting;
 
-        SortState(VertexFormat.Mode mode, int vertices, @Nullable Vector3f[] sortingPoints, float sortX, float sortY, float sortZ) {
+        SortState(VertexFormat.Mode mode, int vertices, @Nullable Vector3f[] sortingPoints, @Nullable VertexSorting sorting) {
             this.mode = mode;
             this.vertices = vertices;
             this.sortingPoints = sortingPoints;
-            this.sortX = sortX;
-            this.sortY = sortY;
-            this.sortZ = sortZ;
+            this.sorting = sorting;
         }
     }
 }

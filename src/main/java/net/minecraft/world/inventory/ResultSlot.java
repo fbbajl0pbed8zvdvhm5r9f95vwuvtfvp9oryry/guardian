@@ -59,11 +59,11 @@ public class ResultSlot extends Slot {
     @Override
     protected void checkTakeAchievements(ItemStack stack) {
         if (this.removeCount > 0) {
-            stack.onCraftedBy(this.player.level, this.player, this.removeCount);
+            stack.onCraftedBy(this.player.level(), this.player, this.removeCount);
         }
 
-        if (this.container instanceof RecipeHolder) {
-            ((RecipeHolder)this.container).awardUsedRecipes(this.player);
+        if (this.container instanceof RecipeHolder recipeHolder) {
+            recipeHolder.awardUsedRecipes(this.player, this.craftSlots.getItems());
         }
 
         this.removeCount = 0;
@@ -72,7 +72,7 @@ public class ResultSlot extends Slot {
     @Override
     public void onTake(Player player, ItemStack stack) {
         this.checkTakeAchievements(stack);
-        NonNullList<ItemStack> nonNullList = player.level.getRecipeManager().getRemainingItemsFor(RecipeType.CRAFTING, this.craftSlots, player.level);
+        NonNullList<ItemStack> nonNullList = player.level().getRecipeManager().getRemainingItemsFor(RecipeType.CRAFTING, this.craftSlots, player.level());
 
         for (int i = 0; i < nonNullList.size(); i++) {
             ItemStack itemStack = this.craftSlots.getItem(i);
@@ -85,7 +85,7 @@ public class ResultSlot extends Slot {
             if (!itemStack2.isEmpty()) {
                 if (itemStack.isEmpty()) {
                     this.craftSlots.setItem(i, itemStack2);
-                } else if (ItemStack.isSame(itemStack, itemStack2) && ItemStack.tagMatches(itemStack, itemStack2)) {
+                } else if (ItemStack.isSameItemSameTags(itemStack, itemStack2)) {
                     itemStack2.grow(itemStack.getCount());
                     this.craftSlots.setItem(i, itemStack2);
                 } else if (!this.player.getInventory().add(itemStack2)) {

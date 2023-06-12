@@ -2,7 +2,6 @@ package net.minecraft.client.gui.components;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -12,6 +11,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 
@@ -95,14 +95,17 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry>
 
         @Override
         public void render(
-            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
-            this.children.forEach(widget -> {
-                widget.setY(top);
-                widget.render(poseStack, mouseX, mouseY, partialTick);
+            this.children.forEach(abstractWidget -> {
+                abstractWidget.setY(top);
+                abstractWidget.render(guiGraphics, mouseX, mouseY, partialTick);
             });
         }
 
+        /**
+         * {@return a List containing all GUI element children of this GUI element}
+         */
         @Override
         public List<? extends GuiEventListener> children() {
             return this.children;

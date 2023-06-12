@@ -8,11 +8,11 @@ import net.minecraft.util.RandomSource;
 
 public class AmbientParticleSettings {
     public static final Codec<AmbientParticleSettings> CODEC = RecordCodecBuilder.create(
-        codec -> codec.group(
+        instance -> instance.group(
                 ParticleTypes.CODEC.fieldOf("options").forGetter(settings -> settings.options),
                 Codec.FLOAT.fieldOf("probability").forGetter(settings -> settings.probability)
             )
-            .apply(codec, AmbientParticleSettings::new)
+            .apply(instance, AmbientParticleSettings::new)
     );
     private final ParticleOptions options;
     private final float probability;

@@ -147,9 +147,15 @@ public abstract class PlayerList {
     public void placeNewPlayer(Connection netManager, ServerPlayer player) {
         GameProfile gameProfile = player.getGameProfile();
         GameProfileCache gameProfileCache = this.server.getProfileCache();
-        Optional<GameProfile> optional = gameProfileCache.get(gameProfile.getId());
-        String string = optional.map(GameProfile::getName).orElse(gameProfile.getName());
-        gameProfileCache.add(gameProfile);
+        String string;
+        if (gameProfileCache != null) {
+            Optional<GameProfile> optional = gameProfileCache.get(gameProfile.getId());
+            string = optional.map(GameProfile::getName).orElse(gameProfile.getName());
+            gameProfileCache.add(gameProfile);
+        } else {
+            string = gameProfile.getName();
+        }
+
         CompoundTag compoundTag = this.load(player);
         ResourceKey<Level> resourceKey = compoundTag != null
             ? DimensionType.parseLegacy(new Dynamic<>(NbtOps.INSTANCE, compoundTag.get("Dimension"))).resultOrPartial(LOGGER::error).orElse(Level.OVERWORLD)
@@ -163,16 +169,16 @@ public abstract class PlayerList {
             serverLevel2 = serverLevel;
         }
 
-        player.setLevel(serverLevel2);
-        String string2 = "local";
+        player.setServerLevel(serverLevel2);
+        String string3 = "local";
         if (netManager.getRemoteAddress() != null) {
-            string2 = netManager.getRemoteAddress().toString();
+            string3 = netManager.getRemoteAddress().toString();
         }
 
         LOGGER.info(
             "{}[{}] logged in with entity id {} at ({}, {}, {})",
             player.getName().getString(),
-            string2,
+            string3,
             player.getId(),
             player.getX(),
             player.getY(),
@@ -202,7 +208,8 @@ public abstract class PlayerList {
                 !bl,
                 serverLevel2.isDebug(),
                 serverLevel2.isFlat(),
-                player.getLastDeathLocation()
+                player.getLastDeathLocation(),
+                player.getPortalCooldown()
             )
         );
         serverGamePacketListenerImpl.send(new ClientboundUpdateEnabledFeaturesPacket(FeatureFlags.REGISTRY.toNames(serverLevel2.enabledFeatures())));
@@ -386,7 +393,7 @@ public abstract class PlayerList {
      * Called when a player disconnects from the game. Writes player data to disk and removes them from the world.
      */
     public void remove(ServerPlayer player) {
-        ServerLevel serverLevel = player.getLevel();
+        ServerLevel serverLevel = player.serverLevel();
         player.awardStat(Stats.LEAVE_GAME);
         this.save(player);
         if (player.isPassenger()) {
@@ -474,7 +481,7 @@ public abstract class PlayerList {
 
     public ServerPlayer respawn(ServerPlayer player, boolean keepEverything) {
         this.players.remove(player);
-        player.getLevel().removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
+        player.serverLevel().removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
         BlockPos blockPos = player.getRespawnPosition();
         float f = player.getRespawnAngle();
         boolean bl = player.isRespawnForced();
@@ -522,19 +529,20 @@ public abstract class PlayerList {
         }
 
         byte b = (byte)(keepEverything ? 1 : 0);
-        LevelData levelData = serverPlayer.level.getLevelData();
+        LevelData levelData = serverPlayer.level().getLevelData();
         serverPlayer.connection
             .send(
                 new ClientboundRespawnPacket(
-                    serverPlayer.level.dimensionTypeId(),
-                    serverPlayer.level.dimension(),
-                    BiomeManager.obfuscateSeed(serverPlayer.getLevel().getSeed()),
+                    serverPlayer.level().dimensionTypeId(),
+                    serverPlayer.level().dimension(),
+                    BiomeManager.obfuscateSeed(serverPlayer.serverLevel().getSeed()),
                     serverPlayer.gameMode.getGameModeForPlayer(),
                     serverPlayer.gameMode.getPreviousGameModeForPlayer(),
-                    serverPlayer.getLevel().isDebug(),
-                    serverPlayer.getLevel().isFlat(),
+                    serverPlayer.level().isDebug(),
+                    serverPlayer.serverLevel().isFlat(),
                     b,
-                    serverPlayer.getLastDeathLocation()
+                    serverPlayer.getLastDeathLocation(),
+                    serverPlayer.getPortalCooldown()
                 )
             );
         serverPlayer.connection.teleport(serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ(), serverPlayer.getYRot(), serverPlayer.getXRot());
@@ -589,7 +597,7 @@ public abstract class PlayerList {
 
     public void broadcastAll(Packet<?> packet, ResourceKey<Level> dimension) {
         for (ServerPlayer serverPlayer : this.players) {
-            if (serverPlayer.level.dimension() == dimension) {
+            if (serverPlayer.level().dimension() == dimension) {
                 serverPlayer.connection.send(packet);
             }
         }
@@ -699,7 +707,7 @@ public abstract class PlayerList {
     public void broadcast(@Nullable Player except, double x, double y, double z, double radius, ResourceKey<Level> dimension, Packet<?> packet) {
         for (int i = 0; i < this.players.size(); i++) {
             ServerPlayer serverPlayer = this.players.get(i);
-            if (serverPlayer != except && serverPlayer.level.dimension() == dimension) {
+            if (serverPlayer != except && serverPlayer.level().dimension() == dimension) {
                 double d = x - serverPlayer.getX();
                 double e = y - serverPlayer.getY();
                 double f = z - serverPlayer.getZ();

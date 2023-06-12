@@ -62,8 +62,8 @@ public class AlternativesEntry extends CompositeEntryBase {
         return new AlternativesEntry.Builder(children);
     }
 
-    public static <E> AlternativesEntry.Builder alternatives(Collection<E> collection, Function<E, LootPoolEntryContainer.Builder<?>> function) {
-        return new AlternativesEntry.Builder(collection.stream().map(function::apply).toArray(LootPoolEntryContainer.Builder[]::new));
+    public static <E> AlternativesEntry.Builder alternatives(Collection<E> childrenSources, Function<E, LootPoolEntryContainer.Builder<?>> toChildrenFunction) {
+        return new AlternativesEntry.Builder(childrenSources.stream().map(toChildrenFunction::apply).toArray(LootPoolEntryContainer.Builder[]::new));
     }
 
     public static class Builder extends LootPoolEntryContainer.Builder<AlternativesEntry.Builder> {

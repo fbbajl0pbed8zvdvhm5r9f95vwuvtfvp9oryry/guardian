@@ -43,9 +43,9 @@ public class ServerboundKeyPacket implements Packet<ServerLoginPacketListener> {
         return Crypt.decryptByteToSecretKey(key, this.keybytes);
     }
 
-    public boolean isChallengeValid(byte[] bs, PrivateKey privateKey) {
+    public boolean isChallengeValid(byte[] expected, PrivateKey key) {
         try {
-            return Arrays.equals(bs, Crypt.decryptUsingKey(privateKey, this.encryptedChallenge));
+            return Arrays.equals(expected, Crypt.decryptUsingKey(key, this.encryptedChallenge));
         } catch (CryptException cryptException) {
             return false;
         }

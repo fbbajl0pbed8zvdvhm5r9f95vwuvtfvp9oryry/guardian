@@ -183,10 +183,10 @@ public class RuinedPortalStructure extends Structure {
         int height,
         int blockCountY,
         BoundingBox box,
-        LevelHeightAccessor levelHeightAccessor,
+        LevelHeightAccessor level,
         RandomState randomState
     ) {
-        int i = levelHeightAccessor.getMinBuildHeight() + 15;
+        int i = level.getMinBuildHeight() + 15;
         int j;
         if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.IN_NETHER) {
             if (airPocket) {
@@ -215,7 +215,7 @@ public class RuinedPortalStructure extends Structure {
             new BlockPos(box.maxX(), 0, box.maxZ())
         );
         List<NoiseColumn> list2 = list.stream()
-            .map(blockPos -> chunkGenerator.getBaseColumn(blockPos.getX(), blockPos.getZ(), levelHeightAccessor, randomState))
+            .map(blockPos -> chunkGenerator.getBaseColumn(blockPos.getX(), blockPos.getZ(), level, randomState))
             .collect(Collectors.toList());
         Heightmap.Types types = verticalPlacement == RuinedPortalPiece.VerticalPlacement.ON_OCEAN_FLOOR
             ? Heightmap.Types.OCEAN_FLOOR_WG

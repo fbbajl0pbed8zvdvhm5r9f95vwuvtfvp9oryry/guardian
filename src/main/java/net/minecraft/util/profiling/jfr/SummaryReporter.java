@@ -20,14 +20,14 @@ public class SummaryReporter {
         this.onDeregistration = onDeregistration;
     }
 
-    public void recordingStopped(@Nullable Path path) {
-        if (path != null) {
+    public void recordingStopped(@Nullable Path outputPath) {
+        if (outputPath != null) {
             this.onDeregistration.run();
-            infoWithFallback(() -> "Dumped flight recorder profiling to " + path);
+            infoWithFallback(() -> "Dumped flight recorder profiling to " + outputPath);
 
             JfrStatsResult jfrStatsResult;
             try {
-                jfrStatsResult = JfrStatsParser.parse(path);
+                jfrStatsResult = JfrStatsParser.parse(outputPath);
             } catch (Throwable throwable) {
                 warnWithFallback(() -> "Failed to parse JFR recording", throwable);
                 return;
@@ -35,28 +35,28 @@ public class SummaryReporter {
 
             try {
                 infoWithFallback(jfrStatsResult::asJson);
-                Path path2 = path.resolveSibling("jfr-report-" + StringUtils.substringBefore(path.getFileName().toString(), ".jfr") + ".json");
-                Files.writeString(path2, jfrStatsResult.asJson(), StandardOpenOption.CREATE);
-                infoWithFallback(() -> "Dumped recording summary to " + path2);
+                Path path = outputPath.resolveSibling("jfr-report-" + StringUtils.substringBefore(outputPath.getFileName().toString(), ".jfr") + ".json");
+                Files.writeString(path, jfrStatsResult.asJson(), StandardOpenOption.CREATE);
+                infoWithFallback(() -> "Dumped recording summary to " + path);
             } catch (Throwable throwable2) {
                 warnWithFallback(() -> "Failed to output JFR report", throwable2);
             }
         }
     }
 
-    private static void infoWithFallback(Supplier<String> supplier) {
+    private static void infoWithFallback(Supplier<String> message) {
         if (LogUtils.isLoggerActive()) {
-            LOGGER.info(supplier.get());
+            LOGGER.info(message.get());
         } else {
-            Bootstrap.realStdoutPrintln(supplier.get());
+            Bootstrap.realStdoutPrintln(message.get());
         }
     }
 
-    private static void warnWithFallback(Supplier<String> supplier, Throwable throwable) {
+    private static void warnWithFallback(Supplier<String> message, Throwable throwable) {
         if (LogUtils.isLoggerActive()) {
-            LOGGER.warn(supplier.get(), throwable);
+            LOGGER.warn(message.get(), throwable);
         } else {
-            Bootstrap.realStdoutPrintln(supplier.get());
+            Bootstrap.realStdoutPrintln(message.get());
             throwable.printStackTrace(Bootstrap.STDOUT);
         }
     }

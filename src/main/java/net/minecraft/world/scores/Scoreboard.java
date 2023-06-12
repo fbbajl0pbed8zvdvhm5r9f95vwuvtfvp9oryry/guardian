@@ -63,10 +63,10 @@ public class Scoreboard {
         return objective;
     }
 
-    public final void forAllObjectives(ObjectiveCriteria criteria, String scoreboardName, Consumer<Score> points) {
+    public final void forAllObjectives(ObjectiveCriteria criteria, String scoreboardName, Consumer<Score> action) {
         this.objectivesByCriteria
             .getOrDefault(criteria, Collections.emptyList())
-            .forEach(objective -> points.accept(this.getOrCreatePlayerScore(scoreboardName, objective)));
+            .forEach(objective -> action.accept(this.getOrCreatePlayerScore(scoreboardName, objective)));
     }
 
     /**

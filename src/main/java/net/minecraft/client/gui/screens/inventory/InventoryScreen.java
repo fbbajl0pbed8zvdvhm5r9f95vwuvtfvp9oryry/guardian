@@ -2,15 +2,14 @@ package net.minecraft.client.gui.screens.inventory;
 
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -34,13 +33,11 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
      */
     private float yMouse;
     private final RecipeBookComponent recipeBookComponent = new RecipeBookComponent();
-    private boolean recipeBookComponentInitialized;
     private boolean widthTooNarrow;
     private boolean buttonClicked;
 
     public InventoryScreen(Player player) {
         super(player.inventoryMenu, player.getInventory(), Component.translatable("container.crafting"));
-        this.passEvents = true;
         this.titleLabelX = 97;
     }
 
@@ -71,7 +68,6 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
             super.init();
             this.widthTooNarrow = this.width < 379;
             this.recipeBookComponent.init(this.width, this.height, this.minecraft, this.widthTooNarrow, this.menu);
-            this.recipeBookComponentInitialized = true;
             this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
             this.addRenderableWidget(new ImageButton(this.leftPos + 104, this.height / 2 - 22, 20, 18, 0, 0, 19, RECIPE_BUTTON_LOCATION, recipeButton -> {
                 this.recipeBookComponent.toggleVisibility();
@@ -85,73 +81,75 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
     }
 
     @Override
-    protected void renderLabels(PoseStack poseStack, int x, int y) {
-        this.font.draw(poseStack, this.title, this.titleLabelX, this.titleLabelY, 4210752);
+    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        guiGraphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 4210752, false);
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
         if (this.recipeBookComponent.isVisible() && this.widthTooNarrow) {
-            this.renderBg(poseStack, partialTick, mouseX, mouseY);
-            this.recipeBookComponent.render(poseStack, mouseX, mouseY, partialTick);
+            this.renderBg(guiGraphics, partialTick, mouseX, mouseY);
+            this.recipeBookComponent.render(guiGraphics, mouseX, mouseY, partialTick);
         } else {
-            this.recipeBookComponent.render(poseStack, mouseX, mouseY, partialTick);
-            super.render(poseStack, mouseX, mouseY, partialTick);
-            this.recipeBookComponent.renderGhostRecipe(poseStack, this.leftPos, this.topPos, false, partialTick);
+            this.recipeBookComponent.render(guiGraphics, mouseX, mouseY, partialTick);
+            super.render(guiGraphics, mouseX, mouseY, partialTick);
+            this.recipeBookComponent.renderGhostRecipe(guiGraphics, this.leftPos, this.topPos, false, partialTick);
         }
 
-        this.renderTooltip(poseStack, mouseX, mouseY);
-        this.recipeBookComponent.renderTooltip(poseStack, this.leftPos, this.topPos, mouseX, mouseY);
+        this.renderTooltip(guiGraphics, mouseX, mouseY);
+        this.recipeBookComponent.renderTooltip(guiGraphics, this.leftPos, this.topPos, mouseX, mouseY);
         this.xMouse = mouseX;
         this.yMouse = mouseY;
     }
 
     @Override
-    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
-        RenderSystem.setShaderTexture(0, INVENTORY_LOCATION);
+    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
         int i = this.leftPos;
         int j = this.topPos;
-        blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
-        renderEntityInInventoryFollowsMouse(poseStack, i + 51, j + 75, 30, i + 51 - this.xMouse, j + 75 - 50 - this.yMouse, this.minecraft.player);
+        guiGraphics.blit(INVENTORY_LOCATION, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        renderEntityInInventoryFollowsMouse(guiGraphics, i + 51, j + 75, 30, i + 51 - this.xMouse, j + 75 - 50 - this.yMouse, this.minecraft.player);
     }
 
-    public static void renderEntityInInventoryFollowsMouse(PoseStack poseStack, int x, int y, int scale, float f, float g, LivingEntity entity) {
-        float h = (float)Math.atan(f / 40.0F);
-        float i = (float)Math.atan(g / 40.0F);
+    public static void renderEntityInInventoryFollowsMouse(GuiGraphics guiGraphics, int x, int y, int scale, float mouseX, float mouseY, LivingEntity entity) {
+        float f = (float)Math.atan(mouseX / 40.0F);
+        float g = (float)Math.atan(mouseY / 40.0F);
         Quaternionf quaternionf = new Quaternionf().rotateZ((float) Math.PI);
-        Quaternionf quaternionf2 = new Quaternionf().rotateX(i * 20.0F * (float) (Math.PI / 180.0));
+        Quaternionf quaternionf2 = new Quaternionf().rotateX(g * 20.0F * (float) (Math.PI / 180.0));
         quaternionf.mul(quaternionf2);
-        float j = entity.yBodyRot;
-        float k = entity.getYRot();
-        float l = entity.getXRot();
-        float m = entity.yHeadRotO;
-        float n = entity.yHeadRot;
-        entity.yBodyRot = 180.0F + h * 20.0F;
-        entity.setYRot(180.0F + h * 40.0F);
-        entity.setXRot(-i * 20.0F);
+        float h = entity.yBodyRot;
+        float i = entity.getYRot();
+        float j = entity.getXRot();
+        float k = entity.yHeadRotO;
+        float l = entity.yHeadRot;
+        entity.yBodyRot = 180.0F + f * 20.0F;
+        entity.setYRot(180.0F + f * 40.0F);
+        entity.setXRot(-g * 20.0F);
         entity.yHeadRot = entity.getYRot();
         entity.yHeadRotO = entity.getYRot();
-        renderEntityInInventory(poseStack, x, y, scale, quaternionf, quaternionf2, entity);
-        entity.yBodyRot = j;
-        entity.setYRot(k);
-        entity.setXRot(l);
-        entity.yHeadRotO = m;
-        entity.yHeadRot = n;
+        renderEntityInInventory(guiGraphics, x, y, scale, quaternionf, quaternionf2, entity);
+        entity.yBodyRot = h;
+        entity.setYRot(i);
+        entity.setXRot(j);
+        entity.yHeadRotO = k;
+        entity.yHeadRot = l;
     }
 
     public static void renderEntityInInventory(
-        PoseStack poseStack, int x, int y, int scale, Quaternionf quaternionf, @Nullable Quaternionf cameraOrientation, LivingEntity entity
+        GuiGraphics guiGraphics, int x, int y, int scale, Quaternionf pose, @Nullable Quaternionf cameraOrientation, LivingEntity entity
     ) {
-        double d = 1000.0;
-        PoseStack poseStack2 = RenderSystem.getModelViewStack();
-        poseStack2.pushPose();
-        poseStack2.translate(0.0, 0.0, 1000.0);
-        RenderSystem.applyModelViewMatrix();
-        poseStack.pushPose();
-        poseStack.translate(x, y, -950.0);
-        poseStack.mulPoseMatrix(new Matrix4f().scaling(scale, scale, -scale));
-        poseStack.mulPose(quaternionf);
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(x, y, 50.0);
+        guiGraphics.pose().mulPoseMatrix(new Matrix4f().scaling(scale, scale, -scale));
+        guiGraphics.pose().mulPose(pose);
         Lighting.setupForEntityInInventory();
         EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
         if (cameraOrientation != null) {
@@ -160,14 +158,13 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
         }
 
         entityRenderDispatcher.setRenderShadow(false);
-        MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
-        RenderSystem.runAsFancy(() -> entityRenderDispatcher.render(entity, 0.0, 0.0, 0.0, 0.0F, 1.0F, poseStack, bufferSource, 15728880));
-        bufferSource.endBatch();
+        RenderSystem.runAsFancy(
+            () -> entityRenderDispatcher.render(entity, 0.0, 0.0, 0.0, 0.0F, 1.0F, guiGraphics.pose(), guiGraphics.bufferSource(), 15728880)
+        );
+        guiGraphics.flush();
         entityRenderDispatcher.setRenderShadow(true);
-        poseStack.popPose();
+        guiGraphics.pose().popPose();
         Lighting.setupFor3DItems();
-        poseStack2.popPose();
-        RenderSystem.applyModelViewMatrix();
     }
 
     @Override
@@ -175,6 +172,15 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
         return (!this.widthTooNarrow || !this.recipeBookComponent.isVisible()) && super.isHovering(x, y, width, height, mouseX, mouseY);
     }
 
+    /**
+     * Called when a mouse button is clicked within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was clicked.
+     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (this.recipeBookComponent.mouseClicked(mouseX, mouseY, button)) {
@@ -185,6 +191,15 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
         }
     }
 
+    /**
+     * Called when a mouse button is released within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was released.
+     */
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (this.buttonClicked) {

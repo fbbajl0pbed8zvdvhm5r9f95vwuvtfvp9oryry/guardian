@@ -14,9 +14,8 @@ import net.minecraft.world.entity.animal.sniffer.Sniffer;
 
 @Environment(EnvType.CLIENT)
 public class SnifferModel<T extends Sniffer> extends AgeableHierarchicalModel<T> {
-    private static final float WALK_ANIMATION_SPEED_FACTOR = 9000.0F;
-    private static final float MAX_WALK_ANIMATION_SPEED = 1.0F;
-    private static final float PANIC_ANIMATION_FACTOR = 2.0F;
+    private static final float WALK_ANIMATION_SPEED_MAX = 9.0F;
+    private static final float WALK_ANIMATION_SCALE_FACTOR = 100.0F;
     private final ModelPart root;
     private final ModelPart head;
 
@@ -78,17 +77,17 @@ public class SnifferModel<T extends Sniffer> extends AgeableHierarchicalModel<T>
                 .addBox(-6.5F, -7.5F, -11.5F, 13.0F, 18.0F, 11.0F, new CubeDeformation(0.0F))
                 .texOffs(8, 4)
                 .addBox(-6.5F, 7.5F, -11.5F, 13.0F, 0.0F, 11.0F, new CubeDeformation(0.0F)),
-            PartPose.offset(0.0F, 6.5F, -19.5F)
+            PartPose.offset(0.0F, 6.5F, -19.48F)
         );
         partDefinition4.addOrReplaceChild(
             "left_ear",
             CubeListBuilder.create().texOffs(2, 0).addBox(0.0F, 0.0F, -3.0F, 1.0F, 19.0F, 7.0F, new CubeDeformation(0.0F)),
-            PartPose.offset(6.5F, -7.5F, -4.5F)
+            PartPose.offset(6.51F, -7.5F, -4.51F)
         );
         partDefinition4.addOrReplaceChild(
             "right_ear",
             CubeListBuilder.create().texOffs(48, 0).addBox(-1.0F, 0.0F, -3.0F, 1.0F, 19.0F, 7.0F, new CubeDeformation(0.0F)),
-            PartPose.offset(-6.5F, -7.5F, -4.5F)
+            PartPose.offset(-6.51F, -7.5F, -4.51F)
         );
         partDefinition4.addOrReplaceChild(
             "nose",
@@ -110,16 +109,20 @@ public class SnifferModel<T extends Sniffer> extends AgeableHierarchicalModel<T>
         this.root().getAllParts().forEach(ModelPart::resetPose);
         this.head.xRot = headPitch * (float) (Math.PI / 180.0);
         this.head.yRot = netHeadYaw * (float) (Math.PI / 180.0);
-        float f = Math.min((float)entity.getDeltaMovement().horizontalDistanceSqr() * 9000.0F, 1.0F);
-        float g = f * 2.0F;
-        this.animate(entity.walkingAnimationState, SnifferAnimation.SNIFFER_WALK, ageInTicks, f);
-        this.animate(entity.panicAnimationState, SnifferAnimation.SNIFFER_WALK, ageInTicks, g);
+        if (entity.isSearching()) {
+            this.animateWalk(SnifferAnimation.SNIFFER_SNIFF_SEARCH, limbSwing, limbSwingAmount, 9.0F, 100.0F);
+        } else {
+            this.animateWalk(SnifferAnimation.SNIFFER_WALK, limbSwing, limbSwingAmount, 9.0F, 100.0F);
+        }
+
         this.animate(entity.diggingAnimationState, SnifferAnimation.SNIFFER_DIG, ageInTicks);
-        this.animate(entity.searchingAnimationState, SnifferAnimation.SNIFFER_SNIFF_SEARCH, ageInTicks, f);
         this.animate(entity.sniffingAnimationState, SnifferAnimation.SNIFFER_LONGSNIFF, ageInTicks);
         this.animate(entity.risingAnimationState, SnifferAnimation.SNIFFER_STAND_UP, ageInTicks);
         this.animate(entity.feelingHappyAnimationState, SnifferAnimation.SNIFFER_HAPPY, ageInTicks);
         this.animate(entity.scentingAnimationState, SnifferAnimation.SNIFFER_SNIFFSNIFF, ageInTicks);
+        if (this.young) {
+            this.applyStatic(SnifferAnimation.BABY_TRANSFORM);
+        }
     }
 
     @Override

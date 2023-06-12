@@ -133,7 +133,7 @@ public class CamelAi {
         @Override
         protected void start(ServerLevel level, PathfinderMob entity, long gameTime) {
             if (entity instanceof Camel camel) {
-                camel.standUpPanic();
+                camel.standUpInstantly();
             }
 
             super.start(level, entity, gameTime);
@@ -152,7 +152,7 @@ public class CamelAi {
             return !owner.isInWater()
                 && owner.getPoseTime() >= this.minimalPoseTicks
                 && !owner.isLeashed()
-                && owner.isOnGround()
+                && owner.onGround()
                 && !owner.hasControllingPassenger();
         }
 

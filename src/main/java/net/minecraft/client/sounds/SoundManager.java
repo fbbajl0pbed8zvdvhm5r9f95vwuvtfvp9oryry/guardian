@@ -39,6 +39,10 @@ import net.minecraft.util.valueproviders.ConstantFloat;
 import net.minecraft.util.valueproviders.MultipliedFloats;
 import org.slf4j.Logger;
 
+/**
+ * The SoundManager class is responsible for managing sound events and playing sounds.
+ * It handles sound event registrations, caching of sound resources, and sound playback.
+ */
 @Environment(EnvType.CLIENT)
 public class SoundManager extends SimplePreparableReloadListener<SoundManager.Preparations> {
     public static final Sound EMPTY_SOUND = new Sound("minecraft:empty", ConstantFloat.of(1.0F), ConstantFloat.of(1.0F), 1, Sound.Type.FILE, false, false, 16);
@@ -64,6 +68,9 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
 
     /**
      * Performs any reloading that can be done off-thread, such as file IO
+     * 
+     * @param resourceManager The resource manager in-charge of loading sound files
+     * @param profiler The sound profiler
      */
     protected SoundManager.Preparations prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
         SoundManager.Preparations preparations = new SoundManager.Preparations();
@@ -105,6 +112,13 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         return preparations;
     }
 
+    /**
+     * Applies the prepared sound event registrations and caches to the sound manager.
+     * 
+     * @param object The prepared sound event registrations and caches
+     * @param resourceManager The resource manager
+     * @param profiler The profiler
+     */
     protected void apply(SoundManager.Preparations object, ResourceManager resourceManager, ProfilerFiller profiler) {
         object.apply(this.registry, this.soundCache, this.soundEngine);
         if (SharedConstants.IS_RUNNING_IN_IDE) {
@@ -127,10 +141,22 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         this.soundEngine.reload();
     }
 
+    /**
+     * Retrieves a list of available sound devices.
+     */
     public List<String> getAvailableSoundDevices() {
         return this.soundEngine.getAvailableSoundDevices();
     }
 
+    /**
+     * Validates a sound resource
+     * <p>
+     * @return {@code true} if the sound resource is valid, {@code false} otherwise
+     * 
+     * @param sound The sound to validate
+     * @param location The location of the sound event
+     * @param resourceProvider The resource provider
+     */
     static boolean validateSoundResource(Sound sound, ResourceLocation location, ResourceProvider resourceProvider) {
         ResourceLocation resourceLocation = sound.getPath();
         if (resourceProvider.getResource(resourceLocation).isEmpty()) {
@@ -141,15 +167,28 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         }
     }
 
+    /**
+     * {@return The sound event associated with the specific {@linkplain ResourceLocation}, or {@code null} if not found}
+     * 
+     * @param location The location of the sound event
+     */
     @Nullable
     public WeighedSoundEvents getSoundEvent(ResourceLocation location) {
         return this.registry.get(location);
     }
 
+    /**
+     * {@return The collection of available sound event locations}
+     */
     public Collection<ResourceLocation> getAvailableSounds() {
         return this.registry.keySet();
     }
 
+    /**
+     * Queues a ticking sound to be played.
+     * 
+     * @param tickableSound The ticking sound instance
+     */
     public void queueTickingSound(TickableSoundInstance tickableSound) {
         this.soundEngine.queueTickingSound(tickableSound);
     }
@@ -162,12 +201,20 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
     }
 
     /**
-     * Plays the sound in n ticks
+     * Plays a sound with a delay in ticks.
+     * 
+     * @param sound The sound instance to play
+     * @param delay The delay in ticks before playing the sound
      */
     public void playDelayed(SoundInstance sound, int delay) {
         this.soundEngine.playDelayed(sound, delay);
     }
 
+    /**
+     * Updates the sound source position based on the active render info.
+     * 
+     * @param activeRenderInfo The active render info
+     */
     public void updateSource(Camera activeRenderInfo) {
         this.soundEngine.updateSource(activeRenderInfo);
     }
@@ -184,6 +231,11 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         this.soundEngine.destroy();
     }
 
+    /**
+     * Updates the sound manager's tick state.
+     * 
+     * @param isGamePaused {@code true} if the game is paused, {@code false} otherwise
+     */
     public void tick(boolean isGamePaused) {
         this.soundEngine.tick(isGamePaused);
     }
@@ -192,6 +244,12 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         this.soundEngine.resume();
     }
 
+    /**
+     * Updates the volume of the specified sound source category.
+     * 
+     * @param category The sound source category
+     * @param volume The new volume
+     */
     public void updateSourceVolume(SoundSource category, float volume) {
         if (category == SoundSource.MASTER && volume <= 0.0F) {
             this.stop();
@@ -204,6 +262,12 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         this.soundEngine.stop(sound);
     }
 
+    /**
+     * Checks if the specified sound is active (playing or scheduled to be played).
+     * @return {@code true} if the sound is active, {@code false} otherwise
+     * 
+     * @param sound The sound instance to check
+     */
     public boolean isActive(SoundInstance sound) {
         return this.soundEngine.isActive(sound);
     }
@@ -216,6 +280,12 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         this.soundEngine.removeEventListener(listener);
     }
 
+    /**
+     * Stops all sounds associated with the specified ID and category.
+     * 
+     * @param id The ID of the sounds to stop, or null to stop all sounds
+     * @param category The category of the sounds to stop, or null to stop sounds from all categories
+     */
     public void stop(@Nullable ResourceLocation id, @Nullable SoundSource category) {
         this.soundEngine.stop(id, category);
     }
@@ -228,6 +298,9 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         this.soundEngine.reload();
     }
 
+    /**
+     * The Preparations class represents the prepared sound event registrations and caches for applying to the sound manager.
+     */
     @Environment(EnvType.CLIENT)
     protected static class Preparations {
         final Map<ResourceLocation, WeighedSoundEvents> registry = Maps.newHashMap();
@@ -306,6 +379,13 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
             }
         }
 
+        /**
+         * Applies the prepared sound event registrations and caches to the sound manager.
+         * 
+         * @param soundRegistry The sound registry to apply to
+         * @param cache The sound cache to apply to
+         * @param soundEngine The sound engine to apply to
+         */
         public void apply(Map<ResourceLocation, WeighedSoundEvents> soundRegistry, Map<ResourceLocation, Resource> cache, SoundEngine soundEngine) {
             soundRegistry.clear();
             cache.clear();

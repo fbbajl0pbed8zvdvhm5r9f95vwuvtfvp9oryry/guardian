@@ -21,11 +21,9 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.world.level.block.CeilingHangingSignBlock;
 import net.minecraft.world.level.block.SignBlock;
-import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.phys.Vec3;
 
@@ -33,12 +31,15 @@ import net.minecraft.world.phys.Vec3;
 public class HangingSignRenderer extends SignRenderer {
     private static final String PLANK = "plank";
     private static final String V_CHAINS = "vChains";
-    public static final String NORMAL_CHAINS = "normalChains";
-    public static final String CHAIN_L_1 = "chainL1";
-    public static final String CHAIN_L_2 = "chainL2";
-    public static final String CHAIN_R_1 = "chainR1";
-    public static final String CHAIN_R_2 = "chainR2";
-    public static final String BOARD = "board";
+    private static final String NORMAL_CHAINS = "normalChains";
+    private static final String CHAIN_L_1 = "chainL1";
+    private static final String CHAIN_L_2 = "chainL2";
+    private static final String CHAIN_R_1 = "chainR1";
+    private static final String CHAIN_R_2 = "chainR2";
+    private static final String BOARD = "board";
+    private static final float MODEL_RENDER_SCALE = 1.0F;
+    private static final float TEXT_RENDER_SCALE = 0.9F;
+    private static final Vec3 TEXT_OFFSET = new Vec3(0.0, -0.32F, 0.073F);
     private final Map<WoodType, HangingSignRenderer.HangingSignModel> hangingSignModels;
 
     public HangingSignRenderer(BlockEntityRendererProvider.Context context) {
@@ -53,35 +54,30 @@ public class HangingSignRenderer extends SignRenderer {
     }
 
     @Override
-    public void render(SignBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        BlockState blockState = blockEntity.getBlockState();
-        poseStack.pushPose();
-        WoodType woodType = SignBlock.getWoodType(blockState.getBlock());
-        HangingSignRenderer.HangingSignModel hangingSignModel = this.hangingSignModels.get(woodType);
-        boolean bl = !(blockState.getBlock() instanceof CeilingHangingSignBlock);
-        boolean bl2 = blockState.hasProperty(BlockStateProperties.ATTACHED) && blockState.getValue(BlockStateProperties.ATTACHED);
-        poseStack.translate(0.5, 0.9375, 0.5);
-        if (bl2) {
-            float f = -RotationSegment.convertToDegrees(blockState.getValue(CeilingHangingSignBlock.ROTATION));
-            poseStack.mulPose(Axis.YP.rotationDegrees(f));
-        } else {
-            poseStack.mulPose(Axis.YP.rotationDegrees(this.getSignAngle(blockState, bl)));
-        }
-
-        poseStack.translate(0.0F, -0.3125F, 0.0F);
-        hangingSignModel.evaluateVisibleParts(blockState);
-        float g = 1.0F;
-        this.renderSign(poseStack, bufferSource, packedLight, packedOverlay, 1.0F, woodType, hangingSignModel);
-        this.renderSignText(blockEntity, poseStack, bufferSource, packedLight, 1.0F);
-    }
-
-    private float getSignAngle(BlockState state, boolean attachedToWall) {
-        return attachedToWall ? -state.getValue(WallSignBlock.FACING).toYRot() : -(state.getValue(CeilingHangingSignBlock.ROTATION) * 360 / 16.0F);
+    public float getSignModelRenderScale() {
+        return 1.0F;
     }
 
     @Override
-    Material getSignMaterial(WoodType woodType) {
-        return Sheets.getHangingSignMaterial(woodType);
+    public float getSignTextRenderScale() {
+        return 0.9F;
+    }
+
+    @Override
+    public void render(SignBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
+        BlockState blockState = blockEntity.getBlockState();
+        SignBlock signBlock = (SignBlock)blockState.getBlock();
+        WoodType woodType = SignBlock.getWoodType(signBlock);
+        HangingSignRenderer.HangingSignModel hangingSignModel = this.hangingSignModels.get(woodType);
+        hangingSignModel.evaluateVisibleParts(blockState);
+        this.renderSignWithText(blockEntity, poseStack, buffer, packedLight, packedOverlay, blockState, signBlock, woodType, hangingSignModel);
+    }
+
+    @Override
+    void translateSign(PoseStack poseStack, float yRot, BlockState state) {
+        poseStack.translate(0.5, 0.9375, 0.5);
+        poseStack.mulPose(Axis.YP.rotationDegrees(yRot));
+        poseStack.translate(0.0F, -0.3125F, 0.0F);
     }
 
     @Override
@@ -91,8 +87,13 @@ public class HangingSignRenderer extends SignRenderer {
     }
 
     @Override
-    Vec3 getTextOffset(float scale) {
-        return new Vec3(0.0, -0.32F * scale, 0.063F * scale);
+    Material getSignMaterial(WoodType woodType) {
+        return Sheets.getHangingSignMaterial(woodType);
+    }
+
+    @Override
+    Vec3 getTextOffset() {
+        return TEXT_OFFSET;
     }
 
     public static LayerDefinition createHangingSignLayer() {

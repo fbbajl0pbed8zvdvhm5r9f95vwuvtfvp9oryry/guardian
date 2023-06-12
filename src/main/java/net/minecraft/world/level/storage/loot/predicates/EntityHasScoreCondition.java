@@ -43,21 +43,21 @@ public class EntityHasScoreCondition implements LootItemCondition {
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return Stream.concat(
-                Stream.of(this.entityTarget.getParam()), this.scores.values().stream().flatMap(intRange -> intRange.getReferencedContextParams().stream())
+                Stream.of(this.entityTarget.getParam()), this.scores.values().stream().flatMap(scoreRange -> scoreRange.getReferencedContextParams().stream())
             )
             .collect(ImmutableSet.toImmutableSet());
     }
 
-    public boolean test(LootContext lootContext) {
-        Entity entity = lootContext.getParamOrNull(this.entityTarget.getParam());
+    public boolean test(LootContext context) {
+        Entity entity = context.getParamOrNull(this.entityTarget.getParam());
         if (entity == null) {
             return false;
         }
 
-        Scoreboard scoreboard = entity.level.getScoreboard();
+        Scoreboard scoreboard = entity.level().getScoreboard();
 
         for (Entry<String, IntRange> entry : this.scores.entrySet()) {
-            if (!this.hasScore(lootContext, entity, scoreboard, entry.getKey(), entry.getValue())) {
+            if (!this.hasScore(context, entity, scoreboard, entry.getKey(), entry.getValue())) {
                 return false;
             }
         }

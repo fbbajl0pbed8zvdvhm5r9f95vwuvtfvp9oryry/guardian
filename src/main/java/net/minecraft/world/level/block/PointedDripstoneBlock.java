@@ -14,7 +14,6 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ThrownTrident;
@@ -35,7 +34,6 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -226,14 +224,6 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         }
     }
 
-    /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getPistonPushReaction} whenever possible. Implementing/overriding is fine.
-     */
-    @Override
-    public PushReaction getPistonPushReaction(BlockState state) {
-        return PushReaction.DESTROY;
-    }
-
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
@@ -309,11 +299,6 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
     @Override
     public DamageSource getFallDamageSource(Entity entity) {
         return entity.damageSources().fallingStalactite(entity);
-    }
-
-    @Override
-    public Predicate<Entity> getHurtsEntitySelector() {
-        return EntitySelector.NO_CREATIVE_OR_SPECTATOR.and(EntitySelector.LIVING_ENTITY_STILL_ALIVE);
     }
 
     private static void spawnFallingStalactite(BlockState state, ServerLevel level, BlockPos pos) {
@@ -560,17 +545,17 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
     }
 
     private static Optional<PointedDripstoneBlock.FluidInfo> getFluidAboveStalactite(Level level, BlockPos pos, BlockState state) {
-        return !isStalactite(state) ? Optional.empty() : findRootBlock(level, pos, state, 11).map(blockPos -> {
-            BlockPos blockPos2 = blockPos.above();
-            BlockState blockState = level.getBlockState(blockPos2);
+        return !isStalactite(state) ? Optional.empty() : findRootBlock(level, pos, state, 11).map(rootBlockPos -> {
+            BlockPos blockPos = rootBlockPos.above();
+            BlockState blockState = level.getBlockState(blockPos);
             Fluid fluid;
             if (blockState.is(Blocks.MUD) && !level.dimensionType().ultraWarm()) {
                 fluid = Fluids.WATER;
             } else {
-                fluid = level.getFluidState(blockPos2).getType();
+                fluid = level.getFluidState(blockPos).getType();
             }
 
-            return new PointedDripstoneBlock.FluidInfo(blockPos2, fluid, blockState);
+            return new PointedDripstoneBlock.FluidInfo(blockPos, fluid, blockState);
         });
     }
 

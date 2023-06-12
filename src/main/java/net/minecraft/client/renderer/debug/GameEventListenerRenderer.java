@@ -58,7 +58,7 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
                             double k = pos.y() + trackedListener.getListenerRadius();
                             double l = pos.z() + trackedListener.getListenerRadius();
                             LevelRenderer.renderVoxelShape(
-                                poseStack, vertexConsumer, Shapes.create(new AABB(gx, hx, ix, jx, k, l)), -camX, -camY, -camZ, 1.0F, 1.0F, 0.0F, 0.35F
+                                poseStack, vertexConsumer, Shapes.create(new AABB(gx, hx, ix, jx, k, l)), -camX, -camY, -camZ, 1.0F, 1.0F, 0.0F, 0.35F, true
                             );
                         }
                     );

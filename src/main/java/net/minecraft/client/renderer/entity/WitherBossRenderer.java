@@ -32,14 +32,14 @@ public class WitherBossRenderer extends MobRenderer<WitherBoss, WitherBossModel<
         return i > 0 && (i > 80 || i / 5 % 2 != 1) ? WITHER_INVULNERABLE_LOCATION : WITHER_LOCATION;
     }
 
-    protected void scale(WitherBoss livingEntity, PoseStack matrixStack, float partialTickTime) {
+    protected void scale(WitherBoss livingEntity, PoseStack poseStack, float partialTickTime) {
         float f = 2.0F;
         int i = livingEntity.getInvulnerableTicks();
         if (i > 0) {
             f -= (i - partialTickTime) / 220.0F * 0.5F;
         }
 
-        matrixStack.scale(f, f, f);
+        poseStack.scale(f, f, f);
     }
 }
 

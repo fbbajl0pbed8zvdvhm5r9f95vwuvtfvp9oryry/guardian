@@ -255,17 +255,17 @@ public class VineBlock extends Block {
         }
     }
 
-    private BlockState copyRandomFaces(BlockState blockState, BlockState blockState2, RandomSource random) {
+    private BlockState copyRandomFaces(BlockState sourceState, BlockState spreadState, RandomSource random) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             if (random.nextBoolean()) {
                 BooleanProperty booleanProperty = getPropertyForFace(direction);
-                if (blockState.getValue(booleanProperty)) {
-                    blockState2 = blockState2.setValue(booleanProperty, true);
+                if (sourceState.getValue(booleanProperty)) {
+                    spreadState = spreadState.setValue(booleanProperty, true);
                 }
             }
         }
 
-        return blockState2;
+        return spreadState;
     }
 
     private boolean hasHorizontalConnection(BlockState state) {

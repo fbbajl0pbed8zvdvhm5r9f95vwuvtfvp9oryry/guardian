@@ -53,7 +53,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
@@ -80,7 +80,6 @@ public class Block extends BlockBehaviour implements ItemLike {
     public static final int UPDATE_KNOWN_SHAPE = 16;
     public static final int UPDATE_SUPPRESS_DROPS = 32;
     public static final int UPDATE_MOVE_BY_PISTON = 64;
-    public static final int UPDATE_SUPPRESS_LIGHT = 128;
     public static final int UPDATE_NONE = 4;
     public static final int UPDATE_ALL = 3;
     public static final int UPDATE_ALL_IMMEDIATE = 11;
@@ -288,8 +287,7 @@ public class Block extends BlockBehaviour implements ItemLike {
     }
 
     public static List<ItemStack> getDrops(BlockState state, ServerLevel level, BlockPos pos, @Nullable BlockEntity blockEntity) {
-        LootContext.Builder builder = new LootContext.Builder(level)
-            .withRandom(level.random)
+        LootParams.Builder builder = new LootParams.Builder(level)
             .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
             .withParameter(LootContextParams.TOOL, ItemStack.EMPTY)
             .withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity);
@@ -299,8 +297,7 @@ public class Block extends BlockBehaviour implements ItemLike {
     public static List<ItemStack> getDrops(
         BlockState state, ServerLevel level, BlockPos pos, @Nullable BlockEntity blockEntity, @Nullable Entity entity, ItemStack tool
     ) {
-        LootContext.Builder builder = new LootContext.Builder(level)
-            .withRandom(level.random)
+        LootParams.Builder builder = new LootParams.Builder(level)
             .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
             .withParameter(LootContextParams.TOOL, tool)
             .withOptionalParameter(LootContextParams.THIS_ENTITY, entity)
@@ -308,30 +305,23 @@ public class Block extends BlockBehaviour implements ItemLike {
         return state.getDrops(builder);
     }
 
-    public static void dropResources(BlockState state, LootContext.Builder lootContextBuilder) {
-        ServerLevel serverLevel = lootContextBuilder.getLevel();
-        BlockPos blockPos = BlockPos.containing(lootContextBuilder.getParameter(LootContextParams.ORIGIN));
-        state.getDrops(lootContextBuilder).forEach(drop -> popResource(serverLevel, blockPos, drop));
-        state.spawnAfterBreak(serverLevel, blockPos, ItemStack.EMPTY, true);
-    }
-
     public static void dropResources(BlockState state, Level level, BlockPos pos) {
         if (level instanceof ServerLevel) {
-            getDrops(state, (ServerLevel)level, pos, null).forEach(stack -> popResource(level, pos, stack));
+            getDrops(state, (ServerLevel)level, pos, null).forEach(itemStack -> popResource(level, pos, itemStack));
             state.spawnAfterBreak((ServerLevel)level, pos, ItemStack.EMPTY, true);
         }
     }
 
     public static void dropResources(BlockState state, LevelAccessor level, BlockPos pos, @Nullable BlockEntity blockEntity) {
         if (level instanceof ServerLevel) {
-            getDrops(state, (ServerLevel)level, pos, blockEntity).forEach(stack -> popResource((ServerLevel)level, pos, stack));
+            getDrops(state, (ServerLevel)level, pos, blockEntity).forEach(itemStack -> popResource((ServerLevel)level, pos, itemStack));
             state.spawnAfterBreak((ServerLevel)level, pos, ItemStack.EMPTY, true);
         }
     }
 
-    public static void dropResources(BlockState state, Level level, BlockPos pos, @Nullable BlockEntity blockEntity, Entity entity, ItemStack tool) {
+    public static void dropResources(BlockState state, Level level, BlockPos pos, @Nullable BlockEntity blockEntity, @Nullable Entity entity, ItemStack tool) {
         if (level instanceof ServerLevel) {
-            getDrops(state, (ServerLevel)level, pos, blockEntity, entity, tool).forEach(stack -> popResource(level, pos, stack));
+            getDrops(state, (ServerLevel)level, pos, blockEntity, entity, tool).forEach(itemStack -> popResource(level, pos, itemStack));
             state.spawnAfterBreak((ServerLevel)level, pos, tool, true);
         }
     }
@@ -415,11 +405,8 @@ public class Block extends BlockBehaviour implements ItemLike {
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
     }
 
-    /**
-     * @return true if an entity can be spawned inside this block
-     */
-    public boolean isPossibleToRespawnInThis() {
-        return !this.material.isSolid() && !this.material.isLiquid();
+    public boolean isPossibleToRespawnInThis(BlockState state) {
+        return !state.isSolid() && !state.liquid();
     }
 
     public MutableComponent getName() {
@@ -556,8 +543,8 @@ public class Block extends BlockBehaviour implements ItemLike {
         return this;
     }
 
-    protected ImmutableMap<BlockState, VoxelShape> getShapeForEachState(Function<BlockState, VoxelShape> function) {
-        return this.stateDefinition.getPossibleStates().stream().collect(ImmutableMap.toImmutableMap(Function.identity(), function));
+    protected ImmutableMap<BlockState, VoxelShape> getShapeForEachState(Function<BlockState, VoxelShape> shapeGetter) {
+        return this.stateDefinition.getPossibleStates().stream().collect(ImmutableMap.toImmutableMap(Function.identity(), shapeGetter));
     }
 
     @Deprecated

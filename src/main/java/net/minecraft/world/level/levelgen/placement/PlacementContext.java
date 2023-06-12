@@ -24,16 +24,16 @@ public class PlacementContext extends WorldGenerationContext {
         this.topFeature = topFeature;
     }
 
-    public int getHeight(Heightmap.Types types, int i, int j) {
-        return this.level.getHeight(types, i, j);
+    public int getHeight(Heightmap.Types heightmapType, int x, int z) {
+        return this.level.getHeight(heightmapType, x, z);
     }
 
-    public CarvingMask getCarvingMask(ChunkPos chunkPos, GenerationStep.Carving carving) {
-        return ((ProtoChunk)this.level.getChunk(chunkPos.x, chunkPos.z)).getOrCreateCarvingMask(carving);
+    public CarvingMask getCarvingMask(ChunkPos chunkPos, GenerationStep.Carving step) {
+        return ((ProtoChunk)this.level.getChunk(chunkPos.x, chunkPos.z)).getOrCreateCarvingMask(step);
     }
 
-    public BlockState getBlockState(BlockPos blockPos) {
-        return this.level.getBlockState(blockPos);
+    public BlockState getBlockState(BlockPos pos) {
+        return this.level.getBlockState(pos);
     }
 
     public int getMinBuildHeight() {

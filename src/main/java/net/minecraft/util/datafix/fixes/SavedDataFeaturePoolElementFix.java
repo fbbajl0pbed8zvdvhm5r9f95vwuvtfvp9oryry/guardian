@@ -102,79 +102,80 @@ public class SavedDataFeaturePoolElementFix extends DataFix {
     }
 
     private static Optional<String> getReplacement(
-        String string, String string2, String string3, String string4, String string5, String string6, String string7
+        String type, String name, String stateProviderType, String state, String string, String foliagePlacerType, String leavesState
     ) {
-        String string8;
-        if (!string.isEmpty()) {
-            string8 = string;
+        String string2;
+        if (!type.isEmpty()) {
+            string2 = type;
         } else {
-            if (string2.isEmpty()) {
+            if (name.isEmpty()) {
                 return Optional.empty();
             }
 
-            if ("minecraft:normal_tree".equals(string2)) {
-                string8 = "minecraft:tree";
+            if ("minecraft:normal_tree".equals(name)) {
+                string2 = "minecraft:tree";
             } else {
-                string8 = string2;
+                string2 = name;
             }
         }
 
-        if (FEATURES.contains(string8)) {
-            if ("minecraft:random_patch".equals(string8)) {
-                if ("minecraft:simple_state_provider".equals(string3)) {
-                    if ("minecraft:sweet_berry_bush".equals(string4)) {
+        if (FEATURES.contains(string2)) {
+            if ("minecraft:random_patch".equals(string2)) {
+                if ("minecraft:simple_state_provider".equals(stateProviderType)) {
+                    if ("minecraft:sweet_berry_bush".equals(state)) {
                         return Optional.of("minecraft:patch_berry_bush");
                     }
 
-                    if ("minecraft:cactus".equals(string4)) {
+                    if ("minecraft:cactus".equals(state)) {
                         return Optional.of("minecraft:patch_cactus");
                     }
-                } else if ("minecraft:weighted_state_provider".equals(string3) && ("minecraft:grass".equals(string5) || "minecraft:fern".equals(string5))) {
+                } else if ("minecraft:weighted_state_provider".equals(stateProviderType)
+                    && ("minecraft:grass".equals(string) || "minecraft:fern".equals(string))) {
                     return Optional.of("minecraft:patch_taiga_grass");
                 }
-            } else if ("minecraft:block_pile".equals(string8)) {
-                if (!"minecraft:simple_state_provider".equals(string3) && !"minecraft:rotated_block_provider".equals(string3)) {
-                    if ("minecraft:weighted_state_provider".equals(string3)) {
-                        if ("minecraft:packed_ice".equals(string5) || "minecraft:blue_ice".equals(string5)) {
+            } else if ("minecraft:block_pile".equals(string2)) {
+                if (!"minecraft:simple_state_provider".equals(stateProviderType) && !"minecraft:rotated_block_provider".equals(stateProviderType)) {
+                    if ("minecraft:weighted_state_provider".equals(stateProviderType)) {
+                        if ("minecraft:packed_ice".equals(string) || "minecraft:blue_ice".equals(string)) {
                             return Optional.of("minecraft:pile_ice");
                         }
 
-                        if ("minecraft:jack_o_lantern".equals(string5) || "minecraft:pumpkin".equals(string5)) {
+                        if ("minecraft:jack_o_lantern".equals(string) || "minecraft:pumpkin".equals(string)) {
                             return Optional.of("minecraft:pile_pumpkin");
                         }
                     }
                 } else {
-                    if ("minecraft:hay_block".equals(string4)) {
+                    if ("minecraft:hay_block".equals(state)) {
                         return Optional.of("minecraft:pile_hay");
                     }
 
-                    if ("minecraft:melon".equals(string4)) {
+                    if ("minecraft:melon".equals(state)) {
                         return Optional.of("minecraft:pile_melon");
                     }
 
-                    if ("minecraft:snow".equals(string4)) {
+                    if ("minecraft:snow".equals(state)) {
                         return Optional.of("minecraft:pile_snow");
                     }
                 }
             } else {
-                if ("minecraft:flower".equals(string8)) {
+                if ("minecraft:flower".equals(string2)) {
                     return Optional.of("minecraft:flower_plain");
                 }
 
-                if ("minecraft:tree".equals(string8)) {
-                    if ("minecraft:acacia_foliage_placer".equals(string6)) {
+                if ("minecraft:tree".equals(string2)) {
+                    if ("minecraft:acacia_foliage_placer".equals(foliagePlacerType)) {
                         return Optional.of("minecraft:acacia");
                     }
 
-                    if ("minecraft:blob_foliage_placer".equals(string6) && "minecraft:oak_leaves".equals(string7)) {
+                    if ("minecraft:blob_foliage_placer".equals(foliagePlacerType) && "minecraft:oak_leaves".equals(leavesState)) {
                         return Optional.of("minecraft:oak");
                     }
 
-                    if ("minecraft:pine_foliage_placer".equals(string6)) {
+                    if ("minecraft:pine_foliage_placer".equals(foliagePlacerType)) {
                         return Optional.of("minecraft:pine");
                     }
 
-                    if ("minecraft:spruce_foliage_placer".equals(string6)) {
+                    if ("minecraft:spruce_foliage_placer".equals(foliagePlacerType)) {
                         return Optional.of("minecraft:spruce");
                     }
                 }

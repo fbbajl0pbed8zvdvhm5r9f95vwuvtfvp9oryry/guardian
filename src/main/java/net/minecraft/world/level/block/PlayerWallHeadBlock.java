@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
 
 public class PlayerWallHeadBlock extends WallSkullBlock {
     protected PlayerWallHeadBlock(BlockBehaviour.Properties properties) {
@@ -24,8 +24,8 @@ public class PlayerWallHeadBlock extends WallSkullBlock {
     }
 
     @Override
-    public List<ItemStack> getDrops(BlockState state, LootContext.Builder builder) {
-        return Blocks.PLAYER_HEAD.getDrops(state, builder);
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        return Blocks.PLAYER_HEAD.getDrops(state, params);
     }
 }
 

@@ -428,7 +428,7 @@ public interface Aquifer {
             return new Aquifer.FluidStatus(p, this.computeFluidType(x, y, z, fluidStatus, p));
         }
 
-        private int computeSurfaceLevel(int x, int y, int z, Aquifer.FluidStatus fluidStatus, int i, boolean bl) {
+        private int computeSurfaceLevel(int x, int y, int z, Aquifer.FluidStatus fluidStatus, int maxSurfaceLevel, boolean bl) {
             DensityFunction.SinglePointContext singlePointContext = new DensityFunction.SinglePointContext(x, y, z);
             double d;
             double e;
@@ -436,51 +436,51 @@ public interface Aquifer {
                 d = -1.0;
                 e = -1.0;
             } else {
-                int j = i + 8 - y;
-                int k = 64;
-                double f = bl ? Mth.clampedMap(j, 0.0, 64.0, 1.0, 0.0) : 0.0;
+                int i = maxSurfaceLevel + 8 - y;
+                int j = 64;
+                double f = bl ? Mth.clampedMap(i, 0.0, 64.0, 1.0, 0.0) : 0.0;
                 double g = Mth.clamp(this.fluidLevelFloodednessNoise.compute(singlePointContext), -1.0, 1.0);
                 double h = Mth.map(f, 1.0, 0.0, -0.3, 0.8);
-                double l = Mth.map(f, 1.0, 0.0, -0.8, 0.4);
-                d = g - l;
+                double k = Mth.map(f, 1.0, 0.0, -0.8, 0.4);
+                d = g - k;
                 e = g - h;
             }
 
-            int o;
+            int n;
             if (e > 0.0) {
-                o = fluidStatus.fluidLevel;
+                n = fluidStatus.fluidLevel;
             } else if (d > 0.0) {
-                o = this.computeRandomizedFluidSurfaceLevel(x, y, z, i);
+                n = this.computeRandomizedFluidSurfaceLevel(x, y, z, maxSurfaceLevel);
             } else {
-                o = DimensionType.WAY_BELOW_MIN_Y;
+                n = DimensionType.WAY_BELOW_MIN_Y;
             }
 
-            return o;
+            return n;
         }
 
-        private int computeRandomizedFluidSurfaceLevel(int x, int y, int z, int i) {
-            int j = 16;
-            int k = 40;
-            int l = Math.floorDiv(x, 16);
-            int m = Math.floorDiv(y, 40);
-            int n = Math.floorDiv(z, 16);
-            int o = m * 40 + 20;
-            int p = 10;
-            double d = this.fluidLevelSpreadNoise.compute(new DensityFunction.SinglePointContext(l, m, n)) * 10.0;
-            int q = Mth.quantize(d, 3);
-            int r = o + q;
-            return Math.min(i, r);
+        private int computeRandomizedFluidSurfaceLevel(int x, int y, int z, int maxSurfaceLevel) {
+            int i = 16;
+            int j = 40;
+            int k = Math.floorDiv(x, 16);
+            int l = Math.floorDiv(y, 40);
+            int m = Math.floorDiv(z, 16);
+            int n = l * 40 + 20;
+            int o = 10;
+            double d = this.fluidLevelSpreadNoise.compute(new DensityFunction.SinglePointContext(k, l, m)) * 10.0;
+            int p = Mth.quantize(d, 3);
+            int q = n + p;
+            return Math.min(maxSurfaceLevel, q);
         }
 
-        private BlockState computeFluidType(int x, int y, int z, Aquifer.FluidStatus fluidStatus, int i) {
+        private BlockState computeFluidType(int x, int y, int z, Aquifer.FluidStatus fluidStatus, int surfaceLevel) {
             BlockState blockState = fluidStatus.fluidType;
-            if (i <= -10 && i != DimensionType.WAY_BELOW_MIN_Y && fluidStatus.fluidType != Blocks.LAVA.defaultBlockState()) {
-                int j = 64;
-                int k = 40;
-                int l = Math.floorDiv(x, 64);
-                int m = Math.floorDiv(y, 40);
-                int n = Math.floorDiv(z, 64);
-                double d = this.lavaNoise.compute(new DensityFunction.SinglePointContext(l, m, n));
+            if (surfaceLevel <= -10 && surfaceLevel != DimensionType.WAY_BELOW_MIN_Y && fluidStatus.fluidType != Blocks.LAVA.defaultBlockState()) {
+                int i = 64;
+                int j = 40;
+                int k = Math.floorDiv(x, 64);
+                int l = Math.floorDiv(y, 40);
+                int m = Math.floorDiv(z, 64);
+                double d = this.lavaNoise.compute(new DensityFunction.SinglePointContext(k, l, m));
                 if (Math.abs(d) > 0.3) {
                     blockState = Blocks.LAVA.defaultBlockState();
                 }

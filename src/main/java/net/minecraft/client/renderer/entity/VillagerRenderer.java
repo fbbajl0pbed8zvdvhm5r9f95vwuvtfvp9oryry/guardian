@@ -29,7 +29,7 @@ public class VillagerRenderer extends MobRenderer<Villager, VillagerModel<Villag
         return VILLAGER_BASE_SKIN;
     }
 
-    protected void scale(Villager livingEntity, PoseStack matrixStack, float partialTickTime) {
+    protected void scale(Villager livingEntity, PoseStack poseStack, float partialTickTime) {
         float f = 0.9375F;
         if (livingEntity.isBaby()) {
             f *= 0.5F;
@@ -38,7 +38,7 @@ public class VillagerRenderer extends MobRenderer<Villager, VillagerModel<Villag
             this.shadowRadius = 0.5F;
         }
 
-        matrixStack.scale(f, f, f);
+        poseStack.scale(f, f, f);
     }
 }
 

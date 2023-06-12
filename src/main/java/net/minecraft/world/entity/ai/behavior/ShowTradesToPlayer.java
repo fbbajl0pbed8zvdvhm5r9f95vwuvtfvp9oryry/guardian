@@ -80,7 +80,7 @@ public class ShowTradesToPlayer extends Behavior<Villager> {
     private void findItemsToDisplay(LivingEntity entity, Villager villager) {
         boolean bl = false;
         ItemStack itemStack = entity.getMainHandItem();
-        if (this.playerItemStack == null || !ItemStack.isSame(this.playerItemStack, itemStack)) {
+        if (this.playerItemStack == null || !ItemStack.isSameItem(this.playerItemStack, itemStack)) {
             this.playerItemStack = itemStack;
             bl = true;
             this.displayItems.clear();
@@ -108,7 +108,7 @@ public class ShowTradesToPlayer extends Behavior<Villager> {
     }
 
     private boolean playerItemStackMatchesCostOfOffer(MerchantOffer offer) {
-        return ItemStack.isSame(this.playerItemStack, offer.getCostA()) || ItemStack.isSame(this.playerItemStack, offer.getCostB());
+        return ItemStack.isSameItem(this.playerItemStack, offer.getCostA()) || ItemStack.isSameItem(this.playerItemStack, offer.getCostB());
     }
 
     private static void clearHeldItem(Villager villager) {

@@ -92,9 +92,9 @@ public class WitherBossModel<T extends WitherBoss> extends HierarchicalModel<T> 
         setupHeadRotation(entity, this.leftHead, 1);
     }
 
-    private static <T extends WitherBoss> void setupHeadRotation(T wither, ModelPart part, int i) {
-        part.yRot = (wither.getHeadYRot(i) - wither.yBodyRot) * (float) (Math.PI / 180.0);
-        part.xRot = wither.getHeadXRot(i) * (float) (Math.PI / 180.0);
+    private static <T extends WitherBoss> void setupHeadRotation(T wither, ModelPart part, int head) {
+        part.yRot = (wither.getHeadYRot(head) - wither.yBodyRot) * (float) (Math.PI / 180.0);
+        part.xRot = wither.getHeadXRot(head) * (float) (Math.PI / 180.0);
     }
 }
 

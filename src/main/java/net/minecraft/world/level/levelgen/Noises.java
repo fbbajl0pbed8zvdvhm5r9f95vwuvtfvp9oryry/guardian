@@ -74,12 +74,10 @@ public class Noises {
     }
 
     public static NormalNoise instantiate(
-        HolderGetter<NormalNoise.NoiseParameters> holderGetter,
-        PositionalRandomFactory positionalRandomFactory,
-        ResourceKey<NormalNoise.NoiseParameters> resourceKey
+        HolderGetter<NormalNoise.NoiseParameters> noises, PositionalRandomFactory random, ResourceKey<NormalNoise.NoiseParameters> resourceKey
     ) {
-        Holder<NormalNoise.NoiseParameters> holder = holderGetter.getOrThrow(resourceKey);
-        return NormalNoise.create(positionalRandomFactory.fromHashOf(holder.unwrapKey().orElseThrow().location()), holder.value());
+        Holder<NormalNoise.NoiseParameters> holder = noises.getOrThrow(resourceKey);
+        return NormalNoise.create(random.fromHashOf(holder.unwrapKey().orElseThrow().location()), holder.value());
     }
 }
 

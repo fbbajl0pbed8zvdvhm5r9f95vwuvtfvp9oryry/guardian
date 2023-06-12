@@ -33,11 +33,11 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
     @Nullable
     private final SpriteContents.AnimatedTexture animatedTexture;
 
-    public SpriteContents(ResourceLocation name, FrameSize frameSize, NativeImage originalImage, AnimationMetadataSection animationMetadataSection) {
+    public SpriteContents(ResourceLocation name, FrameSize frameSize, NativeImage originalImage, AnimationMetadataSection metadata) {
         this.name = name;
         this.width = frameSize.width();
         this.height = frameSize.height();
-        this.animatedTexture = this.createAnimatedTexture(frameSize, originalImage.getWidth(), originalImage.getHeight(), animationMetadataSection);
+        this.animatedTexture = this.createAnimatedTexture(frameSize, originalImage.getWidth(), originalImage.getHeight(), metadata);
         this.originalImage = originalImage;
         this.byMipLevel = new NativeImage[]{this.originalImage};
     }

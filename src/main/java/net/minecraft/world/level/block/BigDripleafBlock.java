@@ -224,7 +224,7 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
     }
 
     private static boolean canEntityTilt(BlockPos pos, Entity entity) {
-        return entity.isOnGround() && entity.position().y > pos.getY() + 0.6875F;
+        return entity.onGround() && entity.position().y > pos.getY() + 0.6875F;
     }
 
     private void setTiltAndScheduleTick(BlockState state, Level level, BlockPos pos, Tilt tilt, @Nullable SoundEvent sound) {

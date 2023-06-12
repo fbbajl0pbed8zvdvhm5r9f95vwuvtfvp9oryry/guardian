@@ -23,43 +23,43 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 public class EnchantCommand {
     private static final DynamicCommandExceptionType ERROR_NOT_LIVING_ENTITY = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.enchant.failed.entity", object)
+        entity -> Component.translatable("commands.enchant.failed.entity", entity)
     );
     private static final DynamicCommandExceptionType ERROR_NO_ITEM = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.enchant.failed.itemless", object)
+        entity -> Component.translatable("commands.enchant.failed.itemless", entity)
     );
     private static final DynamicCommandExceptionType ERROR_INCOMPATIBLE = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.enchant.failed.incompatible", object)
+        item -> Component.translatable("commands.enchant.failed.incompatible", item)
     );
     private static final Dynamic2CommandExceptionType ERROR_LEVEL_TOO_HIGH = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatable("commands.enchant.failed.level", object, object2)
+        (requestedLevel, maxLevel) -> Component.translatable("commands.enchant.failed.level", requestedLevel, maxLevel)
     );
     private static final SimpleCommandExceptionType ERROR_NOTHING_HAPPENED = new SimpleCommandExceptionType(Component.translatable("commands.enchant.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("enchant")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.argument("targets", EntityArgument.entities())
                         .then(
                             Commands.argument("enchantment", ResourceArgument.resource(context, Registries.ENCHANTMENT))
                                 .executes(
-                                    commandContext -> enchant(
-                                        commandContext.getSource(),
-                                        EntityArgument.getEntities(commandContext, "targets"),
-                                        ResourceArgument.getEnchantment(commandContext, "enchantment"),
+                                    contextx -> enchant(
+                                        (CommandSourceStack)contextx.getSource(),
+                                        EntityArgument.getEntities(contextx, "targets"),
+                                        ResourceArgument.getEnchantment(contextx, "enchantment"),
                                         1
                                     )
                                 )
                                 .then(
                                     Commands.argument("level", IntegerArgumentType.integer(0))
                                         .executes(
-                                            commandContext -> enchant(
-                                                commandContext.getSource(),
-                                                EntityArgument.getEntities(commandContext, "targets"),
-                                                ResourceArgument.getEnchantment(commandContext, "enchantment"),
-                                                IntegerArgumentType.getInteger(commandContext, "level")
+                                            contextx -> enchant(
+                                                (CommandSourceStack)contextx.getSource(),
+                                                EntityArgument.getEntities(contextx, "targets"),
+                                                ResourceArgument.getEnchantment(contextx, "enchantment"),
+                                                IntegerArgumentType.getInteger(contextx, "level")
                                             )
                                         )
                                 )
@@ -101,10 +101,11 @@ public class EnchantCommand {
 
         if (targets.size() == 1) {
             source.sendSuccess(
-                Component.translatable("commands.enchant.success.single", enchantment2.getFullname(level), targets.iterator().next().getDisplayName()), true
+                () -> Component.translatable("commands.enchant.success.single", enchantment2.getFullname(level), targets.iterator().next().getDisplayName()),
+                true
             );
         } else {
-            source.sendSuccess(Component.translatable("commands.enchant.success.multiple", enchantment2.getFullname(level), targets.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.enchant.success.multiple", enchantment2.getFullname(level), targets.size()), true);
         }
 
         return i;

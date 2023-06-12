@@ -10,19 +10,31 @@ import net.minecraft.sounds.Music;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
+/**
+ * The MusicManager class manages the playing of music in Minecraft.
+ */
 @Environment(EnvType.CLIENT)
 public class MusicManager {
+    /**
+     * The delay before starting to play the next song.
+     */
     private static final int STARTING_DELAY = 100;
     private final RandomSource random = RandomSource.create();
     private final Minecraft minecraft;
     @Nullable
     private SoundInstance currentMusic;
+    /**
+     * The delay until the next song starts.
+     */
     private int nextSongDelay = 100;
 
     public MusicManager(Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
+    /**
+     * Called every tick to manage the playing of music.
+     */
     public void tick() {
         Music music = this.minecraft.getSituationalMusic();
         if (this.currentMusic != null) {
@@ -43,6 +55,11 @@ public class MusicManager {
         }
     }
 
+    /**
+     * Starts playing the specified {@linkplain Music} selector.
+     * 
+     * @param selector the {@linkplain Music} selector to play
+     */
     public void startPlaying(Music selector) {
         this.currentMusic = SimpleSoundInstance.forMusic(selector.getEvent().value());
         if (this.currentMusic.getSound() != SoundManager.EMPTY_SOUND) {
@@ -52,6 +69,20 @@ public class MusicManager {
         this.nextSongDelay = Integer.MAX_VALUE;
     }
 
+    /**
+     * Stops playing the specified {@linkplain Music} selector.
+     * 
+     * @param music the {@linkplain Music} selector to stop playing
+     */
+    public void stopPlaying(Music music) {
+        if (this.isPlayingMusic(music)) {
+            this.stopPlaying();
+        }
+    }
+
+    /**
+     * Stops playing the current {@linkplain Music} selector.
+     */
     public void stopPlaying() {
         if (this.currentMusic != null) {
             this.minecraft.getSoundManager().stop(this.currentMusic);
@@ -61,6 +92,11 @@ public class MusicManager {
         this.nextSongDelay += 100;
     }
 
+    /**
+     * {@return {@code true} if the {@linkplain Music} selector is currently playing, {@code false} otherwise}
+     * 
+     * @param selector the {@linkplain Music} selector to check for
+     */
     public boolean isPlayingMusic(Music selector) {
         return this.currentMusic == null ? false : selector.getEvent().value().getLocation().equals(this.currentMusic.getLocation());
     }

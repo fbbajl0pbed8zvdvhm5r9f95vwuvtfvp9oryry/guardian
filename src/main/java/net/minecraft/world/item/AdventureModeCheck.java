@@ -36,14 +36,14 @@ public class AdventureModeCheck {
         }
     }
 
-    public boolean test(ItemStack itemStack, Registry<Block> registry, BlockInWorld blockInWorld) {
-        if (areSameBlocks(blockInWorld, this.lastCheckedBlock, this.checksBlockEntity)) {
+    public boolean test(ItemStack stack, Registry<Block> registry, BlockInWorld block) {
+        if (areSameBlocks(block, this.lastCheckedBlock, this.checksBlockEntity)) {
             return this.lastResult;
         }
 
-        this.lastCheckedBlock = blockInWorld;
+        this.lastCheckedBlock = block;
         this.checksBlockEntity = false;
-        CompoundTag compoundTag = itemStack.getTag();
+        CompoundTag compoundTag = stack.getTag();
         if (compoundTag != null && compoundTag.contains(this.tagName, 9)) {
             ListTag listTag = compoundTag.getList(this.tagName, 8);
 
@@ -53,7 +53,7 @@ public class AdventureModeCheck {
                 try {
                     BlockPredicateArgument.Result result = BlockPredicateArgument.parse(registry.asLookup(), new StringReader(string));
                     this.checksBlockEntity = this.checksBlockEntity | result.requiresNbt();
-                    if (result.test(blockInWorld)) {
+                    if (result.test(block)) {
                         this.lastResult = true;
                         return true;
                     }

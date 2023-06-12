@@ -25,8 +25,8 @@ public class PackMetadataGenerator implements DataProvider {
         this.output = output;
     }
 
-    public <T> PackMetadataGenerator add(MetadataSectionType<T> metadataSectionType, T object) {
-        this.elements.put(metadataSectionType.getMetadataSectionName(), () -> metadataSectionType.toJson(object));
+    public <T> PackMetadataGenerator add(MetadataSectionType<T> type, T value) {
+        this.elements.put(type.getMetadataSectionName(), () -> type.toJson(value));
         return this;
     }
 

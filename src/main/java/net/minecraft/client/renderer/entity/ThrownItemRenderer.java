@@ -37,18 +37,18 @@ public class ThrownItemRenderer<T extends Entity & ItemSupplier> extends EntityR
     }
 
     @Override
-    public void render(T entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
+    public void render(T entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         if (entity.tickCount >= 2 || !(this.entityRenderDispatcher.camera.getEntity().distanceToSqr(entity) < 12.25)) {
-            matrixStack.pushPose();
-            matrixStack.scale(this.scale, this.scale, this.scale);
-            matrixStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-            matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+            poseStack.pushPose();
+            poseStack.scale(this.scale, this.scale, this.scale);
+            poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
             this.itemRenderer
                 .renderStatic(
-                    entity.getItem(), ItemDisplayContext.GROUND, packedLight, OverlayTexture.NO_OVERLAY, matrixStack, buffer, entity.level, entity.getId()
+                    entity.getItem(), ItemDisplayContext.GROUND, packedLight, OverlayTexture.NO_OVERLAY, poseStack, buffer, entity.level(), entity.getId()
                 );
-            matrixStack.popPose();
-            super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
+            poseStack.popPose();
+            super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
         }
     }
 

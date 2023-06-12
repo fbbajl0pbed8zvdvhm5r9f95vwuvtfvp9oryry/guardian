@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screens.worldselection;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.io.IOException;
@@ -11,6 +10,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.FileUtil;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.toasts.SystemToast;
@@ -22,6 +22,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
+import net.minecraft.world.level.validation.ContentValidationException;
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 
@@ -137,7 +138,7 @@ public class EditWorldScreen extends Screen {
     public static void makeBackupAndShowToast(LevelStorageSource levelSource, String levelName) {
         boolean bl = false;
 
-        try (LevelStorageSource.LevelStorageAccess levelStorageAccess = levelSource.createAccess(levelName)) {
+        try (LevelStorageSource.LevelStorageAccess levelStorageAccess = levelSource.validateAndCreateAccess(levelName)) {
             bl = true;
             makeBackupAndShowToast(levelStorageAccess);
         } catch (IOException iOException) {
@@ -146,6 +147,9 @@ public class EditWorldScreen extends Screen {
             }
 
             LOGGER.warn("Failed to create backup of level {}", levelName, iOException);
+        } catch (ContentValidationException contentValidationException) {
+            LOGGER.warn("{}", contentValidationException.getMessage());
+            SystemToast.onWorldAccessFailure(Minecraft.getInstance(), levelName);
         }
     }
 
@@ -172,13 +176,21 @@ public class EditWorldScreen extends Screen {
         }
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 15, 16777215);
-        drawString(poseStack, this.font, NAME_LABEL, this.width / 2 - 100, 24, 10526880);
-        this.nameEdit.render(poseStack, mouseX, mouseY, partialTick);
-        super.render(poseStack, mouseX, mouseY, partialTick);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 15, 16777215);
+        guiGraphics.drawString(this.font, NAME_LABEL, this.width / 2 - 100, 24, 10526880);
+        this.nameEdit.render(guiGraphics, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 }
 

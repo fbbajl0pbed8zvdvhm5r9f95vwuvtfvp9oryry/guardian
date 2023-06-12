@@ -19,9 +19,11 @@ public abstract class DataLayerStorageMap<M extends DataLayerStorageMap<M>> {
 
     public abstract M copy();
 
-    public void copyDataLayer(long sectionPos) {
-        this.map.put(sectionPos, this.map.get(sectionPos).copy());
+    public DataLayer copyDataLayer(long index) {
+        DataLayer dataLayer = this.map.get(index).copy();
+        this.map.put(index, dataLayer);
         this.clearCache();
+        return dataLayer;
     }
 
     public boolean hasLayer(long sectionPos) {

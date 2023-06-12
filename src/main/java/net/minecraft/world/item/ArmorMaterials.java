@@ -10,47 +10,47 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.crafting.Ingredient;
 
 public enum ArmorMaterials implements StringRepresentable, ArmorMaterial {
-    LEATHER("leather", 5, Util.make(new EnumMap<>(ArmorItem.Type.class), enumMap -> {
-        enumMap.put(ArmorItem.Type.BOOTS, 1);
-        enumMap.put(ArmorItem.Type.LEGGINGS, 2);
-        enumMap.put(ArmorItem.Type.CHESTPLATE, 3);
-        enumMap.put(ArmorItem.Type.HELMET, 1);
+    LEATHER("leather", 5, Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
+        map.put(ArmorItem.Type.BOOTS, 1);
+        map.put(ArmorItem.Type.LEGGINGS, 2);
+        map.put(ArmorItem.Type.CHESTPLATE, 3);
+        map.put(ArmorItem.Type.HELMET, 1);
     }), 15, SoundEvents.ARMOR_EQUIP_LEATHER, 0.0F, 0.0F, () -> Ingredient.of(Items.LEATHER)),
-    CHAIN("chainmail", 15, Util.make(new EnumMap<>(ArmorItem.Type.class), enumMap -> {
-        enumMap.put(ArmorItem.Type.BOOTS, 1);
-        enumMap.put(ArmorItem.Type.LEGGINGS, 4);
-        enumMap.put(ArmorItem.Type.CHESTPLATE, 5);
-        enumMap.put(ArmorItem.Type.HELMET, 2);
+    CHAIN("chainmail", 15, Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
+        map.put(ArmorItem.Type.BOOTS, 1);
+        map.put(ArmorItem.Type.LEGGINGS, 4);
+        map.put(ArmorItem.Type.CHESTPLATE, 5);
+        map.put(ArmorItem.Type.HELMET, 2);
     }), 12, SoundEvents.ARMOR_EQUIP_CHAIN, 0.0F, 0.0F, () -> Ingredient.of(Items.IRON_INGOT)),
-    IRON("iron", 15, Util.make(new EnumMap<>(ArmorItem.Type.class), enumMap -> {
-        enumMap.put(ArmorItem.Type.BOOTS, 2);
-        enumMap.put(ArmorItem.Type.LEGGINGS, 5);
-        enumMap.put(ArmorItem.Type.CHESTPLATE, 6);
-        enumMap.put(ArmorItem.Type.HELMET, 2);
+    IRON("iron", 15, Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
+        map.put(ArmorItem.Type.BOOTS, 2);
+        map.put(ArmorItem.Type.LEGGINGS, 5);
+        map.put(ArmorItem.Type.CHESTPLATE, 6);
+        map.put(ArmorItem.Type.HELMET, 2);
     }), 9, SoundEvents.ARMOR_EQUIP_IRON, 0.0F, 0.0F, () -> Ingredient.of(Items.IRON_INGOT)),
-    GOLD("gold", 7, Util.make(new EnumMap<>(ArmorItem.Type.class), enumMap -> {
-        enumMap.put(ArmorItem.Type.BOOTS, 1);
-        enumMap.put(ArmorItem.Type.LEGGINGS, 3);
-        enumMap.put(ArmorItem.Type.CHESTPLATE, 5);
-        enumMap.put(ArmorItem.Type.HELMET, 2);
+    GOLD("gold", 7, Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
+        map.put(ArmorItem.Type.BOOTS, 1);
+        map.put(ArmorItem.Type.LEGGINGS, 3);
+        map.put(ArmorItem.Type.CHESTPLATE, 5);
+        map.put(ArmorItem.Type.HELMET, 2);
     }), 25, SoundEvents.ARMOR_EQUIP_GOLD, 0.0F, 0.0F, () -> Ingredient.of(Items.GOLD_INGOT)),
-    DIAMOND("diamond", 33, Util.make(new EnumMap<>(ArmorItem.Type.class), enumMap -> {
-        enumMap.put(ArmorItem.Type.BOOTS, 3);
-        enumMap.put(ArmorItem.Type.LEGGINGS, 6);
-        enumMap.put(ArmorItem.Type.CHESTPLATE, 8);
-        enumMap.put(ArmorItem.Type.HELMET, 3);
+    DIAMOND("diamond", 33, Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
+        map.put(ArmorItem.Type.BOOTS, 3);
+        map.put(ArmorItem.Type.LEGGINGS, 6);
+        map.put(ArmorItem.Type.CHESTPLATE, 8);
+        map.put(ArmorItem.Type.HELMET, 3);
     }), 10, SoundEvents.ARMOR_EQUIP_DIAMOND, 2.0F, 0.0F, () -> Ingredient.of(Items.DIAMOND)),
-    TURTLE("turtle", 25, Util.make(new EnumMap<>(ArmorItem.Type.class), enumMap -> {
-        enumMap.put(ArmorItem.Type.BOOTS, 2);
-        enumMap.put(ArmorItem.Type.LEGGINGS, 5);
-        enumMap.put(ArmorItem.Type.CHESTPLATE, 6);
-        enumMap.put(ArmorItem.Type.HELMET, 2);
+    TURTLE("turtle", 25, Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
+        map.put(ArmorItem.Type.BOOTS, 2);
+        map.put(ArmorItem.Type.LEGGINGS, 5);
+        map.put(ArmorItem.Type.CHESTPLATE, 6);
+        map.put(ArmorItem.Type.HELMET, 2);
     }), 9, SoundEvents.ARMOR_EQUIP_TURTLE, 0.0F, 0.0F, () -> Ingredient.of(Items.SCUTE)),
-    NETHERITE("netherite", 37, Util.make(new EnumMap<>(ArmorItem.Type.class), enumMap -> {
-        enumMap.put(ArmorItem.Type.BOOTS, 3);
-        enumMap.put(ArmorItem.Type.LEGGINGS, 6);
-        enumMap.put(ArmorItem.Type.CHESTPLATE, 8);
-        enumMap.put(ArmorItem.Type.HELMET, 3);
+    NETHERITE("netherite", 37, Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
+        map.put(ArmorItem.Type.BOOTS, 3);
+        map.put(ArmorItem.Type.LEGGINGS, 6);
+        map.put(ArmorItem.Type.CHESTPLATE, 8);
+        map.put(ArmorItem.Type.HELMET, 3);
     }), 15, SoundEvents.ARMOR_EQUIP_NETHERITE, 3.0F, 0.1F, () -> Ingredient.of(Items.NETHERITE_INGOT));
 
     public static final StringRepresentable.EnumCodec<ArmorMaterials> CODEC = StringRepresentable.fromEnum(ArmorMaterials::values);

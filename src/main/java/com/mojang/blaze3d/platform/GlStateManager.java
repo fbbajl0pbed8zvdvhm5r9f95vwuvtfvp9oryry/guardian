@@ -7,6 +7,7 @@ import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -565,6 +566,31 @@ public class GlStateManager {
     public static void _texSubImage2D(int target, int level, int xOffset, int yOffset, int width, int height, int format, int type, long pixels) {
         RenderSystem.assertOnRenderThreadOrInit();
         GL11.glTexSubImage2D(target, level, xOffset, yOffset, width, height, format, type, pixels);
+    }
+
+    public static void upload(
+        int level, int xOffset, int yOffset, int width, int height, NativeImage.Format format, IntBuffer pixels, Consumer<IntBuffer> output
+    ) {
+        if (!RenderSystem.isOnRenderThreadOrInit()) {
+            RenderSystem.recordRenderCall(() -> _upload(level, xOffset, yOffset, width, height, format, pixels, output));
+        } else {
+            _upload(level, xOffset, yOffset, width, height, format, pixels, output);
+        }
+    }
+
+    private static void _upload(
+        int level, int xOffset, int yOffset, int width, int height, NativeImage.Format format, IntBuffer pixels, Consumer<IntBuffer> output
+    ) {
+        try {
+            RenderSystem.assertOnRenderThreadOrInit();
+            _pixelStore(3314, width);
+            _pixelStore(3316, 0);
+            _pixelStore(3315, 0);
+            format.setUnpackPixelStoreState();
+            GL11.glTexSubImage2D(3553, level, xOffset, yOffset, width, height, format.glFormat(), 5121, pixels);
+        } finally {
+            output.accept(pixels);
+        }
     }
 
     public static void _getTexImage(int tex, int level, int format, int type, long pixels) {

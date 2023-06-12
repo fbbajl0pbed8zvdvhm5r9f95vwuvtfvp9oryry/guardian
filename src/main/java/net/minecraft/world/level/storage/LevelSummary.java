@@ -66,11 +66,11 @@ public class LevelSummary implements Comparable<LevelSummary> {
         return this.levelVersion.lastPlayed();
     }
 
-    public int compareTo(LevelSummary levelSummary) {
-        if (this.levelVersion.lastPlayed() < levelSummary.levelVersion.lastPlayed()) {
+    public int compareTo(LevelSummary other) {
+        if (this.getLastPlayed() < other.getLastPlayed()) {
             return 1;
         } else {
-            return this.levelVersion.lastPlayed() > levelSummary.levelVersion.lastPlayed() ? -1 : this.levelId.compareTo(levelSummary.levelId);
+            return this.getLastPlayed() > other.getLastPlayed() ? -1 : this.levelId.compareTo(other.levelId);
         }
     }
 
@@ -206,6 +206,35 @@ public class LevelSummary implements Comparable<LevelSummary> {
 
         public String getTranslationKey() {
             return this.translationKey;
+        }
+    }
+
+    public static class SymlinkLevelSummary extends LevelSummary {
+        public SymlinkLevelSummary(String levelId, Path icon) {
+            super(null, null, levelId, false, false, false, icon);
+        }
+
+        /**
+         * Return the display name of the save.
+         */
+        @Override
+        public String getLevelName() {
+            return this.getLevelId();
+        }
+
+        @Override
+        public Component getInfo() {
+            return Component.translatable("symlink_warning.title").withStyle(style -> style.withColor(-65536));
+        }
+
+        @Override
+        public long getLastPlayed() {
+            return -1L;
+        }
+
+        @Override
+        public boolean isDisabled() {
+            return false;
         }
     }
 }

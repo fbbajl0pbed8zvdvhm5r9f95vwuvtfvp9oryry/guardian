@@ -8,19 +8,23 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.StainedGlassBlock;
+import net.minecraft.world.level.block.StainedGlassPaneBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class SpawnUtil {
     public static <T extends Mob> Optional<T> trySpawnMob(
-        EntityType<T> entityType, MobSpawnType spawnType, ServerLevel level, BlockPos pos, int attempts, int i, int j, SpawnUtil.Strategy strategy
+        EntityType<T> entityType, MobSpawnType spawnType, ServerLevel level, BlockPos pos, int attempts, int i, int yOffset, SpawnUtil.Strategy strategy
     ) {
         BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
 
-        for (int k = 0; k < attempts; k++) {
+        for (int j = 0; j < attempts; j++) {
+            int k = Mth.randomBetweenInclusive(level.random, -i, i);
             int l = Mth.randomBetweenInclusive(level.random, -i, i);
-            int m = Mth.randomBetweenInclusive(level.random, -i, i);
-            mutableBlockPos.setWithOffset(pos, l, j, m);
-            if (level.getWorldBorder().isWithinBounds(mutableBlockPos) && moveToPossibleSpawnPosition(level, j, mutableBlockPos, strategy)) {
+            mutableBlockPos.setWithOffset(pos, k, yOffset, l);
+            if (level.getWorldBorder().isWithinBounds(mutableBlockPos) && moveToPossibleSpawnPosition(level, yOffset, mutableBlockPos, strategy)) {
                 T mob = (T)entityType.create(level, null, null, mutableBlockPos, spawnType, false, false);
                 if (mob != null) {
                     if (mob.checkSpawnRules(level, spawnType) && mob.checkSpawnObstruction(level)) {
@@ -36,16 +40,16 @@ public class SpawnUtil {
         return Optional.empty();
     }
 
-    private static boolean moveToPossibleSpawnPosition(ServerLevel level, int i, BlockPos.MutableBlockPos mutableBlockPos, SpawnUtil.Strategy strategy) {
-        BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos().set(mutableBlockPos);
-        BlockState blockState = level.getBlockState(mutableBlockPos2);
+    private static boolean moveToPossibleSpawnPosition(ServerLevel level, int yOffset, BlockPos.MutableBlockPos pos, SpawnUtil.Strategy strategy) {
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos().set(pos);
+        BlockState blockState = level.getBlockState(mutableBlockPos);
 
-        for (int j = i; j >= -i; j--) {
-            mutableBlockPos.move(Direction.DOWN);
-            mutableBlockPos2.setWithOffset(mutableBlockPos, Direction.UP);
-            BlockState blockState2 = level.getBlockState(mutableBlockPos);
-            if (strategy.canSpawnOn(level, mutableBlockPos, blockState2, mutableBlockPos2, blockState)) {
-                mutableBlockPos.move(Direction.UP);
+        for (int i = yOffset; i >= -yOffset; i--) {
+            pos.move(Direction.DOWN);
+            mutableBlockPos.setWithOffset(pos, Direction.UP);
+            BlockState blockState2 = level.getBlockState(pos);
+            if (strategy.canSpawnOn(level, pos, blockState2, mutableBlockPos, blockState)) {
+                pos.move(Direction.UP);
                 return true;
             }
 
@@ -56,17 +60,31 @@ public class SpawnUtil {
     }
 
     public interface Strategy {
-        SpawnUtil.Strategy LEGACY_IRON_GOLEM = (serverLevel, blockPos, blockState, blockPos2, blockState2) -> (
-                blockState2.isAir() || blockState2.getMaterial().isLiquid()
-            )
-            && blockState.getMaterial().isSolidBlocking();
+        @Deprecated
+        SpawnUtil.Strategy LEGACY_IRON_GOLEM = (serverLevel, blockPos, blockState, blockPos2, blockState2) -> !blockState.is(Blocks.COBWEB)
+                && !blockState.is(Blocks.CACTUS)
+                && !blockState.is(Blocks.GLASS_PANE)
+                && !(blockState.getBlock() instanceof StainedGlassPaneBlock)
+                && !(blockState.getBlock() instanceof StainedGlassBlock)
+                && !(blockState.getBlock() instanceof LeavesBlock)
+                && !blockState.is(Blocks.CONDUIT)
+                && !blockState.is(Blocks.ICE)
+                && !blockState.is(Blocks.TNT)
+                && !blockState.is(Blocks.GLOWSTONE)
+                && !blockState.is(Blocks.BEACON)
+                && !blockState.is(Blocks.SEA_LANTERN)
+                && !blockState.is(Blocks.FROSTED_ICE)
+                && !blockState.is(Blocks.TINTED_GLASS)
+                && !blockState.is(Blocks.GLASS)
+            ? (blockState2.isAir() || blockState2.liquid()) && (blockState.isSolid() || blockState.is(Blocks.POWDER_SNOW))
+            : false;
         SpawnUtil.Strategy ON_TOP_OF_COLLIDER = (serverLevel, blockPos, blockState, blockPos2, blockState2) -> blockState2.getCollisionShape(
                     serverLevel, blockPos2
                 )
                 .isEmpty()
             && Block.isFaceFull(blockState.getCollisionShape(serverLevel, blockPos), Direction.UP);
 
-        boolean canSpawnOn(ServerLevel serverLevel, BlockPos blockPos, BlockState blockState, BlockPos blockPos2, BlockState blockState2);
+        boolean canSpawnOn(ServerLevel level, BlockPos blockPos, BlockState blockState, BlockPos blockPos2, BlockState blockState2);
     }
 }
 

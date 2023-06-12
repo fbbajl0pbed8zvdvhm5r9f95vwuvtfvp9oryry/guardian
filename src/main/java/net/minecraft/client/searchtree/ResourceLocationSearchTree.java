@@ -24,7 +24,7 @@ public interface ResourceLocationSearchTree<T> {
         };
     }
 
-    static <T> ResourceLocationSearchTree<T> create(List<T> contents, Function<T, Stream<ResourceLocation>> function) {
+    static <T> ResourceLocationSearchTree<T> create(List<T> contents, Function<T, Stream<ResourceLocation>> idGetter) {
         if (contents.isEmpty()) {
             return empty();
         }
@@ -33,7 +33,7 @@ public interface ResourceLocationSearchTree<T> {
         final SuffixArray<T> suffixArray2 = new SuffixArray<>();
 
         for (T object : contents) {
-            function.apply(object).forEach(resourceLocation -> {
+            idGetter.apply(object).forEach(resourceLocation -> {
                 suffixArray.add(object, resourceLocation.getNamespace().toLowerCase(Locale.ROOT));
                 suffixArray2.add(object, resourceLocation.getPath().toLowerCase(Locale.ROOT));
             });

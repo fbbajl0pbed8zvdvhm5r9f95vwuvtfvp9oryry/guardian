@@ -47,7 +47,7 @@ public class VillagerProfessionLayer<T extends LivingEntity & VillagerDataHolder
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         T livingEntity,
@@ -69,30 +69,30 @@ public class VillagerProfessionLayer<T extends LivingEntity & VillagerDataHolder
                 hat2 == VillagerMetaDataSection.Hat.NONE || hat2 == VillagerMetaDataSection.Hat.PARTIAL && hat != VillagerMetaDataSection.Hat.FULL
             );
             ResourceLocation resourceLocation = this.getResourceLocation("type", BuiltInRegistries.VILLAGER_TYPE.getKey(villagerType));
-            renderColoredCutoutModel(entityModel, resourceLocation, matrixStack, buffer, packedLight, livingEntity, 1.0F, 1.0F, 1.0F);
+            renderColoredCutoutModel(entityModel, resourceLocation, poseStack, buffer, packedLight, livingEntity, 1.0F, 1.0F, 1.0F);
             entityModel.hatVisible(true);
             if (villagerProfession != VillagerProfession.NONE && !livingEntity.isBaby()) {
                 ResourceLocation resourceLocation2 = this.getResourceLocation("profession", BuiltInRegistries.VILLAGER_PROFESSION.getKey(villagerProfession));
-                renderColoredCutoutModel(entityModel, resourceLocation2, matrixStack, buffer, packedLight, livingEntity, 1.0F, 1.0F, 1.0F);
+                renderColoredCutoutModel(entityModel, resourceLocation2, poseStack, buffer, packedLight, livingEntity, 1.0F, 1.0F, 1.0F);
                 if (villagerProfession != VillagerProfession.NITWIT) {
                     ResourceLocation resourceLocation3 = this.getResourceLocation(
                         "profession_level", LEVEL_LOCATIONS.get(Mth.clamp(villagerData.getLevel(), 1, LEVEL_LOCATIONS.size()))
                     );
-                    renderColoredCutoutModel(entityModel, resourceLocation3, matrixStack, buffer, packedLight, livingEntity, 1.0F, 1.0F, 1.0F);
+                    renderColoredCutoutModel(entityModel, resourceLocation3, poseStack, buffer, packedLight, livingEntity, 1.0F, 1.0F, 1.0F);
                 }
             }
         }
     }
 
-    private ResourceLocation getResourceLocation(String string, ResourceLocation resourceLocation) {
-        return resourceLocation.withPath(string2 -> "textures/entity/" + this.path + "/" + string + "/" + string2 + ".png");
+    private ResourceLocation getResourceLocation(String folder, ResourceLocation location) {
+        return location.withPath(string2 -> "textures/entity/" + this.path + "/" + folder + "/" + string2 + ".png");
     }
 
     public <K> VillagerMetaDataSection.Hat getHatData(
-        Object2ObjectMap<K, VillagerMetaDataSection.Hat> object2ObjectMap, String string, DefaultedRegistry<K> villagerTypeRegistry, K object
+        Object2ObjectMap<K, VillagerMetaDataSection.Hat> cache, String folder, DefaultedRegistry<K> villagerTypeRegistry, K key
     ) {
-        return object2ObjectMap.computeIfAbsent(
-            object, object2 -> this.resourceManager.getResource(this.getResourceLocation(string, villagerTypeRegistry.getKey(object))).flatMap(resource -> {
+        return cache.computeIfAbsent(
+            key, object2 -> this.resourceManager.getResource(this.getResourceLocation(folder, villagerTypeRegistry.getKey(key))).flatMap(resource -> {
                 try {
                     return resource.metadata().getSection(VillagerMetaDataSection.SERIALIZER).map(VillagerMetaDataSection::getHat);
                 } catch (IOException iOException) {

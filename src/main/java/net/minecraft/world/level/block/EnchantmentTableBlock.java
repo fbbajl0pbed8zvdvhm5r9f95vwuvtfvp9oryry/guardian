@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -32,7 +33,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class EnchantmentTableBlock extends BaseEntityBlock {
     protected static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 12.0, 16.0);
     public static final List<BlockPos> BOOKSHELF_OFFSETS = BlockPos.betweenClosedStream(-2, 0, -2, 2, 1, 2)
-        .filter(blockPos -> Math.abs(blockPos.getX()) == 2 || Math.abs(blockPos.getZ()) == 2)
+        .filter(offsetPos -> Math.abs(offsetPos.getX()) == 2 || Math.abs(offsetPos.getZ()) == 2)
         .map(BlockPos::immutable)
         .toList();
 
@@ -40,9 +41,9 @@ public class EnchantmentTableBlock extends BaseEntityBlock {
         super(properties);
     }
 
-    public static boolean isValidBookShelf(Level level, BlockPos blockPos, BlockPos blockPos2) {
-        return level.getBlockState(blockPos.offset(blockPos2)).is(Blocks.BOOKSHELF)
-            && level.isEmptyBlock(blockPos.offset(blockPos2.getX() / 2, blockPos2.getY(), blockPos2.getZ() / 2));
+    public static boolean isValidBookShelf(Level level, BlockPos tablePos, BlockPos offsetPos) {
+        return level.getBlockState(tablePos.offset(offsetPos)).is(BlockTags.ENCHANTMENT_POWER_PROVIDER)
+            && level.getBlockState(tablePos.offset(offsetPos.getX() / 2, offsetPos.getY(), offsetPos.getZ() / 2)).is(BlockTags.ENCHANTMENT_POWER_TRANSMITTER);
     }
 
     @Override

@@ -13,7 +13,7 @@ public interface PlainTextSearchTree<T> {
         return string -> List.of();
     }
 
-    static <T> PlainTextSearchTree<T> create(List<T> contents, Function<T, Stream<String>> function) {
+    static <T> PlainTextSearchTree<T> create(List<T> contents, Function<T, Stream<String>> idGetter) {
         if (contents.isEmpty()) {
             return empty();
         }
@@ -21,7 +21,7 @@ public interface PlainTextSearchTree<T> {
         SuffixArray<T> suffixArray = new SuffixArray<>();
 
         for (T object : contents) {
-            function.apply(object).forEach(string -> suffixArray.add(object, string.toLowerCase(Locale.ROOT)));
+            idGetter.apply(object).forEach(string -> suffixArray.add(object, string.toLowerCase(Locale.ROOT)));
         }
 
         suffixArray.generate();

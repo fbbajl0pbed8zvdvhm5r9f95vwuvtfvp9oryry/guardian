@@ -47,28 +47,26 @@ public class WorldBorderCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("worldborder")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.literal("add")
                         .then(
                             Commands.argument("distance", DoubleArgumentType.doubleArg(-5.999997E7F, 5.999997E7F))
                                 .executes(
-                                    commandContext -> setSize(
-                                        commandContext.getSource(),
-                                        commandContext.getSource().getLevel().getWorldBorder().getSize()
-                                            + DoubleArgumentType.getDouble(commandContext, "distance"),
+                                    context -> setSize(
+                                        context.getSource(),
+                                        context.getSource().getLevel().getWorldBorder().getSize() + DoubleArgumentType.getDouble(context, "distance"),
                                         0L
                                     )
                                 )
                                 .then(
                                     Commands.argument("time", IntegerArgumentType.integer(0))
                                         .executes(
-                                            commandContext -> setSize(
-                                                commandContext.getSource(),
-                                                commandContext.getSource().getLevel().getWorldBorder().getSize()
-                                                    + DoubleArgumentType.getDouble(commandContext, "distance"),
-                                                commandContext.getSource().getLevel().getWorldBorder().getLerpRemainingTime()
-                                                    + IntegerArgumentType.getInteger(commandContext, "time") * 1000L
+                                            context -> setSize(
+                                                context.getSource(),
+                                                context.getSource().getLevel().getWorldBorder().getSize() + DoubleArgumentType.getDouble(context, "distance"),
+                                                context.getSource().getLevel().getWorldBorder().getLerpRemainingTime()
+                                                    + IntegerArgumentType.getInteger(context, "time") * 1000L
                                             )
                                         )
                                 )
@@ -78,14 +76,14 @@ public class WorldBorderCommand {
                     Commands.literal("set")
                         .then(
                             Commands.argument("distance", DoubleArgumentType.doubleArg(-5.999997E7F, 5.999997E7F))
-                                .executes(commandContext -> setSize(commandContext.getSource(), DoubleArgumentType.getDouble(commandContext, "distance"), 0L))
+                                .executes(context -> setSize(context.getSource(), DoubleArgumentType.getDouble(context, "distance"), 0L))
                                 .then(
                                     Commands.argument("time", IntegerArgumentType.integer(0))
                                         .executes(
-                                            commandContext -> setSize(
-                                                commandContext.getSource(),
-                                                DoubleArgumentType.getDouble(commandContext, "distance"),
-                                                IntegerArgumentType.getInteger(commandContext, "time") * 1000L
+                                            context -> setSize(
+                                                context.getSource(),
+                                                DoubleArgumentType.getDouble(context, "distance"),
+                                                IntegerArgumentType.getInteger(context, "time") * 1000L
                                             )
                                         )
                                 )
@@ -95,7 +93,7 @@ public class WorldBorderCommand {
                     Commands.literal("center")
                         .then(
                             Commands.argument("pos", Vec2Argument.vec2())
-                                .executes(commandContext -> setCenter(commandContext.getSource(), Vec2Argument.getVec2(commandContext, "pos")))
+                                .executes(context -> setCenter(context.getSource(), Vec2Argument.getVec2(context, "pos")))
                         )
                 )
                 .then(
@@ -104,46 +102,32 @@ public class WorldBorderCommand {
                             Commands.literal("amount")
                                 .then(
                                     Commands.argument("damagePerBlock", FloatArgumentType.floatArg(0.0F))
-                                        .executes(
-                                            commandContext -> setDamageAmount(
-                                                commandContext.getSource(), FloatArgumentType.getFloat(commandContext, "damagePerBlock")
-                                            )
-                                        )
+                                        .executes(context -> setDamageAmount(context.getSource(), FloatArgumentType.getFloat(context, "damagePerBlock")))
                                 )
                         )
                         .then(
                             Commands.literal("buffer")
                                 .then(
                                     Commands.argument("distance", FloatArgumentType.floatArg(0.0F))
-                                        .executes(
-                                            commandContext -> setDamageBuffer(
-                                                commandContext.getSource(), FloatArgumentType.getFloat(commandContext, "distance")
-                                            )
-                                        )
+                                        .executes(context -> setDamageBuffer(context.getSource(), FloatArgumentType.getFloat(context, "distance")))
                                 )
                         )
                 )
-                .then(Commands.literal("get").executes(commandContext -> getSize(commandContext.getSource())))
+                .then(Commands.literal("get").executes(context -> getSize(context.getSource())))
                 .then(
                     Commands.literal("warning")
                         .then(
                             Commands.literal("distance")
                                 .then(
                                     Commands.argument("distance", IntegerArgumentType.integer(0))
-                                        .executes(
-                                            commandContext -> setWarningDistance(
-                                                commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "distance")
-                                            )
-                                        )
+                                        .executes(context -> setWarningDistance(context.getSource(), IntegerArgumentType.getInteger(context, "distance")))
                                 )
                         )
                         .then(
                             Commands.literal("time")
                                 .then(
                                     Commands.argument("time", IntegerArgumentType.integer(0))
-                                        .executes(
-                                            commandContext -> setWarningTime(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "time"))
-                                        )
+                                        .executes(context -> setWarningTime(context.getSource(), IntegerArgumentType.getInteger(context, "time")))
                                 )
                         )
                 )
@@ -157,7 +141,7 @@ public class WorldBorderCommand {
         }
 
         worldBorder.setDamageSafeZone(distance);
-        source.sendSuccess(Component.translatable("commands.worldborder.damage.buffer.success", String.format(Locale.ROOT, "%.2f", distance)), true);
+        source.sendSuccess(() -> Component.translatable("commands.worldborder.damage.buffer.success", String.format(Locale.ROOT, "%.2f", distance)), true);
         return (int)distance;
     }
 
@@ -168,7 +152,7 @@ public class WorldBorderCommand {
         }
 
         worldBorder.setDamagePerBlock(damagePerBlock);
-        source.sendSuccess(Component.translatable("commands.worldborder.damage.amount.success", String.format(Locale.ROOT, "%.2f", damagePerBlock)), true);
+        source.sendSuccess(() -> Component.translatable("commands.worldborder.damage.amount.success", String.format(Locale.ROOT, "%.2f", damagePerBlock)), true);
         return (int)damagePerBlock;
     }
 
@@ -179,7 +163,7 @@ public class WorldBorderCommand {
         }
 
         worldBorder.setWarningTime(time);
-        source.sendSuccess(Component.translatable("commands.worldborder.warning.time.success", time), true);
+        source.sendSuccess(() -> Component.translatable("commands.worldborder.warning.time.success", time), true);
         return time;
     }
 
@@ -190,13 +174,13 @@ public class WorldBorderCommand {
         }
 
         worldBorder.setWarningBlocks(distance);
-        source.sendSuccess(Component.translatable("commands.worldborder.warning.distance.success", distance), true);
+        source.sendSuccess(() -> Component.translatable("commands.worldborder.warning.distance.success", distance), true);
         return distance;
     }
 
     private static int getSize(CommandSourceStack source) {
         double d = source.getServer().overworld().getWorldBorder().getSize();
-        source.sendSuccess(Component.translatable("commands.worldborder.get", String.format(Locale.ROOT, "%.0f", d)), false);
+        source.sendSuccess(() -> Component.translatable("commands.worldborder.get", String.format(Locale.ROOT, "%.0f", d)), false);
         return Mth.floor(d + 0.5);
     }
 
@@ -207,7 +191,7 @@ public class WorldBorderCommand {
         } else if (!(Math.abs(pos.x) > 2.9999984E7) && !(Math.abs(pos.y) > 2.9999984E7)) {
             worldBorder.setCenter(pos.x, pos.y);
             source.sendSuccess(
-                Component.translatable(
+                () -> Component.translatable(
                     "commands.worldborder.center.success", String.format(Locale.ROOT, "%.2f", pos.x), String.format(Locale.ROOT, "%.2f", pos.y)
                 ),
                 true
@@ -237,16 +221,18 @@ public class WorldBorderCommand {
             worldBorder.lerpSizeBetween(d, newSize, time);
             if (newSize > d) {
                 source.sendSuccess(
-                    Component.translatable("commands.worldborder.set.grow", String.format(Locale.ROOT, "%.1f", newSize), Long.toString(time / 1000L)), true
+                    () -> Component.translatable("commands.worldborder.set.grow", String.format(Locale.ROOT, "%.1f", newSize), Long.toString(time / 1000L)),
+                    true
                 );
             } else {
                 source.sendSuccess(
-                    Component.translatable("commands.worldborder.set.shrink", String.format(Locale.ROOT, "%.1f", newSize), Long.toString(time / 1000L)), true
+                    () -> Component.translatable("commands.worldborder.set.shrink", String.format(Locale.ROOT, "%.1f", newSize), Long.toString(time / 1000L)),
+                    true
                 );
             }
         } else {
             worldBorder.setSize(newSize);
-            source.sendSuccess(Component.translatable("commands.worldborder.set.immediate", String.format(Locale.ROOT, "%.1f", newSize)), true);
+            source.sendSuccess(() -> Component.translatable("commands.worldborder.set.immediate", String.format(Locale.ROOT, "%.1f", newSize)), true);
         }
 
         return (int)(newSize - d);

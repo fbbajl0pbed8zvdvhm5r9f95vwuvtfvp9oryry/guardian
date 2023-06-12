@@ -45,11 +45,11 @@ public class RegistryCodecs {
         });
     }
 
-    public static <E> Codec<Registry<E>> fullCodec(ResourceKey<? extends Registry<E>> resourceKey, Lifecycle lifecycle, Codec<E> codec) {
-        Codec<Map<ResourceKey<E>, E>> codec2 = Codec.unboundedMap(ResourceKey.codec(resourceKey), codec);
-        return codec2.xmap(map -> {
-            WritableRegistry<E> writableRegistry = new MappedRegistry<>(resourceKey, lifecycle);
-            map.forEach((resourceKeyxx, object) -> writableRegistry.register(resourceKeyxx, (E)object, lifecycle));
+    public static <E> Codec<Registry<E>> fullCodec(ResourceKey<? extends Registry<E>> registryKey, Lifecycle lifecycle, Codec<E> elementCodec) {
+        Codec<Map<ResourceKey<E>, E>> codec = Codec.unboundedMap(ResourceKey.codec(registryKey), elementCodec);
+        return codec.xmap(map -> {
+            WritableRegistry<E> writableRegistry = new MappedRegistry<>(registryKey, lifecycle);
+            map.forEach((resourceKey, object) -> writableRegistry.register((ResourceKey<E>)resourceKey, (E)object, lifecycle));
             return writableRegistry.freeze();
         }, registry -> ImmutableMap.copyOf(registry.entrySet()));
     }

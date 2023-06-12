@@ -26,7 +26,7 @@ public class HorseArmorLayer extends RenderLayer<Horse, HorseModel<Horse>> {
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         Horse livingEntity,
@@ -58,7 +58,7 @@ public class HorseArmorLayer extends RenderLayer<Horse, HorseModel<Horse>> {
             }
 
             VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(horseArmorItem.getTexture()));
-            this.model.renderToBuffer(matrixStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, f, g, h, 1.0F);
+            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, f, g, h, 1.0F);
         }
     }
 }

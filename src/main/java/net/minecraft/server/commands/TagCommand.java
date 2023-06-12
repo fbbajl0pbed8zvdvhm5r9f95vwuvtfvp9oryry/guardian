@@ -22,7 +22,7 @@ public class TagCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("tag")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.argument("targets", EntityArgument.entities())
                         .then(
@@ -30,10 +30,10 @@ public class TagCommand {
                                 .then(
                                     Commands.argument("name", StringArgumentType.word())
                                         .executes(
-                                            commandContext -> addTag(
-                                                commandContext.getSource(),
-                                                EntityArgument.getEntities(commandContext, "targets"),
-                                                StringArgumentType.getString(commandContext, "name")
+                                            context -> addTag(
+                                                context.getSource(),
+                                                EntityArgument.getEntities(context, "targets"),
+                                                StringArgumentType.getString(context, "name")
                                             )
                                         )
                                 )
@@ -43,23 +43,20 @@ public class TagCommand {
                                 .then(
                                     Commands.argument("name", StringArgumentType.word())
                                         .suggests(
-                                            (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-                                                getTags(EntityArgument.getEntities(commandContext, "targets")), suggestionsBuilder
+                                            (context, builder) -> SharedSuggestionProvider.suggest(
+                                                getTags(EntityArgument.getEntities(context, "targets")), builder
                                             )
                                         )
                                         .executes(
-                                            commandContext -> removeTag(
-                                                commandContext.getSource(),
-                                                EntityArgument.getEntities(commandContext, "targets"),
-                                                StringArgumentType.getString(commandContext, "name")
+                                            context -> removeTag(
+                                                context.getSource(),
+                                                EntityArgument.getEntities(context, "targets"),
+                                                StringArgumentType.getString(context, "name")
                                             )
                                         )
                                 )
                         )
-                        .then(
-                            Commands.literal("list")
-                                .executes(commandContext -> listTags(commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets")))
-                        )
+                        .then(Commands.literal("list").executes(context -> listTags(context.getSource(), EntityArgument.getEntities(context, "targets"))))
                 )
         );
     }
@@ -91,9 +88,9 @@ public class TagCommand {
         }
 
         if (entities.size() == 1) {
-            source.sendSuccess(Component.translatable("commands.tag.add.success.single", tagName, entities.iterator().next().getDisplayName()), true);
+            source.sendSuccess(() -> Component.translatable("commands.tag.add.success.single", tagName, entities.iterator().next().getDisplayName()), true);
         } else {
-            source.sendSuccess(Component.translatable("commands.tag.add.success.multiple", tagName, entities.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.tag.add.success.multiple", tagName, entities.size()), true);
         }
 
         return i;
@@ -113,9 +110,9 @@ public class TagCommand {
         }
 
         if (entities.size() == 1) {
-            source.sendSuccess(Component.translatable("commands.tag.remove.success.single", tagName, entities.iterator().next().getDisplayName()), true);
+            source.sendSuccess(() -> Component.translatable("commands.tag.remove.success.single", tagName, entities.iterator().next().getDisplayName()), true);
         } else {
-            source.sendSuccess(Component.translatable("commands.tag.remove.success.multiple", tagName, entities.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.tag.remove.success.multiple", tagName, entities.size()), true);
         }
 
         return i;
@@ -131,16 +128,19 @@ public class TagCommand {
         if (entities.size() == 1) {
             Entity entity2 = entities.iterator().next();
             if (set.isEmpty()) {
-                source.sendSuccess(Component.translatable("commands.tag.list.single.empty", entity2.getDisplayName()), false);
+                source.sendSuccess(() -> Component.translatable("commands.tag.list.single.empty", entity2.getDisplayName()), false);
             } else {
                 source.sendSuccess(
-                    Component.translatable("commands.tag.list.single.success", entity2.getDisplayName(), set.size(), ComponentUtils.formatList(set)), false
+                    () -> Component.translatable("commands.tag.list.single.success", entity2.getDisplayName(), set.size(), ComponentUtils.formatList(set)),
+                    false
                 );
             }
         } else if (set.isEmpty()) {
-            source.sendSuccess(Component.translatable("commands.tag.list.multiple.empty", entities.size()), false);
+            source.sendSuccess(() -> Component.translatable("commands.tag.list.multiple.empty", entities.size()), false);
         } else {
-            source.sendSuccess(Component.translatable("commands.tag.list.multiple.success", entities.size(), set.size(), ComponentUtils.formatList(set)), false);
+            source.sendSuccess(
+                () -> Component.translatable("commands.tag.list.multiple.success", entities.size(), set.size(), ComponentUtils.formatList(set)), false
+            );
         }
 
         return set.size();

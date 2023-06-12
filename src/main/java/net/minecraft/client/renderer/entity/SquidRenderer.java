@@ -24,14 +24,14 @@ public class SquidRenderer<T extends Squid> extends MobRenderer<T, SquidModel<T>
         return SQUID_LOCATION;
     }
 
-    protected void setupRotations(T entityLiving, PoseStack matrixStack, float ageInTicks, float rotationYaw, float partialTicks) {
+    protected void setupRotations(T entityLiving, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
         float f = Mth.lerp(partialTicks, entityLiving.xBodyRotO, entityLiving.xBodyRot);
         float g = Mth.lerp(partialTicks, entityLiving.zBodyRotO, entityLiving.zBodyRot);
-        matrixStack.translate(0.0F, 0.5F, 0.0F);
-        matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F - rotationYaw));
-        matrixStack.mulPose(Axis.XP.rotationDegrees(f));
-        matrixStack.mulPose(Axis.YP.rotationDegrees(g));
-        matrixStack.translate(0.0F, -1.2F, 0.0F);
+        poseStack.translate(0.0F, 0.5F, 0.0F);
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - rotationYaw));
+        poseStack.mulPose(Axis.XP.rotationDegrees(f));
+        poseStack.mulPose(Axis.YP.rotationDegrees(g));
+        poseStack.translate(0.0F, -1.2F, 0.0F);
     }
 
     /**

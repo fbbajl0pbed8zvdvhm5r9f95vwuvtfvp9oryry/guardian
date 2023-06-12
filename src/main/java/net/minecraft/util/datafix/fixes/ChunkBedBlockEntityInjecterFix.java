@@ -32,10 +32,10 @@ public class ChunkBedBlockEntityInjecterFix extends DataFix {
         }
     }
 
-    private <TE> TypeRewriteRule cap(Type<?> type, ListType<TE> listType) {
-        Type<TE> type2 = listType.getElement();
-        OpticFinder<?> opticFinder = DSL.fieldFinder("Level", type);
-        OpticFinder<List<TE>> opticFinder2 = DSL.fieldFinder("TileEntities", listType);
+    private <TE> TypeRewriteRule cap(Type<?> levelType, ListType<TE> tileEntityTypes) {
+        Type<TE> type = tileEntityTypes.getElement();
+        OpticFinder<?> opticFinder = DSL.fieldFinder("Level", levelType);
+        OpticFinder<List<TE>> opticFinder2 = DSL.fieldFinder("TileEntities", tileEntityTypes);
         int i = 416;
         return TypeRewriteRule.seq(
             this.fixTypeEverywhere(
@@ -79,7 +79,7 @@ public class ChunkBedBlockEntityInjecterFix extends DataFix {
                                 map -> {
                                     if (map != null) {
                                         list.add(
-                                            type2.read(dynamic2.createMap((Map<? extends Dynamic<?>, ? extends Dynamic<?>>)map))
+                                            type.read(dynamic2.createMap((Map<? extends Dynamic<?>, ? extends Dynamic<?>>)map))
                                                 .result()
                                                 .orElseThrow(() -> new IllegalStateException("Could not parse newly created bed block entity."))
                                                 .getFirst()

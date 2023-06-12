@@ -31,7 +31,7 @@ public class SlimePredicate implements EntitySubPredicate {
     }
 
     @Override
-    public boolean matches(Entity entity, ServerLevel level, @Nullable Vec3 vec3) {
+    public boolean matches(Entity entity, ServerLevel level, @Nullable Vec3 position) {
         return entity instanceof Slime slime ? this.size.matches(slime.getSize()) : false;
     }
 

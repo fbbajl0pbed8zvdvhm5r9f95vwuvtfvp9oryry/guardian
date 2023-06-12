@@ -24,16 +24,16 @@ public interface StringRepresentable {
     }
 
     static <E extends Enum<E> & StringRepresentable> StringRepresentable.EnumCodec<E> fromEnumWithMapping(
-        Supplier<E[]> supplier, Function<String, String> function
+        Supplier<E[]> enumValues, Function<String, String> keyFunction
     ) {
-        E[] enums = (E[])supplier.get();
+        E[] enums = (E[])enumValues.get();
         if (enums.length > 16) {
-            Map<String, E> map = Arrays.stream(enums).collect(Collectors.toMap(enum_ -> function.apply(enum_.getSerializedName()), enum_ -> (E)enum_));
+            Map<String, E> map = Arrays.stream(enums).collect(Collectors.toMap(enum_ -> keyFunction.apply(enum_.getSerializedName()), enum_ -> (E)enum_));
             return new StringRepresentable.EnumCodec<>(enums, string -> string == null ? null : map.get(string));
         } else {
             return new StringRepresentable.EnumCodec<>(enums, string -> {
                 for (E enum_ : enums) {
-                    if (function.apply(enum_.getSerializedName()).equals(string)) {
+                    if (keyFunction.apply(enum_.getSerializedName()).equals(string)) {
                         return enum_;
                     }
                 }

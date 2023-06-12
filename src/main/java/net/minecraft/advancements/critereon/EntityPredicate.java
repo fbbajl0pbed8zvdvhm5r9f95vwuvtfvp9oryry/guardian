@@ -4,7 +4,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,10 +13,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditions;
 import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Team;
@@ -107,8 +106,48 @@ public class EntityPredicate {
         this.team = team;
     }
 
+    public static ContextAwarePredicate fromJson(JsonObject json, String id, DeserializationContext context) {
+        JsonElement jsonElement = json.get(id);
+        return fromElement(id, context, jsonElement);
+    }
+
+    public static ContextAwarePredicate[] fromJsonArray(JsonObject json, String id, DeserializationContext context) {
+        JsonElement jsonElement = json.get(id);
+        if (jsonElement != null && !jsonElement.isJsonNull()) {
+            JsonArray jsonArray = GsonHelper.convertToJsonArray(jsonElement, id);
+            ContextAwarePredicate[] contextAwarePredicates = new ContextAwarePredicate[jsonArray.size()];
+
+            for (int i = 0; i < jsonArray.size(); i++) {
+                contextAwarePredicates[i] = fromElement(id + "[" + i + "]", context, jsonArray.get(i));
+            }
+
+            return contextAwarePredicates;
+        } else {
+            return new ContextAwarePredicate[0];
+        }
+    }
+
+    private static ContextAwarePredicate fromElement(String id, DeserializationContext context, @Nullable JsonElement element) {
+        ContextAwarePredicate contextAwarePredicate = ContextAwarePredicate.fromElement(id, context, element, LootContextParamSets.ADVANCEMENT_ENTITY);
+        if (contextAwarePredicate != null) {
+            return contextAwarePredicate;
+        }
+
+        EntityPredicate entityPredicate = fromJson(element);
+        return wrap(entityPredicate);
+    }
+
+    public static ContextAwarePredicate wrap(EntityPredicate predicate) {
+        if (predicate == ANY) {
+            return ContextAwarePredicate.ANY;
+        }
+
+        LootItemCondition lootItemCondition = LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, predicate).build();
+        return new ContextAwarePredicate(new LootItemCondition[]{lootItemCondition});
+    }
+
     public boolean matches(ServerPlayer player, @Nullable Entity entity) {
-        return this.matches(player.getLevel(), player.position(), entity);
+        return this.matches(player.serverLevel(), player.position(), entity);
     }
 
     public boolean matches(ServerLevel level, @Nullable Vec3 position, @Nullable Entity entity) {
@@ -137,7 +176,7 @@ public class EntityPredicate {
         }
 
         if (this.steppingOnLocation != LocationPredicate.ANY) {
-            Vec3 vec3 = Vec3.atCenterOf(entity.getOnPosLegacy());
+            Vec3 vec3 = Vec3.atCenterOf(entity.getOnPos());
             if (!this.steppingOnLocation.matches(level, vec3.x(), vec3.y(), vec3.z())) {
                 return false;
             }
@@ -244,11 +283,11 @@ public class EntityPredicate {
     }
 
     public static LootContext createContext(ServerPlayer player, Entity entity) {
-        return new LootContext.Builder(player.getLevel())
+        LootParams lootParams = new LootParams.Builder(player.serverLevel())
             .withParameter(LootContextParams.THIS_ENTITY, entity)
             .withParameter(LootContextParams.ORIGIN, player.position())
-            .withRandom(player.getRandom())
             .create(LootContextParamSets.ADVANCEMENT_ENTITY);
+        return new LootContext.Builder(lootParams).create(null);
     }
 
     public static class Builder {
@@ -362,85 +401,6 @@ public class EntityPredicate {
                 this.targetedEntity,
                 this.team
             );
-        }
-    }
-
-    public static class Composite {
-        public static final EntityPredicate.Composite ANY = new EntityPredicate.Composite(new LootItemCondition[0]);
-        private final LootItemCondition[] conditions;
-        private final Predicate<LootContext> compositePredicates;
-
-        private Composite(LootItemCondition[] conditions) {
-            this.conditions = conditions;
-            this.compositePredicates = LootItemConditions.andConditions(conditions);
-        }
-
-        public static EntityPredicate.Composite create(LootItemCondition... conditions) {
-            return new EntityPredicate.Composite(conditions);
-        }
-
-        public static EntityPredicate.Composite fromJson(JsonObject json, String property, DeserializationContext context) {
-            JsonElement jsonElement = json.get(property);
-            return fromElement(property, context, jsonElement);
-        }
-
-        public static EntityPredicate.Composite[] fromJsonArray(JsonObject json, String property, DeserializationContext context) {
-            JsonElement jsonElement = json.get(property);
-            if (jsonElement != null && !jsonElement.isJsonNull()) {
-                JsonArray jsonArray = GsonHelper.convertToJsonArray(jsonElement, property);
-                EntityPredicate.Composite[] composites = new EntityPredicate.Composite[jsonArray.size()];
-
-                for (int i = 0; i < jsonArray.size(); i++) {
-                    composites[i] = fromElement(property + "[" + i + "]", context, jsonArray.get(i));
-                }
-
-                return composites;
-            } else {
-                return new EntityPredicate.Composite[0];
-            }
-        }
-
-        private static EntityPredicate.Composite fromElement(String name, DeserializationContext context, @Nullable JsonElement json) {
-            if (json != null && json.isJsonArray()) {
-                LootItemCondition[] lootItemConditions = context.deserializeConditions(
-                    json.getAsJsonArray(), context.getAdvancementId() + "/" + name, LootContextParamSets.ADVANCEMENT_ENTITY
-                );
-                return new EntityPredicate.Composite(lootItemConditions);
-            } else {
-                EntityPredicate entityPredicate = EntityPredicate.fromJson(json);
-                return wrap(entityPredicate);
-            }
-        }
-
-        public static EntityPredicate.Composite wrap(EntityPredicate entityCondition) {
-            if (entityCondition == EntityPredicate.ANY) {
-                return ANY;
-            }
-
-            LootItemCondition lootItemCondition = LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, entityCondition).build();
-            return new EntityPredicate.Composite(new LootItemCondition[]{lootItemCondition});
-        }
-
-        public boolean matches(LootContext lootContext) {
-            return this.compositePredicates.test(lootContext);
-        }
-
-        public JsonElement toJson(SerializationContext context) {
-            return this.conditions.length == 0 ? JsonNull.INSTANCE : context.serializeConditions(this.conditions);
-        }
-
-        public static JsonElement toJson(EntityPredicate.Composite[] predicates, SerializationContext context) {
-            if (predicates.length == 0) {
-                return JsonNull.INSTANCE;
-            }
-
-            JsonArray jsonArray = new JsonArray();
-
-            for (EntityPredicate.Composite composite : predicates) {
-                jsonArray.add(composite.toJson(context));
-            }
-
-            return jsonArray;
         }
     }
 }

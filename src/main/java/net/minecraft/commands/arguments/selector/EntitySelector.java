@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class EntitySelector {
     public static final int INFINITE = Integer.MAX_VALUE;
-    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_ARBITRARY = (vec3, list) -> {};
+    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_ARBITRARY = (center, entityList) -> {};
     private static final EntityTypeTest<Entity, ?> ANY_TYPE = new EntityTypeTest<Entity, Entity>() {
         public Entity tryCast(Entity entity) {
             return entity;
@@ -124,19 +124,19 @@ public class EntitySelector {
         return this.findEntitiesRaw(source).stream().filter(entity -> entity.getType().isEnabled(source.enabledFeatures())).toList();
     }
 
-    private List<? extends Entity> findEntitiesRaw(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        this.checkPermissions(commandSourceStack);
+    private List<? extends Entity> findEntitiesRaw(CommandSourceStack source) throws CommandSyntaxException {
+        this.checkPermissions(source);
         if (!this.includesEntities) {
-            return this.findPlayers(commandSourceStack);
+            return this.findPlayers(source);
         }
 
         if (this.playerName != null) {
-            ServerPlayer serverPlayer = commandSourceStack.getServer().getPlayerList().getPlayerByName(this.playerName);
+            ServerPlayer serverPlayer = source.getServer().getPlayerList().getPlayerByName(this.playerName);
             return serverPlayer == null ? Collections.emptyList() : Lists.newArrayList(serverPlayer);
         }
 
         if (this.entityUUID != null) {
-            for (ServerLevel serverLevel : commandSourceStack.getServer().getAllLevels()) {
+            for (ServerLevel serverLevel : source.getServer().getAllLevels()) {
                 Entity entity = serverLevel.getEntity(this.entityUUID);
                 if (entity != null) {
                     return Lists.newArrayList(entity);
@@ -145,19 +145,17 @@ public class EntitySelector {
 
             return Collections.emptyList();
         } else {
-            Vec3 vec3 = this.position.apply(commandSourceStack.getPosition());
+            Vec3 vec3 = this.position.apply(source.getPosition());
             Predicate<Entity> predicate = this.getPredicate(vec3);
             if (this.currentEntity) {
-                return commandSourceStack.getEntity() != null && predicate.test(commandSourceStack.getEntity())
-                    ? Lists.newArrayList(commandSourceStack.getEntity())
-                    : Collections.emptyList();
+                return source.getEntity() != null && predicate.test(source.getEntity()) ? Lists.newArrayList(source.getEntity()) : Collections.emptyList();
             }
 
             List<Entity> list = Lists.newArrayList();
             if (this.isWorldLimited()) {
-                this.addEntities(list, commandSourceStack.getLevel(), vec3, predicate);
+                this.addEntities(list, source.getLevel(), vec3, predicate);
             } else {
-                for (ServerLevel serverLevel2 : commandSourceStack.getServer().getAllLevels()) {
+                for (ServerLevel serverLevel2 : source.getServer().getAllLevels()) {
                     this.addEntities(list, serverLevel2, vec3, predicate);
                 }
             }

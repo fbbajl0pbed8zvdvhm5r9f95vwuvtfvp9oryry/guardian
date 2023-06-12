@@ -73,7 +73,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
         this.goalSelector.addGoal(2, new Drowned.DrownedTridentAttackGoal(this, 1.0, 40, 10.0F));
         this.goalSelector.addGoal(2, new Drowned.DrownedAttackGoal(this, 1.0, false));
         this.goalSelector.addGoal(5, new Drowned.DrownedGoToBeachGoal(this, 1.0));
-        this.goalSelector.addGoal(6, new Drowned.DrownedSwimUpGoal(this, 1.0, this.level.getSeaLevel()));
+        this.goalSelector.addGoal(6, new Drowned.DrownedSwimUpGoal(this, 1.0, this.level().getSeaLevel()));
         this.goalSelector.addGoal(7, new RandomStrollGoal(this, 1.0));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this, Drowned.class).setAlertOthers(ZombifiedPiglin.class));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, this::okTarget));
@@ -185,7 +185,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
     }
 
     public boolean okTarget(@Nullable LivingEntity target) {
-        return target != null ? !this.level.isDay() || target.isInWater() : false;
+        return target != null ? !this.level().isDay() || target.isInWater() : false;
     }
 
     @Override
@@ -215,7 +215,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
 
     @Override
     public void updateSwimming() {
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             if (this.isEffectiveAi() && this.isInWater() && this.wantsToSwim()) {
                 this.navigation = this.waterNavigation;
                 this.setSwimming(true);
@@ -251,14 +251,14 @@ public class Drowned extends Zombie implements RangedAttackMob {
      */
     @Override
     public void performRangedAttack(LivingEntity target, float distanceFactor) {
-        ThrownTrident thrownTrident = new ThrownTrident(this.level, this, new ItemStack(Items.TRIDENT));
+        ThrownTrident thrownTrident = new ThrownTrident(this.level(), this, new ItemStack(Items.TRIDENT));
         double d = target.getX() - this.getX();
         double e = target.getY(0.3333333333333333) - thrownTrident.getY();
         double f = target.getZ() - this.getZ();
         double g = Math.sqrt(d * d + f * f);
-        thrownTrident.shoot(d, e + g * 0.2F, f, 1.6F, 14 - this.level.getDifficulty().getId() * 4);
+        thrownTrident.shoot(d, e + g * 0.2F, f, 1.6F, 14 - this.level().getDifficulty().getId() * 4);
         this.playSound(SoundEvents.DROWNED_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
-        this.level.addFreshEntity(thrownTrident);
+        this.level().addFreshEntity(thrownTrident);
     }
 
     public void setSearchingForLand(boolean searchingForLand) {
@@ -303,7 +303,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
          */
         @Override
         public boolean canUse() {
-            return super.canUse() && !this.drowned.level.isDay() && this.drowned.isInWater() && this.drowned.getY() >= this.drowned.level.getSeaLevel() - 3;
+            return super.canUse() && !this.drowned.level().isDay() && this.drowned.isInWater() && this.drowned.getY() >= this.drowned.level().getSeaLevel() - 3;
         }
 
         /**
@@ -355,7 +355,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
         public DrownedGoToWaterGoal(PathfinderMob mob, double speedModifier) {
             this.mob = mob;
             this.speedModifier = speedModifier;
-            this.level = mob.level;
+            this.level = mob.level();
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
@@ -449,7 +449,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
                 this.drowned.setSpeed(j);
                 this.drowned.setDeltaMovement(this.drowned.getDeltaMovement().add(j * d * 0.005, j * e * 0.1, j * f * 0.005));
             } else {
-                if (!this.drowned.onGround) {
+                if (!this.drowned.onGround()) {
                     this.drowned.setDeltaMovement(this.drowned.getDeltaMovement().add(0.0, -0.008, 0.0));
                 }
 
@@ -475,7 +475,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
          */
         @Override
         public boolean canUse() {
-            return !this.drowned.level.isDay() && this.drowned.isInWater() && this.drowned.getY() < this.seaLevel - 2;
+            return !this.drowned.level().isDay() && this.drowned.isInWater() && this.drowned.getY() < this.seaLevel - 2;
         }
 
         /**

@@ -14,11 +14,9 @@ public class SummonedEntityTrigger extends SimpleCriterionTrigger<SummonedEntity
         return ID;
     }
 
-    public SummonedEntityTrigger.TriggerInstance createInstance(
-        JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser
-    ) {
-        EntityPredicate.Composite composite = EntityPredicate.Composite.fromJson(json, "entity", conditionsParser);
-        return new SummonedEntityTrigger.TriggerInstance(entityPredicate, composite);
+    public SummonedEntityTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
+        ContextAwarePredicate contextAwarePredicate = EntityPredicate.fromJson(json, "entity", deserializationContext);
+        return new SummonedEntityTrigger.TriggerInstance(predicate, contextAwarePredicate);
     }
 
     public void trigger(ServerPlayer player, Entity entity) {
@@ -27,15 +25,15 @@ public class SummonedEntityTrigger extends SimpleCriterionTrigger<SummonedEntity
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final EntityPredicate.Composite entity;
+        private final ContextAwarePredicate entity;
 
-        public TriggerInstance(EntityPredicate.Composite player, EntityPredicate.Composite entity) {
+        public TriggerInstance(ContextAwarePredicate player, ContextAwarePredicate entity) {
             super(SummonedEntityTrigger.ID, player);
             this.entity = entity;
         }
 
         public static SummonedEntityTrigger.TriggerInstance summonedEntity(EntityPredicate.Builder entityPredicateBuilder) {
-            return new SummonedEntityTrigger.TriggerInstance(EntityPredicate.Composite.ANY, EntityPredicate.Composite.wrap(entityPredicateBuilder.build()));
+            return new SummonedEntityTrigger.TriggerInstance(ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicateBuilder.build()));
         }
 
         public boolean matches(LootContext lootContext) {

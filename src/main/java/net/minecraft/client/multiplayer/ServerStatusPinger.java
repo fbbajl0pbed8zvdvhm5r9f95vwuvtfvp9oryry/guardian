@@ -58,7 +58,7 @@ public class ServerStatusPinger {
      */
     private final List<Connection> connections = Collections.synchronizedList(Lists.newArrayList());
 
-    public void pingServer(final ServerData server, final Runnable runnable) throws UnknownHostException {
+    public void pingServer(final ServerData server, final Runnable serverListUpdater) throws UnknownHostException {
         ServerAddress serverAddress = ServerAddress.parseString(server.ip);
         Optional<InetSocketAddress> optional = ServerNameResolver.DEFAULT.resolveAddress(serverAddress).map(ResolvedServerAddress::asInetSocketAddress);
         if (!optional.isPresent()) {
@@ -112,7 +112,7 @@ public class ServerStatusPinger {
                         serverStatus.favicon().ifPresent(favicon -> {
                             if (!Arrays.equals(favicon.iconBytes(), server.getIconBytes())) {
                                 server.setIconBytes(favicon.iconBytes());
-                                runnable.run();
+                                serverListUpdater.run();
                             }
                         });
                         this.pingStart = Util.getMillis();
@@ -158,7 +158,7 @@ public class ServerStatusPinger {
         serverData.status = CommonComponents.EMPTY;
     }
 
-    void pingLegacyServer(final InetSocketAddress inetSocketAddress, final ServerData serverData) {
+    void pingLegacyServer(final InetSocketAddress ip, final ServerData serverData) {
         new Bootstrap().group(Connection.NETWORK_WORKER_GROUP.get()).handler(new ChannelInitializer<Channel>() {
             @Override
             protected void initChannel(Channel channel) {
@@ -184,26 +184,26 @@ public class ServerStatusPinger {
                                 byteBuf.writeChar(c);
                             }
 
-                            byteBuf.writeShort(7 + 2 * inetSocketAddress.getHostName().length());
+                            byteBuf.writeShort(7 + 2 * ip.getHostName().length());
                             byteBuf.writeByte(127);
-                            cs = inetSocketAddress.getHostName().toCharArray();
+                            cs = ip.getHostName().toCharArray();
                             byteBuf.writeShort(cs.length);
 
                             for (char d : cs) {
                                 byteBuf.writeChar(d);
                             }
 
-                            byteBuf.writeInt(inetSocketAddress.getPort());
+                            byteBuf.writeInt(ip.getPort());
                             context.channel().writeAndFlush(byteBuf).addListener(ChannelFutureListener.CLOSE_ON_FAILURE);
                         } finally {
                             byteBuf.release();
                         }
                     }
 
-                    protected void channelRead0(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf) {
-                        short s = byteBuf.readUnsignedByte();
+                    protected void channelRead0(ChannelHandlerContext context, ByteBuf buffer) {
+                        short s = buffer.readUnsignedByte();
                         if (s == 255) {
-                            String string = new String(byteBuf.readBytes(byteBuf.readShort() * 2).array(), StandardCharsets.UTF_16BE);
+                            String string = new String(buffer.readBytes(buffer.readShort() * 2).array(), StandardCharsets.UTF_16BE);
                             String[] strings = Iterables.toArray(ServerStatusPinger.SPLITTER.split(string), String.class);
                             if ("§1".equals(strings[0])) {
                                 int i = Mth.getInt(strings[1], 0);
@@ -219,16 +219,16 @@ public class ServerStatusPinger {
                             }
                         }
 
-                        channelHandlerContext.close();
+                        context.close();
                     }
 
                     @Override
-                    public void exceptionCaught(ChannelHandlerContext channelHandlerContext, Throwable throwable) {
-                        channelHandlerContext.close();
+                    public void exceptionCaught(ChannelHandlerContext context, Throwable exception) {
+                        context.close();
                     }
                 });
             }
-        }).channel(NioSocketChannel.class).connect(inetSocketAddress.getAddress(), inetSocketAddress.getPort());
+        }).channel(NioSocketChannel.class).connect(ip.getAddress(), ip.getPort());
     }
 
     static Component formatPlayerCount(int players, int capacity) {

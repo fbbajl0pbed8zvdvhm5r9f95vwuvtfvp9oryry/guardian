@@ -52,14 +52,14 @@ public abstract class IntrinsicHolderTagsProvider<T> extends TagsProvider<T> {
             return this;
         }
 
-        public final IntrinsicHolderTagsProvider.IntrinsicTagAppender<T> add(T object) {
-            this.add(this.keyExtractor.apply(object));
+        public final IntrinsicHolderTagsProvider.IntrinsicTagAppender<T> add(T value) {
+            this.add(this.keyExtractor.apply(value));
             return this;
         }
 
         @SafeVarargs
-        public final IntrinsicHolderTagsProvider.IntrinsicTagAppender<T> add(T... objects) {
-            Stream.<T>of(objects).map(this.keyExtractor).forEach(this::add);
+        public final IntrinsicHolderTagsProvider.IntrinsicTagAppender<T> add(T... values) {
+            Stream.<T>of(values).map(this.keyExtractor).forEach(this::add);
             return this;
         }
     }

@@ -1,11 +1,11 @@
 package net.minecraft.client.gui.screens.inventory;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -83,19 +83,27 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
             : Optional.empty();
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        super.render(poseStack, mouseX, mouseY, partialTick);
-        this.renderOnboardingTooltips(poseStack, mouseX, mouseY);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        this.renderOnboardingTooltips(guiGraphics, mouseX, mouseY);
     }
 
     @Override
-    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
-        super.renderBg(poseStack, partialTick, x, y);
-        this.templateIcon.render(this.menu, poseStack, partialTick, this.leftPos, this.topPos);
-        this.baseIcon.render(this.menu, poseStack, partialTick, this.leftPos, this.topPos);
-        this.additionalIcon.render(this.menu, poseStack, partialTick, this.leftPos, this.topPos);
-        InventoryScreen.renderEntityInInventory(poseStack, this.leftPos + 141, this.topPos + 75, 25, ARMOR_STAND_ANGLE, null, this.armorStandPreview);
+    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
+        super.renderBg(guiGraphics, partialTick, mouseX, mouseY);
+        this.templateIcon.render(this.menu, guiGraphics, partialTick, this.leftPos, this.topPos);
+        this.baseIcon.render(this.menu, guiGraphics, partialTick, this.leftPos, this.topPos);
+        this.additionalIcon.render(this.menu, guiGraphics, partialTick, this.leftPos, this.topPos);
+        InventoryScreen.renderEntityInInventory(guiGraphics, this.leftPos + 141, this.topPos + 75, 25, ARMOR_STAND_ANGLE, null, this.armorStandPreview);
     }
 
     /**
@@ -126,13 +134,13 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
     }
 
     @Override
-    protected void renderErrorIcon(PoseStack poseStack, int x, int y) {
+    protected void renderErrorIcon(GuiGraphics guiGraphics, int x, int y) {
         if (this.hasRecipeError()) {
-            blit(poseStack, x + 65, y + 46, this.imageWidth, 0, 28, 21);
+            guiGraphics.blit(SMITHING_LOCATION, x + 65, y + 46, this.imageWidth, 0, 28, 21);
         }
     }
 
-    private void renderOnboardingTooltips(PoseStack poseStack, int mouseX, int mouseY) {
+    private void renderOnboardingTooltips(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         Optional<Component> optional = Optional.empty();
         if (this.hasRecipeError() && this.isHovering(65, 46, 28, 21, mouseX, mouseY)) {
             optional = Optional.of(ERROR_TOOLTIP);
@@ -154,7 +162,7 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
             }
         }
 
-        optional.ifPresent(component -> this.renderTooltip(poseStack, this.font.split(component, 115), mouseX, mouseY));
+        optional.ifPresent(component -> guiGraphics.renderTooltip(this.font, this.font.split(component, 115), mouseX, mouseY));
     }
 
     private boolean hasRecipeError() {

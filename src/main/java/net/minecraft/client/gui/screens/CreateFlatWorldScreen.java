@@ -1,18 +1,17 @@
 package net.minecraft.client.gui.screens;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -117,19 +116,29 @@ public class CreateFlatWorldScreen extends Screen {
         this.minecraft.setScreen(this.parent);
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        this.list.render(poseStack, mouseX, mouseY, partialTick);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 8, 16777215);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
+        this.list.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
         int i = this.width / 2 - 92 - 16;
-        drawString(poseStack, this.font, this.columnType, i, 32, 16777215);
-        drawString(poseStack, this.font, this.columnHeight, i + 2 + 213 - this.font.width(this.columnHeight), 32, 16777215);
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        guiGraphics.drawString(this.font, this.columnType, i, 32, 16777215);
+        guiGraphics.drawString(this.font, this.columnHeight, i + 2 + 213 - this.font.width(this.columnHeight), 32, 16777215);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Environment(EnvType.CLIENT)
     class DetailsList extends ObjectSelectionList<CreateFlatWorldScreen.DetailsList.Entry> {
+        static final ResourceLocation STATS_ICON_LOCATION = new ResourceLocation("textures/gui/container/stats_icons.png");
+
         public DetailsList() {
             super(
                 CreateFlatWorldScreen.this.minecraft,
@@ -173,15 +182,15 @@ public class CreateFlatWorldScreen extends Screen {
         class Entry extends ObjectSelectionList.Entry<CreateFlatWorldScreen.DetailsList.Entry> {
             @Override
             public void render(
-                PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+                GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
             ) {
                 FlatLayerInfo flatLayerInfo = CreateFlatWorldScreen.this.generator
                     .getLayersInfo()
                     .get(CreateFlatWorldScreen.this.generator.getLayersInfo().size() - index - 1);
                 BlockState blockState = flatLayerInfo.getBlockState();
                 ItemStack itemStack = this.getDisplayItem(blockState);
-                this.blitSlot(poseStack, left, top, itemStack);
-                CreateFlatWorldScreen.this.font.draw(poseStack, itemStack.getHoverName(), left + 18 + 5, top + 3, 16777215);
+                this.blitSlot(guiGraphics, left, top, itemStack);
+                guiGraphics.drawString(CreateFlatWorldScreen.this.font, itemStack.getHoverName(), left + 18 + 5, top + 3, 16777215, false);
                 Component component;
                 if (index == 0) {
                     component = Component.translatable("createWorld.customize.flat.layer.top", flatLayerInfo.getHeight());
@@ -191,8 +200,9 @@ public class CreateFlatWorldScreen extends Screen {
                     component = Component.translatable("createWorld.customize.flat.layer", flatLayerInfo.getHeight());
                 }
 
-                CreateFlatWorldScreen.this.font
-                    .draw(poseStack, component, left + 2 + 213 - CreateFlatWorldScreen.this.font.width(component), top + 3, 16777215);
+                guiGraphics.drawString(
+                    CreateFlatWorldScreen.this.font, component, left + 2 + 213 - CreateFlatWorldScreen.this.font.width(component), top + 3, 16777215, false
+                );
             }
 
             private ItemStack getDisplayItem(BlockState state) {
@@ -217,6 +227,15 @@ public class CreateFlatWorldScreen extends Screen {
                 return !itemStack.isEmpty() ? Component.translatable("narrator.select", itemStack.getHoverName()) : CommonComponents.EMPTY;
             }
 
+            /**
+             * Called when a mouse button is clicked within the GUI element.
+             * <p>
+             * @return {@code true} if the event is consumed, {@code false} otherwise.
+             * 
+             * @param mouseX the X coordinate of the mouse.
+             * @param mouseY the Y coordinate of the mouse.
+             * @param button the button that was clicked.
+             */
             @Override
             public boolean mouseClicked(double mouseX, double mouseY, int button) {
                 if (button == 0) {
@@ -227,16 +246,15 @@ public class CreateFlatWorldScreen extends Screen {
                 }
             }
 
-            private void blitSlot(PoseStack poseStack, int x, int y, ItemStack stack) {
-                this.blitSlotBg(poseStack, x + 1, y + 1);
+            private void blitSlot(GuiGraphics guiGraphics, int x, int y, ItemStack stack) {
+                this.blitSlotBg(guiGraphics, x + 1, y + 1);
                 if (!stack.isEmpty()) {
-                    CreateFlatWorldScreen.this.itemRenderer.renderGuiItem(poseStack, stack, x + 2, y + 2);
+                    guiGraphics.renderFakeItem(stack, x + 2, y + 2);
                 }
             }
 
-            private void blitSlotBg(PoseStack poseStack, int x, int y) {
-                RenderSystem.setShaderTexture(0, GuiComponent.STATS_ICON_LOCATION);
-                GuiComponent.blit(poseStack, x, y, 0, 0.0F, 0.0F, 18, 18, 128, 128);
+            private void blitSlotBg(GuiGraphics guiGraphics, int x, int y) {
+                guiGraphics.blit(CreateFlatWorldScreen.DetailsList.STATS_ICON_LOCATION, x, y, 0, 0.0F, 0.0F, 18, 18, 128, 128);
             }
         }
     }

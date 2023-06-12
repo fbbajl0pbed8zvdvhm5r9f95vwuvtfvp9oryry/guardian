@@ -135,8 +135,7 @@ public class BundleItem extends Item {
                 listTag.remove(compoundTag2);
                 listTag.add(0, compoundTag2);
             } else {
-                ItemStack itemStack2 = insertedStack.copy();
-                itemStack2.setCount(k);
+                ItemStack itemStack2 = insertedStack.copyWithCount(k);
                 CompoundTag compoundTag3 = new CompoundTag();
                 itemStack2.save(compoundTag3);
                 listTag.add(0, compoundTag3);
@@ -250,15 +249,15 @@ public class BundleItem extends Item {
     }
 
     private void playRemoveOneSound(Entity entity) {
-        entity.playSound(SoundEvents.BUNDLE_REMOVE_ONE, 0.8F, 0.8F + entity.getLevel().getRandom().nextFloat() * 0.4F);
+        entity.playSound(SoundEvents.BUNDLE_REMOVE_ONE, 0.8F, 0.8F + entity.level().getRandom().nextFloat() * 0.4F);
     }
 
     private void playInsertSound(Entity entity) {
-        entity.playSound(SoundEvents.BUNDLE_INSERT, 0.8F, 0.8F + entity.getLevel().getRandom().nextFloat() * 0.4F);
+        entity.playSound(SoundEvents.BUNDLE_INSERT, 0.8F, 0.8F + entity.level().getRandom().nextFloat() * 0.4F);
     }
 
     private void playDropContentsSound(Entity entity) {
-        entity.playSound(SoundEvents.BUNDLE_DROP_CONTENTS, 0.8F, 0.8F + entity.getLevel().getRandom().nextFloat() * 0.4F);
+        entity.playSound(SoundEvents.BUNDLE_DROP_CONTENTS, 0.8F, 0.8F + entity.level().getRandom().nextFloat() * 0.4F);
     }
 }
 

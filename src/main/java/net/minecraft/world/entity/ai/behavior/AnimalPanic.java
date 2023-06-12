@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.Brain;
@@ -79,9 +80,18 @@ public class AnimalPanic extends Behavior<PathfinderMob> {
 
     private Optional<BlockPos> lookForWater(BlockGetter level, Entity entity) {
         BlockPos blockPos = entity.blockPosition();
-        return !level.getBlockState(blockPos).getCollisionShape(level, blockPos).isEmpty()
-            ? Optional.empty()
-            : BlockPos.findClosestMatch(blockPos, 5, 1, blockPosx -> level.getFluidState(blockPosx).is(FluidTags.WATER));
+        if (!level.getBlockState(blockPos).getCollisionShape(level, blockPos).isEmpty()) {
+            return Optional.empty();
+        }
+
+        Predicate<BlockPos> predicate;
+        if (Mth.ceil(entity.getBbWidth()) == 2) {
+            predicate = blockPosx -> BlockPos.squareOutSouthEast(blockPosx).allMatch(blockPosxx -> level.getFluidState(blockPosxx).is(FluidTags.WATER));
+        } else {
+            predicate = blockPosx -> level.getFluidState(blockPosx).is(FluidTags.WATER);
+        }
+
+        return BlockPos.findClosestMatch(blockPos, 5, 1, predicate);
     }
 }
 

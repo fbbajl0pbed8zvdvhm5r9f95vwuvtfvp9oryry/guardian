@@ -40,25 +40,25 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
     private final int functionCompilationLevel;
     private final CommandDispatcher<CommandSourceStack> dispatcher;
 
-    public Optional<CommandFunction> getFunction(ResourceLocation resourceLocation) {
-        return Optional.ofNullable(this.functions.get(resourceLocation));
+    public Optional<CommandFunction> getFunction(ResourceLocation location) {
+        return Optional.ofNullable(this.functions.get(location));
     }
 
     public Map<ResourceLocation, CommandFunction> getFunctions() {
         return this.functions;
     }
 
-    public Collection<CommandFunction> getTag(ResourceLocation resourceLocation) {
-        return this.tags.getOrDefault(resourceLocation, List.of());
+    public Collection<CommandFunction> getTag(ResourceLocation location) {
+        return this.tags.getOrDefault(location, List.of());
     }
 
     public Iterable<ResourceLocation> getAvailableTags() {
         return this.tags.keySet();
     }
 
-    public ServerFunctionLibrary(int i, CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        this.functionCompilationLevel = i;
-        this.dispatcher = commandDispatcher;
+    public ServerFunctionLibrary(int functionCompilationLevel, CommandDispatcher<CommandSourceStack> dispatcher) {
+        this.functionCompilationLevel = functionCompilationLevel;
+        this.dispatcher = dispatcher;
     }
 
     @Override

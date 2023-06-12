@@ -23,8 +23,8 @@ public class BlendingDataRemoveFromNetherEndFix extends DataFix {
         );
     }
 
-    private static Dynamic<?> updateChunkTag(Dynamic<?> chunkTag, OptionalDynamic<?> optionalDynamic) {
-        boolean bl = "minecraft:overworld".equals(optionalDynamic.get("dimension").asString().result().orElse(""));
+    private static Dynamic<?> updateChunkTag(Dynamic<?> chunkTag, OptionalDynamic<?> context) {
+        boolean bl = "minecraft:overworld".equals(context.get("dimension").asString().result().orElse(""));
         return bl ? chunkTag : chunkTag.remove("blending_data");
     }
 }

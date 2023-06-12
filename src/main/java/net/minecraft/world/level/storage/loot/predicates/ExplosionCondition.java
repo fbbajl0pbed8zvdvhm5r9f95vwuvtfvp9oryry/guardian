@@ -33,10 +33,10 @@ public class ExplosionCondition implements LootItemCondition {
         return ImmutableSet.of(LootContextParams.EXPLOSION_RADIUS);
     }
 
-    public boolean test(LootContext lootContext) {
-        Float float_ = lootContext.getParamOrNull(LootContextParams.EXPLOSION_RADIUS);
+    public boolean test(LootContext context) {
+        Float float_ = context.getParamOrNull(LootContextParams.EXPLOSION_RADIUS);
         if (float_ != null) {
-            RandomSource randomSource = lootContext.getRandom();
+            RandomSource randomSource = context.getRandom();
             float f = 1.0F / float_;
             return randomSource.nextFloat() <= f;
         } else {

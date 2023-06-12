@@ -17,26 +17,14 @@ public class MsgCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralCommandNode<CommandSourceStack> literalCommandNode = dispatcher.register(
             Commands.literal("msg")
-                .then(
-                    Commands.argument("targets", EntityArgument.players())
-                        .then(
-                            Commands.argument("message", MessageArgument.message())
-                                .executes(
-                                    commandContext -> {
-                                        Collection<ServerPlayer> collection = EntityArgument.getPlayers(commandContext, "targets");
-                                        if (!collection.isEmpty()) {
-                                            MessageArgument.resolveChatMessage(
-                                                commandContext,
-                                                "message",
-                                                playerChatMessage -> sendMessage(commandContext.getSource(), collection, playerChatMessage)
-                                            );
-                                        }
+                .then(Commands.argument("targets", EntityArgument.players()).then(Commands.argument("message", MessageArgument.message()).executes(context -> {
+                    Collection<ServerPlayer> collection = EntityArgument.getPlayers(context, "targets");
+                    if (!collection.isEmpty()) {
+                        MessageArgument.resolveChatMessage(context, "message", message -> sendMessage(context.getSource(), collection, message));
+                    }
 
-                                        return collection.size();
-                                    }
-                                )
-                        )
-                )
+                    return collection.size();
+                })))
         );
         dispatcher.register(Commands.literal("tell").redirect(literalCommandNode));
         dispatcher.register(Commands.literal("w").redirect(literalCommandNode));

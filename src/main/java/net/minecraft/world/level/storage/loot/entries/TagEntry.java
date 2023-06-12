@@ -41,7 +41,7 @@ public class TagEntry extends LootPoolSingletonContainer {
      */
     @Override
     public void createItemStack(Consumer<ItemStack> stackConsumer, LootContext lootContext) {
-        BuiltInRegistries.ITEM.getTagOrEmpty(this.tag).forEach(holder -> stackConsumer.accept(new ItemStack((Holder<Item>)holder)));
+        BuiltInRegistries.ITEM.getTagOrEmpty(this.tag).forEach(item -> stackConsumer.accept(new ItemStack((Holder<Item>)item)));
     }
 
     private boolean expandTag(LootContext context, Consumer<LootPoolEntry> generatorConsumer) {

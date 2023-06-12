@@ -27,7 +27,6 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.thread.BlockableEventLoop;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -40,6 +39,7 @@ import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.chunk.ChunkSource;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LightChunk;
 import net.minecraft.world.level.chunk.storage.ChunkScanAccess;
 import net.minecraft.world.level.entity.ChunkStatusUpdateListener;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -114,8 +114,8 @@ public class ServerChunkCache extends ChunkSource {
     }
 
     @Nullable
-    private ChunkHolder getVisibleChunkIfPresent(long l) {
-        return this.chunkMap.getVisibleChunkIfPresent(l);
+    private ChunkHolder getVisibleChunkIfPresent(long chunkPos) {
+        return this.chunkMap.getVisibleChunkIfPresent(chunkPos);
     }
 
     public int getTickingGenerated() {
@@ -220,15 +220,15 @@ public class ServerChunkCache extends ChunkSource {
         Arrays.fill(this.lastChunk, null);
     }
 
-    public CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> getChunkFuture(int x, int y, ChunkStatus chunkStatus, boolean bl) {
-        boolean bl2 = Thread.currentThread() == this.mainThread;
+    public CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> getChunkFuture(int x, int y, ChunkStatus chunkStatus, boolean load) {
+        boolean bl = Thread.currentThread() == this.mainThread;
         CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completableFuture;
-        if (bl2) {
-            completableFuture = this.getChunkFutureMainThread(x, y, chunkStatus, bl);
+        if (bl) {
+            completableFuture = this.getChunkFutureMainThread(x, y, chunkStatus, load);
             this.mainThreadProcessor.managedBlock(completableFuture::isDone);
         } else {
             completableFuture = CompletableFuture.<CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>>supplyAsync(
-                    () -> this.getChunkFutureMainThread(x, y, chunkStatus, bl), this.mainThreadProcessor
+                    () -> this.getChunkFutureMainThread(x, y, chunkStatus, load), this.mainThreadProcessor
                 )
                 .thenCompose(completableFuturex -> (CompletionStage<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>)completableFuturex);
         }
@@ -236,12 +236,14 @@ public class ServerChunkCache extends ChunkSource {
         return completableFuture;
     }
 
-    private CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> getChunkFutureMainThread(int x, int y, ChunkStatus chunkStatus, boolean bl) {
+    private CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> getChunkFutureMainThread(
+        int x, int y, ChunkStatus chunkStatus, boolean load
+    ) {
         ChunkPos chunkPos = new ChunkPos(x, y);
         long l = chunkPos.toLong();
-        int i = 33 + ChunkStatus.getDistance(chunkStatus);
+        int i = ChunkLevel.byStatus(chunkStatus);
         ChunkHolder chunkHolder = this.getVisibleChunkIfPresent(l);
-        if (bl) {
+        if (load) {
             this.distanceManager.addTicket(TicketType.UNKNOWN, chunkPos, i, chunkPos);
             if (this.chunkAbsent(chunkHolder, i)) {
                 ProfilerFiller profilerFiller = this.level.getProfiler();
@@ -258,8 +260,8 @@ public class ServerChunkCache extends ChunkSource {
         return this.chunkAbsent(chunkHolder, i) ? ChunkHolder.UNLOADED_CHUNK_FUTURE : chunkHolder.getOrScheduleFuture(chunkStatus, this.chunkMap);
     }
 
-    private boolean chunkAbsent(@Nullable ChunkHolder chunkHolder, int i) {
-        return chunkHolder == null || chunkHolder.getTicketLevel() > i;
+    private boolean chunkAbsent(@Nullable ChunkHolder chunkHolder, int status) {
+        return chunkHolder == null || chunkHolder.getTicketLevel() > status;
     }
 
     /**
@@ -268,12 +270,13 @@ public class ServerChunkCache extends ChunkSource {
     @Override
     public boolean hasChunk(int x, int z) {
         ChunkHolder chunkHolder = this.getVisibleChunkIfPresent(new ChunkPos(x, z).toLong());
-        int i = 33 + ChunkStatus.getDistance(ChunkStatus.FULL);
+        int i = ChunkLevel.byStatus(ChunkStatus.FULL);
         return !this.chunkAbsent(chunkHolder, i);
     }
 
+    @Nullable
     @Override
-    public BlockGetter getChunkForLighting(int chunkX, int chunkZ) {
+    public LightChunk getChunkForLighting(int chunkX, int chunkZ) {
         long l = ChunkPos.asLong(chunkX, chunkZ);
         ChunkHolder chunkHolder = this.getVisibleChunkIfPresent(l);
         if (chunkHolder == null) {
@@ -289,7 +292,7 @@ public class ServerChunkCache extends ChunkSource {
                 return optional.get();
             }
 
-            if (chunkStatus == ChunkStatus.LIGHT.getParent()) {
+            if (chunkStatus == ChunkStatus.INITIALIZE_LIGHT.getParent()) {
                 return null;
             }
 
@@ -419,10 +422,10 @@ public class ServerChunkCache extends ChunkSource {
         }
     }
 
-    private void getFullChunk(long chunkPos, Consumer<LevelChunk> consumer) {
+    private void getFullChunk(long chunkPos, Consumer<LevelChunk> fullChunkGetter) {
         ChunkHolder chunkHolder = this.getVisibleChunkIfPresent(chunkPos);
         if (chunkHolder != null) {
-            chunkHolder.getFullChunkFuture().getNow(ChunkHolder.UNLOADED_LEVEL_CHUNK).left().ifPresent(consumer);
+            chunkHolder.getFullChunkFuture().getNow(ChunkHolder.UNLOADED_LEVEL_CHUNK).left().ifPresent(fullChunkGetter);
         }
     }
 

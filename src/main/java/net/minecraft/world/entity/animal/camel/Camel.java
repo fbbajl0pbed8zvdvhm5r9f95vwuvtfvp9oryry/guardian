@@ -59,6 +59,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
     private static final float RUNNING_SPEED_BONUS = 0.1F;
     private static final float DASH_VERTICAL_MOMENTUM = 1.4285F;
     private static final float DASH_HORIZONTAL_MOMENTUM = 22.2222F;
+    private static final int DASH_MINIMUM_DURATION_TICKS = 5;
     private static final int SITDOWN_DURATION_TICKS = 40;
     private static final int STANDUP_DURATION_TICKS = 52;
     private static final int IDLE_MINIMAL_DURATION_TICKS = 80;
@@ -154,13 +155,13 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
 
     @Override
     protected void customServerAiStep() {
-        this.level.getProfiler().push("camelBrain");
+        this.level().getProfiler().push("camelBrain");
         Brain<?> brain = this.getBrain();
-        ((Brain<Camel>)brain).tick((ServerLevel)this.level, this);
-        this.level.getProfiler().pop();
-        this.level.getProfiler().push("camelActivityUpdate");
+        ((Brain<Camel>)brain).tick((ServerLevel)this.level(), this);
+        this.level().getProfiler().pop();
+        this.level().getProfiler().push("camelActivityUpdate");
         CamelAi.updateActivity(this);
-        this.level.getProfiler().pop();
+        this.level().getProfiler().pop();
         super.customServerAiStep();
     }
 
@@ -170,23 +171,27 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
     @Override
     public void tick() {
         super.tick();
-        if (this.isDashing() && this.dashCooldown < 55 && (this.onGround || this.isInWater())) {
+        if (this.isDashing() && this.dashCooldown < 50 && (this.onGround() || this.isInWater() || this.isPassenger())) {
             this.setDashing(false);
         }
 
         if (this.dashCooldown > 0) {
             this.dashCooldown--;
             if (this.dashCooldown == 0) {
-                this.level.playSound((Player)null, this.blockPosition(), SoundEvents.CAMEL_DASH_READY, SoundSource.NEUTRAL, 1.0F, 1.0F);
+                this.level().playSound((Player)null, this.blockPosition(), SoundEvents.CAMEL_DASH_READY, SoundSource.NEUTRAL, 1.0F, 1.0F);
             }
         }
 
-        if (this.level.isClientSide()) {
+        if (this.level().isClientSide()) {
             this.setupAnimationStates();
         }
 
         if (this.refuseToMove()) {
             this.clampHeadRotationToBody(this, 30.0F);
+        }
+
+        if (this.isCamelSitting() && this.isInWater()) {
+            this.standUpInstantly();
         }
     }
 
@@ -230,7 +235,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
 
     @Override
     public void travel(Vec3 travelVector) {
-        if (this.refuseToMove() && this.isOnGround()) {
+        if (this.refuseToMove() && this.onGround()) {
             this.setDeltaMovement(this.getDeltaMovement().multiply(0.0, 1.0, 0.0));
             travelVector = travelVector.multiply(0.0, 1.0, 0.0);
         }
@@ -239,9 +244,9 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
     }
 
     @Override
-    protected void tickRidden(LivingEntity entity, Vec3 travelVector) {
-        super.tickRidden(entity, travelVector);
-        if (entity.zza > 0.0F && this.isCamelSitting() && !this.isInPoseTransition()) {
+    protected void tickRidden(Player player, Vec3 travelVector) {
+        super.tickRidden(player, travelVector);
+        if (player.zza > 0.0F && this.isCamelSitting() && !this.isInPoseTransition()) {
             this.standUp();
         }
     }
@@ -251,8 +256,8 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
     }
 
     @Override
-    protected float getRiddenSpeed(LivingEntity entity) {
-        float f = entity.isSprinting() && this.getJumpCooldown() == 0 ? 0.1F : 0.0F;
+    protected float getRiddenSpeed(Player player) {
+        float f = player.isSprinting() && this.getJumpCooldown() == 0 ? 0.1F : 0.0F;
         return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED) + f;
     }
 
@@ -262,8 +267,8 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
     }
 
     @Override
-    protected Vec3 getRiddenInput(LivingEntity entity, Vec3 travelVector) {
-        return this.refuseToMove() ? Vec3.ZERO : super.getRiddenInput(entity, travelVector);
+    protected Vec3 getRiddenInput(Player player, Vec3 travelVector) {
+        return this.refuseToMove() ? Vec3.ZERO : super.getRiddenInput(player, travelVector);
     }
 
     @Override
@@ -273,7 +278,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
 
     @Override
     public void onPlayerJump(int jumpPower) {
-        if (this.isSaddled() && this.dashCooldown <= 0 && this.isOnGround()) {
+        if (this.isSaddled() && this.dashCooldown <= 0 && this.onGround()) {
             super.onPlayerJump(jumpPower);
         }
     }
@@ -284,14 +289,14 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
     }
 
     @Override
-    protected void executeRidersJump(float f, Vec3 vec3) {
+    protected void executeRidersJump(float playerJumpPendingScale, Vec3 travelVector) {
         double d = this.getAttributeValue(Attributes.JUMP_STRENGTH) * this.getBlockJumpFactor() + this.getJumpBoostPower();
         this.addDeltaMovement(
             this.getLookAngle()
                 .multiply(1.0, 0.0, 1.0)
                 .normalize()
-                .scale(22.2222F * f * this.getAttributeValue(Attributes.MOVEMENT_SPEED) * this.getBlockSpeedFactor())
-                .add(0.0, 1.4285F * f * d, 0.0)
+                .scale(22.2222F * playerJumpPendingScale * this.getAttributeValue(Attributes.MOVEMENT_SPEED) * this.getBlockSpeedFactor())
+                .add(0.0, 1.4285F * playerJumpPendingScale * d, 0.0)
         );
         this.dashCooldown = 55;
         this.setDashing(true);
@@ -360,9 +365,9 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
-        if (player.isSecondaryUseActive()) {
+        if (player.isSecondaryUseActive() && !this.isBaby()) {
             this.openCustomInventoryScreen(player);
-            return InteractionResult.sidedSuccess(this.level.isClientSide);
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
 
         InteractionResult interactionResult = itemStack.interactLivingEntity(player, this, hand);
@@ -378,7 +383,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
             this.doPlayerRide(player);
         }
 
-        return InteractionResult.sidedSuccess(this.level.isClientSide);
+        return InteractionResult.sidedSuccess(this.level().isClientSide);
     }
 
     @Override
@@ -406,8 +411,8 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
 
         boolean bl3 = this.isBaby();
         if (bl3) {
-            this.level.addParticle(ParticleTypes.HAPPY_VILLAGER, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), 0.0, 0.0, 0.0);
-            if (!this.level.isClientSide) {
+            this.level().addParticle(ParticleTypes.HAPPY_VILLAGER, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), 0.0, 0.0, 0.0);
+            if (!this.level().isClientSide) {
                 this.ageUp(10);
             }
         }
@@ -419,7 +424,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
         if (!this.isSilent()) {
             SoundEvent soundEvent = this.getEatingSound();
             if (soundEvent != null) {
-                this.level
+                this.level()
                     .playSound(
                         null,
                         this.getX(),
@@ -465,12 +470,12 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
      */
     @Override
     protected void actuallyHurt(DamageSource damageSource, float damageAmount) {
-        this.standUpPanic();
+        this.standUpInstantly();
         super.actuallyHurt(damageSource, damageAmount);
     }
 
     @Override
-    public void positionRider(Entity passenger) {
+    protected void positionRider(Entity passenger, Entity.MoveFunction callback) {
         int i = this.getPassengers().indexOf(passenger);
         if (i >= 0) {
             boolean bl = i == 0;
@@ -487,7 +492,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
             }
 
             Vec3 vec3 = new Vec3(0.0, 0.0, f).yRot(-this.yBodyRot * (float) (Math.PI / 180.0));
-            passenger.setPos(this.getX() + vec3.x, this.getY() + g, this.getZ() + vec3.z);
+            callback.accept(passenger, this.getX() + vec3.x, this.getY() + g, this.getZ() + vec3.z);
             this.clampRotation(passenger);
         }
     }
@@ -620,7 +625,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
         if (!this.isCamelSitting()) {
             this.playSound(SoundEvents.CAMEL_SIT, 1.0F, 1.0F);
             this.setPose(Pose.SITTING);
-            this.resetLastPoseChangeTick(-this.level.getGameTime());
+            this.resetLastPoseChangeTick(-this.level().getGameTime());
         }
     }
 
@@ -628,13 +633,13 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
         if (this.isCamelSitting()) {
             this.playSound(SoundEvents.CAMEL_STAND, 1.0F, 1.0F);
             this.setPose(Pose.STANDING);
-            this.resetLastPoseChangeTick(this.level.getGameTime());
+            this.resetLastPoseChangeTick(this.level().getGameTime());
         }
     }
 
-    public void standUpPanic() {
+    public void standUpInstantly() {
         this.setPose(Pose.STANDING);
-        this.resetLastPoseChangeTickToFullStand(this.level.getGameTime());
+        this.resetLastPoseChangeTickToFullStand(this.level().getGameTime());
     }
 
     @VisibleForTesting
@@ -647,7 +652,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
     }
 
     public long getPoseTime() {
-        return this.level.getGameTime() - Math.abs(this.entityData.get(LAST_POSE_CHANGE_TICK));
+        return this.level().getGameTime() - Math.abs(this.entityData.get(LAST_POSE_CHANGE_TICK));
     }
 
     @Override
@@ -676,7 +681,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
 
     @Override
     public void openCustomInventoryScreen(Player player) {
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             player.openHorseInventory(this, this.inventory);
         }
     }

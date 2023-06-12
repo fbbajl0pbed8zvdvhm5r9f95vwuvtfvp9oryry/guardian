@@ -367,7 +367,10 @@ public class StructureBlockEntity extends BlockEntity {
         return seed == 0L ? RandomSource.create(Util.getMillis()) : RandomSource.create(seed);
     }
 
-    public boolean loadStructure(ServerLevel level, boolean bl) {
+    /**
+     * @param dontPlaceOnSizeMismatch If true, the structure won't be placed if the structure block size doesn't match the structure template size
+     */
+    public boolean loadStructure(ServerLevel level, boolean dontPlaceOnSizeMismatch) {
         if (this.mode == StructureMode.LOAD && this.structureName != null) {
             StructureTemplateManager structureTemplateManager = level.getStructureManager();
 
@@ -378,28 +381,31 @@ public class StructureBlockEntity extends BlockEntity {
                 return false;
             }
 
-            return !optional.isPresent() ? false : this.loadStructure(level, bl, optional.get());
+            return !optional.isPresent() ? false : this.loadStructure(level, dontPlaceOnSizeMismatch, optional.get());
         } else {
             return false;
         }
     }
 
-    public boolean loadStructure(ServerLevel level, boolean bl, StructureTemplate template) {
+    /**
+     * @param dontPlaceOnSizeMismatch If true, the structure won't be placed if the structure block size doesn't match the structure template size
+     */
+    public boolean loadStructure(ServerLevel level, boolean dontPlaceOnSizeMismatch, StructureTemplate template) {
         BlockPos blockPos = this.getBlockPos();
         if (!StringUtil.isNullOrEmpty(template.getAuthor())) {
             this.author = template.getAuthor();
         }
 
         Vec3i vec3i = template.getSize();
-        boolean bl2 = this.structureSize.equals(vec3i);
-        if (!bl2) {
+        boolean bl = this.structureSize.equals(vec3i);
+        if (!bl) {
             this.structureSize = vec3i;
             this.setChanged();
             BlockState blockState = level.getBlockState(blockPos);
             level.sendBlockUpdated(blockPos, blockState, blockState, 3);
         }
 
-        if (bl && !bl2) {
+        if (dontPlaceOnSizeMismatch && !bl) {
             return false;
         }
 

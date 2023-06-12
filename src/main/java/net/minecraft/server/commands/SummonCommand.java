@@ -31,15 +31,15 @@ public class SummonCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("summon")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.argument("entity", ResourceArgument.resource(context, Registries.ENTITY_TYPE))
                         .suggests(SuggestionProviders.SUMMONABLE_ENTITIES)
                         .executes(
-                            commandContext -> spawnEntity(
-                                commandContext.getSource(),
-                                ResourceArgument.getSummonableEntityType(commandContext, "entity"),
-                                commandContext.getSource().getPosition(),
+                            contextx -> spawnEntity(
+                                (CommandSourceStack)contextx.getSource(),
+                                ResourceArgument.getSummonableEntityType(contextx, "entity"),
+                                ((CommandSourceStack)contextx.getSource()).getPosition(),
                                 new CompoundTag(),
                                 true
                             )
@@ -47,10 +47,10 @@ public class SummonCommand {
                         .then(
                             Commands.argument("pos", Vec3Argument.vec3())
                                 .executes(
-                                    commandContext -> spawnEntity(
-                                        commandContext.getSource(),
-                                        ResourceArgument.getSummonableEntityType(commandContext, "entity"),
-                                        Vec3Argument.getVec3(commandContext, "pos"),
+                                    contextx -> spawnEntity(
+                                        (CommandSourceStack)contextx.getSource(),
+                                        ResourceArgument.getSummonableEntityType(contextx, "entity"),
+                                        Vec3Argument.getVec3(contextx, "pos"),
                                         new CompoundTag(),
                                         true
                                     )
@@ -58,11 +58,11 @@ public class SummonCommand {
                                 .then(
                                     Commands.argument("nbt", CompoundTagArgument.compoundTag())
                                         .executes(
-                                            commandContext -> spawnEntity(
-                                                commandContext.getSource(),
-                                                ResourceArgument.getSummonableEntityType(commandContext, "entity"),
-                                                Vec3Argument.getVec3(commandContext, "pos"),
-                                                CompoundTagArgument.getCompoundTag(commandContext, "nbt"),
+                                            contextx -> spawnEntity(
+                                                (CommandSourceStack)contextx.getSource(),
+                                                ResourceArgument.getSummonableEntityType(contextx, "entity"),
+                                                Vec3Argument.getVec3(contextx, "pos"),
+                                                CompoundTagArgument.getCompoundTag(contextx, "nbt"),
                                                 false
                                             )
                                         )
@@ -102,7 +102,7 @@ public class SummonCommand {
 
     private static int spawnEntity(CommandSourceStack source, Holder.Reference<EntityType<?>> type, Vec3 pos, CompoundTag tag, boolean randomizeProperties) throws CommandSyntaxException {
         Entity entity = createEntity(source, type, pos, tag, randomizeProperties);
-        source.sendSuccess(Component.translatable("commands.summon.success", entity.getDisplayName()), true);
+        source.sendSuccess(() -> Component.translatable("commands.summon.success", entity.getDisplayName()), true);
         return 1;
     }
 }

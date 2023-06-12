@@ -120,7 +120,7 @@ public class CherryTrunkPlacer extends TrunkPlacer {
 
     private FoliagePlacer.FoliageAttachment generateBranch(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> posSetter,
+        BiConsumer<BlockPos, BlockState> blockSetter,
         RandomSource random,
         int freeTreeHeight,
         BlockPos pos,
@@ -128,32 +128,32 @@ public class CherryTrunkPlacer extends TrunkPlacer {
         Function<BlockState, BlockState> propertySetter,
         Direction direction,
         int secondBranchStartOffsetFromTop,
-        boolean bl,
-        BlockPos.MutableBlockPos mutableBlockPos
+        boolean doubleBranch,
+        BlockPos.MutableBlockPos currentPos
     ) {
-        mutableBlockPos.set(pos).move(Direction.UP, secondBranchStartOffsetFromTop);
+        currentPos.set(pos).move(Direction.UP, secondBranchStartOffsetFromTop);
         int i = freeTreeHeight - 1 + this.branchEndOffsetFromTop.sample(random);
-        boolean bl2 = bl || i < secondBranchStartOffsetFromTop;
-        int j = this.branchHorizontalLength.sample(random) + (bl2 ? 1 : 0);
+        boolean bl = doubleBranch || i < secondBranchStartOffsetFromTop;
+        int j = this.branchHorizontalLength.sample(random) + (bl ? 1 : 0);
         BlockPos blockPos = pos.relative(direction, j).above(i);
-        int k = bl2 ? 2 : 1;
+        int k = bl ? 2 : 1;
 
         for (int l = 0; l < k; l++) {
-            this.placeLog(level, posSetter, random, mutableBlockPos.move(direction), config, propertySetter);
+            this.placeLog(level, blockSetter, random, currentPos.move(direction), config, propertySetter);
         }
 
-        Direction direction2 = blockPos.getY() > mutableBlockPos.getY() ? Direction.UP : Direction.DOWN;
+        Direction direction2 = blockPos.getY() > currentPos.getY() ? Direction.UP : Direction.DOWN;
 
         while (true) {
-            int m = mutableBlockPos.distManhattan(blockPos);
+            int m = currentPos.distManhattan(blockPos);
             if (m == 0) {
                 return new FoliagePlacer.FoliageAttachment(blockPos.above(), 0, false);
             }
 
-            float f = (float)Math.abs(blockPos.getY() - mutableBlockPos.getY()) / m;
-            boolean bl3 = random.nextFloat() < f;
-            mutableBlockPos.move(bl3 ? direction2 : direction);
-            this.placeLog(level, posSetter, random, mutableBlockPos, config, bl3 ? Function.identity() : propertySetter);
+            float f = (float)Math.abs(blockPos.getY() - currentPos.getY()) / m;
+            boolean bl2 = random.nextFloat() < f;
+            currentPos.move(bl2 ? direction2 : direction);
+            this.placeLog(level, blockSetter, random, currentPos, config, bl2 ? Function.identity() : propertySetter);
         }
     }
 }

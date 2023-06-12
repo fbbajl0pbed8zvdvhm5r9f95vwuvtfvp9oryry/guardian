@@ -172,7 +172,7 @@ public class MultiPlayerGameMode {
                     blockState2.attack(this.minecraft.level, loc, this.minecraft.player);
                 }
 
-                if (bl && blockState2.getDestroyProgress(this.minecraft.player, this.minecraft.player.level, loc) >= 1.0F) {
+                if (bl && blockState2.getDestroyProgress(this.minecraft.player, this.minecraft.player.level(), loc) >= 1.0F) {
                     this.destroyBlock(loc);
                 } else {
                     this.isDestroying = true;
@@ -180,7 +180,7 @@ public class MultiPlayerGameMode {
                     this.destroyingItem = this.minecraft.player.getMainHandItem();
                     this.destroyProgress = 0.0F;
                     this.destroyTicks = 0.0F;
-                    this.minecraft.level.destroyBlockProgress(this.minecraft.player.getId(), this.destroyBlockPos, (int)(this.destroyProgress * 10.0F) - 1);
+                    this.minecraft.level.destroyBlockProgress(this.minecraft.player.getId(), this.destroyBlockPos, this.getDestroyStage());
                 }
 
                 return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, loc, face, i);
@@ -231,7 +231,7 @@ public class MultiPlayerGameMode {
                 return false;
             }
 
-            this.destroyProgress = this.destroyProgress + blockState2.getDestroyProgress(this.minecraft.player, this.minecraft.player.level, posBlock);
+            this.destroyProgress = this.destroyProgress + blockState2.getDestroyProgress(this.minecraft.player, this.minecraft.player.level(), posBlock);
             if (this.destroyTicks % 4.0F == 0.0F) {
                 SoundType soundType = blockState2.getSoundType();
                 this.minecraft
@@ -261,17 +261,17 @@ public class MultiPlayerGameMode {
                 this.destroyDelay = 5;
             }
 
-            this.minecraft.level.destroyBlockProgress(this.minecraft.player.getId(), this.destroyBlockPos, (int)(this.destroyProgress * 10.0F) - 1);
+            this.minecraft.level.destroyBlockProgress(this.minecraft.player.getId(), this.destroyBlockPos, this.getDestroyStage());
             return true;
         } else {
             return this.startDestroyBlock(posBlock, directionFacing);
         }
     }
 
-    private void startPrediction(ClientLevel clientLevel, PredictiveAction predictiveAction) {
-        try (BlockStatePredictionHandler blockStatePredictionHandler = clientLevel.getBlockStatePredictionHandler().startPredicting()) {
+    private void startPrediction(ClientLevel level, PredictiveAction action) {
+        try (BlockStatePredictionHandler blockStatePredictionHandler = level.getBlockStatePredictionHandler().startPredicting()) {
             int i = blockStatePredictionHandler.currentSequence();
-            Packet<ServerGamePacketListener> packet = predictiveAction.predict(i);
+            Packet<ServerGamePacketListener> packet = action.predict(i);
             this.connection.send(packet);
         }
     }
@@ -294,14 +294,7 @@ public class MultiPlayerGameMode {
 
     private boolean sameDestroyTarget(BlockPos pos) {
         ItemStack itemStack = this.minecraft.player.getMainHandItem();
-        boolean bl = this.destroyingItem.isEmpty() && itemStack.isEmpty();
-        if (!this.destroyingItem.isEmpty() && !itemStack.isEmpty()) {
-            bl = itemStack.is(this.destroyingItem.getItem())
-                && ItemStack.tagMatches(itemStack, this.destroyingItem)
-                && (itemStack.isDamageableItem() || itemStack.getDamageValue() == this.destroyingItem.getDamageValue());
-        }
-
-        return pos.equals(this.destroyBlockPos) && bl;
+        return pos.equals(this.destroyBlockPos) && ItemStack.isSameItemSameTags(itemStack, this.destroyingItem);
     }
 
     /**
@@ -374,7 +367,7 @@ public class MultiPlayerGameMode {
 
         this.ensureHasSentCarriedItem();
         this.connection
-            .send(new ServerboundMovePlayerPacket.PosRot(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(), player.isOnGround()));
+            .send(new ServerboundMovePlayerPacket.PosRot(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(), player.onGround()));
         MutableObject<InteractionResult> mutableObject = new MutableObject<>();
         this.startPrediction(this.minecraft.level, i -> {
             ServerboundUseItemPacket serverboundUseItemPacket = new ServerboundUseItemPacket(hand, i);
@@ -559,6 +552,10 @@ public class MultiPlayerGameMode {
      */
     public boolean isDestroying() {
         return this.isDestroying;
+    }
+
+    public int getDestroyStage() {
+        return this.destroyProgress > 0.0F ? (int)(this.destroyProgress * 10.0F) : -1;
     }
 
     public void handlePickItem(int index) {

@@ -219,9 +219,9 @@ public class Blender {
     }
 
     public BiomeResolver getBiomeResolver(BiomeResolver resolver) {
-        return (i, j, k, sampler) -> {
-            Holder<Biome> holder = this.blendBiome(i, j, k);
-            return holder == null ? resolver.getNoiseBiome(i, j, k, sampler) : holder;
+        return (x, y, z, sampler) -> {
+            Holder<Biome> holder = this.blendBiome(x, y, z);
+            return holder == null ? resolver.getNoiseBiome(x, y, z, sampler) : holder;
         };
     }
 
@@ -331,13 +331,13 @@ public class Blender {
         }
     }
 
-    public static Blender.DistanceGetter makeOldChunkDistanceGetter(@Nullable BlendingData blendingData, Map<Direction8, BlendingData> map) {
+    public static Blender.DistanceGetter makeOldChunkDistanceGetter(@Nullable BlendingData blendingData, Map<Direction8, BlendingData> surroundingBlendingData) {
         List<Blender.DistanceGetter> list = Lists.newArrayList();
         if (blendingData != null) {
             list.add(makeOffsetOldChunkDistanceGetter(null, blendingData));
         }
 
-        map.forEach((direction8, blendingDatax) -> list.add(makeOffsetOldChunkDistanceGetter(direction8, blendingDatax)));
+        surroundingBlendingData.forEach((direction8, blendingDatax) -> list.add(makeOffsetOldChunkDistanceGetter(direction8, blendingDatax)));
         return (d, e, f) -> {
             double g = Double.POSITIVE_INFINITY;
 
@@ -380,11 +380,11 @@ public class Blender {
     }
 
     interface CellValueGetter {
-        double get(BlendingData blendingData, int i, int j, int k);
+        double get(BlendingData blendingData, int x, int y, int z);
     }
 
     public interface DistanceGetter {
-        double getDistance(double d, double e, double f);
+        double getDistance(double x, double y, double z);
     }
 }
 

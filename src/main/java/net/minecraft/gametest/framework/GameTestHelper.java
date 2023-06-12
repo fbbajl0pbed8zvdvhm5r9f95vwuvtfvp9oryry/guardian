@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.LongStream;
@@ -13,7 +14,10 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -67,8 +71,12 @@ public class GameTestHelper {
     }
 
     public void killAllEntities() {
+        this.killAllEntitiesOfClass(Entity.class);
+    }
+
+    public void killAllEntitiesOfClass(Class entityClass) {
         AABB aABB = this.getBounds();
-        List<Entity> list = this.getLevel().getEntitiesOfClass(Entity.class, aABB.inflate(1.0), entity -> !(entity instanceof Player));
+        List<Entity> list = this.getLevel().getEntitiesOfClass(entityClass, aABB.inflate(1.0), entity -> !(entity instanceof Player));
         list.forEach(Entity::kill);
     }
 
@@ -172,21 +180,6 @@ public class GameTestHelper {
         }
     }
 
-    public void continuouslyUse(BlockPos pos, Player player, BlockHitResult result) {
-        BlockPos blockPos = this.absolutePos(pos);
-        BlockState blockState = this.getLevel().getBlockState(blockPos);
-        InteractionResult interactionResult = blockState.use(this.getLevel(), player, InteractionHand.MAIN_HAND, result);
-        if (!interactionResult.consumesAction()) {
-            UseOnContext useOnContext = new UseOnContext(player, InteractionHand.MAIN_HAND, result);
-            ItemStack itemStack = player.getItemInHand(InteractionHand.MAIN_HAND);
-            if (player.isUsingItem()) {
-                itemStack.onUseTick(this.getLevel(), player, player.getUseItemRemainingTicks());
-            } else {
-                itemStack.useOn(useOnContext);
-            }
-        }
-    }
-
     public LivingEntity makeAboutToDrown(LivingEntity entity) {
         entity.setAirSupply(0);
         entity.setHealth(0.25F);
@@ -207,6 +200,11 @@ public class GameTestHelper {
         };
     }
 
+    public LivingEntity withLowHealth(LivingEntity entity) {
+        entity.setHealth(0.25F);
+        return entity;
+    }
+
     public Player makeMockPlayer() {
         return new Player(this.getLevel(), BlockPos.ZERO, 0.0F, new GameProfile(UUID.randomUUID(), "test-mock-player")) {
             @Override
@@ -224,6 +222,22 @@ public class GameTestHelper {
                 return true;
             }
         };
+    }
+
+    public ServerPlayer makeMockServerPlayerInLevel() {
+        ServerPlayer serverPlayer = new ServerPlayer(this.getLevel().getServer(), this.getLevel(), new GameProfile(UUID.randomUUID(), "test-mock-player")) {
+            @Override
+            public boolean isSpectator() {
+                return false;
+            }
+
+            @Override
+            public boolean isCreative() {
+                return true;
+            }
+        };
+        this.getLevel().getServer().getPlayerList().placeNewPlayer(new Connection(PacketFlow.SERVERBOUND), serverPlayer);
+        return serverPlayer;
     }
 
     public void pullLever(int x, int y, int z) {
@@ -278,7 +292,7 @@ public class GameTestHelper {
     public void assertBlockPresent(Block block, BlockPos pos) {
         BlockState blockState = this.getBlockState(pos);
         this.assertBlock(
-            pos, block2 -> blockState.is(block), "Expected " + block.getName().getString() + ", got " + blockState.getBlock().getName().getString()
+            pos, blockx -> blockState.is(block), "Expected " + block.getName().getString() + ", got " + blockState.getBlock().getName().getString()
         );
     }
 
@@ -287,7 +301,7 @@ public class GameTestHelper {
     }
 
     public void assertBlockNotPresent(Block block, BlockPos pos) {
-        this.assertBlock(pos, block2 -> !this.getBlockState(pos).is(block), "Did not expect " + block.getName().getString());
+        this.assertBlock(pos, blockx -> !this.getBlockState(pos).is(block), "Did not expect " + block.getName().getString());
     }
 
     public void succeedWhenBlockPresent(Block block, int x, int y, int z) {
@@ -317,13 +331,30 @@ public class GameTestHelper {
     }
 
     public <T extends Comparable<T>> void assertBlockProperty(BlockPos pos, Property<T> property, Predicate<T> predicate, String exceptionMessage) {
-        this.assertBlockState(pos, blockState -> predicate.test(blockState.getValue(property)), () -> exceptionMessage);
+        this.assertBlockState(pos, state -> {
+            if (!state.hasProperty(property)) {
+                return false;
+            }
+
+            T comparable = state.getValue(property);
+            return predicate.test(comparable);
+        }, () -> exceptionMessage);
     }
 
     public void assertBlockState(BlockPos pos, Predicate<BlockState> predicate, Supplier<String> exceptionMessage) {
         BlockState blockState = this.getBlockState(pos);
         if (!predicate.test(blockState)) {
             throw new GameTestAssertPosException(exceptionMessage.get(), this.absolutePos(pos), pos, this.testInfo.getTick());
+        }
+    }
+
+    public void assertRedstoneSignal(BlockPos pos, Direction direction, IntPredicate signalStrengthPredicate, Supplier<String> exceptionMessage) {
+        BlockPos blockPos = this.absolutePos(pos);
+        ServerLevel serverLevel = this.getLevel();
+        BlockState blockState = serverLevel.getBlockState(blockPos);
+        int i = blockState.getSignal(serverLevel, blockPos, direction);
+        if (!signalStrengthPredicate.test(i)) {
+            throw new GameTestAssertPosException(exceptionMessage.get(), blockPos, pos, this.testInfo.getTick());
         }
     }
 
@@ -389,7 +420,7 @@ public class GameTestHelper {
         BlockPos blockPos = this.absolutePos(pos);
         List<? extends Entity> list = this.getLevel().getEntities(entity.getType(), new AABB(blockPos), Entity::isAlive);
         list.stream()
-            .filter(entity2 -> entity2 == entity)
+            .filter(currentEntity -> currentEntity == entity)
             .findFirst()
             .orElseThrow(() -> new GameTestAssertPosException("Expected " + entity.getType().toShortString(), blockPos, pos, this.testInfo.getTick()));
     }
@@ -399,10 +430,10 @@ public class GameTestHelper {
         List<ItemEntity> list = this.getLevel().getEntities(EntityType.ITEM, new AABB(blockPos).inflate(expansionAmount), Entity::isAlive);
         int i = 0;
 
-        for (Entity entity : list) {
-            ItemEntity itemEntity = (ItemEntity)entity;
-            if (itemEntity.getItem().getItem().equals(item)) {
-                i += itemEntity.getItem().getCount();
+        for (ItemEntity itemEntity : list) {
+            ItemStack itemStack = itemEntity.getItem();
+            if (itemStack.is(item)) {
+                i += itemStack.getCount();
             }
         }
 
@@ -476,7 +507,7 @@ public class GameTestHelper {
         }
     }
 
-    public <E extends Entity, T> void assertEntityData(BlockPos pos, EntityType<E> type, Function<? super E, T> function, @Nullable T testEntityData) {
+    public <E extends Entity, T> void assertEntityData(BlockPos pos, EntityType<E> type, Function<? super E, T> entityDataGetter, @Nullable T testEntityData) {
         BlockPos blockPos = this.absolutePos(pos);
         List<E> list = this.getLevel().getEntities(type, new AABB(blockPos), Entity::isAlive);
         if (list.isEmpty()) {
@@ -484,7 +515,7 @@ public class GameTestHelper {
         }
 
         for (E entity : list) {
-            T object = function.apply(entity);
+            T object = entityDataGetter.apply(entity);
             if (object == null) {
                 if (testEntityData != null) {
                     throw new GameTestAssertException("Expected entity data to be: " + testEntityData + ", but was: " + object);
@@ -575,8 +606,8 @@ public class GameTestHelper {
         this.runAtTickTime(tickTime, () -> this.assertContainerEmpty(pos));
     }
 
-    public <E extends Entity, T> void succeedWhenEntityData(BlockPos pos, EntityType<E> type, Function<E, T> function, T testEntityData) {
-        this.succeedWhen(() -> this.assertEntityData(pos, type, function, testEntityData));
+    public <E extends Entity, T> void succeedWhenEntityData(BlockPos pos, EntityType<E> type, Function<E, T> entityDataGetter, T testEntityData) {
+        this.succeedWhen(() -> this.assertEntityData(pos, type, entityDataGetter, testEntityData));
     }
 
     public <E extends Entity> void assertEntityProperty(E entity, Predicate<E> predicate, String name) {
@@ -585,8 +616,8 @@ public class GameTestHelper {
         }
     }
 
-    public <E extends Entity, T> void assertEntityProperty(E entity, Function<E, T> function, String valueName, T testEntityProperty) {
-        T object = function.apply(entity);
+    public <E extends Entity, T> void assertEntityProperty(E entity, Function<E, T> entityPropertyGetter, String valueName, T testEntityProperty) {
+        T object = entityPropertyGetter.apply(entity);
         if (!object.equals(testEntityProperty)) {
             throw new GameTestAssertException("Entity " + entity + " value " + valueName + "=" + object + " is not equal to expected " + testEntityProperty);
         }
@@ -704,6 +735,12 @@ public class GameTestHelper {
 
     public void assertTrue(boolean condition, String failureMessage) {
         if (!condition) {
+            throw new GameTestAssertException(failureMessage);
+        }
+    }
+
+    public void assertFalse(boolean condition, String failureMessage) {
+        if (condition) {
             throw new GameTestAssertException(failureMessage);
         }
     }

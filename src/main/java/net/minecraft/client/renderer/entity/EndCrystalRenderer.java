@@ -51,34 +51,34 @@ public class EndCrystalRenderer extends EntityRenderer<EndCrystal> {
         return LayerDefinition.create(meshDefinition, 64, 32);
     }
 
-    public void render(EndCrystal entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
-        matrixStack.pushPose();
+    public void render(EndCrystal entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        poseStack.pushPose();
         float f = getY(entity, partialTicks);
         float g = (entity.time + partialTicks) * 3.0F;
         VertexConsumer vertexConsumer = buffer.getBuffer(RENDER_TYPE);
-        matrixStack.pushPose();
-        matrixStack.scale(2.0F, 2.0F, 2.0F);
-        matrixStack.translate(0.0F, -0.5F, 0.0F);
+        poseStack.pushPose();
+        poseStack.scale(2.0F, 2.0F, 2.0F);
+        poseStack.translate(0.0F, -0.5F, 0.0F);
         int i = OverlayTexture.NO_OVERLAY;
         if (entity.showsBottom()) {
-            this.base.render(matrixStack, vertexConsumer, packedLight, i);
+            this.base.render(poseStack, vertexConsumer, packedLight, i);
         }
 
-        matrixStack.mulPose(Axis.YP.rotationDegrees(g));
-        matrixStack.translate(0.0F, 1.5F + f / 2.0F, 0.0F);
-        matrixStack.mulPose(new Quaternionf().setAngleAxis((float) (Math.PI / 3), SIN_45, 0.0F, SIN_45));
-        this.glass.render(matrixStack, vertexConsumer, packedLight, i);
+        poseStack.mulPose(Axis.YP.rotationDegrees(g));
+        poseStack.translate(0.0F, 1.5F + f / 2.0F, 0.0F);
+        poseStack.mulPose(new Quaternionf().setAngleAxis((float) (Math.PI / 3), SIN_45, 0.0F, SIN_45));
+        this.glass.render(poseStack, vertexConsumer, packedLight, i);
         float h = 0.875F;
-        matrixStack.scale(0.875F, 0.875F, 0.875F);
-        matrixStack.mulPose(new Quaternionf().setAngleAxis((float) (Math.PI / 3), SIN_45, 0.0F, SIN_45));
-        matrixStack.mulPose(Axis.YP.rotationDegrees(g));
-        this.glass.render(matrixStack, vertexConsumer, packedLight, i);
-        matrixStack.scale(0.875F, 0.875F, 0.875F);
-        matrixStack.mulPose(new Quaternionf().setAngleAxis((float) (Math.PI / 3), SIN_45, 0.0F, SIN_45));
-        matrixStack.mulPose(Axis.YP.rotationDegrees(g));
-        this.cube.render(matrixStack, vertexConsumer, packedLight, i);
-        matrixStack.popPose();
-        matrixStack.popPose();
+        poseStack.scale(0.875F, 0.875F, 0.875F);
+        poseStack.mulPose(new Quaternionf().setAngleAxis((float) (Math.PI / 3), SIN_45, 0.0F, SIN_45));
+        poseStack.mulPose(Axis.YP.rotationDegrees(g));
+        this.glass.render(poseStack, vertexConsumer, packedLight, i);
+        poseStack.scale(0.875F, 0.875F, 0.875F);
+        poseStack.mulPose(new Quaternionf().setAngleAxis((float) (Math.PI / 3), SIN_45, 0.0F, SIN_45));
+        poseStack.mulPose(Axis.YP.rotationDegrees(g));
+        this.cube.render(poseStack, vertexConsumer, packedLight, i);
+        poseStack.popPose();
+        poseStack.popPose();
         BlockPos blockPos = entity.getBeamTarget();
         if (blockPos != null) {
             float j = blockPos.getX() + 0.5F;
@@ -87,11 +87,11 @@ public class EndCrystalRenderer extends EntityRenderer<EndCrystal> {
             float m = (float)(j - entity.getX());
             float n = (float)(k - entity.getY());
             float o = (float)(l - entity.getZ());
-            matrixStack.translate(m, n, o);
-            EnderDragonRenderer.renderCrystalBeams(-m, -n + f, -o, partialTicks, entity.time, matrixStack, buffer, packedLight);
+            poseStack.translate(m, n, o);
+            EnderDragonRenderer.renderCrystalBeams(-m, -n + f, -o, partialTicks, entity.time, poseStack, buffer, packedLight);
         }
 
-        super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
+        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
     public static float getY(EndCrystal endCrystal, float partialTick) {

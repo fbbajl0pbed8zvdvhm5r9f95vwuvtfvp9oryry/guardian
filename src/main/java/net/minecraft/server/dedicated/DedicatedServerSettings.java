@@ -20,8 +20,8 @@ public class DedicatedServerSettings {
         this.properties.store(this.source);
     }
 
-    public DedicatedServerSettings update(UnaryOperator<DedicatedServerProperties> unaryOperator) {
-        (this.properties = unaryOperator.apply(this.properties)).store(this.source);
+    public DedicatedServerSettings update(UnaryOperator<DedicatedServerProperties> propertiesOperator) {
+        (this.properties = propertiesOperator.apply(this.properties)).store(this.source);
         return this;
     }
 }

@@ -79,14 +79,14 @@ public class FeaturePoolElement extends StructurePoolElement {
         WorldGenLevel level,
         StructureManager structureManager,
         ChunkGenerator generator,
-        BlockPos blockPos,
-        BlockPos blockPos2,
+        BlockPos offset,
+        BlockPos pos,
         Rotation rotation,
         BoundingBox box,
         RandomSource random,
-        boolean bl
+        boolean keepJigsaws
     ) {
-        return this.feature.value().place(level, generator, random, blockPos);
+        return this.feature.value().place(level, generator, random, offset);
     }
 
     @Override

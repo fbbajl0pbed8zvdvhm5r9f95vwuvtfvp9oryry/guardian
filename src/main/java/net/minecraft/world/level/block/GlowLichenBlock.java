@@ -29,7 +29,7 @@ public class GlowLichenBlock extends MultifaceBlock implements BonemealableBlock
     }
 
     public static ToIntFunction<BlockState> emission(int light) {
-        return blockState -> MultifaceBlock.hasAnyFace(blockState) ? light : 0;
+        return state -> MultifaceBlock.hasAnyFace(state) ? light : 0;
     }
 
     @Override

@@ -4,6 +4,7 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.serialization.Codec;
+import java.util.Iterator;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -17,6 +18,7 @@ import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.LevelWriter;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
@@ -24,7 +26,6 @@ import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.shapes.BitSetDiscreteVoxelShape;
 import net.minecraft.world.phys.shapes.DiscreteVoxelShape;
 
@@ -39,19 +40,8 @@ public class TreeFeature extends Feature<TreeConfiguration> {
         return level.isStateAtPosition(pos, blockState -> blockState.is(Blocks.VINE));
     }
 
-    public static boolean isBlockWater(LevelSimulatedReader level, BlockPos pos) {
-        return level.isStateAtPosition(pos, blockState -> blockState.is(Blocks.WATER));
-    }
-
     public static boolean isAirOrLeaves(LevelSimulatedReader level, BlockPos pos) {
         return level.isStateAtPosition(pos, blockState -> blockState.isAir() || blockState.is(BlockTags.LEAVES));
-    }
-
-    private static boolean isReplaceablePlant(LevelSimulatedReader level, BlockPos pos) {
-        return level.isStateAtPosition(pos, blockState -> {
-            Material material = blockState.getMaterial();
-            return material == Material.REPLACEABLE_PLANT || material == Material.REPLACEABLE_WATER_PLANT || material == Material.REPLACEABLE_FIREPROOF_PLANT;
-        });
     }
 
     private static void setBlockKnownShape(LevelWriter level, BlockPos pos, BlockState state) {
@@ -59,7 +49,7 @@ public class TreeFeature extends Feature<TreeConfiguration> {
     }
 
     public static boolean validTreePos(LevelSimulatedReader level, BlockPos pos) {
-        return isAirOrLeaves(level, pos) || isReplaceablePlant(level, pos) || isBlockWater(level, pos);
+        return level.isStateAtPosition(pos, blockState -> blockState.isAir() || blockState.is(BlockTags.REPLACEABLE_BY_TREES));
     }
 
     private boolean doPlace(
@@ -181,15 +171,13 @@ public class TreeFeature extends Feature<TreeConfiguration> {
     private static DiscreteVoxelShape updateLeaves(
         LevelAccessor level, BoundingBox box, Set<BlockPos> rootPositions, Set<BlockPos> trunkPositions, Set<BlockPos> foliagePositions
     ) {
-        List<Set<BlockPos>> list = Lists.newArrayList();
         DiscreteVoxelShape discreteVoxelShape = new BitSetDiscreteVoxelShape(box.getXSpan(), box.getYSpan(), box.getZSpan());
-        int i = 6;
+        int i = 7;
+        List<Set<BlockPos>> list = Lists.newArrayList();
 
-        for (int j = 0; j < 6; j++) {
+        for (int j = 0; j < 7; j++) {
             list.add(Sets.newHashSet());
         }
-
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (BlockPos blockPos : Lists.newArrayList(Sets.union(trunkPositions, foliagePositions))) {
             if (box.isInside(blockPos)) {
@@ -197,61 +185,51 @@ public class TreeFeature extends Feature<TreeConfiguration> {
             }
         }
 
-        for (BlockPos blockPos2 : Lists.newArrayList(rootPositions)) {
-            if (box.isInside(blockPos2)) {
-                discreteVoxelShape.fill(blockPos2.getX() - box.minX(), blockPos2.getY() - box.minY(), blockPos2.getZ() - box.minZ());
-            }
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        int k = 0;
+        list.get(0).addAll(rootPositions);
 
-            for (Direction direction : Direction.values()) {
-                mutableBlockPos.setWithOffset(blockPos2, direction);
-                if (!rootPositions.contains(mutableBlockPos)) {
-                    BlockState blockState = level.getBlockState(mutableBlockPos);
-                    if (blockState.hasProperty(BlockStateProperties.DISTANCE)) {
-                        list.get(0).add(mutableBlockPos.immutable());
-                        setBlockKnownShape(level, mutableBlockPos, blockState.setValue(BlockStateProperties.DISTANCE, 1));
-                        if (box.isInside(mutableBlockPos)) {
-                            discreteVoxelShape.fill(
-                                mutableBlockPos.getX() - box.minX(), mutableBlockPos.getY() - box.minY(), mutableBlockPos.getZ() - box.minZ()
-                            );
-                        }
+        while (true) {
+            while (k >= 7 || !list.get(k).isEmpty()) {
+                if (k >= 7) {
+                    return discreteVoxelShape;
+                }
+
+                Iterator<BlockPos> iterator = list.get(k).iterator();
+                BlockPos blockPos2 = iterator.next();
+                iterator.remove();
+                if (box.isInside(blockPos2)) {
+                    if (k != 0) {
+                        BlockState blockState = level.getBlockState(blockPos2);
+                        setBlockKnownShape(level, blockPos2, blockState.setValue(BlockStateProperties.DISTANCE, k));
                     }
-                }
-            }
-        }
 
-        for (int k = 1; k < 6; k++) {
-            Set<BlockPos> set = list.get(k - 1);
-            Set<BlockPos> set2 = list.get(k);
+                    discreteVoxelShape.fill(blockPos2.getX() - box.minX(), blockPos2.getY() - box.minY(), blockPos2.getZ() - box.minZ());
 
-            for (BlockPos blockPos3 : set) {
-                if (box.isInside(blockPos3)) {
-                    discreteVoxelShape.fill(blockPos3.getX() - box.minX(), blockPos3.getY() - box.minY(), blockPos3.getZ() - box.minZ());
-                }
-
-                for (Direction direction2 : Direction.values()) {
-                    mutableBlockPos.setWithOffset(blockPos3, direction2);
-                    if (!set.contains(mutableBlockPos) && !set2.contains(mutableBlockPos)) {
-                        BlockState blockState2 = level.getBlockState(mutableBlockPos);
-                        if (blockState2.hasProperty(BlockStateProperties.DISTANCE)) {
-                            int l = blockState2.getValue(BlockStateProperties.DISTANCE);
-                            if (l > k + 1) {
-                                BlockState blockState3 = blockState2.setValue(BlockStateProperties.DISTANCE, k + 1);
-                                setBlockKnownShape(level, mutableBlockPos, blockState3);
-                                if (box.isInside(mutableBlockPos)) {
-                                    discreteVoxelShape.fill(
-                                        mutableBlockPos.getX() - box.minX(), mutableBlockPos.getY() - box.minY(), mutableBlockPos.getZ() - box.minZ()
-                                    );
+                    for (Direction direction : Direction.values()) {
+                        mutableBlockPos.setWithOffset(blockPos2, direction);
+                        if (box.isInside(mutableBlockPos)) {
+                            int l = mutableBlockPos.getX() - box.minX();
+                            int m = mutableBlockPos.getY() - box.minY();
+                            int n = mutableBlockPos.getZ() - box.minZ();
+                            if (!discreteVoxelShape.isFull(l, m, n)) {
+                                BlockState blockState2 = level.getBlockState(mutableBlockPos);
+                                OptionalInt optionalInt = LeavesBlock.getOptionalDistanceAt(blockState2);
+                                if (!optionalInt.isEmpty()) {
+                                    int o = Math.min(optionalInt.getAsInt(), k + 1);
+                                    if (o < 7) {
+                                        list.get(o).add(mutableBlockPos.immutable());
+                                        k = Math.min(k, o);
+                                    }
                                 }
-
-                                set2.add(mutableBlockPos.immutable());
                             }
                         }
                     }
                 }
             }
-        }
 
-        return discreteVoxelShape;
+            k++;
+        }
     }
 }
 

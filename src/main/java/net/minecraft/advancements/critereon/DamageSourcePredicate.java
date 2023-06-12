@@ -29,7 +29,7 @@ public class DamageSourcePredicate {
     }
 
     public boolean matches(ServerPlayer player, DamageSource source) {
-        return this.matches(player.getLevel(), player.position(), source);
+        return this.matches(player.serverLevel(), player.position(), source);
     }
 
     public boolean matches(ServerLevel level, Vec3 position, DamageSource source) {

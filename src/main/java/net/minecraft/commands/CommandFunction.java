@@ -138,7 +138,7 @@ public class CommandFunction {
         }
 
         private int execute(ServerFunctionManager functionManager, CommandSourceStack source) throws CommandSyntaxException {
-            return functionManager.getDispatcher().execute(Commands.mapSource(this.parse, commandSourceStack2 -> source));
+            return functionManager.getDispatcher().execute(Commands.mapSource(this.parse, originalSource -> source));
         }
 
         @Override

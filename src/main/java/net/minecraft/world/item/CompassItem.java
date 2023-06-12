@@ -41,13 +41,13 @@ public class CompassItem extends Item implements Vanishable {
     }
 
     @Nullable
-    public static GlobalPos getLodestonePosition(CompoundTag compoundTag) {
-        boolean bl = compoundTag.contains("LodestonePos");
-        boolean bl2 = compoundTag.contains("LodestoneDimension");
+    public static GlobalPos getLodestonePosition(CompoundTag tag) {
+        boolean bl = tag.contains("LodestonePos");
+        boolean bl2 = tag.contains("LodestoneDimension");
         if (bl && bl2) {
-            Optional<ResourceKey<Level>> optional = getLodestoneDimension(compoundTag);
+            Optional<ResourceKey<Level>> optional = getLodestoneDimension(tag);
             if (optional.isPresent()) {
-                BlockPos blockPos = NbtUtils.readBlockPos(compoundTag.getCompound("LodestonePos"));
+                BlockPos blockPos = NbtUtils.readBlockPos(tag.getCompound("LodestonePos"));
                 return GlobalPos.of(optional.get(), blockPos);
             }
         }

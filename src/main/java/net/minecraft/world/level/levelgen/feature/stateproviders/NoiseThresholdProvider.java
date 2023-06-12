@@ -53,8 +53,8 @@ public class NoiseThresholdProvider extends NoiseBasedStateProvider {
     }
 
     @Override
-    public BlockState getState(RandomSource random, BlockPos state) {
-        double d = this.getNoiseValue(state, this.scale);
+    public BlockState getState(RandomSource random, BlockPos pos) {
+        double d = this.getNoiseValue(pos, this.scale);
         if (d < this.threshold) {
             return Util.getRandom(this.lowStates, random);
         } else {

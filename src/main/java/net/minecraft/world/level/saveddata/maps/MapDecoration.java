@@ -51,11 +51,11 @@ public class MapDecoration {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return !(object instanceof MapDecoration mapDecoration)
+            return !(other instanceof MapDecoration mapDecoration)
                 ? false
                 : this.type == mapDecoration.type
                     && this.rot == mapDecoration.rot

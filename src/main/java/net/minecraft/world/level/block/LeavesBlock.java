@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -107,10 +108,14 @@ public class LeavesBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     private static int getDistanceAt(BlockState neighbor) {
-        if (neighbor.is(BlockTags.LOGS)) {
-            return 0;
+        return getOptionalDistanceAt(neighbor).orElse(7);
+    }
+
+    public static OptionalInt getOptionalDistanceAt(BlockState state) {
+        if (state.is(BlockTags.LOGS)) {
+            return OptionalInt.of(0);
         } else {
-            return neighbor.getBlock() instanceof LeavesBlock ? neighbor.getValue(DISTANCE) : 7;
+            return state.hasProperty(DISTANCE) ? OptionalInt.of(state.getValue(DISTANCE)) : OptionalInt.empty();
         }
     }
 

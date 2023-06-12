@@ -14,9 +14,9 @@ public class UsedTotemTrigger extends SimpleCriterionTrigger<UsedTotemTrigger.Tr
         return ID;
     }
 
-    public UsedTotemTrigger.TriggerInstance createInstance(JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser) {
+    public UsedTotemTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
         ItemPredicate itemPredicate = ItemPredicate.fromJson(json.get("item"));
-        return new UsedTotemTrigger.TriggerInstance(entityPredicate, itemPredicate);
+        return new UsedTotemTrigger.TriggerInstance(predicate, itemPredicate);
     }
 
     public void trigger(ServerPlayer player, ItemStack item) {
@@ -26,17 +26,17 @@ public class UsedTotemTrigger extends SimpleCriterionTrigger<UsedTotemTrigger.Tr
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ItemPredicate item;
 
-        public TriggerInstance(EntityPredicate.Composite player, ItemPredicate item) {
+        public TriggerInstance(ContextAwarePredicate player, ItemPredicate item) {
             super(UsedTotemTrigger.ID, player);
             this.item = item;
         }
 
         public static UsedTotemTrigger.TriggerInstance usedTotem(ItemPredicate item) {
-            return new UsedTotemTrigger.TriggerInstance(EntityPredicate.Composite.ANY, item);
+            return new UsedTotemTrigger.TriggerInstance(ContextAwarePredicate.ANY, item);
         }
 
         public static UsedTotemTrigger.TriggerInstance usedTotem(ItemLike item) {
-            return new UsedTotemTrigger.TriggerInstance(EntityPredicate.Composite.ANY, ItemPredicate.Builder.item().of(item).build());
+            return new UsedTotemTrigger.TriggerInstance(ContextAwarePredicate.ANY, ItemPredicate.Builder.item().of(item).build());
         }
 
         public boolean matches(ItemStack item) {

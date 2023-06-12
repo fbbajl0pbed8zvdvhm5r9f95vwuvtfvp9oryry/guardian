@@ -23,31 +23,31 @@ public class IndexedAssetSource {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Splitter PATH_SPLITTER = Splitter.on('/');
 
-    public static Path createIndexFs(Path path, String string) {
-        Path path2 = path.resolve("objects");
+    public static Path createIndexFs(Path assetDirectory, String assetIndex) {
+        Path path = assetDirectory.resolve("objects");
         LinkFileSystem.Builder builder = LinkFileSystem.builder();
-        Path path3 = path.resolve("indexes/" + string + ".json");
+        Path path2 = assetDirectory.resolve("indexes/" + assetIndex + ".json");
 
-        try (BufferedReader bufferedReader = Files.newBufferedReader(path3, StandardCharsets.UTF_8)) {
+        try (BufferedReader bufferedReader = Files.newBufferedReader(path2, StandardCharsets.UTF_8)) {
             JsonObject jsonObject = GsonHelper.parse(bufferedReader);
             JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "objects", null);
             if (jsonObject2 != null) {
                 for (Entry<String, JsonElement> entry : jsonObject2.entrySet()) {
                     JsonObject jsonObject3 = (JsonObject)entry.getValue();
-                    String string2 = entry.getKey();
-                    List<String> list = PATH_SPLITTER.splitToList(string2);
-                    String string3 = GsonHelper.getAsString(jsonObject3, "hash");
-                    Path path4 = path2.resolve(string3.substring(0, 2) + "/" + string3);
-                    builder.put(list, path4);
+                    String string = entry.getKey();
+                    List<String> list = PATH_SPLITTER.splitToList(string);
+                    String string2 = GsonHelper.getAsString(jsonObject3, "hash");
+                    Path path3 = path.resolve(string2.substring(0, 2) + "/" + string2);
+                    builder.put(list, path3);
                 }
             }
         } catch (JsonParseException jsonParseException) {
-            LOGGER.error("Unable to parse resource index file: {}", path3);
+            LOGGER.error("Unable to parse resource index file: {}", path2);
         } catch (IOException iOException) {
-            LOGGER.error("Can't open the resource index file: {}", path3);
+            LOGGER.error("Can't open the resource index file: {}", path2);
         }
 
-        return builder.build("index-" + string).getPath("/");
+        return builder.build("index-" + assetIndex).getPath("/");
     }
 }
 

@@ -9,6 +9,9 @@ import javax.sound.sampled.AudioFormat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
+/**
+ * The LoopingAudioStream class provides an AudioStream that loops indefinitely over the provided InputStream.
+ */
 @Environment(EnvType.CLIENT)
 public class LoopingAudioStream implements AudioStream {
     private final LoopingAudioStream.AudioStreamProvider provider;
@@ -22,11 +25,22 @@ public class LoopingAudioStream implements AudioStream {
         this.stream = provider.create(new LoopingAudioStream.NoCloseBuffer(this.bufferedInputStream));
     }
 
+    /**
+     * {@return the {@linkplain AudioFormat} of the stream}
+     */
     @Override
     public AudioFormat getFormat() {
         return this.stream.getFormat();
     }
 
+    /**
+     * Reads audio data from the stream and returns a byte buffer containing at most the specified number of bytes.
+     * The method reads audio frames from the stream and adds them to the output buffer until the buffer contains at least the specified number of bytes or the end fo the stream is reached.
+     * @return a byte buffer containing at most the specified number of bytes to read
+     * @throws IOException if an I/O error occurs while reading the audio data
+     * 
+     * @param size the maximum number of bytes to read
+     */
     @Override
     public ByteBuffer read(int size) throws IOException {
         ByteBuffer byteBuffer = this.stream.read(size);
@@ -40,18 +54,35 @@ public class LoopingAudioStream implements AudioStream {
         return byteBuffer;
     }
 
+    /**
+     * Closes the current {@linkplain AudioStream} and {@linkplain BufferedInputStream}.
+     * @throws IOException if an I/O error occurs while closing the {@linkplain AudioStream} or {@linkplain BufferedInputStream}
+     */
     @Override
     public void close() throws IOException {
         this.stream.close();
         this.bufferedInputStream.close();
     }
 
+    /**
+     * A functional interface for providing an {@linkplain AudioStream} from an {@linkplain InputStream}.
+     */
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface AudioStreamProvider {
+        /**
+         * Creates an {@linkplain AudioStream} from the specified {@linkplain InputStream}.
+         * @return the created {@linkplain AudioStream}
+         * @throws IOException if an I/O error occurs while creating the {@linkplain AudioStream}
+         * 
+         * @param inputStream the input stream to create the {@linkplain AudioStream} from
+         */
         AudioStream create(InputStream inputStream) throws IOException;
     }
 
+    /**
+     * A {@linkplain FilterInputStream} that does not close the underlying {@linkplain InputStream}.
+     */
     @Environment(EnvType.CLIENT)
     static class NoCloseBuffer extends FilterInputStream {
         NoCloseBuffer(InputStream inputStream) {

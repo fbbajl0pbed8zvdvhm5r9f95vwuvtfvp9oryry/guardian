@@ -29,7 +29,7 @@ public class FollowParentGoal extends Goal {
         }
 
         List<? extends Animal> list = this.animal
-            .level
+            .level()
             .getEntitiesOfClass((Class<? extends Animal>)this.animal.getClass(), this.animal.getBoundingBox().inflate(8.0, 4.0, 8.0));
         Animal animal = null;
         double d = Double.MAX_VALUE;

@@ -31,8 +31,8 @@ public class NoiseProvider extends NoiseBasedStateProvider {
     }
 
     @Override
-    public BlockState getState(RandomSource random, BlockPos state) {
-        return this.getRandomState(this.states, state, this.scale);
+    public BlockState getState(RandomSource random, BlockPos pos) {
+        return this.getRandomState(this.states, pos, this.scale);
     }
 
     protected BlockState getRandomState(List<BlockState> possibleStates, BlockPos pos, double delta) {

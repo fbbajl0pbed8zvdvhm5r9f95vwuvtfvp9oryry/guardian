@@ -26,13 +26,13 @@ public class EntityEquipmentToArmorAndHandFix extends DataFix {
         return this.cap(this.getInputSchema().getTypeRaw(References.ITEM_STACK));
     }
 
-    private <IS> TypeRewriteRule cap(Type<IS> type) {
-        Type<Pair<Either<List<IS>, Unit>, Dynamic<?>>> type2 = DSL.and(DSL.optional(DSL.field("Equipment", DSL.list(type))), DSL.remainderType());
-        Type<Pair<Either<List<IS>, Unit>, Pair<Either<List<IS>, Unit>, Dynamic<?>>>> type3 = DSL.and(
-            DSL.optional(DSL.field("ArmorItems", DSL.list(type))), DSL.optional(DSL.field("HandItems", DSL.list(type))), DSL.remainderType()
+    private <IS> TypeRewriteRule cap(Type<IS> itemStackType) {
+        Type<Pair<Either<List<IS>, Unit>, Dynamic<?>>> type = DSL.and(DSL.optional(DSL.field("Equipment", DSL.list(itemStackType))), DSL.remainderType());
+        Type<Pair<Either<List<IS>, Unit>, Pair<Either<List<IS>, Unit>, Dynamic<?>>>> type2 = DSL.and(
+            DSL.optional(DSL.field("ArmorItems", DSL.list(itemStackType))), DSL.optional(DSL.field("HandItems", DSL.list(itemStackType))), DSL.remainderType()
         );
-        OpticFinder<Pair<Either<List<IS>, Unit>, Dynamic<?>>> opticFinder = DSL.typeFinder(type2);
-        OpticFinder<List<IS>> opticFinder2 = DSL.fieldFinder("Equipment", DSL.list(type));
+        OpticFinder<Pair<Either<List<IS>, Unit>, Dynamic<?>>> opticFinder = DSL.typeFinder(type);
+        OpticFinder<List<IS>> opticFinder2 = DSL.fieldFinder("Equipment", DSL.list(itemStackType));
         return this.fixTypeEverywhereTyped(
             "EntityEquipmentToArmorAndHandFix",
             this.getInputSchema().getType(References.ENTITY),
@@ -44,7 +44,7 @@ public class EntityEquipmentToArmorAndHandFix extends DataFix {
                 Optional<List<IS>> optional = typed.getOptional(opticFinder2);
                 if (optional.isPresent()) {
                     List<IS> list = optional.get();
-                    IS object = type.read(dynamic.emptyMap())
+                    IS object = itemStackType.read(dynamic.emptyMap())
                         .result()
                         .orElseThrow(() -> new IllegalStateException("Could not parse newly created empty itemstack."))
                         .getFirst();
@@ -89,7 +89,7 @@ public class EntityEquipmentToArmorAndHandFix extends DataFix {
                     dynamic = dynamic.remove("DropChances");
                 }
 
-                return typed.set(opticFinder, type3, Pair.of(either, Pair.of(either2, dynamic)));
+                return typed.set(opticFinder, type2, Pair.of(either, Pair.of(either2, dynamic)));
             }
         );
     }

@@ -27,8 +27,8 @@ public class VillagePlacements {
     public static final ResourceKey<PlacedFeature> PATCH_TAIGA_GRASS_VILLAGE = PlacementUtils.createKey("patch_taiga_grass");
     public static final ResourceKey<PlacedFeature> PATCH_BERRY_BUSH_VILLAGE = PlacementUtils.createKey("patch_berry_bush");
 
-    public static void bootstrap(BootstapContext<PlacedFeature> bootstapContext) {
-        HolderGetter<ConfiguredFeature<?, ?>> holderGetter = bootstapContext.lookup(Registries.CONFIGURED_FEATURE);
+    public static void bootstrap(BootstapContext<PlacedFeature> context) {
+        HolderGetter<ConfiguredFeature<?, ?>> holderGetter = context.lookup(Registries.CONFIGURED_FEATURE);
         Holder<ConfiguredFeature<?, ?>> holder = holderGetter.getOrThrow(PileFeatures.PILE_HAY);
         Holder<ConfiguredFeature<?, ?>> holder2 = holderGetter.getOrThrow(PileFeatures.PILE_MELON);
         Holder<ConfiguredFeature<?, ?>> holder3 = holderGetter.getOrThrow(PileFeatures.PILE_SNOW);
@@ -42,19 +42,19 @@ public class VillagePlacements {
         Holder<ConfiguredFeature<?, ?>> holder11 = holderGetter.getOrThrow(VegetationFeatures.FLOWER_PLAIN);
         Holder<ConfiguredFeature<?, ?>> holder12 = holderGetter.getOrThrow(VegetationFeatures.PATCH_TAIGA_GRASS);
         Holder<ConfiguredFeature<?, ?>> holder13 = holderGetter.getOrThrow(VegetationFeatures.PATCH_BERRY_BUSH);
-        PlacementUtils.register(bootstapContext, PILE_HAY_VILLAGE, holder);
-        PlacementUtils.register(bootstapContext, PILE_MELON_VILLAGE, holder2);
-        PlacementUtils.register(bootstapContext, PILE_SNOW_VILLAGE, holder3);
-        PlacementUtils.register(bootstapContext, PILE_ICE_VILLAGE, holder4);
-        PlacementUtils.register(bootstapContext, PILE_PUMPKIN_VILLAGE, holder5);
-        PlacementUtils.register(bootstapContext, OAK_VILLAGE, holder6, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
-        PlacementUtils.register(bootstapContext, ACACIA_VILLAGE, holder7, PlacementUtils.filteredByBlockSurvival(Blocks.ACACIA_SAPLING));
-        PlacementUtils.register(bootstapContext, SPRUCE_VILLAGE, holder8, PlacementUtils.filteredByBlockSurvival(Blocks.SPRUCE_SAPLING));
-        PlacementUtils.register(bootstapContext, PINE_VILLAGE, holder9, PlacementUtils.filteredByBlockSurvival(Blocks.SPRUCE_SAPLING));
-        PlacementUtils.register(bootstapContext, PATCH_CACTUS_VILLAGE, holder10);
-        PlacementUtils.register(bootstapContext, FLOWER_PLAIN_VILLAGE, holder11);
-        PlacementUtils.register(bootstapContext, PATCH_TAIGA_GRASS_VILLAGE, holder12);
-        PlacementUtils.register(bootstapContext, PATCH_BERRY_BUSH_VILLAGE, holder13);
+        PlacementUtils.register(context, PILE_HAY_VILLAGE, holder);
+        PlacementUtils.register(context, PILE_MELON_VILLAGE, holder2);
+        PlacementUtils.register(context, PILE_SNOW_VILLAGE, holder3);
+        PlacementUtils.register(context, PILE_ICE_VILLAGE, holder4);
+        PlacementUtils.register(context, PILE_PUMPKIN_VILLAGE, holder5);
+        PlacementUtils.register(context, OAK_VILLAGE, holder6, PlacementUtils.filteredByBlockSurvival(Blocks.OAK_SAPLING));
+        PlacementUtils.register(context, ACACIA_VILLAGE, holder7, PlacementUtils.filteredByBlockSurvival(Blocks.ACACIA_SAPLING));
+        PlacementUtils.register(context, SPRUCE_VILLAGE, holder8, PlacementUtils.filteredByBlockSurvival(Blocks.SPRUCE_SAPLING));
+        PlacementUtils.register(context, PINE_VILLAGE, holder9, PlacementUtils.filteredByBlockSurvival(Blocks.SPRUCE_SAPLING));
+        PlacementUtils.register(context, PATCH_CACTUS_VILLAGE, holder10);
+        PlacementUtils.register(context, FLOWER_PLAIN_VILLAGE, holder11);
+        PlacementUtils.register(context, PATCH_TAIGA_GRASS_VILLAGE, holder12);
+        PlacementUtils.register(context, PATCH_BERRY_BUSH_VILLAGE, holder13);
     }
 }
 

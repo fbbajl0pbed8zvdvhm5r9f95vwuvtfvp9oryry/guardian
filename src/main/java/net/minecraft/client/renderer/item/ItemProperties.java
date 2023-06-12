@@ -17,7 +17,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.CompassItem;
 import net.minecraft.world.item.CrossbowItem;
@@ -88,11 +87,9 @@ public class ItemProperties {
         ClampedItemPropertyFunction clampedItemPropertyFunction = (stack, level, entity, seed) -> {
             if (!stack.is(ItemTags.TRIMMABLE_ARMOR)) {
                 return Float.NEGATIVE_INFINITY;
-            } else if (level == null) {
-                return 0.0F;
             } else {
-                return !level.enabledFeatures().contains(FeatureFlags.UPDATE_1_20)
-                    ? Float.NEGATIVE_INFINITY
+                return level == null
+                    ? 0.0F
                     : ArmorTrim.getTrim(level.registryAccess(), stack)
                         .map(ArmorTrim::material)
                         .map(Holder::value)
@@ -128,28 +125,28 @@ public class ItemProperties {
             private long lastUpdateTick;
 
             @Override
-            public float unclampedCall(ItemStack stack, @Nullable ClientLevel levelx, @Nullable LivingEntity entity, int seed) {
+            public float unclampedCall(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed) {
                 Entity entity2 = entity != null ? entity : stack.getEntityRepresentation();
                 if (entity2 == null) {
                     return 0.0F;
                 }
 
-                if (levelx == null && entity2.level instanceof ClientLevel levelx) {
-                    ;
+                if (level == null && entity2.level() instanceof ClientLevel) {
+                    level = (ClientLevel)entity2.level();
                 }
 
-                if (levelx == null) {
+                if (level == null) {
                     return 0.0F;
                 }
 
                 double d;
-                if (levelx.dimensionType().natural()) {
-                    d = levelx.getTimeOfDay(1.0F);
+                if (level.dimensionType().natural()) {
+                    d = level.getTimeOfDay(1.0F);
                 } else {
                     d = Math.random();
                 }
 
-                d = this.wobble(levelx, d);
+                d = this.wobble(level, d);
                 return (float)d;
             }
 

@@ -53,16 +53,16 @@ public class ServerPacksSource extends BuiltInPackSource {
 
     @Nullable
     @Override
-    protected Pack createBuiltinPack(String string, Pack.ResourcesSupplier resourcesSupplier, Component component) {
-        return Pack.readMetaAndCreate(string, component, false, resourcesSupplier, PackType.SERVER_DATA, Pack.Position.TOP, PackSource.FEATURE);
+    protected Pack createBuiltinPack(String id, Pack.ResourcesSupplier resources, Component title) {
+        return Pack.readMetaAndCreate(id, title, false, resources, PackType.SERVER_DATA, Pack.Position.TOP, PackSource.FEATURE);
     }
 
     public static PackRepository createPackRepository(Path path) {
         return new PackRepository(new ServerPacksSource(), new FolderRepositorySource(path, PackType.SERVER_DATA, PackSource.WORLD));
     }
 
-    public static PackRepository createPackRepository(LevelStorageSource.LevelStorageAccess levelStorageAccess) {
-        return createPackRepository(levelStorageAccess.getLevelPath(LevelResource.DATAPACK_DIR));
+    public static PackRepository createPackRepository(LevelStorageSource.LevelStorageAccess level) {
+        return createPackRepository(level.getLevelPath(LevelResource.DATAPACK_DIR));
     }
 }
 

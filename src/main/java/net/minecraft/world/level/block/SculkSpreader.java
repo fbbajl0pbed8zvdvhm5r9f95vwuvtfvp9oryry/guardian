@@ -123,7 +123,7 @@ public class SculkSpreader {
             .listOf()
             .encodeStart(NbtOps.INSTANCE, this.cursors)
             .resultOrPartial(LOGGER::error)
-            .ifPresent(tagx -> tag.put("cursors", tagx));
+            .ifPresent(cursorsTag -> tag.put("cursors", cursorsTag));
     }
 
     public void addCursors(BlockPos pos, int charge) {
@@ -140,19 +140,19 @@ public class SculkSpreader {
         }
     }
 
-    public void updateCursors(LevelAccessor level, BlockPos pos, RandomSource random, boolean bl) {
+    public void updateCursors(LevelAccessor level, BlockPos pos, RandomSource random, boolean shouldConvertBlocks) {
         if (!this.cursors.isEmpty()) {
             List<SculkSpreader.ChargeCursor> list = new ArrayList<>();
             Map<BlockPos, SculkSpreader.ChargeCursor> map = new HashMap<>();
             Object2IntMap<BlockPos> object2IntMap = new Object2IntOpenHashMap<>();
 
             for (SculkSpreader.ChargeCursor chargeCursor : this.cursors) {
-                chargeCursor.update(level, pos, random, this, bl);
+                chargeCursor.update(level, pos, random, this, shouldConvertBlocks);
                 if (chargeCursor.charge <= 0) {
                     level.levelEvent(3006, chargeCursor.getPos(), 0);
                 } else {
                     BlockPos blockPos = chargeCursor.getPos();
-                    object2IntMap.computeInt(blockPos, (blockPosx, integer) -> (integer == null ? 0 : integer) + chargeCursor.charge);
+                    object2IntMap.computeInt(blockPos, (cursorPos, charge) -> (charge == null ? 0 : charge) + chargeCursor.charge);
                     SculkSpreader.ChargeCursor chargeCursor2 = map.get(blockPos);
                     if (chargeCursor2 == null) {
                         map.put(blockPos, chargeCursor);
@@ -187,10 +187,12 @@ public class SculkSpreader {
     public static class ChargeCursor {
         private static final ObjectArrayList<Vec3i> NON_CORNER_NEIGHBOURS = Util.make(
             new ObjectArrayList<>(18),
-            objectArrayList -> BlockPos.betweenClosedStream(new BlockPos(-1, -1, -1), new BlockPos(1, 1, 1))
-                .filter(blockPos -> (blockPos.getX() == 0 || blockPos.getY() == 0 || blockPos.getZ() == 0) && !blockPos.equals(BlockPos.ZERO))
+            list -> BlockPos.betweenClosedStream(new BlockPos(-1, -1, -1), new BlockPos(1, 1, 1))
+                .filter(
+                    candidatePos -> (candidatePos.getX() == 0 || candidatePos.getY() == 0 || candidatePos.getZ() == 0) && !candidatePos.equals(BlockPos.ZERO)
+                )
                 .map(BlockPos::immutable)
-                .forEach(objectArrayList::add)
+                .forEach(list::add)
         );
         public static final int MAX_CURSOR_DECAY_DELAY = 1;
         private BlockPos pos;
@@ -201,14 +203,14 @@ public class SculkSpreader {
         private Set<Direction> facings;
         private static final Codec<Set<Direction>> DIRECTION_SET = Direction.CODEC
             .listOf()
-            .xmap(list -> Sets.newEnumSet(list, Direction.class), Lists::newArrayList);
+            .xmap(directions -> Sets.newEnumSet(directions, Direction.class), Lists::newArrayList);
         public static final Codec<SculkSpreader.ChargeCursor> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     BlockPos.CODEC.fieldOf("pos").forGetter(SculkSpreader.ChargeCursor::getPos),
                     Codec.intRange(0, 1000).fieldOf("charge").orElse(0).forGetter(SculkSpreader.ChargeCursor::getCharge),
                     Codec.intRange(0, 1).fieldOf("decay_delay").orElse(1).forGetter(SculkSpreader.ChargeCursor::getDecayDelay),
-                    Codec.intRange(0, Integer.MAX_VALUE).fieldOf("update_delay").orElse(0).forGetter(chargeCursor -> chargeCursor.updateDelay),
-                    DIRECTION_SET.optionalFieldOf("facings").forGetter(chargeCursor -> Optional.ofNullable(chargeCursor.getFacingData()))
+                    Codec.intRange(0, Integer.MAX_VALUE).fieldOf("update_delay").orElse(0).forGetter(cursor -> cursor.updateDelay),
+                    DIRECTION_SET.optionalFieldOf("facings").forGetter(cursor -> Optional.ofNullable(cursor.getFacingData()))
                 )
                 .apply(instance, SculkSpreader.ChargeCursor::new)
         );
@@ -242,24 +244,24 @@ public class SculkSpreader {
             return this.facings;
         }
 
-        private boolean shouldUpdate(LevelAccessor level, BlockPos pos, boolean bl) {
+        private boolean shouldUpdate(LevelAccessor level, BlockPos pos, boolean isWorldGeneration) {
             if (this.charge <= 0) {
                 return false;
-            } else if (bl) {
+            } else if (isWorldGeneration) {
                 return true;
             } else {
                 return level instanceof ServerLevel serverLevel ? serverLevel.shouldTickBlocksAt(pos) : false;
             }
         }
 
-        public void update(LevelAccessor level, BlockPos pos, RandomSource random, SculkSpreader spreader, boolean bl) {
+        public void update(LevelAccessor level, BlockPos pos, RandomSource random, SculkSpreader spreader, boolean shouldConvertBlocks) {
             if (this.shouldUpdate(level, pos, spreader.isWorldGeneration)) {
                 if (this.updateDelay > 0) {
                     this.updateDelay--;
                 } else {
                     BlockState blockState = level.getBlockState(this.pos);
                     SculkBehaviour sculkBehaviour = getBlockBehaviour(blockState);
-                    if (bl && sculkBehaviour.attemptSpreadVein(level, this.pos, blockState, this.facings, spreader.isWorldGeneration())) {
+                    if (shouldConvertBlocks && sculkBehaviour.attemptSpreadVein(level, this.pos, blockState, this.facings, spreader.isWorldGeneration())) {
                         if (sculkBehaviour.canChangeBlockStateOnSpread()) {
                             blockState = level.getBlockState(this.pos);
                             sculkBehaviour = getBlockBehaviour(blockState);
@@ -268,7 +270,7 @@ public class SculkSpreader {
                         level.playSound(null, this.pos, SoundEvents.SCULK_BLOCK_SPREAD, SoundSource.BLOCKS, 1.0F, 1.0F);
                     }
 
-                    this.charge = sculkBehaviour.attemptUseCharge(this, level, pos, random, spreader, bl);
+                    this.charge = sculkBehaviour.attemptUseCharge(this, level, pos, random, spreader, shouldConvertBlocks);
                     if (this.charge <= 0) {
                         sculkBehaviour.onDischarged(level, blockState, this.pos, random);
                     } else {

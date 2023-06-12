@@ -1,11 +1,11 @@
 package net.minecraft.client.gui.screens;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.EditBox;
@@ -125,6 +125,15 @@ public class ChatScreen extends Screen {
         }
     }
 
+    /**
+     * Called when the mouse wheel is scrolled within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param delta the scrolling delta.
+     */
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         delta = Mth.clamp(delta, -1.0, 1.0);
@@ -140,6 +149,15 @@ public class ChatScreen extends Screen {
         return true;
     }
 
+    /**
+     * Called when a mouse button is clicked within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was clicked.
+     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (this.commandSuggestions.mouseClicked((int)mouseX, (int)mouseY, button)) {
@@ -194,19 +212,27 @@ public class ChatScreen extends Screen {
         }
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        fill(poseStack, 2, this.height - 14, this.width - 2, this.height - 2, this.minecraft.options.getBackgroundColor(Integer.MIN_VALUE));
-        this.input.render(poseStack, mouseX, mouseY, partialTick);
-        super.render(poseStack, mouseX, mouseY, partialTick);
-        this.commandSuggestions.render(poseStack, mouseX, mouseY);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        guiGraphics.fill(2, this.height - 14, this.width - 2, this.height - 2, this.minecraft.options.getBackgroundColor(Integer.MIN_VALUE));
+        this.input.render(guiGraphics, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        this.commandSuggestions.render(guiGraphics, mouseX, mouseY);
         GuiMessageTag guiMessageTag = this.minecraft.gui.getChat().getMessageTagAt(mouseX, mouseY);
         if (guiMessageTag != null && guiMessageTag.text() != null) {
-            this.renderTooltip(poseStack, this.font.split(guiMessageTag.text(), 210), mouseX, mouseY);
+            guiGraphics.renderTooltip(this.font, this.font.split(guiMessageTag.text(), 210), mouseX, mouseY);
         } else {
             Style style = this.getComponentStyleAt(mouseX, mouseY);
             if (style != null && style.getHoverEvent() != null) {
-                this.renderComponentHoverEffect(poseStack, style, mouseX, mouseY);
+                guiGraphics.renderComponentHoverEffect(this.font, style, mouseX, mouseY);
             }
         }
     }
@@ -231,8 +257,8 @@ public class ChatScreen extends Screen {
     }
 
     @Nullable
-    private Style getComponentStyleAt(double d, double e) {
-        return this.minecraft.gui.getChat().getClickedComponentStyleAt(d, e);
+    private Style getComponentStyleAt(double mouseX, double mouseY) {
+        return this.minecraft.gui.getChat().getClickedComponentStyleAt(mouseX, mouseY);
     }
 
     public boolean handleChatInput(String input, boolean addToRecentChat) {

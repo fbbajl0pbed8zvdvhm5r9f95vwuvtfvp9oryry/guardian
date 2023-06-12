@@ -27,12 +27,12 @@ public class PiglinHeadModel extends SkullModelBase {
     }
 
     @Override
-    public void setupAnim(float f, float g, float h) {
-        this.head.yRot = g * (float) (Math.PI / 180.0);
-        this.head.xRot = h * (float) (Math.PI / 180.0);
-        float i = 1.2F;
-        this.leftEar.zRot = (float)(-(Math.cos(f * (float) Math.PI * 0.2F * 1.2F) + 2.5)) * 0.2F;
-        this.rightEar.zRot = (float)(Math.cos(f * (float) Math.PI * 0.2F) + 2.5) * 0.2F;
+    public void setupAnim(float mouthAnimation, float yRot, float xRot) {
+        this.head.yRot = yRot * (float) (Math.PI / 180.0);
+        this.head.xRot = xRot * (float) (Math.PI / 180.0);
+        float f = 1.2F;
+        this.leftEar.zRot = (float)(-(Math.cos(mouthAnimation * (float) Math.PI * 0.2F * 1.2F) + 2.5)) * 0.2F;
+        this.rightEar.zRot = (float)(Math.cos(mouthAnimation * (float) Math.PI * 0.2F) + 2.5) * 0.2F;
     }
 
     @Override

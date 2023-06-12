@@ -27,8 +27,6 @@ import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.material.Material;
-import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -60,6 +58,10 @@ public class DoorBlock extends Block {
                 .setValue(POWERED, false)
                 .setValue(HALF, DoubleBlockHalf.LOWER)
         );
+    }
+
+    public BlockSetType type() {
+        return this.type;
     }
 
     @Override
@@ -196,7 +198,7 @@ public class DoorBlock extends Block {
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (this.material == Material.METAL) {
+        if (!this.type.canOpenByHand()) {
             return InteractionResult.PASS;
         }
 
@@ -247,14 +249,6 @@ public class DoorBlock extends Block {
     }
 
     /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getPistonPushReaction} whenever possible. Implementing/overriding is fine.
-     */
-    @Override
-    public PushReaction getPistonPushReaction(BlockState state) {
-        return PushReaction.DESTROY;
-    }
-
-    /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
@@ -290,7 +284,7 @@ public class DoorBlock extends Block {
     }
 
     public static boolean isWoodenDoor(BlockState state) {
-        return state.getBlock() instanceof DoorBlock && (state.getMaterial() == Material.WOOD || state.getMaterial() == Material.NETHER_WOOD);
+        return state.getBlock() instanceof DoorBlock doorBlock && doorBlock.type().canOpenByHand();
     }
 }
 

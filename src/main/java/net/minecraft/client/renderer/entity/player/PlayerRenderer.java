@@ -64,9 +64,9 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         this.addLayer(new BeeStingerLayer<>(this));
     }
 
-    public void render(AbstractClientPlayer entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
+    public void render(AbstractClientPlayer entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         this.setModelProperties(entity);
-        super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
+        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
     public Vec3 getRenderOffset(AbstractClientPlayer entity, float partialTicks) {
@@ -153,14 +153,14 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         return entity.getSkinTextureLocation();
     }
 
-    protected void scale(AbstractClientPlayer livingEntity, PoseStack matrixStack, float partialTickTime) {
+    protected void scale(AbstractClientPlayer livingEntity, PoseStack poseStack, float partialTickTime) {
         float f = 0.9375F;
-        matrixStack.scale(0.9375F, 0.9375F, 0.9375F);
+        poseStack.scale(0.9375F, 0.9375F, 0.9375F);
     }
 
-    protected void renderNameTag(AbstractClientPlayer entity, Component displayName, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
+    protected void renderNameTag(AbstractClientPlayer entity, Component displayName, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         double d = this.entityRenderDispatcher.distanceToSqr(entity);
-        matrixStack.pushPose();
+        poseStack.pushPose();
         if (d < 100.0) {
             Scoreboard scoreboard = entity.getScoreboard();
             Objective objective = scoreboard.getDisplayObjective(2);
@@ -169,28 +169,28 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
                 super.renderNameTag(
                     entity,
                     Component.literal(Integer.toString(score.getScore())).append(CommonComponents.SPACE).append(objective.getDisplayName()),
-                    matrixStack,
+                    poseStack,
                     buffer,
                     packedLight
                 );
-                matrixStack.translate(0.0F, 9.0F * 1.15F * 0.025F, 0.0F);
+                poseStack.translate(0.0F, 9.0F * 1.15F * 0.025F, 0.0F);
             }
         }
 
-        super.renderNameTag(entity, displayName, matrixStack, buffer, packedLight);
-        matrixStack.popPose();
+        super.renderNameTag(entity, displayName, poseStack, buffer, packedLight);
+        poseStack.popPose();
     }
 
-    public void renderRightHand(PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, AbstractClientPlayer player) {
-        this.renderHand(matrixStack, buffer, combinedLight, player, this.model.rightArm, this.model.rightSleeve);
+    public void renderRightHand(PoseStack poseStack, MultiBufferSource buffer, int combinedLight, AbstractClientPlayer player) {
+        this.renderHand(poseStack, buffer, combinedLight, player, this.model.rightArm, this.model.rightSleeve);
     }
 
-    public void renderLeftHand(PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, AbstractClientPlayer player) {
-        this.renderHand(matrixStack, buffer, combinedLight, player, this.model.leftArm, this.model.leftSleeve);
+    public void renderLeftHand(PoseStack poseStack, MultiBufferSource buffer, int combinedLight, AbstractClientPlayer player) {
+        this.renderHand(poseStack, buffer, combinedLight, player, this.model.leftArm, this.model.leftSleeve);
     }
 
     private void renderHand(
-        PoseStack matrixStack, MultiBufferSource buffer, int combinedLight, AbstractClientPlayer player, ModelPart rendererArm, ModelPart rendererArmwear
+        PoseStack poseStack, MultiBufferSource buffer, int combinedLight, AbstractClientPlayer player, ModelPart rendererArm, ModelPart rendererArmwear
     ) {
         PlayerModel<AbstractClientPlayer> playerModel = this.getModel();
         this.setModelProperties(player);
@@ -199,21 +199,21 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         playerModel.swimAmount = 0.0F;
         playerModel.setupAnim(player, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
         rendererArm.xRot = 0.0F;
-        rendererArm.render(matrixStack, buffer.getBuffer(RenderType.entitySolid(player.getSkinTextureLocation())), combinedLight, OverlayTexture.NO_OVERLAY);
+        rendererArm.render(poseStack, buffer.getBuffer(RenderType.entitySolid(player.getSkinTextureLocation())), combinedLight, OverlayTexture.NO_OVERLAY);
         rendererArmwear.xRot = 0.0F;
         rendererArmwear.render(
-            matrixStack, buffer.getBuffer(RenderType.entityTranslucent(player.getSkinTextureLocation())), combinedLight, OverlayTexture.NO_OVERLAY
+            poseStack, buffer.getBuffer(RenderType.entityTranslucent(player.getSkinTextureLocation())), combinedLight, OverlayTexture.NO_OVERLAY
         );
     }
 
-    protected void setupRotations(AbstractClientPlayer entityLiving, PoseStack matrixStack, float ageInTicks, float rotationYaw, float partialTicks) {
+    protected void setupRotations(AbstractClientPlayer entityLiving, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
         float f = entityLiving.getSwimAmount(partialTicks);
         if (entityLiving.isFallFlying()) {
-            super.setupRotations(entityLiving, matrixStack, ageInTicks, rotationYaw, partialTicks);
+            super.setupRotations(entityLiving, poseStack, ageInTicks, rotationYaw, partialTicks);
             float g = entityLiving.getFallFlyingTicks() + partialTicks;
             float h = Mth.clamp(g * g / 100.0F, 0.0F, 1.0F);
             if (!entityLiving.isAutoSpinAttack()) {
-                matrixStack.mulPose(Axis.XP.rotationDegrees(h * (-90.0F - entityLiving.getXRot())));
+                poseStack.mulPose(Axis.XP.rotationDegrees(h * (-90.0F - entityLiving.getXRot())));
             }
 
             Vec3 vec3 = entityLiving.getViewVector(partialTicks);
@@ -223,18 +223,18 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
             if (d > 0.0 && e > 0.0) {
                 double i = (vec32.x * vec3.x + vec32.z * vec3.z) / Math.sqrt(d * e);
                 double j = vec32.x * vec3.z - vec32.z * vec3.x;
-                matrixStack.mulPose(Axis.YP.rotation((float)(Math.signum(j) * Math.acos(i))));
+                poseStack.mulPose(Axis.YP.rotation((float)(Math.signum(j) * Math.acos(i))));
             }
         } else if (f > 0.0F) {
-            super.setupRotations(entityLiving, matrixStack, ageInTicks, rotationYaw, partialTicks);
+            super.setupRotations(entityLiving, poseStack, ageInTicks, rotationYaw, partialTicks);
             float k = entityLiving.isInWater() ? -90.0F - entityLiving.getXRot() : -90.0F;
             float l = Mth.lerp(f, 0.0F, k);
-            matrixStack.mulPose(Axis.XP.rotationDegrees(l));
+            poseStack.mulPose(Axis.XP.rotationDegrees(l));
             if (entityLiving.isVisuallySwimming()) {
-                matrixStack.translate(0.0F, -1.0F, 0.3F);
+                poseStack.translate(0.0F, -1.0F, 0.3F);
             }
         } else {
-            super.setupRotations(entityLiving, matrixStack, ageInTicks, rotationYaw, partialTicks);
+            super.setupRotations(entityLiving, poseStack, ageInTicks, rotationYaw, partialTicks);
         }
     }
 }

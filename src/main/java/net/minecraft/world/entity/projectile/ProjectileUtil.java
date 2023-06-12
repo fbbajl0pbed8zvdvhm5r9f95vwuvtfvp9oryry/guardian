@@ -19,18 +19,29 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class ProjectileUtil {
-    public static HitResult getHitResult(Entity projectile, Predicate<Entity> filter) {
+    public static HitResult getHitResultOnMoveVector(Entity projectile, Predicate<Entity> filter) {
         Vec3 vec3 = projectile.getDeltaMovement();
-        Level level = projectile.level;
+        Level level = projectile.level();
         Vec3 vec32 = projectile.position();
-        Vec3 vec33 = vec32.add(vec3);
-        HitResult hitResult = level.clip(new ClipContext(vec32, vec33, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, projectile));
+        return getHitResult(vec32, projectile, filter, vec3, level);
+    }
+
+    public static HitResult getHitResultOnViewVector(Entity projectile, Predicate<Entity> filter, double scale) {
+        Vec3 vec3 = projectile.getViewVector(0.0F).scale(scale);
+        Level level = projectile.level();
+        Vec3 vec32 = projectile.getEyePosition();
+        return getHitResult(vec32, projectile, filter, vec3, level);
+    }
+
+    private static HitResult getHitResult(Vec3 startVec, Entity projectile, Predicate<Entity> filter, Vec3 endVecOffset, Level level) {
+        Vec3 vec3 = startVec.add(endVecOffset);
+        HitResult hitResult = level.clip(new ClipContext(startVec, vec3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, projectile));
         if (hitResult.getType() != HitResult.Type.MISS) {
-            vec33 = hitResult.getLocation();
+            vec3 = hitResult.getLocation();
         }
 
         HitResult hitResult2 = getEntityHitResult(
-            level, projectile, vec32, vec33, projectile.getBoundingBox().expandTowards(projectile.getDeltaMovement()).inflate(1.0), filter
+            level, projectile, startVec, vec3, projectile.getBoundingBox().expandTowards(endVecOffset).inflate(1.0), filter
         );
         if (hitResult2 != null) {
             hitResult = hitResult2;
@@ -44,7 +55,7 @@ public final class ProjectileUtil {
      */
     @Nullable
     public static EntityHitResult getEntityHitResult(Entity shooter, Vec3 startVec, Vec3 endVec, AABB boundingBox, Predicate<Entity> filter, double distance) {
-        Level level = shooter.level;
+        Level level = shooter.level();
         double d = distance;
         Entity entity = null;
         Vec3 vec3 = null;
@@ -146,7 +157,7 @@ public final class ProjectileUtil {
 
     public static AbstractArrow getMobArrow(LivingEntity shooter, ItemStack arrowStack, float velocity) {
         ArrowItem arrowItem = (ArrowItem)(arrowStack.getItem() instanceof ArrowItem ? arrowStack.getItem() : Items.ARROW);
-        AbstractArrow abstractArrow = arrowItem.createArrow(shooter.level, arrowStack, shooter);
+        AbstractArrow abstractArrow = arrowItem.createArrow(shooter.level(), arrowStack, shooter);
         abstractArrow.setEnchantmentEffectsFromEntity(shooter, velocity);
         if (arrowStack.is(Items.TIPPED_ARROW) && abstractArrow instanceof Arrow) {
             ((Arrow)abstractArrow).setEffectsFromItem(arrowStack);

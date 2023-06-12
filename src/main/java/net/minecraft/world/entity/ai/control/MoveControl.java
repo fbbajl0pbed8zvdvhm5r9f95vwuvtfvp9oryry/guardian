@@ -102,8 +102,8 @@ public class MoveControl implements Control {
             this.mob.setYRot(this.rotlerp(this.mob.getYRot(), q, 90.0F));
             this.mob.setSpeed((float)(this.speedModifier * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED)));
             BlockPos blockPos = this.mob.blockPosition();
-            BlockState blockState = this.mob.level.getBlockState(blockPos);
-            VoxelShape voxelShape = blockState.getCollisionShape(this.mob.level, blockPos);
+            BlockState blockState = this.mob.level().getBlockState(blockPos);
+            VoxelShape voxelShape = blockState.getCollisionShape(this.mob.level(), blockPos);
             if (o > this.mob.maxUpStep() && d * d + e * e < Math.max(1.0F, this.mob.getBbWidth())
                 || !voxelShape.isEmpty()
                     && this.mob.getY() < voxelShape.max(Direction.Axis.Y) + blockPos.getY()
@@ -114,7 +114,7 @@ public class MoveControl implements Control {
             }
         } else if (this.operation == MoveControl.Operation.JUMPING) {
             this.mob.setSpeed((float)(this.speedModifier * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED)));
-            if (this.mob.isOnGround()) {
+            if (this.mob.onGround()) {
                 this.operation = MoveControl.Operation.WAIT;
             }
         } else {
@@ -131,7 +131,7 @@ public class MoveControl implements Control {
             NodeEvaluator nodeEvaluator = pathNavigation.getNodeEvaluator();
             if (nodeEvaluator != null
                 && nodeEvaluator.getBlockPathType(
-                        this.mob.level, Mth.floor(this.mob.getX() + relativeX), this.mob.getBlockY(), Mth.floor(this.mob.getZ() + relativeZ)
+                        this.mob.level(), Mth.floor(this.mob.getX() + relativeX), this.mob.getBlockY(), Mth.floor(this.mob.getZ() + relativeZ)
                     )
                     != BlockPathTypes.WALKABLE) {
                 return false;

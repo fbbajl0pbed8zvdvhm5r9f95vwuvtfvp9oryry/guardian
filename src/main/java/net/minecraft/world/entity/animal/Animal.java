@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.animal;
 
+import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -66,7 +67,7 @@ public abstract class Animal extends AgeableMob {
                 double d = this.random.nextGaussian() * 0.02;
                 double e = this.random.nextGaussian() * 0.02;
                 double f = this.random.nextGaussian() * 0.02;
-                this.level.addParticle(ParticleTypes.HEART, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), d, e, f);
+                this.level().addParticle(ParticleTypes.HEART, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), d, e, f);
             }
         }
     }
@@ -141,7 +142,7 @@ public abstract class Animal extends AgeableMob {
 
     @Override
     public int getExperienceReward() {
-        return 1 + this.level.random.nextInt(3);
+        return 1 + this.level().random.nextInt(3);
     }
 
     /**
@@ -156,7 +157,7 @@ public abstract class Animal extends AgeableMob {
         ItemStack itemStack = player.getItemInHand(hand);
         if (this.isFood(itemStack)) {
             int i = this.getAge();
-            if (!this.level.isClientSide && i == 0 && this.canFallInLove()) {
+            if (!this.level().isClientSide && i == 0 && this.canFallInLove()) {
                 this.usePlayerItem(player, hand, itemStack);
                 this.setInLove(player);
                 return InteractionResult.SUCCESS;
@@ -165,10 +166,10 @@ public abstract class Animal extends AgeableMob {
             if (this.isBaby()) {
                 this.usePlayerItem(player, hand, itemStack);
                 this.ageUp(getSpeedUpSecondsWhenFeeding(-i), true);
-                return InteractionResult.sidedSuccess(this.level.isClientSide);
+                return InteractionResult.sidedSuccess(this.level().isClientSide);
             }
 
-            if (this.level.isClientSide) {
+            if (this.level().isClientSide) {
                 return InteractionResult.CONSUME;
             }
         }
@@ -192,7 +193,7 @@ public abstract class Animal extends AgeableMob {
             this.loveCause = player.getUUID();
         }
 
-        this.level.broadcastEntityEvent(this, (byte)18);
+        this.level().broadcastEntityEvent(this, (byte)18);
     }
 
     public void setInLoveTime(int inLove) {
@@ -209,7 +210,7 @@ public abstract class Animal extends AgeableMob {
             return null;
         }
 
-        Player player = this.level.getPlayerByUUID(this.loveCause);
+        Player player = this.level().getPlayerByUUID(this.loveCause);
         return player instanceof ServerPlayer ? (ServerPlayer)player : null;
     }
 
@@ -238,27 +239,25 @@ public abstract class Animal extends AgeableMob {
     public void spawnChildFromBreeding(ServerLevel level, Animal mate) {
         AgeableMob ageableMob = this.getBreedOffspring(level, mate);
         if (ageableMob != null) {
-            ServerPlayer serverPlayer = this.getLoveCause();
-            if (serverPlayer == null && mate.getLoveCause() != null) {
-                serverPlayer = mate.getLoveCause();
-            }
-
-            if (serverPlayer != null) {
-                serverPlayer.awardStat(Stats.ANIMALS_BRED);
-                CriteriaTriggers.BRED_ANIMALS.trigger(serverPlayer, this, mate, ageableMob);
-            }
-
-            this.setAge(6000);
-            mate.setAge(6000);
-            this.resetLove();
-            mate.resetLove();
             ageableMob.setBaby(true);
             ageableMob.moveTo(this.getX(), this.getY(), this.getZ(), 0.0F, 0.0F);
+            this.finalizeSpawnChildFromBreeding(level, mate, ageableMob);
             level.addFreshEntityWithPassengers(ageableMob);
-            level.broadcastEntityEvent(this, (byte)18);
-            if (level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
-                level.addFreshEntity(new ExperienceOrb(level, this.getX(), this.getY(), this.getZ(), this.getRandom().nextInt(7) + 1));
-            }
+        }
+    }
+
+    public void finalizeSpawnChildFromBreeding(ServerLevel level, Animal animal, @Nullable AgeableMob baby) {
+        Optional.ofNullable(this.getLoveCause()).or(() -> Optional.ofNullable(animal.getLoveCause())).ifPresent(player -> {
+            player.awardStat(Stats.ANIMALS_BRED);
+            CriteriaTriggers.BRED_ANIMALS.trigger(player, this, animal, baby);
+        });
+        this.setAge(6000);
+        animal.setAge(6000);
+        this.resetLove();
+        animal.resetLove();
+        level.broadcastEntityEvent(this, (byte)18);
+        if (level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+            level.addFreshEntity(new ExperienceOrb(level, this.getX(), this.getY(), this.getZ(), this.getRandom().nextInt(7) + 1));
         }
     }
 
@@ -272,7 +271,7 @@ public abstract class Animal extends AgeableMob {
                 double d = this.random.nextGaussian() * 0.02;
                 double e = this.random.nextGaussian() * 0.02;
                 double f = this.random.nextGaussian() * 0.02;
-                this.level.addParticle(ParticleTypes.HEART, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), d, e, f);
+                this.level().addParticle(ParticleTypes.HEART, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), d, e, f);
             }
         } else {
             super.handleEntityEvent(id);

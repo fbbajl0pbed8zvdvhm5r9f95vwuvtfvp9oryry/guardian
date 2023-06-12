@@ -125,8 +125,8 @@ public class TrappedChestBlockEntityFix extends DataFix {
             return this.chestIds.isEmpty();
         }
 
-        public boolean isTrappedChest(int i) {
-            return this.chestIds.contains(i);
+        public boolean isTrappedChest(int id) {
+            return this.chestIds.contains(id);
         }
     }
 }

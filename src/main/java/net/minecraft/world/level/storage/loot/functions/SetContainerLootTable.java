@@ -12,6 +12,8 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootDataId;
+import net.minecraft.world.level.storage.loot.LootDataType;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -64,37 +66,31 @@ public class SetContainerLootTable extends LootItemConditionalFunction {
      */
     @Override
     public void validate(ValidationContext context) {
-        if (context.hasVisitedTable(this.name)) {
-            context.reportProblem("Table " + this.name + " is recursively called");
-        } else {
-            super.validate(context);
-            LootTable lootTable = context.resolveLootTable(this.name);
-            if (lootTable == null) {
-                context.reportProblem("Unknown loot table called " + this.name);
-            } else {
-                lootTable.validate(context.enterTable("->{" + this.name + "}", this.name));
-            }
+        super.validate(context);
+        LootDataId<LootTable> lootDataId = new LootDataId<>(LootDataType.TABLE, this.name);
+        if (context.resolver().getElementOptional(lootDataId).isEmpty()) {
+            context.reportProblem("Missing loot table used for container: " + this.name);
         }
     }
 
-    public static LootItemConditionalFunction.Builder<?> withLootTable(BlockEntityType<?> blockEntityType, ResourceLocation resourceLocation) {
-        return simpleBuilder(lootItemConditions -> new SetContainerLootTable(lootItemConditions, resourceLocation, 0L, blockEntityType));
+    public static LootItemConditionalFunction.Builder<?> withLootTable(BlockEntityType<?> type, ResourceLocation name) {
+        return simpleBuilder(conditions -> new SetContainerLootTable(conditions, name, 0L, type));
     }
 
-    public static LootItemConditionalFunction.Builder<?> withLootTable(BlockEntityType<?> blockEntityType, ResourceLocation resourceLocation, long l) {
-        return simpleBuilder(lootItemConditions -> new SetContainerLootTable(lootItemConditions, resourceLocation, l, blockEntityType));
+    public static LootItemConditionalFunction.Builder<?> withLootTable(BlockEntityType<?> type, ResourceLocation name, long seed) {
+        return simpleBuilder(conditions -> new SetContainerLootTable(conditions, name, seed, type));
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetContainerLootTable> {
         /**
-         * Serialize the value by putting its data into the JsonObject.
+         * Serialize the {@link SetContainerLootTable} by putting its data into the JsonObject.
          */
-        public void serialize(JsonObject json, SetContainerLootTable value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.addProperty("name", value.name.toString());
-            json.addProperty("type", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(value.type).toString());
-            if (value.seed != 0L) {
-                json.addProperty("seed", value.seed);
+        public void serialize(JsonObject json, SetContainerLootTable setContainerLootTable, JsonSerializationContext serializationContext) {
+            super.serialize(json, setContainerLootTable, serializationContext);
+            json.addProperty("name", setContainerLootTable.name.toString());
+            json.addProperty("type", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(setContainerLootTable.type).toString());
+            if (setContainerLootTable.seed != 0L) {
+                json.addProperty("seed", setContainerLootTable.seed);
             }
         }
 

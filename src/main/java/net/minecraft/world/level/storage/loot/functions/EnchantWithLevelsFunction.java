@@ -79,12 +79,12 @@ public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<EnchantWithLevelsFunction> {
         /**
-         * Serialize the value by putting its data into the JsonObject.
+         * Serialize the {@link EnchantWithLevelsFunction} by putting its data into the JsonObject.
          */
-        public void serialize(JsonObject json, EnchantWithLevelsFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.add("levels", serializationContext.serialize(value.levels));
-            json.addProperty("treasure", value.treasure);
+        public void serialize(JsonObject json, EnchantWithLevelsFunction enchantWithLevelsFunction, JsonSerializationContext serializationContext) {
+            super.serialize(json, enchantWithLevelsFunction, serializationContext);
+            json.add("levels", serializationContext.serialize(enchantWithLevelsFunction.levels));
+            json.addProperty("treasure", enchantWithLevelsFunction.treasure);
         }
 
         public EnchantWithLevelsFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

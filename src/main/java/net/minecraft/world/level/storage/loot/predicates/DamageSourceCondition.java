@@ -35,10 +35,10 @@ public class DamageSourceCondition implements LootItemCondition {
         return ImmutableSet.of(LootContextParams.ORIGIN, LootContextParams.DAMAGE_SOURCE);
     }
 
-    public boolean test(LootContext lootContext) {
-        DamageSource damageSource = lootContext.getParamOrNull(LootContextParams.DAMAGE_SOURCE);
-        Vec3 vec3 = lootContext.getParamOrNull(LootContextParams.ORIGIN);
-        return vec3 != null && damageSource != null && this.predicate.matches(lootContext.getLevel(), vec3, damageSource);
+    public boolean test(LootContext context) {
+        DamageSource damageSource = context.getParamOrNull(LootContextParams.DAMAGE_SOURCE);
+        Vec3 vec3 = context.getParamOrNull(LootContextParams.ORIGIN);
+        return vec3 != null && damageSource != null && this.predicate.matches(context.getLevel(), vec3, damageSource);
     }
 
     public static LootItemCondition.Builder hasDamageSource(DamageSourcePredicate.Builder builder) {

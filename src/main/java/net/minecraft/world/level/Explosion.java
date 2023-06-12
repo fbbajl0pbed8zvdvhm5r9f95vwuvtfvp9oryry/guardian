@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -135,7 +135,7 @@ public class Explosion {
                         double o = Mth.lerp(l, aABB.minY, aABB.maxY);
                         double p = Mth.lerp(m, aABB.minZ, aABB.maxZ);
                         Vec3 vec3 = new Vec3(n + g, o, p + h);
-                        if (entity.level.clip(new ClipContext(vec3, explosionVector, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity)).getType()
+                        if (entity.level().clip(new ClipContext(vec3, explosionVector, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity)).getType()
                             == HitResult.Type.MISS) {
                             i++;
                         }
@@ -291,8 +291,7 @@ public class Explosion {
                     this.level.getProfiler().push("explosion_blocks");
                     if (block.dropFromExplosion(this) && this.level instanceof ServerLevel serverLevel) {
                         BlockEntity blockEntity = blockState.hasBlockEntity() ? this.level.getBlockEntity(blockPos) : null;
-                        LootContext.Builder builder = new LootContext.Builder(serverLevel)
-                            .withRandom(this.level.random)
+                        LootParams.Builder builder = new LootParams.Builder(serverLevel)
                             .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(blockPos))
                             .withParameter(LootContextParams.TOOL, ItemStack.EMPTY)
                             .withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity)

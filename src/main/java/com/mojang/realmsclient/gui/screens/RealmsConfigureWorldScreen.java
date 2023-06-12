@@ -1,8 +1,6 @@
 package com.mojang.realmsclient.gui.screens;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.RealmsMainScreen;
 import com.mojang.realmsclient.client.RealmsClient;
@@ -19,7 +17,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
@@ -37,7 +35,6 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     private static final ResourceLocation EXPIRES_SOON_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/expires_soon_icon.png");
     private static final Component WORLD_LIST_TITLE = Component.translatable("mco.configure.worlds.title");
     private static final Component TITLE = Component.translatable("mco.configure.world.title");
-    private static final Component MINIGAME_PREFIX = Component.translatable("mco.configure.current.minigame").append(": ");
     private static final Component SERVER_EXPIRED_TOOLTIP = Component.translatable("mco.selectServer.expired");
     private static final Component SERVER_EXPIRING_SOON_TOOLTIP = Component.translatable("mco.selectServer.expires.soon");
     private static final Component SERVER_EXPIRING_IN_DAY_TOOLTIP = Component.translatable("mco.selectServer.expires.day");
@@ -179,11 +176,11 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         }
     }
 
-    private RealmsWorldSlotButton addSlotButton(int i) {
-        int j = this.frame(i);
-        int k = row(5) + 5;
+    private RealmsWorldSlotButton addSlotButton(int index) {
+        int i = this.frame(index);
+        int j = row(5) + 5;
         RealmsWorldSlotButton realmsWorldSlotButton = new RealmsWorldSlotButton(
-            j, k, 80, 80, () -> this.serverData, toolTip -> this.toolTip = toolTip, i, button -> {
+            i, j, 80, 80, () -> this.serverData, toolTip -> this.toolTip = toolTip, index, button -> {
                 RealmsWorldSlotButton.State state = ((RealmsWorldSlotButton)button).getState();
                 if (state != null) {
                     switch (state.action) {
@@ -196,9 +193,9 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                             if (state.minigame) {
                                 this.switchToMinigame();
                             } else if (state.empty) {
-                                this.switchToEmptySlot(i, this.serverData);
+                                this.switchToEmptySlot(index, this.serverData);
                             } else {
-                                this.switchToFullSlot(i, this.serverData);
+                                this.switchToFullSlot(index, this.serverData);
                             }
                             break;
                         default:
@@ -210,12 +207,12 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         return this.addRenderableWidget(realmsWorldSlotButton);
     }
 
-    private int leftButton(int i) {
-        return this.leftX + i * 95;
+    private int leftButton(int index) {
+        return this.leftX + index * 95;
     }
 
-    private int centerButton(int i, int j) {
-        return this.width / 2 - (j * 105 - 5) / 2 + i * 105;
+    private int centerButton(int row, int column) {
+        return this.width / 2 - (column * 105 - 5) / 2 + row * 105;
     }
 
     @Override
@@ -230,29 +227,44 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         this.slotButtonList.forEach(RealmsWorldSlotButton::tick);
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.toolTip = null;
-        this.renderBackground(poseStack);
-        drawCenteredString(poseStack, this.font, WORLD_LIST_TITLE, this.width / 2, row(4), 16777215);
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        this.renderBackground(guiGraphics);
+        guiGraphics.drawCenteredString(this.font, WORLD_LIST_TITLE, this.width / 2, row(4), 16777215);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         if (this.serverData == null) {
-            drawCenteredString(poseStack, this.font, this.title, this.width / 2, 17, 16777215);
+            guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 17, 16777215);
         } else {
             String string = this.serverData.getName();
             int i = this.font.width(string);
             int j = this.serverData.state == RealmsServer.State.CLOSED ? 10526880 : 8388479;
             int k = this.font.width(this.title);
-            drawCenteredString(poseStack, this.font, this.title, this.width / 2, 12, 16777215);
-            drawCenteredString(poseStack, this.font, string, this.width / 2, 24, j);
+            guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 12, 16777215);
+            guiGraphics.drawCenteredString(this.font, string, this.width / 2, 24, j);
             int l = Math.min(this.centerButton(2, 3) + 80 - 11, this.width / 2 + i / 2 + k / 2 + 10);
-            this.drawServerStatus(poseStack, l, 7, mouseX, mouseY);
+            this.drawServerStatus(guiGraphics, l, 7, mouseX, mouseY);
             if (this.isMinigame()) {
-                this.font.draw(poseStack, MINIGAME_PREFIX.copy().append(this.serverData.getMinigameName()), this.leftX + 80 + 20 + 10, row(13), 16777215);
+                guiGraphics.drawString(
+                    this.font,
+                    Component.translatable("mco.configure.world.minigame", this.serverData.getMinigameName()),
+                    this.leftX + 80 + 20 + 10,
+                    row(13),
+                    16777215,
+                    false
+                );
             }
 
             if (this.toolTip != null) {
-                this.renderMousehoverTooltip(poseStack, this.toolTip, mouseX, mouseY);
+                this.renderMousehoverTooltip(guiGraphics, this.toolTip, mouseX, mouseY);
             }
         }
     }
@@ -356,7 +368,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                             this.minecraft.setScreen(this);
                         }
                     },
-                    RealmsLongConfirmationScreen.Type.Info,
+                    RealmsLongConfirmationScreen.Type.INFO,
                     component,
                     component2,
                     true
@@ -389,7 +401,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                             this.minecraft.setScreen(this);
                         }
                     },
-                    RealmsLongConfirmationScreen.Type.Info,
+                    RealmsLongConfirmationScreen.Type.INFO,
                     component,
                     component2,
                     true
@@ -397,7 +409,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
             );
     }
 
-    protected void renderMousehoverTooltip(PoseStack poseStack, @Nullable Component tooltip, int mouseX, int mouseY) {
+    protected void renderMousehoverTooltip(GuiGraphics guiGraphics, @Nullable Component tooltip, int mouseX, int mouseY) {
         int i = mouseX + 12;
         int j = mouseY - 12;
         int k = this.font.width(tooltip);
@@ -405,63 +417,59 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
             i = i - k - 20;
         }
 
-        fillGradient(poseStack, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
-        this.font.drawShadow(poseStack, tooltip, i, j, 16777215);
+        guiGraphics.fillGradient(i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
+        guiGraphics.drawString(this.font, tooltip, i, j, 16777215);
     }
 
-    private void drawServerStatus(PoseStack poseStack, int x, int y, int i, int j) {
+    private void drawServerStatus(GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY) {
         if (this.serverData.expired) {
-            this.drawExpired(poseStack, x, y, i, j);
+            this.drawExpired(guiGraphics, x, y, mouseX, mouseY);
         } else if (this.serverData.state == RealmsServer.State.CLOSED) {
-            this.drawClose(poseStack, x, y, i, j);
+            this.drawClose(guiGraphics, x, y, mouseX, mouseY);
         } else if (this.serverData.state == RealmsServer.State.OPEN) {
             if (this.serverData.daysLeft < 7) {
-                this.drawExpiring(poseStack, x, y, i, j, this.serverData.daysLeft);
+                this.drawExpiring(guiGraphics, x, y, mouseX, mouseY, this.serverData.daysLeft);
             } else {
-                this.drawOpen(poseStack, x, y, i, j);
+                this.drawOpen(guiGraphics, x, y, mouseX, mouseY);
             }
         }
     }
 
-    private void drawExpired(PoseStack poseStack, int x, int y, int i, int j) {
-        RenderSystem.setShaderTexture(0, EXPIRED_ICON_LOCATION);
-        GuiComponent.blit(poseStack, x, y, 0.0F, 0.0F, 10, 28, 10, 28);
-        if (i >= x && i <= x + 9 && j >= y && j <= y + 27) {
+    private void drawExpired(GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY) {
+        guiGraphics.blit(EXPIRED_ICON_LOCATION, x, y, 0.0F, 0.0F, 10, 28, 10, 28);
+        if (mouseX >= x && mouseX <= x + 9 && mouseY >= y && mouseY <= y + 27) {
             this.toolTip = SERVER_EXPIRED_TOOLTIP;
         }
     }
 
-    private void drawExpiring(PoseStack poseStack, int x, int y, int i, int j, int k) {
-        RenderSystem.setShaderTexture(0, EXPIRES_SOON_ICON_LOCATION);
+    private void drawExpiring(GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY, int daysLeft) {
         if (this.animTick % 20 < 10) {
-            GuiComponent.blit(poseStack, x, y, 0.0F, 0.0F, 10, 28, 20, 28);
+            guiGraphics.blit(EXPIRES_SOON_ICON_LOCATION, x, y, 0.0F, 0.0F, 10, 28, 20, 28);
         } else {
-            GuiComponent.blit(poseStack, x, y, 10.0F, 0.0F, 10, 28, 20, 28);
+            guiGraphics.blit(EXPIRES_SOON_ICON_LOCATION, x, y, 10.0F, 0.0F, 10, 28, 20, 28);
         }
 
-        if (i >= x && i <= x + 9 && j >= y && j <= y + 27) {
-            if (k <= 0) {
+        if (mouseX >= x && mouseX <= x + 9 && mouseY >= y && mouseY <= y + 27) {
+            if (daysLeft <= 0) {
                 this.toolTip = SERVER_EXPIRING_SOON_TOOLTIP;
-            } else if (k == 1) {
+            } else if (daysLeft == 1) {
                 this.toolTip = SERVER_EXPIRING_IN_DAY_TOOLTIP;
             } else {
-                this.toolTip = Component.translatable("mco.selectServer.expires.days", k);
+                this.toolTip = Component.translatable("mco.selectServer.expires.days", daysLeft);
             }
         }
     }
 
-    private void drawOpen(PoseStack poseStack, int x, int y, int i, int j) {
-        RenderSystem.setShaderTexture(0, ON_ICON_LOCATION);
-        GuiComponent.blit(poseStack, x, y, 0.0F, 0.0F, 10, 28, 10, 28);
-        if (i >= x && i <= x + 9 && j >= y && j <= y + 27) {
+    private void drawOpen(GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY) {
+        guiGraphics.blit(ON_ICON_LOCATION, x, y, 0.0F, 0.0F, 10, 28, 10, 28);
+        if (mouseX >= x && mouseX <= x + 9 && mouseY >= y && mouseY <= y + 27) {
             this.toolTip = SERVER_OPEN_TOOLTIP;
         }
     }
 
-    private void drawClose(PoseStack poseStack, int x, int y, int i, int j) {
-        RenderSystem.setShaderTexture(0, OFF_ICON_LOCATION);
-        GuiComponent.blit(poseStack, x, y, 0.0F, 0.0F, 10, 28, 10, 28);
-        if (i >= x && i <= x + 9 && j >= y && j <= y + 27) {
+    private void drawClose(GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY) {
+        guiGraphics.blit(OFF_ICON_LOCATION, x, y, 0.0F, 0.0F, 10, 28, 10, 28);
+        if (mouseX >= x && mouseX <= x + 9 && mouseY >= y && mouseY <= y + 27) {
             this.toolTip = SERVER_CLOSED_TOOLTIP;
         }
     }

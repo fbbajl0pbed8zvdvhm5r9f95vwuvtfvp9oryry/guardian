@@ -27,7 +27,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
     @Override
     public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
         Matrix4f matrix4f = poseStack.last().pose();
-        BlockGetter blockGetter = this.minecraft.player.level;
+        BlockGetter blockGetter = this.minecraft.player.level();
         BlockPos blockPos = BlockPos.containing(camX, camY, camZ);
 
         for (BlockPos blockPos2 : BlockPos.betweenClosed(blockPos.offset(-6, -6, -6), blockPos.offset(6, 6, 6))) {

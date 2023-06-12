@@ -20,19 +20,19 @@ public class SlimeRenderer extends MobRenderer<Slime, SlimeModel<Slime>> {
         this.addLayer(new SlimeOuterLayer<>(this, context.getModelSet()));
     }
 
-    public void render(Slime entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
+    public void render(Slime entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         this.shadowRadius = 0.25F * entity.getSize();
-        super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
+        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
-    protected void scale(Slime livingEntity, PoseStack matrixStack, float partialTickTime) {
+    protected void scale(Slime livingEntity, PoseStack poseStack, float partialTickTime) {
         float f = 0.999F;
-        matrixStack.scale(0.999F, 0.999F, 0.999F);
-        matrixStack.translate(0.0F, 0.001F, 0.0F);
+        poseStack.scale(0.999F, 0.999F, 0.999F);
+        poseStack.translate(0.0F, 0.001F, 0.0F);
         float g = livingEntity.getSize();
         float h = Mth.lerp(partialTickTime, livingEntity.oSquish, livingEntity.squish) / (g * 0.5F + 1.0F);
         float i = 1.0F / (h + 1.0F);
-        matrixStack.scale(i * g, 1.0F / i * g, i * g);
+        poseStack.scale(i * g, 1.0F / i * g, i * g);
     }
 
     /**

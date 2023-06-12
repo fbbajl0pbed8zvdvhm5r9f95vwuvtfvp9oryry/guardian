@@ -75,27 +75,27 @@ public abstract class BiomeSource implements BiomeResolver {
 
     @Nullable
     public Pair<BlockPos, Holder<Biome>> findClosestBiome3d(
-        BlockPos blockPos, int i, int j, int k, Predicate<Holder<Biome>> predicate, Climate.Sampler sampler, LevelReader levelReader
+        BlockPos pos, int radius, int horizontalStep, int verticalStep, Predicate<Holder<Biome>> biomePredicate, Climate.Sampler sampler, LevelReader level
     ) {
-        Set<Holder<Biome>> set = this.possibleBiomes().stream().filter(predicate).collect(Collectors.toUnmodifiableSet());
+        Set<Holder<Biome>> set = this.possibleBiomes().stream().filter(biomePredicate).collect(Collectors.toUnmodifiableSet());
         if (set.isEmpty()) {
             return null;
         }
 
-        int l = Math.floorDiv(i, j);
-        int[] is = Mth.outFromOrigin(blockPos.getY(), levelReader.getMinBuildHeight() + 1, levelReader.getMaxBuildHeight(), k).toArray();
+        int i = Math.floorDiv(radius, horizontalStep);
+        int[] is = Mth.outFromOrigin(pos.getY(), level.getMinBuildHeight() + 1, level.getMaxBuildHeight(), verticalStep).toArray();
 
-        for (BlockPos.MutableBlockPos mutableBlockPos : BlockPos.spiralAround(BlockPos.ZERO, l, Direction.EAST, Direction.SOUTH)) {
-            int m = blockPos.getX() + mutableBlockPos.getX() * j;
-            int n = blockPos.getZ() + mutableBlockPos.getZ() * j;
-            int o = QuartPos.fromBlock(m);
-            int p = QuartPos.fromBlock(n);
+        for (BlockPos.MutableBlockPos mutableBlockPos : BlockPos.spiralAround(BlockPos.ZERO, i, Direction.EAST, Direction.SOUTH)) {
+            int j = pos.getX() + mutableBlockPos.getX() * horizontalStep;
+            int k = pos.getZ() + mutableBlockPos.getZ() * horizontalStep;
+            int l = QuartPos.fromBlock(j);
+            int m = QuartPos.fromBlock(k);
 
-            for (int q : is) {
-                int r = QuartPos.fromBlock(q);
-                Holder<Biome> holder = this.getNoiseBiome(o, r, p, sampler);
+            for (int n : is) {
+                int o = QuartPos.fromBlock(n);
+                Holder<Biome> holder = this.getNoiseBiome(l, o, m, sampler);
                 if (set.contains(holder)) {
-                    return Pair.of(new BlockPos(m, q, n), holder);
+                    return Pair.of(new BlockPos(j, n, k), holder);
                 }
             }
         }

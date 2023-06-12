@@ -233,7 +233,7 @@ public class ListTag extends CollectionTag<Tag> {
     public long[] getLongArray(int index) {
         if (index >= 0 && index < this.list.size()) {
             Tag tag = this.list.get(index);
-            if (tag.getId() == 11) {
+            if (tag.getId() == 12) {
                 return ((LongArrayTag)tag).getAsLongArray();
             }
         }

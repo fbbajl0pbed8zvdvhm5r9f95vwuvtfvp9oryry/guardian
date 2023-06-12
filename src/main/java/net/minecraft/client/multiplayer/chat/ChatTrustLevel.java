@@ -42,8 +42,8 @@ public enum ChatTrustLevel implements StringRepresentable {
         return component == null ? false : containsModifiedStyle(component);
     }
 
-    private static boolean containsModifiedStyle(Component component) {
-        return component.<Boolean>visit((style, string) -> isModifiedStyle(style) ? Optional.of(true) : Optional.empty(), Style.EMPTY).orElse(false);
+    private static boolean containsModifiedStyle(Component chatMessage) {
+        return chatMessage.<Boolean>visit((style, string) -> isModifiedStyle(style) ? Optional.of(true) : Optional.empty(), Style.EMPTY).orElse(false);
     }
 
     private static boolean isModifiedStyle(Style style) {

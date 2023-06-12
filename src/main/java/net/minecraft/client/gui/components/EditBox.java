@@ -1,8 +1,5 @@
 package net.minecraft.client.gui.components;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Objects;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -15,11 +12,13 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -307,6 +306,15 @@ public class EditBox extends AbstractWidget implements Renderable {
         this.moveCursorTo(this.value.length());
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (!this.canConsumeInput()) {
@@ -393,6 +401,14 @@ public class EditBox extends AbstractWidget implements Renderable {
         return this.isVisible() && this.isFocused() && this.isEditable();
     }
 
+    /**
+     * Called when a character is typed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param codePoint the code point of the typed character.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean charTyped(char codePoint, int modifiers) {
         if (!this.canConsumeInput()) {
@@ -411,37 +427,27 @@ public class EditBox extends AbstractWidget implements Renderable {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (this.isVisible() && button == 0) {
-            boolean bl = mouseX >= this.getX() && mouseX < this.getX() + this.width && mouseY >= this.getY() && mouseY < this.getY() + this.height;
-            if (this.canLoseFocus) {
-                this.setFocused(bl);
-            }
-
-            if (this.isFocused() && bl && button == 0) {
-                int i = Mth.floor(mouseX) - this.getX();
-                if (this.bordered) {
-                    i -= 4;
-                }
-
-                String string = this.font.plainSubstrByWidth(this.value.substring(this.displayPos), this.getInnerWidth());
-                this.moveCursorTo(this.font.plainSubstrByWidth(string, i).length() + this.displayPos);
-                return true;
-            } else {
-                return false;
-            }
-        } else {
-            return false;
+    public void onClick(double mouseX, double mouseY) {
+        int i = Mth.floor(mouseX) - this.getX();
+        if (this.bordered) {
+            i -= 4;
         }
+
+        String string = this.font.plainSubstrByWidth(this.value.substring(this.displayPos), this.getInnerWidth());
+        this.moveCursorTo(this.font.plainSubstrByWidth(string, i).length() + this.displayPos);
     }
 
     @Override
-    public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void playDownSound(SoundManager handler) {
+    }
+
+    @Override
+    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (this.isVisible()) {
             if (this.isBordered()) {
                 int i = this.isFocused() ? -1 : -6250336;
-                fill(poseStack, this.getX() - 1, this.getY() - 1, this.getX() + this.width + 1, this.getY() + this.height + 1, i);
-                fill(poseStack, this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, -16777216);
+                guiGraphics.fill(this.getX() - 1, this.getY() - 1, this.getX() + this.width + 1, this.getY() + this.height + 1, i);
+                guiGraphics.fill(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, -16777216);
             }
 
             int j = this.isEditable ? this.textColor : this.textColorUneditable;
@@ -459,7 +465,7 @@ public class EditBox extends AbstractWidget implements Renderable {
 
             if (!string.isEmpty()) {
                 String string2 = bl ? string.substring(0, k) : string;
-                o = this.font.drawShadow(poseStack, this.formatter.apply(string2, this.displayPos), o, n, j);
+                o = guiGraphics.drawString(this.font, this.formatter.apply(string2, this.displayPos), o, n, j);
             }
 
             boolean bl3 = this.cursorPos < this.value.length() || this.value.length() >= this.getMaxLength();
@@ -472,33 +478,33 @@ public class EditBox extends AbstractWidget implements Renderable {
             }
 
             if (!string.isEmpty() && bl && k < string.length()) {
-                this.font.drawShadow(poseStack, this.formatter.apply(string.substring(k), this.cursorPos), o, n, j);
+                guiGraphics.drawString(this.font, this.formatter.apply(string.substring(k), this.cursorPos), o, n, j);
             }
 
             if (this.hint != null && string.isEmpty() && !this.isFocused()) {
-                this.font.drawShadow(poseStack, this.hint, o, n, j);
+                guiGraphics.drawString(this.font, this.hint, o, n, j);
             }
 
             if (!bl3 && this.suggestion != null) {
-                this.font.drawShadow(poseStack, this.suggestion, p - 1, n, -8355712);
+                guiGraphics.drawString(this.font, this.suggestion, p - 1, n, -8355712);
             }
 
             if (bl2) {
                 if (bl3) {
-                    GuiComponent.fill(poseStack, p, n - 1, p + 1, n + 1 + 9, -3092272);
+                    guiGraphics.fill(RenderType.guiOverlay(), p, n - 1, p + 1, n + 1 + 9, -3092272);
                 } else {
-                    this.font.drawShadow(poseStack, "_", p, n, j);
+                    guiGraphics.drawString(this.font, "_", p, n, j);
                 }
             }
 
             if (l != k) {
                 int q = m + this.font.width(string.substring(0, l));
-                this.renderHighlight(poseStack, p, n - 1, q - 1, n + 1 + 9);
+                this.renderHighlight(guiGraphics, p, n - 1, q - 1, n + 1 + 9);
             }
         }
     }
 
-    private void renderHighlight(PoseStack poseStack, int minX, int minY, int maxX, int maxY) {
+    private void renderHighlight(GuiGraphics guiGraphics, int minX, int minY, int maxX, int maxY) {
         if (minX < maxX) {
             int i = minX;
             minX = maxX;
@@ -519,10 +525,7 @@ public class EditBox extends AbstractWidget implements Renderable {
             minX = this.getX() + this.width;
         }
 
-        RenderSystem.enableColorLogicOp();
-        RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
-        fill(poseStack, minX, minY, maxX, maxY, -16776961);
-        RenderSystem.disableColorLogicOp();
+        guiGraphics.fill(RenderType.guiTextHighlight(), minX, minY, maxX, maxY, -16776961);
     }
 
     /**
@@ -578,17 +581,37 @@ public class EditBox extends AbstractWidget implements Renderable {
         this.textColorUneditable = color;
     }
 
+    /**
+     * Retrieves the next focus path based on the given focus navigation event.
+     * <p>
+     * @return the next focus path as a ComponentPath, or {@code null} if there is no next focus path.
+     * 
+     * @param event the focus navigation event.
+     */
     @Nullable
     @Override
     public ComponentPath nextFocusPath(FocusNavigationEvent event) {
         return this.visible && this.isEditable ? super.nextFocusPath(event) : null;
     }
 
+    /**
+     * Checks if the given mouse coordinates are over the GUI element.
+     * <p>
+     * @return {@code true} if the mouse is over the GUI element, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     */
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
         return this.visible && mouseX >= this.getX() && mouseX < this.getX() + this.width && mouseY >= this.getY() && mouseY < this.getY() + this.height;
     }
 
+    /**
+     * Sets the focus state of the GUI element.
+     * 
+     * @param focused {@code true} to apply focus, {@code false} to remove focus
+     */
     @Override
     public void setFocused(boolean focused) {
         if (this.canLoseFocus || focused) {

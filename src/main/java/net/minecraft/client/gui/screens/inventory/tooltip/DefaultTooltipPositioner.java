@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens.inventory.tooltip;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.screens.Screen;
 import org.joml.Vector2i;
 import org.joml.Vector2ic;
 
@@ -14,20 +13,20 @@ public class DefaultTooltipPositioner implements ClientTooltipPositioner {
     }
 
     @Override
-    public Vector2ic positionTooltip(Screen screen, int mouseX, int mouseY, int width, int height) {
+    public Vector2ic positionTooltip(int screenWidth, int screenHeight, int mouseX, int mouseY, int tooltipWidth, int tooltipHeight) {
         Vector2i vector2i = new Vector2i(mouseX, mouseY).add(12, -12);
-        this.positionTooltip(screen, vector2i, width, height);
+        this.positionTooltip(screenWidth, screenHeight, vector2i, tooltipWidth, tooltipHeight);
         return vector2i;
     }
 
-    private void positionTooltip(Screen screen, Vector2i position, int width, int height) {
-        if (position.x + width > screen.width) {
-            position.x = Math.max(position.x - 24 - width, 4);
+    private void positionTooltip(int screenWidth, int screenHeight, Vector2i tooltipPos, int tooltipWidth, int tooltipHeight) {
+        if (tooltipPos.x + tooltipWidth > screenWidth) {
+            tooltipPos.x = Math.max(tooltipPos.x - 24 - tooltipWidth, 4);
         }
 
-        int i = height + 3;
-        if (position.y + i > screen.height) {
-            position.y = screen.height - i;
+        int i = tooltipHeight + 3;
+        if (tooltipPos.y + i > screenHeight) {
+            tooltipPos.y = screenHeight - i;
         }
     }
 }

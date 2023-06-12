@@ -24,7 +24,7 @@ public class GoalUtils {
      * @return if a mob is above or below the map
      */
     public static boolean isOutsideLimits(BlockPos pos, PathfinderMob mob) {
-        return pos.getY() < mob.level.getMinBuildHeight() || pos.getY() > mob.level.getMaxBuildHeight();
+        return pos.getY() < mob.level().getMinBuildHeight() || pos.getY() > mob.level().getMaxBuildHeight();
     }
 
     /**
@@ -45,21 +45,21 @@ public class GoalUtils {
      * @return if the position is water in the mob's level
      */
     public static boolean isWater(PathfinderMob mob, BlockPos pos) {
-        return mob.level.getFluidState(pos).is(FluidTags.WATER);
+        return mob.level().getFluidState(pos).is(FluidTags.WATER);
     }
 
     /**
      * @return if the pathfinding malus exists
      */
     public static boolean hasMalus(PathfinderMob mob, BlockPos pos) {
-        return mob.getPathfindingMalus(WalkNodeEvaluator.getBlockPathTypeStatic(mob.level, pos.mutable())) != 0.0F;
+        return mob.getPathfindingMalus(WalkNodeEvaluator.getBlockPathTypeStatic(mob.level(), pos.mutable())) != 0.0F;
     }
 
     /**
      * @return if the mob is standing on a solid material
      */
     public static boolean isSolid(PathfinderMob mob, BlockPos pos) {
-        return mob.level.getBlockState(pos).getMaterial().isSolid();
+        return mob.level().getBlockState(pos).isSolid();
     }
 }
 

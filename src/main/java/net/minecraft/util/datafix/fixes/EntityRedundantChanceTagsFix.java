@@ -32,9 +32,9 @@ public class EntityRedundantChanceTagsFix extends DataFix {
         );
     }
 
-    private static boolean isZeroList(OptionalDynamic<?> optionalDynamic, int i) {
-        return optionalDynamic.flatMap(FLOAT_LIST_CODEC::parse)
-            .map(list -> list.size() == i && list.stream().allMatch(float_ -> float_ == 0.0F))
+    private static boolean isZeroList(OptionalDynamic<?> list, int size) {
+        return list.flatMap(FLOAT_LIST_CODEC::parse)
+            .map(listx -> listx.size() == size && listx.stream().allMatch(float_ -> float_ == 0.0F))
             .result()
             .orElse(false);
     }

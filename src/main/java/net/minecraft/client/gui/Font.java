@@ -5,8 +5,6 @@ import com.ibm.icu.text.ArabicShaping;
 import com.ibm.icu.text.ArabicShapingException;
 import com.ibm.icu.text.Bidi;
 import com.mojang.blaze3d.font.GlyphInfo;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
 import java.util.function.Function;
@@ -53,34 +51,6 @@ public class Font {
         return this.fonts.apply(fontLocation);
     }
 
-    public int drawShadow(PoseStack poseStack, String text, float x, float y, int color) {
-        return this.drawInternal(text, x, y, color, poseStack.last().pose(), true, this.isBidirectional());
-    }
-
-    public int drawShadow(PoseStack poseStack, String text, float x, float y, int color, boolean transparent) {
-        return this.drawInternal(text, x, y, color, poseStack.last().pose(), true, transparent);
-    }
-
-    public int draw(PoseStack poseStack, String text, float x, float y, int color) {
-        return this.drawInternal(text, x, y, color, poseStack.last().pose(), false, this.isBidirectional());
-    }
-
-    public int drawShadow(PoseStack poseStack, FormattedCharSequence text, float x, float y, int color) {
-        return this.drawInternal(text, x, y, color, poseStack.last().pose(), true);
-    }
-
-    public int drawShadow(PoseStack poseStack, Component text, float x, float y, int color) {
-        return this.drawInternal(text.getVisualOrderText(), x, y, color, poseStack.last().pose(), true);
-    }
-
-    public int draw(PoseStack poseStack, FormattedCharSequence text, float x, float y, int color) {
-        return this.drawInternal(text, x, y, color, poseStack.last().pose(), false);
-    }
-
-    public int draw(PoseStack poseStack, Component text, float x, float y, int color) {
-        return this.drawInternal(text.getVisualOrderText(), x, y, color, poseStack.last().pose(), false);
-    }
-
     /**
      * Apply Unicode Bidirectional Algorithm to string and return a new possibly reordered string for visual rendering.
      */
@@ -92,24 +62,6 @@ public class Font {
         } catch (ArabicShapingException var3) {
             return text;
         }
-    }
-
-    private int drawInternal(String text, float x, float y, int color, Matrix4f matrix, boolean dropShadow, boolean transparent) {
-        if (text == null) {
-            return 0;
-        }
-
-        MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-        int i = this.drawInBatch(text, x, y, color, dropShadow, matrix, bufferSource, Font.DisplayMode.NORMAL, 0, 15728880, transparent);
-        bufferSource.endBatch();
-        return i;
-    }
-
-    private int drawInternal(FormattedCharSequence text, float x, float y, int color, Matrix4f matrix, boolean dropShadow) {
-        MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-        int i = this.drawInBatch(text, x, y, color, dropShadow, matrix, bufferSource, Font.DisplayMode.NORMAL, 0, 15728880);
-        bufferSource.endBatch();
-        return i;
     }
 
     public int drawInBatch(
@@ -342,15 +294,6 @@ public class Font {
 
     public FormattedText substrByWidth(FormattedText text, int maxWidth) {
         return this.splitter.headByWidth(text, maxWidth, Style.EMPTY);
-    }
-
-    public void drawWordWrap(PoseStack poseStack, FormattedText text, int x, int y, int maxWidth, int color) {
-        Matrix4f matrix4f = poseStack.last().pose();
-
-        for (FormattedCharSequence formattedCharSequence : this.split(text, maxWidth)) {
-            this.drawInternal(formattedCharSequence, x, y, color, matrix4f, false);
-            y += 9;
-        }
     }
 
     /**

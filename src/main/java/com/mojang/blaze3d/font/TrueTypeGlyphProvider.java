@@ -20,8 +20,10 @@ import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class TrueTypeGlyphProvider implements GlyphProvider {
-    private final ByteBuffer fontMemory;
-    final STBTTFontinfo font;
+    @Nullable
+    private ByteBuffer fontMemory;
+    @Nullable
+    private STBTTFontinfo font;
     final float oversample;
     private final IntSet skip = new IntArraySet();
     final float shiftX;
@@ -50,12 +52,13 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
     @Nullable
     @Override
     public GlyphInfo getGlyph(int character) {
+        STBTTFontinfo sTBTTFontinfo = this.validateFontOpen();
         if (this.skip.contains(character)) {
             return null;
         }
 
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-            int i = STBTruetype.stbtt_FindGlyphIndex(this.font, character);
+            int i = STBTruetype.stbtt_FindGlyphIndex(sTBTTFontinfo, character);
             if (i == 0) {
                 return null;
             }
@@ -66,9 +69,9 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
             IntBuffer intBuffer4 = memoryStack.mallocInt(1);
             IntBuffer intBuffer5 = memoryStack.mallocInt(1);
             IntBuffer intBuffer6 = memoryStack.mallocInt(1);
-            STBTruetype.stbtt_GetGlyphHMetrics(this.font, i, intBuffer5, intBuffer6);
+            STBTruetype.stbtt_GetGlyphHMetrics(sTBTTFontinfo, i, intBuffer5, intBuffer6);
             STBTruetype.stbtt_GetGlyphBitmapBoxSubpixel(
-                this.font, i, this.pointScale, this.pointScale, this.shiftX, this.shiftY, intBuffer, intBuffer2, intBuffer3, intBuffer4
+                sTBTTFontinfo, i, this.pointScale, this.pointScale, this.shiftX, this.shiftY, intBuffer, intBuffer2, intBuffer3, intBuffer4
             );
             float f = intBuffer5.get(0) * this.pointScale;
             int j = intBuffer3.get(0) - intBuffer.get(0);
@@ -81,10 +84,23 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
         }
     }
 
+    STBTTFontinfo validateFontOpen() {
+        if (this.fontMemory != null && this.font != null) {
+            return this.font;
+        } else {
+            throw new IllegalArgumentException("Provider already closed");
+        }
+    }
+
     @Override
     public void close() {
-        this.font.free();
+        if (this.font != null) {
+            this.font.free();
+            this.font = null;
+        }
+
         MemoryUtil.memFree(this.fontMemory);
+        this.fontMemory = null;
     }
 
     @Override
@@ -118,8 +134,8 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
         }
 
         @Override
-        public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> function) {
-            return function.apply(
+        public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> glyphProvider) {
+            return glyphProvider.apply(
                 new SheetGlyphInfo() {
                     @Override
                     public int getPixelWidth() {
@@ -148,9 +164,10 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
 
                     @Override
                     public void upload(int xOffset, int yOffset) {
+                        STBTTFontinfo sTBTTFontinfo = TrueTypeGlyphProvider.this.validateFontOpen();
                         NativeImage nativeImage = new NativeImage(NativeImage.Format.LUMINANCE, Glyph.this.width, Glyph.this.height, false);
                         nativeImage.copyFromFont(
-                            TrueTypeGlyphProvider.this.font,
+                            sTBTTFontinfo,
                             Glyph.this.index,
                             Glyph.this.width,
                             Glyph.this.height,

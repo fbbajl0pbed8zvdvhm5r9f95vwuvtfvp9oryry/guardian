@@ -47,8 +47,8 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     public Entity getOwner() {
         if (this.cachedOwner != null && !this.cachedOwner.isRemoved()) {
             return this.cachedOwner;
-        } else if (this.ownerUUID != null && this.level instanceof ServerLevel) {
-            this.cachedOwner = ((ServerLevel)this.level).getEntity(this.ownerUUID);
+        } else if (this.ownerUUID != null && this.level() instanceof ServerLevel) {
+            this.cachedOwner = ((ServerLevel)this.level()).getEntity(this.ownerUUID);
             return this.cachedOwner;
         } else {
             return null;
@@ -83,6 +83,7 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     protected void readAdditionalSaveData(CompoundTag compound) {
         if (compound.hasUUID("Owner")) {
             this.ownerUUID = compound.getUUID("Owner");
+            this.cachedOwner = null;
         }
 
         this.leftOwner = compound.getBoolean("LeftOwner");
@@ -109,7 +110,7 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     private boolean checkLeftOwner() {
         Entity entity = this.getOwner();
         if (entity != null) {
-            for (Entity entity2 : this.level
+            for (Entity entity2 : this.level()
                 .getEntities(
                     this, this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(1.0), entityx -> !entityx.isSpectator() && entityx.isPickable()
                 )) {
@@ -148,7 +149,7 @@ public abstract class Projectile extends Entity implements TraceableEntity {
         float h = Mth.cos(y * (float) (Math.PI / 180.0)) * Mth.cos(x * (float) (Math.PI / 180.0));
         this.shoot(f, g, h, velocity, inaccuracy);
         Vec3 vec3 = shooter.getDeltaMovement();
-        this.setDeltaMovement(this.getDeltaMovement().add(vec3.x, shooter.isOnGround() ? 0.0 : vec3.y, vec3.z));
+        this.setDeltaMovement(this.getDeltaMovement().add(vec3.x, shooter.onGround() ? 0.0 : vec3.y, vec3.z));
     }
 
     /**
@@ -158,12 +159,12 @@ public abstract class Projectile extends Entity implements TraceableEntity {
         HitResult.Type type = result.getType();
         if (type == HitResult.Type.ENTITY) {
             this.onHitEntity((EntityHitResult)result);
-            this.level.gameEvent(GameEvent.PROJECTILE_LAND, result.getLocation(), GameEvent.Context.of(this, null));
+            this.level().gameEvent(GameEvent.PROJECTILE_LAND, result.getLocation(), GameEvent.Context.of(this, null));
         } else if (type == HitResult.Type.BLOCK) {
             BlockHitResult blockHitResult = (BlockHitResult)result;
             this.onHitBlock(blockHitResult);
             BlockPos blockPos = blockHitResult.getBlockPos();
-            this.level.gameEvent(GameEvent.PROJECTILE_LAND, blockPos, GameEvent.Context.of(this, this.level.getBlockState(blockPos)));
+            this.level().gameEvent(GameEvent.PROJECTILE_LAND, blockPos, GameEvent.Context.of(this, this.level().getBlockState(blockPos)));
         }
     }
 
@@ -174,8 +175,8 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     }
 
     protected void onHitBlock(BlockHitResult result) {
-        BlockState blockState = this.level.getBlockState(result.getBlockPos());
-        blockState.onProjectileHit(this.level, blockState, result, this);
+        BlockState blockState = this.level().getBlockState(result.getBlockPos());
+        blockState.onProjectileHit(this.level(), blockState, result, this);
     }
 
     /**
@@ -231,7 +232,7 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     @Override
     public void recreateFromPacket(ClientboundAddEntityPacket packet) {
         super.recreateFromPacket(packet);
-        Entity entity = this.level.getEntity(packet.getData());
+        Entity entity = this.level().getEntity(packet.getData());
         if (entity != null) {
             this.setOwner(entity);
         }

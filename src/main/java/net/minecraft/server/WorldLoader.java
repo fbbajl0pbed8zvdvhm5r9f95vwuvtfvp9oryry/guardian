@@ -27,8 +27,8 @@ public class WorldLoader {
         WorldLoader.InitConfig initConfig,
         WorldLoader.WorldDataSupplier<D> worldDataSupplier,
         WorldLoader.ResultFactory<D, R> resultFactory,
-        Executor executor,
-        Executor executor2
+        Executor backgroundExecutor,
+        Executor executor
     ) {
         try {
             Pair<WorldDataConfiguration, CloseableResourceManager> pair = initConfig.packConfig.createResourceManager();
@@ -53,8 +53,8 @@ public class WorldLoader {
                     worldDataConfiguration.enabledFeatures(),
                     initConfig.commandSelection(),
                     initConfig.functionCompilationLevel(),
-                    executor,
-                    executor2
+                    backgroundExecutor,
+                    executor
                 )
                 .whenComplete((reloadableServerResources, throwable) -> {
                     if (throwable != null) {
@@ -64,7 +64,7 @@ public class WorldLoader {
                 .thenApplyAsync(reloadableServerResources -> {
                     reloadableServerResources.updateRegistryTags(frozen3);
                     return resultFactory.create(closeableResourceManager, reloadableServerResources, layeredRegistryAccess3, dataLoadOutput.cookie);
-                }, executor2);
+                }, executor);
         } catch (Exception exception) {
             return CompletableFuture.failedFuture(exception);
         }
@@ -119,17 +119,12 @@ public class WorldLoader {
 
     @FunctionalInterface
     public interface ResultFactory<D, R> {
-        R create(
-            CloseableResourceManager closeableResourceManager,
-            ReloadableServerResources reloadableServerResources,
-            LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess,
-            D object
-        );
+        R create(CloseableResourceManager manager, ReloadableServerResources resources, LayeredRegistryAccess<RegistryLayer> registryAccess, D cookie);
     }
 
     @FunctionalInterface
     public interface WorldDataSupplier<D> {
-        WorldLoader.DataLoadOutput<D> get(WorldLoader.DataLoadContext dataLoadContext);
+        WorldLoader.DataLoadOutput<D> get(WorldLoader.DataLoadContext context);
     }
 }
 

@@ -40,7 +40,8 @@ public record ClientboundLoginPacket(
     boolean showDeathScreen,
     boolean isDebug,
     boolean isFlat,
-    Optional<GlobalPos> lastDeathLocation
+    Optional<GlobalPos> lastDeathLocation,
+    int portalCooldown
 ) implements Packet<ClientGamePacketListener> {
     private static final RegistryOps<Tag> BUILTIN_CONTEXT_OPS = RegistryOps.create(
         NbtOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY)
@@ -52,7 +53,7 @@ public record ClientboundLoginPacket(
             buffer.readBoolean(),
             GameType.byId(buffer.readByte()),
             GameType.byNullableId(buffer.readByte()),
-            buffer.readCollection(Sets::newHashSetWithExpectedSize, friendlyByteBuf -> friendlyByteBuf.readResourceKey(Registries.DIMENSION)),
+            buffer.readCollection(Sets::newHashSetWithExpectedSize, bufferx -> bufferx.readResourceKey(Registries.DIMENSION)),
             buffer.readWithCodec(BUILTIN_CONTEXT_OPS, RegistrySynchronization.NETWORK_CODEC).freeze(),
             buffer.readResourceKey(Registries.DIMENSION_TYPE),
             buffer.readResourceKey(Registries.DIMENSION),
@@ -64,7 +65,8 @@ public record ClientboundLoginPacket(
             buffer.readBoolean(),
             buffer.readBoolean(),
             buffer.readBoolean(),
-            buffer.readOptional(FriendlyByteBuf::readGlobalPos)
+            buffer.readOptional(FriendlyByteBuf::readGlobalPos),
+            buffer.readVarInt()
         );
     }
 
@@ -90,6 +92,7 @@ public record ClientboundLoginPacket(
         buffer.writeBoolean(this.isDebug);
         buffer.writeBoolean(this.isFlat);
         buffer.writeOptional(this.lastDeathLocation, FriendlyByteBuf::writeGlobalPos);
+        buffer.writeVarInt(this.portalCooldown);
     }
 
     /**

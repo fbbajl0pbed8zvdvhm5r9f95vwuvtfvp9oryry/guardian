@@ -210,16 +210,15 @@ public class PoiManager extends SectionStorage<PoiSection> {
         this.distanceTracker.update(sectionKey, this.distanceTracker.getLevelFromSource(sectionKey), false);
     }
 
-    public void checkConsistencyWithBlocks(ChunkPos pos, LevelChunkSection section) {
-        SectionPos sectionPos = SectionPos.of(pos, SectionPos.blockToSectionCoord(section.bottomBlockY()));
+    public void checkConsistencyWithBlocks(SectionPos sectionPos, LevelChunkSection levelChunkSection) {
         Util.ifElse(this.getOrLoad(sectionPos.asLong()), poiSection -> poiSection.refresh(biConsumer -> {
-            if (mayHavePoi(section)) {
-                this.updateFromSection(section, sectionPos, biConsumer);
+            if (mayHavePoi(levelChunkSection)) {
+                this.updateFromSection(levelChunkSection, sectionPos, biConsumer);
             }
         }), () -> {
-            if (mayHavePoi(section)) {
+            if (mayHavePoi(levelChunkSection)) {
                 PoiSection poiSection = this.getOrCreate(sectionPos.asLong());
-                this.updateFromSection(section, sectionPos, poiSection::add);
+                this.updateFromSection(levelChunkSection, sectionPos, poiSection::add);
             }
         });
     }

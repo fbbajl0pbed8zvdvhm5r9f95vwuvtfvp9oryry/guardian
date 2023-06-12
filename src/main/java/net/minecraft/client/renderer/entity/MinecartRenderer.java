@@ -31,15 +31,15 @@ public class MinecartRenderer<T extends AbstractMinecart> extends EntityRenderer
         this.blockRenderer = context.getBlockRenderDispatcher();
     }
 
-    public void render(T entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
-        super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
-        matrixStack.pushPose();
+    public void render(T entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+        poseStack.pushPose();
         long l = entity.getId() * 493286711L;
         l = l * l * 4392167121L + l * 98761L;
         float f = (((float)(l >> 16 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
         float g = (((float)(l >> 20 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
         float h = (((float)(l >> 24 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
-        matrixStack.translate(f, g, h);
+        poseStack.translate(f, g, h);
         double d = Mth.lerp(partialTicks, entity.xOld, entity.getX());
         double e = Mth.lerp(partialTicks, entity.yOld, entity.getY());
         double i = Mth.lerp(partialTicks, entity.zOld, entity.getZ());
@@ -57,7 +57,7 @@ public class MinecartRenderer<T extends AbstractMinecart> extends EntityRenderer
                 vec33 = vec3;
             }
 
-            matrixStack.translate(vec3.x - d, (vec32.y + vec33.y) / 2.0 - e, vec3.z - i);
+            poseStack.translate(vec3.x - d, (vec32.y + vec33.y) / 2.0 - e, vec3.z - i);
             Vec3 vec34 = vec33.add(-vec32.x, -vec32.y, -vec32.z);
             if (vec34.length() != 0.0) {
                 vec34 = vec34.normalize();
@@ -66,9 +66,9 @@ public class MinecartRenderer<T extends AbstractMinecart> extends EntityRenderer
             }
         }
 
-        matrixStack.translate(0.0F, 0.375F, 0.0F);
-        matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
-        matrixStack.mulPose(Axis.ZP.rotationDegrees(-k));
+        poseStack.translate(0.0F, 0.375F, 0.0F);
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(-k));
         float m = entity.getHurtTime() - partialTicks;
         float n = entity.getDamage() - partialTicks;
         if (n < 0.0F) {
@@ -76,26 +76,26 @@ public class MinecartRenderer<T extends AbstractMinecart> extends EntityRenderer
         }
 
         if (m > 0.0F) {
-            matrixStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(m) * m * n / 10.0F * entity.getHurtDir()));
+            poseStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(m) * m * n / 10.0F * entity.getHurtDir()));
         }
 
         int o = entity.getDisplayOffset();
         BlockState blockState = entity.getDisplayBlockState();
         if (blockState.getRenderShape() != RenderShape.INVISIBLE) {
-            matrixStack.pushPose();
+            poseStack.pushPose();
             float p = 0.75F;
-            matrixStack.scale(0.75F, 0.75F, 0.75F);
-            matrixStack.translate(-0.5F, (o - 8) / 16.0F, 0.5F);
-            matrixStack.mulPose(Axis.YP.rotationDegrees(90.0F));
-            this.renderMinecartContents(entity, partialTicks, blockState, matrixStack, buffer, packedLight);
-            matrixStack.popPose();
+            poseStack.scale(0.75F, 0.75F, 0.75F);
+            poseStack.translate(-0.5F, (o - 8) / 16.0F, 0.5F);
+            poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
+            this.renderMinecartContents(entity, partialTicks, blockState, poseStack, buffer, packedLight);
+            poseStack.popPose();
         }
 
-        matrixStack.scale(-1.0F, -1.0F, 1.0F);
+        poseStack.scale(-1.0F, -1.0F, 1.0F);
         this.model.setupAnim(entity, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
         VertexConsumer vertexConsumer = buffer.getBuffer(this.model.renderType(this.getTextureLocation(entity)));
-        this.model.renderToBuffer(matrixStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
-        matrixStack.popPose();
+        this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+        poseStack.popPose();
     }
 
     /**
@@ -105,8 +105,8 @@ public class MinecartRenderer<T extends AbstractMinecart> extends EntityRenderer
         return MINECART_LOCATION;
     }
 
-    protected void renderMinecartContents(T entity, float partialTicks, BlockState state, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
-        this.blockRenderer.renderSingleBlock(state, matrixStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
+    protected void renderMinecartContents(T entity, float partialTicks, BlockState state, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        this.blockRenderer.renderSingleBlock(state, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
     }
 }
 

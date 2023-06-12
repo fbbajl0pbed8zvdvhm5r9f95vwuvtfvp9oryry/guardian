@@ -1,9 +1,9 @@
 package net.minecraft.client.gui.components;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
@@ -46,12 +46,12 @@ public class StringWidget extends AbstractStringWidget {
     }
 
     @Override
-    public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         Component component = this.getMessage();
         Font font = this.getFont();
         int i = this.getX() + Math.round(this.alignX * (this.getWidth() - font.width(component)));
         int j = this.getY() + (this.getHeight() - 9) / 2;
-        drawString(poseStack, font, component, i, j, this.getColor());
+        guiGraphics.drawString(font, component, i, j, this.getColor());
     }
 }
 

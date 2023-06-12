@@ -10,6 +10,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Drowned;
@@ -18,6 +19,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.Mirror;
@@ -32,15 +34,29 @@ import net.minecraft.world.level.levelgen.structure.StructurePieceAccessor;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.templatesystem.AlwaysTrueTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.BlockMatchTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockRotProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.CappedProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.PosAlwaysTrueTest;
+import net.minecraft.world.level.levelgen.structure.templatesystem.ProcessorRule;
+import net.minecraft.world.level.levelgen.structure.templatesystem.RuleProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import net.minecraft.world.level.levelgen.structure.templatesystem.rule.blockentity.AppendLoot;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class OceanRuinPieces {
+    static final StructureProcessor WARM_SUSPICIOUS_BLOCK_PROCESSOR = archyRuleProcessor(
+        Blocks.SAND, Blocks.SUSPICIOUS_SAND, BuiltInLootTables.OCEAN_RUIN_WARM_ARCHAEOLOGY
+    );
+    static final StructureProcessor COLD_SUSPICIOUS_BLOCK_PROCESSOR = archyRuleProcessor(
+        Blocks.GRAVEL, Blocks.SUSPICIOUS_GRAVEL, BuiltInLootTables.OCEAN_RUIN_COLD_ARCHAEOLOGY
+    );
     private static final ResourceLocation[] WARM_RUINS = new ResourceLocation[]{
         new ResourceLocation("underwater_ruin/warm_1"),
         new ResourceLocation("underwater_ruin/warm_2"),
@@ -105,6 +121,19 @@ public class OceanRuinPieces {
         new ResourceLocation("underwater_ruin/big_warm_6"),
         new ResourceLocation("underwater_ruin/big_warm_7")
     };
+
+    private static StructureProcessor archyRuleProcessor(Block input, Block output, ResourceLocation lootTable) {
+        return new CappedProcessor(
+            new RuleProcessor(
+                List.of(
+                    new ProcessorRule(
+                        new BlockMatchTest(input), AlwaysTrueTest.INSTANCE, PosAlwaysTrueTest.INSTANCE, output.defaultBlockState(), new AppendLoot(lootTable)
+                    )
+                )
+            ),
+            ConstantInt.of(5)
+        );
+    }
 
     private static ResourceLocation getSmallWarmRuin(RandomSource random) {
         return Util.getRandom(WARM_RUINS, random);
@@ -221,21 +250,44 @@ public class OceanRuinPieces {
             OceanRuinStructure.Type biomeType,
             boolean isLarge
         ) {
-            super(StructurePieceType.OCEAN_RUIN, 0, structureTemplateManager, location, location.toString(), makeSettings(rotation), pos);
+            super(StructurePieceType.OCEAN_RUIN, 0, structureTemplateManager, location, location.toString(), makeSettings(rotation, integrity, biomeType), pos);
             this.integrity = integrity;
             this.biomeType = biomeType;
             this.isLarge = isLarge;
         }
 
-        public OceanRuinPiece(StructureTemplateManager structureTemplateManager, CompoundTag tag) {
-            super(StructurePieceType.OCEAN_RUIN, tag, structureTemplateManager, resourceLocation -> makeSettings(Rotation.valueOf(tag.getString("Rot"))));
-            this.integrity = tag.getFloat("Integrity");
-            this.biomeType = OceanRuinStructure.Type.valueOf(tag.getString("BiomeType"));
-            this.isLarge = tag.getBoolean("IsLarge");
+        private OceanRuinPiece(
+            StructureTemplateManager structureTemplateManager,
+            CompoundTag genDepth,
+            Rotation rotation,
+            float integrity,
+            OceanRuinStructure.Type biomeType,
+            boolean isLarge
+        ) {
+            super(StructurePieceType.OCEAN_RUIN, genDepth, structureTemplateManager, resourceLocation -> makeSettings(rotation, integrity, biomeType));
+            this.integrity = integrity;
+            this.biomeType = biomeType;
+            this.isLarge = isLarge;
         }
 
-        private static StructurePlaceSettings makeSettings(Rotation rotation) {
-            return new StructurePlaceSettings().setRotation(rotation).setMirror(Mirror.NONE).addProcessor(BlockIgnoreProcessor.STRUCTURE_AND_AIR);
+        private static StructurePlaceSettings makeSettings(Rotation rotation, float integrity, OceanRuinStructure.Type structureType) {
+            StructureProcessor structureProcessor = structureType == OceanRuinStructure.Type.COLD
+                ? OceanRuinPieces.COLD_SUSPICIOUS_BLOCK_PROCESSOR
+                : OceanRuinPieces.WARM_SUSPICIOUS_BLOCK_PROCESSOR;
+            return new StructurePlaceSettings()
+                .setRotation(rotation)
+                .setMirror(Mirror.NONE)
+                .addProcessor(new BlockRotProcessor(integrity))
+                .addProcessor(BlockIgnoreProcessor.STRUCTURE_AND_AIR)
+                .addProcessor(structureProcessor);
+        }
+
+        public static OceanRuinPieces.OceanRuinPiece create(StructureTemplateManager structureTemplateManager, CompoundTag tag) {
+            Rotation rotation = Rotation.valueOf(tag.getString("Rot"));
+            float f = tag.getFloat("Integrity");
+            OceanRuinStructure.Type type = OceanRuinStructure.Type.valueOf(tag.getString("BiomeType"));
+            boolean bl = tag.getBoolean("IsLarge");
+            return new OceanRuinPieces.OceanRuinPiece(structureTemplateManager, tag, rotation, f, type, bl);
         }
 
         @Override
@@ -282,7 +334,6 @@ public class OceanRuinPieces {
             ChunkPos chunkPos,
             BlockPos pos
         ) {
-            this.placeSettings.clearProcessors().addProcessor(new BlockRotProcessor(this.integrity)).addProcessor(BlockIgnoreProcessor.STRUCTURE_AND_AIR);
             int i = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, this.templatePosition.getX(), this.templatePosition.getZ());
             this.templatePosition = new BlockPos(this.templatePosition.getX(), i, this.templatePosition.getZ());
             BlockPos blockPos = StructureTemplate.transform(

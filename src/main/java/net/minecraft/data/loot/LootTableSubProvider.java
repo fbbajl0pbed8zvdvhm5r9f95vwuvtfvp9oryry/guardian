@@ -6,6 +6,6 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 @FunctionalInterface
 public interface LootTableSubProvider {
-    void generate(BiConsumer<ResourceLocation, LootTable.Builder> biConsumer);
+    void generate(BiConsumer<ResourceLocation, LootTable.Builder> output);
 }
 

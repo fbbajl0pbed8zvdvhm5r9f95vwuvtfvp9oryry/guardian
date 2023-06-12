@@ -14,6 +14,9 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
+/**
+ * The ChannelAccess class provides access to channels for playing audio data using a given library and executor.
+ */
 @Environment(EnvType.CLIENT)
 public class ChannelAccess {
     private final Set<ChannelAccess.ChannelHandle> channels = Sets.newIdentityHashSet();
@@ -25,6 +28,13 @@ public class ChannelAccess {
         this.executor = executor;
     }
 
+    /**
+     * Creates a new channel handle for the specified system mode and returns a CompletableFuture that completes with the handle when it is created.
+     * <p>
+     * @return a CompletableFuture that completes with the channel handle when it is created, or null if it cannot be created
+     * 
+     * @param systemMode systemMode the system mode to create the channel handle for
+     */
     public CompletableFuture<ChannelAccess.ChannelHandle> createHandle(Library.Pool systemMode) {
         CompletableFuture<ChannelAccess.ChannelHandle> completableFuture = new CompletableFuture<>();
         this.executor.execute(() -> {
@@ -40,6 +50,9 @@ public class ChannelAccess {
         return completableFuture;
     }
 
+    /**
+     * @param sourceStreamConsumer the consumer to execute on the stream of channels
+     */
     public void executeOnChannels(Consumer<Stream<Channel>> sourceStreamConsumer) {
         this.executor.execute(() -> sourceStreamConsumer.accept(this.channels.stream().map(channelHandle -> channelHandle.channel).filter(Objects::nonNull)));
     }
@@ -64,12 +77,18 @@ public class ChannelAccess {
         this.channels.clear();
     }
 
+    /**
+     * Represents a handle to a channel.
+     */
     @Environment(EnvType.CLIENT)
     public class ChannelHandle {
         @Nullable
         Channel channel;
         private boolean stopped;
 
+        /**
+         * {@return {@code true} if the channel has been stopped, {@code false} otherwise}
+         */
         public boolean isStopped() {
             return this.stopped;
         }

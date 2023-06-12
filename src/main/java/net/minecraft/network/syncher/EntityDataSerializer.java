@@ -19,30 +19,30 @@ public interface EntityDataSerializer<T> {
 
     T copy(T value);
 
-    static <T> EntityDataSerializer<T> simple(final FriendlyByteBuf.Writer<T> writer, final FriendlyByteBuf.Reader<T> reader) {
+    static <T> EntityDataSerializer<T> simple(final FriendlyByteBuf.Writer<T> valueWriter, final FriendlyByteBuf.Reader<T> valueReader) {
         return new EntityDataSerializer.ForValueType<T>() {
             @Override
             public void write(FriendlyByteBuf buffer, T value) {
-                writer.accept(buffer, value);
+                valueWriter.accept(buffer, value);
             }
 
             @Override
             public T read(FriendlyByteBuf buffer) {
-                return reader.apply(buffer);
+                return valueReader.apply(buffer);
             }
         };
     }
 
-    static <T> EntityDataSerializer<Optional<T>> optional(FriendlyByteBuf.Writer<T> writer, FriendlyByteBuf.Reader<T> reader) {
-        return simple(writer.asOptional(), reader.asOptional());
+    static <T> EntityDataSerializer<Optional<T>> optional(FriendlyByteBuf.Writer<T> valueWriter, FriendlyByteBuf.Reader<T> valueReader) {
+        return simple(valueWriter.asOptional(), valueReader.asOptional());
     }
 
-    static <T extends Enum<T>> EntityDataSerializer<T> simpleEnum(Class<T> class_) {
-        return simple(FriendlyByteBuf::writeEnum, friendlyByteBuf -> friendlyByteBuf.readEnum(class_));
+    static <T extends Enum<T>> EntityDataSerializer<T> simpleEnum(Class<T> enumType) {
+        return simple(FriendlyByteBuf::writeEnum, friendlyByteBuf -> friendlyByteBuf.readEnum(enumType));
     }
 
-    static <T> EntityDataSerializer<T> simpleId(IdMap<T> idMap) {
-        return simple((friendlyByteBuf, object) -> friendlyByteBuf.writeId(idMap, (T)object), friendlyByteBuf -> friendlyByteBuf.readById(idMap));
+    static <T> EntityDataSerializer<T> simpleId(IdMap<T> map) {
+        return simple((friendlyByteBuf, object) -> friendlyByteBuf.writeId(map, (T)object), friendlyByteBuf -> friendlyByteBuf.readById(map));
     }
 
     interface ForValueType<T> extends EntityDataSerializer<T> {

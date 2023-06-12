@@ -20,12 +20,17 @@ public class EntityVariantFix extends NamedEntityFix {
         this.idConversions = idConversions;
     }
 
-    private static <T> Dynamic<T> updateAndRename(Dynamic<T> dynamic, String string, String string2, Function<Dynamic<T>, Dynamic<T>> function) {
-        return dynamic.map(object -> {
-            DynamicOps<T> dynamicOps = dynamic.getOps();
-            Function<T, T> function2 = objectx -> function.apply(new Dynamic<>(dynamicOps, (T)objectx)).getValue();
-            return dynamicOps.get((T)object, string).map(object2 -> dynamicOps.set((T)object, string2, function2.apply((T)object2))).result().orElse((T)object);
-        });
+    private static <T> Dynamic<T> updateAndRename(Dynamic<T> dynamic, String fieldName, String string, Function<Dynamic<T>, Dynamic<T>> fixer) {
+        return dynamic.map(
+            object -> {
+                DynamicOps<T> dynamicOps = dynamic.getOps();
+                Function<T, T> function2 = objectx -> fixer.apply(new Dynamic<>(dynamicOps, (T)objectx)).getValue();
+                return dynamicOps.get((T)object, fieldName)
+                    .map(object2 -> dynamicOps.set((T)object, string, function2.apply((T)object2)))
+                    .result()
+                    .orElse((T)object);
+            }
+        );
     }
 
     @Override

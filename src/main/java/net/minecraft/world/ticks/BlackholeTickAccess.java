@@ -9,7 +9,7 @@ public class BlackholeTickAccess {
         }
 
         @Override
-        public boolean hasScheduledTick(BlockPos blockPos, Object object) {
+        public boolean hasScheduledTick(BlockPos pos, Object type) {
             return false;
         }
 
@@ -24,12 +24,12 @@ public class BlackholeTickAccess {
         }
 
         @Override
-        public boolean hasScheduledTick(BlockPos blockPos, Object object) {
+        public boolean hasScheduledTick(BlockPos pos, Object type) {
             return false;
         }
 
         @Override
-        public boolean willTickThisTick(BlockPos blockPos, Object object) {
+        public boolean willTickThisTick(BlockPos pos, Object type) {
             return false;
         }
 

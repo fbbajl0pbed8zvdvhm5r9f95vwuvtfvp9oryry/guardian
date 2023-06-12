@@ -105,7 +105,7 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
     }
 
     @Override
-    public void render(T blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+    public void render(T blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
         Level level = blockEntity.getLevel();
         boolean bl = level != null;
         BlockState blockState = bl ? blockEntity.getBlockState() : Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH);
@@ -129,7 +129,7 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
             g = 1.0F - g * g * g;
             int i = neighborCombineResult.apply(new BrightnessCombiner<>()).applyAsInt(packedLight);
             Material material = Sheets.chooseMaterial(blockEntity, chestType, this.xmasTextures);
-            VertexConsumer vertexConsumer = material.buffer(bufferSource, RenderType::entityCutout);
+            VertexConsumer vertexConsumer = material.buffer(buffer, RenderType::entityCutout);
             if (bl2) {
                 if (chestType == ChestType.LEFT) {
                     this.render(poseStack, vertexConsumer, this.doubleLeftLid, this.doubleLeftLock, this.doubleLeftBottom, g, i, packedOverlay);

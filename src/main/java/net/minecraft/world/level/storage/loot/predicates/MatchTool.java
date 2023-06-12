@@ -34,8 +34,8 @@ public class MatchTool implements LootItemCondition {
         return ImmutableSet.of(LootContextParams.TOOL);
     }
 
-    public boolean test(LootContext lootContext) {
-        ItemStack itemStack = lootContext.getParamOrNull(LootContextParams.TOOL);
+    public boolean test(LootContext context) {
+        ItemStack itemStack = context.getParamOrNull(LootContextParams.TOOL);
         return itemStack != null && this.predicate.matches(itemStack);
     }
 

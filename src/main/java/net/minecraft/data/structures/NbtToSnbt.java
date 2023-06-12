@@ -78,8 +78,8 @@ public class NbtToSnbt implements DataProvider {
     /**
      * Gets the name of the given NBT file, based on its path and the input directory. The result does not have the ".nbt" extension.
      */
-    private static String getName(Path path, Path inputFolder) {
-        String string = path.relativize(inputFolder).toString().replaceAll("\\\\", "/");
+    private static String getName(Path inputFolder, Path nbtPath) {
+        String string = inputFolder.relativize(nbtPath).toString().replaceAll("\\\\", "/");
         return string.substring(0, string.length() - ".nbt".length());
     }
 

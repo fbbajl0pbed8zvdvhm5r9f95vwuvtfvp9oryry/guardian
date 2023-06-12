@@ -134,6 +134,10 @@ public final class Ingredient implements Predicate<ItemStack> {
     }
 
     public static Ingredient fromJson(@Nullable JsonElement json) {
+        return fromJson(json, true);
+    }
+
+    public static Ingredient fromJson(@Nullable JsonElement json, boolean canBeEmpty) {
         if (json == null || json.isJsonNull()) {
             throw new JsonSyntaxException("Item cannot be null");
         }
@@ -144,7 +148,7 @@ public final class Ingredient implements Predicate<ItemStack> {
 
         if (json.isJsonArray()) {
             JsonArray jsonArray = json.getAsJsonArray();
-            if (jsonArray.size() == 0) {
+            if (jsonArray.size() == 0 && !canBeEmpty) {
                 throw new JsonSyntaxException("Item array cannot be empty, at least one item must be defined");
             } else {
                 return fromValues(

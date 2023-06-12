@@ -34,7 +34,7 @@ public class PlaySoundCommand {
             requiredArgumentBuilder.then(source(soundSource));
         }
 
-        dispatcher.register(Commands.literal("playsound").requires(commandSourceStack -> commandSourceStack.hasPermission(2)).then(requiredArgumentBuilder));
+        dispatcher.register(Commands.literal("playsound").requires(source -> source.hasPermission(2)).then(requiredArgumentBuilder));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> source(SoundSource category) {
@@ -42,12 +42,12 @@ public class PlaySoundCommand {
             .then(
                 Commands.argument("targets", EntityArgument.players())
                     .executes(
-                        commandContext -> playSound(
-                            commandContext.getSource(),
-                            EntityArgument.getPlayers(commandContext, "targets"),
-                            ResourceLocationArgument.getId(commandContext, "sound"),
+                        context -> playSound(
+                            context.getSource(),
+                            EntityArgument.getPlayers(context, "targets"),
+                            ResourceLocationArgument.getId(context, "sound"),
                             category,
-                            commandContext.getSource().getPosition(),
+                            context.getSource().getPosition(),
                             1.0F,
                             1.0F,
                             0.0F
@@ -56,12 +56,12 @@ public class PlaySoundCommand {
                     .then(
                         Commands.argument("pos", Vec3Argument.vec3())
                             .executes(
-                                commandContext -> playSound(
-                                    commandContext.getSource(),
-                                    EntityArgument.getPlayers(commandContext, "targets"),
-                                    ResourceLocationArgument.getId(commandContext, "sound"),
+                                context -> playSound(
+                                    context.getSource(),
+                                    EntityArgument.getPlayers(context, "targets"),
+                                    ResourceLocationArgument.getId(context, "sound"),
                                     category,
-                                    Vec3Argument.getVec3(commandContext, "pos"),
+                                    Vec3Argument.getVec3(context, "pos"),
                                     1.0F,
                                     1.0F,
                                     0.0F
@@ -70,13 +70,13 @@ public class PlaySoundCommand {
                             .then(
                                 Commands.argument("volume", FloatArgumentType.floatArg(0.0F))
                                     .executes(
-                                        commandContext -> playSound(
-                                            commandContext.getSource(),
-                                            EntityArgument.getPlayers(commandContext, "targets"),
-                                            ResourceLocationArgument.getId(commandContext, "sound"),
+                                        context -> playSound(
+                                            context.getSource(),
+                                            EntityArgument.getPlayers(context, "targets"),
+                                            ResourceLocationArgument.getId(context, "sound"),
                                             category,
-                                            Vec3Argument.getVec3(commandContext, "pos"),
-                                            commandContext.getArgument("volume", Float.class),
+                                            Vec3Argument.getVec3(context, "pos"),
+                                            context.getArgument("volume", Float.class),
                                             1.0F,
                                             0.0F
                                         )
@@ -84,29 +84,29 @@ public class PlaySoundCommand {
                                     .then(
                                         Commands.argument("pitch", FloatArgumentType.floatArg(0.0F, 2.0F))
                                             .executes(
-                                                commandContext -> playSound(
-                                                    commandContext.getSource(),
-                                                    EntityArgument.getPlayers(commandContext, "targets"),
-                                                    ResourceLocationArgument.getId(commandContext, "sound"),
+                                                context -> playSound(
+                                                    context.getSource(),
+                                                    EntityArgument.getPlayers(context, "targets"),
+                                                    ResourceLocationArgument.getId(context, "sound"),
                                                     category,
-                                                    Vec3Argument.getVec3(commandContext, "pos"),
-                                                    commandContext.getArgument("volume", Float.class),
-                                                    commandContext.getArgument("pitch", Float.class),
+                                                    Vec3Argument.getVec3(context, "pos"),
+                                                    context.getArgument("volume", Float.class),
+                                                    context.getArgument("pitch", Float.class),
                                                     0.0F
                                                 )
                                             )
                                             .then(
                                                 Commands.argument("minVolume", FloatArgumentType.floatArg(0.0F, 1.0F))
                                                     .executes(
-                                                        commandContext -> playSound(
-                                                            commandContext.getSource(),
-                                                            EntityArgument.getPlayers(commandContext, "targets"),
-                                                            ResourceLocationArgument.getId(commandContext, "sound"),
+                                                        context -> playSound(
+                                                            context.getSource(),
+                                                            EntityArgument.getPlayers(context, "targets"),
+                                                            ResourceLocationArgument.getId(context, "sound"),
                                                             category,
-                                                            Vec3Argument.getVec3(commandContext, "pos"),
-                                                            commandContext.getArgument("volume", Float.class),
-                                                            commandContext.getArgument("pitch", Float.class),
-                                                            commandContext.getArgument("minVolume", Float.class)
+                                                            Vec3Argument.getVec3(context, "pos"),
+                                                            context.getArgument("volume", Float.class),
+                                                            context.getArgument("pitch", Float.class),
+                                                            context.getArgument("minVolume", Float.class)
                                                         )
                                                     )
                                             )
@@ -157,9 +157,9 @@ public class PlaySoundCommand {
         }
 
         if (targets.size() == 1) {
-            source.sendSuccess(Component.translatable("commands.playsound.success.single", sound, targets.iterator().next().getDisplayName()), true);
+            source.sendSuccess(() -> Component.translatable("commands.playsound.success.single", sound, targets.iterator().next().getDisplayName()), true);
         } else {
-            source.sendSuccess(Component.translatable("commands.playsound.success.multiple", sound, targets.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.playsound.success.multiple", sound, targets.size()), true);
         }
 
         return i;

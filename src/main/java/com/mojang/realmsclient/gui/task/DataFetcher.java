@@ -57,8 +57,8 @@ public class DataFetcher {
             this.output = output;
         }
 
-        void update(long l) {
-            this.task.updateIfNeeded(l);
+        void update(long time) {
+            this.task.updateIfNeeded(time);
             this.runCallbackIfNeeded();
         }
 
@@ -136,7 +136,7 @@ public class DataFetcher {
             this.repeatStrategy = repeatStrategy;
         }
 
-        void updateIfNeeded(long l) {
+        void updateIfNeeded(long time) {
             if (this.pendingTask != null) {
                 DataFetcher.ComputationResult<T> computationResult = this.pendingTask.getNow(null);
                 if (computationResult == null) {
@@ -144,26 +144,26 @@ public class DataFetcher {
                 }
 
                 this.pendingTask = null;
-                long m = computationResult.time;
+                long l = computationResult.time;
                 computationResult.value().ifLeft(object -> {
-                    this.lastResult = new DataFetcher.SuccessfulComputationResult<>((T)object, m);
-                    this.nextUpdate = m + this.period * this.repeatStrategy.delayCyclesAfterSuccess();
+                    this.lastResult = new DataFetcher.SuccessfulComputationResult<>((T)object, l);
+                    this.nextUpdate = l + this.period * this.repeatStrategy.delayCyclesAfterSuccess();
                 }).ifRight(exception -> {
-                    long mx = this.repeatStrategy.delayCyclesAfterFailure();
-                    DataFetcher.LOGGER.warn("Failed to process task {}, will repeat after {} cycles", this.id, mx, exception);
-                    this.nextUpdate = m + this.period * mx;
+                    long m = this.repeatStrategy.delayCyclesAfterFailure();
+                    DataFetcher.LOGGER.warn("Failed to process task {}, will repeat after {} cycles", this.id, m, exception);
+                    this.nextUpdate = l + this.period * m;
                 });
             }
 
-            if (this.nextUpdate <= l) {
+            if (this.nextUpdate <= time) {
                 this.pendingTask = CompletableFuture.supplyAsync(() -> {
                     try {
                         T object = this.updater.call();
                         long lx = DataFetcher.this.timeSource.get(DataFetcher.this.resolution);
                         return new DataFetcher.ComputationResult<>(Either.left(object), lx);
                     } catch (Exception exception) {
-                        long mx = DataFetcher.this.timeSource.get(DataFetcher.this.resolution);
-                        return new DataFetcher.ComputationResult<>(Either.right(exception), mx);
+                        long m = DataFetcher.this.timeSource.get(DataFetcher.this.resolution);
+                        return new DataFetcher.ComputationResult<>(Either.right(exception), m);
                     }
                 }, DataFetcher.this.executor);
             }

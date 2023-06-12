@@ -21,7 +21,7 @@ import net.minecraft.util.StringRepresentable;
 
 public class StringRepresentableArgument<T extends Enum<T> & StringRepresentable> implements ArgumentType<T> {
     private static final DynamicCommandExceptionType ERROR_INVALID_VALUE = new DynamicCommandExceptionType(
-        object -> Component.translatable("argument.enum.invalid", object)
+        invalidValue -> Component.translatable("argument.enum.invalid", invalidValue)
     );
     private final Codec<T> codec;
     private final Supplier<T[]> values;
@@ -40,7 +40,7 @@ public class StringRepresentableArgument<T extends Enum<T> & StringRepresentable
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
         return SharedSuggestionProvider.suggest(
             Arrays.<Enum>stream((Enum[])this.values.get())
-                .map(object -> ((StringRepresentable)object).getSerializedName())
+                .map(enumValue -> ((StringRepresentable)enumValue).getSerializedName())
                 .map(this::convertId)
                 .collect(Collectors.toList()),
             builder
@@ -50,7 +50,7 @@ public class StringRepresentableArgument<T extends Enum<T> & StringRepresentable
     @Override
     public Collection<String> getExamples() {
         return Arrays.<Enum>stream((Enum[])this.values.get())
-            .map(object -> ((StringRepresentable)object).getSerializedName())
+            .map(enumValue -> ((StringRepresentable)enumValue).getSerializedName())
             .map(this::convertId)
             .limit(2L)
             .collect(Collectors.toList());

@@ -70,16 +70,13 @@ public class ThreadingDetector {
         }
     }
 
-    public static ReportedException makeThreadingException(String string, @Nullable Thread thread) {
-        String string2 = Stream.of(Thread.currentThread(), thread)
-            .filter(Objects::nonNull)
-            .map(ThreadingDetector::stackTrace)
-            .collect(Collectors.joining("\n"));
-        String string3 = "Accessing " + string + " from multiple threads";
-        CrashReport crashReport = new CrashReport(string3, new IllegalStateException(string3));
+    public static ReportedException makeThreadingException(String accessed, @Nullable Thread thread) {
+        String string = Stream.of(Thread.currentThread(), thread).filter(Objects::nonNull).map(ThreadingDetector::stackTrace).collect(Collectors.joining("\n"));
+        String string2 = "Accessing " + accessed + " from multiple threads";
+        CrashReport crashReport = new CrashReport(string2, new IllegalStateException(string2));
         CrashReportCategory crashReportCategory = crashReport.addCategory("Thread dumps");
-        crashReportCategory.setDetail("Thread dumps", string2);
-        LOGGER.error("Thread dumps: \n" + string2);
+        crashReportCategory.setDetail("Thread dumps", string);
+        LOGGER.error("Thread dumps: \n" + string);
         return new ReportedException(crashReport);
     }
 

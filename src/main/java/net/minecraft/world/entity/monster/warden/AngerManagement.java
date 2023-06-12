@@ -59,13 +59,13 @@ public class AngerManagement {
         );
     }
 
-    public AngerManagement(Predicate<Entity> filter, List<Pair<UUID, Integer>> list) {
+    public AngerManagement(Predicate<Entity> filter, List<Pair<UUID, Integer>> angerByUuid) {
         this.filter = filter;
         this.suspects = new ArrayList<>();
         this.suspectSorter = new AngerManagement.Sorter(this);
         this.angerBySuspect = new Object2IntOpenHashMap<>();
-        this.angerByUuid = new Object2IntOpenHashMap<>(list.size());
-        list.forEach(pair -> this.angerByUuid.put(pair.getFirst(), pair.getSecond()));
+        this.angerByUuid = new Object2IntOpenHashMap<>(angerByUuid.size());
+        angerByUuid.forEach(pair -> this.angerByUuid.put(pair.getFirst(), pair.getSecond()));
     }
 
     private List<Pair<UUID, Integer>> createUuidAngerPairs() {

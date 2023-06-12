@@ -8,44 +8,44 @@ public class VecDeltaCodec {
     private Vec3 base = Vec3.ZERO;
 
     @VisibleForTesting
-    static long encode(double d) {
-        return Math.round(d * 4096.0);
+    static long encode(double value) {
+        return Math.round(value * 4096.0);
     }
 
     @VisibleForTesting
-    static double decode(long l) {
-        return l / 4096.0;
+    static double decode(long value) {
+        return value / 4096.0;
     }
 
-    public Vec3 decode(long l, long m, long n) {
-        if (l == 0L && m == 0L && n == 0L) {
+    public Vec3 decode(long x, long y, long z) {
+        if (x == 0L && y == 0L && z == 0L) {
             return this.base;
         }
 
-        double d = l == 0L ? this.base.x : decode(encode(this.base.x) + l);
-        double e = m == 0L ? this.base.y : decode(encode(this.base.y) + m);
-        double f = n == 0L ? this.base.z : decode(encode(this.base.z) + n);
+        double d = x == 0L ? this.base.x : decode(encode(this.base.x) + x);
+        double e = y == 0L ? this.base.y : decode(encode(this.base.y) + y);
+        double f = z == 0L ? this.base.z : decode(encode(this.base.z) + z);
         return new Vec3(d, e, f);
     }
 
-    public long encodeX(Vec3 vec3) {
-        return encode(vec3.x) - encode(this.base.x);
+    public long encodeX(Vec3 value) {
+        return encode(value.x) - encode(this.base.x);
     }
 
-    public long encodeY(Vec3 vec3) {
-        return encode(vec3.y) - encode(this.base.y);
+    public long encodeY(Vec3 value) {
+        return encode(value.y) - encode(this.base.y);
     }
 
-    public long encodeZ(Vec3 vec3) {
-        return encode(vec3.z) - encode(this.base.z);
+    public long encodeZ(Vec3 value) {
+        return encode(value.z) - encode(this.base.z);
     }
 
-    public Vec3 delta(Vec3 vec3) {
-        return vec3.subtract(this.base);
+    public Vec3 delta(Vec3 value) {
+        return value.subtract(this.base);
     }
 
-    public void setBase(Vec3 vec3) {
-        this.base = vec3;
+    public void setBase(Vec3 base) {
+        this.base = base;
     }
 }
 

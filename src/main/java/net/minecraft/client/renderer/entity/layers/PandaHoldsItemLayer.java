@@ -23,7 +23,7 @@ public class PandaHoldsItemLayer extends RenderLayer<Panda, PandaModel<Panda>> {
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         Panda livingEntity,
@@ -43,10 +43,10 @@ public class PandaHoldsItemLayer extends RenderLayer<Panda, PandaModel<Panda>> {
                 g -= 0.09F * Mth.sin(ageInTicks * 0.6F);
             }
 
-            matrixStack.pushPose();
-            matrixStack.translate(0.1F, g, f);
-            this.itemInHandRenderer.renderItem(livingEntity, itemStack, ItemDisplayContext.GROUND, false, matrixStack, buffer, packedLight);
-            matrixStack.popPose();
+            poseStack.pushPose();
+            poseStack.translate(0.1F, g, f);
+            this.itemInHandRenderer.renderItem(livingEntity, itemStack, ItemDisplayContext.GROUND, false, poseStack, buffer, packedLight);
+            poseStack.popPose();
         }
     }
 }

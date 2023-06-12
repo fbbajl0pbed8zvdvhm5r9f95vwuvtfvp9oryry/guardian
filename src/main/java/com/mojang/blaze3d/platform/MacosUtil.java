@@ -33,8 +33,8 @@ public class MacosUtil {
         window.send("toggleFullScreen:", Pointer.NULL);
     }
 
-    public static void loadIcon(IoSupplier<InputStream> ioSupplier) throws IOException {
-        try (InputStream inputStream = ioSupplier.get()) {
+    public static void loadIcon(IoSupplier<InputStream> iconStreamSupplier) throws IOException {
+        try (InputStream inputStream = iconStreamSupplier.get()) {
             String string = Base64.getEncoder().encodeToString(inputStream.readAllBytes());
             Client client = Client.getInstance();
             Object object = client.sendProxy("NSData", "alloc").send("initWithBase64Encoding:", string);

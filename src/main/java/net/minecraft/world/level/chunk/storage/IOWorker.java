@@ -42,24 +42,24 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
         this.mailbox = new ProcessorMailbox<>(new StrictQueue.FixedPriorityQueue(IOWorker.Priority.values().length), Util.ioPool(), "IOWorker-" + workerName);
     }
 
-    public boolean isOldChunkAround(ChunkPos chunkPos, int i) {
-        ChunkPos chunkPos2 = new ChunkPos(chunkPos.x - i, chunkPos.z - i);
-        ChunkPos chunkPos3 = new ChunkPos(chunkPos.x + i, chunkPos.z + i);
+    public boolean isOldChunkAround(ChunkPos chunkPos, int radius) {
+        ChunkPos chunkPos2 = new ChunkPos(chunkPos.x - radius, chunkPos.z - radius);
+        ChunkPos chunkPos3 = new ChunkPos(chunkPos.x + radius, chunkPos.z + radius);
 
-        for (int j = chunkPos2.getRegionX(); j <= chunkPos3.getRegionX(); j++) {
-            for (int k = chunkPos2.getRegionZ(); k <= chunkPos3.getRegionZ(); k++) {
-                BitSet bitSet = this.getOrCreateOldDataForRegion(j, k).join();
+        for (int i = chunkPos2.getRegionX(); i <= chunkPos3.getRegionX(); i++) {
+            for (int j = chunkPos2.getRegionZ(); j <= chunkPos3.getRegionZ(); j++) {
+                BitSet bitSet = this.getOrCreateOldDataForRegion(i, j).join();
                 if (!bitSet.isEmpty()) {
-                    ChunkPos chunkPos4 = ChunkPos.minFromRegion(j, k);
-                    int l = Math.max(chunkPos2.x - chunkPos4.x, 0);
-                    int m = Math.max(chunkPos2.z - chunkPos4.z, 0);
-                    int n = Math.min(chunkPos3.x - chunkPos4.x, 31);
-                    int o = Math.min(chunkPos3.z - chunkPos4.z, 31);
+                    ChunkPos chunkPos4 = ChunkPos.minFromRegion(i, j);
+                    int k = Math.max(chunkPos2.x - chunkPos4.x, 0);
+                    int l = Math.max(chunkPos2.z - chunkPos4.z, 0);
+                    int m = Math.min(chunkPos3.x - chunkPos4.x, 31);
+                    int n = Math.min(chunkPos3.z - chunkPos4.z, 31);
 
-                    for (int p = l; p <= n; p++) {
-                        for (int q = m; q <= o; q++) {
-                            int r = q * 32 + p;
-                            if (bitSet.get(r)) {
+                    for (int o = k; o <= m; o++) {
+                        for (int p = l; p <= n; p++) {
+                            int q = p * 32 + o;
+                            if (bitSet.get(q)) {
                                 return true;
                             }
                         }
@@ -71,12 +71,12 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
         return false;
     }
 
-    private CompletableFuture<BitSet> getOrCreateOldDataForRegion(int i, int j) {
-        long l = ChunkPos.asLong(i, j);
+    private CompletableFuture<BitSet> getOrCreateOldDataForRegion(int chunkX, int chunkZ) {
+        long l = ChunkPos.asLong(chunkX, chunkZ);
         synchronized (this.regionCacheForBlender) {
             CompletableFuture<BitSet> completableFuture = this.regionCacheForBlender.getAndMoveToFirst(l);
             if (completableFuture == null) {
-                completableFuture = this.createOldDataForRegion(i, j);
+                completableFuture = this.createOldDataForRegion(chunkX, chunkZ);
                 this.regionCacheForBlender.putAndMoveToFirst(l, completableFuture);
                 if (this.regionCacheForBlender.size() > 1024) {
                     this.regionCacheForBlender.removeLast();
@@ -87,29 +87,29 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
         }
     }
 
-    private CompletableFuture<BitSet> createOldDataForRegion(int i, int j) {
+    private CompletableFuture<BitSet> createOldDataForRegion(int chunkX, int chunkZ) {
         return CompletableFuture.supplyAsync(
             () -> {
-                ChunkPos chunkPos = ChunkPos.minFromRegion(i, j);
-                ChunkPos chunkPos2 = ChunkPos.maxFromRegion(i, j);
+                ChunkPos chunkPos = ChunkPos.minFromRegion(chunkX, chunkZ);
+                ChunkPos chunkPos2 = ChunkPos.maxFromRegion(chunkX, chunkZ);
                 BitSet bitSet = new BitSet();
                 ChunkPos.rangeClosed(chunkPos, chunkPos2)
                     .forEach(
-                        chunkPosx -> {
+                        currentChunk -> {
                             CollectFields collectFields = new CollectFields(
                                 new FieldSelector(IntTag.TYPE, "DataVersion"), new FieldSelector(CompoundTag.TYPE, "blending_data")
                             );
 
                             try {
-                                this.scanChunk(chunkPosx, collectFields).join();
+                                this.scanChunk(currentChunk, collectFields).join();
                             } catch (Exception exception) {
-                                LOGGER.warn("Failed to scan chunk {}", chunkPosx, exception);
+                                LOGGER.warn("Failed to scan chunk {}", currentChunk, exception);
                                 return;
                             }
 
                             if (collectFields.getResult() instanceof CompoundTag compoundTag && this.isOldChunk(compoundTag)) {
-                                int ixx = chunkPosx.getRegionLocalZ() * 32 + chunkPosx.getRegionLocalX();
-                                bitSet.set(ixx);
+                                int i = currentChunk.getRegionLocalZ() * 32 + currentChunk.getRegionLocalX();
+                                bitSet.set(i);
                             }
                         }
                     );
@@ -119,13 +119,13 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
         );
     }
 
-    private boolean isOldChunk(CompoundTag compoundTag) {
-        return compoundTag.contains("DataVersion", 99) && compoundTag.getInt("DataVersion") >= 3088 ? compoundTag.contains("blending_data", 10) : true;
+    private boolean isOldChunk(CompoundTag chunkData) {
+        return chunkData.contains("DataVersion", 99) && chunkData.getInt("DataVersion") >= 3441 ? chunkData.contains("blending_data", 10) : true;
     }
 
     public CompletableFuture<Void> store(ChunkPos chunkPos, @Nullable CompoundTag chunkData) {
         return this.<CompletableFuture<Void>>submitTask(() -> {
-            IOWorker.PendingStore pendingStore = this.pendingWrites.computeIfAbsent(chunkPos, chunkPosxx -> new IOWorker.PendingStore(chunkData));
+            IOWorker.PendingStore pendingStore = this.pendingWrites.computeIfAbsent(chunkPos, key -> new IOWorker.PendingStore(chunkData));
             pendingStore.data = chunkData;
             return Either.left(pendingStore.result);
         }).thenCompose(Function.identity());
@@ -163,7 +163,7 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
                 LOGGER.warn("Failed to synchronize chunks", exception);
                 return Either.right(exception);
             }
-        })) : completableFuture.thenCompose(void_ -> this.submitTask(() -> Either.left(null)));
+        })) : completableFuture.thenCompose(ignored -> this.submitTask(() -> Either.left(null)));
     }
 
     @Override
@@ -188,9 +188,9 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
     }
 
     private <T> CompletableFuture<T> submitTask(Supplier<Either<T, Exception>> task) {
-        return this.mailbox.askEither(processorHandle -> new StrictQueue.IntRunnable(IOWorker.Priority.FOREGROUND.ordinal(), () -> {
+        return this.mailbox.askEither(handle -> new StrictQueue.IntRunnable(IOWorker.Priority.FOREGROUND.ordinal(), () -> {
             if (!this.shutdownRequested.get()) {
-                processorHandle.tell(task.get());
+                handle.tell(task.get());
             }
 
             this.tellStorePending();
@@ -224,9 +224,7 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
     @Override
     public void close() throws IOException {
         if (this.shutdownRequested.compareAndSet(false, true)) {
-            this.mailbox
-                .ask(processorHandle -> new StrictQueue.IntRunnable(IOWorker.Priority.SHUTDOWN.ordinal(), () -> processorHandle.tell(Unit.INSTANCE)))
-                .join();
+            this.mailbox.ask(handle -> new StrictQueue.IntRunnable(IOWorker.Priority.SHUTDOWN.ordinal(), () -> handle.tell(Unit.INSTANCE))).join();
             this.mailbox.close();
 
             try {

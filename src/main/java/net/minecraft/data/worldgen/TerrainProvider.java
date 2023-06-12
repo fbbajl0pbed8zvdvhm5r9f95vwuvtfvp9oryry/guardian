@@ -15,21 +15,13 @@ public class TerrainProvider {
     private static final ToFloatFunction<Float> AMPLIFIED_FACTOR = ToFloatFunction.createUnlimited(f -> 1.25F - 6.25F / (f + 5.0F));
     private static final ToFloatFunction<Float> AMPLIFIED_JAGGEDNESS = ToFloatFunction.createUnlimited(f -> f * 2.0F);
 
-    public static <C, I extends ToFloatFunction<C>> CubicSpline<C, I> overworldOffset(I toFloatFunction, I toFloatFunction2, I toFloatFunction3, boolean bl) {
-        ToFloatFunction<Float> toFloatFunction4 = bl ? AMPLIFIED_OFFSET : NO_TRANSFORM;
-        CubicSpline<C, I> cubicSpline = buildErosionOffsetSpline(
-            toFloatFunction2, toFloatFunction3, -0.15F, 0.0F, 0.0F, 0.1F, 0.0F, -0.03F, false, false, toFloatFunction4
-        );
-        CubicSpline<C, I> cubicSpline2 = buildErosionOffsetSpline(
-            toFloatFunction2, toFloatFunction3, -0.1F, 0.03F, 0.1F, 0.1F, 0.01F, -0.03F, false, false, toFloatFunction4
-        );
-        CubicSpline<C, I> cubicSpline3 = buildErosionOffsetSpline(
-            toFloatFunction2, toFloatFunction3, -0.1F, 0.03F, 0.1F, 0.7F, 0.01F, -0.03F, true, true, toFloatFunction4
-        );
-        CubicSpline<C, I> cubicSpline4 = buildErosionOffsetSpline(
-            toFloatFunction2, toFloatFunction3, -0.05F, 0.03F, 0.1F, 1.0F, 0.01F, 0.01F, true, true, toFloatFunction4
-        );
-        return CubicSpline.<C, I>builder(toFloatFunction, toFloatFunction4)
+    public static <C, I extends ToFloatFunction<C>> CubicSpline<C, I> overworldOffset(I continents, I erosion, I ridgesFolded, boolean amplified) {
+        ToFloatFunction<Float> toFloatFunction = amplified ? AMPLIFIED_OFFSET : NO_TRANSFORM;
+        CubicSpline<C, I> cubicSpline = buildErosionOffsetSpline(erosion, ridgesFolded, -0.15F, 0.0F, 0.0F, 0.1F, 0.0F, -0.03F, false, false, toFloatFunction);
+        CubicSpline<C, I> cubicSpline2 = buildErosionOffsetSpline(erosion, ridgesFolded, -0.1F, 0.03F, 0.1F, 0.1F, 0.01F, -0.03F, false, false, toFloatFunction);
+        CubicSpline<C, I> cubicSpline3 = buildErosionOffsetSpline(erosion, ridgesFolded, -0.1F, 0.03F, 0.1F, 0.7F, 0.01F, -0.03F, true, true, toFloatFunction);
+        CubicSpline<C, I> cubicSpline4 = buildErosionOffsetSpline(erosion, ridgesFolded, -0.05F, 0.03F, 0.1F, 1.0F, 0.01F, 0.01F, true, true, toFloatFunction);
+        return CubicSpline.<C, I>builder(continents, toFloatFunction)
             .addPoint(-1.1F, 0.044F)
             .addPoint(-1.02F, -0.2222F)
             .addPoint(-0.51F, -0.2222F)
@@ -43,38 +35,34 @@ public class TerrainProvider {
             .build();
     }
 
-    public static <C, I extends ToFloatFunction<C>> CubicSpline<C, I> overworldFactor(
-        I toFloatFunction, I toFloatFunction2, I toFloatFunction3, I toFloatFunction4, boolean bl
-    ) {
-        ToFloatFunction<Float> toFloatFunction5 = bl ? AMPLIFIED_FACTOR : NO_TRANSFORM;
-        return CubicSpline.<C, I>builder(toFloatFunction, NO_TRANSFORM)
+    public static <C, I extends ToFloatFunction<C>> CubicSpline<C, I> overworldFactor(I continents, I erosion, I ridges, I ridgesFolded, boolean amplified) {
+        ToFloatFunction<Float> toFloatFunction = amplified ? AMPLIFIED_FACTOR : NO_TRANSFORM;
+        return CubicSpline.<C, I>builder(continents, NO_TRANSFORM)
             .addPoint(-0.19F, 3.95F)
-            .addPoint(-0.15F, getErosionFactor(toFloatFunction2, toFloatFunction3, toFloatFunction4, 6.25F, true, NO_TRANSFORM))
-            .addPoint(-0.1F, getErosionFactor(toFloatFunction2, toFloatFunction3, toFloatFunction4, 5.47F, true, toFloatFunction5))
-            .addPoint(0.03F, getErosionFactor(toFloatFunction2, toFloatFunction3, toFloatFunction4, 5.08F, true, toFloatFunction5))
-            .addPoint(0.06F, getErosionFactor(toFloatFunction2, toFloatFunction3, toFloatFunction4, 4.69F, false, toFloatFunction5))
+            .addPoint(-0.15F, getErosionFactor(erosion, ridges, ridgesFolded, 6.25F, true, NO_TRANSFORM))
+            .addPoint(-0.1F, getErosionFactor(erosion, ridges, ridgesFolded, 5.47F, true, toFloatFunction))
+            .addPoint(0.03F, getErosionFactor(erosion, ridges, ridgesFolded, 5.08F, true, toFloatFunction))
+            .addPoint(0.06F, getErosionFactor(erosion, ridges, ridgesFolded, 4.69F, false, toFloatFunction))
             .build();
     }
 
-    public static <C, I extends ToFloatFunction<C>> CubicSpline<C, I> overworldJaggedness(
-        I toFloatFunction, I toFloatFunction2, I toFloatFunction3, I toFloatFunction4, boolean bl
-    ) {
-        ToFloatFunction<Float> toFloatFunction5 = bl ? AMPLIFIED_JAGGEDNESS : NO_TRANSFORM;
+    public static <C, I extends ToFloatFunction<C>> CubicSpline<C, I> overworldJaggedness(I continents, I erosion, I ridges, I ridgesFolded, boolean amplified) {
+        ToFloatFunction<Float> toFloatFunction = amplified ? AMPLIFIED_JAGGEDNESS : NO_TRANSFORM;
         float f = 0.65F;
-        return CubicSpline.<C, I>builder(toFloatFunction, toFloatFunction5)
+        return CubicSpline.<C, I>builder(continents, toFloatFunction)
             .addPoint(-0.11F, 0.0F)
-            .addPoint(0.03F, buildErosionJaggednessSpline(toFloatFunction2, toFloatFunction3, toFloatFunction4, 1.0F, 0.5F, 0.0F, 0.0F, toFloatFunction5))
-            .addPoint(0.65F, buildErosionJaggednessSpline(toFloatFunction2, toFloatFunction3, toFloatFunction4, 1.0F, 1.0F, 1.0F, 0.0F, toFloatFunction5))
+            .addPoint(0.03F, buildErosionJaggednessSpline(erosion, ridges, ridgesFolded, 1.0F, 0.5F, 0.0F, 0.0F, toFloatFunction))
+            .addPoint(0.65F, buildErosionJaggednessSpline(erosion, ridges, ridgesFolded, 1.0F, 1.0F, 1.0F, 0.0F, toFloatFunction))
             .build();
     }
 
     private static <C, I extends ToFloatFunction<C>> CubicSpline<C, I> buildErosionJaggednessSpline(
-        I toFloatFunction, I toFloatFunction2, I toFloatFunction3, float f, float g, float h, float i, ToFloatFunction<Float> toFloatFunction4
+        I erosion, I ridges, I ridgesFolded, float f, float g, float h, float i, ToFloatFunction<Float> transform
     ) {
         float j = -0.5775F;
-        CubicSpline<C, I> cubicSpline = buildRidgeJaggednessSpline(toFloatFunction2, toFloatFunction3, f, h, toFloatFunction4);
-        CubicSpline<C, I> cubicSpline2 = buildRidgeJaggednessSpline(toFloatFunction2, toFloatFunction3, g, i, toFloatFunction4);
-        return CubicSpline.<C, I>builder(toFloatFunction, toFloatFunction4)
+        CubicSpline<C, I> cubicSpline = buildRidgeJaggednessSpline(ridges, ridgesFolded, f, h, transform);
+        CubicSpline<C, I> cubicSpline2 = buildRidgeJaggednessSpline(ridges, ridgesFolded, g, i, transform);
+        return CubicSpline.<C, I>builder(erosion, transform)
             .addPoint(-1.0F, cubicSpline)
             .addPoint(-0.78F, cubicSpline2)
             .addPoint(-0.5775F, cubicSpline2)
@@ -83,21 +71,21 @@ public class TerrainProvider {
     }
 
     private static <C, I extends ToFloatFunction<C>> CubicSpline<C, I> buildRidgeJaggednessSpline(
-        I toFloatFunction, I toFloatFunction2, float f, float g, ToFloatFunction<Float> toFloatFunction3
+        I ridges, I ridgesFolded, float f, float g, ToFloatFunction<Float> transform
     ) {
         float h = NoiseRouterData.peaksAndValleys(0.4F);
         float i = NoiseRouterData.peaksAndValleys(0.56666666F);
         float j = (h + i) / 2.0F;
-        CubicSpline.Builder<C, I> builder = CubicSpline.builder(toFloatFunction2, toFloatFunction3);
+        CubicSpline.Builder<C, I> builder = CubicSpline.builder(ridgesFolded, transform);
         builder.addPoint(h, 0.0F);
         if (g > 0.0F) {
-            builder.addPoint(j, buildWeirdnessJaggednessSpline(toFloatFunction, g, toFloatFunction3));
+            builder.addPoint(j, buildWeirdnessJaggednessSpline(ridges, g, transform));
         } else {
             builder.addPoint(j, 0.0F);
         }
 
         if (f > 0.0F) {
-            builder.addPoint(1.0F, buildWeirdnessJaggednessSpline(toFloatFunction, f, toFloatFunction3));
+            builder.addPoint(1.0F, buildWeirdnessJaggednessSpline(ridges, f, transform));
         } else {
             builder.addPoint(1.0F, 0.0F);
         }
@@ -105,55 +93,44 @@ public class TerrainProvider {
         return builder.build();
     }
 
-    private static <C, I extends ToFloatFunction<C>> CubicSpline<C, I> buildWeirdnessJaggednessSpline(
-        I toFloatFunction, float f, ToFloatFunction<Float> toFloatFunction2
-    ) {
+    private static <C, I extends ToFloatFunction<C>> CubicSpline<C, I> buildWeirdnessJaggednessSpline(I ridges, float f, ToFloatFunction<Float> transform) {
         float g = 0.63F * f;
         float h = 0.3F * f;
-        return CubicSpline.<C, I>builder(toFloatFunction, toFloatFunction2).addPoint(-0.01F, g).addPoint(0.01F, h).build();
+        return CubicSpline.<C, I>builder(ridges, transform).addPoint(-0.01F, g).addPoint(0.01F, h).build();
     }
 
     private static <C, I extends ToFloatFunction<C>> CubicSpline<C, I> getErosionFactor(
-        I toFloatFunction, I toFloatFunction2, I toFloatFunction3, float f, boolean bl, ToFloatFunction<Float> toFloatFunction4
+        I erosion, I ridges, I ridgesFolded, float f, boolean bl, ToFloatFunction<Float> transform
     ) {
-        CubicSpline<C, I> cubicSpline = CubicSpline.<C, I>builder(toFloatFunction2, toFloatFunction4).addPoint(-0.2F, 6.3F).addPoint(0.2F, f).build();
-        CubicSpline.Builder<C, I> builder = CubicSpline.<C, I>builder(toFloatFunction, toFloatFunction4)
+        CubicSpline<C, I> cubicSpline = CubicSpline.<C, I>builder(ridges, transform).addPoint(-0.2F, 6.3F).addPoint(0.2F, f).build();
+        CubicSpline.Builder<C, I> builder = CubicSpline.<C, I>builder(erosion, transform)
             .addPoint(-0.6F, cubicSpline)
-            .addPoint(-0.5F, CubicSpline.<C, I>builder(toFloatFunction2, toFloatFunction4).addPoint(-0.05F, 6.3F).addPoint(0.05F, 2.67F).build())
+            .addPoint(-0.5F, CubicSpline.<C, I>builder(ridges, transform).addPoint(-0.05F, 6.3F).addPoint(0.05F, 2.67F).build())
             .addPoint(-0.35F, cubicSpline)
             .addPoint(-0.25F, cubicSpline)
-            .addPoint(-0.1F, CubicSpline.<C, I>builder(toFloatFunction2, toFloatFunction4).addPoint(-0.05F, 2.67F).addPoint(0.05F, 6.3F).build())
+            .addPoint(-0.1F, CubicSpline.<C, I>builder(ridges, transform).addPoint(-0.05F, 2.67F).addPoint(0.05F, 6.3F).build())
             .addPoint(0.03F, cubicSpline);
         if (bl) {
-            CubicSpline<C, I> cubicSpline2 = CubicSpline.<C, I>builder(toFloatFunction2, toFloatFunction4).addPoint(0.0F, f).addPoint(0.1F, 0.625F).build();
-            CubicSpline<C, I> cubicSpline3 = CubicSpline.<C, I>builder(toFloatFunction3, toFloatFunction4)
-                .addPoint(-0.9F, f)
-                .addPoint(-0.69F, cubicSpline2)
-                .build();
+            CubicSpline<C, I> cubicSpline2 = CubicSpline.<C, I>builder(ridges, transform).addPoint(0.0F, f).addPoint(0.1F, 0.625F).build();
+            CubicSpline<C, I> cubicSpline3 = CubicSpline.<C, I>builder(ridgesFolded, transform).addPoint(-0.9F, f).addPoint(-0.69F, cubicSpline2).build();
             builder.addPoint(0.35F, f).addPoint(0.45F, cubicSpline3).addPoint(0.55F, cubicSpline3).addPoint(0.62F, f);
         } else {
-            CubicSpline<C, I> cubicSpline4 = CubicSpline.<C, I>builder(toFloatFunction3, toFloatFunction4)
-                .addPoint(-0.7F, cubicSpline)
-                .addPoint(-0.15F, 1.37F)
-                .build();
-            CubicSpline<C, I> cubicSpline5 = CubicSpline.<C, I>builder(toFloatFunction3, toFloatFunction4)
-                .addPoint(0.45F, cubicSpline)
-                .addPoint(0.7F, 1.56F)
-                .build();
+            CubicSpline<C, I> cubicSpline4 = CubicSpline.<C, I>builder(ridgesFolded, transform).addPoint(-0.7F, cubicSpline).addPoint(-0.15F, 1.37F).build();
+            CubicSpline<C, I> cubicSpline5 = CubicSpline.<C, I>builder(ridgesFolded, transform).addPoint(0.45F, cubicSpline).addPoint(0.7F, 1.56F).build();
             builder.addPoint(0.05F, cubicSpline5).addPoint(0.4F, cubicSpline5).addPoint(0.45F, cubicSpline4).addPoint(0.55F, cubicSpline4).addPoint(0.58F, f);
         }
 
         return builder.build();
     }
 
-    private static float calculateSlope(float f, float g, float h, float i) {
-        return (g - f) / (i - h);
+    private static float calculateSlope(float y1, float y2, float x1, float x2) {
+        return (y2 - y1) / (x2 - x1);
     }
 
     private static <C, I extends ToFloatFunction<C>> CubicSpline<C, I> buildMountainRidgeSplineWithPoints(
-        I toFloatFunction, float f, boolean bl, ToFloatFunction<Float> toFloatFunction2
+        I ridgesFolded, float f, boolean bl, ToFloatFunction<Float> transform
     ) {
-        CubicSpline.Builder<C, I> builder = CubicSpline.builder(toFloatFunction, toFloatFunction2);
+        CubicSpline.Builder<C, I> builder = CubicSpline.builder(ridgesFolded, transform);
         float g = -0.7F;
         float h = -1.0F;
         float i = mountainContinentalness(-1.0F, f, -0.7F);
@@ -209,37 +186,25 @@ public class TerrainProvider {
     }
 
     public static <C, I extends ToFloatFunction<C>> CubicSpline<C, I> buildErosionOffsetSpline(
-        I toFloatFunction,
-        I toFloatFunction2,
-        float f,
-        float g,
-        float h,
-        float i,
-        float j,
-        float k,
-        boolean bl,
-        boolean bl2,
-        ToFloatFunction<Float> toFloatFunction3
+        I erosion, I ridgesFolded, float f, float g, float h, float i, float j, float k, boolean bl, boolean bl2, ToFloatFunction<Float> transform
     ) {
         float l = 0.6F;
         float m = 0.5F;
         float n = 0.5F;
-        CubicSpline<C, I> cubicSpline = buildMountainRidgeSplineWithPoints(toFloatFunction2, Mth.lerp(i, 0.6F, 1.5F), bl2, toFloatFunction3);
-        CubicSpline<C, I> cubicSpline2 = buildMountainRidgeSplineWithPoints(toFloatFunction2, Mth.lerp(i, 0.6F, 1.0F), bl2, toFloatFunction3);
-        CubicSpline<C, I> cubicSpline3 = buildMountainRidgeSplineWithPoints(toFloatFunction2, i, bl2, toFloatFunction3);
-        CubicSpline<C, I> cubicSpline4 = ridgeSpline(
-            toFloatFunction2, f - 0.15F, 0.5F * i, Mth.lerp(0.5F, 0.5F, 0.5F) * i, 0.5F * i, 0.6F * i, 0.5F, toFloatFunction3
-        );
-        CubicSpline<C, I> cubicSpline5 = ridgeSpline(toFloatFunction2, f, j * i, g * i, 0.5F * i, 0.6F * i, 0.5F, toFloatFunction3);
-        CubicSpline<C, I> cubicSpline6 = ridgeSpline(toFloatFunction2, f, j, j, g, h, 0.5F, toFloatFunction3);
-        CubicSpline<C, I> cubicSpline7 = ridgeSpline(toFloatFunction2, f, j, j, g, h, 0.5F, toFloatFunction3);
-        CubicSpline<C, I> cubicSpline8 = CubicSpline.<C, I>builder(toFloatFunction2, toFloatFunction3)
+        CubicSpline<C, I> cubicSpline = buildMountainRidgeSplineWithPoints(ridgesFolded, Mth.lerp(i, 0.6F, 1.5F), bl2, transform);
+        CubicSpline<C, I> cubicSpline2 = buildMountainRidgeSplineWithPoints(ridgesFolded, Mth.lerp(i, 0.6F, 1.0F), bl2, transform);
+        CubicSpline<C, I> cubicSpline3 = buildMountainRidgeSplineWithPoints(ridgesFolded, i, bl2, transform);
+        CubicSpline<C, I> cubicSpline4 = ridgeSpline(ridgesFolded, f - 0.15F, 0.5F * i, Mth.lerp(0.5F, 0.5F, 0.5F) * i, 0.5F * i, 0.6F * i, 0.5F, transform);
+        CubicSpline<C, I> cubicSpline5 = ridgeSpline(ridgesFolded, f, j * i, g * i, 0.5F * i, 0.6F * i, 0.5F, transform);
+        CubicSpline<C, I> cubicSpline6 = ridgeSpline(ridgesFolded, f, j, j, g, h, 0.5F, transform);
+        CubicSpline<C, I> cubicSpline7 = ridgeSpline(ridgesFolded, f, j, j, g, h, 0.5F, transform);
+        CubicSpline<C, I> cubicSpline8 = CubicSpline.<C, I>builder(ridgesFolded, transform)
             .addPoint(-1.0F, f)
             .addPoint(-0.4F, cubicSpline6)
             .addPoint(0.0F, h + 0.07F)
             .build();
-        CubicSpline<C, I> cubicSpline9 = ridgeSpline(toFloatFunction2, -0.02F, k, k, g, h, 0.0F, toFloatFunction3);
-        CubicSpline.Builder<C, I> builder = CubicSpline.<C, I>builder(toFloatFunction, toFloatFunction3)
+        CubicSpline<C, I> cubicSpline9 = ridgeSpline(ridgesFolded, -0.02F, k, k, g, h, 0.0F, transform);
+        CubicSpline.Builder<C, I> builder = CubicSpline.<C, I>builder(erosion, transform)
             .addPoint(-0.85F, cubicSpline)
             .addPoint(-0.7F, cubicSpline2)
             .addPoint(-0.4F, cubicSpline3)
@@ -255,11 +220,11 @@ public class TerrainProvider {
     }
 
     private static <C, I extends ToFloatFunction<C>> CubicSpline<C, I> ridgeSpline(
-        I toFloatFunction, float f, float g, float h, float i, float j, float k, ToFloatFunction<Float> toFloatFunction2
+        I ridgesFolded, float f, float g, float h, float i, float j, float k, ToFloatFunction<Float> transform
     ) {
         float l = Math.max(0.5F * (g - f), k);
         float m = 5.0F * (h - g);
-        return CubicSpline.<C, I>builder(toFloatFunction, toFloatFunction2)
+        return CubicSpline.<C, I>builder(ridgesFolded, transform)
             .addPoint(-1.0F, f, l)
             .addPoint(-0.4F, g, Math.min(l, m))
             .addPoint(0.0F, h, m)

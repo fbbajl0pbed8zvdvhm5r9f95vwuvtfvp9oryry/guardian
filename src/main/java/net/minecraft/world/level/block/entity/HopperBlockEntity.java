@@ -369,13 +369,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     private static boolean canMergeItems(ItemStack stack1, ItemStack stack2) {
-        if (!stack1.is(stack2.getItem())) {
-            return false;
-        } else if (stack1.getDamageValue() != stack2.getDamageValue()) {
-            return false;
-        } else {
-            return stack1.getCount() > stack1.getMaxStackSize() ? false : ItemStack.tagMatches(stack1, stack2);
-        }
+        return stack1.getCount() <= stack1.getMaxStackSize() && ItemStack.isSameItemSameTags(stack1, stack2);
     }
 
     /**

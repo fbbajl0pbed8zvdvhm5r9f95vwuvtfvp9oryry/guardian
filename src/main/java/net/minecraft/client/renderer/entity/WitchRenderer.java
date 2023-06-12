@@ -19,9 +19,9 @@ public class WitchRenderer extends MobRenderer<Witch, WitchModel<Witch>> {
         this.addLayer(new WitchItemLayer<>(this, context.getItemInHandRenderer()));
     }
 
-    public void render(Witch entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
+    public void render(Witch entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         this.model.setHoldingItem(!entity.getMainHandItem().isEmpty());
-        super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
+        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
     /**
@@ -31,9 +31,9 @@ public class WitchRenderer extends MobRenderer<Witch, WitchModel<Witch>> {
         return WITCH_LOCATION;
     }
 
-    protected void scale(Witch livingEntity, PoseStack matrixStack, float partialTickTime) {
+    protected void scale(Witch livingEntity, PoseStack poseStack, float partialTickTime) {
         float f = 0.9375F;
-        matrixStack.scale(0.9375F, 0.9375F, 0.9375F);
+        poseStack.scale(0.9375F, 0.9375F, 0.9375F);
     }
 }
 

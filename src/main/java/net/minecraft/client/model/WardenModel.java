@@ -36,10 +36,10 @@ public class WardenModel<T extends Warden> extends HierarchicalModel<T> {
     private final List<ModelPart> bioluminescentLayerModelParts;
     private final List<ModelPart> pulsatingSpotsLayerModelParts;
 
-    public WardenModel(ModelPart modelPart) {
+    public WardenModel(ModelPart root) {
         super(RenderType::entityCutoutNoCull);
-        this.root = modelPart;
-        this.bone = modelPart.getChild("bone");
+        this.root = root;
+        this.bone = root.getChild("bone");
         this.body = this.bone.getChild("body");
         this.head = this.body.getChild("head");
         this.rightLeg = this.bone.getChild("right_leg");
@@ -95,51 +95,54 @@ public class WardenModel<T extends Warden> extends HierarchicalModel<T> {
         return LayerDefinition.create(meshDefinition, 128, 128);
     }
 
-    public void setupAnim(T warden, float f, float g, float h, float i, float j) {
+    /**
+     * Sets this entity's model rotation angles
+     */
+    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.root().getAllParts().forEach(ModelPart::resetPose);
-        float k = h - warden.tickCount;
-        this.animateHeadLookTarget(i, j);
-        this.animateWalk(f, g);
-        this.animateIdlePose(h);
-        this.animateTendrils(warden, h, k);
-        this.animate(warden.attackAnimationState, WardenAnimation.WARDEN_ATTACK, h);
-        this.animate(warden.sonicBoomAnimationState, WardenAnimation.WARDEN_SONIC_BOOM, h);
-        this.animate(warden.diggingAnimationState, WardenAnimation.WARDEN_DIG, h);
-        this.animate(warden.emergeAnimationState, WardenAnimation.WARDEN_EMERGE, h);
-        this.animate(warden.roarAnimationState, WardenAnimation.WARDEN_ROAR, h);
-        this.animate(warden.sniffAnimationState, WardenAnimation.WARDEN_SNIFF, h);
+        float f = ageInTicks - entity.tickCount;
+        this.animateHeadLookTarget(netHeadYaw, headPitch);
+        this.animateWalk(limbSwing, limbSwingAmount);
+        this.animateIdlePose(ageInTicks);
+        this.animateTendrils(entity, ageInTicks, f);
+        this.animate(entity.attackAnimationState, WardenAnimation.WARDEN_ATTACK, ageInTicks);
+        this.animate(entity.sonicBoomAnimationState, WardenAnimation.WARDEN_SONIC_BOOM, ageInTicks);
+        this.animate(entity.diggingAnimationState, WardenAnimation.WARDEN_DIG, ageInTicks);
+        this.animate(entity.emergeAnimationState, WardenAnimation.WARDEN_EMERGE, ageInTicks);
+        this.animate(entity.roarAnimationState, WardenAnimation.WARDEN_ROAR, ageInTicks);
+        this.animate(entity.sniffAnimationState, WardenAnimation.WARDEN_SNIFF, ageInTicks);
     }
 
-    private void animateHeadLookTarget(float f, float g) {
-        this.head.xRot = g * (float) (Math.PI / 180.0);
-        this.head.yRot = f * (float) (Math.PI / 180.0);
+    private void animateHeadLookTarget(float yaw, float pitch) {
+        this.head.xRot = pitch * (float) (Math.PI / 180.0);
+        this.head.yRot = yaw * (float) (Math.PI / 180.0);
     }
 
-    private void animateIdlePose(float f) {
-        float g = f * 0.1F;
+    private void animateIdlePose(float ageInTicks) {
+        float f = ageInTicks * 0.1F;
+        float g = Mth.cos(f);
+        float h = Mth.sin(f);
+        this.head.zRot += 0.06F * g;
+        this.head.xRot += 0.06F * h;
+        this.body.zRot += 0.025F * h;
+        this.body.xRot += 0.025F * g;
+    }
+
+    private void animateWalk(float limbSwing, float limbSwingAmount) {
+        float f = Math.min(0.5F, 3.0F * limbSwingAmount);
+        float g = limbSwing * 0.8662F;
         float h = Mth.cos(g);
         float i = Mth.sin(g);
-        this.head.zRot += 0.06F * h;
-        this.head.xRot += 0.06F * i;
-        this.body.zRot += 0.025F * i;
-        this.body.xRot += 0.025F * h;
-    }
-
-    private void animateWalk(float f, float g) {
-        float h = Math.min(0.5F, 3.0F * g);
-        float i = f * 0.8662F;
-        float j = Mth.cos(i);
-        float k = Mth.sin(i);
-        float l = Math.min(0.35F, h);
-        this.head.zRot += 0.3F * k * h;
-        this.head.xRot = this.head.xRot + 1.2F * Mth.cos(i + (float) (Math.PI / 2)) * l;
-        this.body.zRot = 0.1F * k * h;
-        this.body.xRot = 1.0F * j * l;
-        this.leftLeg.xRot = 1.0F * j * h;
-        this.rightLeg.xRot = 1.0F * Mth.cos(i + (float) Math.PI) * h;
-        this.leftArm.xRot = -(0.8F * j * h);
+        float j = Math.min(0.35F, f);
+        this.head.zRot += 0.3F * i * f;
+        this.head.xRot = this.head.xRot + 1.2F * Mth.cos(g + (float) (Math.PI / 2)) * j;
+        this.body.zRot = 0.1F * i * f;
+        this.body.xRot = 1.0F * h * j;
+        this.leftLeg.xRot = 1.0F * h * f;
+        this.rightLeg.xRot = 1.0F * Mth.cos(g + (float) Math.PI) * f;
+        this.leftArm.xRot = -(0.8F * h * f);
         this.leftArm.zRot = 0.0F;
-        this.rightArm.xRot = -(0.8F * k * h);
+        this.rightArm.xRot = -(0.8F * i * f);
         this.rightArm.zRot = 0.0F;
         this.resetArmPoses();
     }
@@ -155,10 +158,10 @@ public class WardenModel<T extends Warden> extends HierarchicalModel<T> {
         this.rightArm.y = -13.0F;
     }
 
-    private void animateTendrils(T warden, float f, float g) {
-        float h = warden.getTendrilAnimation(g) * (float)(Math.cos(f * 2.25) * Math.PI * 0.1F);
-        this.leftTendril.xRot = h;
-        this.rightTendril.xRot = -h;
+    private void animateTendrils(T entity, float ageInTicks, float partialTick) {
+        float f = entity.getTendrilAnimation(partialTick) * (float)(Math.cos(ageInTicks * 2.25) * Math.PI * 0.1F);
+        this.leftTendril.xRot = f;
+        this.rightTendril.xRot = -f;
     }
 
     @Override

@@ -249,13 +249,13 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetAttributesFunction> {
         /**
-         * Serialize the value by putting its data into the JsonObject.
+         * Serialize the {@link LootItemConditionalFunction} by putting its data into the JsonObject.
          */
-        public void serialize(JsonObject json, SetAttributesFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
+        public void serialize(JsonObject json, SetAttributesFunction lootItemConditionalFunction, JsonSerializationContext serializationContext) {
+            super.serialize(json, lootItemConditionalFunction, serializationContext);
             JsonArray jsonArray = new JsonArray();
 
-            for (SetAttributesFunction.Modifier modifier : value.modifiers) {
+            for (SetAttributesFunction.Modifier modifier : lootItemConditionalFunction.modifiers) {
                 jsonArray.add(modifier.serialize(serializationContext));
             }
 

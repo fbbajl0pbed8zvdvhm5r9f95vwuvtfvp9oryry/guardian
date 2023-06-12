@@ -6,9 +6,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.FrostedIceBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 public class FrostWalkerEnchantment extends Enchantment {
@@ -47,7 +46,7 @@ public class FrostWalkerEnchantment extends Enchantment {
     }
 
     public static void onEntityMoved(LivingEntity living, Level level, BlockPos pos, int levelConflicting) {
-        if (living.isOnGround()) {
+        if (living.onGround()) {
             BlockState blockState = Blocks.FROSTED_ICE.defaultBlockState();
             int i = Math.min(16, 2 + levelConflicting);
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
@@ -58,8 +57,7 @@ public class FrostWalkerEnchantment extends Enchantment {
                     BlockState blockState2 = level.getBlockState(mutableBlockPos);
                     if (blockState2.isAir()) {
                         BlockState blockState3 = level.getBlockState(blockPos);
-                        if (blockState3.getMaterial() == Material.WATER
-                            && blockState3.getValue(LiquidBlock.LEVEL) == 0
+                        if (blockState3 == FrostedIceBlock.meltsInto()
                             && blockState.canSurvive(level, blockPos)
                             && level.isUnobstructed(blockState, blockPos, CollisionContext.empty())) {
                             level.setBlockAndUpdate(blockPos, blockState);

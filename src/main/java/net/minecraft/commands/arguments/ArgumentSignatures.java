@@ -29,13 +29,13 @@ public record ArgumentSignatures(List<ArgumentSignatures.Entry> entries) {
     }
 
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeCollection(this.entries, (friendlyByteBuf, entry) -> entry.write(friendlyByteBuf));
+        buffer.writeCollection(this.entries, (bufferx, entry) -> entry.write(bufferx));
     }
 
     public static ArgumentSignatures signCommand(SignableCommand<?> command, ArgumentSignatures.Signer signer) {
-        List<ArgumentSignatures.Entry> list = command.arguments().stream().map(argument -> {
-            MessageSignature messageSignature = signer.sign(argument.value());
-            return messageSignature != null ? new ArgumentSignatures.Entry(argument.name(), messageSignature) : null;
+        List<ArgumentSignatures.Entry> list = command.arguments().stream().map(signedArgument -> {
+            MessageSignature messageSignature = signer.sign(signedArgument.value());
+            return messageSignature != null ? new ArgumentSignatures.Entry(signedArgument.name(), messageSignature) : null;
         }).filter(Objects::nonNull).toList();
         return new ArgumentSignatures(list);
     }

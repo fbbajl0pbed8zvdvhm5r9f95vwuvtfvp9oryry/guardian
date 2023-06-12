@@ -9,18 +9,15 @@ public abstract class SectionTracker extends DynamicGraphMinFixedPoint {
     }
 
     @Override
-    protected boolean isSource(long pos) {
-        return pos == Long.MAX_VALUE;
-    }
-
-    @Override
     protected void checkNeighborsAfterUpdate(long pos, int level, boolean isDecreasing) {
-        for (int i = -1; i <= 1; i++) {
-            for (int j = -1; j <= 1; j++) {
-                for (int k = -1; k <= 1; k++) {
-                    long l = SectionPos.offset(pos, i, j, k);
-                    if (l != pos) {
-                        this.checkNeighbor(pos, l, level, isDecreasing);
+        if (!isDecreasing || level < this.levelCount - 2) {
+            for (int i = -1; i <= 1; i++) {
+                for (int j = -1; j <= 1; j++) {
+                    for (int k = -1; k <= 1; k++) {
+                        long l = SectionPos.offset(pos, i, j, k);
+                        if (l != pos) {
+                            this.checkNeighbor(pos, l, level, isDecreasing);
+                        }
                     }
                 }
             }
@@ -64,7 +61,7 @@ public abstract class SectionTracker extends DynamicGraphMinFixedPoint {
      */
     @Override
     protected int computeLevelFromNeighbor(long startPos, long endPos, int startLevel) {
-        return startPos == Long.MAX_VALUE ? this.getLevelFromSource(endPos) : startLevel + 1;
+        return this.isSource(startPos) ? this.getLevelFromSource(endPos) : startLevel + 1;
     }
 
     protected abstract int getLevelFromSource(long pos);

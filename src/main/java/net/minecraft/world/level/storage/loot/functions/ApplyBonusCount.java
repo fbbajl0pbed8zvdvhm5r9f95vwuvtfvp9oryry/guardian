@@ -63,21 +63,19 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> addBonusBinomialDistributionCount(Enchantment enchantment, float probability, int extraRounds) {
-        return simpleBuilder(
-            lootItemConditions -> new ApplyBonusCount(lootItemConditions, enchantment, new ApplyBonusCount.BinomialWithBonusCount(extraRounds, probability))
-        );
+        return simpleBuilder(conditions -> new ApplyBonusCount(conditions, enchantment, new ApplyBonusCount.BinomialWithBonusCount(extraRounds, probability)));
     }
 
     public static LootItemConditionalFunction.Builder<?> addOreBonusCount(Enchantment enchantment) {
-        return simpleBuilder(lootItemConditions -> new ApplyBonusCount(lootItemConditions, enchantment, new ApplyBonusCount.OreDrops()));
+        return simpleBuilder(conditions -> new ApplyBonusCount(conditions, enchantment, new ApplyBonusCount.OreDrops()));
     }
 
     public static LootItemConditionalFunction.Builder<?> addUniformBonusCount(Enchantment enchantment) {
-        return simpleBuilder(lootItemConditions -> new ApplyBonusCount(lootItemConditions, enchantment, new ApplyBonusCount.UniformBonusCount(1)));
+        return simpleBuilder(conditions -> new ApplyBonusCount(conditions, enchantment, new ApplyBonusCount.UniformBonusCount(1)));
     }
 
     public static LootItemConditionalFunction.Builder<?> addUniformBonusCount(Enchantment enchantment, int bonusMultiplier) {
-        return simpleBuilder(lootItemConditions -> new ApplyBonusCount(lootItemConditions, enchantment, new ApplyBonusCount.UniformBonusCount(bonusMultiplier)));
+        return simpleBuilder(conditions -> new ApplyBonusCount(conditions, enchantment, new ApplyBonusCount.UniformBonusCount(bonusMultiplier)));
     }
 
     static {
@@ -176,14 +174,14 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<ApplyBonusCount> {
         /**
-         * Serialize the value by putting its data into the JsonObject.
+         * Serialize the {@link ApplyBonusCount} by putting its data into the JsonObject.
          */
-        public void serialize(JsonObject json, ApplyBonusCount value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.addProperty("enchantment", BuiltInRegistries.ENCHANTMENT.getKey(value.enchantment).toString());
-            json.addProperty("formula", value.formula.getType().toString());
+        public void serialize(JsonObject json, ApplyBonusCount applyBonusCount, JsonSerializationContext serializationContext) {
+            super.serialize(json, applyBonusCount, serializationContext);
+            json.addProperty("enchantment", BuiltInRegistries.ENCHANTMENT.getKey(applyBonusCount.enchantment).toString());
+            json.addProperty("formula", applyBonusCount.formula.getType().toString());
             JsonObject jsonObject = new JsonObject();
-            value.formula.serializeParams(jsonObject, serializationContext);
+            applyBonusCount.formula.serializeParams(jsonObject, serializationContext);
             if (jsonObject.size() > 0) {
                 json.add("parameters", jsonObject);
             }

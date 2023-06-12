@@ -22,7 +22,7 @@ public class LongJumpMidJump extends Behavior<Mob> {
     }
 
     protected boolean canStillUse(ServerLevel level, Mob entity, long gameTime) {
-        return !entity.isOnGround();
+        return !entity.onGround();
     }
 
     protected void start(ServerLevel level, Mob entity, long gameTime) {
@@ -31,7 +31,7 @@ public class LongJumpMidJump extends Behavior<Mob> {
     }
 
     protected void stop(ServerLevel level, Mob entity, long gameTime) {
-        if (entity.isOnGround()) {
+        if (entity.onGround()) {
             entity.setDeltaMovement(entity.getDeltaMovement().multiply(0.1F, 1.0, 0.1F));
             level.playSound(null, entity, this.landingSound, SoundSource.NEUTRAL, 2.0F, 1.0F);
         }

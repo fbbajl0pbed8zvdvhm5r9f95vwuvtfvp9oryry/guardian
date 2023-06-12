@@ -17,11 +17,11 @@ public class CherryLeavesBlock extends LeavesBlock {
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         super.animateTick(state, level, pos, random);
-        if (random.nextInt(15) == 0) {
+        if (random.nextInt(10) == 0) {
             BlockPos blockPos = pos.below();
             BlockState blockState = level.getBlockState(blockPos);
-            if (!blockState.canOcclude() || !blockState.isFaceSturdy(level, blockPos, Direction.UP)) {
-                ParticleUtils.spawnParticleBelow(level, pos, random, ParticleTypes.DRIPPING_CHERRY_LEAVES);
+            if (!isFaceFull(blockState.getCollisionShape(level, blockPos), Direction.UP)) {
+                ParticleUtils.spawnParticleBelow(level, pos, random, ParticleTypes.CHERRY_LEAVES);
             }
         }
     }

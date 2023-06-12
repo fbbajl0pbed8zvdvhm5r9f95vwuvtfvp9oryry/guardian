@@ -47,18 +47,18 @@ public class BlackstoneReplaceProcessor extends StructureProcessor {
     @Override
     public StructureTemplate.StructureBlockInfo processBlock(
         LevelReader level,
-        BlockPos blockPos,
+        BlockPos offset,
         BlockPos pos,
         StructureTemplate.StructureBlockInfo blockInfo,
         StructureTemplate.StructureBlockInfo relativeBlockInfo,
         StructurePlaceSettings settings
     ) {
-        Block block = this.replacements.get(relativeBlockInfo.state.getBlock());
+        Block block = this.replacements.get(relativeBlockInfo.state().getBlock());
         if (block == null) {
             return relativeBlockInfo;
         }
 
-        BlockState blockState = relativeBlockInfo.state;
+        BlockState blockState = relativeBlockInfo.state();
         BlockState blockState2 = block.defaultBlockState();
         if (blockState.hasProperty(StairBlock.FACING)) {
             blockState2 = blockState2.setValue(StairBlock.FACING, blockState.getValue(StairBlock.FACING));
@@ -72,7 +72,7 @@ public class BlackstoneReplaceProcessor extends StructureProcessor {
             blockState2 = blockState2.setValue(SlabBlock.TYPE, blockState.getValue(SlabBlock.TYPE));
         }
 
-        return new StructureTemplate.StructureBlockInfo(relativeBlockInfo.pos, blockState2, relativeBlockInfo.nbt);
+        return new StructureTemplate.StructureBlockInfo(relativeBlockInfo.pos(), blockState2, relativeBlockInfo.nbt());
     }
 
     @Override

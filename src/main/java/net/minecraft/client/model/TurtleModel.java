@@ -81,7 +81,7 @@ public class TurtleModel<T extends Turtle> extends QuadrupedModel<T> {
         this.leftFrontLeg.yRot = 0.0F;
         this.rightHindLeg.yRot = 0.0F;
         this.leftHindLeg.yRot = 0.0F;
-        if (!entity.isInWater() && entity.isOnGround()) {
+        if (!entity.isInWater() && entity.onGround()) {
             float f = entity.isLayingEgg() ? 4.0F : 1.0F;
             float g = entity.isLayingEgg() ? 2.0F : 1.0F;
             float h = 5.0F;

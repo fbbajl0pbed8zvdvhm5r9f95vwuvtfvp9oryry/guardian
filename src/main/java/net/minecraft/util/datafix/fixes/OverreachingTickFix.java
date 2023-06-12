@@ -33,17 +33,17 @@ public class OverreachingTickFix extends DataFix {
         });
     }
 
-    private static Dynamic<?> extractOverreachingTicks(Dynamic<?> tag, int i, int j, Optional<? extends Dynamic<?>> optional, String string) {
+    private static Dynamic<?> extractOverreachingTicks(Dynamic<?> tag, int x, int z, Optional<? extends Dynamic<?>> optional, String id) {
         if (optional.isPresent()) {
             List<? extends Dynamic<?>> list = optional.get().asStream().filter(dynamic -> {
                 int k = dynamic.get("x").asInt(0);
                 int l = dynamic.get("z").asInt(0);
-                int m = Math.abs(i - (k >> 4));
-                int n = Math.abs(j - (l >> 4));
+                int m = Math.abs(x - (k >> 4));
+                int n = Math.abs(z - (l >> 4));
                 return (m != 0 || n != 0) && m <= 1 && n <= 1;
             }).toList();
             if (!list.isEmpty()) {
-                tag = tag.set("UpgradeData", tag.get("UpgradeData").orElseEmptyMap().set(string, tag.createList(list.stream())));
+                tag = tag.set("UpgradeData", tag.get("UpgradeData").orElseEmptyMap().set(id, tag.createList(list.stream())));
             }
         }
 

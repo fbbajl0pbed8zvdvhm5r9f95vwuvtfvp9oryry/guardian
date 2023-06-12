@@ -65,8 +65,8 @@ public final class VillagerType {
         return Registry.register(BuiltInRegistries.VILLAGER_TYPE, new ResourceLocation(key), new VillagerType(key));
     }
 
-    public static VillagerType byBiome(Holder<Biome> holder) {
-        return holder.unwrapKey().map(BY_BIOME::get).orElse(PLAINS);
+    public static VillagerType byBiome(Holder<Biome> biome) {
+        return biome.unwrapKey().map(BY_BIOME::get).orElse(PLAINS);
     }
 }
 

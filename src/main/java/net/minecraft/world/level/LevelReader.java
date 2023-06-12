@@ -3,7 +3,6 @@ package net.minecraft.world.level;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.QuartPos;
@@ -23,7 +22,7 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 
-public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeManager.NoiseBiomeSource {
+public interface LevelReader extends BlockAndTintGetter, CollisionGetter, SignalGetter, BiomeManager.NoiseBiomeSource {
     @Nullable
     ChunkAccess getChunk(int x, int z, ChunkStatus requiredStatus, boolean nonnull);
 
@@ -107,7 +106,7 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
 
         for (BlockPos var4 = blockPos.below(); var4.getY() > pos.getY(); var4 = var4.below()) {
             BlockState blockState = this.getBlockState(var4);
-            if (blockState.getLightBlock(this, var4) > 0 && !blockState.getMaterial().isLiquid()) {
+            if (blockState.getLightBlock(this, var4) > 0 && !blockState.liquid()) {
                 return false;
             }
         }
@@ -115,26 +114,15 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
         return true;
     }
 
-    default float getPathfindingCostFromLightLevels(BlockPos blockPos) {
-        return this.getLightLevelDependentMagicValue(blockPos) - 0.5F;
+    default float getPathfindingCostFromLightLevels(BlockPos pos) {
+        return this.getLightLevelDependentMagicValue(pos) - 0.5F;
     }
 
     @Deprecated
-    default float getLightLevelDependentMagicValue(BlockPos blockPos) {
-        float f = this.getMaxLocalRawBrightness(blockPos) / 15.0F;
+    default float getLightLevelDependentMagicValue(BlockPos pos) {
+        float f = this.getMaxLocalRawBrightness(pos) / 15.0F;
         float g = f / (4.0F - 3.0F * f);
         return Mth.lerp(this.dimensionType().ambientLight(), g, 1.0F);
-    }
-
-    /**
-     * Returns the direct redstone signal emitted from the given position in the given direction.
-     * 
-     * <p>
-     * NOTE: directions in redstone signal related methods are backwards, so this method
-     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     */
-    default int getDirectSignal(BlockPos pos, Direction direction) {
-        return this.getBlockState(pos).getDirectSignal(this, pos, direction);
     }
 
     default ChunkAccess getChunk(BlockPos pos) {
@@ -235,8 +223,8 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
 
     FeatureFlagSet enabledFeatures();
 
-    default <T> HolderLookup<T> holderLookup(ResourceKey<? extends Registry<? extends T>> resourceKey) {
-        Registry<T> registry = this.registryAccess().registryOrThrow(resourceKey);
+    default <T> HolderLookup<T> holderLookup(ResourceKey<? extends Registry<? extends T>> registryKey) {
+        Registry<T> registry = this.registryAccess().registryOrThrow(registryKey);
         return registry.asLookup().filterFeatures(this.enabledFeatures());
     }
 }

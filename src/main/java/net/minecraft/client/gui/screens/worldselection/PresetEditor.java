@@ -50,20 +50,20 @@ public interface PresetEditor {
         )
     );
 
-    Screen createEditScreen(CreateWorldScreen createWorldScreen, WorldCreationContext worldCreationContext);
+    Screen createEditScreen(CreateWorldScreen lastScreen, WorldCreationContext context);
 
-    private static WorldCreationContext.DimensionsUpdater flatWorldConfigurator(FlatLevelGeneratorSettings flatLevelGeneratorSettings) {
+    private static WorldCreationContext.DimensionsUpdater flatWorldConfigurator(FlatLevelGeneratorSettings settings) {
         return (frozen, worldDimensions) -> {
-            ChunkGenerator chunkGenerator = new FlatLevelSource(flatLevelGeneratorSettings);
+            ChunkGenerator chunkGenerator = new FlatLevelSource(settings);
             return worldDimensions.replaceOverworldGenerator(frozen, chunkGenerator);
         };
     }
 
-    private static WorldCreationContext.DimensionsUpdater fixedBiomeConfigurator(Holder<Biome> holder) {
+    private static WorldCreationContext.DimensionsUpdater fixedBiomeConfigurator(Holder<Biome> biome) {
         return (frozen, worldDimensions) -> {
             Registry<NoiseGeneratorSettings> registry = frozen.registryOrThrow(Registries.NOISE_SETTINGS);
             Holder<NoiseGeneratorSettings> holder2 = registry.getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD);
-            BiomeSource biomeSource = new FixedBiomeSource(holder);
+            BiomeSource biomeSource = new FixedBiomeSource(biome);
             ChunkGenerator chunkGenerator = new NoiseBasedChunkGenerator(biomeSource, holder2);
             return worldDimensions.replaceOverworldGenerator(frozen, chunkGenerator);
         };

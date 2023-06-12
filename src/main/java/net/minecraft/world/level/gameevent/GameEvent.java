@@ -51,10 +51,6 @@ public class GameEvent {
      * This event is broadcast when a block with a storage inventory such as a chest or barrel is opened. Some entities like a minecart with chest may also cause this event to be broadcast.
      */
     public static final GameEvent CONTAINER_OPEN = register("container_open");
-    /**
-     * This event is broadcast when a dispenser fails to dispense an item.
-     */
-    public static final GameEvent DISPENSE_FAIL = register("dispense_fail");
     public static final GameEvent DRINK = register("drink");
     /**
      * This event is broadcast when an entity consumes food. This includes animals eating grass and other sources of food.
@@ -107,14 +103,6 @@ public class GameEvent {
     public static final GameEvent LIGHTNING_STRIKE = register("lightning_strike");
     public static final GameEvent NOTE_BLOCK_PLAY = register("note_block_play");
     /**
-     * This event is broadcast when a piston head is retracted.
-     */
-    public static final GameEvent PISTON_CONTRACT = register("piston_contract");
-    /**
-     * This event is broadcast when a piston head is extended.
-     */
-    public static final GameEvent PISTON_EXTEND = register("piston_extend");
-    /**
      * This event is broadcast when an entity such as a creeper or TNT begins exploding.
      */
     public static final GameEvent PRIME_FUSE = register("prime_fuse");
@@ -145,6 +133,21 @@ public class GameEvent {
      */
     public static final GameEvent SWIM = register("swim");
     public static final GameEvent TELEPORT = register("teleport");
+    public static final GameEvent RESONATE_1 = register("resonate_1");
+    public static final GameEvent RESONATE_2 = register("resonate_2");
+    public static final GameEvent RESONATE_3 = register("resonate_3");
+    public static final GameEvent RESONATE_4 = register("resonate_4");
+    public static final GameEvent RESONATE_5 = register("resonate_5");
+    public static final GameEvent RESONATE_6 = register("resonate_6");
+    public static final GameEvent RESONATE_7 = register("resonate_7");
+    public static final GameEvent RESONATE_8 = register("resonate_8");
+    public static final GameEvent RESONATE_9 = register("resonate_9");
+    public static final GameEvent RESONATE_10 = register("resonate_10");
+    public static final GameEvent RESONATE_11 = register("resonate_11");
+    public static final GameEvent RESONATE_12 = register("resonate_12");
+    public static final GameEvent RESONATE_13 = register("resonate_13");
+    public static final GameEvent RESONATE_14 = register("resonate_14");
+    public static final GameEvent RESONATE_15 = register("resonate_15");
     /**
      * The default notification radius for events to be broadcasted. @see net.minecraft.world.level.gameevent.GameEvent#register
      */

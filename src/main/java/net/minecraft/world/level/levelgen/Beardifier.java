@@ -136,31 +136,31 @@ public class Beardifier implements DensityFunctions.BeardifierOrMarker {
         return Mth.clampedMap(d, 0.0, 6.0, 1.0, 0.0);
     }
 
-    private static double getBeardContribution(int x, int y, int z, int i) {
-        int j = x + 12;
-        int k = y + 12;
-        int l = z + 12;
-        if (isInKernelRange(j) && isInKernelRange(k) && isInKernelRange(l)) {
-            double d = i + 0.5;
+    private static double getBeardContribution(int x, int y, int z, int height) {
+        int i = x + 12;
+        int j = y + 12;
+        int k = z + 12;
+        if (isInKernelRange(i) && isInKernelRange(j) && isInKernelRange(k)) {
+            double d = height + 0.5;
             double e = Mth.lengthSquared(x, d, z);
             double f = -d * Mth.fastInvSqrt(e / 2.0) / 2.0;
-            return f * BEARD_KERNEL[l * 24 * 24 + j * 24 + k];
+            return f * BEARD_KERNEL[k * 24 * 24 + i * 24 + j];
         } else {
             return 0.0;
         }
     }
 
-    private static boolean isInKernelRange(int i) {
-        return i >= 0 && i < 24;
+    private static boolean isInKernelRange(int value) {
+        return value >= 0 && value < 24;
     }
 
     private static double computeBeardContribution(int x, int y, int z) {
         return computeBeardContribution(x, y + 0.5, z);
     }
 
-    private static double computeBeardContribution(int i, double d, int j) {
-        double e = Mth.lengthSquared(i, d, j);
-        return Math.pow(Math.E, -e / 16.0);
+    private static double computeBeardContribution(int x, double y, int z) {
+        double d = Mth.lengthSquared(x, y, z);
+        return Math.pow(Math.E, -d / 16.0);
     }
 
     @VisibleForTesting

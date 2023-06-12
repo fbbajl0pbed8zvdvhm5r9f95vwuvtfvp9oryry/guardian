@@ -20,8 +20,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.level.material.Material;
-import net.minecraft.world.level.material.PushReaction;
 
 public class SculkVeinBlock extends MultifaceBlock implements SculkBehaviour, SimpleWaterloggedBlock {
     private static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
@@ -89,8 +87,10 @@ public class SculkVeinBlock extends MultifaceBlock implements SculkBehaviour, Si
     }
 
     @Override
-    public int attemptUseCharge(SculkSpreader.ChargeCursor cursor, LevelAccessor level, BlockPos pos, RandomSource random, SculkSpreader spreader, boolean bl) {
-        if (bl && this.attemptPlaceSculk(spreader, level, cursor.getPos(), random)) {
+    public int attemptUseCharge(
+        SculkSpreader.ChargeCursor cursor, LevelAccessor level, BlockPos pos, RandomSource random, SculkSpreader spreader, boolean shouldConvertBlocks
+    ) {
+        if (shouldConvertBlocks && this.attemptPlaceSculk(spreader, level, cursor.getPos(), random)) {
             return cursor.getCharge() - 1;
         } else {
             return random.nextInt(spreader.chargeDecayRate()) == 0 ? Mth.floor(cursor.getCharge() * 0.5F) : cursor.getCharge();
@@ -175,14 +175,6 @@ public class SculkVeinBlock extends MultifaceBlock implements SculkBehaviour, Si
         return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
-    /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getPistonPushReaction} whenever possible. Implementing/overriding is fine.
-     */
-    @Override
-    public PushReaction getPistonPushReaction(BlockState state) {
-        return PushReaction.DESTROY;
-    }
-
     class SculkVeinSpreaderConfig extends MultifaceSpreader.DefaultSpreaderConfig {
         private final MultifaceSpreader.SpreadType[] spreadTypes;
 
@@ -192,12 +184,12 @@ public class SculkVeinBlock extends MultifaceBlock implements SculkBehaviour, Si
         }
 
         @Override
-        public boolean stateCanBeReplaced(BlockGetter level, BlockPos blockPos, BlockPos blockPos2, Direction direction, BlockState state) {
-            BlockState blockState = level.getBlockState(blockPos2.relative(direction));
+        public boolean stateCanBeReplaced(BlockGetter level, BlockPos pos, BlockPos spreadPos, Direction direction, BlockState state) {
+            BlockState blockState = level.getBlockState(spreadPos.relative(direction));
             if (!blockState.is(Blocks.SCULK) && !blockState.is(Blocks.SCULK_CATALYST) && !blockState.is(Blocks.MOVING_PISTON)) {
-                if (blockPos.distManhattan(blockPos2) == 2) {
-                    BlockPos blockPos3 = blockPos.relative(direction.getOpposite());
-                    if (level.getBlockState(blockPos3).isFaceSturdy(level, blockPos3, direction)) {
+                if (pos.distManhattan(spreadPos) == 2) {
+                    BlockPos blockPos = pos.relative(direction.getOpposite());
+                    if (level.getBlockState(blockPos).isFaceSturdy(level, blockPos, direction)) {
                         return false;
                     }
                 }
@@ -205,10 +197,9 @@ public class SculkVeinBlock extends MultifaceBlock implements SculkBehaviour, Si
                 FluidState fluidState = state.getFluidState();
                 if (!fluidState.isEmpty() && !fluidState.is(Fluids.WATER)) {
                     return false;
+                } else {
+                    return state.is(BlockTags.FIRE) ? false : state.canBeReplaced() || super.stateCanBeReplaced(level, pos, spreadPos, direction, state);
                 }
-
-                Material material = state.getMaterial();
-                return material == Material.FIRE ? false : state.canBeReplaced() || super.stateCanBeReplaced(level, blockPos, blockPos2, direction, state);
             } else {
                 return false;
             }

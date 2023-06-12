@@ -105,7 +105,7 @@ public class ChunkSerializer {
                 PalettedContainer<BlockState> palettedContainer;
                 if (compoundTag.contains("block_states", 10)) {
                     palettedContainer = BLOCK_STATE_CODEC.parse(NbtOps.INSTANCE, compoundTag.getCompound("block_states"))
-                        .promotePartial(string -> logErrors(pos, k, string))
+                        .promotePartial(errorMessage -> logErrors(pos, k, errorMessage))
                         .getOrThrow(false, LOGGER::error);
                 } else {
                     palettedContainer = new PalettedContainer<>(
@@ -116,7 +116,7 @@ public class ChunkSerializer {
                 PalettedContainerRO<Holder<Biome>> palettedContainerRO;
                 if (compoundTag.contains("biomes", 10)) {
                     palettedContainerRO = codec.parse(NbtOps.INSTANCE, compoundTag.getCompound("biomes"))
-                        .promotePartial(string -> logErrors(pos, k, string))
+                        .promotePartial(errorMessage -> logErrors(pos, k, errorMessage))
                         .getOrThrow(false, LOGGER::error);
                 } else {
                     palettedContainerRO = new PalettedContainer<>(
@@ -124,9 +124,10 @@ public class ChunkSerializer {
                     );
                 }
 
-                LevelChunkSection levelChunkSection = new LevelChunkSection(k, palettedContainer, palettedContainerRO);
+                LevelChunkSection levelChunkSection = new LevelChunkSection(palettedContainer, palettedContainerRO);
                 levelChunkSections[l] = levelChunkSection;
-                poiManager.checkConsistencyWithBlocks(pos, levelChunkSection);
+                SectionPos sectionPos = SectionPos.of(pos, k);
+                poiManager.checkConsistencyWithBlocks(sectionPos, levelChunkSection);
             }
 
             boolean bl4 = compoundTag.contains("BlockLight", 7);
@@ -138,11 +139,11 @@ public class ChunkSerializer {
                 }
 
                 if (bl4) {
-                    levelLightEngine.queueSectionData(LightLayer.BLOCK, SectionPos.of(pos, k), new DataLayer(compoundTag.getByteArray("BlockLight")), true);
+                    levelLightEngine.queueSectionData(LightLayer.BLOCK, SectionPos.of(pos, k), new DataLayer(compoundTag.getByteArray("BlockLight")));
                 }
 
                 if (bl5) {
-                    levelLightEngine.queueSectionData(LightLayer.SKY, SectionPos.of(pos, k), new DataLayer(compoundTag.getByteArray("SkyLight")), true);
+                    levelLightEngine.queueSectionData(LightLayer.SKY, SectionPos.of(pos, k), new DataLayer(compoundTag.getByteArray("SkyLight")));
                 }
             }
         }
@@ -189,21 +190,8 @@ public class ChunkSerializer {
 
             ChunkStatus chunkStatus = ChunkStatus.byName(tag.getString("Status"));
             protoChunk.setStatus(chunkStatus);
-            if (chunkStatus.isOrAfter(ChunkStatus.FEATURES)) {
+            if (chunkStatus.isOrAfter(ChunkStatus.INITIALIZE_LIGHT)) {
                 protoChunk.setLightEngine(levelLightEngine);
-            }
-
-            BelowZeroRetrogen belowZeroRetrogen = protoChunk.getBelowZeroRetrogen();
-            boolean bl6 = chunkStatus.isOrAfter(ChunkStatus.LIGHT)
-                || belowZeroRetrogen != null && belowZeroRetrogen.targetStatus().isOrAfter(ChunkStatus.LIGHT);
-            if (!bl && bl6) {
-                for (BlockPos blockPos : BlockPos.betweenClosed(
-                    pos.getMinBlockX(), level.getMinBuildHeight(), pos.getMinBlockZ(), pos.getMaxBlockX(), level.getMaxBuildHeight() - 1, pos.getMaxBlockZ()
-                )) {
-                    if (chunkAccess.getBlockState(blockPos).getLightEmission() != 0) {
-                        protoChunk.addLight(blockPos);
-                    }
-                }
             }
         }
 
@@ -256,19 +244,6 @@ public class ChunkSerializer {
             chunkAccess.setBlockEntityNbt(compoundTag4);
         }
 
-        ListTag listTag6 = tag.getList("Lights", 9);
-
-        for (int r = 0; r < listTag6.size(); r++) {
-            LevelChunkSection levelChunkSection2 = levelChunkSections[r];
-            if (levelChunkSection2 != null && !levelChunkSection2.hasOnlyAir()) {
-                ListTag listTag7 = listTag6.getList(r);
-
-                for (int s = 0; s < listTag7.size(); s++) {
-                    protoChunk2.addLight(listTag7.getShort(s), r);
-                }
-            }
-        }
-
         CompoundTag compoundTag5 = tag.getCompound("CarvingMasks");
 
         for (String string2 : compoundTag5.getAllKeys()) {
@@ -300,7 +275,7 @@ public class ChunkSerializer {
         compoundTag.putInt("zPos", chunkPos.z);
         compoundTag.putLong("LastUpdate", level.getGameTime());
         compoundTag.putLong("InhabitedTime", chunk.getInhabitedTime());
-        compoundTag.putString("Status", chunk.getStatus().getName());
+        compoundTag.putString("Status", BuiltInRegistries.CHUNK_STATUS.getKey(chunk.getStatus()).toString());
         BlendingData blendingData = chunk.getBlendingData();
         if (blendingData != null) {
             BlendingData.CODEC
@@ -379,7 +354,6 @@ public class ChunkSerializer {
             ListTag listTag3 = new ListTag();
             listTag3.addAll(protoChunk.getEntities());
             compoundTag.put("entities", listTag3);
-            compoundTag.put("Lights", packOffsets(protoChunk.getPackedLights()));
             CompoundTag compoundTag4 = new CompoundTag();
 
             for (GenerationStep.Carving carving : GenerationStep.Carving.values()) {

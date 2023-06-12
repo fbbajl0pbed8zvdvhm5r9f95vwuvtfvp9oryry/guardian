@@ -151,35 +151,35 @@ public class FancyTrunkPlacer extends TrunkPlacer {
         return axis;
     }
 
-    private boolean trimBranches(int i, int j) {
-        return j >= i * 0.2;
+    private boolean trimBranches(int maxHeight, int currentHeight) {
+        return currentHeight >= maxHeight * 0.2;
     }
 
     private void makeBranches(
         LevelSimulatedReader level,
         BiConsumer<BlockPos, BlockState> blockSetter,
         RandomSource random,
-        int i,
+        int maxHeight,
         BlockPos pos,
         List<FancyTrunkPlacer.FoliageCoords> foliageCoords,
         TreeConfiguration config
     ) {
         for (FancyTrunkPlacer.FoliageCoords foliageCoords2 : foliageCoords) {
-            int j = foliageCoords2.getBranchBase();
-            BlockPos blockPos = new BlockPos(pos.getX(), j, pos.getZ());
-            if (!blockPos.equals(foliageCoords2.attachment.pos()) && this.trimBranches(i, j - pos.getY())) {
+            int i = foliageCoords2.getBranchBase();
+            BlockPos blockPos = new BlockPos(pos.getX(), i, pos.getZ());
+            if (!blockPos.equals(foliageCoords2.attachment.pos()) && this.trimBranches(maxHeight, i - pos.getY())) {
                 this.makeLimb(level, blockSetter, random, blockPos, foliageCoords2.attachment.pos(), true, config);
             }
         }
     }
 
-    private static float treeShape(int i, int j) {
-        if (j < i * 0.3F) {
+    private static float treeShape(int height, int currentY) {
+        if (currentY < height * 0.3F) {
             return -1.0F;
         }
 
-        float f = i / 2.0F;
-        float g = f - j;
+        float f = height / 2.0F;
+        float g = f - currentY;
         float h = Mth.sqrt(f * f - g * g);
         if (g == 0.0F) {
             h = f;

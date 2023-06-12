@@ -62,20 +62,20 @@ public class CountOnEveryLayerPlacement extends PlacementModifier {
         return PlacementModifierType.COUNT_ON_EVERY_LAYER;
     }
 
-    private static int findOnGroundYPosition(PlacementContext context, int i, int j, int k, int l) {
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(i, j, k);
-        int m = 0;
+    private static int findOnGroundYPosition(PlacementContext context, int x, int y, int z, int i) {
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(x, y, z);
+        int j = 0;
         BlockState blockState = context.getBlockState(mutableBlockPos);
 
-        for (int n = j; n >= context.getMinBuildHeight() + 1; n--) {
-            mutableBlockPos.setY(n - 1);
+        for (int k = y; k >= context.getMinBuildHeight() + 1; k--) {
+            mutableBlockPos.setY(k - 1);
             BlockState blockState2 = context.getBlockState(mutableBlockPos);
             if (!isEmpty(blockState2) && isEmpty(blockState) && !blockState2.is(Blocks.BEDROCK)) {
-                if (m == l) {
+                if (j == i) {
                     return mutableBlockPos.getY() + 1;
                 }
 
-                m++;
+                j++;
             }
 
             blockState = blockState2;

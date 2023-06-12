@@ -78,10 +78,10 @@ public class ChunkPos {
         return hash(this.x, this.z);
     }
 
-    public static int hash(int i, int j) {
-        int k = 1664525 * i + 1013904223;
-        int l = 1664525 * (j ^ -559038737) + 1013904223;
-        return k ^ l;
+    public static int hash(int x, int z) {
+        int i = 1664525 * x + 1013904223;
+        int j = 1664525 * (z ^ -559038737) + 1013904223;
+        return i ^ j;
     }
 
     @Override

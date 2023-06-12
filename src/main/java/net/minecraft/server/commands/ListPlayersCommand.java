@@ -15,8 +15,8 @@ public class ListPlayersCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("list")
-                .executes(commandContext -> listPlayers(commandContext.getSource()))
-                .then(Commands.literal("uuids").executes(commandContext -> listPlayersWithUuids(commandContext.getSource())))
+                .executes(context -> listPlayers(context.getSource()))
+                .then(Commands.literal("uuids").executes(context -> listPlayersWithUuids(context.getSource())))
         );
     }
 
@@ -25,14 +25,14 @@ public class ListPlayersCommand {
     }
 
     private static int listPlayersWithUuids(CommandSourceStack source) {
-        return format(source, serverPlayer -> Component.translatable("commands.list.nameAndId", serverPlayer.getName(), serverPlayer.getGameProfile().getId()));
+        return format(source, player -> Component.translatable("commands.list.nameAndId", player.getName(), player.getGameProfile().getId()));
     }
 
     private static int format(CommandSourceStack source, Function<ServerPlayer, Component> nameExtractor) {
         PlayerList playerList = source.getServer().getPlayerList();
         List<ServerPlayer> list = playerList.getPlayers();
         Component component = ComponentUtils.formatList(list, nameExtractor);
-        source.sendSuccess(Component.translatable("commands.list.players", list.size(), playerList.getMaxPlayers(), component), false);
+        source.sendSuccess(() -> Component.translatable("commands.list.players", list.size(), playerList.getMaxPlayers(), component), false);
         return list.size();
     }
 }

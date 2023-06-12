@@ -44,7 +44,6 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
@@ -159,9 +158,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     @Override
     protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
         super.dropCustomDeathLoot(source, looting, recentlyHit);
-        if (this.getLevel().enabledFeatures().contains(FeatureFlags.UPDATE_1_20) && source.getEntity() instanceof Creeper creeper && creeper.canDropMobsSkull()
-            )
-         {
+        if (source.getEntity() instanceof Creeper creeper && creeper.canDropMobsSkull()) {
             ItemStack itemStack = new ItemStack(Items.PIGLIN_HEAD);
             creeper.increaseDroppedSkulls();
             this.spawnAtLocation(itemStack);
@@ -270,7 +267,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
             return interactionResult;
         }
 
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             return PiglinAi.mobInteract(this, player, hand);
         }
 
@@ -298,7 +295,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     @Override
     public void setBaby(boolean childZombie) {
         this.getEntityData().set(DATA_BABY_ID, childZombie);
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             AttributeInstance attributeInstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
             attributeInstance.removeModifier(SPEED_MODIFIER_BABY);
             if (childZombie) {
@@ -326,9 +323,9 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
 
     @Override
     protected void customServerAiStep() {
-        this.level.getProfiler().push("piglinBrain");
-        this.getBrain().tick((ServerLevel)this.level, this);
-        this.level.getProfiler().pop();
+        this.level().getProfiler().push("piglinBrain");
+        this.getBrain().tick((ServerLevel)this.level(), this);
+        this.level().getProfiler().pop();
         PiglinAi.updateActivity(this);
         super.customServerAiStep();
     }
@@ -392,7 +389,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     @Override
     public boolean hurt(DamageSource source, float amount) {
         boolean bl = super.hurt(source, amount);
-        if (this.level.isClientSide) {
+        if (this.level().isClientSide) {
             return false;
         }
 
@@ -436,7 +433,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
 
     @Override
     public boolean wantsToPickUp(ItemStack stack) {
-        return this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && this.canPickUpLoot() && PiglinAi.wantsToPickup(this, stack);
+        return this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && this.canPickUpLoot() && PiglinAi.wantsToPickup(this, stack);
     }
 
     protected boolean canReplaceCurrentItem(ItemStack candidate) {
@@ -489,7 +486,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.level.isClientSide ? null : PiglinAi.getSoundForCurrentActivity(this).orElse(null);
+        return this.level().isClientSide ? null : PiglinAi.getSoundForCurrentActivity(this).orElse(null);
     }
 
     @Override

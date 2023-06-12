@@ -18,7 +18,7 @@ public class EnterBlockTrigger extends SimpleCriterionTrigger<EnterBlockTrigger.
         return ID;
     }
 
-    public EnterBlockTrigger.TriggerInstance createInstance(JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser) {
+    public EnterBlockTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
         Block block = deserializeBlock(json);
         StatePropertiesPredicate statePropertiesPredicate = StatePropertiesPredicate.fromJson(json.get("state"));
         if (block != null) {
@@ -27,7 +27,7 @@ public class EnterBlockTrigger extends SimpleCriterionTrigger<EnterBlockTrigger.
             });
         }
 
-        return new EnterBlockTrigger.TriggerInstance(entityPredicate, block, statePropertiesPredicate);
+        return new EnterBlockTrigger.TriggerInstance(predicate, block, statePropertiesPredicate);
     }
 
     @Nullable
@@ -51,14 +51,14 @@ public class EnterBlockTrigger extends SimpleCriterionTrigger<EnterBlockTrigger.
         private final Block block;
         private final StatePropertiesPredicate state;
 
-        public TriggerInstance(EntityPredicate.Composite player, @Nullable Block block, StatePropertiesPredicate state) {
+        public TriggerInstance(ContextAwarePredicate player, @Nullable Block block, StatePropertiesPredicate state) {
             super(EnterBlockTrigger.ID, player);
             this.block = block;
             this.state = state;
         }
 
         public static EnterBlockTrigger.TriggerInstance entersBlock(Block block) {
-            return new EnterBlockTrigger.TriggerInstance(EntityPredicate.Composite.ANY, block, StatePropertiesPredicate.ANY);
+            return new EnterBlockTrigger.TriggerInstance(ContextAwarePredicate.ANY, block, StatePropertiesPredicate.ANY);
         }
 
         @Override

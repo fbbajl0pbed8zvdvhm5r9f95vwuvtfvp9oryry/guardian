@@ -37,15 +37,15 @@ public class CsvOutput {
         this.output.write(data.map(CsvOutput::getStringValue).collect(Collectors.joining(",")) + "\r\n");
     }
 
-    private static String getStringValue(@Nullable Object object) {
-        return StringEscapeUtils.escapeCsv(object != null ? object.toString() : "[null]");
+    private static String getStringValue(@Nullable Object value) {
+        return StringEscapeUtils.escapeCsv(value != null ? value.toString() : "[null]");
     }
 
     public static class Builder {
         private final List<String> headers = Lists.newArrayList();
 
-        public CsvOutput.Builder addColumn(String string) {
-            this.headers.add(string);
+        public CsvOutput.Builder addColumn(String header) {
+            this.headers.add(header);
             return this;
         }
 

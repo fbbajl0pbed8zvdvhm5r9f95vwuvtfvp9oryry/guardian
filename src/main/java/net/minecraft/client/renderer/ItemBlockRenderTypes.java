@@ -76,7 +76,6 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.DANDELION, renderType3);
         renderTypeByBlock.put(Blocks.POPPY, renderType3);
         renderTypeByBlock.put(Blocks.BLUE_ORCHID, renderType3);
-        renderTypeByBlock.put(Blocks.TORCHFLOWER, renderType3);
         renderTypeByBlock.put(Blocks.ALLIUM, renderType3);
         renderTypeByBlock.put(Blocks.AZURE_BLUET, renderType3);
         renderTypeByBlock.put(Blocks.RED_TULIP, renderType3);
@@ -181,7 +180,10 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.END_ROD, renderType3);
         renderTypeByBlock.put(Blocks.CHORUS_PLANT, renderType3);
         renderTypeByBlock.put(Blocks.CHORUS_FLOWER, renderType3);
+        renderTypeByBlock.put(Blocks.TORCHFLOWER, renderType3);
         renderTypeByBlock.put(Blocks.TORCHFLOWER_CROP, renderType3);
+        renderTypeByBlock.put(Blocks.PITCHER_PLANT, renderType3);
+        renderTypeByBlock.put(Blocks.PITCHER_CROP, renderType3);
         renderTypeByBlock.put(Blocks.BEETROOTS, renderType3);
         renderTypeByBlock.put(Blocks.KELP, renderType3);
         renderTypeByBlock.put(Blocks.KELP_PLANT, renderType3);
@@ -261,6 +263,7 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.SMALL_DRIPLEAF, renderType3);
         renderTypeByBlock.put(Blocks.HANGING_ROOTS, renderType3);
         renderTypeByBlock.put(Blocks.SCULK_SENSOR, renderType3);
+        renderTypeByBlock.put(Blocks.CALIBRATED_SCULK_SENSOR, renderType3);
         renderTypeByBlock.put(Blocks.SCULK_VEIN, renderType3);
         renderTypeByBlock.put(Blocks.SCULK_SHRIEKER, renderType3);
         renderTypeByBlock.put(Blocks.MANGROVE_PROPAGULE, renderType3);

@@ -48,8 +48,8 @@ public abstract class Structure {
         return Structure.StructureSettings.CODEC.forGetter(structure -> structure.settings);
     }
 
-    public static <S extends Structure> Codec<S> simpleCodec(Function<Structure.StructureSettings, S> function) {
-        return RecordCodecBuilder.create(instance -> instance.group(settingsCodec(instance)).apply(instance, function));
+    public static <S extends Structure> Codec<S> simpleCodec(Function<Structure.StructureSettings, S> builder) {
+        return RecordCodecBuilder.create(instance -> instance.group(settingsCodec(instance)).apply(instance, builder));
     }
 
     protected Structure(Structure.StructureSettings settings) {
@@ -84,7 +84,7 @@ public abstract class Structure {
         StructureTemplateManager structureTemplateManager,
         long seed,
         ChunkPos chunkPos,
-        int i,
+        int references,
         LevelHeightAccessor heightAccessor,
         Predicate<Holder<Biome>> validBiome
     ) {
@@ -94,7 +94,7 @@ public abstract class Structure {
         Optional<Structure.GenerationStub> optional = this.findValidGenerationPoint(generationContext);
         if (optional.isPresent()) {
             StructurePiecesBuilder structurePiecesBuilder = optional.get().getPiecesBuilder();
-            StructureStart structureStart = new StructureStart(this, chunkPos, i, structurePiecesBuilder.build());
+            StructureStart structureStart = new StructureStart(this, chunkPos, references, structurePiecesBuilder.build());
             if (structureStart.isValid()) {
                 return structureStart;
             }
@@ -185,7 +185,7 @@ public abstract class Structure {
     protected abstract Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext context);
 
     public Optional<Structure.GenerationStub> findValidGenerationPoint(Structure.GenerationContext context) {
-        return this.findGenerationPoint(context).filter(generationStub -> isValidBiome(generationStub, context));
+        return this.findGenerationPoint(context).filter(stub -> isValidBiome(stub, context));
     }
 
     public abstract StructureType<?> type();

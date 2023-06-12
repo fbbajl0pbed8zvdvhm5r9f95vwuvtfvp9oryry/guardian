@@ -84,14 +84,14 @@ public class RegistrySetBuilder {
         Map<ResourceKey<?>, RegistrySetBuilder.RegisteredValue<?>> registeredValues,
         List<RuntimeException> errors
     ) {
-        public static RegistrySetBuilder.BuildState create(RegistryAccess registryAccess, Stream<ResourceKey<? extends Registry<?>>> stream) {
+        public static RegistrySetBuilder.BuildState create(RegistryAccess registryAccess, Stream<ResourceKey<? extends Registry<?>>> registries) {
             RegistrySetBuilder.CompositeOwner compositeOwner = new RegistrySetBuilder.CompositeOwner();
             List<RuntimeException> list = new ArrayList<>();
             RegistrySetBuilder.UniversalLookup universalLookup = new RegistrySetBuilder.UniversalLookup(compositeOwner);
             Builder<ResourceLocation, HolderGetter<?>> builder = ImmutableMap.builder();
             registryAccess.registries()
                 .forEach(registryEntry -> builder.put(registryEntry.key().location(), RegistrySetBuilder.wrapContextLookup(registryEntry.value().asLookup())));
-            stream.forEach(resourceKey -> builder.put(resourceKey.location(), universalLookup));
+            registries.forEach(resourceKey -> builder.put(resourceKey.location(), universalLookup));
             return new RegistrySetBuilder.BuildState(compositeOwner, universalLookup, builder.build(), new HashMap<>(), list);
         }
 
@@ -255,13 +255,13 @@ public class RegistrySetBuilder {
     }
 
     record RegistryStub<T>(ResourceKey<? extends Registry<T>> key, Lifecycle lifecycle, RegistrySetBuilder.RegistryBootstrap<T> bootstrap) {
-        void apply(RegistrySetBuilder.BuildState buildState) {
-            this.bootstrap.run(buildState.bootstapContext());
+        void apply(RegistrySetBuilder.BuildState state) {
+            this.bootstrap.run(state.bootstapContext());
         }
 
-        public RegistrySetBuilder.RegistryContents<T> collectChanges(RegistrySetBuilder.BuildState buildState) {
+        public RegistrySetBuilder.RegistryContents<T> collectChanges(RegistrySetBuilder.BuildState state) {
             Map<ResourceKey<T>, RegistrySetBuilder.ValueAndHolder<T>> map = new HashMap<>();
-            Iterator<Entry<ResourceKey<?>, RegistrySetBuilder.RegisteredValue<?>>> iterator = buildState.registeredValues.entrySet().iterator();
+            Iterator<Entry<ResourceKey<?>, RegistrySetBuilder.RegisteredValue<?>>> iterator = state.registeredValues.entrySet().iterator();
 
             while (iterator.hasNext()) {
                 Entry<ResourceKey<?>, RegistrySetBuilder.RegisteredValue<?>> entry = iterator.next();
@@ -269,7 +269,7 @@ public class RegistrySetBuilder {
                 if (resourceKey.isFor(this.key)) {
                     ResourceKey<T> resourceKey2 = (ResourceKey<T>)resourceKey;
                     RegistrySetBuilder.RegisteredValue<T> registeredValue = (RegistrySetBuilder.RegisteredValue<T>)entry.getValue();
-                    Holder.Reference<T> reference = (Holder.Reference<T>)buildState.lookup.holders.remove(resourceKey);
+                    Holder.Reference<T> reference = (Holder.Reference<T>)state.lookup.holders.remove(resourceKey);
                     map.put(resourceKey2, new RegistrySetBuilder.ValueAndHolder<>(registeredValue, Optional.ofNullable(reference)));
                     iterator.remove();
                 }

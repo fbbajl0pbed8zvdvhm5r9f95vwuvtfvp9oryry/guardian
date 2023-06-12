@@ -25,7 +25,7 @@ public class StandingSignBlock extends SignBlock {
 
     @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-        return level.getBlockState(pos.below()).getMaterial().isSolid();
+        return level.getBlockState(pos.below()).isSolid();
     }
 
     @Override
@@ -46,6 +46,11 @@ public class StandingSignBlock extends SignBlock {
         return facing == Direction.DOWN && !this.canSurvive(state, level, currentPos)
             ? Blocks.AIR.defaultBlockState()
             : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+    }
+
+    @Override
+    public float getYRotationDegrees(BlockState state) {
+        return RotationSegment.convertToDegrees(state.getValue(ROTATION));
     }
 
     /**

@@ -10,8 +10,8 @@ public enum FogShape {
 
     private final int index;
 
-    FogShape(int i) {
-        this.index = i;
+    FogShape(int index) {
+        this.index = index;
     }
 
     public int getIndex() {

@@ -66,7 +66,7 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
     public ItemStack run(ItemStack stack, LootContext context) {
         Tag tag = this.source.get(context);
         if (tag != null) {
-            this.operations.forEach(copyOperation -> copyOperation.apply(stack::getOrCreateTag, tag));
+            this.operations.forEach(operation -> operation.apply(stack::getOrCreateTag, tag));
         }
 
         return stack;
@@ -165,9 +165,9 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
             @Override
             public void merge(Tag targetNbt, NbtPathArgument.NbtPath nbtPath, List<Tag> sourceNbt) throws CommandSyntaxException {
                 List<Tag> list = nbtPath.getOrCreate(targetNbt, ListTag::new);
-                list.forEach(tag -> {
-                    if (tag instanceof ListTag) {
-                        sourceNbt.forEach(tag2 -> ((ListTag)tag).add(tag2.copy()));
+                list.forEach(listTag -> {
+                    if (listTag instanceof ListTag) {
+                        sourceNbt.forEach(tag -> ((ListTag)listTag).add(tag.copy()));
                     }
                 });
             }
@@ -176,11 +176,11 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
             @Override
             public void merge(Tag targetNbt, NbtPathArgument.NbtPath nbtPath, List<Tag> sourceNbt) throws CommandSyntaxException {
                 List<Tag> list = nbtPath.getOrCreate(targetNbt, CompoundTag::new);
-                list.forEach(tag -> {
-                    if (tag instanceof CompoundTag) {
-                        sourceNbt.forEach(tag2 -> {
-                            if (tag2 instanceof CompoundTag) {
-                                ((CompoundTag)tag).merge((CompoundTag)tag2);
+                list.forEach(compoundTag -> {
+                    if (compoundTag instanceof CompoundTag) {
+                        sourceNbt.forEach(tag -> {
+                            if (tag instanceof CompoundTag) {
+                                ((CompoundTag)compoundTag).merge((CompoundTag)tag);
                             }
                         });
                     }
@@ -209,13 +209,13 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<CopyNbtFunction> {
         /**
-         * Serialize the value by putting its data into the JsonObject.
+         * Serialize the {@link CopyNbtFunction} by putting its data into the JsonObject.
          */
-        public void serialize(JsonObject json, CopyNbtFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.add("source", serializationContext.serialize(value.source));
+        public void serialize(JsonObject json, CopyNbtFunction copyNbtFunction, JsonSerializationContext serializationContext) {
+            super.serialize(json, copyNbtFunction, serializationContext);
+            json.add("source", serializationContext.serialize(copyNbtFunction.source));
             JsonArray jsonArray = new JsonArray();
-            value.operations.stream().map(CopyNbtFunction.CopyOperation::toJson).forEach(jsonArray::add);
+            copyNbtFunction.operations.stream().map(CopyNbtFunction.CopyOperation::toJson).forEach(jsonArray::add);
             json.add("ops", jsonArray);
         }
 

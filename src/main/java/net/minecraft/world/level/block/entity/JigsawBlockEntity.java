@@ -108,11 +108,11 @@ public class JigsawBlockEntity extends BlockEntity {
         return this.saveWithoutMetadata();
     }
 
-    public void generate(ServerLevel level, int levels, boolean keepJigsaws) {
+    public void generate(ServerLevel level, int maxDepth, boolean keepJigsaws) {
         BlockPos blockPos = this.getBlockPos().relative(this.getBlockState().getValue(JigsawBlock.ORIENTATION).front());
         Registry<StructureTemplatePool> registry = level.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL);
         Holder<StructureTemplatePool> holder = registry.getHolderOrThrow(this.pool);
-        JigsawPlacement.generateJigsaw(level, holder, this.target, levels, blockPos, keepJigsaws);
+        JigsawPlacement.generateJigsaw(level, holder, this.target, maxDepth, blockPos, keepJigsaws);
     }
 
     public enum JointType implements StringRepresentable {

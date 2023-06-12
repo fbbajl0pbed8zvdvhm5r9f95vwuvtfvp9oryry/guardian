@@ -17,8 +17,8 @@ public class CaveSpiderRenderer extends SpiderRenderer<CaveSpider> {
         this.shadowRadius *= 0.7F;
     }
 
-    protected void scale(CaveSpider livingEntity, PoseStack matrixStack, float partialTickTime) {
-        matrixStack.scale(0.7F, 0.7F, 0.7F);
+    protected void scale(CaveSpider livingEntity, PoseStack poseStack, float partialTickTime) {
+        poseStack.scale(0.7F, 0.7F, 0.7F);
     }
 
     /**

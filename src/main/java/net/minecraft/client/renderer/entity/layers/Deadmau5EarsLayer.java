@@ -20,7 +20,7 @@ public class Deadmau5EarsLayer extends RenderLayer<AbstractClientPlayer, PlayerM
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         AbstractClientPlayer livingEntity,
@@ -39,17 +39,17 @@ public class Deadmau5EarsLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                 float f = Mth.lerp(partialTicks, livingEntity.yRotO, livingEntity.getYRot())
                     - Mth.lerp(partialTicks, livingEntity.yBodyRotO, livingEntity.yBodyRot);
                 float g = Mth.lerp(partialTicks, livingEntity.xRotO, livingEntity.getXRot());
-                matrixStack.pushPose();
-                matrixStack.mulPose(Axis.YP.rotationDegrees(f));
-                matrixStack.mulPose(Axis.XP.rotationDegrees(g));
-                matrixStack.translate(0.375F * (j * 2 - 1), 0.0F, 0.0F);
-                matrixStack.translate(0.0F, -0.375F, 0.0F);
-                matrixStack.mulPose(Axis.XP.rotationDegrees(-g));
-                matrixStack.mulPose(Axis.YP.rotationDegrees(-f));
+                poseStack.pushPose();
+                poseStack.mulPose(Axis.YP.rotationDegrees(f));
+                poseStack.mulPose(Axis.XP.rotationDegrees(g));
+                poseStack.translate(0.375F * (j * 2 - 1), 0.0F, 0.0F);
+                poseStack.translate(0.0F, -0.375F, 0.0F);
+                poseStack.mulPose(Axis.XP.rotationDegrees(-g));
+                poseStack.mulPose(Axis.YP.rotationDegrees(-f));
                 float h = 1.3333334F;
-                matrixStack.scale(1.3333334F, 1.3333334F, 1.3333334F);
-                this.getParentModel().renderEars(matrixStack, vertexConsumer, packedLight, i);
-                matrixStack.popPose();
+                poseStack.scale(1.3333334F, 1.3333334F, 1.3333334F);
+                this.getParentModel().renderEars(poseStack, vertexConsumer, packedLight, i);
+                poseStack.popPose();
             }
         }
     }

@@ -1,6 +1,5 @@
 package net.minecraft.world.item.crafting;
 
-import java.util.List;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -14,23 +13,26 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 
 public class DecoratedPotRecipe extends CustomRecipe {
-    public DecoratedPotRecipe(ResourceLocation resourceLocation, CraftingBookCategory craftingBookCategory) {
-        super(resourceLocation, craftingBookCategory);
+    public DecoratedPotRecipe(ResourceLocation id, CraftingBookCategory category) {
+        super(id, category);
     }
 
-    public boolean matches(CraftingContainer craftingContainer, Level level) {
-        if (!this.canCraftInDimensions(craftingContainer.getWidth(), craftingContainer.getHeight())) {
+    /**
+     * Used to check if a recipe matches current crafting inventory
+     */
+    public boolean matches(CraftingContainer container, Level level) {
+        if (!this.canCraftInDimensions(container.getWidth(), container.getHeight())) {
             return false;
         }
 
-        for (int i = 0; i < craftingContainer.getContainerSize(); i++) {
-            ItemStack itemStack = craftingContainer.getItem(i);
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack itemStack = container.getItem(i);
             switch (i) {
                 case 1:
                 case 3:
                 case 5:
                 case 7:
-                    if (!itemStack.is(ItemTags.DECORATED_POT_SHARDS)) {
+                    if (!itemStack.is(ItemTags.DECORATED_POT_INGREDIENTS)) {
                         return false;
                     }
                     break;
@@ -47,22 +49,23 @@ public class DecoratedPotRecipe extends CustomRecipe {
         return true;
     }
 
-    public ItemStack assemble(CraftingContainer craftingContainer, RegistryAccess registryAccess) {
-        ItemStack itemStack = Items.DECORATED_POT.getDefaultInstance();
-        CompoundTag compoundTag = new CompoundTag();
-        DecoratedPotBlockEntity.saveShards(
-            List.of(
-                craftingContainer.getItem(1).getItem(),
-                craftingContainer.getItem(3).getItem(),
-                craftingContainer.getItem(5).getItem(),
-                craftingContainer.getItem(7).getItem()
-            ),
-            compoundTag
+    public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
+        DecoratedPotBlockEntity.Decorations decorations = new DecoratedPotBlockEntity.Decorations(
+            container.getItem(1).getItem(), container.getItem(3).getItem(), container.getItem(5).getItem(), container.getItem(7).getItem()
         );
+        return createDecoratedPotItem(decorations);
+    }
+
+    public static ItemStack createDecoratedPotItem(DecoratedPotBlockEntity.Decorations decorations) {
+        ItemStack itemStack = Items.DECORATED_POT.getDefaultInstance();
+        CompoundTag compoundTag = decorations.save(new CompoundTag());
         BlockItem.setBlockEntityData(itemStack, BlockEntityType.DECORATED_POT, compoundTag);
         return itemStack;
     }
 
+    /**
+     * Used to determine if this recipe can fit in a grid of the given width/height
+     */
     @Override
     public boolean canCraftInDimensions(int width, int height) {
         return width == 3 && height == 3;

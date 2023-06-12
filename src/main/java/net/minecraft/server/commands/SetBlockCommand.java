@@ -25,16 +25,16 @@ public class SetBlockCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("setblock")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.argument("pos", BlockPosArgument.blockPos())
                         .then(
                             Commands.argument("block", BlockStateArgument.block(context))
                                 .executes(
-                                    commandContext -> setBlock(
-                                        commandContext.getSource(),
-                                        BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
-                                        BlockStateArgument.getBlock(commandContext, "block"),
+                                    contextx -> setBlock(
+                                        (CommandSourceStack)contextx.getSource(),
+                                        BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
+                                        BlockStateArgument.getBlock(contextx, "block"),
                                         SetBlockCommand.Mode.REPLACE,
                                         null
                                     )
@@ -42,10 +42,10 @@ public class SetBlockCommand {
                                 .then(
                                     Commands.literal("destroy")
                                         .executes(
-                                            commandContext -> setBlock(
-                                                commandContext.getSource(),
-                                                BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
-                                                BlockStateArgument.getBlock(commandContext, "block"),
+                                            contextx -> setBlock(
+                                                (CommandSourceStack)contextx.getSource(),
+                                                BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
+                                                BlockStateArgument.getBlock(contextx, "block"),
                                                 SetBlockCommand.Mode.DESTROY,
                                                 null
                                             )
@@ -54,22 +54,22 @@ public class SetBlockCommand {
                                 .then(
                                     Commands.literal("keep")
                                         .executes(
-                                            commandContext -> setBlock(
-                                                commandContext.getSource(),
-                                                BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
-                                                BlockStateArgument.getBlock(commandContext, "block"),
+                                            contextx -> setBlock(
+                                                (CommandSourceStack)contextx.getSource(),
+                                                BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
+                                                BlockStateArgument.getBlock(contextx, "block"),
                                                 SetBlockCommand.Mode.REPLACE,
-                                                blockInWorld -> blockInWorld.getLevel().isEmptyBlock(blockInWorld.getPos())
+                                                pos -> pos.getLevel().isEmptyBlock(pos.getPos())
                                             )
                                         )
                                 )
                                 .then(
                                     Commands.literal("replace")
                                         .executes(
-                                            commandContext -> setBlock(
-                                                commandContext.getSource(),
-                                                BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
-                                                BlockStateArgument.getBlock(commandContext, "block"),
+                                            contextx -> setBlock(
+                                                (CommandSourceStack)contextx.getSource(),
+                                                BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
+                                                BlockStateArgument.getBlock(contextx, "block"),
                                                 SetBlockCommand.Mode.REPLACE,
                                                 null
                                             )
@@ -103,7 +103,7 @@ public class SetBlockCommand {
         }
 
         serverLevel.blockUpdated(pos, state.getState().getBlock());
-        source.sendSuccess(Component.translatable("commands.setblock.success", pos.getX(), pos.getY(), pos.getZ()), true);
+        source.sendSuccess(() -> Component.translatable("commands.setblock.success", pos.getX(), pos.getY(), pos.getZ()), true);
         return 1;
     }
 

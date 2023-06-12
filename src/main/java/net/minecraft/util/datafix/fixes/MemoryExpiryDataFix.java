@@ -29,12 +29,12 @@ public class MemoryExpiryDataFix extends NamedEntityFix {
         return memoriesTag.updateMapValues(this::updateMemoryEntry);
     }
 
-    private Pair<Dynamic<?>, Dynamic<?>> updateMemoryEntry(Pair<Dynamic<?>, Dynamic<?>> pair) {
-        return pair.mapSecond(this::wrapMemoryValue);
+    private Pair<Dynamic<?>, Dynamic<?>> updateMemoryEntry(Pair<Dynamic<?>, Dynamic<?>> memory) {
+        return memory.mapSecond(this::wrapMemoryValue);
     }
 
-    private Dynamic<?> wrapMemoryValue(Dynamic<?> dynamic) {
-        return dynamic.createMap(ImmutableMap.of(dynamic.createString("value"), dynamic));
+    private Dynamic<?> wrapMemoryValue(Dynamic<?> memory) {
+        return memory.createMap(ImmutableMap.of(memory.createString("value"), memory));
     }
 }
 

@@ -17,8 +17,14 @@ import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceProvider;
 
+/**
+ * The {@linkplain SoundBufferLibrary} class provides a cache containing instances of {@linkplain SoundBuffer} and {@linkplain AudioStream} for use in Minecraft sound handling.
+ */
 @Environment(EnvType.CLIENT)
 public class SoundBufferLibrary {
+    /**
+     * The {@linkplain ResourceProvider} used for loading sound resources.
+     */
     private final ResourceProvider resourceManager;
     private final Map<ResourceLocation, CompletableFuture<SoundBuffer>> cache = Maps.newHashMap();
 
@@ -26,6 +32,11 @@ public class SoundBufferLibrary {
         this.resourceManager = resourceManager;
     }
 
+    /**
+     * {@return Returns a {@linkplain CompletableFuture} containing the complete {@linkplain SoundBuffer}. The {@linkplain SoundBuffer} is loaded asynchronously and cached.}
+     * 
+     * @param soundID the {@linkplain ResourceLocation} of the sound
+     */
     public CompletableFuture<SoundBuffer> getCompleteBuffer(ResourceLocation soundID) {
         return this.cache.computeIfAbsent(soundID, resourceLocation -> CompletableFuture.supplyAsync(() -> {
             try (
@@ -40,6 +51,12 @@ public class SoundBufferLibrary {
         }, Util.backgroundExecutor()));
     }
 
+    /**
+     * {@return Returns a {@linkplain CompletableFuture} containing the {@linkplain AudioStream}. The {@linkplain AudioStream} is loaded asynchronously.}
+     * 
+     * @param resourceLocation the {@linkplain ResourceLocation} of the sound
+     * @param isWrapper whether the {@linkplain AudioStream} should be a {@linkplain LoopingAudioStream}
+     */
     public CompletableFuture<AudioStream> getStream(ResourceLocation resourceLocation, boolean isWrapper) {
         return CompletableFuture.supplyAsync(() -> {
             try {
@@ -51,11 +68,21 @@ public class SoundBufferLibrary {
         }, Util.backgroundExecutor());
     }
 
+    /**
+     * Clears the cache of all {@linkplain SoundBuffer} instances.
+     */
     public void clear() {
         this.cache.values().forEach(buffer -> buffer.thenAccept(SoundBuffer::discardAlBuffer));
         this.cache.clear();
     }
 
+    /**
+     * Preloads the {@linkplain SoundBuffer} objects for the specified collection of sounds.
+     * <p>
+     * @return a {@linkplain CompletableFuture} representing the completion of the preload operation
+     * 
+     * @param sounds the collection of sounds to preload
+     */
     public CompletableFuture<?> preload(Collection<Sound> sounds) {
         return CompletableFuture.allOf(sounds.stream().map(sound -> this.getCompleteBuffer(sound.getPath())).toArray(CompletableFuture[]::new));
     }

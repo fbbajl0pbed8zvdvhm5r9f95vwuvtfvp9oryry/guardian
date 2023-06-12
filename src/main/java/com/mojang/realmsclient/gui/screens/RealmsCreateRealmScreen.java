@@ -1,11 +1,11 @@
 package com.mojang.realmsclient.gui.screens;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.realmsclient.RealmsMainScreen;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.util.task.WorldCreationTask;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.CommonComponents;
@@ -61,6 +61,14 @@ public class RealmsCreateRealmScreen extends RealmsScreen {
         this.addWidget(this.descriptionBox);
     }
 
+    /**
+     * Called when a character is typed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param codePoint the code point of the typed character.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean charTyped(char codePoint, int modifiers) {
         boolean bl = super.charTyped(codePoint, modifiers);
@@ -106,21 +114,29 @@ public class RealmsCreateRealmScreen extends RealmsScreen {
         return !this.nameBox.getValue().trim().isEmpty();
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 11, 16777215);
-        this.font.draw(poseStack, NAME_LABEL, this.width / 2 - 100, 52.0F, 10526880);
-        this.font.draw(poseStack, DESCRIPTION_LABEL, this.width / 2 - 100, 102.0F, 10526880);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 11, 16777215);
+        guiGraphics.drawString(this.font, NAME_LABEL, this.width / 2 - 100, 52, 10526880, false);
+        guiGraphics.drawString(this.font, DESCRIPTION_LABEL, this.width / 2 - 100, 102, 10526880, false);
         if (this.nameBox != null) {
-            this.nameBox.render(poseStack, mouseX, mouseY, partialTick);
+            this.nameBox.render(guiGraphics, mouseX, mouseY, partialTick);
         }
 
         if (this.descriptionBox != null) {
-            this.descriptionBox.render(poseStack, mouseX, mouseY, partialTick);
+            this.descriptionBox.render(guiGraphics, mouseX, mouseY, partialTick);
         }
 
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 }
 

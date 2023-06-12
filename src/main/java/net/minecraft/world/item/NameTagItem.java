@@ -17,7 +17,7 @@ public class NameTagItem extends Item {
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
         if (stack.hasCustomHoverName() && !(target instanceof Player)) {
-            if (!player.level.isClientSide && target.isAlive()) {
+            if (!player.level().isClientSide && target.isAlive()) {
                 target.setCustomName(stack.getHoverName());
                 if (target instanceof Mob) {
                     ((Mob)target).setPersistenceRequired();
@@ -26,7 +26,7 @@ public class NameTagItem extends Item {
                 stack.shrink(1);
             }
 
-            return InteractionResult.sidedSuccess(player.level.isClientSide);
+            return InteractionResult.sidedSuccess(player.level().isClientSide);
         } else {
             return InteractionResult.PASS;
         }

@@ -45,7 +45,7 @@ public class ChunkGeneratorStructureState {
     public static ChunkGeneratorStructureState createForFlat(
         RandomState randomState, long levelSeed, BiomeSource biomeSource, Stream<Holder<StructureSet>> structureSets
     ) {
-        List<Holder<StructureSet>> list = structureSets.filter(holder -> hasBiomesForStructureSet(holder.value(), biomeSource)).toList();
+        List<Holder<StructureSet>> list = structureSets.filter(structureSet -> hasBiomesForStructureSet(structureSet.value(), biomeSource)).toList();
         return new ChunkGeneratorStructureState(randomState, biomeSource, levelSeed, 0L, list);
     }
 
@@ -53,14 +53,14 @@ public class ChunkGeneratorStructureState {
         RandomState randomState, long seed, BiomeSource biomeSource, HolderLookup<StructureSet> structureSetLookup
     ) {
         List<Holder<StructureSet>> list = structureSetLookup.listElements()
-            .filter(reference -> hasBiomesForStructureSet(reference.value(), biomeSource))
+            .filter(structureSet -> hasBiomesForStructureSet(structureSet.value(), biomeSource))
             .collect(Collectors.toUnmodifiableList());
         return new ChunkGeneratorStructureState(randomState, biomeSource, seed, seed, list);
     }
 
     private static boolean hasBiomesForStructureSet(StructureSet structureSet, BiomeSource biomeSource) {
-        Stream<Holder<Biome>> stream = structureSet.structures().stream().flatMap(structureSelectionEntry -> {
-            Structure structure = structureSelectionEntry.structure().value();
+        Stream<Holder<Biome>> stream = structureSet.structures().stream().flatMap(structureEntry -> {
+            Structure structure = structureEntry.structure().value();
             return structure.biomes().stream();
         });
         return stream.anyMatch(biomeSource.possibleBiomes()::contains);
@@ -84,21 +84,24 @@ public class ChunkGeneratorStructureState {
         Set<Holder<Biome>> set = this.biomeSource.possibleBiomes();
         this.possibleStructureSets()
             .forEach(
-                holder -> {
-                    StructureSet structureSet = holder.value();
+                structureSetHolder -> {
+                    StructureSet structureSet = structureSetHolder.value();
                     boolean bl = false;
 
                     for (StructureSet.StructureSelectionEntry structureSelectionEntry : structureSet.structures()) {
                         Structure structure = structureSelectionEntry.structure().value();
                         if (structure.biomes().stream().anyMatch(set::contains)) {
-                            this.placementsForStructure.computeIfAbsent(structure, structurex -> new ArrayList<>()).add(structureSet.placement());
+                            this.placementsForStructure.computeIfAbsent(structure, key -> new ArrayList<>()).add(structureSet.placement());
                             bl = true;
                         }
                     }
 
                     if (bl && structureSet.placement() instanceof ConcentricRingsStructurePlacement concentricRingsStructurePlacement) {
                         this.ringPositions
-                            .put(concentricRingsStructurePlacement, this.generateRingPositions((Holder<StructureSet>)holder, concentricRingsStructurePlacement));
+                            .put(
+                                concentricRingsStructurePlacement,
+                                this.generateRingPositions((Holder<StructureSet>)structureSetHolder, concentricRingsStructurePlacement)
+                            );
                     }
                 }
             );
@@ -159,10 +162,10 @@ public class ChunkGeneratorStructureState {
             }
         }
 
-        return Util.sequence(list).thenApply(listx -> {
+        return Util.sequence(list).thenApply(completed -> {
             double dx = stopwatch.stop().elapsed(TimeUnit.MILLISECONDS) / 1000.0;
             LOGGER.debug("Calculation for {} took {}s", structureSet, dx);
-            return listx;
+            return completed;
         });
     }
 

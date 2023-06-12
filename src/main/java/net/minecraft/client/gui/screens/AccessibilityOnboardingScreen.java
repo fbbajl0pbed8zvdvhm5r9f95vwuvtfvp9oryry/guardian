@@ -1,12 +1,12 @@
 package net.minecraft.client.gui.screens;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.text2speech.Narrator;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.AccessibilityOnboardingTextWidget;
 import net.minecraft.client.gui.components.Button;
@@ -90,17 +90,25 @@ public class AccessibilityOnboardingScreen extends Screen {
         this.minecraft.setScreen(screen);
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.handleInitialNarrationDelay();
         this.panorama.render(0.0F, 1.0F);
-        fill(poseStack, 0, 0, this.width, this.height, -1877995504);
-        this.logoRenderer.renderLogo(poseStack, this.width, 1.0F);
+        guiGraphics.fill(0, 0, this.width, this.height, -1877995504);
+        this.logoRenderer.renderLogo(guiGraphics, this.width, 1.0F);
         if (this.textWidget != null) {
-            this.textWidget.render(poseStack, mouseX, mouseY, partialTick);
+            this.textWidget.render(guiGraphics, mouseX, mouseY, partialTick);
         }
 
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     private void handleInitialNarrationDelay() {

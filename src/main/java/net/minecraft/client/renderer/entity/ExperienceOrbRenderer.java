@@ -30,8 +30,8 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrb> {
         return Mth.clamp(super.getBlockLightLevel(entity, pos) + 7, 0, 15);
     }
 
-    public void render(ExperienceOrb entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
-        matrixStack.pushPose();
+    public void render(ExperienceOrb entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        poseStack.pushPose();
         int i = entity.getIcon();
         float f = (i % 4 * 16 + 0) / 64.0F;
         float g = (i % 4 * 16 + 16) / 64.0F;
@@ -45,21 +45,21 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrb> {
         int p = (int)((Mth.sin(o + 0.0F) + 1.0F) * 0.5F * 255.0F);
         int q = 255;
         int r = (int)((Mth.sin(o + (float) (Math.PI * 4.0 / 3.0)) + 1.0F) * 0.1F * 255.0F);
-        matrixStack.translate(0.0F, 0.1F, 0.0F);
-        matrixStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+        poseStack.translate(0.0F, 0.1F, 0.0F);
+        poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         float s = 0.3F;
-        matrixStack.scale(0.3F, 0.3F, 0.3F);
+        poseStack.scale(0.3F, 0.3F, 0.3F);
         VertexConsumer vertexConsumer = buffer.getBuffer(RENDER_TYPE);
-        PoseStack.Pose pose = matrixStack.last();
+        PoseStack.Pose pose = poseStack.last();
         Matrix4f matrix4f = pose.pose();
         Matrix3f matrix3f = pose.normal();
         vertex(vertexConsumer, matrix4f, matrix3f, -0.5F, -0.25F, p, 255, r, f, j, packedLight);
         vertex(vertexConsumer, matrix4f, matrix3f, 0.5F, -0.25F, p, 255, r, g, j, packedLight);
         vertex(vertexConsumer, matrix4f, matrix3f, 0.5F, 0.75F, p, 255, r, g, h, packedLight);
         vertex(vertexConsumer, matrix4f, matrix3f, -0.5F, 0.75F, p, 255, r, f, h, packedLight);
-        matrixStack.popPose();
-        super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
+        poseStack.popPose();
+        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
     private static void vertex(

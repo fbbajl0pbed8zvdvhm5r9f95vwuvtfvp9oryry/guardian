@@ -105,8 +105,8 @@ public final class FluidState extends StateHolder<Fluid, FluidState> {
         return this.getType().builtInRegistryHolder().is(tag);
     }
 
-    public boolean is(HolderSet<Fluid> holderSet) {
-        return holderSet.contains(this.getType().builtInRegistryHolder());
+    public boolean is(HolderSet<Fluid> fluids) {
+        return fluids.contains(this.getType().builtInRegistryHolder());
     }
 
     public boolean is(Fluid fluid) {

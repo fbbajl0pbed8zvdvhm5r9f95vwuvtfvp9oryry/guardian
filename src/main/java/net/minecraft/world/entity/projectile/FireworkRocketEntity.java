@@ -106,7 +106,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
         if (this.isAttachedToEntity()) {
             if (this.attachedToEntity == null) {
                 this.entityData.get(DATA_ATTACHED_TO_TARGET).ifPresent(target -> {
-                    Entity entity = this.level.getEntity(target);
+                    Entity entity = this.level().getEntity(target);
                     if (entity instanceof LivingEntity) {
                         this.attachedToEntity = (LivingEntity)entity;
                     }
@@ -147,7 +147,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
             this.setDeltaMovement(vec35);
         }
 
-        HitResult hitResult = ProjectileUtil.getHitResult(this, this::canHitEntity);
+        HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
         if (!this.noPhysics) {
             this.onHit(hitResult);
             this.hasImpulse = true;
@@ -155,12 +155,12 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
 
         this.updateRotation();
         if (this.life == 0 && !this.isSilent()) {
-            this.level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.AMBIENT, 3.0F, 1.0F);
+            this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.AMBIENT, 3.0F, 1.0F);
         }
 
         this.life++;
-        if (this.level.isClientSide && this.life % 2 < 2) {
-            this.level
+        if (this.level().isClientSide && this.life % 2 < 2) {
+            this.level()
                 .addParticle(
                     ParticleTypes.FIREWORK,
                     this.getX(),
@@ -172,13 +172,13 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
                 );
         }
 
-        if (!this.level.isClientSide && this.life > this.lifetime) {
+        if (!this.level().isClientSide && this.life > this.lifetime) {
             this.explode();
         }
     }
 
     private void explode() {
-        this.level.broadcastEntityEvent(this, (byte)17);
+        this.level().broadcastEntityEvent(this, (byte)17);
         this.gameEvent(GameEvent.EXPLODE, this.getOwner());
         this.dealExplosionDamage();
         this.discard();
@@ -190,7 +190,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     @Override
     protected void onHitEntity(EntityHitResult result) {
         super.onHitEntity(result);
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             this.explode();
         }
     }
@@ -198,8 +198,8 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     @Override
     protected void onHitBlock(BlockHitResult result) {
         BlockPos blockPos = new BlockPos(result.getBlockPos());
-        this.level.getBlockState(blockPos).entityInside(this.level, blockPos, this);
-        if (!this.level.isClientSide() && this.hasExplosion()) {
+        this.level().getBlockState(blockPos).entityInside(this.level(), blockPos, this);
+        if (!this.level().isClientSide() && this.hasExplosion()) {
             this.explode();
         }
 
@@ -230,13 +230,13 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
             double d = 5.0;
             Vec3 vec3 = this.position();
 
-            for (LivingEntity livingEntity : this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(5.0))) {
+            for (LivingEntity livingEntity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(5.0))) {
                 if (livingEntity != this.attachedToEntity && !(this.distanceToSqr(livingEntity) > 25.0)) {
                     boolean bl = false;
 
                     for (int i = 0; i < 2; i++) {
                         Vec3 vec32 = new Vec3(livingEntity.getX(), livingEntity.getY(0.5 * i), livingEntity.getZ());
-                        HitResult hitResult = this.level.clip(new ClipContext(vec3, vec32, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+                        HitResult hitResult = this.level().clip(new ClipContext(vec3, vec32, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
                         if (hitResult.getType() == HitResult.Type.MISS) {
                             bl = true;
                             break;
@@ -265,10 +265,10 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
      */
     @Override
     public void handleEntityEvent(byte id) {
-        if (id == 17 && this.level.isClientSide) {
+        if (id == 17 && this.level().isClientSide) {
             if (!this.hasExplosion()) {
                 for (int i = 0; i < this.random.nextInt(3) + 2; i++) {
-                    this.level
+                    this.level()
                         .addParticle(
                             ParticleTypes.POOF,
                             this.getX(),
@@ -283,7 +283,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
                 ItemStack itemStack = this.entityData.get(DATA_ID_FIREWORKS_ITEM);
                 CompoundTag compoundTag = itemStack.isEmpty() ? null : itemStack.getTagElement("Fireworks");
                 Vec3 vec3 = this.getDeltaMovement();
-                this.level.createFireworks(this.getX(), this.getY(), this.getZ(), vec3.x, vec3.y, vec3.z, compoundTag);
+                this.level().createFireworks(this.getX(), this.getY(), this.getZ(), vec3.x, vec3.y, vec3.z, compoundTag);
             }
         }
 

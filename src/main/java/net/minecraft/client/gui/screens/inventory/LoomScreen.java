@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
@@ -9,9 +8,9 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BannerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.ModelBakery;
@@ -71,10 +70,18 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         this.flag = this.minecraft.getEntityModels().bakeLayer(ModelLayers.BANNER).getChild("flag");
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        super.render(poseStack, mouseX, mouseY, partialTick);
-        this.renderTooltip(poseStack, mouseX, mouseY);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
 
     private int totalRowCount() {
@@ -82,48 +89,53 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     }
 
     @Override
-    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
-        this.renderBackground(poseStack);
-        RenderSystem.setShaderTexture(0, BG_LOCATION);
+    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
+        this.renderBackground(guiGraphics);
         int i = this.leftPos;
         int j = this.topPos;
-        blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        guiGraphics.blit(BG_LOCATION, i, j, 0, 0, this.imageWidth, this.imageHeight);
         Slot slot = this.menu.getBannerSlot();
         Slot slot2 = this.menu.getDyeSlot();
         Slot slot3 = this.menu.getPatternSlot();
         Slot slot4 = this.menu.getResultSlot();
         if (!slot.hasItem()) {
-            blit(poseStack, i + slot.x, j + slot.y, this.imageWidth, 0, 16, 16);
+            guiGraphics.blit(BG_LOCATION, i + slot.x, j + slot.y, this.imageWidth, 0, 16, 16);
         }
 
         if (!slot2.hasItem()) {
-            blit(poseStack, i + slot2.x, j + slot2.y, this.imageWidth + 16, 0, 16, 16);
+            guiGraphics.blit(BG_LOCATION, i + slot2.x, j + slot2.y, this.imageWidth + 16, 0, 16, 16);
         }
 
         if (!slot3.hasItem()) {
-            blit(poseStack, i + slot3.x, j + slot3.y, this.imageWidth + 32, 0, 16, 16);
+            guiGraphics.blit(BG_LOCATION, i + slot3.x, j + slot3.y, this.imageWidth + 32, 0, 16, 16);
         }
 
         int k = (int)(41.0F * this.scrollOffs);
-        blit(poseStack, i + 119, j + 13 + k, 232 + (this.displayPatterns ? 0 : 12), 0, 12, 15);
+        guiGraphics.blit(BG_LOCATION, i + 119, j + 13 + k, 232 + (this.displayPatterns ? 0 : 12), 0, 12, 15);
         Lighting.setupForFlatItems();
         if (this.resultBannerPatterns != null && !this.hasMaxPatterns) {
-            MultiBufferSource.BufferSource bufferSource = this.minecraft.renderBuffers().bufferSource();
-            poseStack.pushPose();
-            poseStack.translate(i + 139, j + 52, 0.0F);
-            poseStack.scale(24.0F, -24.0F, 1.0F);
-            poseStack.translate(0.5F, 0.5F, 0.5F);
+            guiGraphics.pose().pushPose();
+            guiGraphics.pose().translate(i + 139, j + 52, 0.0F);
+            guiGraphics.pose().scale(24.0F, -24.0F, 1.0F);
+            guiGraphics.pose().translate(0.5F, 0.5F, 0.5F);
             float f = 0.6666667F;
-            poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
+            guiGraphics.pose().scale(0.6666667F, -0.6666667F, -0.6666667F);
             this.flag.xRot = 0.0F;
             this.flag.y = -32.0F;
             BannerRenderer.renderPatterns(
-                poseStack, bufferSource, 15728880, OverlayTexture.NO_OVERLAY, this.flag, ModelBakery.BANNER_BASE, true, this.resultBannerPatterns
+                guiGraphics.pose(),
+                guiGraphics.bufferSource(),
+                15728880,
+                OverlayTexture.NO_OVERLAY,
+                this.flag,
+                ModelBakery.BANNER_BASE,
+                true,
+                this.resultBannerPatterns
             );
-            poseStack.popPose();
-            bufferSource.endBatch();
+            guiGraphics.pose().popPose();
+            guiGraphics.flush();
         } else if (this.hasMaxPatterns) {
-            blit(poseStack, i + slot4.x - 2, j + slot4.y - 2, this.imageWidth, 17, 17, 16);
+            guiGraphics.blit(BG_LOCATION, i + slot4.x - 2, j + slot4.y - 2, this.imageWidth, 17, 17, 16);
         }
 
         if (this.displayPatterns) {
@@ -140,10 +152,9 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
                         break label64;
                     }
 
-                    RenderSystem.setShaderTexture(0, BG_LOCATION);
                     int r = l + o * 14;
                     int s = m + n * 14;
-                    boolean bl = x >= r && y >= s && x < r + 14 && y < s + 14;
+                    boolean bl = mouseX >= r && mouseY >= s && mouseX < r + 14 && mouseY < s + 14;
                     int t;
                     if (q == this.menu.getSelectedBannerPatternIndex()) {
                         t = this.imageHeight + 14;
@@ -153,8 +164,8 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
                         t = this.imageHeight;
                     }
 
-                    blit(poseStack, r, s, 0, t, 14, 14);
-                    this.renderPattern(list.get(q), r, s);
+                    guiGraphics.blit(BG_LOCATION, r, s, 0, t, 14, 14);
+                    this.renderPattern(guiGraphics, list.get(q), r, s);
                 }
             }
         }
@@ -162,9 +173,9 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         Lighting.setupFor3DItems();
     }
 
-    private void renderPattern(Holder<BannerPattern> pattern, int x, int y) {
+    private void renderPattern(GuiGraphics guiGraphics, Holder<BannerPattern> patern, int x, int y) {
         CompoundTag compoundTag = new CompoundTag();
-        ListTag listTag = new BannerPattern.Builder().addPattern(BannerPatterns.BASE, DyeColor.GRAY).addPattern(pattern, DyeColor.WHITE).toListTag();
+        ListTag listTag = new BannerPattern.Builder().addPattern(BannerPatterns.BASE, DyeColor.GRAY).addPattern(patern, DyeColor.WHITE).toListTag();
         compoundTag.put("Patterns", listTag);
         ItemStack itemStack = new ItemStack(Items.GRAY_BANNER);
         BlockItem.setBlockEntityData(itemStack, BlockEntityType.BANNER, compoundTag);
@@ -176,15 +187,25 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         poseStack.translate(0.5F, 0.5F, 0.5F);
         float f = 0.6666667F;
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-        MultiBufferSource.BufferSource bufferSource = this.minecraft.renderBuffers().bufferSource();
         this.flag.xRot = 0.0F;
         this.flag.y = -32.0F;
         List<Pair<Holder<BannerPattern>, DyeColor>> list = BannerBlockEntity.createPatterns(DyeColor.GRAY, BannerBlockEntity.getItemPatterns(itemStack));
-        BannerRenderer.renderPatterns(poseStack, bufferSource, 15728880, OverlayTexture.NO_OVERLAY, this.flag, ModelBakery.BANNER_BASE, true, list);
+        BannerRenderer.renderPatterns(
+            poseStack, guiGraphics.bufferSource(), 15728880, OverlayTexture.NO_OVERLAY, this.flag, ModelBakery.BANNER_BASE, true, list
+        );
         poseStack.popPose();
-        bufferSource.endBatch();
+        guiGraphics.flush();
     }
 
+    /**
+     * Called when a mouse button is clicked within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was clicked.
+     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         this.scrolling = false;
@@ -216,6 +237,17 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
+    /**
+     * Called when the mouse is dragged within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that is being dragged.
+     * @param dragX the X distance of the drag.
+     * @param dragY the Y distance of the drag.
+     */
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         int i = this.totalRowCount() - 4;
@@ -231,6 +263,15 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         }
     }
 
+    /**
+     * Called when the mouse wheel is scrolled within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param delta the scrolling delta.
+     */
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         int i = this.totalRowCount() - 4;

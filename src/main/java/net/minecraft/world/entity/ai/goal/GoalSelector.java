@@ -50,8 +50,8 @@ public class GoalSelector {
     }
 
     @VisibleForTesting
-    public void removeAllGoals(Predicate<Goal> predicate) {
-        this.availableGoals.removeIf(wrappedGoal -> predicate.test(wrappedGoal.getGoal()));
+    public void removeAllGoals(Predicate<Goal> filter) {
+        this.availableGoals.removeIf(wrappedGoal -> filter.test(wrappedGoal.getGoal()));
     }
 
     /**

@@ -20,7 +20,7 @@ public class GeodeBlockSettings {
     public final TagKey<Block> cannotReplace;
     public final TagKey<Block> invalidBlocks;
     public static final Codec<GeodeBlockSettings> CODEC = RecordCodecBuilder.create(
-        codec -> codec.group(
+        instance -> instance.group(
                 BlockStateProvider.CODEC.fieldOf("filling_provider").forGetter(geodeBlockSettings -> geodeBlockSettings.fillingProvider),
                 BlockStateProvider.CODEC.fieldOf("inner_layer_provider").forGetter(geodeBlockSettings -> geodeBlockSettings.innerLayerProvider),
                 BlockStateProvider.CODEC
@@ -34,7 +34,7 @@ public class GeodeBlockSettings {
                 TagKey.hashedCodec(Registries.BLOCK).fieldOf("cannot_replace").forGetter(geodeBlockSettings -> geodeBlockSettings.cannotReplace),
                 TagKey.hashedCodec(Registries.BLOCK).fieldOf("invalid_blocks").forGetter(geodeBlockSettings -> geodeBlockSettings.invalidBlocks)
             )
-            .apply(codec, GeodeBlockSettings::new)
+            .apply(instance, GeodeBlockSettings::new)
     );
 
     public GeodeBlockSettings(

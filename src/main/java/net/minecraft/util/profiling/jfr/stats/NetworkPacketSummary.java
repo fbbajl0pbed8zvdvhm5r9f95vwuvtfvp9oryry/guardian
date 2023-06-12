@@ -18,13 +18,15 @@ public final class NetworkPacketSummary {
     private final List<Pair<NetworkPacketSummary.PacketIdentification, NetworkPacketSummary.PacketCountAndSize>> largestSizeContributors;
     private final Duration recordingDuration;
 
-    public NetworkPacketSummary(Duration recordingDuration, List<Pair<NetworkPacketSummary.PacketIdentification, NetworkPacketSummary.PacketCountAndSize>> list) {
+    public NetworkPacketSummary(
+        Duration recordingDuration, List<Pair<NetworkPacketSummary.PacketIdentification, NetworkPacketSummary.PacketCountAndSize>> packetInfos
+    ) {
         this.recordingDuration = recordingDuration;
-        this.totalPacketCountAndSize = list.stream()
+        this.totalPacketCountAndSize = packetInfos.stream()
             .map(Pair::getSecond)
             .reduce(NetworkPacketSummary.PacketCountAndSize::add)
             .orElseGet(() -> new NetworkPacketSummary.PacketCountAndSize(0L, 0L));
-        this.largestSizeContributors = list.stream()
+        this.largestSizeContributors = packetInfos.stream()
             .sorted(Comparator.comparing(Pair::getSecond, NetworkPacketSummary.PacketCountAndSize.SIZE_THEN_COUNT))
             .limit(10L)
             .toList();

@@ -17,10 +17,10 @@ public class TadpoleModel<T extends Tadpole> extends AgeableListModel<T> {
     private final ModelPart root;
     private final ModelPart tail;
 
-    public TadpoleModel(ModelPart modelPart) {
+    public TadpoleModel(ModelPart root) {
         super(true, 8.0F, 3.35F);
-        this.root = modelPart;
-        this.tail = modelPart.getChild("tail");
+        this.root = root;
+        this.tail = root.getChild("tail");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -48,9 +48,12 @@ public class TadpoleModel<T extends Tadpole> extends AgeableListModel<T> {
         return ImmutableList.of(this.tail);
     }
 
-    public void setupAnim(T tadpole, float f, float g, float h, float i, float j) {
-        float k = tadpole.isInWater() ? 1.0F : 1.5F;
-        this.tail.yRot = -k * 0.25F * Mth.sin(0.3F * h);
+    /**
+     * Sets this entity's model rotation angles
+     */
+    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        float f = entity.isInWater() ? 1.0F : 1.5F;
+        this.tail.yRot = -f * 0.25F * Mth.sin(0.3F * ageInTicks);
     }
 }
 

@@ -1,10 +1,10 @@
 package net.minecraft.client.gui.screens.inventory;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -182,6 +182,15 @@ public class JigsawBlockEditScreen extends Screen {
         this.jointButton.setValue(jointType);
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (super.keyPressed(keyCode, scanCode, modifiers)) {
@@ -196,22 +205,30 @@ public class JigsawBlockEditScreen extends Screen {
         return true;
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        drawString(poseStack, this.font, POOL_LABEL, this.width / 2 - 153, 10, 10526880);
-        this.poolEdit.render(poseStack, mouseX, mouseY, partialTick);
-        drawString(poseStack, this.font, NAME_LABEL, this.width / 2 - 153, 45, 10526880);
-        this.nameEdit.render(poseStack, mouseX, mouseY, partialTick);
-        drawString(poseStack, this.font, TARGET_LABEL, this.width / 2 - 153, 80, 10526880);
-        this.targetEdit.render(poseStack, mouseX, mouseY, partialTick);
-        drawString(poseStack, this.font, FINAL_STATE_LABEL, this.width / 2 - 153, 115, 10526880);
-        this.finalStateEdit.render(poseStack, mouseX, mouseY, partialTick);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
+        guiGraphics.drawString(this.font, POOL_LABEL, this.width / 2 - 153, 10, 10526880);
+        this.poolEdit.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawString(this.font, NAME_LABEL, this.width / 2 - 153, 45, 10526880);
+        this.nameEdit.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawString(this.font, TARGET_LABEL, this.width / 2 - 153, 80, 10526880);
+        this.targetEdit.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawString(this.font, FINAL_STATE_LABEL, this.width / 2 - 153, 115, 10526880);
+        this.finalStateEdit.render(guiGraphics, mouseX, mouseY, partialTick);
         if (JigsawBlock.getFrontFacing(this.jigsawEntity.getBlockState()).getAxis().isVertical()) {
-            drawString(poseStack, this.font, JOINT_LABEL, this.width / 2 - 153, 156, 16777215);
+            guiGraphics.drawString(this.font, JOINT_LABEL, this.width / 2 - 153, 156, 16777215);
         }
 
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 }
 

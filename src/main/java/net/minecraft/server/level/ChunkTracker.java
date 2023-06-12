@@ -15,15 +15,17 @@ public abstract class ChunkTracker extends DynamicGraphMinFixedPoint {
 
     @Override
     protected void checkNeighborsAfterUpdate(long pos, int level, boolean isDecreasing) {
-        ChunkPos chunkPos = new ChunkPos(pos);
-        int i = chunkPos.x;
-        int j = chunkPos.z;
+        if (!isDecreasing || level < this.levelCount - 2) {
+            ChunkPos chunkPos = new ChunkPos(pos);
+            int i = chunkPos.x;
+            int j = chunkPos.z;
 
-        for (int k = -1; k <= 1; k++) {
-            for (int l = -1; l <= 1; l++) {
-                long m = ChunkPos.asLong(i + k, j + l);
-                if (m != pos) {
-                    this.checkNeighbor(pos, m, level, isDecreasing);
+            for (int k = -1; k <= 1; k++) {
+                for (int l = -1; l <= 1; l++) {
+                    long m = ChunkPos.asLong(i + k, j + l);
+                    if (m != pos) {
+                        this.checkNeighbor(pos, m, level, isDecreasing);
+                    }
                 }
             }
         }

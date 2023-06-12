@@ -78,7 +78,7 @@ public class AmphibiousNodeEvaluator extends WalkNodeEvaluator {
 
         for (int l = 0; l < i; l++) {
             Node node4 = outputArray[l];
-            if (node4.type == BlockPathTypes.WATER && this.prefersShallowSwimming && node4.y < this.mob.level.getSeaLevel() - 10) {
+            if (node4.type == BlockPathTypes.WATER && this.prefersShallowSwimming && node4.y < this.mob.level().getSeaLevel() - 10) {
                 node4.costMalus++;
             }
         }
@@ -86,8 +86,8 @@ public class AmphibiousNodeEvaluator extends WalkNodeEvaluator {
         return i;
     }
 
-    private boolean isVerticalNeighborValid(@Nullable Node node, Node node2) {
-        return this.isNeighborValid(node, node2) && node.type == BlockPathTypes.WATER;
+    private boolean isVerticalNeighborValid(@Nullable Node neighbor, Node node) {
+        return this.isNeighborValid(neighbor, node) && neighbor.type == BlockPathTypes.WATER;
     }
 
     @Override

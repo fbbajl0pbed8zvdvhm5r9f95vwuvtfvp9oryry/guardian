@@ -13,6 +13,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.dimension.end.EndDragonFight;
 import net.minecraft.world.level.levelgen.WorldOptions;
 
 public interface WorldData {
@@ -27,10 +28,13 @@ public interface WorldData {
 
     Set<String> getKnownServerBrands();
 
+    Set<String> getRemovedFeatureFlags();
+
     void setModdedInfo(String name, boolean isModded);
 
     default void fillCrashReportCategory(CrashReportCategory category) {
         category.setDetail("Known server brands", () -> String.join(", ", this.getKnownServerBrands()));
+        category.setDetail("Removed feature flags", () -> String.join(", ", this.getRemovedFeatureFlags()));
         category.setDetail("Level was modded", () -> Boolean.toString(this.wasModded()));
         category.setDetail("Level storage version", () -> {
             int i = this.getVersion();
@@ -100,9 +104,9 @@ public interface WorldData {
     @Nullable
     CompoundTag getLoadedPlayerTag();
 
-    CompoundTag endDragonFightData();
+    EndDragonFight.Data endDragonFightData();
 
-    void setEndDragonFightData(CompoundTag nbt);
+    void setEndDragonFightData(EndDragonFight.Data endDragonFightData);
 
     WorldOptions worldGenOptions();
 

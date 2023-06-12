@@ -1,16 +1,14 @@
 package net.minecraft.client.gui.screens.recipebook;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -50,7 +48,7 @@ public class GhostRecipe {
         this.recipe = recipe;
     }
 
-    public void render(PoseStack poseStack, Minecraft minecraft, int leftPos, int topPos, boolean bl, float partialTick) {
+    public void render(GuiGraphics guiGraphics, Minecraft minecraft, int leftPos, int topPos, boolean bl, float partialTick) {
         if (!Screen.hasControlDown()) {
             this.time += partialTick;
         }
@@ -60,19 +58,16 @@ public class GhostRecipe {
             int j = ghostIngredient.getX() + leftPos;
             int k = ghostIngredient.getY() + topPos;
             if (i == 0 && bl) {
-                GuiComponent.fill(poseStack, j - 4, k - 4, j + 20, k + 20, 822018048);
+                guiGraphics.fill(j - 4, k - 4, j + 20, k + 20, 822018048);
             } else {
-                GuiComponent.fill(poseStack, j, k, j + 16, k + 16, 822018048);
+                guiGraphics.fill(j, k, j + 16, k + 16, 822018048);
             }
 
             ItemStack itemStack = ghostIngredient.getItem();
-            ItemRenderer itemRenderer = minecraft.getItemRenderer();
-            itemRenderer.renderAndDecorateFakeItem(poseStack, itemStack, j, k);
-            RenderSystem.depthFunc(516);
-            GuiComponent.fill(poseStack, j, k, j + 16, k + 16, 822083583);
-            RenderSystem.depthFunc(515);
+            guiGraphics.renderFakeItem(itemStack, j, k);
+            guiGraphics.fill(RenderType.guiGhostRecipeOverlay(), j, k, j + 16, k + 16, 822083583);
             if (i == 0) {
-                itemRenderer.renderGuiItemDecorations(poseStack, minecraft.font, itemStack, j, k);
+                guiGraphics.renderItemDecorations(minecraft.font, itemStack, j, k);
             }
         }
     }

@@ -21,7 +21,7 @@ public class TntMinecartRenderer extends MinecartRenderer<MinecartTNT> {
     }
 
     protected void renderMinecartContents(
-        MinecartTNT entity, float partialTicks, BlockState state, PoseStack matrixStack, MultiBufferSource buffer, int packedLight
+        MinecartTNT entity, float partialTicks, BlockState state, PoseStack poseStack, MultiBufferSource buffer, int packedLight
     ) {
         int i = entity.getFuse();
         if (i > -1 && i - partialTicks + 1.0F < 10.0F) {
@@ -30,10 +30,10 @@ public class TntMinecartRenderer extends MinecartRenderer<MinecartTNT> {
             f *= f;
             f *= f;
             float g = 1.0F + f * 0.3F;
-            matrixStack.scale(g, g, g);
+            poseStack.scale(g, g, g);
         }
 
-        renderWhiteSolidBlock(this.blockRenderer, state, matrixStack, buffer, packedLight, i > -1 && i / 5 % 2 == 0);
+        renderWhiteSolidBlock(this.blockRenderer, state, poseStack, buffer, packedLight, i > -1 && i / 5 % 2 == 0);
     }
 
     public static void renderWhiteSolidBlock(

@@ -16,8 +16,8 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 public class VanillaGiftLoot implements LootTableSubProvider {
     @Override
-    public void generate(BiConsumer<ResourceLocation, LootTable.Builder> biConsumer) {
-        biConsumer.accept(
+    public void generate(BiConsumer<ResourceLocation, LootTable.Builder> output) {
+        output.accept(
             BuiltInLootTables.CAT_MORNING_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -32,7 +32,7 @@ public class VanillaGiftLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.PHANTOM_MEMBRANE).setWeight(2))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.ARMORER_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -44,7 +44,7 @@ public class VanillaGiftLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.CHAINMAIL_BOOTS))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.BUTCHER_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -57,14 +57,14 @@ public class VanillaGiftLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.COOKED_MUTTON))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.CARTOGRAPHER_GIFT,
             LootTable.lootTable()
                 .withPool(
                     LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.MAP)).add(LootItem.lootTableItem(Items.PAPER))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.CLERIC_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -74,7 +74,7 @@ public class VanillaGiftLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.LAPIS_LAZULI))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.FARMER_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -85,14 +85,14 @@ public class VanillaGiftLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.COOKIE))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.FISHERMAN_GIFT,
             LootTable.lootTable()
                 .withPool(
                     LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.COD)).add(LootItem.lootTableItem(Items.SALMON))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.FLETCHER_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -166,19 +166,19 @@ public class VanillaGiftLoot implements LootTableSubProvider {
                         )
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.LEATHERWORKER_GIFT,
             LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.LEATHER)))
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.LIBRARIAN_GIFT,
             LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.BOOK)))
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.MASON_GIFT,
             LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.CLAY)))
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.SHEPHERD_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -202,7 +202,7 @@ public class VanillaGiftLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.BLACK_WOOL))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TOOLSMITH_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -214,7 +214,7 @@ public class VanillaGiftLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.STONE_SHOVEL))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.WEAPONSMITH_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -223,6 +223,16 @@ public class VanillaGiftLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.STONE_AXE))
                         .add(LootItem.lootTableItem(Items.GOLDEN_AXE))
                         .add(LootItem.lootTableItem(Items.IRON_AXE))
+                )
+        );
+        output.accept(
+            BuiltInLootTables.SNIFFER_DIGGING,
+            LootTable.lootTable()
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(Items.TORCHFLOWER_SEEDS))
+                        .add(LootItem.lootTableItem(Items.PITCHER_POD))
                 )
         );
     }

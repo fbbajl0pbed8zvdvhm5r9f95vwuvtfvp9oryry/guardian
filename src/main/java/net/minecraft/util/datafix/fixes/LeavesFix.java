@@ -264,51 +264,51 @@ public class LeavesFix extends DataFix {
             return this.leaveIds.isEmpty() && this.logIds.isEmpty();
         }
 
-        private Dynamic<?> makeLeafTag(Dynamic<?> dynamic, String string, boolean bl, int i) {
+        private Dynamic<?> makeLeafTag(Dynamic<?> dynamic, String name, boolean persistent, int distance) {
             Dynamic<?> dynamic2 = dynamic.emptyMap();
-            dynamic2 = dynamic2.set("persistent", dynamic2.createString(bl ? "true" : "false"));
-            dynamic2 = dynamic2.set("distance", dynamic2.createString(Integer.toString(i)));
+            dynamic2 = dynamic2.set("persistent", dynamic2.createString(persistent ? "true" : "false"));
+            dynamic2 = dynamic2.set("distance", dynamic2.createString(Integer.toString(distance)));
             Dynamic<?> dynamic3 = dynamic.emptyMap();
             dynamic3 = dynamic3.set("Properties", dynamic2);
-            return dynamic3.set("Name", dynamic3.createString(string));
+            return dynamic3.set("Name", dynamic3.createString(name));
         }
 
-        public boolean isLog(int i) {
-            return this.logIds.contains(i);
+        public boolean isLog(int id) {
+            return this.logIds.contains(id);
         }
 
-        public boolean isLeaf(int i) {
-            return this.leaveIds.contains(i);
+        public boolean isLeaf(int id) {
+            return this.leaveIds.contains(id);
         }
 
         int getDistance(int i) {
             return this.isLog(i) ? 0 : Integer.parseInt(this.palette.get(i).get("Properties").get("distance").asString(""));
         }
 
-        void setDistance(int i, int j, int k) {
-            Dynamic<?> dynamic = this.palette.get(j);
+        void setDistance(int index, int block, int distance) {
+            Dynamic<?> dynamic = this.palette.get(block);
             String string = dynamic.get("Name").asString("");
             boolean bl = Objects.equals(dynamic.get("Properties").get("persistent").asString(""), "true");
-            int l = this.getStateId(string, bl, k);
-            if (!this.stateToIdMap.containsKey(l)) {
-                int m = this.palette.size();
-                this.leaveIds.add(m);
-                this.stateToIdMap.put(l, m);
-                this.palette.add(this.makeLeafTag(dynamic, string, bl, k));
+            int i = this.getStateId(string, bl, distance);
+            if (!this.stateToIdMap.containsKey(i)) {
+                int j = this.palette.size();
+                this.leaveIds.add(j);
+                this.stateToIdMap.put(i, j);
+                this.palette.add(this.makeLeafTag(dynamic, string, bl, distance));
             }
 
-            int n = this.stateToIdMap.get(l);
-            if (1 << this.storage.getBits() <= n) {
+            int k = this.stateToIdMap.get(i);
+            if (1 << this.storage.getBits() <= k) {
                 PackedBitStorage packedBitStorage = new PackedBitStorage(this.storage.getBits() + 1, 4096);
 
-                for (int o = 0; o < 4096; o++) {
-                    packedBitStorage.set(o, this.storage.get(o));
+                for (int l = 0; l < 4096; l++) {
+                    packedBitStorage.set(l, this.storage.get(l));
                 }
 
                 this.storage = packedBitStorage;
             }
 
-            this.storage.set(i, n);
+            this.storage.set(index, k);
         }
     }
 
@@ -363,8 +363,8 @@ public class LeavesFix extends DataFix {
             return this.storage.get(index);
         }
 
-        protected int getStateId(String string, boolean bl, int i) {
-            return LeavesFix.LEAVES.get(string) << 5 | (bl ? 16 : 0) | i;
+        protected int getStateId(String name, boolean persistent, int distance) {
+            return LeavesFix.LEAVES.get(name) << 5 | (persistent ? 16 : 0) | distance;
         }
 
         int getIndex() {

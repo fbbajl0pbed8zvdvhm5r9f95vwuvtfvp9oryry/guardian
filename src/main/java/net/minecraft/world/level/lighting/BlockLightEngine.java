@@ -1,134 +1,128 @@
 package net.minecraft.world.level.lighting;
 
+import com.google.common.annotations.VisibleForTesting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
-import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.DataLayer;
+import net.minecraft.world.level.chunk.LightChunk;
 import net.minecraft.world.level.chunk.LightChunkGetter;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
-import org.apache.commons.lang3.mutable.MutableInt;
 
-public final class BlockLightEngine extends LayerLightEngine<BlockLightSectionStorage.BlockDataLayerStorageMap, BlockLightSectionStorage> {
-    private static final Direction[] DIRECTIONS = Direction.values();
-    private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+public final class BlockLightEngine extends LightEngine<BlockLightSectionStorage.BlockDataLayerStorageMap, BlockLightSectionStorage> {
+    private final BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
 
     public BlockLightEngine(LightChunkGetter chunkSource) {
-        super(chunkSource, LightLayer.BLOCK, new BlockLightSectionStorage(chunkSource));
+        this(chunkSource, new BlockLightSectionStorage(chunkSource));
     }
 
-    private int getLightEmission(long levelPos) {
-        int i = BlockPos.getX(levelPos);
-        int j = BlockPos.getY(levelPos);
-        int k = BlockPos.getZ(levelPos);
-        BlockGetter blockGetter = this.chunkSource.getChunkForLighting(SectionPos.blockToSectionCoord(i), SectionPos.blockToSectionCoord(k));
-        return blockGetter != null ? blockGetter.getLightEmission(this.pos.set(i, j, k)) : 0;
-    }
-
-    /**
-     * Returns level propagated from start position with specified level to the neighboring end position.
-     */
-    @Override
-    protected int computeLevelFromNeighbor(long startPos, long endPos, int startLevel) {
-        if (endPos == Long.MAX_VALUE) {
-            return 15;
-        }
-
-        if (startPos == Long.MAX_VALUE) {
-            return startLevel + 15 - this.getLightEmission(endPos);
-        }
-
-        if (startLevel >= 15) {
-            return startLevel;
-        }
-
-        int i = Integer.signum(BlockPos.getX(endPos) - BlockPos.getX(startPos));
-        int j = Integer.signum(BlockPos.getY(endPos) - BlockPos.getY(startPos));
-        int k = Integer.signum(BlockPos.getZ(endPos) - BlockPos.getZ(startPos));
-        Direction direction = Direction.fromNormal(i, j, k);
-        if (direction == null) {
-            return 15;
-        }
-
-        MutableInt mutableInt = new MutableInt();
-        BlockState blockState = this.getStateAndOpacity(endPos, mutableInt);
-        if (mutableInt.getValue() >= 15) {
-            return 15;
-        }
-
-        BlockState blockState2 = this.getStateAndOpacity(startPos, null);
-        VoxelShape voxelShape = this.getShape(blockState2, startPos, direction);
-        VoxelShape voxelShape2 = this.getShape(blockState, endPos, direction.getOpposite());
-        return Shapes.faceShapeOccludes(voxelShape, voxelShape2) ? 15 : startLevel + Math.max(1, mutableInt.getValue());
+    @VisibleForTesting
+    public BlockLightEngine(LightChunkGetter chunkSource, BlockLightSectionStorage storage) {
+        super(chunkSource, storage);
     }
 
     @Override
-    protected void checkNeighborsAfterUpdate(long pos, int level, boolean isDecreasing) {
-        long l = SectionPos.blockToSection(pos);
+    protected void checkNode(long packedPos) {
+        long l = SectionPos.blockToSection(packedPos);
+        if (this.storage.storingLightForSection(l)) {
+            BlockState blockState = this.getState(this.mutablePos.set(packedPos));
+            int i = this.getEmission(packedPos, blockState);
+            int j = this.storage.getStoredLevel(packedPos);
+            if (i < j) {
+                this.storage.setStoredLevel(packedPos, 0);
+                this.enqueueDecrease(packedPos, LightEngine.QueueEntry.decreaseAllDirections(j));
+            } else {
+                this.enqueueDecrease(packedPos, PULL_LIGHT_IN_ENTRY);
+            }
 
-        for (Direction direction : DIRECTIONS) {
-            long m = BlockPos.offset(pos, direction);
-            long n = SectionPos.blockToSection(m);
-            if (l == n || this.storage.storingLightForSection(n)) {
-                this.checkNeighbor(pos, m, level, isDecreasing);
+            if (i > 0) {
+                this.enqueueIncrease(packedPos, LightEngine.QueueEntry.increaseLightFromEmission(i, isEmptyShape(blockState)));
             }
         }
     }
 
-    /**
-     * Computes level propagated from neighbors of specified position with given existing level, excluding the given source position.
-     */
     @Override
-    protected int getComputedLevel(long pos, long excludedSourcePos, int level) {
-        int i = level;
-        if (Long.MAX_VALUE != excludedSourcePos) {
-            int j = this.computeLevelFromNeighbor(Long.MAX_VALUE, pos, 0);
-            if (i > j) {
-                i = j;
-            }
+    protected void propagateIncrease(long packedPos, long queueEntry, int lightLevel) {
+        BlockState blockState = null;
 
-            if (i == 0) {
-                return i;
-            }
-        }
+        for (Direction direction : PROPAGATION_DIRECTIONS) {
+            if (LightEngine.QueueEntry.shouldPropagateInDirection(queueEntry, direction)) {
+                long l = BlockPos.offset(packedPos, direction);
+                if (this.storage.storingLightForSection(SectionPos.blockToSection(l))) {
+                    int i = this.storage.getStoredLevel(l);
+                    int j = lightLevel - 1;
+                    if (j > i) {
+                        this.mutablePos.set(l);
+                        BlockState blockState2 = this.getState(this.mutablePos);
+                        int k = lightLevel - this.getOpacity(blockState2, this.mutablePos);
+                        if (k > i) {
+                            if (blockState == null) {
+                                blockState = LightEngine.QueueEntry.isFromEmptyShape(queueEntry)
+                                    ? Blocks.AIR.defaultBlockState()
+                                    : this.getState(this.mutablePos.set(packedPos));
+                            }
 
-        long l = SectionPos.blockToSection(pos);
-        DataLayer dataLayer = this.storage.getDataLayer(l, true);
-
-        for (Direction direction : DIRECTIONS) {
-            long m = BlockPos.offset(pos, direction);
-            if (m != excludedSourcePos) {
-                long n = SectionPos.blockToSection(m);
-                DataLayer dataLayer2;
-                if (l == n) {
-                    dataLayer2 = dataLayer;
-                } else {
-                    dataLayer2 = this.storage.getDataLayer(n, true);
-                }
-
-                if (dataLayer2 != null) {
-                    int k = this.computeLevelFromNeighbor(m, pos, this.getLevel(dataLayer2, m));
-                    if (i > k) {
-                        i = k;
-                    }
-
-                    if (i == 0) {
-                        return i;
+                            if (!this.shapeOccludes(packedPos, blockState, l, blockState2, direction)) {
+                                this.storage.setStoredLevel(l, k);
+                                if (k > 1) {
+                                    this.enqueueIncrease(
+                                        l, LightEngine.QueueEntry.increaseSkipOneDirection(k, isEmptyShape(blockState2), direction.getOpposite())
+                                    );
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
-
-        return i;
     }
 
     @Override
-    public void onBlockEmissionIncrease(BlockPos pos, int emissionLevel) {
-        this.storage.runAllUpdates();
-        this.checkEdge(Long.MAX_VALUE, pos.asLong(), 15 - emissionLevel, true);
+    protected void propagateDecrease(long packedPos, long lightLevel) {
+        int i = LightEngine.QueueEntry.getFromLevel(lightLevel);
+
+        for (Direction direction : PROPAGATION_DIRECTIONS) {
+            if (LightEngine.QueueEntry.shouldPropagateInDirection(lightLevel, direction)) {
+                long l = BlockPos.offset(packedPos, direction);
+                if (this.storage.storingLightForSection(SectionPos.blockToSection(l))) {
+                    int j = this.storage.getStoredLevel(l);
+                    if (j != 0) {
+                        if (j <= i - 1) {
+                            BlockState blockState = this.getState(this.mutablePos.set(l));
+                            int k = this.getEmission(l, blockState);
+                            this.storage.setStoredLevel(l, 0);
+                            if (k < j) {
+                                this.enqueueDecrease(l, LightEngine.QueueEntry.decreaseSkipOneDirection(j, direction.getOpposite()));
+                            }
+
+                            if (k > 0) {
+                                this.enqueueIncrease(l, LightEngine.QueueEntry.increaseLightFromEmission(k, isEmptyShape(blockState)));
+                            }
+                        } else {
+                            this.enqueueIncrease(l, LightEngine.QueueEntry.increaseOnlyOneDirection(j, false, direction.getOpposite()));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private int getEmission(long packedPos, BlockState state) {
+        int i = state.getLightEmission();
+        return i > 0 && this.storage.lightOnInSection(SectionPos.blockToSection(packedPos)) ? i : 0;
+    }
+
+    @Override
+    public void propagateLightSources(ChunkPos chunkPos) {
+        this.setLightEnabled(chunkPos, true);
+        LightChunk lightChunk = this.chunkSource.getChunkForLighting(chunkPos.x, chunkPos.z);
+        if (lightChunk != null) {
+            lightChunk.findBlockLightSources((blockPos, blockState) -> {
+                int i = blockState.getLightEmission();
+                this.enqueueIncrease(blockPos.asLong(), LightEngine.QueueEntry.increaseLightFromEmission(i, isEmptyShape(blockState)));
+            });
+        }
     }
 }
 

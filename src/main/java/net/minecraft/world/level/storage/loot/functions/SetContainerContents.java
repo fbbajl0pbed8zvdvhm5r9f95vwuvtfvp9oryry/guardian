@@ -54,8 +54,8 @@ public class SetContainerContents extends LootItemConditionalFunction {
         NonNullList<ItemStack> nonNullList = NonNullList.create();
         this.entries
             .forEach(
-                lootPoolEntryContainer -> lootPoolEntryContainer.expand(
-                    context, lootPoolEntry -> lootPoolEntry.createItemStack(LootTable.createStackSplitter(context, nonNullList::add), context)
+                entryContainer -> entryContainer.expand(
+                    context, entry -> entry.createItemStack(LootTable.createStackSplitter(context.getLevel(), nonNullList::add), context)
                 )
             );
         CompoundTag compoundTag = new CompoundTag();
@@ -112,12 +112,12 @@ public class SetContainerContents extends LootItemConditionalFunction {
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetContainerContents> {
         /**
-         * Serialize the value by putting its data into the JsonObject.
+         * Serialize the {@link SetContainerContents} by putting its data into the JsonObject.
          */
-        public void serialize(JsonObject json, SetContainerContents value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.addProperty("type", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(value.type).toString());
-            json.add("entries", serializationContext.serialize(value.entries));
+        public void serialize(JsonObject json, SetContainerContents setContainerContents, JsonSerializationContext serializationContext) {
+            super.serialize(json, setContainerContents, serializationContext);
+            json.addProperty("type", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(setContainerContents.type).toString());
+            json.add("entries", serializationContext.serialize(setContainerContents.entries));
         }
 
         public SetContainerContents deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

@@ -14,16 +14,16 @@ import net.minecraft.core.Registry;
 public final class RegistryFixedCodec<E> implements Codec<Holder<E>> {
     private final ResourceKey<? extends Registry<E>> registryKey;
 
-    public static <E> RegistryFixedCodec<E> create(ResourceKey<? extends Registry<E>> resourceKey) {
-        return new RegistryFixedCodec<>(resourceKey);
+    public static <E> RegistryFixedCodec<E> create(ResourceKey<? extends Registry<E>> registryKey) {
+        return new RegistryFixedCodec<>(registryKey);
     }
 
-    private RegistryFixedCodec(ResourceKey<? extends Registry<E>> resourceKey) {
-        this.registryKey = resourceKey;
+    private RegistryFixedCodec(ResourceKey<? extends Registry<E>> registryKey) {
+        this.registryKey = registryKey;
     }
 
-    public <T> DataResult<T> encode(Holder<E> holder, DynamicOps<T> dynamicOps, T object) {
-        if (dynamicOps instanceof RegistryOps<?> registryOps) {
+    public <T> DataResult<T> encode(Holder<E> holder, DynamicOps<T> ops, T value) {
+        if (ops instanceof RegistryOps<?> registryOps) {
             Optional<HolderOwner<E>> optional = registryOps.owner(this.registryKey);
             if (optional.isPresent()) {
                 if (!holder.canSerializeIn(optional.get())) {
@@ -32,8 +32,8 @@ public final class RegistryFixedCodec<E> implements Codec<Holder<E>> {
 
                 return holder.unwrap()
                     .map(
-                        resourceKey -> ResourceLocation.CODEC.encode(resourceKey.location(), dynamicOps, object),
-                        objectx -> DataResult.error(() -> "Elements from registry " + this.registryKey + " can't be serialized to a value")
+                        resourceKey -> ResourceLocation.CODEC.encode(resourceKey.location(), ops, value),
+                        object -> DataResult.error(() -> "Elements from registry " + this.registryKey + " can't be serialized to a value")
                     );
             }
         }
@@ -42,12 +42,12 @@ public final class RegistryFixedCodec<E> implements Codec<Holder<E>> {
     }
 
     @Override
-    public <T> DataResult<Pair<Holder<E>, T>> decode(DynamicOps<T> dynamicOps, T object) {
-        if (dynamicOps instanceof RegistryOps<?> registryOps) {
+    public <T> DataResult<Pair<Holder<E>, T>> decode(DynamicOps<T> ops, T value) {
+        if (ops instanceof RegistryOps<?> registryOps) {
             Optional<HolderGetter<E>> optional = registryOps.getter(this.registryKey);
             if (optional.isPresent()) {
                 return ResourceLocation.CODEC
-                    .decode(dynamicOps, object)
+                    .decode(ops, value)
                     .flatMap(
                         pair -> {
                             ResourceLocation resourceLocation = pair.getFirst();

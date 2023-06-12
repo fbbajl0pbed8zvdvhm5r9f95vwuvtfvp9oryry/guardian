@@ -52,14 +52,14 @@ public class StrongholdPieces {
         new StrongholdPieces.PieceWeight(StrongholdPieces.ChestCorridor.class, 5, 4),
         new StrongholdPieces.PieceWeight(StrongholdPieces.Library.class, 10, 2) {
             @Override
-            public boolean doPlace(int i) {
-                return super.doPlace(i) && i > 4;
+            public boolean doPlace(int genDepth) {
+                return super.doPlace(genDepth) && genDepth > 4;
             }
         },
         new StrongholdPieces.PieceWeight(StrongholdPieces.PortalRoom.class, 20, 1) {
             @Override
-            public boolean doPlace(int i) {
-                return super.doPlace(i) && i > 5;
+            public boolean doPlace(int genDepth) {
+                return super.doPlace(genDepth) && genDepth > 5;
             }
         }
     };
@@ -694,7 +694,7 @@ public class StrongholdPieces {
             this.maxPlaceCount = maxPlaceCount;
         }
 
-        public boolean doPlace(int i) {
+        public boolean doPlace(int genDepth) {
             return this.maxPlaceCount == 0 || this.placeCount < this.maxPlaceCount;
         }
 
@@ -1084,7 +1084,7 @@ public class StrongholdPieces {
                         this.placeBlock(level, Blocks.COBBLESTONE.defaultBlockState(), 6, l, 6, box);
                     }
 
-                    this.placeBlock(level, Blocks.TORCH.defaultBlockState(), 5, 3, 5, box);
+                    this.placeBlock(level, Blocks.WALL_TORCH.defaultBlockState(), 5, 3, 5, box);
 
                     for (int m = 2; m <= 8; m++) {
                         this.placeBlock(level, Blocks.OAK_PLANKS.defaultBlockState(), 2, 3, m, box);

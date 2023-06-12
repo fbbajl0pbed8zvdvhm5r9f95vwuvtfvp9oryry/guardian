@@ -13,10 +13,10 @@ public class DefaultGameModeCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("defaultgamemode")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.argument("gamemode", GameModeArgument.gameMode())
-                        .executes(commandContext -> setMode(commandContext.getSource(), GameModeArgument.getGameMode(commandContext, "gamemode")))
+                        .executes(context -> setMode(context.getSource(), GameModeArgument.getGameMode(context, "gamemode")))
                 )
         );
     }
@@ -37,7 +37,7 @@ public class DefaultGameModeCommands {
             }
         }
 
-        commandSource.sendSuccess(Component.translatable("commands.defaultgamemode.success", gamemode.getLongDisplayName()), true);
+        commandSource.sendSuccess(() -> Component.translatable("commands.defaultgamemode.success", gamemode.getLongDisplayName()), true);
         return i;
     }
 }

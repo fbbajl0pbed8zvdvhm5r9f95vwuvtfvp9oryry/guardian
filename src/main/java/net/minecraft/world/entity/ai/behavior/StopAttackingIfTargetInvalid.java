@@ -35,7 +35,7 @@ public class StopAttackingIfTargetInvalid {
                         if (mob.canAttack(livingEntity)
                             && (!canGrowTiredOfTryingToReachTarget || !isTiredOfTryingToReachTarget(mob, instance.tryGet(cantReachWalkTargetSince)))
                             && livingEntity.isAlive()
-                            && livingEntity.level == mob.level
+                            && livingEntity.level() == mob.level()
                             && !canStopAttacking.test(livingEntity)) {
                             return true;
                         }
@@ -49,7 +49,7 @@ public class StopAttackingIfTargetInvalid {
     }
 
     private static boolean isTiredOfTryingToReachTarget(LivingEntity entity, Optional<Long> timeSinceInvalidTarget) {
-        return timeSinceInvalidTarget.isPresent() && entity.level.getGameTime() - timeSinceInvalidTarget.get() > 200L;
+        return timeSinceInvalidTarget.isPresent() && entity.level().getGameTime() - timeSinceInvalidTarget.get() > 200L;
     }
 }
 

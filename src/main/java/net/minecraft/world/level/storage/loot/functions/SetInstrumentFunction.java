@@ -37,23 +37,24 @@ public class SetInstrumentFunction extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> setInstrumentOptions(TagKey<Instrument> instrumentOptions) {
-        return simpleBuilder(lootItemConditions -> new SetInstrumentFunction(lootItemConditions, instrumentOptions));
+        return simpleBuilder(conditions -> new SetInstrumentFunction(conditions, instrumentOptions));
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetInstrumentFunction> {
-        public void serialize(JsonObject jsonObject, SetInstrumentFunction setInstrumentFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, setInstrumentFunction, jsonSerializationContext);
-            jsonObject.addProperty("options", "#" + setInstrumentFunction.options.location());
+        /**
+         * Serialize the {@link SetInstrumentFunction} by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, SetInstrumentFunction setInstrumentFunction, JsonSerializationContext serializationContext) {
+            super.serialize(json, setInstrumentFunction, serializationContext);
+            json.addProperty("options", "#" + setInstrumentFunction.options.location());
         }
 
-        public SetInstrumentFunction deserialize(
-            JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions
-        ) {
-            String string = GsonHelper.getAsString(jsonObject, "options");
+        public SetInstrumentFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
+            String string = GsonHelper.getAsString(object, "options");
             if (!string.startsWith("#")) {
                 throw new JsonSyntaxException("Inline tag value not supported: " + string);
             } else {
-                return new SetInstrumentFunction(lootItemConditions, TagKey.create(Registries.INSTRUMENT, new ResourceLocation(string.substring(1))));
+                return new SetInstrumentFunction(conditions, TagKey.create(Registries.INSTRUMENT, new ResourceLocation(string.substring(1))));
             }
         }
     }

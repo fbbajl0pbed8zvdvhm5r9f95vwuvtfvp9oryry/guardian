@@ -30,7 +30,7 @@ import org.slf4j.Logger;
 public final class DensityFunctions {
     private static final Codec<DensityFunction> CODEC = BuiltInRegistries.DENSITY_FUNCTION_TYPE
         .byNameCodec()
-        .dispatch(densityFunction -> densityFunction.codec().codec(), Function.identity());
+        .dispatch(type -> type.codec().codec(), Function.identity());
     protected static final double MAX_REASONABLE_NOISE_VALUE = 1000000.0;
     static final Codec<Double> NOISE_VALUE_CODEC = Codec.doubleRange(-1000000.0, 1000000.0);
     public static final Codec<DensityFunction> DIRECT_CODEC = Codec.either(NOISE_VALUE_CODEC, CODEC)
@@ -83,8 +83,8 @@ public final class DensityFunctions {
         return KeyDispatchDataCodec.of(codec.fieldOf("argument").xmap(fromFunction, toFunction));
     }
 
-    static <O> KeyDispatchDataCodec<O> singleFunctionArgumentCodec(Function<DensityFunction, O> function, Function<O, DensityFunction> function2) {
-        return singleArgumentCodec(DensityFunction.HOLDER_HELPER_CODEC, function, function2);
+    static <O> KeyDispatchDataCodec<O> singleFunctionArgumentCodec(Function<DensityFunction, O> fromFunction, Function<O, DensityFunction> toFunction) {
+        return singleArgumentCodec(DensityFunction.HOLDER_HELPER_CODEC, fromFunction, toFunction);
     }
 
     static <O> KeyDispatchDataCodec<O> doubleFunctionArgumentCodec(
@@ -240,18 +240,18 @@ public final class DensityFunctions {
         return DensityFunctions.BlendOffset.INSTANCE;
     }
 
-    public static DensityFunction lerp(DensityFunction minFunction, DensityFunction maxFunction, DensityFunction deltaFunction) {
-        if (maxFunction instanceof DensityFunctions.Constant constant) {
-            return lerp(minFunction, constant.value, deltaFunction);
+    public static DensityFunction lerp(DensityFunction deltaFunction, DensityFunction minFunction, DensityFunction maxFunction) {
+        if (minFunction instanceof DensityFunctions.Constant constant) {
+            return lerp(deltaFunction, constant.value, maxFunction);
         } else {
-            DensityFunction densityFunction = cacheOnce(minFunction);
+            DensityFunction densityFunction = cacheOnce(deltaFunction);
             DensityFunction densityFunction2 = add(mul(densityFunction, constant(-1.0)), constant(1.0));
-            return add(mul(maxFunction, densityFunction2), mul(deltaFunction, densityFunction));
+            return add(mul(minFunction, densityFunction2), mul(maxFunction, densityFunction));
         }
     }
 
-    public static DensityFunction lerp(DensityFunction densityFunction, double d, DensityFunction densityFunction2) {
-        return add(mul(densityFunction, add(densityFunction2, constant(-d))), constant(d));
+    public static DensityFunction lerp(DensityFunction deltaFunction, double min, DensityFunction maxFunction) {
+        return add(mul(deltaFunction, add(maxFunction, constant(-min))), constant(min));
     }
 
     record Ap2(DensityFunctions.TwoArgumentSimpleFunction.Type type, DensityFunction argument1, DensityFunction argument2, double minValue, double maxValue)
@@ -438,12 +438,12 @@ public final class DensityFunctions {
 
     protected record Clamp(DensityFunction input, double minValue, double maxValue) implements DensityFunctions.PureTransformer {
         private static final MapCodec<DensityFunctions.Clamp> DATA_CODEC = RecordCodecBuilder.mapCodec(
-            params -> params.group(
+            instance -> instance.group(
                     DensityFunction.DIRECT_CODEC.fieldOf("input").forGetter(DensityFunctions.Clamp::input),
                     DensityFunctions.NOISE_VALUE_CODEC.fieldOf("min").forGetter(DensityFunctions.Clamp::minValue),
                     DensityFunctions.NOISE_VALUE_CODEC.fieldOf("max").forGetter(DensityFunctions.Clamp::maxValue)
                 )
-                .apply(params, DensityFunctions.Clamp::new)
+                .apply(instance, DensityFunctions.Clamp::new)
         );
         public static final KeyDispatchDataCodec<DensityFunctions.Clamp> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
 
@@ -508,25 +508,25 @@ public final class DensityFunctions {
             this.islandNoise = new SimplexNoise(randomSource);
         }
 
-        private static float getHeightValue(SimplexNoise simplexNoise, int i, int j) {
-            int k = i / 2;
-            int l = j / 2;
-            int m = i % 2;
-            int n = j % 2;
-            float f = 100.0F - Mth.sqrt(i * i + j * j) * 8.0F;
+        private static float getHeightValue(SimplexNoise noise, int x, int z) {
+            int i = x / 2;
+            int j = z / 2;
+            int k = x % 2;
+            int l = z % 2;
+            float f = 100.0F - Mth.sqrt(x * x + z * z) * 8.0F;
             f = Mth.clamp(f, -100.0F, 80.0F);
 
-            for (int o = -12; o <= 12; o++) {
-                for (int p = -12; p <= 12; p++) {
-                    long q = k + o;
-                    long r = l + p;
-                    if (q * q + r * r > 4096L && simplexNoise.getValue(q, r) < -0.9F) {
-                        float g = (Mth.abs((float)q) * 3439.0F + Mth.abs((float)r) * 147.0F) % 13.0F + 9.0F;
-                        float h = m - o * 2;
-                        float s = n - p * 2;
-                        float t = 100.0F - Mth.sqrt(h * h + s * s) * g;
-                        t = Mth.clamp(t, -100.0F, 80.0F);
-                        f = Math.max(f, t);
+            for (int m = -12; m <= 12; m++) {
+                for (int n = -12; n <= 12; n++) {
+                    long o = i + m;
+                    long p = j + n;
+                    if (o * o + p * p > 4096L && noise.getValue(o, p) < -0.9F) {
+                        float g = (Mth.abs((float)o) * 3439.0F + Mth.abs((float)p) * 147.0F) % 13.0F + 9.0F;
+                        float h = k - m * 2;
+                        float q = l - n * 2;
+                        float r = 100.0F - Mth.sqrt(h * h + q * q) * g;
+                        r = Mth.clamp(r, -100.0F, 80.0F);
+                        f = Math.max(f, r);
                     }
                 }
             }
@@ -768,12 +768,12 @@ public final class DensityFunctions {
 
     protected record Noise(DensityFunction.NoiseHolder noise, @Deprecated double xzScale, double yScale) implements DensityFunction {
         public static final MapCodec<DensityFunctions.Noise> DATA_CODEC = RecordCodecBuilder.mapCodec(
-            codec -> codec.group(
+            instance -> instance.group(
                     DensityFunction.NoiseHolder.CODEC.fieldOf("noise").forGetter(DensityFunctions.Noise::noise),
                     Codec.DOUBLE.fieldOf("xz_scale").forGetter(DensityFunctions.Noise::xzScale),
                     Codec.DOUBLE.fieldOf("y_scale").forGetter(DensityFunctions.Noise::yScale)
                 )
-                .apply(codec, DensityFunctions.Noise::new)
+                .apply(instance, DensityFunctions.Noise::new)
         );
         public static final KeyDispatchDataCodec<DensityFunctions.Noise> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
 
@@ -831,14 +831,14 @@ public final class DensityFunctions {
     record RangeChoice(DensityFunction input, double minInclusive, double maxExclusive, DensityFunction whenInRange, DensityFunction whenOutOfRange)
         implements DensityFunction {
         public static final MapCodec<DensityFunctions.RangeChoice> DATA_CODEC = RecordCodecBuilder.mapCodec(
-            codec -> codec.group(
+            instance -> instance.group(
                     DensityFunction.HOLDER_HELPER_CODEC.fieldOf("input").forGetter(DensityFunctions.RangeChoice::input),
                     DensityFunctions.NOISE_VALUE_CODEC.fieldOf("min_inclusive").forGetter(DensityFunctions.RangeChoice::minInclusive),
                     DensityFunctions.NOISE_VALUE_CODEC.fieldOf("max_exclusive").forGetter(DensityFunctions.RangeChoice::maxExclusive),
                     DensityFunction.HOLDER_HELPER_CODEC.fieldOf("when_in_range").forGetter(DensityFunctions.RangeChoice::whenInRange),
                     DensityFunction.HOLDER_HELPER_CODEC.fieldOf("when_out_of_range").forGetter(DensityFunctions.RangeChoice::whenOutOfRange)
                 )
-                .apply(codec, DensityFunctions.RangeChoice::new)
+                .apply(instance, DensityFunctions.RangeChoice::new)
         );
         public static final KeyDispatchDataCodec<DensityFunctions.RangeChoice> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
 
@@ -977,7 +977,7 @@ public final class DensityFunctions {
         DensityFunction shiftX, DensityFunction shiftY, DensityFunction shiftZ, double xzScale, double yScale, DensityFunction.NoiseHolder noise
     ) implements DensityFunction {
         private static final MapCodec<DensityFunctions.ShiftedNoise> DATA_CODEC = RecordCodecBuilder.mapCodec(
-            codec -> codec.group(
+            instance -> instance.group(
                     DensityFunction.HOLDER_HELPER_CODEC.fieldOf("shift_x").forGetter(DensityFunctions.ShiftedNoise::shiftX),
                     DensityFunction.HOLDER_HELPER_CODEC.fieldOf("shift_y").forGetter(DensityFunctions.ShiftedNoise::shiftY),
                     DensityFunction.HOLDER_HELPER_CODEC.fieldOf("shift_z").forGetter(DensityFunctions.ShiftedNoise::shiftZ),
@@ -985,7 +985,7 @@ public final class DensityFunctions {
                     Codec.DOUBLE.fieldOf("y_scale").forGetter(DensityFunctions.ShiftedNoise::yScale),
                     DensityFunction.NoiseHolder.CODEC.fieldOf("noise").forGetter(DensityFunctions.ShiftedNoise::noise)
                 )
-                .apply(codec, DensityFunctions.ShiftedNoise::new)
+                .apply(instance, DensityFunctions.ShiftedNoise::new)
         );
         public static final KeyDispatchDataCodec<DensityFunctions.ShiftedNoise> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
 
@@ -1236,14 +1236,14 @@ public final class DensityFunctions {
         DensityFunction input, DensityFunction.NoiseHolder noise, DensityFunctions.WeirdScaledSampler.RarityValueMapper rarityValueMapper
     ) implements DensityFunctions.TransformerWithContext {
         private static final MapCodec<DensityFunctions.WeirdScaledSampler> DATA_CODEC = RecordCodecBuilder.mapCodec(
-            codec -> codec.group(
+            instance -> instance.group(
                     DensityFunction.HOLDER_HELPER_CODEC.fieldOf("input").forGetter(DensityFunctions.WeirdScaledSampler::input),
                     DensityFunction.NoiseHolder.CODEC.fieldOf("noise").forGetter(DensityFunctions.WeirdScaledSampler::noise),
                     DensityFunctions.WeirdScaledSampler.RarityValueMapper.CODEC
                         .fieldOf("rarity_value_mapper")
                         .forGetter(DensityFunctions.WeirdScaledSampler::rarityValueMapper)
                 )
-                .apply(codec, DensityFunctions.WeirdScaledSampler::new)
+                .apply(instance, DensityFunctions.WeirdScaledSampler::new)
         );
         public static final KeyDispatchDataCodec<DensityFunctions.WeirdScaledSampler> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
 

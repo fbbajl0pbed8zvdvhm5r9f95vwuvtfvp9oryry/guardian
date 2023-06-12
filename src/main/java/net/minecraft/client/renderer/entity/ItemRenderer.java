@@ -1,11 +1,8 @@
 package net.minecraft.client.renderer.entity;
 
 import com.google.common.collect.Sets;
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexMultiConsumer;
 import com.mojang.math.MatrixUtil;
@@ -14,15 +11,9 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.CrashReport;
-import net.minecraft.CrashReportCategory;
-import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.item.ItemColors;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.ItemModelShaper;
@@ -30,7 +21,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelManager;
@@ -41,7 +31,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BlockItem;
@@ -53,15 +42,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HalfTransparentBlock;
 import net.minecraft.world.level.block.StainedGlassPaneBlock;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class ItemRenderer implements ResourceManagerReloadListener {
     public static final ResourceLocation ENCHANTED_GLINT_ENTITY = new ResourceLocation("textures/misc/enchanted_glint_entity.png");
     public static final ResourceLocation ENCHANTED_GLINT_ITEM = new ResourceLocation("textures/misc/enchanted_glint_item.png");
     private static final Set<Item> IGNORED = Sets.newHashSet(Items.AIR);
-    private static final int GUI_SLOT_CENTER_X = 8;
-    private static final int GUI_SLOT_CENTER_Y = 8;
+    public static final int GUI_SLOT_CENTER_X = 8;
+    public static final int GUI_SLOT_CENTER_Y = 8;
     public static final int ITEM_COUNT_BLIT_OFFSET = 200;
     public static final float COMPASS_FOIL_UI_SCALE = 0.5F;
     public static final float COMPASS_FOIL_FIRST_PERSON_SCALE = 0.75F;
@@ -101,17 +89,17 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         return this.itemModelShaper;
     }
 
-    private void renderModelLists(BakedModel model, ItemStack stack, int combinedLight, int combinedOverlay, PoseStack matrixStack, VertexConsumer buffer) {
+    private void renderModelLists(BakedModel model, ItemStack stack, int combinedLight, int combinedOverlay, PoseStack poseStack, VertexConsumer buffer) {
         RandomSource randomSource = RandomSource.create();
         long l = 42L;
 
         for (Direction direction : Direction.values()) {
             randomSource.setSeed(42L);
-            this.renderQuadList(matrixStack, buffer, model.getQuads(null, direction, randomSource), stack, combinedLight, combinedOverlay);
+            this.renderQuadList(poseStack, buffer, model.getQuads(null, direction, randomSource), stack, combinedLight, combinedOverlay);
         }
 
         randomSource.setSeed(42L);
-        this.renderQuadList(matrixStack, buffer, model.getQuads(null, null, randomSource), stack, combinedLight, combinedOverlay);
+        this.renderQuadList(poseStack, buffer, model.getQuads(null, null, randomSource), stack, combinedLight, combinedOverlay);
     }
 
     public void render(
@@ -148,7 +136,7 @@ public class ItemRenderer implements ResourceManagerReloadListener {
 
                 RenderType renderType = ItemBlockRenderTypes.getRenderType(itemStack, bl2);
                 VertexConsumer vertexConsumer;
-                if (itemStack.is(ItemTags.COMPASSES) && itemStack.hasFoil()) {
+                if (hasAnimatedTexture(itemStack) && itemStack.hasFoil()) {
                     poseStack.pushPose();
                     PoseStack.Pose pose = poseStack.last();
                     if (displayContext == ItemDisplayContext.GUI) {
@@ -177,6 +165,10 @@ public class ItemRenderer implements ResourceManagerReloadListener {
 
             poseStack.popPose();
         }
+    }
+
+    private static boolean hasAnimatedTexture(ItemStack stack) {
+        return stack.is(ItemTags.COMPASSES) || stack.is(Items.CLOCK);
     }
 
     public static VertexConsumer getArmorFoilBuffer(MultiBufferSource buffer, RenderType renderType, boolean noEntity, boolean withGlint) {
@@ -275,135 +267,6 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         if (!itemStack.isEmpty()) {
             BakedModel bakedModel = this.getModel(itemStack, level, entity, seed);
             this.render(itemStack, diplayContext, leftHand, poseStack, buffer, combinedLight, combinedOverlay, bakedModel);
-        }
-    }
-
-    public void renderGuiItem(PoseStack poseStack, ItemStack stack, int x, int y) {
-        this.renderGuiItem(poseStack, stack, x, y, this.getModel(stack, null, null, 0));
-    }
-
-    protected void renderGuiItem(PoseStack poseStack, ItemStack stack, int x, int y, BakedModel bakedModel) {
-        poseStack.pushPose();
-        poseStack.translate(x, y, 100.0F);
-        poseStack.translate(8.0F, 8.0F, 0.0F);
-        poseStack.mulPoseMatrix(new Matrix4f().scaling(1.0F, -1.0F, 1.0F));
-        poseStack.scale(16.0F, 16.0F, 16.0F);
-        MultiBufferSource.BufferSource bufferSource = this.minecraft.renderBuffers().bufferSource();
-        boolean bl = !bakedModel.usesBlockLight();
-        if (bl) {
-            Lighting.setupForFlatItems();
-        }
-
-        PoseStack poseStack2 = RenderSystem.getModelViewStack();
-        poseStack2.pushPose();
-        poseStack2.mulPoseMatrix(poseStack.last().pose());
-        RenderSystem.applyModelViewMatrix();
-        this.render(stack, ItemDisplayContext.GUI, false, new PoseStack(), bufferSource, 15728880, OverlayTexture.NO_OVERLAY, bakedModel);
-        bufferSource.endBatch();
-        RenderSystem.enableDepthTest();
-        if (bl) {
-            Lighting.setupFor3DItems();
-        }
-
-        poseStack.popPose();
-        poseStack2.popPose();
-        RenderSystem.applyModelViewMatrix();
-    }
-
-    public void renderAndDecorateItem(PoseStack poseStack, ItemStack stack, int x, int y) {
-        this.tryRenderGuiItem(poseStack, this.minecraft.player, this.minecraft.level, stack, x, y, 0);
-    }
-
-    public void renderAndDecorateItem(PoseStack poseStack, ItemStack stack, int x, int y, int seed) {
-        this.tryRenderGuiItem(poseStack, this.minecraft.player, this.minecraft.level, stack, x, y, seed);
-    }
-
-    public void renderAndDecorateItem(PoseStack poseStack, ItemStack stack, int x, int y, int seed, int i) {
-        this.tryRenderGuiItem(poseStack, this.minecraft.player, this.minecraft.level, stack, x, y, seed, i);
-    }
-
-    public void renderAndDecorateFakeItem(PoseStack poseStack, ItemStack stack, int x, int y) {
-        this.tryRenderGuiItem(poseStack, null, this.minecraft.level, stack, x, y, 0);
-    }
-
-    public void renderAndDecorateItem(PoseStack poseStack, LivingEntity entity, ItemStack stack, int x, int y, int seed) {
-        this.tryRenderGuiItem(poseStack, entity, entity.level, stack, x, y, seed);
-    }
-
-    private void tryRenderGuiItem(PoseStack poseStack, @Nullable LivingEntity entity, @Nullable Level level, ItemStack stack, int x, int y, int seed) {
-        this.tryRenderGuiItem(poseStack, entity, level, stack, x, y, seed, 0);
-    }
-
-    private void tryRenderGuiItem(PoseStack poseStack, @Nullable LivingEntity entity, @Nullable Level level, ItemStack stack, int x, int y, int seed, int i) {
-        if (!stack.isEmpty()) {
-            BakedModel bakedModel = this.getModel(stack, level, entity, seed);
-            poseStack.pushPose();
-            poseStack.translate(0.0F, 0.0F, 50 + (bakedModel.isGui3d() ? i : 0));
-
-            try {
-                this.renderGuiItem(poseStack, stack, x, y, bakedModel);
-            } catch (Throwable throwable) {
-                CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering item");
-                CrashReportCategory crashReportCategory = crashReport.addCategory("Item being rendered");
-                crashReportCategory.setDetail("Item Type", () -> String.valueOf(stack.getItem()));
-                crashReportCategory.setDetail("Item Damage", () -> String.valueOf(stack.getDamageValue()));
-                crashReportCategory.setDetail("Item NBT", () -> String.valueOf(stack.getTag()));
-                crashReportCategory.setDetail("Item Foil", () -> String.valueOf(stack.hasFoil()));
-                throw new ReportedException(crashReport);
-            }
-
-            poseStack.popPose();
-        }
-    }
-
-    public void renderGuiItemDecorations(PoseStack poseStack, Font font, ItemStack stack, int x, int y) {
-        this.renderGuiItemDecorations(poseStack, font, stack, x, y, null);
-    }
-
-    public void renderGuiItemDecorations(PoseStack poseStack, Font font, ItemStack stack, int x, int y, @Nullable String text) {
-        if (!stack.isEmpty()) {
-            poseStack.pushPose();
-            if (stack.getCount() != 1 || text != null) {
-                String string = text == null ? String.valueOf(stack.getCount()) : text;
-                poseStack.translate(0.0F, 0.0F, 200.0F);
-                MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-                font.drawInBatch(
-                    string,
-                    x + 19 - 2 - font.width(string),
-                    y + 6 + 3,
-                    16777215,
-                    true,
-                    poseStack.last().pose(),
-                    bufferSource,
-                    Font.DisplayMode.NORMAL,
-                    0,
-                    15728880
-                );
-                bufferSource.endBatch();
-            }
-
-            if (stack.isBarVisible()) {
-                RenderSystem.disableDepthTest();
-                int i = stack.getBarWidth();
-                int j = stack.getBarColor();
-                int k = x + 2;
-                int l = y + 13;
-                GuiComponent.fill(poseStack, k, l, k + 13, l + 2, -16777216);
-                GuiComponent.fill(poseStack, k, l, k + i, l + 1, j | 0xFF000000);
-                RenderSystem.enableDepthTest();
-            }
-
-            LocalPlayer localPlayer = this.minecraft.player;
-            float f = localPlayer == null ? 0.0F : localPlayer.getCooldowns().getCooldownPercent(stack.getItem(), this.minecraft.getFrameTime());
-            if (f > 0.0F) {
-                RenderSystem.disableDepthTest();
-                int m = y + Mth.floor(16.0F * (1.0F - f));
-                int n = m + Mth.ceil(16.0F * f);
-                GuiComponent.fill(poseStack, x, m, x + 16, n, Integer.MAX_VALUE);
-                RenderSystem.enableDepthTest();
-            }
-
-            poseStack.popPose();
         }
     }
 

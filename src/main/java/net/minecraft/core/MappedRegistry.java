@@ -88,11 +88,11 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
         this(key, registryLifecycle, false);
     }
 
-    public MappedRegistry(ResourceKey<? extends Registry<T>> key, Lifecycle registryLifecycle, boolean bl) {
+    public MappedRegistry(ResourceKey<? extends Registry<T>> key, Lifecycle registryLifecycle, boolean hasIntrusiveHolders) {
         Bootstrap.checkBootstrapCalled(() -> "registry " + key);
         this.key = key;
         this.registryLifecycle = registryLifecycle;
-        if (bl) {
+        if (hasIntrusiveHolders) {
             this.unregisteredIntrusiveHolders = new IdentityHashMap<>();
         }
     }

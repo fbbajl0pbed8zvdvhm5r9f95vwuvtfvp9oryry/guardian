@@ -31,7 +31,7 @@ public class FollowOwnerGoal extends Goal {
 
     public FollowOwnerGoal(TamableAnimal tamable, double speedModifier, float startDistance, float stopDistance, boolean canFly) {
         this.tamable = tamable;
-        this.level = tamable.level;
+        this.level = tamable.level();
         this.speedModifier = speedModifier;
         this.navigation = tamable.getNavigation();
         this.startDistance = startDistance;

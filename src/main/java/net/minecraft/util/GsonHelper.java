@@ -84,8 +84,17 @@ public class GsonHelper {
     /**
      * Does the given JsonObject contain a field with the given name?
      */
-    public static boolean isValidNode(JsonObject json, String memberName) {
+    public static boolean isValidNode(@Nullable JsonObject json, String memberName) {
         return json == null ? false : json.get(memberName) != null;
+    }
+
+    public static JsonElement getNonNull(JsonObject json, String memberName) {
+        JsonElement jsonElement = json.get(memberName);
+        if (jsonElement != null && !jsonElement.isJsonNull()) {
+            return jsonElement;
+        } else {
+            throw new JsonSyntaxException("Missing field " + memberName);
+        }
     }
 
     /**

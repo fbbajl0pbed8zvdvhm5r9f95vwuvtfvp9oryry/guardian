@@ -13,6 +13,7 @@ import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class VertexBuffer implements AutoCloseable {
+    private final VertexBuffer.Usage usage;
     private int vertexBufferId;
     private int indexBufferId;
     private int arrayObjectId;
@@ -24,7 +25,8 @@ public class VertexBuffer implements AutoCloseable {
     private int indexCount;
     private VertexFormat.Mode mode;
 
-    public VertexBuffer() {
+    public VertexBuffer(VertexBuffer.Usage usage) {
+        this.usage = usage;
         RenderSystem.assertOnRenderThread();
         this.vertexBufferId = GlStateManager._glGenBuffers();
         this.indexBufferId = GlStateManager._glGenBuffers();
@@ -65,7 +67,7 @@ public class VertexBuffer implements AutoCloseable {
                 GlStateManager._glBindBuffer(34962, this.vertexBufferId);
             }
 
-            RenderSystem.glBufferData(34962, buffer, 35044);
+            RenderSystem.glBufferData(34962, buffer, this.usage.id);
         }
 
         return drawState.format();
@@ -75,7 +77,7 @@ public class VertexBuffer implements AutoCloseable {
     private RenderSystem.AutoStorageIndexBuffer uploadIndexBuffer(BufferBuilder.DrawState drawState, ByteBuffer buffer) {
         if (!drawState.sequentialIndex()) {
             GlStateManager._glBindBuffer(34963, this.indexBufferId);
-            RenderSystem.glBufferData(34963, buffer, 35044);
+            RenderSystem.glBufferData(34963, buffer, this.usage.id);
             return null;
         }
 
@@ -203,6 +205,18 @@ public class VertexBuffer implements AutoCloseable {
 
     public boolean isInvalid() {
         return this.arrayObjectId == -1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Usage {
+        STATIC(35044),
+        DYNAMIC(35048);
+
+        final int id;
+
+        Usage(int id) {
+            this.id = id;
+        }
     }
 }
 

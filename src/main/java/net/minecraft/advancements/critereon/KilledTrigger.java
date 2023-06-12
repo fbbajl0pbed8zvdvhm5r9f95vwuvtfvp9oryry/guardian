@@ -20,12 +20,9 @@ public class KilledTrigger extends SimpleCriterionTrigger<KilledTrigger.TriggerI
         return this.id;
     }
 
-    public KilledTrigger.TriggerInstance createInstance(JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser) {
+    public KilledTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
         return new KilledTrigger.TriggerInstance(
-            this.id,
-            entityPredicate,
-            EntityPredicate.Composite.fromJson(json, "entity", conditionsParser),
-            DamageSourcePredicate.fromJson(json.get("killing_blow"))
+            this.id, predicate, EntityPredicate.fromJson(json, "entity", deserializationContext), DamageSourcePredicate.fromJson(json.get("killing_blow"))
         );
     }
 
@@ -35,11 +32,11 @@ public class KilledTrigger extends SimpleCriterionTrigger<KilledTrigger.TriggerI
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final EntityPredicate.Composite entityPredicate;
+        private final ContextAwarePredicate entityPredicate;
         private final DamageSourcePredicate killingBlow;
 
         public TriggerInstance(
-            ResourceLocation criterion, EntityPredicate.Composite player, EntityPredicate.Composite entityPredicate, DamageSourcePredicate killingBlow
+            ResourceLocation criterion, ContextAwarePredicate player, ContextAwarePredicate entityPredicate, DamageSourcePredicate killingBlow
         ) {
             super(criterion, player);
             this.entityPredicate = entityPredicate;
@@ -48,49 +45,40 @@ public class KilledTrigger extends SimpleCriterionTrigger<KilledTrigger.TriggerI
 
         public static KilledTrigger.TriggerInstance playerKilledEntity(EntityPredicate entityPredicate) {
             return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.PLAYER_KILLED_ENTITY.id,
-                EntityPredicate.Composite.ANY,
-                EntityPredicate.Composite.wrap(entityPredicate),
-                DamageSourcePredicate.ANY
+                CriteriaTriggers.PLAYER_KILLED_ENTITY.id, ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicate), DamageSourcePredicate.ANY
             );
         }
 
         public static KilledTrigger.TriggerInstance playerKilledEntity(EntityPredicate.Builder entityPredicateBuilder) {
             return new KilledTrigger.TriggerInstance(
                 CriteriaTriggers.PLAYER_KILLED_ENTITY.id,
-                EntityPredicate.Composite.ANY,
-                EntityPredicate.Composite.wrap(entityPredicateBuilder.build()),
+                ContextAwarePredicate.ANY,
+                EntityPredicate.wrap(entityPredicateBuilder.build()),
                 DamageSourcePredicate.ANY
             );
         }
 
         public static KilledTrigger.TriggerInstance playerKilledEntity() {
             return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.PLAYER_KILLED_ENTITY.id, EntityPredicate.Composite.ANY, EntityPredicate.Composite.ANY, DamageSourcePredicate.ANY
+                CriteriaTriggers.PLAYER_KILLED_ENTITY.id, ContextAwarePredicate.ANY, ContextAwarePredicate.ANY, DamageSourcePredicate.ANY
             );
         }
 
         public static KilledTrigger.TriggerInstance playerKilledEntity(EntityPredicate entityPredicate, DamageSourcePredicate killingBlow) {
             return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.PLAYER_KILLED_ENTITY.id, EntityPredicate.Composite.ANY, EntityPredicate.Composite.wrap(entityPredicate), killingBlow
+                CriteriaTriggers.PLAYER_KILLED_ENTITY.id, ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicate), killingBlow
             );
         }
 
         public static KilledTrigger.TriggerInstance playerKilledEntity(EntityPredicate.Builder entityPredicateBuilder, DamageSourcePredicate killingBlow) {
             return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.PLAYER_KILLED_ENTITY.id,
-                EntityPredicate.Composite.ANY,
-                EntityPredicate.Composite.wrap(entityPredicateBuilder.build()),
-                killingBlow
+                CriteriaTriggers.PLAYER_KILLED_ENTITY.id, ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicateBuilder.build()), killingBlow
             );
         }
 
         public static KilledTrigger.TriggerInstance playerKilledEntity(EntityPredicate entityPredicate, DamageSourcePredicate.Builder killingBlowBuilder) {
             return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.PLAYER_KILLED_ENTITY.id,
-                EntityPredicate.Composite.ANY,
-                EntityPredicate.Composite.wrap(entityPredicate),
-                killingBlowBuilder.build()
+                CriteriaTriggers.PLAYER_KILLED_ENTITY.id, ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicate), killingBlowBuilder.build()
             );
         }
 
@@ -99,63 +87,54 @@ public class KilledTrigger extends SimpleCriterionTrigger<KilledTrigger.TriggerI
         ) {
             return new KilledTrigger.TriggerInstance(
                 CriteriaTriggers.PLAYER_KILLED_ENTITY.id,
-                EntityPredicate.Composite.ANY,
-                EntityPredicate.Composite.wrap(entityPredicateBuilder.build()),
+                ContextAwarePredicate.ANY,
+                EntityPredicate.wrap(entityPredicateBuilder.build()),
                 killingBlowBuilder.build()
             );
         }
 
         public static KilledTrigger.TriggerInstance playerKilledEntityNearSculkCatalyst() {
             return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.KILL_MOB_NEAR_SCULK_CATALYST.id, EntityPredicate.Composite.ANY, EntityPredicate.Composite.ANY, DamageSourcePredicate.ANY
+                CriteriaTriggers.KILL_MOB_NEAR_SCULK_CATALYST.id, ContextAwarePredicate.ANY, ContextAwarePredicate.ANY, DamageSourcePredicate.ANY
             );
         }
 
         public static KilledTrigger.TriggerInstance entityKilledPlayer(EntityPredicate entityPredicate) {
             return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.ENTITY_KILLED_PLAYER.id,
-                EntityPredicate.Composite.ANY,
-                EntityPredicate.Composite.wrap(entityPredicate),
-                DamageSourcePredicate.ANY
+                CriteriaTriggers.ENTITY_KILLED_PLAYER.id, ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicate), DamageSourcePredicate.ANY
             );
         }
 
         public static KilledTrigger.TriggerInstance entityKilledPlayer(EntityPredicate.Builder entityPredicateBuilder) {
             return new KilledTrigger.TriggerInstance(
                 CriteriaTriggers.ENTITY_KILLED_PLAYER.id,
-                EntityPredicate.Composite.ANY,
-                EntityPredicate.Composite.wrap(entityPredicateBuilder.build()),
+                ContextAwarePredicate.ANY,
+                EntityPredicate.wrap(entityPredicateBuilder.build()),
                 DamageSourcePredicate.ANY
             );
         }
 
         public static KilledTrigger.TriggerInstance entityKilledPlayer() {
             return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.ENTITY_KILLED_PLAYER.id, EntityPredicate.Composite.ANY, EntityPredicate.Composite.ANY, DamageSourcePredicate.ANY
+                CriteriaTriggers.ENTITY_KILLED_PLAYER.id, ContextAwarePredicate.ANY, ContextAwarePredicate.ANY, DamageSourcePredicate.ANY
             );
         }
 
         public static KilledTrigger.TriggerInstance entityKilledPlayer(EntityPredicate entityPredicate, DamageSourcePredicate killingBlow) {
             return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.ENTITY_KILLED_PLAYER.id, EntityPredicate.Composite.ANY, EntityPredicate.Composite.wrap(entityPredicate), killingBlow
+                CriteriaTriggers.ENTITY_KILLED_PLAYER.id, ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicate), killingBlow
             );
         }
 
         public static KilledTrigger.TriggerInstance entityKilledPlayer(EntityPredicate.Builder entityPredicateBuilder, DamageSourcePredicate killingBlow) {
             return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.ENTITY_KILLED_PLAYER.id,
-                EntityPredicate.Composite.ANY,
-                EntityPredicate.Composite.wrap(entityPredicateBuilder.build()),
-                killingBlow
+                CriteriaTriggers.ENTITY_KILLED_PLAYER.id, ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicateBuilder.build()), killingBlow
             );
         }
 
         public static KilledTrigger.TriggerInstance entityKilledPlayer(EntityPredicate entityPredicate, DamageSourcePredicate.Builder killingBlowBuilder) {
             return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.ENTITY_KILLED_PLAYER.id,
-                EntityPredicate.Composite.ANY,
-                EntityPredicate.Composite.wrap(entityPredicate),
-                killingBlowBuilder.build()
+                CriteriaTriggers.ENTITY_KILLED_PLAYER.id, ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicate), killingBlowBuilder.build()
             );
         }
 
@@ -164,8 +143,8 @@ public class KilledTrigger extends SimpleCriterionTrigger<KilledTrigger.TriggerI
         ) {
             return new KilledTrigger.TriggerInstance(
                 CriteriaTriggers.ENTITY_KILLED_PLAYER.id,
-                EntityPredicate.Composite.ANY,
-                EntityPredicate.Composite.wrap(entityPredicateBuilder.build()),
+                ContextAwarePredicate.ANY,
+                EntityPredicate.wrap(entityPredicateBuilder.build()),
                 killingBlowBuilder.build()
             );
         }

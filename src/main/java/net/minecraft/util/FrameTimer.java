@@ -50,8 +50,8 @@ public class FrameTimer {
         return l / i;
     }
 
-    public int scaleAverageDurationTo(int i, int j) {
-        return this.scaleSampleTo(this.getAverageDuration(i), j, 60);
+    public int scaleAverageDurationTo(int i, int scale) {
+        return this.scaleSampleTo(this.getAverageDuration(i), scale, 60);
     }
 
     public int scaleSampleTo(long value, int scale, int divisor) {

@@ -1,13 +1,15 @@
 package com.mojang.realmsclient.gui.screens;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsServer;
+import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -19,14 +21,18 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class RealmsInviteScreen extends RealmsScreen {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Component NAME_LABEL = Component.translatable("mco.configure.world.invite.profile.name");
-    private static final Component NO_SUCH_PLAYER_ERROR_TEXT = Component.translatable("mco.configure.world.players.error");
+    private static final Component NAME_LABEL = Component.translatable("mco.configure.world.invite.profile.name").withStyle(style -> style.withColor(-6250336));
+    private static final Component INVITING_PLAYER_TEXT = Component.translatable("mco.configure.world.players.inviting")
+        .withStyle(style -> style.withColor(-6250336));
+    private static final Component NO_SUCH_PLAYER_ERROR_TEXT = Component.translatable("mco.configure.world.players.error")
+        .withStyle(style -> style.withColor(-65536));
     private EditBox profileName;
+    private Button inviteButton;
     private final RealmsServer serverData;
     private final RealmsConfigureWorldScreen configureScreen;
     private final Screen lastScreen;
     @Nullable
-    private Component errorMsg;
+    private Component message;
 
     public RealmsInviteScreen(RealmsConfigureWorldScreen configureScreen, Screen lastScreen, RealmsServer serverData) {
         super(GameNarrator.NO_TITLE);
@@ -47,7 +53,7 @@ public class RealmsInviteScreen extends RealmsScreen {
         );
         this.addWidget(this.profileName);
         this.setInitialFocus(this.profileName);
-        this.addRenderableWidget(
+        this.inviteButton = this.addRenderableWidget(
             Button.builder(Component.translatable("mco.configure.world.buttons.invite"), button -> this.onInvite())
                 .bounds(this.width / 2 - 100, row(10), 200, 20)
                 .build()
@@ -60,28 +66,38 @@ public class RealmsInviteScreen extends RealmsScreen {
     }
 
     private void onInvite() {
-        RealmsClient realmsClient = RealmsClient.create();
-        if (this.profileName.getValue() != null && !this.profileName.getValue().isEmpty()) {
-            try {
-                RealmsServer realmsServer = realmsClient.invite(this.serverData.id, this.profileName.getValue().trim());
+        if (Util.isBlank(this.profileName.getValue())) {
+            this.showMessage(NO_SUCH_PLAYER_ERROR_TEXT);
+        } else {
+            long l = this.serverData.id;
+            String string = this.profileName.getValue().trim();
+            this.inviteButton.active = false;
+            this.profileName.setEditable(false);
+            this.showMessage(INVITING_PLAYER_TEXT);
+            CompletableFuture.<RealmsServer>supplyAsync(() -> {
+                try {
+                    return RealmsClient.create().invite(l, string);
+                } catch (Exception exception) {
+                    LOGGER.error("Couldn't invite user");
+                    return null;
+                }
+            }, Util.ioPool()).thenAcceptAsync(realmsServer -> {
                 if (realmsServer != null) {
                     this.serverData.players = realmsServer.players;
                     this.minecraft.setScreen(new RealmsPlayerScreen(this.configureScreen, this.serverData));
                 } else {
-                    this.showError(NO_SUCH_PLAYER_ERROR_TEXT);
+                    this.showMessage(NO_SUCH_PLAYER_ERROR_TEXT);
                 }
-            } catch (Exception exception) {
-                LOGGER.error("Couldn't invite user");
-                this.showError(NO_SUCH_PLAYER_ERROR_TEXT);
-            }
-        } else {
-            this.showError(NO_SUCH_PLAYER_ERROR_TEXT);
+
+                this.profileName.setEditable(true);
+                this.inviteButton.active = true;
+            }, this.screenExecutor);
         }
     }
 
-    private void showError(Component errorMsg) {
-        this.errorMsg = errorMsg;
-        this.minecraft.getNarrator().sayNow(errorMsg);
+    private void showMessage(Component message) {
+        this.message = message;
+        this.minecraft.getNarrator().sayNow(message);
     }
 
     @Override
@@ -94,16 +110,24 @@ public class RealmsInviteScreen extends RealmsScreen {
         }
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        this.font.draw(poseStack, NAME_LABEL, this.width / 2 - 100, row(1), 10526880);
-        if (this.errorMsg != null) {
-            drawCenteredString(poseStack, this.font, this.errorMsg, this.width / 2, row(5), 16711680);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
+        guiGraphics.drawString(this.font, NAME_LABEL, this.width / 2 - 100, row(1), -1, false);
+        if (this.message != null) {
+            guiGraphics.drawCenteredString(this.font, this.message, this.width / 2, row(5), -1);
         }
 
-        this.profileName.render(poseStack, mouseX, mouseY, partialTick);
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        this.profileName.render(guiGraphics, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 }
 

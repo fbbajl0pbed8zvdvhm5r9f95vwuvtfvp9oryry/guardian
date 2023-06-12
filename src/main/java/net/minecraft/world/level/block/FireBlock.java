@@ -39,7 +39,7 @@ public class FireBlock extends BaseFireBlock {
     private static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION = PipeBlock.PROPERTY_BY_DIRECTION
         .entrySet()
         .stream()
-        .filter(entry -> entry.getKey() != Direction.DOWN)
+        .filter(directionEntry -> directionEntry.getKey() != Direction.DOWN)
         .collect(Util.toMap());
     private static final VoxelShape UP_AABB = Block.box(0.0, 15.0, 0.0, 16.0, 16.0, 16.0);
     private static final VoxelShape WEST_AABB = Block.box(0.0, 0.0, 0.0, 1.0, 16.0, 16.0);
@@ -74,7 +74,7 @@ public class FireBlock extends BaseFireBlock {
             this.stateDefinition
                 .getPossibleStates()
                 .stream()
-                .filter(blockState -> blockState.getValue(AGE) == 0)
+                .filter(state -> state.getValue(AGE) == 0)
                 .collect(Collectors.toMap(Function.identity(), FireBlock::calculateShape))
         );
     }
@@ -437,6 +437,8 @@ public class FireBlock extends BaseFireBlock {
         fireBlock.setFlammable(Blocks.OXEYE_DAISY, 60, 100);
         fireBlock.setFlammable(Blocks.CORNFLOWER, 60, 100);
         fireBlock.setFlammable(Blocks.LILY_OF_THE_VALLEY, 60, 100);
+        fireBlock.setFlammable(Blocks.TORCHFLOWER, 60, 100);
+        fireBlock.setFlammable(Blocks.PITCHER_PLANT, 60, 100);
         fireBlock.setFlammable(Blocks.WITHER_ROSE, 60, 100);
         fireBlock.setFlammable(Blocks.PINK_PETALS, 60, 100);
         fireBlock.setFlammable(Blocks.WHITE_WOOL, 30, 60);

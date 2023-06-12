@@ -18,7 +18,7 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBolt> {
         super(context);
     }
 
-    public void render(LightningBolt entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
+    public void render(LightningBolt entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         float[] fs = new float[8];
         float[] gs = new float[8];
         float f = 0.0F;
@@ -33,7 +33,7 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBolt> {
         }
 
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.lightning());
-        Matrix4f matrix4f = matrixStack.last().pose();
+        Matrix4f matrix4f = poseStack.last().pose();
 
         for (int j = 0; j < 4; j++) {
             RandomSource randomSource2 = RandomSource.create(entity.seed);
@@ -89,25 +89,25 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBolt> {
     private static void quad(
         Matrix4f matrix,
         VertexConsumer consumer,
-        float f,
-        float g,
-        int i,
-        float h,
-        float j,
+        float x1,
+        float z1,
+        int index,
+        float x2,
+        float z2,
         float red,
         float green,
         float blue,
-        float k,
-        float l,
+        float f,
+        float g,
         boolean bl,
         boolean bl2,
         boolean bl3,
         boolean bl4
     ) {
-        consumer.vertex(matrix, f + (bl ? l : -l), i * 16, g + (bl2 ? l : -l)).color(red, green, blue, 0.3F).endVertex();
-        consumer.vertex(matrix, h + (bl ? k : -k), (i + 1) * 16, j + (bl2 ? k : -k)).color(red, green, blue, 0.3F).endVertex();
-        consumer.vertex(matrix, h + (bl3 ? k : -k), (i + 1) * 16, j + (bl4 ? k : -k)).color(red, green, blue, 0.3F).endVertex();
-        consumer.vertex(matrix, f + (bl3 ? l : -l), i * 16, g + (bl4 ? l : -l)).color(red, green, blue, 0.3F).endVertex();
+        consumer.vertex(matrix, x1 + (bl ? g : -g), index * 16, z1 + (bl2 ? g : -g)).color(red, green, blue, 0.3F).endVertex();
+        consumer.vertex(matrix, x2 + (bl ? f : -f), (index + 1) * 16, z2 + (bl2 ? f : -f)).color(red, green, blue, 0.3F).endVertex();
+        consumer.vertex(matrix, x2 + (bl3 ? f : -f), (index + 1) * 16, z2 + (bl4 ? f : -f)).color(red, green, blue, 0.3F).endVertex();
+        consumer.vertex(matrix, x1 + (bl3 ? g : -g), index * 16, z1 + (bl4 ? g : -g)).color(red, green, blue, 0.3F).endVertex();
     }
 
     /**

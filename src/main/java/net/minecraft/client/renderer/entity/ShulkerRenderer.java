@@ -56,11 +56,11 @@ public class ShulkerRenderer extends MobRenderer<Shulker, ShulkerModel<Shulker>>
         return color == null ? DEFAULT_TEXTURE_LOCATION : TEXTURE_LOCATION[color.getId()];
     }
 
-    protected void setupRotations(Shulker entityLiving, PoseStack matrixStack, float ageInTicks, float rotationYaw, float partialTicks) {
-        super.setupRotations(entityLiving, matrixStack, ageInTicks, rotationYaw + 180.0F, partialTicks);
-        matrixStack.translate(0.0, 0.5, 0.0);
-        matrixStack.mulPose(entityLiving.getAttachFace().getOpposite().getRotation());
-        matrixStack.translate(0.0, -0.5, 0.0);
+    protected void setupRotations(Shulker entityLiving, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
+        super.setupRotations(entityLiving, poseStack, ageInTicks, rotationYaw + 180.0F, partialTicks);
+        poseStack.translate(0.0, 0.5, 0.0);
+        poseStack.mulPose(entityLiving.getAttachFace().getOpposite().getRotation());
+        poseStack.translate(0.0, -0.5, 0.0);
     }
 }
 

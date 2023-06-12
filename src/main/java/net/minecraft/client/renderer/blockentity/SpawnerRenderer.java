@@ -19,9 +19,7 @@ public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity> 
         this.entityRenderer = context.getEntityRenderer();
     }
 
-    public void render(
-        SpawnerBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
-    ) {
+    public void render(SpawnerBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.0F, 0.5F);
         BaseSpawner baseSpawner = blockEntity.getSpawner();
@@ -38,7 +36,7 @@ public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity> 
             poseStack.translate(0.0F, -0.2F, 0.0F);
             poseStack.mulPose(Axis.XP.rotationDegrees(-30.0F));
             poseStack.scale(f, f, f);
-            this.entityRenderer.render(entity, 0.0, 0.0, 0.0, 0.0F, partialTick, poseStack, bufferSource, packedLight);
+            this.entityRenderer.render(entity, 0.0, 0.0, 0.0, 0.0F, partialTick, poseStack, buffer, packedLight);
         }
 
         poseStack.popPose();

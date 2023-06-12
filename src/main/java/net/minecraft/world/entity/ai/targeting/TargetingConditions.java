@@ -71,7 +71,7 @@ public class TargetingConditions {
         }
 
         if (attacker == null) {
-            if (this.isCombat && (!target.canBeSeenAsEnemy() || target.level.getDifficulty() == Difficulty.PEACEFUL)) {
+            if (this.isCombat && (!target.canBeSeenAsEnemy() || target.level().getDifficulty() == Difficulty.PEACEFUL)) {
                 return false;
             }
         } else {

@@ -230,8 +230,8 @@ public class DownloadedPackSource implements RepositorySource {
         return Minecraft.getInstance().delayTextureReload();
     }
 
-    public CompletableFuture<Void> loadBundledResourcePack(LevelStorageSource.LevelStorageAccess levelStorageAccess) {
-        Path path = levelStorageAccess.getLevelPath(LevelResource.MAP_RESOURCE_FILE);
+    public CompletableFuture<Void> loadBundledResourcePack(LevelStorageSource.LevelStorageAccess level) {
+        Path path = level.getLevelPath(LevelResource.MAP_RESOURCE_FILE);
         return Files.exists(path) && !Files.isDirectory(path) ? this.setServerPack(path.toFile(), PackSource.WORLD) : CompletableFuture.completedFuture(null);
     }
 }

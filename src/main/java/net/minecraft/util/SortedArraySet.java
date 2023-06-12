@@ -47,8 +47,8 @@ public class SortedArraySet<T> extends AbstractSet<T> {
         return Arrays.binarySearch(this.contents, 0, this.size, object, this.comparator);
     }
 
-    private static int getInsertionPosition(int i) {
-        return -i - 1;
+    private static int getInsertionPosition(int index) {
+        return -index - 1;
     }
 
     @Override
@@ -63,15 +63,15 @@ public class SortedArraySet<T> extends AbstractSet<T> {
         return true;
     }
 
-    private void grow(int i) {
-        if (i > this.contents.length) {
+    private void grow(int size) {
+        if (size > this.contents.length) {
             if (this.contents != ObjectArrays.DEFAULT_EMPTY_ARRAY) {
-                i = (int)Math.max(Math.min((long)this.contents.length + (this.contents.length >> 1), 2147483639L), i);
-            } else if (i < 10) {
-                i = 10;
+                size = (int)Math.max(Math.min((long)this.contents.length + (this.contents.length >> 1), 2147483639L), size);
+            } else if (size < 10) {
+                size = 10;
             }
 
-            Object[] objects = new Object[i];
+            Object[] objects = new Object[size];
             System.arraycopy(this.contents, 0, objects, 0, this.size);
             this.contents = (T[])castRawArray(objects);
         }
@@ -139,8 +139,8 @@ public class SortedArraySet<T> extends AbstractSet<T> {
     }
 
     @Override
-    public boolean contains(Object object) {
-        int i = this.findIndex((T)object);
+    public boolean contains(Object element) {
+        int i = this.findIndex((T)element);
         return i >= 0;
     }
 
@@ -160,17 +160,17 @@ public class SortedArraySet<T> extends AbstractSet<T> {
     }
 
     @Override
-    public <U> U[] toArray(U[] objects) {
-        if (objects.length < this.size) {
-            return (U[])Arrays.copyOf(this.contents, this.size, (Class<? extends T[]>)objects.getClass());
+    public <U> U[] toArray(U[] output) {
+        if (output.length < this.size) {
+            return (U[])Arrays.copyOf(this.contents, this.size, (Class<? extends T[]>)output.getClass());
         }
 
-        System.arraycopy(this.contents, 0, objects, 0, this.size);
-        if (objects.length > this.size) {
-            objects[this.size] = null;
+        System.arraycopy(this.contents, 0, output, 0, this.size);
+        if (output.length > this.size) {
+            output[this.size] = null;
         }
 
-        return objects;
+        return output;
     }
 
     @Override

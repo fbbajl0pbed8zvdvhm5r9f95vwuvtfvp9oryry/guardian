@@ -8,11 +8,11 @@ import net.minecraft.core.HolderSet;
 
 public class CheckerboardColumnBiomeSource extends BiomeSource {
     public static final Codec<CheckerboardColumnBiomeSource> CODEC = RecordCodecBuilder.create(
-        codec -> codec.group(
+        instance -> instance.group(
                 Biome.LIST_CODEC.fieldOf("biomes").forGetter(checker -> checker.allowedBiomes),
                 Codec.intRange(0, 62).fieldOf("scale").orElse(2).forGetter(checker -> checker.size)
             )
-            .apply(codec, CheckerboardColumnBiomeSource::new)
+            .apply(instance, CheckerboardColumnBiomeSource::new)
     );
     private final HolderSet<Biome> allowedBiomes;
     private final int bitShift;

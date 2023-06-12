@@ -1,10 +1,8 @@
 package net.minecraft.client.gui.screens.advancements;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
@@ -32,7 +30,7 @@ enum AdvancementTabType {
         return this.max;
     }
 
-    public void draw(PoseStack poseStack, int offsetX, int offsetY, boolean isSelected, int index) {
+    public void draw(GuiGraphics guiGraphics, int offsetX, int offsetY, boolean isSelected, int index) {
         int i = this.textureX;
         if (index > 0) {
             i += this.width;
@@ -43,12 +41,12 @@ enum AdvancementTabType {
         }
 
         int j = isSelected ? this.textureY + this.height : this.textureY;
-        GuiComponent.blit(poseStack, offsetX + this.getX(index), offsetY + this.getY(index), i, j, this.width, this.height);
+        guiGraphics.blit(AdvancementsScreen.TABS_LOCATION, offsetX + this.getX(index), offsetY + this.getY(index), i, j, this.width, this.height);
     }
 
-    public void drawIcon(PoseStack poseStack, int offsetX, int offsetY, int inex, ItemRenderer itemRenderer, ItemStack stack) {
-        int i = offsetX + this.getX(inex);
-        int j = offsetY + this.getY(inex);
+    public void drawIcon(GuiGraphics guiGraphics, int offsetX, int offsetY, int index, ItemStack stack) {
+        int i = offsetX + this.getX(index);
+        int j = offsetY + this.getY(index);
         switch (this) {
             case ABOVE:
                 i += 6;
@@ -67,7 +65,7 @@ enum AdvancementTabType {
                 j += 5;
         }
 
-        itemRenderer.renderAndDecorateFakeItem(poseStack, stack, i, j);
+        guiGraphics.renderFakeItem(stack, i, j);
     }
 
     public int getX(int index) {

@@ -17,12 +17,12 @@ public class ParticleUtils {
     }
 
     public static void spawnParticlesOnBlockFace(
-        Level level, BlockPos pos, ParticleOptions particle, IntProvider count, Direction direction, Supplier<Vec3> supplier, double d
+        Level level, BlockPos pos, ParticleOptions particle, IntProvider count, Direction direction, Supplier<Vec3> speedSupplier, double d
     ) {
         int i = count.sample(level.random);
 
         for (int j = 0; j < i; j++) {
-            spawnParticleOnFace(level, pos, direction, particle, supplier.get(), d);
+            spawnParticleOnFace(level, pos, direction, particle, speedSupplier.get(), d);
         }
     }
 
@@ -48,17 +48,17 @@ public class ParticleUtils {
         }
     }
 
-    public static void spawnParticleOnFace(Level level, BlockPos pos, Direction direction, ParticleOptions particle, Vec3 vec3, double d) {
-        Vec3 vec32 = Vec3.atCenterOf(pos);
+    public static void spawnParticleOnFace(Level level, BlockPos pos, Direction direction, ParticleOptions particle, Vec3 speed, double d) {
+        Vec3 vec3 = Vec3.atCenterOf(pos);
         int i = direction.getStepX();
         int j = direction.getStepY();
         int k = direction.getStepZ();
-        double e = vec32.x + (i == 0 ? Mth.nextDouble(level.random, -0.5, 0.5) : i * d);
-        double f = vec32.y + (j == 0 ? Mth.nextDouble(level.random, -0.5, 0.5) : j * d);
-        double g = vec32.z + (k == 0 ? Mth.nextDouble(level.random, -0.5, 0.5) : k * d);
-        double h = i == 0 ? vec3.x() : 0.0;
-        double l = j == 0 ? vec3.y() : 0.0;
-        double m = k == 0 ? vec3.z() : 0.0;
+        double e = vec3.x + (i == 0 ? Mth.nextDouble(level.random, -0.5, 0.5) : i * d);
+        double f = vec3.y + (j == 0 ? Mth.nextDouble(level.random, -0.5, 0.5) : j * d);
+        double g = vec3.z + (k == 0 ? Mth.nextDouble(level.random, -0.5, 0.5) : k * d);
+        double h = i == 0 ? speed.x() : 0.0;
+        double l = j == 0 ? speed.y() : 0.0;
+        double m = k == 0 ? speed.z() : 0.0;
         level.addParticle(particle, e, f, g, h, l, m);
     }
 

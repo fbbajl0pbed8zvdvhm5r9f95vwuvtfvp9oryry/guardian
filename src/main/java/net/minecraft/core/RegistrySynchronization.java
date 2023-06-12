@@ -35,11 +35,11 @@ public class RegistrySynchronization {
     public static final Codec<RegistryAccess> NETWORK_CODEC = makeNetworkCodec();
 
     private static <E> void put(
-        Builder<ResourceKey<? extends Registry<?>>, RegistrySynchronization.NetworkedRegistryData<?>> builder,
+        Builder<ResourceKey<? extends Registry<?>>, RegistrySynchronization.NetworkedRegistryData<?>> networkableMapBuilder,
         ResourceKey<? extends Registry<E>> key,
         Codec<E> networkCodec
     ) {
-        builder.put(key, new RegistrySynchronization.NetworkedRegistryData<>(key, networkCodec));
+        networkableMapBuilder.put(key, new RegistrySynchronization.NetworkedRegistryData<>(key, networkCodec));
     }
 
     private static Stream<RegistryAccess.RegistryEntry<?>> ownedNetworkableRegistries(RegistryAccess registryAccess) {
@@ -65,23 +65,21 @@ public class RegistrySynchronization {
         return captureMap(unboundedMapCodec);
     }
 
-    private static <K extends ResourceKey<? extends Registry<?>>, V extends Registry<?>> Codec<RegistryAccess> captureMap(
-        UnboundedMapCodec<K, V> unboundedMapCodec
-    ) {
-        return unboundedMapCodec.xmap(
+    private static <K extends ResourceKey<? extends Registry<?>>, V extends Registry<?>> Codec<RegistryAccess> captureMap(UnboundedMapCodec<K, V> mapCodec) {
+        return mapCodec.xmap(
             RegistryAccess.ImmutableRegistryAccess::new,
             registryAccess -> ownedNetworkableRegistries(registryAccess)
                 .collect(ImmutableMap.toImmutableMap(registryEntry -> registryEntry.key(), registryEntry -> registryEntry.value()))
         );
     }
 
-    public static Stream<RegistryAccess.RegistryEntry<?>> networkedRegistries(LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess) {
-        return ownedNetworkableRegistries(layeredRegistryAccess.getAccessFrom(RegistryLayer.WORLDGEN));
+    public static Stream<RegistryAccess.RegistryEntry<?>> networkedRegistries(LayeredRegistryAccess<RegistryLayer> registryAccess) {
+        return ownedNetworkableRegistries(registryAccess.getAccessFrom(RegistryLayer.WORLDGEN));
     }
 
-    public static Stream<RegistryAccess.RegistryEntry<?>> networkSafeRegistries(LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess) {
-        Stream<RegistryAccess.RegistryEntry<?>> stream = layeredRegistryAccess.getLayer(RegistryLayer.STATIC).registries();
-        Stream<RegistryAccess.RegistryEntry<?>> stream2 = networkedRegistries(layeredRegistryAccess);
+    public static Stream<RegistryAccess.RegistryEntry<?>> networkSafeRegistries(LayeredRegistryAccess<RegistryLayer> registryAccess) {
+        Stream<RegistryAccess.RegistryEntry<?>> stream = registryAccess.getLayer(RegistryLayer.STATIC).registries();
+        Stream<RegistryAccess.RegistryEntry<?>> stream2 = networkedRegistries(registryAccess);
         return Stream.concat(stream2, stream);
     }
 

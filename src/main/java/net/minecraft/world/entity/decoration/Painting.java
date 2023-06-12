@@ -153,7 +153,7 @@ public class Painting extends HangingEntity implements VariantHolder<Holder<Pain
      */
     @Override
     public void dropItem(@Nullable Entity brokenEntity) {
-        if (this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+        if (this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
             this.playSound(SoundEvents.PAINTING_BREAK, 1.0F, 1.0F);
             if (!(brokenEntity instanceof Player player && player.getAbilities().instabuild)) {
                 this.spawnAtLocation(Items.PAINTING);

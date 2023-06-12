@@ -35,7 +35,7 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
     private Biome previousBiome;
 
     public BiomeAmbientSoundsHandler(LocalPlayer player, SoundManager soundManager, BiomeManager biomeManager) {
-        this.random = player.level.getRandom();
+        this.random = player.level().getRandom();
         this.player = player;
         this.soundManager = soundManager;
         this.biomeManager = biomeManager;
@@ -73,7 +73,7 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
         this.moodSettings
             .ifPresent(
                 settings -> {
-                    Level level = this.player.level;
+                    Level level = this.player.level();
                     int i = settings.getBlockSearchExtent() * 2 + 1;
                     BlockPos blockPos = BlockPos.containing(
                         this.player.getX() + this.random.nextInt(i) - settings.getBlockSearchExtent(),

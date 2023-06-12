@@ -22,7 +22,7 @@ public class CarriedBlockLayer extends RenderLayer<EnderMan, EndermanModel<Ender
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         EnderMan livingEntity,
@@ -35,16 +35,16 @@ public class CarriedBlockLayer extends RenderLayer<EnderMan, EndermanModel<Ender
     ) {
         BlockState blockState = livingEntity.getCarriedBlock();
         if (blockState != null) {
-            matrixStack.pushPose();
-            matrixStack.translate(0.0F, 0.6875F, -0.75F);
-            matrixStack.mulPose(Axis.XP.rotationDegrees(20.0F));
-            matrixStack.mulPose(Axis.YP.rotationDegrees(45.0F));
-            matrixStack.translate(0.25F, 0.1875F, 0.25F);
+            poseStack.pushPose();
+            poseStack.translate(0.0F, 0.6875F, -0.75F);
+            poseStack.mulPose(Axis.XP.rotationDegrees(20.0F));
+            poseStack.mulPose(Axis.YP.rotationDegrees(45.0F));
+            poseStack.translate(0.25F, 0.1875F, 0.25F);
             float f = 0.5F;
-            matrixStack.scale(-0.5F, -0.5F, 0.5F);
-            matrixStack.mulPose(Axis.YP.rotationDegrees(90.0F));
-            this.blockRenderer.renderSingleBlock(blockState, matrixStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
-            matrixStack.popPose();
+            poseStack.scale(-0.5F, -0.5F, 0.5F);
+            poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
+            this.blockRenderer.renderSingleBlock(blockState, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
+            poseStack.popPose();
         }
     }
 }

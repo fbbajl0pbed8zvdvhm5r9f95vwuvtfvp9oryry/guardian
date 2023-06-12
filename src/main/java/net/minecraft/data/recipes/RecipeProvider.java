@@ -12,8 +12,8 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.critereon.ContextAwarePredicate;
 import net.minecraft.advancements.critereon.EnterBlockTrigger;
-import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.advancements.critereon.MinMaxBounds;
@@ -30,6 +30,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.HoneycombItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -153,13 +154,6 @@ public abstract class RecipeProvider implements DataProvider {
         }
     }
 
-    @Deprecated
-    protected static void legacyNetheriteSmithing(Consumer<FinishedRecipe> finishedRecipeConsumer, Item ingredientItem, RecipeCategory category, Item reultItem) {
-        LegacyUpgradeRecipeBuilder.smithing(Ingredient.of(ingredientItem), Ingredient.of(Items.NETHERITE_INGOT), category, reultItem)
-            .unlocks("has_netherite_ingot", has(Items.NETHERITE_INGOT))
-            .save(finishedRecipeConsumer, getItemName(reultItem) + "_smithing");
-    }
-
     protected static void netheriteSmithing(Consumer<FinishedRecipe> finishedRecipeConsumer, Item ingredientItem, RecipeCategory category, Item resultItem) {
         SmithingTransformRecipeBuilder.smithing(
                 Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
@@ -172,12 +166,12 @@ public abstract class RecipeProvider implements DataProvider {
             .save(finishedRecipeConsumer, getItemName(resultItem) + "_smithing");
     }
 
-    protected static void trimSmithing(Consumer<FinishedRecipe> finishedRecipeConsumer, Item template) {
+    protected static void trimSmithing(Consumer<FinishedRecipe> finishedRecipeConsumer, Item ingredientItem, ResourceLocation location) {
         SmithingTrimRecipeBuilder.smithingTrim(
-                Ingredient.of(template), Ingredient.of(ItemTags.TRIMMABLE_ARMOR), Ingredient.of(ItemTags.TRIM_MATERIALS), RecipeCategory.MISC
+                Ingredient.of(ingredientItem), Ingredient.of(ItemTags.TRIMMABLE_ARMOR), Ingredient.of(ItemTags.TRIM_MATERIALS), RecipeCategory.MISC
             )
-            .unlocks("has_smithing_trim_template", has(template))
-            .save(finishedRecipeConsumer, getItemName(template) + "_smithing_trim");
+            .unlocks("has_smithing_trim_template", has(ingredientItem))
+            .save(finishedRecipeConsumer, location);
     }
 
     protected static void twoByTwoPacker(Consumer<FinishedRecipe> finishedRecipeConsumer, RecipeCategory category, ItemLike packed, ItemLike unpacked) {
@@ -310,13 +304,17 @@ public abstract class RecipeProvider implements DataProvider {
             .save(finishedRecipeConsumer);
     }
 
-    protected static void coloredWoolFromWhiteWoolAndDye(Consumer<FinishedRecipe> finishedRecipeConsumer, ItemLike dyedWool, ItemLike dye) {
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, dyedWool)
-            .requires(dye)
-            .requires(Blocks.WHITE_WOOL)
-            .group("wool")
-            .unlockedBy("has_white_wool", has(Blocks.WHITE_WOOL))
-            .save(finishedRecipeConsumer);
+    protected static void colorBlockWithDye(Consumer<FinishedRecipe> finishedRecipeConsumer, List<Item> dyes, List<Item> dyeableItems, String group) {
+        for (int i = 0; i < dyes.size(); i++) {
+            Item item = dyes.get(i);
+            Item item2 = dyeableItems.get(i);
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, item2)
+                .requires(item)
+                .requires(Ingredient.of(dyeableItems.stream().filter(item2x -> !item2x.equals(item2)).map(ItemStack::new)))
+                .group(group)
+                .unlockedBy("has_needed_dye", has(item))
+                .save(finishedRecipeConsumer, "dye_" + getItemName(item2));
+        }
     }
 
     protected static void carpet(Consumer<FinishedRecipe> finishedRecipeConsumer, ItemLike carpet, ItemLike material) {
@@ -328,19 +326,6 @@ public abstract class RecipeProvider implements DataProvider {
             .save(finishedRecipeConsumer);
     }
 
-    protected static void coloredCarpetFromWhiteCarpetAndDye(Consumer<FinishedRecipe> finishedRecipeConsumer, ItemLike dyedCarpet, ItemLike dye) {
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, dyedCarpet, 8)
-            .define('#', Blocks.WHITE_CARPET)
-            .define('$', dye)
-            .pattern("###")
-            .pattern("#$#")
-            .pattern("###")
-            .group("carpet")
-            .unlockedBy("has_white_carpet", has(Blocks.WHITE_CARPET))
-            .unlockedBy(getHasName(dye), has(dye))
-            .save(finishedRecipeConsumer, getConversionRecipeName(dyedCarpet, Blocks.WHITE_CARPET));
-    }
-
     protected static void bedFromPlanksAndWool(Consumer<FinishedRecipe> finishedRecipeConsumer, ItemLike bed, ItemLike wool) {
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, bed)
             .define('#', wool)
@@ -350,15 +335,6 @@ public abstract class RecipeProvider implements DataProvider {
             .group("bed")
             .unlockedBy(getHasName(wool), has(wool))
             .save(finishedRecipeConsumer);
-    }
-
-    protected static void bedFromWhiteBedAndDye(Consumer<FinishedRecipe> finishedRecipeConsumer, ItemLike dyedBed, ItemLike dye) {
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, dyedBed)
-            .requires(Items.WHITE_BED)
-            .requires(dye)
-            .group("dyed_bed")
-            .unlockedBy("has_bed", has(Items.WHITE_BED))
-            .save(finishedRecipeConsumer, getConversionRecipeName(dyedBed, Items.WHITE_BED));
     }
 
     protected static void banner(Consumer<FinishedRecipe> finishedRecipeConsumer, ItemLike banner, ItemLike material) {
@@ -668,7 +644,7 @@ public abstract class RecipeProvider implements DataProvider {
      * Creates a new {@link EnterBlockTrigger} for use with recipe unlock criteria.
      */
     private static EnterBlockTrigger.TriggerInstance insideOf(Block block) {
-        return new EnterBlockTrigger.TriggerInstance(EntityPredicate.Composite.ANY, block, StatePropertiesPredicate.ANY);
+        return new EnterBlockTrigger.TriggerInstance(ContextAwarePredicate.ANY, block, StatePropertiesPredicate.ANY);
     }
 
     private static InventoryChangeTrigger.TriggerInstance has(MinMaxBounds.Ints count, ItemLike item) {
@@ -694,7 +670,7 @@ public abstract class RecipeProvider implements DataProvider {
      */
     private static InventoryChangeTrigger.TriggerInstance inventoryTrigger(ItemPredicate... predicates) {
         return new InventoryChangeTrigger.TriggerInstance(
-            EntityPredicate.Composite.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, predicates
+            ContextAwarePredicate.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, predicates
         );
     }
 

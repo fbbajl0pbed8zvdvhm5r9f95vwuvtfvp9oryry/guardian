@@ -87,7 +87,7 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
-        if (DATA_BOOST_TIME.equals(key) && this.level.isClientSide) {
+        if (DATA_BOOST_TIME.equals(key) && this.level().isClientSide) {
             this.steering.onSynced();
         }
 
@@ -140,11 +140,11 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         boolean bl = this.isFood(player.getItemInHand(hand));
         if (!bl && this.isSaddled() && !this.isVehicle() && !player.isSecondaryUseActive()) {
-            if (!this.level.isClientSide) {
+            if (!this.level().isClientSide) {
                 player.startRiding(this);
             }
 
-            return InteractionResult.sidedSuccess(this.level.isClientSide);
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
         } else {
             InteractionResult interactionResult = super.mobInteract(player, hand);
             if (!interactionResult.consumesAction()) {
@@ -178,7 +178,7 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
     public void equipSaddle(@Nullable SoundSource source) {
         this.steering.setSaddle(true);
         if (source != null) {
-            this.level.playSound(null, this, SoundEvents.PIG_SADDLE, source, 0.5F, 1.0F);
+            this.level().playSound(null, this, SoundEvents.PIG_SADDLE, source, 0.5F, 1.0F);
         }
     }
 
@@ -198,10 +198,10 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
 
             for (int[] js : is) {
                 mutableBlockPos.set(blockPos.getX() + js[0], blockPos.getY(), blockPos.getZ() + js[1]);
-                double d = this.level.getBlockFloorHeight(mutableBlockPos);
+                double d = this.level().getBlockFloorHeight(mutableBlockPos);
                 if (DismountHelper.isBlockFloorValid(d)) {
                     Vec3 vec3 = Vec3.upFromBottomCenterOf(mutableBlockPos, d);
-                    if (DismountHelper.canDismountTo(this.level, livingEntity, aABB.move(vec3))) {
+                    if (DismountHelper.canDismountTo(this.level(), livingEntity, aABB.move(vec3))) {
                         livingEntity.setPose(pose);
                         return vec3;
                     }
@@ -238,20 +238,20 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
     }
 
     @Override
-    protected void tickRidden(LivingEntity entity, Vec3 travelVector) {
-        super.tickRidden(entity, travelVector);
-        this.setRot(entity.getYRot(), entity.getXRot() * 0.5F);
+    protected void tickRidden(Player player, Vec3 travelVector) {
+        super.tickRidden(player, travelVector);
+        this.setRot(player.getYRot(), player.getXRot() * 0.5F);
         this.yRotO = this.yBodyRot = this.yHeadRot = this.getYRot();
         this.steering.tickBoost();
     }
 
     @Override
-    protected Vec3 getRiddenInput(LivingEntity entity, Vec3 travelVector) {
+    protected Vec3 getRiddenInput(Player player, Vec3 travelVector) {
         return new Vec3(0.0, 0.0, 1.0);
     }
 
     @Override
-    protected float getRiddenSpeed(LivingEntity entity) {
+    protected float getRiddenSpeed(Player player) {
         return (float)(this.getAttributeValue(Attributes.MOVEMENT_SPEED) * 0.225 * this.steering.boostFactor());
     }
 

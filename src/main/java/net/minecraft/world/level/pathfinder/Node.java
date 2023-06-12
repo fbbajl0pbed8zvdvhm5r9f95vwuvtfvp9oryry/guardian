@@ -65,16 +65,16 @@ public class Node {
     /**
      * Returns the linear distance to another path point
      */
-    public float distanceTo(Node pathpoint) {
-        float f = pathpoint.x - this.x;
-        float g = pathpoint.y - this.y;
-        float h = pathpoint.z - this.z;
+    public float distanceTo(Node point) {
+        float f = point.x - this.x;
+        float g = point.y - this.y;
+        float h = point.z - this.z;
         return Mth.sqrt(f * f + g * g + h * h);
     }
 
-    public float distanceToXZ(Node node) {
-        float f = node.x - this.x;
-        float g = node.z - this.z;
+    public float distanceToXZ(Node point) {
+        float f = point.x - this.x;
+        float g = point.z - this.z;
         return Mth.sqrt(f * f + g * g);
     }
 
@@ -88,10 +88,10 @@ public class Node {
     /**
      * Returns the squared distance to another path point
      */
-    public float distanceToSqr(Node pathpoint) {
-        float f = pathpoint.x - this.x;
-        float g = pathpoint.y - this.y;
-        float h = pathpoint.z - this.z;
+    public float distanceToSqr(Node point) {
+        float f = point.x - this.x;
+        float g = point.y - this.y;
+        float h = point.z - this.z;
         return f * f + g * g + h * h;
     }
 
@@ -102,10 +102,10 @@ public class Node {
         return f * f + g * g + h * h;
     }
 
-    public float distanceManhattan(Node pathpoint) {
-        float f = Math.abs(pathpoint.x - this.x);
-        float g = Math.abs(pathpoint.y - this.y);
-        float h = Math.abs(pathpoint.z - this.z);
+    public float distanceManhattan(Node point) {
+        float f = Math.abs(point.x - this.x);
+        float g = Math.abs(point.y - this.y);
+        float h = Math.abs(point.z - this.z);
         return f + g + h;
     }
 
@@ -157,18 +157,18 @@ public class Node {
         buffer.writeFloat(this.f);
     }
 
-    public static Node createFromStream(FriendlyByteBuf buf) {
-        Node node = new Node(buf.readInt(), buf.readInt(), buf.readInt());
-        readContents(buf, node);
+    public static Node createFromStream(FriendlyByteBuf buffer) {
+        Node node = new Node(buffer.readInt(), buffer.readInt(), buffer.readInt());
+        readContents(buffer, node);
         return node;
     }
 
-    protected static void readContents(FriendlyByteBuf friendlyByteBuf, Node node) {
-        node.walkedDistance = friendlyByteBuf.readFloat();
-        node.costMalus = friendlyByteBuf.readFloat();
-        node.closed = friendlyByteBuf.readBoolean();
-        node.type = friendlyByteBuf.readEnum(BlockPathTypes.class);
-        node.f = friendlyByteBuf.readFloat();
+    protected static void readContents(FriendlyByteBuf buffer, Node node) {
+        node.walkedDistance = buffer.readFloat();
+        node.costMalus = buffer.readFloat();
+        node.closed = buffer.readBoolean();
+        node.type = buffer.readEnum(BlockPathTypes.class);
+        node.f = buffer.readFloat();
     }
 }
 

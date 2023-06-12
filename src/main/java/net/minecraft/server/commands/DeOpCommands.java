@@ -18,15 +18,11 @@ public class DeOpCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("deop")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
+                .requires(source -> source.hasPermission(3))
                 .then(
                     Commands.argument("targets", GameProfileArgument.gameProfile())
-                        .suggests(
-                            (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-                                commandContext.getSource().getServer().getPlayerList().getOpNames(), suggestionsBuilder
-                            )
-                        )
-                        .executes(commandContext -> deopPlayers(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))
+                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(context.getSource().getServer().getPlayerList().getOpNames(), builder))
+                        .executes(context -> deopPlayers(context.getSource(), GameProfileArgument.getGameProfiles(context, "targets")))
                 )
         );
     }
@@ -39,7 +35,7 @@ public class DeOpCommands {
             if (playerList.isOp(gameProfile)) {
                 playerList.deop(gameProfile);
                 i++;
-                source.sendSuccess(Component.translatable("commands.deop.success", players.iterator().next().getName()), true);
+                source.sendSuccess(() -> Component.translatable("commands.deop.success", players.iterator().next().getName()), true);
             }
         }
 

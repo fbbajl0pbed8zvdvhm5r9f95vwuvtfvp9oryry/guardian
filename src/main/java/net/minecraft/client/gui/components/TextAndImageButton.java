@@ -1,9 +1,9 @@
 package net.minecraft.client.gui.components;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
@@ -48,10 +48,10 @@ public class TextAndImageButton extends Button {
     }
 
     @Override
-    public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        super.renderWidget(poseStack, mouseX, mouseY, partialTick);
+    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
         this.renderTexture(
-            poseStack,
+            guiGraphics,
             this.resourceLocation,
             this.getXOffset(),
             this.getYOffset(),
@@ -66,10 +66,10 @@ public class TextAndImageButton extends Button {
     }
 
     @Override
-    public void renderString(PoseStack poseStack, Font font, int color) {
+    public void renderString(GuiGraphics guiGraphics, Font font, int color) {
         int i = this.getX() + 2;
         int j = this.getX() + this.getWidth() - this.usedTextureWidth - 6;
-        renderScrollingString(poseStack, font, this.getMessage(), i, this.getY(), j, this.getY() + this.getHeight(), color);
+        renderScrollingString(guiGraphics, font, this.getMessage(), i, this.getY(), j, this.getY() + this.getHeight(), color);
     }
 
     private int getXOffset() {

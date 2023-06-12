@@ -15,7 +15,7 @@ public class BlockPlaceContext extends UseOnContext {
     protected boolean replaceClicked = true;
 
     public BlockPlaceContext(Player player, InteractionHand hand, ItemStack itemStack, BlockHitResult hitResult) {
-        this(player.level, player, hand, itemStack, hitResult);
+        this(player.level(), player, hand, itemStack, hitResult);
     }
 
     public BlockPlaceContext(UseOnContext context) {

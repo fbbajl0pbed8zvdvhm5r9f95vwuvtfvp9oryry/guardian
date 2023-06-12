@@ -23,27 +23,27 @@ public class GiveCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("give")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.argument("targets", EntityArgument.players())
                         .then(
                             Commands.argument("item", ItemArgument.item(context))
                                 .executes(
-                                    commandContext -> giveItem(
-                                        commandContext.getSource(),
-                                        ItemArgument.getItem(commandContext, "item"),
-                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                    contextx -> giveItem(
+                                        (CommandSourceStack)contextx.getSource(),
+                                        ItemArgument.getItem(contextx, "item"),
+                                        EntityArgument.getPlayers(contextx, "targets"),
                                         1
                                     )
                                 )
                                 .then(
                                     Commands.argument("count", IntegerArgumentType.integer(1))
                                         .executes(
-                                            commandContext -> giveItem(
-                                                commandContext.getSource(),
-                                                ItemArgument.getItem(commandContext, "item"),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
-                                                IntegerArgumentType.getInteger(commandContext, "count")
+                                            contextx -> giveItem(
+                                                (CommandSourceStack)contextx.getSource(),
+                                                ItemArgument.getItem(contextx, "item"),
+                                                EntityArgument.getPlayers(contextx, "targets"),
+                                                IntegerArgumentType.getInteger(contextx, "count")
                                             )
                                         )
                                 )
@@ -55,8 +55,9 @@ public class GiveCommand {
     private static int giveItem(CommandSourceStack source, ItemInput item, Collection<ServerPlayer> targets, int count) throws CommandSyntaxException {
         int i = item.getItem().getMaxStackSize();
         int j = i * 100;
+        ItemStack itemStack = item.createItemStack(count, false);
         if (count > j) {
-            source.sendFailure(Component.translatable("commands.give.failed.toomanyitems", j, item.createItemStack(count, false).getDisplayName()));
+            source.sendFailure(Component.translatable("commands.give.failed.toomanyitems", j, itemStack.getDisplayName()));
             return 0;
         }
 
@@ -66,16 +67,16 @@ public class GiveCommand {
             while (k > 0) {
                 int l = Math.min(i, k);
                 k -= l;
-                ItemStack itemStack = item.createItemStack(l, false);
-                boolean bl = serverPlayer.getInventory().add(itemStack);
-                if (bl && itemStack.isEmpty()) {
-                    itemStack.setCount(1);
-                    ItemEntity itemEntity2 = serverPlayer.drop(itemStack, false);
+                ItemStack itemStack2 = item.createItemStack(l, false);
+                boolean bl = serverPlayer.getInventory().add(itemStack2);
+                if (bl && itemStack2.isEmpty()) {
+                    itemStack2.setCount(1);
+                    ItemEntity itemEntity2 = serverPlayer.drop(itemStack2, false);
                     if (itemEntity2 != null) {
                         itemEntity2.makeFakeItem();
                     }
 
-                    serverPlayer.level
+                    serverPlayer.level()
                         .playSound(
                             null,
                             serverPlayer.getX(),
@@ -88,7 +89,7 @@ public class GiveCommand {
                         );
                     serverPlayer.containerMenu.broadcastChanges();
                 } else {
-                    ItemEntity itemEntity = serverPlayer.drop(itemStack, false);
+                    ItemEntity itemEntity = serverPlayer.drop(itemStack2, false);
                     if (itemEntity != null) {
                         itemEntity.setNoPickUpDelay();
                         itemEntity.setTarget(serverPlayer.getUUID());
@@ -99,15 +100,11 @@ public class GiveCommand {
 
         if (targets.size() == 1) {
             source.sendSuccess(
-                Component.translatable(
-                    "commands.give.success.single", count, item.createItemStack(count, false).getDisplayName(), targets.iterator().next().getDisplayName()
-                ),
+                () -> Component.translatable("commands.give.success.single", count, itemStack.getDisplayName(), targets.iterator().next().getDisplayName()),
                 true
             );
         } else {
-            source.sendSuccess(
-                Component.translatable("commands.give.success.single", count, item.createItemStack(count, false).getDisplayName(), targets.size()), true
-            );
+            source.sendSuccess(() -> Component.translatable("commands.give.success.single", count, itemStack.getDisplayName(), targets.size()), true);
         }
 
         return targets.size();

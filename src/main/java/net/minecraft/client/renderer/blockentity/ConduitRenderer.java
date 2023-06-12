@@ -75,13 +75,11 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity> 
         return LayerDefinition.create(meshDefinition, 32, 16);
     }
 
-    public void render(
-        ConduitBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
-    ) {
+    public void render(ConduitBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
         float f = blockEntity.tickCount + partialTick;
         if (!blockEntity.isActive()) {
             float g = blockEntity.getActiveRotation(0.0F);
-            VertexConsumer vertexConsumer = SHELL_TEXTURE.buffer(bufferSource, RenderType::entitySolid);
+            VertexConsumer vertexConsumer = SHELL_TEXTURE.buffer(buffer, RenderType::entitySolid);
             poseStack.pushPose();
             poseStack.translate(0.5F, 0.5F, 0.5F);
             poseStack.mulPose(new Quaternionf().rotationY(g * (float) (Math.PI / 180.0)));
@@ -95,7 +93,7 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity> 
             poseStack.translate(0.5F, 0.3F + i * 0.2F, 0.5F);
             Vector3f vector3f = new Vector3f(0.5F, 1.0F, 0.5F).normalize();
             poseStack.mulPose(new Quaternionf().rotationAxis(h * (float) (Math.PI / 180.0), vector3f));
-            this.cage.render(poseStack, ACTIVE_SHELL_TEXTURE.buffer(bufferSource, RenderType::entityCutoutNoCull), packedLight, packedOverlay);
+            this.cage.render(poseStack, ACTIVE_SHELL_TEXTURE.buffer(buffer, RenderType::entityCutoutNoCull), packedLight, packedOverlay);
             poseStack.popPose();
             int j = blockEntity.tickCount / 66 % 3;
             poseStack.pushPose();
@@ -106,7 +104,7 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity> 
                 poseStack.mulPose(new Quaternionf().rotationZ((float) (Math.PI / 2)));
             }
 
-            VertexConsumer vertexConsumer2 = (j == 1 ? VERTICAL_WIND_TEXTURE : WIND_TEXTURE).buffer(bufferSource, RenderType::entityCutoutNoCull);
+            VertexConsumer vertexConsumer2 = (j == 1 ? VERTICAL_WIND_TEXTURE : WIND_TEXTURE).buffer(buffer, RenderType::entityCutoutNoCull);
             this.wind.render(poseStack, vertexConsumer2, packedLight, packedOverlay);
             poseStack.popPose();
             poseStack.pushPose();
@@ -126,7 +124,7 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity> 
             this.eye
                 .render(
                     poseStack,
-                    (blockEntity.isHunting() ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE).buffer(bufferSource, RenderType::entityCutoutNoCull),
+                    (blockEntity.isHunting() ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE).buffer(buffer, RenderType::entityCutoutNoCull),
                     packedLight,
                     packedOverlay
                 );

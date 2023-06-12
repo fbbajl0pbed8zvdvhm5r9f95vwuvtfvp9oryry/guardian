@@ -1,14 +1,13 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
@@ -114,32 +113,39 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     }
 
     @Override
-    protected void renderLabels(PoseStack poseStack, int x, int y) {
-        drawCenteredString(poseStack, this.font, PRIMARY_EFFECT_LABEL, 62, 10, 14737632);
-        drawCenteredString(poseStack, this.font, SECONDARY_EFFECT_LABEL, 169, 10, 14737632);
+    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        guiGraphics.drawCenteredString(this.font, PRIMARY_EFFECT_LABEL, 62, 10, 14737632);
+        guiGraphics.drawCenteredString(this.font, SECONDARY_EFFECT_LABEL, 169, 10, 14737632);
     }
 
     @Override
-    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
-        RenderSystem.setShaderTexture(0, BEACON_LOCATION);
+    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
-        poseStack.pushPose();
-        poseStack.translate(0.0F, 0.0F, 100.0F);
-        this.itemRenderer.renderAndDecorateItem(poseStack, new ItemStack(Items.NETHERITE_INGOT), i + 20, j + 109);
-        this.itemRenderer.renderAndDecorateItem(poseStack, new ItemStack(Items.EMERALD), i + 41, j + 109);
-        this.itemRenderer.renderAndDecorateItem(poseStack, new ItemStack(Items.DIAMOND), i + 41 + 22, j + 109);
-        this.itemRenderer.renderAndDecorateItem(poseStack, new ItemStack(Items.GOLD_INGOT), i + 42 + 44, j + 109);
-        this.itemRenderer.renderAndDecorateItem(poseStack, new ItemStack(Items.IRON_INGOT), i + 42 + 66, j + 109);
-        poseStack.popPose();
+        guiGraphics.blit(BEACON_LOCATION, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(0.0F, 0.0F, 100.0F);
+        guiGraphics.renderItem(new ItemStack(Items.NETHERITE_INGOT), i + 20, j + 109);
+        guiGraphics.renderItem(new ItemStack(Items.EMERALD), i + 41, j + 109);
+        guiGraphics.renderItem(new ItemStack(Items.DIAMOND), i + 41 + 22, j + 109);
+        guiGraphics.renderItem(new ItemStack(Items.GOLD_INGOT), i + 42 + 44, j + 109);
+        guiGraphics.renderItem(new ItemStack(Items.IRON_INGOT), i + 42 + 66, j + 109);
+        guiGraphics.pose().popPose();
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        super.render(poseStack, mouseX, mouseY, partialTick);
-        this.renderTooltip(poseStack, mouseX, mouseY);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
 
     @Environment(EnvType.CLIENT)
@@ -221,9 +227,8 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         }
 
         @Override
-        protected void renderIcon(PoseStack poseStack) {
-            RenderSystem.setShaderTexture(0, this.sprite.atlasLocation());
-            blit(poseStack, this.getX() + 2, this.getY() + 2, 0, 18, 18, this.sprite);
+        protected void renderIcon(GuiGraphics guiGraphics) {
+            guiGraphics.blit(this.getX() + 2, this.getY() + 2, 0, 18, 18, this.sprite);
         }
 
         @Override
@@ -251,8 +256,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         }
 
         @Override
-        public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-            RenderSystem.setShaderTexture(0, BeaconScreen.BEACON_LOCATION);
+        public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
             int i = 219;
             int j = 0;
             if (!this.active) {
@@ -263,11 +267,11 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
                 j += this.width * 3;
             }
 
-            blit(poseStack, this.getX(), this.getY(), j, 219, this.width, this.height);
-            this.renderIcon(poseStack);
+            guiGraphics.blit(BeaconScreen.BEACON_LOCATION, this.getX(), this.getY(), j, 219, this.width, this.height);
+            this.renderIcon(guiGraphics);
         }
 
-        protected abstract void renderIcon(PoseStack poseStack);
+        protected abstract void renderIcon(GuiGraphics guiGraphics);
 
         public boolean isSelected() {
             return this.selected;
@@ -295,8 +299,8 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         }
 
         @Override
-        protected void renderIcon(PoseStack poseStack) {
-            blit(poseStack, this.getX() + 2, this.getY() + 2, this.iconX, this.iconY, 18, 18);
+        protected void renderIcon(GuiGraphics guiGraphics) {
+            guiGraphics.blit(BeaconScreen.BEACON_LOCATION, this.getX() + 2, this.getY() + 2, this.iconX, this.iconY, 18, 18);
         }
     }
 

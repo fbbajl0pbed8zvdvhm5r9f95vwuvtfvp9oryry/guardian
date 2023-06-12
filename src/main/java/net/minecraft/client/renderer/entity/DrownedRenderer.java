@@ -34,13 +34,13 @@ public class DrownedRenderer extends AbstractZombieRenderer<Drowned, DrownedMode
         return DROWNED_LOCATION;
     }
 
-    protected void setupRotations(Drowned entityLiving, PoseStack matrixStack, float ageInTicks, float rotationYaw, float partialTicks) {
-        super.setupRotations(entityLiving, matrixStack, ageInTicks, rotationYaw, partialTicks);
+    protected void setupRotations(Drowned entityLiving, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
+        super.setupRotations(entityLiving, poseStack, ageInTicks, rotationYaw, partialTicks);
         float f = entityLiving.getSwimAmount(partialTicks);
         if (f > 0.0F) {
             float g = -10.0F - entityLiving.getXRot();
             float h = Mth.lerp(f, 0.0F, g);
-            matrixStack.rotateAround(Axis.XP.rotationDegrees(h), 0.0F, entityLiving.getBbHeight() / 2.0F, 0.0F);
+            poseStack.rotateAround(Axis.XP.rotationDegrees(h), 0.0F, entityLiving.getBbHeight() / 2.0F, 0.0F);
         }
     }
 }

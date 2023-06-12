@@ -23,7 +23,7 @@ public class IronGolemFlowerLayer extends RenderLayer<IronGolem, IronGolemModel<
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         IronGolem livingEntity,
@@ -35,17 +35,17 @@ public class IronGolemFlowerLayer extends RenderLayer<IronGolem, IronGolemModel<
         float headPitch
     ) {
         if (livingEntity.getOfferFlowerTick() != 0) {
-            matrixStack.pushPose();
+            poseStack.pushPose();
             ModelPart modelPart = this.getParentModel().getFlowerHoldingArm();
-            modelPart.translateAndRotate(matrixStack);
-            matrixStack.translate(-1.1875F, 1.0625F, -0.9375F);
-            matrixStack.translate(0.5F, 0.5F, 0.5F);
+            modelPart.translateAndRotate(poseStack);
+            poseStack.translate(-1.1875F, 1.0625F, -0.9375F);
+            poseStack.translate(0.5F, 0.5F, 0.5F);
             float f = 0.5F;
-            matrixStack.scale(0.5F, 0.5F, 0.5F);
-            matrixStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
-            matrixStack.translate(-0.5F, -0.5F, -0.5F);
-            this.blockRenderer.renderSingleBlock(Blocks.POPPY.defaultBlockState(), matrixStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
-            matrixStack.popPose();
+            poseStack.scale(0.5F, 0.5F, 0.5F);
+            poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
+            poseStack.translate(-0.5F, -0.5F, -0.5F);
+            this.blockRenderer.renderSingleBlock(Blocks.POPPY.defaultBlockState(), poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
+            poseStack.popPose();
         }
     }
 }

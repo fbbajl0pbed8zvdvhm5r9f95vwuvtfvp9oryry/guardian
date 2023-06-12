@@ -43,48 +43,48 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
         this.model = new EnderDragonRenderer.DragonModel(context.bakeLayer(ModelLayers.ENDER_DRAGON));
     }
 
-    public void render(EnderDragon entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
-        matrixStack.pushPose();
+    public void render(EnderDragon entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        poseStack.pushPose();
         float f = (float)entity.getLatencyPos(7, partialTicks)[0];
         float g = (float)(entity.getLatencyPos(5, partialTicks)[1] - entity.getLatencyPos(10, partialTicks)[1]);
-        matrixStack.mulPose(Axis.YP.rotationDegrees(-f));
-        matrixStack.mulPose(Axis.XP.rotationDegrees(g * 10.0F));
-        matrixStack.translate(0.0F, 0.0F, 1.0F);
-        matrixStack.scale(-1.0F, -1.0F, 1.0F);
-        matrixStack.translate(0.0F, -1.501F, 0.0F);
+        poseStack.mulPose(Axis.YP.rotationDegrees(-f));
+        poseStack.mulPose(Axis.XP.rotationDegrees(g * 10.0F));
+        poseStack.translate(0.0F, 0.0F, 1.0F);
+        poseStack.scale(-1.0F, -1.0F, 1.0F);
+        poseStack.translate(0.0F, -1.501F, 0.0F);
         boolean bl = entity.hurtTime > 0;
         this.model.prepareMobModel(entity, 0.0F, 0.0F, partialTicks);
         if (entity.dragonDeathTime > 0) {
             float h = entity.dragonDeathTime / 200.0F;
             VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.dragonExplosionAlpha(DRAGON_EXPLODING_LOCATION));
-            this.model.renderToBuffer(matrixStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, h);
+            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, h);
             VertexConsumer vertexConsumer2 = buffer.getBuffer(DECAL);
-            this.model.renderToBuffer(matrixStack, vertexConsumer2, packedLight, OverlayTexture.pack(0.0F, bl), 1.0F, 1.0F, 1.0F, 1.0F);
+            this.model.renderToBuffer(poseStack, vertexConsumer2, packedLight, OverlayTexture.pack(0.0F, bl), 1.0F, 1.0F, 1.0F, 1.0F);
         } else {
             VertexConsumer vertexConsumer3 = buffer.getBuffer(RENDER_TYPE);
-            this.model.renderToBuffer(matrixStack, vertexConsumer3, packedLight, OverlayTexture.pack(0.0F, bl), 1.0F, 1.0F, 1.0F, 1.0F);
+            this.model.renderToBuffer(poseStack, vertexConsumer3, packedLight, OverlayTexture.pack(0.0F, bl), 1.0F, 1.0F, 1.0F, 1.0F);
         }
 
         VertexConsumer vertexConsumer4 = buffer.getBuffer(EYES);
-        this.model.renderToBuffer(matrixStack, vertexConsumer4, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+        this.model.renderToBuffer(poseStack, vertexConsumer4, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
         if (entity.dragonDeathTime > 0) {
             float i = (entity.dragonDeathTime + partialTicks) / 200.0F;
             float j = Math.min(i > 0.8F ? (i - 0.8F) / 0.2F : 0.0F, 1.0F);
             RandomSource randomSource = RandomSource.create(432L);
             VertexConsumer vertexConsumer5 = buffer.getBuffer(RenderType.lightning());
-            matrixStack.pushPose();
-            matrixStack.translate(0.0F, -1.0F, -2.0F);
+            poseStack.pushPose();
+            poseStack.translate(0.0F, -1.0F, -2.0F);
 
             for (int k = 0; k < (i + i * i) / 2.0F * 60.0F; k++) {
-                matrixStack.mulPose(Axis.XP.rotationDegrees(randomSource.nextFloat() * 360.0F));
-                matrixStack.mulPose(Axis.YP.rotationDegrees(randomSource.nextFloat() * 360.0F));
-                matrixStack.mulPose(Axis.ZP.rotationDegrees(randomSource.nextFloat() * 360.0F));
-                matrixStack.mulPose(Axis.XP.rotationDegrees(randomSource.nextFloat() * 360.0F));
-                matrixStack.mulPose(Axis.YP.rotationDegrees(randomSource.nextFloat() * 360.0F));
-                matrixStack.mulPose(Axis.ZP.rotationDegrees(randomSource.nextFloat() * 360.0F + i * 90.0F));
+                poseStack.mulPose(Axis.XP.rotationDegrees(randomSource.nextFloat() * 360.0F));
+                poseStack.mulPose(Axis.YP.rotationDegrees(randomSource.nextFloat() * 360.0F));
+                poseStack.mulPose(Axis.ZP.rotationDegrees(randomSource.nextFloat() * 360.0F));
+                poseStack.mulPose(Axis.XP.rotationDegrees(randomSource.nextFloat() * 360.0F));
+                poseStack.mulPose(Axis.YP.rotationDegrees(randomSource.nextFloat() * 360.0F));
+                poseStack.mulPose(Axis.ZP.rotationDegrees(randomSource.nextFloat() * 360.0F + i * 90.0F));
                 float l = randomSource.nextFloat() * 20.0F + 5.0F + j * 10.0F;
                 float m = randomSource.nextFloat() * 2.0F + 1.0F + j * 2.0F;
-                Matrix4f matrix4f = matrixStack.last().pose();
+                Matrix4f matrix4f = poseStack.last().pose();
                 int n = (int)(255.0F * (1.0F - j));
                 vertex01(vertexConsumer5, matrix4f, n);
                 vertex2(vertexConsumer5, matrix4f, l, m);
@@ -97,22 +97,22 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
                 vertex2(vertexConsumer5, matrix4f, l, m);
             }
 
-            matrixStack.popPose();
+            poseStack.popPose();
         }
 
-        matrixStack.popPose();
+        poseStack.popPose();
         if (entity.nearestCrystal != null) {
-            matrixStack.pushPose();
+            poseStack.pushPose();
             float o = (float)(entity.nearestCrystal.getX() - Mth.lerp(partialTicks, entity.xo, entity.getX()));
             float p = (float)(entity.nearestCrystal.getY() - Mth.lerp(partialTicks, entity.yo, entity.getY()));
             float q = (float)(entity.nearestCrystal.getZ() - Mth.lerp(partialTicks, entity.zo, entity.getZ()));
             renderCrystalBeams(
-                o, p + EndCrystalRenderer.getY(entity.nearestCrystal, partialTicks), q, partialTicks, entity.tickCount, matrixStack, buffer, packedLight
+                o, p + EndCrystalRenderer.getY(entity.nearestCrystal, partialTicks), q, partialTicks, entity.tickCount, poseStack, buffer, packedLight
             );
-            matrixStack.popPose();
+            poseStack.popPose();
         }
 
-        super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
+        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
     private static void vertex01(VertexConsumer consumer, Matrix4f matrix, int alpha) {
@@ -131,59 +131,61 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
         consumer.vertex(matrix, 0.0F, f, 1.0F * g).color(255, 0, 255, 0).endVertex();
     }
 
-    public static void renderCrystalBeams(float f, float g, float h, float i, int j, PoseStack poseStack, MultiBufferSource buffer, int k) {
-        float l = Mth.sqrt(f * f + h * h);
-        float m = Mth.sqrt(f * f + g * g + h * h);
+    public static void renderCrystalBeams(
+        float x, float y, float z, float partialTick, int tickCount, PoseStack poseStack, MultiBufferSource buffer, int packedLight
+    ) {
+        float f = Mth.sqrt(x * x + z * z);
+        float g = Mth.sqrt(x * x + y * y + z * z);
         poseStack.pushPose();
         poseStack.translate(0.0F, 2.0F, 0.0F);
-        poseStack.mulPose(Axis.YP.rotation((float)(-Math.atan2(h, f)) - (float) (Math.PI / 2)));
-        poseStack.mulPose(Axis.XP.rotation((float)(-Math.atan2(l, g)) - (float) (Math.PI / 2)));
+        poseStack.mulPose(Axis.YP.rotation((float)(-Math.atan2(z, x)) - (float) (Math.PI / 2)));
+        poseStack.mulPose(Axis.XP.rotation((float)(-Math.atan2(f, y)) - (float) (Math.PI / 2)));
         VertexConsumer vertexConsumer = buffer.getBuffer(BEAM);
-        float n = 0.0F - (j + i) * 0.01F;
-        float o = Mth.sqrt(f * f + g * g + h * h) / 32.0F - (j + i) * 0.01F;
-        int p = 8;
-        float q = 0.0F;
-        float r = 0.75F;
-        float s = 0.0F;
+        float h = 0.0F - (tickCount + partialTick) * 0.01F;
+        float i = Mth.sqrt(x * x + y * y + z * z) / 32.0F - (tickCount + partialTick) * 0.01F;
+        int j = 8;
+        float k = 0.0F;
+        float l = 0.75F;
+        float m = 0.0F;
         PoseStack.Pose pose = poseStack.last();
         Matrix4f matrix4f = pose.pose();
         Matrix3f matrix3f = pose.normal();
 
-        for (int t = 1; t <= 8; t++) {
-            float u = Mth.sin(t * (float) (Math.PI * 2) / 8.0F) * 0.75F;
-            float v = Mth.cos(t * (float) (Math.PI * 2) / 8.0F) * 0.75F;
-            float w = t / 8.0F;
-            vertexConsumer.vertex(matrix4f, q * 0.2F, r * 0.2F, 0.0F)
+        for (int n = 1; n <= 8; n++) {
+            float o = Mth.sin(n * (float) (Math.PI * 2) / 8.0F) * 0.75F;
+            float p = Mth.cos(n * (float) (Math.PI * 2) / 8.0F) * 0.75F;
+            float q = n / 8.0F;
+            vertexConsumer.vertex(matrix4f, k * 0.2F, l * 0.2F, 0.0F)
                 .color(0, 0, 0, 255)
-                .uv(s, n)
+                .uv(m, h)
                 .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(k)
+                .uv2(packedLight)
                 .normal(matrix3f, 0.0F, -1.0F, 0.0F)
                 .endVertex();
-            vertexConsumer.vertex(matrix4f, q, r, m)
+            vertexConsumer.vertex(matrix4f, k, l, g)
                 .color(255, 255, 255, 255)
-                .uv(s, o)
+                .uv(m, i)
                 .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(k)
+                .uv2(packedLight)
                 .normal(matrix3f, 0.0F, -1.0F, 0.0F)
                 .endVertex();
-            vertexConsumer.vertex(matrix4f, u, v, m)
+            vertexConsumer.vertex(matrix4f, o, p, g)
                 .color(255, 255, 255, 255)
-                .uv(w, o)
+                .uv(q, i)
                 .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(k)
+                .uv2(packedLight)
                 .normal(matrix3f, 0.0F, -1.0F, 0.0F)
                 .endVertex();
-            vertexConsumer.vertex(matrix4f, u * 0.2F, v * 0.2F, 0.0F)
+            vertexConsumer.vertex(matrix4f, o * 0.2F, p * 0.2F, 0.0F)
                 .color(0, 0, 0, 255)
-                .uv(w, n)
+                .uv(q, h)
                 .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(k)
+                .uv2(packedLight)
                 .normal(matrix3f, 0.0F, -1.0F, 0.0F)
                 .endVertex();
-            q = u;
-            r = v;
-            s = w;
+            k = o;
+            l = p;
+            m = q;
         }
 
         poseStack.popPose();
@@ -351,15 +353,15 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
 
         @Override
         public void renderToBuffer(
-            PoseStack matrixStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha
+            PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha
         ) {
-            matrixStack.pushPose();
+            poseStack.pushPose();
             float f = Mth.lerp(this.a, this.entity.oFlapTime, this.entity.flapTime);
             this.jaw.xRot = (float)(Math.sin(f * (float) (Math.PI * 2)) + 1.0) * 0.2F;
             float g = (float)(Math.sin(f * (float) (Math.PI * 2) - 1.0F) + 1.0);
             g = (g * g + g * 2.0F) * 0.05F;
-            matrixStack.translate(0.0F, g - 2.0F, -3.0F);
-            matrixStack.mulPose(Axis.XP.rotationDegrees(g * 2.0F));
+            poseStack.translate(0.0F, g - 2.0F, -3.0F);
+            poseStack.mulPose(Axis.XP.rotationDegrees(g * 2.0F));
             float h = 0.0F;
             float i = 20.0F;
             float j = -12.0F;
@@ -381,7 +383,7 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
                 i += Mth.sin(this.neck.xRot) * 10.0F;
                 j -= Mth.cos(this.neck.yRot) * Mth.cos(this.neck.xRot) * 10.0F;
                 h -= Mth.sin(this.neck.yRot) * Mth.cos(this.neck.xRot) * 10.0F;
-                this.neck.render(matrixStack, buffer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, alpha);
+                this.neck.render(poseStack, buffer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, alpha);
             }
 
             this.head.y = i;
@@ -391,13 +393,13 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
             this.head.yRot = Mth.wrapDegrees((float)(fs[0] - ds[0])) * (float) (Math.PI / 180.0);
             this.head.xRot = Mth.wrapDegrees(this.entity.getHeadPartYOffset(6, ds, fs)) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
             this.head.zRot = -Mth.wrapDegrees((float)(fs[0] - m)) * (float) (Math.PI / 180.0);
-            this.head.render(matrixStack, buffer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, alpha);
-            matrixStack.pushPose();
-            matrixStack.translate(0.0F, 1.0F, 0.0F);
-            matrixStack.mulPose(Axis.ZP.rotationDegrees(-l * 1.5F));
-            matrixStack.translate(0.0F, -1.0F, 0.0F);
+            this.head.render(poseStack, buffer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, alpha);
+            poseStack.pushPose();
+            poseStack.translate(0.0F, 1.0F, 0.0F);
+            poseStack.mulPose(Axis.ZP.rotationDegrees(-l * 1.5F));
+            poseStack.translate(0.0F, -1.0F, 0.0F);
             this.body.zRot = 0.0F;
-            this.body.render(matrixStack, buffer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, alpha);
+            this.body.render(poseStack, buffer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, alpha);
             float q = f * (float) (Math.PI * 2);
             this.leftWing.xRot = 0.125F - (float)Math.cos(q) * 0.2F;
             this.leftWing.yRot = -0.25F;
@@ -408,7 +410,7 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
             this.rightWing.zRot = -this.leftWing.zRot;
             this.rightWingTip.zRot = -this.leftWingTip.zRot;
             this.renderSide(
-                matrixStack,
+                poseStack,
                 buffer,
                 packedLight,
                 packedOverlay,
@@ -423,7 +425,7 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
                 alpha
             );
             this.renderSide(
-                matrixStack,
+                poseStack,
                 buffer,
                 packedLight,
                 packedOverlay,
@@ -437,7 +439,7 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
                 this.rightRearFoot,
                 alpha
             );
-            matrixStack.popPose();
+            poseStack.popPose();
             float r = -Mth.sin(f * (float) (Math.PI * 2)) * 0.0F;
             n = f * (float) (Math.PI * 2);
             i = 10.0F;
@@ -457,10 +459,10 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
                 i += Mth.sin(this.neck.xRot) * 10.0F;
                 j -= Mth.cos(this.neck.yRot) * Mth.cos(this.neck.xRot) * 10.0F;
                 h -= Mth.sin(this.neck.yRot) * Mth.cos(this.neck.xRot) * 10.0F;
-                this.neck.render(matrixStack, buffer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, alpha);
+                this.neck.render(poseStack, buffer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, alpha);
             }
 
-            matrixStack.popPose();
+            poseStack.popPose();
         }
 
         private void renderSide(

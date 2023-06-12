@@ -11,10 +11,10 @@ public class LastSeenMessagesValidator {
     @Nullable
     private MessageSignature lastPendingMessage;
 
-    public LastSeenMessagesValidator(int lastSEendCount) {
-        this.lastSeenCount = lastSEendCount;
+    public LastSeenMessagesValidator(int lastSeenCount) {
+        this.lastSeenCount = lastSeenCount;
 
-        for (int i = 0; i < lastSEendCount; i++) {
+        for (int i = 0; i < lastSeenCount; i++) {
             this.trackedMessages.add(null);
         }
     }
@@ -30,28 +30,28 @@ public class LastSeenMessagesValidator {
         return this.trackedMessages.size();
     }
 
-    public boolean applyOffset(int i) {
-        int j = this.trackedMessages.size() - this.lastSeenCount;
-        if (i >= 0 && i <= j) {
-            this.trackedMessages.removeElements(0, i);
+    public boolean applyOffset(int offset) {
+        int i = this.trackedMessages.size() - this.lastSeenCount;
+        if (offset >= 0 && offset <= i) {
+            this.trackedMessages.removeElements(0, offset);
             return true;
         } else {
             return false;
         }
     }
 
-    public Optional<LastSeenMessages> applyUpdate(LastSeenMessages.Update update) {
-        if (!this.applyOffset(update.offset())) {
+    public Optional<LastSeenMessages> applyUpdate(LastSeenMessages.Update lastSeenUpdater) {
+        if (!this.applyOffset(lastSeenUpdater.offset())) {
             return Optional.empty();
         }
 
-        ObjectList<MessageSignature> objectList = new ObjectArrayList<>(update.acknowledged().cardinality());
-        if (update.acknowledged().length() > this.lastSeenCount) {
+        ObjectList<MessageSignature> objectList = new ObjectArrayList<>(lastSeenUpdater.acknowledged().cardinality());
+        if (lastSeenUpdater.acknowledged().length() > this.lastSeenCount) {
             return Optional.empty();
         }
 
         for (int i = 0; i < this.lastSeenCount; i++) {
-            boolean bl = update.acknowledged().get(i);
+            boolean bl = lastSeenUpdater.acknowledged().get(i);
             LastSeenTrackedEntry lastSeenTrackedEntry = this.trackedMessages.get(i);
             if (bl) {
                 if (lastSeenTrackedEntry == null) {

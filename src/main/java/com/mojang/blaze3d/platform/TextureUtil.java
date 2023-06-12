@@ -11,6 +11,8 @@ import java.nio.channels.ReadableByteChannel;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.Path;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.IntUnaryOperator;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -99,6 +101,10 @@ public class TextureUtil {
     }
 
     public static void writeAsPNG(Path outputDir, String textureName, int textureId, int amount, int width, int height) {
+        writeAsPNG(outputDir, textureName, textureId, amount, width, height, null);
+    }
+
+    public static void writeAsPNG(Path outputDir, String textureName, int textureId, int amount, int width, int height, @Nullable IntUnaryOperator function) {
         RenderSystem.assertOnRenderThread();
         bind(textureId);
 
@@ -108,6 +114,10 @@ public class TextureUtil {
 
             try (NativeImage nativeImage = new NativeImage(j, k, false)) {
                 nativeImage.downloadTexture(i, false);
+                if (function != null) {
+                    nativeImage.applyToAllPixels(function);
+                }
+
                 Path path = outputDir.resolve(textureName + "_" + i + ".png");
                 nativeImage.writeToFile(path);
                 LOGGER.debug("Exported png to: {}", path.toAbsolutePath());

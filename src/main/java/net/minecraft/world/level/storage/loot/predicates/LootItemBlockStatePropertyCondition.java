@@ -41,8 +41,8 @@ public class LootItemBlockStatePropertyCondition implements LootItemCondition {
         return ImmutableSet.of(LootContextParams.BLOCK_STATE);
     }
 
-    public boolean test(LootContext lootContext) {
-        BlockState blockState = lootContext.getParamOrNull(LootContextParams.BLOCK_STATE);
+    public boolean test(LootContext context) {
+        BlockState blockState = context.getParamOrNull(LootContextParams.BLOCK_STATE);
         return blockState != null && blockState.is(this.block) && this.properties.matches(blockState);
     }
 
@@ -70,21 +70,25 @@ public class LootItemBlockStatePropertyCondition implements LootItemCondition {
     }
 
     public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<LootItemBlockStatePropertyCondition> {
-        public void serialize(
-            JsonObject jsonObject, LootItemBlockStatePropertyCondition lootItemBlockStatePropertyCondition, JsonSerializationContext jsonSerializationContext
-        ) {
-            jsonObject.addProperty("block", BuiltInRegistries.BLOCK.getKey(lootItemBlockStatePropertyCondition.block).toString());
-            jsonObject.add("properties", lootItemBlockStatePropertyCondition.properties.serializeToJson());
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, LootItemBlockStatePropertyCondition value, JsonSerializationContext serializationContext) {
+            json.addProperty("block", BuiltInRegistries.BLOCK.getKey(value.block).toString());
+            json.add("properties", value.properties.serializeToJson());
         }
 
-        public LootItemBlockStatePropertyCondition deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "block"));
+        /**
+         * Deserialize a value by reading it from the JsonObject.
+         */
+        public LootItemBlockStatePropertyCondition deserialize(JsonObject json, JsonDeserializationContext serializationContext) {
+            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(json, "block"));
             Block block = BuiltInRegistries.BLOCK
                 .getOptional(resourceLocation)
                 .orElseThrow(() -> new IllegalArgumentException("Can't find block " + resourceLocation));
-            StatePropertiesPredicate statePropertiesPredicate = StatePropertiesPredicate.fromJson(jsonObject.get("properties"));
-            statePropertiesPredicate.checkState(block.getStateDefinition(), string -> {
-                throw new JsonSyntaxException("Block " + block + " has no property " + string);
+            StatePropertiesPredicate statePropertiesPredicate = StatePropertiesPredicate.fromJson(json.get("properties"));
+            statePropertiesPredicate.checkState(block.getStateDefinition(), propertyName -> {
+                throw new JsonSyntaxException("Block " + block + " has no property " + propertyName);
             });
             return new LootItemBlockStatePropertyCondition(block, statePropertiesPredicate);
         }

@@ -21,24 +21,24 @@ public class EntityVariantPredicate<V> {
     final Function<Entity, Optional<V>> getter;
     final EntitySubPredicate.Type type;
 
-    public static <V> EntityVariantPredicate<V> create(Registry<V> registry, Function<Entity, Optional<V>> function) {
-        return new EntityVariantPredicate<>(registry.byNameCodec(), function);
+    public static <V> EntityVariantPredicate<V> create(Registry<V> registry, Function<Entity, Optional<V>> getter) {
+        return new EntityVariantPredicate<>(registry.byNameCodec(), getter);
     }
 
-    public static <V> EntityVariantPredicate<V> create(Codec<V> codec, Function<Entity, Optional<V>> function) {
-        return new EntityVariantPredicate<>(codec, function);
+    public static <V> EntityVariantPredicate<V> create(Codec<V> variantCodec, Function<Entity, Optional<V>> getter) {
+        return new EntityVariantPredicate<>(variantCodec, getter);
     }
 
-    private EntityVariantPredicate(Codec<V> codec, Function<Entity, Optional<V>> function) {
-        this.variantCodec = codec;
-        this.getter = function;
+    private EntityVariantPredicate(Codec<V> variantCodec, Function<Entity, Optional<V>> getter) {
+        this.variantCodec = variantCodec;
+        this.getter = getter;
         this.type = jsonObject -> {
             JsonElement jsonElement = jsonObject.get("variant");
             if (jsonElement == null) {
                 throw new JsonParseException("Missing variant field");
             }
 
-            V object = Util.getOrThrow(codec.decode(new Dynamic<>(JsonOps.INSTANCE, jsonElement)), JsonParseException::new).getFirst();
+            V object = Util.getOrThrow(variantCodec.decode(new Dynamic<>(JsonOps.INSTANCE, jsonElement)), JsonParseException::new).getFirst();
             return this.createPredicate(object);
         };
     }
@@ -47,11 +47,11 @@ public class EntityVariantPredicate<V> {
         return this.type;
     }
 
-    public EntitySubPredicate createPredicate(final V object) {
+    public EntitySubPredicate createPredicate(final V variant) {
         return new EntitySubPredicate() {
             @Override
-            public boolean matches(Entity entity, ServerLevel level, @Nullable Vec3 vec3) {
-                return EntityVariantPredicate.this.getter.apply(entity).filter(object2 -> object2.equals(object)).isPresent();
+            public boolean matches(Entity entity, ServerLevel level, @Nullable Vec3 position) {
+                return EntityVariantPredicate.this.getter.apply(entity).filter(object2 -> object2.equals(variant)).isPresent();
             }
 
             @Override
@@ -60,8 +60,8 @@ public class EntityVariantPredicate<V> {
                 jsonObject.add(
                     "variant",
                     Util.getOrThrow(
-                        EntityVariantPredicate.this.variantCodec.encodeStart(JsonOps.INSTANCE, object),
-                        string -> new JsonParseException("Can't serialize variant " + object + ", message " + string)
+                        EntityVariantPredicate.this.variantCodec.encodeStart(JsonOps.INSTANCE, variant),
+                        string -> new JsonParseException("Can't serialize variant " + variant + ", message " + string)
                     )
                 );
                 return jsonObject;

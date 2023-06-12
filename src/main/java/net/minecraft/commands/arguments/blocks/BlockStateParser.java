@@ -56,7 +56,7 @@ public class BlockStateParser {
         Component.translatable("argument.block.property.unclosed")
     );
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_TAG = new DynamicCommandExceptionType(
-        object -> Component.translatable("arguments.block.tag.unknown", object)
+        blockTag -> Component.translatable("arguments.block.tag.unknown", blockTag)
     );
     private static final char SYNTAX_START_PROPERTIES = '[';
     private static final char SYNTAX_START_NBT = '{';
@@ -405,7 +405,7 @@ public class BlockStateParser {
 
             this.reader.skip();
             this.reader.skipWhitespace();
-            this.suggestions = suggestionsBuilder -> addSuggestions(suggestionsBuilder, property).buildFuture();
+            this.suggestions = builder -> addSuggestions(builder, property).buildFuture();
             int j = this.reader.getCursor();
             this.setValue(property, this.reader.readString(), j);
             this.suggestions = this::suggestNextPropertyOrEnd;
@@ -453,7 +453,7 @@ public class BlockStateParser {
 
             this.reader.skip();
             this.reader.skipWhitespace();
-            this.suggestions = suggestionsBuilder -> this.suggestVaguePropertyValue(suggestionsBuilder, string);
+            this.suggestions = builder -> this.suggestVaguePropertyValue(builder, string);
             i = this.reader.getCursor();
             String string2 = this.reader.readString();
             this.vagueProperties.put(string, string2);
@@ -499,7 +499,7 @@ public class BlockStateParser {
     }
 
     public static String serialize(BlockState state) {
-        StringBuilder stringBuilder = new StringBuilder(state.getBlockHolder().unwrapKey().map(resourceKey -> resourceKey.location().toString()).orElse("air"));
+        StringBuilder stringBuilder = new StringBuilder(state.getBlockHolder().unwrapKey().map(blockKey -> blockKey.location().toString()).orElse("air"));
         if (!state.getProperties().isEmpty()) {
             stringBuilder.append('[');
             boolean bl = false;

@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.lighting.LayerLightEngine;
+import net.minecraft.world.level.lighting.LightEngine;
 
 public class NyliumBlock extends Block implements BonemealableBlock {
     protected NyliumBlock(BlockBehaviour.Properties properties) {
@@ -24,7 +24,7 @@ public class NyliumBlock extends Block implements BonemealableBlock {
     private static boolean canBeNylium(BlockState state, LevelReader reader, BlockPos pos) {
         BlockPos blockPos = pos.above();
         BlockState blockState = reader.getBlockState(blockPos);
-        int i = LayerLightEngine.getLightBlockInto(reader, state, pos, blockState, blockPos, Direction.UP, blockState.getLightBlock(reader, blockPos));
+        int i = LightEngine.getLightBlockInto(reader, state, pos, blockState, blockPos, Direction.UP, blockState.getLightBlock(reader, blockPos));
         return i < reader.getMaxLightLevel();
     }
 
@@ -76,7 +76,7 @@ public class NyliumBlock extends Block implements BonemealableBlock {
         RandomSource random,
         BlockPos pos
     ) {
-        featureRegistry.getHolder(featureKey).ifPresent(reference -> reference.value().place(level, chunkGenerator, random, pos));
+        featureRegistry.getHolder(featureKey).ifPresent(configuredFeature -> configuredFeature.value().place(level, chunkGenerator, random, pos));
     }
 }
 

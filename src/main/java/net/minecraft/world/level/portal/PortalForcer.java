@@ -43,7 +43,7 @@ public class PortalForcer {
         PoiManager poiManager = this.level.getPoiManager();
         int i = isNether ? 16 : 128;
         poiManager.ensureLoadedAndValid(this.level, pos, i);
-        Optional<PoiRecord> optional = poiManager.getInSquare(holder -> holder.is(PoiTypes.NETHER_PORTAL), pos, i, PoiManager.Occupancy.ANY)
+        Optional<PoiRecord> optional = poiManager.getInSquare(poiType -> poiType.is(PoiTypes.NETHER_PORTAL), pos, i, PoiManager.Occupancy.ANY)
             .filter(poiRecord -> worldBorder.isWithinBounds(poiRecord.getPos()))
             .sorted(
                 Comparator.<PoiRecord>comparingDouble(poiRecord -> poiRecord.getPos().distSqr(pos)).thenComparingInt(poiRecord -> poiRecord.getPos().getY())
@@ -61,7 +61,7 @@ public class PortalForcer {
                     21,
                     Direction.Axis.Y,
                     21,
-                    blockPosx -> this.level.getBlockState(blockPosx) == blockState
+                    possibleBlockPos -> this.level.getBlockState(possibleBlockPos) == blockState
                 );
             }
         );
@@ -169,8 +169,8 @@ public class PortalForcer {
         return Optional.of(new BlockUtil.FoundRectangle(blockPos.immutable(), 2, 3));
     }
 
-    private boolean canPortalReplaceBlock(BlockPos.MutableBlockPos mutableBlockPos) {
-        BlockState blockState = this.level.getBlockState(mutableBlockPos);
+    private boolean canPortalReplaceBlock(BlockPos.MutableBlockPos pos) {
+        BlockState blockState = this.level.getBlockState(pos);
         return blockState.canBeReplaced() && blockState.getFluidState().isEmpty();
     }
 
@@ -185,7 +185,7 @@ public class PortalForcer {
                     j,
                     direction.getStepZ() * i + direction2.getStepZ() * offsetScale
                 );
-                if (j < 0 && !this.level.getBlockState(offsetPos).getMaterial().isSolid()) {
+                if (j < 0 && !this.level.getBlockState(offsetPos).isSolid()) {
                     return false;
                 }
 

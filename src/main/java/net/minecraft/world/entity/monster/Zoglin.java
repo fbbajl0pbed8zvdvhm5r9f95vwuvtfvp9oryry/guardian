@@ -177,7 +177,7 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
         }
 
         this.attackAnimationRemainingTicks = 10;
-        this.level.broadcastEntityEvent(this, (byte)4);
+        this.level().broadcastEntityEvent(this, (byte)4);
         this.playSound(SoundEvents.ZOGLIN_ATTACK, 1.0F, this.getVoicePitch());
         return HoglinBase.hurtAndThrowTarget(this, (LivingEntity)entity);
     }
@@ -208,7 +208,7 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         boolean bl = super.hurt(source, amount);
-        if (this.level.isClientSide) {
+        if (this.level().isClientSide) {
             return false;
         }
 
@@ -247,9 +247,9 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
 
     @Override
     protected void customServerAiStep() {
-        this.level.getProfiler().push("zoglinBrain");
-        this.getBrain().tick((ServerLevel)this.level, this);
-        this.level.getProfiler().pop();
+        this.level().getProfiler().push("zoglinBrain");
+        this.getBrain().tick((ServerLevel)this.level(), this);
+        this.level().getProfiler().pop();
         this.updateActivity();
     }
 
@@ -259,7 +259,7 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
     @Override
     public void setBaby(boolean childZombie) {
         this.getEntityData().set(DATA_BABY_ID, childZombie);
-        if (!this.level.isClientSide && childZombie) {
+        if (!this.level().isClientSide && childZombie) {
             this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(0.5);
         }
     }
@@ -304,7 +304,7 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        if (this.level.isClientSide) {
+        if (this.level().isClientSide) {
             return null;
         } else {
             return this.brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET) ? SoundEvents.ZOGLIN_ANGRY : SoundEvents.ZOGLIN_AMBIENT;

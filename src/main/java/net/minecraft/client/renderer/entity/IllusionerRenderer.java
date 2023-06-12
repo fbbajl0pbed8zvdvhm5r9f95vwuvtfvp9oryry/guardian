@@ -48,21 +48,21 @@ public class IllusionerRenderer extends IllagerRenderer<Illusioner> {
         return ILLUSIONER;
     }
 
-    public void render(Illusioner entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
+    public void render(Illusioner entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         if (entity.isInvisible()) {
             Vec3[] vec3s = entity.getIllusionOffsets(partialTicks);
             float f = this.getBob(entity, partialTicks);
 
             for (int i = 0; i < vec3s.length; i++) {
-                matrixStack.pushPose();
-                matrixStack.translate(
+                poseStack.pushPose();
+                poseStack.translate(
                     vec3s[i].x + Mth.cos(i + f * 0.5F) * 0.025, vec3s[i].y + Mth.cos(i + f * 0.75F) * 0.0125, vec3s[i].z + Mth.cos(i + f * 0.7F) * 0.025
                 );
-                super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
-                matrixStack.popPose();
+                super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+                poseStack.popPose();
             }
         } else {
-            super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
+            super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
         }
     }
 

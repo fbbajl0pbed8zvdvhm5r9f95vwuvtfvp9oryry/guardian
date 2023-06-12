@@ -71,7 +71,7 @@ public abstract class CompositeEntryBase extends LootPoolEntryContainer {
 
     @FunctionalInterface
     public interface CompositeEntryConstructor<T extends CompositeEntryBase> {
-        T create(LootPoolEntryContainer[] lootPoolEntryContainers, LootItemCondition[] lootItemConditions);
+        T create(LootPoolEntryContainer[] children, LootItemCondition[] conditions);
     }
 }
 

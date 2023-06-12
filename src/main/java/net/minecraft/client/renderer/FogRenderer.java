@@ -237,7 +237,7 @@ public class FogRenderer {
             fogData.end = 96.0F;
             if (entity instanceof LocalPlayer localPlayer) {
                 fogData.end = fogData.end * Math.max(0.25F, localPlayer.getWaterVision());
-                Holder<Biome> holder = localPlayer.level.getBiome(localPlayer.blockPosition());
+                Holder<Biome> holder = localPlayer.level().getBiome(localPlayer.blockPosition());
                 if (holder.is(BiomeTags.HAS_CLOSER_WATER_FOG)) {
                     fogData.end *= 0.85F;
                 }
@@ -278,14 +278,14 @@ public class FogRenderer {
         }
 
         @Override
-        public void setupFog(FogRenderer.FogData fogData, LivingEntity entity, MobEffectInstance effectInstance, float f, float g) {
-            float h = effectInstance.isInfiniteDuration() ? 5.0F : Mth.lerp(Math.min(1.0F, effectInstance.getDuration() / 20.0F), f, 5.0F);
+        public void setupFog(FogRenderer.FogData fogData, LivingEntity entity, MobEffectInstance effectInstance, float farPlaneDistance, float f) {
+            float g = effectInstance.isInfiniteDuration() ? 5.0F : Mth.lerp(Math.min(1.0F, effectInstance.getDuration() / 20.0F), farPlaneDistance, 5.0F);
             if (fogData.mode == FogRenderer.FogMode.FOG_SKY) {
                 fogData.start = 0.0F;
-                fogData.end = h * 0.8F;
+                fogData.end = g * 0.8F;
             } else {
-                fogData.start = h * 0.25F;
-                fogData.end = h;
+                fogData.start = g * 0.25F;
+                fogData.end = g;
             }
         }
     }
@@ -298,17 +298,17 @@ public class FogRenderer {
         }
 
         @Override
-        public void setupFog(FogRenderer.FogData fogData, LivingEntity entity, MobEffectInstance effectInstance, float f, float g) {
+        public void setupFog(FogRenderer.FogData fogData, LivingEntity entity, MobEffectInstance effectInstance, float farPlaneDistance, float f) {
             if (!effectInstance.getFactorData().isEmpty()) {
-                float h = Mth.lerp(effectInstance.getFactorData().get().getFactor(entity, g), f, 15.0F);
-                fogData.start = fogData.mode == FogRenderer.FogMode.FOG_SKY ? 0.0F : h * 0.75F;
-                fogData.end = h;
+                float g = Mth.lerp(effectInstance.getFactorData().get().getFactor(entity, f), farPlaneDistance, 15.0F);
+                fogData.start = fogData.mode == FogRenderer.FogMode.FOG_SKY ? 0.0F : g * 0.75F;
+                fogData.end = g;
             }
         }
 
         @Override
-        public float getModifiedVoidDarkness(LivingEntity entity, MobEffectInstance effectInstance, float f, float g) {
-            return effectInstance.getFactorData().isEmpty() ? 0.0F : 1.0F - effectInstance.getFactorData().get().getFactor(entity, g);
+        public float getModifiedVoidDarkness(LivingEntity entity, MobEffectInstance effectInstance, float f, float partialTick) {
+            return effectInstance.getFactorData().isEmpty() ? 0.0F : 1.0F - effectInstance.getFactorData().get().getFactor(entity, partialTick);
         }
     }
 
@@ -334,13 +334,13 @@ public class FogRenderer {
     interface MobEffectFogFunction {
         MobEffect getMobEffect();
 
-        void setupFog(FogRenderer.FogData fogData, LivingEntity entity, MobEffectInstance effectInstance, float f, float g);
+        void setupFog(FogRenderer.FogData fogData, LivingEntity entity, MobEffectInstance effectInstance, float farPlaneDistance, float f);
 
         default boolean isEnabled(LivingEntity entity, float f) {
             return entity.hasEffect(this.getMobEffect());
         }
 
-        default float getModifiedVoidDarkness(LivingEntity entity, MobEffectInstance effectInstance, float f, float g) {
+        default float getModifiedVoidDarkness(LivingEntity entity, MobEffectInstance effectInstance, float f, float partialTick) {
             MobEffectInstance mobEffectInstance = entity.getEffect(this.getMobEffect());
             if (mobEffectInstance != null) {
                 if (mobEffectInstance.endsWithin(19)) {

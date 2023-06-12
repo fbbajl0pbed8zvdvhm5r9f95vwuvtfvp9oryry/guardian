@@ -7,11 +7,9 @@ import net.minecraft.world.level.ChunkPos;
 public interface LightEventListener {
     void checkBlock(BlockPos pos);
 
-    void onBlockEmissionIncrease(BlockPos pos, int emissionLevel);
-
     boolean hasLightWork();
 
-    int runUpdates(int pos, boolean isQueueEmpty, boolean updateBlockLight);
+    int runLightUpdates();
 
     default void updateSectionStatus(BlockPos pos, boolean isQueueEmpty) {
         this.updateSectionStatus(SectionPos.of(pos), isQueueEmpty);
@@ -19,6 +17,8 @@ public interface LightEventListener {
 
     void updateSectionStatus(SectionPos pos, boolean isQueueEmpty);
 
-    void enableLightSources(ChunkPos chunkPos, boolean isQueueEmpty);
+    void setLightEnabled(ChunkPos chunkPos, boolean lightEnabled);
+
+    void propagateLightSources(ChunkPos chunkPos);
 }
 

@@ -374,7 +374,7 @@ public abstract class StructurePiece {
     }
 
     protected boolean isReplaceableByStructures(BlockState state) {
-        return state.isAir() || state.getMaterial().isLiquid() || state.is(Blocks.GLOW_LICHEN) || state.is(Blocks.SEAGRASS) || state.is(Blocks.TALL_SEAGRASS);
+        return state.isAir() || state.liquid() || state.is(Blocks.GLOW_LICHEN) || state.is(Blocks.SEAGRASS) || state.is(Blocks.TALL_SEAGRASS);
     }
 
     protected boolean createChest(WorldGenLevel level, BoundingBox box, RandomSource random, int x, int y, int z, ResourceLocation lootTable) {
@@ -466,8 +466,8 @@ public abstract class StructurePiece {
         this.boundingBox.move(x, y, z);
     }
 
-    public static BoundingBox createBoundingBox(Stream<StructurePiece> stream) {
-        return BoundingBox.encapsulatingBoxes(stream.map(StructurePiece::getBoundingBox)::iterator)
+    public static BoundingBox createBoundingBox(Stream<StructurePiece> pieces) {
+        return BoundingBox.encapsulatingBoxes(pieces.map(StructurePiece::getBoundingBox)::iterator)
             .orElseThrow(() -> new IllegalStateException("Unable to calculate boundingbox without pieces"));
     }
 

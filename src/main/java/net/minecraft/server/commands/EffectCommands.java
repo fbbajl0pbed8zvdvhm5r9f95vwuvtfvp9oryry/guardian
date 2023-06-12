@@ -33,22 +33,24 @@ public class EffectCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("effect")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.literal("clear")
                         .executes(
-                            commandContext -> clearEffects(commandContext.getSource(), ImmutableList.of(commandContext.getSource().getEntityOrException()))
+                            contextx -> clearEffects(
+                                (CommandSourceStack)contextx.getSource(), ImmutableList.of(((CommandSourceStack)contextx.getSource()).getEntityOrException())
+                            )
                         )
                         .then(
                             Commands.argument("targets", EntityArgument.entities())
-                                .executes(commandContext -> clearEffects(commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets")))
+                                .executes(contextx -> clearEffects((CommandSourceStack)contextx.getSource(), EntityArgument.getEntities(contextx, "targets")))
                                 .then(
                                     Commands.argument("effect", ResourceArgument.resource(context, Registries.MOB_EFFECT))
                                         .executes(
-                                            commandContext -> clearEffect(
-                                                commandContext.getSource(),
-                                                EntityArgument.getEntities(commandContext, "targets"),
-                                                ResourceArgument.getMobEffect(commandContext, "effect")
+                                            contextx -> clearEffect(
+                                                (CommandSourceStack)contextx.getSource(),
+                                                EntityArgument.getEntities(contextx, "targets"),
+                                                ResourceArgument.getMobEffect(contextx, "effect")
                                             )
                                         )
                                 )
@@ -61,10 +63,10 @@ public class EffectCommands {
                                 .then(
                                     Commands.argument("effect", ResourceArgument.resource(context, Registries.MOB_EFFECT))
                                         .executes(
-                                            commandContext -> giveEffect(
-                                                commandContext.getSource(),
-                                                EntityArgument.getEntities(commandContext, "targets"),
-                                                ResourceArgument.getMobEffect(commandContext, "effect"),
+                                            contextx -> giveEffect(
+                                                (CommandSourceStack)contextx.getSource(),
+                                                EntityArgument.getEntities(contextx, "targets"),
+                                                ResourceArgument.getMobEffect(contextx, "effect"),
                                                 null,
                                                 0,
                                                 true
@@ -73,11 +75,11 @@ public class EffectCommands {
                                         .then(
                                             Commands.argument("seconds", IntegerArgumentType.integer(1, 1000000))
                                                 .executes(
-                                                    commandContext -> giveEffect(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getEntities(commandContext, "targets"),
-                                                        ResourceArgument.getMobEffect(commandContext, "effect"),
-                                                        IntegerArgumentType.getInteger(commandContext, "seconds"),
+                                                    contextx -> giveEffect(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        EntityArgument.getEntities(contextx, "targets"),
+                                                        ResourceArgument.getMobEffect(contextx, "effect"),
+                                                        IntegerArgumentType.getInteger(contextx, "seconds"),
                                                         0,
                                                         true
                                                     )
@@ -85,25 +87,25 @@ public class EffectCommands {
                                                 .then(
                                                     Commands.argument("amplifier", IntegerArgumentType.integer(0, 255))
                                                         .executes(
-                                                            commandContext -> giveEffect(
-                                                                commandContext.getSource(),
-                                                                EntityArgument.getEntities(commandContext, "targets"),
-                                                                ResourceArgument.getMobEffect(commandContext, "effect"),
-                                                                IntegerArgumentType.getInteger(commandContext, "seconds"),
-                                                                IntegerArgumentType.getInteger(commandContext, "amplifier"),
+                                                            contextx -> giveEffect(
+                                                                (CommandSourceStack)contextx.getSource(),
+                                                                EntityArgument.getEntities(contextx, "targets"),
+                                                                ResourceArgument.getMobEffect(contextx, "effect"),
+                                                                IntegerArgumentType.getInteger(contextx, "seconds"),
+                                                                IntegerArgumentType.getInteger(contextx, "amplifier"),
                                                                 true
                                                             )
                                                         )
                                                         .then(
                                                             Commands.argument("hideParticles", BoolArgumentType.bool())
                                                                 .executes(
-                                                                    commandContext -> giveEffect(
-                                                                        commandContext.getSource(),
-                                                                        EntityArgument.getEntities(commandContext, "targets"),
-                                                                        ResourceArgument.getMobEffect(commandContext, "effect"),
-                                                                        IntegerArgumentType.getInteger(commandContext, "seconds"),
-                                                                        IntegerArgumentType.getInteger(commandContext, "amplifier"),
-                                                                        !BoolArgumentType.getBool(commandContext, "hideParticles")
+                                                                    contextx -> giveEffect(
+                                                                        (CommandSourceStack)contextx.getSource(),
+                                                                        EntityArgument.getEntities(contextx, "targets"),
+                                                                        ResourceArgument.getMobEffect(contextx, "effect"),
+                                                                        IntegerArgumentType.getInteger(contextx, "seconds"),
+                                                                        IntegerArgumentType.getInteger(contextx, "amplifier"),
+                                                                        !BoolArgumentType.getBool(contextx, "hideParticles")
                                                                     )
                                                                 )
                                                         )
@@ -112,10 +114,10 @@ public class EffectCommands {
                                         .then(
                                             Commands.literal("infinite")
                                                 .executes(
-                                                    commandContext -> giveEffect(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getEntities(commandContext, "targets"),
-                                                        ResourceArgument.getMobEffect(commandContext, "effect"),
+                                                    contextx -> giveEffect(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        EntityArgument.getEntities(contextx, "targets"),
+                                                        ResourceArgument.getMobEffect(contextx, "effect"),
                                                         -1,
                                                         0,
                                                         true
@@ -124,25 +126,25 @@ public class EffectCommands {
                                                 .then(
                                                     Commands.argument("amplifier", IntegerArgumentType.integer(0, 255))
                                                         .executes(
-                                                            commandContext -> giveEffect(
-                                                                commandContext.getSource(),
-                                                                EntityArgument.getEntities(commandContext, "targets"),
-                                                                ResourceArgument.getMobEffect(commandContext, "effect"),
+                                                            contextx -> giveEffect(
+                                                                (CommandSourceStack)contextx.getSource(),
+                                                                EntityArgument.getEntities(contextx, "targets"),
+                                                                ResourceArgument.getMobEffect(contextx, "effect"),
                                                                 -1,
-                                                                IntegerArgumentType.getInteger(commandContext, "amplifier"),
+                                                                IntegerArgumentType.getInteger(contextx, "amplifier"),
                                                                 true
                                                             )
                                                         )
                                                         .then(
                                                             Commands.argument("hideParticles", BoolArgumentType.bool())
                                                                 .executes(
-                                                                    commandContext -> giveEffect(
-                                                                        commandContext.getSource(),
-                                                                        EntityArgument.getEntities(commandContext, "targets"),
-                                                                        ResourceArgument.getMobEffect(commandContext, "effect"),
+                                                                    contextx -> giveEffect(
+                                                                        (CommandSourceStack)contextx.getSource(),
+                                                                        EntityArgument.getEntities(contextx, "targets"),
+                                                                        ResourceArgument.getMobEffect(contextx, "effect"),
                                                                         -1,
-                                                                        IntegerArgumentType.getInteger(commandContext, "amplifier"),
-                                                                        !BoolArgumentType.getBool(commandContext, "hideParticles")
+                                                                        IntegerArgumentType.getInteger(contextx, "amplifier"),
+                                                                        !BoolArgumentType.getBool(contextx, "hideParticles")
                                                                     )
                                                                 )
                                                         )
@@ -194,11 +196,13 @@ public class EffectCommands {
 
         if (targets.size() == 1) {
             source.sendSuccess(
-                Component.translatable("commands.effect.give.success.single", mobEffect.getDisplayName(), targets.iterator().next().getDisplayName(), j / 20),
+                () -> Component.translatable(
+                    "commands.effect.give.success.single", mobEffect.getDisplayName(), targets.iterator().next().getDisplayName(), j / 20
+                ),
                 true
             );
         } else {
-            source.sendSuccess(Component.translatable("commands.effect.give.success.multiple", mobEffect.getDisplayName(), targets.size(), j / 20), true);
+            source.sendSuccess(() -> Component.translatable("commands.effect.give.success.multiple", mobEffect.getDisplayName(), targets.size(), j / 20), true);
         }
 
         return i;
@@ -218,9 +222,11 @@ public class EffectCommands {
         }
 
         if (targets.size() == 1) {
-            source.sendSuccess(Component.translatable("commands.effect.clear.everything.success.single", targets.iterator().next().getDisplayName()), true);
+            source.sendSuccess(
+                () -> Component.translatable("commands.effect.clear.everything.success.single", targets.iterator().next().getDisplayName()), true
+            );
         } else {
-            source.sendSuccess(Component.translatable("commands.effect.clear.everything.success.multiple", targets.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.effect.clear.everything.success.multiple", targets.size()), true);
         }
 
         return i;
@@ -242,11 +248,15 @@ public class EffectCommands {
 
         if (targets.size() == 1) {
             source.sendSuccess(
-                Component.translatable("commands.effect.clear.specific.success.single", mobEffect.getDisplayName(), targets.iterator().next().getDisplayName()),
+                () -> Component.translatable(
+                    "commands.effect.clear.specific.success.single", mobEffect.getDisplayName(), targets.iterator().next().getDisplayName()
+                ),
                 true
             );
         } else {
-            source.sendSuccess(Component.translatable("commands.effect.clear.specific.success.multiple", mobEffect.getDisplayName(), targets.size()), true);
+            source.sendSuccess(
+                () -> Component.translatable("commands.effect.clear.specific.success.multiple", mobEffect.getDisplayName(), targets.size()), true
+            );
         }
 
         return i;

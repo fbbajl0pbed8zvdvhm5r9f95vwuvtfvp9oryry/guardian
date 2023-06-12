@@ -98,9 +98,9 @@ public class WardenAi {
             );
     }
 
-    protected static Brain<?> makeBrain(Warden warden, Dynamic<?> dynamic) {
+    protected static Brain<?> makeBrain(Warden warden, Dynamic<?> ops) {
         Brain.Provider<Warden> provider = Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
-        Brain<Warden> brain = provider.makeBrain(dynamic);
+        Brain<Warden> brain = provider.makeBrain(ops);
         initCoreActivity(brain);
         initEmergeActivity(brain);
         initDiggingActivity(brain);
@@ -207,7 +207,7 @@ public class WardenAi {
     }
 
     public static void setDisturbanceLocation(Warden warden, BlockPos disturbanceLocation) {
-        if (warden.level.getWorldBorder().isWithinBounds(disturbanceLocation)
+        if (warden.level().getWorldBorder().isWithinBounds(disturbanceLocation)
             && !warden.getEntityAngryAt().isPresent()
             && !warden.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).isPresent()) {
             setDigCooldown(warden);

@@ -1,12 +1,10 @@
 package net.minecraft.client.gui.screens.inventory;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
@@ -38,24 +36,23 @@ public class CyclingSlotBackground {
         }
     }
 
-    public void render(AbstractContainerMenu containerMenu, PoseStack poseStack, float partialTick, int x, int y) {
+    public void render(AbstractContainerMenu containerMenu, GuiGraphics guiGraphics, float partialTick, int x, int y) {
         Slot slot = containerMenu.getSlot(this.slotIndex);
         if (!this.icons.isEmpty() && !slot.hasItem()) {
             boolean bl = this.icons.size() > 1 && this.tick >= 30;
             float f = bl ? this.getIconTransitionTransparency(partialTick) : 1.0F;
             if (f < 1.0F) {
                 int i = Math.floorMod(this.iconIndex - 1, this.icons.size());
-                this.renderIcon(slot, this.icons.get(i), 1.0F - f, poseStack, x, y);
+                this.renderIcon(slot, this.icons.get(i), 1.0F - f, guiGraphics, x, y);
             }
 
-            this.renderIcon(slot, this.icons.get(this.iconIndex), f, poseStack, x, y);
+            this.renderIcon(slot, this.icons.get(this.iconIndex), f, guiGraphics, x, y);
         }
     }
 
-    private void renderIcon(Slot slot, ResourceLocation icon, float alpha, PoseStack poseStack, int x, int y) {
+    private void renderIcon(Slot slot, ResourceLocation icon, float alpha, GuiGraphics guiGraphics, int x, int y) {
         TextureAtlasSprite textureAtlasSprite = Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(icon);
-        RenderSystem.setShaderTexture(0, textureAtlasSprite.atlasLocation());
-        GuiComponent.blit(poseStack, x + slot.x, y + slot.y, 0, 16, 16, textureAtlasSprite, 1.0F, 1.0F, 1.0F, alpha);
+        guiGraphics.blit(x + slot.x, y + slot.y, 0, 16, 16, textureAtlasSprite, 1.0F, 1.0F, 1.0F, alpha);
     }
 
     private float getIconTransitionTransparency(float partialTick) {

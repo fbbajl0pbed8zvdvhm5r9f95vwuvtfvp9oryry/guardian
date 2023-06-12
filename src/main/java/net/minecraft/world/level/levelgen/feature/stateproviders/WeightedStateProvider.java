@@ -34,7 +34,7 @@ public class WeightedStateProvider extends BlockStateProvider {
     }
 
     @Override
-    public BlockState getState(RandomSource random, BlockPos state) {
+    public BlockState getState(RandomSource random, BlockPos pos) {
         return this.weightedList.getRandomValue(random).orElseThrow(IllegalStateException::new);
     }
 }

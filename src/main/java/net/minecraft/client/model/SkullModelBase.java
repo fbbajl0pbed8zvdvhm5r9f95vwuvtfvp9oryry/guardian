@@ -10,6 +10,6 @@ public abstract class SkullModelBase extends Model {
         super(RenderType::entityTranslucent);
     }
 
-    public abstract void setupAnim(float f, float g, float h);
+    public abstract void setupAnim(float mouthAnimation, float yRot, float xRot);
 }
 

@@ -7,6 +7,8 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootDataId;
+import net.minecraft.world.level.storage.loot.LootDataType;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 import org.slf4j.Logger;
 
@@ -31,31 +33,33 @@ public class ConditionReference implements LootItemCondition {
      */
     @Override
     public void validate(ValidationContext context) {
-        if (context.hasVisitedCondition(this.name)) {
+        LootDataId<LootItemCondition> lootDataId = new LootDataId<>(LootDataType.PREDICATE, this.name);
+        if (context.hasVisitedElement(lootDataId)) {
             context.reportProblem("Condition " + this.name + " is recursively called");
         } else {
             LootItemCondition.super.validate(context);
-            LootItemCondition lootItemCondition = context.resolveCondition(this.name);
-            if (lootItemCondition == null) {
-                context.reportProblem("Unknown condition table called " + this.name);
-            } else {
-                lootItemCondition.validate(context.enterTable(".{" + this.name + "}", this.name));
-            }
+            context.resolver()
+                .getElementOptional(lootDataId)
+                .ifPresentOrElse(
+                    condition -> condition.validate(context.enterElement(".{" + this.name + "}", lootDataId)),
+                    () -> context.reportProblem("Unknown condition table called " + this.name)
+                );
         }
     }
 
-    public boolean test(LootContext lootContext) {
-        LootItemCondition lootItemCondition = lootContext.getCondition(this.name);
+    public boolean test(LootContext context) {
+        LootItemCondition lootItemCondition = context.getResolver().getElement(LootDataType.PREDICATE, this.name);
         if (lootItemCondition == null) {
             LOGGER.warn("Tried using unknown condition table called {}", this.name);
             return false;
         }
 
-        if (lootContext.addVisitedCondition(lootItemCondition)) {
+        LootContext.VisitedEntry<?> visitedEntry = LootContext.createVisitedEntry(lootItemCondition);
+        if (context.pushVisitedElement(visitedEntry)) {
             try {
-                return lootItemCondition.test(lootContext);
+                return lootItemCondition.test(context);
             } finally {
-                lootContext.removeVisitedCondition(lootItemCondition);
+                context.popVisitedElement(visitedEntry);
             }
         } else {
             LOGGER.warn("Detected infinite loop in loot tables");

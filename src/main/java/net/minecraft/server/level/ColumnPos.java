@@ -19,12 +19,12 @@ public record ColumnPos(int x, int z) {
         return x & 4294967295L | (z & 4294967295L) << 32;
     }
 
-    public static int getX(long l) {
-        return (int)(l & 4294967295L);
+    public static int getX(long pos) {
+        return (int)(pos & 4294967295L);
     }
 
-    public static int getZ(long l) {
-        return (int)(l >>> 32 & 4294967295L);
+    public static int getZ(long pos) {
+        return (int)(pos >>> 32 & 4294967295L);
     }
 
     @Override

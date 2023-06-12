@@ -870,11 +870,11 @@ public class MineshaftPieces {
 
             for (int o = i; o <= l; o++) {
                 for (int p = k; p <= n; p++) {
-                    if (level.getBlockState(mutableBlockPos.set(o, j, p)).getMaterial().isLiquid()) {
+                    if (level.getBlockState(mutableBlockPos.set(o, j, p)).liquid()) {
                         return true;
                     }
 
-                    if (level.getBlockState(mutableBlockPos.set(o, m, p)).getMaterial().isLiquid()) {
+                    if (level.getBlockState(mutableBlockPos.set(o, m, p)).liquid()) {
                         return true;
                     }
                 }
@@ -882,11 +882,11 @@ public class MineshaftPieces {
 
             for (int q = i; q <= l; q++) {
                 for (int r = j; r <= m; r++) {
-                    if (level.getBlockState(mutableBlockPos.set(q, r, k)).getMaterial().isLiquid()) {
+                    if (level.getBlockState(mutableBlockPos.set(q, r, k)).liquid()) {
                         return true;
                     }
 
-                    if (level.getBlockState(mutableBlockPos.set(q, r, n)).getMaterial().isLiquid()) {
+                    if (level.getBlockState(mutableBlockPos.set(q, r, n)).liquid()) {
                         return true;
                     }
                 }
@@ -894,11 +894,11 @@ public class MineshaftPieces {
 
             for (int s = k; s <= n; s++) {
                 for (int t = j; t <= m; t++) {
-                    if (level.getBlockState(mutableBlockPos.set(i, t, s)).getMaterial().isLiquid()) {
+                    if (level.getBlockState(mutableBlockPos.set(i, t, s)).liquid()) {
                         return true;
                     }
 
-                    if (level.getBlockState(mutableBlockPos.set(l, t, s)).getMaterial().isLiquid()) {
+                    if (level.getBlockState(mutableBlockPos.set(l, t, s)).liquid()) {
                         return true;
                     }
                 }

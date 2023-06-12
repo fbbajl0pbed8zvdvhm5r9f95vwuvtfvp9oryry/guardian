@@ -92,11 +92,11 @@ public class Climate {
             Codec.floatRange(-2.0F, 2.0F),
             "min",
             "max",
-            (float_, float_2) -> float_.compareTo(float_2) > 0
-                ? DataResult.error(() -> "Cannon construct interval, min > max (" + float_ + " > " + float_2 + ")")
-                : DataResult.success(new Climate.Parameter(Climate.quantizeCoord(float_), Climate.quantizeCoord(float_2))),
-            parameter -> Climate.unquantizeCoord(parameter.min()),
-            parameter -> Climate.unquantizeCoord(parameter.max())
+            (min, max) -> min.compareTo(max) > 0
+                ? DataResult.error(() -> "Cannon construct interval, min > max (" + min + " > " + max + ")")
+                : DataResult.success(new Climate.Parameter(Climate.quantizeCoord(min), Climate.quantizeCoord(max))),
+            climateParameter -> Climate.unquantizeCoord(climateParameter.min()),
+            climateParameter -> Climate.unquantizeCoord(climateParameter.max())
         );
 
         public static Climate.Parameter point(float value) {
@@ -124,10 +124,10 @@ public class Climate {
             return this.min == this.max ? String.format(Locale.ROOT, "%d", this.min) : String.format(Locale.ROOT, "[%d-%d]", this.min, this.max);
         }
 
-        public long distance(long l) {
-            long m = l - this.max;
-            long n = this.min - l;
-            return m > 0L ? m : Math.max(n, 0L);
+        public long distance(long pointValue) {
+            long l = pointValue - this.max;
+            long m = this.min - pointValue;
+            return l > 0L ? l : Math.max(m, 0L);
         }
 
         public long distance(Climate.Parameter parameter) {
@@ -145,11 +145,11 @@ public class Climate {
         private final List<Pair<Climate.ParameterPoint, T>> values;
         private final Climate.RTree<T> index;
 
-        public static <T> Codec<Climate.ParameterList<T>> codec(MapCodec<T> mapCodec) {
+        public static <T> Codec<Climate.ParameterList<T>> codec(MapCodec<T> codec) {
             return ExtraCodecs.nonEmptyList(
                     RecordCodecBuilder.<Pair<Climate.ParameterPoint, T>>create(
                             instance -> instance.group(
-                                    Climate.ParameterPoint.CODEC.fieldOf("parameters").forGetter(Pair::getFirst), mapCodec.forGetter(Pair::getSecond)
+                                    Climate.ParameterPoint.CODEC.fieldOf("parameters").forGetter(Pair::getFirst), codec.forGetter(Pair::getSecond)
                                 )
                                 .apply(instance, Pair::of)
                         )
@@ -209,7 +209,7 @@ public class Climate {
         long offset
     ) {
         public static final Codec<Climate.ParameterPoint> CODEC = RecordCodecBuilder.create(
-            codec -> codec.group(
+            instance -> instance.group(
                     Climate.Parameter.CODEC.fieldOf("temperature").forGetter(point -> point.temperature),
                     Climate.Parameter.CODEC.fieldOf("humidity").forGetter(point -> point.humidity),
                     Climate.Parameter.CODEC.fieldOf("continentalness").forGetter(point -> point.continentalness),
@@ -218,7 +218,7 @@ public class Climate {
                     Climate.Parameter.CODEC.fieldOf("weirdness").forGetter(point -> point.weirdness),
                     Codec.floatRange(0.0F, 1.0F).fieldOf("offset").xmap(Climate::quantizeCoord, Climate::unquantizeCoord).forGetter(point -> point.offset)
                 )
-                .apply(codec, Climate.ParameterPoint::new)
+                .apply(instance, Climate.ParameterPoint::new)
         );
 
         long fitness(Climate.TargetPoint point) {
@@ -476,11 +476,11 @@ public class Climate {
         DensityFunction weirdness,
         List<Climate.ParameterPoint> spawnTarget
     ) {
-        public Climate.TargetPoint sample(int i, int j, int k) {
-            int l = QuartPos.toBlock(i);
-            int m = QuartPos.toBlock(j);
-            int n = QuartPos.toBlock(k);
-            DensityFunction.SinglePointContext singlePointContext = new DensityFunction.SinglePointContext(l, m, n);
+        public Climate.TargetPoint sample(int x, int y, int z) {
+            int i = QuartPos.toBlock(x);
+            int j = QuartPos.toBlock(y);
+            int k = QuartPos.toBlock(z);
+            DensityFunction.SinglePointContext singlePointContext = new DensityFunction.SinglePointContext(i, j, k);
             return Climate.target(
                 (float)this.temperature.compute(singlePointContext),
                 (float)this.humidity.compute(singlePointContext),

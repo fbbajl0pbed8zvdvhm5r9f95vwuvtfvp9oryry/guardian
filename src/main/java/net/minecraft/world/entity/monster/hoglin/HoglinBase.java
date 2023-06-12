@@ -13,7 +13,7 @@ public interface HoglinBase {
         float f = (float)hoglin.getAttributeValue(Attributes.ATTACK_DAMAGE);
         float g;
         if (!hoglin.isBaby() && (int)f > 0) {
-            g = f / 2.0F + hoglin.level.random.nextInt((int)f);
+            g = f / 2.0F + hoglin.level().random.nextInt((int)f);
         } else {
             g = f;
         }
@@ -36,10 +36,10 @@ public interface HoglinBase {
         if (!(f <= 0.0)) {
             double g = target.getX() - hoglin.getX();
             double h = target.getZ() - hoglin.getZ();
-            float i = hoglin.level.random.nextInt(21) - 10;
-            double j = f * (hoglin.level.random.nextFloat() * 0.5F + 0.2F);
+            float i = hoglin.level().random.nextInt(21) - 10;
+            double j = f * (hoglin.level().random.nextFloat() * 0.5F + 0.2F);
             Vec3 vec3 = new Vec3(g, 0.0, h).normalize().scale(j).yRot(i);
-            double k = f * hoglin.level.random.nextFloat() * 0.5;
+            double k = f * hoglin.level().random.nextFloat() * 0.5;
             target.push(vec3.x, k, vec3.z);
             target.hurtMarked = true;
         }

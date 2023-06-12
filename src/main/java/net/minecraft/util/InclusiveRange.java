@@ -18,14 +18,14 @@ public record InclusiveRange<T extends Comparable<T>>(T minInclusive, T maxInclu
         );
     }
 
-    public static <T extends Comparable<T>> Codec<InclusiveRange<T>> codec(Codec<T> codec, T comparable, T comparable2) {
+    public static <T extends Comparable<T>> Codec<InclusiveRange<T>> codec(Codec<T> codec, T min, T max) {
         return ExtraCodecs.validate(
             codec(codec),
             inclusiveRange -> {
-                if (inclusiveRange.minInclusive().compareTo(comparable) < 0) {
+                if (inclusiveRange.minInclusive().compareTo(min) < 0) {
                     return DataResult.error(
                         () -> "Range limit too low, expected at least "
-                            + comparable
+                            + min
                             + " ["
                             + inclusiveRange.minInclusive()
                             + "-"
@@ -33,10 +33,10 @@ public record InclusiveRange<T extends Comparable<T>>(T minInclusive, T maxInclu
                             + "]"
                     );
                 } else {
-                    return inclusiveRange.maxInclusive().compareTo(comparable2) > 0
+                    return inclusiveRange.maxInclusive().compareTo(max) > 0
                         ? DataResult.error(
                             () -> "Range limit too high, expected at most "
-                                + comparable2
+                                + max
                                 + " ["
                                 + inclusiveRange.minInclusive()
                                 + "-"
@@ -49,9 +49,9 @@ public record InclusiveRange<T extends Comparable<T>>(T minInclusive, T maxInclu
         );
     }
 
-    public static <T extends Comparable<T>> DataResult<InclusiveRange<T>> create(T comparable, T comparable2) {
-        return comparable.compareTo(comparable2) <= 0
-            ? DataResult.success(new InclusiveRange<>(comparable, comparable2))
+    public static <T extends Comparable<T>> DataResult<InclusiveRange<T>> create(T min, T max) {
+        return min.compareTo(max) <= 0
+            ? DataResult.success(new InclusiveRange<>(min, max))
             : DataResult.error(() -> "min_inclusive must be less than or equal to max_inclusive");
     }
 

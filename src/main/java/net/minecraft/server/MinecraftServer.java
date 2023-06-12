@@ -116,6 +116,7 @@ import net.minecraft.util.profiling.metrics.profiling.ServerMetricsSamplersProvi
 import net.minecraft.util.profiling.metrics.storage.MetricsPersister;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.RandomSequences;
 import net.minecraft.world.entity.ai.village.VillageSiege;
 import net.minecraft.world.entity.npc.CatSpawner;
 import net.minecraft.world.entity.npc.WanderingTraderSpawner;
@@ -151,9 +152,7 @@ import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.PlayerDataStorage;
 import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.level.storage.WorldData;
-import net.minecraft.world.level.storage.loot.ItemModifierManager;
-import net.minecraft.world.level.storage.loot.LootTables;
-import net.minecraft.world.level.storage.loot.PredicateManager;
+import net.minecraft.world.level.storage.loot.LootDataManager;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -347,7 +346,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         );
         LevelStem levelStem = registry.get(LevelStem.OVERWORLD);
         ServerLevel serverLevel = new ServerLevel(
-            this, this.executor, this.storageSource, serverLevelData, Level.OVERWORLD, levelStem, listener, bl, m, list, true
+            this, this.executor, this.storageSource, serverLevelData, Level.OVERWORLD, levelStem, listener, bl, m, list, true, null
         );
         this.levels.put(Level.OVERWORLD, serverLevel);
         DimensionDataStorage dimensionDataStorage = serverLevel.getDataStorage();
@@ -366,7 +365,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
                 try {
                     serverLevel.fillReportDetails(crashReport);
-                } catch (Throwable var21) {
+                } catch (Throwable var22) {
                 }
 
                 throw new ReportedException(crashReport);
@@ -380,13 +379,26 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             this.getCustomBossEvents().load(this.worldData.getCustomBossEvents());
         }
 
+        RandomSequences randomSequences = serverLevel.getRandomSequences();
+
         for (Entry<ResourceKey<LevelStem>, LevelStem> entry : registry.entrySet()) {
             ResourceKey<LevelStem> resourceKey = entry.getKey();
             if (resourceKey != LevelStem.OVERWORLD) {
                 ResourceKey<Level> resourceKey2 = ResourceKey.create(Registries.DIMENSION, resourceKey.location());
                 DerivedLevelData derivedLevelData = new DerivedLevelData(this.worldData, serverLevelData);
                 ServerLevel serverLevel2 = new ServerLevel(
-                    this, this.executor, this.storageSource, derivedLevelData, resourceKey2, entry.getValue(), listener, bl, m, ImmutableList.of(), false
+                    this,
+                    this.executor,
+                    this.storageSource,
+                    derivedLevelData,
+                    resourceKey2,
+                    entry.getValue(),
+                    listener,
+                    bl,
+                    m,
+                    ImmutableList.of(),
+                    false,
+                    randomSequences
                 );
                 worldBorder.addListener(new BorderChangeListener.DelegateBorderChangeListener(serverLevel2.getWorldBorder()));
                 this.levels.put(resourceKey2, serverLevel2);
@@ -471,7 +483,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         BlockPos blockPos = serverLevel.getSharedSpawnPos();
         listener.updateSpawnPos(new ChunkPos(blockPos));
         ServerChunkCache serverChunkCache = serverLevel.getChunkSource();
-        serverChunkCache.getLightEngine().setTaskPerBatch(500);
         this.nextTickTime = Util.getMillis();
         serverChunkCache.addRegionTicket(TicketType.START, new ChunkPos(blockPos), 11, Unit.INSTANCE);
 
@@ -499,7 +510,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.nextTickTime = Util.getMillis() + 10L;
         this.waitUntilNextTick();
         listener.stop();
-        serverChunkCache.getLightEngine().setTaskPerBatch(5);
         this.updateMobSpawningFlags();
     }
 
@@ -1128,7 +1138,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     private void sendDifficultyUpdate(ServerPlayer player) {
-        LevelData levelData = player.getLevel().getLevelData();
+        LevelData levelData = player.level().getLevelData();
         player.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
     }
 
@@ -1300,14 +1310,16 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.services.sessionService();
     }
 
-    public SignatureValidator getServiceSignatureValidator() {
-        return this.services.serviceSignatureValidator();
+    @Nullable
+    public SignatureValidator getProfileKeySignatureValidator() {
+        return this.services.profileKeySignatureValidator();
     }
 
     public GameProfileRepository getProfileRepository() {
         return this.services.profileRepository();
     }
 
+    @Nullable
     public GameProfileCache getProfileCache() {
         return this.services.profileCache();
     }
@@ -1559,16 +1571,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         }
     }
 
-    public LootTables getLootTables() {
-        return this.resources.managers.getLootTables();
-    }
-
-    public PredicateManager getPredicateManager() {
-        return this.resources.managers.getPredicateManager();
-    }
-
-    public ItemModifierManager getItemModifierManager() {
-        return this.resources.managers.getItemModifierManager();
+    public LootDataManager getLootData() {
+        return this.resources.managers.getLootData();
     }
 
     public GameRules getGameRules() {

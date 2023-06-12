@@ -128,7 +128,7 @@ public class OverworldBiomes {
     public static Biome sparseJungle(HolderGetter<PlacedFeature> placedFeatures, HolderGetter<ConfiguredWorldCarver<?>> worldCarvers) {
         MobSpawnSettings.Builder builder = new MobSpawnSettings.Builder();
         BiomeDefaultFeatures.baseJungleSpawns(builder);
-        return baseJungle(placedFeatures, worldCarvers, 0.8F, false, true, false, builder);
+        return baseJungle(placedFeatures, worldCarvers, 0.8F, false, true, false, builder, Musics.createGameMusic(SoundEvents.MUSIC_BIOME_SPARSE_JUNGLE));
     }
 
     public static Biome jungle(HolderGetter<PlacedFeature> placedFeatures, HolderGetter<ConfiguredWorldCarver<?>> worldCarvers) {
@@ -137,7 +137,7 @@ public class OverworldBiomes {
         builder.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.PARROT, 40, 1, 2))
             .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.OCELOT, 2, 1, 3))
             .addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.PANDA, 1, 1, 2));
-        return baseJungle(placedFeatures, worldCarvers, 0.9F, false, false, true, builder);
+        return baseJungle(placedFeatures, worldCarvers, 0.9F, false, false, true, builder, Musics.createGameMusic(SoundEvents.MUSIC_BIOME_JUNGLE));
     }
 
     public static Biome bambooJungle(HolderGetter<PlacedFeature> placedFeatures, HolderGetter<ConfiguredWorldCarver<?>> worldCarvers) {
@@ -146,30 +146,31 @@ public class OverworldBiomes {
         builder.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.PARROT, 40, 1, 2))
             .addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.PANDA, 80, 1, 2))
             .addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.OCELOT, 2, 1, 1));
-        return baseJungle(placedFeatures, worldCarvers, 0.9F, true, false, true, builder);
+        return baseJungle(placedFeatures, worldCarvers, 0.9F, true, false, true, builder, Musics.createGameMusic(SoundEvents.MUSIC_BIOME_BAMBOO_JUNGLE));
     }
 
     private static Biome baseJungle(
         HolderGetter<PlacedFeature> placedFeatures,
         HolderGetter<ConfiguredWorldCarver<?>> worldCarvers,
         float downfall,
-        boolean bambooJungle,
-        boolean sparseJungleTrees,
-        boolean includeLightBamboo,
-        MobSpawnSettings.Builder mobSpawnSettings
+        boolean isBambooJungle,
+        boolean isSparse,
+        boolean addBamboo,
+        MobSpawnSettings.Builder mobSpawnSettings,
+        Music backgroudMusic
     ) {
         BiomeGenerationSettings.Builder builder = new BiomeGenerationSettings.Builder(placedFeatures, worldCarvers);
         globalOverworldGeneration(builder);
         BiomeDefaultFeatures.addDefaultOres(builder);
         BiomeDefaultFeatures.addDefaultSoftDisks(builder);
-        if (bambooJungle) {
+        if (isBambooJungle) {
             BiomeDefaultFeatures.addBambooVegetation(builder);
         } else {
-            if (includeLightBamboo) {
+            if (addBamboo) {
                 BiomeDefaultFeatures.addLightBambooVegetation(builder);
             }
 
-            if (sparseJungleTrees) {
+            if (isSparse) {
                 BiomeDefaultFeatures.addSparseJungleTrees(builder);
             } else {
                 BiomeDefaultFeatures.addJungleTrees(builder);
@@ -181,14 +182,13 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addDefaultMushrooms(builder);
         BiomeDefaultFeatures.addDefaultExtraVegetation(builder);
         BiomeDefaultFeatures.addJungleVines(builder);
-        if (sparseJungleTrees) {
+        if (isSparse) {
             BiomeDefaultFeatures.addSparseJungleMelons(builder);
         } else {
             BiomeDefaultFeatures.addJungleMelons(builder);
         }
 
-        Music music = Musics.createGameMusic(SoundEvents.MUSIC_BIOME_JUNGLE_AND_FOREST);
-        return biome(true, 0.95F, downfall, mobSpawnSettings, builder, music);
+        return biome(true, 0.95F, downfall, mobSpawnSettings, builder, backgroudMusic);
     }
 
     public static Biome windsweptHills(HolderGetter<PlacedFeature> placedFeatures, HolderGetter<ConfiguredWorldCarver<?>> worldCarvers, boolean isForest) {
@@ -229,11 +229,15 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addDefaultMushrooms(builder2);
         BiomeDefaultFeatures.addDesertExtraVegetation(builder2);
         BiomeDefaultFeatures.addDesertExtraDecoration(builder2);
-        return biome(false, 2.0F, 0.0F, builder, builder2, NORMAL_MUSIC);
+        return biome(false, 2.0F, 0.0F, builder, builder2, Musics.createGameMusic(SoundEvents.MUSIC_BIOME_DESERT));
     }
 
     public static Biome plains(
-        HolderGetter<PlacedFeature> placedFeatures, HolderGetter<ConfiguredWorldCarver<?>> worldCarvers, boolean isSunflowerPlains, boolean isCold, boolean bl
+        HolderGetter<PlacedFeature> placedFeatures,
+        HolderGetter<ConfiguredWorldCarver<?>> worldCarvers,
+        boolean isSunflowerPlains,
+        boolean isCold,
+        boolean isIceSpikes
     ) {
         MobSpawnSettings.Builder builder = new MobSpawnSettings.Builder();
         BiomeGenerationSettings.Builder builder2 = new BiomeGenerationSettings.Builder(placedFeatures, worldCarvers);
@@ -241,7 +245,7 @@ public class OverworldBiomes {
         if (isCold) {
             builder.creatureGenerationProbability(0.07F);
             BiomeDefaultFeatures.snowySpawns(builder);
-            if (bl) {
+            if (isIceSpikes) {
                 builder2.addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, MiscOverworldPlacements.ICE_SPIKE);
                 builder2.addFeature(GenerationStep.Decoration.SURFACE_STRUCTURES, MiscOverworldPlacements.ICE_PATCH);
             }
@@ -288,7 +292,7 @@ public class OverworldBiomes {
     }
 
     public static Biome savanna(
-        HolderGetter<PlacedFeature> placedFeatures, HolderGetter<ConfiguredWorldCarver<?>> worldCarvers, boolean isShatteredSavanna, boolean bl
+        HolderGetter<PlacedFeature> placedFeatures, HolderGetter<ConfiguredWorldCarver<?>> worldCarvers, boolean isShatteredSavanna, boolean isPlateau
     ) {
         BiomeGenerationSettings.Builder builder = new BiomeGenerationSettings.Builder(placedFeatures, worldCarvers);
         globalOverworldGeneration(builder);
@@ -315,7 +319,7 @@ public class OverworldBiomes {
         builder2.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.HORSE, 1, 2, 6))
             .addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.DONKEY, 1, 1, 1));
         BiomeDefaultFeatures.commonSpawns(builder2);
-        if (bl) {
+        if (isPlateau) {
             builder2.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.LLAMA, 8, 4, 4));
         }
 
@@ -350,6 +354,7 @@ public class OverworldBiomes {
                     .foliageColorOverride(10387789)
                     .grassColorOverride(9470285)
                     .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
+                    .backgroundMusic(Musics.createGameMusic(SoundEvents.MUSIC_BIOME_BADLANDS))
                     .build()
             )
             .mobSpawnSettings(builder.build())
@@ -479,9 +484,12 @@ public class OverworldBiomes {
     ) {
         BiomeGenerationSettings.Builder builder = new BiomeGenerationSettings.Builder(placedFeatures, worldCarvers);
         globalOverworldGeneration(builder);
+        Music music;
         if (isFlowerForest) {
+            music = Musics.createGameMusic(SoundEvents.MUSIC_BIOME_FLOWER_FOREST);
             builder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.FLOWER_FOREST_FLOWERS);
         } else {
+            music = Musics.createGameMusic(SoundEvents.MUSIC_BIOME_FOREST);
             BiomeDefaultFeatures.addForestFlowers(builder);
         }
 
@@ -518,7 +526,6 @@ public class OverworldBiomes {
         }
 
         float f = isBirchForest ? 0.6F : 0.7F;
-        Music music = Musics.createGameMusic(SoundEvents.MUSIC_BIOME_JUNGLE_AND_FOREST);
         return biome(true, f, isBirchForest ? 0.6F : 0.8F, builder2, builder, music);
     }
 
@@ -562,7 +569,7 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addForestGrass(builder2);
         BiomeDefaultFeatures.addDefaultMushrooms(builder2);
         BiomeDefaultFeatures.addDefaultExtraVegetation(builder2);
-        Music music = Musics.createGameMusic(SoundEvents.MUSIC_BIOME_JUNGLE_AND_FOREST);
+        Music music = Musics.createGameMusic(SoundEvents.MUSIC_BIOME_FOREST);
         return new Biome.BiomeBuilder()
             .hasPrecipitation(true)
             .temperature(0.7F)
@@ -678,10 +685,10 @@ public class OverworldBiomes {
         return biome(true, f, 0.5F, isCold ? 3750089 : 4159204, 329011, null, null, builder, builder2, NORMAL_MUSIC);
     }
 
-    public static Biome beach(HolderGetter<PlacedFeature> placedFeatures, HolderGetter<ConfiguredWorldCarver<?>> worldCarvers, boolean isCold, boolean bl) {
+    public static Biome beach(HolderGetter<PlacedFeature> placedFeatures, HolderGetter<ConfiguredWorldCarver<?>> worldCarvers, boolean isCold, boolean isStony) {
         MobSpawnSettings.Builder builder = new MobSpawnSettings.Builder();
-        boolean bl2 = !bl && !isCold;
-        if (bl2) {
+        boolean bl = !isStony && !isCold;
+        if (bl) {
             builder.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.TURTLE, 5, 2, 5));
         }
 
@@ -697,13 +704,13 @@ public class OverworldBiomes {
         float f;
         if (isCold) {
             f = 0.05F;
-        } else if (bl) {
+        } else if (isStony) {
             f = 0.2F;
         } else {
             f = 0.8F;
         }
 
-        return biome(true, f, bl2 ? 0.4F : 0.3F, isCold ? 4020182 : 4159204, 329011, null, null, builder, builder2, NORMAL_MUSIC);
+        return biome(true, f, bl ? 0.4F : 0.3F, isCold ? 4020182 : 4159204, 329011, null, null, builder, builder2, NORMAL_MUSIC);
     }
 
     public static Biome theVoid(HolderGetter<PlacedFeature> placedFeatures, HolderGetter<ConfiguredWorldCarver<?>> worldCarvers) {

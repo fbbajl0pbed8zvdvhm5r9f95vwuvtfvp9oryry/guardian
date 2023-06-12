@@ -13,9 +13,9 @@ public class BlockPosTracker implements PositionTracker {
         this.centerPosition = Vec3.atCenterOf(blockPos);
     }
 
-    public BlockPosTracker(Vec3 vec3) {
-        this.blockPos = BlockPos.containing(vec3);
-        this.centerPosition = vec3;
+    public BlockPosTracker(Vec3 centerPosition) {
+        this.blockPos = BlockPos.containing(centerPosition);
+        this.centerPosition = centerPosition;
     }
 
     @Override

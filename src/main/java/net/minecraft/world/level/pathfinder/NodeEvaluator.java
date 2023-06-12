@@ -45,7 +45,7 @@ public abstract class NodeEvaluator {
      * Returns a mapped point or creates and adds one
      */
     protected Node getNode(int x, int y, int z) {
-        return this.nodes.computeIfAbsent(Node.createHash(x, y, z), l -> new Node(x, y, z));
+        return this.nodes.computeIfAbsent(Node.createHash(x, y, z), key -> new Node(x, y, z));
     }
 
     public abstract Node getStart();

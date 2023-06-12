@@ -27,12 +27,12 @@ public class DragonFireballRenderer extends EntityRenderer<DragonFireball> {
         return 15;
     }
 
-    public void render(DragonFireball entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
-        matrixStack.pushPose();
-        matrixStack.scale(2.0F, 2.0F, 2.0F);
-        matrixStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F));
-        PoseStack.Pose pose = matrixStack.last();
+    public void render(DragonFireball entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        poseStack.pushPose();
+        poseStack.scale(2.0F, 2.0F, 2.0F);
+        poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+        PoseStack.Pose pose = poseStack.last();
         Matrix4f matrix4f = pose.pose();
         Matrix3f matrix3f = pose.normal();
         VertexConsumer vertexConsumer = buffer.getBuffer(RENDER_TYPE);
@@ -40,17 +40,17 @@ public class DragonFireballRenderer extends EntityRenderer<DragonFireball> {
         vertex(vertexConsumer, matrix4f, matrix3f, packedLight, 1.0F, 0, 1, 1);
         vertex(vertexConsumer, matrix4f, matrix3f, packedLight, 1.0F, 1, 1, 0);
         vertex(vertexConsumer, matrix4f, matrix3f, packedLight, 0.0F, 1, 0, 0);
-        matrixStack.popPose();
-        super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
+        poseStack.popPose();
+        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
-    private static void vertex(VertexConsumer consumer, Matrix4f matrix4f, Matrix3f matrix3f, int lightmapUV, float x, int y, int u, int v) {
-        consumer.vertex(matrix4f, x - 0.5F, y - 0.25F, 0.0F)
+    private static void vertex(VertexConsumer consumer, Matrix4f pose, Matrix3f normal, int lightmapUV, float x, int y, int u, int v) {
+        consumer.vertex(pose, x - 0.5F, y - 0.25F, 0.0F)
             .color(255, 255, 255, 255)
             .uv(u, v)
             .overlayCoords(OverlayTexture.NO_OVERLAY)
             .uv2(lightmapUV)
-            .normal(matrix3f, 0.0F, 1.0F, 0.0F)
+            .normal(normal, 0.0F, 1.0F, 0.0F)
             .endVertex();
     }
 

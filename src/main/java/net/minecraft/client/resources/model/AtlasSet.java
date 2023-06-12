@@ -37,7 +37,7 @@ public class AtlasSet implements AutoCloseable {
         this.atlases.clear();
     }
 
-    public Map<ResourceLocation, CompletableFuture<AtlasSet.StitchResult>> scheduleLoad(ResourceManager resourceManager, int i, Executor executor) {
+    public Map<ResourceLocation, CompletableFuture<AtlasSet.StitchResult>> scheduleLoad(ResourceManager resourceManager, int mipLevel, Executor executor) {
         return this.atlases
             .entrySet()
             .stream()
@@ -47,7 +47,7 @@ public class AtlasSet implements AutoCloseable {
                     entry -> {
                         AtlasSet.AtlasEntry atlasEntry = entry.getValue();
                         return SpriteLoader.create(atlasEntry.atlas)
-                            .loadAndStitch(resourceManager, atlasEntry.atlasInfoLocation, i, executor)
+                            .loadAndStitch(resourceManager, atlasEntry.atlasInfoLocation, mipLevel, executor)
                             .thenApply(preparations -> new AtlasSet.StitchResult(atlasEntry.atlas, preparations));
                     }
                 )

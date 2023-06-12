@@ -1,9 +1,9 @@
 package net.minecraft.client.gui.screens.inventory;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
@@ -58,6 +58,15 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
         this.name.setValue(string);
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == 256) {
@@ -68,21 +77,22 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
     }
 
     private void onNameChanged(String name) {
-        if (!name.isEmpty()) {
+        Slot slot = this.menu.getSlot(0);
+        if (slot.hasItem()) {
             String string = name;
-            Slot slot = this.menu.getSlot(0);
-            if (slot != null && slot.hasItem() && !slot.getItem().hasCustomHoverName() && string.equals(slot.getItem().getHoverName().getString())) {
+            if (!slot.getItem().hasCustomHoverName() && string.equals(slot.getItem().getHoverName().getString())) {
                 string = "";
             }
 
-            this.menu.setItemName(string);
-            this.minecraft.player.connection.send(new ServerboundRenameItemPacket(string));
+            if (this.menu.setItemName(string)) {
+                this.minecraft.player.connection.send(new ServerboundRenameItemPacket(string));
+            }
         }
     }
 
     @Override
-    protected void renderLabels(PoseStack poseStack, int x, int y) {
-        super.renderLabels(poseStack, x, y);
+    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        super.renderLabels(guiGraphics, mouseX, mouseY);
         int i = this.menu.getCost();
         if (i > 0) {
             int j = 8453920;
@@ -102,27 +112,27 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
             if (component != null) {
                 int k = this.imageWidth - 8 - this.font.width(component) - 2;
                 int l = 69;
-                fill(poseStack, k - 2, 67, this.imageWidth - 8, 79, 1325400064);
-                this.font.drawShadow(poseStack, component, k, 69.0F, j);
+                guiGraphics.fill(k - 2, 67, this.imageWidth - 8, 79, 1325400064);
+                guiGraphics.drawString(this.font, component, k, 69, j);
             }
         }
     }
 
     @Override
-    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
-        super.renderBg(poseStack, partialTick, x, y);
-        blit(poseStack, this.leftPos + 59, this.topPos + 20, 0, this.imageHeight + (this.menu.getSlot(0).hasItem() ? 0 : 16), 110, 16);
+    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
+        super.renderBg(guiGraphics, partialTick, mouseX, mouseY);
+        guiGraphics.blit(ANVIL_LOCATION, this.leftPos + 59, this.topPos + 20, 0, this.imageHeight + (this.menu.getSlot(0).hasItem() ? 0 : 16), 110, 16);
     }
 
     @Override
-    public void renderFg(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.name.render(poseStack, mouseX, mouseY, partialTick);
+    public void renderFg(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.name.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Override
-    protected void renderErrorIcon(PoseStack poseStack, int x, int y) {
+    protected void renderErrorIcon(GuiGraphics guiGraphics, int x, int y) {
         if ((this.menu.getSlot(0).hasItem() || this.menu.getSlot(1).hasItem()) && !this.menu.getSlot(this.menu.getResultSlot()).hasItem()) {
-            blit(poseStack, x + 99, y + 45, this.imageWidth, 0, 28, 21);
+            guiGraphics.blit(ANVIL_LOCATION, x + 99, y + 45, this.imageWidth, 0, 28, 21);
         }
     }
 

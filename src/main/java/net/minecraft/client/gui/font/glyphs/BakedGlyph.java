@@ -4,14 +4,13 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.font.GlyphRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class BakedGlyph {
-    private final RenderType normalType;
-    private final RenderType seeThroughType;
-    private final RenderType polygonOffsetType;
+    private final GlyphRenderTypes renderTypes;
     private final float u0;
     private final float u1;
     private final float v0;
@@ -21,28 +20,8 @@ public class BakedGlyph {
     private final float up;
     private final float down;
 
-    /**
-     * @param u0 min x coordinate
-     * @param u1 max x coordinate
-     * @param v0 min y coordinate
-     * @param v1 max y coordinate
-     */
-    public BakedGlyph(
-        RenderType normalType,
-        RenderType seeThroughType,
-        RenderType polygonOffsetType,
-        float u0,
-        float u1,
-        float v0,
-        float v1,
-        float left,
-        float right,
-        float up,
-        float down
-    ) {
-        this.normalType = normalType;
-        this.seeThroughType = seeThroughType;
-        this.polygonOffsetType = polygonOffsetType;
+    public BakedGlyph(GlyphRenderTypes renderTypes, float u0, float u1, float v0, float v1, float left, float right, float up, float down) {
+        this.renderTypes = renderTypes;
         this.u0 = u0;
         this.u1 = u1;
         this.v0 = v0;
@@ -95,11 +74,7 @@ public class BakedGlyph {
     }
 
     public RenderType renderType(Font.DisplayMode displayMode) {
-        return switch (displayMode) {
-            case NORMAL -> this.normalType;
-            case SEE_THROUGH -> this.seeThroughType;
-            case POLYGON_OFFSET -> this.polygonOffsetType;
-        };
+        return this.renderTypes.select(displayMode);
     }
 
     @Environment(EnvType.CLIENT)

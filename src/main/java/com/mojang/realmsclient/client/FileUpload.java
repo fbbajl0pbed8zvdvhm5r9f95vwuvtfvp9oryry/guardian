@@ -64,10 +64,10 @@ public class FileUpload {
         this.uploadStatus = uploadStatus;
     }
 
-    public void upload(Consumer<UploadResult> consumer) {
+    public void upload(Consumer<UploadResult> resultConsumer) {
         if (this.uploadTask == null) {
             this.uploadTask = CompletableFuture.supplyAsync(() -> this.requestUpload(0));
-            this.uploadTask.thenAccept(consumer);
+            this.uploadTask.thenAccept(resultConsumer);
         }
     }
 
@@ -112,26 +112,24 @@ public class FileUpload {
         return builder.build();
     }
 
-    private void cleanup(HttpPost httpPost, @Nullable CloseableHttpClient closeableHttpClient) {
-        httpPost.releaseConnection();
-        if (closeableHttpClient != null) {
+    private void cleanup(HttpPost post, @Nullable CloseableHttpClient httpClient) {
+        post.releaseConnection();
+        if (httpClient != null) {
             try {
-                closeableHttpClient.close();
+                httpClient.close();
             } catch (IOException iOException) {
                 LOGGER.error("Failed to close Realms upload client");
             }
         }
     }
 
-    private void setupRequest(HttpPost httpPost) throws FileNotFoundException {
-        httpPost.setHeader(
-            "Cookie", "sid=" + this.sessionId + ";token=" + this.uploadInfo.getToken() + ";user=" + this.username + ";version=" + this.clientVersion
-        );
+    private void setupRequest(HttpPost post) throws FileNotFoundException {
+        post.setHeader("Cookie", "sid=" + this.sessionId + ";token=" + this.uploadInfo.getToken() + ";user=" + this.username + ";version=" + this.clientVersion);
         FileUpload.CustomInputStreamEntity customInputStreamEntity = new FileUpload.CustomInputStreamEntity(
             new FileInputStream(this.file), this.file.length(), this.uploadStatus
         );
         customInputStreamEntity.setContentType("application/octet-stream");
-        httpPost.setEntity(customInputStreamEntity);
+        post.setEntity(customInputStreamEntity);
     }
 
     private void handleResponse(HttpResponse response, UploadResult.Builder uploadResult) throws IOException {
@@ -155,8 +153,8 @@ public class FileUpload {
         }
     }
 
-    private boolean shouldRetry(long l, int retries) {
-        return l > 0L && retries + 1 < 5;
+    private boolean shouldRetry(long retryDelaySeconds, int retries) {
+        return retryDelaySeconds > 0L && retries + 1 < 5;
     }
 
     private UploadResult retryUploadAfter(long seconds, int retries) throws InterruptedException {
@@ -186,8 +184,8 @@ public class FileUpload {
         }
 
         @Override
-        public void writeTo(OutputStream outputStream) throws IOException {
-            Args.notNull(outputStream, "Output stream");
+        public void writeTo(OutputStream out) throws IOException {
+            Args.notNull(out, "Output stream");
             InputStream inputStream = this.content;
 
             try {
@@ -195,7 +193,7 @@ public class FileUpload {
                 int i;
                 if (this.length < 0L) {
                     while ((i = inputStream.read(bs)) != -1) {
-                        outputStream.write(bs, 0, i);
+                        out.write(bs, 0, i);
                         this.uploadStatus.bytesWritten += i;
                     }
                 } else {
@@ -207,10 +205,10 @@ public class FileUpload {
                             break;
                         }
 
-                        outputStream.write(bs, 0, i);
+                        out.write(bs, 0, i);
                         this.uploadStatus.bytesWritten += i;
                         l -= i;
-                        outputStream.flush();
+                        out.flush();
                     }
                 }
             } finally {

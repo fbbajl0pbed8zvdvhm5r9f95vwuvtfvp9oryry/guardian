@@ -24,18 +24,14 @@ public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
     public BeaconRenderer(BlockEntityRendererProvider.Context context) {
     }
 
-    public void render(
-        BeaconBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
-    ) {
+    public void render(BeaconBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
         long l = blockEntity.getLevel().getGameTime();
         List<BeaconBlockEntity.BeaconBeamSection> list = blockEntity.getBeamSections();
         int i = 0;
 
         for (int j = 0; j < list.size(); j++) {
             BeaconBlockEntity.BeaconBeamSection beaconBeamSection = list.get(j);
-            renderBeaconBeam(
-                poseStack, bufferSource, partialTick, l, i, j == list.size() - 1 ? 1024 : beaconBeamSection.getHeight(), beaconBeamSection.getColor()
-            );
+            renderBeaconBeam(poseStack, buffer, partialTick, l, i, j == list.size() - 1 ? 1024 : beaconBeamSection.getHeight(), beaconBeamSection.getColor());
             i += beaconBeamSection.getHeight();
         }
     }

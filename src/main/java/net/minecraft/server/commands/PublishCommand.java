@@ -19,39 +19,37 @@ import net.minecraft.world.level.GameType;
 public class PublishCommand {
     private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.publish.failed"));
     private static final DynamicCommandExceptionType ERROR_ALREADY_PUBLISHED = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.publish.alreadyPublished", object)
+        port -> Component.translatable("commands.publish.alreadyPublished", port)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("publish")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(4))
-                .executes(commandContext -> publish(commandContext.getSource(), HttpUtil.getAvailablePort(), false, null))
+                .requires(source -> source.hasPermission(4))
+                .executes(context -> publish(context.getSource(), HttpUtil.getAvailablePort(), false, null))
                 .then(
                     Commands.argument("allowCommands", BoolArgumentType.bool())
                         .executes(
-                            commandContext -> publish(
-                                commandContext.getSource(), HttpUtil.getAvailablePort(), BoolArgumentType.getBool(commandContext, "allowCommands"), null
-                            )
+                            context -> publish(context.getSource(), HttpUtil.getAvailablePort(), BoolArgumentType.getBool(context, "allowCommands"), null)
                         )
                         .then(
                             Commands.argument("gamemode", GameModeArgument.gameMode())
                                 .executes(
-                                    commandContext -> publish(
-                                        commandContext.getSource(),
+                                    context -> publish(
+                                        context.getSource(),
                                         HttpUtil.getAvailablePort(),
-                                        BoolArgumentType.getBool(commandContext, "allowCommands"),
-                                        GameModeArgument.getGameMode(commandContext, "gamemode")
+                                        BoolArgumentType.getBool(context, "allowCommands"),
+                                        GameModeArgument.getGameMode(context, "gamemode")
                                     )
                                 )
                                 .then(
                                     Commands.argument("port", IntegerArgumentType.integer(0, 65535))
                                         .executes(
-                                            commandContext -> publish(
-                                                commandContext.getSource(),
-                                                IntegerArgumentType.getInteger(commandContext, "port"),
-                                                BoolArgumentType.getBool(commandContext, "allowCommands"),
-                                                GameModeArgument.getGameMode(commandContext, "gamemode")
+                                            context -> publish(
+                                                context.getSource(),
+                                                IntegerArgumentType.getInteger(context, "port"),
+                                                BoolArgumentType.getBool(context, "allowCommands"),
+                                                GameModeArgument.getGameMode(context, "gamemode")
                                             )
                                         )
                                 )
@@ -69,7 +67,7 @@ public class PublishCommand {
             throw ERROR_FAILED.create();
         }
 
-        source.sendSuccess(getSuccessMessage(port), true);
+        source.sendSuccess(() -> getSuccessMessage(port), true);
         return port;
     }
 

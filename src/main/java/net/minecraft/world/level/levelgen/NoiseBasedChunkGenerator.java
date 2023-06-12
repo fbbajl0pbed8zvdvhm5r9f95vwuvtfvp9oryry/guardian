@@ -342,50 +342,47 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
             noiseChunk.advanceCellX(o);
 
             for (int p = 0; p < n; p++) {
-                LevelChunkSection levelChunkSection = chunk.getSection(chunk.getSectionsCount() - 1);
+                int q = chunk.getSectionsCount() - 1;
+                LevelChunkSection levelChunkSection = chunk.getSection(q);
 
-                for (int q = cellCountY - 1; q >= 0; q--) {
-                    noiseChunk.selectCellYZ(q, p);
+                for (int r = cellCountY - 1; r >= 0; r--) {
+                    noiseChunk.selectCellYZ(r, p);
 
-                    for (int r = l - 1; r >= 0; r--) {
-                        int s = (minCellY + q) * l + r;
-                        int t = s & 15;
-                        int u = chunk.getSectionIndex(s);
-                        if (chunk.getSectionIndex(levelChunkSection.bottomBlockY()) != u) {
-                            levelChunkSection = chunk.getSection(u);
+                    for (int s = l - 1; s >= 0; s--) {
+                        int t = (minCellY + r) * l + s;
+                        int u = t & 15;
+                        int v = chunk.getSectionIndex(t);
+                        if (q != v) {
+                            q = v;
+                            levelChunkSection = chunk.getSection(v);
                         }
 
-                        double d = (double)r / l;
-                        noiseChunk.updateForY(s, d);
+                        double d = (double)s / l;
+                        noiseChunk.updateForY(t, d);
 
-                        for (int v = 0; v < k; v++) {
-                            int w = i + o * k + v;
-                            int x = w & 15;
-                            double e = (double)v / k;
-                            noiseChunk.updateForX(w, e);
+                        for (int w = 0; w < k; w++) {
+                            int x = i + o * k + w;
+                            int y = x & 15;
+                            double e = (double)w / k;
+                            noiseChunk.updateForX(x, e);
 
-                            for (int y = 0; y < k; y++) {
-                                int z = j + p * k + y;
-                                int ab = z & 15;
-                                double f = (double)y / k;
-                                noiseChunk.updateForZ(z, f);
+                            for (int z = 0; z < k; z++) {
+                                int ab = j + p * k + z;
+                                int bb = ab & 15;
+                                double f = (double)z / k;
+                                noiseChunk.updateForZ(ab, f);
                                 BlockState blockState = noiseChunk.getInterpolatedState();
                                 if (blockState == null) {
                                     blockState = this.settings.value().defaultBlock();
                                 }
 
-                                blockState = this.debugPreliminarySurfaceLevel(noiseChunk, w, s, z, blockState);
+                                blockState = this.debugPreliminarySurfaceLevel(noiseChunk, x, t, ab, blockState);
                                 if (blockState != AIR && !SharedConstants.debugVoidTerrain(chunk.getPos())) {
-                                    if (blockState.getLightEmission() != 0 && chunk instanceof ProtoChunk) {
-                                        mutableBlockPos.set(w, s, z);
-                                        ((ProtoChunk)chunk).addLight(mutableBlockPos);
-                                    }
-
-                                    levelChunkSection.setBlockState(x, t, ab, blockState, false);
-                                    heightmap.update(x, s, ab, blockState);
-                                    heightmap2.update(x, s, ab, blockState);
+                                    levelChunkSection.setBlockState(y, u, bb, blockState, false);
+                                    heightmap.update(y, t, bb, blockState);
+                                    heightmap2.update(y, t, bb, blockState);
                                     if (aquifer.shouldScheduleFluidUpdate() && !blockState.getFluidState().isEmpty()) {
-                                        mutableBlockPos.set(w, s, z);
+                                        mutableBlockPos.set(x, t, ab);
                                         chunk.markPosForPostprocessing(mutableBlockPos);
                                     }
                                 }

@@ -59,8 +59,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.DynamicGameEventListener;
 import net.minecraft.world.level.gameevent.EntityPositionSource;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.gameevent.GameEventListener;
-import net.minecraft.world.level.gameevent.vibrations.VibrationListener;
+import net.minecraft.world.level.gameevent.PositionSource;
+import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.PathFinder;
@@ -69,9 +69,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Contract;
 import org.slf4j.Logger;
 
-public class Warden extends Monster implements VibrationListener.VibrationListenerConfig {
+public class Warden extends Monster implements VibrationSystem {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final int GAME_EVENT_LISTENER_RANGE = 16;
     private static final int VIBRATION_COOLDOWN_TICKS = 40;
     private static final int TIME_TO_USE_MELEE_UNTIL_SONIC_BOOM = 200;
     private static final int MAX_HEALTH = 500;
@@ -104,12 +103,16 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     public AnimationState diggingAnimationState = new AnimationState();
     public AnimationState attackAnimationState = new AnimationState();
     public AnimationState sonicBoomAnimationState = new AnimationState();
-    private final DynamicGameEventListener<VibrationListener> dynamicGameEventListener;
-    private AngerManagement angerManagement = new AngerManagement(this::canTargetEntity, Collections.emptyList());
+    private final DynamicGameEventListener<VibrationSystem.Listener> dynamicGameEventListener;
+    private final VibrationSystem.User vibrationUser;
+    private VibrationSystem.Data vibrationData;
+    AngerManagement angerManagement = new AngerManagement(this::canTargetEntity, Collections.emptyList());
 
     public Warden(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
-        this.dynamicGameEventListener = new DynamicGameEventListener<>(new VibrationListener(new EntityPositionSource(this, this.getEyeHeight()), 16, this));
+        this.vibrationUser = new Warden.VibrationUser();
+        this.vibrationData = new VibrationSystem.Data();
+        this.dynamicGameEventListener = new DynamicGameEventListener<>(new VibrationSystem.Listener(this));
         this.xpReward = 5;
         this.getNavigation().setCanFloat(true);
         this.setPathfindingMalus(BlockPathTypes.UNPASSABLE_RAIL, 0.0F);
@@ -151,7 +154,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
         return this.isDiggingOrEmerging() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) ? true : super.isInvulnerableTo(source);
     }
 
-    private boolean isDiggingOrEmerging() {
+    boolean isDiggingOrEmerging() {
         return this.hasPose(Pose.DIGGING) || this.hasPose(Pose.EMERGING);
     }
 
@@ -215,7 +218,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
 
     @Override
     public boolean doHurtTarget(Entity entity) {
-        this.level.broadcastEntityEvent(this, (byte)4);
+        this.level().broadcastEntityEvent(this, (byte)4);
         this.playSound(SoundEvents.WARDEN_ATTACK_IMPACT, 10.0F, this.getVoicePitch());
         SonicBoom.setCooldown(this, 40);
         return super.doHurtTarget(entity);
@@ -240,19 +243,19 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
      */
     @Override
     public void tick() {
-        if (this.level instanceof ServerLevel serverLevel) {
-            this.dynamicGameEventListener.getListener().tick(serverLevel);
+        if (this.level() instanceof ServerLevel serverLevel) {
+            VibrationSystem.Ticker.tick(serverLevel, this.vibrationData, this.vibrationUser);
             if (this.isPersistenceRequired() || this.requiresCustomPersistence()) {
                 WardenAi.setDigCooldown(this);
             }
         }
 
         super.tick();
-        if (this.level.isClientSide()) {
+        if (this.level().isClientSide()) {
             if (this.tickCount % this.getHeartBeatDelay() == 0) {
                 this.heartAnimation = 10;
                 if (!this.isSilent()) {
-                    this.level
+                    this.level()
                         .playLocalSound(
                             this.getX(), this.getY(), this.getZ(), SoundEvents.WARDEN_HEARTBEAT, this.getSoundSource(), 5.0F, this.getVoicePitch(), false
                         );
@@ -281,10 +284,10 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
 
     @Override
     protected void customServerAiStep() {
-        ServerLevel serverLevel = (ServerLevel)this.level;
+        ServerLevel serverLevel = (ServerLevel)this.level();
         serverLevel.getProfiler().push("wardenBrain");
         this.getBrain().tick(serverLevel, this);
-        this.level.getProfiler().pop();
+        this.level().getProfiler().pop();
         super.customServerAiStep();
         if ((this.tickCount + this.getId()) % 120 == 0) {
             applyDarknessAround(serverLevel, this.position(), this, 20);
@@ -337,7 +340,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
                     double d = this.getX() + Mth.randomBetween(randomSource, -0.7F, 0.7F);
                     double e = this.getY();
                     double f = this.getZ() + Mth.randomBetween(randomSource, -0.7F, 0.7F);
-                    this.level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, blockState), d, e, f, 0.0, 0.0, 0.0);
+                    this.level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, blockState), d, e, f, 0.0, 0.0, 0.0);
                 }
             }
         }
@@ -387,32 +390,22 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
 
     @Override
     public void updateDynamicGameEventListener(BiConsumer<DynamicGameEventListener<?>, ServerLevel> listenerConsumer) {
-        if (this.level instanceof ServerLevel serverLevel) {
+        if (this.level() instanceof ServerLevel serverLevel) {
             listenerConsumer.accept(this.dynamicGameEventListener, serverLevel);
         }
-    }
-
-    @Override
-    public TagKey<GameEvent> getListenableEvents() {
-        return GameEventTags.WARDEN_CAN_LISTEN;
-    }
-
-    @Override
-    public boolean canTriggerAvoidVibration() {
-        return true;
     }
 
     @Contract("null->false")
     public boolean canTargetEntity(@Nullable Entity entity) {
         return entity instanceof LivingEntity livingEntity
-            && this.level == entity.level
+            && this.level() == entity.level()
             && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity)
             && !this.isAlliedTo(entity)
             && livingEntity.getType() != EntityType.ARMOR_STAND
             && livingEntity.getType() != EntityType.WARDEN
             && !livingEntity.isInvulnerable()
             && !livingEntity.isDeadOrDying()
-            && this.level.getWorldBorder().isWithinBounds(livingEntity.getBoundingBox());
+            && this.level().getWorldBorder().isWithinBounds(livingEntity.getBoundingBox());
     }
 
     public static void applyDarknessAround(ServerLevel level, Vec3 pos, @Nullable Entity source, int radius) {
@@ -427,8 +420,8 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
             .encodeStart(NbtOps.INSTANCE, this.angerManagement)
             .resultOrPartial(LOGGER::error)
             .ifPresent(tag -> compound.put("anger", tag));
-        VibrationListener.codec(this)
-            .encodeStart(NbtOps.INSTANCE, this.dynamicGameEventListener.getListener())
+        VibrationSystem.Data.CODEC
+            .encodeStart(NbtOps.INSTANCE, this.vibrationData)
             .resultOrPartial(LOGGER::error)
             .ifPresent(tag -> compound.put("listener", tag));
     }
@@ -448,10 +441,10 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
         }
 
         if (compound.contains("listener", 10)) {
-            VibrationListener.codec(this)
+            VibrationSystem.Data.CODEC
                 .parse(new Dynamic<>(NbtOps.INSTANCE, compound.getCompound("listener")))
                 .resultOrPartial(LOGGER::error)
-                .ifPresent(vibrationListener -> this.dynamicGameEventListener.updateListener(vibrationListener, this.level));
+                .ifPresent(vibrationData -> this.vibrationData = vibrationData);
         }
     }
 
@@ -532,7 +525,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     @Override
     public boolean hurt(DamageSource source, float amount) {
         boolean bl = super.hurt(source, amount);
-        if (!this.level.isClientSide && !this.isNoAi() && !this.isDiggingOrEmerging()) {
+        if (!this.level().isClientSide && !this.isNoAi() && !this.isDiggingOrEmerging()) {
             Entity entity = source.getEntity();
             this.increaseAngerAt(entity, AngerLevel.ANGRY.getMinimumAnger() + 20, false);
             if (this.brain.getMemory(MemoryModuleType.ATTACK_TARGET).isEmpty()
@@ -577,59 +570,6 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
         super.doPush(entity);
     }
 
-    @Override
-    public boolean shouldListen(ServerLevel level, GameEventListener listener, BlockPos pos, GameEvent gameEvent, GameEvent.Context context) {
-        return !this.isNoAi()
-                && !this.isDeadOrDying()
-                && !this.getBrain().hasMemoryValue(MemoryModuleType.VIBRATION_COOLDOWN)
-                && !this.isDiggingOrEmerging()
-                && level.getWorldBorder().isWithinBounds(pos)
-            ? !(context.sourceEntity() instanceof LivingEntity livingEntity && !this.canTargetEntity(livingEntity))
-            : false;
-    }
-
-    @Override
-    public void onSignalReceive(
-        ServerLevel level,
-        GameEventListener listener,
-        BlockPos sourcePos,
-        GameEvent gameEvent,
-        @Nullable Entity sourceEntity,
-        @Nullable Entity projectileOwner,
-        float distance
-    ) {
-        if (!this.isDeadOrDying()) {
-            this.brain.setMemoryWithExpiry(MemoryModuleType.VIBRATION_COOLDOWN, Unit.INSTANCE, 40L);
-            level.broadcastEntityEvent(this, (byte)61);
-            this.playSound(SoundEvents.WARDEN_TENDRIL_CLICKS, 5.0F, this.getVoicePitch());
-            BlockPos blockPos = sourcePos;
-            if (projectileOwner != null) {
-                if (this.closerThan(projectileOwner, 30.0)) {
-                    if (this.getBrain().hasMemoryValue(MemoryModuleType.RECENT_PROJECTILE)) {
-                        if (this.canTargetEntity(projectileOwner)) {
-                            blockPos = projectileOwner.blockPosition();
-                        }
-
-                        this.increaseAngerAt(projectileOwner);
-                    } else {
-                        this.increaseAngerAt(projectileOwner, 10, true);
-                    }
-                }
-
-                this.getBrain().setMemoryWithExpiry(MemoryModuleType.RECENT_PROJECTILE, Unit.INSTANCE, 100L);
-            } else {
-                this.increaseAngerAt(sourceEntity);
-            }
-
-            if (!this.getAngerLevel().isAngry()) {
-                Optional<LivingEntity> optional = this.angerManagement.getActiveEntity();
-                if (projectileOwner != null || optional.isEmpty() || optional.get() == sourceEntity) {
-                    WardenAi.setDisturbanceLocation(this, blockPos);
-                }
-            }
-        }
-    }
-
     @VisibleForTesting
     public AngerManagement getAngerManagement() {
         return this.angerManagement;
@@ -650,6 +590,88 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
                 };
             }
         };
+    }
+
+    @Override
+    public VibrationSystem.Data getVibrationData() {
+        return this.vibrationData;
+    }
+
+    @Override
+    public VibrationSystem.User getVibrationUser() {
+        return this.vibrationUser;
+    }
+
+    class VibrationUser implements VibrationSystem.User {
+        private static final int GAME_EVENT_LISTENER_RANGE = 16;
+        private final PositionSource positionSource = new EntityPositionSource(Warden.this, Warden.this.getEyeHeight());
+
+        @Override
+        public int getListenerRadius() {
+            return 16;
+        }
+
+        @Override
+        public PositionSource getPositionSource() {
+            return this.positionSource;
+        }
+
+        @Override
+        public TagKey<GameEvent> getListenableEvents() {
+            return GameEventTags.WARDEN_CAN_LISTEN;
+        }
+
+        @Override
+        public boolean canTriggerAvoidVibration() {
+            return true;
+        }
+
+        @Override
+        public boolean canReceiveVibration(ServerLevel level, BlockPos pos, GameEvent gameEvent, GameEvent.Context context) {
+            return !Warden.this.isNoAi()
+                    && !Warden.this.isDeadOrDying()
+                    && !Warden.this.getBrain().hasMemoryValue(MemoryModuleType.VIBRATION_COOLDOWN)
+                    && !Warden.this.isDiggingOrEmerging()
+                    && level.getWorldBorder().isWithinBounds(pos)
+                ? !(context.sourceEntity() instanceof LivingEntity livingEntity && !Warden.this.canTargetEntity(livingEntity))
+                : false;
+        }
+
+        @Override
+        public void onReceiveVibration(
+            ServerLevel level, BlockPos pos, GameEvent gameEvent, @Nullable Entity entity, @Nullable Entity playerEntity, float distance
+        ) {
+            if (!Warden.this.isDeadOrDying()) {
+                Warden.this.brain.setMemoryWithExpiry(MemoryModuleType.VIBRATION_COOLDOWN, Unit.INSTANCE, 40L);
+                level.broadcastEntityEvent(Warden.this, (byte)61);
+                Warden.this.playSound(SoundEvents.WARDEN_TENDRIL_CLICKS, 5.0F, Warden.this.getVoicePitch());
+                BlockPos blockPos = pos;
+                if (playerEntity != null) {
+                    if (Warden.this.closerThan(playerEntity, 30.0)) {
+                        if (Warden.this.getBrain().hasMemoryValue(MemoryModuleType.RECENT_PROJECTILE)) {
+                            if (Warden.this.canTargetEntity(playerEntity)) {
+                                blockPos = playerEntity.blockPosition();
+                            }
+
+                            Warden.this.increaseAngerAt(playerEntity);
+                        } else {
+                            Warden.this.increaseAngerAt(playerEntity, 10, true);
+                        }
+                    }
+
+                    Warden.this.getBrain().setMemoryWithExpiry(MemoryModuleType.RECENT_PROJECTILE, Unit.INSTANCE, 100L);
+                } else {
+                    Warden.this.increaseAngerAt(entity);
+                }
+
+                if (!Warden.this.getAngerLevel().isAngry()) {
+                    Optional<LivingEntity> optional = Warden.this.angerManagement.getActiveEntity();
+                    if (playerEntity != null || optional.isEmpty() || optional.get() == entity) {
+                        WardenAi.setDisturbanceLocation(Warden.this, blockPos);
+                    }
+                }
+            }
+        }
     }
 }
 

@@ -10,27 +10,27 @@ import net.minecraft.core.IdMap;
 import net.minecraft.network.FriendlyByteBuf;
 
 public interface PalettedContainerRO<T> {
-    T get(int i, int j, int k);
+    T get(int x, int y, int z);
 
     void getAll(Consumer<T> consumer);
 
-    void write(FriendlyByteBuf friendlyByteBuf);
+    void write(FriendlyByteBuf buffer);
 
     int getSerializedSize();
 
-    boolean maybeHas(Predicate<T> predicate);
+    boolean maybeHas(Predicate<T> filter);
 
     void count(PalettedContainer.CountConsumer<T> countConsumer);
 
     PalettedContainer<T> recreate();
 
-    PalettedContainerRO.PackedData<T> pack(IdMap<T> idMap, PalettedContainer.Strategy strategy);
+    PalettedContainerRO.PackedData<T> pack(IdMap<T> registry, PalettedContainer.Strategy strategy);
 
     record PackedData<T>(List<T> paletteEntries, Optional<LongStream> storage) {
     }
 
     interface Unpacker<T, C extends PalettedContainerRO<T>> {
-        DataResult<C> read(IdMap<T> idMap, PalettedContainer.Strategy strategy, PalettedContainerRO.PackedData<T> packedData);
+        DataResult<C> read(IdMap<T> registry, PalettedContainer.Strategy strategy, PalettedContainerRO.PackedData<T> packedData);
     }
 }
 

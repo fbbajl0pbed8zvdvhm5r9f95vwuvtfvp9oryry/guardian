@@ -51,8 +51,8 @@ public class CelebrateVillagersSurvivedRaid extends Behavior<Villager> {
             DyeColor dyeColor = Util.getRandom(DyeColor.values(), randomSource);
             int i = randomSource.nextInt(3);
             ItemStack itemStack = this.getFirework(dyeColor, i);
-            FireworkRocketEntity fireworkRocketEntity = new FireworkRocketEntity(owner.level, owner, owner.getX(), owner.getEyeY(), owner.getZ(), itemStack);
-            owner.level.addFreshEntity(fireworkRocketEntity);
+            FireworkRocketEntity fireworkRocketEntity = new FireworkRocketEntity(owner.level(), owner, owner.getX(), owner.getEyeY(), owner.getZ(), itemStack);
+            owner.level().addFreshEntity(fireworkRocketEntity);
         }
     }
 

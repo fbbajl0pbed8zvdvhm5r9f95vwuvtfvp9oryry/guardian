@@ -110,6 +110,10 @@ public class SynchedEntityData {
         this.lock.writeLock().unlock();
     }
 
+    public <T> boolean hasItem(EntityDataAccessor<T> key) {
+        return this.itemsById.containsKey(key.getId());
+    }
+
     private <T> SynchedEntityData.DataItem<T> getItem(EntityDataAccessor<T> key) {
         this.lock.readLock().lock();
 

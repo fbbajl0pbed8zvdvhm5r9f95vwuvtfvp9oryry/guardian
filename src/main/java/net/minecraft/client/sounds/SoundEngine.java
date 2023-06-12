@@ -39,6 +39,9 @@ import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
 
+/**
+ * The {@code SoundEngine} class handles the management and playback of sounds in the game.
+ */
 @Environment(EnvType.CLIENT)
 public class SoundEngine {
     /**
@@ -51,7 +54,13 @@ public class SoundEngine {
     private static final float VOLUME_MIN = 0.0F;
     private static final float VOLUME_MAX = 1.0F;
     private static final int MIN_SOURCE_LIFETIME = 20;
+    /**
+     * A set of resource locations for which a missing sound warning has been issued
+     */
     private static final Set<ResourceLocation> ONLY_WARN_ONCE = Sets.newHashSet();
+    /**
+     * The default interval in milliseconds for checking the audio device state
+     */
     private static final long DEFAULT_DEVICE_CHECK_INTERVAL_MS = 1000L;
     public static final String MISSING_SOUND = "FOR THE DEBUG!";
     public static final String OPEN_AL_SOFT_PREFIX = "OpenAL Soft on ";
@@ -69,6 +78,9 @@ public class SoundEngine {
      */
     private boolean loaded;
     private final Library library = new Library();
+    /**
+     * The listener object responsible for managing the sound listener position and orientation
+     */
     private final Listener listener = this.library.getListener();
     private final SoundBufferLibrary soundBuffers;
     private final SoundEngineExecutor executor = new SoundEngineExecutor();
@@ -78,11 +90,14 @@ public class SoundEngine {
      */
     private int tickCount;
     private long lastDeviceCheckTime;
+    /**
+     * The current state of the audio device check
+     */
     private final AtomicReference<SoundEngine.DeviceCheckState> devicePoolState = new AtomicReference<>(SoundEngine.DeviceCheckState.NO_CHANGE);
     private final Map<SoundInstance, ChannelAccess.ChannelHandle> instanceToChannel = Maps.newHashMap();
     private final Multimap<SoundSource, SoundInstance> instanceBySource = HashMultimap.create();
     /**
-     * A subset of playingSounds, this contains only ITickableSounds
+     * A subset of playingSounds, this contains only {@linkplain TickableSoundInstance}
      */
     private final List<TickableSoundInstance> tickingSounds = Lists.newArrayList();
     /**
@@ -103,6 +118,11 @@ public class SoundEngine {
         this.soundBuffers = new SoundBufferLibrary(resourceManager);
     }
 
+    /**
+     * Reloads the sound engine.
+     * <p>
+     * This method clears the warning set, checks for missing sound events, destroys the current sound system, and reloads the library.
+     */
     public void reload() {
         ONLY_WARN_ONCE.clear();
 
@@ -121,7 +141,8 @@ public class SoundEngine {
     }
 
     /**
-     * Tries to add the paulscode library and the relevant codecs. If it fails, the master volume will be set to zero.
+     * Loads the sound library if it has not been loaded already.
+     * If loading is successful, the library is initialized, and the sound engine is started, otherwise, an error message is logged, and sounds and music are turned off.
      */
     private synchronized void loadLibrary() {
         if (!this.loaded) {
@@ -139,10 +160,25 @@ public class SoundEngine {
         }
     }
 
+    /**
+     * {@return the volume value pinned between 0.0f and 1.0f for a given {@linkplain SoundSource} category}
+     */
     private float getVolume(@Nullable SoundSource category) {
         return category != null && category != SoundSource.MASTER ? this.options.getSoundSourceVolume(category) : 1.0F;
     }
 
+    /**
+     * Updates the volume for a specific sound category.
+     * <p>
+     * If the sound engine has not been loaded, the method returns without performing any action.
+     * <p>
+     * If the category is the "MASTER" category, the overall listener gain (volume) is set to the specified value.
+     * <p>
+     * For other categories, the volume is updated for each sound instance associated with the category.
+     * <p>
+     * If the calculated volume for an instance is less than or equal to 0.0, the instance is stopped.
+     * Otherwise, the volume of the instance is set to the calculated value.
+     */
     public void updateCategoryVolume(SoundSource category, float volume) {
         if (this.loaded) {
             if (category == SoundSource.MASTER) {
@@ -174,6 +210,9 @@ public class SoundEngine {
         }
     }
 
+    /**
+     * Stops the provided {@linkplain SoundInstace} from continuing to play.
+     */
     public void stop(SoundInstance sound) {
         if (this.loaded) {
             ChannelAccess.ChannelHandle channelHandle = this.instanceToChannel.get(sound);
@@ -208,6 +247,25 @@ public class SoundEngine {
         this.listeners.remove(listener);
     }
 
+    /**
+     * The audio device change is checked by this method.
+     * <p>
+     * If the current audio device is disconnected, an informational message is logged, and this method returns {@code true} to indicate a change is needed.
+     * <p>
+     * Otherwise, the elapsed time since the last device check is examined.
+     * If the elapsed time is greater than or equal to 1000 milliseconds, the device check is performed.
+     * <p>
+     * During the device check, the current device state is compared with the preferred sound device specified in the options.
+     * <ul>
+     *   <li>If the preferred sound device is an empty string and the system default audio device has changed, an informational message is logged, and the device pool state is set to indicate a change has been detected.</li>
+     *   <li>If the preferred sound device is not an empty string, it is checked whether the current device name is different from the preferred device name and if the preferred device is available in the list of available sound devices. </li>
+     *   <li>If both conditions are true, an informational message is logged, and the device pool state is set to indicate a change has been detected.</li>
+     * </ul>
+     * <p>
+     * Finally, the device pool state is set to indicate that the device check is complete.
+     * <p>
+     * @return {@code true} if a change in the audio device is needed, {@code false} otherwise.
+     */
     private boolean shouldChangeDevice() {
         if (this.library.isCurrentDeviceDisconnected()) {
             LOGGER.info("Audio device was lost!");
@@ -239,6 +297,9 @@ public class SoundEngine {
         return this.devicePoolState.compareAndSet(SoundEngine.DeviceCheckState.CHANGE_DETECTED, SoundEngine.DeviceCheckState.NO_CHANGE);
     }
 
+    /**
+     * Ticks all active instances of  {@code TickableSoundInstance}
+     */
     public void tick(boolean isGamePaused) {
         if (this.shouldChangeDevice()) {
             this.reload();
@@ -251,6 +312,23 @@ public class SoundEngine {
         this.channelAccess.scheduleTick();
     }
 
+    /**
+     * Executes a single tick for non-paused sounds.
+     * <p>
+     * The following steps are taken as part of this method:
+     * <ul>
+     *   <li>Increment the tick count.</li>
+     *   <li>Clears the queued tickable sounds list.</li>
+     *   <li>Updates and handles tickable sounds currently playing.</li>
+     *   <li>Updates volume, pitch, and position for each tickable sound.</li>
+     *   <li>Removes stopped or expired tickable sounds from the instance-to-channel mapping.</li>
+     *   <li>Removes stopped tickable sounds from the ticking sounds list.</li>
+     *   <li>Handles queued sounds that are ready to be played.</li>
+     * </ul>
+     * <p>
+     * Note: This method assumes that it is being called within a tick loop.
+     * @implNote This method assumes proper synchronization or thread confinement mechanisms are in place.
+     */
     private void tickNonPaused() {
         this.tickCount++;
         this.queuedTickableSounds.stream().filter(SoundInstance::canPlaySound).forEach(this::play);
@@ -328,18 +406,38 @@ public class SoundEngine {
         }
     }
 
+    /**
+     * {@return Returns {@code true} if the SoundInstance requires manual looping, {@code false} otherwise
+     * 
+     * @param sound the SoundInstance to check
+     */
     private static boolean requiresManualLooping(SoundInstance sound) {
         return sound.getDelay() > 0;
     }
 
+    /**
+     * @return Returns {@code true} if the SoundInstance should loop manually, {@code false} otherwise
+     * 
+     * @param sound The SoundInstance to check
+     */
     private static boolean shouldLoopManually(SoundInstance sound) {
         return sound.isLooping() && requiresManualLooping(sound);
     }
 
+    /**
+     * @return Returns {@code true} if the SoundInstance should loop automatically, {@code false} otherwise
+     * 
+     * @param sound The SoundInstance to check
+     */
     private static boolean shouldLoopAutomatically(SoundInstance sound) {
         return sound.isLooping() && !requiresManualLooping(sound);
     }
 
+    /**
+     * {@return {@code true} if the {@linkplain SoundInstance} is active, {@code false} otherwise}
+     * 
+     * @param sound the SoundInstance to check
+     */
     public boolean isActive(SoundInstance sound) {
         if (!this.loaded) {
             return false;
@@ -350,6 +448,25 @@ public class SoundEngine {
         }
     }
 
+    /**
+     * Plays a given sound instance.
+     * <p>
+     * If the sound engine is not loaded or the sound instance cannot be played, the method returns early.
+     * <p>
+     * The method fulfills the following parts:
+     * <ul>
+     *   <li>Performs a series of checks to determine if it can play a sound</li>
+     *   <li>Handles the playing of instances of {@code SoundInstance}</li>
+     *   <li>Logs potential errors that may have occured</li>
+     *   <li>Handles mapping instances of {@code SoundInstance} to specific audio channels</li>
+     *   <li>Handles deletion times for active instances of {@code SoundInstance}</li>
+     *   <li>Calculates and handles various sound properties such as volume, pitch, attenuation, looping, position and relative, </li>
+     * </ul>
+     * <p>
+     * @implNote This method assumes proper synchronization or that thread confinement mechanisms are in place.
+     * 
+     * @param sound the sound instance to be played.
+     */
     public void play(SoundInstance sound) {
         if (this.loaded) {
             if (sound.canPlaySound()) {
@@ -446,24 +563,49 @@ public class SoundEngine {
         }
     }
 
+    /**
+     * Queues a new {@linkplain TickingCodeInstance}
+     * 
+     * @param tickableSound the {@linkplain TickableSoundInstance} to queue
+     */
     public void queueTickingSound(TickableSoundInstance tickableSound) {
         this.queuedTickableSounds.add(tickableSound);
     }
 
+    /**
+     * Requests a specific {@linkplain Sound} instance to be preloaded.
+     */
     public void requestPreload(Sound sound) {
         this.preloadQueue.add(sound);
     }
 
+    /**
+     * Calculates the pitch of the sound being played.
+     * <p>
+     * Clamps the sound between 0.5f and 2.0f.
+     * 
+     * @param sound the {@linkplain SoundInstance} being played
+     */
     private float calculatePitch(SoundInstance sound) {
         return Mth.clamp(sound.getPitch(), 0.5F, 2.0F);
     }
 
+    /**
+     * Calculates the volume for the sound being played.
+     * <p>
+     * Delegates to {@code #calculateVolume(float, SoundSource)}
+     */
     private float calculateVolume(SoundInstance sound) {
         return this.calculateVolume(sound.getVolume(), sound.getSource());
     }
 
-    private float calculateVolume(float f, SoundSource soundSource) {
-        return Mth.clamp(f * this.getVolume(soundSource), 0.0F, 1.0F);
+    /**
+     * Calculates the volume of the sound being played.
+     * <p>
+     * Clamps the sound between 0.0f and 1.0f.
+     */
+    private float calculateVolume(float volumeMultiplier, SoundSource source) {
+        return Mth.clamp(volumeMultiplier * this.getVolume(source), 0.0F, 1.0F);
     }
 
     /**
@@ -485,7 +627,7 @@ public class SoundEngine {
     }
 
     /**
-     * Adds a sound to play in n tick
+     * Adds a sound to play in n ticks
      */
     public void playDelayed(SoundInstance sound, int delay) {
         this.queuedSounds.put(sound, this.tickCount + delay);

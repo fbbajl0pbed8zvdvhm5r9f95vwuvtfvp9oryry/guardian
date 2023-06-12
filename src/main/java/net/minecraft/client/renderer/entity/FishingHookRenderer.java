@@ -30,15 +30,15 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
         super(context);
     }
 
-    public void render(FishingHook entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
+    public void render(FishingHook entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         Player player = entity.getPlayerOwner();
         if (player != null) {
-            matrixStack.pushPose();
-            matrixStack.pushPose();
-            matrixStack.scale(0.5F, 0.5F, 0.5F);
-            matrixStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-            matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F));
-            PoseStack.Pose pose = matrixStack.last();
+            poseStack.pushPose();
+            poseStack.pushPose();
+            poseStack.scale(0.5F, 0.5F, 0.5F);
+            poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+            PoseStack.Pose pose = poseStack.last();
             Matrix4f matrix4f = pose.pose();
             Matrix3f matrix3f = pose.normal();
             VertexConsumer vertexConsumer = buffer.getBuffer(RENDER_TYPE);
@@ -46,7 +46,7 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
             vertex(vertexConsumer, matrix4f, matrix3f, packedLight, 1.0F, 0, 1, 1);
             vertex(vertexConsumer, matrix4f, matrix3f, packedLight, 1.0F, 1, 1, 0);
             vertex(vertexConsumer, matrix4f, matrix3f, packedLight, 0.0F, 1, 0, 0);
-            matrixStack.popPose();
+            poseStack.popPose();
             int i = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
             ItemStack itemStack = player.getMainHandItem();
             if (!itemStack.is(Items.FISHING_ROD)) {
@@ -89,15 +89,15 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
             float y = (float)(r - v) + t;
             float z = (float)(s - w);
             VertexConsumer vertexConsumer2 = buffer.getBuffer(RenderType.lineStrip());
-            PoseStack.Pose pose2 = matrixStack.last();
+            PoseStack.Pose pose2 = poseStack.last();
             int ab = 16;
 
             for (int bb = 0; bb <= 16; bb++) {
                 stringVertex(x, y, z, vertexConsumer2, pose2, fraction(bb, 16), fraction(bb + 1, 16));
             }
 
-            matrixStack.popPose();
-            super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
+            poseStack.popPose();
+            super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
         }
     }
 
@@ -105,28 +105,28 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
         return (float)numerator / denominator;
     }
 
-    private static void vertex(VertexConsumer consumer, Matrix4f matrix4f, Matrix3f matrix3f, int lightmapUV, float x, int y, int u, int v) {
-        consumer.vertex(matrix4f, x - 0.5F, y - 0.5F, 0.0F)
+    private static void vertex(VertexConsumer consumer, Matrix4f pose, Matrix3f normal, int lightmapUV, float x, int y, int u, int v) {
+        consumer.vertex(pose, x - 0.5F, y - 0.5F, 0.0F)
             .color(255, 255, 255, 255)
             .uv(u, v)
             .overlayCoords(OverlayTexture.NO_OVERLAY)
             .uv2(lightmapUV)
-            .normal(matrix3f, 0.0F, 1.0F, 0.0F)
+            .normal(normal, 0.0F, 1.0F, 0.0F)
             .endVertex();
     }
 
-    private static void stringVertex(float f, float g, float h, VertexConsumer consumer, PoseStack.Pose pose, float i, float j) {
-        float k = f * i;
-        float l = g * (i * i + i) * 0.5F + 0.25F;
-        float m = h * i;
-        float n = f * j - k;
-        float o = g * (j * j + j) * 0.5F + 0.25F - l;
-        float p = h * j - m;
-        float q = Mth.sqrt(n * n + o * o + p * p);
-        n /= q;
-        o /= q;
-        p /= q;
-        consumer.vertex(pose.pose(), k, l, m).color(0, 0, 0, 255).normal(pose.normal(), n, o, p).endVertex();
+    private static void stringVertex(float x, float y, float z, VertexConsumer consumer, PoseStack.Pose pose, float f, float g) {
+        float h = x * f;
+        float i = y * (f * f + f) * 0.5F + 0.25F;
+        float j = z * f;
+        float k = x * g - h;
+        float l = y * (g * g + g) * 0.5F + 0.25F - i;
+        float m = z * g - j;
+        float n = Mth.sqrt(k * k + l * l + m * m);
+        k /= n;
+        l /= n;
+        m /= n;
+        consumer.vertex(pose.pose(), h, i, j).color(0, 0, 0, 255).normal(pose.normal(), k, l, m).endVertex();
     }
 
     /**

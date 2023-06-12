@@ -38,6 +38,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootDataType;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -145,13 +147,13 @@ public class EntitySelectorOptions {
             register(
                 "x_rotation",
                 parser -> parser.setRotX(WrappedMinMaxBounds.fromReader(parser.getReader(), true, Mth::wrapDegrees)),
-                entitySelectorParser -> entitySelectorParser.getRotX() == WrappedMinMaxBounds.ANY,
+                parser -> parser.getRotX() == WrappedMinMaxBounds.ANY,
                 Component.translatable("argument.entity.options.x_rotation.description")
             );
             register(
                 "y_rotation",
                 parser -> parser.setRotY(WrappedMinMaxBounds.fromReader(parser.getReader(), true, Mth::wrapDegrees)),
-                entitySelectorParser -> entitySelectorParser.getRotY() == WrappedMinMaxBounds.ANY,
+                parser -> parser.getRotY() == WrappedMinMaxBounds.ANY,
                 Component.translatable("argument.entity.options.y_rotation.description")
             );
             register("limit", parser -> {
@@ -470,20 +472,23 @@ public class EntitySelectorOptions {
                     ResourceLocation resourceLocation = ResourceLocation.read(parser.getReader());
                     parser.addPredicate(
                         entity -> {
-                            if (!(entity.level instanceof ServerLevel serverLevel)) {
+                            if (!(entity.level() instanceof ServerLevel)) {
                                 return false;
-                            } else {
-                                LootItemCondition lootItemCondition = serverLevel.getServer().getPredicateManager().get(resourceLocation);
-                                if (lootItemCondition == null) {
-                                    return false;
-                                }
-
-                                LootContext lootContext = new LootContext.Builder(serverLevel)
-                                    .withParameter(LootContextParams.THIS_ENTITY, entity)
-                                    .withParameter(LootContextParams.ORIGIN, entity.position())
-                                    .create(LootContextParamSets.SELECTOR);
-                                return bl ^ lootItemCondition.test(lootContext);
                             }
+
+                            ServerLevel serverLevel = (ServerLevel)entity.level();
+                            LootItemCondition lootItemCondition = serverLevel.getServer().getLootData().getElement(LootDataType.PREDICATE, resourceLocation);
+                            if (lootItemCondition == null) {
+                                return false;
+                            }
+
+                            LootParams lootParams = new LootParams.Builder(serverLevel)
+                                .withParameter(LootContextParams.THIS_ENTITY, entity)
+                                .withParameter(LootContextParams.ORIGIN, entity.position())
+                                .create(LootContextParamSets.SELECTOR);
+                            LootContext lootContext = new LootContext.Builder(lootParams).create(null);
+                            lootContext.pushVisitedElement(LootContext.createVisitedEntry(lootItemCondition));
+                            return bl ^ lootItemCondition.test(lootContext);
                         }
                     );
                 },

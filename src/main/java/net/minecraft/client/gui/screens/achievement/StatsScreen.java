@@ -2,8 +2,6 @@ package net.minecraft.client.gui.screens.achievement;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -13,7 +11,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.Screen;
@@ -38,6 +36,7 @@ import net.minecraft.world.level.block.Block;
 @Environment(EnvType.CLIENT)
 public class StatsScreen extends Screen implements StatsUpdateListener {
     private static final Component PENDING_TEXT = Component.translatable("multiplayer.downloadingStats");
+    private static final ResourceLocation STATS_ICON_LOCATION = new ResourceLocation("textures/gui/container/stats_icons.png");
     protected final Screen lastScreen;
     private StatsScreen.GeneralStatisticsList statsList;
     StatsScreen.ItemStatisticsList itemStatsList;
@@ -110,23 +109,26 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
         }
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (this.isLoading) {
-            this.renderBackground(poseStack);
-            drawCenteredString(poseStack, this.font, PENDING_TEXT, this.width / 2, this.height / 2, 16777215);
-            drawCenteredString(
-                poseStack,
-                this.font,
-                LOADING_SYMBOLS[(int)(Util.getMillis() / 150L % LOADING_SYMBOLS.length)],
-                this.width / 2,
-                this.height / 2 + 9 * 2,
-                16777215
+            this.renderBackground(guiGraphics);
+            guiGraphics.drawCenteredString(this.font, PENDING_TEXT, this.width / 2, this.height / 2, 16777215);
+            guiGraphics.drawCenteredString(
+                this.font, LOADING_SYMBOLS[(int)(Util.getMillis() / 150L % LOADING_SYMBOLS.length)], this.width / 2, this.height / 2 + 9 * 2, 16777215
             );
         } else {
-            this.getActiveList().render(poseStack, mouseX, mouseY, partialTick);
-            drawCenteredString(poseStack, this.font, this.title, this.width / 2, 20, 16777215);
-            super.render(poseStack, mouseX, mouseY, partialTick);
+            this.getActiveList().render(guiGraphics, mouseX, mouseY, partialTick);
+            guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
+            super.render(guiGraphics, mouseX, mouseY, partialTick);
         }
     }
 
@@ -169,14 +171,13 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
         return 115 + 40 * index;
     }
 
-    void blitSlot(PoseStack poseStack, int x, int y, Item item) {
-        this.blitSlotIcon(poseStack, x + 1, y + 1, 0, 0);
-        this.itemRenderer.renderGuiItem(poseStack, item.getDefaultInstance(), x + 2, y + 2);
+    void blitSlot(GuiGraphics guiGraphics, int x, int y, Item item) {
+        this.blitSlotIcon(guiGraphics, x + 1, y + 1, 0, 0);
+        guiGraphics.renderFakeItem(item.getDefaultInstance(), x + 2, y + 2);
     }
 
-    void blitSlotIcon(PoseStack poseStack, int x, int y, int uOffset, int vOffset) {
-        RenderSystem.setShaderTexture(0, STATS_ICON_LOCATION);
-        blit(poseStack, x, y, 0, uOffset, vOffset, 18, 18, 128, 128);
+    void blitSlotIcon(GuiGraphics guiGraphics, int x, int y, int uOffset, int vOffset) {
+        guiGraphics.blit(STATS_ICON_LOCATION, x, y, 0, uOffset, vOffset, 18, 18, 128, 128);
     }
 
     @Environment(EnvType.CLIENT)
@@ -192,8 +193,8 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
         }
 
         @Override
-        protected void renderBackground(PoseStack poseStack) {
-            StatsScreen.this.renderBackground(poseStack);
+        protected void renderBackground(GuiGraphics guiGraphics) {
+            StatsScreen.this.renderBackground(guiGraphics);
         }
 
         @Environment(EnvType.CLIENT)
@@ -212,17 +213,12 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
 
             @Override
             public void render(
-                PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+                GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
             ) {
-                GuiComponent.drawString(poseStack, StatsScreen.this.font, this.statDisplay, left + 2, top + 1, index % 2 == 0 ? 16777215 : 9474192);
+                guiGraphics.drawString(StatsScreen.this.font, this.statDisplay, left + 2, top + 1, index % 2 == 0 ? 16777215 : 9474192);
                 String string = this.getValueText();
-                GuiComponent.drawString(
-                    poseStack,
-                    StatsScreen.this.font,
-                    string,
-                    left + 2 + 213 - StatsScreen.this.font.width(string),
-                    top + 1,
-                    index % 2 == 0 ? 16777215 : 9474192
+                guiGraphics.drawString(
+                    StatsScreen.this.font, string, left + 2 + 213 - StatsScreen.this.font.width(string), top + 1, index % 2 == 0 ? 16777215 : 9474192
                 );
             }
 
@@ -290,24 +286,24 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
         }
 
         @Override
-        protected void renderHeader(PoseStack posStack, int x, int y) {
+        protected void renderHeader(GuiGraphics guiGraphics, int x, int y) {
             if (!this.minecraft.mouseHandler.isLeftPressed()) {
                 this.headerPressed = -1;
             }
 
             for (int i = 0; i < this.iconOffsets.length; i++) {
-                StatsScreen.this.blitSlotIcon(posStack, x + StatsScreen.this.getColumnX(i) - 18, y + 1, 0, this.headerPressed == i ? 0 : 18);
+                StatsScreen.this.blitSlotIcon(guiGraphics, x + StatsScreen.this.getColumnX(i) - 18, y + 1, 0, this.headerPressed == i ? 0 : 18);
             }
 
             if (this.sortColumn != null) {
                 int j = StatsScreen.this.getColumnX(this.getColumnIndex(this.sortColumn)) - 36;
                 int k = this.sortOrder == 1 ? 2 : 1;
-                StatsScreen.this.blitSlotIcon(posStack, x + j, y + 1, 18 * k, 0);
+                StatsScreen.this.blitSlotIcon(guiGraphics, x + j, y + 1, 18 * k, 0);
             }
 
             for (int l = 0; l < this.iconOffsets.length; l++) {
                 int m = this.headerPressed == l ? 1 : 0;
-                StatsScreen.this.blitSlotIcon(posStack, x + StatsScreen.this.getColumnX(l) - 18 + m, y + 1 + m, 18 * this.iconOffsets[l], 18);
+                StatsScreen.this.blitSlotIcon(guiGraphics, x + StatsScreen.this.getColumnX(l) - 18 + m, y + 1 + m, 18 * this.iconOffsets[l], 18);
             }
         }
 
@@ -322,8 +318,8 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
         }
 
         @Override
-        protected void renderBackground(PoseStack poseStack) {
-            StatsScreen.this.renderBackground(poseStack);
+        protected void renderBackground(GuiGraphics guiGraphics) {
+            StatsScreen.this.renderBackground(guiGraphics);
         }
 
         @Override
@@ -359,7 +355,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
         }
 
         @Override
-        protected void renderDecorations(PoseStack poseStack, int mouseX, int mouseY) {
+        protected void renderDecorations(GuiGraphics guiGraphics, int mouseX, int mouseY) {
             if (mouseY >= this.y0 && mouseY <= this.y1) {
                 StatsScreen.ItemStatisticsList.ItemRow itemRow = this.getHovered();
                 int i = (this.width - this.getRowWidth()) / 2;
@@ -369,7 +365,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
                     }
 
                     Item item = itemRow.getItem();
-                    this.renderMousehoverTooltip(poseStack, this.getString(item), mouseX, mouseY);
+                    this.renderMousehoverTooltip(guiGraphics, this.getString(item), mouseX, mouseY);
                 } else {
                     Component component = null;
                     int j = mouseX - i;
@@ -382,21 +378,21 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
                         }
                     }
 
-                    this.renderMousehoverTooltip(poseStack, component, mouseX, mouseY);
+                    this.renderMousehoverTooltip(guiGraphics, component, mouseX, mouseY);
                 }
             }
         }
 
-        protected void renderMousehoverTooltip(PoseStack poseStack, @Nullable Component component, int mouseX, int mouseY) {
-            if (component != null) {
+        protected void renderMousehoverTooltip(GuiGraphics guiGraphics, @Nullable Component tooltip, int mouseX, int mouseY) {
+            if (tooltip != null) {
                 int i = mouseX + 12;
                 int j = mouseY - 12;
-                int k = StatsScreen.this.font.width(component);
-                fillGradient(poseStack, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
-                poseStack.pushPose();
-                poseStack.translate(0.0F, 0.0F, 400.0F);
-                StatsScreen.this.font.drawShadow(poseStack, component, i, j, -1);
-                poseStack.popPose();
+                int k = StatsScreen.this.font.width(tooltip);
+                guiGraphics.fillGradient(i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
+                guiGraphics.pose().pushPose();
+                guiGraphics.pose().translate(0.0F, 0.0F, 400.0F);
+                guiGraphics.drawString(StatsScreen.this.font, tooltip, i, j, -1);
+                guiGraphics.pose().popPose();
             }
         }
 
@@ -432,9 +428,9 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
 
             @Override
             public void render(
-                PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+                GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
             ) {
-                StatsScreen.this.blitSlot(poseStack, left + 40, top, this.item);
+                StatsScreen.this.blitSlot(guiGraphics, left + 40, top, this.item);
 
                 for (int i = 0; i < StatsScreen.this.itemStatsList.blockColumns.size(); i++) {
                     Stat<Block> stat;
@@ -444,12 +440,12 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
                         stat = null;
                     }
 
-                    this.renderStat(poseStack, stat, left + StatsScreen.this.getColumnX(i), top, index % 2 == 0);
+                    this.renderStat(guiGraphics, stat, left + StatsScreen.this.getColumnX(i), top, index % 2 == 0);
                 }
 
                 for (int j = 0; j < StatsScreen.this.itemStatsList.itemColumns.size(); j++) {
                     this.renderStat(
-                        poseStack,
+                        guiGraphics,
                         StatsScreen.this.itemStatsList.itemColumns.get(j).get(this.item),
                         left + StatsScreen.this.getColumnX(j + StatsScreen.this.itemStatsList.blockColumns.size()),
                         top,
@@ -458,9 +454,9 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
                 }
             }
 
-            protected void renderStat(PoseStack poseStack, @Nullable Stat<?> stat, int x, int y, boolean bl) {
+            protected void renderStat(GuiGraphics guiGraphics, @Nullable Stat<?> stat, int x, int y, boolean evenRow) {
                 String string = stat == null ? "-" : stat.format(StatsScreen.this.stats.getValue(stat));
-                GuiComponent.drawString(poseStack, StatsScreen.this.font, string, x - StatsScreen.this.font.width(string), y + 5, bl ? 16777215 : 9474192);
+                guiGraphics.drawString(StatsScreen.this.font, string, x - StatsScreen.this.font.width(string), y + 5, evenRow ? 16777215 : 9474192);
             }
 
             @Override
@@ -510,8 +506,8 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
         }
 
         @Override
-        protected void renderBackground(PoseStack poseStack) {
-            StatsScreen.this.renderBackground(poseStack);
+        protected void renderBackground(GuiGraphics guiGraphics) {
+            StatsScreen.this.renderBackground(guiGraphics);
         }
 
         @Environment(EnvType.CLIENT)
@@ -545,11 +541,11 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
 
             @Override
             public void render(
-                PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+                GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
             ) {
-                GuiComponent.drawString(poseStack, StatsScreen.this.font, this.mobName, left + 2, top + 1, 16777215);
-                GuiComponent.drawString(poseStack, StatsScreen.this.font, this.kills, left + 2 + 10, top + 1 + 9, this.hasKills ? 9474192 : 6316128);
-                GuiComponent.drawString(poseStack, StatsScreen.this.font, this.killedBy, left + 2 + 10, top + 1 + 9 * 2, this.wasKilledBy ? 9474192 : 6316128);
+                guiGraphics.drawString(StatsScreen.this.font, this.mobName, left + 2, top + 1, 16777215);
+                guiGraphics.drawString(StatsScreen.this.font, this.kills, left + 2 + 10, top + 1 + 9, this.hasKills ? 9474192 : 6316128);
+                guiGraphics.drawString(StatsScreen.this.font, this.killedBy, left + 2 + 10, top + 1 + 9 * 2, this.wasKilledBy ? 9474192 : 6316128);
             }
 
             @Override

@@ -20,8 +20,8 @@ import net.minecraft.network.chat.Component;
 public class TestFunctionArgument implements ArgumentType<TestFunction> {
     private static final Collection<String> EXAMPLES = Arrays.asList("techtests.piston", "techtests");
 
-    public TestFunction parse(StringReader stringReader) throws CommandSyntaxException {
-        String string = stringReader.readUnquotedString();
+    public TestFunction parse(StringReader reader) throws CommandSyntaxException {
+        String string = reader.readUnquotedString();
         Optional<TestFunction> optional = GameTestRegistry.findTestFunction(string);
         if (optional.isPresent()) {
             return optional.get();

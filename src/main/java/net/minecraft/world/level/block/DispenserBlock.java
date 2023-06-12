@@ -82,7 +82,7 @@ public class DispenserBlock extends BaseEntityBlock {
         int i = dispenserBlockEntity.getRandomSlot(level.random);
         if (i < 0) {
             level.levelEvent(1001, pos, 0);
-            level.gameEvent(null, GameEvent.DISPENSE_FAIL, pos);
+            level.gameEvent(GameEvent.BLOCK_ACTIVATE, pos, GameEvent.Context.of(dispenserBlockEntity.getBlockState()));
         } else {
             ItemStack itemStack = dispenserBlockEntity.getItem(i);
             DispenseItemBehavior dispenseItemBehavior = this.getDispenseMethod(itemStack);

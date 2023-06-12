@@ -44,8 +44,8 @@ public class RedstoneWireConnectionsFix extends DataFix {
             );
     }
 
-    private static boolean isConnected(String string) {
-        return !"none".equals(string);
+    private static boolean isConnected(String state) {
+        return !"none".equals(state);
     }
 }
 

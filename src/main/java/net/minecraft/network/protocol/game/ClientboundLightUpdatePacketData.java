@@ -18,12 +18,8 @@ public class ClientboundLightUpdatePacketData {
     private final BitSet emptyBlockYMask;
     private final List<byte[]> skyUpdates;
     private final List<byte[]> blockUpdates;
-    private final boolean trustEdges;
 
-    public ClientboundLightUpdatePacketData(
-        ChunkPos chunkPos, LevelLightEngine levelLightEngine, @Nullable BitSet skyLight, @Nullable BitSet blockLight, boolean trustEdges
-    ) {
-        this.trustEdges = trustEdges;
+    public ClientboundLightUpdatePacketData(ChunkPos chunkPos, LevelLightEngine lightEngine, @Nullable BitSet skyLight, @Nullable BitSet blockLight) {
         this.skyYMask = new BitSet();
         this.blockYMask = new BitSet();
         this.emptySkyYMask = new BitSet();
@@ -31,19 +27,18 @@ public class ClientboundLightUpdatePacketData {
         this.skyUpdates = Lists.newArrayList();
         this.blockUpdates = Lists.newArrayList();
 
-        for (int i = 0; i < levelLightEngine.getLightSectionCount(); i++) {
+        for (int i = 0; i < lightEngine.getLightSectionCount(); i++) {
             if (skyLight == null || skyLight.get(i)) {
-                this.prepareSectionData(chunkPos, levelLightEngine, LightLayer.SKY, i, this.skyYMask, this.emptySkyYMask, this.skyUpdates);
+                this.prepareSectionData(chunkPos, lightEngine, LightLayer.SKY, i, this.skyYMask, this.emptySkyYMask, this.skyUpdates);
             }
 
             if (blockLight == null || blockLight.get(i)) {
-                this.prepareSectionData(chunkPos, levelLightEngine, LightLayer.BLOCK, i, this.blockYMask, this.emptyBlockYMask, this.blockUpdates);
+                this.prepareSectionData(chunkPos, lightEngine, LightLayer.BLOCK, i, this.blockYMask, this.emptyBlockYMask, this.blockUpdates);
             }
         }
     }
 
-    public ClientboundLightUpdatePacketData(FriendlyByteBuf buffer, int i, int j) {
-        this.trustEdges = buffer.readBoolean();
+    public ClientboundLightUpdatePacketData(FriendlyByteBuf buffer, int x, int z) {
         this.skyYMask = buffer.readBitSet();
         this.blockYMask = buffer.readBitSet();
         this.emptySkyYMask = buffer.readBitSet();
@@ -53,7 +48,6 @@ public class ClientboundLightUpdatePacketData {
     }
 
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeBoolean(this.trustEdges);
         buffer.writeBitSet(this.skyYMask);
         buffer.writeBitSet(this.blockYMask);
         buffer.writeBitSet(this.emptySkyYMask);
@@ -63,7 +57,7 @@ public class ClientboundLightUpdatePacketData {
     }
 
     private void prepareSectionData(
-        ChunkPos chunkPos, LevelLightEngine levelLightEngine, LightLayer lightLayer, int i, BitSet skyLight, BitSet blockLight, List<byte[]> list
+        ChunkPos chunkPos, LevelLightEngine levelLightEngine, LightLayer lightLayer, int i, BitSet skyLight, BitSet blockLight, List<byte[]> updates
     ) {
         DataLayer dataLayer = levelLightEngine.getLayerListener(lightLayer)
             .getDataLayerData(SectionPos.of(chunkPos, levelLightEngine.getMinLightSection() + i));
@@ -72,7 +66,7 @@ public class ClientboundLightUpdatePacketData {
                 blockLight.set(i);
             } else {
                 skyLight.set(i);
-                list.add((byte[])dataLayer.getData().clone());
+                updates.add(dataLayer.copy().getData());
             }
         }
     }
@@ -99,10 +93,6 @@ public class ClientboundLightUpdatePacketData {
 
     public List<byte[]> getBlockUpdates() {
         return this.blockUpdates;
-    }
-
-    public boolean getTrustEdges() {
-        return this.trustEdges;
     }
 }
 

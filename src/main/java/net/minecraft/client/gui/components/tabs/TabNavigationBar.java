@@ -1,8 +1,6 @@
 package net.minecraft.client.gui.components.tabs;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -11,6 +9,7 @@ import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ComponentPath;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.TabButton;
@@ -65,6 +64,11 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         this.width = width;
     }
 
+    /**
+     * Sets the focus state of the GUI element.
+     * 
+     * @param focused {@code true} to apply focus, {@code false} to remove focus
+     */
     @Override
     public void setFocused(boolean focused) {
         super.setFocused(focused);
@@ -73,6 +77,11 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         }
     }
 
+    /**
+     * Sets the focus state of the GUI element.
+     * 
+     * @param listener the focused GUI element.
+     */
     @Override
     public void setFocused(@Nullable GuiEventListener listener) {
         super.setFocused(listener);
@@ -81,6 +90,13 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         }
     }
 
+    /**
+     * Retrieves the next focus path based on the given focus navigation event.
+     * <p>
+     * @return the next focus path as a ComponentPath, or {@code null} if there is no next focus path.
+     * 
+     * @param event the focus navigation event.
+     */
     @Nullable
     @Override
     public ComponentPath nextFocusPath(FocusNavigationEvent event) {
@@ -94,16 +110,27 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         return event instanceof FocusNavigationEvent.TabNavigation ? null : super.nextFocusPath(event);
     }
 
+    /**
+     * {@return a List containing all GUI element children of this GUI element}
+     */
     @Override
     public List<? extends GuiEventListener> children() {
         return this.tabButtons;
     }
 
+    /**
+     * {@return the narration priority}
+     */
     @Override
     public NarratableEntry.NarrationPriority narrationPriority() {
         return this.tabButtons.stream().map(AbstractWidget::narrationPriority).max(Comparator.naturalOrder()).orElse(NarratableEntry.NarrationPriority.NONE);
     }
 
+    /**
+     * Updates the narration output with the current narration information.
+     * 
+     * @param narrationElementOutput the output to update with narration information.
+     */
     @Override
     public void updateNarration(NarrationElementOutput narrationElementOutput) {
         Optional<TabButton> optional = this.tabButtons
@@ -120,6 +147,12 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         }
     }
 
+    /**
+     * Narrates the position of a list element (tab button).
+     * 
+     * @param narrationElementOutput the narration output to update.
+     * @param tabButton the tab button whose position is being narrated.
+     */
     protected void narrateListElementPosition(NarrationElementOutput narrationElementOutput, TabButton tabButton) {
         if (this.tabs.size() > 1) {
             int i = this.tabButtons.indexOf(tabButton);
@@ -129,22 +162,35 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         }
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        fill(poseStack, 0, 0, this.width, 24, -16777216);
-        RenderSystem.setShaderTexture(0, CreateWorldScreen.HEADER_SEPERATOR);
-        blit(poseStack, 0, this.layout.getY() + this.layout.getHeight() - 2, 0.0F, 0.0F, this.width, 2, 32, 2);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        guiGraphics.fill(0, 0, this.width, 24, -16777216);
+        guiGraphics.blit(CreateWorldScreen.HEADER_SEPERATOR, 0, this.layout.getY() + this.layout.getHeight() - 2, 0.0F, 0.0F, this.width, 2, 32, 2);
 
         for (TabButton tabButton : this.tabButtons) {
-            tabButton.render(poseStack, mouseX, mouseY, partialTick);
+            tabButton.render(guiGraphics, mouseX, mouseY, partialTick);
         }
     }
 
+    /**
+     * {@return the {@link ScreenRectangle} occupied by the GUI element}
+     */
     @Override
     public ScreenRectangle getRectangle() {
         return this.layout.getRectangle();
     }
 
+    /**
+     * Arranges the elements within the tabbed layout.
+     */
     public void arrangeElements() {
         int i = Math.min(400, this.width) - 28;
         int j = Mth.roundToward(i / this.tabs.size(), 2);
@@ -158,6 +204,12 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         this.layout.setY(0);
     }
 
+    /**
+     * Selects the tab at the specified index.
+     * 
+     * @param index the index of the tab to select.
+     * @param playClickSound whether to play a click sound when selecting the tab.
+     */
     public void selectTab(int index, boolean playClickSound) {
         if (this.isFocused()) {
             this.setFocused(this.tabButtons.get(index));
@@ -166,6 +218,13 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         }
     }
 
+    /**
+     * Handles key pressed events.
+     * <p>
+     * @return {@code true} if the key press was handled, {@code false} otherwise.
+     * 
+     * @param keycode the keycode of the pressed key.
+     */
     public boolean keyPressed(int keycode) {
         if (Screen.hasControlDown()) {
             int i = this.getNextTabIndex(keycode);
@@ -178,6 +237,13 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         return false;
     }
 
+    /**
+     * Returns the index of the next tab based on the given key code.
+     * <p>
+     * @return the index of the next tab, or -1 if no valid tab index is found.
+     * 
+     * @param keycode the keycode of the pressed key.
+     */
     private int getNextTabIndex(int keycode) {
         if (keycode >= 49 && keycode <= 57) {
             return keycode - 49;
@@ -194,18 +260,31 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         return -1;
     }
 
+    /**
+     * Returns the index of the current tab.
+     * <p>
+     * @return the index of the current tab, or -1 if no current tab is set.
+     */
     private int currentTabIndex() {
         Tab tab = this.tabManager.getCurrentTab();
         int i = this.tabs.indexOf(tab);
         return i != -1 ? i : -1;
     }
 
+    /**
+     * Returns the current tab button.
+     * <p>
+     * @return the current tab button, or null if no current tab is set.
+     */
     @Nullable
     private TabButton currentTabButton() {
         int i = this.currentTabIndex();
         return i != -1 ? this.tabButtons.get(i) : null;
     }
 
+    /**
+     * Builder class for creating a TabNavigationBar instance.
+     */
     @Environment(EnvType.CLIENT)
     public static class Builder {
         private final int width;
@@ -217,11 +296,23 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
             this.width = width;
         }
 
+        /**
+         * Adds multiple tabs to the TabNavigationBar.
+         * <p>
+         * @return the {@link Builder} instance.
+         * 
+         * @param tabs the tabs to add.
+         */
         public TabNavigationBar.Builder addTabs(Tab... tabs) {
             Collections.addAll(this.tabs, tabs);
             return this;
         }
 
+        /**
+         * Builds and returns a new TabNavigationBar instance.
+         * <p>
+         * @return a new TabNavigationBar instance.
+         */
         public TabNavigationBar build() {
             return new TabNavigationBar(this.width, this.tabManager, this.tabs);
         }

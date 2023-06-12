@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.components;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -10,7 +9,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.narration.NarratableEntry;
@@ -31,7 +30,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public abstract class AbstractWidget extends GuiComponent implements Renderable, GuiEventListener, LayoutElement, NarratableEntry {
+public abstract class AbstractWidget implements Renderable, GuiEventListener, LayoutElement, NarratableEntry {
     public static final ResourceLocation WIDGETS_LOCATION = new ResourceLocation("textures/gui/widgets.png");
     public static final ResourceLocation ACCESSIBILITY_TEXTURE = new ResourceLocation("textures/gui/accessibility.png");
     private static final double PERIOD_PER_SCROLLED_PIXEL = 0.5;
@@ -66,11 +65,19 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
         return this.height;
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (this.visible) {
             this.isHovered = mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
-            this.renderWidget(poseStack, mouseX, mouseY, partialTick);
+            this.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
             this.updateTooltip();
         }
     }
@@ -105,6 +112,11 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
         this.tooltip = tooltip;
     }
 
+    @Nullable
+    public Tooltip getTooltip() {
+        return this.tooltip;
+    }
+
     public void setTooltipDelay(int tooltipMsDelay) {
         this.tooltipMsDelay = tooltipMsDelay;
     }
@@ -117,9 +129,9 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
         return Component.translatable("gui.narrate.button", message);
     }
 
-    public abstract void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick);
+    protected abstract void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick);
 
-    protected static void renderScrollingString(PoseStack poseStack, Font font, Component text, int minX, int minY, int maxX, int maxY, int color) {
+    protected static void renderScrollingString(GuiGraphics guiGraphics, Font font, Component text, int minX, int minY, int maxX, int maxY, int color) {
         int i = font.width(text);
         int j = (minY + maxY - 9) / 2 + 1;
         int k = maxX - minX;
@@ -129,43 +141,42 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
             double e = Math.max(l * 0.5, 3.0);
             double f = Math.sin((Math.PI / 2) * Math.cos((Math.PI * 2) * d / e)) / 2.0 + 0.5;
             double g = Mth.lerp(f, 0.0, l);
-            enableScissor(minX, minY, maxX, maxY);
-            drawString(poseStack, font, text, minX - (int)g, j, color);
-            disableScissor();
+            guiGraphics.enableScissor(minX, minY, maxX, maxY);
+            guiGraphics.drawString(font, text, minX - (int)g, j, color);
+            guiGraphics.disableScissor();
         } else {
-            drawCenteredString(poseStack, font, text, (minX + maxX) / 2, j, color);
+            guiGraphics.drawCenteredString(font, text, (minX + maxX) / 2, j, color);
         }
     }
 
-    protected void renderScrollingString(PoseStack poseStack, Font font, int i, int color) {
-        int j = this.getX() + i;
-        int k = this.getX() + this.getWidth() - i;
-        renderScrollingString(poseStack, font, this.getMessage(), j, this.getY(), k, this.getY() + this.getHeight(), color);
+    protected void renderScrollingString(GuiGraphics guiGraphics, Font font, int width, int color) {
+        int i = this.getX() + width;
+        int j = this.getX() + this.getWidth() - width;
+        renderScrollingString(guiGraphics, font, this.getMessage(), i, this.getY(), j, this.getY() + this.getHeight(), color);
     }
 
     public void renderTexture(
-        PoseStack poseStack,
+        GuiGraphics guiGraphics,
         ResourceLocation texture,
         int x,
         int y,
         int uOffset,
         int vOffset,
-        int i,
+        int textureDifference,
         int width,
         int height,
         int textureWidth,
         int textureHeight
     ) {
-        RenderSystem.setShaderTexture(0, texture);
-        int j = vOffset;
+        int i = vOffset;
         if (!this.isActive()) {
-            j += i * 2;
+            i += textureDifference * 2;
         } else if (this.isHoveredOrFocused()) {
-            j += i;
+            i += textureDifference;
         }
 
         RenderSystem.enableDepthTest();
-        blit(poseStack, x, y, uOffset, j, width, height, textureWidth, textureHeight);
+        guiGraphics.blit(texture, x, y, uOffset, i, width, height, textureWidth, textureHeight);
     }
 
     public void onClick(double mouseX, double mouseY) {
@@ -177,6 +188,15 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
     protected void onDrag(double mouseX, double mouseY, double dragX, double dragY) {
     }
 
+    /**
+     * Called when a mouse button is clicked within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was clicked.
+     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (this.active && this.visible) {
@@ -195,6 +215,15 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
         }
     }
 
+    /**
+     * Called when a mouse button is released within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was released.
+     */
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (this.isValidClickButton(button)) {
@@ -209,6 +238,17 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
         return button == 0;
     }
 
+    /**
+     * Called when the mouse is dragged within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that is being dragged.
+     * @param dragX the X distance of the drag.
+     * @param dragY the Y distance of the drag.
+     */
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         if (this.isValidClickButton(button)) {
@@ -228,6 +268,13 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
             && mouseY < this.getY() + this.height;
     }
 
+    /**
+     * Retrieves the next focus path based on the given focus navigation event.
+     * <p>
+     * @return the next focus path as a ComponentPath, or {@code null} if there is no next focus path.
+     * 
+     * @param event the focus navigation event.
+     */
     @Nullable
     @Override
     public ComponentPath nextFocusPath(FocusNavigationEvent event) {
@@ -238,6 +285,14 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
         }
     }
 
+    /**
+     * Checks if the given mouse coordinates are over the GUI element.
+     * <p>
+     * @return {@code true} if the mouse is over the GUI element, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     */
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
         return this.active
@@ -273,6 +328,9 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
         return this.message;
     }
 
+    /**
+     * {@return {@code true} if the GUI element is focused, {@code false} otherwise}
+     */
     @Override
     public boolean isFocused() {
         return this.focused;
@@ -286,16 +344,27 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
         return this.isHovered() || this.isFocused();
     }
 
+    /**
+     * {@return {@code true} if the element is active, {@code false} otherwise}
+     */
     @Override
     public boolean isActive() {
         return this.visible && this.active;
     }
 
+    /**
+     * Sets the focus state of the GUI element.
+     * 
+     * @param focused {@code true} to apply focus, {@code false} to remove focus
+     */
     @Override
     public void setFocused(boolean focused) {
         this.focused = focused;
     }
 
+    /**
+     * {@return the narration priority}
+     */
     @Override
     public NarratableEntry.NarrationPriority narrationPriority() {
         if (this.isFocused()) {
@@ -305,6 +374,11 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
         }
     }
 
+    /**
+     * Updates the narration output with the current narration information.
+     * 
+     * @param narrationElementOutput the output to update with narration information.
+     */
     @Override
     public final void updateNarration(NarrationElementOutput narrationElementOutput) {
         this.updateWidgetNarration(narrationElementOutput);
@@ -351,11 +425,20 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
         consumer.accept(this);
     }
 
+    /**
+     * {@return the {@link ScreenRectangle} occupied by the GUI element}
+     */
     @Override
     public ScreenRectangle getRectangle() {
         return LayoutElement.super.getRectangle();
     }
 
+    /**
+     * Returns the tab order group of the GUI component.
+     * Tab order group determines the order in which the components are traversed when using keyboard navigation.
+     * <p>
+     * @return The tab order group of the GUI component.
+     */
     @Override
     public int getTabOrderGroup() {
         return this.tabOrderGroup;

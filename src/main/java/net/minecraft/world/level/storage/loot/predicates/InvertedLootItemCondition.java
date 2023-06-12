@@ -24,8 +24,8 @@ public class InvertedLootItemCondition implements LootItemCondition {
         return LootItemConditions.INVERTED;
     }
 
-    public final boolean test(LootContext lootContext) {
-        return !this.term.test(lootContext);
+    public final boolean test(LootContext context) {
+        return !this.term.test(context);
     }
 
     /**

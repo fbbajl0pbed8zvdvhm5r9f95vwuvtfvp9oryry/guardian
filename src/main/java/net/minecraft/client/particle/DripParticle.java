@@ -113,33 +113,6 @@ public class DripParticle extends TextureSheetParticle {
         return dripParticle;
     }
 
-    private static DripParticle setCherryColor(DripParticle particle) {
-        particle.setColor(0.937F, 0.655F, 0.804F);
-        return particle;
-    }
-
-    public static TextureSheetParticle createCherryLeavesHangParticle(
-        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
-    ) {
-        return setCherryColor(new DripParticle.DripHangParticle(level, x, y, z, Fluids.EMPTY, ParticleTypes.FALLING_CHERRY_LEAVES));
-    }
-
-    public static TextureSheetParticle createCherryLeavesFallParticle(
-        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
-    ) {
-        DripParticle.FallAndLandParticle fallAndLandParticle = new DripParticle.FallAndLandParticle(
-            level, x, y, z, Fluids.EMPTY, ParticleTypes.LANDING_CHERRY_LEAVES
-        );
-        fallAndLandParticle.gravity = 0.005F;
-        return setCherryColor(fallAndLandParticle);
-    }
-
-    public static TextureSheetParticle createCherryLeavesLandParticle(
-        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
-    ) {
-        return setCherryColor(new DripParticle.DripLandParticle(level, x, y, z, Fluids.EMPTY));
-    }
-
     public static TextureSheetParticle createHoneyHangParticle(
         SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
     ) {

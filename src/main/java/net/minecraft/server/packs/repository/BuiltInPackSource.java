@@ -50,13 +50,13 @@ public abstract class BuiltInPackSource implements RepositorySource {
         return this.vanillaPack;
     }
 
-    private void listBundledPacks(Consumer<Pack> consumer) {
+    private void listBundledPacks(Consumer<Pack> packConsumer) {
         Map<String, Function<String, Pack>> map = new HashMap<>();
         this.populatePackList(map::put);
         map.forEach((string, function) -> {
             Pack pack = function.apply(string);
             if (pack != null) {
-                consumer.accept(pack);
+                packConsumer.accept(pack);
             }
         });
     }
@@ -86,6 +86,6 @@ public abstract class BuiltInPackSource implements RepositorySource {
     }
 
     @Nullable
-    protected abstract Pack createBuiltinPack(String string, Pack.ResourcesSupplier resourcesSupplier, Component component);
+    protected abstract Pack createBuiltinPack(String id, Pack.ResourcesSupplier resources, Component title);
 }
 

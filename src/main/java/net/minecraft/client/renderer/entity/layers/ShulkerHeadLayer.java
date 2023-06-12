@@ -20,7 +20,7 @@ public class ShulkerHeadLayer extends RenderLayer<Shulker, ShulkerModel<Shulker>
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         Shulker livingEntity,
@@ -33,7 +33,7 @@ public class ShulkerHeadLayer extends RenderLayer<Shulker, ShulkerModel<Shulker>
     ) {
         ResourceLocation resourceLocation = ShulkerRenderer.getTextureLocation(livingEntity.getColor());
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entitySolid(resourceLocation));
-        this.getParentModel().getHead().render(matrixStack, vertexConsumer, packedLight, LivingEntityRenderer.getOverlayCoords(livingEntity, 0.0F));
+        this.getParentModel().getHead().render(poseStack, vertexConsumer, packedLight, LivingEntityRenderer.getOverlayCoords(livingEntity, 0.0F));
     }
 }
 

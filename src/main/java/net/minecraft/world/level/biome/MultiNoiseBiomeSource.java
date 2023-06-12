@@ -22,24 +22,24 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         .fieldOf("preset")
         .withLifecycle(Lifecycle.stable());
     public static final Codec<MultiNoiseBiomeSource> CODEC = Codec.mapEither(DIRECT_CODEC, PRESET_CODEC)
-        .xmap(MultiNoiseBiomeSource::new, multiNoiseBiomeSource -> multiNoiseBiomeSource.parameters)
+        .xmap(MultiNoiseBiomeSource::new, biomeSource -> biomeSource.parameters)
         .codec();
     private final Either<Climate.ParameterList<Holder<Biome>>, Holder<MultiNoiseBiomeSourceParameterList>> parameters;
 
-    private MultiNoiseBiomeSource(Either<Climate.ParameterList<Holder<Biome>>, Holder<MultiNoiseBiomeSourceParameterList>> either) {
-        this.parameters = either;
+    private MultiNoiseBiomeSource(Either<Climate.ParameterList<Holder<Biome>>, Holder<MultiNoiseBiomeSourceParameterList>> parameters) {
+        this.parameters = parameters;
     }
 
-    public static MultiNoiseBiomeSource createFromList(Climate.ParameterList<Holder<Biome>> parameterList) {
-        return new MultiNoiseBiomeSource(Either.left(parameterList));
+    public static MultiNoiseBiomeSource createFromList(Climate.ParameterList<Holder<Biome>> parameters) {
+        return new MultiNoiseBiomeSource(Either.left(parameters));
     }
 
-    public static MultiNoiseBiomeSource createFromPreset(Holder<MultiNoiseBiomeSourceParameterList> holder) {
-        return new MultiNoiseBiomeSource(Either.right(holder));
+    public static MultiNoiseBiomeSource createFromPreset(Holder<MultiNoiseBiomeSourceParameterList> parameters) {
+        return new MultiNoiseBiomeSource(Either.right(parameters));
     }
 
     private Climate.ParameterList<Holder<Biome>> parameters() {
-        return this.parameters.map(parameterList -> parameterList, holder -> holder.value().parameters());
+        return this.parameters.map(parameters -> parameters, parameterListHolder -> parameterListHolder.value().parameters());
     }
 
     @Override

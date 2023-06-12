@@ -12,18 +12,16 @@ public class SetWorldSpawnCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("setworldspawn")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
-                .executes(commandContext -> setSpawn(commandContext.getSource(), BlockPos.containing(commandContext.getSource().getPosition()), 0.0F))
+                .requires(source -> source.hasPermission(2))
+                .executes(context -> setSpawn(context.getSource(), BlockPos.containing(context.getSource().getPosition()), 0.0F))
                 .then(
                     Commands.argument("pos", BlockPosArgument.blockPos())
-                        .executes(commandContext -> setSpawn(commandContext.getSource(), BlockPosArgument.getSpawnablePos(commandContext, "pos"), 0.0F))
+                        .executes(context -> setSpawn(context.getSource(), BlockPosArgument.getSpawnablePos(context, "pos"), 0.0F))
                         .then(
                             Commands.argument("angle", AngleArgument.angle())
                                 .executes(
-                                    commandContext -> setSpawn(
-                                        commandContext.getSource(),
-                                        BlockPosArgument.getSpawnablePos(commandContext, "pos"),
-                                        AngleArgument.getAngle(commandContext, "angle")
+                                    context -> setSpawn(
+                                        context.getSource(), BlockPosArgument.getSpawnablePos(context, "pos"), AngleArgument.getAngle(context, "angle")
                                     )
                                 )
                         )
@@ -33,7 +31,7 @@ public class SetWorldSpawnCommand {
 
     private static int setSpawn(CommandSourceStack source, BlockPos pos, float angle) {
         source.getLevel().setDefaultSpawnPos(pos, angle);
-        source.sendSuccess(Component.translatable("commands.setworldspawn.success", pos.getX(), pos.getY(), pos.getZ(), angle), true);
+        source.sendSuccess(() -> Component.translatable("commands.setworldspawn.success", pos.getX(), pos.getY(), pos.getZ(), angle), true);
         return 1;
     }
 }

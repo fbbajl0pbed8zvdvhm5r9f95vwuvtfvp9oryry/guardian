@@ -312,12 +312,12 @@ public class WoodlandMansionPieces {
             }
         }
 
-        private void identifyRooms(WoodlandMansionPieces.SimpleGrid simpleGrid, WoodlandMansionPieces.SimpleGrid simpleGrid2) {
+        private void identifyRooms(WoodlandMansionPieces.SimpleGrid grid, WoodlandMansionPieces.SimpleGrid floorRooms) {
             ObjectArrayList<Tuple<Integer, Integer>> objectArrayList = new ObjectArrayList<>();
 
-            for (int i = 0; i < simpleGrid.height; i++) {
-                for (int j = 0; j < simpleGrid.width; j++) {
-                    if (simpleGrid.get(j, i) == 2) {
+            for (int i = 0; i < grid.height; i++) {
+                for (int j = 0; j < grid.width; j++) {
+                    if (grid.get(j, i) == 2) {
                         objectArrayList.add(new Tuple<>(j, i));
                     }
                 }
@@ -329,49 +329,49 @@ public class WoodlandMansionPieces {
             for (Tuple<Integer, Integer> tuple : objectArrayList) {
                 int l = tuple.getA();
                 int m = tuple.getB();
-                if (simpleGrid2.get(l, m) == 0) {
+                if (floorRooms.get(l, m) == 0) {
                     int n = l;
                     int o = l;
                     int p = m;
                     int q = m;
                     int r = 65536;
-                    if (simpleGrid2.get(l + 1, m) == 0
-                        && simpleGrid2.get(l, m + 1) == 0
-                        && simpleGrid2.get(l + 1, m + 1) == 0
-                        && simpleGrid.get(l + 1, m) == 2
-                        && simpleGrid.get(l, m + 1) == 2
-                        && simpleGrid.get(l + 1, m + 1) == 2) {
+                    if (floorRooms.get(l + 1, m) == 0
+                        && floorRooms.get(l, m + 1) == 0
+                        && floorRooms.get(l + 1, m + 1) == 0
+                        && grid.get(l + 1, m) == 2
+                        && grid.get(l, m + 1) == 2
+                        && grid.get(l + 1, m + 1) == 2) {
                         o++;
                         q++;
                         r = 262144;
-                    } else if (simpleGrid2.get(l - 1, m) == 0
-                        && simpleGrid2.get(l, m + 1) == 0
-                        && simpleGrid2.get(l - 1, m + 1) == 0
-                        && simpleGrid.get(l - 1, m) == 2
-                        && simpleGrid.get(l, m + 1) == 2
-                        && simpleGrid.get(l - 1, m + 1) == 2) {
+                    } else if (floorRooms.get(l - 1, m) == 0
+                        && floorRooms.get(l, m + 1) == 0
+                        && floorRooms.get(l - 1, m + 1) == 0
+                        && grid.get(l - 1, m) == 2
+                        && grid.get(l, m + 1) == 2
+                        && grid.get(l - 1, m + 1) == 2) {
                         n--;
                         q++;
                         r = 262144;
-                    } else if (simpleGrid2.get(l - 1, m) == 0
-                        && simpleGrid2.get(l, m - 1) == 0
-                        && simpleGrid2.get(l - 1, m - 1) == 0
-                        && simpleGrid.get(l - 1, m) == 2
-                        && simpleGrid.get(l, m - 1) == 2
-                        && simpleGrid.get(l - 1, m - 1) == 2) {
+                    } else if (floorRooms.get(l - 1, m) == 0
+                        && floorRooms.get(l, m - 1) == 0
+                        && floorRooms.get(l - 1, m - 1) == 0
+                        && grid.get(l - 1, m) == 2
+                        && grid.get(l, m - 1) == 2
+                        && grid.get(l - 1, m - 1) == 2) {
                         n--;
                         p--;
                         r = 262144;
-                    } else if (simpleGrid2.get(l + 1, m) == 0 && simpleGrid.get(l + 1, m) == 2) {
+                    } else if (floorRooms.get(l + 1, m) == 0 && grid.get(l + 1, m) == 2) {
                         o++;
                         r = 131072;
-                    } else if (simpleGrid2.get(l, m + 1) == 0 && simpleGrid.get(l, m + 1) == 2) {
+                    } else if (floorRooms.get(l, m + 1) == 0 && grid.get(l, m + 1) == 2) {
                         q++;
                         r = 131072;
-                    } else if (simpleGrid2.get(l - 1, m) == 0 && simpleGrid.get(l - 1, m) == 2) {
+                    } else if (floorRooms.get(l - 1, m) == 0 && grid.get(l - 1, m) == 2) {
                         n--;
                         r = 131072;
-                    } else if (simpleGrid2.get(l, m - 1) == 0 && simpleGrid.get(l, m - 1) == 2) {
+                    } else if (floorRooms.get(l, m - 1) == 0 && grid.get(l, m - 1) == 2) {
                         p--;
                         r = 131072;
                     }
@@ -379,15 +379,15 @@ public class WoodlandMansionPieces {
                     int s = this.random.nextBoolean() ? n : o;
                     int t = this.random.nextBoolean() ? p : q;
                     int u = 2097152;
-                    if (!simpleGrid.edgesTo(s, t, 1)) {
+                    if (!grid.edgesTo(s, t, 1)) {
                         s = s == n ? o : n;
                         t = t == p ? q : p;
-                        if (!simpleGrid.edgesTo(s, t, 1)) {
+                        if (!grid.edgesTo(s, t, 1)) {
                             t = t == p ? q : p;
-                            if (!simpleGrid.edgesTo(s, t, 1)) {
+                            if (!grid.edgesTo(s, t, 1)) {
                                 s = s == n ? o : n;
                                 t = t == p ? q : p;
-                                if (!simpleGrid.edgesTo(s, t, 1)) {
+                                if (!grid.edgesTo(s, t, 1)) {
                                     u = 0;
                                     s = n;
                                     t = p;
@@ -399,9 +399,9 @@ public class WoodlandMansionPieces {
                     for (int v = p; v <= q; v++) {
                         for (int w = n; w <= o; w++) {
                             if (w == s && v == t) {
-                                simpleGrid2.set(w, v, 1048576 | u | r | k);
+                                floorRooms.set(w, v, 1048576 | u | r | k);
                             } else {
-                                simpleGrid2.set(w, v, r | k);
+                                floorRooms.set(w, v, r | k);
                             }
                         }
                     }
@@ -663,38 +663,38 @@ public class WoodlandMansionPieces {
             Direction direction,
             int startX,
             int startY,
-            int i,
-            int j
+            int entranceX,
+            int entranceY
         ) {
-            int k = startX;
-            int l = startY;
+            int i = startX;
+            int j = startY;
             Direction direction2 = direction;
 
             do {
-                if (!WoodlandMansionPieces.MansionGrid.isHouse(layout, k + direction.getStepX(), l + direction.getStepZ())) {
+                if (!WoodlandMansionPieces.MansionGrid.isHouse(layout, i + direction.getStepX(), j + direction.getStepZ())) {
                     this.traverseTurn(pieces, data);
                     direction = direction.getClockWise();
-                    if (k != i || l != j || direction2 != direction) {
+                    if (i != entranceX || j != entranceY || direction2 != direction) {
                         this.traverseWallPiece(pieces, data);
                     }
-                } else if (WoodlandMansionPieces.MansionGrid.isHouse(layout, k + direction.getStepX(), l + direction.getStepZ())
+                } else if (WoodlandMansionPieces.MansionGrid.isHouse(layout, i + direction.getStepX(), j + direction.getStepZ())
                     && WoodlandMansionPieces.MansionGrid.isHouse(
                         layout,
-                        k + direction.getStepX() + direction.getCounterClockWise().getStepX(),
-                        l + direction.getStepZ() + direction.getCounterClockWise().getStepZ()
+                        i + direction.getStepX() + direction.getCounterClockWise().getStepX(),
+                        j + direction.getStepZ() + direction.getCounterClockWise().getStepZ()
                     )) {
                     this.traverseInnerTurn(pieces, data);
-                    k += direction.getStepX();
-                    l += direction.getStepZ();
+                    i += direction.getStepX();
+                    j += direction.getStepZ();
                     direction = direction.getCounterClockWise();
                 } else {
-                    k += direction.getStepX();
-                    l += direction.getStepZ();
-                    if (k != i || l != j || direction2 != direction) {
+                    i += direction.getStepX();
+                    j += direction.getStepZ();
+                    if (i != entranceX || j != entranceY || direction2 != direction) {
                         this.traverseWallPiece(pieces, data);
                     }
                 }
-            } while (k != i || l != j || direction2 != direction);
+            } while (i != entranceX || j != entranceY || direction2 != direction);
         }
 
         private void createRoof(
@@ -977,124 +977,136 @@ public class WoodlandMansionPieces {
             List<WoodlandMansionPieces.WoodlandMansionPiece> pieces,
             BlockPos pos,
             Rotation rotation,
+            Direction roomDirection,
             Direction direction,
-            Direction direction2,
             WoodlandMansionPieces.FloorRoomCollection floorRooms,
-            boolean bl
+            boolean isStairs
         ) {
-            if (direction2 == Direction.EAST && direction == Direction.SOUTH) {
+            if (direction == Direction.EAST && roomDirection == Direction.SOUTH) {
                 BlockPos blockPos = pos.relative(rotation.rotate(Direction.EAST), 1);
                 pieces.add(
                     new WoodlandMansionPieces.WoodlandMansionPiece(
-                        this.structureTemplateManager, floorRooms.get1x2SideEntrance(this.random, bl), blockPos, rotation
+                        this.structureTemplateManager, floorRooms.get1x2SideEntrance(this.random, isStairs), blockPos, rotation
                     )
                 );
-            } else if (direction2 == Direction.EAST && direction == Direction.NORTH) {
+            } else if (direction == Direction.EAST && roomDirection == Direction.NORTH) {
                 BlockPos blockPos2 = pos.relative(rotation.rotate(Direction.EAST), 1);
                 blockPos2 = blockPos2.relative(rotation.rotate(Direction.SOUTH), 6);
                 pieces.add(
                     new WoodlandMansionPieces.WoodlandMansionPiece(
-                        this.structureTemplateManager, floorRooms.get1x2SideEntrance(this.random, bl), blockPos2, rotation, Mirror.LEFT_RIGHT
+                        this.structureTemplateManager, floorRooms.get1x2SideEntrance(this.random, isStairs), blockPos2, rotation, Mirror.LEFT_RIGHT
                     )
                 );
-            } else if (direction2 == Direction.WEST && direction == Direction.NORTH) {
+            } else if (direction == Direction.WEST && roomDirection == Direction.NORTH) {
                 BlockPos blockPos3 = pos.relative(rotation.rotate(Direction.EAST), 7);
                 blockPos3 = blockPos3.relative(rotation.rotate(Direction.SOUTH), 6);
                 pieces.add(
                     new WoodlandMansionPieces.WoodlandMansionPiece(
-                        this.structureTemplateManager, floorRooms.get1x2SideEntrance(this.random, bl), blockPos3, rotation.getRotated(Rotation.CLOCKWISE_180)
+                        this.structureTemplateManager,
+                        floorRooms.get1x2SideEntrance(this.random, isStairs),
+                        blockPos3,
+                        rotation.getRotated(Rotation.CLOCKWISE_180)
                     )
                 );
-            } else if (direction2 == Direction.WEST && direction == Direction.SOUTH) {
+            } else if (direction == Direction.WEST && roomDirection == Direction.SOUTH) {
                 BlockPos blockPos4 = pos.relative(rotation.rotate(Direction.EAST), 7);
                 pieces.add(
                     new WoodlandMansionPieces.WoodlandMansionPiece(
-                        this.structureTemplateManager, floorRooms.get1x2SideEntrance(this.random, bl), blockPos4, rotation, Mirror.FRONT_BACK
+                        this.structureTemplateManager, floorRooms.get1x2SideEntrance(this.random, isStairs), blockPos4, rotation, Mirror.FRONT_BACK
                     )
                 );
-            } else if (direction2 == Direction.SOUTH && direction == Direction.EAST) {
+            } else if (direction == Direction.SOUTH && roomDirection == Direction.EAST) {
                 BlockPos blockPos5 = pos.relative(rotation.rotate(Direction.EAST), 1);
                 pieces.add(
                     new WoodlandMansionPieces.WoodlandMansionPiece(
                         this.structureTemplateManager,
-                        floorRooms.get1x2SideEntrance(this.random, bl),
+                        floorRooms.get1x2SideEntrance(this.random, isStairs),
                         blockPos5,
                         rotation.getRotated(Rotation.CLOCKWISE_90),
                         Mirror.LEFT_RIGHT
                     )
                 );
-            } else if (direction2 == Direction.SOUTH && direction == Direction.WEST) {
+            } else if (direction == Direction.SOUTH && roomDirection == Direction.WEST) {
                 BlockPos blockPos6 = pos.relative(rotation.rotate(Direction.EAST), 7);
                 pieces.add(
                     new WoodlandMansionPieces.WoodlandMansionPiece(
-                        this.structureTemplateManager, floorRooms.get1x2SideEntrance(this.random, bl), blockPos6, rotation.getRotated(Rotation.CLOCKWISE_90)
+                        this.structureTemplateManager,
+                        floorRooms.get1x2SideEntrance(this.random, isStairs),
+                        blockPos6,
+                        rotation.getRotated(Rotation.CLOCKWISE_90)
                     )
                 );
-            } else if (direction2 == Direction.NORTH && direction == Direction.WEST) {
+            } else if (direction == Direction.NORTH && roomDirection == Direction.WEST) {
                 BlockPos blockPos7 = pos.relative(rotation.rotate(Direction.EAST), 7);
                 blockPos7 = blockPos7.relative(rotation.rotate(Direction.SOUTH), 6);
                 pieces.add(
                     new WoodlandMansionPieces.WoodlandMansionPiece(
                         this.structureTemplateManager,
-                        floorRooms.get1x2SideEntrance(this.random, bl),
+                        floorRooms.get1x2SideEntrance(this.random, isStairs),
                         blockPos7,
                         rotation.getRotated(Rotation.CLOCKWISE_90),
                         Mirror.FRONT_BACK
                     )
                 );
-            } else if (direction2 == Direction.NORTH && direction == Direction.EAST) {
+            } else if (direction == Direction.NORTH && roomDirection == Direction.EAST) {
                 BlockPos blockPos8 = pos.relative(rotation.rotate(Direction.EAST), 1);
                 blockPos8 = blockPos8.relative(rotation.rotate(Direction.SOUTH), 6);
                 pieces.add(
                     new WoodlandMansionPieces.WoodlandMansionPiece(
                         this.structureTemplateManager,
-                        floorRooms.get1x2SideEntrance(this.random, bl),
+                        floorRooms.get1x2SideEntrance(this.random, isStairs),
                         blockPos8,
                         rotation.getRotated(Rotation.COUNTERCLOCKWISE_90)
                     )
                 );
-            } else if (direction2 == Direction.SOUTH && direction == Direction.NORTH) {
+            } else if (direction == Direction.SOUTH && roomDirection == Direction.NORTH) {
                 BlockPos blockPos9 = pos.relative(rotation.rotate(Direction.EAST), 1);
                 blockPos9 = blockPos9.relative(rotation.rotate(Direction.NORTH), 8);
                 pieces.add(
                     new WoodlandMansionPieces.WoodlandMansionPiece(
-                        this.structureTemplateManager, floorRooms.get1x2FrontEntrance(this.random, bl), blockPos9, rotation
+                        this.structureTemplateManager, floorRooms.get1x2FrontEntrance(this.random, isStairs), blockPos9, rotation
                     )
                 );
-            } else if (direction2 == Direction.NORTH && direction == Direction.SOUTH) {
+            } else if (direction == Direction.NORTH && roomDirection == Direction.SOUTH) {
                 BlockPos blockPos10 = pos.relative(rotation.rotate(Direction.EAST), 7);
                 blockPos10 = blockPos10.relative(rotation.rotate(Direction.SOUTH), 14);
                 pieces.add(
                     new WoodlandMansionPieces.WoodlandMansionPiece(
-                        this.structureTemplateManager, floorRooms.get1x2FrontEntrance(this.random, bl), blockPos10, rotation.getRotated(Rotation.CLOCKWISE_180)
+                        this.structureTemplateManager,
+                        floorRooms.get1x2FrontEntrance(this.random, isStairs),
+                        blockPos10,
+                        rotation.getRotated(Rotation.CLOCKWISE_180)
                     )
                 );
-            } else if (direction2 == Direction.WEST && direction == Direction.EAST) {
+            } else if (direction == Direction.WEST && roomDirection == Direction.EAST) {
                 BlockPos blockPos11 = pos.relative(rotation.rotate(Direction.EAST), 15);
                 pieces.add(
                     new WoodlandMansionPieces.WoodlandMansionPiece(
-                        this.structureTemplateManager, floorRooms.get1x2FrontEntrance(this.random, bl), blockPos11, rotation.getRotated(Rotation.CLOCKWISE_90)
+                        this.structureTemplateManager,
+                        floorRooms.get1x2FrontEntrance(this.random, isStairs),
+                        blockPos11,
+                        rotation.getRotated(Rotation.CLOCKWISE_90)
                     )
                 );
-            } else if (direction2 == Direction.EAST && direction == Direction.WEST) {
+            } else if (direction == Direction.EAST && roomDirection == Direction.WEST) {
                 BlockPos blockPos12 = pos.relative(rotation.rotate(Direction.WEST), 7);
                 blockPos12 = blockPos12.relative(rotation.rotate(Direction.SOUTH), 6);
                 pieces.add(
                     new WoodlandMansionPieces.WoodlandMansionPiece(
                         this.structureTemplateManager,
-                        floorRooms.get1x2FrontEntrance(this.random, bl),
+                        floorRooms.get1x2FrontEntrance(this.random, isStairs),
                         blockPos12,
                         rotation.getRotated(Rotation.COUNTERCLOCKWISE_90)
                     )
                 );
-            } else if (direction2 == Direction.UP && direction == Direction.EAST) {
+            } else if (direction == Direction.UP && roomDirection == Direction.EAST) {
                 BlockPos blockPos13 = pos.relative(rotation.rotate(Direction.EAST), 15);
                 pieces.add(
                     new WoodlandMansionPieces.WoodlandMansionPiece(
                         this.structureTemplateManager, floorRooms.get1x2Secret(this.random), blockPos13, rotation.getRotated(Rotation.CLOCKWISE_90)
                     )
                 );
-            } else if (direction2 == Direction.UP && direction == Direction.SOUTH) {
+            } else if (direction == Direction.UP && roomDirection == Direction.SOUTH) {
                 BlockPos blockPos14 = pos.relative(rotation.rotate(Direction.EAST), 1);
                 blockPos14 = blockPos14.relative(rotation.rotate(Direction.NORTH), 0);
                 pieces.add(
@@ -1247,8 +1259,11 @@ public class WoodlandMansionPieces {
             }
         }
 
-        public boolean edgesTo(int i, int j, int k) {
-            return this.get(i - 1, j) == k || this.get(i + 1, j) == k || this.get(i, j + 1) == k || this.get(i, j - 1) == k;
+        public boolean edgesTo(int x, int y, int expectedValue) {
+            return this.get(x - 1, y) == expectedValue
+                || this.get(x + 1, y) == expectedValue
+                || this.get(x, y + 1) == expectedValue
+                || this.get(x, y - 1) == expectedValue;
         }
     }
 

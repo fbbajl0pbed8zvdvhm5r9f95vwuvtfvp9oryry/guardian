@@ -49,16 +49,16 @@ public class LootPool {
         this.bonusRolls = bonusRolls;
     }
 
-    private void addRandomItem(Consumer<ItemStack> consumer, LootContext context) {
+    private void addRandomItem(Consumer<ItemStack> stackConsumer, LootContext context) {
         RandomSource randomSource = context.getRandom();
         List<LootPoolEntry> list = Lists.newArrayList();
         MutableInt mutableInt = new MutableInt();
 
         for (LootPoolEntryContainer lootPoolEntryContainer : this.entries) {
-            lootPoolEntryContainer.expand(context, lootPoolEntryx -> {
-                int i = lootPoolEntryx.getWeight(context.getLuck());
+            lootPoolEntryContainer.expand(context, poolEntry -> {
+                int i = poolEntry.getWeight(context.getLuck());
                 if (i > 0) {
-                    list.add(lootPoolEntryx);
+                    list.add(poolEntry);
                     mutableInt.add(i);
                 }
             });
@@ -67,14 +67,14 @@ public class LootPool {
         int i = list.size();
         if (mutableInt.intValue() != 0 && i != 0) {
             if (i == 1) {
-                list.get(0).createItemStack(consumer, context);
+                list.get(0).createItemStack(stackConsumer, context);
             } else {
                 int j = randomSource.nextInt(mutableInt.intValue());
 
                 for (LootPoolEntry lootPoolEntry : list) {
                     j -= lootPoolEntry.getWeight(context.getLuck());
                     if (j < 0) {
-                        lootPoolEntry.createItemStack(consumer, context);
+                        lootPoolEntry.createItemStack(stackConsumer, context);
                         return;
                     }
                 }
@@ -174,35 +174,29 @@ public class LootPool {
     }
 
     public static class Serializer implements JsonDeserializer<LootPool>, JsonSerializer<LootPool> {
-        public LootPool deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "loot pool");
-            LootPoolEntryContainer[] lootPoolEntryContainers = GsonHelper.getAsObject(
-                jsonObject, "entries", jsonDeserializationContext, LootPoolEntryContainer[].class
-            );
+        public LootPool deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
+            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "loot pool");
+            LootPoolEntryContainer[] lootPoolEntryContainers = GsonHelper.getAsObject(jsonObject, "entries", context, LootPoolEntryContainer[].class);
             LootItemCondition[] lootItemConditions = GsonHelper.getAsObject(
-                jsonObject, "conditions", new LootItemCondition[0], jsonDeserializationContext, LootItemCondition[].class
+                jsonObject, "conditions", new LootItemCondition[0], context, LootItemCondition[].class
             );
-            LootItemFunction[] lootItemFunctions = GsonHelper.getAsObject(
-                jsonObject, "functions", new LootItemFunction[0], jsonDeserializationContext, LootItemFunction[].class
-            );
-            NumberProvider numberProvider = GsonHelper.getAsObject(jsonObject, "rolls", jsonDeserializationContext, NumberProvider.class);
-            NumberProvider numberProvider2 = GsonHelper.getAsObject(
-                jsonObject, "bonus_rolls", ConstantValue.exactly(0.0F), jsonDeserializationContext, NumberProvider.class
-            );
+            LootItemFunction[] lootItemFunctions = GsonHelper.getAsObject(jsonObject, "functions", new LootItemFunction[0], context, LootItemFunction[].class);
+            NumberProvider numberProvider = GsonHelper.getAsObject(jsonObject, "rolls", context, NumberProvider.class);
+            NumberProvider numberProvider2 = GsonHelper.getAsObject(jsonObject, "bonus_rolls", ConstantValue.exactly(0.0F), context, NumberProvider.class);
             return new LootPool(lootPoolEntryContainers, lootItemConditions, lootItemFunctions, numberProvider, numberProvider2);
         }
 
-        public JsonElement serialize(LootPool lootPool, Type type, JsonSerializationContext jsonSerializationContext) {
+        public JsonElement serialize(LootPool src, Type typeOfSrc, JsonSerializationContext context) {
             JsonObject jsonObject = new JsonObject();
-            jsonObject.add("rolls", jsonSerializationContext.serialize(lootPool.rolls));
-            jsonObject.add("bonus_rolls", jsonSerializationContext.serialize(lootPool.bonusRolls));
-            jsonObject.add("entries", jsonSerializationContext.serialize(lootPool.entries));
-            if (!ArrayUtils.isEmpty(lootPool.conditions)) {
-                jsonObject.add("conditions", jsonSerializationContext.serialize(lootPool.conditions));
+            jsonObject.add("rolls", context.serialize(src.rolls));
+            jsonObject.add("bonus_rolls", context.serialize(src.bonusRolls));
+            jsonObject.add("entries", context.serialize(src.entries));
+            if (!ArrayUtils.isEmpty(src.conditions)) {
+                jsonObject.add("conditions", context.serialize(src.conditions));
             }
 
-            if (!ArrayUtils.isEmpty(lootPool.functions)) {
-                jsonObject.add("functions", jsonSerializationContext.serialize(lootPool.functions));
+            if (!ArrayUtils.isEmpty(src.functions)) {
+                jsonObject.add("functions", context.serialize(src.functions));
             }
 
             return jsonObject;

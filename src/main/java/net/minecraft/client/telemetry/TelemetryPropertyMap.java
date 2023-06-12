@@ -45,11 +45,11 @@ public class TelemetryPropertyMap {
                 }
 
                 @Override
-                public <T> DataResult<TelemetryPropertyMap> decode(DynamicOps<T> dynamicOps, MapLike<T> mapLike) {
+                public <T> DataResult<TelemetryPropertyMap> decode(DynamicOps<T> ops, MapLike<T> mapLike) {
                     DataResult<TelemetryPropertyMap.Builder> dataResult = DataResult.success(new TelemetryPropertyMap.Builder());
 
                     for (TelemetryProperty<?> telemetryProperty : properties) {
-                        dataResult = this.decodeProperty(dataResult, dynamicOps, mapLike, telemetryProperty);
+                        dataResult = this.decodeProperty(dataResult, ops, mapLike, telemetryProperty);
                     }
 
                     return dataResult.map(TelemetryPropertyMap.Builder::build);
@@ -98,6 +98,14 @@ public class TelemetryPropertyMap {
 
         public <T> TelemetryPropertyMap.Builder put(TelemetryProperty<T> key, T value) {
             this.entries.put(key, value);
+            return this;
+        }
+
+        public <T> TelemetryPropertyMap.Builder putIfNotNull(TelemetryProperty<T> key, @Nullable T value) {
+            if (value != null) {
+                this.entries.put(key, value);
+            }
+
             return this;
         }
 

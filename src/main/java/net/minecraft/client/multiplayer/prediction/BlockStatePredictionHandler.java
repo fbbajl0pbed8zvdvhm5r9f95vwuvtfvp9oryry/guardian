@@ -37,13 +37,13 @@ public class BlockStatePredictionHandler implements AutoCloseable {
         return true;
     }
 
-    public void endPredictionsUpTo(int i, ClientLevel level) {
+    public void endPredictionsUpTo(int sequence, ClientLevel level) {
         ObjectIterator<Entry<BlockStatePredictionHandler.ServerVerifiedState>> objectIterator = this.serverVerifiedStates.long2ObjectEntrySet().iterator();
 
         while (objectIterator.hasNext()) {
             Entry<BlockStatePredictionHandler.ServerVerifiedState> entry = objectIterator.next();
             BlockStatePredictionHandler.ServerVerifiedState serverVerifiedState = entry.getValue();
-            if (serverVerifiedState.sequence <= i) {
+            if (serverVerifiedState.sequence <= sequence) {
                 BlockPos blockPos = BlockPos.of(entry.getLongKey());
                 objectIterator.remove();
                 level.syncBlockState(blockPos, serverVerifiedState.blockState, serverVerifiedState.playerPos);

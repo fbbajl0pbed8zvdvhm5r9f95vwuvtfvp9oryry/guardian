@@ -30,9 +30,9 @@ public class StriderRenderer extends MobRenderer<Strider, StriderModel<Strider>>
         return entity.isSuffocating() ? COLD_LOCATION : STRIDER_LOCATION;
     }
 
-    protected void scale(Strider livingEntity, PoseStack matrixStack, float partialTickTime) {
+    protected void scale(Strider livingEntity, PoseStack poseStack, float partialTickTime) {
         if (livingEntity.isBaby()) {
-            matrixStack.scale(0.5F, 0.5F, 0.5F);
+            poseStack.scale(0.5F, 0.5F, 0.5F);
             this.shadowRadius = 0.25F;
         } else {
             this.shadowRadius = 0.5F;

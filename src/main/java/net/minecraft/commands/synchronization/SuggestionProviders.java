@@ -31,11 +31,9 @@ public class SuggestionProviders {
     );
     public static final SuggestionProvider<CommandSourceStack> SUMMONABLE_ENTITIES = register(
         new ResourceLocation("summonable_entities"),
-        (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggestResource(
-            BuiltInRegistries.ENTITY_TYPE
-                .stream()
-                .filter(entityType -> entityType.isEnabled(commandContext.getSource().enabledFeatures()) && entityType.canSummon()),
-            suggestionsBuilder,
+        (context, builder) -> SharedSuggestionProvider.suggestResource(
+            BuiltInRegistries.ENTITY_TYPE.stream().filter(entityType -> entityType.isEnabled(context.getSource().enabledFeatures()) && entityType.canSummon()),
+            builder,
             EntityType::getKey,
             entityType -> Component.translatable(Util.makeDescriptionId("entity", EntityType.getKey(entityType)))
         )

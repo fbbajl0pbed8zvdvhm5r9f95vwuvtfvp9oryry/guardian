@@ -101,8 +101,8 @@ public class ServerData {
         return this.iconBytes;
     }
 
-    public void setIconBytes(@Nullable byte[] bs) {
-        this.iconBytes = bs;
+    public void setIconBytes(@Nullable byte[] iconBytes) {
+        this.iconBytes = iconBytes;
     }
 
     /**

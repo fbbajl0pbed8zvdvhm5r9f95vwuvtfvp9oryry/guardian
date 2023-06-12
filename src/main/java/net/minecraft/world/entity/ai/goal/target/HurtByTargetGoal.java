@@ -41,7 +41,7 @@ public class HurtByTargetGoal extends TargetGoal {
         int i = this.mob.getLastHurtByMobTimestamp();
         LivingEntity livingEntity = this.mob.getLastHurtByMob();
         if (i != this.timestamp && livingEntity != null) {
-            if (livingEntity.getType() == EntityType.PLAYER && this.mob.level.getGameRules().getBoolean(GameRules.RULE_UNIVERSAL_ANGER)) {
+            if (livingEntity.getType() == EntityType.PLAYER && this.mob.level().getGameRules().getBoolean(GameRules.RULE_UNIVERSAL_ANGER)) {
                 return false;
             }
 
@@ -82,7 +82,7 @@ public class HurtByTargetGoal extends TargetGoal {
     protected void alertOthers() {
         double d = this.getFollowDistance();
         AABB aABB = AABB.unitCubeFromLowerCorner(this.mob.position()).inflate(d, 10.0, d);
-        List<? extends Mob> list = this.mob.level.getEntitiesOfClass((Class<? extends Mob>)this.mob.getClass(), aABB, EntitySelector.NO_SPECTATORS);
+        List<? extends Mob> list = this.mob.level().getEntitiesOfClass((Class<? extends Mob>)this.mob.getClass(), aABB, EntitySelector.NO_SPECTATORS);
         Iterator var5 = list.iterator();
 
         while (true) {

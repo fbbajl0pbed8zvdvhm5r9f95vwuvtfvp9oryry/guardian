@@ -19,7 +19,7 @@ import net.minecraft.util.profiling.jfr.JvmProfiler;
 public class JfrCommand {
     private static final SimpleCommandExceptionType START_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.jfr.start.failed"));
     private static final DynamicCommandExceptionType DUMP_FAILED = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.jfr.dump.failed", object)
+        message -> Component.translatable("commands.jfr.dump.failed", message)
     );
 
     private JfrCommand() {
@@ -28,9 +28,9 @@ public class JfrCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("jfr")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(4))
-                .then(Commands.literal("start").executes(commandContext -> startJfr(commandContext.getSource())))
-                .then(Commands.literal("stop").executes(commandContext -> stopJfr(commandContext.getSource())))
+                .requires(source -> source.hasPermission(4))
+                .then(Commands.literal("start").executes(context -> startJfr(context.getSource())))
+                .then(Commands.literal("stop").executes(context -> stopJfr(context.getSource())))
         );
     }
 
@@ -40,7 +40,7 @@ public class JfrCommand {
             throw START_FAILED.create();
         }
 
-        source.sendSuccess(Component.translatable("commands.jfr.started"), false);
+        source.sendSuccess(() -> Component.translatable("commands.jfr.started"), false);
         return 1;
     }
 
@@ -54,7 +54,7 @@ public class JfrCommand {
                     style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, path2.toString()))
                         .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("chat.copy.click")))
                 );
-            source.sendSuccess(Component.translatable("commands.jfr.stopped", component), false);
+            source.sendSuccess(() -> Component.translatable("commands.jfr.stopped", component), false);
             return 1;
         } catch (Throwable throwable) {
             throw DUMP_FAILED.create(throwable.getMessage());

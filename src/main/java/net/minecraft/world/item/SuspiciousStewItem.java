@@ -34,15 +34,15 @@ public class SuspiciousStewItem extends Item {
         compoundTag.put("Effects", listTag);
     }
 
-    private static void listPotionEffects(ItemStack itemStack, Consumer<MobEffectInstance> consumer) {
-        CompoundTag compoundTag = itemStack.getTag();
+    private static void listPotionEffects(ItemStack stack, Consumer<MobEffectInstance> output) {
+        CompoundTag compoundTag = stack.getTag();
         if (compoundTag != null && compoundTag.contains("Effects", 9)) {
             ListTag listTag = compoundTag.getList("Effects", 10);
 
             for (int i = 0; i < listTag.size(); i++) {
                 CompoundTag compoundTag2 = listTag.getCompound(i);
                 int j;
-                if (compoundTag2.contains("EffectDuration", 3)) {
+                if (compoundTag2.contains("EffectDuration", 99)) {
                     j = compoundTag2.getInt("EffectDuration");
                 } else {
                     j = 160;
@@ -50,7 +50,7 @@ public class SuspiciousStewItem extends Item {
 
                 MobEffect mobEffect = MobEffect.byId(compoundTag2.getInt("EffectId"));
                 if (mobEffect != null) {
-                    consumer.accept(new MobEffectInstance(mobEffect, j));
+                    output.accept(new MobEffectInstance(mobEffect, j));
                 }
             }
         }

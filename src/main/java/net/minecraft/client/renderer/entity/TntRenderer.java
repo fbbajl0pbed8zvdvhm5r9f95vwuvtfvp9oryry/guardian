@@ -22,9 +22,9 @@ public class TntRenderer extends EntityRenderer<PrimedTnt> {
         this.blockRenderer = context.getBlockRenderDispatcher();
     }
 
-    public void render(PrimedTnt entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
-        matrixStack.pushPose();
-        matrixStack.translate(0.0F, 0.5F, 0.0F);
+    public void render(PrimedTnt entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        poseStack.pushPose();
+        poseStack.translate(0.0F, 0.5F, 0.0F);
         int i = entity.getFuse();
         if (i - partialTicks + 1.0F < 10.0F) {
             float f = 1.0F - (i - partialTicks + 1.0F) / 10.0F;
@@ -32,15 +32,15 @@ public class TntRenderer extends EntityRenderer<PrimedTnt> {
             f *= f;
             f *= f;
             float g = 1.0F + f * 0.3F;
-            matrixStack.scale(g, g, g);
+            poseStack.scale(g, g, g);
         }
 
-        matrixStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
-        matrixStack.translate(-0.5F, -0.5F, 0.5F);
-        matrixStack.mulPose(Axis.YP.rotationDegrees(90.0F));
-        TntMinecartRenderer.renderWhiteSolidBlock(this.blockRenderer, Blocks.TNT.defaultBlockState(), matrixStack, buffer, packedLight, i / 5 % 2 == 0);
-        matrixStack.popPose();
-        super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
+        poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
+        poseStack.translate(-0.5F, -0.5F, 0.5F);
+        poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
+        TntMinecartRenderer.renderWhiteSolidBlock(this.blockRenderer, Blocks.TNT.defaultBlockState(), poseStack, buffer, packedLight, i / 5 % 2 == 0);
+        poseStack.popPose();
+        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
     /**

@@ -49,8 +49,8 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         return this.model;
     }
 
-    public void render(T entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
-        matrixStack.pushPose();
+    public void render(T entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        poseStack.pushPose();
         this.model.attackTime = this.getAttackAnim(entity, partialTicks);
         this.model.riding = entity.isPassenger();
         this.model.young = entity.isBaby();
@@ -88,15 +88,15 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
             Direction direction = entity.getBedOrientation();
             if (direction != null) {
                 float k = entity.getEyeHeight(Pose.STANDING) - 0.1F;
-                matrixStack.translate(-direction.getStepX() * k, 0.0F, -direction.getStepZ() * k);
+                poseStack.translate(-direction.getStepX() * k, 0.0F, -direction.getStepZ() * k);
             }
         }
 
         float l = this.getBob(entity, partialTicks);
-        this.setupRotations(entity, matrixStack, l, f, partialTicks);
-        matrixStack.scale(-1.0F, -1.0F, 1.0F);
-        this.scale(entity, matrixStack, partialTicks);
-        matrixStack.translate(0.0F, -1.501F, 0.0F);
+        this.setupRotations(entity, poseStack, l, f, partialTicks);
+        poseStack.scale(-1.0F, -1.0F, 1.0F);
+        this.scale(entity, poseStack, partialTicks);
+        poseStack.translate(0.0F, -1.501F, 0.0F);
         float m = 0.0F;
         float n = 0.0F;
         if (!entity.isPassenger() && entity.isAlive()) {
@@ -121,17 +121,17 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         if (renderType != null) {
             VertexConsumer vertexConsumer = buffer.getBuffer(renderType);
             int o = getOverlayCoords(entity, this.getWhiteOverlayProgress(entity, partialTicks));
-            this.model.renderToBuffer(matrixStack, vertexConsumer, packedLight, o, 1.0F, 1.0F, 1.0F, bl2 ? 0.15F : 1.0F);
+            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, o, 1.0F, 1.0F, 1.0F, bl2 ? 0.15F : 1.0F);
         }
 
         if (!entity.isSpectator()) {
             for (RenderLayer<T, M> renderLayer : this.layers) {
-                renderLayer.render(matrixStack, buffer, packedLight, entity, n, m, partialTicks, l, h, j);
+                renderLayer.render(poseStack, buffer, packedLight, entity, n, m, partialTicks, l, h, j);
             }
         }
 
-        matrixStack.popPose();
-        super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
+        poseStack.popPose();
+        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
     @Nullable
@@ -173,13 +173,13 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         return entity.isFullyFrozen();
     }
 
-    protected void setupRotations(T entityLiving, PoseStack matrixStack, float ageInTicks, float rotationYaw, float partialTicks) {
+    protected void setupRotations(T entityLiving, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
         if (this.isShaking(entityLiving)) {
             rotationYaw += (float)(Math.cos(entityLiving.tickCount * 3.25) * Math.PI * 0.4F);
         }
 
         if (!entityLiving.hasPose(Pose.SLEEPING)) {
-            matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F - rotationYaw));
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - rotationYaw));
         }
 
         if (entityLiving.deathTime > 0) {
@@ -189,19 +189,19 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
                 f = 1.0F;
             }
 
-            matrixStack.mulPose(Axis.ZP.rotationDegrees(f * this.getFlipDegrees(entityLiving)));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(f * this.getFlipDegrees(entityLiving)));
         } else if (entityLiving.isAutoSpinAttack()) {
-            matrixStack.mulPose(Axis.XP.rotationDegrees(-90.0F - entityLiving.getXRot()));
-            matrixStack.mulPose(Axis.YP.rotationDegrees((entityLiving.tickCount + partialTicks) * -75.0F));
+            poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F - entityLiving.getXRot()));
+            poseStack.mulPose(Axis.YP.rotationDegrees((entityLiving.tickCount + partialTicks) * -75.0F));
         } else if (entityLiving.hasPose(Pose.SLEEPING)) {
             Direction direction = entityLiving.getBedOrientation();
             float g = direction != null ? sleepDirectionToRotation(direction) : rotationYaw;
-            matrixStack.mulPose(Axis.YP.rotationDegrees(g));
-            matrixStack.mulPose(Axis.ZP.rotationDegrees(this.getFlipDegrees(entityLiving)));
-            matrixStack.mulPose(Axis.YP.rotationDegrees(270.0F));
+            poseStack.mulPose(Axis.YP.rotationDegrees(g));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(this.getFlipDegrees(entityLiving)));
+            poseStack.mulPose(Axis.YP.rotationDegrees(270.0F));
         } else if (isEntityUpsideDown(entityLiving)) {
-            matrixStack.translate(0.0F, entityLiving.getBbHeight() + 0.1F, 0.0F);
-            matrixStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+            poseStack.translate(0.0F, entityLiving.getBbHeight() + 0.1F, 0.0F);
+            poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
         }
     }
 
@@ -227,7 +227,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         return 0.0F;
     }
 
-    protected void scale(T livingEntity, PoseStack matrixStack, float partialTickTime) {
+    protected void scale(T livingEntity, PoseStack poseStack, float partialTickTime) {
     }
 
     protected boolean shouldShowName(T entity) {

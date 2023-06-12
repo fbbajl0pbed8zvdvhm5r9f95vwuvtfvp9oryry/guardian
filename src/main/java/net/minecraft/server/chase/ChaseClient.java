@@ -144,7 +144,7 @@ public class ChaseClient {
         return Optional.of(new ChaseClient.TeleportTarget(resourceKey, new Vec3(f, g, h), new Vec2(j, i)));
     }
 
-    private void executeCommand(String string) {
+    private void executeCommand(String command) {
         this.server
             .execute(
                 () -> {
@@ -164,7 +164,7 @@ public class ChaseClient {
                             serverPlayer
                         );
                         Commands commands = this.server.getCommands();
-                        commands.performPrefixedCommand(commandSourceStack, string);
+                        commands.performPrefixedCommand(commandSourceStack, command);
                     }
                 }
             );

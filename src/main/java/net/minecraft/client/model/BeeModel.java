@@ -100,7 +100,7 @@ public class BeeModel<T extends Bee> extends AgeableListModel<T> {
         this.leftAntenna.xRot = 0.0F;
         this.rightAntenna.xRot = 0.0F;
         this.bone.xRot = 0.0F;
-        boolean bl = entity.isOnGround() && entity.getDeltaMovement().lengthSqr() < 1.0E-7;
+        boolean bl = entity.onGround() && entity.getDeltaMovement().lengthSqr() < 1.0E-7;
         if (bl) {
             this.rightWing.yRot = -0.2618F;
             this.rightWing.zRot = 0.0F;

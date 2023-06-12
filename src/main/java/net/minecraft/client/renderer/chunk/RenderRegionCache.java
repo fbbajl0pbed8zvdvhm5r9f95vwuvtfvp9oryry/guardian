@@ -45,15 +45,15 @@ public class RenderRegionCache {
         return new RenderChunkRegion(level, i, j, renderChunks);
     }
 
-    private static boolean isAllEmpty(BlockPos start, BlockPos end, int i, int j, RenderRegionCache.ChunkInfo[][] infos) {
-        int k = SectionPos.blockToSectionCoord(start.getX());
-        int l = SectionPos.blockToSectionCoord(start.getZ());
-        int m = SectionPos.blockToSectionCoord(end.getX());
-        int n = SectionPos.blockToSectionCoord(end.getZ());
+    private static boolean isAllEmpty(BlockPos start, BlockPos end, int startX, int startZ, RenderRegionCache.ChunkInfo[][] infos) {
+        int i = SectionPos.blockToSectionCoord(start.getX());
+        int j = SectionPos.blockToSectionCoord(start.getZ());
+        int k = SectionPos.blockToSectionCoord(end.getX());
+        int l = SectionPos.blockToSectionCoord(end.getZ());
 
-        for (int o = k; o <= m; o++) {
-            for (int p = l; p <= n; p++) {
-                LevelChunk levelChunk = infos[o - i][p - j].chunk();
+        for (int m = i; m <= k; m++) {
+            for (int n = j; n <= l; n++) {
+                LevelChunk levelChunk = infos[m - startX][n - startZ].chunk();
                 if (!levelChunk.isYSpaceEmpty(start.getY(), end.getY())) {
                     return false;
                 }

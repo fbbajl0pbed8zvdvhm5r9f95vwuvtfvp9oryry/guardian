@@ -1393,7 +1393,7 @@ public class NetherFortressPieces {
             this(pieceClass, weight, maxPlaceCount, false);
         }
 
-        public boolean doPlace(int i) {
+        public boolean doPlace(int genDepth) {
             return this.maxPlaceCount == 0 || this.placeCount < this.maxPlaceCount;
         }
 

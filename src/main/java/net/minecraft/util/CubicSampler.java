@@ -10,15 +10,15 @@ public class CubicSampler {
     private CubicSampler() {
     }
 
-    public static Vec3 gaussianSampleVec3(Vec3 vec3, CubicSampler.Vec3Fetcher vec3Fetcher) {
-        int i = Mth.floor(vec3.x());
-        int j = Mth.floor(vec3.y());
-        int k = Mth.floor(vec3.z());
-        double d = vec3.x() - i;
-        double e = vec3.y() - j;
-        double f = vec3.z() - k;
+    public static Vec3 gaussianSampleVec3(Vec3 vec, CubicSampler.Vec3Fetcher fetcher) {
+        int i = Mth.floor(vec.x());
+        int j = Mth.floor(vec.y());
+        int k = Mth.floor(vec.z());
+        double d = vec.x() - i;
+        double e = vec.y() - j;
+        double f = vec.z() - k;
         double g = 0.0;
-        Vec3 vec32 = Vec3.ZERO;
+        Vec3 vec3 = Vec3.ZERO;
 
         for (int l = 0; l < 6; l++) {
             double h = Mth.lerp(d, GAUSSIAN_SAMPLE_KERNEL[l + 1], GAUSSIAN_SAMPLE_KERNEL[l]);
@@ -33,17 +33,17 @@ public class CubicSampler {
                     int s = k - 2 + q;
                     double t = h * o * r;
                     g += t;
-                    vec32 = vec32.add(vec3Fetcher.fetch(m, p, s).scale(t));
+                    vec3 = vec3.add(fetcher.fetch(m, p, s).scale(t));
                 }
             }
         }
 
-        return vec32.scale(1.0 / g);
+        return vec3.scale(1.0 / g);
     }
 
     @FunctionalInterface
     public interface Vec3Fetcher {
-        Vec3 fetch(int i, int j, int k);
+        Vec3 fetch(int x, int y, int z);
     }
 }
 

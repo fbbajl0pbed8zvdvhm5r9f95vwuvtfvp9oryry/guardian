@@ -27,7 +27,7 @@ public class RotatedBlockProvider extends BlockStateProvider {
     }
 
     @Override
-    public BlockState getState(RandomSource random, BlockPos state) {
+    public BlockState getState(RandomSource random, BlockPos pos) {
         Direction.Axis axis = Direction.Axis.getRandom(random);
         return this.block.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis);
     }

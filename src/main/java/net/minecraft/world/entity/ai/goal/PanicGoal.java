@@ -35,7 +35,7 @@ public class PanicGoal extends Goal {
         }
 
         if (this.mob.isOnFire()) {
-            BlockPos blockPos = this.lookForWater(this.mob.level, this.mob, 5);
+            BlockPos blockPos = this.lookForWater(this.mob.level(), this.mob, 5);
             if (blockPos != null) {
                 this.posX = blockPos.getX();
                 this.posY = blockPos.getY();

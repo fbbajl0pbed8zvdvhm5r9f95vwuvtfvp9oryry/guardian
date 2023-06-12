@@ -99,13 +99,13 @@ public class LootingEnchantFunction extends LootItemConditionalFunction {
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<LootingEnchantFunction> {
         /**
-         * Serialize the value by putting its data into the JsonObject.
+         * Serialize the {@link LootingEnchantFunction} by putting its data into the JsonObject.
          */
-        public void serialize(JsonObject json, LootingEnchantFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.add("count", serializationContext.serialize(value.value));
-            if (value.hasLimit()) {
-                json.add("limit", serializationContext.serialize(value.limit));
+        public void serialize(JsonObject json, LootingEnchantFunction lootingEnchantFunction, JsonSerializationContext serializationContext) {
+            super.serialize(json, lootingEnchantFunction, serializationContext);
+            json.add("count", serializationContext.serialize(lootingEnchantFunction.value));
+            if (lootingEnchantFunction.hasLimit()) {
+                json.add("limit", serializationContext.serialize(lootingEnchantFunction.limit));
             }
         }
 

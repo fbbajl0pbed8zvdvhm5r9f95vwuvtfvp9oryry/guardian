@@ -290,34 +290,34 @@ public class LiquidBlockRenderer {
         }
     }
 
-    private float calculateAverageHeight(BlockAndTintGetter level, Fluid fluid, float f, float g, float h, BlockPos pos) {
-        if (!(h >= 1.0F) && !(g >= 1.0F)) {
+    private float calculateAverageHeight(BlockAndTintGetter level, Fluid fluid, float currentHeight, float height1, float height2, BlockPos pos) {
+        if (!(height2 >= 1.0F) && !(height1 >= 1.0F)) {
             float[] fs = new float[2];
-            if (h > 0.0F || g > 0.0F) {
-                float i = this.getHeight(level, fluid, pos);
-                if (i >= 1.0F) {
+            if (height2 > 0.0F || height1 > 0.0F) {
+                float f = this.getHeight(level, fluid, pos);
+                if (f >= 1.0F) {
                     return 1.0F;
                 }
 
-                this.addWeightedHeight(fs, i);
+                this.addWeightedHeight(fs, f);
             }
 
-            this.addWeightedHeight(fs, f);
-            this.addWeightedHeight(fs, h);
-            this.addWeightedHeight(fs, g);
+            this.addWeightedHeight(fs, currentHeight);
+            this.addWeightedHeight(fs, height2);
+            this.addWeightedHeight(fs, height1);
             return fs[0] / fs[1];
         } else {
             return 1.0F;
         }
     }
 
-    private void addWeightedHeight(float[] fs, float f) {
-        if (f >= 0.8F) {
-            fs[0] += f * 10.0F;
-            fs[1] += 10.0F;
-        } else if (f >= 0.0F) {
-            fs[0] += f;
-            fs[1]++;
+    private void addWeightedHeight(float[] output, float height) {
+        if (height >= 0.8F) {
+            output[0] += height * 10.0F;
+            output[1] += 10.0F;
+        } else if (height >= 0.0F) {
+            output[0] += height;
+            output[1]++;
         }
     }
 
@@ -331,7 +331,7 @@ public class LiquidBlockRenderer {
             BlockState blockState2 = level.getBlockState(pos.above());
             return fluid.isSame(blockState2.getFluidState().getType()) ? 1.0F : fluidState.getOwnHeight();
         } else {
-            return !blockState.getMaterial().isSolid() ? 0.0F : -1.0F;
+            return !blockState.isSolid() ? 0.0F : -1.0F;
         }
     }
 

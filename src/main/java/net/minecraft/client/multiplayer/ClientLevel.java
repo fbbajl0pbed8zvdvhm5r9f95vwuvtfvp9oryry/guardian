@@ -116,23 +116,23 @@ public class ClientLevel extends Level {
     private final BlockStatePredictionHandler blockStatePredictionHandler = new BlockStatePredictionHandler();
     private static final Set<Item> MARKER_PARTICLE_ITEMS = Set.of(Items.BARRIER, Items.LIGHT);
 
-    public void handleBlockChangedAck(int i) {
-        this.blockStatePredictionHandler.endPredictionsUpTo(i, this);
+    public void handleBlockChangedAck(int sequence) {
+        this.blockStatePredictionHandler.endPredictionsUpTo(sequence, this);
     }
 
-    public void setServerVerifiedBlockState(BlockPos pos, BlockState state, int i) {
+    public void setServerVerifiedBlockState(BlockPos pos, BlockState state, int flags) {
         if (!this.blockStatePredictionHandler.updateKnownServerState(pos, state)) {
-            super.setBlock(pos, state, i, 512);
+            super.setBlock(pos, state, flags, 512);
         }
     }
 
-    public void syncBlockState(BlockPos pos, BlockState state, Vec3 vec3) {
+    public void syncBlockState(BlockPos pos, BlockState state, Vec3 playerPos) {
         BlockState blockState = this.getBlockState(pos);
         if (blockState != state) {
             this.setBlock(pos, state, 19);
             Player player = this.minecraft.player;
-            if (this == player.level && player.isColliding(pos, state)) {
-                player.absMoveTo(vec3.x, vec3.y, vec3.z);
+            if (this == player.level() && player.isColliding(pos, state)) {
+                player.absMoveTo(playerPos.x, playerPos.y, playerPos.z);
             }
         }
     }
@@ -212,6 +212,10 @@ public class ClientLevel extends Level {
     public void tick(BooleanSupplier hasTimeLeft) {
         this.getWorldBorder().tick();
         this.tickTime();
+        if (this.skyFlashTime > 0) {
+            this.setSkyFlashTime(this.skyFlashTime - 1);
+        }
+
         this.getProfiler().push("blocks");
         this.chunkSource.tick(hasTimeLeft, true);
         this.getProfiler().pop();
@@ -291,7 +295,7 @@ public class ClientLevel extends Level {
 
     public void unload(LevelChunk chunk) {
         chunk.clearAllBlockEntities();
-        this.chunkSource.getLightEngine().enableLightSources(chunk.getPos(), false);
+        this.chunkSource.getLightEngine().setLightEnabled(chunk.getPos(), false);
         this.entityStorage.stopTicking(chunk.getPos());
     }
 
@@ -584,13 +588,6 @@ public class ClientLevel extends Level {
         this.levelRenderer.setSectionDirtyWithNeighbors(sectionX, sectionY, sectionZ);
     }
 
-    public void setLightReady(int x, int z) {
-        LevelChunk levelChunk = this.chunkSource.getChunk(x, z, false);
-        if (levelChunk != null) {
-            levelChunk.setClientLightReady(true);
-        }
-    }
-
     @Override
     public void destroyBlockProgress(int breakerId, BlockPos pos, int progress) {
         this.levelRenderer.destroyBlockProgress(breakerId, pos, progress);
@@ -686,16 +683,17 @@ public class ClientLevel extends Level {
             j = j * p + o * (1.0F - p);
         }
 
-        if (!this.minecraft.options.hideLightningFlash().get() && this.skyFlashTime > 0) {
-            float q = this.skyFlashTime - partialTick;
-            if (q > 1.0F) {
-                q = 1.0F;
+        int q = this.getSkyFlashTime();
+        if (q > 0) {
+            float r = q - partialTick;
+            if (r > 1.0F) {
+                r = 1.0F;
             }
 
-            q *= 0.45F;
-            h = h * (1.0F - q) + 0.8F * q;
-            i = i * (1.0F - q) + 0.8F * q;
-            j = j * (1.0F - q) + 1.0F * q;
+            r *= 0.45F;
+            h = h * (1.0F - r) + 0.8F * r;
+            i = i * (1.0F - r) + 0.8F * r;
+            j = j * (1.0F - r) + 1.0F * r;
         }
 
         return new Vec3(h, i, j);
@@ -740,7 +738,7 @@ public class ClientLevel extends Level {
     }
 
     public int getSkyFlashTime() {
-        return this.skyFlashTime;
+        return this.minecraft.options.hideLightningFlash().get() ? 0 : this.skyFlashTime;
     }
 
     @Override

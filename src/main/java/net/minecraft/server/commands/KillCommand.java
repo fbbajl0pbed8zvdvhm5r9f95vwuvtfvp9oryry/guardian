@@ -13,11 +13,11 @@ public class KillCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("kill")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
-                .executes(commandContext -> kill(commandContext.getSource(), ImmutableList.of(commandContext.getSource().getEntityOrException())))
+                .requires(source -> source.hasPermission(2))
+                .executes(context -> kill(context.getSource(), ImmutableList.of(context.getSource().getEntityOrException())))
                 .then(
                     Commands.argument("targets", EntityArgument.entities())
-                        .executes(commandContext -> kill(commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets")))
+                        .executes(context -> kill(context.getSource(), EntityArgument.getEntities(context, "targets")))
                 )
         );
     }
@@ -28,9 +28,9 @@ public class KillCommand {
         }
 
         if (targets.size() == 1) {
-            source.sendSuccess(Component.translatable("commands.kill.success.single", targets.iterator().next().getDisplayName()), true);
+            source.sendSuccess(() -> Component.translatable("commands.kill.success.single", targets.iterator().next().getDisplayName()), true);
         } else {
-            source.sendSuccess(Component.translatable("commands.kill.success.multiple", targets.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.kill.success.multiple", targets.size()), true);
         }
 
         return targets.size();

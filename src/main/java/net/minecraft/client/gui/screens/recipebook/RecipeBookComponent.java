@@ -1,8 +1,6 @@
 package net.minecraft.client.gui.screens.recipebook;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 import java.util.Iterator;
@@ -15,7 +13,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.RecipeBookCategories;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.StateSwitchingButton;
@@ -40,7 +38,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 
 @Environment(EnvType.CLIENT)
-public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ingredient>, Renderable, GuiEventListener, NarratableEntry, RecipeShownListener {
+public class RecipeBookComponent implements PlaceRecipe<Ingredient>, Renderable, GuiEventListener, NarratableEntry, RecipeShownListener {
     protected static final ResourceLocation RECIPE_BOOK_LOCATION = new ResourceLocation("textures/gui/recipe_book.png");
     private static final Component SEARCH_HINT = Component.translatable("gui.recipebook.search_hint")
         .withStyle(ChatFormatting.ITALIC)
@@ -136,15 +134,15 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
         this.filterButton.initTextureValues(152, 41, 28, 18, RECIPE_BOOK_LOCATION);
     }
 
-    public int updateScreenPosition(int i, int j) {
-        int k;
+    public int updateScreenPosition(int width, int imageWidth) {
+        int i;
         if (this.isVisible() && !this.widthTooNarrow) {
-            k = 177 + (i - j - 200) / 2;
+            i = 177 + (width - imageWidth - 200) / 2;
         } else {
-            k = (i - j) / 2;
+            i = (width - imageWidth) / 2;
         }
 
-        return k;
+        return i;
     }
 
     public void toggleVisibility() {
@@ -182,7 +180,7 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
         }
     }
 
-    private void updateCollections(boolean bl) {
+    private void updateCollections(boolean resetPageNumber) {
         List<RecipeCollection> list = this.book.getCollection(this.selectedTab.getCategory());
         list.forEach(recipeCollection -> recipeCollection.canCraft(this.stackedContents, this.menu.getGridWidth(), this.menu.getGridHeight(), this.book));
         List<RecipeCollection> list2 = Lists.newArrayList(list);
@@ -200,7 +198,7 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
             list2.removeIf(recipeCollection -> !recipeCollection.hasCraftable());
         }
 
-        this.recipeBookPage.updateCollections(list2, bl);
+        this.recipeBookPage.updateCollections(list2, resetPageNumber);
     }
 
     private void updateTabs() {
@@ -244,31 +242,38 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
         this.updateCollections(false);
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (this.isVisible()) {
-            poseStack.pushPose();
-            poseStack.translate(0.0F, 0.0F, 100.0F);
-            RenderSystem.setShaderTexture(0, RECIPE_BOOK_LOCATION);
+            guiGraphics.pose().pushPose();
+            guiGraphics.pose().translate(0.0F, 0.0F, 100.0F);
             int i = (this.width - 147) / 2 - this.xOffset;
             int j = (this.height - 166) / 2;
-            blit(poseStack, i, j, 1, 1, 147, 166);
-            this.searchBox.render(poseStack, mouseX, mouseY, partialTick);
+            guiGraphics.blit(RECIPE_BOOK_LOCATION, i, j, 1, 1, 147, 166);
+            this.searchBox.render(guiGraphics, mouseX, mouseY, partialTick);
 
             for (RecipeBookTabButton recipeBookTabButton : this.tabButtons) {
-                recipeBookTabButton.render(poseStack, mouseX, mouseY, partialTick);
+                recipeBookTabButton.render(guiGraphics, mouseX, mouseY, partialTick);
             }
 
-            this.filterButton.render(poseStack, mouseX, mouseY, partialTick);
-            this.recipeBookPage.render(poseStack, i, j, mouseX, mouseY, partialTick);
-            poseStack.popPose();
+            this.filterButton.render(guiGraphics, mouseX, mouseY, partialTick);
+            this.recipeBookPage.render(guiGraphics, i, j, mouseX, mouseY, partialTick);
+            guiGraphics.pose().popPose();
         }
     }
 
-    public void renderTooltip(PoseStack poseStack, int renderX, int renderY, int mouseX, int mouseY) {
+    public void renderTooltip(GuiGraphics guiGraphics, int renderX, int renderY, int mouseX, int mouseY) {
         if (this.isVisible()) {
-            this.recipeBookPage.renderTooltip(poseStack, mouseX, mouseY);
-            this.renderGhostRecipeTooltip(poseStack, renderX, renderY, mouseX, mouseY);
+            this.recipeBookPage.renderTooltip(guiGraphics, mouseX, mouseY);
+            this.renderGhostRecipeTooltip(guiGraphics, renderX, renderY, mouseX, mouseY);
         }
     }
 
@@ -276,27 +281,36 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
         return ONLY_CRAFTABLES_TOOLTIP;
     }
 
-    private void renderGhostRecipeTooltip(PoseStack poseStack, int i, int j, int mouseX, int mouseY) {
+    private void renderGhostRecipeTooltip(GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY) {
         ItemStack itemStack = null;
 
-        for (int k = 0; k < this.ghostRecipe.size(); k++) {
-            GhostRecipe.GhostIngredient ghostIngredient = this.ghostRecipe.get(k);
-            int l = ghostIngredient.getX() + i;
-            int m = ghostIngredient.getY() + j;
-            if (mouseX >= l && mouseY >= m && mouseX < l + 16 && mouseY < m + 16) {
+        for (int i = 0; i < this.ghostRecipe.size(); i++) {
+            GhostRecipe.GhostIngredient ghostIngredient = this.ghostRecipe.get(i);
+            int j = ghostIngredient.getX() + x;
+            int k = ghostIngredient.getY() + y;
+            if (mouseX >= j && mouseY >= k && mouseX < j + 16 && mouseY < k + 16) {
                 itemStack = ghostIngredient.getItem();
             }
         }
 
         if (itemStack != null && this.minecraft.screen != null) {
-            this.minecraft.screen.renderComponentTooltip(poseStack, this.minecraft.screen.getTooltipFromItem(itemStack), mouseX, mouseY);
+            guiGraphics.renderComponentTooltip(this.minecraft.font, Screen.getTooltipFromItem(this.minecraft, itemStack), mouseX, mouseY);
         }
     }
 
-    public void renderGhostRecipe(PoseStack poseStack, int leftPos, int topPos, boolean bl, float partialTick) {
-        this.ghostRecipe.render(poseStack, this.minecraft, leftPos, topPos, bl, partialTick);
+    public void renderGhostRecipe(GuiGraphics guiGraphics, int leftPos, int topPos, boolean bl, float partialTick) {
+        this.ghostRecipe.render(guiGraphics, this.minecraft, leftPos, topPos, bl, partialTick);
     }
 
+    /**
+     * Called when a mouse button is clicked within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was clicked.
+     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (this.isVisible() && !this.minecraft.player.isSpectator()) {
@@ -318,9 +332,11 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
                 return true;
             } else {
                 if (this.searchBox.mouseClicked(mouseX, mouseY, button)) {
+                    this.searchBox.setFocused(true);
                     return true;
                 }
 
+                this.searchBox.setFocused(false);
                 if (this.filterButton.mouseClicked(mouseX, mouseY, button)) {
                     boolean bl = this.toggleFiltering();
                     this.filterButton.setStateTriggered(bl);
@@ -370,6 +386,15 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
         return bl && !bl2 && !this.selectedTab.isHoveredOrFocused();
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         this.ignoreTextInput = false;
@@ -392,12 +417,29 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
         }
     }
 
+    /**
+     * Called when a keyboard key is released within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the released key.
+     * @param scanCode the scan code of the released key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
         this.ignoreTextInput = false;
         return GuiEventListener.super.keyReleased(keyCode, scanCode, modifiers);
     }
 
+    /**
+     * Called when a character is typed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param codePoint the code point of the typed character.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean charTyped(char codePoint, int modifiers) {
         if (this.ignoreTextInput) {
@@ -412,15 +454,31 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
         }
     }
 
+    /**
+     * Checks if the given mouse coordinates are over the GUI element.
+     * <p>
+     * @return {@code true} if the mouse is over the GUI element, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     */
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
         return false;
     }
 
+    /**
+     * Sets the focus state of the GUI element.
+     * 
+     * @param focused {@code true} to apply focus, {@code false} to remove focus
+     */
     @Override
     public void setFocused(boolean focused) {
     }
 
+    /**
+     * {@return {@code true} if the GUI element is focused, {@code false} otherwise}
+     */
     @Override
     public boolean isFocused() {
         return false;
@@ -497,11 +555,19 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
         }
     }
 
+    /**
+     * {@return the narration priority}
+     */
     @Override
     public NarratableEntry.NarrationPriority narrationPriority() {
         return this.visible ? NarratableEntry.NarrationPriority.HOVERED : NarratableEntry.NarrationPriority.NONE;
     }
 
+    /**
+     * Updates the narration output with the current narration information.
+     * 
+     * @param narrationElementOutput the output to update with narration information.
+     */
     @Override
     public void updateNarration(NarrationElementOutput narrationElementOutput) {
         List<NarratableEntry> list = Lists.newArrayList();

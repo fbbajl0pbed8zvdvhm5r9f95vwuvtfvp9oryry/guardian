@@ -23,9 +23,9 @@ public class PolarBearRenderer extends MobRenderer<PolarBear, PolarBearModel<Pol
         return BEAR_LOCATION;
     }
 
-    protected void scale(PolarBear livingEntity, PoseStack matrixStack, float partialTickTime) {
-        matrixStack.scale(1.2F, 1.2F, 1.2F);
-        super.scale(livingEntity, matrixStack, partialTickTime);
+    protected void scale(PolarBear livingEntity, PoseStack poseStack, float partialTickTime) {
+        poseStack.scale(1.2F, 1.2F, 1.2F);
+        super.scale(livingEntity, poseStack, partialTickTime);
     }
 }
 

@@ -16,30 +16,24 @@ import net.minecraft.world.level.GameType;
 public class SpectateCommand {
     private static final SimpleCommandExceptionType ERROR_SELF = new SimpleCommandExceptionType(Component.translatable("commands.spectate.self"));
     private static final DynamicCommandExceptionType ERROR_NOT_SPECTATOR = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.spectate.not_spectator", object)
+        player -> Component.translatable("commands.spectate.not_spectator", player)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("spectate")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
-                .executes(commandContext -> spectate(commandContext.getSource(), null, commandContext.getSource().getPlayerOrException()))
+                .requires(source -> source.hasPermission(2))
+                .executes(context -> spectate(context.getSource(), null, context.getSource().getPlayerOrException()))
                 .then(
                     Commands.argument("target", EntityArgument.entity())
                         .executes(
-                            commandContext -> spectate(
-                                commandContext.getSource(),
-                                EntityArgument.getEntity(commandContext, "target"),
-                                commandContext.getSource().getPlayerOrException()
-                            )
+                            context -> spectate(context.getSource(), EntityArgument.getEntity(context, "target"), context.getSource().getPlayerOrException())
                         )
                         .then(
                             Commands.argument("player", EntityArgument.player())
                                 .executes(
-                                    commandContext -> spectate(
-                                        commandContext.getSource(),
-                                        EntityArgument.getEntity(commandContext, "target"),
-                                        EntityArgument.getPlayer(commandContext, "player")
+                                    context -> spectate(
+                                        context.getSource(), EntityArgument.getEntity(context, "target"), EntityArgument.getPlayer(context, "player")
                                     )
                                 )
                         )
@@ -58,9 +52,9 @@ public class SpectateCommand {
 
         player.setCamera(target);
         if (target != null) {
-            source.sendSuccess(Component.translatable("commands.spectate.success.started", target.getDisplayName()), false);
+            source.sendSuccess(() -> Component.translatable("commands.spectate.success.started", target.getDisplayName()), false);
         } else {
-            source.sendSuccess(Component.translatable("commands.spectate.success.stopped"), false);
+            source.sendSuccess(() -> Component.translatable("commands.spectate.success.stopped"), false);
         }
 
         return 1;

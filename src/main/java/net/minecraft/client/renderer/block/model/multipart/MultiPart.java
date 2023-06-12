@@ -77,8 +77,8 @@ public class MultiPart implements UnbakedModel {
     }
 
     @Override
-    public void resolveParents(Function<ResourceLocation, UnbakedModel> function) {
-        this.getSelectors().forEach(selector -> selector.getVariant().resolveParents(function));
+    public void resolveParents(Function<ResourceLocation, UnbakedModel> resolver) {
+        this.getSelectors().forEach(selector -> selector.getVariant().resolveParents(resolver));
     }
 
     @Nullable

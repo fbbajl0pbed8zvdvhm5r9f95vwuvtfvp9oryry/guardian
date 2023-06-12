@@ -191,7 +191,7 @@ public class ConduitBlockEntity extends BlockEntity {
             blockEntity.destroyTargetUUID = null;
         } else if (blockEntity.destroyTarget == null) {
             List<LivingEntity> list = level.getEntitiesOfClass(
-                LivingEntity.class, getDestroyRangeAABB(pos), livingEntityx -> livingEntityx instanceof Enemy && livingEntityx.isInWaterOrRain()
+                LivingEntity.class, getDestroyRangeAABB(pos), collidedEntity -> collidedEntity instanceof Enemy && collidedEntity.isInWaterOrRain()
             );
             if (!list.isEmpty()) {
                 blockEntity.destroyTarget = list.get(level.random.nextInt(list.size()));
@@ -240,7 +240,7 @@ public class ConduitBlockEntity extends BlockEntity {
     @Nullable
     private static LivingEntity findDestroyTarget(Level level, BlockPos pos, UUID targetId) {
         List<LivingEntity> list = level.getEntitiesOfClass(
-            LivingEntity.class, getDestroyRangeAABB(pos), livingEntity -> livingEntity.getUUID().equals(targetId)
+            LivingEntity.class, getDestroyRangeAABB(pos), collidedEntity -> collidedEntity.getUUID().equals(targetId)
         );
         return list.size() == 1 ? list.get(0) : null;
     }

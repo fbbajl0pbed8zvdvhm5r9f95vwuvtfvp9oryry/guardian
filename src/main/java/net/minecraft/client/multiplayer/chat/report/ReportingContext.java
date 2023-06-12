@@ -34,17 +34,17 @@ public final class ReportingContext {
         return new ReportingContext(abuseReportSender, environment, chatLog);
     }
 
-    public void draftReportHandled(Minecraft minecraft, @Nullable Screen screen, Runnable runnable, boolean quitToTitle) {
+    public void draftReportHandled(Minecraft minecraft, @Nullable Screen screen, Runnable quitter, boolean quitToTitle) {
         if (this.chatReportDraft != null) {
             ChatReportBuilder.ChatReport chatReport = this.chatReportDraft.copy();
             minecraft.setScreen(
                 new ConfirmScreen(
-                    bl -> {
+                    confirmed -> {
                         this.setChatReportDraft(null);
-                        if (bl) {
+                        if (confirmed) {
                             minecraft.setScreen(new ChatReportScreen(screen, this, chatReport));
                         } else {
-                            runnable.run();
+                            quitter.run();
                         }
                     },
                     Component.translatable(quitToTitle ? "gui.chatReport.draft.quittotitle.title" : "gui.chatReport.draft.title"),
@@ -54,7 +54,7 @@ public final class ReportingContext {
                 )
             );
         } else {
-            runnable.run();
+            quitter.run();
         }
     }
 

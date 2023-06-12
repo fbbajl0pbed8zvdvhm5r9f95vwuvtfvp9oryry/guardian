@@ -14,7 +14,7 @@ public class BanListCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("banlist")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
+                .requires(source -> source.hasPermission(3))
                 .executes(
                     context -> {
                         PlayerList playerList = context.getSource().getServer().getPlayerList();
@@ -29,24 +29,21 @@ public class BanListCommands {
                 )
                 .then(
                     Commands.literal("players")
-                        .executes(
-                            commandContext -> showList(
-                                commandContext.getSource(), commandContext.getSource().getServer().getPlayerList().getBans().getEntries()
-                            )
-                        )
+                        .executes(context -> showList(context.getSource(), context.getSource().getServer().getPlayerList().getBans().getEntries()))
                 )
         );
     }
 
     private static int showList(CommandSourceStack source, Collection<? extends BanListEntry<?>> bannedPlayerList) {
         if (bannedPlayerList.isEmpty()) {
-            source.sendSuccess(Component.translatable("commands.banlist.none"), false);
+            source.sendSuccess(() -> Component.translatable("commands.banlist.none"), false);
         } else {
-            source.sendSuccess(Component.translatable("commands.banlist.list", bannedPlayerList.size()), false);
+            source.sendSuccess(() -> Component.translatable("commands.banlist.list", bannedPlayerList.size()), false);
 
             for (BanListEntry<?> banListEntry : bannedPlayerList) {
                 source.sendSuccess(
-                    Component.translatable("commands.banlist.entry", banListEntry.getDisplayName(), banListEntry.getSource(), banListEntry.getReason()), false
+                    () -> Component.translatable("commands.banlist.entry", banListEntry.getDisplayName(), banListEntry.getSource(), banListEntry.getReason()),
+                    false
                 );
             }
         }

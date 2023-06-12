@@ -24,11 +24,11 @@ public class GhastRenderer extends MobRenderer<Ghast, GhastModel<Ghast>> {
         return entity.isCharging() ? GHAST_SHOOTING_LOCATION : GHAST_LOCATION;
     }
 
-    protected void scale(Ghast livingEntity, PoseStack matrixStack, float partialTickTime) {
+    protected void scale(Ghast livingEntity, PoseStack poseStack, float partialTickTime) {
         float f = 1.0F;
         float g = 4.5F;
         float h = 4.5F;
-        matrixStack.scale(4.5F, 4.5F, 4.5F);
+        poseStack.scale(4.5F, 4.5F, 4.5F);
     }
 }
 

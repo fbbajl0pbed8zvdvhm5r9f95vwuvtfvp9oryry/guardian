@@ -10,7 +10,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.HangingSignItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -18,6 +18,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.HangingSignBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -52,12 +54,22 @@ public class WallHangingSignBlock extends SignBlock {
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.getBlockEntity(pos) instanceof SignBlockEntity signBlockEntity) {
             ItemStack itemStack = player.getItemInHand(hand);
-            if (!signBlockEntity.hasAnyClickCommands(player) && itemStack.getItem() instanceof BlockItem) {
+            if (this.shouldTryToChainAnotherHangingSign(state, player, hit, signBlockEntity, itemStack)) {
                 return InteractionResult.PASS;
             }
         }
 
         return super.use(state, level, pos, player, hand, hit);
+    }
+
+    private boolean shouldTryToChainAnotherHangingSign(BlockState state, Player player, BlockHitResult hitResult, SignBlockEntity sign, ItemStack stack) {
+        return !sign.canExecuteClickCommands(sign.isFacingFrontText(player), player)
+            && stack.getItem() instanceof HangingSignItem
+            && !this.isHittingEditableSide(hitResult, state);
+    }
+
+    private boolean isHittingEditableSide(BlockHitResult hitResult, BlockState state) {
+        return hitResult.getDirection().getAxis() == state.getValue(FACING).getAxis();
     }
 
     /**
@@ -135,6 +147,11 @@ public class WallHangingSignBlock extends SignBlock {
             : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
     }
 
+    @Override
+    public float getYRotationDegrees(BlockState state) {
+        return state.getValue(FACING).toYRot();
+    }
+
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
@@ -166,6 +183,12 @@ public class WallHangingSignBlock extends SignBlock {
     @Override
     public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
         return false;
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
+        return createTickerHelper(blockEntityType, BlockEntityType.HANGING_SIGN, SignBlockEntity::tick);
     }
 }
 

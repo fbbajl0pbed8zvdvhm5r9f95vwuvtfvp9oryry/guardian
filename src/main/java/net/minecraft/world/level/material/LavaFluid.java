@@ -90,7 +90,7 @@ public abstract class LavaFluid extends FlowingFluid {
                             level.setBlockAndUpdate(blockPos, BaseFireBlock.getState(level, blockPos));
                             return;
                         }
-                    } else if (blockState.getMaterial().blocksMotion()) {
+                    } else if (blockState.blocksMotion()) {
                         return;
                     }
                 }
@@ -122,7 +122,7 @@ public abstract class LavaFluid extends FlowingFluid {
     private boolean isFlammable(LevelReader level, BlockPos pos) {
         return pos.getY() >= level.getMinBuildHeight() && pos.getY() < level.getMaxBuildHeight() && !level.hasChunkAt(pos)
             ? false
-            : level.getBlockState(pos).getMaterial().isFlammable();
+            : level.getBlockState(pos).ignitedByLava();
     }
 
     @Nullable
@@ -167,13 +167,13 @@ public abstract class LavaFluid extends FlowingFluid {
     }
 
     @Override
-    public int getSpreadDelay(Level level, BlockPos pos, FluidState fluidState, FluidState fluidState2) {
+    public int getSpreadDelay(Level level, BlockPos pos, FluidState currentState, FluidState newState) {
         int i = this.getTickDelay(level);
-        if (!fluidState.isEmpty()
-            && !fluidState2.isEmpty()
-            && !fluidState.getValue(FALLING)
-            && !fluidState2.getValue(FALLING)
-            && fluidState2.getHeight(level, pos) > fluidState.getHeight(level, pos)
+        if (!currentState.isEmpty()
+            && !newState.isEmpty()
+            && !currentState.getValue(FALLING)
+            && !newState.getValue(FALLING)
+            && newState.getHeight(level, pos) > currentState.getHeight(level, pos)
             && level.getRandom().nextInt(4) != 0) {
             i *= 4;
         }

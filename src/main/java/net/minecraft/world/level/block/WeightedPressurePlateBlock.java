@@ -26,7 +26,7 @@ public class WeightedPressurePlateBlock extends BasePressurePlateBlock {
      */
     @Override
     protected int getSignalStrength(Level level, BlockPos pos) {
-        int i = Math.min(level.getEntitiesOfClass(Entity.class, TOUCH_AABB.move(pos)).size(), this.maxWeight);
+        int i = Math.min(getEntityCount(level, TOUCH_AABB.move(pos), Entity.class), this.maxWeight);
         if (i > 0) {
             float f = (float)Math.min(this.maxWeight, i) / this.maxWeight;
             return Mth.ceil(f * 15.0F);

@@ -1,9 +1,9 @@
 package net.minecraft.client.gui.components;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.ResourceLocation;
@@ -44,8 +44,7 @@ public class StateSwitchingButton extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        RenderSystem.setShaderTexture(0, this.resourceLocation);
+    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         RenderSystem.disableDepthTest();
         int i = this.xTexStart;
         int j = this.yTexStart;
@@ -57,7 +56,7 @@ public class StateSwitchingButton extends AbstractWidget {
             j += this.yDiffTex;
         }
 
-        blit(poseStack, this.getX(), this.getY(), i, j, this.width, this.height);
+        guiGraphics.blit(this.resourceLocation, this.getX(), this.getY(), i, j, this.width, this.height);
         RenderSystem.enableDepthTest();
     }
 }

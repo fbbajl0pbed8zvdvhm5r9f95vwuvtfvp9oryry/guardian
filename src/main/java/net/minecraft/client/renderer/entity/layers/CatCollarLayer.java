@@ -22,7 +22,7 @@ public class CatCollarLayer extends RenderLayer<Cat, CatModel<Cat>> {
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         Cat livingEntity,
@@ -39,7 +39,7 @@ public class CatCollarLayer extends RenderLayer<Cat, CatModel<Cat>> {
                 this.getParentModel(),
                 this.catModel,
                 CAT_COLLAR_LOCATION,
-                matrixStack,
+                poseStack,
                 buffer,
                 packedLight,
                 livingEntity,

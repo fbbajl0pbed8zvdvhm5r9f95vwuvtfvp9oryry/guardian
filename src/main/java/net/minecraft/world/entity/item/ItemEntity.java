@@ -61,7 +61,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
     }
 
     private ItemEntity(ItemEntity other) {
-        super(other.getType(), other.level);
+        super(other.getType(), other.level());
         this.setItem(other.getItem().copy());
         this.copyPosition(other);
         this.age = other.age;
@@ -76,7 +76,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
     @Nullable
     @Override
     public Entity getOwner() {
-        return this.thrower != null && this.level instanceof ServerLevel serverLevel ? serverLevel.getEntity(this.thrower) : null;
+        return this.thrower != null && this.level() instanceof ServerLevel serverLevel ? serverLevel.getEntity(this.thrower) : null;
     }
 
     @Override
@@ -115,24 +115,24 @@ public class ItemEntity extends Entity implements TraceableEntity {
                 this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.04, 0.0));
             }
 
-            if (this.level.isClientSide) {
+            if (this.level().isClientSide) {
                 this.noPhysics = false;
             } else {
-                this.noPhysics = !this.level.noCollision(this, this.getBoundingBox().deflate(1.0E-7));
+                this.noPhysics = !this.level().noCollision(this, this.getBoundingBox().deflate(1.0E-7));
                 if (this.noPhysics) {
                     this.moveTowardsClosestSpace(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());
                 }
             }
 
-            if (!this.onGround || this.getDeltaMovement().horizontalDistanceSqr() > 1.0E-5F || (this.tickCount + this.getId()) % 4 == 0) {
+            if (!this.onGround() || this.getDeltaMovement().horizontalDistanceSqr() > 1.0E-5F || (this.tickCount + this.getId()) % 4 == 0) {
                 this.move(MoverType.SELF, this.getDeltaMovement());
                 float g = 0.98F;
-                if (this.onGround) {
-                    g = this.level.getBlockState(BlockPos.containing(this.getX(), this.getY() - 1.0, this.getZ())).getBlock().getFriction() * 0.98F;
+                if (this.onGround()) {
+                    g = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction() * 0.98F;
                 }
 
                 this.setDeltaMovement(this.getDeltaMovement().multiply(g, 0.98, g));
-                if (this.onGround) {
+                if (this.onGround()) {
                     Vec3 vec32 = this.getDeltaMovement();
                     if (vec32.y < 0.0) {
                         this.setDeltaMovement(vec32.multiply(1.0, -0.5, 1.0));
@@ -144,7 +144,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
                 || Mth.floor(this.yo) != Mth.floor(this.getY())
                 || Mth.floor(this.zo) != Mth.floor(this.getZ());
             int i = bl ? 2 : 40;
-            if (this.tickCount % i == 0 && !this.level.isClientSide && this.isMergable()) {
+            if (this.tickCount % i == 0 && !this.level().isClientSide && this.isMergable()) {
                 this.mergeWithNeighbours();
             }
 
@@ -153,17 +153,22 @@ public class ItemEntity extends Entity implements TraceableEntity {
             }
 
             this.hasImpulse = this.hasImpulse | this.updateInWaterStateAndDoFluidPushing();
-            if (!this.level.isClientSide) {
+            if (!this.level().isClientSide) {
                 double d = this.getDeltaMovement().subtract(vec3).lengthSqr();
                 if (d > 0.01) {
                     this.hasImpulse = true;
                 }
             }
 
-            if (!this.level.isClientSide && this.age >= 6000) {
+            if (!this.level().isClientSide && this.age >= 6000) {
                 this.discard();
             }
         }
+    }
+
+    @Override
+    protected BlockPos getBlockPosBelowThatAffectsMyMovement() {
+        return this.getOnPos(0.999999F);
     }
 
     private void setUnderwaterMovement() {
@@ -181,7 +186,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
      */
     private void mergeWithNeighbours() {
         if (this.isMergable()) {
-            for (ItemEntity itemEntity : this.level
+            for (ItemEntity itemEntity : this.level()
                 .getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(0.5, 0.0, 0.5), neighbour -> neighbour != this && neighbour.isMergable())) {
                 if (itemEntity.isMergable()) {
                     this.tryToMerge(itemEntity);
@@ -222,8 +227,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
 
     public static ItemStack merge(ItemStack destinationStack, ItemStack originStack, int amount) {
         int i = Math.min(Math.min(destinationStack.getMaxStackSize(), amount) - destinationStack.getCount(), originStack.getCount());
-        ItemStack itemStack = destinationStack.copy();
-        itemStack.grow(i);
+        ItemStack itemStack = destinationStack.copyWithCount(destinationStack.getCount() + i);
         originStack.shrink(i);
         return itemStack;
     }
@@ -264,7 +268,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
             return false;
         }
 
-        if (this.level.isClientSide) {
+        if (this.level().isClientSide) {
             return true;
         }
 
@@ -328,7 +332,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
      */
     @Override
     public void playerTouch(Player entity) {
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             ItemStack itemStack = this.getItem();
             Item item = itemStack.getItem();
             int i = itemStack.getCount();
@@ -363,7 +367,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
     @Override
     public Entity changeDimension(ServerLevel server) {
         Entity entity = super.changeDimension(server);
-        if (!this.level.isClientSide && entity instanceof ItemEntity) {
+        if (!this.level().isClientSide && entity instanceof ItemEntity) {
             ((ItemEntity)entity).mergeWithNeighbours();
         }
 

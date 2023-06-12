@@ -12,14 +12,14 @@ public interface Axis {
     Axis ZN = f -> new Quaternionf().rotationZ(-f);
     Axis ZP = f -> new Quaternionf().rotationZ(f);
 
-    static Axis of(Vector3f vector3f) {
-        return f -> new Quaternionf().rotationAxis(f, vector3f);
+    static Axis of(Vector3f axis) {
+        return f -> new Quaternionf().rotationAxis(f, axis);
     }
 
-    Quaternionf rotation(float f);
+    Quaternionf rotation(float radians);
 
-    default Quaternionf rotationDegrees(float f) {
-        return this.rotation(f * (float) (Math.PI / 180.0));
+    default Quaternionf rotationDegrees(float degrees) {
+        return this.rotation(degrees * (float) (Math.PI / 180.0));
     }
 }
 

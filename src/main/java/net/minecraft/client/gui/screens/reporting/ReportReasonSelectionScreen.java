@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screens.reporting;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -8,7 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Optionull;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
@@ -69,14 +68,22 @@ public class ReportReasonSelectionScreen extends Screen {
         super.init();
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        this.reasonSelectionList.render(poseStack, mouseX, mouseY, partialTick);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 16, 16777215);
-        super.render(poseStack, mouseX, mouseY, partialTick);
-        fill(poseStack, this.contentLeft(), this.descriptionTop(), this.contentRight(), this.descriptionBottom(), 2130706432);
-        drawString(poseStack, this.font, REASON_DESCRIPTION, this.contentLeft() + 4, this.descriptionTop() + 4, -8421505);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
+        this.reasonSelectionList.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 16, 16777215);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.fill(this.contentLeft(), this.descriptionTop(), this.contentRight(), this.descriptionBottom(), 2130706432);
+        guiGraphics.drawString(this.font, REASON_DESCRIPTION, this.contentLeft() + 4, this.descriptionTop() + 4, -8421505);
         ReportReasonSelectionScreen.ReasonSelectionList.Entry entry = this.reasonSelectionList.getSelected();
         if (entry != null) {
             int i = this.contentLeft() + 4 + 16;
@@ -86,7 +93,7 @@ public class ReportReasonSelectionScreen extends Screen {
             int m = j - i;
             int n = l - k;
             int o = this.font.wordWrapHeight(entry.reason.description(), m);
-            this.font.drawWordWrap(poseStack, entry.reason.description(), i, k + (n - o) / 2, m, -1);
+            guiGraphics.drawWordWrap(this.font, entry.reason.description(), i, k + (n - o) / 2, m, -1);
         }
     }
 
@@ -162,11 +169,11 @@ public class ReportReasonSelectionScreen extends Screen {
 
             @Override
             public void render(
-                PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+                GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
             ) {
                 int i = left + 1;
                 int j = top + (height - 9) / 2 + 1;
-                GuiComponent.drawString(poseStack, ReportReasonSelectionScreen.this.font, this.reason.title(), i, j, -1);
+                guiGraphics.drawString(ReportReasonSelectionScreen.this.font, this.reason.title(), i, j, -1);
             }
 
             @Override
@@ -174,6 +181,15 @@ public class ReportReasonSelectionScreen extends Screen {
                 return Component.translatable("gui.abuseReport.reason.narration", this.reason.title(), this.reason.description());
             }
 
+            /**
+             * Called when a mouse button is clicked within the GUI element.
+             * <p>
+             * @return {@code true} if the event is consumed, {@code false} otherwise.
+             * 
+             * @param mouseX the X coordinate of the mouse.
+             * @param mouseY the Y coordinate of the mouse.
+             * @param button the button that was clicked.
+             */
             @Override
             public boolean mouseClicked(double mouseX, double mouseY, int button) {
                 if (button == 0) {

@@ -25,7 +25,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ChunkHolder;
+import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.AbortableIterationConsumer;
@@ -78,7 +78,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public static final int MAX_LEVEL_SIZE = 30000000;
     public static final int LONG_PARTICLE_CLIP_RANGE = 512;
     public static final int SHORT_PARTICLE_CLIP_RANGE = 32;
-    private static final Direction[] DIRECTIONS = Direction.values();
     public static final int MAX_BRIGHTNESS = 15;
     public static final int TICKS_PER_DAY = 24000;
     public static final int MAX_ENTITY_SPAWN_Y = 20000000;
@@ -240,19 +239,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         }
 
         BlockState blockState2 = this.getBlockState(pos);
-        if ((flags & 128) == 0
-            && blockState2 != blockState
-            && (
-                blockState2.getLightBlock(this, pos) != blockState.getLightBlock(this, pos)
-                    || blockState2.getLightEmission() != blockState.getLightEmission()
-                    || blockState2.useShapeForLightOcclusion()
-                    || blockState.useShapeForLightOcclusion()
-            )) {
-            this.getProfiler().push("queueCheckLight");
-            this.getChunkSource().getLightEngine().checkBlock(pos);
-            this.getProfiler().pop();
-        }
-
         if (blockState2 == state) {
             if (blockState != blockState2) {
                 this.setBlocksDirty(pos, blockState, blockState2);
@@ -260,7 +246,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
             if ((flags & 2) != 0
                 && (!this.isClientSide || (flags & 4) == 0)
-                && (this.isClientSide || levelChunk.getFullStatus() != null && levelChunk.getFullStatus().isOrAfter(ChunkHolder.FullChunkStatus.TICKING))) {
+                && (this.isClientSide || levelChunk.getFullStatus() != null && levelChunk.getFullStatus().isOrAfter(FullChunkStatus.BLOCK_TICKING))) {
                 this.sendBlockUpdated(pos, blockState, state, flags);
             }
 
@@ -770,103 +756,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     @Override
     public int getSeaLevel() {
         return 63;
-    }
-
-    /**
-     * Returns the direct redstone signal the given position receives from neighboring blocks.
-     */
-    public int getDirectSignalTo(BlockPos pos) {
-        int i = 0;
-        i = Math.max(i, this.getDirectSignal(pos.below(), Direction.DOWN));
-        if (i >= 15) {
-            return i;
-        }
-
-        i = Math.max(i, this.getDirectSignal(pos.above(), Direction.UP));
-        if (i >= 15) {
-            return i;
-        }
-
-        i = Math.max(i, this.getDirectSignal(pos.north(), Direction.NORTH));
-        if (i >= 15) {
-            return i;
-        }
-
-        i = Math.max(i, this.getDirectSignal(pos.south(), Direction.SOUTH));
-        if (i >= 15) {
-            return i;
-        }
-
-        i = Math.max(i, this.getDirectSignal(pos.west(), Direction.WEST));
-        if (i >= 15) {
-            return i;
-        }
-
-        i = Math.max(i, this.getDirectSignal(pos.east(), Direction.EAST));
-        return i >= 15 ? i : i;
-    }
-
-    /**
-     * Returns whether a redstone signal is emitted from the given position in the given direction.
-     * 
-     * <p>
-     * NOTE: directions in redstone signal related methods are backwards, so this method
-     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     */
-    public boolean hasSignal(BlockPos pos, Direction direction) {
-        return this.getSignal(pos, direction) > 0;
-    }
-
-    /**
-     * Returns the redstone signal emitted from the given position in the given direction.
-     * This is the highest value between the signal emitted by the block itself, and the direct signal
-     * received from neighboring blocks if the block is a redstone conductor.
-     * 
-     * <p>
-     * NOTE: directions in redstone signal related methods are backwards, so this method
-     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     */
-    public int getSignal(BlockPos pos, Direction direction) {
-        BlockState blockState = this.getBlockState(pos);
-        int i = blockState.getSignal(this, pos, direction);
-        return blockState.isRedstoneConductor(this, pos) ? Math.max(i, this.getDirectSignalTo(pos)) : i;
-    }
-
-    /**
-     * Returns whether the given position receives any redstone signal from neighboring blocks.
-     */
-    public boolean hasNeighborSignal(BlockPos pos) {
-        if (this.getSignal(pos.below(), Direction.DOWN) > 0) {
-            return true;
-        } else if (this.getSignal(pos.above(), Direction.UP) > 0) {
-            return true;
-        } else if (this.getSignal(pos.north(), Direction.NORTH) > 0) {
-            return true;
-        } else if (this.getSignal(pos.south(), Direction.SOUTH) > 0) {
-            return true;
-        } else {
-            return this.getSignal(pos.west(), Direction.WEST) > 0 ? true : this.getSignal(pos.east(), Direction.EAST) > 0;
-        }
-    }
-
-    /**
-     * Returns the highest redstone signal the given position receives from neighboring blocks.
-     */
-    public int getBestNeighborSignal(BlockPos pos) {
-        int i = 0;
-
-        for (Direction direction : DIRECTIONS) {
-            int j = this.getSignal(pos.relative(direction), direction);
-            if (j >= 15) {
-                return 15;
-            }
-
-            if (j > i) {
-                i = j;
-            }
-        }
-
-        return i;
     }
 
     /**

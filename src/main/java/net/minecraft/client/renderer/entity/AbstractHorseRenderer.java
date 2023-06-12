@@ -15,9 +15,9 @@ public abstract class AbstractHorseRenderer<T extends AbstractHorse, M extends H
         this.scale = scale;
     }
 
-    protected void scale(T livingEntity, PoseStack matrixStack, float partialTickTime) {
-        matrixStack.scale(this.scale, this.scale, this.scale);
-        super.scale(livingEntity, matrixStack, partialTickTime);
+    protected void scale(T livingEntity, PoseStack poseStack, float partialTickTime) {
+        poseStack.scale(this.scale, this.scale, this.scale);
+        super.scale(livingEntity, poseStack, partialTickTime);
     }
 }
 

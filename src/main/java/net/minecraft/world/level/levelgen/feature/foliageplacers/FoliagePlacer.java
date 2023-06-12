@@ -129,6 +129,7 @@ public abstract class FoliagePlacer {
     ) {
         this.placeLeavesRow(level, foliageSetter, random, treeConfiguration, pos, range, localY, large);
         int i = large ? 1 : 0;
+        BlockPos blockPos = pos.below();
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
@@ -140,17 +141,31 @@ public abstract class FoliagePlacer {
             while (k < range + i) {
                 boolean bl = foliageSetter.isSet(mutableBlockPos.move(Direction.UP));
                 mutableBlockPos.move(Direction.DOWN);
-                if (bl
-                    && !(random.nextFloat() > hangingLeavesChance)
-                    && tryPlaceLeaf(level, foliageSetter, random, treeConfiguration, mutableBlockPos)
-                    && !(random.nextFloat() > hangingLeavesExtensionChance)) {
-                    tryPlaceLeaf(level, foliageSetter, random, treeConfiguration, mutableBlockPos.move(Direction.DOWN));
+                if (bl && tryPlaceExtension(level, foliageSetter, random, treeConfiguration, hangingLeavesChance, blockPos, mutableBlockPos)) {
+                    mutableBlockPos.move(Direction.DOWN);
+                    tryPlaceExtension(level, foliageSetter, random, treeConfiguration, hangingLeavesExtensionChance, blockPos, mutableBlockPos);
                     mutableBlockPos.move(Direction.UP);
                 }
 
                 k++;
                 mutableBlockPos.move(direction);
             }
+        }
+    }
+
+    private static boolean tryPlaceExtension(
+        LevelSimulatedReader level,
+        FoliagePlacer.FoliageSetter foliageSetter,
+        RandomSource random,
+        TreeConfiguration treeConfiguration,
+        float extensionChance,
+        BlockPos logPos,
+        BlockPos.MutableBlockPos pos
+    ) {
+        if (pos.distManhattan(logPos) >= 7) {
+            return false;
+        } else {
+            return random.nextFloat() > extensionChance ? false : tryPlaceLeaf(level, foliageSetter, random, treeConfiguration, pos);
         }
     }
 

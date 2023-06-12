@@ -1,9 +1,8 @@
 package net.minecraft.client.gui.screens.inventory;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -25,35 +24,42 @@ public class BrewingStandScreen extends AbstractContainerScreen<BrewingStandMenu
         this.titleLabelX = (this.imageWidth - this.font.width(this.title)) / 2;
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        super.render(poseStack, mouseX, mouseY, partialTick);
-        this.renderTooltip(poseStack, mouseX, mouseY);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
 
     @Override
-    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
-        RenderSystem.setShaderTexture(0, BREWING_STAND_LOCATION);
+    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        guiGraphics.blit(BREWING_STAND_LOCATION, i, j, 0, 0, this.imageWidth, this.imageHeight);
         int k = this.menu.getFuel();
         int l = Mth.clamp((18 * k + 20 - 1) / 20, 0, 18);
         if (l > 0) {
-            blit(poseStack, i + 60, j + 44, 176, 29, l, 4);
+            guiGraphics.blit(BREWING_STAND_LOCATION, i + 60, j + 44, 176, 29, l, 4);
         }
 
         int m = this.menu.getBrewingTicks();
         if (m > 0) {
             int n = (int)(28.0F * (1.0F - m / 400.0F));
             if (n > 0) {
-                blit(poseStack, i + 97, j + 16, 176, 0, 9, n);
+                guiGraphics.blit(BREWING_STAND_LOCATION, i + 97, j + 16, 176, 0, 9, n);
             }
 
             n = BUBBLELENGTHS[m / 2 % 7];
             if (n > 0) {
-                blit(poseStack, i + 63, j + 14 + 29 - n, 185, 29 - n, 12, n);
+                guiGraphics.blit(BREWING_STAND_LOCATION, i + 63, j + 14 + 29 - n, 185, 29 - n, 12, n);
             }
         }
     }

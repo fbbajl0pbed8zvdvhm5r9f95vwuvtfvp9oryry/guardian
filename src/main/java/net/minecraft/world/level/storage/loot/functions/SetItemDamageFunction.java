@@ -59,21 +59,21 @@ public class SetItemDamageFunction extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> setDamage(NumberProvider damageValue) {
-        return simpleBuilder(lootItemConditions -> new SetItemDamageFunction(lootItemConditions, damageValue, false));
+        return simpleBuilder(conditions -> new SetItemDamageFunction(conditions, damageValue, false));
     }
 
     public static LootItemConditionalFunction.Builder<?> setDamage(NumberProvider damageValue, boolean add) {
-        return simpleBuilder(lootItemConditions -> new SetItemDamageFunction(lootItemConditions, damageValue, add));
+        return simpleBuilder(conditions -> new SetItemDamageFunction(conditions, damageValue, add));
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetItemDamageFunction> {
         /**
-         * Serialize the value by putting its data into the JsonObject.
+         * Serialize the {@link SetItemDamageFunction} by putting its data into the JsonObject.
          */
-        public void serialize(JsonObject json, SetItemDamageFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.add("damage", serializationContext.serialize(value.damage));
-            json.addProperty("add", value.add);
+        public void serialize(JsonObject json, SetItemDamageFunction setItemDamageFunction, JsonSerializationContext serializationContext) {
+            super.serialize(json, setItemDamageFunction, serializationContext);
+            json.add("damage", serializationContext.serialize(setItemDamageFunction.damage));
+            json.addProperty("add", setItemDamageFunction.add);
         }
 
         public SetItemDamageFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

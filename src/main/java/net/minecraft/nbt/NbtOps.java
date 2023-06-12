@@ -365,24 +365,24 @@ public class NbtOps implements DynamicOps<Tag> {
         public HeterogenousListCollector() {
         }
 
-        public HeterogenousListCollector(Collection<Tag> collection) {
-            this.result.addAll(collection);
+        public HeterogenousListCollector(Collection<Tag> tags) {
+            this.result.addAll(tags);
         }
 
-        public HeterogenousListCollector(IntArrayList intArrayList) {
-            intArrayList.forEach(i -> this.result.add(wrapElement(IntTag.valueOf(i))));
+        public HeterogenousListCollector(IntArrayList data) {
+            data.forEach(i -> this.result.add(wrapElement(IntTag.valueOf(i))));
         }
 
-        public HeterogenousListCollector(ByteArrayList byteArrayList) {
-            byteArrayList.forEach(b -> this.result.add(wrapElement(ByteTag.valueOf(b))));
+        public HeterogenousListCollector(ByteArrayList data) {
+            data.forEach(b -> this.result.add(wrapElement(ByteTag.valueOf(b))));
         }
 
-        public HeterogenousListCollector(LongArrayList longArrayList) {
-            longArrayList.forEach(l -> this.result.add(wrapElement(LongTag.valueOf(l))));
+        public HeterogenousListCollector(LongArrayList data) {
+            data.forEach(l -> this.result.add(wrapElement(LongTag.valueOf(l))));
         }
 
-        private static boolean isWrapper(CompoundTag compoundTag) {
-            return compoundTag.size() == 1 && compoundTag.contains("");
+        private static boolean isWrapper(CompoundTag tag) {
+            return tag.size() == 1 && tag.contains("");
         }
 
         private static Tag wrapIfNeeded(Tag tag) {
@@ -489,18 +489,18 @@ public class NbtOps implements DynamicOps<Tag> {
     interface ListCollector {
         NbtOps.ListCollector accept(Tag tag);
 
-        default NbtOps.ListCollector acceptAll(Iterable<Tag> iterable) {
+        default NbtOps.ListCollector acceptAll(Iterable<Tag> tags) {
             NbtOps.ListCollector listCollector = this;
 
-            for (Tag tag : iterable) {
+            for (Tag tag : tags) {
                 listCollector = listCollector.accept(tag);
             }
 
             return listCollector;
         }
 
-        default NbtOps.ListCollector acceptAll(Stream<Tag> stream) {
-            return this.acceptAll(stream::iterator);
+        default NbtOps.ListCollector acceptAll(Stream<Tag> tags) {
+            return this.acceptAll(tags::iterator);
         }
 
         Tag result();

@@ -11,6 +11,7 @@ import net.minecraft.util.SortedArraySet;
 import net.minecraft.world.level.ChunkPos;
 
 public class TickingTracker extends ChunkTracker {
+    public static final int MAX_LEVEL = 33;
     private static final int INITIAL_TICKET_LIST_CAPACITY = 4;
     protected final Long2ByteMap chunks = new Long2ByteOpenHashMap();
     private final Long2ObjectOpenHashMap<SortedArraySet<Ticket<?>>> tickets = new Long2ObjectOpenHashMap<>();
@@ -24,8 +25,8 @@ public class TickingTracker extends ChunkTracker {
         return this.tickets.computeIfAbsent(chunkPos, l -> SortedArraySet.create(4));
     }
 
-    private int getTicketLevelAt(SortedArraySet<Ticket<?>> sortedArraySet) {
-        return sortedArraySet.isEmpty() ? 34 : sortedArraySet.first().getTicketLevel();
+    private int getTicketLevelAt(SortedArraySet<Ticket<?>> tickets) {
+        return tickets.isEmpty() ? 34 : tickets.first().getTicketLevel();
     }
 
     public void addTicket(long chunkPos, Ticket<?> ticket) {
@@ -56,7 +57,7 @@ public class TickingTracker extends ChunkTracker {
         this.removeTicket(chunkPos.toLong(), ticket);
     }
 
-    public void replacePlayerTicketsLevel(int i) {
+    public void replacePlayerTicketsLevel(int ticketLevel) {
         List<Pair<Ticket<ChunkPos>, Long>> list = new ArrayList<>();
 
         for (Entry<SortedArraySet<Ticket<?>>> entry : this.tickets.long2ObjectEntrySet()) {
@@ -73,7 +74,7 @@ public class TickingTracker extends ChunkTracker {
             this.removeTicket(long_, ticket2);
             ChunkPos chunkPos = new ChunkPos(long_);
             TicketType<ChunkPos> ticketType = ticket2.getType();
-            this.addTicket(ticketType, chunkPos, i, chunkPos);
+            this.addTicket(ticketType, chunkPos, ticketLevel, chunkPos);
         }
     }
 
@@ -105,8 +106,8 @@ public class TickingTracker extends ChunkTracker {
         this.runUpdates(Integer.MAX_VALUE);
     }
 
-    public String getTicketDebugString(long l) {
-        SortedArraySet<Ticket<?>> sortedArraySet = this.tickets.get(l);
+    public String getTicketDebugString(long chunkPos) {
+        SortedArraySet<Ticket<?>> sortedArraySet = this.tickets.get(chunkPos);
         return sortedArraySet != null && !sortedArraySet.isEmpty() ? sortedArraySet.first().toString() : "no_ticket";
     }
 }

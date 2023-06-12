@@ -118,7 +118,7 @@ public class BiomeGenerationSettings {
         }
 
         public BiomeGenerationSettings.PlainBuilder addCarver(GenerationStep.Carving carving, Holder<ConfiguredWorldCarver<?>> carver) {
-            this.carvers.computeIfAbsent(carving, carvingx -> Lists.newArrayList()).add(carver);
+            this.carvers.computeIfAbsent(carving, key -> Lists.newArrayList()).add(carver);
             return this;
         }
 
@@ -130,7 +130,7 @@ public class BiomeGenerationSettings {
 
         public BiomeGenerationSettings build() {
             return new BiomeGenerationSettings(
-                this.carvers.entrySet().stream().collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> HolderSet.direct(entry.getValue()))),
+                this.carvers.entrySet().stream().collect(ImmutableMap.toImmutableMap(Entry::getKey, carvers -> HolderSet.direct(carvers.getValue()))),
                 this.features.stream().map(HolderSet::direct).collect(ImmutableList.toImmutableList())
             );
         }

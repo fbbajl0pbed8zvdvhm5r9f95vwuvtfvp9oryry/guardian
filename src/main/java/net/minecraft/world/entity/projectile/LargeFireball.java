@@ -27,9 +27,9 @@ public class LargeFireball extends Fireball {
     @Override
     protected void onHit(HitResult result) {
         super.onHit(result);
-        if (!this.level.isClientSide) {
-            boolean bl = this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
-            this.level.explode(this, this.getX(), this.getY(), this.getZ(), this.explosionPower, bl, Level.ExplosionInteraction.MOB);
+        if (!this.level().isClientSide) {
+            boolean bl = this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+            this.level().explode(this, this.getX(), this.getY(), this.getZ(), this.explosionPower, bl, Level.ExplosionInteraction.MOB);
             this.discard();
         }
     }
@@ -40,7 +40,7 @@ public class LargeFireball extends Fireball {
     @Override
     protected void onHitEntity(EntityHitResult result) {
         super.onHitEntity(result);
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             Entity entity = result.getEntity();
             Entity entity2 = this.getOwner();
             entity.hurt(this.damageSources().fireball(this, entity2), 6.0F);

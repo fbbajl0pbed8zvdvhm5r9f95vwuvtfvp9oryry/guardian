@@ -5,12 +5,9 @@ import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Multimap;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
-import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 /**
  * Context for validating loot tables. Loot tables are validated recursively by checking that all functions, conditions, etc. (implementing {@link LootContextUser}) are valid according to their LootTable's {@link LootContextParamSet}.
@@ -19,34 +16,23 @@ public class ValidationContext {
     private final Multimap<String, String> problems;
     private final Supplier<String> context;
     private final LootContextParamSet params;
-    private final Function<ResourceLocation, LootItemCondition> conditionResolver;
-    private final Set<ResourceLocation> visitedConditions;
-    private final Function<ResourceLocation, LootTable> tableResolver;
-    private final Set<ResourceLocation> visitedTables;
+    private final LootDataResolver resolver;
+    private final Set<LootDataId<?>> visitedElements;
+    @Nullable
     private String contextCache;
 
-    public ValidationContext(
-        LootContextParamSet params, Function<ResourceLocation, LootItemCondition> conditionResolver, Function<ResourceLocation, LootTable> tableResolver
-    ) {
-        this(HashMultimap.create(), () -> "", params, conditionResolver, ImmutableSet.of(), tableResolver, ImmutableSet.of());
+    public ValidationContext(LootContextParamSet params, LootDataResolver resolver) {
+        this(HashMultimap.create(), () -> "", params, resolver, ImmutableSet.of());
     }
 
     public ValidationContext(
-        Multimap<String, String> problems,
-        Supplier<String> context,
-        LootContextParamSet params,
-        Function<ResourceLocation, LootItemCondition> conditionResolver,
-        Set<ResourceLocation> visitedConditions,
-        Function<ResourceLocation, LootTable> tableResolver,
-        Set<ResourceLocation> visitedTables
+        Multimap<String, String> problems, Supplier<String> context, LootContextParamSet params, LootDataResolver resolver, Set<LootDataId<?>> visitedElements
     ) {
         this.problems = problems;
         this.context = context;
         this.params = params;
-        this.conditionResolver = conditionResolver;
-        this.visitedConditions = visitedConditions;
-        this.tableResolver = tableResolver;
-        this.visitedTables = visitedTables;
+        this.resolver = resolver;
+        this.visitedElements = visitedElements;
     }
 
     private String getContext() {
@@ -68,49 +54,16 @@ public class ValidationContext {
      * Create a new ValidationContext with {@code childName} being added to the context.
      */
     public ValidationContext forChild(String childName) {
-        return new ValidationContext(
-            this.problems,
-            () -> this.getContext() + childName,
-            this.params,
-            this.conditionResolver,
-            this.visitedConditions,
-            this.tableResolver,
-            this.visitedTables
-        );
+        return new ValidationContext(this.problems, () -> this.getContext() + childName, this.params, this.resolver, this.visitedElements);
     }
 
-    /**
-     * Create a new ValidationContext for validating a given LootTable
-     */
-    public ValidationContext enterTable(String contextName, ResourceLocation lootTableId) {
-        ImmutableSet<ResourceLocation> immutableSet = ImmutableSet.<ResourceLocation>builder().addAll(this.visitedTables).add(lootTableId).build();
-        return new ValidationContext(
-            this.problems, () -> this.getContext() + contextName, this.params, this.conditionResolver, this.visitedConditions, this.tableResolver, immutableSet
-        );
+    public ValidationContext enterElement(String childName, LootDataId<?> element) {
+        ImmutableSet<LootDataId<?>> immutableSet = ImmutableSet.<LootDataId<?>>builder().addAll(this.visitedElements).add(element).build();
+        return new ValidationContext(this.problems, () -> this.getContext() + childName, this.params, this.resolver, immutableSet);
     }
 
-    /**
-     * Create a new ValidationContext for validating a given LootItemCondition.
-     */
-    public ValidationContext enterCondition(String contextName, ResourceLocation conditionId) {
-        ImmutableSet<ResourceLocation> immutableSet = ImmutableSet.<ResourceLocation>builder().addAll(this.visitedConditions).add(conditionId).build();
-        return new ValidationContext(
-            this.problems, () -> this.getContext() + contextName, this.params, this.conditionResolver, immutableSet, this.tableResolver, this.visitedTables
-        );
-    }
-
-    /**
-     * Check whether a LootTable with the given ID has been validated with this context.
-     */
-    public boolean hasVisitedTable(ResourceLocation lootTableId) {
-        return this.visitedTables.contains(lootTableId);
-    }
-
-    /**
-     * Check whether a loot condition with the given ID has been validated by this context.
-     */
-    public boolean hasVisitedCondition(ResourceLocation conditionId) {
-        return this.visitedConditions.contains(conditionId);
+    public boolean hasVisitedElement(LootDataId<?> element) {
+        return this.visitedElements.contains(element);
     }
 
     /**
@@ -127,23 +80,15 @@ public class ValidationContext {
         this.params.validateUser(this, lootContextUser);
     }
 
-    @Nullable
-    public LootTable resolveLootTable(ResourceLocation lootTableId) {
-        return this.tableResolver.apply(lootTableId);
-    }
-
-    @Nullable
-    public LootItemCondition resolveCondition(ResourceLocation conditionId) {
-        return this.conditionResolver.apply(conditionId);
+    public LootDataResolver resolver() {
+        return this.resolver;
     }
 
     /**
      * Create a new ValidationContext with the given LootContextParamSet.
      */
     public ValidationContext setParams(LootContextParamSet params) {
-        return new ValidationContext(
-            this.problems, this.context, params, this.conditionResolver, this.visitedConditions, this.tableResolver, this.visitedTables
-        );
+        return new ValidationContext(this.problems, this.context, params, this.resolver, this.visitedElements);
     }
 }
 

@@ -114,7 +114,7 @@ public class Item implements FeatureElement, ItemLike {
     public void onDestroyed(ItemEntity itemEntity) {
     }
 
-    public void verifyTagAfterLoad(CompoundTag compoundTag) {
+    public void verifyTagAfterLoad(CompoundTag tag) {
     }
 
     public boolean canAttackBlock(BlockState state, Level level, BlockPos pos, Player player) {

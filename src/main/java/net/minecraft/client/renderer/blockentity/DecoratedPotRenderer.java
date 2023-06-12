@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.EnumSet;
-import java.util.List;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -101,22 +100,22 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
     }
 
     public void render(
-        DecoratedPotBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
+        DecoratedPotBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay
     ) {
         poseStack.pushPose();
         Direction direction = blockEntity.getDirection();
         poseStack.translate(0.5, 0.0, 0.5);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - direction.toYRot()));
         poseStack.translate(-0.5, 0.0, -0.5);
-        VertexConsumer vertexConsumer = this.baseMaterial.buffer(bufferSource, RenderType::entitySolid);
+        VertexConsumer vertexConsumer = this.baseMaterial.buffer(buffer, RenderType::entitySolid);
         this.neck.render(poseStack, vertexConsumer, packedLight, packedOverlay);
         this.top.render(poseStack, vertexConsumer, packedLight, packedOverlay);
         this.bottom.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-        List<Item> list = blockEntity.getShards();
-        this.renderSide(this.frontSide, poseStack, bufferSource, packedLight, packedOverlay, getMaterial(list.get(3)));
-        this.renderSide(this.backSide, poseStack, bufferSource, packedLight, packedOverlay, getMaterial(list.get(0)));
-        this.renderSide(this.leftSide, poseStack, bufferSource, packedLight, packedOverlay, getMaterial(list.get(1)));
-        this.renderSide(this.rightSide, poseStack, bufferSource, packedLight, packedOverlay, getMaterial(list.get(2)));
+        DecoratedPotBlockEntity.Decorations decorations = blockEntity.getDecorations();
+        this.renderSide(this.frontSide, poseStack, buffer, packedLight, packedOverlay, getMaterial(decorations.front()));
+        this.renderSide(this.backSide, poseStack, buffer, packedLight, packedOverlay, getMaterial(decorations.back()));
+        this.renderSide(this.leftSide, poseStack, buffer, packedLight, packedOverlay, getMaterial(decorations.left()));
+        this.renderSide(this.rightSide, poseStack, buffer, packedLight, packedOverlay, getMaterial(decorations.right()));
         poseStack.popPose();
     }
 

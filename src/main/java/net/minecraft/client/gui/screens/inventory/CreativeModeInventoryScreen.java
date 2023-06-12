@@ -3,8 +3,6 @@ package net.minecraft.client.gui.screens.inventory;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
 import java.util.Collection;
 import java.util.HashSet;
@@ -19,6 +17,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.HotbarManager;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.player.inventory.Hotbar;
@@ -90,11 +89,10 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     public CreativeModeInventoryScreen(Player player, FeatureFlagSet enabledFeatures, boolean displayOperatorCreativeTab) {
         super(new CreativeModeInventoryScreen.ItemPickerMenu(player), player.getInventory(), CommonComponents.EMPTY);
         player.containerMenu = this.menu;
-        this.passEvents = true;
         this.imageHeight = 136;
         this.imageWidth = 195;
         this.displayOperatorCreativeTab = displayOperatorCreativeTab;
-        CreativeModeTabs.tryRebuildTabContents(enabledFeatures, this.hasPermissions(player), player.level.registryAccess());
+        CreativeModeTabs.tryRebuildTabContents(enabledFeatures, this.hasPermissions(player), player.level().registryAccess());
     }
 
     private boolean hasPermissions(Player player) {
@@ -137,7 +135,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                 this.tryRefreshInvalidatedTabs(
                     this.minecraft.player.connection.enabledFeatures(),
                     this.hasPermissions(this.minecraft.player),
-                    this.minecraft.player.level.registryAccess()
+                    this.minecraft.player.level().registryAccess()
                 );
             }
 
@@ -170,9 +168,9 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                 }
 
                 if (mouseButton == 1) {
-                    ItemStack itemStack11 = this.menu.getCarried().split(1);
-                    this.minecraft.player.drop(itemStack11, true);
-                    this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack11);
+                    ItemStack itemStack10 = this.menu.getCarried().split(1);
+                    this.minecraft.player.drop(itemStack10, true);
+                    this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack10);
                 }
             }
         } else {
@@ -209,9 +207,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                 ItemStack itemStack4 = slot.getItem();
                 if (type == ClickType.SWAP) {
                     if (!itemStack4.isEmpty()) {
-                        ItemStack itemStack5 = itemStack4.copy();
-                        itemStack5.setCount(itemStack5.getMaxStackSize());
-                        this.minecraft.player.getInventory().setItem(mouseButton, itemStack5);
+                        this.minecraft.player.getInventory().setItem(mouseButton, itemStack4.copyWithCount(itemStack4.getMaxStackSize()));
                         this.minecraft.player.inventoryMenu.broadcastChanges();
                     }
 
@@ -220,9 +216,8 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
 
                 if (type == ClickType.CLONE) {
                     if (this.menu.getCarried().isEmpty() && slot.hasItem()) {
-                        ItemStack itemStack6 = slot.getItem().copy();
-                        itemStack6.setCount(itemStack6.getMaxStackSize());
-                        this.menu.setCarried(itemStack6);
+                        ItemStack itemStack5 = slot.getItem();
+                        this.menu.setCarried(itemStack5.copyWithCount(itemStack5.getMaxStackSize()));
                     }
 
                     return;
@@ -230,16 +225,15 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
 
                 if (type == ClickType.THROW) {
                     if (!itemStack4.isEmpty()) {
-                        ItemStack itemStack7 = itemStack4.copy();
-                        itemStack7.setCount(mouseButton == 0 ? 1 : itemStack7.getMaxStackSize());
-                        this.minecraft.player.drop(itemStack7, true);
-                        this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack7);
+                        ItemStack itemStack6 = itemStack4.copyWithCount(mouseButton == 0 ? 1 : itemStack4.getMaxStackSize());
+                        this.minecraft.player.drop(itemStack6, true);
+                        this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack6);
                     }
 
                     return;
                 }
 
-                if (!itemStack3.isEmpty() && !itemStack4.isEmpty() && itemStack3.sameItem(itemStack4) && ItemStack.tagMatches(itemStack3, itemStack4)) {
+                if (!itemStack3.isEmpty() && !itemStack4.isEmpty() && ItemStack.isSameItemSameTags(itemStack3, itemStack4)) {
                     if (mouseButton == 0) {
                         if (bl) {
                             itemStack3.setCount(itemStack3.getMaxStackSize());
@@ -250,34 +244,30 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                         itemStack3.shrink(1);
                     }
                 } else if (!itemStack4.isEmpty() && itemStack3.isEmpty()) {
-                    this.menu.setCarried(itemStack4.copy());
-                    itemStack3 = this.menu.getCarried();
-                    if (bl) {
-                        itemStack3.setCount(itemStack3.getMaxStackSize());
-                    }
+                    int j = bl ? itemStack4.getMaxStackSize() : itemStack4.getCount();
+                    this.menu.setCarried(itemStack4.copyWithCount(j));
                 } else if (mouseButton == 0) {
                     this.menu.setCarried(ItemStack.EMPTY);
-                } else {
+                } else if (!this.menu.getCarried().isEmpty()) {
                     this.menu.getCarried().shrink(1);
                 }
             } else if (this.menu != null) {
-                ItemStack itemStack8 = slot == null ? ItemStack.EMPTY : this.menu.getSlot(slot.index).getItem();
+                ItemStack itemStack7 = slot == null ? ItemStack.EMPTY : this.menu.getSlot(slot.index).getItem();
                 this.menu.clicked(slot == null ? slotId : slot.index, mouseButton, type, this.minecraft.player);
                 if (AbstractContainerMenu.getQuickcraftHeader(mouseButton) == 2) {
-                    for (int j = 0; j < 9; j++) {
-                        this.minecraft.gameMode.handleCreativeModeItemAdd(this.menu.getSlot(45 + j).getItem(), 36 + j);
+                    for (int k = 0; k < 9; k++) {
+                        this.minecraft.gameMode.handleCreativeModeItemAdd(this.menu.getSlot(45 + k).getItem(), 36 + k);
                     }
                 } else if (slot != null) {
-                    ItemStack itemStack9 = this.menu.getSlot(slot.index).getItem();
-                    this.minecraft.gameMode.handleCreativeModeItemAdd(itemStack9, slot.index - this.menu.slots.size() + 9 + 36);
-                    int k = 45 + mouseButton;
+                    ItemStack itemStack8 = this.menu.getSlot(slot.index).getItem();
+                    this.minecraft.gameMode.handleCreativeModeItemAdd(itemStack8, slot.index - this.menu.slots.size() + 9 + 36);
+                    int l = 45 + mouseButton;
                     if (type == ClickType.SWAP) {
-                        this.minecraft.gameMode.handleCreativeModeItemAdd(itemStack8, k - this.menu.slots.size() + 9 + 36);
-                    } else if (type == ClickType.THROW && !itemStack8.isEmpty()) {
-                        ItemStack itemStack10 = itemStack8.copy();
-                        itemStack10.setCount(mouseButton == 0 ? 1 : itemStack10.getMaxStackSize());
-                        this.minecraft.player.drop(itemStack10, true);
-                        this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack10);
+                        this.minecraft.gameMode.handleCreativeModeItemAdd(itemStack7, l - this.menu.slots.size() + 9 + 36);
+                    } else if (type == ClickType.THROW && !itemStack7.isEmpty()) {
+                        ItemStack itemStack9 = itemStack7.copyWithCount(mouseButton == 0 ? 1 : itemStack7.getMaxStackSize());
+                        this.minecraft.player.drop(itemStack9, true);
+                        this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack9);
                     }
 
                     this.minecraft.player.inventoryMenu.broadcastChanges();
@@ -336,6 +326,14 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         }
     }
 
+    /**
+     * Called when a character is typed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param codePoint the code point of the typed character.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean charTyped(char codePoint, int modifiers) {
         if (this.ignoreTextInput) {
@@ -358,6 +356,15 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         }
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         this.ignoreTextInput = false;
@@ -390,6 +397,15 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         }
     }
 
+    /**
+     * Called when a keyboard key is released within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the released key.
+     * @param scanCode the scan code of the released key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
         this.ignoreTextInput = false;
@@ -434,12 +450,21 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     }
 
     @Override
-    protected void renderLabels(PoseStack poseStack, int x, int y) {
+    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         if (selectedTab.showTitle()) {
-            this.font.draw(poseStack, selectedTab.getDisplayName(), 8.0F, 6.0F, 4210752);
+            guiGraphics.drawString(this.font, selectedTab.getDisplayName(), 8, 6, 4210752, false);
         }
     }
 
+    /**
+     * Called when a mouse button is clicked within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was clicked.
+     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
@@ -461,6 +486,15 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
+    /**
+     * Called when a mouse button is released within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was released.
+     */
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (button == 0) {
@@ -588,6 +622,15 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         this.menu.scrollTo(0.0F);
     }
 
+    /**
+     * Called when the mouse wheel is scrolled within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param delta the scrolling delta.
+     */
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         if (!this.canScroll()) {
@@ -616,6 +659,17 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         return mouseX >= k && mouseY >= l && mouseX < m && mouseY < n;
     }
 
+    /**
+     * Called when the mouse is dragged within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that is being dragged.
+     * @param dragX the X distance of the drag.
+     * @param dragY the Y distance of the drag.
+     */
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         if (this.scrolling) {
@@ -630,13 +684,21 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         }
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        super.render(poseStack, mouseX, mouseY, partialTick);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
 
         for (CreativeModeTab creativeModeTab : CreativeModeTabs.tabs()) {
-            if (this.checkTabHovering(poseStack, creativeModeTab, mouseX, mouseY)) {
+            if (this.checkTabHovering(guiGraphics, creativeModeTab, mouseX, mouseY)) {
                 break;
             }
         }
@@ -644,69 +706,73 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         if (this.destroyItemSlot != null
             && selectedTab.getType() == CreativeModeTab.Type.INVENTORY
             && this.isHovering(this.destroyItemSlot.x, this.destroyItemSlot.y, 16, 16, mouseX, mouseY)) {
-            this.renderTooltip(poseStack, TRASH_SLOT_TOOLTIP, mouseX, mouseY);
+            guiGraphics.renderTooltip(this.font, TRASH_SLOT_TOOLTIP, mouseX, mouseY);
         }
 
-        this.renderTooltip(poseStack, mouseX, mouseY);
+        this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
 
     @Override
-    protected void renderTooltip(PoseStack poseStack, ItemStack itemStack, int mouseX, int mouseY) {
+    public List<Component> getTooltipFromContainerItem(ItemStack stack) {
         boolean bl = this.hoveredSlot != null && this.hoveredSlot instanceof CreativeModeInventoryScreen.CustomCreativeSlot;
         boolean bl2 = selectedTab.getType() == CreativeModeTab.Type.CATEGORY;
         boolean bl3 = selectedTab.getType() == CreativeModeTab.Type.SEARCH;
         TooltipFlag.Default default_ = this.minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL;
         TooltipFlag tooltipFlag = bl ? default_.asCreative() : default_;
-        List<Component> list = itemStack.getTooltipLines(this.minecraft.player, tooltipFlag);
-        List<Component> list3;
+        List<Component> list = stack.getTooltipLines(this.minecraft.player, tooltipFlag);
         if (bl2 && bl) {
-            list3 = list;
-        } else {
-            list3 = Lists.newArrayList(list);
-            if (bl3 && bl) {
-                this.visibleTags.forEach(tagKey -> {
-                    if (itemStack.is((TagKey<Item>)tagKey)) {
-                        list3.add(1, Component.literal("#" + tagKey.location()).withStyle(ChatFormatting.DARK_PURPLE));
-                    }
-                });
-            }
+            return list;
+        }
 
-            int i = 1;
-
-            for (CreativeModeTab creativeModeTab : CreativeModeTabs.tabs()) {
-                if (creativeModeTab.getType() != CreativeModeTab.Type.SEARCH && creativeModeTab.contains(itemStack)) {
-                    list3.add(i++, creativeModeTab.getDisplayName().copy().withStyle(ChatFormatting.BLUE));
+        List<Component> list2 = Lists.newArrayList(list);
+        if (bl3 && bl) {
+            this.visibleTags.forEach(tagKey -> {
+                if (stack.is((TagKey<Item>)tagKey)) {
+                    list2.add(1, Component.literal("#" + tagKey.location()).withStyle(ChatFormatting.DARK_PURPLE));
                 }
+            });
+        }
+
+        int i = 1;
+
+        for (CreativeModeTab creativeModeTab : CreativeModeTabs.tabs()) {
+            if (creativeModeTab.getType() != CreativeModeTab.Type.SEARCH && creativeModeTab.contains(stack)) {
+                list2.add(i++, creativeModeTab.getDisplayName().copy().withStyle(ChatFormatting.BLUE));
             }
         }
 
-        this.renderTooltip(poseStack, list3, itemStack.getTooltipImage(), mouseX, mouseY);
+        return list2;
     }
 
     @Override
-    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
+    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
         for (CreativeModeTab creativeModeTab : CreativeModeTabs.tabs()) {
-            RenderSystem.setShaderTexture(0, CREATIVE_TABS_LOCATION);
             if (creativeModeTab != selectedTab) {
-                this.renderTabButton(poseStack, creativeModeTab);
+                this.renderTabButton(guiGraphics, creativeModeTab);
             }
         }
 
-        RenderSystem.setShaderTexture(0, new ResourceLocation("textures/gui/container/creative_inventory/tab_" + selectedTab.getBackgroundSuffix()));
-        blit(poseStack, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight);
-        this.searchBox.render(poseStack, x, y, partialTick);
+        guiGraphics.blit(
+            new ResourceLocation("textures/gui/container/creative_inventory/tab_" + selectedTab.getBackgroundSuffix()),
+            this.leftPos,
+            this.topPos,
+            0,
+            0,
+            this.imageWidth,
+            this.imageHeight
+        );
+        this.searchBox.render(guiGraphics, mouseX, mouseY, partialTick);
         int i = this.leftPos + 175;
         int j = this.topPos + 18;
         int k = j + 112;
-        RenderSystem.setShaderTexture(0, CREATIVE_TABS_LOCATION);
         if (selectedTab.canScroll()) {
-            blit(poseStack, i, j + (int)((k - j - 17) * this.scrollOffs), 232 + (this.canScroll() ? 0 : 12), 0, 12, 15);
+            guiGraphics.blit(CREATIVE_TABS_LOCATION, i, j + (int)((k - j - 17) * this.scrollOffs), 232 + (this.canScroll() ? 0 : 12), 0, 12, 15);
         }
 
-        this.renderTabButton(poseStack, selectedTab);
+        this.renderTabButton(guiGraphics, selectedTab);
         if (selectedTab.getType() == CreativeModeTab.Type.INVENTORY) {
             InventoryScreen.renderEntityInInventoryFollowsMouse(
-                poseStack, this.leftPos + 88, this.topPos + 45, 20, this.leftPos + 88 - x, this.topPos + 45 - 30 - y, this.minecraft.player
+                guiGraphics, this.leftPos + 88, this.topPos + 45, 20, this.leftPos + 88 - mouseX, this.topPos + 45 - 30 - mouseY, this.minecraft.player
             );
         }
     }
@@ -739,18 +805,18 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         return relativeMouseX >= i && relativeMouseX <= i + 26 && relativeMouseY >= j && relativeMouseY <= j + 32;
     }
 
-    protected boolean checkTabHovering(PoseStack poseStack, CreativeModeTab creativeModeTab, int mouseX, int mouseY) {
+    protected boolean checkTabHovering(GuiGraphics guiGraphics, CreativeModeTab creativeModeTab, int mouseX, int mouseY) {
         int i = this.getTabX(creativeModeTab);
         int j = this.getTabY(creativeModeTab);
         if (this.isHovering(i + 3, j + 3, 21, 27, mouseX, mouseY)) {
-            this.renderTooltip(poseStack, creativeModeTab.getDisplayName(), mouseX, mouseY);
+            guiGraphics.renderTooltip(this.font, creativeModeTab.getDisplayName(), mouseX, mouseY);
             return true;
         } else {
             return false;
         }
     }
 
-    protected void renderTabButton(PoseStack poseStack, CreativeModeTab creativeModeTab) {
+    protected void renderTabButton(GuiGraphics guiGraphics, CreativeModeTab creativeModeTab) {
         boolean bl = creativeModeTab == selectedTab;
         boolean bl2 = creativeModeTab.row() == CreativeModeTab.Row.TOP;
         int i = creativeModeTab.column();
@@ -770,15 +836,15 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             m += this.imageHeight - 4;
         }
 
-        blit(poseStack, l, m, j, k, 26, 32);
-        poseStack.pushPose();
-        poseStack.translate(0.0F, 0.0F, 100.0F);
+        guiGraphics.blit(CREATIVE_TABS_LOCATION, l, m, j, k, 26, 32);
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(0.0F, 0.0F, 100.0F);
         l += 5;
         m += 8 + (bl2 ? 1 : -1);
         ItemStack itemStack = creativeModeTab.getIconItem();
-        this.itemRenderer.renderAndDecorateItem(poseStack, itemStack, l, m);
-        this.itemRenderer.renderGuiItemDecorations(poseStack, this.font, itemStack, l, m);
-        poseStack.popPose();
+        guiGraphics.renderItem(itemStack, l, m);
+        guiGraphics.renderItemDecorations(this.font, itemStack, l, m);
+        guiGraphics.pose().popPose();
     }
 
     public boolean isInventoryOpen() {
@@ -792,7 +858,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         if (load) {
             for (int i = 0; i < Inventory.getSelectionSize(); i++) {
                 ItemStack itemStack = hotbar.get(i);
-                ItemStack itemStack2 = itemStack.isItemEnabled(localPlayer.level.enabledFeatures()) ? itemStack.copy() : ItemStack.EMPTY;
+                ItemStack itemStack2 = itemStack.isItemEnabled(localPlayer.level().enabledFeatures()) ? itemStack.copy() : ItemStack.EMPTY;
                 localPlayer.getInventory().setItem(i, itemStack2);
                 client.gameMode.handleCreativeModeItemAdd(itemStack2, 36 + i);
             }
@@ -825,7 +891,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         public boolean mayPickup(Player player) {
             ItemStack itemStack = this.getItem();
             return super.mayPickup(player) && !itemStack.isEmpty()
-                ? itemStack.isItemEnabled(player.level.enabledFeatures()) && itemStack.getTagElement("CustomCreativeLock") == null
+                ? itemStack.isItemEnabled(player.level().enabledFeatures()) && itemStack.getTagElement("CustomCreativeLock") == null
                 : itemStack.isEmpty();
         }
     }

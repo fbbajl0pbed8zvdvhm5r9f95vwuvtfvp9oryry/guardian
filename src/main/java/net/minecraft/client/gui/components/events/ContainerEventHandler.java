@@ -22,6 +22,9 @@ import org.joml.Vector2i;
 
 @Environment(EnvType.CLIENT)
 public interface ContainerEventHandler extends GuiEventListener {
+    /**
+     * {@return a List containing all GUI element children of this GUI element}
+     */
     List<? extends GuiEventListener> children();
 
     /**
@@ -37,6 +40,15 @@ public interface ContainerEventHandler extends GuiEventListener {
         return Optional.empty();
     }
 
+    /**
+     * Called when a mouse button is clicked within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was clicked.
+     */
     @Override
     default boolean mouseClicked(double mouseX, double mouseY, int button) {
         for (GuiEventListener guiEventListener : this.children()) {
@@ -53,55 +65,137 @@ public interface ContainerEventHandler extends GuiEventListener {
         return false;
     }
 
+    /**
+     * Called when a mouse button is released within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was released.
+     */
     @Override
     default boolean mouseReleased(double mouseX, double mouseY, int button) {
         this.setDragging(false);
         return this.getChildAt(mouseX, mouseY).filter(guiEventListener -> guiEventListener.mouseReleased(mouseX, mouseY, button)).isPresent();
     }
 
+    /**
+     * Called when the mouse is dragged within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that is being dragged.
+     * @param dragX the X distance of the drag.
+     * @param dragY the Y distance of the drag.
+     */
     @Override
     default boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         return this.getFocused() != null && this.isDragging() && button == 0 ? this.getFocused().mouseDragged(mouseX, mouseY, button, dragX, dragY) : false;
     }
 
+    /**
+     * {@return {@code true} if the GUI element is dragging, {@code false} otherwise}
+     */
     boolean isDragging();
 
+    /**
+     * Sets if the GUI element is dragging or not.
+     * 
+     * @param isDragging the dragging state of the GUI element.
+     */
     void setDragging(boolean isDragging);
 
+    /**
+     * Called when the mouse wheel is scrolled within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param delta the scrolling delta.
+     */
     @Override
     default boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         return this.getChildAt(mouseX, mouseY).filter(guiEventListener -> guiEventListener.mouseScrolled(mouseX, mouseY, delta)).isPresent();
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     default boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         return this.getFocused() != null && this.getFocused().keyPressed(keyCode, scanCode, modifiers);
     }
 
+    /**
+     * Called when a keyboard key is released within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the released key.
+     * @param scanCode the scan code of the released key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     default boolean keyReleased(int keyCode, int scanCode, int modifiers) {
         return this.getFocused() != null && this.getFocused().keyReleased(keyCode, scanCode, modifiers);
     }
 
+    /**
+     * Called when a character is typed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param codePoint the code point of the typed character.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     default boolean charTyped(char codePoint, int modifiers) {
         return this.getFocused() != null && this.getFocused().charTyped(codePoint, modifiers);
     }
 
+    /**
+     * Gets the focused GUI element.
+     */
     @Nullable
     GuiEventListener getFocused();
 
+    /**
+     * Sets the focus state of the GUI element.
+     * 
+     * @param focused the focused GUI element.
+     */
     void setFocused(@Nullable GuiEventListener focused);
 
+    /**
+     * Sets the focus state of the GUI element.
+     * 
+     * @param focused {@code true} to apply focus, {@code false} to remove focus
+     */
     @Override
     default void setFocused(boolean focused) {
     }
 
+    /**
+     * {@return {@code true} if the GUI element is focused, {@code false} otherwise}
+     */
     @Override
     default boolean isFocused() {
         return this.getFocused() != null;
     }
 
+    /**
+     * {@return the current focus path as a ComponentPath, or {@code null}}
+     */
     @Nullable
     @Override
     default ComponentPath getCurrentFocusPath() {
@@ -109,10 +203,22 @@ public interface ContainerEventHandler extends GuiEventListener {
         return guiEventListener != null ? ComponentPath.path(this, guiEventListener.getCurrentFocusPath()) : null;
     }
 
+    /**
+     * Alternative setFocused that is magical and hacky
+     * 
+     * @param eventListener the focused GUI element
+     */
     default void magicalSpecialHackyFocus(@Nullable GuiEventListener eventListener) {
         this.setFocused(eventListener);
     }
 
+    /**
+     * Retrieves the next focus path based on the given focus navigation event.
+     * <p>
+     * @return The next focus path as a ComponentPath, or {@code null} if there is no next focus path.
+     * 
+     * @param event the focus navigation event.
+     */
     @Nullable
     @Override
     default ComponentPath nextFocusPath(FocusNavigationEvent event) {
@@ -131,6 +237,13 @@ public interface ContainerEventHandler extends GuiEventListener {
         }
     }
 
+    /**
+     * Handles tab-based navigation events.
+     * <p>
+     * @return The next focus path for tab navigation, or {@code null} if no suitable path is found.
+     * 
+     * @param tabNavigation The tab navigation event.
+     */
     @Nullable
     private ComponentPath handleTabNavigation(FocusNavigationEvent.TabNavigation tabNavigation) {
         boolean bl = tabNavigation.forward();
@@ -162,6 +275,13 @@ public interface ContainerEventHandler extends GuiEventListener {
         return null;
     }
 
+    /**
+     * Handles arrow-based navigation events.
+     * <p>
+     * @return The next focus path for arrow navigation, or {@code null} if no suitable path is found.
+     * 
+     * @param arrowNavigation The arrow navigation event.
+     */
     @Nullable
     private ComponentPath handleArrowNavigation(FocusNavigationEvent.ArrowNavigation arrowNavigation) {
         GuiEventListener guiEventListener = this.getFocused();
@@ -175,6 +295,16 @@ public interface ContainerEventHandler extends GuiEventListener {
         }
     }
 
+    /**
+     * Calculates the next focus path in a specific direction.
+     * <p>
+     * @return The next focus path in the specified direction, or {@code null} if no suitable path is found.
+     * 
+     * @param rectangle The screen rectangle.
+     * @param direction The direction of navigation.
+     * @param listener The currently focused GUI event listener.
+     * @param event The focus navigation event.
+     */
     @Nullable
     private ComponentPath nextFocusPathInDirection(
         ScreenRectangle rectangle, ScreenDirection direction, @Nullable GuiEventListener listener, FocusNavigationEvent event
@@ -217,6 +347,16 @@ public interface ContainerEventHandler extends GuiEventListener {
         return this.nextFocusPathVaguelyInDirection(rectangle, direction, listener, event);
     }
 
+    /**
+     * Calculates the next focus path in a vague direction.
+     * <p>
+     * @return The next focus path in the vague direction, or {@code null} if no suitable path is found.
+     * 
+     * @param rectangle The screen rectangle.
+     * @param direction The direction of navigation.
+     * @param listener The currently focused GUI event listener.
+     * @param event The focus navigation event.
+     */
     @Nullable
     private ComponentPath nextFocusPathVaguelyInDirection(
         ScreenRectangle rectangle, ScreenDirection direction, @Nullable GuiEventListener listener, FocusNavigationEvent event

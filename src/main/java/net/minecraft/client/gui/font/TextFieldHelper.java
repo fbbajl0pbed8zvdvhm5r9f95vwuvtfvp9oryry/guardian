@@ -171,33 +171,33 @@ public class TextFieldHelper {
         this.resetSelectionIfNeeded(keepSelection);
     }
 
-    public void removeFromCursor(int i, TextFieldHelper.CursorStep cursorStep) {
-        switch (cursorStep) {
+    public void removeFromCursor(int direction, TextFieldHelper.CursorStep step) {
+        switch (step) {
             case CHARACTER:
-                this.removeCharsFromCursor(i);
+                this.removeCharsFromCursor(direction);
                 break;
             case WORD:
-                this.removeWordsFromCursor(i);
+                this.removeWordsFromCursor(direction);
         }
     }
 
-    public void removeWordsFromCursor(int i) {
-        int j = StringSplitter.getWordPosition(this.getMessageFn.get(), i, this.cursorPos, true);
-        this.removeCharsFromCursor(j - this.cursorPos);
+    public void removeWordsFromCursor(int direction) {
+        int i = StringSplitter.getWordPosition(this.getMessageFn.get(), direction, this.cursorPos, true);
+        this.removeCharsFromCursor(i - this.cursorPos);
     }
 
-    public void removeCharsFromCursor(int bidiDirection) {
+    public void removeCharsFromCursor(int direction) {
         String string = this.getMessageFn.get();
         if (!string.isEmpty()) {
             String string2;
             if (this.selectionPos != this.cursorPos) {
                 string2 = this.deleteSelection(string);
             } else {
-                int i = Util.offsetByCodepoints(string, this.cursorPos, bidiDirection);
+                int i = Util.offsetByCodepoints(string, this.cursorPos, direction);
                 int j = Math.min(i, this.cursorPos);
                 int k = Math.max(i, this.cursorPos);
                 string2 = new StringBuilder(string).delete(j, k).toString();
-                if (bidiDirection < 0) {
+                if (direction < 0) {
                     this.selectionPos = this.cursorPos = j;
                 }
             }

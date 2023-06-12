@@ -1,12 +1,10 @@
 package net.minecraft.client.gui.screens.packs;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -35,9 +33,11 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
     }
 
     @Override
-    protected void renderHeader(PoseStack posStack, int x, int y) {
+    protected void renderHeader(GuiGraphics guiGraphics, int x, int y) {
         Component component = Component.empty().append(this.title).withStyle(ChatFormatting.UNDERLINE, ChatFormatting.BOLD);
-        this.minecraft.font.draw(posStack, component, x + this.width / 2 - this.minecraft.font.width(component) / 2, Math.min(this.y0 + 3, y), 16777215);
+        guiGraphics.drawString(
+            this.minecraft.font, component, x + this.width / 2 - this.minecraft.font.width(component) / 2, Math.min(this.y0 + 3, y), 16777215, false
+        );
     }
 
     @Override
@@ -50,6 +50,15 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
         return this.x1 - 6;
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (this.getSelected() != null) {
@@ -127,21 +136,19 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
 
         @Override
         public void render(
-            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
             PackCompatibility packCompatibility = this.pack.getCompatibility();
             if (!packCompatibility.isCompatible()) {
-                GuiComponent.fill(poseStack, left - 1, top - 1, left + width - 9, top + height + 1, -8978432);
+                guiGraphics.fill(left - 1, top - 1, left + width - 9, top + height + 1, -8978432);
             }
 
-            RenderSystem.setShaderTexture(0, this.pack.getIconTexture());
-            GuiComponent.blit(poseStack, left, top, 0.0F, 0.0F, 32, 32, 32, 32);
+            guiGraphics.blit(this.pack.getIconTexture(), left, top, 0.0F, 0.0F, 32, 32, 32, 32);
             FormattedCharSequence formattedCharSequence = this.nameDisplayCache;
             MultiLineLabel multiLineLabel = this.descriptionDisplayCache;
             if (this.showHoverOverlay()
-                && (this.minecraft.options.touchscreen().get() || isMouseOver || this.parent.getSelected() == this && this.parent.isFocused())) {
-                RenderSystem.setShaderTexture(0, TransferableSelectionList.ICON_OVERLAY_LOCATION);
-                GuiComponent.fill(poseStack, left, top, left + 32, top + 32, -1601138544);
+                && (this.minecraft.options.touchscreen().get() || hovering || this.parent.getSelected() == this && this.parent.isFocused())) {
+                guiGraphics.fill(left, top, left + 32, top + 32, -1601138544);
                 int i = mouseX - left;
                 int j = mouseY - top;
                 if (!this.pack.getCompatibility().isCompatible()) {
@@ -151,39 +158,39 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
 
                 if (this.pack.canSelect()) {
                     if (i < 32) {
-                        GuiComponent.blit(poseStack, left, top, 0.0F, 32.0F, 32, 32, 256, 256);
+                        guiGraphics.blit(TransferableSelectionList.ICON_OVERLAY_LOCATION, left, top, 0.0F, 32.0F, 32, 32, 256, 256);
                     } else {
-                        GuiComponent.blit(poseStack, left, top, 0.0F, 0.0F, 32, 32, 256, 256);
+                        guiGraphics.blit(TransferableSelectionList.ICON_OVERLAY_LOCATION, left, top, 0.0F, 0.0F, 32, 32, 256, 256);
                     }
                 } else {
                     if (this.pack.canUnselect()) {
                         if (i < 16) {
-                            GuiComponent.blit(poseStack, left, top, 32.0F, 32.0F, 32, 32, 256, 256);
+                            guiGraphics.blit(TransferableSelectionList.ICON_OVERLAY_LOCATION, left, top, 32.0F, 32.0F, 32, 32, 256, 256);
                         } else {
-                            GuiComponent.blit(poseStack, left, top, 32.0F, 0.0F, 32, 32, 256, 256);
+                            guiGraphics.blit(TransferableSelectionList.ICON_OVERLAY_LOCATION, left, top, 32.0F, 0.0F, 32, 32, 256, 256);
                         }
                     }
 
                     if (this.pack.canMoveUp()) {
                         if (i < 32 && i > 16 && j < 16) {
-                            GuiComponent.blit(poseStack, left, top, 96.0F, 32.0F, 32, 32, 256, 256);
+                            guiGraphics.blit(TransferableSelectionList.ICON_OVERLAY_LOCATION, left, top, 96.0F, 32.0F, 32, 32, 256, 256);
                         } else {
-                            GuiComponent.blit(poseStack, left, top, 96.0F, 0.0F, 32, 32, 256, 256);
+                            guiGraphics.blit(TransferableSelectionList.ICON_OVERLAY_LOCATION, left, top, 96.0F, 0.0F, 32, 32, 256, 256);
                         }
                     }
 
                     if (this.pack.canMoveDown()) {
                         if (i < 32 && i > 16 && j > 16) {
-                            GuiComponent.blit(poseStack, left, top, 64.0F, 32.0F, 32, 32, 256, 256);
+                            guiGraphics.blit(TransferableSelectionList.ICON_OVERLAY_LOCATION, left, top, 64.0F, 32.0F, 32, 32, 256, 256);
                         } else {
-                            GuiComponent.blit(poseStack, left, top, 64.0F, 0.0F, 32, 32, 256, 256);
+                            guiGraphics.blit(TransferableSelectionList.ICON_OVERLAY_LOCATION, left, top, 64.0F, 0.0F, 32, 32, 256, 256);
                         }
                     }
                 }
             }
 
-            this.minecraft.font.drawShadow(poseStack, formattedCharSequence, left + 32 + 2, top + 1, 16777215);
-            multiLineLabel.renderLeftAligned(poseStack, left + 32 + 2, top + 12, 10, 8421504);
+            guiGraphics.drawString(this.minecraft.font, formattedCharSequence, left + 32 + 2, top + 1, 16777215);
+            multiLineLabel.renderLeftAligned(guiGraphics, left + 32 + 2, top + 12, 10, 8421504);
         }
 
         public String getPackId() {
@@ -231,6 +238,15 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
             }
         }
 
+        /**
+         * Called when a mouse button is clicked within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param mouseX the X coordinate of the mouse.
+         * @param mouseY the Y coordinate of the mouse.
+         * @param button the button that was clicked.
+         */
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             if (button != 0) {

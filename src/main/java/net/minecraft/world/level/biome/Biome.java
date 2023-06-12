@@ -34,7 +34,7 @@ import net.minecraft.world.level.material.Fluids;
 public final class Biome {
     public static final Codec<Biome> DIRECT_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                Biome.ClimateSettings.CODEC.forGetter(settings -> settings.climateSettings),
+                Biome.ClimateSettings.CODEC.forGetter(biome -> biome.climateSettings),
                 BiomeSpecialEffects.CODEC.fieldOf("effects").forGetter(biome -> biome.specialEffects),
                 BiomeGenerationSettings.CODEC.forGetter(biome -> biome.generationSettings),
                 MobSpawnSettings.CODEC.forGetter(biome -> biome.mobSettings)
@@ -67,7 +67,7 @@ public final class Biome {
     private final ThreadLocal<Long2FloatLinkedOpenHashMap> temperatureCache = ThreadLocal.withInitial(() -> Util.make(() -> {
         Long2FloatLinkedOpenHashMap long2FloatLinkedOpenHashMap = new Long2FloatLinkedOpenHashMap(1024, 0.25F) {
             @Override
-            protected void rehash(int i) {
+            protected void rehash(int newSize) {
             }
         };
         long2FloatLinkedOpenHashMap.defaultReturnValue(Float.NaN);
@@ -336,15 +336,15 @@ public final class Biome {
 
     record ClimateSettings(boolean hasPrecipitation, float temperature, Biome.TemperatureModifier temperatureModifier, float downfall) {
         public static final MapCodec<Biome.ClimateSettings> CODEC = RecordCodecBuilder.mapCodec(
-            codec -> codec.group(
-                    Codec.BOOL.fieldOf("has_precipitation").forGetter(climateSettings -> climateSettings.hasPrecipitation),
+            instance -> instance.group(
+                    Codec.BOOL.fieldOf("has_precipitation").forGetter(settings -> settings.hasPrecipitation),
                     Codec.FLOAT.fieldOf("temperature").forGetter(settings -> settings.temperature),
                     Biome.TemperatureModifier.CODEC
                         .optionalFieldOf("temperature_modifier", Biome.TemperatureModifier.NONE)
                         .forGetter(settings -> settings.temperatureModifier),
                     Codec.FLOAT.fieldOf("downfall").forGetter(settings -> settings.downfall)
                 )
-                .apply(codec, Biome.ClimateSettings::new)
+                .apply(instance, Biome.ClimateSettings::new)
         );
     }
 

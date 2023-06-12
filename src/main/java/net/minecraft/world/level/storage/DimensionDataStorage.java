@@ -116,9 +116,9 @@ public class DimensionDataStorage {
     }
 
     public void save() {
-        this.cache.forEach((string, savedData) -> {
+        this.cache.forEach((name, savedData) -> {
             if (savedData != null) {
-                savedData.save(this.getDataFile(string));
+                savedData.save(this.getDataFile(name));
             }
         });
     }

@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.IntConsumer;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSourceStack;
@@ -120,6 +121,7 @@ public class ServerFunctionManager {
         private final ServerFunctionManager.TraceCallbacks tracer;
         private final Deque<ServerFunctionManager.QueuedCommand> commandQueue = Queues.newArrayDeque();
         private final List<ServerFunctionManager.QueuedCommand> nestedCalls = Lists.newArrayList();
+        boolean abortCurrentDepth = false;
 
         ExecutionContext(@Nullable ServerFunctionManager.TraceCallbacks tracer) {
             this.tracer = tracer;
@@ -127,18 +129,27 @@ public class ServerFunctionManager {
 
         void delayFunctionCall(CommandFunction function, CommandSourceStack sender) {
             int i = ServerFunctionManager.this.getCommandLimit();
+            CommandSourceStack commandSourceStack = this.wrapSender(sender);
             if (this.commandQueue.size() + this.nestedCalls.size() < i) {
-                this.nestedCalls.add(new ServerFunctionManager.QueuedCommand(sender, this.depth, new CommandFunction.FunctionEntry(function)));
+                this.nestedCalls.add(new ServerFunctionManager.QueuedCommand(commandSourceStack, this.depth, new CommandFunction.FunctionEntry(function)));
             }
+        }
+
+        private CommandSourceStack wrapSender(CommandSourceStack sender) {
+            IntConsumer intConsumer = sender.getReturnValueConsumer();
+            return intConsumer instanceof ServerFunctionManager.ExecutionContext.AbortingReturnValueConsumer
+                ? sender
+                : sender.withReturnValueConsumer(new ServerFunctionManager.ExecutionContext.AbortingReturnValueConsumer(intConsumer));
         }
 
         int runTopCommand(CommandFunction function, CommandSourceStack source) {
             int i = ServerFunctionManager.this.getCommandLimit();
+            CommandSourceStack commandSourceStack = this.wrapSender(source);
             int j = 0;
             CommandFunction.Entry[] entrys = function.getEntries();
 
             for (int k = entrys.length - 1; k >= 0; k--) {
-                this.commandQueue.push(new ServerFunctionManager.QueuedCommand(source, 0, entrys[k]));
+                this.commandQueue.push(new ServerFunctionManager.QueuedCommand(commandSourceStack, 0, entrys[k]));
             }
 
             while (!this.commandQueue.isEmpty()) {
@@ -147,10 +158,19 @@ public class ServerFunctionManager {
                     ServerFunctionManager.this.server.getProfiler().push(queuedCommand::toString);
                     this.depth = queuedCommand.depth;
                     queuedCommand.execute(ServerFunctionManager.this, this.commandQueue, i, this.tracer);
-                    if (!this.nestedCalls.isEmpty()) {
-                        Lists.reverse(this.nestedCalls).forEach(this.commandQueue::addFirst);
-                        this.nestedCalls.clear();
+                    if (!this.abortCurrentDepth) {
+                        if (!this.nestedCalls.isEmpty()) {
+                            Lists.reverse(this.nestedCalls).forEach(this.commandQueue::addFirst);
+                        }
+                    } else {
+                        while (!this.commandQueue.isEmpty() && this.commandQueue.peek().depth >= this.depth) {
+                            this.commandQueue.removeFirst();
+                        }
+
+                        this.abortCurrentDepth = false;
                     }
+
+                    this.nestedCalls.clear();
                 } finally {
                     ServerFunctionManager.this.server.getProfiler().pop();
                 }
@@ -168,6 +188,20 @@ public class ServerFunctionManager {
                 this.tracer.onError(this.depth, error);
             }
         }
+
+        class AbortingReturnValueConsumer implements IntConsumer {
+            private final IntConsumer wrapped;
+
+            AbortingReturnValueConsumer(IntConsumer wrapped) {
+                this.wrapped = wrapped;
+            }
+
+            @Override
+            public void accept(int value) {
+                this.wrapped.accept(value);
+                ExecutionContext.this.abortCurrentDepth = true;
+            }
+        }
     }
 
     public static class QueuedCommand {
@@ -183,19 +217,19 @@ public class ServerFunctionManager {
 
         public void execute(
             ServerFunctionManager serverFunctionManager,
-            Deque<ServerFunctionManager.QueuedCommand> deque,
-            int i,
-            @Nullable ServerFunctionManager.TraceCallbacks traceCallbacks
+            Deque<ServerFunctionManager.QueuedCommand> queuedCommands,
+            int commandLimit,
+            @Nullable ServerFunctionManager.TraceCallbacks tracer
         ) {
             try {
-                this.entry.execute(serverFunctionManager, this.sender, deque, i, this.depth, traceCallbacks);
+                this.entry.execute(serverFunctionManager, this.sender, queuedCommands, commandLimit, this.depth, tracer);
             } catch (CommandSyntaxException commandSyntaxException) {
-                if (traceCallbacks != null) {
-                    traceCallbacks.onError(this.depth, commandSyntaxException.getRawMessage().getString());
+                if (tracer != null) {
+                    tracer.onError(this.depth, commandSyntaxException.getRawMessage().getString());
                 }
             } catch (Exception exception) {
-                if (traceCallbacks != null) {
-                    traceCallbacks.onError(this.depth, exception.getMessage());
+                if (tracer != null) {
+                    tracer.onError(this.depth, exception.getMessage());
                 }
             }
         }
@@ -207,13 +241,13 @@ public class ServerFunctionManager {
     }
 
     public interface TraceCallbacks {
-        void onCommand(int i, String string);
+        void onCommand(int indent, String command);
 
-        void onReturn(int i, String string, int j);
+        void onReturn(int indent, String returnValue, int command);
 
-        void onError(int i, String string);
+        void onError(int indent, String command);
 
-        void onCall(int i, ResourceLocation resourceLocation, int j);
+        void onCall(int indent, ResourceLocation command, int size);
     }
 }
 

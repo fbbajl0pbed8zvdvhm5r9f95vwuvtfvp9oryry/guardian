@@ -71,7 +71,7 @@ public interface CollisionGetter extends BlockGetter {
     }
 
     default Iterable<VoxelShape> getBlockCollisions(@Nullable Entity entity, AABB collisionBox) {
-        return () -> new BlockCollisions(this, entity, collisionBox);
+        return () -> new BlockCollisions<>(this, entity, collisionBox, false, (mutableBlockPos, voxelShape) -> voxelShape);
     }
 
     @Nullable
@@ -81,7 +81,7 @@ public interface CollisionGetter extends BlockGetter {
     }
 
     default boolean collidesWithSuffocatingBlock(@Nullable Entity entity, AABB box) {
-        BlockCollisions blockCollisions = new BlockCollisions(this, entity, box, true);
+        BlockCollisions<VoxelShape> blockCollisions = new BlockCollisions<>(this, entity, box, true, (mutableBlockPos, voxelShape) -> voxelShape);
 
         while (blockCollisions.hasNext()) {
             if (!blockCollisions.next().isEmpty()) {
@@ -92,6 +92,23 @@ public interface CollisionGetter extends BlockGetter {
         return false;
     }
 
+    default Optional<BlockPos> findSupportingBlock(Entity entity, AABB box) {
+        BlockPos blockPos = null;
+        double d = Double.MAX_VALUE;
+        BlockCollisions<BlockPos> blockCollisions = new BlockCollisions<>(this, entity, box, false, (mutableBlockPos, voxelShape) -> mutableBlockPos);
+
+        while (blockCollisions.hasNext()) {
+            BlockPos blockPos2 = blockCollisions.next();
+            double e = blockPos2.distToCenterSqr(entity.position());
+            if (e < d || e == d && (blockPos == null || blockPos.compareTo(blockPos2) < 0)) {
+                blockPos = blockPos2.immutable();
+                d = e;
+            }
+        }
+
+        return Optional.ofNullable(blockPos);
+    }
+
     default Optional<Vec3> findFreePosition(@Nullable Entity entity, VoxelShape shape, Vec3 pos, double x, double y, double z) {
         if (shape.isEmpty()) {
             return Optional.empty();
@@ -99,9 +116,9 @@ public interface CollisionGetter extends BlockGetter {
 
         AABB aABB = shape.bounds().inflate(x, y, z);
         VoxelShape voxelShape = StreamSupport.stream(this.getBlockCollisions(entity, aABB).spliterator(), false)
-            .filter(shapex -> this.getWorldBorder() == null || this.getWorldBorder().isWithinBounds(shapex.bounds()))
-            .flatMap(shapex -> shapex.toAabbs().stream())
-            .map(shapex -> shapex.inflate(x / 2.0, y / 2.0, z / 2.0))
+            .filter(voxelShapex -> this.getWorldBorder() == null || this.getWorldBorder().isWithinBounds(voxelShapex.bounds()))
+            .flatMap(voxelShapex -> voxelShapex.toAabbs().stream())
+            .map(aABBx -> aABBx.inflate(x / 2.0, y / 2.0, z / 2.0))
             .map(Shapes::create)
             .reduce(Shapes.empty(), Shapes::or);
         VoxelShape voxelShape2 = Shapes.join(shape, voxelShape, BooleanOp.ONLY_FIRST);

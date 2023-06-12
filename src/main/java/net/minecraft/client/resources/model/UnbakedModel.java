@@ -12,7 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 public interface UnbakedModel {
     Collection<ResourceLocation> getDependencies();
 
-    void resolveParents(Function<ResourceLocation, UnbakedModel> function);
+    void resolveParents(Function<ResourceLocation, UnbakedModel> resolver);
 
     @Nullable
     BakedModel bake(ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState state, ResourceLocation location);

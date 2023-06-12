@@ -103,7 +103,7 @@ public class AxolotlModel<T extends Axolotl & LerpingModel> extends AgeableListM
 
                 this.saveAnimationValues(entity);
             } else {
-                if (entity.isOnGround()) {
+                if (entity.onGround()) {
                     if (bl) {
                         this.setupGroundCrawlingAnimation(ageInTicks, netHeadYaw);
                     } else {
@@ -180,92 +180,92 @@ public class AxolotlModel<T extends Axolotl & LerpingModel> extends AgeableListM
         part.setRotation(this.lerpTo(part.xRot, xDelta), this.lerpTo(part.yRot, yDelta), this.lerpTo(part.zRot, zDelta));
     }
 
-    private void setupLayStillOnGroundAnimation(float f, float g) {
-        float h = f * 0.09F;
-        float i = Mth.sin(h);
-        float j = Mth.cos(h);
-        float k = i * i - 2.0F * i;
-        float l = j * j - 3.0F * i;
-        this.head.xRot = this.lerpTo(this.head.xRot, -0.09F * k);
+    private void setupLayStillOnGroundAnimation(float ageInTicks, float netHeadYaw) {
+        float f = ageInTicks * 0.09F;
+        float g = Mth.sin(f);
+        float h = Mth.cos(f);
+        float i = g * g - 2.0F * g;
+        float j = h * h - 3.0F * g;
+        this.head.xRot = this.lerpTo(this.head.xRot, -0.09F * i);
         this.head.yRot = this.lerpTo(this.head.yRot, 0.0F);
         this.head.zRot = this.lerpTo(this.head.zRot, -0.2F);
-        this.tail.yRot = this.lerpTo(this.tail.yRot, -0.1F + 0.1F * k);
-        this.topGills.xRot = this.lerpTo(this.topGills.xRot, 0.6F + 0.05F * l);
+        this.tail.yRot = this.lerpTo(this.tail.yRot, -0.1F + 0.1F * i);
+        this.topGills.xRot = this.lerpTo(this.topGills.xRot, 0.6F + 0.05F * j);
         this.leftGills.yRot = this.lerpTo(this.leftGills.yRot, -this.topGills.xRot);
         this.rightGills.yRot = this.lerpTo(this.rightGills.yRot, -this.leftGills.yRot);
         this.lerpPart(this.leftHindLeg, 1.1F, 1.0F, 0.0F);
         this.lerpPart(this.leftFrontLeg, 0.8F, 2.3F, -0.5F);
         this.applyMirrorLegRotations();
         this.body.xRot = this.lerpTo(0.2F, this.body.xRot, 0.0F);
-        this.body.yRot = this.lerpTo(this.body.yRot, g * (float) (Math.PI / 180.0));
+        this.body.yRot = this.lerpTo(this.body.yRot, netHeadYaw * (float) (Math.PI / 180.0));
         this.body.zRot = this.lerpTo(this.body.zRot, 0.0F);
     }
 
-    private void setupGroundCrawlingAnimation(float f, float g) {
-        float h = f * 0.11F;
-        float i = Mth.cos(h);
-        float j = (i * i - 2.0F * i) / 5.0F;
-        float k = 0.7F * i;
+    private void setupGroundCrawlingAnimation(float ageInTicks, float netHeadYaw) {
+        float f = ageInTicks * 0.11F;
+        float g = Mth.cos(f);
+        float h = (g * g - 2.0F * g) / 5.0F;
+        float i = 0.7F * g;
         this.head.xRot = this.lerpTo(this.head.xRot, 0.0F);
-        this.head.yRot = this.lerpTo(this.head.yRot, 0.09F * i);
+        this.head.yRot = this.lerpTo(this.head.yRot, 0.09F * g);
         this.head.zRot = this.lerpTo(this.head.zRot, 0.0F);
         this.tail.yRot = this.lerpTo(this.tail.yRot, this.head.yRot);
-        this.topGills.xRot = this.lerpTo(this.topGills.xRot, 0.6F - 0.08F * (i * i + 2.0F * Mth.sin(h)));
+        this.topGills.xRot = this.lerpTo(this.topGills.xRot, 0.6F - 0.08F * (g * g + 2.0F * Mth.sin(f)));
         this.leftGills.yRot = this.lerpTo(this.leftGills.yRot, -this.topGills.xRot);
         this.rightGills.yRot = this.lerpTo(this.rightGills.yRot, -this.leftGills.yRot);
-        this.lerpPart(this.leftHindLeg, 0.9424779F, 1.5F - j, -0.1F);
-        this.lerpPart(this.leftFrontLeg, 1.0995574F, (float) (Math.PI / 2) - k, 0.0F);
-        this.lerpPart(this.rightHindLeg, this.leftHindLeg.xRot, -1.0F - j, 0.0F);
-        this.lerpPart(this.rightFrontLeg, this.leftFrontLeg.xRot, (float) (-Math.PI / 2) - k, 0.0F);
+        this.lerpPart(this.leftHindLeg, 0.9424779F, 1.5F - h, -0.1F);
+        this.lerpPart(this.leftFrontLeg, 1.0995574F, (float) (Math.PI / 2) - i, 0.0F);
+        this.lerpPart(this.rightHindLeg, this.leftHindLeg.xRot, -1.0F - h, 0.0F);
+        this.lerpPart(this.rightFrontLeg, this.leftFrontLeg.xRot, (float) (-Math.PI / 2) - i, 0.0F);
         this.body.xRot = this.lerpTo(0.2F, this.body.xRot, 0.0F);
-        this.body.yRot = this.lerpTo(this.body.yRot, g * (float) (Math.PI / 180.0));
+        this.body.yRot = this.lerpTo(this.body.yRot, netHeadYaw * (float) (Math.PI / 180.0));
         this.body.zRot = this.lerpTo(this.body.zRot, 0.0F);
     }
 
-    private void setupWaterHoveringAnimation(float f) {
-        float g = f * 0.075F;
-        float h = Mth.cos(g);
-        float i = Mth.sin(g) * 0.15F;
-        this.body.xRot = this.lerpTo(this.body.xRot, -0.15F + 0.075F * h);
-        this.body.y -= i;
+    private void setupWaterHoveringAnimation(float ageInTicks) {
+        float f = ageInTicks * 0.075F;
+        float g = Mth.cos(f);
+        float h = Mth.sin(f) * 0.15F;
+        this.body.xRot = this.lerpTo(this.body.xRot, -0.15F + 0.075F * g);
+        this.body.y -= h;
         this.head.xRot = this.lerpTo(this.head.xRot, -this.body.xRot);
-        this.topGills.xRot = this.lerpTo(this.topGills.xRot, 0.2F * h);
-        this.leftGills.yRot = this.lerpTo(this.leftGills.yRot, -0.3F * h - 0.19F);
+        this.topGills.xRot = this.lerpTo(this.topGills.xRot, 0.2F * g);
+        this.leftGills.yRot = this.lerpTo(this.leftGills.yRot, -0.3F * g - 0.19F);
         this.rightGills.yRot = this.lerpTo(this.rightGills.yRot, -this.leftGills.yRot);
-        this.lerpPart(this.leftHindLeg, (float) (Math.PI * 3.0 / 4.0) - h * 0.11F, 0.47123894F, 1.7278761F);
-        this.lerpPart(this.leftFrontLeg, (float) (Math.PI / 4) - h * 0.2F, 2.042035F, 0.0F);
+        this.lerpPart(this.leftHindLeg, (float) (Math.PI * 3.0 / 4.0) - g * 0.11F, 0.47123894F, 1.7278761F);
+        this.lerpPart(this.leftFrontLeg, (float) (Math.PI / 4) - g * 0.2F, 2.042035F, 0.0F);
         this.applyMirrorLegRotations();
-        this.tail.yRot = this.lerpTo(this.tail.yRot, 0.5F * h);
+        this.tail.yRot = this.lerpTo(this.tail.yRot, 0.5F * g);
         this.head.yRot = this.lerpTo(this.head.yRot, 0.0F);
         this.head.zRot = this.lerpTo(this.head.zRot, 0.0F);
     }
 
-    private void setupSwimmingAnimation(float f, float g) {
-        float h = f * 0.33F;
-        float i = Mth.sin(h);
-        float j = Mth.cos(h);
-        float k = 0.13F * i;
-        this.body.xRot = this.lerpTo(0.1F, this.body.xRot, g * (float) (Math.PI / 180.0) + k);
-        this.head.xRot = -k * 1.8F;
-        this.body.y -= 0.45F * j;
-        this.topGills.xRot = this.lerpTo(this.topGills.xRot, -0.5F * i - 0.8F);
-        this.leftGills.yRot = this.lerpTo(this.leftGills.yRot, 0.3F * i + 0.9F);
+    private void setupSwimmingAnimation(float ageInTicks, float headPitch) {
+        float f = ageInTicks * 0.33F;
+        float g = Mth.sin(f);
+        float h = Mth.cos(f);
+        float i = 0.13F * g;
+        this.body.xRot = this.lerpTo(0.1F, this.body.xRot, headPitch * (float) (Math.PI / 180.0) + i);
+        this.head.xRot = -i * 1.8F;
+        this.body.y -= 0.45F * h;
+        this.topGills.xRot = this.lerpTo(this.topGills.xRot, -0.5F * g - 0.8F);
+        this.leftGills.yRot = this.lerpTo(this.leftGills.yRot, 0.3F * g + 0.9F);
         this.rightGills.yRot = this.lerpTo(this.rightGills.yRot, -this.leftGills.yRot);
-        this.tail.yRot = this.lerpTo(this.tail.yRot, 0.3F * Mth.cos(h * 0.9F));
-        this.lerpPart(this.leftHindLeg, 1.8849558F, -0.4F * i, (float) (Math.PI / 2));
-        this.lerpPart(this.leftFrontLeg, 1.8849558F, -0.2F * j - 0.1F, (float) (Math.PI / 2));
+        this.tail.yRot = this.lerpTo(this.tail.yRot, 0.3F * Mth.cos(f * 0.9F));
+        this.lerpPart(this.leftHindLeg, 1.8849558F, -0.4F * g, (float) (Math.PI / 2));
+        this.lerpPart(this.leftFrontLeg, 1.8849558F, -0.2F * h - 0.1F, (float) (Math.PI / 2));
         this.applyMirrorLegRotations();
         this.head.yRot = this.lerpTo(this.head.yRot, 0.0F);
         this.head.zRot = this.lerpTo(this.head.zRot, 0.0F);
     }
 
-    private void setupPlayDeadAnimation(float f) {
+    private void setupPlayDeadAnimation(float netHeadYaw) {
         this.lerpPart(this.leftHindLeg, 1.4137167F, 1.0995574F, (float) (Math.PI / 4));
         this.lerpPart(this.leftFrontLeg, (float) (Math.PI / 4), 2.042035F, 0.0F);
         this.body.xRot = this.lerpTo(this.body.xRot, -0.15F);
         this.body.zRot = this.lerpTo(this.body.zRot, 0.35F);
         this.applyMirrorLegRotations();
-        this.body.yRot = this.lerpTo(this.body.yRot, f * (float) (Math.PI / 180.0));
+        this.body.yRot = this.lerpTo(this.body.yRot, netHeadYaw * (float) (Math.PI / 180.0));
         this.head.xRot = this.lerpTo(this.head.xRot, 0.0F);
         this.head.yRot = this.lerpTo(this.head.yRot, 0.0F);
         this.head.zRot = this.lerpTo(this.head.zRot, 0.0F);

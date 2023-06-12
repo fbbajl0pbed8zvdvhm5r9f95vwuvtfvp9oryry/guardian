@@ -1,10 +1,10 @@
 package net.minecraft.world.level.entity;
 
-import net.minecraft.server.level.ChunkHolder;
+import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.world.level.ChunkPos;
 
 @FunctionalInterface
 public interface ChunkStatusUpdateListener {
-    void onChunkStatusChange(ChunkPos pos, ChunkHolder.FullChunkStatus status);
+    void onChunkStatusChange(ChunkPos chunkPos, FullChunkStatus fullChunkStatus);
 }
 

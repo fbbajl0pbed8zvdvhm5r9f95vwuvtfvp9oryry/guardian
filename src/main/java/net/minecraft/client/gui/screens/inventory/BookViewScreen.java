@@ -2,8 +2,6 @@ package net.minecraft.client.gui.screens.inventory;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableList.Builder;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
@@ -14,6 +12,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
@@ -158,6 +157,15 @@ public class BookViewScreen extends Screen {
         this.backButton.visible = this.currentPage > 0;
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (super.keyPressed(keyCode, scanCode, modifiers)) {
@@ -176,13 +184,20 @@ public class BookViewScreen extends Screen {
         }
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        RenderSystem.setShaderTexture(0, BOOK_LOCATION);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
         int i = (this.width - 192) / 2;
         int j = 2;
-        blit(poseStack, i, 2, 0, 0, 192, 192);
+        guiGraphics.blit(BOOK_LOCATION, i, 2, 0, 0, 192, 192);
         if (this.cachedPage != this.currentPage) {
             FormattedText formattedText = this.bookAccess.getPage(this.currentPage);
             this.cachedPageComponents = this.font.split(formattedText, 114);
@@ -191,22 +206,31 @@ public class BookViewScreen extends Screen {
 
         this.cachedPage = this.currentPage;
         int k = this.font.width(this.pageMsg);
-        this.font.draw(poseStack, this.pageMsg, i - k + 192 - 44, 18.0F, 0);
+        guiGraphics.drawString(this.font, this.pageMsg, i - k + 192 - 44, 18, 0, false);
         int l = Math.min(128 / 9, this.cachedPageComponents.size());
 
         for (int m = 0; m < l; m++) {
             FormattedCharSequence formattedCharSequence = this.cachedPageComponents.get(m);
-            this.font.draw(poseStack, formattedCharSequence, i + 36, 32 + m * 9, 0);
+            guiGraphics.drawString(this.font, formattedCharSequence, i + 36, 32 + m * 9, 0, false);
         }
 
         Style style = this.getClickedComponentStyleAt(mouseX, mouseY);
         if (style != null) {
-            this.renderComponentHoverEffect(poseStack, style, mouseX, mouseY);
+            guiGraphics.renderComponentHoverEffect(this.font, style, mouseX, mouseY);
         }
 
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
+    /**
+     * Called when a mouse button is clicked within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was clicked.
+     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {

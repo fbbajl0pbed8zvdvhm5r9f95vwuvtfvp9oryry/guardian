@@ -340,7 +340,7 @@ public class SimpleBitStorage implements BitStorage {
     }
 
     @Override
-    public void unpack(int[] is) {
+    public void unpack(int[] array) {
         int i = this.data.length;
         int j = 0;
 
@@ -348,7 +348,7 @@ public class SimpleBitStorage implements BitStorage {
             long l = this.data[k];
 
             for (int m = 0; m < this.valuesPerLong; m++) {
-                is[j + m] = (int)(l & this.mask);
+                array[j + m] = (int)(l & this.mask);
                 l >>= this.bits;
             }
 
@@ -360,7 +360,7 @@ public class SimpleBitStorage implements BitStorage {
             long o = this.data[i - 1];
 
             for (int p = 0; p < n; p++) {
-                is[j + p] = (int)(o & this.mask);
+                array[j + p] = (int)(o & this.mask);
                 o >>= this.bits;
             }
         }
@@ -372,8 +372,8 @@ public class SimpleBitStorage implements BitStorage {
     }
 
     public static class InitializationException extends RuntimeException {
-        InitializationException(String string) {
-            super(string);
+        InitializationException(String message) {
+            super(message);
         }
     }
 }

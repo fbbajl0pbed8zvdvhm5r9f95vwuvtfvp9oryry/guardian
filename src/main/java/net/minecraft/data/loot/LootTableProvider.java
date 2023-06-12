@@ -4,18 +4,25 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.RandomSequence;
+import net.minecraft.world.level.levelgen.RandomSupport;
+import net.minecraft.world.level.storage.loot.LootDataId;
+import net.minecraft.world.level.storage.loot.LootDataResolver;
+import net.minecraft.world.level.storage.loot.LootDataType;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.LootTables;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -35,19 +42,37 @@ public class LootTableProvider implements DataProvider {
 
     @Override
     public CompletableFuture<?> run(CachedOutput output) {
-        Map<ResourceLocation, LootTable> map = Maps.newHashMap();
+        final Map<ResourceLocation, LootTable> map = Maps.newHashMap();
+        Map<RandomSupport.Seed128bit, ResourceLocation> map2 = new Object2ObjectOpenHashMap<>();
         this.subProviders.forEach(subProviderEntry -> subProviderEntry.provider().get().generate((resourceLocationx, builder) -> {
+            ResourceLocation resourceLocation2 = map2.put(RandomSequence.seedForKey(resourceLocationx), resourceLocationx);
+            if (resourceLocation2 != null) {
+                Util.logAndPauseIfInIde("Loot table random sequence seed collision on " + resourceLocation2 + " and " + resourceLocationx);
+            }
+
+            builder.setRandomSequence(resourceLocationx);
             if (map.put(resourceLocationx, builder.setParamSet(subProviderEntry.paramSet).build()) != null) {
                 throw new IllegalStateException("Duplicate loot table " + resourceLocationx);
             }
         }));
-        ValidationContext validationContext = new ValidationContext(LootContextParamSets.ALL_PARAMS, resourceLocationx -> null, map::get);
+        ValidationContext validationContext = new ValidationContext(LootContextParamSets.ALL_PARAMS, new LootDataResolver() {
+            @Nullable
+            @Override
+            public <T> T getElement(LootDataId<T> id) {
+                return (T)(id.type() == LootDataType.TABLE ? map.get(id.location()) : null);
+            }
+        });
 
         for (ResourceLocation resourceLocation : Sets.difference(this.requiredTables, map.keySet())) {
             validationContext.reportProblem("Missing built-in table: " + resourceLocation);
         }
 
-        map.forEach((resourceLocationx, lootTable) -> LootTables.validate(validationContext, resourceLocationx, lootTable));
+        map.forEach(
+            (resourceLocationx, lootTable) -> lootTable.validate(
+                validationContext.setParams(lootTable.getParamSet())
+                    .enterElement("{" + resourceLocationx + "}", new LootDataId<>(LootDataType.TABLE, resourceLocationx))
+            )
+        );
         Multimap<String, String> multimap = validationContext.getProblems();
         if (!multimap.isEmpty()) {
             multimap.forEach((string, string2) -> LOGGER.warn("Found validation problem in {}: {}", string, string2));
@@ -57,7 +82,7 @@ public class LootTableProvider implements DataProvider {
                 ResourceLocation resourceLocationx = entry.getKey();
                 LootTable lootTable = entry.getValue();
                 Path path = this.pathProvider.json(resourceLocationx);
-                return DataProvider.saveStable(output, LootTables.serialize(lootTable), path);
+                return DataProvider.saveStable(output, LootDataType.TABLE.parser().toJsonTree(lootTable), path);
             }).toArray(CompletableFuture[]::new));
         }
     }

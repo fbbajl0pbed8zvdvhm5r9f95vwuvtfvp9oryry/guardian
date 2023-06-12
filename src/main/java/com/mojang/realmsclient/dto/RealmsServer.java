@@ -304,14 +304,14 @@ public class RealmsServer extends ValueObject {
             this.refOwner = refOwner;
         }
 
-        public int compare(RealmsServer realmsServer, RealmsServer realmsServer2) {
+        public int compare(RealmsServer first, RealmsServer second) {
             return ComparisonChain.start()
-                .compareTrueFirst(realmsServer.state == RealmsServer.State.UNINITIALIZED, realmsServer2.state == RealmsServer.State.UNINITIALIZED)
-                .compareTrueFirst(realmsServer.expiredTrial, realmsServer2.expiredTrial)
-                .compareTrueFirst(realmsServer.owner.equals(this.refOwner), realmsServer2.owner.equals(this.refOwner))
-                .compareFalseFirst(realmsServer.expired, realmsServer2.expired)
-                .compareTrueFirst(realmsServer.state == RealmsServer.State.OPEN, realmsServer2.state == RealmsServer.State.OPEN)
-                .compare(realmsServer.id, realmsServer2.id)
+                .compareTrueFirst(first.state == RealmsServer.State.UNINITIALIZED, second.state == RealmsServer.State.UNINITIALIZED)
+                .compareTrueFirst(first.expiredTrial, second.expiredTrial)
+                .compareTrueFirst(first.owner.equals(this.refOwner), second.owner.equals(this.refOwner))
+                .compareFalseFirst(first.expired, second.expired)
+                .compareTrueFirst(first.state == RealmsServer.State.OPEN, second.state == RealmsServer.State.OPEN)
+                .compare(first.id, second.id)
                 .result();
         }
     }

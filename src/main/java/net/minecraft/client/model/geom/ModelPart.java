@@ -330,26 +330,28 @@ public final class ModelPart {
         public final ModelPart.Vertex[] vertices;
         public final Vector3f normal;
 
-        public Polygon(ModelPart.Vertex[] vertices, float f, float g, float h, float i, float j, float k, boolean bl, Direction direction) {
+        public Polygon(
+            ModelPart.Vertex[] vertices, float u1, float v1, float u2, float v2, float textureWidth, float textureHeight, boolean mirror, Direction direction
+        ) {
             this.vertices = vertices;
-            float l = 0.0F / j;
-            float m = 0.0F / k;
-            vertices[0] = vertices[0].remap(h / j - l, g / k + m);
-            vertices[1] = vertices[1].remap(f / j + l, g / k + m);
-            vertices[2] = vertices[2].remap(f / j + l, i / k - m);
-            vertices[3] = vertices[3].remap(h / j - l, i / k - m);
-            if (bl) {
-                int n = vertices.length;
+            float f = 0.0F / textureWidth;
+            float g = 0.0F / textureHeight;
+            vertices[0] = vertices[0].remap(u2 / textureWidth - f, v1 / textureHeight + g);
+            vertices[1] = vertices[1].remap(u1 / textureWidth + f, v1 / textureHeight + g);
+            vertices[2] = vertices[2].remap(u1 / textureWidth + f, v2 / textureHeight - g);
+            vertices[3] = vertices[3].remap(u2 / textureWidth - f, v2 / textureHeight - g);
+            if (mirror) {
+                int i = vertices.length;
 
-                for (int o = 0; o < n / 2; o++) {
-                    ModelPart.Vertex vertex = vertices[o];
-                    vertices[o] = vertices[n - 1 - o];
-                    vertices[n - 1 - o] = vertex;
+                for (int j = 0; j < i / 2; j++) {
+                    ModelPart.Vertex vertex = vertices[j];
+                    vertices[j] = vertices[i - 1 - j];
+                    vertices[i - 1 - j] = vertex;
                 }
             }
 
             this.normal = direction.step();
-            if (bl) {
+            if (mirror) {
                 this.normal.mul(-1.0F, 1.0F, 1.0F);
             }
         }

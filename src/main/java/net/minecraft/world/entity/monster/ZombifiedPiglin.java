@@ -114,7 +114,7 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
             attributeInstance.removeModifier(SPEED_MODIFIER_ATTACKING);
         }
 
-        this.updatePersistentAnger((ServerLevel)this.level, true);
+        this.updatePersistentAnger((ServerLevel)this.level(), true);
         if (this.getTarget() != null) {
             this.maybeAlertOthers();
         }
@@ -150,7 +150,7 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     private void alertOthers() {
         double d = this.getAttributeValue(Attributes.FOLLOW_RANGE);
         AABB aABB = AABB.unitCubeFromLowerCorner(this.position()).inflate(d, 10.0, d);
-        this.level
+        this.level()
             .getEntitiesOfClass(ZombifiedPiglin.class, aABB, EntitySelector.NO_SPECTATORS)
             .stream()
             .filter(zombifiedPiglin -> zombifiedPiglin != this)
@@ -208,7 +208,7 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.readPersistentAngerSaveData(this.level, compound);
+        this.readPersistentAngerSaveData(this.level(), compound);
     }
 
     @Override

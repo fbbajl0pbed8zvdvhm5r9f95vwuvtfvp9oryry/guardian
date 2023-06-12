@@ -21,9 +21,7 @@ public class StructureBlockRenderer implements BlockEntityRenderer<StructureBloc
     public StructureBlockRenderer(BlockEntityRendererProvider.Context context) {
     }
 
-    public void render(
-        StructureBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
-    ) {
+    public void render(StructureBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
         if (Minecraft.getInstance().player.canUseGameMasterBlocks() || Minecraft.getInstance().player.isSpectator()) {
             BlockPos blockPos = blockEntity.getStructurePos();
             Vec3i vec3i = blockEntity.getStructureSize();
@@ -82,7 +80,7 @@ public class StructureBlockRenderer implements BlockEntityRenderer<StructureBloc
                     float db = 1.0F;
                     float eb = 0.9F;
                     float fb = 0.5F;
-                    VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
+                    VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.lines());
                     if (blockEntity.getMode() == StructureMode.SAVE || blockEntity.getShowBoundingBox()) {
                         LevelRenderer.renderLineBox(poseStack, vertexConsumer, z, f, ab, bb, g, cb, 0.9F, 0.9F, 0.9F, 1.0F, 0.5F, 0.5F, 0.5F);
                     }

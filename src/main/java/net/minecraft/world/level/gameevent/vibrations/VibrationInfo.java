@@ -19,12 +19,14 @@ public record VibrationInfo(GameEvent gameEvent, float distance, Vec3 pos, @Null
                 BuiltInRegistries.GAME_EVENT.byNameCodec().fieldOf("game_event").forGetter(VibrationInfo::gameEvent),
                 Codec.floatRange(0.0F, Float.MAX_VALUE).fieldOf("distance").forGetter(VibrationInfo::distance),
                 Vec3.CODEC.fieldOf("pos").forGetter(VibrationInfo::pos),
-                UUIDUtil.CODEC.optionalFieldOf("source").forGetter(vibrationInfo -> Optional.ofNullable(vibrationInfo.uuid())),
-                UUIDUtil.CODEC.optionalFieldOf("projectile_owner").forGetter(vibrationInfo -> Optional.ofNullable(vibrationInfo.projectileOwnerUuid()))
+                UUIDUtil.CODEC.optionalFieldOf("source").forGetter(info -> Optional.ofNullable(info.uuid())),
+                UUIDUtil.CODEC.optionalFieldOf("projectile_owner").forGetter(info -> Optional.ofNullable(info.projectileOwnerUuid()))
             )
             .apply(
                 instance,
-                (gameEvent, float_, vec3, optional, optional2) -> new VibrationInfo(gameEvent, float_, vec3, optional.orElse(null), optional2.orElse(null))
+                (gameEvent, distance, pos, sourceUuid, projectileOwnerUuid) -> new VibrationInfo(
+                    gameEvent, distance, pos, sourceUuid.orElse(null), projectileOwnerUuid.orElse(null)
+                )
             )
     );
 

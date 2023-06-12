@@ -13,13 +13,11 @@ public class ItemDurabilityTrigger extends SimpleCriterionTrigger<ItemDurability
         return ID;
     }
 
-    public ItemDurabilityTrigger.TriggerInstance createInstance(
-        JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser
-    ) {
+    public ItemDurabilityTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
         ItemPredicate itemPredicate = ItemPredicate.fromJson(json.get("item"));
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(json.get("durability"));
         MinMaxBounds.Ints ints2 = MinMaxBounds.Ints.fromJson(json.get("delta"));
-        return new ItemDurabilityTrigger.TriggerInstance(entityPredicate, itemPredicate, ints, ints2);
+        return new ItemDurabilityTrigger.TriggerInstance(predicate, itemPredicate, ints, ints2);
     }
 
     public void trigger(ServerPlayer player, ItemStack item, int newDurability) {
@@ -31,7 +29,7 @@ public class ItemDurabilityTrigger extends SimpleCriterionTrigger<ItemDurability
         private final MinMaxBounds.Ints durability;
         private final MinMaxBounds.Ints delta;
 
-        public TriggerInstance(EntityPredicate.Composite player, ItemPredicate item, MinMaxBounds.Ints durability, MinMaxBounds.Ints delta) {
+        public TriggerInstance(ContextAwarePredicate player, ItemPredicate item, MinMaxBounds.Ints durability, MinMaxBounds.Ints delta) {
             super(ItemDurabilityTrigger.ID, player);
             this.item = item;
             this.durability = durability;
@@ -39,12 +37,10 @@ public class ItemDurabilityTrigger extends SimpleCriterionTrigger<ItemDurability
         }
 
         public static ItemDurabilityTrigger.TriggerInstance changedDurability(ItemPredicate item, MinMaxBounds.Ints durability) {
-            return changedDurability(EntityPredicate.Composite.ANY, item, durability);
+            return changedDurability(ContextAwarePredicate.ANY, item, durability);
         }
 
-        public static ItemDurabilityTrigger.TriggerInstance changedDurability(
-            EntityPredicate.Composite player, ItemPredicate item, MinMaxBounds.Ints durability
-        ) {
+        public static ItemDurabilityTrigger.TriggerInstance changedDurability(ContextAwarePredicate player, ItemPredicate item, MinMaxBounds.Ints durability) {
             return new ItemDurabilityTrigger.TriggerInstance(player, item, durability, MinMaxBounds.Ints.ANY);
         }
 

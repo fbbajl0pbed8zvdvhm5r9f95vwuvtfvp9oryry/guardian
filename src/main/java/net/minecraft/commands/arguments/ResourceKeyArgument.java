@@ -30,13 +30,13 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "012");
     private static final DynamicCommandExceptionType ERROR_INVALID_FEATURE = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.place.feature.invalid", object)
+        featureType -> Component.translatable("commands.place.feature.invalid", featureType)
     );
     private static final DynamicCommandExceptionType ERROR_INVALID_STRUCTURE = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.place.structure.invalid", object)
+        structureType -> Component.translatable("commands.place.structure.invalid", structureType)
     );
     private static final DynamicCommandExceptionType ERROR_INVALID_TEMPLATE_POOL = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.place.jigsaw.invalid", object)
+        templatePoolType -> Component.translatable("commands.place.jigsaw.invalid", templatePoolType)
     );
     final ResourceKey<? extends Registry<T>> registryKey;
 

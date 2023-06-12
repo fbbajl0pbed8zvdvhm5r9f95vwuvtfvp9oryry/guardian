@@ -45,12 +45,12 @@ public class EmptyPoolElement extends StructurePoolElement {
         WorldGenLevel level,
         StructureManager structureManager,
         ChunkGenerator generator,
-        BlockPos blockPos,
-        BlockPos blockPos2,
+        BlockPos offset,
+        BlockPos pos,
         Rotation rotation,
         BoundingBox box,
         RandomSource random,
-        boolean bl
+        boolean keepJigsaws
     ) {
         return true;
     }

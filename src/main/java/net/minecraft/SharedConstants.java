@@ -37,7 +37,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getWorldVersion()} instead.
      */
     @Deprecated
-    public static final int WORLD_VERSION = 3337;
+    public static final int WORLD_VERSION = 3465;
     @Deprecated
     public static final String SERIES = "main";
     /**
@@ -47,7 +47,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getName()} instead.
      */
     @Deprecated
-    public static final String VERSION_STRING = "1.19.4";
+    public static final String VERSION_STRING = "1.20.1";
     /**
      * The numeric format number for the networking protocol used by the release target of this game version.
      * 
@@ -57,7 +57,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getProtocolVersion()} instead.
      */
     @Deprecated
-    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 762;
+    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 763;
     /**
      * The numeric format number for the networking protocol used by the snapshot of this game version.
      * 
@@ -69,8 +69,8 @@ public class SharedConstants {
      * @deprecated Use {@link #getProtocolVersion()} instead.
      */
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 126;
-    public static final int SNBT_NAG_VERSION = 3318;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 142;
+    public static final int SNBT_NAG_VERSION = 3437;
     /**
      * The bit in the networking protocol version for denoting {@linkplain #SNAPSHOT snapshot versions}.
      * 
@@ -85,7 +85,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()}, {@link com.mojang.bridge.game.GameVersion#com.mojang.bridge.game.GameVersion#getPackVersion(com.mojang.bridge.game.PackType)}, and com.mojang.bridge.game.PackType#RESOURCE instead.
      */
     @Deprecated
-    public static final int RESOURCE_PACK_FORMAT = 13;
+    public static final int RESOURCE_PACK_FORMAT = 15;
     /**
      * The format of the data packs used by this game version. Data packs contain server-side data such as recipes, loot tables, and tags.
      * 
@@ -93,7 +93,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()}, {@link com.mojang.bridge.game.GameVersion#com.mojang.bridge.game.GameVersion#getPackVersion(com.mojang.bridge.game.PackType)}, and com.mojang.bridge.game.PackType#DATA instead.
      */
     @Deprecated
-    public static final int DATA_PACK_FORMAT = 12;
+    public static final int DATA_PACK_FORMAT = 15;
     @Deprecated
     public static final int LANGUAGE_FORMAT = 1;
     public static final int REPORT_FORMAT_VERSION = 1;
@@ -119,10 +119,12 @@ public class SharedConstants {
     public static final boolean DEBUG_WATER = false;
     public static final boolean DEBUG_HEIGHTMAP = false;
     public static final boolean DEBUG_COLLISION = false;
+    public static final boolean DEBUG_SUPPORT_BLOCKS = false;
     public static final boolean DEBUG_SHAPES = false;
     public static final boolean DEBUG_NEIGHBORSUPDATE = false;
     public static final boolean DEBUG_STRUCTURES = false;
     public static final boolean DEBUG_LIGHT = false;
+    public static final boolean DEBUG_SKY_LIGHT_SECTIONS = false;
     public static final boolean DEBUG_WORLDGENATTEMPT = false;
     public static final boolean DEBUG_SOLID_FACE = false;
     public static final boolean DEBUG_CHUNKS = false;
@@ -189,7 +191,9 @@ public class SharedConstants {
     public static final boolean DEBUG_FEATURE_COUNT = false;
     public static final boolean DEBUG_RESOURCE_GENERATION_OVERRIDE = false;
     public static final boolean DEBUG_FORCE_TELEMETRY = false;
+    public static final boolean DEBUG_DONT_SEND_TELEMETRY_TO_BACKEND = false;
     public static final long MAXIMUM_TICK_TIME_NANOS = Duration.ofMillis(300L).toNanos();
+    public static final boolean USE_WORKFLOWS_HOOKS = false;
     public static boolean CHECK_DATA_FIXER_SCHEMA = true;
     public static boolean IS_RUNNING_IN_IDE;
     public static Set<TypeReference> DATA_FIX_TYPES_TO_OPTIMIZE = Set.of();
@@ -231,6 +235,7 @@ public class SharedConstants {
     public static final float AVERAGE_GAME_TICKS_PER_RANDOM_TICK_PER_BLOCK = 1365.3334F;
     public static final float AVERAGE_RANDOM_TICKS_PER_BLOCK_PER_MINUTE = 0.87890625F;
     public static final float AVERAGE_RANDOM_TICKS_PER_BLOCK_PER_GAME_DAY = 17.578125F;
+    public static final int WORLD_ICON_SIZE = 64;
     @Nullable
     private static WorldVersion CURRENT_VERSION;
 
@@ -254,13 +259,13 @@ public class SharedConstants {
         return filterText(input, false);
     }
 
-    public static String filterText(String string, boolean bl) {
+    public static String filterText(String input, boolean allowLineBreaks) {
         StringBuilder stringBuilder = new StringBuilder();
 
-        for (char c : string.toCharArray()) {
+        for (char c : input.toCharArray()) {
             if (isAllowedChatCharacter(c)) {
                 stringBuilder.append(c);
-            } else if (bl && c == '\n') {
+            } else if (allowLineBreaks && c == '\n') {
                 stringBuilder.append(c);
             }
         }
@@ -308,7 +313,7 @@ public class SharedConstants {
      * <p>For releases, this will be equivalent to {@link #RELEASE_NETWORK_PROTOCOL_VERSION}. For snapshot versions, this will be the combination (bitwise OR) of {@link #SNAPSHOT_NETWORK_PROTOCOL_VERSION} and the bit marked by {@link #SNAPSHOT_PROTOCOL_BIT}.</p>
      */
     public static int getProtocolVersion() {
-        return 762;
+        return 763;
     }
 
     public static boolean debugVoidTerrain(ChunkPos chunkPos) {

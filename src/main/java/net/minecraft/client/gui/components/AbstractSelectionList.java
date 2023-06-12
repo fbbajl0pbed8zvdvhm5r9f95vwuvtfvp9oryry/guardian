@@ -2,7 +2,6 @@ package net.minecraft.client.gui.components;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.AbstractList;
 import java.util.Collection;
 import java.util.List;
@@ -12,7 +11,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -21,6 +20,8 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
@@ -99,17 +100,23 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         this.renderTopAndBottom = renderTopAndButton;
     }
 
+    /**
+     * Gets the focused GUI element.
+     */
     @Nullable
     public E getFocused() {
         return (E)super.getFocused();
     }
 
+    /**
+     * {@return a List containing all GUI element children of this GUI element}
+     */
     @Override
     public final List<E> children() {
         return this.children;
     }
 
-    protected final void clearEntries() {
+    protected void clearEntries() {
         this.children.clear();
         this.selected = null;
     }
@@ -183,48 +190,56 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     protected void clickedHeader(int mouseX, int mouseY) {
     }
 
-    protected void renderHeader(PoseStack posStack, int x, int y) {
+    protected void renderHeader(GuiGraphics guiGraphics, int x, int y) {
     }
 
-    protected void renderBackground(PoseStack poseStack) {
+    protected void renderBackground(GuiGraphics guiGraphics) {
     }
 
-    protected void renderDecorations(PoseStack poseStack, int mouseX, int mouseY) {
+    protected void renderDecorations(GuiGraphics guiGraphics, int mouseX, int mouseY) {
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
         int i = this.getScrollbarPosition();
         int j = i + 6;
         this.hovered = this.isMouseOver(mouseX, mouseY) ? this.getEntryAtPosition(mouseX, mouseY) : null;
         if (this.renderBackground) {
-            RenderSystem.setShaderTexture(0, GuiComponent.BACKGROUND_LOCATION);
-            RenderSystem.setShaderColor(0.125F, 0.125F, 0.125F, 1.0F);
+            guiGraphics.setColor(0.125F, 0.125F, 0.125F, 1.0F);
             int k = 32;
-            blit(poseStack, this.x0, this.y0, this.x1, this.y1 + (int)this.getScrollAmount(), this.x1 - this.x0, this.y1 - this.y0, 32, 32);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            guiGraphics.blit(
+                Screen.BACKGROUND_LOCATION, this.x0, this.y0, this.x1, this.y1 + (int)this.getScrollAmount(), this.x1 - this.x0, this.y1 - this.y0, 32, 32
+            );
+            guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
         int l = this.getRowLeft();
         int m = this.y0 + 4 - (int)this.getScrollAmount();
-        this.enableScissor();
+        this.enableScissor(guiGraphics);
         if (this.renderHeader) {
-            this.renderHeader(poseStack, l, m);
+            this.renderHeader(guiGraphics, l, m);
         }
 
-        this.renderList(poseStack, mouseX, mouseY, partialTick);
-        disableScissor();
+        this.renderList(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.disableScissor();
         if (this.renderTopAndBottom) {
-            RenderSystem.setShaderTexture(0, GuiComponent.BACKGROUND_LOCATION);
             int n = 32;
-            RenderSystem.setShaderColor(0.25F, 0.25F, 0.25F, 1.0F);
-            blit(poseStack, this.x0, 0, 0.0F, 0.0F, this.width, this.y0, 32, 32);
-            blit(poseStack, this.x0, this.y1, 0.0F, this.y1, this.width, this.height - this.y1, 32, 32);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            guiGraphics.setColor(0.25F, 0.25F, 0.25F, 1.0F);
+            guiGraphics.blit(Screen.BACKGROUND_LOCATION, this.x0, 0, 0.0F, 0.0F, this.width, this.y0, 32, 32);
+            guiGraphics.blit(Screen.BACKGROUND_LOCATION, this.x0, this.y1, 0.0F, this.y1, this.width, this.height - this.y1, 32, 32);
+            guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
             int o = 4;
-            fillGradient(poseStack, this.x0, this.y0, this.x1, this.y0 + 4, -16777216, 0);
-            fillGradient(poseStack, this.x0, this.y1 - 4, this.x1, this.y1, 0, -16777216);
+            guiGraphics.fillGradient(RenderType.guiOverlay(), this.x0, this.y0, this.x1, this.y0 + 4, -16777216, 0, 0);
+            guiGraphics.fillGradient(RenderType.guiOverlay(), this.x0, this.y1 - 4, this.x1, this.y1, 0, -16777216, 0);
         }
 
         int p = this.getMaxScroll();
@@ -236,17 +251,17 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
                 r = this.y0;
             }
 
-            fill(poseStack, i, this.y0, j, this.y1, -16777216);
-            fill(poseStack, i, r, j, r + q, -8355712);
-            fill(poseStack, i, r, j - 1, r + q - 1, -4144960);
+            guiGraphics.fill(i, this.y0, j, this.y1, -16777216);
+            guiGraphics.fill(i, r, j, r + q, -8355712);
+            guiGraphics.fill(i, r, j - 1, r + q - 1, -4144960);
         }
 
-        this.renderDecorations(poseStack, mouseX, mouseY);
+        this.renderDecorations(guiGraphics, mouseX, mouseY);
         RenderSystem.disableBlend();
     }
 
-    protected void enableScissor() {
-        enableScissor(this.x0, this.y0, this.x1, this.y1);
+    protected void enableScissor(GuiGraphics guiGraphics) {
+        guiGraphics.enableScissor(this.x0, this.y0, this.x1, this.y1);
     }
 
     protected void centerScrollOn(E entry) {
@@ -294,6 +309,15 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return this.width / 2 + 124;
     }
 
+    /**
+     * Called when a mouse button is clicked within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was clicked.
+     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         this.updateScrollingState(mouseX, mouseY, button);
@@ -321,6 +345,15 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return this.scrolling;
     }
 
+    /**
+     * Called when a mouse button is released within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was released.
+     */
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (this.getFocused() != null) {
@@ -330,6 +363,17 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return false;
     }
 
+    /**
+     * Called when the mouse is dragged within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that is being dragged.
+     * @param dragX the X distance of the drag.
+     * @param dragY the Y distance of the drag.
+     */
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         if (super.mouseDragged(mouseX, mouseY, button, dragX, dragY)) {
@@ -355,6 +399,15 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         }
     }
 
+    /**
+     * Called when the mouse wheel is scrolled within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param delta the scrolling delta.
+     */
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         this.setScrollAmount(this.getScrollAmount() - delta * this.itemHeight / 2.0);
@@ -385,7 +438,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     }
 
     @Nullable
-    protected E nextEntry(ScreenDirection direction, Predicate<E> predicate, @Nullable E entry) {
+    protected E nextEntry(ScreenDirection direction, Predicate<E> predicate, @Nullable E selected) {
         int i = switch (direction) {
             case RIGHT, LEFT -> 0;
             case UP -> -1;
@@ -393,16 +446,16 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         };
         if (!this.children().isEmpty() && i != 0) {
             int j;
-            if (entry == null) {
+            if (selected == null) {
                 j = i > 0 ? 0 : this.children().size() - 1;
             } else {
-                j = this.children().indexOf(entry) + i;
+                j = this.children().indexOf(selected) + i;
             }
 
             for (int l = j; l >= 0 && l < this.children.size(); l += i) {
-                E entry2 = this.children().get(l);
-                if (predicate.test(entry2)) {
-                    return entry2;
+                E entry = this.children().get(l);
+                if (predicate.test(entry)) {
+                    return entry;
                 }
             }
         }
@@ -410,12 +463,20 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return null;
     }
 
+    /**
+     * Checks if the given mouse coordinates are over the GUI element.
+     * <p>
+     * @return {@code true} if the mouse is over the GUI element, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     */
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
         return mouseY >= this.y0 && mouseY <= this.y1 && mouseX >= this.x0 && mouseX <= this.x1;
     }
 
-    protected void renderList(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    protected void renderList(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         int i = this.getRowLeft();
         int j = this.getRowWidth();
         int k = this.itemHeight - 4;
@@ -425,27 +486,27 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
             int n = this.getRowTop(m);
             int o = this.getRowBottom(m);
             if (o >= this.y0 && n <= this.y1) {
-                this.renderItem(poseStack, mouseX, mouseY, partialTick, m, i, n, j, k);
+                this.renderItem(guiGraphics, mouseX, mouseY, partialTick, m, i, n, j, k);
             }
         }
     }
 
-    protected void renderItem(PoseStack poseStack, int mouseX, int mouseY, float partialTick, int index, int left, int top, int width, int height) {
+    protected void renderItem(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, int index, int left, int top, int width, int height) {
         E entry = this.getEntry(index);
-        entry.renderBack(poseStack, index, top, left, width, height, mouseX, mouseY, Objects.equals(this.hovered, entry), partialTick);
+        entry.renderBack(guiGraphics, index, top, left, width, height, mouseX, mouseY, Objects.equals(this.hovered, entry), partialTick);
         if (this.renderSelection && this.isSelectedItem(index)) {
             int i = this.isFocused() ? -1 : -8355712;
-            this.renderSelection(poseStack, top, width, height, i, -16777216);
+            this.renderSelection(guiGraphics, top, width, height, i, -16777216);
         }
 
-        entry.render(poseStack, index, top, left, width, height, mouseX, mouseY, Objects.equals(this.hovered, entry), partialTick);
+        entry.render(guiGraphics, index, top, left, width, height, mouseX, mouseY, Objects.equals(this.hovered, entry), partialTick);
     }
 
-    protected void renderSelection(PoseStack poseStack, int top, int width, int height, int outerColor, int innerColor) {
+    protected void renderSelection(GuiGraphics guiGraphics, int top, int width, int height, int outerColor, int innerColor) {
         int i = this.x0 + (this.width - width) / 2;
         int j = this.x0 + (this.width + width) / 2;
-        fill(poseStack, i, top - 2, j, top + height + 2, outerColor);
-        fill(poseStack, i + 1, top - 1, j - 1, top + height + 1, innerColor);
+        guiGraphics.fill(i, top - 2, j, top + height + 2, outerColor);
+        guiGraphics.fill(i + 1, top - 1, j - 1, top + height + 1, innerColor);
     }
 
     public int getRowLeft() {
@@ -464,6 +525,9 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return this.getRowTop(index) + this.itemHeight;
     }
 
+    /**
+     * {@return the narration priority}
+     */
     @Override
     public NarratableEntry.NarrationPriority narrationPriority() {
         if (this.isFocused()) {
@@ -507,6 +571,9 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         }
     }
 
+    /**
+     * {@return the {@link ScreenRectangle} occupied by the GUI element}
+     */
     @Override
     public ScreenRectangle getRectangle() {
         return new ScreenRectangle(this.x0, this.y0, this.x1 - this.x0, this.y1 - this.y0);
@@ -517,24 +584,40 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         @Deprecated
         AbstractSelectionList<E> list;
 
+        /**
+         * Sets the focus state of the GUI element.
+         * 
+         * @param focused {@code true} to apply focus, {@code false} to remove focus
+         */
         @Override
         public void setFocused(boolean focused) {
         }
 
+        /**
+         * {@return {@code true} if the GUI element is focused, {@code false} otherwise}
+         */
         @Override
         public boolean isFocused() {
             return this.list.getFocused() == this;
         }
 
         public abstract void render(
-            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         );
 
         public void renderBack(
-            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
         ) {
         }
 
+        /**
+         * Checks if the given mouse coordinates are over the GUI element.
+         * <p>
+         * @return {@code true} if the mouse is over the GUI element, {@code false} otherwise.
+         * 
+         * @param mouseX the X coordinate of the mouse.
+         * @param mouseY the Y coordinate of the mouse.
+         */
         @Override
         public boolean isMouseOver(double mouseX, double mouseY) {
             return Objects.equals(this.list.getEntryAtPosition(mouseX, mouseY), this);

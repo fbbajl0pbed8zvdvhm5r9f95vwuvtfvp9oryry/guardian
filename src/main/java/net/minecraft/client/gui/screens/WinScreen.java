@@ -6,7 +6,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
@@ -18,13 +17,16 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.GameNarrator;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.LogoRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.Music;
+import net.minecraft.sounds.Musics;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -46,6 +48,7 @@ public class WinScreen extends Screen {
     private final IntSet speedupModifiers = new IntOpenHashSet();
     private float scrollSpeed;
     private final float unmodifiedScrollSpeed;
+    private int direction;
     private final LogoRenderer logoRenderer = new LogoRenderer(false);
 
     public WinScreen(boolean poem, Runnable onFinished) {
@@ -58,11 +61,14 @@ public class WinScreen extends Screen {
             this.unmodifiedScrollSpeed = 0.5F;
         }
 
+        this.direction = 1;
         this.scrollSpeed = this.unmodifiedScrollSpeed;
     }
 
     private float calculateScrollSpeed() {
-        return this.speedupActive ? this.unmodifiedScrollSpeed * (5.0F + this.speedupModifiers.size() * 15.0F) : this.unmodifiedScrollSpeed;
+        return this.speedupActive
+            ? this.unmodifiedScrollSpeed * (5.0F + this.speedupModifiers.size() * 15.0F) * this.direction
+            : this.unmodifiedScrollSpeed * this.direction;
     }
 
     @Override
@@ -75,9 +81,20 @@ public class WinScreen extends Screen {
         }
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 341 || keyCode == 345) {
+        if (keyCode == 265) {
+            this.direction = -1;
+        } else if (keyCode == 341 || keyCode == 345) {
             this.speedupModifiers.add(keyCode);
         } else if (keyCode == 32) {
             this.speedupActive = true;
@@ -87,8 +104,21 @@ public class WinScreen extends Screen {
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
+    /**
+     * Called when a keyboard key is released within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the released key.
+     * @param scanCode the scan code of the released key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == 265) {
+            this.direction = 1;
+        }
+
         if (keyCode == 32) {
             this.speedupActive = false;
         } else if (keyCode == 341 || keyCode == 345) {
@@ -168,19 +198,29 @@ public class WinScreen extends Screen {
             this.addEmptyLine();
             this.addEmptyLine();
 
-            for (JsonElement jsonElement2 : jsonObject.getAsJsonArray("titles")) {
+            for (JsonElement jsonElement2 : jsonObject.getAsJsonArray("disciplines")) {
                 JsonObject jsonObject2 = jsonElement2.getAsJsonObject();
-                String string2 = jsonObject2.get("title").getAsString();
-                JsonArray jsonArray3 = jsonObject2.getAsJsonArray("names");
-                this.addCreditsLine(Component.literal(string2).withStyle(ChatFormatting.GRAY), false);
-
-                for (JsonElement jsonElement3 : jsonArray3) {
-                    String string3 = jsonElement3.getAsString();
-                    this.addCreditsLine(Component.literal("           ").append(string3).withStyle(ChatFormatting.WHITE), false);
+                String string2 = jsonObject2.get("discipline").getAsString();
+                if (StringUtils.isNotEmpty(string2)) {
+                    this.addCreditsLine(Component.literal(string2).withStyle(ChatFormatting.YELLOW), true);
+                    this.addEmptyLine();
+                    this.addEmptyLine();
                 }
 
-                this.addEmptyLine();
-                this.addEmptyLine();
+                for (JsonElement jsonElement3 : jsonObject2.getAsJsonArray("titles")) {
+                    JsonObject jsonObject3 = jsonElement3.getAsJsonObject();
+                    String string3 = jsonObject3.get("title").getAsString();
+                    JsonArray jsonArray4 = jsonObject3.getAsJsonArray("names");
+                    this.addCreditsLine(Component.literal(string3).withStyle(ChatFormatting.GRAY), false);
+
+                    for (JsonElement jsonElement4 : jsonArray4) {
+                        String string4 = jsonElement4.getAsString();
+                        this.addCreditsLine(Component.literal("           ").append(string4).withStyle(ChatFormatting.WHITE), false);
+                    }
+
+                    this.addEmptyLine();
+                    this.addEmptyLine();
+                }
             }
         }
     }
@@ -190,7 +230,7 @@ public class WinScreen extends Screen {
     }
 
     private void addPoemLines(String text) {
-        this.lines.addAll(this.minecraft.font.split(Component.literal(text), 274));
+        this.lines.addAll(this.minecraft.font.split(Component.literal(text), 256));
     }
 
     private void addCreditsLine(Component creditsLine, boolean centered) {
@@ -201,8 +241,7 @@ public class WinScreen extends Screen {
         this.lines.add(creditsLine.getVisualOrderText());
     }
 
-    private void renderBg(PoseStack poseStack) {
-        RenderSystem.setShaderTexture(0, GuiComponent.BACKGROUND_LOCATION);
+    private void renderBg(GuiGraphics guiGraphics) {
         int i = this.width;
         float f = this.scroll * 0.5F;
         int j = 64;
@@ -220,51 +259,68 @@ public class WinScreen extends Screen {
 
         h *= h;
         h = h * 96.0F / 255.0F;
-        RenderSystem.setShaderColor(h, h, h, 1.0F);
-        blit(poseStack, 0, 0, 0, 0.0F, f, i, this.height, 64, 64);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        guiGraphics.setColor(h, h, h, 1.0F);
+        guiGraphics.blit(BACKGROUND_LOCATION, 0, 0, 0, 0.0F, f, i, this.height, 64, 64);
+        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.scroll = this.scroll + partialTick * this.scrollSpeed;
-        this.renderBg(poseStack);
-        int i = this.width / 2 - 137;
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.scroll = Math.max(0.0F, this.scroll + partialTick * this.scrollSpeed);
+        this.renderBg(guiGraphics);
+        int i = this.width / 2 - 128;
         int j = this.height + 50;
         float f = -this.scroll;
-        poseStack.pushPose();
-        poseStack.translate(0.0F, f, 0.0F);
-        this.logoRenderer.renderLogo(poseStack, this.width, 1.0F, j);
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(0.0F, f, 0.0F);
+        this.logoRenderer.renderLogo(guiGraphics, this.width, 1.0F, j);
         int k = j + 100;
 
         for (int l = 0; l < this.lines.size(); l++) {
             if (l == this.lines.size() - 1) {
                 float g = k + f - (this.height / 2 - 6);
                 if (g < 0.0F) {
-                    poseStack.translate(0.0F, -g, 0.0F);
+                    guiGraphics.pose().translate(0.0F, -g, 0.0F);
                 }
             }
 
             if (k + f + 12.0F + 8.0F > 0.0F && k + f < this.height) {
                 FormattedCharSequence formattedCharSequence = this.lines.get(l);
                 if (this.centeredLines.contains(l)) {
-                    this.font.drawShadow(poseStack, formattedCharSequence, i + (274 - this.font.width(formattedCharSequence)) / 2, k, 16777215);
+                    guiGraphics.drawCenteredString(this.font, formattedCharSequence, i + 128, k, 16777215);
                 } else {
-                    this.font.drawShadow(poseStack, formattedCharSequence, i, k, 16777215);
+                    guiGraphics.drawString(this.font, formattedCharSequence, i, k, 16777215);
                 }
             }
 
             k += 12;
         }
 
-        poseStack.popPose();
-        RenderSystem.setShaderTexture(0, VIGNETTE_LOCATION);
+        guiGraphics.pose().popPose();
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR);
-        blit(poseStack, 0, 0, 0, 0.0F, 0.0F, this.width, this.height, this.width, this.height);
+        guiGraphics.blit(VIGNETTE_LOCATION, 0, 0, 0, 0.0F, 0.0F, this.width, this.height, this.width, this.height);
         RenderSystem.disableBlend();
         RenderSystem.defaultBlendFunc();
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public void removed() {
+        this.minecraft.getMusicManager().stopPlaying(Musics.CREDITS);
+    }
+
+    @Override
+    public Music getBackgroundMusic() {
+        return Musics.CREDITS;
     }
 
     @FunctionalInterface

@@ -31,7 +31,7 @@ public class HorseMarkingLayer extends RenderLayer<Horse, HorseModel<Horse>> {
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         Horse livingEntity,
@@ -46,7 +46,7 @@ public class HorseMarkingLayer extends RenderLayer<Horse, HorseModel<Horse>> {
         if (resourceLocation != null && !livingEntity.isInvisible()) {
             VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityTranslucent(resourceLocation));
             this.getParentModel()
-                .renderToBuffer(matrixStack, vertexConsumer, packedLight, LivingEntityRenderer.getOverlayCoords(livingEntity, 0.0F), 1.0F, 1.0F, 1.0F, 1.0F);
+                .renderToBuffer(poseStack, vertexConsumer, packedLight, LivingEntityRenderer.getOverlayCoords(livingEntity, 0.0F), 1.0F, 1.0F, 1.0F, 1.0F);
         }
     }
 }

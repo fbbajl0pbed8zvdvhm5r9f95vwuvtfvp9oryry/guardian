@@ -21,8 +21,8 @@ public class LootItemRandomChanceCondition implements LootItemCondition {
         return LootItemConditions.RANDOM_CHANCE;
     }
 
-    public boolean test(LootContext lootContext) {
-        return lootContext.getRandom().nextFloat() < this.probability;
+    public boolean test(LootContext context) {
+        return context.getRandom().nextFloat() < this.probability;
     }
 
     public static LootItemCondition.Builder randomChance(float probability) {

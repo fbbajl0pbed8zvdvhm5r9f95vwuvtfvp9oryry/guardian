@@ -192,8 +192,8 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
         return type + "." + this.toLanguageKey();
     }
 
-    public String toLanguageKey(String type, String string) {
-        return type + "." + this.toLanguageKey() + "." + string;
+    public String toLanguageKey(String type, String key) {
+        return type + "." + this.toLanguageKey() + "." + key;
     }
 
     public static ResourceLocation read(StringReader reader) throws CommandSyntaxException {
@@ -303,8 +303,8 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
             return new ResourceLocation(GsonHelper.convertToString(json, "location"));
         }
 
-        public JsonElement serialize(ResourceLocation resourceLocation, Type typeOfT, JsonSerializationContext context) {
-            return new JsonPrimitive(resourceLocation.toString());
+        public JsonElement serialize(ResourceLocation src, Type typeOfSrc, JsonSerializationContext context) {
+            return new JsonPrimitive(src.toString());
         }
     }
 }

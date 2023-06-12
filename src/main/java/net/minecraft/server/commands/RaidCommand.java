@@ -27,34 +27,32 @@ public class RaidCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("raid")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
+                .requires(source -> source.hasPermission(3))
                 .then(
                     Commands.literal("start")
                         .then(
                             Commands.argument("omenlvl", IntegerArgumentType.integer(0))
-                                .executes(commandContext -> start(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "omenlvl")))
+                                .executes(context -> start(context.getSource(), IntegerArgumentType.getInteger(context, "omenlvl")))
                         )
                 )
-                .then(Commands.literal("stop").executes(commandContext -> stop(commandContext.getSource())))
-                .then(Commands.literal("check").executes(commandContext -> check(commandContext.getSource())))
+                .then(Commands.literal("stop").executes(context -> stop(context.getSource())))
+                .then(Commands.literal("check").executes(context -> check(context.getSource())))
                 .then(
                     Commands.literal("sound")
                         .then(
                             Commands.argument("type", ComponentArgument.textComponent())
-                                .executes(commandContext -> playSound(commandContext.getSource(), ComponentArgument.getComponent(commandContext, "type")))
+                                .executes(context -> playSound(context.getSource(), ComponentArgument.getComponent(context, "type")))
                         )
                 )
-                .then(Commands.literal("spawnleader").executes(commandContext -> spawnLeader(commandContext.getSource())))
+                .then(Commands.literal("spawnleader").executes(context -> spawnLeader(context.getSource())))
                 .then(
                     Commands.literal("setomen")
                         .then(
                             Commands.argument("level", IntegerArgumentType.integer(0))
-                                .executes(
-                                    commandContext -> setBadOmenLevel(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "level"))
-                                )
+                                .executes(context -> setBadOmenLevel(context.getSource(), IntegerArgumentType.getInteger(context, "level")))
                         )
                 )
-                .then(Commands.literal("glow").executes(commandContext -> glow(commandContext.getSource())))
+                .then(Commands.literal("glow").executes(context -> glow(context.getSource())))
         );
     }
 
@@ -78,7 +76,7 @@ public class RaidCommand {
             } else {
                 int j = raid.getBadOmenLevel();
                 raid.setBadOmenLevel(level);
-                source.sendSuccess(Component.literal("Changed village's bad omen level from " + j + " to " + level), false);
+                source.sendSuccess(() -> Component.literal("Changed village's bad omen level from " + j + " to " + level), false);
             }
         } else {
             source.sendFailure(Component.literal("No raid found here"));
@@ -88,7 +86,7 @@ public class RaidCommand {
     }
 
     private static int spawnLeader(CommandSourceStack source) {
-        source.sendSuccess(Component.literal("Spawned a raid captain"), false);
+        source.sendSuccess(() -> Component.literal("Spawned a raid captain"), false);
         Raider raider = EntityType.PILLAGER.create(source.getLevel());
         if (raider == null) {
             source.sendFailure(Component.literal("Pillager failed to spawn"));
@@ -105,8 +103,8 @@ public class RaidCommand {
         }
     }
 
-    private static int playSound(CommandSourceStack source, @Nullable Component component) {
-        if (component != null && component.getString().equals("local")) {
+    private static int playSound(CommandSourceStack source, @Nullable Component type) {
+        if (type != null && type.getString().equals("local")) {
             ServerLevel serverLevel = source.getLevel();
             Vec3 vec3 = source.getPosition().add(5.0, 0.0, 0.0);
             serverLevel.playSeededSound(null, vec3.x, vec3.y, vec3.z, SoundEvents.RAID_HORN, SoundSource.NEUTRAL, 2.0F, 1.0F, serverLevel.random.nextLong());
@@ -118,17 +116,17 @@ public class RaidCommand {
     private static int start(CommandSourceStack source, int badOmenLevel) throws CommandSyntaxException {
         ServerPlayer serverPlayer = source.getPlayerOrException();
         BlockPos blockPos = serverPlayer.blockPosition();
-        if (serverPlayer.getLevel().isRaided(blockPos)) {
+        if (serverPlayer.serverLevel().isRaided(blockPos)) {
             source.sendFailure(Component.literal("Raid already started close by"));
             return -1;
         }
 
-        Raids raids = serverPlayer.getLevel().getRaids();
+        Raids raids = serverPlayer.serverLevel().getRaids();
         Raid raid = raids.createOrExtendRaid(serverPlayer);
         if (raid != null) {
             raid.setBadOmenLevel(badOmenLevel);
             raids.setDirty();
-            source.sendSuccess(Component.literal("Created a raid in your local village"), false);
+            source.sendSuccess(() -> Component.literal("Created a raid in your local village"), false);
         } else {
             source.sendFailure(Component.literal("Failed to create a raid in your local village"));
         }
@@ -139,10 +137,10 @@ public class RaidCommand {
     private static int stop(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer serverPlayer = source.getPlayerOrException();
         BlockPos blockPos = serverPlayer.blockPosition();
-        Raid raid = serverPlayer.getLevel().getRaidAt(blockPos);
+        Raid raid = serverPlayer.serverLevel().getRaidAt(blockPos);
         if (raid != null) {
             raid.stop();
-            source.sendSuccess(Component.literal("Stopped raid"), false);
+            source.sendSuccess(() -> Component.literal("Stopped raid"), false);
             return 1;
         } else {
             source.sendFailure(Component.literal("No raid here"));
@@ -155,19 +153,19 @@ public class RaidCommand {
         if (raid != null) {
             StringBuilder stringBuilder = new StringBuilder();
             stringBuilder.append("Found a started raid! ");
-            source.sendSuccess(Component.literal(stringBuilder.toString()), false);
-            stringBuilder = new StringBuilder();
-            stringBuilder.append("Num groups spawned: ");
-            stringBuilder.append(raid.getGroupsSpawned());
-            stringBuilder.append(" Bad omen level: ");
-            stringBuilder.append(raid.getBadOmenLevel());
-            stringBuilder.append(" Num mobs: ");
-            stringBuilder.append(raid.getTotalRaidersAlive());
-            stringBuilder.append(" Raid health: ");
-            stringBuilder.append(raid.getHealthOfLivingRaiders());
-            stringBuilder.append(" / ");
-            stringBuilder.append(raid.getTotalHealth());
-            source.sendSuccess(Component.literal(stringBuilder.toString()), false);
+            source.sendSuccess(() -> Component.literal(stringBuilder.toString()), false);
+            StringBuilder stringBuilder2 = new StringBuilder();
+            stringBuilder2.append("Num groups spawned: ");
+            stringBuilder2.append(raid.getGroupsSpawned());
+            stringBuilder2.append(" Bad omen level: ");
+            stringBuilder2.append(raid.getBadOmenLevel());
+            stringBuilder2.append(" Num mobs: ");
+            stringBuilder2.append(raid.getTotalRaidersAlive());
+            stringBuilder2.append(" Raid health: ");
+            stringBuilder2.append(raid.getHealthOfLivingRaiders());
+            stringBuilder2.append(" / ");
+            stringBuilder2.append(raid.getTotalHealth());
+            source.sendSuccess(() -> Component.literal(stringBuilder2.toString()), false);
             return 1;
         } else {
             source.sendFailure(Component.literal("Found no started raids"));
@@ -177,7 +175,7 @@ public class RaidCommand {
 
     @Nullable
     private static Raid getRaid(ServerPlayer player) {
-        return player.getLevel().getRaidAt(player.blockPosition());
+        return player.serverLevel().getRaidAt(player.blockPosition());
     }
 }
 

@@ -1,7 +1,5 @@
 package com.mojang.realmsclient.gui.screens;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.RealmsMainScreen;
 import com.mojang.realmsclient.client.RealmsClient;
@@ -15,7 +13,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.Screen;
@@ -43,8 +41,8 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
     private Button acceptButton;
     private Button rejectButton;
 
-    public RealmsPendingInvitesScreen(Screen lastScreen) {
-        super(Component.translatable("mco.invites.title"));
+    public RealmsPendingInvitesScreen(Screen lastScreen, Component title) {
+        super(title);
         this.lastScreen = lastScreen;
     }
 
@@ -144,30 +142,38 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         }
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.toolTip = null;
-        this.renderBackground(poseStack);
-        this.pendingInvitationSelectionList.render(poseStack, mouseX, mouseY, partialTick);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 12, 16777215);
+        this.renderBackground(guiGraphics);
+        this.pendingInvitationSelectionList.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 12, 16777215);
         if (this.toolTip != null) {
-            this.renderMousehoverTooltip(poseStack, this.toolTip, mouseX, mouseY);
+            this.renderMousehoverTooltip(guiGraphics, this.toolTip, mouseX, mouseY);
         }
 
         if (this.pendingInvitationSelectionList.getItemCount() == 0 && this.loaded) {
-            drawCenteredString(poseStack, this.font, NO_PENDING_INVITES_TEXT, this.width / 2, this.height / 2 - 20, 16777215);
+            guiGraphics.drawCenteredString(this.font, NO_PENDING_INVITES_TEXT, this.width / 2, this.height / 2 - 20, 16777215);
         }
 
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
-    protected void renderMousehoverTooltip(PoseStack poseStack, @Nullable Component toolTip, int mouseX, int mouseY) {
-        if (toolTip != null) {
+    protected void renderMousehoverTooltip(GuiGraphics guiGraphics, @Nullable Component tooltip, int mouseX, int mouseY) {
+        if (tooltip != null) {
             int i = mouseX + 12;
             int j = mouseY - 12;
-            int k = this.font.width(toolTip);
-            fillGradient(poseStack, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
-            this.font.drawShadow(poseStack, toolTip, i, j, 16777215);
+            int k = this.font.width(tooltip);
+            guiGraphics.fillGradient(i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
+            guiGraphics.drawString(this.font, tooltip, i, j, 16777215);
         }
     }
 
@@ -176,8 +182,8 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         this.rejectButton.visible = this.shouldAcceptAndRejectButtonBeVisible(this.selectedInvite);
     }
 
-    private boolean shouldAcceptAndRejectButtonBeVisible(int i) {
-        return i != -1;
+    private boolean shouldAcceptAndRejectButtonBeVisible(int selectedInvite) {
+        return selectedInvite != -1;
     }
 
     @Environment(EnvType.CLIENT)
@@ -193,23 +199,34 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
 
         @Override
         public void render(
-            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
-            this.renderPendingInvitationItem(poseStack, this.pendingInvite, left, top, mouseX, mouseY);
+            this.renderPendingInvitationItem(guiGraphics, this.pendingInvite, left, top, mouseX, mouseY);
         }
 
+        /**
+         * Called when a mouse button is clicked within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param mouseX the X coordinate of the mouse.
+         * @param mouseY the Y coordinate of the mouse.
+         * @param button the button that was clicked.
+         */
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             RowButton.rowButtonMouseClicked(RealmsPendingInvitesScreen.this.pendingInvitationSelectionList, this, this.rowButtons, button, mouseX, mouseY);
             return true;
         }
 
-        private void renderPendingInvitationItem(PoseStack poseStack, PendingInvite pendingInvite, int x, int y, int i, int j) {
-            RealmsPendingInvitesScreen.this.font.draw(poseStack, pendingInvite.worldName, x + 38, y + 1, 16777215);
-            RealmsPendingInvitesScreen.this.font.draw(poseStack, pendingInvite.worldOwnerName, x + 38, y + 12, 7105644);
-            RealmsPendingInvitesScreen.this.font.draw(poseStack, RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date), x + 38, y + 24, 7105644);
-            RowButton.drawButtonsInRow(poseStack, this.rowButtons, RealmsPendingInvitesScreen.this.pendingInvitationSelectionList, x, y, i, j);
-            RealmsUtil.renderPlayerFace(poseStack, x, y, 32, pendingInvite.worldOwnerUuid);
+        private void renderPendingInvitationItem(GuiGraphics guiGraphics, PendingInvite pendingInvite, int x, int y, int mouseX, int mouseY) {
+            guiGraphics.drawString(RealmsPendingInvitesScreen.this.font, pendingInvite.worldName, x + 38, y + 1, 16777215, false);
+            guiGraphics.drawString(RealmsPendingInvitesScreen.this.font, pendingInvite.worldOwnerName, x + 38, y + 12, 7105644, false);
+            guiGraphics.drawString(
+                RealmsPendingInvitesScreen.this.font, RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date), x + 38, y + 24, 7105644, false
+            );
+            RowButton.drawButtonsInRow(guiGraphics, this.rowButtons, RealmsPendingInvitesScreen.this.pendingInvitationSelectionList, x, y, mouseX, mouseY);
+            RealmsUtil.renderPlayerFace(guiGraphics, x, y, 32, pendingInvite.worldOwnerUuid);
         }
 
         @Override
@@ -217,7 +234,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             Component component = CommonComponents.joinLines(
                 Component.literal(this.pendingInvite.worldName),
                 Component.literal(this.pendingInvite.worldOwnerName),
-                Component.literal(RealmsUtil.convertToAgePresentationFromInstant(this.pendingInvite.date))
+                RealmsUtil.convertToAgePresentationFromInstant(this.pendingInvite.date)
             );
             return Component.translatable("narrator.select", component);
         }
@@ -229,18 +246,17 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             }
 
             @Override
-            protected void draw(PoseStack poseStack, int x, int y, boolean showTooltip) {
-                RenderSystem.setShaderTexture(0, RealmsPendingInvitesScreen.ACCEPT_ICON_LOCATION);
+            protected void draw(GuiGraphics guiGraphics, int x, int y, boolean showTooltip) {
                 float f = showTooltip ? 19.0F : 0.0F;
-                GuiComponent.blit(poseStack, x, y, f, 0.0F, 18, 18, 37, 18);
+                guiGraphics.blit(RealmsPendingInvitesScreen.ACCEPT_ICON_LOCATION, x, y, f, 0.0F, 18, 18, 37, 18);
                 if (showTooltip) {
                     RealmsPendingInvitesScreen.this.toolTip = RealmsPendingInvitesScreen.ACCEPT_INVITE_TOOLTIP;
                 }
             }
 
             @Override
-            public void onClick(int i) {
-                RealmsPendingInvitesScreen.this.accept(i);
+            public void onClick(int index) {
+                RealmsPendingInvitesScreen.this.accept(index);
             }
         }
 
@@ -251,18 +267,17 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             }
 
             @Override
-            protected void draw(PoseStack poseStack, int x, int y, boolean showTooltip) {
-                RenderSystem.setShaderTexture(0, RealmsPendingInvitesScreen.REJECT_ICON_LOCATION);
+            protected void draw(GuiGraphics guiGraphics, int x, int y, boolean showTooltip) {
                 float f = showTooltip ? 19.0F : 0.0F;
-                GuiComponent.blit(poseStack, x, y, f, 0.0F, 18, 18, 37, 18);
+                guiGraphics.blit(RealmsPendingInvitesScreen.REJECT_ICON_LOCATION, x, y, f, 0.0F, 18, 18, 37, 18);
                 if (showTooltip) {
                     RealmsPendingInvitesScreen.this.toolTip = RealmsPendingInvitesScreen.REJECT_INVITE_TOOLTIP;
                 }
             }
 
             @Override
-            public void onClick(int i) {
-                RealmsPendingInvitesScreen.this.reject(i);
+            public void onClick(int index) {
+                RealmsPendingInvitesScreen.this.reject(index);
             }
         }
     }
@@ -288,8 +303,8 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         }
 
         @Override
-        public void renderBackground(PoseStack poseStack) {
-            RealmsPendingInvitesScreen.this.renderBackground(poseStack);
+        public void renderBackground(GuiGraphics guiGraphics) {
+            RealmsPendingInvitesScreen.this.renderBackground(guiGraphics);
         }
 
         @Override
@@ -298,8 +313,8 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             this.selectInviteListItem(index);
         }
 
-        public void selectInviteListItem(int i) {
-            RealmsPendingInvitesScreen.this.selectedInvite = i;
+        public void selectInviteListItem(int index) {
+            RealmsPendingInvitesScreen.this.selectedInvite = index;
             RealmsPendingInvitesScreen.this.updateButtonStates();
         }
 

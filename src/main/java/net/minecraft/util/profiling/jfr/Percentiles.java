@@ -15,17 +15,17 @@ public class Percentiles {
     private Percentiles() {
     }
 
-    public static Map<Integer, Double> evaluate(long[] ls) {
-        return ls.length == 0 ? Map.of() : sorted(DEFAULT_INDEXES.compute(ls));
+    public static Map<Integer, Double> evaluate(long[] input) {
+        return input.length == 0 ? Map.of() : sorted(DEFAULT_INDEXES.compute(input));
     }
 
-    public static Map<Integer, Double> evaluate(double[] ds) {
-        return ds.length == 0 ? Map.of() : sorted(DEFAULT_INDEXES.compute(ds));
+    public static Map<Integer, Double> evaluate(double[] input) {
+        return input.length == 0 ? Map.of() : sorted(DEFAULT_INDEXES.compute(input));
     }
 
-    private static Map<Integer, Double> sorted(Map<Integer, Double> map) {
+    private static Map<Integer, Double> sorted(Map<Integer, Double> input) {
         Int2DoubleSortedMap int2DoubleSortedMap = Util.make(
-            new Int2DoubleRBTreeMap(Comparator.reverseOrder()), int2DoubleRBTreeMap -> int2DoubleRBTreeMap.putAll(map)
+            new Int2DoubleRBTreeMap(Comparator.reverseOrder()), int2DoubleRBTreeMap -> int2DoubleRBTreeMap.putAll(input)
         );
         return Int2DoubleSortedMaps.unmodifiable(int2DoubleSortedMap);
     }

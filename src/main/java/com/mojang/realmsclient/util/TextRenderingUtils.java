@@ -15,38 +15,38 @@ public class TextRenderingUtils {
     }
 
     @VisibleForTesting
-    protected static List<String> lineBreak(String string) {
-        return Arrays.asList(string.split("\\n"));
+    protected static List<String> lineBreak(String text) {
+        return Arrays.asList(text.split("\\n"));
     }
 
-    public static List<TextRenderingUtils.Line> decompose(String string, TextRenderingUtils.LineSegment... lineSegments) {
-        return decompose(string, Arrays.asList(lineSegments));
+    public static List<TextRenderingUtils.Line> decompose(String text, TextRenderingUtils.LineSegment... segments) {
+        return decompose(text, Arrays.asList(segments));
     }
 
-    private static List<TextRenderingUtils.Line> decompose(String string, List<TextRenderingUtils.LineSegment> list) {
-        List<String> list2 = lineBreak(string);
-        return insertLinks(list2, list);
+    private static List<TextRenderingUtils.Line> decompose(String text, List<TextRenderingUtils.LineSegment> segments) {
+        List<String> list = lineBreak(text);
+        return insertLinks(list, segments);
     }
 
-    private static List<TextRenderingUtils.Line> insertLinks(List<String> list, List<TextRenderingUtils.LineSegment> list2) {
+    private static List<TextRenderingUtils.Line> insertLinks(List<String> lines, List<TextRenderingUtils.LineSegment> segments) {
         int i = 0;
-        List<TextRenderingUtils.Line> list3 = Lists.newArrayList();
+        List<TextRenderingUtils.Line> list = Lists.newArrayList();
 
-        for (String string : list) {
-            List<TextRenderingUtils.LineSegment> list4 = Lists.newArrayList();
+        for (String string : lines) {
+            List<TextRenderingUtils.LineSegment> list2 = Lists.newArrayList();
 
             for (String string2 : split(string, "%link")) {
                 if ("%link".equals(string2)) {
-                    list4.add(list2.get(i++));
+                    list2.add(segments.get(i++));
                 } else {
-                    list4.add(TextRenderingUtils.LineSegment.text(string2));
+                    list2.add(TextRenderingUtils.LineSegment.text(string2));
                 }
             }
 
-            list3.add(new TextRenderingUtils.Line(list4));
+            list.add(new TextRenderingUtils.Line(list2));
         }
 
-        return list3;
+        return list;
     }
 
     public static List<String> split(String toSplit, String delimiter) {

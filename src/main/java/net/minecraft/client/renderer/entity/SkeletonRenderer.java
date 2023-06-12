@@ -18,9 +18,9 @@ public class SkeletonRenderer extends HumanoidMobRenderer<AbstractSkeleton, Skel
     }
 
     public SkeletonRenderer(
-        EntityRendererProvider.Context context, ModelLayerLocation modelLayerLocation, ModelLayerLocation innerModelLayer, ModelLayerLocation outerModelLayer
+        EntityRendererProvider.Context context, ModelLayerLocation skeletonLayer, ModelLayerLocation innerModelLayer, ModelLayerLocation outerModelLayer
     ) {
-        super(context, new SkeletonModel<>(context.bakeLayer(modelLayerLocation)), 0.5F);
+        super(context, new SkeletonModel<>(context.bakeLayer(skeletonLayer)), 0.5F);
         this.addLayer(
             new HumanoidArmorLayer<>(
                 this, new SkeletonModel(context.bakeLayer(innerModelLayer)), new SkeletonModel(context.bakeLayer(outerModelLayer)), context.getModelManager()

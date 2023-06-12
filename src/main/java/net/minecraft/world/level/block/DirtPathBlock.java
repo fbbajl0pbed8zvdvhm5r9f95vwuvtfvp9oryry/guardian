@@ -50,7 +50,7 @@ public class DirtPathBlock extends Block {
     @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockState blockState = level.getBlockState(pos.above());
-        return !blockState.getMaterial().isSolid() || blockState.getBlock() instanceof FenceGateBlock;
+        return !blockState.isSolid() || blockState.getBlock() instanceof FenceGateBlock;
     }
 
     @Override

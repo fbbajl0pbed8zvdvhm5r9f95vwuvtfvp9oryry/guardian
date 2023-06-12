@@ -39,8 +39,8 @@ public class PiglinModel<T extends Mob> extends PlayerModel<T> {
         return meshDefinition;
     }
 
-    public static void addHead(CubeDeformation cubeDeformation, MeshDefinition meshDefinition) {
-        PartDefinition partDefinition = meshDefinition.getRoot();
+    public static void addHead(CubeDeformation cubeDeformation, MeshDefinition mesh) {
+        PartDefinition partDefinition = mesh.getRoot();
         PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
             "head",
             CubeListBuilder.create()

@@ -16,8 +16,8 @@ public record GcHeapStat(Instant timestamp, long heapUsed, GcHeapStat.Timing tim
         );
     }
 
-    public static GcHeapStat.Summary summary(Duration duration, List<GcHeapStat> list, Duration gcTotalDuration, int totalGCs) {
-        return new GcHeapStat.Summary(duration, gcTotalDuration, totalGCs, calculateAllocationRatePerSecond(list));
+    public static GcHeapStat.Summary summary(Duration duration, List<GcHeapStat> stats, Duration gcTotalDuration, int totalGCs) {
+        return new GcHeapStat.Summary(duration, gcTotalDuration, totalGCs, calculateAllocationRatePerSecond(stats));
     }
 
     private static double calculateAllocationRatePerSecond(List<GcHeapStat> stats) {

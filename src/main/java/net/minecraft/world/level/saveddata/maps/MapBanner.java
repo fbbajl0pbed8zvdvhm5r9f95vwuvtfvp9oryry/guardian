@@ -92,11 +92,11 @@ public class MapBanner {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            MapBanner mapBanner = (MapBanner)object;
+        } else if (other != null && this.getClass() == other.getClass()) {
+            MapBanner mapBanner = (MapBanner)other;
             return Objects.equals(this.pos, mapBanner.pos) && this.color == mapBanner.color && Objects.equals(this.name, mapBanner.name);
         } else {
             return false;

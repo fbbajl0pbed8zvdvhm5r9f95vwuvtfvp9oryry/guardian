@@ -28,8 +28,8 @@ public class FrogModel<T extends Frog> extends HierarchicalModel<T> {
     private final ModelPart rightLeg;
     private final ModelPart croakingBody;
 
-    public FrogModel(ModelPart modelPart) {
-        this.root = modelPart.getChild("root");
+    public FrogModel(ModelPart root) {
+        this.root = root.getChild("root");
         this.body = this.root.getChild("body");
         this.head = this.body.getChild("head");
         this.eyes = this.head.getChild("eyes");
@@ -97,19 +97,22 @@ public class FrogModel<T extends Frog> extends HierarchicalModel<T> {
         return LayerDefinition.create(meshDefinition, 48, 48);
     }
 
-    public void setupAnim(T frog, float f, float g, float h, float i, float j) {
+    /**
+     * Sets this entity's model rotation angles
+     */
+    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.root().getAllParts().forEach(ModelPart::resetPose);
-        this.animate(frog.jumpAnimationState, FrogAnimation.FROG_JUMP, h);
-        this.animate(frog.croakAnimationState, FrogAnimation.FROG_CROAK, h);
-        this.animate(frog.tongueAnimationState, FrogAnimation.FROG_TONGUE, h);
-        if (frog.isInWaterOrBubble()) {
-            this.animateWalk(FrogAnimation.FROG_SWIM, f, g, 1.0F, 2.5F);
+        this.animate(entity.jumpAnimationState, FrogAnimation.FROG_JUMP, ageInTicks);
+        this.animate(entity.croakAnimationState, FrogAnimation.FROG_CROAK, ageInTicks);
+        this.animate(entity.tongueAnimationState, FrogAnimation.FROG_TONGUE, ageInTicks);
+        if (entity.isInWaterOrBubble()) {
+            this.animateWalk(FrogAnimation.FROG_SWIM, limbSwing, limbSwingAmount, 1.0F, 2.5F);
         } else {
-            this.animateWalk(FrogAnimation.FROG_WALK, f, g, 1.5F, 2.5F);
+            this.animateWalk(FrogAnimation.FROG_WALK, limbSwing, limbSwingAmount, 1.5F, 2.5F);
         }
 
-        this.animate(frog.swimIdleAnimationState, FrogAnimation.FROG_IDLE_WATER, h);
-        this.croakingBody.visible = frog.croakAnimationState.isStarted();
+        this.animate(entity.swimIdleAnimationState, FrogAnimation.FROG_IDLE_WATER, ageInTicks);
+        this.croakingBody.visible = entity.croakAnimationState.isStarted();
     }
 
     @Override

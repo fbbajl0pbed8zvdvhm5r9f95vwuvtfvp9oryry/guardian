@@ -55,8 +55,8 @@ public abstract class Request<T extends Request<T>> {
         }
     }
 
-    public T header(String exception, String string) {
-        this.connection.addRequestProperty(exception, string);
+    public T header(String key, String value) {
+        this.connection.addRequestProperty(key, value);
         return (T)this;
     }
 
@@ -100,12 +100,12 @@ public abstract class Request<T extends Request<T>> {
         }
     }
 
-    private String read(@Nullable InputStream inputStream) throws IOException {
-        if (inputStream == null) {
+    private String read(@Nullable InputStream in) throws IOException {
+        if (in == null) {
             return "";
         }
 
-        InputStreamReader inputStreamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
+        InputStreamReader inputStreamReader = new InputStreamReader(in, StandardCharsets.UTF_8);
         StringBuilder stringBuilder = new StringBuilder();
 
         for (int i = inputStreamReader.read(); i != -1; i = inputStreamReader.read()) {

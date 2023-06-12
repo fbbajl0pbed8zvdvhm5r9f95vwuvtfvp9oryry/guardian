@@ -65,7 +65,7 @@ public class BitStorageAlignFix extends DataFix {
                     int i = typedxx.getOptional(opticFinder3).map(list -> Math.max(4, DataFixUtils.ceillog2(list.size()))).orElse(0);
                     return i != 0 && !Mth.isPowerOfTwo(i)
                         ? typedxx.update(
-                            DSL.remainderFinder(), dynamic -> dynamic.update("BlockStates", numBits -> updateBitStorage(dynamic, numBits, 4096, i))
+                            DSL.remainderFinder(), dynamic -> dynamic.update("BlockStates", dynamic2 -> updateBitStorage(dynamic, dynamic2, 4096, i))
                         )
                         : typedxx;
                 }

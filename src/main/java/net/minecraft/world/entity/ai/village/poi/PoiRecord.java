@@ -17,13 +17,13 @@ public class PoiRecord {
 
     public static Codec<PoiRecord> codec(Runnable executable) {
         return RecordCodecBuilder.create(
-            codec -> codec.group(
+            instance -> instance.group(
                     BlockPos.CODEC.fieldOf("pos").forGetter(getter -> getter.pos),
                     RegistryFixedCodec.create(Registries.POINT_OF_INTEREST_TYPE).fieldOf("type").forGetter(poiRecord -> poiRecord.poiType),
                     Codec.INT.fieldOf("free_tickets").orElse(0).forGetter(getter -> getter.freeTickets),
                     RecordCodecBuilder.point(executable)
                 )
-                .apply(codec, PoiRecord::new)
+                .apply(instance, PoiRecord::new)
         );
     }
 

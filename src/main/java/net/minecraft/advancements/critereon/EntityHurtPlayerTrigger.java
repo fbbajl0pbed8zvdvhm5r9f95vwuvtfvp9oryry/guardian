@@ -14,10 +14,10 @@ public class EntityHurtPlayerTrigger extends SimpleCriterionTrigger<EntityHurtPl
     }
 
     public EntityHurtPlayerTrigger.TriggerInstance createInstance(
-        JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser
+        JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext
     ) {
         DamagePredicate damagePredicate = DamagePredicate.fromJson(json.get("damage"));
-        return new EntityHurtPlayerTrigger.TriggerInstance(entityPredicate, damagePredicate);
+        return new EntityHurtPlayerTrigger.TriggerInstance(predicate, damagePredicate);
     }
 
     public void trigger(ServerPlayer player, DamageSource source, float dealtDamage, float takenDamage, boolean blocked) {
@@ -27,21 +27,21 @@ public class EntityHurtPlayerTrigger extends SimpleCriterionTrigger<EntityHurtPl
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final DamagePredicate damage;
 
-        public TriggerInstance(EntityPredicate.Composite player, DamagePredicate damage) {
+        public TriggerInstance(ContextAwarePredicate player, DamagePredicate damage) {
             super(EntityHurtPlayerTrigger.ID, player);
             this.damage = damage;
         }
 
         public static EntityHurtPlayerTrigger.TriggerInstance entityHurtPlayer() {
-            return new EntityHurtPlayerTrigger.TriggerInstance(EntityPredicate.Composite.ANY, DamagePredicate.ANY);
+            return new EntityHurtPlayerTrigger.TriggerInstance(ContextAwarePredicate.ANY, DamagePredicate.ANY);
         }
 
         public static EntityHurtPlayerTrigger.TriggerInstance entityHurtPlayer(DamagePredicate damage) {
-            return new EntityHurtPlayerTrigger.TriggerInstance(EntityPredicate.Composite.ANY, damage);
+            return new EntityHurtPlayerTrigger.TriggerInstance(ContextAwarePredicate.ANY, damage);
         }
 
         public static EntityHurtPlayerTrigger.TriggerInstance entityHurtPlayer(DamagePredicate.Builder damageConditionBuilder) {
-            return new EntityHurtPlayerTrigger.TriggerInstance(EntityPredicate.Composite.ANY, damageConditionBuilder.build());
+            return new EntityHurtPlayerTrigger.TriggerInstance(ContextAwarePredicate.ANY, damageConditionBuilder.build());
         }
 
         public boolean matches(ServerPlayer player, DamageSource source, float dealtDamage, float takenDamage, boolean blocked) {

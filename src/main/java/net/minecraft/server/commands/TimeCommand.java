@@ -12,46 +12,35 @@ public class TimeCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("time")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.literal("set")
-                        .then(Commands.literal("day").executes(commandContext -> setTime(commandContext.getSource(), 1000)))
-                        .then(Commands.literal("noon").executes(commandContext -> setTime(commandContext.getSource(), 6000)))
-                        .then(Commands.literal("night").executes(commandContext -> setTime(commandContext.getSource(), 13000)))
-                        .then(Commands.literal("midnight").executes(commandContext -> setTime(commandContext.getSource(), 18000)))
+                        .then(Commands.literal("day").executes(context -> setTime(context.getSource(), 1000)))
+                        .then(Commands.literal("noon").executes(context -> setTime(context.getSource(), 6000)))
+                        .then(Commands.literal("night").executes(context -> setTime(context.getSource(), 13000)))
+                        .then(Commands.literal("midnight").executes(context -> setTime(context.getSource(), 18000)))
                         .then(
                             Commands.argument("time", TimeArgument.time())
-                                .executes(commandContext -> setTime(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "time")))
+                                .executes(context -> setTime(context.getSource(), IntegerArgumentType.getInteger(context, "time")))
                         )
                 )
                 .then(
                     Commands.literal("add")
                         .then(
                             Commands.argument("time", TimeArgument.time())
-                                .executes(commandContext -> addTime(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "time")))
+                                .executes(context -> addTime(context.getSource(), IntegerArgumentType.getInteger(context, "time")))
                         )
                 )
                 .then(
                     Commands.literal("query")
-                        .then(
-                            Commands.literal("daytime")
-                                .executes(commandContext -> queryTime(commandContext.getSource(), getDayTime(commandContext.getSource().getLevel())))
-                        )
+                        .then(Commands.literal("daytime").executes(context -> queryTime(context.getSource(), getDayTime(context.getSource().getLevel()))))
                         .then(
                             Commands.literal("gametime")
-                                .executes(
-                                    commandContext -> queryTime(
-                                        commandContext.getSource(), (int)(commandContext.getSource().getLevel().getGameTime() % 2147483647L)
-                                    )
-                                )
+                                .executes(context -> queryTime(context.getSource(), (int)(context.getSource().getLevel().getGameTime() % 2147483647L)))
                         )
                         .then(
                             Commands.literal("day")
-                                .executes(
-                                    commandContext -> queryTime(
-                                        commandContext.getSource(), (int)(commandContext.getSource().getLevel().getDayTime() / 24000L % 2147483647L)
-                                    )
-                                )
+                                .executes(context -> queryTime(context.getSource(), (int)(context.getSource().getLevel().getDayTime() / 24000L % 2147483647L)))
                         )
                 )
         );
@@ -65,7 +54,7 @@ public class TimeCommand {
     }
 
     private static int queryTime(CommandSourceStack source, int time) {
-        source.sendSuccess(Component.translatable("commands.time.query", time), false);
+        source.sendSuccess(() -> Component.translatable("commands.time.query", time), false);
         return time;
     }
 
@@ -74,7 +63,7 @@ public class TimeCommand {
             serverLevel.setDayTime(time);
         }
 
-        source.sendSuccess(Component.translatable("commands.time.set", time), true);
+        source.sendSuccess(() -> Component.translatable("commands.time.set", time), true);
         return getDayTime(source.getLevel());
     }
 
@@ -84,7 +73,7 @@ public class TimeCommand {
         }
 
         int i = getDayTime(source.getLevel());
-        source.sendSuccess(Component.translatable("commands.time.set", i), true);
+        source.sendSuccess(() -> Component.translatable("commands.time.set", i), true);
         return i;
     }
 }

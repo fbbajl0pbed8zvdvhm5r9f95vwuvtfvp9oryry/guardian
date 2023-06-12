@@ -35,7 +35,7 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
         EMPTY_ARMOR_SLOT_BOOTS, EMPTY_ARMOR_SLOT_LEGGINGS, EMPTY_ARMOR_SLOT_CHESTPLATE, EMPTY_ARMOR_SLOT_HELMET
     };
     private static final EquipmentSlot[] SLOT_IDS = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-    private final CraftingContainer craftSlots = new CraftingContainer(this, 2, 2);
+    private final CraftingContainer craftSlots = new TransientCraftingContainer(this, 2, 2);
     private final ResultContainer resultSlots = new ResultContainer();
     public final boolean active;
     private final Player owner;
@@ -132,7 +132,7 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
 
     @Override
     public boolean recipeMatches(Recipe<? super CraftingContainer> recipe) {
-        return recipe.matches(this.craftSlots, this.owner.level);
+        return recipe.matches(this.craftSlots, this.owner.level());
     }
 
     /**
@@ -140,7 +140,7 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
      */
     @Override
     public void slotsChanged(Container inventory) {
-        CraftingMenu.slotChangedCraftingGrid(this, this.owner.level, this.owner, this.craftSlots, this.resultSlots);
+        CraftingMenu.slotChangedCraftingGrid(this, this.owner.level(), this.owner, this.craftSlots, this.resultSlots);
     }
 
     /**
@@ -150,7 +150,7 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
     public void removed(Player player) {
         super.removed(player);
         this.resultSlots.clearContent();
-        if (!player.level.isClientSide) {
+        if (!player.level().isClientSide) {
             this.clearContainer(player, this.craftSlots);
         }
     }

@@ -74,15 +74,15 @@ public class ListPoolElement extends StructurePoolElement {
         WorldGenLevel level,
         StructureManager structureManager,
         ChunkGenerator generator,
-        BlockPos blockPos,
-        BlockPos blockPos2,
+        BlockPos offset,
+        BlockPos pos,
         Rotation rotation,
         BoundingBox box,
         RandomSource random,
-        boolean bl
+        boolean keepJigsaws
     ) {
         for (StructurePoolElement structurePoolElement : this.elements) {
-            if (!structurePoolElement.place(structureTemplateManager, level, structureManager, generator, blockPos, blockPos2, rotation, box, random, bl)) {
+            if (!structurePoolElement.place(structureTemplateManager, level, structureManager, generator, offset, pos, rotation, box, random, keepJigsaws)) {
                 return false;
             }
         }

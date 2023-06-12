@@ -20,7 +20,7 @@ public interface TagType<T extends Tag> {
         }
     }
 
-    void skip(DataInput input, int i) throws IOException;
+    void skip(DataInput input, int entries) throws IOException;
 
     void skip(DataInput input) throws IOException;
 
@@ -48,7 +48,7 @@ public interface TagType<T extends Tag> {
             }
 
             @Override
-            public void skip(DataInput input, int i) throws IOException {
+            public void skip(DataInput input, int entries) throws IOException {
                 throw this.createException();
             }
 
@@ -76,8 +76,8 @@ public interface TagType<T extends Tag> {
         }
 
         @Override
-        default void skip(DataInput input, int i) throws IOException {
-            input.skipBytes(this.size() * i);
+        default void skip(DataInput input, int entries) throws IOException {
+            input.skipBytes(this.size() * entries);
         }
 
         int size();
@@ -85,8 +85,8 @@ public interface TagType<T extends Tag> {
 
     interface VariableSize<T extends Tag> extends TagType<T> {
         @Override
-        default void skip(DataInput input, int i) throws IOException {
-            for (int j = 0; j < i; j++) {
+        default void skip(DataInput input, int entries) throws IOException {
+            for (int i = 0; i < entries; i++) {
                 this.skip(input);
             }
         }

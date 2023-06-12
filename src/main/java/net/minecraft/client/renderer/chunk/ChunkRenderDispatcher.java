@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
@@ -308,7 +309,7 @@ public class ChunkRenderDispatcher {
         private final Set<BlockEntity> globalBlockEntities = Sets.newHashSet();
         private final Map<RenderType, VertexBuffer> buffers = RenderType.chunkBufferLayers()
             .stream()
-            .collect(Collectors.toMap(renderType -> (RenderType)renderType, renderType -> new VertexBuffer()));
+            .collect(Collectors.toMap(renderType -> (RenderType)renderType, renderType -> new VertexBuffer(VertexBuffer.Usage.STATIC)));
         private AABB bb;
         private boolean dirty = true;
         final BlockPos.MutableBlockPos origin = new BlockPos.MutableBlockPos(-1, -1, -1);
@@ -630,7 +631,7 @@ public class ChunkRenderDispatcher {
                     if (set.contains(RenderType.translucent())) {
                         BufferBuilder bufferBuilder3 = chunkBufferBuilderPack.builder(RenderType.translucent());
                         if (!bufferBuilder3.isCurrentBatchEmpty()) {
-                            bufferBuilder3.setQuadSortOrigin(x - blockPos.getX(), y - blockPos.getY(), z - blockPos.getZ());
+                            bufferBuilder3.setQuadSorting(VertexSorting.byDistance(x - blockPos.getX(), y - blockPos.getY(), z - blockPos.getZ()));
                             compileResults.transparencyState = bufferBuilder3.getSortState();
                         }
                     }
@@ -716,7 +717,9 @@ public class ChunkRenderDispatcher {
                     BufferBuilder bufferBuilder = buffers.builder(RenderType.translucent());
                     RenderChunk.this.beginLayer(bufferBuilder);
                     bufferBuilder.restoreSortState(sortState);
-                    bufferBuilder.setQuadSortOrigin(f - RenderChunk.this.origin.getX(), g - RenderChunk.this.origin.getY(), h - RenderChunk.this.origin.getZ());
+                    bufferBuilder.setQuadSorting(
+                        VertexSorting.byDistance(f - RenderChunk.this.origin.getX(), g - RenderChunk.this.origin.getY(), h - RenderChunk.this.origin.getZ())
+                    );
                     this.compiledChunk.transparencyState = bufferBuilder.getSortState();
                     BufferBuilder.RenderedBuffer renderedBuffer = bufferBuilder.end();
                     if (this.isCancelled.get()) {

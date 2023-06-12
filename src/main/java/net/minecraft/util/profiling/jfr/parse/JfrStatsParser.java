@@ -141,19 +141,19 @@ public class JfrStatsParser {
         });
     }
 
-    private void incrementPacket(RecordedEvent event, int i, Map<NetworkPacketSummary.PacketIdentification, JfrStatsParser.MutableCountAndSize> map) {
-        map.computeIfAbsent(NetworkPacketSummary.PacketIdentification.from(event), packetIdentification -> new JfrStatsParser.MutableCountAndSize())
-            .increment(i);
+    private void incrementPacket(RecordedEvent event, int increment, Map<NetworkPacketSummary.PacketIdentification, JfrStatsParser.MutableCountAndSize> packets) {
+        packets.computeIfAbsent(NetworkPacketSummary.PacketIdentification.from(event), packetIdentification -> new JfrStatsParser.MutableCountAndSize())
+            .increment(increment);
     }
 
-    private void appendFileIO(RecordedEvent event, List<FileIOStat> stats, String string) {
-        stats.add(new FileIOStat(event.getDuration(), event.getString("path"), event.getLong(string)));
+    private void appendFileIO(RecordedEvent event, List<FileIOStat> stats, String id) {
+        stats.add(new FileIOStat(event.getDuration(), event.getString("path"), event.getLong(id)));
     }
 
     private static NetworkPacketSummary collectPacketStats(
-        Duration recordingDuration, Map<NetworkPacketSummary.PacketIdentification, JfrStatsParser.MutableCountAndSize> map
+        Duration recordingDuration, Map<NetworkPacketSummary.PacketIdentification, JfrStatsParser.MutableCountAndSize> packets
     ) {
-        List<Pair<NetworkPacketSummary.PacketIdentification, NetworkPacketSummary.PacketCountAndSize>> list = map.entrySet()
+        List<Pair<NetworkPacketSummary.PacketIdentification, NetworkPacketSummary.PacketCountAndSize>> list = packets.entrySet()
             .stream()
             .map(entry -> Pair.of(entry.getKey(), entry.getValue().toCountAndSize()))
             .toList();
@@ -164,8 +164,8 @@ public class JfrStatsParser {
         private long count;
         private long totalSize;
 
-        public void increment(int i) {
-            this.totalSize += i;
+        public void increment(int increment) {
+            this.totalSize += increment;
             this.count++;
         }
 

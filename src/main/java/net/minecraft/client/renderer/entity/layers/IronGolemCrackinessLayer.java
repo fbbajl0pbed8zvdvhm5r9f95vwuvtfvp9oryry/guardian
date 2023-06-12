@@ -27,7 +27,7 @@ public class IronGolemCrackinessLayer extends RenderLayer<IronGolem, IronGolemMo
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         IronGolem livingEntity,
@@ -42,7 +42,7 @@ public class IronGolemCrackinessLayer extends RenderLayer<IronGolem, IronGolemMo
             IronGolem.Crackiness crackiness = livingEntity.getCrackiness();
             if (crackiness != IronGolem.Crackiness.NONE) {
                 ResourceLocation resourceLocation = resourceLocations.get(crackiness);
-                renderColoredCutoutModel(this.getParentModel(), resourceLocation, matrixStack, buffer, packedLight, livingEntity, 1.0F, 1.0F, 1.0F);
+                renderColoredCutoutModel(this.getParentModel(), resourceLocation, poseStack, buffer, packedLight, livingEntity, 1.0F, 1.0F, 1.0F);
             }
         }
     }

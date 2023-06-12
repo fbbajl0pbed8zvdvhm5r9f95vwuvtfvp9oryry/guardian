@@ -17,9 +17,7 @@ public class BrewedPotionTrigger extends SimpleCriterionTrigger<BrewedPotionTrig
         return ID;
     }
 
-    public BrewedPotionTrigger.TriggerInstance createInstance(
-        JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser
-    ) {
+    public BrewedPotionTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
         Potion potion = null;
         if (json.has("potion")) {
             ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(json, "potion"));
@@ -28,7 +26,7 @@ public class BrewedPotionTrigger extends SimpleCriterionTrigger<BrewedPotionTrig
                 .orElseThrow(() -> new JsonSyntaxException("Unknown potion '" + resourceLocation + "'"));
         }
 
-        return new BrewedPotionTrigger.TriggerInstance(entityPredicate, potion);
+        return new BrewedPotionTrigger.TriggerInstance(predicate, potion);
     }
 
     public void trigger(ServerPlayer player, Potion potion) {
@@ -39,13 +37,13 @@ public class BrewedPotionTrigger extends SimpleCriterionTrigger<BrewedPotionTrig
         @Nullable
         private final Potion potion;
 
-        public TriggerInstance(EntityPredicate.Composite player, @Nullable Potion potion) {
+        public TriggerInstance(ContextAwarePredicate player, @Nullable Potion potion) {
             super(BrewedPotionTrigger.ID, player);
             this.potion = potion;
         }
 
         public static BrewedPotionTrigger.TriggerInstance brewedPotion() {
-            return new BrewedPotionTrigger.TriggerInstance(EntityPredicate.Composite.ANY, null);
+            return new BrewedPotionTrigger.TriggerInstance(ContextAwarePredicate.ANY, null);
         }
 
         public boolean matches(Potion potion) {

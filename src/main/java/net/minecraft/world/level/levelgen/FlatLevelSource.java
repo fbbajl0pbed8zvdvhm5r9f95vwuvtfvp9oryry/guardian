@@ -28,8 +28,8 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
 
 public class FlatLevelSource extends ChunkGenerator {
     public static final Codec<FlatLevelSource> CODEC = RecordCodecBuilder.create(
-        codec -> codec.group(FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(FlatLevelSource::settings))
-            .apply(codec, codec.stable(FlatLevelSource::new))
+        instance -> instance.group(FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(FlatLevelSource::settings))
+            .apply(instance, instance.stable(FlatLevelSource::new))
     );
     private final FlatLevelGeneratorSettings settings;
 

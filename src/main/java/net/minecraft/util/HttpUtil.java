@@ -162,10 +162,10 @@ public class HttpUtil {
         }
     }
 
-    public static boolean isPortAvailable(int i) {
-        if (i >= 0 && i <= 65535) {
-            try (ServerSocket serverSocket = new ServerSocket(i)) {
-                return serverSocket.getLocalPort() == i;
+    public static boolean isPortAvailable(int port) {
+        if (port >= 0 && port <= 65535) {
+            try (ServerSocket serverSocket = new ServerSocket(port)) {
+                return serverSocket.getLocalPort() == port;
             } catch (IOException iOException) {
                 return false;
             }

@@ -45,10 +45,10 @@ public class CustomBossEvents {
         return compoundTag;
     }
 
-    public void load(CompoundTag compoundTag) {
-        for (String string : compoundTag.getAllKeys()) {
+    public void load(CompoundTag tag) {
+        for (String string : tag.getAllKeys()) {
             ResourceLocation resourceLocation = new ResourceLocation(string);
-            this.events.put(resourceLocation, CustomBossEvent.load(compoundTag.getCompound(string), resourceLocation));
+            this.events.put(resourceLocation, CustomBossEvent.load(tag.getCompound(string), resourceLocation));
         }
     }
 

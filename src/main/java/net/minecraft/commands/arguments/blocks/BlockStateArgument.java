@@ -19,12 +19,12 @@ public class BlockStateArgument implements ArgumentType<BlockInput> {
     private static final Collection<String> EXAMPLES = Arrays.asList("stone", "minecraft:stone", "stone[foo=bar]", "foo{bar=baz}");
     private final HolderLookup<Block> blocks;
 
-    public BlockStateArgument(CommandBuildContext commandBuildContext) {
-        this.blocks = commandBuildContext.holderLookup(Registries.BLOCK);
+    public BlockStateArgument(CommandBuildContext buildContext) {
+        this.blocks = buildContext.holderLookup(Registries.BLOCK);
     }
 
-    public static BlockStateArgument block(CommandBuildContext commandBuildContext) {
-        return new BlockStateArgument(commandBuildContext);
+    public static BlockStateArgument block(CommandBuildContext buildContext) {
+        return new BlockStateArgument(buildContext);
     }
 
     public BlockInput parse(StringReader reader) throws CommandSyntaxException {

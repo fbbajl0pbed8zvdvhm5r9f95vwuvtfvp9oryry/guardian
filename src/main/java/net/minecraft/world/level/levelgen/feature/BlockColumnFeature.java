@@ -11,6 +11,12 @@ public class BlockColumnFeature extends Feature<BlockColumnConfiguration> {
         super(codec);
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
     public boolean place(FeaturePlaceContext<BlockColumnConfiguration> context) {
         WorldGenLevel worldGenLevel = context.level();
@@ -56,17 +62,17 @@ public class BlockColumnFeature extends Feature<BlockColumnConfiguration> {
         return true;
     }
 
-    private static void truncate(int[] is, int i, int j, boolean bl) {
-        int k = i - j;
-        int l = bl ? 1 : -1;
-        int m = bl ? 0 : is.length - 1;
-        int n = bl ? is.length : -1;
+    private static void truncate(int[] layerHeights, int totalHeight, int currentHeight, boolean prioritizeTip) {
+        int i = totalHeight - currentHeight;
+        int j = prioritizeTip ? 1 : -1;
+        int k = prioritizeTip ? 0 : layerHeights.length - 1;
+        int l = prioritizeTip ? layerHeights.length : -1;
 
-        for (int o = m; o != n && k > 0; o += l) {
-            int p = is[o];
-            int q = Math.min(p, k);
-            k -= q;
-            is[o] -= q;
+        for (int m = k; m != l && i > 0; m += j) {
+            int n = layerHeights[m];
+            int o = Math.min(n, i);
+            i -= o;
+            layerHeights[m] -= o;
         }
     }
 }

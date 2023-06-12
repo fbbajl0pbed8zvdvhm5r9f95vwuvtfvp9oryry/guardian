@@ -38,8 +38,7 @@ public interface DyeableLeatherItem {
         Item item = stack.getItem();
         if (item instanceof DyeableLeatherItem) {
             dyeableLeatherItem = (DyeableLeatherItem)item;
-            itemStack = stack.copy();
-            itemStack.setCount(1);
+            itemStack = stack.copyWithCount(1);
             if (dyeableLeatherItem.hasCustomColor(stack)) {
                 int k = dyeableLeatherItem.getColor(itemStack);
                 float f = (k >> 16 & 0xFF) / 255.0F;

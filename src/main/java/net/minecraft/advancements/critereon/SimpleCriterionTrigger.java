@@ -37,11 +37,11 @@ public abstract class SimpleCriterionTrigger<T extends AbstractCriterionTriggerI
         this.players.remove(playerAdvancements);
     }
 
-    protected abstract T createInstance(JsonObject json, EntityPredicate.Composite player, DeserializationContext context);
+    protected abstract T createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext);
 
     public final T createInstance(JsonObject object, DeserializationContext conditions) {
-        EntityPredicate.Composite composite = EntityPredicate.Composite.fromJson(object, "player", conditions);
-        return this.createInstance(object, composite, conditions);
+        ContextAwarePredicate contextAwarePredicate = EntityPredicate.fromJson(object, "player", conditions);
+        return this.createInstance(object, contextAwarePredicate, conditions);
     }
 
     protected void trigger(ServerPlayer player, Predicate<T> testTrigger) {

@@ -20,7 +20,7 @@ public class WitchItemLayer<T extends LivingEntity> extends CrossedArmsItemLayer
 
     @Override
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         T livingEntity,
@@ -32,19 +32,19 @@ public class WitchItemLayer<T extends LivingEntity> extends CrossedArmsItemLayer
         float headPitch
     ) {
         ItemStack itemStack = livingEntity.getMainHandItem();
-        matrixStack.pushPose();
+        poseStack.pushPose();
         if (itemStack.is(Items.POTION)) {
-            this.getParentModel().getHead().translateAndRotate(matrixStack);
-            this.getParentModel().getNose().translateAndRotate(matrixStack);
-            matrixStack.translate(0.0625F, 0.25F, 0.0F);
-            matrixStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
-            matrixStack.mulPose(Axis.XP.rotationDegrees(140.0F));
-            matrixStack.mulPose(Axis.ZP.rotationDegrees(10.0F));
-            matrixStack.translate(0.0F, -0.4F, 0.4F);
+            this.getParentModel().getHead().translateAndRotate(poseStack);
+            this.getParentModel().getNose().translateAndRotate(poseStack);
+            poseStack.translate(0.0625F, 0.25F, 0.0F);
+            poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+            poseStack.mulPose(Axis.XP.rotationDegrees(140.0F));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(10.0F));
+            poseStack.translate(0.0F, -0.4F, 0.4F);
         }
 
-        super.render(matrixStack, buffer, packedLight, livingEntity, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch);
-        matrixStack.popPose();
+        super.render(poseStack, buffer, packedLight, livingEntity, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch);
+        poseStack.popPose();
     }
 }
 

@@ -33,7 +33,7 @@ public class MultipleTestTracker {
         this.tests.forEach(testInfo -> testInfo.addListener(testListener));
     }
 
-    public void addFailureListener(final Consumer<GameTestInfo> consumer) {
+    public void addFailureListener(final Consumer<GameTestInfo> onFail) {
         this.addListener(new GameTestListener() {
             @Override
             public void testStructureLoaded(GameTestInfo testInfo) {
@@ -45,7 +45,7 @@ public class MultipleTestTracker {
 
             @Override
             public void testFailed(GameTestInfo testInfo) {
-                consumer.accept(testInfo);
+                onFail.accept(testInfo);
             }
         });
     }

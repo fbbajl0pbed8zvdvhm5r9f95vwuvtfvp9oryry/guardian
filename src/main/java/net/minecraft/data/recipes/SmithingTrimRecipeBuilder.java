@@ -17,7 +17,7 @@ public class SmithingTrimRecipeBuilder {
     private final Ingredient template;
     private final Ingredient base;
     private final Ingredient addition;
-    private final Advancement.Builder advancement = Advancement.Builder.advancement();
+    private final Advancement.Builder advancement = Advancement.Builder.recipeAdvancement();
     private final RecipeSerializer<?> type;
 
     public SmithingTrimRecipeBuilder(RecipeSerializer<?> type, RecipeCategory category, Ingredient template, Ingredient base, Ingredient addition) {
@@ -35,10 +35,6 @@ public class SmithingTrimRecipeBuilder {
     public SmithingTrimRecipeBuilder unlocks(String key, CriterionTriggerInstance criterion) {
         this.advancement.addCriterion(key, criterion);
         return this;
-    }
-
-    public void save(Consumer<FinishedRecipe> recipeConsumer, String location) {
-        this.save(recipeConsumer, new ResourceLocation(location));
     }
 
     public void save(Consumer<FinishedRecipe> recipeConsumer, ResourceLocation location) {

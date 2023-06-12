@@ -32,7 +32,7 @@ public class ItemParser {
         itemId -> Component.translatable("argument.item.id.invalid", itemId)
     );
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_TAG = new DynamicCommandExceptionType(
-        object -> Component.translatable("arguments.item.tag.unknown", object)
+        itemTag -> Component.translatable("arguments.item.tag.unknown", itemTag)
     );
     private static final char SYNTAX_START_NBT = '{';
     private static final char SYNTAX_TAG = '#';

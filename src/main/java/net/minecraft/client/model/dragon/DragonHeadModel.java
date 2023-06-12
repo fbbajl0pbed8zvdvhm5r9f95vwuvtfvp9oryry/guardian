@@ -46,10 +46,10 @@ public class DragonHeadModel extends SkullModelBase {
     }
 
     @Override
-    public void setupAnim(float f, float g, float h) {
-        this.jaw.xRot = (float)(Math.sin(f * (float) Math.PI * 0.2F) + 1.0) * 0.2F;
-        this.head.yRot = g * (float) (Math.PI / 180.0);
-        this.head.xRot = h * (float) (Math.PI / 180.0);
+    public void setupAnim(float mouthAnimation, float yRot, float xRot) {
+        this.jaw.xRot = (float)(Math.sin(mouthAnimation * (float) Math.PI * 0.2F) + 1.0) * 0.2F;
+        this.head.yRot = yRot * (float) (Math.PI / 180.0);
+        this.head.xRot = xRot * (float) (Math.PI / 180.0);
     }
 
     @Override

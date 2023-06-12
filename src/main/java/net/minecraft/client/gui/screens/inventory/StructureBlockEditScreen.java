@@ -1,13 +1,13 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
@@ -401,6 +401,15 @@ public class StructureBlockEditScreen extends Screen {
         this.onCancel();
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (super.keyPressed(keyCode, scanCode, modifiers)) {
@@ -415,47 +424,55 @@ public class StructureBlockEditScreen extends Screen {
         return true;
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
         StructureMode structureMode = this.structure.getMode();
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 10, 16777215);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 10, 16777215);
         if (structureMode != StructureMode.DATA) {
-            drawString(poseStack, this.font, NAME_LABEL, this.width / 2 - 153, 30, 10526880);
-            this.nameEdit.render(poseStack, mouseX, mouseY, partialTick);
+            guiGraphics.drawString(this.font, NAME_LABEL, this.width / 2 - 153, 30, 10526880);
+            this.nameEdit.render(guiGraphics, mouseX, mouseY, partialTick);
         }
 
         if (structureMode == StructureMode.LOAD || structureMode == StructureMode.SAVE) {
-            drawString(poseStack, this.font, POSITION_LABEL, this.width / 2 - 153, 70, 10526880);
-            this.posXEdit.render(poseStack, mouseX, mouseY, partialTick);
-            this.posYEdit.render(poseStack, mouseX, mouseY, partialTick);
-            this.posZEdit.render(poseStack, mouseX, mouseY, partialTick);
-            drawString(poseStack, this.font, INCLUDE_ENTITIES_LABEL, this.width / 2 + 154 - this.font.width(INCLUDE_ENTITIES_LABEL), 150, 10526880);
+            guiGraphics.drawString(this.font, POSITION_LABEL, this.width / 2 - 153, 70, 10526880);
+            this.posXEdit.render(guiGraphics, mouseX, mouseY, partialTick);
+            this.posYEdit.render(guiGraphics, mouseX, mouseY, partialTick);
+            this.posZEdit.render(guiGraphics, mouseX, mouseY, partialTick);
+            guiGraphics.drawString(this.font, INCLUDE_ENTITIES_LABEL, this.width / 2 + 154 - this.font.width(INCLUDE_ENTITIES_LABEL), 150, 10526880);
         }
 
         if (structureMode == StructureMode.SAVE) {
-            drawString(poseStack, this.font, SIZE_LABEL, this.width / 2 - 153, 110, 10526880);
-            this.sizeXEdit.render(poseStack, mouseX, mouseY, partialTick);
-            this.sizeYEdit.render(poseStack, mouseX, mouseY, partialTick);
-            this.sizeZEdit.render(poseStack, mouseX, mouseY, partialTick);
-            drawString(poseStack, this.font, DETECT_SIZE_LABEL, this.width / 2 + 154 - this.font.width(DETECT_SIZE_LABEL), 110, 10526880);
-            drawString(poseStack, this.font, SHOW_AIR_LABEL, this.width / 2 + 154 - this.font.width(SHOW_AIR_LABEL), 70, 10526880);
+            guiGraphics.drawString(this.font, SIZE_LABEL, this.width / 2 - 153, 110, 10526880);
+            this.sizeXEdit.render(guiGraphics, mouseX, mouseY, partialTick);
+            this.sizeYEdit.render(guiGraphics, mouseX, mouseY, partialTick);
+            this.sizeZEdit.render(guiGraphics, mouseX, mouseY, partialTick);
+            guiGraphics.drawString(this.font, DETECT_SIZE_LABEL, this.width / 2 + 154 - this.font.width(DETECT_SIZE_LABEL), 110, 10526880);
+            guiGraphics.drawString(this.font, SHOW_AIR_LABEL, this.width / 2 + 154 - this.font.width(SHOW_AIR_LABEL), 70, 10526880);
         }
 
         if (structureMode == StructureMode.LOAD) {
-            drawString(poseStack, this.font, INTEGRITY_LABEL, this.width / 2 - 153, 110, 10526880);
-            this.integrityEdit.render(poseStack, mouseX, mouseY, partialTick);
-            this.seedEdit.render(poseStack, mouseX, mouseY, partialTick);
-            drawString(poseStack, this.font, SHOW_BOUNDING_BOX_LABEL, this.width / 2 + 154 - this.font.width(SHOW_BOUNDING_BOX_LABEL), 70, 10526880);
+            guiGraphics.drawString(this.font, INTEGRITY_LABEL, this.width / 2 - 153, 110, 10526880);
+            this.integrityEdit.render(guiGraphics, mouseX, mouseY, partialTick);
+            this.seedEdit.render(guiGraphics, mouseX, mouseY, partialTick);
+            guiGraphics.drawString(this.font, SHOW_BOUNDING_BOX_LABEL, this.width / 2 + 154 - this.font.width(SHOW_BOUNDING_BOX_LABEL), 70, 10526880);
         }
 
         if (structureMode == StructureMode.DATA) {
-            drawString(poseStack, this.font, CUSTOM_DATA_LABEL, this.width / 2 - 153, 110, 10526880);
-            this.dataEdit.render(poseStack, mouseX, mouseY, partialTick);
+            guiGraphics.drawString(this.font, CUSTOM_DATA_LABEL, this.width / 2 - 153, 110, 10526880);
+            this.dataEdit.render(guiGraphics, mouseX, mouseY, partialTick);
         }
 
-        drawString(poseStack, this.font, structureMode.getDisplayName(), this.width / 2 - 153, 174, 10526880);
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        guiGraphics.drawString(this.font, structureMode.getDisplayName(), this.width / 2 - 153, 174, 10526880);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Override

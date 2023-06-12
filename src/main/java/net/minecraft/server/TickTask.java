@@ -4,8 +4,8 @@ public class TickTask implements Runnable {
     private final int tick;
     private final Runnable runnable;
 
-    public TickTask(int i, Runnable runnable) {
-        this.tick = i;
+    public TickTask(int tick, Runnable runnable) {
+        this.tick = tick;
         this.runnable = runnable;
     }
 

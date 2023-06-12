@@ -101,7 +101,7 @@ public class TridentItem extends Item implements Vanishable {
                         l *= n / m;
                         player.push(h, k, l);
                         player.startAutoSpinAttack(20);
-                        if (player.isOnGround()) {
+                        if (player.onGround()) {
                             float o = 1.1999999F;
                             player.move(MoverType.SELF, new Vec3(0.0, 1.1999999F, 0.0));
                         }

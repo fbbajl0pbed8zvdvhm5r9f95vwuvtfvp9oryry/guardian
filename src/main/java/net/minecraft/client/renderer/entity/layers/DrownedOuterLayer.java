@@ -22,7 +22,7 @@ public class DrownedOuterLayer<T extends Drowned> extends RenderLayer<T, Drowned
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         T livingEntity,
@@ -37,7 +37,7 @@ public class DrownedOuterLayer<T extends Drowned> extends RenderLayer<T, Drowned
             this.getParentModel(),
             this.model,
             DROWNED_OUTER_LAYER_LOCATION,
-            matrixStack,
+            poseStack,
             buffer,
             packedLight,
             livingEntity,

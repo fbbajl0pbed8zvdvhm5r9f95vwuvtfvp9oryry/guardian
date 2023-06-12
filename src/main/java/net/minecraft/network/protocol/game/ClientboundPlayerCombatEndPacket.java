@@ -5,21 +5,18 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.damagesource.CombatTracker;
 
 public class ClientboundPlayerCombatEndPacket implements Packet<ClientGamePacketListener> {
-    private final int killerId;
     private final int duration;
 
     public ClientboundPlayerCombatEndPacket(CombatTracker combatTracker) {
-        this(combatTracker.getKillerId(), combatTracker.getCombatDuration());
+        this(combatTracker.getCombatDuration());
     }
 
-    public ClientboundPlayerCombatEndPacket(int killerId, int duration) {
-        this.killerId = killerId;
+    public ClientboundPlayerCombatEndPacket(int duration) {
         this.duration = duration;
     }
 
     public ClientboundPlayerCombatEndPacket(FriendlyByteBuf buffer) {
         this.duration = buffer.readVarInt();
-        this.killerId = buffer.readInt();
     }
 
     /**
@@ -28,7 +25,6 @@ public class ClientboundPlayerCombatEndPacket implements Packet<ClientGamePacket
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.duration);
-        buffer.writeInt(this.killerId);
     }
 
     /**

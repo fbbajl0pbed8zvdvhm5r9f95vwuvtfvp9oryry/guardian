@@ -147,7 +147,7 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
 
     @FunctionalInterface
     protected interface EntryConstructor {
-        LootPoolSingletonContainer build(int i, int j, LootItemCondition[] lootItemConditions, LootItemFunction[] lootItemFunctions);
+        LootPoolSingletonContainer build(int weight, int quality, LootItemCondition[] conditions, LootItemFunction[] functions);
     }
 
     public abstract static class Serializer<T extends LootPoolSingletonContainer> extends LootPoolEntryContainer.Serializer<T> {

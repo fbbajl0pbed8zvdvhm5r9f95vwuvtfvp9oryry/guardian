@@ -31,8 +31,8 @@ public class TeamMsgCommand {
                 .then(
                     Commands.argument("message", MessageArgument.message())
                         .executes(
-                            commandContext -> {
-                                CommandSourceStack commandSourceStack = commandContext.getSource();
+                            context -> {
+                                CommandSourceStack commandSourceStack = context.getSource();
                                 Entity entity = commandSourceStack.getEntityOrException();
                                 PlayerTeam playerTeam = (PlayerTeam)entity.getTeam();
                                 if (playerTeam == null) {
@@ -43,13 +43,11 @@ public class TeamMsgCommand {
                                     .getPlayerList()
                                     .getPlayers()
                                     .stream()
-                                    .filter(serverPlayer -> serverPlayer == entity || serverPlayer.getTeam() == playerTeam)
+                                    .filter(player -> player == entity || player.getTeam() == playerTeam)
                                     .toList();
                                 if (!list.isEmpty()) {
                                     MessageArgument.resolveChatMessage(
-                                        commandContext,
-                                        "message",
-                                        playerChatMessage -> sendMessage(commandSourceStack, entity, playerTeam, list, playerChatMessage)
+                                        context, "message", message -> sendMessage(commandSourceStack, entity, playerTeam, list, message)
                                     );
                                 }
 

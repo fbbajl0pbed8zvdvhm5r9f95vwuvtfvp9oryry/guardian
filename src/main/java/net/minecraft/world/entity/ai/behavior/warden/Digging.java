@@ -20,11 +20,11 @@ public class Digging<E extends Warden> extends Behavior<E> {
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, E owner) {
-        return owner.isOnGround() || owner.isInWater() || owner.isInLava();
+        return owner.onGround() || owner.isInWater() || owner.isInLava();
     }
 
     protected void start(ServerLevel level, E entity, long gameTime) {
-        if (entity.isOnGround()) {
+        if (entity.onGround()) {
             entity.setPose(Pose.DIGGING);
             entity.playSound(SoundEvents.WARDEN_DIG, 5.0F, 1.0F);
         } else {

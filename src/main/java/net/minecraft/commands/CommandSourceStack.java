@@ -12,6 +12,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BinaryOperator;
+import java.util.function.IntConsumer;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
@@ -57,6 +59,7 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     private final Vec2 rotation;
     private final CommandSigningContext signingContext;
     private final TaskChainer chatMessageChainer;
+    private final IntConsumer returnValueConsumer;
 
     public CommandSourceStack(
         CommandSource source,
@@ -83,7 +86,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
             (context, success, result) -> {},
             EntityAnchorArgument.Anchor.FEET,
             CommandSigningContext.ANONYMOUS,
-            TaskChainer.immediate(server)
+            TaskChainer.immediate(server),
+            returnValue -> {}
         );
     }
 
@@ -101,7 +105,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
         @Nullable ResultConsumer<CommandSourceStack> consumer,
         EntityAnchorArgument.Anchor anchor,
         CommandSigningContext signingContext,
-        TaskChainer chatMessageChainer
+        TaskChainer chatMessageContainer,
+        IntConsumer returnValueConsumer
     ) {
         this.source = source;
         this.worldPosition = worldPosition;
@@ -116,7 +121,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
         this.anchor = anchor;
         this.rotation = rotation;
         this.signingContext = signingContext;
-        this.chatMessageChainer = chatMessageChainer;
+        this.chatMessageChainer = chatMessageContainer;
+        this.returnValueConsumer = returnValueConsumer;
     }
 
     public CommandSourceStack withSource(CommandSource source) {
@@ -136,7 +142,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.consumer,
                 this.anchor,
                 this.signingContext,
-                this.chatMessageChainer
+                this.chatMessageChainer,
+                this.returnValueConsumer
             );
     }
 
@@ -157,7 +164,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.consumer,
                 this.anchor,
                 this.signingContext,
-                this.chatMessageChainer
+                this.chatMessageChainer,
+                this.returnValueConsumer
             );
     }
 
@@ -178,7 +186,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.consumer,
                 this.anchor,
                 this.signingContext,
-                this.chatMessageChainer
+                this.chatMessageChainer,
+                this.returnValueConsumer
             );
     }
 
@@ -199,7 +208,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.consumer,
                 this.anchor,
                 this.signingContext,
-                this.chatMessageChainer
+                this.chatMessageChainer,
+                this.returnValueConsumer
             );
     }
 
@@ -220,7 +230,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 consumer,
                 this.anchor,
                 this.signingContext,
-                this.chatMessageChainer
+                this.chatMessageChainer,
+                this.returnValueConsumer
             );
     }
 
@@ -247,7 +258,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.consumer,
                 this.anchor,
                 this.signingContext,
-                this.chatMessageChainer
+                this.chatMessageChainer,
+                this.returnValueConsumer
             )
             : this;
     }
@@ -269,7 +281,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.consumer,
                 this.anchor,
                 this.signingContext,
-                this.chatMessageChainer
+                this.chatMessageChainer,
+                this.returnValueConsumer
             );
     }
 
@@ -290,7 +303,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.consumer,
                 this.anchor,
                 this.signingContext,
-                this.chatMessageChainer
+                this.chatMessageChainer,
+                this.returnValueConsumer
             );
     }
 
@@ -311,7 +325,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.consumer,
                 anchor,
                 this.signingContext,
-                this.chatMessageChainer
+                this.chatMessageChainer,
+                this.returnValueConsumer
             );
     }
 
@@ -336,7 +351,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
             this.consumer,
             this.anchor,
             this.signingContext,
-            this.chatMessageChainer
+            this.chatMessageChainer,
+            this.returnValueConsumer
         );
     }
 
@@ -372,7 +388,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.consumer,
                 this.anchor,
                 signingContext,
-                this.chatMessageChainer
+                this.chatMessageChainer,
+                this.returnValueConsumer
             );
     }
 
@@ -393,7 +410,30 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.consumer,
                 this.anchor,
                 this.signingContext,
-                chatMessageChainer
+                chatMessageChainer,
+                this.returnValueConsumer
+            );
+    }
+
+    public CommandSourceStack withReturnValueConsumer(IntConsumer returnValueConsumer) {
+        return returnValueConsumer == this.returnValueConsumer
+            ? this
+            : new CommandSourceStack(
+                this.source,
+                this.worldPosition,
+                this.rotation,
+                this.level,
+                this.permissionLevel,
+                this.textName,
+                this.displayName,
+                this.server,
+                this.entity,
+                this.silent,
+                this.consumer,
+                this.anchor,
+                this.signingContext,
+                this.chatMessageChainer,
+                returnValueConsumer
             );
     }
 
@@ -468,6 +508,10 @@ public class CommandSourceStack implements SharedSuggestionProvider {
         return this.chatMessageChainer;
     }
 
+    public IntConsumer getReturnValueConsumer() {
+        return this.returnValueConsumer;
+    }
+
     public boolean shouldFilterMessageTo(ServerPlayer receiver) {
         ServerPlayer serverPlayer = this.getPlayer();
         return receiver == serverPlayer ? false : serverPlayer != null && serverPlayer.isTextFilteringEnabled() || receiver.isTextFilteringEnabled();
@@ -495,13 +539,18 @@ public class CommandSourceStack implements SharedSuggestionProvider {
         }
     }
 
-    public void sendSuccess(Component message, boolean allowLogging) {
-        if (this.source.acceptsSuccess() && !this.silent) {
-            this.source.sendSystemMessage(message);
-        }
+    public void sendSuccess(Supplier<Component> messageSupplier, boolean allowLogging) {
+        boolean bl = this.source.acceptsSuccess() && !this.silent;
+        boolean bl2 = allowLogging && this.source.shouldInformAdmins() && !this.silent;
+        if (bl || bl2) {
+            Component component = messageSupplier.get();
+            if (bl) {
+                this.source.sendSystemMessage(component);
+            }
 
-        if (allowLogging && this.source.shouldInformAdmins() && !this.silent) {
-            this.broadcastToAdmins(message);
+            if (bl2) {
+                this.broadcastToAdmins(component);
+            }
         }
     }
 

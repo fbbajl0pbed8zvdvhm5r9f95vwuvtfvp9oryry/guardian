@@ -35,13 +35,15 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 public class ResourceArgument<T> implements ArgumentType<Holder.Reference<T>> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "012");
     private static final DynamicCommandExceptionType ERROR_NOT_SUMMONABLE_ENTITY = new DynamicCommandExceptionType(
-        object -> Component.translatable("entity.not_summonable", object)
+        entityType -> Component.translatable("entity.not_summonable", entityType)
     );
     public static final Dynamic2CommandExceptionType ERROR_UNKNOWN_RESOURCE = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatable("argument.resource.not_found", object, object2)
+        (resourceName, resourceType) -> Component.translatable("argument.resource.not_found", resourceName, resourceType)
     );
     public static final Dynamic3CommandExceptionType ERROR_INVALID_RESOURCE_TYPE = new Dynamic3CommandExceptionType(
-        (object, object2, object3) -> Component.translatable("argument.resource.invalid_type", object, object2, object3)
+        (resourceName, actualResourceType, expectedResourceType) -> Component.translatable(
+            "argument.resource.invalid_type", resourceName, actualResourceType, expectedResourceType
+        )
     );
     final ResourceKey<? extends Registry<T>> registryKey;
     private final HolderLookup<T> registryLookup;
@@ -105,8 +107,8 @@ public class ResourceArgument<T> implements ArgumentType<Holder.Reference<T>> {
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SharedSuggestionProvider.suggestResource(this.registryLookup.listElementIds().map(ResourceKey::location), suggestionsBuilder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggestResource(this.registryLookup.listElementIds().map(ResourceKey::location), builder);
     }
 
     @Override

@@ -12,19 +12,19 @@ public class TellRawCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("tellraw")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.argument("targets", EntityArgument.players())
                         .then(
                             Commands.argument("message", ComponentArgument.textComponent())
                                 .executes(
-                                    commandContext -> {
+                                    context -> {
                                         int i = 0;
 
-                                        for (ServerPlayer serverPlayer : EntityArgument.getPlayers(commandContext, "targets")) {
+                                        for (ServerPlayer serverPlayer : EntityArgument.getPlayers(context, "targets")) {
                                             serverPlayer.sendSystemMessage(
                                                 ComponentUtils.updateForEntity(
-                                                    commandContext.getSource(), ComponentArgument.getComponent(commandContext, "message"), serverPlayer, 0
+                                                    context.getSource(), ComponentArgument.getComponent(context, "message"), serverPlayer, 0
                                                 ),
                                                 false
                                             );

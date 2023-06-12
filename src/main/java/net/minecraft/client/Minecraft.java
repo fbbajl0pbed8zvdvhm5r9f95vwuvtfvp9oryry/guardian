@@ -10,6 +10,7 @@ import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.minecraft.UserApiService;
 import com.mojang.authlib.minecraft.UserApiService.UserFlag;
 import com.mojang.authlib.properties.PropertyMap;
+import com.mojang.authlib.yggdrasil.ServicesKeyType;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.blaze3d.pipeline.MainTarget;
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -17,7 +18,7 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.DisplayData;
 import com.mojang.blaze3d.platform.GlDebug;
 import com.mojang.blaze3d.platform.GlUtil;
-import com.mojang.blaze3d.platform.MacosUtil;
+import com.mojang.blaze3d.platform.IconSet;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.WindowEventHandler;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -28,14 +29,13 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.gui.RealmsDataFetcher;
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.net.Proxy;
 import java.net.SocketAddress;
@@ -76,6 +76,7 @@ import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.color.item.ItemColors;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.components.toasts.ToastComponent;
 import net.minecraft.client.gui.components.toasts.TutorialToast;
@@ -84,7 +85,6 @@ import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.BanNoticeScreen;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
-import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.GenericDirtMessageScreen;
 import net.minecraft.client.gui.screens.InBedChatScreen;
@@ -97,7 +97,6 @@ import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.ProgressScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -115,10 +114,11 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.chat.ChatListener;
 import net.minecraft.client.multiplayer.chat.report.ReportEnvironment;
 import net.minecraft.client.multiplayer.chat.report.ReportingContext;
-import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.profiling.ClientMetricsSamplersProvider;
+import net.minecraft.client.quickplay.QuickPlay;
+import net.minecraft.client.quickplay.QuickPlayLog;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
@@ -156,6 +156,8 @@ import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.client.sounds.MusicManager;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.telemetry.ClientTelemetryManager;
+import net.minecraft.client.telemetry.TelemetryProperty;
+import net.minecraft.client.telemetry.events.GameLoadTimesEvent;
 import net.minecraft.client.tutorial.Tutorial;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -187,7 +189,6 @@ import net.minecraft.server.packs.repository.FolderRepositorySource;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.repository.RepositorySource;
-import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.server.packs.resources.ReloadInstance;
 import net.minecraft.server.packs.resources.ReloadableResourceManager;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -237,6 +238,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.world.level.validation.DirectoryValidator;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -315,7 +317,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final PeriodicNotificationManager regionalCompliancies = new PeriodicNotificationManager(REGIONAL_COMPLIANCIES, Minecraft::countryEqualsISO3);
     private final YggdrasilAuthenticationService authenticationService;
     private final MinecraftSessionService minecraftSessionService;
-    private final SignatureValidator serviceSignatureValidator;
     private final UserApiService userApiService;
     private final SkinManager skinManager;
     private final ModelManager modelManager;
@@ -333,6 +334,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final ClientTelemetryManager telemetryManager;
     private final ProfileKeyPairManager profileKeyPairManager;
     private final RealmsDataFetcher realmsDataFetcher;
+    private final QuickPlayLog quickPlayLog;
     @Nullable
     public MultiPlayerGameMode gameMode;
     @Nullable
@@ -421,7 +423,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.authenticationService = new YggdrasilAuthenticationService(this.proxy);
         this.minecraftSessionService = this.authenticationService.createMinecraftSessionService();
         this.userApiService = this.createUserApiService(this.authenticationService, gameConfig);
-        this.serviceSignatureValidator = SignatureValidator.from(this.authenticationService.getServicesKey());
         this.user = gameConfig.user.user;
         LOGGER.info("Setting user: {}", this.user.getName());
         LOGGER.debug("(Session ID is {})", this.user.getSessionId());
@@ -430,16 +431,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.allowsChat = !gameConfig.game.disableChat;
         this.is64bit = checkIs64Bit();
         this.singleplayerServer = null;
-        String string;
-        int i;
-        if (this.allowsMultiplayer() && gameConfig.server.hostname != null) {
-            string = gameConfig.server.hostname;
-            i = gameConfig.server.port;
-        } else {
-            string = null;
-            i = 0;
-        }
-
         KeybindResolver.setKeyResolver(KeyMapping::createNameSupplier);
         this.fixerUpper = DataFixers.getDataFixer();
         this.toast = new ToastComponent(this);
@@ -467,13 +458,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.virtualScreen = new VirtualScreen(this);
         this.window = this.virtualScreen.newWindow(displayData, this.options.fullscreenVideoModeString, this.createTitle());
         this.setWindowActive(true);
+        GameLoadTimesEvent.INSTANCE.endStep(TelemetryProperty.LOAD_TIME_PRE_WINDOW_MS);
 
         try {
-            if (ON_OSX) {
-                MacosUtil.loadIcon(this.getIconFile("icons", "minecraft.icns"));
-            } else {
-                this.window.setIcon(this.getIconFile("icons", "icon_16x16.png"), this.getIconFile("icons", "icon_32x32.png"));
-            }
+            this.window.setIcon(this.vanillaPackResources, SharedConstants.getCurrentVersion().isStable() ? IconSet.RELEASE : IconSet.SNAPSHOT);
         } catch (IOException iOException) {
             LOGGER.error("Couldn't set icon", iOException);
         }
@@ -495,7 +483,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.textureManager = new TextureManager(this.resourceManager);
         this.resourceManager.registerReloadListener(this.textureManager);
         this.skinManager = new SkinManager(this.textureManager, new File(file, "skins"), this.minecraftSessionService);
-        this.levelSource = new LevelStorageSource(this.gameDirectory.toPath().resolve("saves"), this.gameDirectory.toPath().resolve("backups"), this.fixerUpper);
+        Path path = this.gameDirectory.toPath();
+        DirectoryValidator directoryValidator = LevelStorageSource.parseValidator(path.resolve("allowed_symlinks.txt"));
+        this.levelSource = new LevelStorageSource(path.resolve("saves"), path.resolve("backups"), directoryValidator, this.fixerUpper);
         this.soundManager = new SoundManager(this.options);
         this.resourceManager.registerReloadListener(this.soundManager);
         this.splashManager = new SplashManager(this.user);
@@ -504,7 +494,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.fontManager = new FontManager(this.textureManager);
         this.font = this.fontManager.createFont();
         this.fontFilterFishy = this.fontManager.createFontFilterFishy();
-        this.resourceManager.registerReloadListener(this.fontManager.getReloadListener());
+        this.resourceManager.registerReloadListener(this.fontManager);
         this.selectMainFont(this.isEnforceUnicode());
         this.resourceManager.registerReloadListener(new GrassColorReloadListener());
         this.resourceManager.registerReloadListener(new FoliageColorReloadListener());
@@ -552,7 +542,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.resourceManager.registerReloadListener(this.regionalCompliancies);
         this.gui = new Gui(this, this.itemRenderer);
         this.debugRenderer = new DebugRenderer(this);
-        this.realmsDataFetcher = new RealmsDataFetcher(RealmsClient.create(this));
+        RealmsClient realmsClient = RealmsClient.create(this);
+        this.realmsDataFetcher = new RealmsDataFetcher(realmsClient);
         RenderSystem.setErrorCallback(this::onFullscreenError);
         if (this.mainRenderTarget.width != this.window.getWidth() || this.mainRenderTarget.height != this.window.getHeight()) {
             StringBuilder stringBuilder = new StringBuilder(
@@ -579,9 +570,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.resizeDisplay();
         this.gameRenderer.preloadUiShader(this.vanillaPackResources.asProvider());
         this.telemetryManager = new ClientTelemetryManager(this, this.userApiService, this.user);
-        this.profileKeyPairManager = ProfileKeyPairManager.create(this.userApiService, this.user, this.gameDirectory.toPath());
+        this.profileKeyPairManager = ProfileKeyPairManager.create(this.userApiService, this.user, path);
         this.realms32BitWarningStatus = new Realms32BitWarningStatus(this);
         this.narrator = new GameNarrator(this);
+        this.narrator.checkStatus(this.options.narrator().get() != NarratorStatus.OFF);
         this.chatListener = new ChatListener(this);
         this.chatListener.setMessageDelay(this.options.chatDelay().get());
         this.reportingContext = ReportingContext.create(ReportEnvironment.local(), this.userApiService);
@@ -589,30 +581,38 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         List<PackResources> list = this.resourcePackRepository.openAllSelected();
         this.reloadStateTracker.startReload(ResourceLoadStateTracker.ReloadReason.INITIAL, list);
         ReloadInstance reloadInstance = this.resourceManager.createReload(Util.backgroundExecutor(), this, RESOURCE_RELOAD_INITIAL_TASK, list);
+        GameLoadTimesEvent.INSTANCE.beginStep(TelemetryProperty.LOAD_TIME_LOADING_OVERLAY_MS);
         this.setOverlay(new LoadingOverlay(this, reloadInstance, optional -> Util.ifElse(optional, this::rollbackResourcePacks, () -> {
             if (SharedConstants.IS_RUNNING_IN_IDE) {
                 this.selfTest();
             }
 
             this.reloadStateTracker.finishReload();
+            this.onGameLoadFinished();
         }), false));
-        if (string != null) {
-            ServerAddress serverAddress = new ServerAddress(string, i);
-            reloadInstance.done()
-                .thenRunAsync(
-                    () -> ConnectScreen.startConnecting(
-                        new TitleScreen(), this, serverAddress, new ServerData(I18n.get("selectServer.defaultName"), serverAddress.toString(), false)
-                    ),
-                    this
-                );
-        } else if (this.shouldShowBanNotice()) {
+        this.quickPlayLog = QuickPlayLog.of(gameConfig.quickPlay.path());
+        if (this.shouldShowBanNotice()) {
             this.setScreen(BanNoticeScreen.create(bl -> {
                 if (bl) {
                     Util.getPlatform().openUri("https://aka.ms/mcjavamoderation");
                 }
 
-                this.setScreen(new TitleScreen(true));
+                this.setInitialScreen(realmsClient, reloadInstance, gameConfig.quickPlay);
             }, this.multiplayerBan()));
+        } else {
+            this.setInitialScreen(realmsClient, reloadInstance, gameConfig.quickPlay);
+        }
+    }
+
+    private void onGameLoadFinished() {
+        GameLoadTimesEvent.INSTANCE.endStep(TelemetryProperty.LOAD_TIME_LOADING_OVERLAY_MS);
+        GameLoadTimesEvent.INSTANCE.endStep(TelemetryProperty.LOAD_TIME_TOTAL_TIME_MS);
+        GameLoadTimesEvent.INSTANCE.send(this.telemetryManager.getOutsideSessionSender());
+    }
+
+    private void setInitialScreen(RealmsClient realmsClient, ReloadInstance reloadInstance, GameConfig.QuickPlayData quickPlayData) {
+        if (quickPlayData.isEnabled()) {
+            QuickPlay.connect(this, quickPlayData, reloadInstance, realmsClient);
         } else if (this.options.onboardAccessibility) {
             this.setScreen(new AccessibilityOnboardingScreen(this.options));
         } else {
@@ -620,18 +620,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
     }
 
-    private IoSupplier<InputStream> getIconFile(String... path) throws IOException {
-        IoSupplier<InputStream> ioSupplier = this.vanillaPackResources.getRootResource(path);
-        if (ioSupplier == null) {
-            throw new FileNotFoundException(String.join("/", path));
-        } else {
-            return ioSupplier;
-        }
-    }
-
-    private static boolean countryEqualsISO3(Object object) {
+    private static boolean countryEqualsISO3(Object country) {
         try {
-            return Locale.getDefault().getISO3Country().equals(object);
+            return Locale.getDefault().getISO3Country().equals(country);
         } catch (MissingResourceException missingResourceException) {
             return false;
         }
@@ -876,20 +867,20 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.reloadResourcePacks(false);
     }
 
-    private CompletableFuture<Void> reloadResourcePacks(boolean bl) {
+    private CompletableFuture<Void> reloadResourcePacks(boolean error) {
         if (this.pendingReload != null) {
             return this.pendingReload;
         }
 
         CompletableFuture<Void> completableFuture = new CompletableFuture<>();
-        if (!bl && this.overlay instanceof LoadingOverlay) {
+        if (!error && this.overlay instanceof LoadingOverlay) {
             this.pendingReload = completableFuture;
             return completableFuture;
         }
 
         this.resourcePackRepository.reload();
         List<PackResources> list = this.resourcePackRepository.openAllSelected();
-        if (!bl) {
+        if (!error) {
             this.reloadStateTracker.startReload(ResourceLoadStateTracker.ReloadReason.MANUAL, list);
         }
 
@@ -898,7 +889,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 this,
                 this.resourceManager.createReload(Util.backgroundExecutor(), this, RESOURCE_RELOAD_INITIAL_TASK, list),
                 optional -> Util.ifElse(optional, throwable -> {
-                    if (bl) {
+                    if (error) {
                         this.abortResourcePackRecovery();
                     } else {
                         this.rollbackResourcePacks(throwable);
@@ -938,7 +929,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 TextureAtlasSprite textureAtlasSprite2 = blockModelShaper.getParticleIcon(blockState2);
                 if (!blockState2.isAir() && textureAtlasSprite2 == textureAtlasSprite) {
                     LOGGER.debug("Missing particle icon for: {}", blockState2);
-                    bl = true;
                 }
             }
         }
@@ -1159,7 +1149,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         if (this.fpsPieResults != null) {
             this.profiler.push("fpsPie");
-            this.renderFpsMeter(new PoseStack(), this.fpsPieResults);
+            GuiGraphics guiGraphics = new GuiGraphics(this, this.renderBuffers.bufferSource());
+            this.renderFpsMeter(guiGraphics, this.fpsPieResults);
+            guiGraphics.flush();
             this.profiler.pop();
         }
 
@@ -1338,45 +1330,45 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         System.gc();
     }
 
-    public boolean debugClientMetricsStart(Consumer<Component> consumer) {
+    public boolean debugClientMetricsStart(Consumer<Component> logger) {
         if (this.metricsRecorder.isRecording()) {
             this.debugClientMetricsStop();
             return false;
         }
 
-        Consumer<ProfileResults> consumer2 = profileResults -> {
+        Consumer<ProfileResults> consumer = profileResults -> {
             if (profileResults != EmptyProfileResults.EMPTY) {
                 int i = profileResults.getTickDuration();
                 double d = (double)profileResults.getNanoDuration() / TimeUtil.NANOSECONDS_PER_SECOND;
                 this.execute(
-                    () -> consumer.accept(
+                    () -> logger.accept(
                         Component.translatable("commands.debug.stopped", String.format(Locale.ROOT, "%.2f", d), i, String.format(Locale.ROOT, "%.2f", i / d))
                     )
                 );
             }
         };
-        Consumer<Path> consumer3 = path -> {
+        Consumer<Path> consumer2 = path -> {
             Component component = Component.literal(path.toString())
                 .withStyle(ChatFormatting.UNDERLINE)
                 .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, path.toFile().getParent())));
-            this.execute(() -> consumer.accept(Component.translatable("debug.profiling.stop", component)));
+            this.execute(() -> logger.accept(Component.translatable("debug.profiling.stop", component)));
         };
         SystemReport systemReport = fillSystemReport(new SystemReport(), this, this.languageManager, this.launchedVersion, this.options);
-        Consumer<List<Path>> consumer4 = list -> {
+        Consumer<List<Path>> consumer3 = list -> {
             Path path = this.archiveProfilingReport(systemReport, list);
-            consumer3.accept(path);
+            consumer2.accept(path);
         };
-        Consumer<Path> consumer5;
+        Consumer<Path> consumer4;
         if (this.singleplayerServer == null) {
-            consumer5 = path -> consumer4.accept(ImmutableList.of(path));
+            consumer4 = path -> consumer3.accept(ImmutableList.of(path));
         } else {
             this.singleplayerServer.fillSystemReport(systemReport);
             CompletableFuture<Path> completableFuture = new CompletableFuture<>();
             CompletableFuture<Path> completableFuture2 = new CompletableFuture<>();
             CompletableFuture.allOf(completableFuture, completableFuture2)
-                .thenRunAsync(() -> consumer4.accept(ImmutableList.of(completableFuture.join(), completableFuture2.join())), Util.ioPool());
+                .thenRunAsync(() -> consumer3.accept(ImmutableList.of(completableFuture.join(), completableFuture2.join())), Util.ioPool());
             this.singleplayerServer.startRecordingMetrics(profileResults -> {}, completableFuture2::complete);
-            consumer5 = completableFuture::complete;
+            consumer4 = completableFuture::complete;
         }
 
         this.metricsRecorder = ActiveMetricsRecorder.createStarted(
@@ -1386,9 +1378,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             new MetricsPersister("client"),
             profileResults -> {
                 this.metricsRecorder = InactiveMetricsRecorder.INSTANCE;
-                consumer2.accept(profileResults);
+                consumer.accept(profileResults);
             },
-            consumer5
+            consumer4
         );
         return true;
     }
@@ -1407,7 +1399,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
     }
 
-    private Path archiveProfilingReport(SystemReport systemReport, List<Path> list) {
+    private Path archiveProfilingReport(SystemReport report, List<Path> paths) {
         String string;
         if (this.isLocalServer()) {
             string = this.getSingleplayerServer().getWorldData().getLevelName();
@@ -1426,11 +1418,11 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         try (FileZipper fileZipper = new FileZipper(path)) {
-            fileZipper.add(Paths.get("system.txt"), systemReport.toLineSeparatedString());
+            fileZipper.add(Paths.get("system.txt"), report.toLineSeparatedString());
             fileZipper.add(Paths.get("client").resolve(this.options.getFile().getName()), this.options.dumpOptionsForReport());
-            list.forEach(fileZipper::add);
+            paths.forEach(fileZipper::add);
         } finally {
-            for (Path path4 : list) {
+            for (Path path4 : paths) {
                 try {
                     FileUtils.forceDelete(path4.toFile());
                 } catch (IOException iOException3) {
@@ -1468,17 +1460,17 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
     }
 
-    private void renderFpsMeter(PoseStack poseStack, ProfileResults profilerResult) {
-        List<ResultField> list = profilerResult.getTimes(this.debugPath);
+    private void renderFpsMeter(GuiGraphics guiGraphics, ProfileResults profileResults) {
+        List<ResultField> list = profileResults.getTimes(this.debugPath);
         ResultField resultField = list.remove(0);
         RenderSystem.clear(256, ON_OSX);
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         Matrix4f matrix4f = new Matrix4f().setOrtho(0.0F, this.window.getWidth(), this.window.getHeight(), 0.0F, 1000.0F, 3000.0F);
-        RenderSystem.setProjectionMatrix(matrix4f);
-        PoseStack poseStack2 = RenderSystem.getModelViewStack();
-        poseStack2.pushPose();
-        poseStack2.setIdentity();
-        poseStack2.translate(0.0F, 0.0F, -2000.0F);
+        RenderSystem.setProjectionMatrix(matrix4f, VertexSorting.ORTHOGRAPHIC_Z);
+        PoseStack poseStack = RenderSystem.getModelViewStack();
+        poseStack.pushPose();
+        poseStack.setIdentity();
+        poseStack.translate(0.0F, 0.0F, -2000.0F);
         RenderSystem.applyModelViewMatrix();
         RenderSystem.lineWidth(1.0F);
         Tesselator tesselator = Tesselator.getInstance();
@@ -1544,9 +1536,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         int v = 16777215;
-        this.font.drawShadow(poseStack, string2, j - 160, k - 80 - 16, 16777215);
+        guiGraphics.drawString(this.font, string2, j - 160, k - 80 - 16, 16777215);
         string2 = decimalFormat.format(resultField.globalPercentage) + "%";
-        this.font.drawShadow(poseStack, string2, j + 160 - this.font.width(string2), k - 80 - 16, 16777215);
+        guiGraphics.drawString(this.font, string2, j + 160 - this.font.width(string2), k - 80 - 16, 16777215);
 
         for (int w = 0; w < list.size(); w++) {
             ResultField resultField3 = list.get(w);
@@ -1558,14 +1550,14 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             }
 
             String string3 = stringBuilder.append(resultField3.name).toString();
-            this.font.drawShadow(poseStack, string3, j - 160, k + 80 + w * 8 + 20, resultField3.getColor());
+            guiGraphics.drawString(this.font, string3, j - 160, k + 80 + w * 8 + 20, resultField3.getColor());
             string3 = decimalFormat.format(resultField3.percentage) + "%";
-            this.font.drawShadow(poseStack, string3, j + 160 - 50 - this.font.width(string3), k + 80 + w * 8 + 20, resultField3.getColor());
+            guiGraphics.drawString(this.font, string3, j + 160 - 50 - this.font.width(string3), k + 80 + w * 8 + 20, resultField3.getColor());
             string3 = decimalFormat.format(resultField3.globalPercentage) + "%";
-            this.font.drawShadow(poseStack, string3, j + 160 - this.font.width(string3), k + 80 + w * 8 + 20, resultField3.getColor());
+            guiGraphics.drawString(this.font, string3, j + 160 - this.font.width(string3), k + 80 + w * 8 + 20, resultField3.getColor());
         }
 
-        poseStack2.popPose();
+        poseStack.popPose();
         RenderSystem.applyModelViewMatrix();
     }
 
@@ -1796,7 +1788,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.gui.clearCache();
         }
 
-        if (this.overlay == null && (this.screen == null || this.screen.passEvents)) {
+        if (this.overlay == null && this.screen == null) {
             this.profiler.popPush("Keybindings");
             this.handleKeybinds();
             if (this.missTime > 0) {
@@ -1817,10 +1809,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
             this.profiler.popPush("level");
             if (!this.pause) {
-                if (this.level.getSkyFlashTime() > 0) {
-                    this.level.setSkyFlashTime(this.level.getSkyFlashTime() - 1);
-                }
-
                 this.level.tickEntities();
             }
         } else if (this.gameRenderer.currentEffect() != null) {
@@ -2029,6 +2017,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             }));
             this.isLocalServer = true;
             this.updateReportEnvironment(ReportEnvironment.local());
+            this.quickPlayLog.setWorldData(QuickPlayLog.Type.SINGLEPLAYER, levelId, worldStem.worldData().getLevelName());
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Starting integrated server");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Starting integrated server");
@@ -2506,17 +2495,18 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     public Music getSituationalMusic() {
-        if (this.screen instanceof WinScreen) {
-            return Musics.CREDITS;
+        Music music = Optionull.map(this.screen, Screen::getBackgroundMusic);
+        if (music != null) {
+            return music;
         }
 
         if (this.player != null) {
-            if (this.player.level.dimension() == Level.END) {
+            if (this.player.level().dimension() == Level.END) {
                 return this.gui.getBossOverlay().shouldPlayMusic() ? Musics.END_BOSS : Musics.END;
             } else {
-                Holder<Biome> holder = this.player.level.getBiome(this.player.blockPosition());
+                Holder<Biome> holder = this.player.level().getBiome(this.player.blockPosition());
                 if (!this.musicManager.isPlayingMusic(Musics.UNDER_WATER) && (!this.player.isUnderWater() || !holder.is(BiomeTags.PLAYS_UNDERWATER_MUSIC))) {
-                    return this.player.level.dimension() != Level.NETHER && this.player.getAbilities().instabuild && this.player.getAbilities().mayfly
+                    return this.player.level().dimension() != Level.NETHER && this.player.getAbilities().instabuild && this.player.getAbilities().mayfly
                         ? Musics.CREATIVE
                         : holder.value().getBackgroundMusic().orElse(Musics.GAME);
                 } else {
@@ -2752,27 +2742,27 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
     }
 
-    private Component grabHugeScreenshot(File gameDirectory, int i, int rowHeight, int width, int height) {
+    private Component grabHugeScreenshot(File gameDirectory, int columnWidth, int rowHeight, int width, int height) {
         try {
-            ByteBuffer byteBuffer = GlUtil.allocateMemory(i * rowHeight * 3);
+            ByteBuffer byteBuffer = GlUtil.allocateMemory(columnWidth * rowHeight * 3);
             Screenshot screenshot = new Screenshot(gameDirectory, width, height, rowHeight);
-            float f = (float)width / i;
+            float f = (float)width / columnWidth;
             float g = (float)height / rowHeight;
             float h = f > g ? f : g;
 
-            for (int j = (height - 1) / rowHeight * rowHeight; j >= 0; j -= rowHeight) {
-                for (int k = 0; k < width; k += i) {
+            for (int i = (height - 1) / rowHeight * rowHeight; i >= 0; i -= rowHeight) {
+                for (int j = 0; j < width; j += columnWidth) {
                     RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
-                    float l = (width - i) / 2.0F * 2.0F - k * 2;
-                    float m = (height - rowHeight) / 2.0F * 2.0F - j * 2;
-                    l /= i;
-                    m /= rowHeight;
-                    this.gameRenderer.renderZoomed(h, l, m);
+                    float k = (width - columnWidth) / 2.0F * 2.0F - j * 2;
+                    float l = (height - rowHeight) / 2.0F * 2.0F - i * 2;
+                    k /= columnWidth;
+                    l /= rowHeight;
+                    this.gameRenderer.renderZoomed(h, k, l);
                     byteBuffer.clear();
                     RenderSystem.pixelStore(3333, 1);
                     RenderSystem.pixelStore(3317, 1);
-                    RenderSystem.readPixels(0, 0, i, rowHeight, 32992, 5121, byteBuffer);
-                    screenshot.addRegion(byteBuffer, k, j, i, rowHeight);
+                    RenderSystem.readPixels(0, 0, columnWidth, rowHeight, 32992, 5121, byteBuffer);
+                    screenshot.addRegion(byteBuffer, j, i, columnWidth, rowHeight);
                 }
 
                 screenshot.saveRow();
@@ -2845,8 +2835,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.realms32BitWarningStatus;
     }
 
-    public SignatureValidator getServiceSignatureValidator() {
-        return this.serviceSignatureValidator;
+    @Nullable
+    public SignatureValidator getProfileKeySignatureValidator() {
+        return SignatureValidator.from(this.authenticationService.getServicesKeySet(), ServicesKeyType.PROFILE_KEY);
     }
 
     public InputType getLastInputType() {
@@ -2871,6 +2862,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public RealmsDataFetcher realmsDataFetcher() {
         return this.realmsDataFetcher;
+    }
+
+    public QuickPlayLog quickPlayLog() {
+        return this.quickPlayLog;
     }
 
     @Environment(EnvType.CLIENT)

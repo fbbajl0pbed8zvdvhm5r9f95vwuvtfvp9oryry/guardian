@@ -23,7 +23,7 @@ public class SimpleCookingSerializer<T extends AbstractCookingRecipe> implements
         JsonElement jsonElement = GsonHelper.isArrayNode(json, "ingredient")
             ? GsonHelper.getAsJsonArray(json, "ingredient")
             : GsonHelper.getAsJsonObject(json, "ingredient");
-        Ingredient ingredient = Ingredient.fromJson(jsonElement);
+        Ingredient ingredient = Ingredient.fromJson(jsonElement, false);
         String string2 = GsonHelper.getAsString(json, "result");
         ResourceLocation resourceLocation = new ResourceLocation(string2);
         ItemStack itemStack = new ItemStack(

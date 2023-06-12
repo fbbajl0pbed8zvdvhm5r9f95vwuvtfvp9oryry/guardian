@@ -29,7 +29,7 @@ public class DismountOrSkipMounting {
     }
 
     private static boolean isVehicleValid(LivingEntity entity, Entity vehicle, int distance) {
-        return vehicle.isAlive() && vehicle.closerThan(entity, distance) && vehicle.level == entity.level;
+        return vehicle.isAlive() && vehicle.closerThan(entity, distance) && vehicle.level() == entity.level();
     }
 }
 

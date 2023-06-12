@@ -35,9 +35,9 @@ public class BreakDoorGoal extends DoorInteractGoal {
         if (!super.canUse()) {
             return false;
         } else {
-            return !this.mob.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+            return !this.mob.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
                 ? false
-                : this.isValidDifficulty(this.mob.level.getDifficulty()) && !this.isOpen();
+                : this.isValidDifficulty(this.mob.level().getDifficulty()) && !this.isOpen();
         }
     }
 
@@ -58,7 +58,7 @@ public class BreakDoorGoal extends DoorInteractGoal {
         return this.breakTime <= this.getDoorBreakTime()
             && !this.isOpen()
             && this.doorPos.closerToCenterThan(this.mob.position(), 2.0)
-            && this.isValidDifficulty(this.mob.level.getDifficulty());
+            && this.isValidDifficulty(this.mob.level().getDifficulty());
     }
 
     /**
@@ -67,7 +67,7 @@ public class BreakDoorGoal extends DoorInteractGoal {
     @Override
     public void stop() {
         super.stop();
-        this.mob.level.destroyBlockProgress(this.mob.getId(), this.doorPos, -1);
+        this.mob.level().destroyBlockProgress(this.mob.getId(), this.doorPos, -1);
     }
 
     /**
@@ -77,7 +77,7 @@ public class BreakDoorGoal extends DoorInteractGoal {
     public void tick() {
         super.tick();
         if (this.mob.getRandom().nextInt(20) == 0) {
-            this.mob.level.levelEvent(1019, this.doorPos, 0);
+            this.mob.level().levelEvent(1019, this.doorPos, 0);
             if (!this.mob.swinging) {
                 this.mob.swing(this.mob.getUsedItemHand());
             }
@@ -86,14 +86,14 @@ public class BreakDoorGoal extends DoorInteractGoal {
         this.breakTime++;
         int i = (int)((float)this.breakTime / this.getDoorBreakTime() * 10.0F);
         if (i != this.lastBreakProgress) {
-            this.mob.level.destroyBlockProgress(this.mob.getId(), this.doorPos, i);
+            this.mob.level().destroyBlockProgress(this.mob.getId(), this.doorPos, i);
             this.lastBreakProgress = i;
         }
 
-        if (this.breakTime == this.getDoorBreakTime() && this.isValidDifficulty(this.mob.level.getDifficulty())) {
-            this.mob.level.removeBlock(this.doorPos, false);
-            this.mob.level.levelEvent(1021, this.doorPos, 0);
-            this.mob.level.levelEvent(2001, this.doorPos, Block.getId(this.mob.level.getBlockState(this.doorPos)));
+        if (this.breakTime == this.getDoorBreakTime() && this.isValidDifficulty(this.mob.level().getDifficulty())) {
+            this.mob.level().removeBlock(this.doorPos, false);
+            this.mob.level().levelEvent(1021, this.doorPos, 0);
+            this.mob.level().levelEvent(2001, this.doorPos, Block.getId(this.mob.level().getBlockState(this.doorPos)));
         }
     }
 

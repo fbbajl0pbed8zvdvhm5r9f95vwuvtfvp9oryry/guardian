@@ -21,32 +21,32 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.scores.Team;
 
 public class SpreadPlayersCommand {
     private static final int MAX_ITERATION_COUNT = 10000;
     private static final Dynamic4CommandExceptionType ERROR_FAILED_TO_SPREAD_TEAMS = new Dynamic4CommandExceptionType(
-        (object, object2, object3, object4) -> Component.translatable("commands.spreadplayers.failed.teams", object, object2, object3, object4)
+        (teamCount, x, z, suggestedSpread) -> Component.translatable("commands.spreadplayers.failed.teams", teamCount, x, z, suggestedSpread)
     );
     private static final Dynamic4CommandExceptionType ERROR_FAILED_TO_SPREAD_ENTITIES = new Dynamic4CommandExceptionType(
-        (object, object2, object3, object4) -> Component.translatable("commands.spreadplayers.failed.entities", object, object2, object3, object4)
+        (entityCount, x, z, suggestedSpread) -> Component.translatable("commands.spreadplayers.failed.entities", entityCount, x, z, suggestedSpread)
     );
     private static final Dynamic2CommandExceptionType ERROR_INVALID_MAX_HEIGHT = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatable("commands.spreadplayers.failed.invalid.height", object, object2)
+        (maxHeight, worldMin) -> Component.translatable("commands.spreadplayers.failed.invalid.height", maxHeight, worldMin)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("spreadplayers")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.argument("center", Vec2Argument.vec2())
                         .then(
@@ -58,14 +58,14 @@ public class SpreadPlayersCommand {
                                                 .then(
                                                     Commands.argument("targets", EntityArgument.entities())
                                                         .executes(
-                                                            commandContext -> spreadPlayers(
-                                                                commandContext.getSource(),
-                                                                Vec2Argument.getVec2(commandContext, "center"),
-                                                                FloatArgumentType.getFloat(commandContext, "spreadDistance"),
-                                                                FloatArgumentType.getFloat(commandContext, "maxRange"),
-                                                                commandContext.getSource().getLevel().getMaxBuildHeight(),
-                                                                BoolArgumentType.getBool(commandContext, "respectTeams"),
-                                                                EntityArgument.getEntities(commandContext, "targets")
+                                                            context -> spreadPlayers(
+                                                                context.getSource(),
+                                                                Vec2Argument.getVec2(context, "center"),
+                                                                FloatArgumentType.getFloat(context, "spreadDistance"),
+                                                                FloatArgumentType.getFloat(context, "maxRange"),
+                                                                context.getSource().getLevel().getMaxBuildHeight(),
+                                                                BoolArgumentType.getBool(context, "respectTeams"),
+                                                                EntityArgument.getEntities(context, "targets")
                                                             )
                                                         )
                                                 )
@@ -79,14 +79,14 @@ public class SpreadPlayersCommand {
                                                                 .then(
                                                                     Commands.argument("targets", EntityArgument.entities())
                                                                         .executes(
-                                                                            commandContext -> spreadPlayers(
-                                                                                commandContext.getSource(),
-                                                                                Vec2Argument.getVec2(commandContext, "center"),
-                                                                                FloatArgumentType.getFloat(commandContext, "spreadDistance"),
-                                                                                FloatArgumentType.getFloat(commandContext, "maxRange"),
-                                                                                IntegerArgumentType.getInteger(commandContext, "maxHeight"),
-                                                                                BoolArgumentType.getBool(commandContext, "respectTeams"),
-                                                                                EntityArgument.getEntities(commandContext, "targets")
+                                                                            context -> spreadPlayers(
+                                                                                context.getSource(),
+                                                                                Vec2Argument.getVec2(context, "center"),
+                                                                                FloatArgumentType.getFloat(context, "spreadDistance"),
+                                                                                FloatArgumentType.getFloat(context, "maxRange"),
+                                                                                IntegerArgumentType.getInteger(context, "maxHeight"),
+                                                                                BoolArgumentType.getBool(context, "respectTeams"),
+                                                                                EntityArgument.getEntities(context, "targets")
                                                                             )
                                                                         )
                                                                 )
@@ -117,7 +117,7 @@ public class SpreadPlayersCommand {
         spreadPositions(center, spreadDistance, serverLevel, randomSource, d, e, f, g, maxHeight, positions, respectTeams);
         double h = setPlayerPositions(targets, serverLevel, positions, maxHeight, respectTeams);
         source.sendSuccess(
-            Component.translatable(
+            () -> Component.translatable(
                 "commands.spreadplayers.success." + (respectTeams ? "teams" : "entities"),
                 positions.length,
                 center.x,
@@ -352,8 +352,7 @@ public class SpreadPlayersCommand {
         public boolean isSafe(BlockGetter level, int y) {
             BlockPos blockPos = BlockPos.containing(this.x, this.getSpawnY(level, y) - 1, this.z);
             BlockState blockState = level.getBlockState(blockPos);
-            Material material = blockState.getMaterial();
-            return blockPos.getY() < y && !material.isLiquid() && material != Material.FIRE;
+            return blockPos.getY() < y && !blockState.liquid() && !blockState.is(BlockTags.FIRE);
         }
 
         public void randomize(RandomSource random, double minX, double minZ, double maxX, double maxZ) {

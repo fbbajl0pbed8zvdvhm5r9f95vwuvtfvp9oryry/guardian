@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.reporting;
 
 import com.mojang.authlib.minecraft.report.AbuseReportLimits;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.UUID;
@@ -12,6 +11,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Optionull;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.components.MultiLineLabel;
@@ -202,18 +202,26 @@ public class ChatReportScreen extends Screen {
         this.reportingContext.setChatReportDraft(null);
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         int i = this.width / 2;
-        this.renderBackground(poseStack);
-        drawCenteredString(poseStack, this.font, this.title, i, 10, 16777215);
-        drawCenteredString(poseStack, this.font, OBSERVED_WHAT_LABEL, i, this.selectChatTop() - 9 - 6, 16777215);
+        this.renderBackground(guiGraphics);
+        guiGraphics.drawCenteredString(this.font, this.title, i, 10, 16777215);
+        guiGraphics.drawCenteredString(this.font, OBSERVED_WHAT_LABEL, i, this.selectChatTop() - 9 - 6, 16777215);
         if (this.reasonDescriptionLabel != null) {
-            this.reasonDescriptionLabel.renderLeftAligned(poseStack, this.contentLeft(), this.selectInfoTop() + 20 + 5, 9, 16777215);
+            this.reasonDescriptionLabel.renderLeftAligned(guiGraphics, this.contentLeft(), this.selectInfoTop() + 20 + 5, 9, 16777215);
         }
 
-        drawString(poseStack, this.font, MORE_COMMENTS_LABEL, this.contentLeft(), this.commentBoxTop() - 9 - 6, 16777215);
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        guiGraphics.drawString(this.font, MORE_COMMENTS_LABEL, this.contentLeft(), this.commentBoxTop() - 9 - 6, 16777215);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Override
@@ -237,6 +245,15 @@ public class ChatReportScreen extends Screen {
         super.removed();
     }
 
+    /**
+     * Called when a mouse button is released within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was released.
+     */
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         return super.mouseReleased(mouseX, mouseY, button) ? true : this.commentBox.mouseReleased(mouseX, mouseY, button);
@@ -320,8 +337,8 @@ public class ChatReportScreen extends Screen {
         }
 
         @Override
-        protected void renderTitle(PoseStack poseStack) {
-            drawString(poseStack, this.font, this.title, this.width / 2 - 155, 30, 16777215);
+        protected void renderTitle(GuiGraphics guiGraphics) {
+            guiGraphics.drawString(this.font, this.title, this.width / 2 - 155, 30, 16777215);
         }
     }
 }

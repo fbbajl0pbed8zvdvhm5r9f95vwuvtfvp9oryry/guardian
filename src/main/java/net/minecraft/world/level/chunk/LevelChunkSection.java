@@ -2,7 +2,6 @@ package net.minecraft.world.level.chunk;
 
 import java.util.function.Predicate;
 import net.minecraft.core.Holder;
-import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.level.biome.Biome;
@@ -19,30 +18,23 @@ public class LevelChunkSection {
     public static final int SECTION_HEIGHT = 16;
     public static final int SECTION_SIZE = 4096;
     public static final int BIOME_CONTAINER_BITS = 2;
-    private final int bottomBlockY;
     private short nonEmptyBlockCount;
     private short tickingBlockCount;
     private short tickingFluidCount;
     private final PalettedContainer<BlockState> states;
     private PalettedContainerRO<Holder<Biome>> biomes;
 
-    public LevelChunkSection(int sectionY, PalettedContainer<BlockState> states, PalettedContainerRO<Holder<Biome>> biomes) {
-        this.bottomBlockY = getBottomBlockY(sectionY);
+    public LevelChunkSection(PalettedContainer<BlockState> states, PalettedContainerRO<Holder<Biome>> biomes) {
         this.states = states;
         this.biomes = biomes;
         this.recalcBlockCounts();
     }
 
-    public LevelChunkSection(int sectionY, Registry<Biome> biomeRegistry) {
-        this.bottomBlockY = getBottomBlockY(sectionY);
+    public LevelChunkSection(Registry<Biome> biomeRegistry) {
         this.states = new PalettedContainer<>(Block.BLOCK_STATE_REGISTRY, Blocks.AIR.defaultBlockState(), PalettedContainer.Strategy.SECTION_STATES);
         this.biomes = new PalettedContainer<>(
             biomeRegistry.asHolderIdMap(), biomeRegistry.getHolderOrThrow(Biomes.PLAINS), PalettedContainer.Strategy.SECTION_BIOMES
         );
-    }
-
-    public static int getBottomBlockY(int sectionY) {
-        return sectionY << 4;
     }
 
     public BlockState getBlockState(int x, int y, int z) {
@@ -125,13 +117,6 @@ public class LevelChunkSection {
         return this.tickingFluidCount > 0;
     }
 
-    /**
-     * @return The lowest y coordinate in this section.
-     */
-    public int bottomBlockY() {
-        return this.bottomBlockY;
-    }
-
     public void recalcBlockCounts() {
         class BlockCounter implements PalettedContainer.CountConsumer<BlockState> {
             public int nonEmptyBlockCount;
@@ -206,15 +191,14 @@ public class LevelChunkSection {
         return this.biomes.get(x, y, z);
     }
 
-    public void fillBiomesFromNoise(BiomeResolver resolver, Climate.Sampler sampler, int x, int z) {
+    public void fillBiomesFromNoise(BiomeResolver biomeResolver, Climate.Sampler climateSampler, int x, int y, int z) {
         PalettedContainer<Holder<Biome>> palettedContainer = this.biomes.recreate();
-        int i = QuartPos.fromBlock(this.bottomBlockY());
-        int j = 4;
+        int i = 4;
 
-        for (int k = 0; k < 4; k++) {
-            for (int l = 0; l < 4; l++) {
-                for (int m = 0; m < 4; m++) {
-                    palettedContainer.getAndSetUnchecked(k, l, m, resolver.getNoiseBiome(x + k, i + l, z + m, sampler));
+        for (int j = 0; j < 4; j++) {
+            for (int k = 0; k < 4; k++) {
+                for (int l = 0; l < 4; l++) {
+                    palettedContainer.getAndSetUnchecked(j, k, l, biomeResolver.getNoiseBiome(x + j, y + k, z + l, climateSampler));
                 }
             }
         }

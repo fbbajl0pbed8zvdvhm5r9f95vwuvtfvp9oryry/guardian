@@ -17,10 +17,10 @@ import org.apache.commons.lang3.Validate;
 public class BannerItem extends StandingAndWallBlockItem {
     private static final String PATTERN_PREFIX = "block.minecraft.banner.";
 
-    public BannerItem(Block block, Block block2, Item.Properties properties) {
-        super(block, block2, properties, Direction.DOWN);
+    public BannerItem(Block block, Block wallBlock, Item.Properties properties) {
+        super(block, wallBlock, properties, Direction.DOWN);
         Validate.isInstanceOf(AbstractBannerBlock.class, block);
-        Validate.isInstanceOf(AbstractBannerBlock.class, block2);
+        Validate.isInstanceOf(AbstractBannerBlock.class, wallBlock);
     }
 
     public static void appendHoverTextFromBannerBlockEntityTag(ItemStack stack, List<Component> tooltipComponents) {

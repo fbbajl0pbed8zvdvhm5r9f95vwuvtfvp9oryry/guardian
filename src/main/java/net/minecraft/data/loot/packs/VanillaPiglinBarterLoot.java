@@ -18,8 +18,8 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 public class VanillaPiglinBarterLoot implements LootTableSubProvider {
     @Override
-    public void generate(BiConsumer<ResourceLocation, LootTable.Builder> biConsumer) {
-        biConsumer.accept(
+    public void generate(BiConsumer<ResourceLocation, LootTable.Builder> output) {
+        output.accept(
             BuiltInLootTables.PIGLIN_BARTERING,
             LootTable.lootTable()
                 .withPool(

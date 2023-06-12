@@ -28,8 +28,8 @@ public class WeatherCheck implements LootItemCondition {
         return LootItemConditions.WEATHER_CHECK;
     }
 
-    public boolean test(LootContext lootContext) {
-        ServerLevel serverLevel = lootContext.getLevel();
+    public boolean test(LootContext context) {
+        ServerLevel serverLevel = context.getLevel();
         return this.isRaining != null && this.isRaining != serverLevel.isRaining()
             ? false
             : this.isThundering == null || this.isThundering == serverLevel.isThundering();

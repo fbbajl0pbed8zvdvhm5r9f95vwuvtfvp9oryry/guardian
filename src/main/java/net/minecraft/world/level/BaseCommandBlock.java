@@ -215,7 +215,7 @@ public abstract class BaseCommandBlock implements CommandSource {
             player.openMinecartCommandBlock(this);
         }
 
-        return InteractionResult.sidedSuccess(player.level.isClientSide);
+        return InteractionResult.sidedSuccess(player.level().isClientSide);
     }
 
     public abstract Vec3 getPosition();
@@ -236,5 +236,7 @@ public abstract class BaseCommandBlock implements CommandSource {
     public boolean shouldInformAdmins() {
         return this.getLevel().getGameRules().getBoolean(GameRules.RULE_COMMANDBLOCKOUTPUT);
     }
+
+    public abstract boolean isValid();
 }
 

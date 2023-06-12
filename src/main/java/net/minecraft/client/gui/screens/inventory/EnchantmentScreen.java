@@ -2,18 +2,15 @@ package net.minecraft.client.gui.screens.inventory;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.BookModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -26,7 +23,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> {
@@ -68,6 +64,15 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
         this.tickBook();
     }
 
+    /**
+     * Called when a mouse button is clicked within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was clicked.
+     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         int i = (this.width - this.imageWidth) / 2;
@@ -86,104 +91,87 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
     }
 
     @Override
-    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
-        Lighting.setupForFlatItems();
-        RenderSystem.setShaderTexture(0, ENCHANTING_TABLE_LOCATION);
+    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
-        int k = (int)this.minecraft.getWindow().getGuiScale();
-        RenderSystem.viewport((this.width - 320) / 2 * k, (this.height - 240) / 2 * k, 320 * k, 240 * k);
-        Matrix4f matrix4f = new Matrix4f().translation(-0.34F, 0.23F, 0.0F).perspective((float) (Math.PI / 2), 1.3333334F, 9.0F, 80.0F);
-        RenderSystem.backupProjectionMatrix();
-        RenderSystem.setProjectionMatrix(matrix4f);
-        poseStack.pushPose();
-        poseStack.setIdentity();
-        poseStack.translate(0.0F, 3.3F, 1984.0F);
-        float f = 5.0F;
-        poseStack.scale(5.0F, 5.0F, 5.0F);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
-        poseStack.mulPose(Axis.XP.rotationDegrees(20.0F));
-        float g = Mth.lerp(partialTick, this.oOpen, this.open);
-        poseStack.translate((1.0F - g) * 0.2F, (1.0F - g) * 0.1F, (1.0F - g) * 0.25F);
-        float h = -(1.0F - g) * 90.0F - 90.0F;
-        poseStack.mulPose(Axis.YP.rotationDegrees(h));
-        poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
-        float l = Mth.lerp(partialTick, this.oFlip, this.flip) + 0.25F;
-        float m = Mth.lerp(partialTick, this.oFlip, this.flip) + 0.75F;
-        l = (l - Mth.floor(l)) * 1.6F - 0.3F;
-        m = (m - Mth.floor(m)) * 1.6F - 0.3F;
-        if (l < 0.0F) {
-            l = 0.0F;
-        }
-
-        if (m < 0.0F) {
-            m = 0.0F;
-        }
-
-        if (l > 1.0F) {
-            l = 1.0F;
-        }
-
-        if (m > 1.0F) {
-            m = 1.0F;
-        }
-
-        this.bookModel.setupAnim(0.0F, l, m, g);
-        MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(this.bookModel.renderType(ENCHANTING_BOOK_LOCATION));
-        this.bookModel.renderToBuffer(poseStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
-        bufferSource.endBatch();
-        poseStack.popPose();
-        RenderSystem.viewport(0, 0, this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight());
-        RenderSystem.restoreProjectionMatrix();
-        Lighting.setupFor3DItems();
+        guiGraphics.blit(ENCHANTING_TABLE_LOCATION, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        this.renderBook(guiGraphics, i, j, partialTick);
         EnchantmentNames.getInstance().initSeed(this.menu.getEnchantmentSeed());
-        int n = this.menu.getGoldCount();
+        int k = this.menu.getGoldCount();
 
-        for (int o = 0; o < 3; o++) {
-            int p = i + 60;
-            int q = p + 20;
-            RenderSystem.setShaderTexture(0, ENCHANTING_TABLE_LOCATION);
-            int r = this.menu.costs[o];
-            if (r == 0) {
-                blit(poseStack, p, j + 14 + 19 * o, 0, 185, 108, 19);
+        for (int l = 0; l < 3; l++) {
+            int m = i + 60;
+            int n = m + 20;
+            int o = this.menu.costs[l];
+            if (o == 0) {
+                guiGraphics.blit(ENCHANTING_TABLE_LOCATION, m, j + 14 + 19 * l, 0, 185, 108, 19);
             } else {
-                String string = r + "";
-                int s = 86 - this.font.width(string);
-                FormattedText formattedText = EnchantmentNames.getInstance().getRandomName(this.font, s);
-                int t = 6839882;
-                if ((n < o + 1 || this.minecraft.player.experienceLevel < r) && !this.minecraft.player.getAbilities().instabuild) {
-                    blit(poseStack, p, j + 14 + 19 * o, 0, 185, 108, 19);
-                    blit(poseStack, p + 1, j + 15 + 19 * o, 16 * o, 239, 16, 16);
-                    this.font.drawWordWrap(poseStack, formattedText, q, j + 16 + 19 * o, s, (t & 16711422) >> 1);
-                    t = 4226832;
+                String string = o + "";
+                int p = 86 - this.font.width(string);
+                FormattedText formattedText = EnchantmentNames.getInstance().getRandomName(this.font, p);
+                int q = 6839882;
+                if ((k < l + 1 || this.minecraft.player.experienceLevel < o) && !this.minecraft.player.getAbilities().instabuild) {
+                    guiGraphics.blit(ENCHANTING_TABLE_LOCATION, m, j + 14 + 19 * l, 0, 185, 108, 19);
+                    guiGraphics.blit(ENCHANTING_TABLE_LOCATION, m + 1, j + 15 + 19 * l, 16 * l, 239, 16, 16);
+                    guiGraphics.drawWordWrap(this.font, formattedText, n, j + 16 + 19 * l, p, (q & 16711422) >> 1);
+                    q = 4226832;
                 } else {
-                    int u = x - (i + 60);
-                    int v = y - (j + 14 + 19 * o);
-                    if (u >= 0 && v >= 0 && u < 108 && v < 19) {
-                        blit(poseStack, p, j + 14 + 19 * o, 0, 204, 108, 19);
-                        t = 16777088;
+                    int r = mouseX - (i + 60);
+                    int s = mouseY - (j + 14 + 19 * l);
+                    if (r >= 0 && s >= 0 && r < 108 && s < 19) {
+                        guiGraphics.blit(ENCHANTING_TABLE_LOCATION, m, j + 14 + 19 * l, 0, 204, 108, 19);
+                        q = 16777088;
                     } else {
-                        blit(poseStack, p, j + 14 + 19 * o, 0, 166, 108, 19);
+                        guiGraphics.blit(ENCHANTING_TABLE_LOCATION, m, j + 14 + 19 * l, 0, 166, 108, 19);
                     }
 
-                    blit(poseStack, p + 1, j + 15 + 19 * o, 16 * o, 223, 16, 16);
-                    this.font.drawWordWrap(poseStack, formattedText, q, j + 16 + 19 * o, s, t);
-                    t = 8453920;
+                    guiGraphics.blit(ENCHANTING_TABLE_LOCATION, m + 1, j + 15 + 19 * l, 16 * l, 223, 16, 16);
+                    guiGraphics.drawWordWrap(this.font, formattedText, n, j + 16 + 19 * l, p, q);
+                    q = 8453920;
                 }
 
-                this.font.drawShadow(poseStack, string, q + 86 - this.font.width(string), j + 16 + 19 * o + 7, t);
+                guiGraphics.drawString(this.font, string, n + 86 - this.font.width(string), j + 16 + 19 * l + 7, q);
             }
         }
     }
 
+    private void renderBook(GuiGraphics guiGraphics, int x, int y, float partialTick) {
+        float f = Mth.lerp(partialTick, this.oOpen, this.open);
+        float g = Mth.lerp(partialTick, this.oFlip, this.flip);
+        Lighting.setupForEntityInInventory();
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(x + 33.0F, y + 31.0F, 100.0F);
+        float h = 40.0F;
+        guiGraphics.pose().scale(-40.0F, 40.0F, 40.0F);
+        guiGraphics.pose().mulPose(Axis.XP.rotationDegrees(25.0F));
+        guiGraphics.pose().translate((1.0F - f) * 0.2F, (1.0F - f) * 0.1F, (1.0F - f) * 0.25F);
+        float i = -(1.0F - f) * 90.0F - 90.0F;
+        guiGraphics.pose().mulPose(Axis.YP.rotationDegrees(i));
+        guiGraphics.pose().mulPose(Axis.XP.rotationDegrees(180.0F));
+        float j = Mth.clamp(Mth.frac(g + 0.25F) * 1.6F - 0.3F, 0.0F, 1.0F);
+        float k = Mth.clamp(Mth.frac(g + 0.75F) * 1.6F - 0.3F, 0.0F, 1.0F);
+        this.bookModel.setupAnim(0.0F, j, k, f);
+        VertexConsumer vertexConsumer = guiGraphics.bufferSource().getBuffer(this.bookModel.renderType(ENCHANTING_BOOK_LOCATION));
+        this.bookModel.renderToBuffer(guiGraphics.pose(), vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+        guiGraphics.flush();
+        guiGraphics.pose().popPose();
+        Lighting.setupFor3DItems();
+    }
+
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         partialTick = this.minecraft.getFrameTime();
-        this.renderBackground(poseStack);
-        super.render(poseStack, mouseX, mouseY, partialTick);
-        this.renderTooltip(poseStack, mouseX, mouseY);
+        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        this.renderTooltip(guiGraphics, mouseX, mouseY);
         boolean bl = this.minecraft.player.getAbilities().instabuild;
         int i = this.menu.getGoldCount();
 
@@ -219,7 +207,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
                     }
                 }
 
-                this.renderComponentTooltip(poseStack, list, mouseX, mouseY);
+                guiGraphics.renderComponentTooltip(this.font, list, mouseX, mouseY);
                 break;
             }
         }

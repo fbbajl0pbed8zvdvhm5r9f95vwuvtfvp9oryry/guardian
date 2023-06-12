@@ -10,8 +10,8 @@ import net.minecraft.world.level.block.Block;
 public class PlayerTrigger extends SimpleCriterionTrigger<PlayerTrigger.TriggerInstance> {
     final ResourceLocation id;
 
-    public PlayerTrigger(ResourceLocation resourceLocation) {
-        this.id = resourceLocation;
+    public PlayerTrigger(ResourceLocation id) {
+        this.id = id;
     }
 
     @Override
@@ -19,51 +19,49 @@ public class PlayerTrigger extends SimpleCriterionTrigger<PlayerTrigger.TriggerI
         return this.id;
     }
 
-    public PlayerTrigger.TriggerInstance createInstance(
-        JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext
-    ) {
-        return new PlayerTrigger.TriggerInstance(this.id, composite);
+    public PlayerTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
+        return new PlayerTrigger.TriggerInstance(this.id, predicate);
     }
 
-    public void trigger(ServerPlayer serverPlayer) {
-        this.trigger(serverPlayer, triggerInstance -> true);
+    public void trigger(ServerPlayer player) {
+        this.trigger(player, triggerInstance -> true);
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        public TriggerInstance(ResourceLocation resourceLocation, EntityPredicate.Composite composite) {
-            super(resourceLocation, composite);
+        public TriggerInstance(ResourceLocation criterion, ContextAwarePredicate player) {
+            super(criterion, player);
         }
 
-        public static PlayerTrigger.TriggerInstance located(LocationPredicate locationPredicate) {
+        public static PlayerTrigger.TriggerInstance located(LocationPredicate location) {
             return new PlayerTrigger.TriggerInstance(
-                CriteriaTriggers.LOCATION.id, EntityPredicate.Composite.wrap(EntityPredicate.Builder.entity().located(locationPredicate).build())
+                CriteriaTriggers.LOCATION.id, EntityPredicate.wrap(EntityPredicate.Builder.entity().located(location).build())
             );
         }
 
-        public static PlayerTrigger.TriggerInstance located(EntityPredicate entityPredicate) {
-            return new PlayerTrigger.TriggerInstance(CriteriaTriggers.LOCATION.id, EntityPredicate.Composite.wrap(entityPredicate));
+        public static PlayerTrigger.TriggerInstance located(EntityPredicate location) {
+            return new PlayerTrigger.TriggerInstance(CriteriaTriggers.LOCATION.id, EntityPredicate.wrap(location));
         }
 
         public static PlayerTrigger.TriggerInstance sleptInBed() {
-            return new PlayerTrigger.TriggerInstance(CriteriaTriggers.SLEPT_IN_BED.id, EntityPredicate.Composite.ANY);
+            return new PlayerTrigger.TriggerInstance(CriteriaTriggers.SLEPT_IN_BED.id, ContextAwarePredicate.ANY);
         }
 
         public static PlayerTrigger.TriggerInstance raidWon() {
-            return new PlayerTrigger.TriggerInstance(CriteriaTriggers.RAID_WIN.id, EntityPredicate.Composite.ANY);
+            return new PlayerTrigger.TriggerInstance(CriteriaTriggers.RAID_WIN.id, ContextAwarePredicate.ANY);
         }
 
         public static PlayerTrigger.TriggerInstance avoidVibration() {
-            return new PlayerTrigger.TriggerInstance(CriteriaTriggers.AVOID_VIBRATION.id, EntityPredicate.Composite.ANY);
+            return new PlayerTrigger.TriggerInstance(CriteriaTriggers.AVOID_VIBRATION.id, ContextAwarePredicate.ANY);
         }
 
         public static PlayerTrigger.TriggerInstance tick() {
-            return new PlayerTrigger.TriggerInstance(CriteriaTriggers.TICK.id, EntityPredicate.Composite.ANY);
+            return new PlayerTrigger.TriggerInstance(CriteriaTriggers.TICK.id, ContextAwarePredicate.ANY);
         }
 
-        public static PlayerTrigger.TriggerInstance walkOnBlockWithEquipment(Block block, Item item) {
+        public static PlayerTrigger.TriggerInstance walkOnBlockWithEquipment(Block block, Item equipment) {
             return located(
                 EntityPredicate.Builder.entity()
-                    .equipment(EntityEquipmentPredicate.Builder.equipment().feet(ItemPredicate.Builder.item().of(item).build()).build())
+                    .equipment(EntityEquipmentPredicate.Builder.equipment().feet(ItemPredicate.Builder.item().of(equipment).build()).build())
                     .steppingOn(LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(block).build()).build())
                     .build()
             );

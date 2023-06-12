@@ -3,15 +3,12 @@ package net.minecraft.core;
 import com.google.common.collect.Iterators;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
@@ -65,10 +62,6 @@ public enum Direction implements StringRepresentable {
         .filter(direction -> direction.getAxis().isHorizontal())
         .sorted(Comparator.comparingInt(direction -> direction.data2d))
         .toArray(Direction[]::new);
-    private static final Long2ObjectMap<Direction> BY_NORMAL = Arrays.stream(VALUES)
-        .collect(Collectors.toMap(direction -> new BlockPos(direction.getNormal()).asLong(), direction -> (Direction)direction, (direction, direction2) -> {
-            throw new IllegalArgumentException("Duplicate keys");
-        }, Long2ObjectOpenHashMap::new));
 
     Direction(int data3d, int oppositeIndex, int data2d, String name, Direction.AxisDirection axisDirection, Direction.Axis axis, Vec3i normal) {
         this.data3d = data3d;
@@ -317,13 +310,32 @@ public enum Direction implements StringRepresentable {
     }
 
     @Nullable
-    public static Direction fromNormal(BlockPos normal) {
-        return BY_NORMAL.get(normal.asLong());
-    }
+    public static Direction fromDelta(int x, int y, int z) {
+        if (x == 0) {
+            if (y == 0) {
+                if (z > 0) {
+                    return SOUTH;
+                }
 
-    @Nullable
-    public static Direction fromNormal(int x, int y, int z) {
-        return BY_NORMAL.get(BlockPos.asLong(x, y, z));
+                if (z < 0) {
+                    return NORTH;
+                }
+            } else if (z == 0) {
+                if (y > 0) {
+                    return UP;
+                }
+
+                return DOWN;
+            }
+        } else if (y == 0 && z == 0) {
+            if (x > 0) {
+                return EAST;
+            }
+
+            return WEST;
+        }
+
+        return null;
     }
 
     /**

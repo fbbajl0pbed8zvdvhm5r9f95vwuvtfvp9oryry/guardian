@@ -22,10 +22,8 @@ public class LighthingBoltPredicate implements EntitySubPredicate {
         return new LighthingBoltPredicate(blocksSetOnFire, EntityPredicate.ANY);
     }
 
-    public static LighthingBoltPredicate fromJson(JsonObject jsonObject) {
-        return new LighthingBoltPredicate(
-            MinMaxBounds.Ints.fromJson(jsonObject.get("blocks_set_on_fire")), EntityPredicate.fromJson(jsonObject.get("entity_struck"))
-        );
+    public static LighthingBoltPredicate fromJson(JsonObject json) {
+        return new LighthingBoltPredicate(MinMaxBounds.Ints.fromJson(json.get("blocks_set_on_fire")), EntityPredicate.fromJson(json.get("entity_struck")));
     }
 
     @Override

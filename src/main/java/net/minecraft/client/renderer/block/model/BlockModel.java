@@ -152,12 +152,12 @@ public class BlockModel implements UnbakedModel {
     }
 
     @Override
-    public void resolveParents(Function<ResourceLocation, UnbakedModel> function) {
+    public void resolveParents(Function<ResourceLocation, UnbakedModel> resolver) {
         Set<UnbakedModel> set = Sets.newLinkedHashSet();
 
         for (BlockModel blockModel = this; blockModel.parentLocation != null && blockModel.parent == null; blockModel = blockModel.parent) {
             set.add(blockModel);
-            UnbakedModel unbakedModel = function.apply(blockModel.parentLocation);
+            UnbakedModel unbakedModel = resolver.apply(blockModel.parentLocation);
             if (unbakedModel == null) {
                 LOGGER.warn("No parent '{}' while loading model '{}'", this.parentLocation, blockModel);
             }
@@ -174,7 +174,7 @@ public class BlockModel implements UnbakedModel {
 
             if (unbakedModel == null) {
                 blockModel.parentLocation = ModelBakery.MISSING_MODEL_LOCATION;
-                unbakedModel = function.apply(blockModel.parentLocation);
+                unbakedModel = resolver.apply(blockModel.parentLocation);
             }
 
             if (!(unbakedModel instanceof BlockModel)) {
@@ -185,9 +185,9 @@ public class BlockModel implements UnbakedModel {
         }
 
         this.overrides.forEach(itemOverride -> {
-            UnbakedModel unbakedModelx = function.apply(itemOverride.getModel());
+            UnbakedModel unbakedModelx = resolver.apply(itemOverride.getModel());
             if (!Objects.equals(unbakedModelx, this)) {
-                unbakedModelx.resolveParents(function);
+                unbakedModelx.resolveParents(resolver);
             }
         });
     }

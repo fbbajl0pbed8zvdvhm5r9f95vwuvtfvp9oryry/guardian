@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -58,7 +59,7 @@ public class WallSignBlock extends SignBlock {
 
     @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-        return level.getBlockState(pos.relative(state.getValue(FACING).getOpposite())).getMaterial().isSolid();
+        return level.getBlockState(pos.relative(state.getValue(FACING).getOpposite())).isSolid();
     }
 
     @Nullable
@@ -93,6 +94,17 @@ public class WallSignBlock extends SignBlock {
         return facing.getOpposite() == state.getValue(FACING) && !state.canSurvive(level, currentPos)
             ? Blocks.AIR.defaultBlockState()
             : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+    }
+
+    @Override
+    public float getYRotationDegrees(BlockState state) {
+        return state.getValue(FACING).toYRot();
+    }
+
+    @Override
+    public Vec3 getSignHitboxCenterPosition(BlockState state) {
+        VoxelShape voxelShape = AABBS.get(state.getValue(FACING));
+        return voxelShape.bounds().getCenter();
     }
 
     /**

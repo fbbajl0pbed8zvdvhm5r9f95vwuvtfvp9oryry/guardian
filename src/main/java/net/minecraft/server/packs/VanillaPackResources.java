@@ -50,15 +50,15 @@ public class VanillaPackResources implements PackResources {
         return null;
     }
 
-    public void listRawPaths(PackType packType, ResourceLocation resourceLocation, Consumer<Path> consumer) {
-        FileUtil.decomposePath(resourceLocation.getPath()).get().ifLeft(list -> {
-            String string = resourceLocation.getNamespace();
+    public void listRawPaths(PackType packType, ResourceLocation packLocation, Consumer<Path> output) {
+        FileUtil.decomposePath(packLocation.getPath()).get().ifLeft(list -> {
+            String string = packLocation.getNamespace();
 
             for (Path path : this.pathsForType.get(packType)) {
                 Path path2 = path.resolve(string);
-                consumer.accept(FileUtil.resolvePath(path2, (List<String>)list));
+                output.accept(FileUtil.resolvePath(path2, (List<String>)list));
             }
-        }).ifRight(partialResult -> LOGGER.error("Invalid path {}: {}", resourceLocation, partialResult.message()));
+        }).ifRight(partialResult -> LOGGER.error("Invalid path {}: {}", packLocation, partialResult.message()));
     }
 
     @Override

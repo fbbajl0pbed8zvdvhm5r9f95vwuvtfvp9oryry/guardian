@@ -12,7 +12,7 @@ import net.minecraft.util.StringRepresentable;
 
 public class BiomeSpecialEffects {
     public static final Codec<BiomeSpecialEffects> CODEC = RecordCodecBuilder.create(
-        codec -> codec.group(
+        instance -> instance.group(
                 Codec.INT.fieldOf("fog_color").forGetter(effects -> effects.fogColor),
                 Codec.INT.fieldOf("water_color").forGetter(effects -> effects.waterColor),
                 Codec.INT.fieldOf("water_fog_color").forGetter(effects -> effects.waterFogColor),
@@ -28,7 +28,7 @@ public class BiomeSpecialEffects {
                 AmbientAdditionsSettings.CODEC.optionalFieldOf("additions_sound").forGetter(effects -> effects.ambientAdditionsSettings),
                 Music.CODEC.optionalFieldOf("music").forGetter(effects -> effects.backgroundMusic)
             )
-            .apply(codec, BiomeSpecialEffects::new)
+            .apply(instance, BiomeSpecialEffects::new)
     );
     private final int fogColor;
     private final int waterColor;

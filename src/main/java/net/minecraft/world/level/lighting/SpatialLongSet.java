@@ -56,14 +56,14 @@ public class SpatialLongSet extends LongLinkedOpenHashSet {
             this.minSize = minSize;
         }
 
-        static long getOuterKey(long l) {
-            return l & ~OUTER_MASK;
+        static long getOuterKey(long value) {
+            return value & ~OUTER_MASK;
         }
 
-        static int getInnerKey(long l) {
-            int i = (int)(l >>> X_OFFSET & 3L);
-            int j = (int)(l >>> 0 & 3L);
-            int k = (int)(l >>> Z_OFFSET & 3L);
+        static int getInnerKey(long value) {
+            int i = (int)(value >>> X_OFFSET & 3L);
+            int j = (int)(value >>> 0 & 3L);
+            int k = (int)(value >>> Z_OFFSET & 3L);
             return i << 4 | k << 2 | j;
         }
 
@@ -73,39 +73,39 @@ public class SpatialLongSet extends LongLinkedOpenHashSet {
             return l | (long)(i >>> 0 & 3) << 0;
         }
 
-        public boolean addBit(long l) {
-            long m = getOuterKey(l);
-            int i = getInnerKey(l);
-            long n = 1L << i;
+        public boolean addBit(long value) {
+            long l = getOuterKey(value);
+            int i = getInnerKey(value);
+            long m = 1L << i;
             int j;
-            if (m == 0L) {
+            if (l == 0L) {
                 if (this.containsNullKey) {
-                    return this.replaceBit(this.n, n);
+                    return this.replaceBit(this.n, m);
                 }
 
                 this.containsNullKey = true;
                 j = this.n;
             } else {
-                if (this.lastPos != -1 && m == this.lastOuterKey) {
-                    return this.replaceBit(this.lastPos, n);
+                if (this.lastPos != -1 && l == this.lastOuterKey) {
+                    return this.replaceBit(this.lastPos, m);
                 }
 
                 long[] ls = this.key;
-                j = (int)HashCommon.mix(m) & this.mask;
+                j = (int)HashCommon.mix(l) & this.mask;
 
-                for (long o = ls[j]; o != 0L; o = ls[j]) {
-                    if (o == m) {
+                for (long n = ls[j]; n != 0L; n = ls[j]) {
+                    if (n == l) {
                         this.lastPos = j;
-                        this.lastOuterKey = m;
-                        return this.replaceBit(j, n);
+                        this.lastOuterKey = l;
+                        return this.replaceBit(j, m);
                     }
 
                     j = j + 1 & this.mask;
                 }
             }
 
-            this.key[j] = m;
-            this.value[j] = n;
+            this.key[j] = l;
+            this.value[j] = m;
             if (this.size == 0) {
                 this.first = this.last = j;
                 this.link[j] = -1L;
@@ -128,26 +128,26 @@ public class SpatialLongSet extends LongLinkedOpenHashSet {
             return bl;
         }
 
-        public boolean removeBit(long l) {
-            long m = getOuterKey(l);
-            int i = getInnerKey(l);
-            long n = 1L << i;
-            if (m == 0L) {
-                return this.containsNullKey ? this.removeFromNullEntry(n) : false;
+        public boolean removeBit(long value) {
+            long l = getOuterKey(value);
+            int i = getInnerKey(value);
+            long m = 1L << i;
+            if (l == 0L) {
+                return this.containsNullKey ? this.removeFromNullEntry(m) : false;
             }
 
-            if (this.lastPos != -1 && m == this.lastOuterKey) {
-                return this.removeFromEntry(this.lastPos, n);
+            if (this.lastPos != -1 && l == this.lastOuterKey) {
+                return this.removeFromEntry(this.lastPos, m);
             }
 
             long[] ls = this.key;
-            int j = (int)HashCommon.mix(m) & this.mask;
+            int j = (int)HashCommon.mix(l) & this.mask;
 
-            for (long o = ls[j]; o != 0L; o = ls[j]) {
-                if (m == o) {
+            for (long n = ls[j]; n != 0L; n = ls[j]) {
+                if (l == n) {
                     this.lastPos = j;
-                    this.lastOuterKey = m;
-                    return this.removeFromEntry(j, n);
+                    this.lastOuterKey = l;
+                    return this.removeFromEntry(j, m);
                 }
 
                 j = j + 1 & this.mask;

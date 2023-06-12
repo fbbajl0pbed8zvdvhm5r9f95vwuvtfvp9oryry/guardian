@@ -123,10 +123,10 @@ public class ProcessorMailbox<T> implements ProfilerMeasured, ProcessorHandle<T>
         }
     }
 
-    private int pollUntil(Int2BooleanFunction int2BooleanFunction) {
+    private int pollUntil(Int2BooleanFunction continuePolling) {
         int i = 0;
 
-        while (int2BooleanFunction.get(i) && this.pollTask()) {
+        while (continuePolling.get(i) && this.pollTask()) {
             i++;
         }
 

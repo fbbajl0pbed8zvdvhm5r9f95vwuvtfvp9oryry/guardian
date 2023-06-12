@@ -16,11 +16,11 @@ public class PlayerInteractTrigger extends SimpleCriterionTrigger<PlayerInteract
     }
 
     protected PlayerInteractTrigger.TriggerInstance createInstance(
-        JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser
+        JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext
     ) {
         ItemPredicate itemPredicate = ItemPredicate.fromJson(json.get("item"));
-        EntityPredicate.Composite composite = EntityPredicate.Composite.fromJson(json, "entity", conditionsParser);
-        return new PlayerInteractTrigger.TriggerInstance(entityPredicate, itemPredicate, composite);
+        ContextAwarePredicate contextAwarePredicate = EntityPredicate.fromJson(json, "entity", deserializationContext);
+        return new PlayerInteractTrigger.TriggerInstance(predicate, itemPredicate, contextAwarePredicate);
     }
 
     public void trigger(ServerPlayer player, ItemStack item, Entity entity) {
@@ -30,22 +30,22 @@ public class PlayerInteractTrigger extends SimpleCriterionTrigger<PlayerInteract
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ItemPredicate item;
-        private final EntityPredicate.Composite entity;
+        private final ContextAwarePredicate entity;
 
-        public TriggerInstance(EntityPredicate.Composite player, ItemPredicate item, EntityPredicate.Composite entity) {
+        public TriggerInstance(ContextAwarePredicate player, ItemPredicate item, ContextAwarePredicate entity) {
             super(PlayerInteractTrigger.ID, player);
             this.item = item;
             this.entity = entity;
         }
 
         public static PlayerInteractTrigger.TriggerInstance itemUsedOnEntity(
-            EntityPredicate.Composite player, ItemPredicate.Builder item, EntityPredicate.Composite entity
+            ContextAwarePredicate player, ItemPredicate.Builder item, ContextAwarePredicate entity
         ) {
             return new PlayerInteractTrigger.TriggerInstance(player, item.build(), entity);
         }
 
-        public static PlayerInteractTrigger.TriggerInstance itemUsedOnEntity(ItemPredicate.Builder builder, EntityPredicate.Composite composite) {
-            return itemUsedOnEntity(EntityPredicate.Composite.ANY, builder, composite);
+        public static PlayerInteractTrigger.TriggerInstance itemUsedOnEntity(ItemPredicate.Builder item, ContextAwarePredicate entity) {
+            return itemUsedOnEntity(ContextAwarePredicate.ANY, item, entity);
         }
 
         public boolean matches(ItemStack item, LootContext lootContext) {

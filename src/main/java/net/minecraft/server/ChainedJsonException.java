@@ -11,15 +11,15 @@ public class ChainedJsonException extends IOException {
     private final List<ChainedJsonException.Entry> entries = Lists.newArrayList();
     private final String message;
 
-    public ChainedJsonException(String string) {
+    public ChainedJsonException(String message) {
         this.entries.add(new ChainedJsonException.Entry());
-        this.message = string;
+        this.message = message;
     }
 
-    public ChainedJsonException(String string, Throwable throwable) {
-        super(throwable);
+    public ChainedJsonException(String message, Throwable cause) {
+        super(cause);
         this.entries.add(new ChainedJsonException.Entry());
-        this.message = string;
+        this.message = message;
     }
 
     public void prependJsonKey(String key) {

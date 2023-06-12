@@ -37,16 +37,16 @@ public class DebugCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("debug")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
-                .then(Commands.literal("start").executes(commandContext -> start(commandContext.getSource())))
-                .then(Commands.literal("stop").executes(commandContext -> stop(commandContext.getSource())))
+                .requires(source -> source.hasPermission(3))
+                .then(Commands.literal("start").executes(context -> start(context.getSource())))
+                .then(Commands.literal("stop").executes(context -> stop(context.getSource())))
                 .then(
                     Commands.literal("function")
-                        .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
+                        .requires(source -> source.hasPermission(3))
                         .then(
                             Commands.argument("name", FunctionArgument.functions())
                                 .suggests(FunctionCommand.SUGGEST_FUNCTION)
-                                .executes(commandContext -> traceFunction(commandContext.getSource(), FunctionArgument.getFunctions(commandContext, "name")))
+                                .executes(context -> traceFunction(context.getSource(), FunctionArgument.getFunctions(context, "name")))
                         )
                 )
         );
@@ -59,7 +59,7 @@ public class DebugCommand {
         }
 
         minecraftServer.startTimeProfiler();
-        source.sendSuccess(Component.translatable("commands.debug.started"), true);
+        source.sendSuccess(() -> Component.translatable("commands.debug.started"), true);
         return 0;
     }
 
@@ -73,7 +73,7 @@ public class DebugCommand {
         double d = (double)profileResults.getNanoDuration() / TimeUtil.NANOSECONDS_PER_SECOND;
         double e = profileResults.getTickDuration() / d;
         source.sendSuccess(
-            Component.translatable(
+            () -> Component.translatable(
                 "commands.debug.stopped", String.format(Locale.ROOT, "%.2f", d), profileResults.getTickDuration(), String.format(Locale.ROOT, "%.2f", e)
             ),
             true
@@ -104,10 +104,11 @@ public class DebugCommand {
             source.sendFailure(Component.translatable("commands.debug.function.traceFailed"));
         }
 
+        int j = i;
         if (functions.size() == 1) {
-            source.sendSuccess(Component.translatable("commands.debug.function.success.single", i, functions.iterator().next().getId(), string), true);
+            source.sendSuccess(() -> Component.translatable("commands.debug.function.success.single", j, functions.iterator().next().getId(), string), true);
         } else {
-            source.sendSuccess(Component.translatable("commands.debug.function.success.multiple", i, functions.size(), string), true);
+            source.sendSuccess(() -> Component.translatable("commands.debug.function.success.multiple", j, functions.size(), string), true);
         }
 
         return i;
@@ -142,45 +143,45 @@ public class DebugCommand {
         }
 
         @Override
-        public void onCommand(int i, String string) {
+        public void onCommand(int indent, String command) {
             this.newLine();
-            this.indentAndSave(i);
+            this.indentAndSave(indent);
             this.output.print("[C] ");
-            this.output.print(string);
+            this.output.print(command);
             this.waitingForResult = true;
         }
 
         @Override
-        public void onReturn(int i, String string, int j) {
+        public void onReturn(int indent, String returnValue, int command) {
             if (this.waitingForResult) {
                 this.output.print(" -> ");
-                this.output.println(j);
+                this.output.println(command);
                 this.waitingForResult = false;
             } else {
-                this.indentAndSave(i);
+                this.indentAndSave(indent);
                 this.output.print("[R = ");
-                this.output.print(j);
+                this.output.print(command);
                 this.output.print("] ");
-                this.output.println(string);
+                this.output.println(returnValue);
             }
         }
 
         @Override
-        public void onCall(int i, ResourceLocation resourceLocation, int j) {
+        public void onCall(int indent, ResourceLocation command, int size) {
             this.newLine();
-            this.indentAndSave(i);
+            this.indentAndSave(indent);
             this.output.print("[F] ");
-            this.output.print(resourceLocation);
+            this.output.print(command);
             this.output.print(" size=");
-            this.output.println(j);
+            this.output.println(size);
         }
 
         @Override
-        public void onError(int i, String string) {
+        public void onError(int indent, String command) {
             this.newLine();
-            this.indentAndSave(i + 1);
+            this.indentAndSave(indent + 1);
             this.output.print("[E] ");
-            this.output.print(string);
+            this.output.print(command);
         }
 
         @Override

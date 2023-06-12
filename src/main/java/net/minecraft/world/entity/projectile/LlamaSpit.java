@@ -35,7 +35,7 @@ public class LlamaSpit extends Projectile {
     public void tick() {
         super.tick();
         Vec3 vec3 = this.getDeltaMovement();
-        HitResult hitResult = ProjectileUtil.getHitResult(this, this::canHitEntity);
+        HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
         this.onHit(hitResult);
         double d = this.getX() + vec3.x;
         double e = this.getY() + vec3.y;
@@ -43,7 +43,7 @@ public class LlamaSpit extends Projectile {
         this.updateRotation();
         float g = 0.99F;
         float h = 0.06F;
-        if (this.level.getBlockStates(this.getBoundingBox()).noneMatch(BlockBehaviour.BlockStateBase::isAir)) {
+        if (this.level().getBlockStates(this.getBoundingBox()).noneMatch(BlockBehaviour.BlockStateBase::isAir)) {
             this.discard();
         } else if (this.isInWaterOrBubble()) {
             this.discard();
@@ -71,7 +71,7 @@ public class LlamaSpit extends Projectile {
     @Override
     protected void onHitBlock(BlockHitResult result) {
         super.onHitBlock(result);
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             this.discard();
         }
     }
@@ -89,7 +89,7 @@ public class LlamaSpit extends Projectile {
 
         for (int i = 0; i < 7; i++) {
             double g = 0.4 + 0.1 * i;
-            this.level.addParticle(ParticleTypes.SPIT, this.getX(), this.getY(), this.getZ(), d * g, e, f * g);
+            this.level().addParticle(ParticleTypes.SPIT, this.getX(), this.getY(), this.getZ(), d * g, e, f * g);
         }
 
         this.setDeltaMovement(d, e, f);

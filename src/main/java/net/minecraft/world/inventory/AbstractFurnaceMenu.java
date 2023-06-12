@@ -50,7 +50,7 @@ public abstract class AbstractFurnaceMenu extends RecipeBookMenu<Container> {
         checkContainerDataCount(data, 4);
         this.container = container;
         this.data = data;
-        this.level = playerInventory.player.level;
+        this.level = playerInventory.player.level();
         this.addSlot(new Slot(container, 0, 56, 17));
         this.addSlot(new FurnaceFuelSlot(this, container, 1, 56, 53));
         this.addSlot(new FurnaceResultSlot(playerInventory.player, container, 2, 116, 35));

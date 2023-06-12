@@ -40,9 +40,9 @@ public class TagManager implements PreparableReloadListener {
         return this.results;
     }
 
-    public static String getTagDir(ResourceKey<? extends Registry<?>> resourceKey) {
-        String string = CUSTOM_REGISTRY_DIRECTORIES.get(resourceKey);
-        return string != null ? string : "tags/" + resourceKey.location().getPath();
+    public static String getTagDir(ResourceKey<? extends Registry<?>> registryKey) {
+        String string = CUSTOM_REGISTRY_DIRECTORIES.get(registryKey);
+        return string != null ? string : "tags/" + registryKey.location().getPath();
     }
 
     @Override
@@ -64,10 +64,10 @@ public class TagManager implements PreparableReloadListener {
     }
 
     private <T> CompletableFuture<TagManager.LoadResult<T>> createLoader(
-        ResourceManager resourceManager, Executor backgroundExecutor, RegistryAccess.RegistryEntry<T> registryEntry
+        ResourceManager resourceManager, Executor backgroundExecutor, RegistryAccess.RegistryEntry<T> entry
     ) {
-        ResourceKey<? extends Registry<T>> resourceKey = registryEntry.key();
-        Registry<T> registry = registryEntry.value();
+        ResourceKey<? extends Registry<T>> resourceKey = entry.key();
+        Registry<T> registry = entry.value();
         TagLoader<Holder<T>> tagLoader = new TagLoader<>(
             resourceLocation -> registry.getHolder(ResourceKey.create(resourceKey, resourceLocation)), getTagDir(resourceKey)
         );

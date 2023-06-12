@@ -10,11 +10,11 @@ import java.util.function.Function;
 public interface ConditionUserBuilder<T extends ConditionUserBuilder<T>> {
     T when(LootItemCondition.Builder conditionBuilder);
 
-    default <E> T when(Iterable<E> iterable, Function<E, LootItemCondition.Builder> function) {
+    default <E> T when(Iterable<E> builderSources, Function<E, LootItemCondition.Builder> toBuilderFunction) {
         T conditionUserBuilder = this.unwrap();
 
-        for (E object : iterable) {
-            conditionUserBuilder = conditionUserBuilder.when(function.apply(object));
+        for (E object : builderSources) {
+            conditionUserBuilder = conditionUserBuilder.when(toBuilderFunction.apply(object));
         }
 
         return conditionUserBuilder;

@@ -55,7 +55,7 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
     }
 
     public static <E extends Mob> boolean defaultAcceptableLandingSpot(E mob, BlockPos pos) {
-        Level level = mob.level;
+        Level level = mob.level();
         BlockPos blockPos = pos.below();
         return level.getBlockState(blockPos).isSolidRender(level, blockPos)
             && mob.getPathfindingMalus(WalkNodeEvaluator.getBlockPathTypeStatic(level, pos.mutable())) == 0.0F;
@@ -89,7 +89,7 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, Mob owner) {
-        boolean bl = owner.isOnGround() && !owner.isInWater() && !owner.isInLava() && !level.getBlockState(owner.blockPosition()).is(Blocks.HONEY_BLOCK);
+        boolean bl = owner.onGround() && !owner.isInWater() && !owner.isInLava() && !level.getBlockState(owner.blockPosition()).is(Blocks.HONEY_BLOCK);
         if (!bl) {
             owner.getBrain().setMemory(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, this.timeBetweenLongJumps.sample(level.random) / 2);
         }
@@ -261,7 +261,7 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
 
         for (int j = 0; j < i; j++) {
             vec33 = j == i - 1 ? end : vec33.add(vec32.scale(d * 0.9F));
-            if (!mob.level.noCollision(mob, dimensions.makeBoundingBox(vec33))) {
+            if (!mob.level().noCollision(mob, dimensions.makeBoundingBox(vec33))) {
                 return false;
             }
         }

@@ -63,11 +63,11 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
         buffer.writeVarInt(this.rootIndex);
     }
 
-    private static void validateEntries(List<ClientboundCommandsPacket.Entry> list, BiPredicate<ClientboundCommandsPacket.Entry, IntSet> biPredicate) {
-        IntSet intSet = new IntOpenHashSet(IntSets.fromTo(0, list.size()));
+    private static void validateEntries(List<ClientboundCommandsPacket.Entry> entries, BiPredicate<ClientboundCommandsPacket.Entry, IntSet> validator) {
+        IntSet intSet = new IntOpenHashSet(IntSets.fromTo(0, entries.size()));
 
         while (!intSet.isEmpty()) {
-            boolean bl = intSet.removeIf(i -> biPredicate.test(list.get(i), intSet));
+            boolean bl = intSet.removeIf(i -> validator.test(entries.get(i), intSet));
             if (!bl) {
                 throw new IllegalStateException("Server sent an impossible command tree");
             }
@@ -99,12 +99,12 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
         return object2IntMap;
     }
 
-    private static List<ClientboundCommandsPacket.Entry> createEntries(Object2IntMap<CommandNode<SharedSuggestionProvider>> object2IntMap) {
-        ObjectArrayList<ClientboundCommandsPacket.Entry> objectArrayList = new ObjectArrayList<>(object2IntMap.size());
-        objectArrayList.size(object2IntMap.size());
+    private static List<ClientboundCommandsPacket.Entry> createEntries(Object2IntMap<CommandNode<SharedSuggestionProvider>> nodes) {
+        ObjectArrayList<ClientboundCommandsPacket.Entry> objectArrayList = new ObjectArrayList<>(nodes.size());
+        objectArrayList.size(nodes.size());
 
-        for (Object2IntMap.Entry<CommandNode<SharedSuggestionProvider>> entry : Object2IntMaps.fastIterable(object2IntMap)) {
-            objectArrayList.set(entry.getIntValue(), createEntry(entry.getKey(), object2IntMap));
+        for (Object2IntMap.Entry<CommandNode<SharedSuggestionProvider>> entry : Object2IntMaps.fastIterable(nodes)) {
+            objectArrayList.set(entry.getIntValue(), createEntry(entry.getKey(), nodes));
         }
 
         return objectArrayList;
@@ -141,13 +141,13 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
     }
 
     private static ClientboundCommandsPacket.Entry createEntry(
-        CommandNode<SharedSuggestionProvider> node, Object2IntMap<CommandNode<SharedSuggestionProvider>> object2IntMap
+        CommandNode<SharedSuggestionProvider> node, Object2IntMap<CommandNode<SharedSuggestionProvider>> nodes
     ) {
         int i = 0;
         int j;
         if (node.getRedirect() != null) {
             i |= 8;
-            j = object2IntMap.getInt(node.getRedirect());
+            j = nodes.getInt(node.getRedirect());
         } else {
             j = 0;
         }
@@ -175,7 +175,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
             i |= 1;
         }
 
-        int[] is = node.getChildren().stream().mapToInt(object2IntMap::getInt).toArray();
+        int[] is = node.getChildren().stream().mapToInt(nodes::getInt).toArray();
         return new ClientboundCommandsPacket.Entry(nodeStub, i, j, is);
     }
 

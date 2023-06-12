@@ -402,10 +402,10 @@ public class WorldGenSettingsFix extends DataFix {
         return Math.max(minValue, getInt(string, defaultValue));
     }
 
-    private static void setSpacing(Map<String, WorldGenSettingsFix.StructureFeatureConfiguration> map, String string, String string2, int i) {
+    private static void setSpacing(Map<String, WorldGenSettingsFix.StructureFeatureConfiguration> map, String string, String spacing, int minSpacing) {
         WorldGenSettingsFix.StructureFeatureConfiguration structureFeatureConfiguration = map.getOrDefault(string, DEFAULTS.get(string));
-        int j = getInt(string2, structureFeatureConfiguration.spacing, i);
-        map.put(string, new WorldGenSettingsFix.StructureFeatureConfiguration(j, structureFeatureConfiguration.separation, structureFeatureConfiguration.salt));
+        int i = getInt(spacing, structureFeatureConfiguration.spacing, minSpacing);
+        map.put(string, new WorldGenSettingsFix.StructureFeatureConfiguration(i, structureFeatureConfiguration.separation, structureFeatureConfiguration.salt));
     }
 
     static final class StructureFeatureConfiguration {

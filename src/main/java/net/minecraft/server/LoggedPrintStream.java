@@ -10,14 +10,14 @@ public class LoggedPrintStream extends PrintStream {
     private static final Logger LOGGER = LogUtils.getLogger();
     protected final String name;
 
-    public LoggedPrintStream(String string, OutputStream outputStream) {
-        super(outputStream);
-        this.name = string;
+    public LoggedPrintStream(String name, OutputStream out) {
+        super(out);
+        this.name = name;
     }
 
     @Override
-    public void println(@Nullable String string) {
-        this.logLine(string);
+    public void println(@Nullable String message) {
+        this.logLine(message);
     }
 
     @Override

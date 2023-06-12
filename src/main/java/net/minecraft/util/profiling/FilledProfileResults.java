@@ -122,8 +122,8 @@ public class FilledProfileResults implements ProfileResults {
         return list;
     }
 
-    private static boolean isDirectChild(String string, String string2) {
-        return string2.length() > string.length() && string2.startsWith(string) && string2.indexOf(30, string.length() + 1) < 0;
+    private static boolean isDirectChild(String sectionPath, String entry) {
+        return entry.length() > sectionPath.length() && entry.startsWith(sectionPath) && entry.indexOf(30, sectionPath.length() + 1) < 0;
     }
 
     private Map<String, FilledProfileResults.CounterCollector> getCounterValues() {
@@ -264,30 +264,30 @@ public class FilledProfileResults implements ProfileResults {
         }
     }
 
-    private void appendCounterResults(int i, String string, FilledProfileResults.CounterCollector counterCollector, int j, StringBuilder stringBuilder) {
-        indentLine(stringBuilder, i)
-            .append(string)
+    private void appendCounterResults(int indents, String name, FilledProfileResults.CounterCollector collector, int tickSpan, StringBuilder builder) {
+        indentLine(builder, indents)
+            .append(name)
             .append(" total:")
-            .append(counterCollector.selfValue)
+            .append(collector.selfValue)
             .append('/')
-            .append(counterCollector.totalValue)
+            .append(collector.totalValue)
             .append(" average: ")
-            .append(counterCollector.selfValue / j)
+            .append(collector.selfValue / tickSpan)
             .append('/')
-            .append(counterCollector.totalValue / j)
+            .append(collector.totalValue / tickSpan)
             .append('\n');
-        counterCollector.children
+        collector.children
             .entrySet()
             .stream()
             .sorted(COUNTER_ENTRY_COMPARATOR)
-            .forEach(entry -> this.appendCounterResults(i + 1, entry.getKey(), entry.getValue(), j, stringBuilder));
+            .forEach(entry -> this.appendCounterResults(indents + 1, entry.getKey(), entry.getValue(), tickSpan, builder));
     }
 
-    private void appendCounters(Map<String, FilledProfileResults.CounterCollector> map, StringBuilder stringBuilder, int i) {
-        map.forEach((string, counterCollector) -> {
-            stringBuilder.append("-- Counter: ").append(string).append(" --\n");
-            this.appendCounterResults(0, "root", counterCollector.children.get("root"), i, stringBuilder);
-            stringBuilder.append("\n\n");
+    private void appendCounters(Map<String, FilledProfileResults.CounterCollector> counters, StringBuilder builder, int tickSpan) {
+        counters.forEach((string, counterCollector) -> {
+            builder.append("-- Counter: ").append(string).append(" --\n");
+            this.appendCounterResults(0, "root", counterCollector.children.get("root"), tickSpan, builder);
+            builder.append("\n\n");
         });
     }
 

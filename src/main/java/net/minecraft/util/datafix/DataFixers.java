@@ -15,7 +15,10 @@ import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.util.datafix.fixes.AbstractArrowPickupFix;
@@ -35,7 +38,9 @@ import net.minecraft.util.datafix.fixes.BlockEntityCustomNameToComponentFix;
 import net.minecraft.util.datafix.fixes.BlockEntityIdFix;
 import net.minecraft.util.datafix.fixes.BlockEntityJukeboxFix;
 import net.minecraft.util.datafix.fixes.BlockEntityKeepPacked;
+import net.minecraft.util.datafix.fixes.BlockEntityRenameFix;
 import net.minecraft.util.datafix.fixes.BlockEntityShulkerBoxColorFix;
+import net.minecraft.util.datafix.fixes.BlockEntitySignDoubleSidedEditableTextFix;
 import net.minecraft.util.datafix.fixes.BlockEntitySignTextStrictJsonFix;
 import net.minecraft.util.datafix.fixes.BlockEntityUUIDFix;
 import net.minecraft.util.datafix.fixes.BlockNameFlatteningFix;
@@ -48,6 +53,7 @@ import net.minecraft.util.datafix.fixes.CavesAndCliffsRenames;
 import net.minecraft.util.datafix.fixes.ChunkBedBlockEntityInjecterFix;
 import net.minecraft.util.datafix.fixes.ChunkBiomeFix;
 import net.minecraft.util.datafix.fixes.ChunkDeleteIgnoredLightDataFix;
+import net.minecraft.util.datafix.fixes.ChunkDeleteLightFix;
 import net.minecraft.util.datafix.fixes.ChunkHeightAndBiomeFix;
 import net.minecraft.util.datafix.fixes.ChunkLightRemoveFix;
 import net.minecraft.util.datafix.fixes.ChunkPalettedStorageFix;
@@ -59,10 +65,12 @@ import net.minecraft.util.datafix.fixes.ChunkStructuresTemplateRenameFix;
 import net.minecraft.util.datafix.fixes.ChunkToProtochunkFix;
 import net.minecraft.util.datafix.fixes.ColorlessShulkerEntityFix;
 import net.minecraft.util.datafix.fixes.CriteriaRenameFix;
+import net.minecraft.util.datafix.fixes.DecoratedPotFieldRenameFix;
 import net.minecraft.util.datafix.fixes.DyeItemRenameFix;
 import net.minecraft.util.datafix.fixes.EffectDurationFix;
 import net.minecraft.util.datafix.fixes.EntityArmorStandSilentFix;
 import net.minecraft.util.datafix.fixes.EntityBlockStateFix;
+import net.minecraft.util.datafix.fixes.EntityBrushableBlockFieldsRenameFix;
 import net.minecraft.util.datafix.fixes.EntityCatSplitFix;
 import net.minecraft.util.datafix.fixes.EntityCodSalmonFix;
 import net.minecraft.util.datafix.fixes.EntityCustomNameToComponentFix;
@@ -95,6 +103,7 @@ import net.minecraft.util.datafix.fixes.EntityWolfColorFix;
 import net.minecraft.util.datafix.fixes.EntityZombieSplitFix;
 import net.minecraft.util.datafix.fixes.EntityZombieVillagerTypeFix;
 import net.minecraft.util.datafix.fixes.EntityZombifiedPiglinRenameFix;
+import net.minecraft.util.datafix.fixes.FeatureFlagRemoveFix;
 import net.minecraft.util.datafix.fixes.FilteredBooksFix;
 import net.minecraft.util.datafix.fixes.FilteredSignsFix;
 import net.minecraft.util.datafix.fixes.ForcePoiRebuild;
@@ -122,6 +131,7 @@ import net.minecraft.util.datafix.fixes.ItemWrittenBookPagesStrictJsonFix;
 import net.minecraft.util.datafix.fixes.JigsawPropertiesFix;
 import net.minecraft.util.datafix.fixes.JigsawRotationFix;
 import net.minecraft.util.datafix.fixes.LeavesFix;
+import net.minecraft.util.datafix.fixes.LegacyDragonFightFix;
 import net.minecraft.util.datafix.fixes.LevelDataGeneratorOptionsFix;
 import net.minecraft.util.datafix.fixes.LevelFlatGeneratorInfoFix;
 import net.minecraft.util.datafix.fixes.LevelUUIDFix;
@@ -130,6 +140,7 @@ import net.minecraft.util.datafix.fixes.MemoryExpiryDataFix;
 import net.minecraft.util.datafix.fixes.MissingDimensionFix;
 import net.minecraft.util.datafix.fixes.MobSpawnerEntityIdentifiersFix;
 import net.minecraft.util.datafix.fixes.NamedEntityFix;
+import net.minecraft.util.datafix.fixes.NamespacedTypeRenameFix;
 import net.minecraft.util.datafix.fixes.NewVillageFix;
 import net.minecraft.util.datafix.fixes.ObjectiveDisplayNameFix;
 import net.minecraft.util.datafix.fixes.ObjectiveRenderTypeFix;
@@ -149,18 +160,16 @@ import net.minecraft.util.datafix.fixes.PlayerUUIDFix;
 import net.minecraft.util.datafix.fixes.PoiTypeRemoveFix;
 import net.minecraft.util.datafix.fixes.PoiTypeRenameFix;
 import net.minecraft.util.datafix.fixes.RecipesFix;
-import net.minecraft.util.datafix.fixes.RecipesRenameFix;
 import net.minecraft.util.datafix.fixes.RecipesRenameningFix;
 import net.minecraft.util.datafix.fixes.RedstoneWireConnectionsFix;
 import net.minecraft.util.datafix.fixes.References;
+import net.minecraft.util.datafix.fixes.RemapChunkStatusFix;
 import net.minecraft.util.datafix.fixes.RemoveGolemGossipFix;
-import net.minecraft.util.datafix.fixes.RenameBiomesFix;
 import net.minecraft.util.datafix.fixes.RenamedCoralFansFix;
 import net.minecraft.util.datafix.fixes.RenamedCoralFix;
 import net.minecraft.util.datafix.fixes.ReorganizePoi;
 import net.minecraft.util.datafix.fixes.SavedDataFeaturePoolElementFix;
 import net.minecraft.util.datafix.fixes.SavedDataUUIDFix;
-import net.minecraft.util.datafix.fixes.SimpleRenameFix;
 import net.minecraft.util.datafix.fixes.SpawnerDataFix;
 import net.minecraft.util.datafix.fixes.StatsCounterFix;
 import net.minecraft.util.datafix.fixes.StatsRenameFix;
@@ -244,6 +253,8 @@ import net.minecraft.util.datafix.schemas.V3325;
 import net.minecraft.util.datafix.schemas.V3326;
 import net.minecraft.util.datafix.schemas.V3327;
 import net.minecraft.util.datafix.schemas.V3328;
+import net.minecraft.util.datafix.schemas.V3438;
+import net.minecraft.util.datafix.schemas.V3448;
 import net.minecraft.util.datafix.schemas.V501;
 import net.minecraft.util.datafix.schemas.V700;
 import net.minecraft.util.datafix.schemas.V701;
@@ -258,7 +269,7 @@ public class DataFixers {
     private static final BiFunction<Integer, Schema, Schema> SAME = Schema::new;
     private static final BiFunction<Integer, Schema, Schema> SAME_NAMESPACED = NamespacedSchema::new;
     private static final DataFixer dataFixer = createFixerUpper(SharedConstants.DATA_FIX_TYPES_TO_OPTIMIZE);
-    public static final int BLENDING_VERSION = 3088;
+    public static final int BLENDING_VERSION = 3441;
 
     private DataFixers() {
     }
@@ -564,13 +575,13 @@ public class DataFixers {
         Schema schema64 = builder.addSchema(1501, SAME_NAMESPACED);
         builder.addFixer(new AdvancementsFix(schema64, false));
         Schema schema65 = builder.addSchema(1502, SAME_NAMESPACED);
-        builder.addFixer(new RecipesFix(schema65, false));
+        builder.addFixer(new NamespacedTypeRenameFix(schema65, "Recipes fix", References.RECIPE, createRenamer(RecipesFix.RECIPES)));
         Schema schema66 = builder.addSchema(1506, SAME_NAMESPACED);
         builder.addFixer(new LevelDataGeneratorOptionsFix(schema66, false));
         Schema schema67 = builder.addSchema(1510, V1510::new);
         builder.addFixer(BlockRenameFix.create(schema67, "Block renamening fix", createRenamer(EntityTheRenameningFix.RENAMED_BLOCKS)));
         builder.addFixer(ItemRenameFix.create(schema67, "Item renamening fix", createRenamer(EntityTheRenameningFix.RENAMED_ITEMS)));
-        builder.addFixer(new RecipesRenameningFix(schema67, false));
+        builder.addFixer(new NamespacedTypeRenameFix(schema67, "Recipes renamening fix", References.RECIPE, createRenamer(RecipesRenameningFix.RECIPES)));
         builder.addFixer(new EntityTheRenameningFix(schema67, true));
         builder.addFixer(
             new StatsRenameFix(
@@ -666,7 +677,9 @@ public class DataFixers {
         Schema schema95 = builder.addSchema(2100, V2100::new);
         builder.addFixer(new AddNewChoices(schema95, "Added Bee and Bee Stinger", References.ENTITY));
         builder.addFixer(new AddNewChoices(schema95, "Add beehive", References.BLOCK_ENTITY));
-        builder.addFixer(new RecipesRenameFix(schema95, false, "Rename sugar recipe", createRenamer("minecraft:sugar", "sugar_from_sugar_cane")));
+        builder.addFixer(
+            new NamespacedTypeRenameFix(schema95, "Rename sugar recipe", References.RECIPE, createRenamer("minecraft:sugar", "sugar_from_sugar_cane"))
+        );
         builder.addFixer(
             new AdvancementsRenameFix(
                 schema95,
@@ -778,9 +791,11 @@ public class DataFixers {
         Schema schema120 = builder.addSchema(2551, V2551::new);
         builder.addFixer(new WriteAndReadFix(schema120, "add types to WorldGenData", References.WORLD_GEN_SETTINGS));
         Schema schema121 = builder.addSchema(2552, SAME_NAMESPACED);
-        builder.addFixer(new RenameBiomesFix(schema121, false, "Nether biome rename", ImmutableMap.of("minecraft:nether", "minecraft:nether_wastes")));
+        builder.addFixer(
+            new NamespacedTypeRenameFix(schema121, "Nether biome rename", References.BIOME, createRenamer("minecraft:nether", "minecraft:nether_wastes"))
+        );
         Schema schema122 = builder.addSchema(2553, SAME_NAMESPACED);
-        builder.addFixer(new BiomeFix(schema122, false));
+        builder.addFixer(new NamespacedTypeRenameFix(schema122, "Biomes fix", References.BIOME, createRenamer(BiomeFix.BIOMES)));
         Schema schema123 = builder.addSchema(2558, SAME_NAMESPACED);
         builder.addFixer(new MissingDimensionFix(schema123, false));
         builder.addFixer(new OptionsRenameFieldFix(schema123, false, "Rename swapHands setting", "key_key.swapHands", "key_key.swapOffhand"));
@@ -906,14 +921,20 @@ public class DataFixers {
         Schema schema145 = builder.addSchema(2833, SAME_NAMESPACED);
         builder.addFixer(new WorldGenSettingsDisallowOldCustomWorldsFix(schema145));
         Schema schema146 = builder.addSchema(2838, SAME_NAMESPACED);
-        builder.addFixer(new RenameBiomesFix(schema146, false, "Caves and Cliffs biome renames", CavesAndCliffsRenames.RENAMES));
+        builder.addFixer(
+            new NamespacedTypeRenameFix(schema146, "Caves and Cliffs biome renames", References.BIOME, createRenamer(CavesAndCliffsRenames.RENAMES))
+        );
         Schema schema147 = builder.addSchema(2841, SAME_NAMESPACED);
         builder.addFixer(new ChunkProtoTickListFix(schema147));
         Schema schema148 = builder.addSchema(2842, V2842::new);
         builder.addFixer(new ChunkRenamesFix(schema148));
         Schema schema149 = builder.addSchema(2843, SAME_NAMESPACED);
         builder.addFixer(new OverreachingTickFix(schema149));
-        builder.addFixer(new RenameBiomesFix(schema149, false, "Remove Deep Warm Ocean", Map.of("minecraft:deep_warm_ocean", "minecraft:warm_ocean")));
+        builder.addFixer(
+            new NamespacedTypeRenameFix(
+                schema149, "Remove Deep Warm Ocean", References.BIOME, createRenamer("minecraft:deep_warm_ocean", "minecraft:warm_ocean")
+            )
+        );
         Schema schema150 = builder.addSchema(2846, SAME_NAMESPACED);
         builder.addFixer(
             new AdvancementsRenameFix(
@@ -954,26 +975,29 @@ public class DataFixers {
         builder.addFixer(new AddNewChoices(schema159, "Added Allay", References.ENTITY));
         Schema schema160 = builder.addSchema(3084, SAME_NAMESPACED);
         builder.addFixer(
-            new SimpleRenameFix(
+            new NamespacedTypeRenameFix(
                 schema160,
+                "game_event_renames_3084",
                 References.GAME_EVENT_NAME,
-                ImmutableMap.<String, String>builder()
-                    .put("minecraft:block_press", "minecraft:block_activate")
-                    .put("minecraft:block_switch", "minecraft:block_activate")
-                    .put("minecraft:block_unpress", "minecraft:block_deactivate")
-                    .put("minecraft:block_unswitch", "minecraft:block_deactivate")
-                    .put("minecraft:drinking_finish", "minecraft:drink")
-                    .put("minecraft:elytra_free_fall", "minecraft:elytra_glide")
-                    .put("minecraft:entity_damaged", "minecraft:entity_damage")
-                    .put("minecraft:entity_dying", "minecraft:entity_die")
-                    .put("minecraft:entity_killed", "minecraft:entity_die")
-                    .put("minecraft:mob_interact", "minecraft:entity_interact")
-                    .put("minecraft:ravager_roar", "minecraft:entity_roar")
-                    .put("minecraft:ring_bell", "minecraft:block_change")
-                    .put("minecraft:shulker_close", "minecraft:container_close")
-                    .put("minecraft:shulker_open", "minecraft:container_open")
-                    .put("minecraft:wolf_shaking", "minecraft:entity_shake")
-                    .build()
+                createRenamer(
+                    ImmutableMap.<String, String>builder()
+                        .put("minecraft:block_press", "minecraft:block_activate")
+                        .put("minecraft:block_switch", "minecraft:block_activate")
+                        .put("minecraft:block_unpress", "minecraft:block_deactivate")
+                        .put("minecraft:block_unswitch", "minecraft:block_deactivate")
+                        .put("minecraft:drinking_finish", "minecraft:drink")
+                        .put("minecraft:elytra_free_fall", "minecraft:elytra_glide")
+                        .put("minecraft:entity_damaged", "minecraft:entity_damage")
+                        .put("minecraft:entity_dying", "minecraft:entity_die")
+                        .put("minecraft:entity_killed", "minecraft:entity_die")
+                        .put("minecraft:mob_interact", "minecraft:entity_interact")
+                        .put("minecraft:ravager_roar", "minecraft:entity_roar")
+                        .put("minecraft:ring_bell", "minecraft:block_change")
+                        .put("minecraft:shulker_close", "minecraft:container_close")
+                        .put("minecraft:shulker_open", "minecraft:container_open")
+                        .put("minecraft:wolf_shaking", "minecraft:entity_shake")
+                        .build()
+                )
             )
         );
         Schema schema161 = builder.addSchema(3086, SAME_NAMESPACED);
@@ -1033,54 +1057,139 @@ public class DataFixers {
                 })::get
             )
         );
-        Schema schema163 = builder.addSchema(3088, SAME_NAMESPACED);
-        builder.addFixer(new BlendingDataFix(schema163));
-        Schema schema164 = builder.addSchema(3090, SAME_NAMESPACED);
-        builder.addFixer(new EntityPaintingFieldsRenameFix(schema164));
-        Schema schema165 = builder.addSchema(3093, SAME_NAMESPACED);
-        builder.addFixer(new EntityGoatMissingStateFix(schema165));
-        Schema schema166 = builder.addSchema(3094, SAME_NAMESPACED);
-        builder.addFixer(new GoatHornIdFix(schema166));
-        Schema schema167 = builder.addSchema(3097, SAME_NAMESPACED);
-        builder.addFixer(new FilteredBooksFix(schema167));
-        builder.addFixer(new FilteredSignsFix(schema167));
+        Schema schema163 = builder.addSchema(3090, SAME_NAMESPACED);
+        builder.addFixer(new EntityPaintingFieldsRenameFix(schema163));
+        Schema schema164 = builder.addSchema(3093, SAME_NAMESPACED);
+        builder.addFixer(new EntityGoatMissingStateFix(schema164));
+        Schema schema165 = builder.addSchema(3094, SAME_NAMESPACED);
+        builder.addFixer(new GoatHornIdFix(schema165));
+        Schema schema166 = builder.addSchema(3097, SAME_NAMESPACED);
+        builder.addFixer(new FilteredBooksFix(schema166));
+        builder.addFixer(new FilteredSignsFix(schema166));
         Map<String, String> map = Map.of("minecraft:british", "minecraft:british_shorthair");
-        builder.addFixer(new VariantRenameFix(schema167, "Rename british shorthair", References.ENTITY, "minecraft:cat", map));
+        builder.addFixer(new VariantRenameFix(schema166, "Rename british shorthair", References.ENTITY, "minecraft:cat", map));
         builder.addFixer(
             new CriteriaRenameFix(
-                schema167,
+                schema166,
                 "Migrate cat variant advancement for british shorthair",
                 "minecraft:husbandry/complete_catalogue",
                 string -> map.getOrDefault(string, string)
             )
         );
-        builder.addFixer(new PoiTypeRemoveFix(schema167, "Remove unpopulated villager PoI types", Set.of("minecraft:unemployed", "minecraft:nitwit")::contains));
-        Schema schema168 = builder.addSchema(3108, SAME_NAMESPACED);
-        builder.addFixer(new BlendingDataRemoveFromNetherEndFix(schema168));
-        Schema schema169 = builder.addSchema(3201, SAME_NAMESPACED);
-        builder.addFixer(new OptionsProgrammerArtFix(schema169));
-        Schema schema170 = builder.addSchema(3202, V3202::new);
-        builder.addFixer(new AddNewChoices(schema170, "Added Hanging Sign", References.BLOCK_ENTITY));
-        Schema schema171 = builder.addSchema(3203, V3203::new);
-        builder.addFixer(new AddNewChoices(schema171, "Added Camel", References.ENTITY));
-        Schema schema172 = builder.addSchema(3204, V3204::new);
-        builder.addFixer(new AddNewChoices(schema172, "Added Chiseled Bookshelf", References.BLOCK_ENTITY));
-        Schema schema173 = builder.addSchema(3209, SAME_NAMESPACED);
-        builder.addFixer(new ItemStackSpawnEggFix(schema173, false, "minecraft:pig_spawn_egg"));
-        Schema schema174 = builder.addSchema(3214, SAME_NAMESPACED);
-        builder.addFixer(new OptionsAmbientOcclusionFix(schema174));
-        Schema schema175 = builder.addSchema(3319, SAME_NAMESPACED);
-        builder.addFixer(new OptionsAccessibilityOnboardFix(schema175));
-        Schema schema176 = builder.addSchema(3322, SAME_NAMESPACED);
-        builder.addFixer(new EffectDurationFix(schema176));
-        Schema schema177 = builder.addSchema(3325, V3325::new);
-        builder.addFixer(new AddNewChoices(schema177, "Added displays", References.ENTITY));
-        Schema schema178 = builder.addSchema(3326, V3326::new);
-        builder.addFixer(new AddNewChoices(schema178, "Added Sniffer", References.ENTITY));
-        Schema schema179 = builder.addSchema(3327, V3327::new);
-        builder.addFixer(new AddNewChoices(schema179, "Archaeology", References.BLOCK_ENTITY));
-        Schema schema180 = builder.addSchema(3328, V3328::new);
-        builder.addFixer(new AddNewChoices(schema180, "Added interaction", References.ENTITY));
+        builder.addFixer(new PoiTypeRemoveFix(schema166, "Remove unpopulated villager PoI types", Set.of("minecraft:unemployed", "minecraft:nitwit")::contains));
+        Schema schema167 = builder.addSchema(3108, SAME_NAMESPACED);
+        builder.addFixer(new BlendingDataRemoveFromNetherEndFix(schema167));
+        Schema schema168 = builder.addSchema(3201, SAME_NAMESPACED);
+        builder.addFixer(new OptionsProgrammerArtFix(schema168));
+        Schema schema169 = builder.addSchema(3202, V3202::new);
+        builder.addFixer(new AddNewChoices(schema169, "Added Hanging Sign", References.BLOCK_ENTITY));
+        Schema schema170 = builder.addSchema(3203, V3203::new);
+        builder.addFixer(new AddNewChoices(schema170, "Added Camel", References.ENTITY));
+        Schema schema171 = builder.addSchema(3204, V3204::new);
+        builder.addFixer(new AddNewChoices(schema171, "Added Chiseled Bookshelf", References.BLOCK_ENTITY));
+        Schema schema172 = builder.addSchema(3209, SAME_NAMESPACED);
+        builder.addFixer(new ItemStackSpawnEggFix(schema172, false, "minecraft:pig_spawn_egg"));
+        Schema schema173 = builder.addSchema(3214, SAME_NAMESPACED);
+        builder.addFixer(new OptionsAmbientOcclusionFix(schema173));
+        Schema schema174 = builder.addSchema(3319, SAME_NAMESPACED);
+        builder.addFixer(new OptionsAccessibilityOnboardFix(schema174));
+        Schema schema175 = builder.addSchema(3322, SAME_NAMESPACED);
+        builder.addFixer(new EffectDurationFix(schema175));
+        Schema schema176 = builder.addSchema(3325, V3325::new);
+        builder.addFixer(new AddNewChoices(schema176, "Added displays", References.ENTITY));
+        Schema schema177 = builder.addSchema(3326, V3326::new);
+        builder.addFixer(new AddNewChoices(schema177, "Added Sniffer", References.ENTITY));
+        Schema schema178 = builder.addSchema(3327, V3327::new);
+        builder.addFixer(new AddNewChoices(schema178, "Archaeology", References.BLOCK_ENTITY));
+        Schema schema179 = builder.addSchema(3328, V3328::new);
+        builder.addFixer(new AddNewChoices(schema179, "Added interaction", References.ENTITY));
+        Schema schema180 = builder.addSchema(3438, V3438::new);
+        builder.addFixer(
+            BlockEntityRenameFix.create(
+                schema180, "Rename Suspicious Sand to Brushable Block", createRenamer("minecraft:suspicious_sand", "minecraft:brushable_block")
+            )
+        );
+        builder.addFixer(new EntityBrushableBlockFieldsRenameFix(schema180));
+        builder.addFixer(
+            ItemRenameFix.create(
+                schema180,
+                "Pottery shard renaming",
+                createRenamer(
+                    ImmutableMap.of(
+                        "minecraft:pottery_shard_archer",
+                        "minecraft:archer_pottery_shard",
+                        "minecraft:pottery_shard_prize",
+                        "minecraft:prize_pottery_shard",
+                        "minecraft:pottery_shard_arms_up",
+                        "minecraft:arms_up_pottery_shard",
+                        "minecraft:pottery_shard_skull",
+                        "minecraft:skull_pottery_shard"
+                    )
+                )
+            )
+        );
+        builder.addFixer(new AddNewChoices(schema180, "Added calibrated sculk sensor", References.BLOCK_ENTITY));
+        Schema schema181 = builder.addSchema(3439, SAME_NAMESPACED);
+        builder.addFixer(new BlockEntitySignDoubleSidedEditableTextFix(schema181, "Updated sign text format for Signs", "minecraft:sign"));
+        builder.addFixer(new BlockEntitySignDoubleSidedEditableTextFix(schema181, "Updated sign text format for Hanging Signs", "minecraft:hanging_sign"));
+        Schema schema182 = builder.addSchema(3440, SAME_NAMESPACED);
+        builder.addFixer(
+            new NamespacedTypeRenameFix(
+                schema182,
+                "Replace experimental 1.20 overworld",
+                References.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST,
+                createRenamer("minecraft:overworld_update_1_20", "minecraft:overworld")
+            )
+        );
+        builder.addFixer(new FeatureFlagRemoveFix(schema182, "Remove 1.20 feature toggle", Set.of("minecraft:update_1_20")));
+        Schema schema183 = builder.addSchema(3441, SAME_NAMESPACED);
+        builder.addFixer(new BlendingDataFix(schema183));
+        Schema schema184 = builder.addSchema(3447, SAME_NAMESPACED);
+        builder.addFixer(
+            ItemRenameFix.create(
+                schema184,
+                "Pottery shard item renaming to Pottery sherd",
+                createRenamer(
+                    Stream.of(
+                            "minecraft:angler_pottery_shard",
+                            "minecraft:archer_pottery_shard",
+                            "minecraft:arms_up_pottery_shard",
+                            "minecraft:blade_pottery_shard",
+                            "minecraft:brewer_pottery_shard",
+                            "minecraft:burn_pottery_shard",
+                            "minecraft:danger_pottery_shard",
+                            "minecraft:explorer_pottery_shard",
+                            "minecraft:friend_pottery_shard",
+                            "minecraft:heart_pottery_shard",
+                            "minecraft:heartbreak_pottery_shard",
+                            "minecraft:howl_pottery_shard",
+                            "minecraft:miner_pottery_shard",
+                            "minecraft:mourner_pottery_shard",
+                            "minecraft:plenty_pottery_shard",
+                            "minecraft:prize_pottery_shard",
+                            "minecraft:sheaf_pottery_shard",
+                            "minecraft:shelter_pottery_shard",
+                            "minecraft:skull_pottery_shard",
+                            "minecraft:snort_pottery_shard"
+                        )
+                        .collect(Collectors.toMap(Function.identity(), string -> string.replace("_pottery_shard", "_pottery_sherd")))
+                )
+            )
+        );
+        Schema schema185 = builder.addSchema(3448, V3448::new);
+        builder.addFixer(new DecoratedPotFieldRenameFix(schema185));
+        Schema schema186 = builder.addSchema(3450, SAME_NAMESPACED);
+        builder.addFixer(
+            new RemapChunkStatusFix(
+                schema186,
+                "Remove liquid_carvers and heightmap chunk statuses",
+                createRenamer(Map.of("minecraft:liquid_carvers", "minecraft:carvers", "minecraft:heightmaps", "minecraft:spawn"))
+            )
+        );
+        Schema schema187 = builder.addSchema(3451, SAME_NAMESPACED);
+        builder.addFixer(new ChunkDeleteLightFix(schema187));
+        Schema schema188 = builder.addSchema(3459, SAME_NAMESPACED);
+        builder.addFixer(new LegacyDragonFightFix(schema188));
     }
 
     private static UnaryOperator<String> createRenamer(Map<String, String> renameMap) {

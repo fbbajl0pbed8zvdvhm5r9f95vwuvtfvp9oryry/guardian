@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.client.User;
 import net.minecraft.client.resources.IndexedAssetSource;
 
@@ -17,14 +18,16 @@ public class GameConfig {
     public final DisplayData display;
     public final GameConfig.FolderData location;
     public final GameConfig.GameData game;
-    public final GameConfig.ServerData server;
+    public final GameConfig.QuickPlayData quickPlay;
 
-    public GameConfig(GameConfig.UserData user, DisplayData display, GameConfig.FolderData location, GameConfig.GameData game, GameConfig.ServerData server) {
+    public GameConfig(
+        GameConfig.UserData user, DisplayData display, GameConfig.FolderData location, GameConfig.GameData game, GameConfig.QuickPlayData quickPlay
+    ) {
         this.user = user;
         this.display = display;
         this.location = location;
         this.game = game;
-        this.server = server;
+        this.quickPlay = quickPlay;
     }
 
     @Environment(EnvType.CLIENT)
@@ -65,14 +68,9 @@ public class GameConfig {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class ServerData {
-        @Nullable
-        public final String hostname;
-        public final int port;
-
-        public ServerData(@Nullable String hostname, int port) {
-            this.hostname = hostname;
-            this.port = port;
+    public record QuickPlayData(@Nullable String path, @Nullable String singleplayer, @Nullable String multiplayer, @Nullable String realms) {
+        public boolean isEnabled() {
+            return !Util.isBlank(this.singleplayer) || !Util.isBlank(this.multiplayer) || !Util.isBlank(this.realms);
         }
     }
 

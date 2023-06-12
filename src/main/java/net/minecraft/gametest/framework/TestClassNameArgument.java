@@ -18,8 +18,8 @@ import net.minecraft.network.chat.Component;
 public class TestClassNameArgument implements ArgumentType<String> {
     private static final Collection<String> EXAMPLES = Arrays.asList("techtests", "mobtests");
 
-    public String parse(StringReader stringReader) throws CommandSyntaxException {
-        String string = stringReader.readUnquotedString();
+    public String parse(StringReader reader) throws CommandSyntaxException {
+        String string = reader.readUnquotedString();
         if (GameTestRegistry.isTestClass(string)) {
             return string;
         }

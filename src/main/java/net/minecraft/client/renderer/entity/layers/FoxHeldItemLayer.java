@@ -23,7 +23,7 @@ public class FoxHeldItemLayer extends RenderLayer<Fox, FoxModel<Fox>> {
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         Fox livingEntity,
@@ -36,38 +36,38 @@ public class FoxHeldItemLayer extends RenderLayer<Fox, FoxModel<Fox>> {
     ) {
         boolean bl = livingEntity.isSleeping();
         boolean bl2 = livingEntity.isBaby();
-        matrixStack.pushPose();
+        poseStack.pushPose();
         if (bl2) {
             float f = 0.75F;
-            matrixStack.scale(0.75F, 0.75F, 0.75F);
-            matrixStack.translate(0.0F, 0.5F, 0.209375F);
+            poseStack.scale(0.75F, 0.75F, 0.75F);
+            poseStack.translate(0.0F, 0.5F, 0.209375F);
         }
 
-        matrixStack.translate(this.getParentModel().head.x / 16.0F, this.getParentModel().head.y / 16.0F, this.getParentModel().head.z / 16.0F);
+        poseStack.translate(this.getParentModel().head.x / 16.0F, this.getParentModel().head.y / 16.0F, this.getParentModel().head.z / 16.0F);
         float g = livingEntity.getHeadRollAngle(partialTicks);
-        matrixStack.mulPose(Axis.ZP.rotation(g));
-        matrixStack.mulPose(Axis.YP.rotationDegrees(netHeadYaw));
-        matrixStack.mulPose(Axis.XP.rotationDegrees(headPitch));
+        poseStack.mulPose(Axis.ZP.rotation(g));
+        poseStack.mulPose(Axis.YP.rotationDegrees(netHeadYaw));
+        poseStack.mulPose(Axis.XP.rotationDegrees(headPitch));
         if (livingEntity.isBaby()) {
             if (bl) {
-                matrixStack.translate(0.4F, 0.26F, 0.15F);
+                poseStack.translate(0.4F, 0.26F, 0.15F);
             } else {
-                matrixStack.translate(0.06F, 0.26F, -0.5F);
+                poseStack.translate(0.06F, 0.26F, -0.5F);
             }
         } else if (bl) {
-            matrixStack.translate(0.46F, 0.26F, 0.22F);
+            poseStack.translate(0.46F, 0.26F, 0.22F);
         } else {
-            matrixStack.translate(0.06F, 0.27F, -0.5F);
+            poseStack.translate(0.06F, 0.27F, -0.5F);
         }
 
-        matrixStack.mulPose(Axis.XP.rotationDegrees(90.0F));
+        poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
         if (bl) {
-            matrixStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
         }
 
         ItemStack itemStack = livingEntity.getItemBySlot(EquipmentSlot.MAINHAND);
-        this.itemInHandRenderer.renderItem(livingEntity, itemStack, ItemDisplayContext.GROUND, false, matrixStack, buffer, packedLight);
-        matrixStack.popPose();
+        this.itemInHandRenderer.renderItem(livingEntity, itemStack, ItemDisplayContext.GROUND, false, poseStack, buffer, packedLight);
+        poseStack.popPose();
     }
 }
 

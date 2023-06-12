@@ -19,7 +19,7 @@ public class UseOnContext {
     private final ItemStack itemStack;
 
     public UseOnContext(Player player, InteractionHand hand, BlockHitResult hitResult) {
-        this(player.level, player, hand, player.getItemInHand(hand), hitResult);
+        this(player.level(), player, hand, player.getItemInHand(hand), hitResult);
     }
 
     protected UseOnContext(Level level, @Nullable Player player, InteractionHand hand, ItemStack itemStack, BlockHitResult hitResult) {

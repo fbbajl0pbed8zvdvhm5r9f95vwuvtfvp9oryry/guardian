@@ -23,7 +23,7 @@ public class DolphinCarryingItemLayer extends RenderLayer<Dolphin, DolphinModel<
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         Dolphin livingEntity,
@@ -35,19 +35,19 @@ public class DolphinCarryingItemLayer extends RenderLayer<Dolphin, DolphinModel<
         float headPitch
     ) {
         boolean bl = livingEntity.getMainArm() == HumanoidArm.RIGHT;
-        matrixStack.pushPose();
+        poseStack.pushPose();
         float f = 1.0F;
         float g = -1.0F;
         float h = Mth.abs(livingEntity.getXRot()) / 60.0F;
         if (livingEntity.getXRot() < 0.0F) {
-            matrixStack.translate(0.0F, 1.0F - h * 0.5F, -1.0F + h * 0.5F);
+            poseStack.translate(0.0F, 1.0F - h * 0.5F, -1.0F + h * 0.5F);
         } else {
-            matrixStack.translate(0.0F, 1.0F + h * 0.8F, -1.0F + h * 0.2F);
+            poseStack.translate(0.0F, 1.0F + h * 0.8F, -1.0F + h * 0.2F);
         }
 
         ItemStack itemStack = bl ? livingEntity.getMainHandItem() : livingEntity.getOffhandItem();
-        this.itemInHandRenderer.renderItem(livingEntity, itemStack, ItemDisplayContext.GROUND, false, matrixStack, buffer, packedLight);
-        matrixStack.popPose();
+        this.itemInHandRenderer.renderItem(livingEntity, itemStack, ItemDisplayContext.GROUND, false, poseStack, buffer, packedLight);
+        poseStack.popPose();
     }
 }
 

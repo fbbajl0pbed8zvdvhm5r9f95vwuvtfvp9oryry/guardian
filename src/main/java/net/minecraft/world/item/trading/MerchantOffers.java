@@ -11,8 +11,8 @@ public class MerchantOffers extends ArrayList<MerchantOffer> {
     public MerchantOffers() {
     }
 
-    private MerchantOffers(int i) {
-        super(i);
+    private MerchantOffers(int size) {
+        super(size);
     }
 
     public MerchantOffers(CompoundTag compoundTag) {

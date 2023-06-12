@@ -18,46 +18,49 @@ import net.minecraft.world.item.ItemStack;
 
 public class ClearInventoryCommands {
     private static final DynamicCommandExceptionType ERROR_SINGLE = new DynamicCommandExceptionType(
-        object -> Component.translatable("clear.failed.single", object)
+        player -> Component.translatable("clear.failed.single", player)
     );
     private static final DynamicCommandExceptionType ERROR_MULTIPLE = new DynamicCommandExceptionType(
-        object -> Component.translatable("clear.failed.multiple", object)
+        playerCount -> Component.translatable("clear.failed.multiple", playerCount)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("clear")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .executes(
-                    commandContext -> clearInventory(
-                        commandContext.getSource(), Collections.singleton(commandContext.getSource().getPlayerOrException()), itemStack -> true, -1
+                    contextx -> clearInventory(
+                        (CommandSourceStack)contextx.getSource(),
+                        Collections.singleton(((CommandSourceStack)contextx.getSource()).getPlayerOrException()),
+                        item -> true,
+                        -1
                     )
                 )
                 .then(
                     Commands.argument("targets", EntityArgument.players())
                         .executes(
-                            commandContext -> clearInventory(
-                                commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), itemStack -> true, -1
+                            contextx -> clearInventory(
+                                (CommandSourceStack)contextx.getSource(), EntityArgument.getPlayers(contextx, "targets"), item -> true, -1
                             )
                         )
                         .then(
                             Commands.argument("item", ItemPredicateArgument.itemPredicate(context))
                                 .executes(
-                                    commandContext -> clearInventory(
-                                        commandContext.getSource(),
-                                        EntityArgument.getPlayers(commandContext, "targets"),
-                                        ItemPredicateArgument.getItemPredicate(commandContext, "item"),
+                                    contextx -> clearInventory(
+                                        (CommandSourceStack)contextx.getSource(),
+                                        EntityArgument.getPlayers(contextx, "targets"),
+                                        ItemPredicateArgument.getItemPredicate(contextx, "item"),
                                         -1
                                     )
                                 )
                                 .then(
                                     Commands.argument("maxCount", IntegerArgumentType.integer(0))
                                         .executes(
-                                            commandContext -> clearInventory(
-                                                commandContext.getSource(),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
-                                                ItemPredicateArgument.getItemPredicate(commandContext, "item"),
-                                                IntegerArgumentType.getInteger(commandContext, "maxCount")
+                                            contextx -> clearInventory(
+                                                (CommandSourceStack)contextx.getSource(),
+                                                EntityArgument.getPlayers(contextx, "targets"),
+                                                ItemPredicateArgument.getItemPredicate(contextx, "item"),
+                                                IntegerArgumentType.getInteger(contextx, "maxCount")
                                             )
                                         )
                                 )
@@ -82,16 +85,17 @@ public class ClearInventoryCommands {
                 throw ERROR_MULTIPLE.create(targetPlayers.size());
             }
         } else {
+            int j = i;
             if (maxCount == 0) {
                 if (targetPlayers.size() == 1) {
-                    source.sendSuccess(Component.translatable("commands.clear.test.single", i, targetPlayers.iterator().next().getDisplayName()), true);
+                    source.sendSuccess(() -> Component.translatable("commands.clear.test.single", j, targetPlayers.iterator().next().getDisplayName()), true);
                 } else {
-                    source.sendSuccess(Component.translatable("commands.clear.test.multiple", i, targetPlayers.size()), true);
+                    source.sendSuccess(() -> Component.translatable("commands.clear.test.multiple", j, targetPlayers.size()), true);
                 }
             } else if (targetPlayers.size() == 1) {
-                source.sendSuccess(Component.translatable("commands.clear.success.single", i, targetPlayers.iterator().next().getDisplayName()), true);
+                source.sendSuccess(() -> Component.translatable("commands.clear.success.single", j, targetPlayers.iterator().next().getDisplayName()), true);
             } else {
-                source.sendSuccess(Component.translatable("commands.clear.success.multiple", i, targetPlayers.size()), true);
+                source.sendSuccess(() -> Component.translatable("commands.clear.success.multiple", j, targetPlayers.size()), true);
             }
 
             return i;

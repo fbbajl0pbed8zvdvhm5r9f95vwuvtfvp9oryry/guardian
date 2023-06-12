@@ -2,21 +2,25 @@ package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.templatesystem.rule.blockentity.Passthrough;
+import net.minecraft.world.level.levelgen.structure.templatesystem.rule.blockentity.RuleBlockEntityModifier;
 
 public class ProcessorRule {
+    public static final Passthrough DEFAULT_BLOCK_ENTITY_MODIFIER = Passthrough.INSTANCE;
     public static final Codec<ProcessorRule> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 RuleTest.CODEC.fieldOf("input_predicate").forGetter(processorRule -> processorRule.inputPredicate),
                 RuleTest.CODEC.fieldOf("location_predicate").forGetter(processorRule -> processorRule.locPredicate),
                 PosRuleTest.CODEC.optionalFieldOf("position_predicate", PosAlwaysTrueTest.INSTANCE).forGetter(processorRule -> processorRule.posPredicate),
                 BlockState.CODEC.fieldOf("output_state").forGetter(processorRule -> processorRule.outputState),
-                CompoundTag.CODEC.optionalFieldOf("output_nbt").forGetter(processorRule -> Optional.ofNullable(processorRule.outputTag))
+                RuleBlockEntityModifier.CODEC
+                    .optionalFieldOf("block_entity_modifier", DEFAULT_BLOCK_ENTITY_MODIFIER)
+                    .forGetter(processorRule -> processorRule.blockEntityModifier)
             )
             .apply(instance, ProcessorRule::new)
     );
@@ -24,23 +28,24 @@ public class ProcessorRule {
     private final RuleTest locPredicate;
     private final PosRuleTest posPredicate;
     private final BlockState outputState;
-    @Nullable
-    private final CompoundTag outputTag;
+    private final RuleBlockEntityModifier blockEntityModifier;
 
     public ProcessorRule(RuleTest inputPredicate, RuleTest locPredicate, BlockState outputState) {
-        this(inputPredicate, locPredicate, PosAlwaysTrueTest.INSTANCE, outputState, Optional.empty());
+        this(inputPredicate, locPredicate, PosAlwaysTrueTest.INSTANCE, outputState);
     }
 
     public ProcessorRule(RuleTest inputPredicate, RuleTest locPredicate, PosRuleTest posPredicate, BlockState outputState) {
-        this(inputPredicate, locPredicate, posPredicate, outputState, Optional.empty());
+        this(inputPredicate, locPredicate, posPredicate, outputState, DEFAULT_BLOCK_ENTITY_MODIFIER);
     }
 
-    public ProcessorRule(RuleTest inputPredicate, RuleTest locPredicate, PosRuleTest posPredicate, BlockState outputState, Optional<CompoundTag> outputTag) {
+    public ProcessorRule(
+        RuleTest inputPredicate, RuleTest locPredicate, PosRuleTest posPredicate, BlockState outputState, RuleBlockEntityModifier blockEntityModifier
+    ) {
         this.inputPredicate = inputPredicate;
         this.locPredicate = locPredicate;
         this.posPredicate = posPredicate;
         this.outputState = outputState;
-        this.outputTag = outputTag.orElse(null);
+        this.blockEntityModifier = blockEntityModifier;
     }
 
     /**
@@ -61,8 +66,8 @@ public class ProcessorRule {
     }
 
     @Nullable
-    public CompoundTag getOutputTag() {
-        return this.outputTag;
+    public CompoundTag getOutputTag(RandomSource random, @Nullable CompoundTag tag) {
+        return this.blockEntityModifier.apply(random, tag);
     }
 }
 

@@ -37,7 +37,7 @@ public class MetricsPersister {
         this.rootFolderName = rootFolderName;
     }
 
-    public Path saveReports(Set<MetricSampler> samplers, Map<MetricSampler, List<RecordedDeviation>> map, ProfileResults results) {
+    public Path saveReports(Set<MetricSampler> samplers, Map<MetricSampler, List<RecordedDeviation>> deviations, ProfileResults results) {
         try {
             Files.createDirectories(PROFILING_RESULTS_DIR);
         } catch (IOException iOException) {
@@ -51,8 +51,8 @@ public class MetricsPersister {
             Path path2 = path.resolve(this.rootFolderName);
             Path path3 = path2.resolve("metrics");
             this.saveMetrics(samplers, path3);
-            if (!map.isEmpty()) {
-                this.saveDeviations(map, path2.resolve("deviations"));
+            if (!deviations.isEmpty()) {
+                this.saveDeviations(deviations, path2.resolve("deviations"));
             }
 
             this.saveProfilingTaskExecutionResult(results, path2);
@@ -119,8 +119,8 @@ public class MetricsPersister {
         );
     }
 
-    private void saveProfilingTaskExecutionResult(ProfileResults profileResults, Path path) {
-        profileResults.saveResults(path.resolve("profiling.txt"));
+    private void saveProfilingTaskExecutionResult(ProfileResults results, Path outputPath) {
+        results.saveResults(outputPath.resolve("profiling.txt"));
     }
 }
 

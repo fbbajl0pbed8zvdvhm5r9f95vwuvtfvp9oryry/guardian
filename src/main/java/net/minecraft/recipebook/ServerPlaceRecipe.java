@@ -131,7 +131,7 @@ public class ServerPlaceRecipe<C extends Container> implements PlaceRecipe<Integ
     protected void moveItemToGrid(Slot slotToFill, ItemStack ingredient) {
         int i = this.inventory.findSlotMatchingUnusedItem(ingredient);
         if (i != -1) {
-            ItemStack itemStack = this.inventory.getItem(i).copy();
+            ItemStack itemStack = this.inventory.getItem(i);
             if (!itemStack.isEmpty()) {
                 if (itemStack.getCount() > 1) {
                     this.inventory.removeItem(i, 1);
@@ -139,9 +139,8 @@ public class ServerPlaceRecipe<C extends Container> implements PlaceRecipe<Integ
                     this.inventory.removeItemNoUpdate(i);
                 }
 
-                itemStack.setCount(1);
                 if (slotToFill.getItem().isEmpty()) {
-                    slotToFill.set(itemStack);
+                    slotToFill.set(itemStack.copyWithCount(1));
                 } else {
                     slotToFill.getItem().grow(1);
                 }
@@ -163,7 +162,7 @@ public class ServerPlaceRecipe<C extends Container> implements PlaceRecipe<Integ
                     int k = this.inventory.getSlotWithRemainingSpace(itemStack);
                     if (k == -1 && list.size() <= i) {
                         for (ItemStack itemStack2 : list) {
-                            if (itemStack2.sameItem(itemStack)
+                            if (ItemStack.isSameItem(itemStack2, itemStack)
                                 && itemStack2.getCount() != itemStack2.getMaxStackSize()
                                 && itemStack2.getCount() + itemStack.getCount() <= itemStack2.getMaxStackSize()) {
                                 itemStack2.grow(itemStack.getCount());

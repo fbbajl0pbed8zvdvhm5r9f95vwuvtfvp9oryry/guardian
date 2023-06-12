@@ -70,6 +70,7 @@ public class BlockTintCache {
     public void invalidateAll() {
         try {
             this.lock.writeLock().lock();
+            this.cache.values().forEach(BlockTintCache.CacheData::invalidate);
             this.cache.clear();
         } finally {
             this.lock.writeLock().unlock();
@@ -99,7 +100,10 @@ public class BlockTintCache {
 
             BlockTintCache.CacheData cacheData3 = new BlockTintCache.CacheData();
             if (this.cache.size() >= 256) {
-                this.cache.removeFirst();
+                BlockTintCache.CacheData cacheData4 = this.cache.removeFirst();
+                if (cacheData4 != null) {
+                    cacheData4.invalidate();
+                }
             }
 
             this.cache.put(l, cacheData3);

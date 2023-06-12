@@ -32,29 +32,27 @@ public class WhitelistCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("whitelist")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
-                .then(Commands.literal("on").executes(commandContext -> enableWhitelist(commandContext.getSource())))
-                .then(Commands.literal("off").executes(commandContext -> disableWhitelist(commandContext.getSource())))
-                .then(Commands.literal("list").executes(commandContext -> showList(commandContext.getSource())))
+                .requires(source -> source.hasPermission(3))
+                .then(Commands.literal("on").executes(context -> enableWhitelist(context.getSource())))
+                .then(Commands.literal("off").executes(context -> disableWhitelist(context.getSource())))
+                .then(Commands.literal("list").executes(context -> showList(context.getSource())))
                 .then(
                     Commands.literal("add")
                         .then(
                             Commands.argument("targets", GameProfileArgument.gameProfile())
                                 .suggests(
-                                    (commandContext, suggestionsBuilder) -> {
-                                        PlayerList playerList = commandContext.getSource().getServer().getPlayerList();
+                                    (context, builder) -> {
+                                        PlayerList playerList = context.getSource().getServer().getPlayerList();
                                         return SharedSuggestionProvider.suggest(
                                             playerList.getPlayers()
                                                 .stream()
-                                                .filter(serverPlayer -> !playerList.getWhiteList().isWhiteListed(serverPlayer.getGameProfile()))
-                                                .map(serverPlayer -> serverPlayer.getGameProfile().getName()),
-                                            suggestionsBuilder
+                                                .filter(player -> !playerList.getWhiteList().isWhiteListed(player.getGameProfile()))
+                                                .map(player -> player.getGameProfile().getName()),
+                                            builder
                                         );
                                     }
                                 )
-                                .executes(
-                                    commandContext -> addPlayers(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets"))
-                                )
+                                .executes(context -> addPlayers(context.getSource(), GameProfileArgument.getGameProfiles(context, "targets")))
                         )
                 )
                 .then(
@@ -62,22 +60,20 @@ public class WhitelistCommand {
                         .then(
                             Commands.argument("targets", GameProfileArgument.gameProfile())
                                 .suggests(
-                                    (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-                                        commandContext.getSource().getServer().getPlayerList().getWhiteListNames(), suggestionsBuilder
+                                    (context, builder) -> SharedSuggestionProvider.suggest(
+                                        context.getSource().getServer().getPlayerList().getWhiteListNames(), builder
                                     )
                                 )
-                                .executes(
-                                    commandContext -> removePlayers(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets"))
-                                )
+                                .executes(context -> removePlayers(context.getSource(), GameProfileArgument.getGameProfiles(context, "targets")))
                         )
                 )
-                .then(Commands.literal("reload").executes(commandContext -> reload(commandContext.getSource())))
+                .then(Commands.literal("reload").executes(context -> reload(context.getSource())))
         );
     }
 
     private static int reload(CommandSourceStack source) {
         source.getServer().getPlayerList().reloadWhiteList();
-        source.sendSuccess(Component.translatable("commands.whitelist.reloaded"), true);
+        source.sendSuccess(() -> Component.translatable("commands.whitelist.reloaded"), true);
         source.getServer().kickUnlistedPlayers(source);
         return 1;
     }
@@ -90,7 +86,7 @@ public class WhitelistCommand {
             if (!userWhiteList.isWhiteListed(gameProfile)) {
                 UserWhiteListEntry userWhiteListEntry = new UserWhiteListEntry(gameProfile);
                 userWhiteList.add(userWhiteListEntry);
-                source.sendSuccess(Component.translatable("commands.whitelist.add.success", ComponentUtils.getDisplayName(gameProfile)), true);
+                source.sendSuccess(() -> Component.translatable("commands.whitelist.add.success", ComponentUtils.getDisplayName(gameProfile)), true);
                 i++;
             }
         }
@@ -110,7 +106,7 @@ public class WhitelistCommand {
             if (userWhiteList.isWhiteListed(gameProfile)) {
                 UserWhiteListEntry userWhiteListEntry = new UserWhiteListEntry(gameProfile);
                 userWhiteList.remove(userWhiteListEntry);
-                source.sendSuccess(Component.translatable("commands.whitelist.remove.success", ComponentUtils.getDisplayName(gameProfile)), true);
+                source.sendSuccess(() -> Component.translatable("commands.whitelist.remove.success", ComponentUtils.getDisplayName(gameProfile)), true);
                 i++;
             }
         }
@@ -130,7 +126,7 @@ public class WhitelistCommand {
         }
 
         playerList.setUsingWhiteList(true);
-        source.sendSuccess(Component.translatable("commands.whitelist.enabled"), true);
+        source.sendSuccess(() -> Component.translatable("commands.whitelist.enabled"), true);
         source.getServer().kickUnlistedPlayers(source);
         return 1;
     }
@@ -142,16 +138,16 @@ public class WhitelistCommand {
         }
 
         playerList.setUsingWhiteList(false);
-        source.sendSuccess(Component.translatable("commands.whitelist.disabled"), true);
+        source.sendSuccess(() -> Component.translatable("commands.whitelist.disabled"), true);
         return 1;
     }
 
     private static int showList(CommandSourceStack source) {
         String[] strings = source.getServer().getPlayerList().getWhiteListNames();
         if (strings.length == 0) {
-            source.sendSuccess(Component.translatable("commands.whitelist.none"), false);
+            source.sendSuccess(() -> Component.translatable("commands.whitelist.none"), false);
         } else {
-            source.sendSuccess(Component.translatable("commands.whitelist.list", strings.length, String.join(", ", strings)), false);
+            source.sendSuccess(() -> Component.translatable("commands.whitelist.list", strings.length, String.join(", ", strings)), false);
         }
 
         return strings.length;

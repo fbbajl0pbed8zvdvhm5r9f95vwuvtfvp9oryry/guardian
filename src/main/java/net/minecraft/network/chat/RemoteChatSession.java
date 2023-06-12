@@ -20,6 +20,10 @@ public record RemoteChatSession(UUID sessionId, ProfilePublicKey profilePublicKe
         return new RemoteChatSession.Data(this.sessionId, this.profilePublicKey.data());
     }
 
+    public boolean hasExpired() {
+        return this.profilePublicKey.data().hasExpired();
+    }
+
     public record Data(UUID sessionId, ProfilePublicKey.Data profilePublicKey) {
         public static RemoteChatSession.Data read(FriendlyByteBuf buffer) {
             return new RemoteChatSession.Data(buffer.readUUID(), new ProfilePublicKey.Data(buffer));

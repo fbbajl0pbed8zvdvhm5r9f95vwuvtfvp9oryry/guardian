@@ -12,10 +12,10 @@ abstract class CombiningPredicate implements BlockPredicate {
         this.predicates = predicates;
     }
 
-    public static <T extends CombiningPredicate> Codec<T> codec(Function<List<BlockPredicate>, T> function) {
+    public static <T extends CombiningPredicate> Codec<T> codec(Function<List<BlockPredicate>, T> factory) {
         return RecordCodecBuilder.create(
             instance -> instance.group(BlockPredicate.CODEC.listOf().fieldOf("predicates").forGetter(combiningPredicate -> combiningPredicate.predicates))
-                .apply(instance, function)
+                .apply(instance, factory)
         );
     }
 }

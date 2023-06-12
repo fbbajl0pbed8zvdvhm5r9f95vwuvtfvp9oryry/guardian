@@ -20,9 +20,9 @@ public class NamedThreadFactory implements ThreadFactory {
     @Override
     public Thread newThread(Runnable task) {
         Thread thread = new Thread(this.group, task, this.namePrefix + this.threadNumber.getAndIncrement(), 0L);
-        thread.setUncaughtExceptionHandler((threadx, throwable) -> {
+        thread.setUncaughtExceptionHandler((threadx, exception) -> {
             LOGGER.error("Caught exception in thread {} from {}", threadx, task);
-            LOGGER.error("", throwable);
+            LOGGER.error("", exception);
         });
         if (thread.getPriority() != 5) {
             thread.setPriority(5);

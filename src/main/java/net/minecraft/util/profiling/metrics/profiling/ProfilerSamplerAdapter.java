@@ -13,12 +13,12 @@ import net.minecraft.util.profiling.metrics.MetricSampler;
 public class ProfilerSamplerAdapter {
     private final Set<String> previouslyFoundSamplerNames = new ObjectOpenHashSet<>();
 
-    public Set<MetricSampler> newSamplersFoundInProfiler(Supplier<ProfileCollector> supplier) {
-        Set<MetricSampler> set = supplier.get()
+    public Set<MetricSampler> newSamplersFoundInProfiler(Supplier<ProfileCollector> profiles) {
+        Set<MetricSampler> set = profiles.get()
             .getChartedPaths()
             .stream()
             .filter(pair -> !this.previouslyFoundSamplerNames.contains(pair.getLeft()))
-            .map(pair -> samplerForProfilingPath(supplier, pair.getLeft(), pair.getRight()))
+            .map(pair -> samplerForProfilingPath(profiles, pair.getLeft(), pair.getRight()))
             .collect(Collectors.toSet());
 
         for (MetricSampler metricSampler : set) {
@@ -28,9 +28,9 @@ public class ProfilerSamplerAdapter {
         return set;
     }
 
-    private static MetricSampler samplerForProfilingPath(Supplier<ProfileCollector> supplier, String name, MetricCategory category) {
+    private static MetricSampler samplerForProfilingPath(Supplier<ProfileCollector> profiles, String name, MetricCategory category) {
         return MetricSampler.create(name, category, () -> {
-            ActiveProfiler.PathEntry pathEntry = supplier.get().getEntry(name);
+            ActiveProfiler.PathEntry pathEntry = profiles.get().getEntry(name);
             return pathEntry == null ? 0.0 : (double)pathEntry.getMaxDuration() / TimeUtil.NANOSECONDS_PER_MILLISECOND;
         });
     }

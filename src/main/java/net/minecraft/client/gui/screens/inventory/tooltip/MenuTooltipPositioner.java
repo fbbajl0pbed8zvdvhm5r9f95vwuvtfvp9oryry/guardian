@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens.inventory.tooltip;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.util.Mth;
 import org.joml.Vector2i;
 import org.joml.Vector2ic;
@@ -21,16 +20,16 @@ public class MenuTooltipPositioner implements ClientTooltipPositioner {
     }
 
     @Override
-    public Vector2ic positionTooltip(Screen screen, int mouseX, int mouseY, int width, int height) {
+    public Vector2ic positionTooltip(int screenWidth, int screenHeight, int mouseX, int mouseY, int tooltipWidth, int tooltipHeight) {
         Vector2i vector2i = new Vector2i(mouseX + 12, mouseY);
-        if (vector2i.x + width > screen.width - 5) {
-            vector2i.x = Math.max(mouseX - 12 - width, 9);
+        if (vector2i.x + tooltipWidth > screenWidth - 5) {
+            vector2i.x = Math.max(mouseX - 12 - tooltipWidth, 9);
         }
 
         vector2i.y += 3;
-        int i = height + 3 + 3;
+        int i = tooltipHeight + 3 + 3;
         int j = this.widget.getY() + this.widget.getHeight() + 3 + getOffset(0, 0, this.widget.getHeight());
-        int k = screen.height - 5;
+        int k = screenHeight - 5;
         if (j + i <= k) {
             vector2i.y = vector2i.y + getOffset(vector2i.y, this.widget.getY(), this.widget.getHeight());
         } else {

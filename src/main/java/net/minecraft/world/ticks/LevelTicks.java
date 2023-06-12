@@ -83,43 +83,43 @@ public class LevelTicks<T> implements LevelTickAccess<T> {
         }
     }
 
-    public void tick(long l, int i, BiConsumer<BlockPos, T> biConsumer) {
+    public void tick(long gameTime, int maxAllowedTicks, BiConsumer<BlockPos, T> ticker) {
         ProfilerFiller profilerFiller = this.profiler.get();
         profilerFiller.push("collect");
-        this.collectTicks(l, i, profilerFiller);
+        this.collectTicks(gameTime, maxAllowedTicks, profilerFiller);
         profilerFiller.popPush("run");
         profilerFiller.incrementCounter("ticksToRun", this.toRunThisTick.size());
-        this.runCollectedTicks(biConsumer);
+        this.runCollectedTicks(ticker);
         profilerFiller.popPush("cleanup");
         this.cleanupAfterTick();
         profilerFiller.pop();
     }
 
-    private void collectTicks(long l, int i, ProfilerFiller profilerFiller) {
-        this.sortContainersToTick(l);
-        profilerFiller.incrementCounter("containersToTick", this.containersToTick.size());
-        this.drainContainers(l, i);
+    private void collectTicks(long gameTime, int maxAllowedTicks, ProfilerFiller profiler) {
+        this.sortContainersToTick(gameTime);
+        profiler.incrementCounter("containersToTick", this.containersToTick.size());
+        this.drainContainers(gameTime, maxAllowedTicks);
         this.rescheduleLeftoverContainers();
     }
 
-    private void sortContainersToTick(long l) {
+    private void sortContainersToTick(long gameTime) {
         ObjectIterator<Entry> objectIterator = Long2LongMaps.fastIterator(this.nextTickForContainer);
 
         while (objectIterator.hasNext()) {
             Entry entry = objectIterator.next();
-            long m = entry.getLongKey();
-            long n = entry.getLongValue();
-            if (n <= l) {
-                LevelChunkTicks<T> levelChunkTicks = this.allContainers.get(m);
+            long l = entry.getLongKey();
+            long m = entry.getLongValue();
+            if (m <= gameTime) {
+                LevelChunkTicks<T> levelChunkTicks = this.allContainers.get(l);
                 if (levelChunkTicks == null) {
                     objectIterator.remove();
                 } else {
                     ScheduledTick<T> scheduledTick = levelChunkTicks.peek();
                     if (scheduledTick == null) {
                         objectIterator.remove();
-                    } else if (scheduledTick.triggerTick() > l) {
+                    } else if (scheduledTick.triggerTick() > gameTime) {
                         entry.setValue(scheduledTick.triggerTick());
-                    } else if (this.tickCheck.test(m)) {
+                    } else if (this.tickCheck.test(l)) {
                         objectIterator.remove();
                         this.containersToTick.add(levelChunkTicks);
                     }
@@ -128,15 +128,15 @@ public class LevelTicks<T> implements LevelTickAccess<T> {
         }
     }
 
-    private void drainContainers(long l, int i) {
+    private void drainContainers(long gameTime, int maxAllowedTicks) {
         LevelChunkTicks<T> levelChunkTicks;
-        while (this.canScheduleMoreTicks(i) && (levelChunkTicks = this.containersToTick.poll()) != null) {
+        while (this.canScheduleMoreTicks(maxAllowedTicks) && (levelChunkTicks = this.containersToTick.poll()) != null) {
             ScheduledTick<T> scheduledTick = levelChunkTicks.poll();
             this.scheduleForThisTick(scheduledTick);
-            this.drainFromCurrentContainer(this.containersToTick, levelChunkTicks, l, i);
+            this.drainFromCurrentContainer(this.containersToTick, levelChunkTicks, gameTime, maxAllowedTicks);
             ScheduledTick<T> scheduledTick2 = levelChunkTicks.peek();
             if (scheduledTick2 != null) {
-                if (scheduledTick2.triggerTick() <= l && this.canScheduleMoreTicks(i)) {
+                if (scheduledTick2.triggerTick() <= gameTime && this.canScheduleMoreTicks(maxAllowedTicks)) {
                     this.containersToTick.add(levelChunkTicks);
                 } else {
                     this.updateContainerScheduling(scheduledTick2);
@@ -155,15 +155,15 @@ public class LevelTicks<T> implements LevelTickAccess<T> {
         this.nextTickForContainer.put(ChunkPos.asLong(scheduledTick.pos()), scheduledTick.triggerTick());
     }
 
-    private void drainFromCurrentContainer(Queue<LevelChunkTicks<T>> queue, LevelChunkTicks<T> levelChunkTicks, long l, int i) {
-        if (this.canScheduleMoreTicks(i)) {
-            LevelChunkTicks<T> levelChunkTicks2 = queue.peek();
+    private void drainFromCurrentContainer(Queue<LevelChunkTicks<T>> containersToTick, LevelChunkTicks<T> levelChunkTicks, long gameTime, int maxAllowedTicks) {
+        if (this.canScheduleMoreTicks(maxAllowedTicks)) {
+            LevelChunkTicks<T> levelChunkTicks2 = containersToTick.peek();
             ScheduledTick<T> scheduledTick = levelChunkTicks2 != null ? levelChunkTicks2.peek() : null;
 
-            while (this.canScheduleMoreTicks(i)) {
+            while (this.canScheduleMoreTicks(maxAllowedTicks)) {
                 ScheduledTick<T> scheduledTick2 = levelChunkTicks.peek();
                 if (scheduledTick2 == null
-                    || scheduledTick2.triggerTick() > l
+                    || scheduledTick2.triggerTick() > gameTime
                     || scheduledTick != null && ScheduledTick.INTRA_TICK_DRAIN_ORDER.compare(scheduledTick2, scheduledTick) > 0) {
                     break;
                 }
@@ -178,11 +178,11 @@ public class LevelTicks<T> implements LevelTickAccess<T> {
         this.toRunThisTick.add(tick);
     }
 
-    private boolean canScheduleMoreTicks(int i) {
-        return this.toRunThisTick.size() < i;
+    private boolean canScheduleMoreTicks(int maxAllowedTicks) {
+        return this.toRunThisTick.size() < maxAllowedTicks;
     }
 
-    private void runCollectedTicks(BiConsumer<BlockPos, T> biConsumer) {
+    private void runCollectedTicks(BiConsumer<BlockPos, T> ticker) {
         while (!this.toRunThisTick.isEmpty()) {
             ScheduledTick<T> scheduledTick = this.toRunThisTick.poll();
             if (!this.toRunThisTickSet.isEmpty()) {
@@ -190,7 +190,7 @@ public class LevelTicks<T> implements LevelTickAccess<T> {
             }
 
             this.alreadyRunThisTick.add(scheduledTick);
-            biConsumer.accept(scheduledTick.pos(), scheduledTick.type());
+            ticker.accept(scheduledTick.pos(), scheduledTick.type());
         }
     }
 
@@ -202,15 +202,15 @@ public class LevelTicks<T> implements LevelTickAccess<T> {
     }
 
     @Override
-    public boolean hasScheduledTick(BlockPos blockPos, T object) {
-        LevelChunkTicks<T> levelChunkTicks = this.allContainers.get(ChunkPos.asLong(blockPos));
-        return levelChunkTicks != null && levelChunkTicks.hasScheduledTick(blockPos, object);
+    public boolean hasScheduledTick(BlockPos pos, T type) {
+        LevelChunkTicks<T> levelChunkTicks = this.allContainers.get(ChunkPos.asLong(pos));
+        return levelChunkTicks != null && levelChunkTicks.hasScheduledTick(pos, type);
     }
 
     @Override
-    public boolean willTickThisTick(BlockPos blockPos, T object) {
+    public boolean willTickThisTick(BlockPos pos, T type) {
         this.calculateTickSetIfNeeded();
-        return this.toRunThisTickSet.contains(ScheduledTick.probe(object, blockPos));
+        return this.toRunThisTickSet.contains(ScheduledTick.probe(type, pos));
     }
 
     private void calculateTickSetIfNeeded() {
@@ -219,26 +219,26 @@ public class LevelTicks<T> implements LevelTickAccess<T> {
         }
     }
 
-    private void forContainersInArea(BoundingBox boundingBox, LevelTicks.PosAndContainerConsumer<T> posAndContainerConsumer) {
-        int i = SectionPos.posToSectionCoord(boundingBox.minX());
-        int j = SectionPos.posToSectionCoord(boundingBox.minZ());
-        int k = SectionPos.posToSectionCoord(boundingBox.maxX());
-        int l = SectionPos.posToSectionCoord(boundingBox.maxZ());
+    private void forContainersInArea(BoundingBox area, LevelTicks.PosAndContainerConsumer<T> action) {
+        int i = SectionPos.posToSectionCoord(area.minX());
+        int j = SectionPos.posToSectionCoord(area.minZ());
+        int k = SectionPos.posToSectionCoord(area.maxX());
+        int l = SectionPos.posToSectionCoord(area.maxZ());
 
         for (int m = i; m <= k; m++) {
             for (int n = j; n <= l; n++) {
                 long o = ChunkPos.asLong(m, n);
                 LevelChunkTicks<T> levelChunkTicks = this.allContainers.get(o);
                 if (levelChunkTicks != null) {
-                    posAndContainerConsumer.accept(o, levelChunkTicks);
+                    action.accept(o, levelChunkTicks);
                 }
             }
         }
     }
 
-    public void clearArea(BoundingBox boundingBox) {
-        Predicate<ScheduledTick<T>> predicate = scheduledTick -> boundingBox.isInside(scheduledTick.pos());
-        this.forContainersInArea(boundingBox, (l, levelChunkTicks) -> {
+    public void clearArea(BoundingBox area) {
+        Predicate<ScheduledTick<T>> predicate = scheduledTick -> area.isInside(scheduledTick.pos());
+        this.forContainersInArea(area, (l, levelChunkTicks) -> {
             ScheduledTick<T> scheduledTick = levelChunkTicks.peek();
             levelChunkTicks.removeIf(predicate);
             ScheduledTick<T> scheduledTick2 = levelChunkTicks.peek();
@@ -254,16 +254,16 @@ public class LevelTicks<T> implements LevelTickAccess<T> {
         this.toRunThisTick.removeIf(predicate);
     }
 
-    public void copyArea(BoundingBox boundingBox, Vec3i vec3i) {
-        this.copyAreaFrom(this, boundingBox, vec3i);
+    public void copyArea(BoundingBox area, Vec3i vec3i) {
+        this.copyAreaFrom(this, area, vec3i);
     }
 
-    public void copyAreaFrom(LevelTicks<T> levelTicks, BoundingBox boundingBox, Vec3i vec3i) {
+    public void copyAreaFrom(LevelTicks<T> levelTicks, BoundingBox area, Vec3i vec3i) {
         List<ScheduledTick<T>> list = new ArrayList<>();
-        Predicate<ScheduledTick<T>> predicate = scheduledTick -> boundingBox.isInside(scheduledTick.pos());
+        Predicate<ScheduledTick<T>> predicate = scheduledTick -> area.isInside(scheduledTick.pos());
         levelTicks.alreadyRunThisTick.stream().filter(predicate).forEach(list::add);
         levelTicks.toRunThisTick.stream().filter(predicate).forEach(list::add);
-        levelTicks.forContainersInArea(boundingBox, (lx, levelChunkTicks) -> levelChunkTicks.getAll().filter(predicate).forEach(list::add));
+        levelTicks.forContainersInArea(area, (lx, levelChunkTicks) -> levelChunkTicks.getAll().filter(predicate).forEach(list::add));
         LongSummaryStatistics longSummaryStatistics = list.stream().mapToLong(ScheduledTick::subTickOrder).summaryStatistics();
         long l = longSummaryStatistics.getMin();
         long m = longSummaryStatistics.getMax();

@@ -33,7 +33,7 @@ public class GoToWantedItem {
                             if (instance.tryGet(itemPickupCooldownTicks).isEmpty()
                                 && canWalkToItem.test(entity)
                                 && itemEntity.closerThan(entity, maxDistToWalk)
-                                && entity.level.getWorldBorder().isWithinBounds(itemEntity.blockPosition())) {
+                                && entity.level().getWorldBorder().isWithinBounds(itemEntity.blockPosition())) {
                                 WalkTarget walkTargetx = new WalkTarget(new EntityTracker(itemEntity, false), speedModifier, 0);
                                 lookTarget.set(new EntityTracker(itemEntity, true));
                                 walkTarget.set(walkTargetx);

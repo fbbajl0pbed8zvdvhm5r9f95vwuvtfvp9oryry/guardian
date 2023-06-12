@@ -46,31 +46,31 @@ public class ShriekParticle extends TextureSheetParticle {
         }
     }
 
-    private void renderRotatedParticle(VertexConsumer consumer, Camera camera, float f, Consumer<Quaternionf> quaternion) {
+    private void renderRotatedParticle(VertexConsumer consumer, Camera camera, float partialTick, Consumer<Quaternionf> quaternion) {
         Vec3 vec3 = camera.getPosition();
-        float g = (float)(Mth.lerp(f, this.xo, this.x) - vec3.x());
-        float h = (float)(Mth.lerp(f, this.yo, this.y) - vec3.y());
-        float i = (float)(Mth.lerp(f, this.zo, this.z) - vec3.z());
+        float f = (float)(Mth.lerp(partialTick, this.xo, this.x) - vec3.x());
+        float g = (float)(Mth.lerp(partialTick, this.yo, this.y) - vec3.y());
+        float h = (float)(Mth.lerp(partialTick, this.zo, this.z) - vec3.z());
         Quaternionf quaternionf = new Quaternionf().setAngleAxis(0.0F, ROTATION_VECTOR.x(), ROTATION_VECTOR.y(), ROTATION_VECTOR.z());
         quaternion.accept(quaternionf);
         quaternionf.transform(TRANSFORM_VECTOR);
         Vector3f[] vector3fs = new Vector3f[]{
             new Vector3f(-1.0F, -1.0F, 0.0F), new Vector3f(-1.0F, 1.0F, 0.0F), new Vector3f(1.0F, 1.0F, 0.0F), new Vector3f(1.0F, -1.0F, 0.0F)
         };
-        float j = this.getQuadSize(f);
+        float i = this.getQuadSize(partialTick);
 
-        for (int k = 0; k < 4; k++) {
-            Vector3f vector3f = vector3fs[k];
+        for (int j = 0; j < 4; j++) {
+            Vector3f vector3f = vector3fs[j];
             vector3f.rotate(quaternionf);
-            vector3f.mul(j);
-            vector3f.add(g, h, i);
+            vector3f.mul(i);
+            vector3f.add(f, g, h);
         }
 
-        int l = this.getLightColor(f);
-        this.makeCornerVertex(consumer, vector3fs[0], this.getU1(), this.getV1(), l);
-        this.makeCornerVertex(consumer, vector3fs[1], this.getU1(), this.getV0(), l);
-        this.makeCornerVertex(consumer, vector3fs[2], this.getU0(), this.getV0(), l);
-        this.makeCornerVertex(consumer, vector3fs[3], this.getU0(), this.getV1(), l);
+        int k = this.getLightColor(partialTick);
+        this.makeCornerVertex(consumer, vector3fs[0], this.getU1(), this.getV1(), k);
+        this.makeCornerVertex(consumer, vector3fs[1], this.getU1(), this.getV0(), k);
+        this.makeCornerVertex(consumer, vector3fs[2], this.getU0(), this.getV0(), k);
+        this.makeCornerVertex(consumer, vector3fs[3], this.getU0(), this.getV1(), k);
     }
 
     private void makeCornerVertex(VertexConsumer consumer, Vector3f vertex, float u, float v, int packedLight) {

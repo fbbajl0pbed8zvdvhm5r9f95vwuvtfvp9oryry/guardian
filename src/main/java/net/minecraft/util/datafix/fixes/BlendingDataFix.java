@@ -32,9 +32,9 @@ public class BlendingDataFix extends DataFix {
         );
     }
 
-    private static Dynamic<?> updateChunkTag(Dynamic<?> chunkTag, OptionalDynamic<?> optionalDynamic) {
+    private static Dynamic<?> updateChunkTag(Dynamic<?> chunkTag, OptionalDynamic<?> context) {
         chunkTag = chunkTag.remove("blending_data");
-        boolean bl = "minecraft:overworld".equals(optionalDynamic.get("dimension").asString().result().orElse(""));
+        boolean bl = "minecraft:overworld".equals(context.get("dimension").asString().result().orElse(""));
         Optional<? extends Dynamic<?>> optional = chunkTag.get("Status").result();
         if (bl && optional.isPresent()) {
             String string = NamespacedSchema.ensureNamespaced(optional.get().asString("empty"));
@@ -53,15 +53,15 @@ public class BlendingDataFix extends DataFix {
         return chunkTag;
     }
 
-    private static Dynamic<?> updateBlendingData(Dynamic<?> dynamic, int i, int j) {
-        return dynamic.set(
+    private static Dynamic<?> updateBlendingData(Dynamic<?> chunkTag, int maxY, int minY) {
+        return chunkTag.set(
             "blending_data",
-            dynamic.createMap(
+            chunkTag.createMap(
                 Map.of(
-                    dynamic.createString("min_section"),
-                    dynamic.createInt(SectionPos.blockToSectionCoord(j)),
-                    dynamic.createString("max_section"),
-                    dynamic.createInt(SectionPos.blockToSectionCoord(j + i))
+                    chunkTag.createString("min_section"),
+                    chunkTag.createInt(SectionPos.blockToSectionCoord(minY)),
+                    chunkTag.createString("max_section"),
+                    chunkTag.createInt(SectionPos.blockToSectionCoord(minY + maxY))
                 )
             )
         );

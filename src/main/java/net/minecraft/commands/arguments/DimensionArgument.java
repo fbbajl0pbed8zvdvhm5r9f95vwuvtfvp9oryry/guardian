@@ -28,8 +28,8 @@ public class DimensionArgument implements ArgumentType<ResourceLocation> {
         dimension -> Component.translatable("argument.dimension.invalid", dimension)
     );
 
-    public ResourceLocation parse(StringReader stringReader) throws CommandSyntaxException {
-        return ResourceLocation.read(stringReader);
+    public ResourceLocation parse(StringReader reader) throws CommandSyntaxException {
+        return ResourceLocation.read(reader);
     }
 
     @Override

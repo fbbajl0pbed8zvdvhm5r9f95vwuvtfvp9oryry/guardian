@@ -33,23 +33,19 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.util.SortedArraySet;
 import net.minecraft.util.thread.ProcessorHandle;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.slf4j.Logger;
 
 public abstract class DistanceManager {
     static final Logger LOGGER = LogUtils.getLogger();
-    private static final int ENTITY_TICKING_RANGE = 2;
-    static final int PLAYER_TICKET_LEVEL = 33 + ChunkStatus.getDistance(ChunkStatus.FULL) - 2;
+    static final int PLAYER_TICKET_LEVEL = ChunkLevel.byStatus(FullChunkStatus.ENTITY_TICKING);
     private static final int INITIAL_TICKET_LIST_CAPACITY = 4;
-    private static final int ENTITY_TICKING_LEVEL_THRESHOLD = 32;
-    private static final int BLOCK_TICKING_LEVEL_THRESHOLD = 33;
     final Long2ObjectMap<ObjectSet<ServerPlayer>> playersPerChunk = new Long2ObjectOpenHashMap<>();
     final Long2ObjectOpenHashMap<SortedArraySet<Ticket<?>>> tickets = new Long2ObjectOpenHashMap<>();
     private final DistanceManager.ChunkTicketTracker ticketTracker = new DistanceManager.ChunkTicketTracker();
     private final DistanceManager.FixedPlayerDistanceChunkTracker naturalSpawnChunkCounter = new DistanceManager.FixedPlayerDistanceChunkTracker(8);
     private final TickingTracker tickingTicketsTracker = new TickingTracker();
-    private final DistanceManager.PlayerTicketTracker playerTicketManager = new DistanceManager.PlayerTicketTracker(33);
+    private final DistanceManager.PlayerTicketTracker playerTicketManager = new DistanceManager.PlayerTicketTracker(32);
     final Set<ChunkHolder> chunksToUpdateFutures = Sets.newHashSet();
     final ChunkTaskPriorityQueueSorter ticketThrottler;
     final ProcessorHandle<ChunkTaskPriorityQueueSorter.Message<Runnable>> ticketThrottlerInput;
@@ -96,8 +92,11 @@ public abstract class DistanceManager {
         }
     }
 
-    private static int getTicketLevelAt(SortedArraySet<Ticket<?>> sortedArraySet) {
-        return !sortedArraySet.isEmpty() ? sortedArraySet.first().getTicketLevel() : ChunkMap.MAX_CHUNK_DISTANCE + 1;
+    /**
+     * Gets the {@linkplain net.minecraft.server.level.Ticket#getTicketLevel level} of the ticket.
+     */
+    private static int getTicketLevelAt(SortedArraySet<Ticket<?>> tickets) {
+        return !tickets.isEmpty() ? tickets.first().getTicketLevel() : ChunkLevel.MAX_LEVEL + 1;
     }
 
     protected abstract boolean isChunkToRemove(long chunkPos);
@@ -180,25 +179,25 @@ public abstract class DistanceManager {
     }
 
     public <T> void addRegionTicket(TicketType<T> type, ChunkPos pos, int distance, T value) {
-        Ticket<T> ticket = new Ticket<>(type, 33 - distance, value);
+        Ticket<T> ticket = new Ticket<>(type, ChunkLevel.byStatus(FullChunkStatus.FULL) - distance, value);
         long l = pos.toLong();
         this.addTicket(l, ticket);
         this.tickingTicketsTracker.addTicket(l, ticket);
     }
 
     public <T> void removeRegionTicket(TicketType<T> type, ChunkPos pos, int distance, T value) {
-        Ticket<T> ticket = new Ticket<>(type, 33 - distance, value);
+        Ticket<T> ticket = new Ticket<>(type, ChunkLevel.byStatus(FullChunkStatus.FULL) - distance, value);
         long l = pos.toLong();
         this.removeTicket(l, ticket);
         this.tickingTicketsTracker.removeTicket(l, ticket);
     }
 
-    private SortedArraySet<Ticket<?>> getTickets(long l) {
-        return this.tickets.computeIfAbsent(l, lx -> SortedArraySet.create(4));
+    private SortedArraySet<Ticket<?>> getTickets(long chunkPos) {
+        return this.tickets.computeIfAbsent(chunkPos, l -> SortedArraySet.create(4));
     }
 
     protected void updateChunkForced(ChunkPos pos, boolean add) {
-        Ticket<ChunkPos> ticket = new Ticket<>(TicketType.FORCED, 31, pos);
+        Ticket<ChunkPos> ticket = new Ticket<>(TicketType.FORCED, ChunkMap.FORCED_TICKET_LEVEL, pos);
         long l = pos.toLong();
         if (add) {
             this.addTicket(l, ticket);
@@ -232,19 +231,19 @@ public abstract class DistanceManager {
     }
 
     private int getPlayerTicketLevel() {
-        return Math.max(0, 31 - this.simulationDistance);
+        return Math.max(0, ChunkLevel.byStatus(FullChunkStatus.ENTITY_TICKING) - this.simulationDistance);
     }
 
-    public boolean inEntityTickingRange(long l) {
-        return this.tickingTicketsTracker.getLevel(l) < 32;
+    public boolean inEntityTickingRange(long chunkPos) {
+        return ChunkLevel.isEntityTicking(this.tickingTicketsTracker.getLevel(chunkPos));
     }
 
-    public boolean inBlockTickingRange(long l) {
-        return this.tickingTicketsTracker.getLevel(l) < 33;
+    public boolean inBlockTickingRange(long chunkPos) {
+        return ChunkLevel.isBlockTicking(this.tickingTicketsTracker.getLevel(chunkPos));
     }
 
-    protected String getTicketDebugString(long l) {
-        SortedArraySet<Ticket<?>> sortedArraySet = this.tickets.get(l);
+    protected String getTicketDebugString(long chunkPos) {
+        SortedArraySet<Ticket<?>> sortedArraySet = this.tickets.get(chunkPos);
         return sortedArraySet != null && !sortedArraySet.isEmpty() ? sortedArraySet.first().toString() : "no_ticket";
     }
 
@@ -330,8 +329,10 @@ public abstract class DistanceManager {
     }
 
     class ChunkTicketTracker extends ChunkTracker {
+        private static final int MAX_LEVEL = ChunkLevel.MAX_LEVEL + 1;
+
         public ChunkTicketTracker() {
-            super(ChunkMap.MAX_CHUNK_DISTANCE + 2, 16, 256);
+            super(MAX_LEVEL + 1, 16, 256);
         }
 
         @Override
@@ -353,13 +354,13 @@ public abstract class DistanceManager {
                 }
             }
 
-            return ChunkMap.MAX_CHUNK_DISTANCE + 1;
+            return MAX_LEVEL;
         }
 
         @Override
         protected void setLevel(long sectionPos, int level) {
             ChunkHolder chunkHolder = DistanceManager.this.getChunk(sectionPos);
-            int i = chunkHolder == null ? ChunkMap.MAX_CHUNK_DISTANCE + 1 : chunkHolder.getTicketLevel();
+            int i = chunkHolder == null ? MAX_LEVEL : chunkHolder.getTicketLevel();
             if (i != level) {
                 chunkHolder = DistanceManager.this.updateChunkScheduling(sectionPos, level, chunkHolder, i);
                 if (chunkHolder != null) {
@@ -463,7 +464,7 @@ public abstract class DistanceManager {
             for (it.unimi.dsi.fastutil.longs.Long2ByteMap.Entry entry : this.chunks.long2ByteEntrySet()) {
                 byte b = entry.getByteValue();
                 long l = entry.getLongKey();
-                this.onLevelChange(l, b, this.haveTicketFor(b), b <= viewDistance - 2);
+                this.onLevelChange(l, b, this.haveTicketFor(b), b <= viewDistance);
             }
 
             this.viewDistance = viewDistance;
@@ -521,8 +522,8 @@ public abstract class DistanceManager {
             }
         }
 
-        private boolean haveTicketFor(int i) {
-            return i <= this.viewDistance - 2;
+        private boolean haveTicketFor(int level) {
+            return level <= this.viewDistance;
         }
     }
 }

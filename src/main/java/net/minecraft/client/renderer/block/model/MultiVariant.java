@@ -55,12 +55,12 @@ public class MultiVariant implements UnbakedModel {
     }
 
     @Override
-    public void resolveParents(Function<ResourceLocation, UnbakedModel> function) {
+    public void resolveParents(Function<ResourceLocation, UnbakedModel> resolver) {
         this.getVariants()
             .stream()
             .map(Variant::getModelLocation)
             .distinct()
-            .forEach(resourceLocation -> function.apply(resourceLocation).resolveParents(function));
+            .forEach(resourceLocation -> resolver.apply(resourceLocation).resolveParents(resolver));
     }
 
     @Nullable

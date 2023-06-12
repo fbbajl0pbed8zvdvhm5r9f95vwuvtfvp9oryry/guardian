@@ -110,19 +110,19 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
             }
 
             this.playSound(soundEvent, 1.0F, 1.0F);
-            return InteractionResult.sidedSuccess(this.level.isClientSide);
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
         } else if (itemStack.is(Items.SHEARS) && this.readyForShearing()) {
             this.shear(SoundSource.PLAYERS);
             this.gameEvent(GameEvent.SHEAR, player);
-            if (!this.level.isClientSide) {
+            if (!this.level().isClientSide) {
                 itemStack.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(hand));
             }
 
-            return InteractionResult.sidedSuccess(this.level.isClientSide);
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
         } else if (this.getVariant() == MushroomCow.MushroomType.BROWN && itemStack.is(ItemTags.SMALL_FLOWERS)) {
             if (this.effect != null) {
                 for (int i = 0; i < 2; i++) {
-                    this.level
+                    this.level()
                         .addParticle(
                             ParticleTypes.SMOKE,
                             this.getX() + this.random.nextDouble() / 2.0,
@@ -145,7 +145,7 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
                 }
 
                 for (int j = 0; j < 4; j++) {
-                    this.level
+                    this.level()
                         .addParticle(
                             ParticleTypes.EFFECT,
                             this.getX() + this.random.nextDouble() / 2.0,
@@ -162,7 +162,7 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
                 this.playSound(SoundEvents.MOOSHROOM_EAT, 2.0F, 1.0F);
             }
 
-            return InteractionResult.sidedSuccess(this.level.isClientSide);
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
         } else {
             return super.mobInteract(player, hand);
         }
@@ -170,11 +170,11 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
 
     @Override
     public void shear(SoundSource category) {
-        this.level.playSound(null, this, SoundEvents.MOOSHROOM_SHEAR, category, 1.0F, 1.0F);
-        if (!this.level.isClientSide()) {
-            Cow cow = EntityType.COW.create(this.level);
+        this.level().playSound(null, this, SoundEvents.MOOSHROOM_SHEAR, category, 1.0F, 1.0F);
+        if (!this.level().isClientSide()) {
+            Cow cow = EntityType.COW.create(this.level());
             if (cow != null) {
-                ((ServerLevel)this.level).sendParticles(ParticleTypes.EXPLOSION, this.getX(), this.getY(0.5), this.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+                ((ServerLevel)this.level()).sendParticles(ParticleTypes.EXPLOSION, this.getX(), this.getY(0.5), this.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
                 this.discard();
                 cow.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
                 cow.setHealth(this.getHealth());
@@ -189,12 +189,12 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
                 }
 
                 cow.setInvulnerable(this.isInvulnerable());
-                this.level.addFreshEntity(cow);
+                this.level().addFreshEntity(cow);
 
                 for (int i = 0; i < 5; i++) {
-                    this.level
+                    this.level()
                         .addFreshEntity(
-                            new ItemEntity(this.level, this.getX(), this.getY(1.0), this.getZ(), new ItemStack(this.getVariant().blockState.getBlock()))
+                            new ItemEntity(this.level(), this.getX(), this.getY(1.0), this.getZ(), new ItemStack(this.getVariant().blockState.getBlock()))
                         );
                 }
             }
@@ -223,11 +223,11 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.setVariant(MushroomCow.MushroomType.byType(compound.getString("Type")));
-        if (compound.contains("EffectId", 1)) {
+        if (compound.contains("EffectId", 99)) {
             this.effect = MobEffect.byId(compound.getInt("EffectId"));
         }
 
-        if (compound.contains("EffectDuration", 3)) {
+        if (compound.contains("EffectDuration", 99)) {
             this.effectDuration = compound.getInt("EffectDuration");
         }
     }

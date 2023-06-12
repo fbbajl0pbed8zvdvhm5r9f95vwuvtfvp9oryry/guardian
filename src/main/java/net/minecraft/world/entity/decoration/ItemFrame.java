@@ -135,13 +135,13 @@ public class ItemFrame extends HangingEntity {
             return true;
         }
 
-        if (!this.level.noCollision(this)) {
+        if (!this.level().noCollision(this)) {
             return false;
         }
 
-        BlockState blockState = this.level.getBlockState(this.pos.relative(this.direction.getOpposite()));
-        return blockState.getMaterial().isSolid() || this.direction.getAxis().isHorizontal() && DiodeBlock.isDiode(blockState)
-            ? this.level.getEntities(this, this.getBoundingBox(), HANGING_ENTITY).isEmpty()
+        BlockState blockState = this.level().getBlockState(this.pos.relative(this.direction.getOpposite()));
+        return blockState.isSolid() || this.direction.getAxis().isHorizontal() && DiodeBlock.isDiode(blockState)
+            ? this.level().getEntities(this, this.getBoundingBox(), HANGING_ENTITY).isEmpty()
             : false;
     }
 
@@ -190,7 +190,7 @@ public class ItemFrame extends HangingEntity {
         }
 
         if (!source.is(DamageTypeTags.IS_EXPLOSION) && !this.getItem().isEmpty()) {
-            if (!this.level.isClientSide) {
+            if (!this.level().isClientSide) {
                 this.dropItem(source.getEntity(), false);
                 this.gameEvent(GameEvent.BLOCK_CHANGE, source.getEntity());
                 this.playSound(this.getRemoveItemSound(), 1.0F, 1.0F);
@@ -253,7 +253,7 @@ public class ItemFrame extends HangingEntity {
         if (!this.fixed) {
             ItemStack itemStack = this.getItem();
             this.setItem(ItemStack.EMPTY);
-            if (!this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+            if (!this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
                 if (entity == null) {
                     this.removeFramedMap(itemStack);
                 }
@@ -280,7 +280,7 @@ public class ItemFrame extends HangingEntity {
      */
     private void removeFramedMap(ItemStack stack) {
         this.getFramedMapId().ifPresent(i -> {
-            MapItemSavedData mapItemSavedData = MapItem.getSavedData(i, this.level);
+            MapItemSavedData mapItemSavedData = MapItem.getSavedData(i, this.level());
             if (mapItemSavedData != null) {
                 mapItemSavedData.removedFromFrame(this.pos, this.getId());
                 mapItemSavedData.setDirty(true);
@@ -315,8 +315,7 @@ public class ItemFrame extends HangingEntity {
 
     public void setItem(ItemStack stack, boolean updateNeighbours) {
         if (!stack.isEmpty()) {
-            stack = stack.copy();
-            stack.setCount(1);
+            stack = stack.copyWithCount(1);
         }
 
         this.onItemChanged(stack);
@@ -326,7 +325,7 @@ public class ItemFrame extends HangingEntity {
         }
 
         if (updateNeighbours && this.pos != null) {
-            this.level.updateNeighbourForOutputSignal(this.pos, Blocks.AIR);
+            this.level().updateNeighbourForOutputSignal(this.pos, Blocks.AIR);
         }
     }
 
@@ -379,7 +378,7 @@ public class ItemFrame extends HangingEntity {
     private void setRotation(int rotation, boolean updateNeighbours) {
         this.getEntityData().set(DATA_ROTATION, rotation % 8);
         if (updateNeighbours && this.pos != null) {
-            this.level.updateNeighbourForOutputSignal(this.pos, Blocks.AIR);
+            this.level().updateNeighbourForOutputSignal(this.pos, Blocks.AIR);
         }
     }
 
@@ -436,11 +435,11 @@ public class ItemFrame extends HangingEntity {
             return InteractionResult.PASS;
         }
 
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             if (!bl) {
                 if (bl2 && !this.isRemoved()) {
                     if (itemStack.is(Items.FILLED_MAP)) {
-                        MapItemSavedData mapItemSavedData = MapItem.getSavedData(itemStack, this.level);
+                        MapItemSavedData mapItemSavedData = MapItem.getSavedData(itemStack, this.level());
                         if (mapItemSavedData != null && mapItemSavedData.isTrackedCountOverLimit(256)) {
                             return InteractionResult.FAIL;
                         }

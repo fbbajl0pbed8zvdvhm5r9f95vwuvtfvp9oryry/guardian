@@ -115,13 +115,13 @@ public abstract class StructurePlacement {
         return worldgenRandom.nextFloat() < probability;
     }
 
-    private static boolean legacyPillagerOutpostReducer(long l, int i, int j, int k, float f) {
-        int m = j >> 4;
-        int n = k >> 4;
+    private static boolean legacyPillagerOutpostReducer(long levelSeed, int i, int regionX, int regionZ, float probability) {
+        int j = regionX >> 4;
+        int k = regionZ >> 4;
         WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(0L));
-        worldgenRandom.setSeed(m ^ n << 4 ^ l);
+        worldgenRandom.setSeed(j ^ k << 4 ^ levelSeed);
         worldgenRandom.nextInt();
-        return worldgenRandom.nextInt((int)(1.0F / f)) == 0;
+        return worldgenRandom.nextInt((int)(1.0F / probability)) == 0;
     }
 
     @Deprecated
@@ -143,7 +143,7 @@ public abstract class StructurePlacement {
 
     @FunctionalInterface
     public interface FrequencyReducer {
-        boolean shouldGenerate(long l, int i, int j, int k, float f);
+        boolean shouldGenerate(long levelSeed, int i, int regionX, int regionZ, float probability);
     }
 
     public enum FrequencyReductionMethod implements StringRepresentable {
@@ -163,8 +163,8 @@ public abstract class StructurePlacement {
             this.reducer = reducer;
         }
 
-        public boolean shouldGenerate(long l, int i, int j, int k, float f) {
-            return this.reducer.shouldGenerate(l, i, j, k, f);
+        public boolean shouldGenerate(long levelSeed, int i, int regionX, int regionZ, float probability) {
+            return this.reducer.shouldGenerate(levelSeed, i, regionX, regionZ, probability);
         }
 
         @Override

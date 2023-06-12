@@ -65,7 +65,7 @@ public class RandomStroll {
                 vec32 = mob.position().add(mob.position().vectorTo(vec3).normalize().multiply(is[0], is[1], is[0]));
             }
 
-            if (vec32 == null || mob.level.getFluidState(BlockPos.containing(vec32)).isEmpty()) {
+            if (vec32 == null || mob.level().getFluidState(BlockPos.containing(vec32)).isEmpty()) {
                 return vec3;
             }
 

@@ -71,43 +71,43 @@ public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> i
         this.leftLeg = root.getChild("left_leg");
     }
 
-    public static MeshDefinition createMesh(CubeDeformation cubeDeformation, float f) {
+    public static MeshDefinition createMesh(CubeDeformation cubeDeformation, float yOffset) {
         MeshDefinition meshDefinition = new MeshDefinition();
         PartDefinition partDefinition = meshDefinition.getRoot();
         partDefinition.addOrReplaceChild(
             "head",
             CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, cubeDeformation),
-            PartPose.offset(0.0F, 0.0F + f, 0.0F)
+            PartPose.offset(0.0F, 0.0F + yOffset, 0.0F)
         );
         partDefinition.addOrReplaceChild(
             "hat",
             CubeListBuilder.create().texOffs(32, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, cubeDeformation.extend(0.5F)),
-            PartPose.offset(0.0F, 0.0F + f, 0.0F)
+            PartPose.offset(0.0F, 0.0F + yOffset, 0.0F)
         );
         partDefinition.addOrReplaceChild(
             "body",
             CubeListBuilder.create().texOffs(16, 16).addBox(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, cubeDeformation),
-            PartPose.offset(0.0F, 0.0F + f, 0.0F)
+            PartPose.offset(0.0F, 0.0F + yOffset, 0.0F)
         );
         partDefinition.addOrReplaceChild(
             "right_arm",
             CubeListBuilder.create().texOffs(40, 16).addBox(-3.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, cubeDeformation),
-            PartPose.offset(-5.0F, 2.0F + f, 0.0F)
+            PartPose.offset(-5.0F, 2.0F + yOffset, 0.0F)
         );
         partDefinition.addOrReplaceChild(
             "left_arm",
             CubeListBuilder.create().texOffs(40, 16).mirror().addBox(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, cubeDeformation),
-            PartPose.offset(5.0F, 2.0F + f, 0.0F)
+            PartPose.offset(5.0F, 2.0F + yOffset, 0.0F)
         );
         partDefinition.addOrReplaceChild(
             "right_leg",
             CubeListBuilder.create().texOffs(0, 16).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, cubeDeformation),
-            PartPose.offset(-1.9F, 12.0F + f, 0.0F)
+            PartPose.offset(-1.9F, 12.0F + yOffset, 0.0F)
         );
         partDefinition.addOrReplaceChild(
             "left_leg",
             CubeListBuilder.create().texOffs(0, 16).mirror().addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, cubeDeformation),
-            PartPose.offset(1.9F, 12.0F + f, 0.0F)
+            PartPose.offset(1.9F, 12.0F + yOffset, 0.0F)
         );
         return meshDefinition;
     }

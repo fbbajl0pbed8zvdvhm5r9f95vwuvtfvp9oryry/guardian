@@ -40,12 +40,12 @@ public class SingleTickProfiler {
     }
 
     @Nullable
-    public static SingleTickProfiler createTickProfiler(String string) {
+    public static SingleTickProfiler createTickProfiler(String name) {
         return null;
     }
 
-    public static ProfilerFiller decorateFiller(ProfilerFiller profilerFiller, @Nullable SingleTickProfiler singleTickProfiler) {
-        return singleTickProfiler != null ? ProfilerFiller.tee(singleTickProfiler.startTick(), profilerFiller) : profilerFiller;
+    public static ProfilerFiller decorateFiller(ProfilerFiller profiler, @Nullable SingleTickProfiler singleTickProfiler) {
+        return singleTickProfiler != null ? ProfilerFiller.tee(singleTickProfiler.startTick(), profiler) : profiler;
     }
 }
 

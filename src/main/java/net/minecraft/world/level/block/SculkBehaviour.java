@@ -26,7 +26,7 @@ public interface SculkBehaviour {
 
         @Override
         public int attemptUseCharge(
-            SculkSpreader.ChargeCursor cursor, LevelAccessor level, BlockPos pos, RandomSource random, SculkSpreader spreader, boolean bl
+            SculkSpreader.ChargeCursor cursor, LevelAccessor level, BlockPos pos, RandomSource random, SculkSpreader spreader, boolean shouldConvertBlocks
         ) {
             return cursor.getDecayDelay() > 0 ? cursor.getCharge() : 0;
         }
@@ -62,6 +62,8 @@ public interface SculkBehaviour {
         return 1;
     }
 
-    int attemptUseCharge(SculkSpreader.ChargeCursor cursor, LevelAccessor level, BlockPos pos, RandomSource random, SculkSpreader spreader, boolean bl);
+    int attemptUseCharge(
+        SculkSpreader.ChargeCursor cursor, LevelAccessor level, BlockPos pos, RandomSource random, SculkSpreader spreader, boolean shouldConvertBlocks
+    );
 }
 

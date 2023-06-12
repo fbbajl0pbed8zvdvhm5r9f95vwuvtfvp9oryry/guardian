@@ -84,6 +84,7 @@ import net.minecraft.server.commands.PlaySoundCommand;
 import net.minecraft.server.commands.PublishCommand;
 import net.minecraft.server.commands.RecipeCommand;
 import net.minecraft.server.commands.ReloadCommand;
+import net.minecraft.server.commands.ReturnCommand;
 import net.minecraft.server.commands.RideCommand;
 import net.minecraft.server.commands.SaveAllCommand;
 import net.minecraft.server.commands.SaveOffCommand;
@@ -165,6 +166,7 @@ public class Commands {
         PlaySoundCommand.register(this.dispatcher);
         ReloadCommand.register(this.dispatcher);
         RecipeCommand.register(this.dispatcher);
+        ReturnCommand.register(this.dispatcher);
         RideCommand.register(this.dispatcher);
         SayCommand.register(this.dispatcher);
         ScheduleCommand.register(this.dispatcher);
@@ -220,9 +222,9 @@ public class Commands {
         this.dispatcher.setConsumer((contextx, success, result) -> ((CommandSourceStack)contextx.getSource()).onCommandComplete(contextx, success, result));
     }
 
-    public static <S> ParseResults<S> mapSource(ParseResults<S> parseResults, UnaryOperator<S> unaryOperator) {
+    public static <S> ParseResults<S> mapSource(ParseResults<S> parseResults, UnaryOperator<S> mapper) {
         CommandContextBuilder<S> commandContextBuilder = parseResults.getContext();
-        CommandContextBuilder<S> commandContextBuilder2 = commandContextBuilder.withSource(unaryOperator.apply(commandContextBuilder.getSource()));
+        CommandContextBuilder<S> commandContextBuilder2 = commandContextBuilder.withSource(mapper.apply(commandContextBuilder.getSource()));
         return new ParseResults<>(commandContextBuilder2, parseResults.getReader(), parseResults.getExceptions());
     }
 

@@ -21,9 +21,7 @@ import net.minecraft.util.Unit;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.storage.loot.ItemModifierManager;
-import net.minecraft.world.level.storage.loot.LootTables;
-import net.minecraft.world.level.storage.loot.PredicateManager;
+import net.minecraft.world.level.storage.loot.LootDataManager;
 import org.slf4j.Logger;
 
 public class ReloadableServerResources {
@@ -33,34 +31,26 @@ public class ReloadableServerResources {
     private final Commands commands;
     private final RecipeManager recipes = new RecipeManager();
     private final TagManager tagManager;
-    private final PredicateManager predicateManager = new PredicateManager();
-    private final LootTables lootTables = new LootTables(this.predicateManager);
-    private final ItemModifierManager itemModifierManager = new ItemModifierManager(this.predicateManager, this.lootTables);
-    private final ServerAdvancementManager advancements = new ServerAdvancementManager(this.predicateManager);
+    private final LootDataManager lootData = new LootDataManager();
+    private final ServerAdvancementManager advancements = new ServerAdvancementManager(this.lootData);
     private final ServerFunctionLibrary functionLibrary;
 
-    public ReloadableServerResources(RegistryAccess.Frozen frozen, FeatureFlagSet featureFlagSet, Commands.CommandSelection commandSelection, int i) {
-        this.tagManager = new TagManager(frozen);
-        this.commandBuildContext = CommandBuildContext.configurable(frozen, featureFlagSet);
+    public ReloadableServerResources(
+        RegistryAccess.Frozen registryAccess, FeatureFlagSet enabledFeatures, Commands.CommandSelection commandSelection, int functionCompilationLevel
+    ) {
+        this.tagManager = new TagManager(registryAccess);
+        this.commandBuildContext = CommandBuildContext.configurable(registryAccess, enabledFeatures);
         this.commands = new Commands(commandSelection, this.commandBuildContext);
         this.commandBuildContext.missingTagAccessPolicy(CommandBuildContext.MissingTagAccessPolicy.CREATE_NEW);
-        this.functionLibrary = new ServerFunctionLibrary(i, this.commands.getDispatcher());
+        this.functionLibrary = new ServerFunctionLibrary(functionCompilationLevel, this.commands.getDispatcher());
     }
 
     public ServerFunctionLibrary getFunctionLibrary() {
         return this.functionLibrary;
     }
 
-    public PredicateManager getPredicateManager() {
-        return this.predicateManager;
-    }
-
-    public LootTables getLootTables() {
-        return this.lootTables;
-    }
-
-    public ItemModifierManager getItemModifierManager() {
-        return this.itemModifierManager;
+    public LootDataManager getLootData() {
+        return this.lootData;
     }
 
     public RecipeManager getRecipeManager() {
@@ -76,21 +66,23 @@ public class ReloadableServerResources {
     }
 
     public List<PreparableReloadListener> listeners() {
-        return List.of(this.tagManager, this.predicateManager, this.recipes, this.lootTables, this.itemModifierManager, this.functionLibrary, this.advancements);
+        return List.of(this.tagManager, this.lootData, this.recipes, this.functionLibrary, this.advancements);
     }
 
     public static CompletableFuture<ReloadableServerResources> loadResources(
         ResourceManager resourceManager,
-        RegistryAccess.Frozen frozen,
-        FeatureFlagSet featureFlagSet,
+        RegistryAccess.Frozen registryAccess,
+        FeatureFlagSet enabledFeatures,
         Commands.CommandSelection commandSelection,
-        int i,
-        Executor executor,
-        Executor executor2
+        int functionCompilationLevel,
+        Executor backgroundExecutor,
+        Executor gameExecutor
     ) {
-        ReloadableServerResources reloadableServerResources = new ReloadableServerResources(frozen, featureFlagSet, commandSelection, i);
+        ReloadableServerResources reloadableServerResources = new ReloadableServerResources(
+            registryAccess, enabledFeatures, commandSelection, functionCompilationLevel
+        );
         return SimpleReloadInstance.create(
-                resourceManager, reloadableServerResources.listeners(), executor, executor2, DATA_RELOAD_INITIAL_TASK, LOGGER.isDebugEnabled()
+                resourceManager, reloadableServerResources.listeners(), backgroundExecutor, gameExecutor, DATA_RELOAD_INITIAL_TASK, LOGGER.isDebugEnabled()
             )
             .done()
             .whenComplete(

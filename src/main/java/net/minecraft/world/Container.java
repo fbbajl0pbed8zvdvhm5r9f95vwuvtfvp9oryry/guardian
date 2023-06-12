@@ -70,7 +70,14 @@ public interface Container extends Clearable {
         return true;
     }
 
-    default boolean canTakeItem(Container container, int index, ItemStack stack) {
+    /**
+     * {@return {@code true} if the given stack can be extracted into the target inventory}
+     * 
+     * @param target the container into which the item should be extracted
+     * @param index the slot from which to extract the item
+     * @param stack the item to extract
+     */
+    default boolean canTakeItem(Container target, int index, ItemStack stack) {
         return true;
     }
 

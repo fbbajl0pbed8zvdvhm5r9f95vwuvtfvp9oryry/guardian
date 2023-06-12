@@ -105,7 +105,7 @@ public class FrogAi {
                             Pair.of(RandomStroll.stroll(1.0F), 1),
                             Pair.of(SetWalkTargetFromLookTarget.create(1.0F, 3), 1),
                             Pair.of(new Croak(), 3),
-                            Pair.of(BehaviorBuilder.triggerIf(Entity::isOnGround), 2)
+                            Pair.of(BehaviorBuilder.triggerIf(Entity::onGround), 2)
                         )
                     )
                 )
@@ -161,7 +161,7 @@ public class FrogAi {
                             Pair.of(RandomStroll.stroll(1.0F), 2),
                             Pair.of(SetWalkTargetFromLookTarget.create(1.0F, 3), 1),
                             Pair.of(new Croak(), 2),
-                            Pair.of(BehaviorBuilder.triggerIf(Entity::isOnGround), 1)
+                            Pair.of(BehaviorBuilder.triggerIf(Entity::onGround), 1)
                         )
                     )
                 )
@@ -209,17 +209,17 @@ public class FrogAi {
         );
     }
 
-    private static <E extends Mob> boolean isAcceptableLandingSpot(E mob, BlockPos blockPos) {
-        Level level = mob.level;
-        BlockPos blockPos2 = blockPos.below();
-        if (level.getFluidState(blockPos).isEmpty() && level.getFluidState(blockPos2).isEmpty() && level.getFluidState(blockPos.above()).isEmpty()) {
-            BlockState blockState = level.getBlockState(blockPos);
-            BlockState blockState2 = level.getBlockState(blockPos2);
+    private static <E extends Mob> boolean isAcceptableLandingSpot(E mob, BlockPos pos) {
+        Level level = mob.level();
+        BlockPos blockPos = pos.below();
+        if (level.getFluidState(pos).isEmpty() && level.getFluidState(blockPos).isEmpty() && level.getFluidState(pos.above()).isEmpty()) {
+            BlockState blockState = level.getBlockState(pos);
+            BlockState blockState2 = level.getBlockState(blockPos);
             if (!blockState.is(BlockTags.FROG_PREFER_JUMP_TO) && !blockState2.is(BlockTags.FROG_PREFER_JUMP_TO)) {
-                BlockPathTypes blockPathTypes = WalkNodeEvaluator.getBlockPathTypeStatic(level, blockPos.mutable());
-                BlockPathTypes blockPathTypes2 = WalkNodeEvaluator.getBlockPathTypeStatic(level, blockPos2.mutable());
+                BlockPathTypes blockPathTypes = WalkNodeEvaluator.getBlockPathTypeStatic(level, pos.mutable());
+                BlockPathTypes blockPathTypes2 = WalkNodeEvaluator.getBlockPathTypeStatic(level, blockPos.mutable());
                 return blockPathTypes != BlockPathTypes.TRAPDOOR && (!blockState.isAir() || blockPathTypes2 != BlockPathTypes.TRAPDOOR)
-                    ? LongJumpToRandomPos.defaultAcceptableLandingSpot(mob, blockPos)
+                    ? LongJumpToRandomPos.defaultAcceptableLandingSpot(mob, pos)
                     : true;
             } else {
                 return true;

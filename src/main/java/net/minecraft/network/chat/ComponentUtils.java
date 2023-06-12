@@ -159,14 +159,14 @@ public class ComponentUtils {
         }
     }
 
-    public static MutableComponent copyOnClickText(String string) {
+    public static MutableComponent copyOnClickText(String text) {
         return wrapInSquareBrackets(
-            Component.literal(string)
+            Component.literal(text)
                 .withStyle(
                     style -> style.withColor(ChatFormatting.GREEN)
-                        .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, string))
+                        .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, text))
                         .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("chat.copy.click")))
-                        .withInsertion(string)
+                        .withInsertion(text)
                 )
         );
     }

@@ -105,9 +105,9 @@ public class NativeModuleLister {
         return optionalInt;
     }
 
-    private static Pointer queryVersionValue(Pointer pointer, String string, IntByReference intByReference) {
+    private static Pointer queryVersionValue(Pointer potiner, String string, IntByReference intByReference) {
         PointerByReference pointerByReference = new PointerByReference();
-        if (!Version.INSTANCE.VerQueryValue(pointer, string, pointerByReference, intByReference)) {
+        if (!Version.INSTANCE.VerQueryValue(potiner, string, pointerByReference, intByReference)) {
             throw new UnsupportedOperationException("Can't get version value " + string);
         } else {
             return pointerByReference.getValue();

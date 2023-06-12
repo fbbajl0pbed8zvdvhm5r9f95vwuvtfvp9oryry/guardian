@@ -17,12 +17,14 @@ public class SculkBlock extends DropExperienceBlock implements SculkBehaviour {
     }
 
     @Override
-    public int attemptUseCharge(SculkSpreader.ChargeCursor cursor, LevelAccessor level, BlockPos pos, RandomSource random, SculkSpreader spreader, boolean bl) {
+    public int attemptUseCharge(
+        SculkSpreader.ChargeCursor cursor, LevelAccessor level, BlockPos pos, RandomSource random, SculkSpreader spreader, boolean shouldConvertBlocks
+    ) {
         int i = cursor.getCharge();
         if (i != 0 && random.nextInt(spreader.chargeDecayRate()) == 0) {
             BlockPos blockPos = cursor.getPos();
-            boolean bl2 = blockPos.closerThan(pos, spreader.noGrowthRadius());
-            if (!bl2 && canPlaceGrowth(level, blockPos)) {
+            boolean bl = blockPos.closerThan(pos, spreader.noGrowthRadius());
+            if (!bl && canPlaceGrowth(level, blockPos)) {
                 int j = spreader.growthSpawnCost();
                 if (random.nextInt(j) < i) {
                     BlockPos blockPos2 = blockPos.above();
@@ -33,19 +35,19 @@ public class SculkBlock extends DropExperienceBlock implements SculkBehaviour {
 
                 return Math.max(0, i - j);
             } else {
-                return random.nextInt(spreader.additionalDecayRate()) != 0 ? i : i - (bl2 ? 1 : getDecayPenalty(spreader, blockPos, pos, i));
+                return random.nextInt(spreader.additionalDecayRate()) != 0 ? i : i - (bl ? 1 : getDecayPenalty(spreader, blockPos, pos, i));
             }
         } else {
             return i;
         }
     }
 
-    private static int getDecayPenalty(SculkSpreader spreader, BlockPos blockPos, BlockPos blockPos2, int i) {
-        int j = spreader.noGrowthRadius();
-        float f = Mth.square((float)Math.sqrt(blockPos.distSqr(blockPos2)) - j);
-        int k = Mth.square(24 - j);
-        float g = Math.min(1.0F, f / k);
-        return Math.max(1, (int)(i * g * 0.5F));
+    private static int getDecayPenalty(SculkSpreader spreader, BlockPos cursorPos, BlockPos rootPos, int charge) {
+        int i = spreader.noGrowthRadius();
+        float f = Mth.square((float)Math.sqrt(cursorPos.distSqr(rootPos)) - i);
+        int j = Mth.square(24 - i);
+        float g = Math.min(1.0F, f / j);
+        return Math.max(1, (int)(charge * g * 0.5F));
     }
 
     private BlockState getRandomGrowthState(LevelAccessor level, BlockPos pos, RandomSource random, boolean isWorldGeneration) {

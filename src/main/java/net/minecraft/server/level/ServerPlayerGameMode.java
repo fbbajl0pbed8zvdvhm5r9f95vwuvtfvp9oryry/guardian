@@ -44,7 +44,7 @@ public class ServerPlayerGameMode {
 
     public ServerPlayerGameMode(ServerPlayer player) {
         this.player = player;
-        this.level = player.getLevel();
+        this.level = player.serverLevel();
     }
 
     public boolean changeGameModeForPlayer(GameType gameModeForPlayer) {
@@ -113,19 +113,19 @@ public class ServerPlayerGameMode {
         }
     }
 
-    private float incrementDestroyProgress(BlockState state, BlockPos pos, int i) {
-        int j = this.gameTicks - i;
-        float f = state.getDestroyProgress(this.player, this.player.level, pos) * (j + 1);
-        int k = (int)(f * 10.0F);
-        if (k != this.lastSentState) {
-            this.level.destroyBlockProgress(this.player.getId(), pos, k);
-            this.lastSentState = k;
+    private float incrementDestroyProgress(BlockState state, BlockPos pos, int startTick) {
+        int i = this.gameTicks - startTick;
+        float f = state.getDestroyProgress(this.player, this.player.level(), pos) * (i + 1);
+        int j = (int)(f * 10.0F);
+        if (j != this.lastSentState) {
+            this.level.destroyBlockProgress(this.player.getId(), pos, j);
+            this.lastSentState = j;
         }
 
         return f;
     }
 
-    private void debugLogging(BlockPos blockPos, boolean bl, int i, String string) {
+    private void debugLogging(BlockPos pos, boolean bl, int sequence, String message) {
     }
 
     public void handleBlockBreakAction(BlockPos pos, ServerboundPlayerActionPacket.Action action, Direction face, int maxBuildHeight, int sequence) {
@@ -158,7 +158,7 @@ public class ServerPlayerGameMode {
                 BlockState blockState = this.level.getBlockState(pos);
                 if (!blockState.isAir()) {
                     blockState.attack(this.level, pos, this.player);
-                    f = blockState.getDestroyProgress(this.player, this.player.level, pos);
+                    f = blockState.getDestroyProgress(this.player, this.player.level(), pos);
                 }
 
                 if (!blockState.isAir() && f >= 1.0F) {
@@ -181,7 +181,7 @@ public class ServerPlayerGameMode {
                     int j = this.gameTicks - this.destroyProgressStart;
                     BlockState blockState2 = this.level.getBlockState(pos);
                     if (!blockState2.isAir()) {
-                        float g = blockState2.getDestroyProgress(this.player, this.player.level, pos) * (j + 1);
+                        float g = blockState2.getDestroyProgress(this.player, this.player.level(), pos) * (j + 1);
                         if (g >= 0.7F) {
                             this.isDestroyingBlock = false;
                             this.level.destroyBlockProgress(this.player.getId(), pos, -1);
@@ -213,12 +213,12 @@ public class ServerPlayerGameMode {
         }
     }
 
-    public void destroyAndAck(BlockPos pos, int i, String string) {
+    public void destroyAndAck(BlockPos pos, int sequence, String message) {
         if (this.destroyBlock(pos)) {
-            this.debugLogging(pos, true, i, string);
+            this.debugLogging(pos, true, sequence, message);
         } else {
             this.player.connection.send(new ClientboundBlockUpdatePacket(pos, this.level.getBlockState(pos)));
-            this.debugLogging(pos, false, i, string);
+            this.debugLogging(pos, false, sequence, message);
         }
     }
 
@@ -288,7 +288,7 @@ public class ServerPlayerGameMode {
             player.setItemInHand(hand, itemStack);
         }
 
-        if (this.isCreative()) {
+        if (this.isCreative() && itemStack != ItemStack.EMPTY) {
             itemStack.setCount(i);
             if (itemStack.isDamageableItem() && itemStack.getDamageValue() != j) {
                 itemStack.setDamageValue(j);

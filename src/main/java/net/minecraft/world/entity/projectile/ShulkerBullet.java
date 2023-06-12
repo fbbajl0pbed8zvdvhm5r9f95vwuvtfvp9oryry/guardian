@@ -132,32 +132,32 @@ public class ShulkerBullet extends Projectile {
             BlockPos blockPos3 = this.blockPosition();
             List<Direction> list = Lists.newArrayList();
             if (axis != Direction.Axis.X) {
-                if (blockPos3.getX() < blockPos.getX() && this.level.isEmptyBlock(blockPos3.east())) {
+                if (blockPos3.getX() < blockPos.getX() && this.level().isEmptyBlock(blockPos3.east())) {
                     list.add(Direction.EAST);
-                } else if (blockPos3.getX() > blockPos.getX() && this.level.isEmptyBlock(blockPos3.west())) {
+                } else if (blockPos3.getX() > blockPos.getX() && this.level().isEmptyBlock(blockPos3.west())) {
                     list.add(Direction.WEST);
                 }
             }
 
             if (axis != Direction.Axis.Y) {
-                if (blockPos3.getY() < blockPos.getY() && this.level.isEmptyBlock(blockPos3.above())) {
+                if (blockPos3.getY() < blockPos.getY() && this.level().isEmptyBlock(blockPos3.above())) {
                     list.add(Direction.UP);
-                } else if (blockPos3.getY() > blockPos.getY() && this.level.isEmptyBlock(blockPos3.below())) {
+                } else if (blockPos3.getY() > blockPos.getY() && this.level().isEmptyBlock(blockPos3.below())) {
                     list.add(Direction.DOWN);
                 }
             }
 
             if (axis != Direction.Axis.Z) {
-                if (blockPos3.getZ() < blockPos.getZ() && this.level.isEmptyBlock(blockPos3.south())) {
+                if (blockPos3.getZ() < blockPos.getZ() && this.level().isEmptyBlock(blockPos3.south())) {
                     list.add(Direction.SOUTH);
-                } else if (blockPos3.getZ() > blockPos.getZ() && this.level.isEmptyBlock(blockPos3.north())) {
+                } else if (blockPos3.getZ() > blockPos.getZ() && this.level().isEmptyBlock(blockPos3.north())) {
                     list.add(Direction.NORTH);
                 }
             }
 
             direction = Direction.getRandom(this.random);
             if (list.isEmpty()) {
-                for (int i = 5; !this.level.isEmptyBlock(blockPos3.relative(direction)) && i > 0; i--) {
+                for (int i = 5; !this.level().isEmptyBlock(blockPos3.relative(direction)) && i > 0; i--) {
                     direction = Direction.getRandom(this.random);
                 }
             } else {
@@ -193,7 +193,7 @@ public class ShulkerBullet extends Projectile {
      */
     @Override
     public void checkDespawn() {
-        if (this.level.getDifficulty() == Difficulty.PEACEFUL) {
+        if (this.level().getDifficulty() == Difficulty.PEACEFUL) {
             this.discard();
         }
     }
@@ -204,9 +204,9 @@ public class ShulkerBullet extends Projectile {
     @Override
     public void tick() {
         super.tick();
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             if (this.finalTarget == null && this.targetId != null) {
-                this.finalTarget = ((ServerLevel)this.level).getEntity(this.targetId);
+                this.finalTarget = ((ServerLevel)this.level()).getEntity(this.targetId);
                 if (this.finalTarget == null) {
                     this.targetId = null;
                 }
@@ -224,7 +224,7 @@ public class ShulkerBullet extends Projectile {
                 this.setDeltaMovement(vec3.add((this.targetDeltaX - vec3.x) * 0.2, (this.targetDeltaY - vec3.y) * 0.2, (this.targetDeltaZ - vec3.z) * 0.2));
             }
 
-            HitResult hitResult = ProjectileUtil.getHitResult(this, this::canHitEntity);
+            HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
             if (hitResult.getType() != HitResult.Type.MISS) {
                 this.onHit(hitResult);
             }
@@ -234,8 +234,8 @@ public class ShulkerBullet extends Projectile {
         Vec3 vec32 = this.getDeltaMovement();
         this.setPos(this.getX() + vec32.x, this.getY() + vec32.y, this.getZ() + vec32.z);
         ProjectileUtil.rotateTowardsMovement(this, 0.5F);
-        if (this.level.isClientSide) {
-            this.level.addParticle(ParticleTypes.END_ROD, this.getX() - vec32.x, this.getY() - vec32.y + 0.15, this.getZ() - vec32.z, 0.0, 0.0, 0.0);
+        if (this.level().isClientSide) {
+            this.level().addParticle(ParticleTypes.END_ROD, this.getX() - vec32.x, this.getY() - vec32.y + 0.15, this.getZ() - vec32.z, 0.0, 0.0, 0.0);
         } else if (this.finalTarget != null && !this.finalTarget.isRemoved()) {
             if (this.flightSteps > 0) {
                 this.flightSteps--;
@@ -247,7 +247,7 @@ public class ShulkerBullet extends Projectile {
             if (this.currentMoveDirection != null) {
                 BlockPos blockPos = this.blockPosition();
                 Direction.Axis axis = this.currentMoveDirection.getAxis();
-                if (this.level.loadedAndEntityCanStandOn(blockPos.relative(this.currentMoveDirection), this)) {
+                if (this.level().loadedAndEntityCanStandOn(blockPos.relative(this.currentMoveDirection), this)) {
                     this.selectNextMoveDirection(axis);
                 } else {
                     BlockPos blockPos2 = this.finalTarget.blockPosition();
@@ -308,13 +308,13 @@ public class ShulkerBullet extends Projectile {
     @Override
     protected void onHitBlock(BlockHitResult result) {
         super.onHitBlock(result);
-        ((ServerLevel)this.level).sendParticles(ParticleTypes.EXPLOSION, this.getX(), this.getY(), this.getZ(), 2, 0.2, 0.2, 0.2, 0.0);
+        ((ServerLevel)this.level()).sendParticles(ParticleTypes.EXPLOSION, this.getX(), this.getY(), this.getZ(), 2, 0.2, 0.2, 0.2, 0.0);
         this.playSound(SoundEvents.SHULKER_BULLET_HIT, 1.0F, 1.0F);
     }
 
     private void destroy() {
         this.discard();
-        this.level.gameEvent(GameEvent.ENTITY_DAMAGE, this.position(), GameEvent.Context.of(this));
+        this.level().gameEvent(GameEvent.ENTITY_DAMAGE, this.position(), GameEvent.Context.of(this));
     }
 
     /**
@@ -339,9 +339,9 @@ public class ShulkerBullet extends Projectile {
      */
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             this.playSound(SoundEvents.SHULKER_BULLET_HURT, 1.0F, 1.0F);
-            ((ServerLevel)this.level).sendParticles(ParticleTypes.CRIT, this.getX(), this.getY(), this.getZ(), 15, 0.2, 0.2, 0.2, 0.0);
+            ((ServerLevel)this.level()).sendParticles(ParticleTypes.CRIT, this.getX(), this.getY(), this.getZ(), 15, 0.2, 0.2, 0.2, 0.0);
             this.destroy();
         }
 

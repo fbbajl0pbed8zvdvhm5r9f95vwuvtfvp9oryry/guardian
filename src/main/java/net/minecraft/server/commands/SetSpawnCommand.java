@@ -18,43 +18,43 @@ public class SetSpawnCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("spawnpoint")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .executes(
-                    commandContext -> setSpawn(
-                        commandContext.getSource(),
-                        Collections.singleton(commandContext.getSource().getPlayerOrException()),
-                        BlockPos.containing(commandContext.getSource().getPosition()),
+                    context -> setSpawn(
+                        context.getSource(),
+                        Collections.singleton(context.getSource().getPlayerOrException()),
+                        BlockPos.containing(context.getSource().getPosition()),
                         0.0F
                     )
                 )
                 .then(
                     Commands.argument("targets", EntityArgument.players())
                         .executes(
-                            commandContext -> setSpawn(
-                                commandContext.getSource(),
-                                EntityArgument.getPlayers(commandContext, "targets"),
-                                BlockPos.containing(commandContext.getSource().getPosition()),
+                            context -> setSpawn(
+                                context.getSource(),
+                                EntityArgument.getPlayers(context, "targets"),
+                                BlockPos.containing(context.getSource().getPosition()),
                                 0.0F
                             )
                         )
                         .then(
                             Commands.argument("pos", BlockPosArgument.blockPos())
                                 .executes(
-                                    commandContext -> setSpawn(
-                                        commandContext.getSource(),
-                                        EntityArgument.getPlayers(commandContext, "targets"),
-                                        BlockPosArgument.getSpawnablePos(commandContext, "pos"),
+                                    context -> setSpawn(
+                                        context.getSource(),
+                                        EntityArgument.getPlayers(context, "targets"),
+                                        BlockPosArgument.getSpawnablePos(context, "pos"),
                                         0.0F
                                     )
                                 )
                                 .then(
                                     Commands.argument("angle", AngleArgument.angle())
                                         .executes(
-                                            commandContext -> setSpawn(
-                                                commandContext.getSource(),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
-                                                BlockPosArgument.getSpawnablePos(commandContext, "pos"),
-                                                AngleArgument.getAngle(commandContext, "angle")
+                                            context -> setSpawn(
+                                                context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"),
+                                                BlockPosArgument.getSpawnablePos(context, "pos"),
+                                                AngleArgument.getAngle(context, "angle")
                                             )
                                         )
                                 )
@@ -73,14 +73,14 @@ public class SetSpawnCommand {
         String string = resourceKey.location().toString();
         if (targets.size() == 1) {
             source.sendSuccess(
-                Component.translatable(
+                () -> Component.translatable(
                     "commands.spawnpoint.success.single", pos.getX(), pos.getY(), pos.getZ(), angle, string, targets.iterator().next().getDisplayName()
                 ),
                 true
             );
         } else {
             source.sendSuccess(
-                Component.translatable("commands.spawnpoint.success.multiple", pos.getX(), pos.getY(), pos.getZ(), angle, string, targets.size()), true
+                () -> Component.translatable("commands.spawnpoint.success.multiple", pos.getX(), pos.getY(), pos.getZ(), angle, string, targets.size()), true
             );
         }
 

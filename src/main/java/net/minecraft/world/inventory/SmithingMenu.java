@@ -33,7 +33,7 @@ public class SmithingMenu extends ItemCombinerMenu {
 
     public SmithingMenu(int containerId, Inventory playerInventory, ContainerLevelAccess access) {
         super(MenuType.SMITHING, containerId, playerInventory, access);
-        this.level = playerInventory.player.level;
+        this.level = playerInventory.player.level();
         this.recipes = this.level.getRecipeManager().getAllRecipesFor(RecipeType.SMITHING);
     }
 
@@ -41,24 +41,8 @@ public class SmithingMenu extends ItemCombinerMenu {
     protected ItemCombinerMenuSlotDefinition createInputSlotDefinitions() {
         return ItemCombinerMenuSlotDefinition.create()
             .withSlot(0, 8, 48, itemStack -> this.recipes.stream().anyMatch(smithingRecipe -> smithingRecipe.isTemplateIngredient(itemStack)))
-            .withSlot(
-                1,
-                26,
-                48,
-                itemStack -> this.recipes
-                    .stream()
-                    .anyMatch(smithingRecipe -> smithingRecipe.isBaseIngredient(itemStack) && smithingRecipe.isTemplateIngredient(this.slots.get(0).getItem()))
-            )
-            .withSlot(
-                2,
-                44,
-                48,
-                itemStack -> this.recipes
-                    .stream()
-                    .anyMatch(
-                        smithingRecipe -> smithingRecipe.isAdditionIngredient(itemStack) && smithingRecipe.isTemplateIngredient(this.slots.get(0).getItem())
-                    )
-            )
+            .withSlot(1, 26, 48, itemStack -> this.recipes.stream().anyMatch(smithingRecipe -> smithingRecipe.isBaseIngredient(itemStack)))
+            .withSlot(2, 44, 48, itemStack -> this.recipes.stream().anyMatch(smithingRecipe -> smithingRecipe.isAdditionIngredient(itemStack)))
             .withResultSlot(3, 98, 48)
             .build();
     }
@@ -75,18 +59,24 @@ public class SmithingMenu extends ItemCombinerMenu {
 
     @Override
     protected void onTake(Player player, ItemStack stack) {
-        stack.onCraftedBy(player.level, player, stack.getCount());
-        this.resultSlots.awardUsedRecipes(player);
+        stack.onCraftedBy(player.level(), player, stack.getCount());
+        this.resultSlots.awardUsedRecipes(player, this.getRelevantItems());
         this.shrinkStackInSlot(0);
         this.shrinkStackInSlot(1);
         this.shrinkStackInSlot(2);
         this.access.execute((level, blockPos) -> level.levelEvent(1044, blockPos, 0));
     }
 
+    private List<ItemStack> getRelevantItems() {
+        return List.of(this.inputSlots.getItem(0), this.inputSlots.getItem(1), this.inputSlots.getItem(2));
+    }
+
     private void shrinkStackInSlot(int index) {
         ItemStack itemStack = this.inputSlots.getItem(index);
-        itemStack.shrink(1);
-        this.inputSlots.setItem(index, itemStack);
+        if (!itemStack.isEmpty()) {
+            itemStack.shrink(1);
+            this.inputSlots.setItem(index, itemStack);
+        }
     }
 
     /**

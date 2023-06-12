@@ -12,6 +12,7 @@ import java.text.DecimalFormatSymbols;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
@@ -77,16 +78,16 @@ import org.slf4j.Logger;
 public final class ItemStack {
     public static final Codec<ItemStack> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                BuiltInRegistries.ITEM.byNameCodec().fieldOf("id").forGetter(stack -> stack.item),
-                Codec.INT.fieldOf("Count").forGetter(stack -> stack.count),
-                CompoundTag.CODEC.optionalFieldOf("tag").forGetter(stack -> Optional.ofNullable(stack.tag))
+                BuiltInRegistries.ITEM.byNameCodec().fieldOf("id").forGetter(ItemStack::getItem),
+                Codec.INT.fieldOf("Count").forGetter(ItemStack::getCount),
+                CompoundTag.CODEC.optionalFieldOf("tag").forGetter(itemStack -> Optional.ofNullable(itemStack.getTag()))
             )
             .apply(instance, ItemStack::new)
     );
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final ItemStack EMPTY = new ItemStack((Item)null);
+    public static final ItemStack EMPTY = new ItemStack((Void)null);
     public static final DecimalFormat ATTRIBUTE_MODIFIER_FORMAT = Util.make(
-        new DecimalFormat("#.##"), format -> format.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT))
+        new DecimalFormat("#.##"), decimalFormat -> decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT))
     );
     public static final String TAG_ENCH = "Enchantments";
     public static final String TAG_DISPLAY = "display";
@@ -105,10 +106,10 @@ public final class ItemStack {
     private int count;
     private int popTime;
     @Deprecated
+    @Nullable
     private final Item item;
     @Nullable
     private CompoundTag tag;
-    private boolean emptyCacheFlag;
     /**
      * The entity the item is attached to, like an Item Frame.
      */
@@ -136,23 +137,20 @@ public final class ItemStack {
         optionalTag.ifPresent(this::setTag);
     }
 
-    public ItemStack(Holder<Item> holder, int i) {
-        this(holder.value(), i);
+    public ItemStack(Holder<Item> item, int count) {
+        this(item.value(), count);
     }
 
     public ItemStack(ItemLike item, int count) {
-        this.item = item == null ? null : item.asItem();
+        this.item = item.asItem();
         this.count = count;
-        if (this.item != null && this.item.canBeDepleted()) {
+        if (this.item.canBeDepleted()) {
             this.setDamageValue(this.getDamageValue());
         }
-
-        this.updateEmptyCacheFlag();
     }
 
-    private void updateEmptyCacheFlag() {
-        this.emptyCacheFlag = false;
-        this.emptyCacheFlag = this.isEmpty();
+    private ItemStack(@Nullable Void void_) {
+        this.item = null;
     }
 
     private ItemStack(CompoundTag compoundTag) {
@@ -166,8 +164,6 @@ public final class ItemStack {
         if (this.getItem().canBeDepleted()) {
             this.setDamageValue(this.getDamageValue());
         }
-
-        this.updateEmptyCacheFlag();
     }
 
     public static ItemStack of(CompoundTag compoundTag) {
@@ -180,11 +176,7 @@ public final class ItemStack {
     }
 
     public boolean isEmpty() {
-        if (this == EMPTY) {
-            return true;
-        } else {
-            return this.getItem() == null || this.is(Items.AIR) ? true : this.count <= 0;
-        }
+        return this == EMPTY || this.item == Items.AIR || this.count <= 0;
     }
 
     public boolean isItemEnabled(FeatureFlagSet enabledFlags) {
@@ -195,10 +187,19 @@ public final class ItemStack {
      * Splits off a stack of the given amount of this stack and reduces this stack by the amount.
      */
     public ItemStack split(int amount) {
-        int i = Math.min(amount, this.count);
-        ItemStack itemStack = this.copy();
-        itemStack.setCount(i);
+        int i = Math.min(amount, this.getCount());
+        ItemStack itemStack = this.copyWithCount(i);
         this.shrink(i);
+        return itemStack;
+    }
+
+    public ItemStack copyAndClear() {
+        if (this.isEmpty()) {
+            return EMPTY;
+        }
+
+        ItemStack itemStack = this.copy();
+        this.setCount(0);
         return itemStack;
     }
 
@@ -206,7 +207,7 @@ public final class ItemStack {
      * Returns the object corresponding to the stack.
      */
     public Item getItem() {
-        return this.emptyCacheFlag ? Items.AIR : this.item;
+        return this.isEmpty() ? Items.AIR : this.item;
     }
 
     public Holder<Item> getItemHolder() {
@@ -221,12 +222,12 @@ public final class ItemStack {
         return this.getItem() == item;
     }
 
-    public boolean is(Predicate<Holder<Item>> predicate) {
-        return predicate.test(this.getItem().builtInRegistryHolder());
+    public boolean is(Predicate<Holder<Item>> item) {
+        return item.test(this.getItem().builtInRegistryHolder());
     }
 
-    public boolean is(Holder<Item> holder) {
-        return this.getItem().builtInRegistryHolder() == holder;
+    public boolean is(Holder<Item> item) {
+        return this.getItem().builtInRegistryHolder() == item;
     }
 
     public Stream<TagKey<Item>> getTags() {
@@ -302,7 +303,7 @@ public final class ItemStack {
      * Returns {@code true} if this {@code ItemStack} is damageable.
      */
     public boolean isDamageableItem() {
-        if (!this.emptyCacheFlag && this.getItem().getMaxDamage() > 0) {
+        if (!this.isEmpty() && this.getItem().getMaxDamage() > 0) {
             CompoundTag compoundTag = this.getTag();
             return compoundTag == null || !compoundTag.getBoolean("Unbreakable");
         } else {
@@ -366,7 +367,7 @@ public final class ItemStack {
     }
 
     public <T extends LivingEntity> void hurtAndBreak(int amount, T entity, Consumer<T> onBroken) {
-        if (!entity.level.isClientSide && (!(entity instanceof Player) || !((Player)entity).getAbilities().instabuild)) {
+        if (!entity.level().isClientSide && (!(entity instanceof Player) || !((Player)entity).getAbilities().instabuild)) {
             if (this.isDamageableItem()) {
                 if (this.hurt(amount, entity.getRandom(), entity instanceof ServerPlayer ? (ServerPlayer)entity : null)) {
                     onBroken.accept(entity);
@@ -383,15 +384,15 @@ public final class ItemStack {
     }
 
     public boolean isBarVisible() {
-        return this.item.isBarVisible(this);
+        return this.getItem().isBarVisible(this);
     }
 
     public int getBarWidth() {
-        return this.item.getBarWidth(this);
+        return this.getItem().getBarWidth(this);
     }
 
     public int getBarColor() {
-        return this.item.getBarColor(this);
+        return this.getItem().getBarColor(this);
     }
 
     public boolean overrideStackedOnOther(Slot slot, ClickAction action, Player player) {
@@ -451,65 +452,36 @@ public final class ItemStack {
     }
 
     public ItemStack copyWithCount(int count) {
+        if (this.isEmpty()) {
+            return EMPTY;
+        }
+
         ItemStack itemStack = this.copy();
         itemStack.setCount(count);
         return itemStack;
-    }
-
-    public static boolean tagMatches(ItemStack stack, ItemStack other) {
-        if (stack.isEmpty() && other.isEmpty()) {
-            return true;
-        } else if (stack.isEmpty() || other.isEmpty()) {
-            return false;
-        } else {
-            return stack.tag == null && other.tag != null ? false : stack.tag == null || stack.tag.equals(other.tag);
-        }
     }
 
     /**
      * Compares both {@code ItemStacks}, returns {@code true} if both {@code ItemStacks} are equal.
      */
     public static boolean matches(ItemStack stack, ItemStack other) {
-        if (stack.isEmpty() && other.isEmpty()) {
-            return true;
-        } else {
-            return !stack.isEmpty() && !other.isEmpty() ? stack.matches(other) : false;
-        }
-    }
-
-    /**
-     * Compares the {@code ItemStack} argument to this {@code ItemStack}, returns {@code true} if both {@code ItemStacks} are equal.
-     */
-    private boolean matches(ItemStack other) {
-        if (this.count != other.count) {
-            return false;
-        } else if (!this.is(other.getItem())) {
-            return false;
-        } else {
-            return this.tag == null && other.tag != null ? false : this.tag == null || this.tag.equals(other.tag);
-        }
-    }
-
-    /**
-     * Compares Item and damage value of the two stacks
-     */
-    public static boolean isSame(ItemStack stack, ItemStack other) {
         if (stack == other) {
             return true;
         } else {
-            return !stack.isEmpty() && !other.isEmpty() ? stack.sameItem(other) : false;
+            return stack.getCount() != other.getCount() ? false : isSameItemSameTags(stack, other);
         }
     }
 
-    /**
-     * Compares the {@code ItemStack} argument to this {@code ItemStack}, returns {@code true} if the {@code Items} contained in both {@code ItemStacks} are equal.
-     */
-    public boolean sameItem(ItemStack other) {
-        return !other.isEmpty() && this.is(other.getItem());
+    public static boolean isSameItem(ItemStack stack, ItemStack other) {
+        return stack.is(other.getItem());
     }
 
     public static boolean isSameItemSameTags(ItemStack stack, ItemStack other) {
-        return stack.is(other.getItem()) && tagMatches(stack, other);
+        if (!stack.is(other.getItem())) {
+            return false;
+        } else {
+            return stack.isEmpty() && other.isEmpty() ? true : Objects.equals(stack.tag, other.tag);
+        }
     }
 
     public String getDescriptionId() {
@@ -518,7 +490,7 @@ public final class ItemStack {
 
     @Override
     public String toString() {
-        return this.count + " " + this.getItem();
+        return this.getCount() + " " + this.getItem();
     }
 
     /**
@@ -562,7 +534,7 @@ public final class ItemStack {
      * Returns {@code true} if the ItemStack has an NBTTagCompound. Currently used to store enchantments.
      */
     public boolean hasTag() {
-        return !this.emptyCacheFlag && this.tag != null && !this.tag.isEmpty();
+        return !this.isEmpty() && this.tag != null && !this.tag.isEmpty();
     }
 
     @Nullable
@@ -697,12 +669,12 @@ public final class ItemStack {
 
         int i = this.getHideFlags();
         if (shouldShowInTooltip(i, ItemStack.TooltipPart.ADDITIONAL)) {
-            this.getItem().appendHoverText(this, player == null ? null : player.level, list, isAdvanced);
+            this.getItem().appendHoverText(this, player == null ? null : player.level(), list, isAdvanced);
         }
 
         if (this.hasTag()) {
             if (shouldShowInTooltip(i, ItemStack.TooltipPart.UPGRADES) && player != null) {
-                ArmorTrim.appendUpgradeHoverText(this, player.level.registryAccess(), list);
+                ArmorTrim.appendUpgradeHoverText(this, player.level().registryAccess(), list);
             }
 
             if (shouldShowInTooltip(i, ItemStack.TooltipPart.ENCHANTMENTS)) {
@@ -851,7 +823,7 @@ public final class ItemStack {
             }
         }
 
-        if (player != null && !this.getItem().isEnabled(player.getLevel().enabledFeatures())) {
+        if (player != null && !this.getItem().isEnabled(player.level().enabledFeatures())) {
             list.add(DISABLED_ITEM_TOOLTIP);
         }
 
@@ -958,7 +930,7 @@ public final class ItemStack {
      */
     @Nullable
     public Entity getEntityRepresentation() {
-        return !this.emptyCacheFlag ? this.entityRepresentation : null;
+        return !this.isEmpty() ? this.entityRepresentation : null;
     }
 
     /**
@@ -1032,7 +1004,7 @@ public final class ItemStack {
         }
 
         MutableComponent mutableComponent2 = ComponentUtils.wrapInSquareBrackets(mutableComponent);
-        if (!this.emptyCacheFlag) {
+        if (!this.isEmpty()) {
             mutableComponent2.withStyle(this.getRarity().color)
                 .withStyle(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new HoverEvent.ItemStackInfo(this))));
         }
@@ -1065,16 +1037,15 @@ public final class ItemStack {
     }
 
     public int getCount() {
-        return this.emptyCacheFlag ? 0 : this.count;
+        return this.isEmpty() ? 0 : this.count;
     }
 
     public void setCount(int count) {
         this.count = count;
-        this.updateEmptyCacheFlag();
     }
 
     public void grow(int increment) {
-        this.setCount(this.count + increment);
+        this.setCount(this.getCount() + increment);
     }
 
     public void shrink(int decrement) {

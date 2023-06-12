@@ -34,7 +34,7 @@ public class PufferfishRenderer extends MobRenderer<Pufferfish, EntityModel<Puff
         return PUFFER_LOCATION;
     }
 
-    public void render(Pufferfish entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
+    public void render(Pufferfish entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         int i = entity.getPuffState();
         if (i != this.puffStateO) {
             if (i == 0) {
@@ -48,12 +48,12 @@ public class PufferfishRenderer extends MobRenderer<Pufferfish, EntityModel<Puff
 
         this.puffStateO = i;
         this.shadowRadius = 0.1F + 0.1F * i;
-        super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
+        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
-    protected void setupRotations(Pufferfish entityLiving, PoseStack matrixStack, float ageInTicks, float rotationYaw, float partialTicks) {
-        matrixStack.translate(0.0F, Mth.cos(ageInTicks * 0.05F) * 0.08F, 0.0F);
-        super.setupRotations(entityLiving, matrixStack, ageInTicks, rotationYaw, partialTicks);
+    protected void setupRotations(Pufferfish entityLiving, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
+        poseStack.translate(0.0F, Mth.cos(ageInTicks * 0.05F) * 0.08F, 0.0F);
+        super.setupRotations(entityLiving, poseStack, ageInTicks, rotationYaw, partialTicks);
     }
 }
 

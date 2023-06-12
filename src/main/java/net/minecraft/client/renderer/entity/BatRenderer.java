@@ -24,18 +24,18 @@ public class BatRenderer extends MobRenderer<Bat, BatModel> {
         return BAT_LOCATION;
     }
 
-    protected void scale(Bat livingEntity, PoseStack matrixStack, float partialTickTime) {
-        matrixStack.scale(0.35F, 0.35F, 0.35F);
+    protected void scale(Bat livingEntity, PoseStack poseStack, float partialTickTime) {
+        poseStack.scale(0.35F, 0.35F, 0.35F);
     }
 
-    protected void setupRotations(Bat entityLiving, PoseStack matrixStack, float ageInTicks, float rotationYaw, float partialTicks) {
+    protected void setupRotations(Bat entityLiving, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
         if (entityLiving.isResting()) {
-            matrixStack.translate(0.0F, -0.1F, 0.0F);
+            poseStack.translate(0.0F, -0.1F, 0.0F);
         } else {
-            matrixStack.translate(0.0F, Mth.cos(ageInTicks * 0.3F) * 0.1F, 0.0F);
+            poseStack.translate(0.0F, Mth.cos(ageInTicks * 0.3F) * 0.1F, 0.0F);
         }
 
-        super.setupRotations(entityLiving, matrixStack, ageInTicks, rotationYaw, partialTicks);
+        super.setupRotations(entityLiving, poseStack, ageInTicks, rotationYaw, partialTicks);
     }
 }
 

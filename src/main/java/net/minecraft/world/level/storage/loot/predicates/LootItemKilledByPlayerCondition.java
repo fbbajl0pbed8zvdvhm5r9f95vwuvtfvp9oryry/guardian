@@ -33,8 +33,8 @@ public class LootItemKilledByPlayerCondition implements LootItemCondition {
         return ImmutableSet.of(LootContextParams.LAST_DAMAGE_PLAYER);
     }
 
-    public boolean test(LootContext lootContext) {
-        return lootContext.hasParam(LootContextParams.LAST_DAMAGE_PLAYER);
+    public boolean test(LootContext context) {
+        return context.hasParam(LootContextParams.LAST_DAMAGE_PLAYER);
     }
 
     public static LootItemCondition.Builder killedByPlayer() {

@@ -39,16 +39,16 @@ public class SetNbtFunction extends LootItemConditionalFunction {
 
     @Deprecated
     public static LootItemConditionalFunction.Builder<?> setTag(CompoundTag tag) {
-        return simpleBuilder(lootItemConditions -> new SetNbtFunction(lootItemConditions, tag));
+        return simpleBuilder(conditions -> new SetNbtFunction(conditions, tag));
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetNbtFunction> {
         /**
-         * Serialize the value by putting its data into the JsonObject.
+         * Serialize the {@link SetNbtFunction} by putting its data into the JsonObject.
          */
-        public void serialize(JsonObject json, SetNbtFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.addProperty("tag", value.tag.toString());
+        public void serialize(JsonObject json, SetNbtFunction setNbtFunction, JsonSerializationContext serializationContext) {
+            super.serialize(json, setNbtFunction, serializationContext);
+            json.addProperty("tag", setNbtFunction.tag.toString());
         }
 
         public SetNbtFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

@@ -8,6 +8,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -34,6 +35,7 @@ import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.dimension.end.EndDragonFight;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.timers.TimerCallbacks;
@@ -69,7 +71,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private boolean initialized;
     private boolean difficultyLocked;
     private WorldBorder.Settings worldBorder;
-    private CompoundTag endDragonFightData;
+    private EndDragonFight.Data endDragonFightData;
     @Nullable
     private CompoundTag customBossEvents;
     private int wanderingTraderSpawnDelay;
@@ -78,6 +80,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private UUID wanderingTraderId;
     private final Set<String> knownServerBrands;
     private boolean wasModded;
+    private final Set<String> removedFeatureFlags;
     private final TimerQueue<MinecraftServer> scheduledEvents;
 
     private PrimaryLevelData(
@@ -104,9 +107,10 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         int wanderingTraderSpawnChance,
         @Nullable UUID wanderingTraderId,
         Set<String> knownServerBrands,
+        Set<String> removeFeatureFlags,
         TimerQueue<MinecraftServer> scheduledEvents,
         @Nullable CompoundTag customBossEvents,
-        CompoundTag endDragonFightData,
+        EndDragonFight.Data endDragonFightData,
         LevelSettings settings,
         WorldOptions worldOptions,
         PrimaryLevelData.SpecialWorldProperty specialWorldProperty,
@@ -133,6 +137,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         this.wanderingTraderSpawnChance = wanderingTraderSpawnChance;
         this.wanderingTraderId = wanderingTraderId;
         this.knownServerBrands = knownServerBrands;
+        this.removedFeatureFlags = removeFeatureFlags;
         this.loadedPlayerTag = loadedPlayerTag;
         this.playerDataVersion = playerDataVersion;
         this.scheduledEvents = scheduledEvents;
@@ -171,9 +176,10 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             0,
             null,
             Sets.newLinkedHashSet(),
+            new HashSet<>(),
             new TimerQueue<>(TimerCallbacks.SERVER_CALLBACKS),
             null,
-            new CompoundTag(),
+            EndDragonFight.Data.DEFAULT,
             settings.copy(),
             worldOptions,
             specialWorldProperty,
@@ -193,11 +199,6 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         Lifecycle worldGenSettingsLifecycle
     ) {
         long l = dynamic.get("Time").asLong(0L);
-        CompoundTag compoundTag = (CompoundTag)dynamic.get("DragonFight")
-            .result()
-            .orElseGet(() -> dynamic.get("DimensionData").get("1").get("DragonFight").orElseEmptyMap())
-            .convert(NbtOps.INSTANCE)
-            .getValue();
         return new PrimaryLevelData(
             fixerUpper,
             playerDataVersion,
@@ -223,11 +224,15 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             dynamic.get("WanderingTraderId").read(UUIDUtil.CODEC).result().orElse(null),
             dynamic.get("ServerBrands")
                 .asStream()
-                .flatMap(dynamicx -> dynamicx.asString().result().stream())
+                .flatMap(brandsDynamic -> brandsDynamic.asString().result().stream())
                 .collect(Collectors.toCollection(Sets::newLinkedHashSet)),
+            dynamic.get("removed_features")
+                .asStream()
+                .flatMap(removedFeaturesDynamic -> removedFeaturesDynamic.asString().result().stream())
+                .collect(Collectors.toSet()),
             new TimerQueue<>(TimerCallbacks.SERVER_CALLBACKS, dynamic.get("ScheduledEvents").asStream()),
             (CompoundTag)dynamic.get("CustomBossEvents").orElseEmptyMap().getValue(),
-            compoundTag,
+            dynamic.get("DragonFight").read(EndDragonFight.Data.CODEC).resultOrPartial(LOGGER::error).orElse(EndDragonFight.Data.DEFAULT),
             settings,
             worldOptions,
             specialWorldProperty,
@@ -248,10 +253,12 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     private void setTagData(RegistryAccess registry, CompoundTag nbt, @Nullable CompoundTag playerNBT) {
-        ListTag listTag = new ListTag();
-        this.knownServerBrands.stream().map(StringTag::valueOf).forEach(listTag::add);
-        nbt.put("ServerBrands", listTag);
+        nbt.put("ServerBrands", stringCollectionToTag(this.knownServerBrands));
         nbt.putBoolean("WasModded", this.wasModded);
+        if (!this.removedFeatureFlags.isEmpty()) {
+            nbt.put("removed_features", stringCollectionToTag(this.removedFeatureFlags));
+        }
+
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.putString("Name", SharedConstants.getCurrentVersion().getName());
         compoundTag.putInt("Id", SharedConstants.getCurrentVersion().getDataVersion().getVersion());
@@ -262,7 +269,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, registry);
         WorldGenSettings.encode(dynamicOps, this.worldOptions, registry)
             .resultOrPartial(Util.prefix("WorldGenSettings: ", LOGGER::error))
-            .ifPresent(tag -> nbt.put("WorldGenSettings", tag));
+            .ifPresent(worldOptionsTag -> nbt.put("WorldGenSettings", worldOptionsTag));
         nbt.putInt("GameType", this.settings.gameType().getId());
         nbt.putInt("SpawnX", this.xSpawn);
         nbt.putInt("SpawnY", this.ySpawn);
@@ -285,14 +292,14 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         nbt.putByte("Difficulty", (byte)this.settings.difficulty().getId());
         nbt.putBoolean("DifficultyLocked", this.difficultyLocked);
         nbt.put("GameRules", this.settings.gameRules().createTag());
-        nbt.put("DragonFight", this.endDragonFightData);
+        nbt.put("DragonFight", Util.getOrThrow(EndDragonFight.Data.CODEC.encodeStart(NbtOps.INSTANCE, this.endDragonFightData), IllegalStateException::new));
         if (playerNBT != null) {
             nbt.put("Player", playerNBT);
         }
 
         DataResult<Tag> dataResult = WorldDataConfiguration.CODEC.encodeStart(NbtOps.INSTANCE, this.settings.getDataConfiguration());
         dataResult.get()
-            .ifLeft(tag -> nbt.merge((CompoundTag)tag))
+            .ifLeft(dataConfigurationTag -> nbt.merge((CompoundTag)dataConfigurationTag))
             .ifRight(partialResult -> LOGGER.warn("Failed to encode configuration {}", partialResult.message()));
         if (this.customBossEvents != null) {
             nbt.put("CustomBossEvents", this.customBossEvents);
@@ -304,6 +311,12 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         if (this.wanderingTraderId != null) {
             nbt.putUUID("WanderingTraderId", this.wanderingTraderId);
         }
+    }
+
+    private static ListTag stringCollectionToTag(Set<String> stringCollection) {
+        ListTag listTag = new ListTag();
+        stringCollection.stream().map(StringTag::valueOf).forEach(listTag::add);
+        return listTag;
     }
 
     /**
@@ -622,13 +635,13 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public CompoundTag endDragonFightData() {
+    public EndDragonFight.Data endDragonFightData() {
         return this.endDragonFightData;
     }
 
     @Override
-    public void setEndDragonFightData(CompoundTag nbt) {
-        this.endDragonFightData = nbt;
+    public void setEndDragonFightData(EndDragonFight.Data endDragonFightData) {
+        this.endDragonFightData = endDragonFightData;
     }
 
     @Override
@@ -697,6 +710,11 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     @Override
     public Set<String> getKnownServerBrands() {
         return ImmutableSet.copyOf(this.knownServerBrands);
+    }
+
+    @Override
+    public Set<String> getRemovedFeatureFlags() {
+        return Set.copyOf(this.removedFeatureFlags);
     }
 
     @Override

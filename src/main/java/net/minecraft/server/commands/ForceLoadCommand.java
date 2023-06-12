@@ -21,10 +21,10 @@ import net.minecraft.world.level.Level;
 public class ForceLoadCommand {
     private static final int MAX_CHUNK_LIMIT = 256;
     private static final Dynamic2CommandExceptionType ERROR_TOO_MANY_CHUNKS = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatable("commands.forceload.toobig", object, object2)
+        (maxChunks, specifiedChunks) -> Component.translatable("commands.forceload.toobig", maxChunks, specifiedChunks)
     );
     private static final Dynamic2CommandExceptionType ERROR_NOT_TICKING = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatable("commands.forceload.query.failure", object, object2)
+        (chunkPos, level) -> Component.translatable("commands.forceload.query.failure", chunkPos, level)
     );
     private static final SimpleCommandExceptionType ERROR_ALL_ADDED = new SimpleCommandExceptionType(Component.translatable("commands.forceload.added.failure"));
     private static final SimpleCommandExceptionType ERROR_NONE_REMOVED = new SimpleCommandExceptionType(
@@ -34,26 +34,26 @@ public class ForceLoadCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("forceload")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.literal("add")
                         .then(
                             Commands.argument("from", ColumnPosArgument.columnPos())
                                 .executes(
-                                    commandContext -> changeForceLoad(
-                                        commandContext.getSource(),
-                                        ColumnPosArgument.getColumnPos(commandContext, "from"),
-                                        ColumnPosArgument.getColumnPos(commandContext, "from"),
+                                    context -> changeForceLoad(
+                                        context.getSource(),
+                                        ColumnPosArgument.getColumnPos(context, "from"),
+                                        ColumnPosArgument.getColumnPos(context, "from"),
                                         true
                                     )
                                 )
                                 .then(
                                     Commands.argument("to", ColumnPosArgument.columnPos())
                                         .executes(
-                                            commandContext -> changeForceLoad(
-                                                commandContext.getSource(),
-                                                ColumnPosArgument.getColumnPos(commandContext, "from"),
-                                                ColumnPosArgument.getColumnPos(commandContext, "to"),
+                                            context -> changeForceLoad(
+                                                context.getSource(),
+                                                ColumnPosArgument.getColumnPos(context, "from"),
+                                                ColumnPosArgument.getColumnPos(context, "to"),
                                                 true
                                             )
                                         )
@@ -65,33 +65,33 @@ public class ForceLoadCommand {
                         .then(
                             Commands.argument("from", ColumnPosArgument.columnPos())
                                 .executes(
-                                    commandContext -> changeForceLoad(
-                                        commandContext.getSource(),
-                                        ColumnPosArgument.getColumnPos(commandContext, "from"),
-                                        ColumnPosArgument.getColumnPos(commandContext, "from"),
+                                    context -> changeForceLoad(
+                                        context.getSource(),
+                                        ColumnPosArgument.getColumnPos(context, "from"),
+                                        ColumnPosArgument.getColumnPos(context, "from"),
                                         false
                                     )
                                 )
                                 .then(
                                     Commands.argument("to", ColumnPosArgument.columnPos())
                                         .executes(
-                                            commandContext -> changeForceLoad(
-                                                commandContext.getSource(),
-                                                ColumnPosArgument.getColumnPos(commandContext, "from"),
-                                                ColumnPosArgument.getColumnPos(commandContext, "to"),
+                                            context -> changeForceLoad(
+                                                context.getSource(),
+                                                ColumnPosArgument.getColumnPos(context, "from"),
+                                                ColumnPosArgument.getColumnPos(context, "to"),
                                                 false
                                             )
                                         )
                                 )
                         )
-                        .then(Commands.literal("all").executes(commandContext -> removeAll(commandContext.getSource())))
+                        .then(Commands.literal("all").executes(context -> removeAll(context.getSource())))
                 )
                 .then(
                     Commands.literal("query")
-                        .executes(commandContext -> listForceLoad(commandContext.getSource()))
+                        .executes(context -> listForceLoad(context.getSource()))
                         .then(
                             Commands.argument("pos", ColumnPosArgument.columnPos())
-                                .executes(commandContext -> queryForceLoad(commandContext.getSource(), ColumnPosArgument.getColumnPos(commandContext, "pos")))
+                                .executes(context -> queryForceLoad(context.getSource(), ColumnPosArgument.getColumnPos(context, "pos")))
                         )
                 )
         );
@@ -103,7 +103,7 @@ public class ForceLoadCommand {
         ResourceKey<Level> resourceKey = serverLevel.dimension();
         boolean bl = serverLevel.getForcedChunks().contains(chunkPos.toLong());
         if (bl) {
-            source.sendSuccess(Component.translatable("commands.forceload.query.success", chunkPos, resourceKey.location()), false);
+            source.sendSuccess(() -> Component.translatable("commands.forceload.query.success", chunkPos, resourceKey.location()), false);
             return 1;
         } else {
             throw ERROR_NOT_TICKING.create(chunkPos, resourceKey.location());
@@ -118,9 +118,9 @@ public class ForceLoadCommand {
         if (i > 0) {
             String string = Joiner.on(", ").join(longSet.stream().sorted().map(ChunkPos::new).map(ChunkPos::toString).iterator());
             if (i == 1) {
-                source.sendSuccess(Component.translatable("commands.forceload.list.single", resourceKey.location(), string), false);
+                source.sendSuccess(() -> Component.translatable("commands.forceload.list.single", resourceKey.location(), string), false);
             } else {
-                source.sendSuccess(Component.translatable("commands.forceload.list.multiple", i, resourceKey.location(), string), false);
+                source.sendSuccess(() -> Component.translatable("commands.forceload.list.multiple", i, resourceKey.location(), string), false);
             }
         } else {
             source.sendFailure(Component.translatable("commands.forceload.added.none", resourceKey.location()));
@@ -133,8 +133,8 @@ public class ForceLoadCommand {
         ServerLevel serverLevel = source.getLevel();
         ResourceKey<Level> resourceKey = serverLevel.dimension();
         LongSet longSet = serverLevel.getForcedChunks();
-        longSet.forEach(l -> serverLevel.setChunkForced(ChunkPos.getX(l), ChunkPos.getZ(l), false));
-        source.sendSuccess(Component.translatable("commands.forceload.removed.all", resourceKey.location()), true);
+        longSet.forEach(packedChunkPos -> serverLevel.setChunkForced(ChunkPos.getX(packedChunkPos), ChunkPos.getZ(packedChunkPos), false));
+        source.sendSuccess(() -> Component.translatable("commands.forceload.removed.all", resourceKey.location()), true);
         return 0;
     }
 
@@ -170,19 +170,22 @@ public class ForceLoadCommand {
                 }
             }
 
+            ChunkPos chunkPos2 = chunkPos;
             if (r == 0) {
                 throw (add ? ERROR_ALL_ADDED : ERROR_NONE_REMOVED).create();
             }
 
             if (r == 1) {
                 source.sendSuccess(
-                    Component.translatable("commands.forceload." + (add ? "added" : "removed") + ".single", chunkPos, resourceKey.location()), true
+                    () -> Component.translatable("commands.forceload." + (add ? "added" : "removed") + ".single", chunkPos2, resourceKey.location()), true
                 );
             } else {
-                ChunkPos chunkPos2 = new ChunkPos(m, n);
-                ChunkPos chunkPos3 = new ChunkPos(o, p);
+                ChunkPos chunkPos3 = new ChunkPos(m, n);
+                ChunkPos chunkPos4 = new ChunkPos(o, p);
                 source.sendSuccess(
-                    Component.translatable("commands.forceload." + (add ? "added" : "removed") + ".multiple", r, resourceKey.location(), chunkPos2, chunkPos3),
+                    () -> Component.translatable(
+                        "commands.forceload." + (add ? "added" : "removed") + ".multiple", chunkPos2, resourceKey.location(), chunkPos3, chunkPos4
+                    ),
                     true
                 );
             }

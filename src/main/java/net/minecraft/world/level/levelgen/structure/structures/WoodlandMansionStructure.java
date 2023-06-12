@@ -63,7 +63,7 @@ public class WoodlandMansionStructure extends Structure {
                 if (!level.isEmptyBlock(mutableBlockPos) && boundingBox2.isInside(mutableBlockPos) && pieces.isInsidePiece(mutableBlockPos)) {
                     for (int m = j - 1; m > i; m--) {
                         mutableBlockPos.setY(m);
-                        if (!level.isEmptyBlock(mutableBlockPos) && !level.getBlockState(mutableBlockPos).getMaterial().isLiquid()) {
+                        if (!level.isEmptyBlock(mutableBlockPos) && !level.getBlockState(mutableBlockPos).liquid()) {
                             break;
                         }
 

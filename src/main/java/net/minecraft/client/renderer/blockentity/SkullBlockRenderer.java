@@ -63,7 +63,7 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
         this.modelByType = createSkullRenderers(context.getModelSet());
     }
 
-    public void render(SkullBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+    public void render(SkullBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
         float f = blockEntity.getAnimation(partialTick);
         BlockState blockState = blockEntity.getBlockState();
         boolean bl = blockState.getBlock() instanceof WallSkullBlock;
@@ -73,7 +73,7 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
         SkullBlock.Type type = ((AbstractSkullBlock)blockState.getBlock()).getType();
         SkullModelBase skullModelBase = this.modelByType.get(type);
         RenderType renderType = getRenderType(type, blockEntity.getOwnerProfile());
-        renderSkull(direction, g, f, poseStack, bufferSource, packedLight, skullModelBase, renderType);
+        renderSkull(direction, g, f, poseStack, buffer, packedLight, skullModelBase, renderType);
     }
 
     public static void renderSkull(

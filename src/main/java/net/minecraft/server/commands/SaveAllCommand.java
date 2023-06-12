@@ -14,21 +14,21 @@ public class SaveAllCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("save-all")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(4))
-                .executes(commandContext -> saveAll(commandContext.getSource(), false))
-                .then(Commands.literal("flush").executes(commandContext -> saveAll(commandContext.getSource(), true)))
+                .requires(source -> source.hasPermission(4))
+                .executes(context -> saveAll(context.getSource(), false))
+                .then(Commands.literal("flush").executes(context -> saveAll(context.getSource(), true)))
         );
     }
 
     private static int saveAll(CommandSourceStack source, boolean flush) throws CommandSyntaxException {
-        source.sendSuccess(Component.translatable("commands.save.saving"), false);
+        source.sendSuccess(() -> Component.translatable("commands.save.saving"), false);
         MinecraftServer minecraftServer = source.getServer();
         boolean bl = minecraftServer.saveEverything(true, flush, true);
         if (!bl) {
             throw ERROR_FAILED.create();
         }
 
-        source.sendSuccess(Component.translatable("commands.save.success"), true);
+        source.sendSuccess(() -> Component.translatable("commands.save.success"), true);
         return 1;
     }
 }

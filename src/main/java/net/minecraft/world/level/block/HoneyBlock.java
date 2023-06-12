@@ -63,7 +63,7 @@ public class HoneyBlock extends HalfTransparentBlock {
     }
 
     private boolean isSlidingDown(BlockPos pos, Entity entity) {
-        if (entity.isOnGround()) {
+        if (entity.onGround()) {
             return false;
         }
 
@@ -82,8 +82,8 @@ public class HoneyBlock extends HalfTransparentBlock {
     }
 
     private void maybeDoSlideAchievement(Entity entity, BlockPos pos) {
-        if (entity instanceof ServerPlayer && entity.level.getGameTime() % 20L == 0L) {
-            CriteriaTriggers.HONEY_BLOCK_SLIDE.trigger((ServerPlayer)entity, entity.level.getBlockState(pos));
+        if (entity instanceof ServerPlayer && entity.level().getGameTime() % 20L == 0L) {
+            CriteriaTriggers.HONEY_BLOCK_SLIDE.trigger((ServerPlayer)entity, entity.level().getBlockState(pos));
         }
     }
 
@@ -120,11 +120,12 @@ public class HoneyBlock extends HalfTransparentBlock {
     }
 
     private static void showParticles(Entity entity, int particleCount) {
-        if (entity.level.isClientSide) {
+        if (entity.level().isClientSide) {
             BlockState blockState = Blocks.HONEY_BLOCK.defaultBlockState();
 
             for (int i = 0; i < particleCount; i++) {
-                entity.level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, blockState), entity.getX(), entity.getY(), entity.getZ(), 0.0, 0.0, 0.0);
+                entity.level()
+                    .addParticle(new BlockParticleOption(ParticleTypes.BLOCK, blockState), entity.getX(), entity.getY(), entity.getZ(), 0.0, 0.0, 0.0);
             }
         }
     }

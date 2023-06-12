@@ -25,7 +25,7 @@ public class SkeletonTrapGoal extends Goal {
      */
     @Override
     public boolean canUse() {
-        return this.horse.level.hasNearbyAlivePlayer(this.horse.getX(), this.horse.getY(), this.horse.getZ(), 10.0);
+        return this.horse.level().hasNearbyAlivePlayer(this.horse.getX(), this.horse.getY(), this.horse.getZ(), 10.0);
     }
 
     /**
@@ -33,7 +33,7 @@ public class SkeletonTrapGoal extends Goal {
      */
     @Override
     public void tick() {
-        ServerLevel serverLevel = (ServerLevel)this.horse.level;
+        ServerLevel serverLevel = (ServerLevel)this.horse.level();
         DifficultyInstance difficultyInstance = serverLevel.getCurrentDifficultyAt(this.horse.blockPosition());
         this.horse.setTrap(false);
         this.horse.setTamed(true);
@@ -65,9 +65,9 @@ public class SkeletonTrapGoal extends Goal {
 
     @Nullable
     private AbstractHorse createHorse(DifficultyInstance difficulty) {
-        SkeletonHorse skeletonHorse = EntityType.SKELETON_HORSE.create(this.horse.level);
+        SkeletonHorse skeletonHorse = EntityType.SKELETON_HORSE.create(this.horse.level());
         if (skeletonHorse != null) {
-            skeletonHorse.finalizeSpawn((ServerLevel)this.horse.level, difficulty, MobSpawnType.TRIGGERED, null, null);
+            skeletonHorse.finalizeSpawn((ServerLevel)this.horse.level(), difficulty, MobSpawnType.TRIGGERED, null, null);
             skeletonHorse.setPos(this.horse.getX(), this.horse.getY(), this.horse.getZ());
             skeletonHorse.invulnerableTime = 60;
             skeletonHorse.setPersistenceRequired();
@@ -80,9 +80,9 @@ public class SkeletonTrapGoal extends Goal {
 
     @Nullable
     private Skeleton createSkeleton(DifficultyInstance difficulty, AbstractHorse horse) {
-        Skeleton skeleton = EntityType.SKELETON.create(horse.level);
+        Skeleton skeleton = EntityType.SKELETON.create(horse.level());
         if (skeleton != null) {
-            skeleton.finalizeSpawn((ServerLevel)horse.level, difficulty, MobSpawnType.TRIGGERED, null, null);
+            skeleton.finalizeSpawn((ServerLevel)horse.level(), difficulty, MobSpawnType.TRIGGERED, null, null);
             skeleton.setPos(horse.getX(), horse.getY(), horse.getZ());
             skeleton.invulnerableTime = 60;
             skeleton.setPersistenceRequired();

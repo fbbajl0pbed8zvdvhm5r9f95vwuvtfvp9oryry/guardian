@@ -169,8 +169,8 @@ public class EventLogDirectory {
             return DATE_FORMATTER.format(this.date) + "-" + this.index;
         }
 
-        public String toFileName(String string) {
-            return this + string;
+        public String toFileName(String extension) {
+            return this + extension;
         }
     }
 

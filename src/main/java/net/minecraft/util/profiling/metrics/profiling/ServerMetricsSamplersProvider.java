@@ -26,9 +26,9 @@ public class ServerMetricsSamplersProvider implements MetricsSamplerProvider {
     private final Set<MetricSampler> samplers = new ObjectOpenHashSet<>();
     private final ProfilerSamplerAdapter samplerFactory = new ProfilerSamplerAdapter();
 
-    public ServerMetricsSamplersProvider(LongSupplier longSupplier, boolean bl) {
-        this.samplers.add(tickTimeSampler(longSupplier));
-        if (bl) {
+    public ServerMetricsSamplersProvider(LongSupplier timeSource, boolean dedicatedServer) {
+        this.samplers.add(tickTimeSampler(timeSource));
+        if (dedicatedServer) {
             this.samplers.addAll(runtimeIndependentSamplers());
         }
     }
@@ -60,11 +60,11 @@ public class ServerMetricsSamplersProvider implements MetricsSamplerProvider {
         return this.samplers;
     }
 
-    public static MetricSampler tickTimeSampler(final LongSupplier longSupplier) {
+    public static MetricSampler tickTimeSampler(final LongSupplier timeSource) {
         Stopwatch stopwatch = Stopwatch.createUnstarted(new Ticker() {
             @Override
             public long read() {
-                return longSupplier.getAsLong();
+                return timeSource.getAsLong();
             }
         });
         ToDoubleFunction<Stopwatch> toDoubleFunction = stopwatchx -> {

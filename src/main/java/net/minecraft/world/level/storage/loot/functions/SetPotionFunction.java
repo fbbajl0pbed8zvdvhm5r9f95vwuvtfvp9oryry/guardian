@@ -36,23 +36,24 @@ public class SetPotionFunction extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> setPotion(Potion potion) {
-        return simpleBuilder(lootItemConditions -> new SetPotionFunction(lootItemConditions, potion));
+        return simpleBuilder(conditions -> new SetPotionFunction(conditions, potion));
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetPotionFunction> {
-        public void serialize(JsonObject jsonObject, SetPotionFunction setPotionFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, setPotionFunction, jsonSerializationContext);
-            jsonObject.addProperty("id", BuiltInRegistries.POTION.getKey(setPotionFunction.potion).toString());
+        /**
+         * Serialize the {@link SetPotionFunction} by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, SetPotionFunction setPotionFunction, JsonSerializationContext serializationContext) {
+            super.serialize(json, setPotionFunction, serializationContext);
+            json.addProperty("id", BuiltInRegistries.POTION.getKey(setPotionFunction.potion).toString());
         }
 
-        public SetPotionFunction deserialize(
-            JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions
-        ) {
-            String string = GsonHelper.getAsString(jsonObject, "id");
+        public SetPotionFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
+            String string = GsonHelper.getAsString(object, "id");
             Potion potion = BuiltInRegistries.POTION
                 .getOptional(ResourceLocation.tryParse(string))
                 .orElseThrow(() -> new JsonSyntaxException("Unknown potion '" + string + "'"));
-            return new SetPotionFunction(lootItemConditions, potion);
+            return new SetPotionFunction(conditions, potion);
         }
     }
 }

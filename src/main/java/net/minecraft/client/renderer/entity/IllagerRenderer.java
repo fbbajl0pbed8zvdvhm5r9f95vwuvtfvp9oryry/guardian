@@ -14,9 +14,9 @@ public abstract class IllagerRenderer<T extends AbstractIllager> extends MobRend
         this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), context.getItemInHandRenderer()));
     }
 
-    protected void scale(T livingEntity, PoseStack matrixStack, float partialTickTime) {
+    protected void scale(T livingEntity, PoseStack poseStack, float partialTickTime) {
         float f = 0.9375F;
-        matrixStack.scale(0.9375F, 0.9375F, 0.9375F);
+        poseStack.scale(0.9375F, 0.9375F, 0.9375F);
     }
 }
 

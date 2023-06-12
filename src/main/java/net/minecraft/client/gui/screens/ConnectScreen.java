@@ -1,7 +1,7 @@
 package net.minecraft.client.gui.screens;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
+import io.netty.channel.ChannelFuture;
 import java.net.InetSocketAddress;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -12,6 +12,7 @@ import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl;
 import net.minecraft.client.multiplayer.ServerData;
@@ -19,10 +20,13 @@ import net.minecraft.client.multiplayer.chat.report.ReportEnvironment;
 import net.minecraft.client.multiplayer.resolver.ResolvedServerAddress;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.multiplayer.resolver.ServerNameResolver;
+import net.minecraft.client.quickplay.QuickPlay;
+import net.minecraft.client.quickplay.QuickPlayLog;
 import net.minecraft.network.Connection;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 import org.slf4j.Logger;
@@ -32,26 +36,36 @@ public class ConnectScreen extends Screen {
     private static final AtomicInteger UNIQUE_THREAD_ID = new AtomicInteger(0);
     static final Logger LOGGER = LogUtils.getLogger();
     private static final long NARRATION_DELAY_MS = 2000L;
+    static final Component ABORT_CONNECTION = Component.translatable("connect.aborted");
     public static final Component UNKNOWN_HOST_MESSAGE = Component.translatable("disconnect.genericReason", Component.translatable("disconnect.unknownHost"));
     @Nullable
     volatile Connection connection;
+    @Nullable
+    ChannelFuture channelFuture;
     volatile boolean aborted;
     final Screen parent;
     private Component status = Component.translatable("connect.connecting");
     private long lastNarration = -1L;
+    final Component connectFailedTitle;
 
-    private ConnectScreen(Screen parent) {
+    private ConnectScreen(Screen parent, Component connectFailedTitle) {
         super(GameNarrator.NO_TITLE);
         this.parent = parent;
+        this.connectFailedTitle = connectFailedTitle;
     }
 
-    public static void startConnecting(Screen screen, Minecraft minecraft, ServerAddress serverAddress, ServerData serverData) {
-        ConnectScreen connectScreen = new ConnectScreen(screen);
-        minecraft.clearLevel();
-        minecraft.prepareForMultiplayer();
-        minecraft.updateReportEnvironment(ReportEnvironment.thirdParty(serverData != null ? serverData.ip : serverAddress.getHost()));
-        minecraft.setScreen(connectScreen);
-        connectScreen.connect(minecraft, serverAddress, serverData);
+    public static void startConnecting(Screen parent, Minecraft minecraft, ServerAddress serverAddress, ServerData serverData, boolean isQuickPlay) {
+        if (minecraft.screen instanceof ConnectScreen) {
+            LOGGER.error("Attempt to connect while already connecting");
+        } else {
+            ConnectScreen connectScreen = new ConnectScreen(parent, isQuickPlay ? QuickPlay.ERROR_TITLE : CommonComponents.CONNECT_FAILED);
+            minecraft.clearLevel();
+            minecraft.prepareForMultiplayer();
+            minecraft.updateReportEnvironment(ReportEnvironment.thirdParty(serverData != null ? serverData.ip : serverAddress.getHost()));
+            minecraft.quickPlayLog().setWorldData(QuickPlayLog.Type.MULTIPLAYER, serverData.ip, serverData.name);
+            minecraft.setScreen(connectScreen);
+            connectScreen.connect(minecraft, serverAddress, serverData);
+        }
     }
 
     private void connect(final Minecraft minecraft, final ServerAddress serverAddress, @Nullable final ServerData serverData) {
@@ -76,14 +90,33 @@ public class ConnectScreen extends Screen {
                     if (!optional.isPresent()) {
                         minecraft.execute(
                             () -> minecraft.setScreen(
-                                new DisconnectedScreen(ConnectScreen.this.parent, CommonComponents.CONNECT_FAILED, ConnectScreen.UNKNOWN_HOST_MESSAGE)
+                                new DisconnectedScreen(ConnectScreen.this.parent, ConnectScreen.this.connectFailedTitle, ConnectScreen.UNKNOWN_HOST_MESSAGE)
                             )
                         );
                         return;
                     }
 
                     inetSocketAddress = optional.get();
-                    ConnectScreen.this.connection = Connection.connectToServer(inetSocketAddress, minecraft.options.useNativeTransport());
+                    Connection connection;
+                    synchronized (ConnectScreen.this) {
+                        if (ConnectScreen.this.aborted) {
+                            return;
+                        }
+
+                        connection = new Connection(PacketFlow.CLIENTBOUND);
+                        ConnectScreen.this.channelFuture = Connection.connect(inetSocketAddress, minecraft.options.useNativeTransport(), connection);
+                    }
+
+                    ConnectScreen.this.channelFuture.syncUninterruptibly();
+                    synchronized (ConnectScreen.this) {
+                        if (ConnectScreen.this.aborted) {
+                            connection.disconnect(ConnectScreen.ABORT_CONNECTION);
+                            return;
+                        }
+
+                        ConnectScreen.this.connection = connection;
+                    }
+
                     ConnectScreen.this.connection
                         .setListener(
                             new ClientHandshakePacketListenerImpl(
@@ -115,7 +148,7 @@ public class ConnectScreen extends Screen {
                     minecraft.execute(
                         () -> minecraft.setScreen(
                             new DisconnectedScreen(
-                                ConnectScreen.this.parent, CommonComponents.CONNECT_FAILED, Component.translatable("disconnect.genericReason", string)
+                                ConnectScreen.this.parent, ConnectScreen.this.connectFailedTitle, Component.translatable("disconnect.genericReason", string)
                             )
                         )
                     );
@@ -149,26 +182,41 @@ public class ConnectScreen extends Screen {
     @Override
     protected void init() {
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> {
-            this.aborted = true;
-            if (this.connection != null) {
-                this.connection.disconnect(Component.translatable("connect.aborted"));
+            synchronized (this) {
+                this.aborted = true;
+                if (this.channelFuture != null) {
+                    this.channelFuture.cancel(true);
+                    this.channelFuture = null;
+                }
+
+                if (this.connection != null) {
+                    this.connection.disconnect(ABORT_CONNECTION);
+                }
             }
 
             this.minecraft.setScreen(this.parent);
         }).bounds(this.width / 2 - 100, this.height / 4 + 120 + 12, 200, 20).build());
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
         long l = Util.getMillis();
         if (l - this.lastNarration > 2000L) {
             this.lastNarration = l;
             this.minecraft.getNarrator().sayNow(Component.translatable("narrator.joining"));
         }
 
-        drawCenteredString(poseStack, this.font, this.status, this.width / 2, this.height / 2 - 50, 16777215);
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        guiGraphics.drawCenteredString(this.font, this.status, this.width / 2, this.height / 2 - 50, 16777215);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 }
 

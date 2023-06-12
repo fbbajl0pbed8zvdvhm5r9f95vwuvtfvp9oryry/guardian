@@ -45,6 +45,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
@@ -54,19 +55,20 @@ import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.level.material.Material;
-import net.minecraft.world.level.material.MaterialColor;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
-import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -77,7 +79,6 @@ public abstract class BlockBehaviour implements FeatureElement {
     protected static final Direction[] UPDATE_SHAPE_ORDER = new Direction[]{
         Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH, Direction.DOWN, Direction.UP
     };
-    protected final Material material;
     protected final boolean hasCollision;
     protected final float explosionResistance;
     /**
@@ -98,7 +99,6 @@ public abstract class BlockBehaviour implements FeatureElement {
     protected ResourceLocation drops;
 
     public BlockBehaviour(BlockBehaviour.Properties properties) {
-        this.material = properties.material;
         this.hasCollision = properties.hasCollision;
         this.drops = properties.drops;
         this.explosionResistance = properties.explosionResistance;
@@ -209,14 +209,6 @@ public abstract class BlockBehaviour implements FeatureElement {
         return false;
     }
 
-    /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getPistonPushReaction} whenever possible. Implementing/overriding is fine.
-     */
-    @Deprecated
-    public PushReaction getPistonPushReaction(BlockState state) {
-        return this.material.getPushReaction();
-    }
-
     @Deprecated
     public FluidState getFluidState(BlockState state) {
         return Fluids.EMPTY.defaultFluidState();
@@ -263,25 +255,25 @@ public abstract class BlockBehaviour implements FeatureElement {
 
     @Deprecated
     public boolean canBeReplaced(BlockState state, BlockPlaceContext useContext) {
-        return this.material.isReplaceable() && (useContext.getItemInHand().isEmpty() || !useContext.getItemInHand().is(this.asItem()));
+        return state.canBeReplaced() && (useContext.getItemInHand().isEmpty() || !useContext.getItemInHand().is(this.asItem()));
     }
 
     @Deprecated
     public boolean canBeReplaced(BlockState state, Fluid fluid) {
-        return this.material.isReplaceable() || !this.material.isSolid();
+        return state.canBeReplaced() || !state.isSolid();
     }
 
     @Deprecated
-    public List<ItemStack> getDrops(BlockState state, LootContext.Builder builder) {
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         ResourceLocation resourceLocation = this.getLootTable();
         if (resourceLocation == BuiltInLootTables.EMPTY) {
             return Collections.emptyList();
         }
 
-        LootContext lootContext = builder.withParameter(LootContextParams.BLOCK_STATE, state).create(LootContextParamSets.BLOCK);
-        ServerLevel serverLevel = lootContext.getLevel();
-        LootTable lootTable = serverLevel.getServer().getLootTables().get(resourceLocation);
-        return lootTable.getRandomItems(lootContext);
+        LootParams lootParams = params.withParameter(LootContextParams.BLOCK_STATE, state).create(LootContextParamSets.BLOCK);
+        ServerLevel serverLevel = lootParams.getLevel();
+        LootTable lootTable = serverLevel.getServer().getLootData().getLootTable(resourceLocation);
+        return lootTable.getRandomItems(lootParams);
     }
 
     /**
@@ -454,8 +446,8 @@ public abstract class BlockBehaviour implements FeatureElement {
 
     protected abstract Block asBlock();
 
-    public MaterialColor defaultMaterialColor() {
-        return this.properties.materialColor.apply(this.asBlock().defaultBlockState());
+    public MapColor defaultMapColor() {
+        return this.properties.mapColor.apply(this.asBlock().defaultBlockState());
     }
 
     public float defaultDestroyTime() {
@@ -466,8 +458,13 @@ public abstract class BlockBehaviour implements FeatureElement {
         private final int lightEmission;
         private final boolean useShapeForLightOcclusion;
         private final boolean isAir;
-        private final Material material;
-        private final MaterialColor materialColor;
+        private final boolean ignitedByLava;
+        @Deprecated
+        private final boolean liquid;
+        @Deprecated
+        private boolean legacySolid;
+        private final PushReaction pushReaction;
+        private final MapColor mapColor;
         private final float destroySpeed;
         private final boolean requiresCorrectToolForDrops;
         private final boolean canOcclude;
@@ -478,6 +475,8 @@ public abstract class BlockBehaviour implements FeatureElement {
         private final BlockBehaviour.StatePredicate emissiveRendering;
         private final Optional<BlockBehaviour.OffsetFunction> offsetFunction;
         private final boolean spawnParticlesOnBreak;
+        private final NoteBlockInstrument instrument;
+        private final boolean replaceable;
         @Nullable
         protected BlockBehaviour.BlockStateBase.Cache cache;
         private FluidState fluidState = Fluids.EMPTY.defaultFluidState();
@@ -489,8 +488,10 @@ public abstract class BlockBehaviour implements FeatureElement {
             this.lightEmission = properties.lightEmission.applyAsInt(this.asState());
             this.useShapeForLightOcclusion = owner.useShapeForLightOcclusion(this.asState());
             this.isAir = properties.isAir;
-            this.material = properties.material;
-            this.materialColor = properties.materialColor.apply(this.asState());
+            this.ignitedByLava = properties.ignitedByLava;
+            this.liquid = properties.liquid;
+            this.pushReaction = properties.pushReaction;
+            this.mapColor = properties.mapColor.apply(this.asState());
             this.destroySpeed = properties.destroyTime;
             this.requiresCorrectToolForDrops = properties.requiresCorrectToolForDrops;
             this.canOcclude = properties.canOcclude;
@@ -501,6 +502,30 @@ public abstract class BlockBehaviour implements FeatureElement {
             this.emissiveRendering = properties.emissiveRendering;
             this.offsetFunction = properties.offsetFunction;
             this.spawnParticlesOnBreak = properties.spawnParticlesOnBreak;
+            this.instrument = properties.instrument;
+            this.replaceable = properties.replaceable;
+        }
+
+        private boolean calculateSolid() {
+            if (this.owner.properties.forceSolidOn) {
+                return true;
+            }
+
+            if (this.owner.properties.forceSolidOff) {
+                return false;
+            }
+
+            if (this.cache == null) {
+                return false;
+            }
+
+            VoxelShape voxelShape = this.cache.collisionShape;
+            if (voxelShape.isEmpty()) {
+                return false;
+            }
+
+            AABB aABB = voxelShape.bounds();
+            return aABB.getSize() >= 0.7291666666666666 ? true : aABB.getYsize() >= 1.0;
         }
 
         public void initCache() {
@@ -509,6 +534,8 @@ public abstract class BlockBehaviour implements FeatureElement {
             if (!this.getBlock().hasDynamicShape()) {
                 this.cache = new BlockBehaviour.BlockStateBase.Cache(this.asState());
             }
+
+            this.legacySolid = this.calculateSolid();
         }
 
         public Block getBlock() {
@@ -519,8 +546,15 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.owner.builtInRegistryHolder();
         }
 
-        public Material getMaterial() {
-            return this.material;
+        @Deprecated
+        public boolean blocksMotion() {
+            Block block = this.getBlock();
+            return block != Blocks.COBWEB && block != Blocks.BAMBOO_SAPLING && this.isSolid();
+        }
+
+        @Deprecated
+        public boolean isSolid() {
+            return this.legacySolid;
         }
 
         public boolean isValidSpawn(BlockGetter level, BlockPos pos, EntityType<?> entityType) {
@@ -561,8 +595,17 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.isAir;
         }
 
-        public MaterialColor getMapColor(BlockGetter level, BlockPos pos) {
-            return this.materialColor;
+        public boolean ignitedByLava() {
+            return this.ignitedByLava;
+        }
+
+        @Deprecated
+        public boolean liquid() {
+            return this.liquid;
+        }
+
+        public MapColor getMapColor(BlockGetter level, BlockPos pos) {
+            return this.mapColor;
         }
 
         /**
@@ -624,7 +667,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         }
 
         public PushReaction getPistonPushReaction() {
-            return this.getBlock().getPistonPushReaction(this.asState());
+            return this.pushReaction;
         }
 
         public boolean isSolidRender(BlockGetter level, BlockPos pos) {
@@ -704,11 +747,7 @@ public abstract class BlockBehaviour implements FeatureElement {
             this.updateNeighbourShapes(level, pos, flags, 512);
         }
 
-        /**
-         * Updates the shapes of the 6 direct neighbors of this block.
-         */
         public final void updateNeighbourShapes(LevelAccessor level, BlockPos pos, int flags, int recursionLeft) {
-            this.getBlock();
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
             for (Direction direction : BlockBehaviour.UPDATE_SHAPE_ORDER) {
@@ -749,8 +788,8 @@ public abstract class BlockBehaviour implements FeatureElement {
             this.getBlock().spawnAfterBreak(this.asState(), level, pos, stack, dropExperience);
         }
 
-        public List<ItemStack> getDrops(LootContext.Builder builder) {
-            return this.getBlock().getDrops(this.asState(), builder);
+        public List<ItemStack> getDrops(LootParams.Builder lootParams) {
+            return this.getBlock().getDrops(this.asState(), lootParams);
         }
 
         public InteractionResult use(Level level, Player player, InteractionHand hand, BlockHitResult result) {
@@ -769,8 +808,8 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.isViewBlocking.test(this.asState(), level, pos);
         }
 
-        public BlockState updateShape(Direction direction, BlockState queried, LevelAccessor level, BlockPos currentPos, BlockPos offsetPos) {
-            return this.getBlock().updateShape(this.asState(), direction, queried, level, currentPos, offsetPos);
+        public BlockState updateShape(Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+            return this.getBlock().updateShape(this.asState(), direction, neighborState, level, pos, neighborPos);
         }
 
         public boolean isPathfindable(BlockGetter level, BlockPos pos, PathComputationType type) {
@@ -786,7 +825,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         }
 
         public boolean canBeReplaced() {
-            return this.getMaterial().isReplaceable();
+            return this.replaceable;
         }
 
         public boolean canSurvive(LevelReader level, BlockPos pos) {
@@ -873,6 +912,10 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.spawnParticlesOnBreak;
         }
 
+        public NoteBlockInstrument instrument() {
+            return this.instrument;
+        }
+
         static final class Cache {
             private static final Direction[] DIRECTIONS = Direction.values();
             private static final int SUPPORT_TYPE_COUNT = SupportType.values().length;
@@ -949,8 +992,7 @@ public abstract class BlockBehaviour implements FeatureElement {
     }
 
     public static class Properties {
-        Material material;
-        Function<BlockState, MaterialColor> materialColor;
+        Function<BlockState, MapColor> mapColor = state -> MapColor.NONE;
         boolean hasCollision = true;
         SoundType soundType = SoundType.STONE;
         ToIntFunction<BlockState> lightEmission = state -> 0;
@@ -967,12 +1009,22 @@ public abstract class BlockBehaviour implements FeatureElement {
         ResourceLocation drops;
         boolean canOcclude = true;
         boolean isAir;
+        boolean ignitedByLava;
+        @Deprecated
+        boolean liquid;
+        @Deprecated
+        boolean forceSolidOff;
+        boolean forceSolidOn;
+        PushReaction pushReaction = PushReaction.NORMAL;
         boolean spawnParticlesOnBreak = true;
-        BlockBehaviour.StateArgumentPredicate<EntityType<?>> isValidSpawn = (state, level, pos, type) -> state.isFaceSturdy(level, pos, Direction.UP)
-            && state.getLightEmission() < 14;
-        BlockBehaviour.StatePredicate isRedstoneConductor = (state, level, pos) -> state.getMaterial().isSolidBlocking()
-            && state.isCollisionShapeFullBlock(level, pos);
-        BlockBehaviour.StatePredicate isSuffocating = (state, level, pos) -> this.material.blocksMotion() && state.isCollisionShapeFullBlock(level, pos);
+        NoteBlockInstrument instrument = NoteBlockInstrument.HARP;
+        boolean replaceable;
+        BlockBehaviour.StateArgumentPredicate<EntityType<?>> isValidSpawn = (blockState, blockGetter, blockPos, entityType) -> blockState.isFaceSturdy(
+                blockGetter, blockPos, Direction.UP
+            )
+            && blockState.getLightEmission() < 14;
+        BlockBehaviour.StatePredicate isRedstoneConductor = (state, level, pos) -> state.isCollisionShapeFullBlock(level, pos);
+        BlockBehaviour.StatePredicate isSuffocating = (state, level, pos) -> state.blocksMotion() && state.isCollisionShapeFullBlock(level, pos);
         /**
          * If it blocks vision on the client side.
          */
@@ -983,51 +1035,55 @@ public abstract class BlockBehaviour implements FeatureElement {
         FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
         Optional<BlockBehaviour.OffsetFunction> offsetFunction = Optional.empty();
 
-        private Properties(Material material, MaterialColor materialColor) {
-            this(material, blockState -> materialColor);
+        private Properties() {
         }
 
-        private Properties(Material material, Function<BlockState, MaterialColor> materialColor) {
-            this.material = material;
-            this.materialColor = materialColor;
-        }
-
-        public static BlockBehaviour.Properties of(Material material) {
-            return of(material, material.getColor());
-        }
-
-        public static BlockBehaviour.Properties of(Material material, DyeColor color) {
-            return of(material, color.getMaterialColor());
-        }
-
-        public static BlockBehaviour.Properties of(Material material, MaterialColor materialColor) {
-            return new BlockBehaviour.Properties(material, materialColor);
-        }
-
-        public static BlockBehaviour.Properties of(Material material, Function<BlockState, MaterialColor> materialColor) {
-            return new BlockBehaviour.Properties(material, materialColor);
+        public static BlockBehaviour.Properties of() {
+            return new BlockBehaviour.Properties();
         }
 
         public static BlockBehaviour.Properties copy(BlockBehaviour blockBehaviour) {
-            BlockBehaviour.Properties properties = new BlockBehaviour.Properties(blockBehaviour.material, blockBehaviour.properties.materialColor);
-            properties.material = blockBehaviour.properties.material;
+            BlockBehaviour.Properties properties = new BlockBehaviour.Properties();
             properties.destroyTime = blockBehaviour.properties.destroyTime;
             properties.explosionResistance = blockBehaviour.properties.explosionResistance;
             properties.hasCollision = blockBehaviour.properties.hasCollision;
             properties.isRandomlyTicking = blockBehaviour.properties.isRandomlyTicking;
             properties.lightEmission = blockBehaviour.properties.lightEmission;
-            properties.materialColor = blockBehaviour.properties.materialColor;
+            properties.mapColor = blockBehaviour.properties.mapColor;
             properties.soundType = blockBehaviour.properties.soundType;
             properties.friction = blockBehaviour.properties.friction;
             properties.speedFactor = blockBehaviour.properties.speedFactor;
             properties.dynamicShape = blockBehaviour.properties.dynamicShape;
             properties.canOcclude = blockBehaviour.properties.canOcclude;
             properties.isAir = blockBehaviour.properties.isAir;
+            properties.ignitedByLava = blockBehaviour.properties.ignitedByLava;
+            properties.liquid = blockBehaviour.properties.liquid;
+            properties.forceSolidOff = blockBehaviour.properties.forceSolidOff;
+            properties.forceSolidOn = blockBehaviour.properties.forceSolidOn;
+            properties.pushReaction = blockBehaviour.properties.pushReaction;
             properties.requiresCorrectToolForDrops = blockBehaviour.properties.requiresCorrectToolForDrops;
             properties.offsetFunction = blockBehaviour.properties.offsetFunction;
             properties.spawnParticlesOnBreak = blockBehaviour.properties.spawnParticlesOnBreak;
             properties.requiredFeatures = blockBehaviour.properties.requiredFeatures;
+            properties.emissiveRendering = blockBehaviour.properties.emissiveRendering;
+            properties.instrument = blockBehaviour.properties.instrument;
+            properties.replaceable = blockBehaviour.properties.replaceable;
             return properties;
+        }
+
+        public BlockBehaviour.Properties mapColor(DyeColor mapColor) {
+            this.mapColor = state -> mapColor.getMapColor();
+            return this;
+        }
+
+        public BlockBehaviour.Properties mapColor(MapColor mapColor) {
+            this.mapColor = state -> mapColor;
+            return this;
+        }
+
+        public BlockBehaviour.Properties mapColor(Function<BlockState, MapColor> mapColor) {
+            this.mapColor = mapColor;
+            return this;
         }
 
         public BlockBehaviour.Properties noCollission() {
@@ -1099,6 +1155,32 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this;
         }
 
+        public BlockBehaviour.Properties ignitedByLava() {
+            this.ignitedByLava = true;
+            return this;
+        }
+
+        public BlockBehaviour.Properties liquid() {
+            this.liquid = true;
+            return this;
+        }
+
+        public BlockBehaviour.Properties forceSolidOn() {
+            this.forceSolidOn = true;
+            return this;
+        }
+
+        @Deprecated
+        public BlockBehaviour.Properties forceSolidOff() {
+            this.forceSolidOff = true;
+            return this;
+        }
+
+        public BlockBehaviour.Properties pushReaction(PushReaction pushReaction) {
+            this.pushReaction = pushReaction;
+            return this;
+        }
+
         public BlockBehaviour.Properties air() {
             this.isAir = true;
             return this;
@@ -1142,11 +1224,6 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this;
         }
 
-        public BlockBehaviour.Properties color(MaterialColor materialColor) {
-            this.materialColor = blockState -> materialColor;
-            return this;
-        }
-
         public BlockBehaviour.Properties destroyTime(float destroyTime) {
             this.destroyTime = destroyTime;
             return this;
@@ -1171,9 +1248,9 @@ public abstract class BlockBehaviour implements FeatureElement {
                     });
                     break;
                 case XZ:
-                    this.offsetFunction = Optional.of((state, level, pos) -> {
-                        Block block = state.getBlock();
-                        long l = Mth.getSeed(pos.getX(), 0, pos.getZ());
+                    this.offsetFunction = Optional.of((blockState, blockGetter, blockPos) -> {
+                        Block block = blockState.getBlock();
+                        long l = Mth.getSeed(blockPos.getX(), 0, blockPos.getZ());
                         float f = block.getMaxHorizontalOffset();
                         double d = Mth.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);
                         double e = Mth.clamp(((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5, -f, f);
@@ -1194,6 +1271,16 @@ public abstract class BlockBehaviour implements FeatureElement {
 
         public BlockBehaviour.Properties requiredFeatures(FeatureFlag... requiredFeatures) {
             this.requiredFeatures = FeatureFlags.REGISTRY.subset(requiredFeatures);
+            return this;
+        }
+
+        public BlockBehaviour.Properties instrument(NoteBlockInstrument instrument) {
+            this.instrument = instrument;
+            return this;
+        }
+
+        public BlockBehaviour.Properties replaceable() {
+            this.replaceable = true;
             return this;
         }
     }

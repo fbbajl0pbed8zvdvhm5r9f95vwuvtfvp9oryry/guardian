@@ -25,12 +25,12 @@ public class EndermanRenderer extends MobRenderer<EnderMan, EndermanModel<EnderM
         this.addLayer(new CarriedBlockLayer(this, context.getBlockRenderDispatcher()));
     }
 
-    public void render(EnderMan entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
+    public void render(EnderMan entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         BlockState blockState = entity.getCarriedBlock();
         EndermanModel<EnderMan> endermanModel = this.getModel();
         endermanModel.carrying = blockState != null;
         endermanModel.creepy = entity.isCreepy();
-        super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
+        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
     public Vec3 getRenderOffset(EnderMan entity, float partialTicks) {

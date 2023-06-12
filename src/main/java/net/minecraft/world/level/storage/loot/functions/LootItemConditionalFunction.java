@@ -91,11 +91,11 @@ public abstract class LootItemConditionalFunction implements LootItemFunction {
 
     public abstract static class Serializer<T extends LootItemConditionalFunction> implements net.minecraft.world.level.storage.loot.Serializer<T> {
         /**
-         * Serialize the value by putting its data into the JsonObject.
+         * Serialize the {@link LootItemConditionalFunction} by putting its data into the JsonObject.
          */
-        public void serialize(JsonObject json, T value, JsonSerializationContext serializationContext) {
-            if (!ArrayUtils.isEmpty(value.predicates)) {
-                json.add("conditions", serializationContext.serialize(value.predicates));
+        public void serialize(JsonObject json, T lootItemConditionalFunction, JsonSerializationContext serializationContext) {
+            if (!ArrayUtils.isEmpty(lootItemConditionalFunction.predicates)) {
+                json.add("conditions", serializationContext.serialize(lootItemConditionalFunction.predicates));
             }
         }
 

@@ -223,20 +223,20 @@ public class FallbackResourceManager implements ResourceManager {
         };
     }
 
-    private static IoSupplier<ResourceMetadata> convertToMetadata(IoSupplier<InputStream> ioSupplier) {
-        return () -> parseMetadata(ioSupplier);
+    private static IoSupplier<ResourceMetadata> convertToMetadata(IoSupplier<InputStream> streamSupplier) {
+        return () -> parseMetadata(streamSupplier);
     }
 
-    private static ResourceMetadata parseMetadata(IoSupplier<InputStream> ioSupplier) throws IOException {
-        try (InputStream inputStream = ioSupplier.get()) {
+    private static ResourceMetadata parseMetadata(IoSupplier<InputStream> streamSupplier) throws IOException {
+        try (InputStream inputStream = streamSupplier.get()) {
             return ResourceMetadata.fromJsonStream(inputStream);
         }
     }
 
     private static void applyPackFiltersToExistingResources(
-        FallbackResourceManager.PackEntry packEntry, Map<ResourceLocation, FallbackResourceManager.EntryStack> map
+        FallbackResourceManager.PackEntry packEntry, Map<ResourceLocation, FallbackResourceManager.EntryStack> resources
     ) {
-        for (FallbackResourceManager.EntryStack entryStack : map.values()) {
+        for (FallbackResourceManager.EntryStack entryStack : resources.values()) {
             if (packEntry.isFiltered(entryStack.fileLocation)) {
                 entryStack.fileSources.clear();
             } else if (packEntry.isFiltered(entryStack.metadataLocation())) {
@@ -246,7 +246,10 @@ public class FallbackResourceManager implements ResourceManager {
     }
 
     private void listPackResources(
-        FallbackResourceManager.PackEntry entry, String path, Predicate<ResourceLocation> filter, Map<ResourceLocation, FallbackResourceManager.EntryStack> map
+        FallbackResourceManager.PackEntry entry,
+        String path,
+        Predicate<ResourceLocation> filter,
+        Map<ResourceLocation, FallbackResourceManager.EntryStack> output
     ) {
         PackResources packResources = entry.resources;
         if (packResources != null) {
@@ -261,13 +264,13 @@ public class FallbackResourceManager implements ResourceManager {
                             return;
                         }
 
-                        map.computeIfAbsent(resourceLocation2, FallbackResourceManager.EntryStack::new).metaSources.put(packResources, ioSupplier);
+                        output.computeIfAbsent(resourceLocation2, FallbackResourceManager.EntryStack::new).metaSources.put(packResources, ioSupplier);
                     } else {
                         if (!filter.test(resourceLocation)) {
                             return;
                         }
 
-                        map.computeIfAbsent(resourceLocation, FallbackResourceManager.EntryStack::new)
+                        output.computeIfAbsent(resourceLocation, FallbackResourceManager.EntryStack::new)
                             .fileSources
                             .add(new FallbackResourceManager.ResourceWithSource(packResources, ioSupplier));
                     }

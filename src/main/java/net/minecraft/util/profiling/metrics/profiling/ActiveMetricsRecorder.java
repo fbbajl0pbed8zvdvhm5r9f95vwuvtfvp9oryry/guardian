@@ -153,8 +153,8 @@ public class ActiveMetricsRecorder implements MetricsRecorder {
         });
     }
 
-    private void cleanup(Collection<MetricSampler> collection) {
-        for (MetricSampler metricSampler : collection) {
+    private void cleanup(Collection<MetricSampler> samplers) {
+        for (MetricSampler metricSampler : samplers) {
             metricSampler.onFinished();
         }
 

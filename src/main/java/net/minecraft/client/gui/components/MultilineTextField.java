@@ -116,20 +116,20 @@ public class MultilineTextField {
         return -1;
     }
 
-    public MultilineTextField.StringView getLineView(int i) {
-        return this.displayLines.get(Mth.clamp(i, 0, this.displayLines.size() - 1));
+    public MultilineTextField.StringView getLineView(int lineNumber) {
+        return this.displayLines.get(Mth.clamp(lineNumber, 0, this.displayLines.size() - 1));
     }
 
-    public void seekCursor(Whence whence, int i) {
+    public void seekCursor(Whence whence, int position) {
         switch (whence) {
             case ABSOLUTE:
-                this.cursor = i;
+                this.cursor = position;
                 break;
             case RELATIVE:
-                this.cursor += i;
+                this.cursor += position;
                 break;
             case END:
-                this.cursor = this.value.length() + i;
+                this.cursor = this.value.length() + position;
         }
 
         this.cursor = Mth.clamp(this.cursor, 0, this.value.length());
@@ -139,48 +139,48 @@ public class MultilineTextField {
         }
     }
 
-    public void seekCursorLine(int i) {
-        if (i != 0) {
-            int j = this.font.width(this.value.substring(this.getCursorLineView().beginIndex, this.cursor)) + 2;
-            MultilineTextField.StringView stringView = this.getCursorLineView(i);
-            int k = this.font.plainSubstrByWidth(this.value.substring(stringView.beginIndex, stringView.endIndex), j).length();
-            this.seekCursor(Whence.ABSOLUTE, stringView.beginIndex + k);
+    public void seekCursorLine(int offset) {
+        if (offset != 0) {
+            int i = this.font.width(this.value.substring(this.getCursorLineView().beginIndex, this.cursor)) + 2;
+            MultilineTextField.StringView stringView = this.getCursorLineView(offset);
+            int j = this.font.plainSubstrByWidth(this.value.substring(stringView.beginIndex, stringView.endIndex), i).length();
+            this.seekCursor(Whence.ABSOLUTE, stringView.beginIndex + j);
         }
     }
 
-    public void seekCursorToPoint(double d, double e) {
-        int i = Mth.floor(d);
-        int j = Mth.floor(e / 9.0);
+    public void seekCursorToPoint(double x, double y) {
+        int i = Mth.floor(x);
+        int j = Mth.floor(y / 9.0);
         MultilineTextField.StringView stringView = this.displayLines.get(Mth.clamp(j, 0, this.displayLines.size() - 1));
         int k = this.font.plainSubstrByWidth(this.value.substring(stringView.beginIndex, stringView.endIndex), i).length();
         this.seekCursor(Whence.ABSOLUTE, stringView.beginIndex + k);
     }
 
-    public boolean keyPressed(int i) {
+    public boolean keyPressed(int keyCode) {
         this.selecting = Screen.hasShiftDown();
-        if (Screen.isSelectAll(i)) {
+        if (Screen.isSelectAll(keyCode)) {
             this.cursor = this.value.length();
             this.selectCursor = 0;
             return true;
         }
 
-        if (Screen.isCopy(i)) {
+        if (Screen.isCopy(keyCode)) {
             Minecraft.getInstance().keyboardHandler.setClipboard(this.getSelectedText());
             return true;
         }
 
-        if (Screen.isPaste(i)) {
+        if (Screen.isPaste(keyCode)) {
             this.insertText(Minecraft.getInstance().keyboardHandler.getClipboard());
             return true;
         }
 
-        if (Screen.isCut(i)) {
+        if (Screen.isCut(keyCode)) {
             Minecraft.getInstance().keyboardHandler.setClipboard(this.getSelectedText());
             this.insertText("");
             return true;
         }
 
-        switch (i) {
+        switch (keyCode) {
             case 257:
             case 335:
                 this.insertText("\n");
@@ -278,12 +278,12 @@ public class MultilineTextField {
         return this.getCursorLineView(0);
     }
 
-    private MultilineTextField.StringView getCursorLineView(int i) {
-        int j = this.getLineAtCursor();
-        if (j < 0) {
+    private MultilineTextField.StringView getCursorLineView(int offset) {
+        int i = this.getLineAtCursor();
+        if (i < 0) {
             throw new IllegalStateException("Cursor is not within text (cursor = " + this.cursor + ", length = " + this.value.length() + ")");
         } else {
-            return this.displayLines.get(Mth.clamp(j + i, 0, this.displayLines.size() - 1));
+            return this.displayLines.get(Mth.clamp(i + offset, 0, this.displayLines.size() - 1));
         }
     }
 

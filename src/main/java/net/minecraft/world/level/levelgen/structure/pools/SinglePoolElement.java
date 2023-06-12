@@ -14,6 +14,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.StructureManager;
@@ -41,11 +42,11 @@ public class SinglePoolElement extends StructurePoolElement {
     protected final Either<ResourceLocation, StructureTemplate> template;
     protected final Holder<StructureProcessorList> processors;
 
-    private static <T> DataResult<T> encodeTemplate(Either<ResourceLocation, StructureTemplate> either, DynamicOps<T> dynamicOps, T object) {
-        Optional<ResourceLocation> optional = either.left();
+    private static <T> DataResult<T> encodeTemplate(Either<ResourceLocation, StructureTemplate> template, DynamicOps<T> ops, T values) {
+        Optional<ResourceLocation> optional = template.left();
         return !optional.isPresent()
             ? DataResult.error(() -> "Can not serialize a runtime pool element")
-            : ResourceLocation.CODEC.encode(optional.get(), dynamicOps, object);
+            : ResourceLocation.CODEC.encode(optional.get(), ops, values);
     }
 
     protected static <E extends SinglePoolElement> RecordCodecBuilder<E, Holder<StructureProcessorList>> processorsCodec() {
@@ -75,17 +76,18 @@ public class SinglePoolElement extends StructurePoolElement {
     }
 
     public List<StructureTemplate.StructureBlockInfo> getDataMarkers(
-        StructureTemplateManager structureTemplateManager, BlockPos pos, Rotation rotation, boolean bl
+        StructureTemplateManager structureTemplateManager, BlockPos pos, Rotation rotation, boolean relativePosition
     ) {
         StructureTemplate structureTemplate = this.getTemplate(structureTemplateManager);
         List<StructureTemplate.StructureBlockInfo> list = structureTemplate.filterBlocks(
-            pos, new StructurePlaceSettings().setRotation(rotation), Blocks.STRUCTURE_BLOCK, bl
+            pos, new StructurePlaceSettings().setRotation(rotation), Blocks.STRUCTURE_BLOCK, relativePosition
         );
         List<StructureTemplate.StructureBlockInfo> list2 = Lists.newArrayList();
 
         for (StructureTemplate.StructureBlockInfo structureBlockInfo : list) {
-            if (structureBlockInfo.nbt != null) {
-                StructureMode structureMode = StructureMode.valueOf(structureBlockInfo.nbt.getString("mode"));
+            CompoundTag compoundTag = structureBlockInfo.nbt();
+            if (compoundTag != null) {
+                StructureMode structureMode = StructureMode.valueOf(compoundTag.getString("mode"));
                 if (structureMode == StructureMode.DATA) {
                     list2.add(structureBlockInfo);
                 }
@@ -119,29 +121,29 @@ public class SinglePoolElement extends StructurePoolElement {
         WorldGenLevel level,
         StructureManager structureManager,
         ChunkGenerator generator,
-        BlockPos blockPos,
-        BlockPos blockPos2,
+        BlockPos offset,
+        BlockPos pos,
         Rotation rotation,
         BoundingBox box,
         RandomSource random,
-        boolean bl
+        boolean keepJigsaws
     ) {
         StructureTemplate structureTemplate = this.getTemplate(structureTemplateManager);
-        StructurePlaceSettings structurePlaceSettings = this.getSettings(rotation, box, bl);
-        if (!structureTemplate.placeInWorld(level, blockPos, blockPos2, structurePlaceSettings, random, 18)) {
+        StructurePlaceSettings structurePlaceSettings = this.getSettings(rotation, box, keepJigsaws);
+        if (!structureTemplate.placeInWorld(level, offset, pos, structurePlaceSettings, random, 18)) {
             return false;
         }
 
         for (StructureTemplate.StructureBlockInfo structureBlockInfo : StructureTemplate.processBlockInfos(
-            level, blockPos, blockPos2, structurePlaceSettings, this.getDataMarkers(structureTemplateManager, blockPos, rotation, false)
+            level, offset, pos, structurePlaceSettings, this.getDataMarkers(structureTemplateManager, offset, rotation, false)
         )) {
-            this.handleDataMarker(level, structureBlockInfo, blockPos, rotation, random, box);
+            this.handleDataMarker(level, structureBlockInfo, offset, rotation, random, box);
         }
 
         return true;
     }
 
-    protected StructurePlaceSettings getSettings(Rotation rotation, BoundingBox boundingBox, boolean bl) {
+    protected StructurePlaceSettings getSettings(Rotation rotation, BoundingBox boundingBox, boolean offset) {
         StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings();
         structurePlaceSettings.setBoundingBox(boundingBox);
         structurePlaceSettings.setRotation(rotation);
@@ -149,7 +151,7 @@ public class SinglePoolElement extends StructurePoolElement {
         structurePlaceSettings.setIgnoreEntities(false);
         structurePlaceSettings.addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
         structurePlaceSettings.setFinalizeEntities(true);
-        if (!bl) {
+        if (!offset) {
             structurePlaceSettings.addProcessor(JigsawReplacementProcessor.INSTANCE);
         }
 

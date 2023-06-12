@@ -34,11 +34,10 @@ public class TriggerCommand {
             Commands.literal("trigger")
                 .then(
                     Commands.argument("objective", ObjectiveArgument.objective())
-                        .suggests((commandContext, suggestionsBuilder) -> suggestObjectives(commandContext.getSource(), suggestionsBuilder))
+                        .suggests((context, builder) -> suggestObjectives(context.getSource(), builder))
                         .executes(
-                            commandContext -> simpleTrigger(
-                                commandContext.getSource(),
-                                getScore(commandContext.getSource().getPlayerOrException(), ObjectiveArgument.getObjective(commandContext, "objective"))
+                            context -> simpleTrigger(
+                                context.getSource(), getScore(context.getSource().getPlayerOrException(), ObjectiveArgument.getObjective(context, "objective"))
                             )
                         )
                         .then(
@@ -46,13 +45,10 @@ public class TriggerCommand {
                                 .then(
                                     Commands.argument("value", IntegerArgumentType.integer())
                                         .executes(
-                                            commandContext -> addValue(
-                                                commandContext.getSource(),
-                                                getScore(
-                                                    commandContext.getSource().getPlayerOrException(),
-                                                    ObjectiveArgument.getObjective(commandContext, "objective")
-                                                ),
-                                                IntegerArgumentType.getInteger(commandContext, "value")
+                                            context -> addValue(
+                                                context.getSource(),
+                                                getScore(context.getSource().getPlayerOrException(), ObjectiveArgument.getObjective(context, "objective")),
+                                                IntegerArgumentType.getInteger(context, "value")
                                             )
                                         )
                                 )
@@ -62,13 +58,10 @@ public class TriggerCommand {
                                 .then(
                                     Commands.argument("value", IntegerArgumentType.integer())
                                         .executes(
-                                            commandContext -> setValue(
-                                                commandContext.getSource(),
-                                                getScore(
-                                                    commandContext.getSource().getPlayerOrException(),
-                                                    ObjectiveArgument.getObjective(commandContext, "objective")
-                                                ),
-                                                IntegerArgumentType.getInteger(commandContext, "value")
+                                            context -> setValue(
+                                                context.getSource(),
+                                                getScore(context.getSource().getPlayerOrException(), ObjectiveArgument.getObjective(context, "objective")),
+                                                IntegerArgumentType.getInteger(context, "value")
                                             )
                                         )
                                 )
@@ -99,19 +92,19 @@ public class TriggerCommand {
 
     private static int addValue(CommandSourceStack source, Score objective, int amount) {
         objective.add(amount);
-        source.sendSuccess(Component.translatable("commands.trigger.add.success", objective.getObjective().getFormattedDisplayName(), amount), true);
+        source.sendSuccess(() -> Component.translatable("commands.trigger.add.success", objective.getObjective().getFormattedDisplayName(), amount), true);
         return objective.getScore();
     }
 
     private static int setValue(CommandSourceStack source, Score objective, int value) {
         objective.setScore(value);
-        source.sendSuccess(Component.translatable("commands.trigger.set.success", objective.getObjective().getFormattedDisplayName(), value), true);
+        source.sendSuccess(() -> Component.translatable("commands.trigger.set.success", objective.getObjective().getFormattedDisplayName(), value), true);
         return value;
     }
 
     private static int simpleTrigger(CommandSourceStack source, Score objectives) {
         objectives.add(1);
-        source.sendSuccess(Component.translatable("commands.trigger.simple.success", objectives.getObjective().getFormattedDisplayName()), true);
+        source.sendSuccess(() -> Component.translatable("commands.trigger.simple.success", objectives.getObjective().getFormattedDisplayName()), true);
         return objectives.getScore();
     }
 

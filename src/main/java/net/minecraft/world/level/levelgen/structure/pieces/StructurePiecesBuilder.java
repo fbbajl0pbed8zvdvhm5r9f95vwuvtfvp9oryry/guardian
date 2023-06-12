@@ -30,17 +30,17 @@ public class StructurePiecesBuilder implements StructurePieceAccessor {
     }
 
     @Deprecated
-    public int moveBelowSeaLevel(int i, int j, RandomSource random, int k) {
-        int l = i - k;
+    public int moveBelowSeaLevel(int seaLevel, int minY, RandomSource random, int i) {
+        int j = seaLevel - i;
         BoundingBox boundingBox = this.getBoundingBox();
-        int m = boundingBox.getYSpan() + j + 1;
-        if (m < l) {
-            m += random.nextInt(l - m);
+        int k = boundingBox.getYSpan() + minY + 1;
+        if (k < j) {
+            k += random.nextInt(j - k);
         }
 
-        int n = m - boundingBox.maxY();
-        this.offsetPiecesVertically(n);
-        return n;
+        int l = k - boundingBox.maxY();
+        this.offsetPiecesVertically(l);
+        return l;
     }
 
     /** @deprecated */

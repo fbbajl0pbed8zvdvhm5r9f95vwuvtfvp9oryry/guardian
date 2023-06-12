@@ -53,8 +53,8 @@ public class RandomizedIntStateProvider extends BlockStateProvider {
     }
 
     @Override
-    public BlockState getState(RandomSource random, BlockPos state) {
-        BlockState blockState = this.source.getState(random, state);
+    public BlockState getState(RandomSource random, BlockPos pos) {
+        BlockState blockState = this.source.getState(random, pos);
         if (this.property == null || !blockState.hasProperty(this.property)) {
             this.property = findProperty(blockState, this.propertyName);
         }

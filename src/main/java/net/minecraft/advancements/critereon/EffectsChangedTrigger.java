@@ -15,12 +15,10 @@ public class EffectsChangedTrigger extends SimpleCriterionTrigger<EffectsChanged
         return ID;
     }
 
-    public EffectsChangedTrigger.TriggerInstance createInstance(
-        JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser
-    ) {
+    public EffectsChangedTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
         MobEffectsPredicate mobEffectsPredicate = MobEffectsPredicate.fromJson(json.get("effects"));
-        EntityPredicate.Composite composite = EntityPredicate.Composite.fromJson(json, "source", conditionsParser);
-        return new EffectsChangedTrigger.TriggerInstance(entityPredicate, mobEffectsPredicate, composite);
+        ContextAwarePredicate contextAwarePredicate = EntityPredicate.fromJson(json, "source", deserializationContext);
+        return new EffectsChangedTrigger.TriggerInstance(predicate, mobEffectsPredicate, contextAwarePredicate);
     }
 
     public void trigger(ServerPlayer player, @Nullable Entity source) {
@@ -30,26 +28,24 @@ public class EffectsChangedTrigger extends SimpleCriterionTrigger<EffectsChanged
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final MobEffectsPredicate effects;
-        private final EntityPredicate.Composite source;
+        private final ContextAwarePredicate source;
 
-        public TriggerInstance(EntityPredicate.Composite player, MobEffectsPredicate effects, EntityPredicate.Composite source) {
+        public TriggerInstance(ContextAwarePredicate player, MobEffectsPredicate effects, ContextAwarePredicate source) {
             super(EffectsChangedTrigger.ID, player);
             this.effects = effects;
             this.source = source;
         }
 
         public static EffectsChangedTrigger.TriggerInstance hasEffects(MobEffectsPredicate effects) {
-            return new EffectsChangedTrigger.TriggerInstance(EntityPredicate.Composite.ANY, effects, EntityPredicate.Composite.ANY);
+            return new EffectsChangedTrigger.TriggerInstance(ContextAwarePredicate.ANY, effects, ContextAwarePredicate.ANY);
         }
 
         public static EffectsChangedTrigger.TriggerInstance gotEffectsFrom(EntityPredicate source) {
-            return new EffectsChangedTrigger.TriggerInstance(EntityPredicate.Composite.ANY, MobEffectsPredicate.ANY, EntityPredicate.Composite.wrap(source));
+            return new EffectsChangedTrigger.TriggerInstance(ContextAwarePredicate.ANY, MobEffectsPredicate.ANY, EntityPredicate.wrap(source));
         }
 
         public boolean matches(ServerPlayer player, @Nullable LootContext lootContext) {
-            return !this.effects.matches(player)
-                ? false
-                : this.source == EntityPredicate.Composite.ANY || lootContext != null && this.source.matches(lootContext);
+            return !this.effects.matches(player) ? false : this.source == ContextAwarePredicate.ANY || lootContext != null && this.source.matches(lootContext);
         }
 
         @Override

@@ -1,26 +1,24 @@
 package net.minecraft.client.gui.screens.inventory;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.stream.IntStream;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
 import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WoodType;
-import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
@@ -28,8 +26,10 @@ public abstract class AbstractSignEditScreen extends Screen {
     /**
      * Reference to the sign object.
      */
-    protected final SignBlockEntity sign;
-    protected final String[] messages;
+    private final SignBlockEntity sign;
+    private SignText text;
+    private final String[] messages;
+    private final boolean isFrontText;
     protected final WoodType woodType;
     /**
      * Counts the number of screen updates.
@@ -39,34 +39,30 @@ public abstract class AbstractSignEditScreen extends Screen {
      * The index of the line that is being edited.
      */
     private int line;
+    @Nullable
     private TextFieldHelper signField;
 
-    public AbstractSignEditScreen(SignBlockEntity sign, boolean isTextFilteringEnabled) {
-        this(sign, isTextFilteringEnabled, Component.translatable("sign.edit"));
+    public AbstractSignEditScreen(SignBlockEntity sign, boolean isFrontText, boolean isFiltered) {
+        this(sign, isFrontText, isFiltered, Component.translatable("sign.edit"));
     }
 
-    public AbstractSignEditScreen(SignBlockEntity sign, boolean isTextFilteringEnabled, Component title) {
+    public AbstractSignEditScreen(SignBlockEntity sign, boolean isFrontText, boolean isFiltered, Component title) {
         super(title);
-        this.woodType = SignBlock.getWoodType(sign.getBlockState().getBlock());
-        this.messages = IntStream.range(0, 4)
-            .mapToObj(lineIndex -> sign.getMessage(lineIndex, isTextFilteringEnabled))
-            .map(Component::getString)
-            .toArray(String[]::new);
         this.sign = sign;
+        this.text = sign.getText(isFrontText);
+        this.isFrontText = isFrontText;
+        this.woodType = SignBlock.getWoodType(sign.getBlockState().getBlock());
+        this.messages = IntStream.range(0, 4).mapToObj(i -> this.text.getMessage(i, isFiltered)).map(Component::getString).toArray(String[]::new);
     }
 
     @Override
     protected void init() {
         this.addRenderableWidget(
-            Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).bounds(this.width / 2 - 100, this.height / 4 + 120, 200, 20).build()
+            Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).bounds(this.width / 2 - 100, this.height / 4 + 144, 200, 20).build()
         );
-        this.sign.setEditable(false);
         this.signField = new TextFieldHelper(
             () -> this.messages[this.line],
-            string -> {
-                this.messages[this.line] = string;
-                this.sign.setMessage(this.line, Component.literal(string));
-            },
+            this::setMessage,
             TextFieldHelper.createClipboardGetter(this.minecraft),
             TextFieldHelper.createClipboardSetter(this.minecraft),
             string -> this.minecraft.font.width(string) <= this.sign.getMaxTextLineWidth()
@@ -74,41 +70,29 @@ public abstract class AbstractSignEditScreen extends Screen {
     }
 
     @Override
-    public void removed() {
-        ClientPacketListener clientPacketListener = this.minecraft.getConnection();
-        if (clientPacketListener != null) {
-            clientPacketListener.send(
-                new ServerboundSignUpdatePacket(this.sign.getBlockPos(), this.messages[0], this.messages[1], this.messages[2], this.messages[3])
-            );
-        }
-
-        this.sign.setEditable(true);
-    }
-
-    @Override
     public void tick() {
         this.frame++;
-        if (!this.sign.getType().isValid(this.sign.getBlockState())) {
+        if (!this.isValid()) {
             this.onDone();
         }
     }
 
-    private void onDone() {
-        this.sign.setChanged();
-        this.minecraft.setScreen(null);
+    private boolean isValid() {
+        return this.minecraft != null
+            && this.minecraft.player != null
+            && !this.sign.isRemoved()
+            && !this.sign.playerIsTooFarAwayToEdit(this.minecraft.player.getUUID());
     }
 
-    @Override
-    public boolean charTyped(char codePoint, int modifiers) {
-        this.signField.charTyped(codePoint);
-        return true;
-    }
-
-    @Override
-    public void onClose() {
-        this.onDone();
-    }
-
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == 265) {
@@ -124,47 +108,89 @@ public abstract class AbstractSignEditScreen extends Screen {
         }
     }
 
+    /**
+     * Called when a character is typed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param codePoint the code point of the typed character.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        Lighting.setupForFlatItems();
-        this.renderBackground(poseStack);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 40, 16777215);
-        this.renderSign(poseStack);
-        Lighting.setupFor3DItems();
-        super.render(poseStack, mouseX, mouseY, partialTick);
+    public boolean charTyped(char codePoint, int modifiers) {
+        this.signField.charTyped(codePoint);
+        return true;
     }
 
-    protected abstract void renderSignBackground(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, BlockState state);
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
+    @Override
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        Lighting.setupForFlatItems();
+        this.renderBackground(guiGraphics);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 40, 16777215);
+        this.renderSign(guiGraphics);
+        Lighting.setupFor3DItems();
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public void onClose() {
+        this.onDone();
+    }
+
+    @Override
+    public void removed() {
+        ClientPacketListener clientPacketListener = this.minecraft.getConnection();
+        if (clientPacketListener != null) {
+            clientPacketListener.send(
+                new ServerboundSignUpdatePacket(
+                    this.sign.getBlockPos(), this.isFrontText, this.messages[0], this.messages[1], this.messages[2], this.messages[3]
+                )
+            );
+        }
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    protected abstract void renderSignBackground(GuiGraphics guiGraphics, BlockState state);
 
     protected abstract Vector3f getSignTextScale();
 
-    protected void offsetSign(PoseStack poseStack, BlockState state) {
-        poseStack.translate(this.width / 2.0F, 90.0F, 50.0F);
+    protected void offsetSign(GuiGraphics guiGraphics, BlockState state) {
+        guiGraphics.pose().translate(this.width / 2.0F, 90.0F, 50.0F);
     }
 
-    private void renderSign(PoseStack poseStack) {
-        MultiBufferSource.BufferSource bufferSource = this.minecraft.renderBuffers().bufferSource();
+    private void renderSign(GuiGraphics guiGraphics) {
         BlockState blockState = this.sign.getBlockState();
-        poseStack.pushPose();
-        this.offsetSign(poseStack, blockState);
-        poseStack.pushPose();
-        this.renderSignBackground(poseStack, bufferSource, blockState);
-        poseStack.popPose();
-        this.renderSignText(poseStack, bufferSource);
-        poseStack.popPose();
+        guiGraphics.pose().pushPose();
+        this.offsetSign(guiGraphics, blockState);
+        guiGraphics.pose().pushPose();
+        this.renderSignBackground(guiGraphics, blockState);
+        guiGraphics.pose().popPose();
+        this.renderSignText(guiGraphics);
+        guiGraphics.pose().popPose();
     }
 
-    private void renderSignText(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource) {
-        poseStack.translate(0.0F, 0.0F, 4.0F);
+    private void renderSignText(GuiGraphics guiGraphics) {
+        guiGraphics.pose().translate(0.0F, 0.0F, 4.0F);
         Vector3f vector3f = this.getSignTextScale();
-        poseStack.scale(vector3f.x(), vector3f.y(), vector3f.z());
-        int i = this.sign.getColor().getTextColor();
+        guiGraphics.pose().scale(vector3f.x(), vector3f.y(), vector3f.z());
+        int i = this.text.getColor().getTextColor();
         boolean bl = this.frame / 6 % 2 == 0;
         int j = this.signField.getCursorPos();
         int k = this.signField.getSelectionPos();
         int l = 4 * this.sign.getTextLineHeight() / 2;
         int m = this.line * this.sign.getTextLineHeight() - l;
-        Matrix4f matrix4f = poseStack.last().pose();
 
         for (int n = 0; n < this.messages.length; n++) {
             String string = this.messages[n];
@@ -173,47 +199,48 @@ public abstract class AbstractSignEditScreen extends Screen {
                     string = this.font.bidirectionalShaping(string);
                 }
 
-                float f = -this.minecraft.font.width(string) / 2;
-                this.minecraft
-                    .font
-                    .drawInBatch(
-                        string, f, n * this.sign.getTextLineHeight() - l, i, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, 0, 15728880, false
-                    );
+                int o = -this.font.width(string) / 2;
+                guiGraphics.drawString(this.font, string, o, n * this.sign.getTextLineHeight() - l, i, false);
                 if (n == this.line && j >= 0 && bl) {
-                    int o = this.minecraft.font.width(string.substring(0, Math.max(Math.min(j, string.length()), 0)));
-                    int p = o - this.minecraft.font.width(string) / 2;
+                    int p = this.font.width(string.substring(0, Math.max(Math.min(j, string.length()), 0)));
+                    int q = p - this.font.width(string) / 2;
                     if (j >= string.length()) {
-                        this.minecraft.font.drawInBatch("_", p, m, i, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, 0, 15728880, false);
+                        guiGraphics.drawString(this.font, "_", q, m, i, false);
                     }
                 }
             }
         }
 
-        bufferSource.endBatch();
-
-        for (int q = 0; q < this.messages.length; q++) {
-            String string2 = this.messages[q];
-            if (string2 != null && q == this.line && j >= 0) {
-                int r = this.minecraft.font.width(string2.substring(0, Math.max(Math.min(j, string2.length()), 0)));
-                int s = r - this.minecraft.font.width(string2) / 2;
+        for (int r = 0; r < this.messages.length; r++) {
+            String string2 = this.messages[r];
+            if (string2 != null && r == this.line && j >= 0) {
+                int s = this.font.width(string2.substring(0, Math.max(Math.min(j, string2.length()), 0)));
+                int t = s - this.font.width(string2) / 2;
                 if (bl && j < string2.length()) {
-                    fill(poseStack, s, m - 1, s + 1, m + this.sign.getTextLineHeight(), 0xFF000000 | i);
+                    guiGraphics.fill(t, m - 1, t + 1, m + this.sign.getTextLineHeight(), 0xFF000000 | i);
                 }
 
                 if (k != j) {
-                    int t = Math.min(j, k);
-                    int u = Math.max(j, k);
-                    int v = this.minecraft.font.width(string2.substring(0, t)) - this.minecraft.font.width(string2) / 2;
-                    int w = this.minecraft.font.width(string2.substring(0, u)) - this.minecraft.font.width(string2) / 2;
-                    int x = Math.min(v, w);
-                    int y = Math.max(v, w);
-                    RenderSystem.enableColorLogicOp();
-                    RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
-                    fill(poseStack, x, m, y, m + this.sign.getTextLineHeight(), -16776961);
-                    RenderSystem.disableColorLogicOp();
+                    int u = Math.min(j, k);
+                    int v = Math.max(j, k);
+                    int w = this.font.width(string2.substring(0, u)) - this.font.width(string2) / 2;
+                    int x = this.font.width(string2.substring(0, v)) - this.font.width(string2) / 2;
+                    int y = Math.min(w, x);
+                    int z = Math.max(w, x);
+                    guiGraphics.fill(RenderType.guiTextHighlight(), y, m, z, m + this.sign.getTextLineHeight(), -16776961);
                 }
             }
         }
+    }
+
+    private void setMessage(String message) {
+        this.messages[this.line] = message;
+        this.text = this.text.setMessage(this.line, Component.literal(message));
+        this.sign.setText(this.text, this.isFrontText);
+    }
+
+    private void onDone() {
+        this.minecraft.setScreen(null);
     }
 }
 

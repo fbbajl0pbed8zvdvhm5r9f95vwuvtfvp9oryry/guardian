@@ -24,7 +24,7 @@ public class ItemInHandLayer<T extends LivingEntity, M extends EntityModel<T> & 
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         T livingEntity,
@@ -39,16 +39,16 @@ public class ItemInHandLayer<T extends LivingEntity, M extends EntityModel<T> & 
         ItemStack itemStack = bl ? livingEntity.getOffhandItem() : livingEntity.getMainHandItem();
         ItemStack itemStack2 = bl ? livingEntity.getMainHandItem() : livingEntity.getOffhandItem();
         if (!itemStack.isEmpty() || !itemStack2.isEmpty()) {
-            matrixStack.pushPose();
+            poseStack.pushPose();
             if (this.getParentModel().young) {
                 float f = 0.5F;
-                matrixStack.translate(0.0F, 0.75F, 0.0F);
-                matrixStack.scale(0.5F, 0.5F, 0.5F);
+                poseStack.translate(0.0F, 0.75F, 0.0F);
+                poseStack.scale(0.5F, 0.5F, 0.5F);
             }
 
-            this.renderArmWithItem(livingEntity, itemStack2, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, HumanoidArm.RIGHT, matrixStack, buffer, packedLight);
-            this.renderArmWithItem(livingEntity, itemStack, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, HumanoidArm.LEFT, matrixStack, buffer, packedLight);
-            matrixStack.popPose();
+            this.renderArmWithItem(livingEntity, itemStack2, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, HumanoidArm.RIGHT, poseStack, buffer, packedLight);
+            this.renderArmWithItem(livingEntity, itemStack, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, HumanoidArm.LEFT, poseStack, buffer, packedLight);
+            poseStack.popPose();
         }
     }
 

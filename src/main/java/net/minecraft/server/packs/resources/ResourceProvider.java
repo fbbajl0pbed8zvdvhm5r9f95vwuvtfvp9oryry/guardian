@@ -24,8 +24,8 @@ public interface ResourceProvider {
         return this.getResourceOrThrow(location).openAsReader();
     }
 
-    static ResourceProvider fromMap(Map<ResourceLocation, Resource> map) {
-        return resourceLocation -> Optional.ofNullable(map.get(resourceLocation));
+    static ResourceProvider fromMap(Map<ResourceLocation, Resource> resources) {
+        return resourceLocation -> Optional.ofNullable(resources.get(resourceLocation));
     }
 }
 

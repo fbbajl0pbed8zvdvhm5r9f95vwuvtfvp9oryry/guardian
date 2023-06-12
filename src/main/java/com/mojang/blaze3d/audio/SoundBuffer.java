@@ -8,6 +8,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.lwjgl.openal.AL10;
 
+/**
+ * The SoundBuffer class represents an audio buffer containing audio data in a particular format.
+ * 
+ * The audio data can be used to create an OpenAL buffer, which can be played in a 3D audio environment.
+ */
 @Environment(EnvType.CLIENT)
 public class SoundBuffer {
     @Nullable
@@ -21,6 +26,12 @@ public class SoundBuffer {
         this.format = format;
     }
 
+    /**
+     * Returns an OptionalInt containing the OpenAL buffer handle for this SoundBuffer.
+     * If the buffer has not been created yet, creates the buffer and returns the handle.
+     * If the buffer cannot be created, returns an empty OptionalInt.
+     * @return An OptionalInt containing the OpenAL buffer handle, or an empty OptionalInt if the buffer cannot be created.
+     */
     OptionalInt getAlBuffer() {
         if (!this.hasAlBuffer) {
             if (this.data == null) {
@@ -47,6 +58,9 @@ public class SoundBuffer {
         return OptionalInt.of(this.alBuffer);
     }
 
+    /**
+     * Deletes the OpenAL buffer associated with this SoundBuffer, if it exists.
+     */
     public void discardAlBuffer() {
         if (this.hasAlBuffer) {
             AL10.alDeleteBuffers(new int[]{this.alBuffer});
@@ -58,6 +72,11 @@ public class SoundBuffer {
         this.hasAlBuffer = false;
     }
 
+    /**
+     * Releases the OpenAL buffer associated with this SoundBuffer and returns it as an OptionalInt.
+     * If no buffer has been created yet, returns an empty OptionalInt.
+     * @return an {@linkplain OptionalInt} containing the OpenAL buffer handle, or an empty one, if the buffer has not been created
+     */
     public OptionalInt releaseAlBuffer() {
         OptionalInt optionalInt = this.getAlBuffer();
         this.hasAlBuffer = false;

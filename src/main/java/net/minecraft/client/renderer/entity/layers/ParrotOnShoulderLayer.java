@@ -27,7 +27,7 @@ public class ParrotOnShoulderLayer<T extends Player> extends RenderLayer<T, Play
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         T livingEntity,
@@ -38,12 +38,12 @@ public class ParrotOnShoulderLayer<T extends Player> extends RenderLayer<T, Play
         float netHeadYaw,
         float headPitch
     ) {
-        this.render(matrixStack, buffer, packedLight, livingEntity, limbSwing, limbSwingAmount, netHeadYaw, headPitch, true);
-        this.render(matrixStack, buffer, packedLight, livingEntity, limbSwing, limbSwingAmount, netHeadYaw, headPitch, false);
+        this.render(poseStack, buffer, packedLight, livingEntity, limbSwing, limbSwingAmount, netHeadYaw, headPitch, true);
+        this.render(poseStack, buffer, packedLight, livingEntity, limbSwing, limbSwingAmount, netHeadYaw, headPitch, false);
     }
 
     private void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         T livingEntity,
@@ -58,13 +58,13 @@ public class ParrotOnShoulderLayer<T extends Player> extends RenderLayer<T, Play
             .filter(entityType -> entityType == EntityType.PARROT)
             .ifPresent(
                 entityType -> {
-                    matrixStack.pushPose();
-                    matrixStack.translate(leftShoulder ? 0.4F : -0.4F, livingEntity.isCrouching() ? -1.3F : -1.5F, 0.0F);
+                    poseStack.pushPose();
+                    poseStack.translate(leftShoulder ? 0.4F : -0.4F, livingEntity.isCrouching() ? -1.3F : -1.5F, 0.0F);
                     Parrot.Variant variant = Parrot.Variant.byId(compoundTag.getInt("Variant"));
                     VertexConsumer vertexConsumer = buffer.getBuffer(this.model.renderType(ParrotRenderer.getVariantTexture(variant)));
                     this.model
                         .renderOnShoulder(
-                            matrixStack,
+                            poseStack,
                             vertexConsumer,
                             packedLight,
                             OverlayTexture.NO_OVERLAY,
@@ -74,7 +74,7 @@ public class ParrotOnShoulderLayer<T extends Player> extends RenderLayer<T, Play
                             headPitch,
                             livingEntity.tickCount
                         );
-                    matrixStack.popPose();
+                    poseStack.popPose();
                 }
             );
     }

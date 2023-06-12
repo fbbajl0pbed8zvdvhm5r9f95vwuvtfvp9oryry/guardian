@@ -468,7 +468,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
 
     @Override
     public boolean enforceSecureProfile() {
-        return this.getProperties().enforceSecureProfile && this.getProperties().onlineMode;
+        DedicatedServerProperties dedicatedServerProperties = this.getProperties();
+        return dedicatedServerProperties.enforceSecureProfile && dedicatedServerProperties.onlineMode && this.services.profileKeySignatureValidator() != null;
     }
 
     protected boolean convertOldUsers() {
@@ -564,8 +565,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         return this.rconConsoleSource.getCommandResponse();
     }
 
-    public void storeUsingWhiteList(boolean bl) {
-        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.whiteList.update(this.registryAccess(), bl));
+    public void storeUsingWhiteList(boolean isStoreUsingWhiteList) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.whiteList.update(this.registryAccess(), isStoreUsingWhiteList));
     }
 
     /**

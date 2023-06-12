@@ -1,12 +1,11 @@
 package net.minecraft.client.gui.screens.recipebook;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -58,13 +57,12 @@ public class RecipeButton extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (!Screen.hasControlDown()) {
             this.time += partialTick;
         }
 
         Minecraft minecraft = Minecraft.getInstance();
-        RenderSystem.setShaderTexture(0, RECIPE_BOOK_LOCATION);
         int i = 29;
         if (!this.collection.hasCraftable()) {
             i += 25;
@@ -78,26 +76,26 @@ public class RecipeButton extends AbstractWidget {
         boolean bl = this.animationTime > 0.0F;
         if (bl) {
             float f = 1.0F + 0.1F * (float)Math.sin(this.animationTime / 15.0F * (float) Math.PI);
-            poseStack.pushPose();
-            poseStack.translate(this.getX() + 8, this.getY() + 12, 0.0F);
-            poseStack.scale(f, f, 1.0F);
-            poseStack.translate(-(this.getX() + 8), -(this.getY() + 12), 0.0F);
+            guiGraphics.pose().pushPose();
+            guiGraphics.pose().translate(this.getX() + 8, this.getY() + 12, 0.0F);
+            guiGraphics.pose().scale(f, f, 1.0F);
+            guiGraphics.pose().translate(-(this.getX() + 8), -(this.getY() + 12), 0.0F);
             this.animationTime -= partialTick;
         }
 
-        blit(poseStack, this.getX(), this.getY(), i, j, this.width, this.height);
+        guiGraphics.blit(RECIPE_BOOK_LOCATION, this.getX(), this.getY(), i, j, this.width, this.height);
         List<Recipe<?>> list = this.getOrderedRecipes();
         this.currentIndex = Mth.floor(this.time / 30.0F) % list.size();
         ItemStack itemStack = list.get(this.currentIndex).getResultItem(this.collection.registryAccess());
         int k = 4;
         if (this.collection.hasSingleResultItem() && this.getOrderedRecipes().size() > 1) {
-            minecraft.getItemRenderer().renderAndDecorateItem(poseStack, itemStack, this.getX() + k + 1, this.getY() + k + 1, 0, 10);
+            guiGraphics.renderItem(itemStack, this.getX() + k + 1, this.getY() + k + 1, 0, 10);
             k--;
         }
 
-        minecraft.getItemRenderer().renderAndDecorateFakeItem(poseStack, itemStack, this.getX() + k, this.getY() + k);
+        guiGraphics.renderFakeItem(itemStack, this.getX() + k, this.getY() + k);
         if (bl) {
-            poseStack.popPose();
+            guiGraphics.pose().popPose();
         }
     }
 
@@ -119,9 +117,9 @@ public class RecipeButton extends AbstractWidget {
         return list.get(this.currentIndex);
     }
 
-    public List<Component> getTooltipText(Screen screen) {
+    public List<Component> getTooltipText() {
         ItemStack itemStack = this.getOrderedRecipes().get(this.currentIndex).getResultItem(this.collection.registryAccess());
-        List<Component> list = Lists.newArrayList(screen.getTooltipFromItem(itemStack));
+        List<Component> list = Lists.newArrayList(Screen.getTooltipFromItem(Minecraft.getInstance(), itemStack));
         if (this.collection.getRecipes(this.book.isFiltering(this.menu)).size() > 1) {
             list.add(MORE_RECIPES_TOOLTIP);
         }

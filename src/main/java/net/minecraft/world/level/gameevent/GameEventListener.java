@@ -24,5 +24,9 @@ public interface GameEventListener {
         UNSPECIFIED,
         BY_DISTANCE;
     }
+
+    interface Holder<T extends GameEventListener> {
+        T getListener();
+    }
 }
 

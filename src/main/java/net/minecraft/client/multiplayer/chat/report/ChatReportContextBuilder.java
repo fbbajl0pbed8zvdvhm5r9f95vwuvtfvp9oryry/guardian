@@ -106,7 +106,7 @@ public class ChatReportContextBuilder {
 
     @Environment(EnvType.CLIENT)
     public interface Handler {
-        void accept(int i, LoggedChatMessage.Player player);
+        void accept(int index, LoggedChatMessage.Player player);
     }
 }
 

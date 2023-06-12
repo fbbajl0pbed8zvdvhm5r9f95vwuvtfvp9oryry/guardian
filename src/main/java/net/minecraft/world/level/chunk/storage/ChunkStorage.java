@@ -31,8 +31,8 @@ public class ChunkStorage implements AutoCloseable {
         this.worker = new IOWorker(regionFolder, sync, "chunk");
     }
 
-    public boolean isOldChunkAround(ChunkPos chunkPos, int i) {
-        return this.worker.isOldChunkAround(chunkPos, i);
+    public boolean isOldChunkAround(ChunkPos pos, int radius) {
+        return this.worker.isOldChunkAround(pos, radius);
     }
 
     public CompoundTag upgradeChunkTag(
@@ -60,13 +60,13 @@ public class ChunkStorage implements AutoCloseable {
         return chunkData;
     }
 
-    private LegacyStructureDataHandler getLegacyStructureHandler(ResourceKey<Level> resourceKey, Supplier<DimensionDataStorage> supplier) {
+    private LegacyStructureDataHandler getLegacyStructureHandler(ResourceKey<Level> level, Supplier<DimensionDataStorage> storage) {
         LegacyStructureDataHandler legacyStructureDataHandler = this.legacyStructureHandler;
         if (legacyStructureDataHandler == null) {
             synchronized (this) {
                 legacyStructureDataHandler = this.legacyStructureHandler;
                 if (legacyStructureDataHandler == null) {
-                    this.legacyStructureHandler = legacyStructureDataHandler = LegacyStructureDataHandler.getLegacyStructureHandler(resourceKey, supplier.get());
+                    this.legacyStructureHandler = legacyStructureDataHandler = LegacyStructureDataHandler.getLegacyStructureHandler(level, storage.get());
                 }
             }
         }

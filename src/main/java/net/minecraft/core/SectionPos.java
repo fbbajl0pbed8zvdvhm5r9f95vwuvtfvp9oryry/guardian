@@ -180,6 +180,10 @@ public class SectionPos extends Vec3i {
         return asLong(blockToSectionCoord(BlockPos.getX(levelPos)), blockToSectionCoord(BlockPos.getY(levelPos)), blockToSectionCoord(BlockPos.getZ(levelPos)));
     }
 
+    public static long getZeroNode(int x, int z) {
+        return getZeroNode(asLong(x, 0, z));
+    }
+
     public static long getZeroNode(long pos) {
         return pos & -1048576L;
     }

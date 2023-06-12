@@ -21,7 +21,7 @@ public class BegGoal extends Goal {
 
     public BegGoal(Wolf wolf, float lookDistance) {
         this.wolf = wolf;
-        this.level = wolf.level;
+        this.level = wolf.level();
         this.lookDistance = lookDistance;
         this.begTargeting = TargetingConditions.forNonCombat().range(lookDistance);
         this.setFlags(EnumSet.of(Goal.Flag.LOOK));

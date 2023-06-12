@@ -38,7 +38,7 @@ public class RecipeCollection {
 
         for (int j = 1; j < i; j++) {
             ItemStack itemStack2 = recipes.get(j).getResultItem(registryAccess);
-            if (!ItemStack.isSame(itemStack, itemStack2) || !ItemStack.tagMatches(itemStack, itemStack2)) {
+            if (!ItemStack.isSameItemSameTags(itemStack, itemStack2)) {
                 return false;
             }
         }
@@ -111,11 +111,14 @@ public class RecipeCollection {
         return list;
     }
 
-    public List<Recipe<?>> getDisplayRecipes(boolean onlyCraftable) {
+    /**
+     * @param craftable If true, this method will only return craftable recipes. If false, this method will only return uncraftable recipes.
+     */
+    public List<Recipe<?>> getDisplayRecipes(boolean craftable) {
         List<Recipe<?>> list = Lists.newArrayList();
 
         for (Recipe<?> recipe : this.recipes) {
-            if (this.fitsDimensions.contains(recipe) && this.craftable.contains(recipe) == onlyCraftable) {
+            if (this.fitsDimensions.contains(recipe) && this.craftable.contains(recipe) == craftable) {
                 list.add(recipe);
             }
         }

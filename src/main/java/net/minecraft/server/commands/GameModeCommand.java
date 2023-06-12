@@ -19,24 +19,18 @@ public class GameModeCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("gamemode")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.argument("gamemode", GameModeArgument.gameMode())
                         .executes(
-                            commandContext -> setMode(
-                                commandContext,
-                                Collections.singleton(commandContext.getSource().getPlayerOrException()),
-                                GameModeArgument.getGameMode(commandContext, "gamemode")
+                            context -> setMode(
+                                context, Collections.singleton(context.getSource().getPlayerOrException()), GameModeArgument.getGameMode(context, "gamemode")
                             )
                         )
                         .then(
                             Commands.argument("target", EntityArgument.players())
                                 .executes(
-                                    commandContext -> setMode(
-                                        commandContext,
-                                        EntityArgument.getPlayers(commandContext, "target"),
-                                        GameModeArgument.getGameMode(commandContext, "gamemode")
-                                    )
+                                    context -> setMode(context, EntityArgument.getPlayers(context, "target"), GameModeArgument.getGameMode(context, "gamemode"))
                                 )
                         )
                 )
@@ -46,13 +40,13 @@ public class GameModeCommand {
     private static void logGamemodeChange(CommandSourceStack source, ServerPlayer player, GameType gameType) {
         Component component = Component.translatable("gameMode." + gameType.getName());
         if (source.getEntity() == player) {
-            source.sendSuccess(Component.translatable("commands.gamemode.success.self", component), true);
+            source.sendSuccess(() -> Component.translatable("commands.gamemode.success.self", component), true);
         } else {
             if (source.getLevel().getGameRules().getBoolean(GameRules.RULE_SENDCOMMANDFEEDBACK)) {
                 player.sendSystemMessage(Component.translatable("gameMode.changed", component));
             }
 
-            source.sendSuccess(Component.translatable("commands.gamemode.success.other", player.getDisplayName(), component), true);
+            source.sendSuccess(() -> Component.translatable("commands.gamemode.success.other", player.getDisplayName(), component), true);
         }
     }
 

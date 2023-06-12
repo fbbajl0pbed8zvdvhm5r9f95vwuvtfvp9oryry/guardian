@@ -60,13 +60,13 @@ public class RegistryOps<T> extends DelegatingOps<T> {
         return this.lookupProvider.lookup(registryKey).map(RegistryOps.RegistryInfo::getter);
     }
 
-    public static <E, O> RecordCodecBuilder<O, HolderGetter<E>> retrieveGetter(ResourceKey<? extends Registry<? extends E>> resourceKey) {
+    public static <E, O> RecordCodecBuilder<O, HolderGetter<E>> retrieveGetter(ResourceKey<? extends Registry<? extends E>> registryOps) {
         return ExtraCodecs.retrieveContext(
-                dynamicOps -> dynamicOps instanceof RegistryOps<?> registryOps
-                    ? registryOps.lookupProvider
-                        .lookup(resourceKey)
+                dynamicOps -> dynamicOps instanceof RegistryOps<?> registryOpsx
+                    ? registryOpsx.lookupProvider
+                        .lookup(registryOps)
                         .map(registryInfo -> DataResult.success(registryInfo.getter(), registryInfo.elementsLifecycle()))
-                        .orElseGet(() -> DataResult.error(() -> "Unknown registry: " + resourceKey))
+                        .orElseGet(() -> DataResult.error(() -> "Unknown registry: " + registryOps))
                     : DataResult.error(() -> "Not a registry ops")
             )
             .forGetter(object -> null);

@@ -301,7 +301,7 @@ public class ArmorStand extends LivingEntity {
 
     @Override
     protected void pushEntities() {
-        List<Entity> list = this.level.getEntities(this, this.getBoundingBox(), RIDABLE_MINECARTS);
+        List<Entity> list = this.level().getEntities(this, this.getBoundingBox(), RIDABLE_MINECARTS);
 
         for (int i = 0; i < list.size(); i++) {
             Entity entity = list.get(i);
@@ -325,7 +325,7 @@ public class ArmorStand extends LivingEntity {
             return InteractionResult.SUCCESS;
         }
 
-        if (player.level.isClientSide) {
+        if (player.level().isClientSide) {
             return InteractionResult.CONSUME;
         }
 
@@ -388,9 +388,7 @@ public class ArmorStand extends LivingEntity {
         }
 
         if (player.getAbilities().instabuild && itemStack.isEmpty() && !stack.isEmpty()) {
-            ItemStack itemStack2 = stack.copy();
-            itemStack2.setCount(1);
-            this.setItemSlot(slot, itemStack2);
+            this.setItemSlot(slot, stack.copyWithCount(1));
             return true;
         }
 
@@ -404,10 +402,7 @@ public class ArmorStand extends LivingEntity {
             return false;
         }
 
-        ItemStack itemStack3 = stack.copy();
-        itemStack3.setCount(1);
-        this.setItemSlot(slot, itemStack3);
-        stack.shrink(1);
+        this.setItemSlot(slot, stack.split(1));
         return true;
     }
 
@@ -416,7 +411,7 @@ public class ArmorStand extends LivingEntity {
      */
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (this.level.isClientSide || this.isRemoved()) {
+        if (this.level().isClientSide || this.isRemoved()) {
             return false;
         }
 
@@ -462,9 +457,9 @@ public class ArmorStand extends LivingEntity {
                     return bl2;
                 }
 
-                long l = this.level.getGameTime();
+                long l = this.level().getGameTime();
                 if (l - this.lastHit > 5L && !bl) {
-                    this.level.broadcastEntityEvent(this, (byte)32);
+                    this.level().broadcastEntityEvent(this, (byte)32);
                     this.gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity());
                     this.lastHit = l;
                 } else {
@@ -484,9 +479,9 @@ public class ArmorStand extends LivingEntity {
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 32) {
-            if (this.level.isClientSide) {
-                this.level.playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.ARMOR_STAND_HIT, this.getSoundSource(), 0.3F, 1.0F, false);
-                this.lastHit = this.level.getGameTime();
+            if (this.level().isClientSide) {
+                this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.ARMOR_STAND_HIT, this.getSoundSource(), 0.3F, 1.0F, false);
+                this.lastHit = this.level().getGameTime();
             }
         } else {
             super.handleEntityEvent(id);
@@ -508,8 +503,8 @@ public class ArmorStand extends LivingEntity {
     }
 
     private void showBreakingParticles() {
-        if (this.level instanceof ServerLevel) {
-            ((ServerLevel)this.level)
+        if (this.level() instanceof ServerLevel) {
+            ((ServerLevel)this.level())
                 .sendParticles(
                     new BlockParticleOption(ParticleTypes.BLOCK, Blocks.OAK_PLANKS.defaultBlockState()),
                     this.getX(),
@@ -542,7 +537,7 @@ public class ArmorStand extends LivingEntity {
             itemStack.setHoverName(this.getCustomName());
         }
 
-        Block.popResource(this.level, this.blockPosition(), itemStack);
+        Block.popResource(this.level(), this.blockPosition(), itemStack);
         this.brokenByAnything(damageSource);
     }
 
@@ -553,7 +548,7 @@ public class ArmorStand extends LivingEntity {
         for (int i = 0; i < this.handItems.size(); i++) {
             ItemStack itemStack = this.handItems.get(i);
             if (!itemStack.isEmpty()) {
-                Block.popResource(this.level, this.blockPosition().above(), itemStack);
+                Block.popResource(this.level(), this.blockPosition().above(), itemStack);
                 this.handItems.set(i, ItemStack.EMPTY);
             }
         }
@@ -561,14 +556,14 @@ public class ArmorStand extends LivingEntity {
         for (int j = 0; j < this.armorItems.size(); j++) {
             ItemStack itemStack2 = this.armorItems.get(j);
             if (!itemStack2.isEmpty()) {
-                Block.popResource(this.level, this.blockPosition().above(), itemStack2);
+                Block.popResource(this.level(), this.blockPosition().above(), itemStack2);
                 this.armorItems.set(j, ItemStack.EMPTY);
             }
         }
     }
 
     private void playBrokenSound() {
-        this.level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ARMOR_STAND_BREAK, this.getSoundSource(), 1.0F, 1.0F);
+        this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ARMOR_STAND_BREAK, this.getSoundSource(), 1.0F, 1.0F);
     }
 
     @Override
@@ -694,6 +689,14 @@ public class ArmorStand extends LivingEntity {
         return this.isMarker() ? PushReaction.IGNORE : super.getPistonPushReaction();
     }
 
+    /**
+     * Return whether this entity should NOT trigger a pressure plate or a tripwire.
+     */
+    @Override
+    public boolean isIgnoringBlockTriggers() {
+        return this.isMarker();
+    }
+
     private void setSmall(boolean small) {
         this.entityData.set(DATA_CLIENT_FLAGS, this.setBit(this.entityData.get(DATA_CLIENT_FLAGS), 1, small));
     }
@@ -809,7 +812,7 @@ public class ArmorStand extends LivingEntity {
      */
     @Override
     public boolean skipAttackInteraction(Entity entity) {
-        return entity instanceof Player && !this.level.mayInteract((Player)entity, this.blockPosition());
+        return entity instanceof Player && !this.level().mayInteract((Player)entity, this.blockPosition());
     }
 
     @Override
@@ -884,7 +887,7 @@ public class ArmorStand extends LivingEntity {
             for (BlockPos blockPos2 : BlockPos.betweenClosed(
                 BlockPos.containing(aABB.minX, aABB.minY, aABB.minZ), BlockPos.containing(aABB.maxX, aABB.maxY, aABB.maxZ)
             )) {
-                int j = Math.max(this.level.getBrightness(LightLayer.BLOCK, blockPos2), this.level.getBrightness(LightLayer.SKY, blockPos2));
+                int j = Math.max(this.level().getBrightness(LightLayer.BLOCK, blockPos2), this.level().getBrightness(LightLayer.SKY, blockPos2));
                 if (j == 15) {
                     return Vec3.atCenterOf(blockPos2);
                 }

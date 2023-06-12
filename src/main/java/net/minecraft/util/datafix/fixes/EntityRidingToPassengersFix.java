@@ -32,34 +32,34 @@ public class EntityRidingToPassengersFix extends DataFix {
     }
 
     private <OldEntityTree, NewEntityTree, Entity> TypeRewriteRule cap(
-        Schema schema, Schema schema2, Type<OldEntityTree> type, Type<NewEntityTree> type2, Type<Entity> type3
+        Schema inputSchema, Schema outputSchema, Type<OldEntityTree> oldEntityTreeType, Type<NewEntityTree> newEntityTreeType, Type<Entity> entityType
     ) {
-        Type<Pair<String, Pair<Either<OldEntityTree, Unit>, Entity>>> type4 = DSL.named(
-            References.ENTITY_TREE.typeName(), DSL.and(DSL.optional(DSL.field("Riding", type)), type3)
+        Type<Pair<String, Pair<Either<OldEntityTree, Unit>, Entity>>> type = DSL.named(
+            References.ENTITY_TREE.typeName(), DSL.and(DSL.optional(DSL.field("Riding", oldEntityTreeType)), entityType)
         );
-        Type<Pair<String, Pair<Either<List<NewEntityTree>, Unit>, Entity>>> type5 = DSL.named(
-            References.ENTITY_TREE.typeName(), DSL.and(DSL.optional(DSL.field("Passengers", DSL.list(type2))), type3)
+        Type<Pair<String, Pair<Either<List<NewEntityTree>, Unit>, Entity>>> type2 = DSL.named(
+            References.ENTITY_TREE.typeName(), DSL.and(DSL.optional(DSL.field("Passengers", DSL.list(newEntityTreeType))), entityType)
         );
-        Type<?> type6 = schema.getType(References.ENTITY_TREE);
-        Type<?> type7 = schema2.getType(References.ENTITY_TREE);
-        if (!Objects.equals(type6, type4)) {
+        Type<?> type3 = inputSchema.getType(References.ENTITY_TREE);
+        Type<?> type4 = outputSchema.getType(References.ENTITY_TREE);
+        if (!Objects.equals(type3, type)) {
             throw new IllegalStateException("Old entity type is not what was expected.");
         }
 
-        if (!type7.equals(type5, true, true)) {
+        if (!type4.equals(type2, true, true)) {
             throw new IllegalStateException("New entity type is not what was expected.");
         }
 
-        OpticFinder<Pair<String, Pair<Either<OldEntityTree, Unit>, Entity>>> opticFinder = DSL.typeFinder(type4);
-        OpticFinder<Pair<String, Pair<Either<List<NewEntityTree>, Unit>, Entity>>> opticFinder2 = DSL.typeFinder(type5);
-        OpticFinder<NewEntityTree> opticFinder3 = DSL.typeFinder(type2);
-        Type<?> type8 = schema.getType(References.PLAYER);
-        Type<?> type9 = schema2.getType(References.PLAYER);
+        OpticFinder<Pair<String, Pair<Either<OldEntityTree, Unit>, Entity>>> opticFinder = DSL.typeFinder(type);
+        OpticFinder<Pair<String, Pair<Either<List<NewEntityTree>, Unit>, Entity>>> opticFinder2 = DSL.typeFinder(type2);
+        OpticFinder<NewEntityTree> opticFinder3 = DSL.typeFinder(newEntityTreeType);
+        Type<?> type5 = inputSchema.getType(References.PLAYER);
+        Type<?> type6 = outputSchema.getType(References.PLAYER);
         return TypeRewriteRule.seq(
             this.fixTypeEverywhere(
                 "EntityRidingToPassengerFix",
-                type4,
-                type5,
+                type,
+                type2,
                 dynamicOps -> pair -> {
                     Optional<Pair<String, Pair<Either<List<NewEntityTree>, Unit>, Entity>>> optional = Optional.empty();
                     Pair<String, Pair<Either<OldEntityTree, Unit>, Entity>> pair2 = pair;
@@ -68,7 +68,7 @@ public class EntityRidingToPassengersFix extends DataFix {
                         Either<List<NewEntityTree>, Unit> either = DataFixUtils.orElse(
                             optional.map(
                                 pairx -> {
-                                    Typed<NewEntityTree> typed = type2.pointTyped(dynamicOps)
+                                    Typed<NewEntityTree> typed = newEntityTreeType.pointTyped(dynamicOps)
                                         .orElseThrow(() -> new IllegalStateException("Could not create new entity tree"));
                                     NewEntityTree object = typed.set(opticFinder2, pairx)
                                         .getOptional(opticFinder3)
@@ -84,13 +84,13 @@ public class EntityRidingToPassengersFix extends DataFix {
                             return optional.orElseThrow(() -> new IllegalStateException("Should always have an entity tree here"));
                         }
 
-                        pair2 = new Typed<>(type, dynamicOps, optional2.get())
+                        pair2 = new Typed<>(oldEntityTreeType, dynamicOps, optional2.get())
                             .getOptional(opticFinder)
                             .orElseThrow(() -> new IllegalStateException("Should always have an entity here"));
                     }
                 }
             ),
-            this.writeAndRead("player RootVehicle injecter", type8, type9)
+            this.writeAndRead("player RootVehicle injecter", type5, type6)
         );
     }
 }

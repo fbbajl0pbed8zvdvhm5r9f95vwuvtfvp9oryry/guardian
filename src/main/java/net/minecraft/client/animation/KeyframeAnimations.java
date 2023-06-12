@@ -27,7 +27,13 @@ public class KeyframeAnimations {
                 Keyframe keyframe = keyframes[i];
                 Keyframe keyframe2 = keyframes[j];
                 float h = f - keyframe.timestamp();
-                float k = Mth.clamp(h / (keyframe2.timestamp() - keyframe.timestamp()), 0.0F, 1.0F);
+                float k;
+                if (j != i) {
+                    k = Mth.clamp(h / (keyframe2.timestamp() - keyframe.timestamp()), 0.0F, 1.0F);
+                } else {
+                    k = 0.0F;
+                }
+
                 keyframe2.interpolation().apply(animationVecCache, k, keyframes, i, j, scale);
                 animationChannel.target().apply(modelPart, animationVecCache);
             }));

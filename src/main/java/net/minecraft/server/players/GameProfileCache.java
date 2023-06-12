@@ -165,22 +165,22 @@ public class GameProfileCache {
         return optional;
     }
 
-    public void getAsync(String string, Consumer<Optional<GameProfile>> consumer) {
+    public void getAsync(String name, Consumer<Optional<GameProfile>> output) {
         if (this.executor == null) {
             throw new IllegalStateException("No executor");
         }
 
-        CompletableFuture<Optional<GameProfile>> completableFuture = this.requests.get(string);
+        CompletableFuture<Optional<GameProfile>> completableFuture = this.requests.get(name);
         if (completableFuture != null) {
             this.requests
-                .put(string, completableFuture.whenCompleteAsync((optional, throwable) -> consumer.accept((Optional<GameProfile>)optional), this.executor));
+                .put(name, completableFuture.whenCompleteAsync((optional, throwable) -> output.accept((Optional<GameProfile>)optional), this.executor));
         } else {
             this.requests
                 .put(
-                    string,
-                    CompletableFuture.<Optional<GameProfile>>supplyAsync(() -> this.get(string), Util.backgroundExecutor())
-                        .whenCompleteAsync((optional, throwable) -> this.requests.remove(string), this.executor)
-                        .whenCompleteAsync((optional, throwable) -> consumer.accept((Optional<GameProfile>)optional), this.executor)
+                    name,
+                    CompletableFuture.<Optional<GameProfile>>supplyAsync(() -> this.get(name), Util.backgroundExecutor())
+                        .whenCompleteAsync((optional, throwable) -> this.requests.remove(name), this.executor)
+                        .whenCompleteAsync((optional, throwable) -> output.accept((Optional<GameProfile>)optional), this.executor)
                 );
         }
     }

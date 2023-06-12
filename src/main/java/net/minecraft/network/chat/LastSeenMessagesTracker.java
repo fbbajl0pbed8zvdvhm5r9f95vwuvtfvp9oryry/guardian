@@ -17,27 +17,27 @@ public class LastSeenMessagesTracker {
         this.trackedMessages = new LastSeenTrackedEntry[size];
     }
 
-    public boolean addPending(MessageSignature messageSignature, boolean bl) {
-        if (Objects.equals(messageSignature, this.lastTrackedMessage)) {
+    public boolean addPending(MessageSignature signature, boolean acknowledged) {
+        if (Objects.equals(signature, this.lastTrackedMessage)) {
             return false;
         }
 
-        this.lastTrackedMessage = messageSignature;
-        this.addEntry(bl ? new LastSeenTrackedEntry(messageSignature, true) : null);
+        this.lastTrackedMessage = signature;
+        this.addEntry(acknowledged ? new LastSeenTrackedEntry(signature, true) : null);
         return true;
     }
 
-    private void addEntry(@Nullable LastSeenTrackedEntry lastSeenTrackedEntry) {
+    private void addEntry(@Nullable LastSeenTrackedEntry entry) {
         int i = this.tail;
         this.tail = (i + 1) % this.trackedMessages.length;
         this.offset++;
-        this.trackedMessages[i] = lastSeenTrackedEntry;
+        this.trackedMessages[i] = entry;
     }
 
-    public void ignorePending(MessageSignature messageSignature) {
+    public void ignorePending(MessageSignature signature) {
         for (int i = 0; i < this.trackedMessages.length; i++) {
             LastSeenTrackedEntry lastSeenTrackedEntry = this.trackedMessages[i];
-            if (lastSeenTrackedEntry != null && lastSeenTrackedEntry.pending() && messageSignature.equals(lastSeenTrackedEntry.signature())) {
+            if (lastSeenTrackedEntry != null && lastSeenTrackedEntry.pending() && signature.equals(lastSeenTrackedEntry.signature())) {
                 this.trackedMessages[i] = null;
                 break;
             }

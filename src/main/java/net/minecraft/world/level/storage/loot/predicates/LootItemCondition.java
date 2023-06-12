@@ -21,8 +21,12 @@ public interface LootItemCondition extends LootContextUser, Predicate<LootContex
             return InvertedLootItemCondition.invert(this);
         }
 
-        default AlternativeLootItemCondition.Builder or(LootItemCondition.Builder builder) {
-            return AlternativeLootItemCondition.alternative(this, builder);
+        default AnyOfCondition.Builder or(LootItemCondition.Builder condition) {
+            return AnyOfCondition.anyOf(this, condition);
+        }
+
+        default AllOfCondition.Builder and(LootItemCondition.Builder condition) {
+            return AllOfCondition.allOf(this, condition);
         }
     }
 }

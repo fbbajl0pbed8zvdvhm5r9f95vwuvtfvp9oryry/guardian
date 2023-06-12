@@ -34,18 +34,18 @@ public class ResetChunksCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("resetchunks")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
-                .executes(commandContext -> resetChunks(commandContext.getSource(), 0, true))
+                .requires(source -> source.hasPermission(2))
+                .executes(context -> resetChunks(context.getSource(), 0, true))
                 .then(
                     Commands.argument("range", IntegerArgumentType.integer(0, 5))
-                        .executes(commandContext -> resetChunks(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "range"), true))
+                        .executes(context -> resetChunks(context.getSource(), IntegerArgumentType.getInteger(context, "range"), true))
                         .then(
                             Commands.argument("skipOldChunks", BoolArgumentType.bool())
                                 .executes(
-                                    commandContext -> resetChunks(
-                                        commandContext.getSource(),
-                                        IntegerArgumentType.getInteger(commandContext, "range"),
-                                        BoolArgumentType.getBool(commandContext, "skipOldChunks")
+                                    context -> resetChunks(
+                                        context.getSource(),
+                                        IntegerArgumentType.getInteger(context, "range"),
+                                        BoolArgumentType.getBool(context, "skipOldChunks")
                                     )
                                 )
                         )
@@ -88,7 +88,7 @@ public class ResetChunksCommand {
         int p = (range * 2 + 1) * (range * 2 + 1);
 
         for (ChunkStatus chunkStatus : ImmutableList.of(
-            ChunkStatus.BIOMES, ChunkStatus.NOISE, ChunkStatus.SURFACE, ChunkStatus.CARVERS, ChunkStatus.LIQUID_CARVERS, ChunkStatus.FEATURES
+            ChunkStatus.BIOMES, ChunkStatus.NOISE, ChunkStatus.SURFACE, ChunkStatus.CARVERS, ChunkStatus.FEATURES, ChunkStatus.INITIALIZE_LIGHT
         )) {
             long q = System.currentTimeMillis();
             CompletableFuture<Unit> completableFuture = CompletableFuture.supplyAsync(() -> Unit.INSTANCE, processorMailbox::tell);
@@ -124,15 +124,14 @@ public class ResetChunksCommand {
                                     serverChunkCache.getGenerator(),
                                     serverLevel.getStructureManager(),
                                     serverChunkCache.getLightEngine(),
-                                    chunkAccessx -> {
+                                    chunk -> {
                                         throw new UnsupportedOperationException("Not creating full chunks here");
                                     },
-                                    list,
-                                    true
+                                    list
                                 )
-                                .thenApply(either -> {
+                                .thenApply(generateResult -> {
                                     if (chunkStatus == ChunkStatus.NOISE) {
-                                        either.left().ifPresent(chunkAccessx -> Heightmap.primeHeightmaps(chunkAccessx, ChunkStatus.POST_FEATURES));
+                                        generateResult.left().ifPresent(chunk -> Heightmap.primeHeightmaps(chunk, ChunkStatus.POST_FEATURES));
                                     }
 
                                     return Unit.INSTANCE;
@@ -144,7 +143,7 @@ public class ResetChunksCommand {
             }
 
             source.getServer().managedBlock(completableFuture::isDone);
-            LOGGER.debug(chunkStatus.getName() + " took " + (System.currentTimeMillis() - q) + " ms");
+            LOGGER.debug(chunkStatus + " took " + (System.currentTimeMillis() - q) + " ms");
         }
 
         long w = System.currentTimeMillis();
@@ -171,7 +170,7 @@ public class ResetChunksCommand {
         LOGGER.debug("blockChanged took " + (System.currentTimeMillis() - w) + " ms");
         long z = System.currentTimeMillis() - o;
         source.sendSuccess(
-            Component.literal(
+            () -> Component.literal(
                 String.format(Locale.ROOT, "%d chunks have been reset. This took %d ms for %d chunks, or %02f ms per chunk", p, z, p, (float)z / p)
             ),
             true

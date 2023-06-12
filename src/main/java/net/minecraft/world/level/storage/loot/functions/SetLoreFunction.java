@@ -143,20 +143,20 @@ public class SetLoreFunction extends LootItemConditionalFunction {
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetLoreFunction> {
         /**
-         * Serialize the value by putting its data into the JsonObject.
+         * Serialize the {@link SetLoreFunction} by putting its data into the JsonObject.
          */
-        public void serialize(JsonObject json, SetLoreFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.addProperty("replace", value.replace);
+        public void serialize(JsonObject json, SetLoreFunction setLoreFunction, JsonSerializationContext serializationContext) {
+            super.serialize(json, setLoreFunction, serializationContext);
+            json.addProperty("replace", setLoreFunction.replace);
             JsonArray jsonArray = new JsonArray();
 
-            for (Component component : value.lore) {
+            for (Component component : setLoreFunction.lore) {
                 jsonArray.add(Component.Serializer.toJsonTree(component));
             }
 
             json.add("lore", jsonArray);
-            if (value.resolutionContext != null) {
-                json.add("entity", serializationContext.serialize(value.resolutionContext));
+            if (setLoreFunction.resolutionContext != null) {
+                json.add("entity", serializationContext.serialize(setLoreFunction.resolutionContext));
             }
         }
 

@@ -23,7 +23,7 @@ public class TryLaySpawnOnWaterNearLand {
                 .apply(
                     instance,
                     (attackTarget, walkTarget, isPregnant) -> (level, entity, gameTime) -> {
-                        if (!entity.isInWater() && entity.isOnGround()) {
+                        if (!entity.isInWater() && entity.onGround()) {
                             BlockPos blockPos = entity.blockPosition().below();
 
                             for (Direction direction : Direction.Plane.HORIZONTAL) {

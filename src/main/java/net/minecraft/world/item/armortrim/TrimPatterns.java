@@ -26,11 +26,13 @@ public class TrimPatterns {
     public static final ResourceKey<TrimPattern> SNOUT = registryKey("snout");
     public static final ResourceKey<TrimPattern> RIB = registryKey("rib");
     public static final ResourceKey<TrimPattern> SPIRE = registryKey("spire");
+    public static final ResourceKey<TrimPattern> WAYFINDER = registryKey("wayfinder");
+    public static final ResourceKey<TrimPattern> SHAPER = registryKey("shaper");
+    public static final ResourceKey<TrimPattern> SILENCE = registryKey("silence");
+    public static final ResourceKey<TrimPattern> RAISER = registryKey("raiser");
+    public static final ResourceKey<TrimPattern> HOST = registryKey("host");
 
     public static void bootstrap(BootstapContext<TrimPattern> context) {
-    }
-
-    public static void nextUpdate(BootstapContext<TrimPattern> context) {
         register(context, Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE, SENTRY);
         register(context, Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE, DUNE);
         register(context, Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE, COAST);
@@ -42,6 +44,11 @@ public class TrimPatterns {
         register(context, Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE, SNOUT);
         register(context, Items.RIB_ARMOR_TRIM_SMITHING_TEMPLATE, RIB);
         register(context, Items.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE, SPIRE);
+        register(context, Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE, WAYFINDER);
+        register(context, Items.SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE, SHAPER);
+        register(context, Items.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE, SILENCE);
+        register(context, Items.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE, RAISER);
+        register(context, Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE, HOST);
     }
 
     public static Optional<Holder.Reference<TrimPattern>> getFromTemplate(RegistryAccess registry, ItemStack template) {

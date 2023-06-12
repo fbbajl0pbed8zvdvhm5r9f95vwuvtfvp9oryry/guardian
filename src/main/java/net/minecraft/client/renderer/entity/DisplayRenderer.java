@@ -2,9 +2,11 @@ package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import com.mojang.math.Transformation;
 import java.util.ArrayList;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
@@ -23,8 +25,7 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
 @Environment(EnvType.CLIENT)
-public abstract class DisplayRenderer<T extends Display> extends EntityRenderer<T> {
-    private static final float MAX_SHADOW_RADIUS = 64.0F;
+public abstract class DisplayRenderer<T extends Display, S> extends EntityRenderer<T> {
     private final EntityRenderDispatcher entityRenderDispatcher;
 
     protected DisplayRenderer(EntityRendererProvider.Context context) {
@@ -40,25 +41,31 @@ public abstract class DisplayRenderer<T extends Display> extends EntityRenderer<
     }
 
     public void render(T entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        float f = entity.calculateInterpolationProgress(partialTick);
-        this.shadowRadius = Math.min(entity.getShadowRadius(f), 64.0F);
-        this.shadowStrength = entity.getShadowStrength(f);
-        int i = entity.getPackedBrightnessOverride();
-        int j = i != -1 ? i : packedLight;
-        super.render(entity, entityYaw, partialTick, poseStack, buffer, j);
-        poseStack.pushPose();
-        poseStack.mulPose(this.calculateOrientation(entity));
-        Transformation transformation = entity.transformation(f);
-        poseStack.mulPoseMatrix(transformation.getMatrix());
-        poseStack.last().normal().rotate(transformation.getLeftRotation()).rotate(transformation.getRightRotation());
-        this.renderInner(entity, poseStack, buffer, j, f);
-        poseStack.popPose();
+        Display.RenderState renderState = entity.renderState();
+        if (renderState != null) {
+            S object = this.getSubState(entity);
+            if (object != null) {
+                float f = entity.calculateInterpolationProgress(partialTick);
+                this.shadowRadius = renderState.shadowRadius().get(f);
+                this.shadowStrength = renderState.shadowStrength().get(f);
+                int i = renderState.brightnessOverride();
+                int j = i != -1 ? i : packedLight;
+                super.render(entity, entityYaw, partialTick, poseStack, buffer, j);
+                poseStack.pushPose();
+                poseStack.mulPose(this.calculateOrientation(renderState, entity));
+                Transformation transformation = renderState.transformation().get(f);
+                poseStack.mulPoseMatrix(transformation.getMatrix());
+                poseStack.last().normal().rotate(transformation.getLeftRotation()).rotate(transformation.getRightRotation());
+                this.renderInner(entity, object, poseStack, buffer, j, f);
+                poseStack.popPose();
+            }
+        }
     }
 
-    private Quaternionf calculateOrientation(T display) {
+    private Quaternionf calculateOrientation(Display.RenderState renderState, T display) {
         Camera camera = this.entityRenderDispatcher.camera;
 
-        return switch (display.getBillboardConstraints()) {
+        return switch (renderState.billboardConstraints()) {
             case FIXED -> display.orientation();
             case HORIZONTAL -> new Quaternionf()
                 .rotationYXZ((float) (-Math.PI / 180.0) * display.getYRot(), (float) (-Math.PI / 180.0) * camera.getXRot(), 0.0F);
@@ -69,10 +76,13 @@ public abstract class DisplayRenderer<T extends Display> extends EntityRenderer<
         };
     }
 
-    protected abstract void renderInner(T textDisplay, PoseStack poseStack, MultiBufferSource buffer, int lightmapUV, float partialTick);
+    @Nullable
+    protected abstract S getSubState(T textDisplay);
+
+    protected abstract void renderInner(T textDisplay, S renderState, PoseStack poseStack, MultiBufferSource buffer, int lightmapUV, float partialTick);
 
     @Environment(EnvType.CLIENT)
-    public static class BlockDisplayRenderer extends DisplayRenderer<Display.BlockDisplay> {
+    public static class BlockDisplayRenderer extends DisplayRenderer<Display.BlockDisplay, Display.BlockDisplay.BlockRenderState> {
         private final BlockRenderDispatcher blockRenderer;
 
         protected BlockDisplayRenderer(EntityRendererProvider.Context context) {
@@ -80,13 +90,25 @@ public abstract class DisplayRenderer<T extends Display> extends EntityRenderer<
             this.blockRenderer = context.getBlockRenderDispatcher();
         }
 
-        public void renderInner(Display.BlockDisplay blockDisplay, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, float f) {
-            this.blockRenderer.renderSingleBlock(blockDisplay.getBlockState(), poseStack, multiBufferSource, i, OverlayTexture.NO_OVERLAY);
+        @Nullable
+        protected Display.BlockDisplay.BlockRenderState getSubState(Display.BlockDisplay blockDisplay) {
+            return blockDisplay.blockRenderState();
+        }
+
+        public void renderInner(
+            Display.BlockDisplay blockDisplay,
+            Display.BlockDisplay.BlockRenderState blockRenderState,
+            PoseStack poseStack,
+            MultiBufferSource multiBufferSource,
+            int i,
+            float f
+        ) {
+            this.blockRenderer.renderSingleBlock(blockRenderState.blockState(), poseStack, multiBufferSource, i, OverlayTexture.NO_OVERLAY);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class ItemDisplayRenderer extends DisplayRenderer<Display.ItemDisplay> {
+    public static class ItemDisplayRenderer extends DisplayRenderer<Display.ItemDisplay, Display.ItemDisplay.ItemRenderState> {
         private final ItemRenderer itemRenderer;
 
         protected ItemDisplayRenderer(EntityRendererProvider.Context context) {
@@ -94,23 +116,36 @@ public abstract class DisplayRenderer<T extends Display> extends EntityRenderer<
             this.itemRenderer = context.getItemRenderer();
         }
 
-        public void renderInner(Display.ItemDisplay itemDisplay, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, float f) {
+        @Nullable
+        protected Display.ItemDisplay.ItemRenderState getSubState(Display.ItemDisplay itemDisplay) {
+            return itemDisplay.itemRenderState();
+        }
+
+        public void renderInner(
+            Display.ItemDisplay itemDisplay,
+            Display.ItemDisplay.ItemRenderState itemRenderState,
+            PoseStack poseStack,
+            MultiBufferSource multiBufferSource,
+            int i,
+            float f
+        ) {
+            poseStack.mulPose(Axis.YP.rotation((float) Math.PI));
             this.itemRenderer
                 .renderStatic(
-                    itemDisplay.getItemStack(),
-                    itemDisplay.getItemTransform(),
+                    itemRenderState.itemStack(),
+                    itemRenderState.itemTransform(),
                     i,
                     OverlayTexture.NO_OVERLAY,
                     poseStack,
                     multiBufferSource,
-                    itemDisplay.getLevel(),
+                    itemDisplay.level(),
                     itemDisplay.getId()
                 );
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class TextDisplayRenderer extends DisplayRenderer<Display.TextDisplay> {
+    public static class TextDisplayRenderer extends DisplayRenderer<Display.TextDisplay, Display.TextDisplay.TextRenderState> {
         private final Font font;
 
         protected TextDisplayRenderer(EntityRendererProvider.Context context) {
@@ -132,19 +167,31 @@ public abstract class DisplayRenderer<T extends Display> extends EntityRenderer<
             return new Display.TextDisplay.CachedInfo(list2, i);
         }
 
-        public void renderInner(Display.TextDisplay textDisplay, PoseStack poseStack, MultiBufferSource buffer, int lightmapUV, float partialTick) {
-            byte b = textDisplay.getFlags();
+        @Nullable
+        protected Display.TextDisplay.TextRenderState getSubState(Display.TextDisplay textDisplay) {
+            return textDisplay.textRenderState();
+        }
+
+        public void renderInner(
+            Display.TextDisplay textDisplay,
+            Display.TextDisplay.TextRenderState renderState,
+            PoseStack poseStack,
+            MultiBufferSource buffer,
+            int lightmapUV,
+            float partialTick
+        ) {
+            byte b = renderState.flags();
             boolean bl = (b & 2) != 0;
             boolean bl2 = (b & 4) != 0;
             boolean bl3 = (b & 1) != 0;
             Display.TextDisplay.Align align = Display.TextDisplay.getAlign(b);
-            byte c = textDisplay.getTextOpacity(partialTick);
+            byte c = (byte)renderState.textOpacity().get(partialTick);
             int i;
             if (bl2) {
                 float f = Minecraft.getInstance().options.getBackgroundOpacity(0.25F);
                 i = (int)(f * 255.0F) << 24;
             } else {
-                i = textDisplay.getBackgroundColor(partialTick);
+                i = renderState.backgroundColor().get(partialTick);
             }
 
             float g = 0.0F;

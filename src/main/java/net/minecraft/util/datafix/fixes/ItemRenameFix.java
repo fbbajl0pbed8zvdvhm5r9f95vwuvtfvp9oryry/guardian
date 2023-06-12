@@ -28,13 +28,13 @@ public abstract class ItemRenameFix extends DataFix {
         }
     }
 
-    protected abstract String fixItem(String string);
+    protected abstract String fixItem(String item);
 
-    public static DataFix create(Schema outputSchema, String name, final Function<String, String> function) {
+    public static DataFix create(Schema outputSchema, String name, final Function<String, String> fixer) {
         return new ItemRenameFix(outputSchema, name) {
             @Override
-            protected String fixItem(String string) {
-                return function.apply(string);
+            protected String fixItem(String item) {
+                return fixer.apply(item);
             }
         };
     }

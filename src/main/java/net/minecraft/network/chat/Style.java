@@ -397,23 +397,23 @@ public class Style {
                 this.isNotFirst = true;
             }
 
-            void addFlagString(String string, @Nullable Boolean boolean_) {
-                if (boolean_ != null) {
+            void addFlagString(String key, @Nullable Boolean value) {
+                if (value != null) {
                     this.prependSeparator();
-                    if (!boolean_) {
+                    if (!value) {
                         stringBuilder.append('!');
                     }
 
-                    stringBuilder.append(string);
+                    stringBuilder.append(key);
                 }
             }
 
-            void addValueString(String string, @Nullable Object object) {
-                if (object != null) {
+            void addValueString(String key, @Nullable Object value) {
+                if (value != null) {
                     this.prependSeparator();
-                    stringBuilder.append(string);
+                    stringBuilder.append(key);
                     stringBuilder.append('=');
-                    stringBuilder.append(object);
+                    stringBuilder.append(value);
                 }
             }
         }

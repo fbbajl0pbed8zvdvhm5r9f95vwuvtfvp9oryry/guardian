@@ -18,13 +18,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.CommandStorage;
 
 public class StorageDataAccessor implements DataAccessor {
-    static final SuggestionProvider<CommandSourceStack> SUGGEST_STORAGE = (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggestResource(
-        getGlobalTags(commandContext).keys(), suggestionsBuilder
+    static final SuggestionProvider<CommandSourceStack> SUGGEST_STORAGE = (context, builder) -> SharedSuggestionProvider.suggestResource(
+        getGlobalTags(context).keys(), builder
     );
-    public static final Function<String, DataCommands.DataProvider> PROVIDER = string -> new DataCommands.DataProvider() {
+    public static final Function<String, DataCommands.DataProvider> PROVIDER = argumentName -> new DataCommands.DataProvider() {
         @Override
         public DataAccessor access(CommandContext<CommandSourceStack> context) {
-            return new StorageDataAccessor(StorageDataAccessor.getGlobalTags(context), ResourceLocationArgument.getId(context, string));
+            return new StorageDataAccessor(StorageDataAccessor.getGlobalTags(context), ResourceLocationArgument.getId(context, argumentName));
         }
 
         @Override
@@ -33,7 +33,7 @@ public class StorageDataAccessor implements DataAccessor {
         ) {
             return builder.then(
                 Commands.literal("storage")
-                    .then(action.apply(Commands.argument(string, ResourceLocationArgument.id()).suggests(StorageDataAccessor.SUGGEST_STORAGE)))
+                    .then(action.apply(Commands.argument(argumentName, ResourceLocationArgument.id()).suggests(StorageDataAccessor.SUGGEST_STORAGE)))
             );
         }
     };

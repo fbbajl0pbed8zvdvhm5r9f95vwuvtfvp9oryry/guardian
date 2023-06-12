@@ -28,12 +28,12 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
     );
     private final HolderLookup<ParticleType<?>> particles;
 
-    public ParticleArgument(CommandBuildContext commandBuildContext) {
-        this.particles = commandBuildContext.holderLookup(Registries.PARTICLE_TYPE);
+    public ParticleArgument(CommandBuildContext buildContext) {
+        this.particles = buildContext.holderLookup(Registries.PARTICLE_TYPE);
     }
 
-    public static ParticleArgument particle(CommandBuildContext commandBuildContext) {
-        return new ParticleArgument(commandBuildContext);
+    public static ParticleArgument particle(CommandBuildContext buildContext) {
+        return new ParticleArgument(buildContext);
     }
 
     public static ParticleOptions getParticle(CommandContext<CommandSourceStack> context, String name) {

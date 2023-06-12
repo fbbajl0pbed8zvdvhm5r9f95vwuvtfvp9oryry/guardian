@@ -32,7 +32,7 @@ public class ElytraLayer<T extends LivingEntity, M extends EntityModel<T>> exten
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         T livingEntity,
@@ -60,13 +60,13 @@ public class ElytraLayer<T extends LivingEntity, M extends EntityModel<T>> exten
                 resourceLocation = WINGS_LOCATION;
             }
 
-            matrixStack.pushPose();
-            matrixStack.translate(0.0F, 0.0F, 0.125F);
+            poseStack.pushPose();
+            poseStack.translate(0.0F, 0.0F, 0.125F);
             this.getParentModel().copyPropertiesTo(this.elytraModel);
             this.elytraModel.setupAnim(livingEntity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
             VertexConsumer vertexConsumer = ItemRenderer.getArmorFoilBuffer(buffer, RenderType.armorCutoutNoCull(resourceLocation), false, itemStack.hasFoil());
-            this.elytraModel.renderToBuffer(matrixStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
-            matrixStack.popPose();
+            this.elytraModel.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+            poseStack.popPose();
         }
     }
 }

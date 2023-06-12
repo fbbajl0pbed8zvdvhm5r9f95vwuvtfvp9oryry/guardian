@@ -4,13 +4,12 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkStatus;
 
 public class DynamicGameEventListener<T extends GameEventListener> {
-    private T listener;
+    private final T listener;
     @Nullable
     private SectionPos lastSection;
 
@@ -22,32 +21,20 @@ public class DynamicGameEventListener<T extends GameEventListener> {
         this.move(level);
     }
 
-    public void updateListener(T listener, @Nullable Level level) {
-        T gameEventListener = this.listener;
-        if (gameEventListener != listener) {
-            if (level instanceof ServerLevel serverLevel) {
-                ifChunkExists(serverLevel, this.lastSection, gameEventListenerRegistry -> gameEventListenerRegistry.unregister(gameEventListener));
-                ifChunkExists(serverLevel, this.lastSection, gameEventListenerRegistry -> gameEventListenerRegistry.register(listener));
-            }
-
-            this.listener = listener;
-        }
-    }
-
     public T getListener() {
         return this.listener;
     }
 
     public void remove(ServerLevel level) {
-        ifChunkExists(level, this.lastSection, gameEventListenerRegistry -> gameEventListenerRegistry.unregister(this.listener));
+        ifChunkExists(level, this.lastSection, listenerRegistry -> listenerRegistry.unregister(this.listener));
     }
 
     public void move(ServerLevel level) {
         this.listener.getListenerSource().getPosition(level).map(SectionPos::of).ifPresent(sectionPos -> {
             if (this.lastSection == null || !this.lastSection.equals(sectionPos)) {
-                ifChunkExists(level, this.lastSection, gameEventListenerRegistry -> gameEventListenerRegistry.unregister(this.listener));
+                ifChunkExists(level, this.lastSection, listenerRegistry -> listenerRegistry.unregister(this.listener));
                 this.lastSection = sectionPos;
-                ifChunkExists(level, this.lastSection, gameEventListenerRegistry -> gameEventListenerRegistry.register(this.listener));
+                ifChunkExists(level, this.lastSection, listenerRegistry -> listenerRegistry.register(this.listener));
             }
         });
     }

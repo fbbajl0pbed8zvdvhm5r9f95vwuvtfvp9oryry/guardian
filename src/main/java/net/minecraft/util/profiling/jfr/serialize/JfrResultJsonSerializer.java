@@ -66,15 +66,17 @@ public class JfrResultJsonSerializer {
         return jsonObject;
     }
 
-    private JsonElement chunkGen(List<Pair<ChunkStatus, TimedStatSummary<ChunkGenStat>>> list) {
+    private JsonElement chunkGen(List<Pair<ChunkStatus, TimedStatSummary<ChunkGenStat>>> summary) {
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("durationNanosTotal", list.stream().mapToDouble(pairx -> ((TimedStatSummary)pairx.getSecond()).totalDuration().toNanos()).sum());
+        jsonObject.addProperty(
+            "durationNanosTotal", summary.stream().mapToDouble(pairx -> ((TimedStatSummary)pairx.getSecond()).totalDuration().toNanos()).sum()
+        );
         JsonArray jsonArray = Util.make(new JsonArray(), jsonArrayx -> jsonObject.add("status", jsonArrayx));
 
-        for (Pair<ChunkStatus, TimedStatSummary<ChunkGenStat>> pair : list) {
+        for (Pair<ChunkStatus, TimedStatSummary<ChunkGenStat>> pair : summary) {
             TimedStatSummary<ChunkGenStat> timedStatSummary = pair.getSecond();
             JsonObject jsonObject2 = Util.make(new JsonObject(), jsonArray::add);
-            jsonObject2.addProperty("state", pair.getFirst().getName());
+            jsonObject2.addProperty("state", pair.getFirst().toString());
             jsonObject2.addProperty("count", timedStatSummary.count());
             jsonObject2.addProperty("durationNanosTotal", timedStatSummary.totalDuration().toNanos());
             jsonObject2.addProperty("durationNanosAvg", timedStatSummary.totalDuration().toNanos() / timedStatSummary.count());

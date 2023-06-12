@@ -26,8 +26,8 @@ public class EntityRenderers {
         "default", context -> new PlayerRenderer(context, false), "slim", context -> new PlayerRenderer(context, true)
     );
 
-    private static <T extends Entity> void register(EntityType<? extends T> entityType, EntityRendererProvider<T> entityRendererProvider) {
-        PROVIDERS.put(entityType, entityRendererProvider);
+    private static <T extends Entity> void register(EntityType<? extends T> entityType, EntityRendererProvider<T> provider) {
+        PROVIDERS.put(entityType, provider);
     }
 
     public static Map<EntityType<?>, EntityRenderer<?>> createEntityRenderers(EntityRendererProvider.Context context) {

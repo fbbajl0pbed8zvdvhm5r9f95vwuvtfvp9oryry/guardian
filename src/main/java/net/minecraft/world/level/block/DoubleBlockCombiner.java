@@ -13,38 +13,38 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 public class DoubleBlockCombiner {
     public static <S extends BlockEntity> DoubleBlockCombiner.NeighborCombineResult<S> combineWithNeigbour(
         BlockEntityType<S> blockEntityType,
-        Function<BlockState, DoubleBlockCombiner.BlockType> function,
-        Function<BlockState, Direction> function2,
+        Function<BlockState, DoubleBlockCombiner.BlockType> doubleBlockTypeGetter,
+        Function<BlockState, Direction> directionGetter,
         DirectionProperty directionProperty,
         BlockState state,
         LevelAccessor level,
         BlockPos pos,
-        BiPredicate<LevelAccessor, BlockPos> biPredicate
+        BiPredicate<LevelAccessor, BlockPos> blockedChestTest
     ) {
         S blockEntity = blockEntityType.getBlockEntity(level, pos);
         if (blockEntity == null) {
             return DoubleBlockCombiner.Combiner::acceptNone;
         }
 
-        if (biPredicate.test(level, pos)) {
+        if (blockedChestTest.test(level, pos)) {
             return DoubleBlockCombiner.Combiner::acceptNone;
         }
 
-        DoubleBlockCombiner.BlockType blockType = function.apply(state);
+        DoubleBlockCombiner.BlockType blockType = doubleBlockTypeGetter.apply(state);
         boolean bl = blockType == DoubleBlockCombiner.BlockType.SINGLE;
         boolean bl2 = blockType == DoubleBlockCombiner.BlockType.FIRST;
         if (bl) {
             return new DoubleBlockCombiner.NeighborCombineResult.Single<>(blockEntity);
         }
 
-        BlockPos blockPos = pos.relative(function2.apply(state));
+        BlockPos blockPos = pos.relative(directionGetter.apply(state));
         BlockState blockState = level.getBlockState(blockPos);
         if (blockState.is(state.getBlock())) {
-            DoubleBlockCombiner.BlockType blockType2 = function.apply(blockState);
+            DoubleBlockCombiner.BlockType blockType2 = doubleBlockTypeGetter.apply(blockState);
             if (blockType2 != DoubleBlockCombiner.BlockType.SINGLE
                 && blockType != blockType2
                 && blockState.getValue(directionProperty) == state.getValue(directionProperty)) {
-                if (biPredicate.test(level, blockPos)) {
+                if (blockedChestTest.test(level, blockPos)) {
                     return DoubleBlockCombiner.Combiner::acceptNone;
                 }
 

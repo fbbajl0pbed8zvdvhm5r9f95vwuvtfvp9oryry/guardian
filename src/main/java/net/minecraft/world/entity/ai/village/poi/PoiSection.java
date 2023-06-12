@@ -32,12 +32,12 @@ public class PoiSection {
 
     public static Codec<PoiSection> codec(Runnable executable) {
         return RecordCodecBuilder.<PoiSection>create(
-                codec -> codec.group(
+                instance -> instance.group(
                         RecordCodecBuilder.point(executable),
                         Codec.BOOL.optionalFieldOf("Valid", false).forGetter(getter -> getter.isValid),
                         PoiRecord.codec(executable).listOf().fieldOf("Records").forGetter(getter -> ImmutableList.copyOf(getter.records.values()))
                     )
-                    .apply(codec, PoiSection::new)
+                    .apply(instance, PoiSection::new)
             )
             .orElseGet(Util.prefix("Failed to read POI section: ", LOGGER::error), () -> new PoiSection(executable, false, ImmutableList.of()));
     }

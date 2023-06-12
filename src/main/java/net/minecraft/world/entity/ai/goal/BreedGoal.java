@@ -24,7 +24,7 @@ public class BreedGoal extends Goal {
 
     public BreedGoal(Animal animal, double speedModifier, Class<? extends Animal> partnerClass) {
         this.animal = animal;
-        this.level = animal.level;
+        this.level = animal.level();
         this.partnerClass = partnerClass;
         this.speedModifier = speedModifier;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));

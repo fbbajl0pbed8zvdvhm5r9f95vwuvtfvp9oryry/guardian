@@ -37,14 +37,14 @@ public class TimeCheck implements LootItemCondition {
         return this.value.getReferencedContextParams();
     }
 
-    public boolean test(LootContext lootContext) {
-        ServerLevel serverLevel = lootContext.getLevel();
+    public boolean test(LootContext context) {
+        ServerLevel serverLevel = context.getLevel();
         long l = serverLevel.getDayTime();
         if (this.period != null) {
             l %= this.period;
         }
 
-        return this.value.test(lootContext, (int)l);
+        return this.value.test(context, (int)l);
     }
 
     public static TimeCheck.Builder time(IntRange timeRange) {

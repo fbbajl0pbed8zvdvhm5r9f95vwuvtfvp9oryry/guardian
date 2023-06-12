@@ -146,48 +146,48 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     }
 
     private static Optional<MinecraftServer.ServerResourcePackInfo> getServerPackInfo(
-        String url, String string, @Nullable String string2, boolean isRequired, String promptJson
+        String url, String sha1, @Nullable String hash, boolean isRequired, String promptJson
     ) {
         if (url.isEmpty()) {
             return Optional.empty();
         }
 
-        String string3;
-        if (!string.isEmpty()) {
-            string3 = string;
-            if (!Strings.isNullOrEmpty(string2)) {
+        String string;
+        if (!sha1.isEmpty()) {
+            string = sha1;
+            if (!Strings.isNullOrEmpty(hash)) {
                 LOGGER.warn("resource-pack-hash is deprecated and found along side resource-pack-sha1. resource-pack-hash will be ignored.");
             }
-        } else if (!Strings.isNullOrEmpty(string2)) {
+        } else if (!Strings.isNullOrEmpty(hash)) {
             LOGGER.warn("resource-pack-hash is deprecated. Please use resource-pack-sha1 instead.");
-            string3 = string2;
+            string = hash;
         } else {
-            string3 = "";
+            string = "";
         }
 
-        if (string3.isEmpty()) {
+        if (string.isEmpty()) {
             LOGGER.warn(
                 "You specified a resource pack without providing a sha1 hash. Pack will be updated on the client only if you change the name of the pack."
             );
-        } else if (!SHA1.matcher(string3).matches()) {
+        } else if (!SHA1.matcher(string).matches()) {
             LOGGER.warn("Invalid sha1 for resource-pack-sha1");
         }
 
         Component component = parseResourcePackPrompt(promptJson);
-        return Optional.of(new MinecraftServer.ServerResourcePackInfo(url, string3, isRequired, component));
+        return Optional.of(new MinecraftServer.ServerResourcePackInfo(url, string, isRequired, component));
     }
 
-    private static DataPackConfig getDatapackConfig(String string, String string2) {
-        List<String> list = COMMA_SPLITTER.splitToList(string);
-        List<String> list2 = COMMA_SPLITTER.splitToList(string2);
+    private static DataPackConfig getDatapackConfig(String initalEnabledPacks, String initialDisabledPacks) {
+        List<String> list = COMMA_SPLITTER.splitToList(initalEnabledPacks);
+        List<String> list2 = COMMA_SPLITTER.splitToList(initialDisabledPacks);
         return new DataPackConfig(list, list2);
     }
 
-    private static FeatureFlagSet getFeatures(String string) {
-        return FeatureFlags.REGISTRY.fromNames(COMMA_SPLITTER.splitToStream(string).<ResourceLocation>mapMulti((stringx, consumer) -> {
-            ResourceLocation resourceLocation = ResourceLocation.tryParse(stringx);
+    private static FeatureFlagSet getFeatures(String features) {
+        return FeatureFlags.REGISTRY.fromNames(COMMA_SPLITTER.splitToStream(features).<ResourceLocation>mapMulti((string, consumer) -> {
+            ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
             if (resourceLocation == null) {
-                LOGGER.warn("Invalid resource location {}, ignoring", stringx);
+                LOGGER.warn("Invalid resource location {}, ignoring", string);
             } else {
                 consumer.accept(resourceLocation);
             }

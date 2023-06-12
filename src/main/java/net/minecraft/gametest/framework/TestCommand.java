@@ -266,7 +266,7 @@ public class TestCommand {
         }
     }
 
-    private static int showPos(CommandSourceStack source, String string) throws CommandSyntaxException {
+    private static int showPos(CommandSourceStack source, String variableName) throws CommandSyntaxException {
         BlockHitResult blockHitResult = (BlockHitResult)source.getPlayerOrException().pick(10.0, 1.0F, false);
         BlockPos blockPos = blockHitResult.getBlockPos();
         ServerLevel serverLevel = source.getLevel();
@@ -281,18 +281,20 @@ public class TestCommand {
         } else {
             StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(optional.get());
             BlockPos blockPos2 = blockPos.subtract(optional.get());
-            String string2 = blockPos2.getX() + ", " + blockPos2.getY() + ", " + blockPos2.getZ();
-            String string3 = structureBlockEntity.getStructurePath();
-            Component component = Component.literal(string2)
+            String string = blockPos2.getX() + ", " + blockPos2.getY() + ", " + blockPos2.getZ();
+            String string2 = structureBlockEntity.getStructurePath();
+            Component component = Component.literal(string)
                 .setStyle(
                     Style.EMPTY
                         .withBold(true)
                         .withColor(ChatFormatting.GREEN)
                         .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to copy to clipboard")))
-                        .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, "final BlockPos " + string + " = new BlockPos(" + string2 + ");"))
+                        .withClickEvent(
+                            new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, "final BlockPos " + variableName + " = new BlockPos(" + string + ");")
+                        )
                 );
-            source.sendSuccess(Component.literal("Position relative to " + string3 + ": ").append(component), false);
-            DebugPackets.sendGameTestAddMarker(serverLevel, new BlockPos(blockPos), string2, -2147418368, 10000);
+            source.sendSuccess(() -> Component.literal("Position relative to " + string2 + ": ").append(component), false);
+            DebugPackets.sendGameTestAddMarker(serverLevel, new BlockPos(blockPos), string, -2147418368, 10000);
             return 1;
         }
     }
@@ -322,7 +324,7 @@ public class TestCommand {
             GameTestRunner.clearMarkers(serverLevel);
             say(source, "Running " + collection.size() + " tests...");
             MultipleTestTracker multipleTestTracker = new MultipleTestTracker();
-            collection.forEach(pos -> runTest(serverLevel, pos, multipleTestTracker));
+            collection.forEach(blockPosx -> runTest(serverLevel, blockPosx, multipleTestTracker));
             return 1;
         }
     }
@@ -427,21 +429,21 @@ public class TestCommand {
         }
     }
 
-    private static void runTests(CommandSourceStack source, Collection<TestFunction> collection, int rotationSteps, int testsPerRow) {
+    private static void runTests(CommandSourceStack source, Collection<TestFunction> tests, int rotationSteps, int testsPerRow) {
         BlockPos blockPos = BlockPos.containing(source.getPosition());
         BlockPos blockPos2 = new BlockPos(
             blockPos.getX(), source.getLevel().getHeightmapPos(Heightmap.Types.WORLD_SURFACE, blockPos).getY(), blockPos.getZ() + 3
         );
         ServerLevel serverLevel = source.getLevel();
         Rotation rotation = StructureUtils.getRotationForRotationSteps(rotationSteps);
-        Collection<GameTestInfo> collection2 = GameTestRunner.runTests(collection, blockPos2, rotation, serverLevel, GameTestTicker.SINGLETON, testsPerRow);
-        MultipleTestTracker multipleTestTracker = new MultipleTestTracker(collection2);
+        Collection<GameTestInfo> collection = GameTestRunner.runTests(tests, blockPos2, rotation, serverLevel, GameTestTicker.SINGLETON, testsPerRow);
+        MultipleTestTracker multipleTestTracker = new MultipleTestTracker(collection);
         multipleTestTracker.addListener(new TestCommand.TestSummaryDisplayer(serverLevel, multipleTestTracker));
-        multipleTestTracker.addFailureListener(testInfo -> GameTestRegistry.rememberFailedTest(testInfo.getTestFunction()));
+        multipleTestTracker.addFailureListener(gameTestInfo -> GameTestRegistry.rememberFailedTest(gameTestInfo.getTestFunction()));
     }
 
     private static void say(CommandSourceStack source, String message) {
-        source.sendSuccess(Component.literal(message), false);
+        source.sendSuccess(() -> Component.literal(message), false);
     }
 
     private static int exportNearestTestStructure(CommandSourceStack source) {
@@ -504,7 +506,7 @@ public class TestCommand {
     }
 
     private static void say(ServerLevel serverLevel, String message, ChatFormatting formatting) {
-        serverLevel.getPlayers(player -> true).forEach(player -> player.sendSystemMessage(Component.literal(formatting + message)));
+        serverLevel.getPlayers(serverPlayer -> true).forEach(serverPlayer -> serverPlayer.sendSystemMessage(Component.literal(formatting + message)));
     }
 
     static class TestSummaryDisplayer implements GameTestListener {

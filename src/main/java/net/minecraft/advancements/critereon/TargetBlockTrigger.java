@@ -15,12 +15,10 @@ public class TargetBlockTrigger extends SimpleCriterionTrigger<TargetBlockTrigge
         return ID;
     }
 
-    public TargetBlockTrigger.TriggerInstance createInstance(
-        JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser
-    ) {
+    public TargetBlockTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(json.get("signal_strength"));
-        EntityPredicate.Composite composite = EntityPredicate.Composite.fromJson(json, "projectile", conditionsParser);
-        return new TargetBlockTrigger.TriggerInstance(entityPredicate, ints, composite);
+        ContextAwarePredicate contextAwarePredicate = EntityPredicate.fromJson(json, "projectile", deserializationContext);
+        return new TargetBlockTrigger.TriggerInstance(predicate, ints, contextAwarePredicate);
     }
 
     public void trigger(ServerPlayer player, Entity projectile, Vec3 vector, int signalStrength) {
@@ -30,16 +28,16 @@ public class TargetBlockTrigger extends SimpleCriterionTrigger<TargetBlockTrigge
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final MinMaxBounds.Ints signalStrength;
-        private final EntityPredicate.Composite projectile;
+        private final ContextAwarePredicate projectile;
 
-        public TriggerInstance(EntityPredicate.Composite player, MinMaxBounds.Ints signalStrength, EntityPredicate.Composite projectile) {
+        public TriggerInstance(ContextAwarePredicate player, MinMaxBounds.Ints signalStrength, ContextAwarePredicate projectile) {
             super(TargetBlockTrigger.ID, player);
             this.signalStrength = signalStrength;
             this.projectile = projectile;
         }
 
-        public static TargetBlockTrigger.TriggerInstance targetHit(MinMaxBounds.Ints signalStrength, EntityPredicate.Composite projectile) {
-            return new TargetBlockTrigger.TriggerInstance(EntityPredicate.Composite.ANY, signalStrength, projectile);
+        public static TargetBlockTrigger.TriggerInstance targetHit(MinMaxBounds.Ints signalStrength, ContextAwarePredicate projectile) {
+            return new TargetBlockTrigger.TriggerInstance(ContextAwarePredicate.ANY, signalStrength, projectile);
         }
 
         @Override

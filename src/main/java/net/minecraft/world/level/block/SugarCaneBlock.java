@@ -85,7 +85,7 @@ public class SugarCaneBlock extends Block {
             return true;
         }
 
-        if (blockState.is(BlockTags.DIRT) || blockState.is(Blocks.SAND) || blockState.is(Blocks.RED_SAND)) {
+        if (blockState.is(BlockTags.DIRT) || blockState.is(BlockTags.SAND)) {
             BlockPos blockPos = pos.below();
 
             for (Direction direction : Direction.Plane.HORIZONTAL) {

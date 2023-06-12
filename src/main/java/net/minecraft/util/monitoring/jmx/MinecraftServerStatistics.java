@@ -75,8 +75,8 @@ public final class MinecraftServerStatistics implements DynamicMBean {
     }
 
     @Override
-    public AttributeList getAttributes(String[] strings) {
-        List<Attribute> list = Arrays.stream(strings)
+    public AttributeList getAttributes(String[] attributes) {
+        List<Attribute> list = Arrays.stream(attributes)
             .map(this.attributeDescriptionByName::get)
             .filter(Objects::nonNull)
             .map(attributeDescription -> new Attribute(attributeDescription.name, attributeDescription.getter.get()))
@@ -91,7 +91,7 @@ public final class MinecraftServerStatistics implements DynamicMBean {
 
     @Nullable
     @Override
-    public Object invoke(String string, Object[] objects, String[] strings) {
+    public Object invoke(String actionName, Object[] params, String[] signature) {
         return null;
     }
 

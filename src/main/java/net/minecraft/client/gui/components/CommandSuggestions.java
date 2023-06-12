@@ -3,7 +3,6 @@ package net.minecraft.client.gui.components;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.Message;
 import com.mojang.brigadier.ParseResults;
@@ -32,7 +31,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.commands.Commands;
@@ -56,7 +55,7 @@ public class CommandSuggestions {
         .map(Style.EMPTY::withColor)
         .collect(ImmutableList.toImmutableList());
     final Minecraft minecraft;
-    final Screen screen;
+    private final Screen screen;
     final EditBox input;
     final Font font;
     private final boolean commandsOnly;
@@ -235,6 +234,7 @@ public class CommandSuggestions {
     }
 
     private void updateUsageInfo() {
+        boolean bl = false;
         if (this.input.getCursorPosition() == this.input.getValue().length()) {
             if (this.pendingSuggestions.join().isEmpty() && !this.currentParse.getExceptions().isEmpty()) {
                 int i = 0;
@@ -252,14 +252,14 @@ public class CommandSuggestions {
                     this.commandUsage.add(getExceptionMessage(CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().create()));
                 }
             } else if (this.currentParse.getReader().canRead()) {
-                this.commandUsage.add(getExceptionMessage(Commands.getParseException(this.currentParse)));
+                bl = true;
             }
         }
 
         this.commandUsagePosition = 0;
         this.commandUsageWidth = this.screen.width;
-        if (this.commandUsage.isEmpty()) {
-            this.fillNodeUsage(ChatFormatting.GRAY);
+        if (this.commandUsage.isEmpty() && !this.fillNodeUsage(ChatFormatting.GRAY) && bl) {
+            this.commandUsage.add(getExceptionMessage(Commands.getParseException(this.currentParse)));
         }
 
         this.suggestions = null;
@@ -268,7 +268,7 @@ public class CommandSuggestions {
         }
     }
 
-    private void fillNodeUsage(ChatFormatting formatting) {
+    private boolean fillNodeUsage(ChatFormatting chatFormatting) {
         CommandContextBuilder<SharedSuggestionProvider> commandContextBuilder = this.currentParse.getContext();
         SuggestionContext<SharedSuggestionProvider> suggestionContext = commandContextBuilder.findSuggestionContext(this.input.getCursorPosition());
         Map<CommandNode<SharedSuggestionProvider>, String> map = this.minecraft
@@ -278,7 +278,7 @@ public class CommandSuggestions {
             .getSmartUsage(suggestionContext.parent, this.minecraft.player.connection.getSuggestionsProvider());
         List<FormattedCharSequence> list = Lists.newArrayList();
         int i = 0;
-        Style style = Style.EMPTY.withColor(formatting);
+        Style style = Style.EMPTY.withColor(chatFormatting);
 
         for (Entry<CommandNode<SharedSuggestionProvider>, String> entry : map.entrySet()) {
             if (!(entry.getKey() instanceof LiteralCommandNode)) {
@@ -293,6 +293,9 @@ public class CommandSuggestions {
                 this.input.getScreenX(suggestionContext.startPos), 0, this.input.getScreenX(0) + this.input.getInnerWidth() - i
             );
             this.commandUsageWidth = i;
+            return true;
+        } else {
+            return false;
         }
     }
 
@@ -343,28 +346,28 @@ public class CommandSuggestions {
         return FormattedCharSequence.composite(list);
     }
 
-    public void render(PoseStack poseStack, int mouseX, int mouseY) {
-        if (!this.renderSuggestions(poseStack, mouseX, mouseY)) {
-            this.renderUsage(poseStack);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        if (!this.renderSuggestions(guiGraphics, mouseX, mouseY)) {
+            this.renderUsage(guiGraphics);
         }
     }
 
-    public boolean renderSuggestions(PoseStack poseStack, int mouseX, int mouseY) {
+    public boolean renderSuggestions(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         if (this.suggestions != null) {
-            this.suggestions.render(poseStack, mouseX, mouseY);
+            this.suggestions.render(guiGraphics, mouseX, mouseY);
             return true;
         } else {
             return false;
         }
     }
 
-    public void renderUsage(PoseStack poseStack) {
+    public void renderUsage(GuiGraphics guiGraphics) {
         int i = 0;
 
         for (FormattedCharSequence formattedCharSequence : this.commandUsage) {
             int j = this.anchorToBottom ? this.screen.height - 14 - 13 - 12 * i : 72 + 12 * i;
-            GuiComponent.fill(poseStack, this.commandUsagePosition - 1, j, this.commandUsagePosition + this.commandUsageWidth + 1, j + 12, this.fillColor);
-            this.font.drawShadow(poseStack, formattedCharSequence, this.commandUsagePosition, j + 2, -1);
+            guiGraphics.fill(this.commandUsagePosition - 1, j, this.commandUsagePosition + this.commandUsageWidth + 1, j + 12, this.fillColor);
+            guiGraphics.drawString(this.font, formattedCharSequence, this.commandUsagePosition, j + 2, -1);
             i++;
         }
     }
@@ -396,7 +399,7 @@ public class CommandSuggestions {
             this.select(0);
         }
 
-        public void render(PoseStack poseStack, int mouseX, int mouseY) {
+        public void render(GuiGraphics guiGraphics, int mouseX, int mouseY) {
             int i = Math.min(this.suggestionList.size(), CommandSuggestions.this.suggestionLineLimit);
             int j = -5592406;
             boolean bl = this.offset > 0;
@@ -408,16 +411,10 @@ public class CommandSuggestions {
             }
 
             if (bl3) {
-                GuiComponent.fill(
-                    poseStack,
-                    this.rect.getX(),
-                    this.rect.getY() - 1,
-                    this.rect.getX() + this.rect.getWidth(),
-                    this.rect.getY(),
-                    CommandSuggestions.this.fillColor
+                guiGraphics.fill(
+                    this.rect.getX(), this.rect.getY() - 1, this.rect.getX() + this.rect.getWidth(), this.rect.getY(), CommandSuggestions.this.fillColor
                 );
-                GuiComponent.fill(
-                    poseStack,
+                guiGraphics.fill(
                     this.rect.getX(),
                     this.rect.getY() + this.rect.getHeight(),
                     this.rect.getX() + this.rect.getWidth(),
@@ -427,7 +424,7 @@ public class CommandSuggestions {
                 if (bl) {
                     for (int k = 0; k < this.rect.getWidth(); k++) {
                         if (k % 2 == 0) {
-                            GuiComponent.fill(poseStack, this.rect.getX() + k, this.rect.getY() - 1, this.rect.getX() + k + 1, this.rect.getY(), -1);
+                            guiGraphics.fill(this.rect.getX() + k, this.rect.getY() - 1, this.rect.getX() + k + 1, this.rect.getY(), -1);
                         }
                     }
                 }
@@ -435,8 +432,7 @@ public class CommandSuggestions {
                 if (bl2) {
                     for (int l = 0; l < this.rect.getWidth(); l++) {
                         if (l % 2 == 0) {
-                            GuiComponent.fill(
-                                poseStack,
+                            guiGraphics.fill(
                                 this.rect.getX() + l,
                                 this.rect.getY() + this.rect.getHeight(),
                                 this.rect.getX() + l + 1,
@@ -452,8 +448,7 @@ public class CommandSuggestions {
 
             for (int m = 0; m < i; m++) {
                 Suggestion suggestion = this.suggestionList.get(m + this.offset);
-                GuiComponent.fill(
-                    poseStack,
+                guiGraphics.fill(
                     this.rect.getX(),
                     this.rect.getY() + 12 * m,
                     this.rect.getX() + this.rect.getWidth(),
@@ -471,16 +466,19 @@ public class CommandSuggestions {
                     bl5 = true;
                 }
 
-                CommandSuggestions.this.font
-                    .drawShadow(
-                        poseStack, suggestion.getText(), this.rect.getX() + 1, this.rect.getY() + 2 + 12 * m, m + this.offset == this.current ? -256 : -5592406
-                    );
+                guiGraphics.drawString(
+                    CommandSuggestions.this.font,
+                    suggestion.getText(),
+                    this.rect.getX() + 1,
+                    this.rect.getY() + 2 + 12 * m,
+                    m + this.offset == this.current ? -256 : -5592406
+                );
             }
 
             if (bl5) {
                 Message message = this.suggestionList.get(this.current).getTooltip();
                 if (message != null) {
-                    CommandSuggestions.this.screen.renderTooltip(poseStack, ComponentUtils.fromMessage(message), mouseX, mouseY);
+                    guiGraphics.renderTooltip(CommandSuggestions.this.font, ComponentUtils.fromMessage(message), mouseX, mouseY);
                 }
             }
         }

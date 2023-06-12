@@ -2,7 +2,6 @@ package net.minecraft.client.renderer.texture;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.RealmsMainScreen;
@@ -66,7 +65,6 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
         AbstractTexture abstractTexture = this.byPath.put(path, texture);
         if (abstractTexture != texture) {
             if (abstractTexture != null && abstractTexture != MissingTextureAtlasSprite.getTexture()) {
-                this.tickableTextures.remove(abstractTexture);
                 this.safeClose(path, abstractTexture);
             }
 
@@ -78,6 +76,8 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
 
     private void safeClose(ResourceLocation path, AbstractTexture texture) {
         if (texture != MissingTextureAtlasSprite.getTexture()) {
+            this.tickableTextures.remove(texture);
+
             try {
                 texture.close();
             } catch (Exception exception) {
@@ -157,9 +157,9 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
     }
 
     public void release(ResourceLocation path) {
-        AbstractTexture abstractTexture = this.getTexture(path, MissingTextureAtlasSprite.getTexture());
-        if (abstractTexture != MissingTextureAtlasSprite.getTexture()) {
-            TextureUtil.releaseTextureId(abstractTexture.getId());
+        AbstractTexture abstractTexture = this.byPath.remove(path);
+        if (abstractTexture != null) {
+            this.safeClose(path, abstractTexture);
         }
     }
 

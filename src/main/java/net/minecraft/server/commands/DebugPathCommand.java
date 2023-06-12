@@ -22,10 +22,10 @@ public class DebugPathCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("debugpath")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.argument("to", BlockPosArgument.blockPos())
-                        .executes(commandContext -> fillBlocks(commandContext.getSource(), BlockPosArgument.getLoadedBlockPos(commandContext, "to")))
+                        .executes(context -> fillBlocks(context.getSource(), BlockPosArgument.getLoadedBlockPos(context, "to")))
                 )
         );
     }
@@ -45,7 +45,7 @@ public class DebugPathCommand {
                 throw ERROR_NOT_COMPLETE.create();
             }
 
-            stack.sendSuccess(Component.literal("Made path"), true);
+            stack.sendSuccess(() -> Component.literal("Made path"), true);
             return 1;
         }
     }

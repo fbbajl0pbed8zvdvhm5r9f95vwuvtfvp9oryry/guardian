@@ -1,13 +1,12 @@
 package net.minecraft.client.gui.components.spectator;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.spectator.SpectatorMenu;
 import net.minecraft.client.gui.spectator.SpectatorMenuItem;
 import net.minecraft.client.gui.spectator.SpectatorMenuListener;
@@ -17,7 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public class SpectatorGui extends GuiComponent implements SpectatorMenuListener {
+public class SpectatorGui implements SpectatorMenuListener {
     private static final ResourceLocation WIDGETS_LOCATION = new ResourceLocation("textures/gui/widgets.png");
     public static final ResourceLocation SPECTATOR_LOCATION = new ResourceLocation("textures/gui/spectator_widgets.png");
     private static final long FADE_OUT_DELAY = 5000L;
@@ -45,68 +44,66 @@ public class SpectatorGui extends GuiComponent implements SpectatorMenuListener 
         return Mth.clamp((float)l / 2000.0F, 0.0F, 1.0F);
     }
 
-    public void renderHotbar(PoseStack poseStack) {
+    public void renderHotbar(GuiGraphics guiGraphics) {
         if (this.menu != null) {
             float f = this.getHotbarAlpha();
             if (f <= 0.0F) {
                 this.menu.exit();
             } else {
-                int i = this.minecraft.getWindow().getGuiScaledWidth() / 2;
-                poseStack.pushPose();
-                poseStack.translate(0.0F, 0.0F, -90.0F);
-                int j = Mth.floor(this.minecraft.getWindow().getGuiScaledHeight() - 22.0F * f);
+                int i = guiGraphics.guiWidth() / 2;
+                guiGraphics.pose().pushPose();
+                guiGraphics.pose().translate(0.0F, 0.0F, -90.0F);
+                int j = Mth.floor(guiGraphics.guiHeight() - 22.0F * f);
                 SpectatorPage spectatorPage = this.menu.getCurrentPage();
-                this.renderPage(poseStack, f, i, j, spectatorPage);
-                poseStack.popPose();
+                this.renderPage(guiGraphics, f, i, j, spectatorPage);
+                guiGraphics.pose().popPose();
             }
         }
     }
 
-    protected void renderPage(PoseStack poseStack, float alpha, int x, int y, SpectatorPage spectatorPage) {
+    protected void renderPage(GuiGraphics guiGraphics, float alpha, int x, int y, SpectatorPage spectatorPage) {
         RenderSystem.enableBlend();
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
-        RenderSystem.setShaderTexture(0, WIDGETS_LOCATION);
-        blit(poseStack, x - 91, y, 0, 0, 182, 22);
+        guiGraphics.setColor(1.0F, 1.0F, 1.0F, alpha);
+        guiGraphics.blit(WIDGETS_LOCATION, x - 91, y, 0, 0, 182, 22);
         if (spectatorPage.getSelectedSlot() >= 0) {
-            blit(poseStack, x - 91 - 1 + spectatorPage.getSelectedSlot() * 20, y - 1, 0, 22, 24, 22);
+            guiGraphics.blit(WIDGETS_LOCATION, x - 91 - 1 + spectatorPage.getSelectedSlot() * 20, y - 1, 0, 22, 24, 22);
         }
 
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
 
         for (int i = 0; i < 9; i++) {
-            this.renderSlot(poseStack, i, this.minecraft.getWindow().getGuiScaledWidth() / 2 - 90 + i * 20 + 2, y + 3, alpha, spectatorPage.getItem(i));
+            this.renderSlot(guiGraphics, i, guiGraphics.guiWidth() / 2 - 90 + i * 20 + 2, y + 3, alpha, spectatorPage.getItem(i));
         }
 
         RenderSystem.disableBlend();
     }
 
-    private void renderSlot(PoseStack poseStack, int slot, int x, float y, float alpha, SpectatorMenuItem spectatorMenuItem) {
-        RenderSystem.setShaderTexture(0, SPECTATOR_LOCATION);
+    private void renderSlot(GuiGraphics guiGraphics, int slot, int x, float y, float alpha, SpectatorMenuItem spectatorMenuItem) {
         if (spectatorMenuItem != SpectatorMenu.EMPTY_SLOT) {
             int i = (int)(alpha * 255.0F);
-            poseStack.pushPose();
-            poseStack.translate(x, y, 0.0F);
+            guiGraphics.pose().pushPose();
+            guiGraphics.pose().translate(x, y, 0.0F);
             float f = spectatorMenuItem.isEnabled() ? 1.0F : 0.25F;
-            RenderSystem.setShaderColor(f, f, f, alpha);
-            spectatorMenuItem.renderIcon(poseStack, f, i);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            poseStack.popPose();
+            guiGraphics.setColor(f, f, f, alpha);
+            spectatorMenuItem.renderIcon(guiGraphics, f, i);
+            guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+            guiGraphics.pose().popPose();
             if (i > 3 && spectatorMenuItem.isEnabled()) {
                 Component component = this.minecraft.options.keyHotbarSlots[slot].getTranslatedKeyMessage();
-                this.minecraft.font.drawShadow(poseStack, component, x + 19 - 2 - this.minecraft.font.width(component), y + 6.0F + 3.0F, 16777215 + (i << 24));
+                guiGraphics.drawString(this.minecraft.font, component, x + 19 - 2 - this.minecraft.font.width(component), (int)y + 6 + 3, 16777215 + (i << 24));
             }
         }
     }
 
-    public void renderTooltip(PoseStack poseStack) {
+    public void renderTooltip(GuiGraphics guiGraphics) {
         int i = (int)(this.getHotbarAlpha() * 255.0F);
         if (i > 3 && this.menu != null) {
             SpectatorMenuItem spectatorMenuItem = this.menu.getSelectedItem();
             Component component = spectatorMenuItem == SpectatorMenu.EMPTY_SLOT ? this.menu.getSelectedCategory().getPrompt() : spectatorMenuItem.getName();
             if (component != null) {
-                int j = (this.minecraft.getWindow().getGuiScaledWidth() - this.minecraft.font.width(component)) / 2;
-                int k = this.minecraft.getWindow().getGuiScaledHeight() - 35;
-                this.minecraft.font.drawShadow(poseStack, component, j, k, 16777215 + (i << 24));
+                int j = (guiGraphics.guiWidth() - this.minecraft.font.width(component)) / 2;
+                int k = guiGraphics.guiHeight() - 35;
+                guiGraphics.drawString(this.minecraft.font, component, j, k, 16777215 + (i << 24));
             }
         }
     }

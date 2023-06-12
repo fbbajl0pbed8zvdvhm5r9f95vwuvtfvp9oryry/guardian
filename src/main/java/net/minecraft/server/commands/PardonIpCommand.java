@@ -18,15 +18,15 @@ public class PardonIpCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("pardon-ip")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
+                .requires(source -> source.hasPermission(3))
                 .then(
                     Commands.argument("target", StringArgumentType.word())
                         .suggests(
-                            (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-                                commandContext.getSource().getServer().getPlayerList().getIpBans().getUserList(), suggestionsBuilder
+                            (context, builder) -> SharedSuggestionProvider.suggest(
+                                context.getSource().getServer().getPlayerList().getIpBans().getUserList(), builder
                             )
                         )
-                        .executes(commandContext -> unban(commandContext.getSource(), StringArgumentType.getString(commandContext, "target")))
+                        .executes(context -> unban(context.getSource(), StringArgumentType.getString(context, "target")))
                 )
         );
     }
@@ -42,7 +42,7 @@ public class PardonIpCommand {
         }
 
         ipBanList.remove(ipAddress);
-        source.sendSuccess(Component.translatable("commands.pardonip.success", ipAddress), true);
+        source.sendSuccess(() -> Component.translatable("commands.pardonip.success", ipAddress), true);
         return 1;
     }
 }

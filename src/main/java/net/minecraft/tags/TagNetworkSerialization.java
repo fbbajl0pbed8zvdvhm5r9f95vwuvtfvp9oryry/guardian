@@ -20,9 +20,9 @@ import net.minecraft.server.RegistryLayer;
 
 public class TagNetworkSerialization {
     public static Map<ResourceKey<? extends Registry<?>>, TagNetworkSerialization.NetworkPayload> serializeTagsToNetwork(
-        LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess
+        LayeredRegistryAccess<RegistryLayer> registryAccess
     ) {
-        return RegistrySynchronization.networkSafeRegistries(layeredRegistryAccess)
+        return RegistrySynchronization.networkSafeRegistries(registryAccess)
             .map(registryEntry -> Pair.of(registryEntry.key(), serializeToNetwork(registryEntry.value())))
             .filter(pair -> !pair.getSecond().isEmpty())
             .collect(Collectors.toMap(Pair::getFirst, Pair::getSecond));
@@ -48,31 +48,31 @@ public class TagNetworkSerialization {
     }
 
     public static <T> void deserializeTagsFromNetwork(
-        ResourceKey<? extends Registry<T>> resourceKey,
+        ResourceKey<? extends Registry<T>> registryKey,
         Registry<T> registry,
         TagNetworkSerialization.NetworkPayload networkPayload,
-        TagNetworkSerialization.TagOutput<T> tagOutput
+        TagNetworkSerialization.TagOutput<T> output
     ) {
         networkPayload.tags.forEach((resourceLocation, intList) -> {
-            TagKey<T> tagKey = TagKey.create(resourceKey, resourceLocation);
+            TagKey<T> tagKey = TagKey.create(registryKey, resourceLocation);
             List<Holder<T>> list = intList.intStream().mapToObj(registry::getHolder).flatMap(Optional::stream).collect(Collectors.toUnmodifiableList());
-            tagOutput.accept(tagKey, list);
+            output.accept(tagKey, list);
         });
     }
 
     public static final class NetworkPayload {
         final Map<ResourceLocation, IntList> tags;
 
-        NetworkPayload(Map<ResourceLocation, IntList> map) {
-            this.tags = map;
+        NetworkPayload(Map<ResourceLocation, IntList> tags) {
+            this.tags = tags;
         }
 
-        public void write(FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeMap(this.tags, FriendlyByteBuf::writeResourceLocation, FriendlyByteBuf::writeIntIdList);
+        public void write(FriendlyByteBuf buffer) {
+            buffer.writeMap(this.tags, FriendlyByteBuf::writeResourceLocation, FriendlyByteBuf::writeIntIdList);
         }
 
-        public static TagNetworkSerialization.NetworkPayload read(FriendlyByteBuf friendlyByteBuf) {
-            return new TagNetworkSerialization.NetworkPayload(friendlyByteBuf.readMap(FriendlyByteBuf::readResourceLocation, FriendlyByteBuf::readIntIdList));
+        public static TagNetworkSerialization.NetworkPayload read(FriendlyByteBuf buffer) {
+            return new TagNetworkSerialization.NetworkPayload(buffer.readMap(FriendlyByteBuf::readResourceLocation, FriendlyByteBuf::readIntIdList));
         }
 
         public boolean isEmpty() {

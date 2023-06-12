@@ -115,7 +115,7 @@ public class MultifaceSpreader {
             return this.block.getStateForPlacement(currentState, level, pos, lookingDirection);
         }
 
-        protected boolean stateCanBeReplaced(BlockGetter level, BlockPos blockPos, BlockPos blockPos2, Direction direction, BlockState state) {
+        protected boolean stateCanBeReplaced(BlockGetter level, BlockPos pos, BlockPos spreadPos, Direction direction, BlockState state) {
             return state.isAir() || state.is(this.block) || state.is(Blocks.WATER) && state.getFluidState().isSource();
         }
 

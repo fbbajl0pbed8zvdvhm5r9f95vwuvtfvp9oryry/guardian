@@ -83,9 +83,9 @@ public class ServerBossEvent extends BossEvent {
         }
     }
 
-    private void broadcast(Function<BossEvent, ClientboundBossEventPacket> function) {
+    private void broadcast(Function<BossEvent, ClientboundBossEventPacket> packetGetter) {
         if (this.visible) {
-            ClientboundBossEventPacket clientboundBossEventPacket = function.apply(this);
+            ClientboundBossEventPacket clientboundBossEventPacket = packetGetter.apply(this);
 
             for (ServerPlayer serverPlayer : this.players) {
                 serverPlayer.connection.send(clientboundBossEventPacket);

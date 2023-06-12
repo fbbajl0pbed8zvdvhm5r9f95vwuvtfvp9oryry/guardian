@@ -170,9 +170,16 @@ public class JukeboxBlockEntity extends BlockEntity implements Clearable, Contai
         return stack.is(ItemTags.MUSIC_DISCS) && this.getItem(index).isEmpty();
     }
 
+    /**
+     * {@return {@code true} if the given stack can be extracted into the target inventory}
+     * 
+     * @param target the container into which the item should be extracted
+     * @param index the slot from which to extract the item
+     * @param stack the item to extract
+     */
     @Override
-    public boolean canTakeItem(Container container, int index, ItemStack stack) {
-        return container.hasAnyMatching(ItemStack::isEmpty);
+    public boolean canTakeItem(Container target, int index, ItemStack stack) {
+        return target.hasAnyMatching(ItemStack::isEmpty);
     }
 
     private void spawnMusicParticles(Level level, BlockPos pos) {

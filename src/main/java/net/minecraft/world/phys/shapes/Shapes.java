@@ -301,7 +301,7 @@ public final class Shapes {
     }
 
     @VisibleForTesting
-    protected static IndexMerger createIndexMerger(int size, DoubleList list1, DoubleList list2, boolean bl, boolean bl2) {
+    protected static IndexMerger createIndexMerger(int size, DoubleList list1, DoubleList list2, boolean excludeUpper, boolean excludeLower) {
         int i = list1.size() - 1;
         int j = list2.size() - 1;
         if (list1 instanceof CubePointRange && list2 instanceof CubePointRange) {
@@ -316,7 +316,7 @@ public final class Shapes {
         } else if (list2.getDouble(j) < list1.getDouble(0) - 1.0E-7) {
             return new NonOverlappingMerger(list2, list1, true);
         } else {
-            return i == j && Objects.equals(list1, list2) ? new IdenticalMerger(list1) : new IndirectMerger(list1, list2, bl, bl2);
+            return i == j && Objects.equals(list1, list2) ? new IdenticalMerger(list1) : new IndirectMerger(list1, list2, excludeUpper, excludeLower);
         }
     }
 

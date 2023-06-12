@@ -14,7 +14,8 @@ import net.minecraft.world.level.storage.loot.Serializer;
  */
 public class LootItemConditions {
     public static final LootItemConditionType INVERTED = register("inverted", new InvertedLootItemCondition.Serializer());
-    public static final LootItemConditionType ALTERNATIVE = register("alternative", new AlternativeLootItemCondition.Serializer());
+    public static final LootItemConditionType ANY_OF = register("any_of", new AnyOfCondition.Serializer());
+    public static final LootItemConditionType ALL_OF = register("all_of", new AllOfCondition.Serializer());
     public static final LootItemConditionType RANDOM_CHANCE = register("random_chance", new LootItemRandomChanceCondition.Serializer());
     public static final LootItemConditionType RANDOM_CHANCE_WITH_LOOTING = register(
         "random_chance_with_looting", new LootItemRandomChanceWithLootingCondition.Serializer()
@@ -42,45 +43,37 @@ public class LootItemConditions {
     }
 
     public static <T> Predicate<T> andConditions(Predicate<T>[] conditions) {
-        switch (conditions.length) {
-            case 0:
-                return object -> true;
-            case 1:
-                return conditions[0];
-            case 2:
-                return conditions[0].and(conditions[1]);
-            default:
-                return object -> {
-                    for (Predicate<T> predicate : conditions) {
-                        if (!predicate.test(object)) {
-                            return false;
-                        }
+        return switch (conditions.length) {
+            case 0 -> value -> true;
+            case 1 -> conditions[0];
+            case 2 -> conditions[0].and(conditions[1]);
+            default -> value -> {
+                for (Predicate<T> predicate : conditions) {
+                    if (!predicate.test((T)value)) {
+                        return false;
                     }
+                }
 
-                    return true;
-                };
-        }
+                return true;
+            };
+        };
     }
 
     public static <T> Predicate<T> orConditions(Predicate<T>[] conditions) {
-        switch (conditions.length) {
-            case 0:
-                return object -> false;
-            case 1:
-                return conditions[0];
-            case 2:
-                return conditions[0].or(conditions[1]);
-            default:
-                return object -> {
-                    for (Predicate<T> predicate : conditions) {
-                        if (predicate.test(object)) {
-                            return true;
-                        }
+        return switch (conditions.length) {
+            case 0 -> value -> false;
+            case 1 -> conditions[0];
+            case 2 -> conditions[0].or(conditions[1]);
+            default -> value -> {
+                for (Predicate<T> predicate : conditions) {
+                    if (predicate.test((T)value)) {
+                        return true;
                     }
+                }
 
-                    return false;
-                };
-        }
+                return false;
+            };
+        };
     }
 }
 

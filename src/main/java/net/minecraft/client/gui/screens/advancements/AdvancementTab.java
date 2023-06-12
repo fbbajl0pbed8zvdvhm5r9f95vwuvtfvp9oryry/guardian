@@ -1,17 +1,15 @@
 package net.minecraft.client.gui.screens.advancements;
 
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -19,7 +17,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
-public class AdvancementTab extends GuiComponent {
+public class AdvancementTab {
     private final Minecraft minecraft;
     private final AdvancementsScreen screen;
     private final AdvancementTabType type;
@@ -72,31 +70,25 @@ public class AdvancementTab extends GuiComponent {
         return this.display;
     }
 
-    public void drawTab(PoseStack poseStack, int offsetX, int offsetY, boolean isSelected) {
-        this.type.draw(poseStack, offsetX, offsetY, isSelected, this.index);
+    public void drawTab(GuiGraphics guiGraphics, int offsetX, int offsetY, boolean isSelected) {
+        this.type.draw(guiGraphics, offsetX, offsetY, isSelected, this.index);
     }
 
-    public void drawIcon(PoseStack poseStack, int offsetX, int offsetY, ItemRenderer itemRenderer) {
-        this.type.drawIcon(poseStack, offsetX, offsetY, this.index, itemRenderer, this.icon);
+    public void drawIcon(GuiGraphics guiGraphics, int offsetX, int offsetY) {
+        this.type.drawIcon(guiGraphics, offsetX, offsetY, this.index, this.icon);
     }
 
-    public void drawContents(PoseStack poseStack, int x, int y) {
+    public void drawContents(GuiGraphics guiGraphics, int x, int y) {
         if (!this.centered) {
             this.scrollX = 117 - (this.maxX + this.minX) / 2;
             this.scrollY = 56 - (this.maxY + this.minY) / 2;
             this.centered = true;
         }
 
-        enableScissor(x, y, x + 234, y + 113);
-        poseStack.pushPose();
-        poseStack.translate(x, y, 0.0F);
-        ResourceLocation resourceLocation = this.display.getBackground();
-        if (resourceLocation != null) {
-            RenderSystem.setShaderTexture(0, resourceLocation);
-        } else {
-            RenderSystem.setShaderTexture(0, TextureManager.INTENTIONAL_MISSING_TEXTURE);
-        }
-
+        guiGraphics.enableScissor(x, y, x + 234, y + 113);
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(x, y, 0.0F);
+        ResourceLocation resourceLocation = Objects.requireNonNullElse(this.display.getBackground(), TextureManager.INTENTIONAL_MISSING_TEXTURE);
         int i = Mth.floor(this.scrollX);
         int j = Mth.floor(this.scrollY);
         int k = i % 16;
@@ -104,21 +96,21 @@ public class AdvancementTab extends GuiComponent {
 
         for (int m = -1; m <= 15; m++) {
             for (int n = -1; n <= 8; n++) {
-                blit(poseStack, k + 16 * m, l + 16 * n, 0.0F, 0.0F, 16, 16, 16, 16);
+                guiGraphics.blit(resourceLocation, k + 16 * m, l + 16 * n, 0.0F, 0.0F, 16, 16, 16, 16);
             }
         }
 
-        this.root.drawConnectivity(poseStack, i, j, true);
-        this.root.drawConnectivity(poseStack, i, j, false);
-        this.root.draw(poseStack, i, j);
-        poseStack.popPose();
-        disableScissor();
+        this.root.drawConnectivity(guiGraphics, i, j, true);
+        this.root.drawConnectivity(guiGraphics, i, j, false);
+        this.root.draw(guiGraphics, i, j);
+        guiGraphics.pose().popPose();
+        guiGraphics.disableScissor();
     }
 
-    public void drawTooltips(PoseStack poseStack, int mouseX, int mouseY, int width, int height) {
-        poseStack.pushPose();
-        poseStack.translate(0.0F, 0.0F, -200.0F);
-        fill(poseStack, 0, 0, 234, 113, Mth.floor(this.fade * 255.0F) << 24);
+    public void drawTooltips(GuiGraphics guiGraphics, int mouseX, int mouseY, int width, int height) {
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(0.0F, 0.0F, -200.0F);
+        guiGraphics.fill(0, 0, 234, 113, Mth.floor(this.fade * 255.0F) << 24);
         boolean bl = false;
         int i = Mth.floor(this.scrollX);
         int j = Mth.floor(this.scrollY);
@@ -126,13 +118,13 @@ public class AdvancementTab extends GuiComponent {
             for (AdvancementWidget advancementWidget : this.widgets.values()) {
                 if (advancementWidget.isMouseOver(i, j, mouseX, mouseY)) {
                     bl = true;
-                    advancementWidget.drawHover(poseStack, i, j, this.fade, width, height);
+                    advancementWidget.drawHover(guiGraphics, i, j, this.fade, width, height);
                     break;
                 }
             }
         }
 
-        poseStack.popPose();
+        guiGraphics.pose().popPose();
         if (bl) {
             this.fade = Mth.clamp(this.fade + 0.02F, 0.0F, 0.3F);
         } else {

@@ -21,15 +21,15 @@ public class ProtoChunkTicks<T> implements SerializableTickContainer<T>, TickCon
         this.schedule(savedTick);
     }
 
-    private void schedule(SavedTick<T> savedTick) {
-        if (this.ticksPerPosition.add(savedTick)) {
-            this.ticks.add(savedTick);
+    private void schedule(SavedTick<T> tick) {
+        if (this.ticksPerPosition.add(tick)) {
+            this.ticks.add(tick);
         }
     }
 
     @Override
-    public boolean hasScheduledTick(BlockPos blockPos, T object) {
-        return this.ticksPerPosition.contains(SavedTick.probe(object, blockPos));
+    public boolean hasScheduledTick(BlockPos pos, T type) {
+        return this.ticksPerPosition.contains(SavedTick.probe(type, pos));
     }
 
     @Override
@@ -38,11 +38,11 @@ public class ProtoChunkTicks<T> implements SerializableTickContainer<T>, TickCon
     }
 
     @Override
-    public Tag save(long l, Function<T, String> function) {
+    public Tag save(long gameTime, Function<T, String> idGetter) {
         ListTag listTag = new ListTag();
 
         for (SavedTick<T> savedTick : this.ticks) {
-            listTag.add(savedTick.save(function));
+            listTag.add(savedTick.save(idGetter));
         }
 
         return listTag;

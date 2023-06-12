@@ -19,7 +19,7 @@ public class ScreenNarrationCollector {
         updater.accept(new ScreenNarrationCollector.Output(0));
     }
 
-    public String collectNarrationText(boolean bl) {
+    public String collectNarrationText(boolean collectAll) {
         final StringBuilder stringBuilder = new StringBuilder();
         Consumer<String> consumer = new Consumer<String>() {
             private boolean firstEntry = true;
@@ -34,7 +34,7 @@ public class ScreenNarrationCollector {
             }
         };
         this.entries.forEach((key, entry) -> {
-            if (entry.generation == this.generation && (bl || !entry.alreadyNarrated)) {
+            if (entry.generation == this.generation && (collectAll || !entry.alreadyNarrated)) {
                 entry.contents.getText(consumer);
                 entry.alreadyNarrated = true;
             }

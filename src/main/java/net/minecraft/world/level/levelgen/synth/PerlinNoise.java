@@ -82,13 +82,13 @@ public class PerlinNoise {
         return Pair.of(-i, doubleList);
     }
 
-    protected PerlinNoise(RandomSource random, Pair<Integer, DoubleList> octavesAndAmplitudes, boolean bl) {
+    protected PerlinNoise(RandomSource random, Pair<Integer, DoubleList> octavesAndAmplitudes, boolean useNewFactory) {
         this.firstOctave = octavesAndAmplitudes.getFirst();
         this.amplitudes = octavesAndAmplitudes.getSecond();
         int i = this.amplitudes.size();
         int j = -this.firstOctave;
         this.noiseLevels = new ImprovedNoise[i];
-        if (bl) {
+        if (useNewFactory) {
             PositionalRandomFactory positionalRandomFactory = random.forkPositional();
 
             for (int k = 0; k < i; k++) {
@@ -206,25 +206,25 @@ public class PerlinNoise {
     }
 
     @VisibleForTesting
-    public void parityConfigString(StringBuilder stringBuilder) {
-        stringBuilder.append("PerlinNoise{");
+    public void parityConfigString(StringBuilder builder) {
+        builder.append("PerlinNoise{");
         List<String> list = this.amplitudes.stream().map(double_ -> String.format(Locale.ROOT, "%.2f", double_)).toList();
-        stringBuilder.append("first octave: ").append(this.firstOctave).append(", amplitudes: ").append(list).append(", noise levels: [");
+        builder.append("first octave: ").append(this.firstOctave).append(", amplitudes: ").append(list).append(", noise levels: [");
 
         for (int i = 0; i < this.noiseLevels.length; i++) {
-            stringBuilder.append(i).append(": ");
+            builder.append(i).append(": ");
             ImprovedNoise improvedNoise = this.noiseLevels[i];
             if (improvedNoise == null) {
-                stringBuilder.append("null");
+                builder.append("null");
             } else {
-                improvedNoise.parityConfigString(stringBuilder);
+                improvedNoise.parityConfigString(builder);
             }
 
-            stringBuilder.append(", ");
+            builder.append(", ");
         }
 
-        stringBuilder.append("]");
-        stringBuilder.append("}");
+        builder.append("]");
+        builder.append("}");
     }
 }
 

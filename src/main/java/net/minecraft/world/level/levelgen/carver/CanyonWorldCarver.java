@@ -140,10 +140,10 @@ public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
         return fs;
     }
 
-    private double updateVerticalRadius(CanyonCarverConfiguration config, RandomSource random, double d, float f, float g) {
-        float h = 1.0F - Mth.abs(0.5F - g / f) * 2.0F;
-        float i = config.shape.verticalRadiusDefaultFactor + config.shape.verticalRadiusCenterFactor * h;
-        return i * d * Mth.randomBetween(random, 0.75F, 1.0F);
+    private double updateVerticalRadius(CanyonCarverConfiguration config, RandomSource random, double verticalRadius, float branchCount, float currentBranch) {
+        float f = 1.0F - Mth.abs(0.5F - currentBranch / branchCount) * 2.0F;
+        float g = config.shape.verticalRadiusDefaultFactor + config.shape.verticalRadiusCenterFactor * f;
+        return g * verticalRadius * Mth.randomBetween(random, 0.75F, 1.0F);
     }
 
     private boolean shouldSkip(CarvingContext context, float[] widthFactors, double relativeX, double relativeY, double relativeZ, int y) {

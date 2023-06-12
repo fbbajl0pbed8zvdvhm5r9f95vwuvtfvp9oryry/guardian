@@ -15,8 +15,8 @@ public class FullTextSearchTree<T> extends IdSearchTree<T> {
     private final Function<T, Stream<String>> filler;
     private PlainTextSearchTree<T> plainTextSearchTree = PlainTextSearchTree.empty();
 
-    public FullTextSearchTree(Function<T, Stream<String>> filter, Function<T, Stream<ResourceLocation>> function, List<T> contents) {
-        super(function, contents);
+    public FullTextSearchTree(Function<T, Stream<String>> filter, Function<T, Stream<ResourceLocation>> idGetter, List<T> contents) {
+        super(idGetter, contents);
         this.contents = contents;
         this.filler = filter;
     }

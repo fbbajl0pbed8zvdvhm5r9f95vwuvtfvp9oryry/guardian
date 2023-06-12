@@ -23,7 +23,7 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
     public void prepare(PathNavigationRegion level, Mob mob) {
         super.prepare(level, mob);
         this.pathTypeByPosCache.clear();
-        this.oldWaterCost = mob.getPathfindingMalus(BlockPathTypes.WATER);
+        mob.onPathfindingStart();
     }
 
     /**
@@ -31,7 +31,7 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
      */
     @Override
     public void done() {
-        this.mob.setPathfindingMalus(BlockPathTypes.WATER, this.oldWaterCost);
+        this.mob.onPathfindingDone();
         this.pathTypeByPosCache.clear();
         super.done();
     }
@@ -66,8 +66,8 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
     }
 
     @Override
-    protected boolean canStartAt(BlockPos blockPos) {
-        BlockPathTypes blockPathTypes = this.getBlockPathType(this.mob, blockPos);
+    protected boolean canStartAt(BlockPos pos) {
+        BlockPathTypes blockPathTypes = this.getBlockPathType(this.mob, pos);
         return this.mob.getPathfindingMalus(blockPathTypes) >= 0.0F;
     }
 
@@ -269,12 +269,12 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
     }
 
     @Nullable
-    protected Node findAcceptedNode(int i, int j, int k) {
+    protected Node findAcceptedNode(int x, int y, int z) {
         Node node = null;
-        BlockPathTypes blockPathTypes = this.getCachedBlockPathType(i, j, k);
+        BlockPathTypes blockPathTypes = this.getCachedBlockPathType(x, y, z);
         float f = this.mob.getPathfindingMalus(blockPathTypes);
         if (f >= 0.0F) {
-            node = this.getNode(i, j, k);
+            node = this.getNode(x, y, z);
             node.type = blockPathTypes;
             node.costMalus = Math.max(node.costMalus, f);
             if (blockPathTypes == BlockPathTypes.WALKABLE) {
@@ -286,7 +286,7 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
     }
 
     private BlockPathTypes getCachedBlockPathType(int x, int y, int z) {
-        return this.pathTypeByPosCache.computeIfAbsent(BlockPos.asLong(x, y, z), l -> this.getBlockPathType(this.level, x, y, z, this.mob));
+        return this.pathTypeByPosCache.computeIfAbsent(BlockPos.asLong(x, y, z), key -> this.getBlockPathType(this.level, x, y, z, this.mob));
     }
 
     @Override

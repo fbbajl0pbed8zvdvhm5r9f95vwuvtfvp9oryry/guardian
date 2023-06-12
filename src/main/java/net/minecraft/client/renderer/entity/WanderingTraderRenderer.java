@@ -27,9 +27,9 @@ public class WanderingTraderRenderer extends MobRenderer<WanderingTrader, Villag
         return VILLAGER_BASE_SKIN;
     }
 
-    protected void scale(WanderingTrader livingEntity, PoseStack matrixStack, float partialTickTime) {
+    protected void scale(WanderingTrader livingEntity, PoseStack poseStack, float partialTickTime) {
         float f = 0.9375F;
-        matrixStack.scale(0.9375F, 0.9375F, 0.9375F);
+        poseStack.scale(0.9375F, 0.9375F, 0.9375F);
     }
 }
 

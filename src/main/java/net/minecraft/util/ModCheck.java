@@ -4,14 +4,14 @@ import java.util.function.Supplier;
 import org.apache.commons.lang3.ObjectUtils;
 
 public record ModCheck(ModCheck.Confidence confidence, String description) {
-    public static ModCheck identify(String string, Supplier<String> supplier, String string2, Class<?> class_) {
-        String string3 = supplier.get();
-        if (!string.equals(string3)) {
-            return new ModCheck(ModCheck.Confidence.DEFINITELY, string2 + " brand changed to '" + string3 + "'");
+    public static ModCheck identify(String vanillaBrandName, Supplier<String> brandNameGetter, String side, Class<?> signingClass) {
+        String string = brandNameGetter.get();
+        if (!vanillaBrandName.equals(string)) {
+            return new ModCheck(ModCheck.Confidence.DEFINITELY, side + " brand changed to '" + string + "'");
         } else {
-            return class_.getSigners() == null
-                ? new ModCheck(ModCheck.Confidence.VERY_LIKELY, string2 + " jar signature invalidated")
-                : new ModCheck(ModCheck.Confidence.PROBABLY_NOT, string2 + " jar signature and brand is untouched");
+            return signingClass.getSigners() == null
+                ? new ModCheck(ModCheck.Confidence.VERY_LIKELY, side + " jar signature invalidated")
+                : new ModCheck(ModCheck.Confidence.PROBABLY_NOT, side + " jar signature and brand is untouched");
         }
     }
 

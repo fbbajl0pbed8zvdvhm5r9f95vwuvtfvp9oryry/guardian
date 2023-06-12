@@ -21,27 +21,27 @@ public class DamageCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("damage")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.argument("target", EntityArgument.entity())
                         .then(
                             Commands.argument("amount", FloatArgumentType.floatArg(0.0F))
                                 .executes(
-                                    commandContext -> damage(
-                                        commandContext.getSource(),
-                                        EntityArgument.getEntity(commandContext, "target"),
-                                        FloatArgumentType.getFloat(commandContext, "amount"),
-                                        commandContext.getSource().getLevel().damageSources().generic()
+                                    contextx -> damage(
+                                        (CommandSourceStack)contextx.getSource(),
+                                        EntityArgument.getEntity(contextx, "target"),
+                                        FloatArgumentType.getFloat(contextx, "amount"),
+                                        ((CommandSourceStack)contextx.getSource()).getLevel().damageSources().generic()
                                     )
                                 )
                                 .then(
                                     Commands.argument("damageType", ResourceArgument.resource(context, Registries.DAMAGE_TYPE))
                                         .executes(
-                                            commandContext -> damage(
-                                                commandContext.getSource(),
-                                                EntityArgument.getEntity(commandContext, "target"),
-                                                FloatArgumentType.getFloat(commandContext, "amount"),
-                                                new DamageSource(ResourceArgument.getResource(commandContext, "damageType", Registries.DAMAGE_TYPE))
+                                            contextx -> damage(
+                                                (CommandSourceStack)contextx.getSource(),
+                                                EntityArgument.getEntity(contextx, "target"),
+                                                FloatArgumentType.getFloat(contextx, "amount"),
+                                                new DamageSource(ResourceArgument.getResource(contextx, "damageType", Registries.DAMAGE_TYPE))
                                             )
                                         )
                                         .then(
@@ -49,13 +49,13 @@ public class DamageCommand {
                                                 .then(
                                                     Commands.argument("location", Vec3Argument.vec3())
                                                         .executes(
-                                                            commandContext -> damage(
-                                                                commandContext.getSource(),
-                                                                EntityArgument.getEntity(commandContext, "target"),
-                                                                FloatArgumentType.getFloat(commandContext, "amount"),
+                                                            contextx -> damage(
+                                                                (CommandSourceStack)contextx.getSource(),
+                                                                EntityArgument.getEntity(contextx, "target"),
+                                                                FloatArgumentType.getFloat(contextx, "amount"),
                                                                 new DamageSource(
-                                                                    ResourceArgument.getResource(commandContext, "damageType", Registries.DAMAGE_TYPE),
-                                                                    Vec3Argument.getVec3(commandContext, "location")
+                                                                    ResourceArgument.getResource(contextx, "damageType", Registries.DAMAGE_TYPE),
+                                                                    Vec3Argument.getVec3(contextx, "location")
                                                                 )
                                                             )
                                                         )
@@ -66,13 +66,13 @@ public class DamageCommand {
                                                 .then(
                                                     Commands.argument("entity", EntityArgument.entity())
                                                         .executes(
-                                                            commandContext -> damage(
-                                                                commandContext.getSource(),
-                                                                EntityArgument.getEntity(commandContext, "target"),
-                                                                FloatArgumentType.getFloat(commandContext, "amount"),
+                                                            contextx -> damage(
+                                                                (CommandSourceStack)contextx.getSource(),
+                                                                EntityArgument.getEntity(contextx, "target"),
+                                                                FloatArgumentType.getFloat(contextx, "amount"),
                                                                 new DamageSource(
-                                                                    ResourceArgument.getResource(commandContext, "damageType", Registries.DAMAGE_TYPE),
-                                                                    EntityArgument.getEntity(commandContext, "entity")
+                                                                    ResourceArgument.getResource(contextx, "damageType", Registries.DAMAGE_TYPE),
+                                                                    EntityArgument.getEntity(contextx, "entity")
                                                                 )
                                                             )
                                                         )
@@ -81,16 +81,14 @@ public class DamageCommand {
                                                                 .then(
                                                                     Commands.argument("cause", EntityArgument.entity())
                                                                         .executes(
-                                                                            commandContext -> damage(
-                                                                                commandContext.getSource(),
-                                                                                EntityArgument.getEntity(commandContext, "target"),
-                                                                                FloatArgumentType.getFloat(commandContext, "amount"),
+                                                                            contextx -> damage(
+                                                                                (CommandSourceStack)contextx.getSource(),
+                                                                                EntityArgument.getEntity(contextx, "target"),
+                                                                                FloatArgumentType.getFloat(contextx, "amount"),
                                                                                 new DamageSource(
-                                                                                    ResourceArgument.getResource(
-                                                                                        commandContext, "damageType", Registries.DAMAGE_TYPE
-                                                                                    ),
-                                                                                    EntityArgument.getEntity(commandContext, "entity"),
-                                                                                    EntityArgument.getEntity(commandContext, "cause")
+                                                                                    ResourceArgument.getResource(contextx, "damageType", Registries.DAMAGE_TYPE),
+                                                                                    EntityArgument.getEntity(contextx, "entity"),
+                                                                                    EntityArgument.getEntity(contextx, "cause")
                                                                                 )
                                                                             )
                                                                         )
@@ -106,7 +104,7 @@ public class DamageCommand {
 
     private static int damage(CommandSourceStack source, Entity target, float amount, DamageSource damageType) throws CommandSyntaxException {
         if (target.hurt(damageType, amount)) {
-            source.sendSuccess(Component.translatable("commands.damage.success", amount, target.getDisplayName()), true);
+            source.sendSuccess(() -> Component.translatable("commands.damage.success", amount, target.getDisplayName()), true);
             return 1;
         } else {
             throw ERROR_INVULNERABLE.create();

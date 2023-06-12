@@ -25,7 +25,7 @@ public interface BundlerInfo {
     };
 
     static <T extends PacketListener, P extends BundlePacket<T>> BundlerInfo createForPacket(
-        final Class<P> packetClass, final Function<Iterable<Packet<T>>, P> function, final BundleDelimiterPacket<T> packet
+        final Class<P> packetClass, final Function<Iterable<Packet<T>>, P> bundler, final BundleDelimiterPacket<T> packet
     ) {
         return new BundlerInfo() {
             @Override
@@ -50,7 +50,7 @@ public interface BundlerInfo {
                     @Override
                     public Packet<?> addPacket(Packet<?> packetx) {
                         if (packet == packet) {
-                            return function.apply(this.bundlePackets);
+                            return bundler.apply(this.bundlePackets);
                         }
 
                         Packet<T> packet2 = (Packet<T>)packet;

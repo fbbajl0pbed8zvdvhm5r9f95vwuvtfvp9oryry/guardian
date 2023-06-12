@@ -38,10 +38,10 @@ public class LootItemEntityPropertyCondition implements LootItemCondition {
         return ImmutableSet.of(LootContextParams.ORIGIN, this.entityTarget.getParam());
     }
 
-    public boolean test(LootContext lootContext) {
-        Entity entity = lootContext.getParamOrNull(this.entityTarget.getParam());
-        Vec3 vec3 = lootContext.getParamOrNull(LootContextParams.ORIGIN);
-        return this.predicate.matches(lootContext.getLevel(), vec3, entity);
+    public boolean test(LootContext context) {
+        Entity entity = context.getParamOrNull(this.entityTarget.getParam());
+        Vec3 vec3 = context.getParamOrNull(LootContextParams.ORIGIN);
+        return this.predicate.matches(context.getLevel(), vec3, entity);
     }
 
     public static LootItemCondition.Builder entityPresent(LootContext.EntityTarget target) {

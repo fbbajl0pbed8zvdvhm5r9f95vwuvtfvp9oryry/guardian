@@ -26,8 +26,8 @@ public interface PieceGeneratorSupplier<C extends FeatureConfiguration> {
         return context -> predicate.test(context) ? optional : Optional.empty();
     }
 
-    static <C extends FeatureConfiguration> Predicate<PieceGeneratorSupplier.Context<C>> checkForBiomeOnTop(Heightmap.Types types) {
-        return context -> context.validBiomeOnTop(types);
+    static <C extends FeatureConfiguration> Predicate<PieceGeneratorSupplier.Context<C>> checkForBiomeOnTop(Heightmap.Types heightmapType) {
+        return context -> context.validBiomeOnTop(heightmapType);
     }
 
     record Context<C extends FeatureConfiguration>(
@@ -42,10 +42,10 @@ public interface PieceGeneratorSupplier<C extends FeatureConfiguration> {
         StructureTemplateManager structureTemplateManager,
         RegistryAccess registryAccess
     ) {
-        public boolean validBiomeOnTop(Heightmap.Types types) {
+        public boolean validBiomeOnTop(Heightmap.Types heightmapType) {
             int i = this.chunkPos.getMiddleBlockX();
             int j = this.chunkPos.getMiddleBlockZ();
-            int k = this.chunkGenerator.getFirstOccupiedHeight(i, j, types, this.heightAccessor, this.randomState);
+            int k = this.chunkGenerator.getFirstOccupiedHeight(i, j, heightmapType, this.heightAccessor, this.randomState);
             Holder<Biome> holder = this.chunkGenerator
                 .getBiomeSource()
                 .getNoiseBiome(QuartPos.fromBlock(i), QuartPos.fromBlock(k), QuartPos.fromBlock(j), this.randomState.sampler());

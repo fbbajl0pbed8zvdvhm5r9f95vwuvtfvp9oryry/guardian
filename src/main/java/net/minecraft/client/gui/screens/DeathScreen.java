@@ -1,14 +1,13 @@
 package net.minecraft.client.gui.screens;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.ClickEvent;
@@ -96,27 +95,42 @@ public class DeathScreen extends Screen {
         this.minecraft.setScreen(new TitleScreen());
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        fillGradient(poseStack, 0, 0, this.width, this.height, 1615855616, -1602211792);
-        poseStack.pushPose();
-        poseStack.scale(2.0F, 2.0F, 2.0F);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2 / 2, 30, 16777215);
-        poseStack.popPose();
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        guiGraphics.fillGradient(0, 0, this.width, this.height, 1615855616, -1602211792);
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().scale(2.0F, 2.0F, 2.0F);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2 / 2, 30, 16777215);
+        guiGraphics.pose().popPose();
         if (this.causeOfDeath != null) {
-            drawCenteredString(poseStack, this.font, this.causeOfDeath, this.width / 2, 85, 16777215);
+            guiGraphics.drawCenteredString(this.font, this.causeOfDeath, this.width / 2, 85, 16777215);
         }
 
-        drawCenteredString(poseStack, this.font, this.deathScore, this.width / 2, 100, 16777215);
+        guiGraphics.drawCenteredString(this.font, this.deathScore, this.width / 2, 100, 16777215);
         if (this.causeOfDeath != null && mouseY > 85 && mouseY < 85 + 9) {
             Style style = this.getClickedComponentStyleAt(mouseX);
-            this.renderComponentHoverEffect(poseStack, style, mouseX, mouseY);
+            guiGraphics.renderComponentHoverEffect(this.font, style, mouseX, mouseY);
         }
 
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         if (this.exitToTitleButton != null && this.minecraft.getReportingContext().hasDraftReport()) {
-            RenderSystem.setShaderTexture(0, AbstractWidget.WIDGETS_LOCATION);
-            blit(poseStack, this.exitToTitleButton.getX() + this.exitToTitleButton.getWidth() - 17, this.exitToTitleButton.getY() + 3, 182, 24, 15, 15);
+            guiGraphics.blit(
+                AbstractWidget.WIDGETS_LOCATION,
+                this.exitToTitleButton.getX() + this.exitToTitleButton.getWidth() - 17,
+                this.exitToTitleButton.getY() + 3,
+                182,
+                24,
+                15,
+                15
+            );
         }
     }
 
@@ -132,6 +146,15 @@ public class DeathScreen extends Screen {
         return i >= k && i <= l ? this.minecraft.font.getSplitter().componentStyleAtWidth(this.causeOfDeath, i - k) : null;
     }
 
+    /**
+     * Called when a mouse button is clicked within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was clicked.
+     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (this.causeOfDeath != null && mouseY > 85.0 && mouseY < 85 + 9) {

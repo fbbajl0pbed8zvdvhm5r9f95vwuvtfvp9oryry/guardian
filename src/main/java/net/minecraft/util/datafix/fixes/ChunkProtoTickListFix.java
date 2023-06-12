@@ -123,22 +123,22 @@ public class ChunkProtoTickListFix extends DataFix {
         Dynamic<?> dynamic,
         Int2ObjectMap<Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer>> int2ObjectMap,
         byte b,
-        int i,
-        int j,
-        String string,
+        int x,
+        int z,
+        String name,
         Function<Dynamic<?>, String> function
     ) {
         Stream<Dynamic<?>> stream = Stream.empty();
-        List<? extends Dynamic<?>> list = dynamic.get(string).asList(Function.identity());
+        List<? extends Dynamic<?>> list = dynamic.get(name).asList(Function.identity());
 
-        for (int k = 0; k < list.size(); k++) {
-            int l = k + b;
-            Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer> supplier = int2ObjectMap.get(l);
-            Stream<? extends Dynamic<?>> stream2 = list.get(k)
+        for (int i = 0; i < list.size(); i++) {
+            int j = i + b;
+            Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer> supplier = int2ObjectMap.get(j);
+            Stream<? extends Dynamic<?>> stream2 = list.get(i)
                 .asStream()
                 .mapToInt(dynamicx -> dynamicx.asShort((short)-1))
                 .filter(ix -> ix > 0)
-                .mapToObj(lx -> this.createTick(dynamic, supplier, i, l, j, lx, function));
+                .mapToObj(l -> this.createTick(dynamic, supplier, x, j, z, l, function));
             stream = Stream.concat(stream, stream2);
         }
 
@@ -169,22 +169,22 @@ public class ChunkProtoTickListFix extends DataFix {
     private Dynamic<?> createTick(
         Dynamic<?> dynamic,
         @Nullable Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer> supplier,
+        int x,
+        int y,
+        int z,
         int i,
-        int j,
-        int k,
-        int l,
         Function<Dynamic<?>, String> function
     ) {
-        int m = l & 15;
-        int n = l >>> 4 & 15;
-        int o = l >>> 8 & 15;
-        String string = function.apply(supplier != null ? supplier.get().get(m, n, o) : null);
+        int j = i & 15;
+        int k = i >>> 4 & 15;
+        int l = i >>> 8 & 15;
+        String string = function.apply(supplier != null ? supplier.get().get(j, k, l) : null);
         return dynamic.createMap(
             ImmutableMap.builder()
                 .put(dynamic.createString("i"), dynamic.createString(string))
-                .put(dynamic.createString("x"), dynamic.createInt(i * 16 + m))
-                .put(dynamic.createString("y"), dynamic.createInt(j * 16 + n))
-                .put(dynamic.createString("z"), dynamic.createInt(k * 16 + o))
+                .put(dynamic.createString("x"), dynamic.createInt(x * 16 + j))
+                .put(dynamic.createString("y"), dynamic.createInt(y * 16 + k))
+                .put(dynamic.createString("z"), dynamic.createInt(z * 16 + l))
                 .put(dynamic.createString("t"), dynamic.createInt(0))
                 .put(dynamic.createString("p"), dynamic.createInt(0))
                 .build()

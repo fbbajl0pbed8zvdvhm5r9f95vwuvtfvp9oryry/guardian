@@ -14,11 +14,9 @@ public class ShotCrossbowTrigger extends SimpleCriterionTrigger<ShotCrossbowTrig
         return ID;
     }
 
-    public ShotCrossbowTrigger.TriggerInstance createInstance(
-        JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser
-    ) {
+    public ShotCrossbowTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
         ItemPredicate itemPredicate = ItemPredicate.fromJson(json.get("item"));
-        return new ShotCrossbowTrigger.TriggerInstance(entityPredicate, itemPredicate);
+        return new ShotCrossbowTrigger.TriggerInstance(predicate, itemPredicate);
     }
 
     public void trigger(ServerPlayer shooter, ItemStack stack) {
@@ -28,17 +26,17 @@ public class ShotCrossbowTrigger extends SimpleCriterionTrigger<ShotCrossbowTrig
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ItemPredicate item;
 
-        public TriggerInstance(EntityPredicate.Composite player, ItemPredicate item) {
+        public TriggerInstance(ContextAwarePredicate player, ItemPredicate item) {
             super(ShotCrossbowTrigger.ID, player);
             this.item = item;
         }
 
         public static ShotCrossbowTrigger.TriggerInstance shotCrossbow(ItemPredicate item) {
-            return new ShotCrossbowTrigger.TriggerInstance(EntityPredicate.Composite.ANY, item);
+            return new ShotCrossbowTrigger.TriggerInstance(ContextAwarePredicate.ANY, item);
         }
 
         public static ShotCrossbowTrigger.TriggerInstance shotCrossbow(ItemLike item) {
-            return new ShotCrossbowTrigger.TriggerInstance(EntityPredicate.Composite.ANY, ItemPredicate.Builder.item().of(item).build());
+            return new ShotCrossbowTrigger.TriggerInstance(ContextAwarePredicate.ANY, ItemPredicate.Builder.item().of(item).build());
         }
 
         public boolean matches(ItemStack item) {

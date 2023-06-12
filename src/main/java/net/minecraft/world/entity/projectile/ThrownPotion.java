@@ -62,7 +62,7 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
     @Override
     protected void onHitBlock(BlockHitResult result) {
         super.onHitBlock(result);
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             ItemStack itemStack = this.getItem();
             Potion potion = PotionUtils.getPotion(itemStack);
             List<MobEffectInstance> list = PotionUtils.getMobEffects(itemStack);
@@ -87,7 +87,7 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
     @Override
     protected void onHit(HitResult result) {
         super.onHit(result);
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             ItemStack itemStack = this.getItem();
             Potion potion = PotionUtils.getPotion(itemStack);
             List<MobEffectInstance> list = PotionUtils.getMobEffects(itemStack);
@@ -103,7 +103,7 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
             }
 
             int i = potion.hasInstantEffects() ? 2007 : 2002;
-            this.level.levelEvent(i, this.blockPosition(), PotionUtils.getColor(itemStack));
+            this.level().levelEvent(i, this.blockPosition(), PotionUtils.getColor(itemStack));
             this.discard();
         }
     }
@@ -111,7 +111,7 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
     private void applyWater() {
         AABB aABB = this.getBoundingBox().inflate(4.0, 2.0, 4.0);
 
-        for (LivingEntity livingEntity : this.level.getEntitiesOfClass(LivingEntity.class, aABB, WATER_SENSITIVE_OR_ON_FIRE)) {
+        for (LivingEntity livingEntity : this.level().getEntitiesOfClass(LivingEntity.class, aABB, WATER_SENSITIVE_OR_ON_FIRE)) {
             double d = this.distanceToSqr(livingEntity);
             if (d < 16.0) {
                 if (livingEntity.isSensitiveToWater()) {
@@ -124,14 +124,14 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
             }
         }
 
-        for (Axolotl axolotl : this.level.getEntitiesOfClass(Axolotl.class, aABB)) {
+        for (Axolotl axolotl : this.level().getEntitiesOfClass(Axolotl.class, aABB)) {
             axolotl.rehydrate();
         }
     }
 
     private void applySplash(List<MobEffectInstance> effectInstances, @Nullable Entity target) {
         AABB aABB = this.getBoundingBox().inflate(4.0, 2.0, 4.0);
-        List<LivingEntity> list = this.level.getEntitiesOfClass(LivingEntity.class, aABB);
+        List<LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, aABB);
         if (!list.isEmpty()) {
             Entity entity = this.getEffectSource();
 
@@ -167,7 +167,7 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
     }
 
     private void makeAreaOfEffectCloud(ItemStack stack, Potion potion) {
-        AreaEffectCloud areaEffectCloud = new AreaEffectCloud(this.level, this.getX(), this.getY(), this.getZ());
+        AreaEffectCloud areaEffectCloud = new AreaEffectCloud(this.level(), this.getX(), this.getY(), this.getZ());
         Entity entity = this.getOwner();
         if (entity instanceof LivingEntity) {
             areaEffectCloud.setOwner((LivingEntity)entity);
@@ -188,7 +188,7 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
             areaEffectCloud.setFixedColor(compoundTag.getInt("CustomPotionColor"));
         }
 
-        this.level.addFreshEntity(areaEffectCloud);
+        this.level().addFreshEntity(areaEffectCloud);
     }
 
     private boolean isLingering() {
@@ -196,15 +196,15 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
     }
 
     private void dowseFire(BlockPos pos) {
-        BlockState blockState = this.level.getBlockState(pos);
+        BlockState blockState = this.level().getBlockState(pos);
         if (blockState.is(BlockTags.FIRE)) {
-            this.level.removeBlock(pos, false);
+            this.level().removeBlock(pos, false);
         } else if (AbstractCandleBlock.isLit(blockState)) {
-            AbstractCandleBlock.extinguish(null, blockState, this.level, pos);
+            AbstractCandleBlock.extinguish(null, blockState, this.level(), pos);
         } else if (CampfireBlock.isLitCampfire(blockState)) {
-            this.level.levelEvent(null, 1009, pos, 0);
-            CampfireBlock.dowse(this.getOwner(), this.level, pos, blockState);
-            this.level.setBlockAndUpdate(pos, blockState.setValue(CampfireBlock.LIT, false));
+            this.level().levelEvent(null, 1009, pos, 0);
+            CampfireBlock.dowse(this.getOwner(), this.level(), pos, blockState);
+            this.level().setBlockAndUpdate(pos, blockState.setValue(CampfireBlock.LIT, false));
         }
     }
 }

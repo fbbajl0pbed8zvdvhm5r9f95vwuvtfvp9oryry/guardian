@@ -111,7 +111,7 @@ public abstract class StateHolder<O, S> {
         Comparable<?> comparable = this.values.get(property);
         if (comparable == null) {
             throw new IllegalArgumentException("Cannot set property " + property + " as it does not exist in " + this.owner);
-        } else if (comparable == value) {
+        } else if (comparable.equals(value)) {
             return (S)this;
         } else {
             S object = this.neighbours.get(property, value);
@@ -123,14 +123,12 @@ public abstract class StateHolder<O, S> {
         }
     }
 
-    public <T extends Comparable<T>, V extends T> S trySetValue(Property<T> property, V comparable) {
-        Comparable<?> comparable2 = this.values.get(property);
-        if (comparable2 != null && comparable2 != comparable) {
-            S object = this.neighbours.get(property, comparable);
+    public <T extends Comparable<T>, V extends T> S trySetValue(Property<T> property, V value) {
+        Comparable<?> comparable = this.values.get(property);
+        if (comparable != null && !comparable.equals(value)) {
+            S object = this.neighbours.get(property, value);
             if (object == null) {
-                throw new IllegalArgumentException(
-                    "Cannot set property " + property + " to " + comparable + " on " + this.owner + ", it is not an allowed value"
-                );
+                throw new IllegalArgumentException("Cannot set property " + property + " to " + value + " on " + this.owner + ", it is not an allowed value");
             } else {
                 return object;
             }
@@ -150,7 +148,7 @@ public abstract class StateHolder<O, S> {
             Property<?> property = entry.getKey();
 
             for (Comparable<?> comparable : property.getPossibleValues()) {
-                if (comparable != entry.getValue()) {
+                if (!comparable.equals(entry.getValue())) {
                     table.put(property, comparable, possibleStateMap.get(this.makeNeighbourValues(property, comparable)));
                 }
             }

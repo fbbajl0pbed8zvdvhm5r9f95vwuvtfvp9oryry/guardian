@@ -76,7 +76,7 @@ public class ModelTemplate {
     }
 
     public interface JsonFactory {
-        JsonObject create(ResourceLocation resourceLocation, Map<TextureSlot, ResourceLocation> map);
+        JsonObject create(ResourceLocation modelLocation, Map<TextureSlot, ResourceLocation> map);
     }
 }
 

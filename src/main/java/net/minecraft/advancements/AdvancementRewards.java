@@ -18,7 +18,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
@@ -44,17 +44,16 @@ public class AdvancementRewards {
 
     public void grant(ServerPlayer player) {
         player.giveExperiencePoints(this.experience);
-        LootContext lootContext = new LootContext.Builder(player.getLevel())
+        LootParams lootParams = new LootParams.Builder(player.serverLevel())
             .withParameter(LootContextParams.THIS_ENTITY, player)
             .withParameter(LootContextParams.ORIGIN, player.position())
-            .withRandom(player.getRandom())
             .create(LootContextParamSets.ADVANCEMENT_REWARD);
         boolean bl = false;
 
         for (ResourceLocation resourceLocation : this.loot) {
-            for (ItemStack itemStack : player.server.getLootTables().get(resourceLocation).getRandomItems(lootContext)) {
+            for (ItemStack itemStack : player.server.getLootData().getLootTable(resourceLocation).getRandomItems(lootParams)) {
                 if (player.addItem(itemStack)) {
-                    player.level
+                    player.level()
                         .playSound(
                             null,
                             player.getX(),

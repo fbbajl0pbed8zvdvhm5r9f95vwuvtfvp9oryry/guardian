@@ -53,6 +53,8 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     private final boolean newWorld;
     @Nullable
     private final Duration worldLoadDuration;
+    @Nullable
+    private String minigameName;
 
     public ClientHandshakePacketListenerImpl(
         Connection connection,
@@ -142,7 +144,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
                     this.connection,
                     this.serverData,
                     this.localGameProfile,
-                    this.minecraft.getTelemetryManager().createWorldSessionManager(this.newWorld, this.worldLoadDuration)
+                    this.minecraft.getTelemetryManager().createWorldSessionManager(this.newWorld, this.worldLoadDuration, this.minigameName)
                 )
             );
     }
@@ -180,6 +182,10 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     public void handleCustomQuery(ClientboundCustomQueryPacket packet) {
         this.updateStatus.accept(Component.translatable("connect.negotiating"));
         this.connection.send(new ServerboundCustomQueryPacket(packet.getTransactionId(), null));
+    }
+
+    public void setMinigameName(String minigameName) {
+        this.minigameName = minigameName;
     }
 }
 

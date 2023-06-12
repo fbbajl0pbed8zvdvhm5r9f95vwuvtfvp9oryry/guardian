@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -14,6 +13,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.resources.ResourceLocation;
@@ -56,18 +57,26 @@ public class LoadingOverlay extends Overlay {
         this.fadeIn = fadeIn;
     }
 
-    public static void registerTextures(Minecraft mc) {
-        mc.getTextureManager().register(MOJANG_STUDIOS_LOGO_LOCATION, new LoadingOverlay.LogoTexture());
+    public static void registerTextures(Minecraft minecraft) {
+        minecraft.getTextureManager().register(MOJANG_STUDIOS_LOGO_LOCATION, new LoadingOverlay.LogoTexture());
     }
 
-    private static int replaceAlpha(int i, int j) {
-        return i & 16777215 | j << 24;
+    private static int replaceAlpha(int color, int alpha) {
+        return color & 16777215 | alpha << 24;
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        int i = this.minecraft.getWindow().getGuiScaledWidth();
-        int j = this.minecraft.getWindow().getGuiScaledHeight();
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        int i = guiGraphics.guiWidth();
+        int j = guiGraphics.guiHeight();
         long l = Util.getMillis();
         if (this.fadeIn && this.fadeInStart == -1L) {
             this.fadeInStart = l;
@@ -78,19 +87,19 @@ public class LoadingOverlay extends Overlay {
         float h;
         if (f >= 1.0F) {
             if (this.minecraft.screen != null) {
-                this.minecraft.screen.render(poseStack, 0, 0, partialTick);
+                this.minecraft.screen.render(guiGraphics, 0, 0, partialTick);
             }
 
             int k = Mth.ceil((1.0F - Mth.clamp(f - 1.0F, 0.0F, 1.0F)) * 255.0F);
-            fill(poseStack, 0, 0, i, j, replaceAlpha(BRAND_BACKGROUND.getAsInt(), k));
+            guiGraphics.fill(RenderType.guiOverlay(), 0, 0, i, j, replaceAlpha(BRAND_BACKGROUND.getAsInt(), k));
             h = 1.0F - Mth.clamp(f - 1.0F, 0.0F, 1.0F);
         } else if (this.fadeIn) {
             if (this.minecraft.screen != null && g < 1.0F) {
-                this.minecraft.screen.render(poseStack, mouseX, mouseY, partialTick);
+                this.minecraft.screen.render(guiGraphics, mouseX, mouseY, partialTick);
             }
 
             int m = Mth.ceil(Mth.clamp(g, 0.15, 1.0) * 255.0);
-            fill(poseStack, 0, 0, i, j, replaceAlpha(BRAND_BACKGROUND.getAsInt(), m));
+            guiGraphics.fill(RenderType.guiOverlay(), 0, 0, i, j, replaceAlpha(BRAND_BACKGROUND.getAsInt(), m));
             h = Mth.clamp(g, 0.0F, 1.0F);
         } else {
             int o = BRAND_BACKGROUND.getAsInt();
@@ -102,26 +111,29 @@ public class LoadingOverlay extends Overlay {
             h = 1.0F;
         }
 
-        int t = (int)(this.minecraft.getWindow().getGuiScaledWidth() * 0.5);
-        int u = (int)(this.minecraft.getWindow().getGuiScaledHeight() * 0.5);
-        double d = Math.min(this.minecraft.getWindow().getGuiScaledWidth() * 0.75, this.minecraft.getWindow().getGuiScaledHeight()) * 0.25;
+        int t = (int)(guiGraphics.guiWidth() * 0.5);
+        int u = (int)(guiGraphics.guiHeight() * 0.5);
+        double d = Math.min(guiGraphics.guiWidth() * 0.75, guiGraphics.guiHeight()) * 0.25;
         int v = (int)(d * 0.5);
         double e = d * 4.0;
         int w = (int)(e * 0.5);
-        RenderSystem.setShaderTexture(0, MOJANG_STUDIOS_LOGO_LOCATION);
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(770, 1);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, h);
-        blit(poseStack, t - w, u - v, w, (int)d, -0.0625F, 0.0F, 120, 60, 120, 120);
-        blit(poseStack, t, u - v, w, (int)d, 0.0625F, 60.0F, 120, 60, 120, 120);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        guiGraphics.setColor(1.0F, 1.0F, 1.0F, h);
+        guiGraphics.blit(MOJANG_STUDIOS_LOGO_LOCATION, t - w, u - v, w, (int)d, -0.0625F, 0.0F, 120, 60, 120, 120);
+        guiGraphics.blit(MOJANG_STUDIOS_LOGO_LOCATION, t, u - v, w, (int)d, 0.0625F, 60.0F, 120, 60, 120, 120);
+        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
-        int x = (int)(this.minecraft.getWindow().getGuiScaledHeight() * 0.8325);
+        RenderSystem.depthMask(true);
+        RenderSystem.enableDepthTest();
+        int x = (int)(guiGraphics.guiHeight() * 0.8325);
         float y = this.reload.getActualProgress();
         this.currentProgress = Mth.clamp(this.currentProgress * 0.95F + y * 0.050000012F, 0.0F, 1.0F);
         if (f < 1.0F) {
-            this.drawProgressBar(poseStack, i / 2 - w, x - 5, i / 2 + w, x + 5, 1.0F - Mth.clamp(f, 0.0F, 1.0F));
+            this.drawProgressBar(guiGraphics, i / 2 - w, x - 5, i / 2 + w, x + 5, 1.0F - Mth.clamp(f, 0.0F, 1.0F));
         }
 
         if (f >= 2.0F) {
@@ -138,20 +150,20 @@ public class LoadingOverlay extends Overlay {
 
             this.fadeOutStart = Util.getMillis();
             if (this.minecraft.screen != null) {
-                this.minecraft.screen.init(this.minecraft, this.minecraft.getWindow().getGuiScaledWidth(), this.minecraft.getWindow().getGuiScaledHeight());
+                this.minecraft.screen.init(this.minecraft, guiGraphics.guiWidth(), guiGraphics.guiHeight());
             }
         }
     }
 
-    private void drawProgressBar(PoseStack poseStack, int minX, int minY, int maxX, int maxY, float partialTick) {
+    private void drawProgressBar(GuiGraphics guiGraphics, int minX, int minY, int maxX, int maxY, float partialTick) {
         int i = Mth.ceil((maxX - minX - 2) * this.currentProgress);
         int j = Math.round(partialTick * 255.0F);
         int k = FastColor.ARGB32.color(j, 255, 255, 255);
-        fill(poseStack, minX + 2, minY + 2, minX + i, maxY - 2, k);
-        fill(poseStack, minX + 1, minY, maxX - 1, minY + 1, k);
-        fill(poseStack, minX + 1, maxY, maxX - 1, maxY - 1, k);
-        fill(poseStack, minX, minY, minX + 1, maxY, k);
-        fill(poseStack, maxX, minY, maxX - 1, maxY, k);
+        guiGraphics.fill(minX + 2, minY + 2, minX + i, maxY - 2, k);
+        guiGraphics.fill(minX + 1, minY, maxX - 1, minY + 1, k);
+        guiGraphics.fill(minX + 1, maxY, maxX - 1, maxY - 1, k);
+        guiGraphics.fill(minX, minY, minX + 1, maxY, k);
+        guiGraphics.fill(maxX, minY, maxX - 1, maxY, k);
     }
 
     @Override

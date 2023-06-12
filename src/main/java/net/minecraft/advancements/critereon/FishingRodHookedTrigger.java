@@ -20,12 +20,12 @@ public class FishingRodHookedTrigger extends SimpleCriterionTrigger<FishingRodHo
     }
 
     public FishingRodHookedTrigger.TriggerInstance createInstance(
-        JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser
+        JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext
     ) {
         ItemPredicate itemPredicate = ItemPredicate.fromJson(json.get("rod"));
-        EntityPredicate.Composite composite = EntityPredicate.Composite.fromJson(json, "entity", conditionsParser);
+        ContextAwarePredicate contextAwarePredicate = EntityPredicate.fromJson(json, "entity", deserializationContext);
         ItemPredicate itemPredicate2 = ItemPredicate.fromJson(json.get("item"));
-        return new FishingRodHookedTrigger.TriggerInstance(entityPredicate, itemPredicate, composite, itemPredicate2);
+        return new FishingRodHookedTrigger.TriggerInstance(predicate, itemPredicate, contextAwarePredicate, itemPredicate2);
     }
 
     public void trigger(ServerPlayer player, ItemStack rod, FishingHook entity, Collection<ItemStack> stacks) {
@@ -35,10 +35,10 @@ public class FishingRodHookedTrigger extends SimpleCriterionTrigger<FishingRodHo
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ItemPredicate rod;
-        private final EntityPredicate.Composite entity;
+        private final ContextAwarePredicate entity;
         private final ItemPredicate item;
 
-        public TriggerInstance(EntityPredicate.Composite player, ItemPredicate rod, EntityPredicate.Composite entity, ItemPredicate item) {
+        public TriggerInstance(ContextAwarePredicate player, ItemPredicate rod, ContextAwarePredicate entity, ItemPredicate item) {
             super(FishingRodHookedTrigger.ID, player);
             this.rod = rod;
             this.entity = entity;
@@ -46,7 +46,7 @@ public class FishingRodHookedTrigger extends SimpleCriterionTrigger<FishingRodHo
         }
 
         public static FishingRodHookedTrigger.TriggerInstance fishedItem(ItemPredicate rod, EntityPredicate bobber, ItemPredicate item) {
-            return new FishingRodHookedTrigger.TriggerInstance(EntityPredicate.Composite.ANY, rod, EntityPredicate.Composite.wrap(bobber), item);
+            return new FishingRodHookedTrigger.TriggerInstance(ContextAwarePredicate.ANY, rod, EntityPredicate.wrap(bobber), item);
         }
 
         public boolean matches(ItemStack rod, LootContext context, Collection<ItemStack> stacks) {

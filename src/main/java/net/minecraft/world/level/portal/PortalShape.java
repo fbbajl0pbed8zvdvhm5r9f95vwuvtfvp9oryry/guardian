@@ -40,7 +40,7 @@ public class PortalShape {
     private final int width;
 
     public static Optional<PortalShape> findEmptyPortalShape(LevelAccessor level, BlockPos bottomLeft, Direction.Axis axis) {
-        return findPortalShape(level, bottomLeft, portalShape -> portalShape.isValid() && portalShape.numPortalBlocks == 0, axis);
+        return findPortalShape(level, bottomLeft, shape -> shape.isValid() && shape.numPortalBlocks == 0, axis);
     }
 
     public static Optional<PortalShape> findPortalShape(LevelAccessor level, BlockPos bottomLeft, Predicate<PortalShape> predicate, Direction.Axis axis) {
@@ -116,10 +116,10 @@ public class PortalShape {
         return i >= 3 && i <= 21 && this.hasTopFrame(mutableBlockPos, i) ? i : 0;
     }
 
-    private boolean hasTopFrame(BlockPos.MutableBlockPos mutableBlockPos, int i) {
-        for (int j = 0; j < this.width; j++) {
-            BlockPos.MutableBlockPos mutableBlockPos2 = mutableBlockPos.set(this.bottomLeft).move(Direction.UP, i).move(this.rightDir, j);
-            if (!FRAME.test(this.level.getBlockState(mutableBlockPos2), this.level, mutableBlockPos2)) {
+    private boolean hasTopFrame(BlockPos.MutableBlockPos pos, int distanceToTop) {
+        for (int i = 0; i < this.width; i++) {
+            BlockPos.MutableBlockPos mutableBlockPos = pos.set(this.bottomLeft).move(Direction.UP, distanceToTop).move(this.rightDir, i);
+            if (!FRAME.test(this.level.getBlockState(mutableBlockPos), this.level, mutableBlockPos)) {
                 return false;
             }
         }
@@ -166,21 +166,21 @@ public class PortalShape {
     public void createPortalBlocks() {
         BlockState blockState = Blocks.NETHER_PORTAL.defaultBlockState().setValue(NetherPortalBlock.AXIS, this.axis);
         BlockPos.betweenClosed(this.bottomLeft, this.bottomLeft.relative(Direction.UP, this.height - 1).relative(this.rightDir, this.width - 1))
-            .forEach(blockPos -> this.level.setBlock(blockPos, blockState, 18));
+            .forEach(pos -> this.level.setBlock(pos, blockState, 18));
     }
 
     public boolean isComplete() {
         return this.isValid() && this.numPortalBlocks == this.width * this.height;
     }
 
-    public static Vec3 getRelativePosition(BlockUtil.FoundRectangle foundRectangle, Direction.Axis axis, Vec3 vec3, EntityDimensions entityDimensions) {
+    public static Vec3 getRelativePosition(BlockUtil.FoundRectangle foundRectangle, Direction.Axis axis, Vec3 pos, EntityDimensions entityDimensions) {
         double d = (double)foundRectangle.axis1Size - entityDimensions.width;
         double e = (double)foundRectangle.axis2Size - entityDimensions.height;
         BlockPos blockPos = foundRectangle.minCorner;
         double g;
         if (d > 0.0) {
             float f = blockPos.get(axis) + entityDimensions.width / 2.0F;
-            g = Mth.clamp(Mth.inverseLerp(vec3.get(axis) - f, 0.0, d), 0.0, 1.0);
+            g = Mth.clamp(Mth.inverseLerp(pos.get(axis) - f, 0.0, d), 0.0, 1.0);
         } else {
             g = 0.5;
         }
@@ -188,13 +188,13 @@ public class PortalShape {
         double i;
         if (e > 0.0) {
             Direction.Axis axis2 = Direction.Axis.Y;
-            i = Mth.clamp(Mth.inverseLerp(vec3.get(axis2) - blockPos.get(axis2), 0.0, e), 0.0, 1.0);
+            i = Mth.clamp(Mth.inverseLerp(pos.get(axis2) - blockPos.get(axis2), 0.0, e), 0.0, 1.0);
         } else {
             i = 0.0;
         }
 
         Direction.Axis axis3 = axis == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
-        double k = vec3.get(axis3) - (blockPos.get(axis3) + 0.5);
+        double k = pos.get(axis3) - (blockPos.get(axis3) + 0.5);
         return new Vec3(g, i, k);
     }
 
@@ -224,7 +224,7 @@ public class PortalShape {
             Vec3 vec3 = pos.add(0.0, d, 0.0);
             VoxelShape voxelShape = Shapes.create(AABB.ofSize(vec3, dimensions.width, 0.0, dimensions.width).expandTowards(0.0, 1.0, 0.0).inflate(1.0E-6));
             Optional<Vec3> optional = level.findFreePosition(entity, voxelShape, vec3, dimensions.width, dimensions.height, dimensions.width);
-            Optional<Vec3> optional2 = optional.map(vec3x -> vec3x.subtract(0.0, d, 0.0));
+            Optional<Vec3> optional2 = optional.map(freePos -> freePos.subtract(0.0, d, 0.0));
             return optional2.orElse(pos);
         } else {
             return pos;

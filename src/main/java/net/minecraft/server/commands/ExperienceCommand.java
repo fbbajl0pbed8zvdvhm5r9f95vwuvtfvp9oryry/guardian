@@ -25,7 +25,7 @@ public class ExperienceCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralCommandNode<CommandSourceStack> literalCommandNode = dispatcher.register(
             Commands.literal("experience")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.literal("add")
                         .then(
@@ -33,20 +33,20 @@ public class ExperienceCommand {
                                 .then(
                                     Commands.argument("amount", IntegerArgumentType.integer())
                                         .executes(
-                                            commandContext -> addExperience(
-                                                commandContext.getSource(),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
-                                                IntegerArgumentType.getInteger(commandContext, "amount"),
+                                            context -> addExperience(
+                                                context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"),
+                                                IntegerArgumentType.getInteger(context, "amount"),
                                                 ExperienceCommand.Type.POINTS
                                             )
                                         )
                                         .then(
                                             Commands.literal("points")
                                                 .executes(
-                                                    commandContext -> addExperience(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getPlayers(commandContext, "targets"),
-                                                        IntegerArgumentType.getInteger(commandContext, "amount"),
+                                                    context -> addExperience(
+                                                        context.getSource(),
+                                                        EntityArgument.getPlayers(context, "targets"),
+                                                        IntegerArgumentType.getInteger(context, "amount"),
                                                         ExperienceCommand.Type.POINTS
                                                     )
                                                 )
@@ -54,10 +54,10 @@ public class ExperienceCommand {
                                         .then(
                                             Commands.literal("levels")
                                                 .executes(
-                                                    commandContext -> addExperience(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getPlayers(commandContext, "targets"),
-                                                        IntegerArgumentType.getInteger(commandContext, "amount"),
+                                                    context -> addExperience(
+                                                        context.getSource(),
+                                                        EntityArgument.getPlayers(context, "targets"),
+                                                        IntegerArgumentType.getInteger(context, "amount"),
                                                         ExperienceCommand.Type.LEVELS
                                                     )
                                                 )
@@ -72,20 +72,20 @@ public class ExperienceCommand {
                                 .then(
                                     Commands.argument("amount", IntegerArgumentType.integer(0))
                                         .executes(
-                                            commandContext -> setExperience(
-                                                commandContext.getSource(),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
-                                                IntegerArgumentType.getInteger(commandContext, "amount"),
+                                            context -> setExperience(
+                                                context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"),
+                                                IntegerArgumentType.getInteger(context, "amount"),
                                                 ExperienceCommand.Type.POINTS
                                             )
                                         )
                                         .then(
                                             Commands.literal("points")
                                                 .executes(
-                                                    commandContext -> setExperience(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getPlayers(commandContext, "targets"),
-                                                        IntegerArgumentType.getInteger(commandContext, "amount"),
+                                                    context -> setExperience(
+                                                        context.getSource(),
+                                                        EntityArgument.getPlayers(context, "targets"),
+                                                        IntegerArgumentType.getInteger(context, "amount"),
                                                         ExperienceCommand.Type.POINTS
                                                     )
                                                 )
@@ -93,10 +93,10 @@ public class ExperienceCommand {
                                         .then(
                                             Commands.literal("levels")
                                                 .executes(
-                                                    commandContext -> setExperience(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getPlayers(commandContext, "targets"),
-                                                        IntegerArgumentType.getInteger(commandContext, "amount"),
+                                                    context -> setExperience(
+                                                        context.getSource(),
+                                                        EntityArgument.getPlayers(context, "targets"),
+                                                        IntegerArgumentType.getInteger(context, "amount"),
                                                         ExperienceCommand.Type.LEVELS
                                                     )
                                                 )
@@ -111,28 +111,28 @@ public class ExperienceCommand {
                                 .then(
                                     Commands.literal("points")
                                         .executes(
-                                            commandContext -> queryExperience(
-                                                commandContext.getSource(), EntityArgument.getPlayer(commandContext, "targets"), ExperienceCommand.Type.POINTS
+                                            context -> queryExperience(
+                                                context.getSource(), EntityArgument.getPlayer(context, "targets"), ExperienceCommand.Type.POINTS
                                             )
                                         )
                                 )
                                 .then(
                                     Commands.literal("levels")
                                         .executes(
-                                            commandContext -> queryExperience(
-                                                commandContext.getSource(), EntityArgument.getPlayer(commandContext, "targets"), ExperienceCommand.Type.LEVELS
+                                            context -> queryExperience(
+                                                context.getSource(), EntityArgument.getPlayer(context, "targets"), ExperienceCommand.Type.LEVELS
                                             )
                                         )
                                 )
                         )
                 )
         );
-        dispatcher.register(Commands.literal("xp").requires(commandSourceStack -> commandSourceStack.hasPermission(2)).redirect(literalCommandNode));
+        dispatcher.register(Commands.literal("xp").requires(source -> source.hasPermission(2)).redirect(literalCommandNode));
     }
 
     private static int queryExperience(CommandSourceStack source, ServerPlayer player, ExperienceCommand.Type type) {
         int i = type.query.applyAsInt(player);
-        source.sendSuccess(Component.translatable("commands.experience.query." + type.name, player.getDisplayName(), i), false);
+        source.sendSuccess(() -> Component.translatable("commands.experience.query." + type.name, player.getDisplayName(), i), false);
         return i;
     }
 
@@ -143,10 +143,11 @@ public class ExperienceCommand {
 
         if (targets.size() == 1) {
             source.sendSuccess(
-                Component.translatable("commands.experience.add." + type.name + ".success.single", amount, targets.iterator().next().getDisplayName()), true
+                () -> Component.translatable("commands.experience.add." + type.name + ".success.single", amount, targets.iterator().next().getDisplayName()),
+                true
             );
         } else {
-            source.sendSuccess(Component.translatable("commands.experience.add." + type.name + ".success.multiple", amount, targets.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.experience.add." + type.name + ".success.multiple", amount, targets.size()), true);
         }
 
         return targets.size();
@@ -167,28 +168,29 @@ public class ExperienceCommand {
 
         if (targets.size() == 1) {
             source.sendSuccess(
-                Component.translatable("commands.experience.set." + type.name + ".success.single", amount, targets.iterator().next().getDisplayName()), true
+                () -> Component.translatable("commands.experience.set." + type.name + ".success.single", amount, targets.iterator().next().getDisplayName()),
+                true
             );
         } else {
-            source.sendSuccess(Component.translatable("commands.experience.set." + type.name + ".success.multiple", amount, targets.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.experience.set." + type.name + ".success.multiple", amount, targets.size()), true);
         }
 
         return targets.size();
     }
 
     enum Type {
-        POINTS("points", Player::giveExperiencePoints, (serverPlayer, integer) -> {
-            if (integer >= serverPlayer.getXpNeededForNextLevel()) {
+        POINTS("points", Player::giveExperiencePoints, (player, experience) -> {
+            if (experience >= player.getXpNeededForNextLevel()) {
                 return false;
             }
 
-            serverPlayer.setExperiencePoints(integer);
+            player.setExperiencePoints(experience);
             return true;
-        }, serverPlayer -> Mth.floor(serverPlayer.experienceProgress * serverPlayer.getXpNeededForNextLevel())),
-        LEVELS("levels", ServerPlayer::giveExperienceLevels, (serverPlayer, integer) -> {
-            serverPlayer.setExperienceLevels(integer);
+        }, player -> Mth.floor(player.experienceProgress * player.getXpNeededForNextLevel())),
+        LEVELS("levels", ServerPlayer::giveExperienceLevels, (player, experience) -> {
+            player.setExperienceLevels(experience);
             return true;
-        }, serverPlayer -> serverPlayer.experienceLevel);
+        }, player -> player.experienceLevel);
 
         public final BiConsumer<ServerPlayer, Integer> add;
         public final BiPredicate<ServerPlayer, Integer> set;

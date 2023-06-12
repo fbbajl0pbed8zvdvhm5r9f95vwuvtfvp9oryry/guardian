@@ -11,7 +11,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Shearable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
@@ -25,11 +24,11 @@ public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
      */
     @Override
     protected ItemStack execute(BlockSource source, ItemStack stack) {
-        Level level = source.getLevel();
-        if (!level.isClientSide()) {
+        ServerLevel serverLevel = source.getLevel();
+        if (!serverLevel.isClientSide()) {
             BlockPos blockPos = source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING));
-            this.setSuccess(tryShearBeehive((ServerLevel)level, blockPos) || tryShearLivingEntity((ServerLevel)level, blockPos));
-            if (this.isSuccess() && stack.hurt(1, level.getRandom(), null)) {
+            this.setSuccess(tryShearBeehive(serverLevel, blockPos) || tryShearLivingEntity(serverLevel, blockPos));
+            if (this.isSuccess() && stack.hurt(1, serverLevel.getRandom(), null)) {
                 stack.setCount(0);
             }
         }

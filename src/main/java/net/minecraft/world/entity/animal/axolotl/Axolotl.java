@@ -307,12 +307,12 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
 
     @Override
     protected void customServerAiStep() {
-        this.level.getProfiler().push("axolotlBrain");
-        this.getBrain().tick((ServerLevel)this.level, this);
-        this.level.getProfiler().pop();
-        this.level.getProfiler().push("axolotlActivityUpdate");
+        this.level().getProfiler().push("axolotlBrain");
+        this.getBrain().tick((ServerLevel)this.level(), this);
+        this.level().getProfiler().pop();
+        this.level().getProfiler().push("axolotlActivityUpdate");
         AxolotlAi.updateActivity(this);
-        this.level.getProfiler().pop();
+        this.level().getProfiler().pop();
         if (!this.isNoAi()) {
             Optional<Integer> optional = this.getBrain().getMemory(MemoryModuleType.PLAY_DEAD_TICKS);
             this.setPlayingDead(optional.isPresent() && optional.get() > 0);
@@ -345,10 +345,10 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
     @Override
     public boolean hurt(DamageSource source, float amount) {
         float f = this.getHealth();
-        if (!this.level.isClientSide
+        if (!this.level().isClientSide
             && !this.isNoAi()
-            && this.level.random.nextInt(3) == 0
-            && (this.level.random.nextInt(3) < amount || f / this.getMaxHealth() < 0.5F)
+            && this.level().random.nextInt(3) == 0
+            && (this.level().random.nextInt(3) < amount || f / this.getMaxHealth() < 0.5F)
             && amount < f
             && this.isInWater()
             && (source.getEntity() != null || source.getDirectEntity() != null)
@@ -423,7 +423,7 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
     }
 
     public static void onStopAttacking(Axolotl axolotl, LivingEntity target) {
-        Level level = axolotl.level;
+        Level level = axolotl.level();
         if (target.isDeadOrDying()) {
             DamageSource damageSource = target.getLastDamageSource();
             if (damageSource != null) {
@@ -611,8 +611,8 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
             return this.name;
         }
 
-        public static Axolotl.Variant byId(int i) {
-            return BY_ID.apply(i);
+        public static Axolotl.Variant byId(int id) {
+            return BY_ID.apply(id);
         }
 
         public static Axolotl.Variant getCommonSpawnVariant(RandomSource random) {

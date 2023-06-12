@@ -55,7 +55,7 @@ public interface DataProvider {
 
     @FunctionalInterface
     interface Factory<T extends DataProvider> {
-        T create(PackOutput packOutput);
+        T create(PackOutput output);
     }
 }
 

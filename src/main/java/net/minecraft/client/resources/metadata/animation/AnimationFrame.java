@@ -18,8 +18,8 @@ public class AnimationFrame {
         this.time = time;
     }
 
-    public int getTime(int i) {
-        return this.time == -1 ? i : this.time;
+    public int getTime(int defaultValue) {
+        return this.time == -1 ? defaultValue : this.time;
     }
 
     public int getIndex() {

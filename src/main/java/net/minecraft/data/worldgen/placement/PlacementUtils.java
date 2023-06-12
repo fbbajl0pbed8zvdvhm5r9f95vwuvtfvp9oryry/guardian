@@ -108,8 +108,8 @@ public class PlacementUtils {
         return filtered(feature, config, BlockPredicate.ONLY_IN_AIR_PREDICATE);
     }
 
-    public static <FC extends FeatureConfiguration, F extends Feature<FC>> Holder<PlacedFeature> filtered(F feature, FC config, BlockPredicate blockPredicate) {
-        return inlinePlaced(feature, config, BlockPredicateFilter.forPredicate(blockPredicate));
+    public static <FC extends FeatureConfiguration, F extends Feature<FC>> Holder<PlacedFeature> filtered(F feature, FC config, BlockPredicate predicate) {
+        return inlinePlaced(feature, config, BlockPredicateFilter.forPredicate(predicate));
     }
 }
 

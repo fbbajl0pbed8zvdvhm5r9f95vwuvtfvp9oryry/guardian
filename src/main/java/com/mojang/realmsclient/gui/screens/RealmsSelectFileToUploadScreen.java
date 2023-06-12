@@ -1,7 +1,6 @@
 package com.mojang.realmsclient.gui.screens;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -11,6 +10,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.network.chat.CommonComponents;
@@ -25,6 +25,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Component UNABLE_TO_LOAD_WORLD = Component.translatable("selectWorld.unable_to_load");
     static final Component WORLD_TEXT = Component.translatable("selectWorld.world");
     static final Component HARDCORE_TEXT = Component.translatable("mco.upload.hardcore").withStyle(style -> style.withColor(-65536));
     static final Component CHEATS_TEXT = Component.translatable("selectWorld.cheats");
@@ -69,10 +70,7 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
             this.loadLevelList();
         } catch (Exception exception) {
             LOGGER.error("Couldn't load level list", exception);
-            this.minecraft
-                .setScreen(
-                    new RealmsGenericErrorScreen(Component.literal("Unable to load worlds"), Component.nullToEmpty(exception.getMessage()), this.lastScreen)
-                );
+            this.minecraft.setScreen(new RealmsGenericErrorScreen(UNABLE_TO_LOAD_WORLD, Component.nullToEmpty(exception.getMessage()), this.lastScreen));
             return;
         }
 
@@ -106,12 +104,20 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
         }
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        this.worldSelectionList.render(poseStack, mouseX, mouseY, partialTick);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 13, 16777215);
-        super.render(poseStack, mouseX, mouseY, partialTick);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
+        this.worldSelectionList.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 13, 16777215);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Override
@@ -136,13 +142,13 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     class Entry extends ObjectSelectionList.Entry<RealmsSelectFileToUploadScreen.Entry> {
         private final LevelSummary levelSummary;
         private final String name;
-        private final String id;
+        private final Component id;
         private final Component info;
 
         public Entry(LevelSummary levelSummary) {
             this.levelSummary = levelSummary;
             this.name = levelSummary.getLevelName();
-            this.id = levelSummary.getLevelId() + " (" + RealmsSelectFileToUploadScreen.formatLastPlayed(levelSummary) + ")";
+            this.id = Component.translatable("mco.upload.entry.id", levelSummary.getLevelId(), RealmsSelectFileToUploadScreen.formatLastPlayed(levelSummary));
             Component component;
             if (levelSummary.isHardcore()) {
                 component = RealmsSelectFileToUploadScreen.HARDCORE_TEXT;
@@ -151,7 +157,7 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
             }
 
             if (levelSummary.hasCheats()) {
-                component = component.copy().append(", ").append(RealmsSelectFileToUploadScreen.CHEATS_TEXT);
+                component = Component.translatable("mco.upload.entry.cheats", component.getString(), RealmsSelectFileToUploadScreen.CHEATS_TEXT);
             }
 
             this.info = component;
@@ -159,18 +165,27 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
 
         @Override
         public void render(
-            PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+            GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
-            this.renderItem(poseStack, index, left, top);
+            this.renderItem(guiGraphics, index, left, top);
         }
 
+        /**
+         * Called when a mouse button is clicked within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param mouseX the X coordinate of the mouse.
+         * @param mouseY the Y coordinate of the mouse.
+         * @param button the button that was clicked.
+         */
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             RealmsSelectFileToUploadScreen.this.worldSelectionList.selectItem(RealmsSelectFileToUploadScreen.this.levelList.indexOf(this.levelSummary));
             return true;
         }
 
-        protected void renderItem(PoseStack poseStack, int index, int x, int y) {
+        protected void renderItem(GuiGraphics guiGraphics, int index, int x, int y) {
             String string;
             if (this.name.isEmpty()) {
                 string = RealmsSelectFileToUploadScreen.WORLD_TEXT + " " + (index + 1);
@@ -178,9 +193,9 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
                 string = this.name;
             }
 
-            RealmsSelectFileToUploadScreen.this.font.draw(poseStack, string, x + 2, y + 1, 16777215);
-            RealmsSelectFileToUploadScreen.this.font.draw(poseStack, this.id, x + 2, y + 12, 8421504);
-            RealmsSelectFileToUploadScreen.this.font.draw(poseStack, this.info, x + 2, y + 12 + 10, 8421504);
+            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, string, x + 2, y + 1, 16777215, false);
+            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, this.id, x + 2, y + 12, 8421504, false);
+            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, this.info, x + 2, y + 12 + 10, 8421504, false);
         }
 
         @Override
@@ -216,8 +231,8 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
         }
 
         @Override
-        public void renderBackground(PoseStack poseStack) {
-            RealmsSelectFileToUploadScreen.this.renderBackground(poseStack);
+        public void renderBackground(GuiGraphics guiGraphics) {
+            RealmsSelectFileToUploadScreen.this.renderBackground(guiGraphics);
         }
 
         public void setSelected(@Nullable RealmsSelectFileToUploadScreen.Entry selected) {

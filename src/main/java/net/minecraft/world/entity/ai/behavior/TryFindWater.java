@@ -35,8 +35,8 @@ public class TryFindWater {
 
                     for (BlockPos blockPos4 : BlockPos.withinManhattan(blockPos3, range, range, range)) {
                         if (blockPos4.getX() != blockPos3.getX() || blockPos4.getZ() != blockPos3.getZ()) {
-                            BlockState blockState = mob.level.getBlockState(blockPos4.above());
-                            BlockState blockState2 = mob.level.getBlockState(blockPos4);
+                            BlockState blockState = mob.level().getBlockState(blockPos4.above());
+                            BlockState blockState2 = mob.level().getBlockState(blockPos4);
                             if (blockState2.is(Blocks.WATER)) {
                                 if (blockState.isAir()) {
                                     blockPos = blockPos4.immutable();

@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import javax.annotation.Nullable;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
@@ -9,8 +10,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import org.slf4j.Logger;
 
 public class JigsawReplacementProcessor extends StructureProcessor {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final Codec<JigsawReplacementProcessor> CODEC = Codec.unit(() -> JigsawReplacementProcessor.INSTANCE);
     public static final JigsawReplacementProcessor INSTANCE = new JigsawReplacementProcessor();
 
@@ -21,15 +24,20 @@ public class JigsawReplacementProcessor extends StructureProcessor {
     @Override
     public StructureTemplate.StructureBlockInfo processBlock(
         LevelReader level,
-        BlockPos blockPos,
+        BlockPos offset,
         BlockPos pos,
         StructureTemplate.StructureBlockInfo blockInfo,
         StructureTemplate.StructureBlockInfo relativeBlockInfo,
         StructurePlaceSettings settings
     ) {
-        BlockState blockState = relativeBlockInfo.state;
+        BlockState blockState = relativeBlockInfo.state();
         if (blockState.is(Blocks.JIGSAW)) {
-            String string = relativeBlockInfo.nbt.getString("final_state");
+            if (relativeBlockInfo.nbt() == null) {
+                LOGGER.warn("Jigsaw block at {} is missing nbt, will not replace", offset);
+                return relativeBlockInfo;
+            }
+
+            String string = relativeBlockInfo.nbt().getString("final_state");
 
             BlockState blockState2;
             try {
@@ -39,7 +47,7 @@ public class JigsawReplacementProcessor extends StructureProcessor {
                 throw new RuntimeException(commandSyntaxException);
             }
 
-            return blockState2.is(Blocks.STRUCTURE_VOID) ? null : new StructureTemplate.StructureBlockInfo(relativeBlockInfo.pos, blockState2, null);
+            return blockState2.is(Blocks.STRUCTURE_VOID) ? null : new StructureTemplate.StructureBlockInfo(relativeBlockInfo.pos(), blockState2, null);
         } else {
             return relativeBlockInfo;
         }

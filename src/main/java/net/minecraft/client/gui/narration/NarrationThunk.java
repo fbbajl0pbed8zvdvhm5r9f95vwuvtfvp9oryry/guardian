@@ -36,11 +36,11 @@ public class NarrationThunk<T> {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return !(object instanceof NarrationThunk<?> narrationThunk)
+            return !(other instanceof NarrationThunk<?> narrationThunk)
                 ? false
                 : narrationThunk.converter == this.converter && narrationThunk.contents.equals(this.contents);
         }

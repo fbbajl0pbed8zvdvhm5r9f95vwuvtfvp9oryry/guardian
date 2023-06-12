@@ -21,11 +21,8 @@ public abstract class AbstractBannerBlock extends BaseEntityBlock {
         this.color = color;
     }
 
-    /**
-     * @return true if an entity can be spawned inside this block
-     */
     @Override
-    public boolean isPossibleToRespawnInThis() {
+    public boolean isPossibleToRespawnInThis(BlockState state) {
         return true;
     }
 

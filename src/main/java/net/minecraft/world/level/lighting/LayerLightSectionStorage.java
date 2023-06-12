@@ -1,5 +1,7 @@
 package net.minecraft.world.level.lighting;
 
+import it.unimi.dsi.fastutil.longs.Long2ByteMap;
+import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -10,33 +12,21 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
-import net.minecraft.server.level.SectionTracker;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 
-public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>> extends SectionTracker {
-    protected static final int LIGHT_AND_DATA = 0;
-    protected static final int LIGHT_ONLY = 1;
-    protected static final int EMPTY = 2;
-    protected static final DataLayer EMPTY_DATA = new DataLayer();
-    private static final Direction[] DIRECTIONS = Direction.values();
+public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>> {
     private final LightLayer layer;
-    private final LightChunkGetter chunkSource;
-    /**
-     * Section positions with blocks in them that can be affected by lighting. All neighbor sections can spread light into them.
-     */
-    protected final LongSet dataSectionSet = new LongOpenHashSet();
-    protected final LongSet toMarkNoData = new LongOpenHashSet();
-    protected final LongSet toMarkData = new LongOpenHashSet();
+    protected final LightChunkGetter chunkSource;
+    protected final Long2ByteMap sectionStates = new Long2ByteOpenHashMap();
+    private final LongSet columnsWithSources = new LongOpenHashSet();
     protected volatile M visibleSectionData;
     protected final M updatingSectionData;
     protected final LongSet changedSections = new LongOpenHashSet();
     protected final LongSet sectionsAffectedByLightUpdates = new LongOpenHashSet();
     protected final Long2ObjectMap<DataLayer> queuedSections = Long2ObjectMaps.synchronize(new Long2ObjectOpenHashMap<>());
-    private final LongSet untrustedSections = new LongOpenHashSet();
     /**
      * Section column positions (section positions with Y=0) that need to be kept even if some of their sections could otherwise be removed.
      */
@@ -45,15 +35,15 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
      * Set of section positions that can be removed, because their light won't affect any blocks.
      */
     private final LongSet toRemove = new LongOpenHashSet();
-    protected volatile boolean hasToRemove;
+    protected volatile boolean hasInconsistencies;
 
     protected LayerLightSectionStorage(LightLayer layer, LightChunkGetter chunkSource, M updatingSectionData) {
-        super(3, 16, 256);
         this.layer = layer;
         this.chunkSource = chunkSource;
         this.updatingSectionData = updatingSectionData;
         this.visibleSectionData = updatingSectionData.copy();
         this.visibleSectionData.disableCache();
+        this.sectionStates.defaultReturnValue((byte)0);
     }
 
     protected boolean storingLightForSection(long sectionPos) {
@@ -68,6 +58,22 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
     @Nullable
     protected DataLayer getDataLayer(M map, long sectionPos) {
         return map.getLayer(sectionPos);
+    }
+
+    @Nullable
+    protected DataLayer getDataLayerToWrite(long sectionPos) {
+        DataLayer dataLayer = this.updatingSectionData.getLayer(sectionPos);
+        if (dataLayer == null) {
+            return null;
+        }
+
+        if (this.changedSections.add(sectionPos)) {
+            dataLayer = dataLayer.copy();
+            this.updatingSectionData.setLayer(sectionPos, dataLayer);
+            this.updatingSectionData.clearCache();
+        }
+
+        return dataLayer;
     }
 
     @Nullable
@@ -90,11 +96,13 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
 
     protected void setStoredLevel(long levelPos, int lightLevel) {
         long l = SectionPos.blockToSection(levelPos);
+        DataLayer dataLayer;
         if (this.changedSections.add(l)) {
-            this.updatingSectionData.copyDataLayer(l);
+            dataLayer = this.updatingSectionData.copyDataLayer(l);
+        } else {
+            dataLayer = this.getDataLayer(l, true);
         }
 
-        DataLayer dataLayer = this.getDataLayer(l, true);
         dataLayer.set(
             SectionPos.sectionRelative(BlockPos.getX(levelPos)),
             SectionPos.sectionRelative(BlockPos.getY(levelPos)),
@@ -104,65 +112,18 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
         SectionPos.aroundAndAtBlockPos(levelPos, this.sectionsAffectedByLightUpdates::add);
     }
 
-    @Override
-    protected int getLevel(long sectionPos) {
-        if (sectionPos == Long.MAX_VALUE) {
-            return 2;
-        } else if (this.dataSectionSet.contains(sectionPos)) {
-            return 0;
-        } else {
-            return !this.toRemove.contains(sectionPos) && this.updatingSectionData.hasLayer(sectionPos) ? 1 : 2;
-        }
-    }
+    protected void markSectionAndNeighborsAsAffected(long sectionPos) {
+        int i = SectionPos.x(sectionPos);
+        int j = SectionPos.y(sectionPos);
+        int k = SectionPos.z(sectionPos);
 
-    @Override
-    protected int getLevelFromSource(long pos) {
-        if (this.toMarkNoData.contains(pos)) {
-            return 2;
-        } else {
-            return !this.dataSectionSet.contains(pos) && !this.toMarkData.contains(pos) ? 2 : 0;
-        }
-    }
-
-    @Override
-    protected void setLevel(long sectionPos, int level) {
-        int i = this.getLevel(sectionPos);
-        if (i != 0 && level == 0) {
-            this.dataSectionSet.add(sectionPos);
-            this.toMarkData.remove(sectionPos);
-        }
-
-        if (i == 0 && level != 0) {
-            this.dataSectionSet.remove(sectionPos);
-            this.toMarkNoData.remove(sectionPos);
-        }
-
-        if (i >= 2 && level != 2) {
-            if (this.toRemove.contains(sectionPos)) {
-                this.toRemove.remove(sectionPos);
-            } else {
-                this.updatingSectionData.setLayer(sectionPos, this.createDataLayer(sectionPos));
-                this.changedSections.add(sectionPos);
-                this.onNodeAdded(sectionPos);
-                int j = SectionPos.x(sectionPos);
-                int k = SectionPos.y(sectionPos);
-                int l = SectionPos.z(sectionPos);
-
-                for (int m = -1; m <= 1; m++) {
-                    for (int n = -1; n <= 1; n++) {
-                        for (int o = -1; o <= 1; o++) {
-                            this.sectionsAffectedByLightUpdates.add(SectionPos.asLong(j + n, k + o, l + m));
-                        }
-                    }
+        for (int l = -1; l <= 1; l++) {
+            for (int m = -1; m <= 1; m++) {
+                for (int n = -1; n <= 1; n++) {
+                    this.sectionsAffectedByLightUpdates.add(SectionPos.asLong(i + m, j + n, k + l));
                 }
             }
         }
-
-        if (i != 2 && level >= 2) {
-            this.toRemove.add(sectionPos);
-        }
-
-        this.hasToRemove = !this.toRemove.isEmpty();
     }
 
     protected DataLayer createDataLayer(long sectionPos) {
@@ -170,35 +131,15 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
         return dataLayer != null ? dataLayer : new DataLayer();
     }
 
-    protected void clearQueuedSectionBlocks(LayerLightEngine<?, ?> engine, long sectionPos) {
-        if (engine.getQueueSize() != 0) {
-            if (engine.getQueueSize() < 8192) {
-                engine.removeIf(pos -> SectionPos.blockToSection(pos) == sectionPos);
-            } else {
-                int i = SectionPos.sectionToBlockCoord(SectionPos.x(sectionPos));
-                int j = SectionPos.sectionToBlockCoord(SectionPos.y(sectionPos));
-                int k = SectionPos.sectionToBlockCoord(SectionPos.z(sectionPos));
-
-                for (int l = 0; l < 16; l++) {
-                    for (int m = 0; m < 16; m++) {
-                        for (int n = 0; n < 16; n++) {
-                            long o = BlockPos.asLong(i + l, j + m, k + n);
-                            engine.removeFromQueue(o);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
     protected boolean hasInconsistencies() {
-        return this.hasToRemove;
+        return this.hasInconsistencies;
     }
 
-    protected void markNewInconsistencies(LayerLightEngine<M, ?> engine, boolean updateSkyLight, boolean updateBlockLight) {
-        if (this.hasInconsistencies() || !this.queuedSections.isEmpty()) {
+    protected void markNewInconsistencies(LightEngine<M, ?> lightEngine) {
+        if (this.hasInconsistencies) {
+            this.hasInconsistencies = false;
+
             for (long l : this.toRemove) {
-                this.clearQueuedSectionBlocks(engine, l);
                 DataLayer dataLayer = this.queuedSections.remove(l);
                 DataLayer dataLayer2 = this.updatingSectionData.removeLayer(l);
                 if (this.columnsToRetainQueuedDataFor.contains(SectionPos.getZeroNode(l))) {
@@ -214,92 +155,27 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
 
             for (long m : this.toRemove) {
                 this.onNodeRemoved(m);
+                this.changedSections.add(m);
             }
 
             this.toRemove.clear();
-            this.hasToRemove = false;
+            ObjectIterator<Entry<DataLayer>> objectIterator = Long2ObjectMaps.fastIterator(this.queuedSections);
 
-            for (Entry<DataLayer> entry : this.queuedSections.long2ObjectEntrySet()) {
+            while (objectIterator.hasNext()) {
+                Entry<DataLayer> entry = objectIterator.next();
                 long n = entry.getLongKey();
                 if (this.storingLightForSection(n)) {
                     DataLayer dataLayer3 = entry.getValue();
                     if (this.updatingSectionData.getLayer(n) != dataLayer3) {
-                        this.clearQueuedSectionBlocks(engine, n);
                         this.updatingSectionData.setLayer(n, dataLayer3);
                         this.changedSections.add(n);
                     }
+
+                    objectIterator.remove();
                 }
             }
 
             this.updatingSectionData.clearCache();
-            if (!updateBlockLight) {
-                for (long o : this.queuedSections.keySet()) {
-                    this.checkEdgesForSection(engine, o);
-                }
-            } else {
-                for (long p : this.untrustedSections) {
-                    this.checkEdgesForSection(engine, p);
-                }
-            }
-
-            this.untrustedSections.clear();
-            ObjectIterator<Entry<DataLayer>> objectIterator = this.queuedSections.long2ObjectEntrySet().iterator();
-
-            while (objectIterator.hasNext()) {
-                Entry<DataLayer> entry2 = objectIterator.next();
-                long q = entry2.getLongKey();
-                if (this.storingLightForSection(q)) {
-                    objectIterator.remove();
-                }
-            }
-        }
-    }
-
-    private void checkEdgesForSection(LayerLightEngine<M, ?> lightEngine, long sectionPos) {
-        if (this.storingLightForSection(sectionPos)) {
-            int i = SectionPos.sectionToBlockCoord(SectionPos.x(sectionPos));
-            int j = SectionPos.sectionToBlockCoord(SectionPos.y(sectionPos));
-            int k = SectionPos.sectionToBlockCoord(SectionPos.z(sectionPos));
-
-            for (Direction direction : DIRECTIONS) {
-                long l = SectionPos.offset(sectionPos, direction);
-                if (!this.queuedSections.containsKey(l) && this.storingLightForSection(l)) {
-                    for (int m = 0; m < 16; m++) {
-                        for (int n = 0; n < 16; n++) {
-                            long o;
-                            long p;
-                            switch (direction) {
-                                case DOWN:
-                                    o = BlockPos.asLong(i + n, j, k + m);
-                                    p = BlockPos.asLong(i + n, j - 1, k + m);
-                                    break;
-                                case UP:
-                                    o = BlockPos.asLong(i + n, j + 16 - 1, k + m);
-                                    p = BlockPos.asLong(i + n, j + 16, k + m);
-                                    break;
-                                case NORTH:
-                                    o = BlockPos.asLong(i + m, j + n, k);
-                                    p = BlockPos.asLong(i + m, j + n, k - 1);
-                                    break;
-                                case SOUTH:
-                                    o = BlockPos.asLong(i + m, j + n, k + 16 - 1);
-                                    p = BlockPos.asLong(i + m, j + n, k + 16);
-                                    break;
-                                case WEST:
-                                    o = BlockPos.asLong(i, j + m, k + n);
-                                    p = BlockPos.asLong(i - 1, j + m, k + n);
-                                    break;
-                                default:
-                                    o = BlockPos.asLong(i + 16 - 1, j + m, k + n);
-                                    p = BlockPos.asLong(i + 16, j + m, k + n);
-                            }
-
-                            lightEngine.checkEdge(o, p, lightEngine.computeLevelFromNeighbor(o, p, lightEngine.getLevel(o)), false);
-                            lightEngine.checkEdge(p, o, lightEngine.computeLevelFromNeighbor(p, o, lightEngine.getLevel(p)), false);
-                        }
-                    }
-                }
-            }
         }
     }
 
@@ -309,7 +185,17 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
     protected void onNodeRemoved(long sectionPos) {
     }
 
-    protected void enableLightSources(long sectionPos, boolean isQueueEmpty) {
+    protected void setLightEnabled(long sectionPos, boolean lightEnabled) {
+        if (lightEnabled) {
+            this.columnsWithSources.add(sectionPos);
+        } else {
+            this.columnsWithSources.remove(sectionPos);
+        }
+    }
+
+    protected boolean lightOnInSection(long sectionPos) {
+        long l = SectionPos.getZeroNode(sectionPos);
+        return this.columnsWithSources.contains(l);
     }
 
     public void retainData(long sectionColumnPos, boolean retain) {
@@ -320,34 +206,61 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
         }
     }
 
-    protected void queueSectionData(long sectionPos, @Nullable DataLayer array, boolean isTrusted) {
-        if (array != null) {
-            this.queuedSections.put(sectionPos, array);
-            if (!isTrusted) {
-                this.untrustedSections.add(sectionPos);
-            }
+    protected void queueSectionData(long sectionPos, @Nullable DataLayer data) {
+        if (data != null) {
+            this.queuedSections.put(sectionPos, data);
+            this.hasInconsistencies = true;
         } else {
             this.queuedSections.remove(sectionPos);
         }
     }
 
     protected void updateSectionStatus(long sectionPos, boolean isEmpty) {
-        boolean bl = this.dataSectionSet.contains(sectionPos);
-        if (!bl && !isEmpty) {
-            this.toMarkData.add(sectionPos);
-            this.checkEdge(Long.MAX_VALUE, sectionPos, 0, true);
-        }
+        byte b = this.sectionStates.get(sectionPos);
+        byte c = LayerLightSectionStorage.SectionState.hasData(b, !isEmpty);
+        if (b != c) {
+            this.putSectionState(sectionPos, c);
+            int i = isEmpty ? -1 : 1;
 
-        if (bl && isEmpty) {
-            this.toMarkNoData.add(sectionPos);
-            this.checkEdge(Long.MAX_VALUE, sectionPos, 2, false);
+            for (int j = -1; j <= 1; j++) {
+                for (int k = -1; k <= 1; k++) {
+                    for (int l = -1; l <= 1; l++) {
+                        if (j != 0 || k != 0 || l != 0) {
+                            long m = SectionPos.offset(sectionPos, j, k, l);
+                            byte d = this.sectionStates.get(m);
+                            this.putSectionState(
+                                m, LayerLightSectionStorage.SectionState.neighborCount(d, LayerLightSectionStorage.SectionState.neighborCount(d) + i)
+                            );
+                        }
+                    }
+                }
+            }
         }
     }
 
-    protected void runAllUpdates() {
-        if (this.hasWork()) {
-            this.runUpdates(Integer.MAX_VALUE);
+    protected void putSectionState(long sectionPos, byte sectionState) {
+        if (sectionState != 0) {
+            if (this.sectionStates.put(sectionPos, sectionState) == 0) {
+                this.initializeSection(sectionPos);
+            }
+        } else if (this.sectionStates.remove(sectionPos) != 0) {
+            this.removeSection(sectionPos);
         }
+    }
+
+    private void initializeSection(long sectionPos) {
+        if (!this.toRemove.remove(sectionPos)) {
+            this.updatingSectionData.setLayer(sectionPos, this.createDataLayer(sectionPos));
+            this.changedSections.add(sectionPos);
+            this.onNodeAdded(sectionPos);
+            this.markSectionAndNeighborsAsAffected(sectionPos);
+            this.hasInconsistencies = true;
+        }
+    }
+
+    private void removeSection(long sectionPos) {
+        this.toRemove.add(sectionPos);
+        this.hasInconsistencies = true;
     }
 
     protected void swapSectionMap() {
@@ -367,6 +280,62 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
             }
 
             this.sectionsAffectedByLightUpdates.clear();
+        }
+    }
+
+    public LayerLightSectionStorage.SectionType getDebugSectionType(long sectionPos) {
+        return LayerLightSectionStorage.SectionState.type(this.sectionStates.get(sectionPos));
+    }
+
+    protected static class SectionState {
+        public static final byte EMPTY = 0;
+        private static final int MIN_NEIGHBORS = 0;
+        private static final int MAX_NEIGHBORS = 26;
+        private static final byte HAS_DATA_BIT = 32;
+        private static final byte NEIGHBOR_COUNT_BITS = 31;
+
+        public static byte hasData(byte sectionState, boolean hasData) {
+            return (byte)(hasData ? sectionState | 32 : sectionState & -33);
+        }
+
+        public static byte neighborCount(byte sectionState, int neighborCount) {
+            if (neighborCount >= 0 && neighborCount <= 26) {
+                return (byte)(sectionState & -32 | neighborCount & 31);
+            } else {
+                throw new IllegalArgumentException("Neighbor count was not within range [0; 26]");
+            }
+        }
+
+        public static boolean hasData(byte sectionState) {
+            return (sectionState & 32) != 0;
+        }
+
+        public static int neighborCount(byte sectionState) {
+            return sectionState & 31;
+        }
+
+        public static LayerLightSectionStorage.SectionType type(byte sectionState) {
+            if (sectionState == 0) {
+                return LayerLightSectionStorage.SectionType.EMPTY;
+            } else {
+                return hasData(sectionState) ? LayerLightSectionStorage.SectionType.LIGHT_AND_DATA : LayerLightSectionStorage.SectionType.LIGHT_ONLY;
+            }
+        }
+    }
+
+    public enum SectionType {
+        EMPTY("2"),
+        LIGHT_ONLY("1"),
+        LIGHT_AND_DATA("0");
+
+        private final String display;
+
+        SectionType(String display) {
+            this.display = display;
+        }
+
+        public String display() {
+            return this.display;
         }
     }
 }

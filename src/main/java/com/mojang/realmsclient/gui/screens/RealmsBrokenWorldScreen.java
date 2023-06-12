@@ -1,8 +1,6 @@
 package com.mojang.realmsclient.gui.screens;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.RealmsMainScreen;
 import com.mojang.realmsclient.client.RealmsClient;
@@ -21,13 +19,14 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.realms.RealmsScreen;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.slf4j.Logger;
 
@@ -120,7 +119,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                         } else {
                             this.minecraft.setScreen(this);
                         }
-                    }, RealmsLongConfirmationScreen.Type.Info, component, component2, true));
+                    }, RealmsLongConfirmationScreen.Type.INFO, component, component2, true));
                 }).bounds(this.getFramePositionX(i), row(8), 80, 20).build();
             }
 
@@ -149,21 +148,29 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
         this.animTick++;
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        super.render(poseStack, mouseX, mouseY, partialTick);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 17, 16777215);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 17, 16777215);
 
         for (int i = 0; i < this.message.length; i++) {
-            drawCenteredString(poseStack, this.font, this.message[i], this.width / 2, row(-1) + 3 + i * 12, 10526880);
+            guiGraphics.drawCenteredString(this.font, this.message[i], this.width / 2, row(-1) + 3 + i * 12, 10526880);
         }
 
         if (this.serverData != null) {
             for (Entry<Integer, RealmsWorldOptions> entry : this.serverData.slots.entrySet()) {
                 if (entry.getValue().templateImage != null && entry.getValue().templateId != -1L) {
                     this.drawSlotFrame(
-                        poseStack,
+                        guiGraphics,
                         this.getFramePositionX(entry.getKey()),
                         row(1) + 5,
                         mouseX,
@@ -177,7 +184,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                     );
                 } else {
                     this.drawSlotFrame(
-                        poseStack,
+                        guiGraphics,
                         this.getFramePositionX(entry.getKey()),
                         row(1) + 5,
                         mouseX,
@@ -194,8 +201,8 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
         }
     }
 
-    private int getFramePositionX(int i) {
-        return this.leftX + (i - 1) * 110;
+    private int getFramePositionX(int index) {
+        return this.leftX + (index - 1) * 110;
     }
 
     @Override
@@ -282,7 +289,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
     }
 
     private void drawSlotFrame(
-        PoseStack poseStack,
+        GuiGraphics guiGraphics,
         int x,
         int y,
         int mouseX,
@@ -290,42 +297,42 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
         boolean isActiveNonMinigame,
         String text,
         int slotIndex,
-        long slotName,
-        @Nullable String templateId,
+        long templateId,
+        @Nullable String templateImage,
         boolean hasTemplateImage
     ) {
+        ResourceLocation resourceLocation;
         if (hasTemplateImage) {
-            RenderSystem.setShaderTexture(0, RealmsWorldSlotButton.EMPTY_SLOT_LOCATION);
-        } else if (templateId != null && slotName != -1L) {
-            RenderSystem.setShaderTexture(0, RealmsTextureManager.worldTemplate(String.valueOf(slotName), templateId));
+            resourceLocation = RealmsWorldSlotButton.EMPTY_SLOT_LOCATION;
+        } else if (templateImage != null && templateId != -1L) {
+            resourceLocation = RealmsTextureManager.worldTemplate(String.valueOf(templateId), templateImage);
         } else if (slotIndex == 1) {
-            RenderSystem.setShaderTexture(0, RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_1);
+            resourceLocation = RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_1;
         } else if (slotIndex == 2) {
-            RenderSystem.setShaderTexture(0, RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_2);
+            resourceLocation = RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_2;
         } else if (slotIndex == 3) {
-            RenderSystem.setShaderTexture(0, RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_3);
+            resourceLocation = RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_3;
         } else {
-            RenderSystem.setShaderTexture(0, RealmsTextureManager.worldTemplate(String.valueOf(this.serverData.minigameId), this.serverData.minigameImage));
+            resourceLocation = RealmsTextureManager.worldTemplate(String.valueOf(this.serverData.minigameId), this.serverData.minigameImage);
         }
 
         if (!isActiveNonMinigame) {
-            RenderSystem.setShaderColor(0.56F, 0.56F, 0.56F, 1.0F);
+            guiGraphics.setColor(0.56F, 0.56F, 0.56F, 1.0F);
         } else if (isActiveNonMinigame) {
             float f = 0.9F + 0.1F * Mth.cos(this.animTick * 0.2F);
-            RenderSystem.setShaderColor(f, f, f, 1.0F);
+            guiGraphics.setColor(f, f, f, 1.0F);
         }
 
-        GuiComponent.blit(poseStack, x + 3, y + 3, 0.0F, 0.0F, 74, 74, 74, 74);
-        RenderSystem.setShaderTexture(0, RealmsWorldSlotButton.SLOT_FRAME_LOCATION);
+        guiGraphics.blit(resourceLocation, x + 3, y + 3, 0.0F, 0.0F, 74, 74, 74, 74);
         if (isActiveNonMinigame) {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         } else {
-            RenderSystem.setShaderColor(0.56F, 0.56F, 0.56F, 1.0F);
+            guiGraphics.setColor(0.56F, 0.56F, 0.56F, 1.0F);
         }
 
-        GuiComponent.blit(poseStack, x, y, 0.0F, 0.0F, 80, 80, 80, 80);
-        drawCenteredString(poseStack, this.font, text, x + 40, y + 66, 16777215);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        guiGraphics.blit(RealmsWorldSlotButton.SLOT_FRAME_LOCATION, x, y, 0.0F, 0.0F, 80, 80, 80, 80);
+        guiGraphics.drawCenteredString(this.font, text, x + 40, y + 66, 16777215);
+        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 }
 

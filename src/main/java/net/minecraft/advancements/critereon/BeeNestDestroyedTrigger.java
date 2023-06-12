@@ -20,12 +20,12 @@ public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<BeeNestDestr
     }
 
     public BeeNestDestroyedTrigger.TriggerInstance createInstance(
-        JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser
+        JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext
     ) {
         Block block = deserializeBlock(json);
         ItemPredicate itemPredicate = ItemPredicate.fromJson(json.get("item"));
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(json.get("num_bees_inside"));
-        return new BeeNestDestroyedTrigger.TriggerInstance(entityPredicate, block, itemPredicate, ints);
+        return new BeeNestDestroyedTrigger.TriggerInstance(predicate, block, itemPredicate, ints);
     }
 
     @Nullable
@@ -50,7 +50,7 @@ public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<BeeNestDestr
         private final ItemPredicate item;
         private final MinMaxBounds.Ints numBees;
 
-        public TriggerInstance(EntityPredicate.Composite player, @Nullable Block block, ItemPredicate item, MinMaxBounds.Ints numBees) {
+        public TriggerInstance(ContextAwarePredicate player, @Nullable Block block, ItemPredicate item, MinMaxBounds.Ints numBees) {
             super(BeeNestDestroyedTrigger.ID, player);
             this.block = block;
             this.item = item;
@@ -60,7 +60,7 @@ public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<BeeNestDestr
         public static BeeNestDestroyedTrigger.TriggerInstance destroyedBeeNest(
             Block block, ItemPredicate.Builder itemPredicateBuilder, MinMaxBounds.Ints beesContained
         ) {
-            return new BeeNestDestroyedTrigger.TriggerInstance(EntityPredicate.Composite.ANY, block, itemPredicateBuilder.build(), beesContained);
+            return new BeeNestDestroyedTrigger.TriggerInstance(ContextAwarePredicate.ANY, block, itemPredicateBuilder.build(), beesContained);
         }
 
         public boolean matches(BlockState state, ItemStack stack, int numBees) {

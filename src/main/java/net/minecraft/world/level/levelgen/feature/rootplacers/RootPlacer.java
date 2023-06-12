@@ -43,10 +43,10 @@ public abstract class RootPlacer {
 
     public abstract boolean placeRoots(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> biConsumer,
+        BiConsumer<BlockPos, BlockState> blockSetter,
         RandomSource random,
-        BlockPos blockPos,
-        BlockPos blockPos2,
+        BlockPos pos,
+        BlockPos trunkOrigin,
         TreeConfiguration treeConfig
     );
 
@@ -55,16 +55,16 @@ public abstract class RootPlacer {
     }
 
     protected void placeRoot(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> biConsumer, RandomSource random, BlockPos pos, TreeConfiguration treeConfig
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, RandomSource random, BlockPos pos, TreeConfiguration treeConfig
     ) {
         if (this.canPlaceRoot(level, pos)) {
-            biConsumer.accept(pos, this.getPotentiallyWaterloggedState(level, pos, this.rootProvider.getState(random, pos)));
+            blockSetter.accept(pos, this.getPotentiallyWaterloggedState(level, pos, this.rootProvider.getState(random, pos)));
             if (this.aboveRootPlacement.isPresent()) {
                 AboveRootPlacement aboveRootPlacement = this.aboveRootPlacement.get();
                 BlockPos blockPos = pos.above();
                 if (random.nextFloat() < aboveRootPlacement.aboveRootPlacementChance()
                     && level.isStateAtPosition(blockPos, BlockBehaviour.BlockStateBase::isAir)) {
-                    biConsumer.accept(
+                    blockSetter.accept(
                         blockPos, this.getPotentiallyWaterloggedState(level, blockPos, aboveRootPlacement.aboveRootProvider().getState(random, blockPos))
                     );
                 }

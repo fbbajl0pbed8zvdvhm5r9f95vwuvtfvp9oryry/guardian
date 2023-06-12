@@ -6,13 +6,16 @@ import net.minecraft.network.protocol.Packet;
 
 public class ClientboundOpenSignEditorPacket implements Packet<ClientGamePacketListener> {
     private final BlockPos pos;
+    private final boolean isFrontText;
 
-    public ClientboundOpenSignEditorPacket(BlockPos pos) {
+    public ClientboundOpenSignEditorPacket(BlockPos pos, boolean isFrontText) {
         this.pos = pos;
+        this.isFrontText = isFrontText;
     }
 
     public ClientboundOpenSignEditorPacket(FriendlyByteBuf buffer) {
         this.pos = buffer.readBlockPos();
+        this.isFrontText = buffer.readBoolean();
     }
 
     /**
@@ -21,6 +24,7 @@ public class ClientboundOpenSignEditorPacket implements Packet<ClientGamePacketL
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeBlockPos(this.pos);
+        buffer.writeBoolean(this.isFrontText);
     }
 
     /**
@@ -32,6 +36,10 @@ public class ClientboundOpenSignEditorPacket implements Packet<ClientGamePacketL
 
     public BlockPos getPos() {
         return this.pos;
+    }
+
+    public boolean isFrontText() {
+        return this.isFrontText;
     }
 }
 

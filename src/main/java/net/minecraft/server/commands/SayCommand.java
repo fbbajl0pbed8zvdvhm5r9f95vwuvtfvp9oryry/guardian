@@ -11,12 +11,12 @@ public class SayCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("say")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
-                .then(Commands.argument("message", MessageArgument.message()).executes(commandContext -> {
-                    MessageArgument.resolveChatMessage(commandContext, "message", playerChatMessage -> {
-                        CommandSourceStack commandSourceStack = commandContext.getSource();
+                .requires(source -> source.hasPermission(2))
+                .then(Commands.argument("message", MessageArgument.message()).executes(context -> {
+                    MessageArgument.resolveChatMessage(context, "message", message -> {
+                        CommandSourceStack commandSourceStack = context.getSource();
                         PlayerList playerList = commandSourceStack.getServer().getPlayerList();
-                        playerList.broadcastChatMessage(playerChatMessage, commandSourceStack, ChatType.bind(ChatType.SAY_COMMAND, commandSourceStack));
+                        playerList.broadcastChatMessage(message, commandSourceStack, ChatType.bind(ChatType.SAY_COMMAND, commandSourceStack));
                     });
                     return 1;
                 }))

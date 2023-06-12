@@ -35,7 +35,6 @@ import net.minecraft.world.entity.monster.Vindicator;
 import net.minecraft.world.entity.monster.Zoglin;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
@@ -44,7 +43,6 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import org.apache.commons.lang3.ArrayUtils;
 
 public class WanderingTrader extends AbstractVillager {
     private static final int NUMBER_OF_TRADE_OFFERS = 5;
@@ -66,7 +64,7 @@ public class WanderingTrader extends AbstractVillager {
                     this,
                     PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.INVISIBILITY),
                     SoundEvents.WANDERING_TRADER_DISAPPEARED,
-                    wanderingTrader -> this.level.isNight() && !wanderingTrader.isInvisible()
+                    wanderingTrader -> this.level().isNight() && !wanderingTrader.isInvisible()
                 )
             );
         this.goalSelector
@@ -76,7 +74,7 @@ public class WanderingTrader extends AbstractVillager {
                     this,
                     new ItemStack(Items.MILK_BUCKET),
                     SoundEvents.WANDERING_TRADER_REAPPEARED,
-                    wanderingTrader -> this.level.isDay() && wanderingTrader.isInvisible()
+                    wanderingTrader -> this.level().isDay() && wanderingTrader.isInvisible()
                 )
             );
         this.goalSelector.addGoal(1, new TradeWithPlayerGoal(this));
@@ -116,15 +114,15 @@ public class WanderingTrader extends AbstractVillager {
             }
 
             if (this.getOffers().isEmpty()) {
-                return InteractionResult.sidedSuccess(this.level.isClientSide);
+                return InteractionResult.sidedSuccess(this.level().isClientSide);
             }
 
-            if (!this.level.isClientSide) {
+            if (!this.level().isClientSide) {
                 this.setTradingPlayer(player);
                 this.openTradingScreen(player, this.getDisplayName(), 1);
             }
 
-            return InteractionResult.sidedSuccess(this.level.isClientSide);
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
         } else {
             return super.mobInteract(player, hand);
         }
@@ -135,13 +133,6 @@ public class WanderingTrader extends AbstractVillager {
         VillagerTrades.ItemListing[] itemListings = VillagerTrades.WANDERING_TRADER_TRADES.get(1);
         VillagerTrades.ItemListing[] itemListings2 = VillagerTrades.WANDERING_TRADER_TRADES.get(2);
         if (itemListings != null && itemListings2 != null) {
-            if (this.level.enabledFeatures().contains(FeatureFlags.UPDATE_1_20)) {
-                VillagerTrades.ItemListing[] itemListings3 = VillagerTrades.WANDERING_TRADER_TRADES_1_20.get(1);
-                if (itemListings3 != null) {
-                    itemListings = ArrayUtils.addAll(itemListings, itemListings3);
-                }
-            }
-
             MerchantOffers merchantOffers = this.getOffers();
             this.addOffersFromItemListings(merchantOffers, itemListings, 5);
             int i = this.random.nextInt(itemListings2.length);
@@ -188,7 +179,7 @@ public class WanderingTrader extends AbstractVillager {
     protected void rewardTradeXp(MerchantOffer offer) {
         if (offer.shouldRewardExp()) {
             int i = 3 + this.random.nextInt(4);
-            this.level.addFreshEntity(new ExperienceOrb(this.level, this.getX(), this.getY() + 0.5, this.getZ(), i));
+            this.level().addFreshEntity(new ExperienceOrb(this.level(), this.getX(), this.getY() + 0.5, this.getZ(), i));
         }
     }
 
@@ -236,7 +227,7 @@ public class WanderingTrader extends AbstractVillager {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             this.maybeDespawn();
         }
     }

@@ -3,7 +3,13 @@ package net.minecraft.core;
 import com.google.common.collect.AbstractIterator;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
+import java.util.ArrayDeque;
 import java.util.Optional;
+import java.util.Queue;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -17,6 +23,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.Validate;
+import org.apache.commons.lang3.tuple.Pair;
 import org.slf4j.Logger;
 
 @Immutable
@@ -263,6 +270,11 @@ public class BlockPos extends Vec3i {
         );
     }
 
+    @Deprecated
+    public static Stream<BlockPos> squareOutSouthEast(BlockPos pos) {
+        return Stream.of(pos, pos.south(), pos.east(), pos.south().east());
+    }
+
     public static Iterable<BlockPos> randomBetweenClosed(RandomSource random, int amount, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
         int i = maxX - minX + 1;
         int j = maxY - minY + 1;
@@ -421,12 +433,14 @@ public class BlockPos extends Vec3i {
         };
     }
 
-    public static Iterable<BlockPos.MutableBlockPos> spiralAround(BlockPos pos, int i, Direction direction, Direction direction2) {
-        Validate.validState(direction.getAxis() != direction2.getAxis(), "The two directions cannot be on the same axis");
+    public static Iterable<BlockPos.MutableBlockPos> spiralAround(BlockPos center, int size, Direction rotationDirection, Direction expansionDirection) {
+        Validate.validState(rotationDirection.getAxis() != expansionDirection.getAxis(), "The two directions cannot be on the same axis");
         return () -> new AbstractIterator<BlockPos.MutableBlockPos>() {
-            private final Direction[] directions = new Direction[]{direction, direction2, direction.getOpposite(), direction2.getOpposite()};
-            private final BlockPos.MutableBlockPos cursor = pos.mutable().move(direction2);
-            private final int legs = 4 * i;
+            private final Direction[] directions = new Direction[]{
+                rotationDirection, expansionDirection, rotationDirection.getOpposite(), expansionDirection.getOpposite()
+            };
+            private final BlockPos.MutableBlockPos cursor = center.mutable().move(expansionDirection);
+            private final int legs = 4 * size;
             private int leg = -1;
             private int legSize;
             private int legIndex;
@@ -453,6 +467,33 @@ public class BlockPos extends Vec3i {
                 return this.cursor;
             }
         };
+    }
+
+    public static int breadthFirstTraversal(
+        BlockPos startPos, int depth, int visitLimit, BiConsumer<BlockPos, Consumer<BlockPos>> action, Predicate<BlockPos> predicate
+    ) {
+        Queue<Pair<BlockPos, Integer>> queue = new ArrayDeque<>();
+        LongSet longSet = new LongOpenHashSet();
+        queue.add(Pair.of(startPos, 0));
+        int i = 0;
+
+        while (!queue.isEmpty()) {
+            Pair<BlockPos, Integer> pair = queue.poll();
+            BlockPos blockPos = pair.getLeft();
+            int j = pair.getRight();
+            long l = blockPos.asLong();
+            if (longSet.add(l) && predicate.test(blockPos)) {
+                if (++i >= visitLimit) {
+                    return i;
+                }
+
+                if (j < depth) {
+                    action.accept(blockPos, blockPosx -> queue.add(Pair.of(blockPosx, j + 1)));
+                }
+            }
+        }
+
+        return i;
     }
 
     public static class MutableBlockPos extends BlockPos {

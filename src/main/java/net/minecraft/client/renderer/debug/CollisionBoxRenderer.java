@@ -31,13 +31,13 @@ public class CollisionBoxRenderer implements DebugRenderer.SimpleDebugRenderer {
         if (d - this.lastUpdateTime > 1.0E8) {
             this.lastUpdateTime = d;
             Entity entity = this.minecraft.gameRenderer.getMainCamera().getEntity();
-            this.shapes = ImmutableList.copyOf(entity.level.getCollisions(entity, entity.getBoundingBox().inflate(6.0)));
+            this.shapes = ImmutableList.copyOf(entity.level().getCollisions(entity, entity.getBoundingBox().inflate(6.0)));
         }
 
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.lines());
 
         for (VoxelShape voxelShape : this.shapes) {
-            LevelRenderer.renderVoxelShape(poseStack, vertexConsumer, voxelShape, -camX, -camY, -camZ, 1.0F, 1.0F, 1.0F, 1.0F);
+            LevelRenderer.renderVoxelShape(poseStack, vertexConsumer, voxelShape, -camX, -camY, -camZ, 1.0F, 1.0F, 1.0F, 1.0F, true);
         }
     }
 }

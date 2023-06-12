@@ -155,9 +155,9 @@ public class SectionStorage<R> implements AutoCloseable {
                 long m = getKey(chunkPos, l);
                 Optional<R> optional = optionalDynamic.get(Integer.toString(l))
                     .result()
-                    .flatMap(dynamicx -> this.codec.apply(() -> this.setDirty(m)).parse(dynamicx).resultOrPartial(LOGGER::error));
+                    .flatMap(sectionDynamic -> this.codec.apply(() -> this.setDirty(m)).parse((Dynamic<T>)sectionDynamic).resultOrPartial(LOGGER::error));
                 this.storage.put(m, optional);
-                optional.ifPresent(object -> {
+                optional.ifPresent(parsedValue -> {
                     this.onSectionLoad(m);
                     if (bl) {
                         this.setDirty(m);
@@ -188,7 +188,7 @@ public class SectionStorage<R> implements AutoCloseable {
             if (optional != null && optional.isPresent()) {
                 DataResult<T> dataResult = this.codec.apply(() -> this.setDirty(l)).encodeStart(ops, optional.get());
                 String string = Integer.toString(i);
-                dataResult.resultOrPartial(LOGGER::error).ifPresent(object -> map.put(ops.createString(string), (T)object));
+                dataResult.resultOrPartial(LOGGER::error).ifPresent(serializedValue -> map.put(ops.createString(string), (T)serializedValue));
             }
         }
 

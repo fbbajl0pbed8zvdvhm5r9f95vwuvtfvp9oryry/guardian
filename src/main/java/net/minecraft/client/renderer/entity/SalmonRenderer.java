@@ -25,8 +25,8 @@ public class SalmonRenderer extends MobRenderer<Salmon, SalmonModel<Salmon>> {
         return SALMON_LOCATION;
     }
 
-    protected void setupRotations(Salmon entityLiving, PoseStack matrixStack, float ageInTicks, float rotationYaw, float partialTicks) {
-        super.setupRotations(entityLiving, matrixStack, ageInTicks, rotationYaw, partialTicks);
+    protected void setupRotations(Salmon entityLiving, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
+        super.setupRotations(entityLiving, poseStack, ageInTicks, rotationYaw, partialTicks);
         float f = 1.0F;
         float g = 1.0F;
         if (!entityLiving.isInWater()) {
@@ -35,11 +35,11 @@ public class SalmonRenderer extends MobRenderer<Salmon, SalmonModel<Salmon>> {
         }
 
         float h = f * 4.3F * Mth.sin(g * 0.6F * ageInTicks);
-        matrixStack.mulPose(Axis.YP.rotationDegrees(h));
-        matrixStack.translate(0.0F, 0.0F, -0.4F);
+        poseStack.mulPose(Axis.YP.rotationDegrees(h));
+        poseStack.translate(0.0F, 0.0F, -0.4F);
         if (!entityLiving.isInWater()) {
-            matrixStack.translate(0.2F, 0.1F, 0.0F);
-            matrixStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
+            poseStack.translate(0.2F, 0.1F, 0.0F);
+            poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
         }
     }
 }

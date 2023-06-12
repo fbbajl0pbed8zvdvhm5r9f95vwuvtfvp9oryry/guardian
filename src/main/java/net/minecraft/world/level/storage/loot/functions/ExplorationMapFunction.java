@@ -147,28 +147,28 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<ExplorationMapFunction> {
         /**
-         * Serialize the value by putting its data into the JsonObject.
+         * Serialize the {@link ExplorationMapFunction} by putting its data into the JsonObject.
          */
-        public void serialize(JsonObject json, ExplorationMapFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            if (!value.destination.equals(ExplorationMapFunction.DEFAULT_DESTINATION)) {
-                json.addProperty("destination", value.destination.location().toString());
+        public void serialize(JsonObject json, ExplorationMapFunction explorationMapFunction, JsonSerializationContext serializationContext) {
+            super.serialize(json, explorationMapFunction, serializationContext);
+            if (!explorationMapFunction.destination.equals(ExplorationMapFunction.DEFAULT_DESTINATION)) {
+                json.addProperty("destination", explorationMapFunction.destination.location().toString());
             }
 
-            if (value.mapDecoration != ExplorationMapFunction.DEFAULT_DECORATION) {
-                json.add("decoration", serializationContext.serialize(value.mapDecoration.toString().toLowerCase(Locale.ROOT)));
+            if (explorationMapFunction.mapDecoration != ExplorationMapFunction.DEFAULT_DECORATION) {
+                json.add("decoration", serializationContext.serialize(explorationMapFunction.mapDecoration.toString().toLowerCase(Locale.ROOT)));
             }
 
-            if (value.zoom != 2) {
-                json.addProperty("zoom", value.zoom);
+            if (explorationMapFunction.zoom != 2) {
+                json.addProperty("zoom", explorationMapFunction.zoom);
             }
 
-            if (value.searchRadius != 50) {
-                json.addProperty("search_radius", value.searchRadius);
+            if (explorationMapFunction.searchRadius != 50) {
+                json.addProperty("search_radius", explorationMapFunction.searchRadius);
             }
 
-            if (!value.skipKnownStructures) {
-                json.addProperty("skip_existing_chunks", value.skipKnownStructures);
+            if (!explorationMapFunction.skipKnownStructures) {
+                json.addProperty("skip_existing_chunks", explorationMapFunction.skipKnownStructures);
             }
         }
 
@@ -190,9 +190,9 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
             return new ExplorationMapFunction(conditions, tagKey, type, b, i, bl);
         }
 
-        private static TagKey<Structure> readStructure(JsonObject jsonObject) {
-            if (jsonObject.has("destination")) {
-                String string = GsonHelper.getAsString(jsonObject, "destination");
+        private static TagKey<Structure> readStructure(JsonObject json) {
+            if (json.has("destination")) {
+                String string = GsonHelper.getAsString(json, "destination");
                 return TagKey.create(Registries.STRUCTURE, new ResourceLocation(string));
             } else {
                 return ExplorationMapFunction.DEFAULT_DESTINATION;

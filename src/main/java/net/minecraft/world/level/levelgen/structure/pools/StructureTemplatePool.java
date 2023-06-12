@@ -84,8 +84,8 @@ public class StructureTemplatePool {
         if (this.maxSize == Integer.MIN_VALUE) {
             this.maxSize = this.templates
                 .stream()
-                .filter(structurePoolElement -> structurePoolElement != EmptyPoolElement.INSTANCE)
-                .mapToInt(structurePoolElement -> structurePoolElement.getBoundingBox(structureTemplateManager, BlockPos.ZERO, Rotation.NONE).getYSpan())
+                .filter(template -> template != EmptyPoolElement.INSTANCE)
+                .mapToInt(template -> template.getBoundingBox(structureTemplateManager, BlockPos.ZERO, Rotation.NONE).getYSpan())
                 .max()
                 .orElse(0);
         }

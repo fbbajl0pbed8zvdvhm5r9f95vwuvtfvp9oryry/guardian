@@ -148,7 +148,7 @@ public class KeyboardHandler {
                         String.format(
                             Locale.ROOT,
                             "/execute in %s run tp @s %.2f %.2f %.2f %.2f %.2f",
-                            this.minecraft.player.level.dimension().location(),
+                            this.minecraft.player.level().dimension().location(),
                             this.minecraft.player.getX(),
                             this.minecraft.player.getY(),
                             this.minecraft.player.getZ(),
@@ -225,11 +225,12 @@ public class KeyboardHandler {
                 chatComponent.addMessage(Component.translatable("debug.gamemodes.help"));
                 return true;
             case 83:
-                Path path = TextureUtil.getDebugTexturePath(this.minecraft.gameDirectory.toPath()).toAbsolutePath();
-                this.minecraft.getTextureManager().dumpAllSheets(path);
-                Component component = Component.literal(path.toString())
+                Path path = this.minecraft.gameDirectory.toPath().toAbsolutePath();
+                Path path2 = TextureUtil.getDebugTexturePath(path);
+                this.minecraft.getTextureManager().dumpAllSheets(path2);
+                Component component = Component.literal(path.relativize(path2).toString())
                     .withStyle(ChatFormatting.UNDERLINE)
-                    .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, path.toFile().toString())));
+                    .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, path2.toFile().toString())));
                 this.debugFeedbackTranslated("debug.dump_dynamic_textures", component);
                 return true;
             case 84:
@@ -255,7 +256,7 @@ public class KeyboardHandler {
             switch (hitResult.getType()) {
                 case BLOCK:
                     BlockPos blockPos = ((BlockHitResult)hitResult).getBlockPos();
-                    BlockState blockState = this.minecraft.player.level.getBlockState(blockPos);
+                    BlockState blockState = this.minecraft.player.level().getBlockState(blockPos);
                     if (privileged) {
                         if (askServer) {
                             this.minecraft.player.connection.getDebugQueryHandler().queryBlockEntityTag(blockPos, compoundTagx -> {
@@ -263,7 +264,7 @@ public class KeyboardHandler {
                                 this.debugFeedbackTranslated("debug.inspect.server.block");
                             });
                         } else {
-                            BlockEntity blockEntity = this.minecraft.player.level.getBlockEntity(blockPos);
+                            BlockEntity blockEntity = this.minecraft.player.level().getBlockEntity(blockPos);
                             CompoundTag compoundTag = blockEntity != null ? blockEntity.saveWithoutMetadata() : null;
                             this.copyCreateBlockCommand(blockState, blockPos, compoundTag);
                             this.debugFeedbackTranslated("debug.inspect.client.block");
@@ -403,7 +404,7 @@ public class KeyboardHandler {
                 }
             }
 
-            if (this.minecraft.screen == null || this.minecraft.screen.passEvents) {
+            if (this.minecraft.screen == null) {
                 InputConstants.Key key2 = InputConstants.getKey(key, scanCode);
                 if (action == 0) {
                     KeyMapping.set(key2, false);
@@ -422,17 +423,15 @@ public class KeyboardHandler {
                     }
 
                     boolean bl3 = false;
-                    if (this.minecraft.screen == null) {
-                        if (key == 256) {
-                            boolean bl4 = InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 292);
-                            this.minecraft.pauseGame(bl4);
-                        }
+                    if (key == 256) {
+                        boolean bl4 = InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 292);
+                        this.minecraft.pauseGame(bl4);
+                    }
 
-                        bl3 = InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 292) && this.handleDebugKeys(key);
-                        this.handledDebugKey |= bl3;
-                        if (key == 290) {
-                            this.minecraft.options.hideGui = !this.minecraft.options.hideGui;
-                        }
+                    bl3 = InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 292) && this.handleDebugKeys(key);
+                    this.handledDebugKey |= bl3;
+                    if (key == 290) {
+                        this.minecraft.options.hideGui = !this.minecraft.options.hideGui;
                     }
 
                     if (bl3) {

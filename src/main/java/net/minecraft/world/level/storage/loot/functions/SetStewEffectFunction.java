@@ -51,7 +51,7 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
         return this.effectDurationMap
             .values()
             .stream()
-            .flatMap(numberProvider -> numberProvider.getReferencedContextParams().stream())
+            .flatMap(numProvider -> numProvider.getReferencedContextParams().stream())
             .collect(ImmutableSet.toImmutableSet());
     }
 
@@ -101,14 +101,14 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetStewEffectFunction> {
         /**
-         * Serialize the value by putting its data into the JsonObject.
+         * Serialize the {@link SetStewEffectFunction} by putting its data into the JsonObject.
          */
-        public void serialize(JsonObject json, SetStewEffectFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            if (!value.effectDurationMap.isEmpty()) {
+        public void serialize(JsonObject json, SetStewEffectFunction setStewEffectFunction, JsonSerializationContext serializationContext) {
+            super.serialize(json, setStewEffectFunction, serializationContext);
+            if (!setStewEffectFunction.effectDurationMap.isEmpty()) {
                 JsonArray jsonArray = new JsonArray();
 
-                for (MobEffect mobEffect : value.effectDurationMap.keySet()) {
+                for (MobEffect mobEffect : setStewEffectFunction.effectDurationMap.keySet()) {
                     JsonObject jsonObject = new JsonObject();
                     ResourceLocation resourceLocation = BuiltInRegistries.MOB_EFFECT.getKey(mobEffect);
                     if (resourceLocation == null) {
@@ -116,7 +116,7 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
                     }
 
                     jsonObject.add("type", new JsonPrimitive(resourceLocation.toString()));
-                    jsonObject.add("duration", serializationContext.serialize(value.effectDurationMap.get(mobEffect)));
+                    jsonObject.add("duration", serializationContext.serialize(setStewEffectFunction.effectDurationMap.get(mobEffect)));
                     jsonArray.add(jsonObject);
                 }
 

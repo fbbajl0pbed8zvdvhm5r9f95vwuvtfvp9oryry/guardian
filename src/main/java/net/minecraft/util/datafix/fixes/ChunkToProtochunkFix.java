@@ -88,8 +88,8 @@ public class ChunkToProtochunkFix extends DataFix {
         );
     }
 
-    private static short packOffsetCoordinates(int i, int j, int k) {
-        return (short)(i & 15 | (j & 15) << 4 | (k & 15) << 8);
+    private static short packOffsetCoordinates(int x, int y, int z) {
+        return (short)(x & 15 | (y & 15) << 4 | (z & 15) << 8);
     }
 }
 

@@ -59,16 +59,16 @@ public class FillPlayerHead extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> fillPlayerHead(LootContext.EntityTarget entityTarget) {
-        return simpleBuilder(lootItemConditions -> new FillPlayerHead(lootItemConditions, entityTarget));
+        return simpleBuilder(conditions -> new FillPlayerHead(conditions, entityTarget));
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<FillPlayerHead> {
         /**
-         * Serialize the value by putting its data into the JsonObject.
+         * Serialize the {@link FillPlayerHead} by putting its data into the JsonObject.
          */
-        public void serialize(JsonObject json, FillPlayerHead value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.add("entity", serializationContext.serialize(value.entityTarget));
+        public void serialize(JsonObject json, FillPlayerHead fillPlayerHead, JsonSerializationContext serializationContext) {
+            super.serialize(json, fillPlayerHead, serializationContext);
+            json.add("entity", serializationContext.serialize(fillPlayerHead.entityTarget));
         }
 
         public FillPlayerHead deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {

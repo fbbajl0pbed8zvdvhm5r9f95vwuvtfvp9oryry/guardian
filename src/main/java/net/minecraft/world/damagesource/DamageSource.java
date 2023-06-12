@@ -43,8 +43,8 @@ public class DamageSource {
         this.damageSourcePosition = damageSourcePosition;
     }
 
-    public DamageSource(Holder<DamageType> type, @Nullable Entity causingEntity, @Nullable Entity directEntity) {
-        this(type, causingEntity, directEntity, null);
+    public DamageSource(Holder<DamageType> type, @Nullable Entity directEntity, @Nullable Entity causingEntity) {
+        this(type, directEntity, causingEntity, null);
     }
 
     public DamageSource(Holder<DamageType> type, Vec3 damageSourcePosition) {
@@ -125,7 +125,7 @@ public class DamageSource {
         if (this.damageSourcePosition != null) {
             return this.damageSourcePosition;
         } else {
-            return this.causingEntity != null ? this.causingEntity.position() : null;
+            return this.directEntity != null ? this.directEntity.position() : null;
         }
     }
 

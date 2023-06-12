@@ -5,7 +5,6 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.Monitor;
 import com.mojang.blaze3d.platform.VideoMode;
 import com.mojang.blaze3d.platform.Window;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
@@ -15,6 +14,7 @@ import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.OptionsList;
 import net.minecraft.client.renderer.GpuWarnlistManager;
@@ -125,6 +125,15 @@ public class VideoSettingsScreen extends OptionsSubScreen {
         super.removed();
     }
 
+    /**
+     * Called when a mouse button is clicked within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was clicked.
+     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         int i = this.options.guiScale().get();
@@ -170,9 +179,45 @@ public class VideoSettingsScreen extends OptionsSubScreen {
         }
     }
 
+    /**
+     * Called when the mouse wheel is scrolled within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param delta the scrolling delta.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.basicListRender(poseStack, this.list, mouseX, mouseY, partialTick);
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        if (Screen.hasControlDown()) {
+            OptionInstance<Integer> optionInstance = this.options.guiScale();
+            int i = optionInstance.get() + (int)Math.signum(delta);
+            if (i != 0) {
+                optionInstance.set(i);
+                if (optionInstance.get() == i) {
+                    this.minecraft.resizeDisplay();
+                    return true;
+                }
+            }
+
+            return false;
+        } else {
+            return super.mouseScrolled(mouseX, mouseY, delta);
+        }
+    }
+
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
+    @Override
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.basicListRender(guiGraphics, this.list, mouseX, mouseY, partialTick);
     }
 }
 

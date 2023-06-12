@@ -13,12 +13,14 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Material;
-import net.minecraft.world.level.material.PushReaction;
 
 public class IceBlock extends HalfTransparentBlock {
     public IceBlock(BlockBehaviour.Properties properties) {
         super(properties);
+    }
+
+    public static BlockState meltsInto() {
+        return Blocks.WATER.defaultBlockState();
     }
 
     /**
@@ -33,9 +35,9 @@ public class IceBlock extends HalfTransparentBlock {
                 return;
             }
 
-            Material material = level.getBlockState(pos.below()).getMaterial();
-            if (material.blocksMotion() || material.isLiquid()) {
-                level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
+            BlockState blockState = level.getBlockState(pos.below());
+            if (blockState.blocksMotion() || blockState.liquid()) {
+                level.setBlockAndUpdate(pos, meltsInto());
             }
         }
     }
@@ -54,17 +56,9 @@ public class IceBlock extends HalfTransparentBlock {
         if (level.dimensionType().ultraWarm()) {
             level.removeBlock(pos, false);
         } else {
-            level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
-            level.neighborChanged(pos, Blocks.WATER, pos);
+            level.setBlockAndUpdate(pos, meltsInto());
+            level.neighborChanged(pos, meltsInto().getBlock(), pos);
         }
-    }
-
-    /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getPistonPushReaction} whenever possible. Implementing/overriding is fine.
-     */
-    @Override
-    public PushReaction getPistonPushReaction(BlockState state) {
-        return PushReaction.NORMAL;
     }
 }
 

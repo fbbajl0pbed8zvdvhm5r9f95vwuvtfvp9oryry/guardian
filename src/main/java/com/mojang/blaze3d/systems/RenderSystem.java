@@ -9,6 +9,7 @@ import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.logging.LogUtils;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
@@ -76,6 +77,8 @@ public class RenderSystem {
     private static Matrix3f inverseViewRotationMatrix = new Matrix3f().zero();
     private static Matrix4f projectionMatrix = new Matrix4f();
     private static Matrix4f savedProjectionMatrix = new Matrix4f();
+    private static VertexSorting vertexSorting = VertexSorting.DISTANCE_TO_ORIGIN;
+    private static VertexSorting savedVertexSorting = VertexSorting.DISTANCE_TO_ORIGIN;
     private static final PoseStack modelViewStack = new PoseStack();
     private static Matrix4f modelViewMatrix = new Matrix4f();
     private static Matrix4f textureMatrix = new Matrix4f();
@@ -830,12 +833,16 @@ public class RenderSystem {
         return shaderTexture >= 0 && shaderTexture < shaderTextures.length ? shaderTextures[shaderTexture] : 0;
     }
 
-    public static void setProjectionMatrix(Matrix4f projectionMatrix) {
+    public static void setProjectionMatrix(Matrix4f projectionMatrix, VertexSorting vertexSorting) {
         Matrix4f matrix4f = new Matrix4f(projectionMatrix);
         if (!isOnRenderThread()) {
-            recordRenderCall(() -> projectionMatrix = matrix4f);
+            recordRenderCall(() -> {
+                projectionMatrix = matrix4f;
+                RenderSystem.vertexSorting = vertexSorting;
+            });
         } else {
             RenderSystem.projectionMatrix = matrix4f;
+            RenderSystem.vertexSorting = vertexSorting;
         }
     }
 
@@ -884,6 +891,7 @@ public class RenderSystem {
 
     private static void _backupProjectionMatrix() {
         savedProjectionMatrix = projectionMatrix;
+        savedVertexSorting = vertexSorting;
     }
 
     public static void restoreProjectionMatrix() {
@@ -896,6 +904,7 @@ public class RenderSystem {
 
     private static void _restoreProjectionMatrix() {
         projectionMatrix = savedProjectionMatrix;
+        vertexSorting = savedVertexSorting;
     }
 
     public static Matrix4f getProjectionMatrix() {
@@ -946,13 +955,18 @@ public class RenderSystem {
         return shaderGameTime;
     }
 
+    public static VertexSorting getVertexSorting() {
+        assertOnRenderThread();
+        return vertexSorting;
+    }
+
     @Environment(EnvType.CLIENT)
     public static final class AutoStorageIndexBuffer {
         private final int vertexStride;
         private final int indexStride;
         private final RenderSystem.AutoStorageIndexBuffer.IndexGenerator generator;
         private int name;
-        private VertexFormat.IndexType type = VertexFormat.IndexType.BYTE;
+        private VertexFormat.IndexType type = VertexFormat.IndexType.SHORT;
         private int indexCount;
 
         AutoStorageIndexBuffer(int vertexStride, int indexStride, RenderSystem.AutoStorageIndexBuffer.IndexGenerator generator) {
@@ -1000,10 +1014,8 @@ public class RenderSystem {
 
         private it.unimi.dsi.fastutil.ints.IntConsumer intConsumer(ByteBuffer buffer) {
             switch (this.type) {
-                case BYTE:
-                    return bytez -> buffer.put((byte)bytez);
                 case SHORT:
-                    return shortz -> buffer.putShort((short)shortz);
+                    return bytez -> buffer.putShort((short)bytez);
                 case INT:
                 default:
                     return buffer::putInt;

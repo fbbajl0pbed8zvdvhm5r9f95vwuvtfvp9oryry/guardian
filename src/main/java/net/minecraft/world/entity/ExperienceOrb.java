@@ -70,11 +70,11 @@ public class ExperienceOrb extends Entity {
             this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.03, 0.0));
         }
 
-        if (this.level.getFluidState(this.blockPosition()).is(FluidTags.LAVA)) {
+        if (this.level().getFluidState(this.blockPosition()).is(FluidTags.LAVA)) {
             this.setDeltaMovement((this.random.nextFloat() - this.random.nextFloat()) * 0.2F, 0.2F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
         }
 
-        if (!this.level.noCollision(this.getBoundingBox())) {
+        if (!this.level().noCollision(this.getBoundingBox())) {
             this.moveTowardsClosestSpace(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());
         }
 
@@ -101,12 +101,12 @@ public class ExperienceOrb extends Entity {
 
         this.move(MoverType.SELF, this.getDeltaMovement());
         float f = 0.98F;
-        if (this.onGround) {
-            f = this.level.getBlockState(BlockPos.containing(this.getX(), this.getY() - 1.0, this.getZ())).getBlock().getFriction() * 0.98F;
+        if (this.onGround()) {
+            f = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction() * 0.98F;
         }
 
         this.setDeltaMovement(this.getDeltaMovement().multiply(f, 0.98, f));
-        if (this.onGround) {
+        if (this.onGround()) {
             this.setDeltaMovement(this.getDeltaMovement().multiply(1.0, -0.9, 1.0));
         }
 
@@ -116,13 +116,18 @@ public class ExperienceOrb extends Entity {
         }
     }
 
+    @Override
+    protected BlockPos getBlockPosBelowThatAffectsMyMovement() {
+        return this.getOnPos(0.999999F);
+    }
+
     private void scanForEntities() {
         if (this.followingPlayer == null || this.followingPlayer.distanceToSqr(this) > 64.0) {
-            this.followingPlayer = this.level.getNearestPlayer(this, 8.0);
+            this.followingPlayer = this.level().getNearestPlayer(this, 8.0);
         }
 
-        if (this.level instanceof ServerLevel) {
-            for (ExperienceOrb experienceOrb : this.level
+        if (this.level() instanceof ServerLevel) {
+            for (ExperienceOrb experienceOrb : this.level()
                 .getEntities(EntityTypeTest.forClass(ExperienceOrb.class), this.getBoundingBox().inflate(0.5), this::canMerge)) {
                 this.merge(experienceOrb);
             }
@@ -188,7 +193,7 @@ public class ExperienceOrb extends Entity {
             return false;
         }
 
-        if (this.level.isClientSide) {
+        if (this.level().isClientSide) {
             return true;
         }
 
@@ -225,7 +230,7 @@ public class ExperienceOrb extends Entity {
      */
     @Override
     public void playerTouch(Player entity) {
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             if (entity.takeXpDelay == 0) {
                 entity.takeXpDelay = 2;
                 entity.take(this, 1);

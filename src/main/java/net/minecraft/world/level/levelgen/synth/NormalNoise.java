@@ -88,13 +88,13 @@ public class NormalNoise {
     }
 
     @VisibleForTesting
-    public void parityConfigString(StringBuilder stringBuilder) {
-        stringBuilder.append("NormalNoise {");
-        stringBuilder.append("first: ");
-        this.first.parityConfigString(stringBuilder);
-        stringBuilder.append(", second: ");
-        this.second.parityConfigString(stringBuilder);
-        stringBuilder.append("}");
+    public void parityConfigString(StringBuilder builder) {
+        builder.append("NormalNoise {");
+        builder.append("first: ");
+        this.first.parityConfigString(builder);
+        builder.append(", second: ");
+        this.second.parityConfigString(builder);
+        builder.append("}");
     }
 
     public record NoiseParameters(int firstOctave, DoubleList amplitudes) {
@@ -107,12 +107,12 @@ public class NormalNoise {
         );
         public static final Codec<Holder<NormalNoise.NoiseParameters>> CODEC = RegistryFileCodec.create(Registries.NOISE, DIRECT_CODEC);
 
-        public NoiseParameters(int i, List<Double> list) {
-            this(i, new DoubleArrayList(list));
+        public NoiseParameters(int firstOctave, List<Double> amplitudes) {
+            this(firstOctave, new DoubleArrayList(amplitudes));
         }
 
-        public NoiseParameters(int i, double d, double... ds) {
-            this(i, Util.make(new DoubleArrayList(ds), doubleArrayList -> doubleArrayList.add(0, d)));
+        public NoiseParameters(int firstOctave, double amplitude, double... otherAmplitudes) {
+            this(firstOctave, Util.make(new DoubleArrayList(otherAmplitudes), doubleArrayList -> doubleArrayList.add(0, amplitude)));
         }
     }
 }

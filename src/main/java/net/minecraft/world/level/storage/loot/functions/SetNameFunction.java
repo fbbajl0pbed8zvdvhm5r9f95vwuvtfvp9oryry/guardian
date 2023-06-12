@@ -85,25 +85,25 @@ public class SetNameFunction extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> setName(Component name) {
-        return simpleBuilder(lootItemConditions -> new SetNameFunction(lootItemConditions, name, null));
+        return simpleBuilder(conditions -> new SetNameFunction(conditions, name, null));
     }
 
     public static LootItemConditionalFunction.Builder<?> setName(Component name, LootContext.EntityTarget resolutionContext) {
-        return simpleBuilder(lootItemConditions -> new SetNameFunction(lootItemConditions, name, resolutionContext));
+        return simpleBuilder(conditions -> new SetNameFunction(conditions, name, resolutionContext));
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetNameFunction> {
         /**
-         * Serialize the value by putting its data into the JsonObject.
+         * Serialize the {@link SetNameFunction} by putting its data into the JsonObject.
          */
-        public void serialize(JsonObject json, SetNameFunction value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            if (value.name != null) {
-                json.add("name", Component.Serializer.toJsonTree(value.name));
+        public void serialize(JsonObject json, SetNameFunction setNameFunction, JsonSerializationContext serializationContext) {
+            super.serialize(json, setNameFunction, serializationContext);
+            if (setNameFunction.name != null) {
+                json.add("name", Component.Serializer.toJsonTree(setNameFunction.name));
             }
 
-            if (value.resolutionContext != null) {
-                json.add("entity", serializationContext.serialize(value.resolutionContext));
+            if (setNameFunction.resolutionContext != null) {
+                json.add("entity", serializationContext.serialize(setNameFunction.resolutionContext));
             }
         }
 

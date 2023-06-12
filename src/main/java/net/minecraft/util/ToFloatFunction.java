@@ -12,10 +12,10 @@ public interface ToFloatFunction<C> {
 
     float maxValue();
 
-    static ToFloatFunction<Float> createUnlimited(final Float2FloatFunction float2FloatFunction) {
+    static ToFloatFunction<Float> createUnlimited(final Float2FloatFunction wrapped) {
         return new ToFloatFunction<Float>() {
             public float apply(Float float_) {
-                return float2FloatFunction.apply(float_);
+                return wrapped.apply(float_);
             }
 
             @Override
@@ -30,12 +30,12 @@ public interface ToFloatFunction<C> {
         };
     }
 
-    default <C2> ToFloatFunction<C2> comap(final Function<C2, C> function) {
+    default <C2> ToFloatFunction<C2> comap(final Function<C2, C> converter) {
         final ToFloatFunction<C> toFloatFunction = this;
         return new ToFloatFunction<C2>() {
             @Override
             public float apply(C2 object) {
-                return toFloatFunction.apply(function.apply(object));
+                return toFloatFunction.apply(converter.apply(object));
             }
 
             @Override

@@ -1,7 +1,6 @@
 package com.mojang.realmsclient.gui;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.dto.RealmsWorldOptions;
@@ -12,6 +11,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -28,6 +28,7 @@ public class RealmsWorldSlotButton extends Button {
     private static final Component SLOT_ACTIVE_TOOLTIP = Component.translatable("mco.configure.world.slot.tooltip.active");
     private static final Component SWITCH_TO_MINIGAME_SLOT_TOOLTIP = Component.translatable("mco.configure.world.slot.tooltip.minigame");
     private static final Component SWITCH_TO_WORLD_SLOT_TOOLTIP = Component.translatable("mco.configure.world.slot.tooltip");
+    private static final Component MINIGAME = Component.translatable("mco.worldSlot.minigame");
     private final Supplier<RealmsServer> serverDataProvider;
     private final Consumer<Component> toolTipSetter;
     private final int slotIndex;
@@ -67,7 +68,7 @@ public class RealmsWorldSlotButton extends Button {
             boolean bl3;
             if (bl) {
                 bl2 = realmsServer.worldType == RealmsServer.WorldType.MINIGAME;
-                string = "Minigame";
+                string = MINIGAME.getString();
                 l = realmsServer.minigameId;
                 string2 = realmsServer.minigameImage;
                 bl3 = realmsServer.minigameId == -1;
@@ -86,13 +87,13 @@ public class RealmsWorldSlotButton extends Button {
         }
     }
 
-    private static RealmsWorldSlotButton.Action getAction(RealmsServer realmsServer, boolean bl, boolean bl2) {
-        if (bl) {
+    private static RealmsWorldSlotButton.Action getAction(RealmsServer realmsServer, boolean isCurrentlyActiveSlot, boolean minigame) {
+        if (isCurrentlyActiveSlot) {
             if (!realmsServer.expired && realmsServer.state != RealmsServer.State.UNINITIALIZED) {
                 return RealmsWorldSlotButton.Action.JOIN;
             }
         } else {
-            if (!bl2) {
+            if (!minigame) {
                 return RealmsWorldSlotButton.Action.SWITCH_SLOT;
             }
 
@@ -105,28 +106,28 @@ public class RealmsWorldSlotButton extends Button {
     }
 
     private Pair<Component, Component> getTooltipAndNarration(
-        RealmsServer realmsServer, String string, boolean bl, boolean bl2, RealmsWorldSlotButton.Action action
+        RealmsServer realmsServer, String slotName, boolean empty, boolean minigame, RealmsWorldSlotButton.Action action
     ) {
         if (action == RealmsWorldSlotButton.Action.NOTHING) {
-            return Pair.of(null, Component.literal(string));
+            return Pair.of(null, Component.literal(slotName));
         }
 
         Component component;
-        if (bl2) {
-            if (bl) {
+        if (minigame) {
+            if (empty) {
                 component = CommonComponents.EMPTY;
             } else {
-                component = CommonComponents.space().append(string).append(CommonComponents.SPACE).append(realmsServer.minigameName);
+                component = CommonComponents.space().append(slotName).append(CommonComponents.SPACE).append(realmsServer.minigameName);
             }
         } else {
-            component = CommonComponents.space().append(string);
+            component = CommonComponents.space().append(slotName);
         }
 
         Component component4;
         if (action == RealmsWorldSlotButton.Action.JOIN) {
             component4 = SLOT_ACTIVE_TOOLTIP;
         } else {
-            component4 = bl2 ? SWITCH_TO_MINIGAME_SLOT_TOOLTIP : SWITCH_TO_WORLD_SLOT_TOOLTIP;
+            component4 = minigame ? SWITCH_TO_MINIGAME_SLOT_TOOLTIP : SWITCH_TO_WORLD_SLOT_TOOLTIP;
         }
 
         Component component6 = component4.copy().append(component);
@@ -134,10 +135,10 @@ public class RealmsWorldSlotButton extends Button {
     }
 
     @Override
-    public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (this.state != null) {
             this.drawSlotFrame(
-                poseStack,
+                guiGraphics,
                 this.getX(),
                 this.getY(),
                 mouseX,
@@ -156,69 +157,70 @@ public class RealmsWorldSlotButton extends Button {
     }
 
     private void drawSlotFrame(
-        PoseStack poseStack,
+        GuiGraphics guiGraphics,
         int x,
         int y,
-        int i,
-        int j,
-        boolean bl,
+        int mouseX,
+        int mouseY,
+        boolean isSelected,
         String text,
-        int k,
-        long l,
-        @Nullable String string,
-        boolean bl2,
-        boolean bl3,
+        int slotIndex,
+        long imageId,
+        @Nullable String image,
+        boolean empty,
+        boolean minigame,
         RealmsWorldSlotButton.Action action,
-        @Nullable Component component
+        @Nullable Component tooltip
     ) {
-        boolean bl4 = this.isHoveredOrFocused();
-        if (this.isMouseOver(i, j) && component != null) {
-            this.toolTipSetter.accept(component);
+        boolean bl = this.isHoveredOrFocused();
+        if (this.isMouseOver(mouseX, mouseY) && tooltip != null) {
+            this.toolTipSetter.accept(tooltip);
         }
 
         Minecraft minecraft = Minecraft.getInstance();
-        if (bl3) {
-            RenderSystem.setShaderTexture(0, RealmsTextureManager.worldTemplate(String.valueOf(l), string));
-        } else if (bl2) {
-            RenderSystem.setShaderTexture(0, EMPTY_SLOT_LOCATION);
-        } else if (string != null && l != -1L) {
-            RenderSystem.setShaderTexture(0, RealmsTextureManager.worldTemplate(String.valueOf(l), string));
-        } else if (k == 1) {
-            RenderSystem.setShaderTexture(0, DEFAULT_WORLD_SLOT_1);
-        } else if (k == 2) {
-            RenderSystem.setShaderTexture(0, DEFAULT_WORLD_SLOT_2);
-        } else if (k == 3) {
-            RenderSystem.setShaderTexture(0, DEFAULT_WORLD_SLOT_3);
-        }
-
-        if (bl) {
-            RenderSystem.setShaderColor(0.56F, 0.56F, 0.56F, 1.0F);
-        }
-
-        blit(poseStack, x + 3, y + 3, 0.0F, 0.0F, 74, 74, 74, 74);
-        RenderSystem.setShaderTexture(0, SLOT_FRAME_LOCATION);
-        boolean bl5 = bl4 && action != RealmsWorldSlotButton.Action.NOTHING;
-        if (bl5) {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        } else if (bl) {
-            RenderSystem.setShaderColor(0.8F, 0.8F, 0.8F, 1.0F);
+        ResourceLocation resourceLocation;
+        if (minigame) {
+            resourceLocation = RealmsTextureManager.worldTemplate(String.valueOf(imageId), image);
+        } else if (empty) {
+            resourceLocation = EMPTY_SLOT_LOCATION;
+        } else if (image != null && imageId != -1L) {
+            resourceLocation = RealmsTextureManager.worldTemplate(String.valueOf(imageId), image);
+        } else if (slotIndex == 1) {
+            resourceLocation = DEFAULT_WORLD_SLOT_1;
+        } else if (slotIndex == 2) {
+            resourceLocation = DEFAULT_WORLD_SLOT_2;
+        } else if (slotIndex == 3) {
+            resourceLocation = DEFAULT_WORLD_SLOT_3;
         } else {
-            RenderSystem.setShaderColor(0.56F, 0.56F, 0.56F, 1.0F);
+            resourceLocation = EMPTY_SLOT_LOCATION;
         }
 
-        blit(poseStack, x, y, 0.0F, 0.0F, 80, 80, 80, 80);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        if (bl) {
-            this.renderCheckMark(poseStack, x, y);
+        if (isSelected) {
+            guiGraphics.setColor(0.56F, 0.56F, 0.56F, 1.0F);
         }
 
-        drawCenteredString(poseStack, minecraft.font, text, x + 40, y + 66, 16777215);
+        guiGraphics.blit(resourceLocation, x + 3, y + 3, 0.0F, 0.0F, 74, 74, 74, 74);
+        boolean bl2 = bl && action != RealmsWorldSlotButton.Action.NOTHING;
+        if (bl2) {
+            guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        } else if (isSelected) {
+            guiGraphics.setColor(0.8F, 0.8F, 0.8F, 1.0F);
+        } else {
+            guiGraphics.setColor(0.56F, 0.56F, 0.56F, 1.0F);
+        }
+
+        guiGraphics.blit(SLOT_FRAME_LOCATION, x, y, 0.0F, 0.0F, 80, 80, 80, 80);
+        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        if (isSelected) {
+            this.renderCheckMark(guiGraphics, x, y);
+        }
+
+        guiGraphics.drawCenteredString(minecraft.font, text, x + 40, y + 66, 16777215);
     }
 
-    private void renderCheckMark(PoseStack poseStack, int i, int j) {
-        RenderSystem.setShaderTexture(0, CHECK_MARK_LOCATION);
+    private void renderCheckMark(GuiGraphics guiGraphics, int x, int y) {
         RenderSystem.enableBlend();
-        blit(poseStack, i + 67, j + 4, 0.0F, 0.0F, 9, 8, 9, 8);
+        guiGraphics.blit(CHECK_MARK_LOCATION, x + 67, y + 4, 0.0F, 0.0F, 9, 8, 9, 8);
         RenderSystem.disableBlend();
     }
 

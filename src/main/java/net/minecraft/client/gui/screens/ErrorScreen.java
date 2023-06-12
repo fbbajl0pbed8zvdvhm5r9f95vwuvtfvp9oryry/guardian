@@ -1,8 +1,8 @@
 package net.minecraft.client.gui.screens;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -24,12 +24,20 @@ public class ErrorScreen extends Screen {
         );
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        fillGradient(poseStack, 0, 0, this.width, this.height, -12574688, -11530224);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 90, 16777215);
-        drawCenteredString(poseStack, this.font, this.message, this.width / 2, 110, 16777215);
-        super.render(poseStack, mouseX, mouseY, partialTick);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        guiGraphics.fillGradient(0, 0, this.width, this.height, -12574688, -11530224);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 90, 16777215);
+        guiGraphics.drawCenteredString(this.font, this.message, this.width / 2, 110, 16777215);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Override

@@ -114,7 +114,7 @@ public class StructureCheck {
     }
 
     @Nullable
-    private StructureCheckResult tryLoadFromStorage(ChunkPos chunkPos, Structure structure, boolean bl, long l) {
+    private StructureCheckResult tryLoadFromStorage(ChunkPos chunkPos, Structure structure, boolean skipKnownStructures, long packedChunkPos) {
         CollectFields collectFields = new CollectFields(
             new FieldSelector(IntTag.TYPE, "DataVersion"),
             new FieldSelector("Level", "Structures", CompoundTag.TYPE, "Starts"),
@@ -151,8 +151,8 @@ public class StructureCheck {
                 return null;
             }
 
-            this.storeFullResults(l, object2IntMap);
-            return this.checkStructureInfo(object2IntMap, structure, bl);
+            this.storeFullResults(packedChunkPos, object2IntMap);
+            return this.checkStructureInfo(object2IntMap, structure, skipKnownStructures);
         }
     }
 
@@ -199,15 +199,15 @@ public class StructureCheck {
         return map.isEmpty() ? Object2IntMaps.emptyMap() : map;
     }
 
-    private StructureCheckResult checkStructureInfo(Object2IntMap<Structure> object2IntMap, Structure structure, boolean bl) {
-        int i = object2IntMap.getOrDefault(structure, -1);
-        return i == -1 || bl && i != 0 ? StructureCheckResult.START_NOT_PRESENT : StructureCheckResult.START_PRESENT;
+    private StructureCheckResult checkStructureInfo(Object2IntMap<Structure> structureChunks, Structure structure, boolean skipKnownStructures) {
+        int i = structureChunks.getOrDefault(structure, -1);
+        return i == -1 || skipKnownStructures && i != 0 ? StructureCheckResult.START_NOT_PRESENT : StructureCheckResult.START_PRESENT;
     }
 
-    public void onStructureLoad(ChunkPos chunkPos, Map<Structure, StructureStart> map) {
+    public void onStructureLoad(ChunkPos chunkPos, Map<Structure, StructureStart> chunkStarts) {
         long l = chunkPos.toLong();
         Object2IntMap<Structure> object2IntMap = new Object2IntOpenHashMap<>();
-        map.forEach((structure, structureStart) -> {
+        chunkStarts.forEach((structure, structureStart) -> {
             if (structureStart.isValid()) {
                 object2IntMap.put(structure, structureStart.getReferences());
             }
@@ -215,9 +215,9 @@ public class StructureCheck {
         this.storeFullResults(l, object2IntMap);
     }
 
-    private void storeFullResults(long l, Object2IntMap<Structure> object2IntMap) {
-        this.loadedChunks.put(l, deduplicateEmptyMap(object2IntMap));
-        this.featureChecks.values().forEach(long2BooleanMap -> long2BooleanMap.remove(l));
+    private void storeFullResults(long chunkPos, Object2IntMap<Structure> structureChunks) {
+        this.loadedChunks.put(chunkPos, deduplicateEmptyMap(structureChunks));
+        this.featureChecks.values().forEach(long2BooleanMap -> long2BooleanMap.remove(chunkPos));
     }
 
     public void incrementReference(ChunkPos pos, Structure structure) {

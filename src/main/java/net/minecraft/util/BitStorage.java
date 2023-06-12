@@ -26,7 +26,7 @@ public interface BitStorage {
 
     void getAll(IntConsumer consumer);
 
-    void unpack(int[] is);
+    void unpack(int[] array);
 
     BitStorage copy();
 }

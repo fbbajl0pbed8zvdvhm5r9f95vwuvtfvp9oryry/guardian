@@ -38,7 +38,7 @@ public class TropicalFishPatternLayer extends RenderLayer<TropicalFish, Colorabl
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         TropicalFish livingEntity,
@@ -75,7 +75,7 @@ public class TropicalFishPatternLayer extends RenderLayer<TropicalFish, Colorabl
             this.getParentModel(),
             entityModel,
             resourceLocation,
-            matrixStack,
+            poseStack,
             buffer,
             packedLight,
             livingEntity,

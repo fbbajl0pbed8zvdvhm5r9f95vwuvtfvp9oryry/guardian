@@ -10,17 +10,17 @@ public class SetPlayerIdleTimeoutCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("setidletimeout")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
+                .requires(source -> source.hasPermission(3))
                 .then(
                     Commands.argument("minutes", IntegerArgumentType.integer(0))
-                        .executes(commandContext -> setIdleTimeout(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "minutes")))
+                        .executes(context -> setIdleTimeout(context.getSource(), IntegerArgumentType.getInteger(context, "minutes")))
                 )
         );
     }
 
     private static int setIdleTimeout(CommandSourceStack source, int idleTimeout) {
         source.getServer().setPlayerIdleTimeout(idleTimeout);
-        source.sendSuccess(Component.translatable("commands.setidletimeout.success", idleTimeout), true);
+        source.sendSuccess(() -> Component.translatable("commands.setidletimeout.success", idleTimeout), true);
         return idleTimeout;
     }
 }

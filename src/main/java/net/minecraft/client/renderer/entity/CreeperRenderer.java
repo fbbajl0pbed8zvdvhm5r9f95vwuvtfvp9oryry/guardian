@@ -19,7 +19,7 @@ public class CreeperRenderer extends MobRenderer<Creeper, CreeperModel<Creeper>>
         this.addLayer(new CreeperPowerLayer(this, context.getModelSet()));
     }
 
-    protected void scale(Creeper livingEntity, PoseStack matrixStack, float partialTickTime) {
+    protected void scale(Creeper livingEntity, PoseStack poseStack, float partialTickTime) {
         float f = livingEntity.getSwelling(partialTickTime);
         float g = 1.0F + Mth.sin(f * 100.0F) * f * 0.01F;
         f = Mth.clamp(f, 0.0F, 1.0F);
@@ -27,7 +27,7 @@ public class CreeperRenderer extends MobRenderer<Creeper, CreeperModel<Creeper>>
         f *= f;
         float h = (1.0F + f * 0.4F) * g;
         float i = (1.0F + f * 0.1F) / g;
-        matrixStack.scale(h, i, h);
+        poseStack.scale(h, i, h);
     }
 
     protected float getWhiteOverlayProgress(Creeper livingEntity, float partialTicks) {

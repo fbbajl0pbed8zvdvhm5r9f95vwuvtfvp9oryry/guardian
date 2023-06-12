@@ -1,6 +1,7 @@
 package net.minecraft.world.level;
 
 import com.google.common.collect.AbstractIterator;
+import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Cursor3D;
@@ -15,7 +16,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class BlockCollisions extends AbstractIterator<VoxelShape> {
+public class BlockCollisions<T> extends AbstractIterator<T> {
     private final AABB box;
     private final CollisionContext context;
     private final Cursor3D cursor;
@@ -26,18 +27,22 @@ public class BlockCollisions extends AbstractIterator<VoxelShape> {
     @Nullable
     private BlockGetter cachedBlockGetter;
     private long cachedBlockGetterPos;
+    private final BiFunction<BlockPos.MutableBlockPos, VoxelShape, T> resultProvider;
 
-    public BlockCollisions(CollisionGetter collisionGetter, @Nullable Entity entity, AABB box) {
-        this(collisionGetter, entity, box, false);
-    }
-
-    public BlockCollisions(CollisionGetter collisionGetter, @Nullable Entity entity, AABB box, boolean onlySuffocatingBlocks) {
+    public BlockCollisions(
+        CollisionGetter collisionGetter,
+        @Nullable Entity entity,
+        AABB box,
+        boolean onlySuffocatingBlocks,
+        BiFunction<BlockPos.MutableBlockPos, VoxelShape, T> resultProvider
+    ) {
         this.context = entity == null ? CollisionContext.empty() : CollisionContext.of(entity);
         this.pos = new BlockPos.MutableBlockPos();
         this.entityShape = Shapes.create(box);
         this.collisionGetter = collisionGetter;
         this.box = box;
         this.onlySuffocatingBlocks = onlySuffocatingBlocks;
+        this.resultProvider = resultProvider;
         int i = Mth.floor(box.minX - 1.0E-7) - 1;
         int j = Mth.floor(box.maxX + 1.0E-7) + 1;
         int k = Mth.floor(box.minY - 1.0E-7) - 1;
@@ -62,7 +67,8 @@ public class BlockCollisions extends AbstractIterator<VoxelShape> {
         return blockGetter;
     }
 
-    protected VoxelShape computeNext() {
+    @Override
+    protected T computeNext() {
         while (this.cursor.advance()) {
             int i = this.cursor.nextX();
             int j = this.cursor.nextY();
@@ -79,12 +85,12 @@ public class BlockCollisions extends AbstractIterator<VoxelShape> {
                         VoxelShape voxelShape = blockState.getCollisionShape(this.collisionGetter, this.pos, this.context);
                         if (voxelShape == Shapes.block()) {
                             if (this.box.intersects(i, j, k, i + 1.0, j + 1.0, k + 1.0)) {
-                                return voxelShape.move(i, j, k);
+                                return this.resultProvider.apply(this.pos, voxelShape.move(i, j, k));
                             }
                         } else {
                             VoxelShape voxelShape2 = voxelShape.move(i, j, k);
-                            if (Shapes.joinIsNotEmpty(voxelShape2, this.entityShape, BooleanOp.AND)) {
-                                return voxelShape2;
+                            if (!voxelShape2.isEmpty() && Shapes.joinIsNotEmpty(voxelShape2, this.entityShape, BooleanOp.AND)) {
+                                return this.resultProvider.apply(this.pos, voxelShape2);
                             }
                         }
                     }

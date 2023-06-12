@@ -121,8 +121,8 @@ public class ResourceOrTagKeyArgument<T> implements ArgumentType<ResourceOrTagKe
         }
 
         @Override
-        public <E> Optional<ResourceOrTagKeyArgument.Result<E>> cast(ResourceKey<? extends Registry<E>> resourceKey) {
-            return this.key.cast(resourceKey).map(ResourceOrTagKeyArgument.ResourceResult::new);
+        public <E> Optional<ResourceOrTagKeyArgument.Result<E>> cast(ResourceKey<? extends Registry<E>> registryKey) {
+            return this.key.cast(registryKey).map(ResourceOrTagKeyArgument.ResourceResult::new);
         }
 
         public boolean test(Holder<T> holder) {
@@ -138,7 +138,7 @@ public class ResourceOrTagKeyArgument<T> implements ArgumentType<ResourceOrTagKe
     public interface Result<T> extends Predicate<Holder<T>> {
         Either<ResourceKey<T>, TagKey<T>> unwrap();
 
-        <E> Optional<ResourceOrTagKeyArgument.Result<E>> cast(ResourceKey<? extends Registry<E>> resourceKey);
+        <E> Optional<ResourceOrTagKeyArgument.Result<E>> cast(ResourceKey<? extends Registry<E>> registryKey);
 
         String asPrintable();
     }
@@ -150,8 +150,8 @@ public class ResourceOrTagKeyArgument<T> implements ArgumentType<ResourceOrTagKe
         }
 
         @Override
-        public <E> Optional<ResourceOrTagKeyArgument.Result<E>> cast(ResourceKey<? extends Registry<E>> resourceKey) {
-            return this.key.cast(resourceKey).map(ResourceOrTagKeyArgument.TagResult::new);
+        public <E> Optional<ResourceOrTagKeyArgument.Result<E>> cast(ResourceKey<? extends Registry<E>> registryKey) {
+            return this.key.cast(registryKey).map(ResourceOrTagKeyArgument.TagResult::new);
         }
 
         public boolean test(Holder<T> holder) {

@@ -71,6 +71,19 @@ public class ExtraCodecs {
             return DataResult.error(illegalArgumentException::getMessage);
         }
     });
+    public static final Codec<Component> FLAT_COMPONENT = Codec.STRING.flatXmap(string -> {
+        try {
+            return DataResult.success(Component.Serializer.fromJson(string));
+        } catch (JsonParseException jsonParseException) {
+            return DataResult.error(jsonParseException::getMessage);
+        }
+    }, component -> {
+        try {
+            return DataResult.success(Component.Serializer.toJson(component));
+        } catch (IllegalArgumentException illegalArgumentException) {
+            return DataResult.error(illegalArgumentException::getMessage);
+        }
+    });
     public static final Codec<Vector3f> VECTOR3F = Codec.FLOAT
         .listOf()
         .comapFlatMap(
@@ -182,6 +195,10 @@ public class ExtraCodecs {
     public static final Codec<String> NON_EMPTY_STRING = validate(
         Codec.STRING, string -> string.isEmpty() ? DataResult.error(() -> "Expected non-empty string") : DataResult.success(string)
     );
+    public static final Codec<Integer> CODEPOINT = Codec.STRING.comapFlatMap(string -> {
+        int[] is = string.codePoints().toArray();
+        return is.length != 1 ? DataResult.error(() -> "Expected one codepoint, got: " + string) : DataResult.success(is[0]);
+    }, Character::toString);
 
     public static <F, S> Codec<Either<F, S>> xor(Codec<F> first, Codec<S> second) {
         return new ExtraCodecs.XorCodec<>(first, second);
@@ -295,8 +312,12 @@ public class ExtraCodecs {
         });
     }
 
-    public static <T> Codec<T> validate(Codec<T> codec, Function<T, DataResult<T>> function) {
-        return codec.flatXmap(function, function);
+    public static <T> Codec<T> validate(Codec<T> codec, Function<T, DataResult<T>> validator) {
+        return codec.flatXmap(validator, validator);
+    }
+
+    public static <T> MapCodec<T> validate(MapCodec<T> codec, Function<T, DataResult<T>> validator) {
+        return codec.flatXmap(validator, validator);
     }
 
     private static Codec<Integer> intRangeWithMessage(int min, int max, Function<Integer, String> errorMessage) {
@@ -404,8 +425,8 @@ public class ExtraCodecs {
         }, dateTimeFormatter::format);
     }
 
-    public static MapCodec<OptionalLong> asOptionalLong(MapCodec<Optional<Long>> mapCodec) {
-        return mapCodec.xmap(toOptionalLong, fromOptionalLong);
+    public static MapCodec<OptionalLong> asOptionalLong(MapCodec<Optional<Long>> codec) {
+        return codec.xmap(toOptionalLong, fromOptionalLong);
     }
 
     private static DataResult<GameProfile> mapIdNameToGameProfile(Pair<Optional<UUID>, Optional<String>> idName) {

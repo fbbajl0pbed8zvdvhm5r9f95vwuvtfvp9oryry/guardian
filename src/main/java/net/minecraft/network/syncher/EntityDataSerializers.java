@@ -74,17 +74,17 @@ public class EntityDataSerializers {
     };
     public static final EntityDataSerializer<Boolean> BOOLEAN = EntityDataSerializer.simple(FriendlyByteBuf::writeBoolean, FriendlyByteBuf::readBoolean);
     public static final EntityDataSerializer<ParticleOptions> PARTICLE = new EntityDataSerializer.ForValueType<ParticleOptions>() {
-        public void write(FriendlyByteBuf friendlyByteBuf, ParticleOptions particleOptions) {
-            friendlyByteBuf.writeId(BuiltInRegistries.PARTICLE_TYPE, particleOptions.getType());
-            particleOptions.writeToNetwork(friendlyByteBuf);
+        public void write(FriendlyByteBuf buffer, ParticleOptions value) {
+            buffer.writeId(BuiltInRegistries.PARTICLE_TYPE, value.getType());
+            value.writeToNetwork(buffer);
         }
 
-        public ParticleOptions read(FriendlyByteBuf friendlyByteBuf) {
-            return this.readParticle(friendlyByteBuf, friendlyByteBuf.readById(BuiltInRegistries.PARTICLE_TYPE));
+        public ParticleOptions read(FriendlyByteBuf buffer) {
+            return this.readParticle(buffer, buffer.readById(BuiltInRegistries.PARTICLE_TYPE));
         }
 
-        private <T extends ParticleOptions> T readParticle(FriendlyByteBuf friendlyByteBuf, ParticleType<T> particleType) {
-            return particleType.getDeserializer().fromNetwork(particleType, friendlyByteBuf);
+        private <T extends ParticleOptions> T readParticle(FriendlyByteBuf buffer, ParticleType<T> particleType) {
+            return particleType.getDeserializer().fromNetwork(particleType, buffer);
         }
     };
     public static final EntityDataSerializer<Rotations> ROTATIONS = new EntityDataSerializer.ForValueType<Rotations>() {

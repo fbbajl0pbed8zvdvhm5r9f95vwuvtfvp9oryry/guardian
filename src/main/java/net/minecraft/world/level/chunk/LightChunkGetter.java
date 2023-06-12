@@ -7,7 +7,7 @@ import net.minecraft.world.level.LightLayer;
 
 public interface LightChunkGetter {
     @Nullable
-    BlockGetter getChunkForLighting(int chunkX, int chunkZ);
+    LightChunk getChunkForLighting(int chunkX, int chunkZ);
 
     default void onLightUpdate(LightLayer layer, SectionPos pos) {
     }

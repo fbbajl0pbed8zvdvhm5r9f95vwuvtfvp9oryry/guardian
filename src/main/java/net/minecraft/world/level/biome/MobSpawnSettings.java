@@ -30,7 +30,7 @@ public class MobSpawnSettings {
     public static final WeightedRandomList<MobSpawnSettings.SpawnerData> EMPTY_MOB_LIST = WeightedRandomList.create();
     public static final MobSpawnSettings EMPTY = new MobSpawnSettings.Builder().build();
     public static final MapCodec<MobSpawnSettings> CODEC = RecordCodecBuilder.mapCodec(
-        codec -> codec.group(
+        instance -> instance.group(
                 Codec.floatRange(0.0F, 0.9999999F)
                     .optionalFieldOf("creature_spawn_probability", 0.1F)
                     .forGetter(settings -> settings.creatureGenerationProbability),
@@ -45,7 +45,7 @@ public class MobSpawnSettings {
                     .fieldOf("spawn_costs")
                     .forGetter(settings -> settings.mobSpawnCosts)
             )
-            .apply(codec, MobSpawnSettings::new)
+            .apply(instance, MobSpawnSettings::new)
     );
     private final float creatureGenerationProbability;
     private final Map<MobCategory, WeightedRandomList<MobSpawnSettings.SpawnerData>> spawners;

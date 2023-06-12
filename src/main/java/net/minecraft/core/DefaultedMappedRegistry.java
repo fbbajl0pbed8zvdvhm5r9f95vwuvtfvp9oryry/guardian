@@ -12,8 +12,8 @@ public class DefaultedMappedRegistry<T> extends MappedRegistry<T> implements Def
     private final ResourceLocation defaultKey;
     private Holder.Reference<T> defaultValue;
 
-    public DefaultedMappedRegistry(String defaultKey, ResourceKey<? extends Registry<T>> key, Lifecycle registryLifecycle, boolean bl) {
-        super(key, registryLifecycle, bl);
+    public DefaultedMappedRegistry(String defaultKey, ResourceKey<? extends Registry<T>> key, Lifecycle registryLifecycle, boolean hasIntrusiveHolders) {
+        super(key, registryLifecycle, hasIntrusiveHolders);
         this.defaultKey = new ResourceLocation(defaultKey);
     }
 

@@ -37,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class Chicken extends Animal {
     private static final Ingredient FOOD_ITEMS = Ingredient.of(
-        Items.WHEAT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS, Items.BEETROOT_SEEDS, Items.TORCHFLOWER_SEEDS
+        Items.WHEAT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS, Items.BEETROOT_SEEDS, Items.TORCHFLOWER_SEEDS, Items.PITCHER_POD
     );
     public float flap;
     public float flapSpeed;
@@ -82,20 +82,20 @@ public class Chicken extends Animal {
         super.aiStep();
         this.oFlap = this.flap;
         this.oFlapSpeed = this.flapSpeed;
-        this.flapSpeed = this.flapSpeed + (this.onGround ? -1.0F : 4.0F) * 0.3F;
+        this.flapSpeed = this.flapSpeed + (this.onGround() ? -1.0F : 4.0F) * 0.3F;
         this.flapSpeed = Mth.clamp(this.flapSpeed, 0.0F, 1.0F);
-        if (!this.onGround && this.flapping < 1.0F) {
+        if (!this.onGround() && this.flapping < 1.0F) {
             this.flapping = 1.0F;
         }
 
         this.flapping *= 0.9F;
         Vec3 vec3 = this.getDeltaMovement();
-        if (!this.onGround && vec3.y < 0.0) {
+        if (!this.onGround() && vec3.y < 0.0) {
             this.setDeltaMovement(vec3.multiply(1.0, 0.6, 1.0));
         }
 
         this.flap = this.flap + this.flapping * 2.0F;
-        if (!this.level.isClientSide && this.isAlive() && !this.isBaby() && !this.isChickenJockey() && --this.eggTime <= 0) {
+        if (!this.level().isClientSide && this.isAlive() && !this.isBaby() && !this.isChickenJockey() && --this.eggTime <= 0) {
             this.playSound(SoundEvents.CHICKEN_EGG, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             this.spawnAtLocation(Items.EGG);
             this.gameEvent(GameEvent.ENTITY_PLACE);
@@ -176,13 +176,13 @@ public class Chicken extends Animal {
     }
 
     @Override
-    public void positionRider(Entity passenger) {
-        super.positionRider(passenger);
+    protected void positionRider(Entity passenger, Entity.MoveFunction callback) {
+        super.positionRider(passenger, callback);
         float f = Mth.sin(this.yBodyRot * (float) (Math.PI / 180.0));
         float g = Mth.cos(this.yBodyRot * (float) (Math.PI / 180.0));
         float h = 0.1F;
         float i = 0.0F;
-        passenger.setPos(this.getX() + 0.1F * f, this.getY(0.5) + passenger.getMyRidingOffset() + 0.0, this.getZ() - 0.1F * g);
+        callback.accept(passenger, this.getX() + 0.1F * f, this.getY(0.5) + passenger.getMyRidingOffset() + 0.0, this.getZ() - 0.1F * g);
         if (passenger instanceof LivingEntity) {
             ((LivingEntity)passenger).yBodyRot = this.yBodyRot;
         }

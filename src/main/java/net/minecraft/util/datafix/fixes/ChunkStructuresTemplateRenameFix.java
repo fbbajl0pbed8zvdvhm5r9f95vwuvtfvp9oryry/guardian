@@ -133,17 +133,17 @@ public class ChunkStructuresTemplateRenameFix extends DataFix {
         return dynamic.update("Children", dynamic2 -> dynamic.createList(dynamic2.asStream().map(dynamic2x -> this.fixTag(dynamic, dynamic2x))));
     }
 
-    private Dynamic<?> fixTag(Dynamic<?> dynamic, Dynamic<?> dynamic2) {
-        String string = dynamic.get("id").asString("");
+    private Dynamic<?> fixTag(Dynamic<?> parent, Dynamic<?> child) {
+        String string = parent.get("id").asString("");
         if (RENAMES.containsKey(string)) {
             Pair<String, ImmutableMap<String, String>> pair = RENAMES.get(string);
-            if (pair.getFirst().equals(dynamic2.get("id").asString(""))) {
-                String string2 = dynamic2.get("Template").asString("");
-                dynamic2 = dynamic2.set("Template", dynamic2.createString(pair.getSecond().getOrDefault(string2, string2)));
+            if (pair.getFirst().equals(child.get("id").asString(""))) {
+                String string2 = child.get("Template").asString("");
+                child = child.set("Template", child.createString(pair.getSecond().getOrDefault(string2, string2)));
             }
         }
 
-        return dynamic2;
+        return child;
     }
 }
 

@@ -204,7 +204,7 @@ public final class NativeImage implements AutoCloseable {
 
     public void setPixelRGBA(int x, int y, int abgrColor) {
         if (this.format != NativeImage.Format.RGBA) {
-            throw new IllegalArgumentException(String.format(Locale.ROOT, "getPixelRGBA only works on RGBA images; have %s", this.format));
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "setPixelRGBA only works on RGBA images; have %s", this.format));
         }
 
         if (this.isOutsideBounds(x, y)) {
@@ -216,7 +216,7 @@ public final class NativeImage implements AutoCloseable {
         MemoryUtil.memPutInt(this.pixels + l, abgrColor);
     }
 
-    public NativeImage mappedCopy(IntUnaryOperator intUnaryOperator) {
+    public NativeImage mappedCopy(IntUnaryOperator function) {
         if (this.format != NativeImage.Format.RGBA) {
             throw new IllegalArgumentException(String.format(Locale.ROOT, "function application only works on RGBA images; have %s", this.format));
         }
@@ -228,10 +228,24 @@ public final class NativeImage implements AutoCloseable {
         IntBuffer intBuffer2 = MemoryUtil.memIntBuffer(nativeImage.pixels, i);
 
         for (int j = 0; j < i; j++) {
-            intBuffer2.put(j, intUnaryOperator.applyAsInt(intBuffer.get(j)));
+            intBuffer2.put(j, function.applyAsInt(intBuffer.get(j)));
         }
 
         return nativeImage;
+    }
+
+    public void applyToAllPixels(IntUnaryOperator function) {
+        if (this.format != NativeImage.Format.RGBA) {
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "function application only works on RGBA images; have %s", this.format));
+        }
+
+        this.checkAllocated();
+        int i = this.width * this.height;
+        IntBuffer intBuffer = MemoryUtil.memIntBuffer(this.pixels, i);
+
+        for (int j = 0; j < i; j++) {
+            intBuffer.put(j, function.applyAsInt(intBuffer.get(j)));
+        }
     }
 
     public int[] getPixelsRGBA() {
@@ -422,26 +436,28 @@ public final class NativeImage implements AutoCloseable {
         boolean mipmap,
         boolean autoClose
     ) {
-        RenderSystem.assertOnRenderThreadOrInit();
-        this.checkAllocated();
-        setFilter(blur, mipmap);
-        if (width == this.getWidth()) {
-            GlStateManager._pixelStore(3314, 0);
-        } else {
-            GlStateManager._pixelStore(3314, this.getWidth());
-        }
+        try {
+            RenderSystem.assertOnRenderThreadOrInit();
+            this.checkAllocated();
+            setFilter(blur, mipmap);
+            if (width == this.getWidth()) {
+                GlStateManager._pixelStore(3314, 0);
+            } else {
+                GlStateManager._pixelStore(3314, this.getWidth());
+            }
 
-        GlStateManager._pixelStore(3316, unpackSkipPixels);
-        GlStateManager._pixelStore(3315, unpackSkipRows);
-        this.format.setUnpackPixelStoreState();
-        GlStateManager._texSubImage2D(3553, level, xOffset, yOffset, width, height, this.format.glFormat(), 5121, this.pixels);
-        if (clamp) {
-            GlStateManager._texParameter(3553, 10242, 33071);
-            GlStateManager._texParameter(3553, 10243, 33071);
-        }
-
-        if (autoClose) {
-            this.close();
+            GlStateManager._pixelStore(3316, unpackSkipPixels);
+            GlStateManager._pixelStore(3315, unpackSkipRows);
+            this.format.setUnpackPixelStoreState();
+            GlStateManager._texSubImage2D(3553, level, xOffset, yOffset, width, height, this.format.glFormat(), 5121, this.pixels);
+            if (clamp) {
+                GlStateManager._texParameter(3553, 10242, 33071);
+                GlStateManager._texParameter(3553, 10243, 33071);
+            }
+        } finally {
+            if (autoClose) {
+                this.close();
+            }
         }
     }
 
@@ -580,13 +596,13 @@ public final class NativeImage implements AutoCloseable {
         this.copyRect(this, xFrom, yFrom, xFrom + xToDelta, yFrom + yToDelta, width, height, mirrorX, mirrorY);
     }
 
-    public void copyRect(NativeImage nativeImage, int i, int j, int k, int l, int m, int n, boolean bl, boolean bl2) {
-        for (int o = 0; o < n; o++) {
-            for (int p = 0; p < m; p++) {
-                int q = bl ? m - 1 - p : p;
-                int r = bl2 ? n - 1 - o : o;
-                int s = this.getPixelRGBA(i + p, j + o);
-                nativeImage.setPixelRGBA(k + q, l + r, s);
+    public void copyRect(NativeImage source, int xFrom, int yFrom, int xTo, int yTo, int width, int height, boolean mirrorX, boolean mirrorY) {
+        for (int i = 0; i < height; i++) {
+            for (int j = 0; j < width; j++) {
+                int k = mirrorX ? width - 1 - j : j;
+                int l = mirrorY ? height - 1 - i : i;
+                int m = this.getPixelRGBA(xFrom + j, yFrom + i);
+                source.setPixelRGBA(xTo + k, yTo + l, m);
             }
         }
     }

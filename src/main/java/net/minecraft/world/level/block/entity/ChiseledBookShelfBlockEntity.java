@@ -120,6 +120,23 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements Contain
     }
 
     /**
+     * {@return {@code true} if the given stack can be extracted into the target inventory}
+     * 
+     * @param target the container into which the item should be extracted
+     * @param index the slot from which to extract the item
+     * @param stack the item to extract
+     */
+    @Override
+    public boolean canTakeItem(Container target, int index, ItemStack stack) {
+        return target.hasAnyMatching(
+            itemStack -> itemStack.isEmpty()
+                ? true
+                : ItemStack.isSameItemSameTags(stack, itemStack)
+                    && itemStack.getCount() + stack.getCount() <= Math.min(itemStack.getMaxStackSize(), target.getMaxStackSize())
+        );
+    }
+
+    /**
      * Returns the maximum stack size for an inventory slot. Seems to always be 64, possibly will be extended.
      */
     @Override

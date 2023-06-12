@@ -29,7 +29,7 @@ public interface CrossbowAttackMob extends RangedAttackMob {
         InteractionHand interactionHand = ProjectileUtil.getWeaponHoldingHand(user, Items.CROSSBOW);
         ItemStack itemStack = user.getItemInHand(interactionHand);
         if (user.isHolding(Items.CROSSBOW)) {
-            CrossbowItem.performShooting(user.level, user, interactionHand, itemStack, velocity, 14 - user.level.getDifficulty().getId() * 4);
+            CrossbowItem.performShooting(user.level(), user, interactionHand, itemStack, velocity, 14 - user.level().getDifficulty().getId() * 4);
         }
 
         this.onCrossbowAttackPerformed();
@@ -41,7 +41,7 @@ public interface CrossbowAttackMob extends RangedAttackMob {
         double f = Math.sqrt(d * d + e * e);
         double g = target.getY(0.3333333333333333) - projectile.getY() + f * 0.2F;
         Vector3f vector3f = this.getProjectileShotVector(user, new Vec3(d, g, e), projectileAngle);
-        projectile.shoot(vector3f.x(), vector3f.y(), vector3f.z(), velocity, 14 - user.level.getDifficulty().getId() * 4);
+        projectile.shoot(vector3f.x(), vector3f.y(), vector3f.z(), velocity, 14 - user.level().getDifficulty().getId() * 4);
         user.playSound(SoundEvents.CROSSBOW_SHOOT, 1.0F, 1.0F / (user.getRandom().nextFloat() * 0.4F + 0.8F));
     }
 

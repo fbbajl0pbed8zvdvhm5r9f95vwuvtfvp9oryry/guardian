@@ -70,7 +70,14 @@ public class Library {
         this.defaultDeviceName = getDefaultDeviceName();
     }
 
-    public void init(@Nullable String deviceSpecifier, boolean bl) {
+    /**
+     * Initializes the OpenAL device and context.
+     * @throws IllegalStateException if an error occurs during initialization.
+     * 
+     * @param deviceSpecifier A string specifying the name of the audio device to use, or null to use the default device.
+     * @param enableHrtf Whether to enable HRTF (head-related transfer function) for spatial audio.
+     */
+    public void init(@Nullable String deviceSpecifier, boolean enableHrtf) {
         this.currentDevice = openDeviceOrFallback(deviceSpecifier);
         this.supportsDisconnections = ALC10.alcIsExtensionPresent(this.currentDevice, "ALC_EXT_disconnect");
         ALCCapabilities aLCCapabilities = ALC.createCapabilities(this.currentDevice);
@@ -82,7 +89,7 @@ public class Library {
             throw new IllegalStateException("OpenAL 1.1 not supported");
         }
 
-        this.setHrtf(aLCCapabilities.ALC_SOFT_HRTF && bl);
+        this.setHrtf(aLCCapabilities.ALC_SOFT_HRTF && enableHrtf);
         this.context = ALC10.alcCreateContext(this.currentDevice, (IntBuffer)null);
         ALC10.alcMakeContextCurrent(this.context);
         int i = this.getChannelCount();
@@ -105,11 +112,16 @@ public class Library {
         LOGGER.info("OpenAL initialized on device {}", this.getCurrentDeviceName());
     }
 
-    private void setHrtf(boolean bl) {
+    /**
+     * Sets the HRTF (head-related transfer function) for spatial audio, if it is supported by the current device.
+     * 
+     * @param enableHrtf Whether to enable HRTF.
+     */
+    private void setHrtf(boolean enableHrtf) {
         int i = ALC10.alcGetInteger(this.currentDevice, 6548);
         if (i > 0) {
             try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-                IntBuffer intBuffer = memoryStack.callocInt(10).put(6546).put(bl ? 1 : 0).put(6550).put(0).put(0).flip();
+                IntBuffer intBuffer = memoryStack.callocInt(10).put(6546).put(enableHrtf ? 1 : 0).put(6550).put(0).put(0).flip();
                 if (!SOFTHRTF.alcResetDeviceSOFT(this.currentDevice, intBuffer)) {
                     LOGGER.warn("Failed to reset device: {}", ALC10.alcGetString(this.currentDevice, ALC10.alcGetError(this.currentDevice)));
                 }
@@ -117,6 +129,9 @@ public class Library {
         }
     }
 
+    /**
+     * {@return the number of channels available for audio playback}
+     */
     private int getChannelCount() {
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             int i = ALC10.alcGetInteger(this.currentDevice, 4098);
@@ -148,6 +163,9 @@ public class Library {
         return 30;
     }
 
+    /**
+     * {@return the name of the currently selected audio device, or {@code Unknown} if it cannot be determined}
+     */
     @Nullable
     public static String getDefaultDeviceName() {
         if (!ALC10.alcIsExtensionPresent(0L, "ALC_ENUMERATE_ALL_EXT")) {
@@ -158,6 +176,9 @@ public class Library {
         return ALC10.alcGetString(0L, 4114);
     }
 
+    /**
+     * {@return the name of the default audio device, or {@code null} if it cannot be determined}
+     */
     public String getCurrentDeviceName() {
         String string = ALC10.alcGetString(this.currentDevice, 4115);
         if (string == null) {
@@ -171,6 +192,12 @@ public class Library {
         return string;
     }
 
+    /**
+     * Checks if the default audio device has changed since the last time this method was called.
+     * <p>
+     * If the default device has changed, updates the stored default device name accordingly.
+     * @return {@code true} if the default device has changed since the last time this method was called, {@code false} otherwise
+     */
     public synchronized boolean hasDefaultDeviceChanged() {
         String string = getDefaultDeviceName();
         if (Objects.equals(this.defaultDeviceName, string)) {
@@ -181,6 +208,13 @@ public class Library {
         return true;
     }
 
+    /**
+     * Opens the specified audio device, or the default device if the specifier is null.
+     * @return The handle of the opened device.
+     * @throws IllegalStateException if the device cannot be opened.
+     * 
+     * @param deviceSpecifier The name of the audio device to open, or null to open the default device.
+     */
     private static long openDeviceOrFallback(@Nullable String deviceSpecifier) {
         OptionalLong optionalLong = OptionalLong.empty();
         if (deviceSpecifier != null) {
@@ -202,11 +236,20 @@ public class Library {
         }
     }
 
+    /**
+     * Attempts to open the specified audio device.
+     * @return an {@linkplain OptionalLong} containing the handle of the opened device if successful, or empty if the device could not be opened
+     * 
+     * @param deviceSpecifier A string specifying the name of the audio device to open, or null to use the default device.
+     */
     private static OptionalLong tryOpenDevice(@Nullable String deviceSpecifier) {
         long l = ALC10.alcOpenDevice(deviceSpecifier);
         return l != 0L && !OpenAlUtil.checkALCError(l, "Open device") ? OptionalLong.of(l) : OptionalLong.empty();
     }
 
+    /**
+     * Cleans up all resources used by the library.
+     */
     public void cleanup() {
         this.staticChannels.cleanup();
         this.streamingChannels.cleanup();
@@ -228,6 +271,12 @@ public class Library {
         return (pool == Library.Pool.STREAMING ? this.streamingChannels : this.staticChannels).acquire();
     }
 
+    /**
+     * Releases a channel.
+     * @return whether the channel was successfully released
+     * 
+     * @param channel The channel to release.
+     */
     public void releaseChannel(Channel channel) {
         if (!this.staticChannels.release(channel) && !this.streamingChannels.release(channel)) {
             throw new IllegalStateException("Tried to release unknown channel");
@@ -245,6 +294,9 @@ public class Library {
         );
     }
 
+    /**
+     * {@return A list of strings representing the names of available sound devices, or an empty list if no devices are available.}
+     */
     public List<String> getAvailableSoundDevices() {
         List<String> list = ALUtil.getStringList(0L, 4115);
         return list == null ? Collections.emptyList() : list;

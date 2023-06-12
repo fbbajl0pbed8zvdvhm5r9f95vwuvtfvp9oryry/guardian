@@ -12,12 +12,10 @@ public class ClientboundLightUpdatePacket implements Packet<ClientGamePacketList
     private final int z;
     private final ClientboundLightUpdatePacketData lightData;
 
-    public ClientboundLightUpdatePacket(
-        ChunkPos chunkPos, LevelLightEngine lightEngine, @Nullable BitSet changedSkySections, @Nullable BitSet changedBlockSections, boolean trustEdges
-    ) {
+    public ClientboundLightUpdatePacket(ChunkPos chunkPos, LevelLightEngine lightEngine, @Nullable BitSet skyLight, @Nullable BitSet blockLight) {
         this.x = chunkPos.x;
         this.z = chunkPos.z;
-        this.lightData = new ClientboundLightUpdatePacketData(chunkPos, lightEngine, changedSkySections, changedBlockSections, trustEdges);
+        this.lightData = new ClientboundLightUpdatePacketData(chunkPos, lightEngine, skyLight, blockLight);
     }
 
     public ClientboundLightUpdatePacket(FriendlyByteBuf buffer) {

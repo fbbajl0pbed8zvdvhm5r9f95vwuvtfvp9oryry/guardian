@@ -40,8 +40,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.level.material.PushReaction;
-import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -57,13 +56,13 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     private static final VoxelShape EAST_OPEN_AABB = Block.box(15.0, 0.0, 0.0, 16.0, 16.0, 16.0);
     private static final VoxelShape NORTH_OPEN_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 1.0);
     private static final VoxelShape SOUTH_OPEN_AABB = Block.box(0.0, 0.0, 15.0, 16.0, 16.0, 16.0);
-    private static final Map<Direction, VoxelShape> OPEN_SHAPE_BY_DIRECTION = Util.make(Maps.newEnumMap(Direction.class), enumMap -> {
-        enumMap.put(Direction.NORTH, NORTH_OPEN_AABB);
-        enumMap.put(Direction.EAST, EAST_OPEN_AABB);
-        enumMap.put(Direction.SOUTH, SOUTH_OPEN_AABB);
-        enumMap.put(Direction.WEST, WES_OPEN_AABB);
-        enumMap.put(Direction.UP, UP_OPEN_AABB);
-        enumMap.put(Direction.DOWN, DOWN_OPEN_AABB);
+    private static final Map<Direction, VoxelShape> OPEN_SHAPE_BY_DIRECTION = Util.make(Maps.newEnumMap(Direction.class), map -> {
+        map.put(Direction.NORTH, NORTH_OPEN_AABB);
+        map.put(Direction.EAST, EAST_OPEN_AABB);
+        map.put(Direction.SOUTH, SOUTH_OPEN_AABB);
+        map.put(Direction.WEST, WES_OPEN_AABB);
+        map.put(Direction.UP, UP_OPEN_AABB);
+        map.put(Direction.DOWN, DOWN_OPEN_AABB);
     });
     public static final EnumProperty<Direction> FACING = DirectionalBlock.FACING;
     public static final ResourceLocation CONTENTS = new ResourceLocation("contents");
@@ -165,17 +164,17 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     }
 
     @Override
-    public List<ItemStack> getDrops(BlockState state, LootContext.Builder builder) {
-        BlockEntity blockEntity = builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        BlockEntity blockEntity = params.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
         if (blockEntity instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity) {
-            builder = builder.withDynamicDrop(CONTENTS, (context, stackConsumer) -> {
+            params = params.withDynamicDrop(CONTENTS, consumer -> {
                 for (int i = 0; i < shulkerBoxBlockEntity.getContainerSize(); i++) {
-                    stackConsumer.accept(shulkerBoxBlockEntity.getItem(i));
+                    consumer.accept(shulkerBoxBlockEntity.getItem(i));
                 }
             });
         }
 
-        return super.getDrops(state, builder);
+        return super.getDrops(state, params);
     }
 
     /**
@@ -235,14 +234,6 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
                 }
             }
         }
-    }
-
-    /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getPistonPushReaction} whenever possible. Implementing/overriding is fine.
-     */
-    @Override
-    public PushReaction getPistonPushReaction(BlockState state) {
-        return PushReaction.DESTROY;
     }
 
     @Override

@@ -10,6 +10,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.SignalGetter;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -143,26 +144,14 @@ public abstract class DiodeBlock extends HorizontalDirectionalBlock {
         return Math.max(i, blockState.is(Blocks.REDSTONE_WIRE) ? blockState.getValue(RedStoneWireBlock.POWER) : 0);
     }
 
-    protected int getAlternateSignal(LevelReader level, BlockPos pos, BlockState state) {
+    protected int getAlternateSignal(SignalGetter level, BlockPos pos, BlockState state) {
         Direction direction = state.getValue(FACING);
         Direction direction2 = direction.getClockWise();
         Direction direction3 = direction.getCounterClockWise();
+        boolean bl = this.sideInputDiodesOnly();
         return Math.max(
-            this.getAlternateSignalAt(level, pos.relative(direction2), direction2), this.getAlternateSignalAt(level, pos.relative(direction3), direction3)
+            level.getControlInputSignal(pos.relative(direction2), direction2, bl), level.getControlInputSignal(pos.relative(direction3), direction3, bl)
         );
-    }
-
-    protected int getAlternateSignalAt(LevelReader level, BlockPos pos, Direction side) {
-        BlockState blockState = level.getBlockState(pos);
-        if (this.isAlternateInput(blockState)) {
-            if (blockState.is(Blocks.REDSTONE_BLOCK)) {
-                return 15;
-            } else {
-                return blockState.is(Blocks.REDSTONE_WIRE) ? blockState.getValue(RedStoneWireBlock.POWER) : level.getDirectSignal(pos, side);
-            }
-        } else {
-            return 0;
-        }
     }
 
     /**
@@ -210,8 +199,8 @@ public abstract class DiodeBlock extends HorizontalDirectionalBlock {
         level.updateNeighborsAtExceptFromFacing(blockPos, this, direction);
     }
 
-    protected boolean isAlternateInput(BlockState state) {
-        return state.isSignalSource();
+    protected boolean sideInputDiodesOnly() {
+        return false;
     }
 
     protected int getOutputSignal(BlockGetter level, BlockPos pos, BlockState state) {

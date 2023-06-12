@@ -48,9 +48,9 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
         this.required = required;
     }
 
-    protected static LootTable.Builder createSheepTable(ItemLike itemLike) {
+    protected static LootTable.Builder createSheepTable(ItemLike woolItem) {
         return LootTable.lootTable()
-            .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(itemLike)))
+            .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(woolItem)))
             .withPool(
                 LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootTableReference.lootTableReference(EntityType.SHEEP.getDefaultLootTable()))
             );
@@ -59,7 +59,7 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
     public abstract void generate();
 
     @Override
-    public void generate(BiConsumer<ResourceLocation, LootTable.Builder> biConsumer) {
+    public void generate(BiConsumer<ResourceLocation, LootTable.Builder> output) {
         this.generate();
         Set<ResourceLocation> set = Sets.newHashSet();
         BuiltInRegistries.ENTITY_TYPE
@@ -88,7 +88,7 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
                                             );
                                         }
 
-                                        biConsumer.accept(resourceLocationx, builder);
+                                        output.accept(resourceLocationx, builder);
                                     }
                                 );
                             }

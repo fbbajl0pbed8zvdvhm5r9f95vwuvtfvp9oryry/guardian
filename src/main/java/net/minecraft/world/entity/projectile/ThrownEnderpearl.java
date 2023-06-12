@@ -47,7 +47,7 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
         super.onHit(result);
 
         for (int i = 0; i < 32; i++) {
-            this.level
+            this.level()
                 .addParticle(
                     ParticleTypes.PORTAL,
                     this.getX(),
@@ -59,15 +59,15 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
                 );
         }
 
-        if (!this.level.isClientSide && !this.isRemoved()) {
+        if (!this.level().isClientSide && !this.isRemoved()) {
             Entity entity = this.getOwner();
             if (entity instanceof ServerPlayer serverPlayer) {
-                if (serverPlayer.connection.isAcceptingMessages() && serverPlayer.level == this.level && !serverPlayer.isSleeping()) {
-                    if (this.random.nextFloat() < 0.05F && this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
-                        Endermite endermite = EntityType.ENDERMITE.create(this.level);
+                if (serverPlayer.connection.isAcceptingMessages() && serverPlayer.level() == this.level() && !serverPlayer.isSleeping()) {
+                    if (this.random.nextFloat() < 0.05F && this.level().getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
+                        Endermite endermite = EntityType.ENDERMITE.create(this.level());
                         if (endermite != null) {
                             endermite.moveTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
-                            this.level.addFreshEntity(endermite);
+                            this.level().addFreshEntity(endermite);
                         }
                     }
 
@@ -106,7 +106,7 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
     @Override
     public Entity changeDimension(ServerLevel server) {
         Entity entity = this.getOwner();
-        if (entity != null && entity.level.dimension() != server.dimension()) {
+        if (entity != null && entity.level().dimension() != server.dimension()) {
             this.setOwner(null);
         }
 

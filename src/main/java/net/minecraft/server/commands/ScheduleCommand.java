@@ -26,16 +26,16 @@ import net.minecraft.world.level.timers.TimerQueue;
 public class ScheduleCommand {
     private static final SimpleCommandExceptionType ERROR_SAME_TICK = new SimpleCommandExceptionType(Component.translatable("commands.schedule.same_tick"));
     private static final DynamicCommandExceptionType ERROR_CANT_REMOVE = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.schedule.cleared.failure", object)
+        functionName -> Component.translatable("commands.schedule.cleared.failure", functionName)
     );
-    private static final SuggestionProvider<CommandSourceStack> SUGGEST_SCHEDULE = (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-        commandContext.getSource().getServer().getWorldData().overworldData().getScheduledEvents().getEventsIds(), suggestionsBuilder
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_SCHEDULE = (context, builder) -> SharedSuggestionProvider.suggest(
+        context.getSource().getServer().getWorldData().overworldData().getScheduledEvents().getEventsIds(), builder
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("schedule")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.literal("function")
                         .then(
@@ -44,20 +44,20 @@ public class ScheduleCommand {
                                 .then(
                                     Commands.argument("time", TimeArgument.time())
                                         .executes(
-                                            commandContext -> schedule(
-                                                commandContext.getSource(),
-                                                FunctionArgument.getFunctionOrTag(commandContext, "function"),
-                                                IntegerArgumentType.getInteger(commandContext, "time"),
+                                            context -> schedule(
+                                                context.getSource(),
+                                                FunctionArgument.getFunctionOrTag(context, "function"),
+                                                IntegerArgumentType.getInteger(context, "time"),
                                                 true
                                             )
                                         )
                                         .then(
                                             Commands.literal("append")
                                                 .executes(
-                                                    commandContext -> schedule(
-                                                        commandContext.getSource(),
-                                                        FunctionArgument.getFunctionOrTag(commandContext, "function"),
-                                                        IntegerArgumentType.getInteger(commandContext, "time"),
+                                                    context -> schedule(
+                                                        context.getSource(),
+                                                        FunctionArgument.getFunctionOrTag(context, "function"),
+                                                        IntegerArgumentType.getInteger(context, "time"),
                                                         false
                                                     )
                                                 )
@@ -65,10 +65,10 @@ public class ScheduleCommand {
                                         .then(
                                             Commands.literal("replace")
                                                 .executes(
-                                                    commandContext -> schedule(
-                                                        commandContext.getSource(),
-                                                        FunctionArgument.getFunctionOrTag(commandContext, "function"),
-                                                        IntegerArgumentType.getInteger(commandContext, "time"),
+                                                    context -> schedule(
+                                                        context.getSource(),
+                                                        FunctionArgument.getFunctionOrTag(context, "function"),
+                                                        IntegerArgumentType.getInteger(context, "time"),
                                                         true
                                                     )
                                                 )
@@ -81,7 +81,7 @@ public class ScheduleCommand {
                         .then(
                             Commands.argument("function", StringArgumentType.greedyString())
                                 .suggests(SUGGEST_SCHEDULE)
-                                .executes(commandContext -> remove(commandContext.getSource(), StringArgumentType.getString(commandContext, "function")))
+                                .executes(context -> remove(context.getSource(), StringArgumentType.getString(context, "function")))
                         )
                 )
         );
@@ -97,22 +97,22 @@ public class ScheduleCommand {
         long l = source.getLevel().getGameTime() + time;
         ResourceLocation resourceLocation = function.getFirst();
         TimerQueue<MinecraftServer> timerQueue = source.getServer().getWorldData().overworldData().getScheduledEvents();
-        function.getSecond().ifLeft(commandFunction -> {
+        function.getSecond().ifLeft(singleFunction -> {
             String string = resourceLocation.toString();
             if (append) {
                 timerQueue.remove(string);
             }
 
             timerQueue.schedule(string, l, new FunctionCallback(resourceLocation));
-            source.sendSuccess(Component.translatable("commands.schedule.created.function", resourceLocation, time, l), true);
-        }).ifRight(collection -> {
+            source.sendSuccess(() -> Component.translatable("commands.schedule.created.function", resourceLocation, time, l), true);
+        }).ifRight(functions -> {
             String string = "#" + resourceLocation;
             if (append) {
                 timerQueue.remove(string);
             }
 
             timerQueue.schedule(string, l, new FunctionTagCallback(resourceLocation));
-            source.sendSuccess(Component.translatable("commands.schedule.created.tag", resourceLocation, time, l), true);
+            source.sendSuccess(() -> Component.translatable("commands.schedule.created.tag", resourceLocation, time, l), true);
         });
         return Math.floorMod(l, Integer.MAX_VALUE);
     }
@@ -123,7 +123,7 @@ public class ScheduleCommand {
             throw ERROR_CANT_REMOVE.create(function);
         }
 
-        source.sendSuccess(Component.translatable("commands.schedule.cleared.success", i, function), true);
+        source.sendSuccess(() -> Component.translatable("commands.schedule.cleared.success", i, function), true);
         return i;
     }
 }

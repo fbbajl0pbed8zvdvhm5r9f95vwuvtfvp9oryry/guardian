@@ -177,7 +177,7 @@ public class PlayerAdvancements {
                 advancement.getRewards().grant(this.player);
                 if (advancement.getDisplay() != null
                     && advancement.getDisplay().shouldAnnounceChat()
-                    && this.player.level.getGameRules().getBoolean(GameRules.RULE_ANNOUNCE_ADVANCEMENTS)) {
+                    && this.player.level().getGameRules().getBoolean(GameRules.RULE_ANNOUNCE_ADVANCEMENTS)) {
                     this.playerList
                         .broadcastSystemMessage(
                             Component.translatable(
@@ -309,17 +309,17 @@ public class PlayerAdvancements {
         this.progress.put(advancement, progress);
     }
 
-    private void updateTreeVisibility(Advancement advancement, Set<Advancement> set, Set<ResourceLocation> set2) {
+    private void updateTreeVisibility(Advancement advancement, Set<Advancement> visibleAdvancements, Set<ResourceLocation> invisibleAdvancements) {
         AdvancementVisibilityEvaluator.evaluateVisibility(advancement, advancementx -> this.getOrStartProgress(advancementx).isDone(), (advancementx, bl) -> {
             if (bl) {
                 if (this.visible.add(advancementx)) {
-                    set.add(advancementx);
+                    visibleAdvancements.add(advancementx);
                     if (this.progress.containsKey(advancementx)) {
                         this.progressChanged.add(advancementx);
                     }
                 }
             } else if (this.visible.remove(advancementx)) {
-                set2.add(advancementx.getId());
+                invisibleAdvancements.add(advancementx.getId());
             }
         });
     }

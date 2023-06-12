@@ -18,7 +18,7 @@ public class WolfCollarLayer extends RenderLayer<Wolf, WolfModel<Wolf>> {
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         Wolf livingEntity,
@@ -31,7 +31,7 @@ public class WolfCollarLayer extends RenderLayer<Wolf, WolfModel<Wolf>> {
     ) {
         if (livingEntity.isTame() && !livingEntity.isInvisible()) {
             float[] fs = livingEntity.getCollarColor().getTextureDiffuseColors();
-            renderColoredCutoutModel(this.getParentModel(), WOLF_COLLAR_LOCATION, matrixStack, buffer, packedLight, livingEntity, fs[0], fs[1], fs[2]);
+            renderColoredCutoutModel(this.getParentModel(), WOLF_COLLAR_LOCATION, poseStack, buffer, packedLight, livingEntity, fs[0], fs[1], fs[2]);
         }
     }
 }

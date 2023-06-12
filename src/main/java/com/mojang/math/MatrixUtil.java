@@ -54,46 +54,46 @@ public class MatrixUtil {
         return GivensParameters.fromUnnormalized(i, j);
     }
 
-    private static void similarityTransform(Matrix3f matrix3f, Matrix3f matrix3f2) {
-        matrix3f.mul(matrix3f2);
-        matrix3f2.transpose();
-        matrix3f2.mul(matrix3f);
-        matrix3f.set(matrix3f2);
+    private static void similarityTransform(Matrix3f input, Matrix3f tempStorage) {
+        input.mul(tempStorage);
+        tempStorage.transpose();
+        tempStorage.mul(input);
+        input.set(tempStorage);
     }
 
-    private static void stepJacobi(Matrix3f matrix3f, Matrix3f matrix3f2, Quaternionf quaternionf, Quaternionf quaternionf2) {
-        if (matrix3f.m01 * matrix3f.m01 + matrix3f.m10 * matrix3f.m10 > 1.0E-6F) {
-            GivensParameters givensParameters = approxGivensQuat(matrix3f.m00, 0.5F * (matrix3f.m01 + matrix3f.m10), matrix3f.m11);
-            Quaternionf quaternionf3 = givensParameters.aroundZ(quaternionf);
-            quaternionf2.mul(quaternionf3);
-            givensParameters.aroundZ(matrix3f2);
-            similarityTransform(matrix3f, matrix3f2);
+    private static void stepJacobi(Matrix3f input, Matrix3f tempStorage, Quaternionf resultEigenvector, Quaternionf resultEigenvalue) {
+        if (input.m01 * input.m01 + input.m10 * input.m10 > 1.0E-6F) {
+            GivensParameters givensParameters = approxGivensQuat(input.m00, 0.5F * (input.m01 + input.m10), input.m11);
+            Quaternionf quaternionf = givensParameters.aroundZ(resultEigenvector);
+            resultEigenvalue.mul(quaternionf);
+            givensParameters.aroundZ(tempStorage);
+            similarityTransform(input, tempStorage);
         }
 
-        if (matrix3f.m02 * matrix3f.m02 + matrix3f.m20 * matrix3f.m20 > 1.0E-6F) {
-            GivensParameters givensParameters2 = approxGivensQuat(matrix3f.m00, 0.5F * (matrix3f.m02 + matrix3f.m20), matrix3f.m22).inverse();
-            Quaternionf quaternionf4 = givensParameters2.aroundY(quaternionf);
-            quaternionf2.mul(quaternionf4);
-            givensParameters2.aroundY(matrix3f2);
-            similarityTransform(matrix3f, matrix3f2);
+        if (input.m02 * input.m02 + input.m20 * input.m20 > 1.0E-6F) {
+            GivensParameters givensParameters2 = approxGivensQuat(input.m00, 0.5F * (input.m02 + input.m20), input.m22).inverse();
+            Quaternionf quaternionf2 = givensParameters2.aroundY(resultEigenvector);
+            resultEigenvalue.mul(quaternionf2);
+            givensParameters2.aroundY(tempStorage);
+            similarityTransform(input, tempStorage);
         }
 
-        if (matrix3f.m12 * matrix3f.m12 + matrix3f.m21 * matrix3f.m21 > 1.0E-6F) {
-            GivensParameters givensParameters3 = approxGivensQuat(matrix3f.m11, 0.5F * (matrix3f.m12 + matrix3f.m21), matrix3f.m22);
-            Quaternionf quaternionf5 = givensParameters3.aroundX(quaternionf);
-            quaternionf2.mul(quaternionf5);
-            givensParameters3.aroundX(matrix3f2);
-            similarityTransform(matrix3f, matrix3f2);
+        if (input.m12 * input.m12 + input.m21 * input.m21 > 1.0E-6F) {
+            GivensParameters givensParameters3 = approxGivensQuat(input.m11, 0.5F * (input.m12 + input.m21), input.m22);
+            Quaternionf quaternionf3 = givensParameters3.aroundX(resultEigenvector);
+            resultEigenvalue.mul(quaternionf3);
+            givensParameters3.aroundX(tempStorage);
+            similarityTransform(input, tempStorage);
         }
     }
 
-    public static Quaternionf eigenvalueJacobi(Matrix3f matrix3f, int i) {
+    public static Quaternionf eigenvalueJacobi(Matrix3f input, int iterations) {
         Quaternionf quaternionf = new Quaternionf();
-        Matrix3f matrix3f2 = new Matrix3f();
+        Matrix3f matrix3f = new Matrix3f();
         Quaternionf quaternionf2 = new Quaternionf();
 
-        for (int j = 0; j < i; j++) {
-            stepJacobi(matrix3f, matrix3f2, quaternionf2, quaternionf);
+        for (int i = 0; i < iterations; i++) {
+            stepJacobi(input, matrix3f, quaternionf2, quaternionf);
         }
 
         quaternionf.normalize();
@@ -105,11 +105,12 @@ public class MatrixUtil {
         matrix3f.transpose();
         matrix3f.mul(matrix);
         Quaternionf quaternionf = eigenvalueJacobi(matrix3f, 5);
-        boolean bl = matrix3f.m00 < 1.0E-6;
-        boolean bl2 = matrix3f.m11 < 1.0E-6;
+        float f = matrix3f.m00;
+        float g = matrix3f.m11;
+        boolean bl = f < 1.0E-6;
+        boolean bl2 = g < 1.0E-6;
         Matrix3f matrix3f2 = matrix3f;
         Matrix3f matrix3f3 = matrix.rotate(quaternionf);
-        float f = 1.0F;
         Quaternionf quaternionf2 = new Quaternionf();
         Quaternionf quaternionf3 = new Quaternionf();
         GivensParameters givensParameters;
@@ -121,7 +122,6 @@ public class MatrixUtil {
 
         Quaternionf quaternionf4 = givensParameters.aroundZ(quaternionf3);
         Matrix3f matrix3f4 = givensParameters.aroundZ(matrix3f2);
-        f *= matrix3f4.m22;
         quaternionf2.mul(quaternionf4);
         matrix3f4.transpose().mul(matrix3f3);
         matrix3f2 = matrix3f3;
@@ -134,7 +134,6 @@ public class MatrixUtil {
         givensParameters = givensParameters.inverse();
         Quaternionf quaternionf5 = givensParameters.aroundY(quaternionf3);
         Matrix3f matrix3f5 = givensParameters.aroundY(matrix3f2);
-        f *= matrix3f5.m11;
         quaternionf2.mul(quaternionf5);
         matrix3f5.transpose().mul(matrix3f4);
         matrix3f2 = matrix3f4;
@@ -146,12 +145,9 @@ public class MatrixUtil {
 
         Quaternionf quaternionf6 = givensParameters.aroundX(quaternionf3);
         Matrix3f matrix3f6 = givensParameters.aroundX(matrix3f2);
-        f *= matrix3f6.m00;
         quaternionf2.mul(quaternionf6);
         matrix3f6.transpose().mul(matrix3f5);
-        f = 1.0F / f;
-        quaternionf2.mul(Math.sqrt(f));
-        Vector3f vector3f = new Vector3f(matrix3f6.m00 * f, matrix3f6.m11 * f, matrix3f6.m22 * f);
+        Vector3f vector3f = new Vector3f(matrix3f6.m00, matrix3f6.m11, matrix3f6.m22);
         return Triple.of(quaternionf2, vector3f, quaternionf.conjugate());
     }
 }

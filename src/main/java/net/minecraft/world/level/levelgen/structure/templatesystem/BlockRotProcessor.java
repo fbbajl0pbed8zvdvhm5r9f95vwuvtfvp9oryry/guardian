@@ -42,14 +42,14 @@ public class BlockRotProcessor extends StructureProcessor {
     @Override
     public StructureTemplate.StructureBlockInfo processBlock(
         LevelReader level,
-        BlockPos blockPos,
+        BlockPos offset,
         BlockPos pos,
         StructureTemplate.StructureBlockInfo blockInfo,
         StructureTemplate.StructureBlockInfo relativeBlockInfo,
         StructurePlaceSettings settings
     ) {
-        RandomSource randomSource = settings.getRandom(relativeBlockInfo.pos);
-        return (!this.rottableBlocks.isPresent() || blockInfo.state.is(this.rottableBlocks.get())) && !(randomSource.nextFloat() <= this.integrity)
+        RandomSource randomSource = settings.getRandom(relativeBlockInfo.pos());
+        return (!this.rottableBlocks.isPresent() || blockInfo.state().is(this.rottableBlocks.get())) && !(randomSource.nextFloat() <= this.integrity)
             ? null
             : relativeBlockInfo;
     }

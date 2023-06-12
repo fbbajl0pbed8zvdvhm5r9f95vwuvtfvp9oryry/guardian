@@ -13,7 +13,7 @@ import net.minecraft.world.level.storage.loot.Serializer;
  * Registry for {@link LootItemFunction}
  */
 public class LootItemFunctions {
-    public static final BiFunction<ItemStack, LootContext, ItemStack> IDENTITY = (itemStack, lootContext) -> itemStack;
+    public static final BiFunction<ItemStack, LootContext, ItemStack> IDENTITY = (itemStack, context) -> itemStack;
     public static final LootItemFunctionType SET_COUNT = register("set_count", new SetItemCountFunction.Serializer());
     public static final LootItemFunctionType ENCHANT_WITH_LEVELS = register("enchant_with_levels", new EnchantWithLevelsFunction.Serializer());
     public static final LootItemFunctionType ENCHANT_RANDOMLY = register("enchant_randomly", new EnchantRandomlyFunction.Serializer());
@@ -39,6 +39,7 @@ public class LootItemFunctions {
     public static final LootItemFunctionType SET_BANNER_PATTERN = register("set_banner_pattern", new SetBannerPatternFunction.Serializer());
     public static final LootItemFunctionType SET_POTION = register("set_potion", new SetPotionFunction.Serializer());
     public static final LootItemFunctionType SET_INSTRUMENT = register("set_instrument", new SetInstrumentFunction.Serializer());
+    public static final LootItemFunctionType REFERENCE = register("reference", new FunctionReference.Serializer());
 
     private static LootItemFunctionType register(String id, Serializer<? extends LootItemFunction> serializer) {
         return Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, new ResourceLocation(id), new LootItemFunctionType(serializer));
@@ -60,11 +61,11 @@ public class LootItemFunctions {
             case 2:
                 BiFunction<ItemStack, LootContext, ItemStack> biFunction = functions[0];
                 BiFunction<ItemStack, LootContext, ItemStack> biFunction2 = functions[1];
-                return (itemStack, lootContext) -> biFunction2.apply(biFunction.apply(itemStack, lootContext), lootContext);
+                return (itemStack, context) -> biFunction2.apply(biFunction.apply(itemStack, context), context);
             default:
-                return (itemStack, lootContext) -> {
+                return (itemStack, context) -> {
                     for (BiFunction<ItemStack, LootContext, ItemStack> biFunctionx : functions) {
-                        itemStack = biFunctionx.apply(itemStack, lootContext);
+                        itemStack = biFunctionx.apply(itemStack, context);
                     }
 
                     return itemStack;

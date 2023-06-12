@@ -1,7 +1,5 @@
 package com.mojang.realmsclient.gui.screens;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsNotification;
 import com.mojang.realmsclient.exception.RealmsServiceException;
@@ -13,7 +11,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
@@ -142,16 +140,24 @@ public class RealmsNotificationsScreen extends RealmsScreen {
         }
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (validClient) {
-            this.drawIcons(poseStack, mouseX, mouseY);
+            this.drawIcons(guiGraphics);
         }
 
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
-    private void drawIcons(PoseStack poseStack, int x, int y) {
+    private void drawIcons(GuiGraphics guiGraphics) {
         int i = this.numberOfPendingInvites;
         int j = 24;
         int k = this.height / 4 + 48;
@@ -159,35 +165,31 @@ public class RealmsNotificationsScreen extends RealmsScreen {
         int m = k + 48 + 2;
         int n = 0;
         if (hasUnseenNotifications) {
-            RenderSystem.setShaderTexture(0, UNSEEN_NOTIFICATION_ICON_LOCATION);
-            GuiComponent.blit(poseStack, l - n + 5, m + 3, 0.0F, 0.0F, 10, 10, 10, 10);
+            guiGraphics.blit(UNSEEN_NOTIFICATION_ICON_LOCATION, l - n + 5, m + 3, 0.0F, 0.0F, 10, 10, 10, 10);
             n += 14;
         }
 
         if (this.currentConfiguration != null && this.currentConfiguration.showOldNotifications()) {
             if (hasUnreadNews) {
-                RenderSystem.setShaderTexture(0, NEWS_ICON_LOCATION);
-                poseStack.pushPose();
-                poseStack.scale(0.4F, 0.4F, 0.4F);
-                GuiComponent.blit(poseStack, (int)((l + 2 - n) * 2.5), (int)(m * 2.5), 0.0F, 0.0F, 40, 40, 40, 40);
-                poseStack.popPose();
+                guiGraphics.pose().pushPose();
+                guiGraphics.pose().scale(0.4F, 0.4F, 0.4F);
+                guiGraphics.blit(NEWS_ICON_LOCATION, (int)((l + 2 - n) * 2.5), (int)(m * 2.5), 0.0F, 0.0F, 40, 40, 40, 40);
+                guiGraphics.pose().popPose();
                 n += 14;
             }
 
             if (i != 0) {
-                RenderSystem.setShaderTexture(0, INVITE_ICON_LOCATION);
-                GuiComponent.blit(poseStack, l - n, m - 6, 0.0F, 0.0F, 15, 25, 31, 25);
+                guiGraphics.blit(INVITE_ICON_LOCATION, l - n, m, 0.0F, 0.0F, 18, 15, 18, 30);
                 n += 16;
             }
 
             if (trialAvailable) {
-                RenderSystem.setShaderTexture(0, TRIAL_ICON_LOCATION);
                 int o = 0;
                 if ((Util.getMillis() / 800L & 1L) == 1L) {
                     o = 8;
                 }
 
-                GuiComponent.blit(poseStack, l + 4 - n, m + 4, 0.0F, o, 8, 8, 8, 16);
+                guiGraphics.blit(TRIAL_ICON_LOCATION, l + 4 - n, m + 4, 0.0F, o, 8, 8, 8, 16);
             }
         }
     }

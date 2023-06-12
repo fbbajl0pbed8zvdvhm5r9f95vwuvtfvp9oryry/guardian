@@ -33,7 +33,7 @@ public class BannerPattern {
 
     @Nullable
     public static Holder<BannerPattern> byHash(String hashname) {
-        return BuiltInRegistries.BANNER_PATTERN.holders().filter(reference -> reference.value().hashname.equals(hashname)).findAny().orElse(null);
+        return BuiltInRegistries.BANNER_PATTERN.holders().filter(patternHolder -> patternHolder.value().hashname.equals(hashname)).findAny().orElse(null);
     }
 
     public static class Builder {

@@ -99,43 +99,43 @@ public class UpwardsBranchingTrunkPlacer extends TrunkPlacer {
 
     private void placeBranch(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> state,
+        BiConsumer<BlockPos, BlockState> blockSetter,
         RandomSource random,
-        int i,
+        int freeTreeHeight,
         TreeConfiguration treeConfig,
-        List<FoliagePlacer.FoliageAttachment> list,
-        BlockPos.MutableBlockPos mutableBlockPos,
-        int j,
+        List<FoliagePlacer.FoliageAttachment> foliageAttachments,
+        BlockPos.MutableBlockPos pos,
+        int y,
         Direction direction,
-        int k,
-        int l
+        int extraBranchLength,
+        int extraBranchSteps
     ) {
-        int m = j + k;
-        int n = mutableBlockPos.getX();
-        int o = mutableBlockPos.getZ();
-        int p = k;
+        int i = y + extraBranchLength;
+        int j = pos.getX();
+        int k = pos.getZ();
+        int l = extraBranchLength;
 
-        while (p < i && l > 0) {
-            if (p >= 1) {
-                int q = j + p;
-                n += direction.getStepX();
-                o += direction.getStepZ();
-                m = q;
-                if (this.placeLog(level, state, random, mutableBlockPos.set(n, q, o), treeConfig)) {
-                    m++;
+        while (l < freeTreeHeight && extraBranchSteps > 0) {
+            if (l >= 1) {
+                int m = y + l;
+                j += direction.getStepX();
+                k += direction.getStepZ();
+                i = m;
+                if (this.placeLog(level, blockSetter, random, pos.set(j, m, k), treeConfig)) {
+                    i++;
                 }
 
-                list.add(new FoliagePlacer.FoliageAttachment(mutableBlockPos.immutable(), 0, false));
+                foliageAttachments.add(new FoliagePlacer.FoliageAttachment(pos.immutable(), 0, false));
             }
 
-            p++;
-            l--;
+            l++;
+            extraBranchSteps--;
         }
 
-        if (m - j > 1) {
-            BlockPos blockPos = new BlockPos(n, m, o);
-            list.add(new FoliagePlacer.FoliageAttachment(blockPos, 0, false));
-            list.add(new FoliagePlacer.FoliageAttachment(blockPos.below(2), 0, false));
+        if (i - y > 1) {
+            BlockPos blockPos = new BlockPos(j, i, k);
+            foliageAttachments.add(new FoliagePlacer.FoliageAttachment(blockPos, 0, false));
+            foliageAttachments.add(new FoliagePlacer.FoliageAttachment(blockPos.below(2), 0, false));
         }
     }
 

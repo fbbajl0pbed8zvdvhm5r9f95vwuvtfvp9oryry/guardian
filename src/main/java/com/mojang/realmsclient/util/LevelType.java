@@ -17,9 +17,9 @@ public enum LevelType {
     private final int index;
     private final Component name;
 
-    LevelType(int index, ResourceKey<WorldPreset> name) {
+    LevelType(int index, ResourceKey<WorldPreset> presetKey) {
         this.index = index;
-        this.name = Component.translatable(name.location().toLanguageKey("generator"));
+        this.name = Component.translatable(presetKey.location().toLanguageKey("generator"));
     }
 
     public Component getName() {

@@ -108,9 +108,9 @@ public class MultiPackResourceManager implements CloseableResourceManager {
         return map;
     }
 
-    private static void checkTrailingDirectoryPath(String string) {
-        if (string.endsWith("/")) {
-            throw new IllegalArgumentException("Trailing slash in path " + string);
+    private static void checkTrailingDirectoryPath(String path) {
+        if (path.endsWith("/")) {
+            throw new IllegalArgumentException("Trailing slash in path " + path);
         }
     }
 

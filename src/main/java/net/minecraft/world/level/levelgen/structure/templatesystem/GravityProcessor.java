@@ -28,7 +28,7 @@ public class GravityProcessor extends StructureProcessor {
     @Override
     public StructureTemplate.StructureBlockInfo processBlock(
         LevelReader level,
-        BlockPos blockPos,
+        BlockPos offset,
         BlockPos pos,
         StructureTemplate.StructureBlockInfo blockInfo,
         StructureTemplate.StructureBlockInfo relativeBlockInfo,
@@ -47,10 +47,11 @@ public class GravityProcessor extends StructureProcessor {
             types = this.heightmap;
         }
 
-        int i = level.getHeight(types, relativeBlockInfo.pos.getX(), relativeBlockInfo.pos.getZ()) + this.offset;
-        int j = blockInfo.pos.getY();
+        BlockPos blockPos = relativeBlockInfo.pos();
+        int i = level.getHeight(types, blockPos.getX(), blockPos.getZ()) + this.offset;
+        int j = blockInfo.pos().getY();
         return new StructureTemplate.StructureBlockInfo(
-            new BlockPos(relativeBlockInfo.pos.getX(), i + j, relativeBlockInfo.pos.getZ()), relativeBlockInfo.state, relativeBlockInfo.nbt
+            new BlockPos(blockPos.getX(), i + j, blockPos.getZ()), relativeBlockInfo.state(), relativeBlockInfo.nbt()
         );
     }
 

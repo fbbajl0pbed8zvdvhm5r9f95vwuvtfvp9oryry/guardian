@@ -64,6 +64,7 @@ import java.util.function.ToIntFunction;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.LongStream;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
@@ -377,32 +378,34 @@ public class Util {
         return fallibleSequence(completableFutures, completableFuture::completeExceptionally).applyToEither(completableFuture, Function.identity());
     }
 
-    public static <V> CompletableFuture<List<V>> sequenceFailFastAndCancel(List<? extends CompletableFuture<? extends V>> list) {
+    public static <V> CompletableFuture<List<V>> sequenceFailFastAndCancel(List<? extends CompletableFuture<? extends V>> completableFutures) {
         CompletableFuture<List<V>> completableFuture = new CompletableFuture<>();
-        return fallibleSequence(list, throwable -> {
+        return fallibleSequence(completableFutures, throwable -> {
             if (completableFuture.completeExceptionally(throwable)) {
-                for (CompletableFuture<? extends V> completableFuture2 : list) {
+                for (CompletableFuture<? extends V> completableFuture2 : completableFutures) {
                     completableFuture2.cancel(true);
                 }
             }
         }).applyToEither(completableFuture, Function.identity());
     }
 
-    private static <V> CompletableFuture<List<V>> fallibleSequence(List<? extends CompletableFuture<? extends V>> list, Consumer<Throwable> consumer) {
-        List<V> list2 = Lists.newArrayListWithCapacity(list.size());
-        CompletableFuture<?>[] completableFutures = new CompletableFuture[list.size()];
-        list.forEach(completableFuture -> {
-            int i = list2.size();
-            list2.add(null);
-            completableFutures[i] = completableFuture.whenComplete((object, throwable) -> {
+    private static <V> CompletableFuture<List<V>> fallibleSequence(
+        List<? extends CompletableFuture<? extends V>> completableFutures, Consumer<Throwable> throwableConsumer
+    ) {
+        List<V> list = Lists.newArrayListWithCapacity(completableFutures.size());
+        CompletableFuture<?>[] completableFutures2 = new CompletableFuture[completableFutures.size()];
+        completableFutures.forEach(completableFuture -> {
+            int i = list.size();
+            list.add(null);
+            completableFutures2[i] = completableFuture.whenComplete((object, throwable) -> {
                 if (throwable != null) {
-                    consumer.accept(throwable);
+                    throwableConsumer.accept(throwable);
                 } else {
-                    list2.set(i, (V)object);
+                    list.set(i, (V)object);
                 }
             });
         });
-        return CompletableFuture.allOf(completableFutures).thenApply(void_ -> list2);
+        return CompletableFuture.allOf(completableFutures2).thenApply(void_ -> list);
     }
 
     public static <T> Optional<T> ifElse(Optional<T> opt, Consumer<T> consumer, Runnable orElse) {
@@ -415,12 +418,12 @@ public class Util {
         return opt;
     }
 
-    public static <T> Supplier<T> name(Supplier<T> supplier, Supplier<String> supplier2) {
-        return supplier;
+    public static <T> Supplier<T> name(Supplier<T> item, Supplier<String> nameSupplier) {
+        return item;
     }
 
-    public static Runnable name(Runnable runnable, Supplier<String> supplier) {
-        return runnable;
+    public static Runnable name(Runnable item, Supplier<String> nameSupplier) {
+        return item;
     }
 
     public static void logAndPauseIfInIde(String error) {
@@ -620,8 +623,8 @@ public class Util {
         return cursorPos;
     }
 
-    public static Consumer<String> prefix(String prefix, Consumer<String> consumer) {
-        return string2 -> consumer.accept(prefix + string2);
+    public static Consumer<String> prefix(String prefix, Consumer<String> expectedSize) {
+        return string2 -> expectedSize.accept(prefix + string2);
     }
 
     public static DataResult<int[]> fixedSize(IntStream stream, int size) {
@@ -631,6 +634,16 @@ public class Util {
             return is.length >= size ? DataResult.error(supplier, Arrays.copyOf(is, size)) : DataResult.error(supplier);
         } else {
             return DataResult.success(is);
+        }
+    }
+
+    public static DataResult<long[]> fixedSize(LongStream stream, int expectedSize) {
+        long[] ls = stream.limit(expectedSize + 1).toArray();
+        if (ls.length != expectedSize) {
+            Supplier<String> supplier = () -> "Input is not a list of " + expectedSize + " longs";
+            return ls.length >= expectedSize ? DataResult.error(supplier, Arrays.copyOf(ls, expectedSize)) : DataResult.error(supplier);
+        } else {
+            return DataResult.success(ls);
         }
     }
 
@@ -675,8 +688,8 @@ public class Util {
             .collect(Collectors.joining());
     }
 
-    public static <K, V> SingleKeyCache<K, V> singleKeyCache(Function<K, V> function) {
-        return new SingleKeyCache<>(function);
+    public static <K, V> SingleKeyCache<K, V> singleKeyCache(Function<K, V> computeValue) {
+        return new SingleKeyCache<>(computeValue);
     }
 
     public static <T, R> Function<T, R> memoize(final Function<T, R> memoFunction) {
@@ -750,15 +763,15 @@ public class Util {
         }
     }
 
-    public static <T> CompletableFuture<T> blockUntilDone(Function<Executor, CompletableFuture<T>> function) {
-        return blockUntilDone(function, CompletableFuture::isDone);
+    public static <T> CompletableFuture<T> blockUntilDone(Function<Executor, CompletableFuture<T>> task) {
+        return blockUntilDone(task, CompletableFuture::isDone);
     }
 
-    public static <T> T blockUntilDone(Function<Executor, T> function, Predicate<T> predicate) {
+    public static <T> T blockUntilDone(Function<Executor, T> task, Predicate<T> donePredicate) {
         BlockingQueue<Runnable> blockingQueue = new LinkedBlockingQueue<>();
-        T object = function.apply(blockingQueue::add);
+        T object = task.apply(blockingQueue::add);
 
-        while (!predicate.test(object)) {
+        while (!donePredicate.test(object)) {
             try {
                 Runnable runnable = blockingQueue.poll(100L, TimeUnit.MILLISECONDS);
                 if (runnable != null) {
@@ -782,8 +795,8 @@ public class Util {
         return createIndexLookup(list, Object2IntOpenHashMap::new);
     }
 
-    public static <T> ToIntFunction<T> createIndexLookup(List<T> list, IntFunction<Object2IntMap<T>> intFunction) {
-        Object2IntMap<T> object2IntMap = intFunction.apply(list.size());
+    public static <T> ToIntFunction<T> createIndexLookup(List<T> list, IntFunction<Object2IntMap<T>> mapper) {
+        Object2IntMap<T> object2IntMap = mapper.apply(list.size());
 
         for (int i = 0; i < list.size(); i++) {
             object2IntMap.put(list.get(i), i);
@@ -792,13 +805,21 @@ public class Util {
         return object2IntMap;
     }
 
-    public static <T, E extends Exception> T getOrThrow(DataResult<T> dataResult, Function<String, E> function) throws E {
+    public static <T, E extends Exception> T getOrThrow(DataResult<T> dataResult, Function<String, E> exceptionGetter) throws E {
         Optional<PartialResult<T>> optional = dataResult.error();
         if (optional.isPresent()) {
-            throw function.apply(optional.get().message());
+            throw exceptionGetter.apply(optional.get().message());
         } else {
             return dataResult.result().orElseThrow();
         }
+    }
+
+    public static boolean isWhitespace(int character) {
+        return Character.isWhitespace(character) || Character.isSpaceChar(character);
+    }
+
+    public static boolean isBlank(@Nullable String string) {
+        return string != null && string.length() != 0 ? string.chars().allMatch(Util::isWhitespace) : true;
     }
 
     enum IdentityStrategy implements Strategy<Object> {

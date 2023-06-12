@@ -35,7 +35,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
-import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -111,7 +111,7 @@ public class FishingHook extends Projectile {
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         if (DATA_HOOKED_ENTITY.equals(key)) {
             int i = this.getEntityData().get(DATA_HOOKED_ENTITY);
-            this.hookedIn = i > 0 ? this.level.getEntity(i - 1) : null;
+            this.hookedIn = i > 0 ? this.level().getEntity(i - 1) : null;
         }
 
         if (DATA_BITING.equals(key)) {
@@ -145,13 +145,13 @@ public class FishingHook extends Projectile {
      */
     @Override
     public void tick() {
-        this.syncronizedRandom.setSeed(this.getUUID().getLeastSignificantBits() ^ this.level.getGameTime());
+        this.syncronizedRandom.setSeed(this.getUUID().getLeastSignificantBits() ^ this.level().getGameTime());
         super.tick();
         Player player = this.getPlayerOwner();
         if (player == null) {
             this.discard();
-        } else if (this.level.isClientSide || !this.shouldStopFishing(player)) {
-            if (this.onGround) {
+        } else if (this.level().isClientSide || !this.shouldStopFishing(player)) {
+            if (this.onGround()) {
                 this.life++;
                 if (this.life >= 1200) {
                     this.discard();
@@ -163,9 +163,9 @@ public class FishingHook extends Projectile {
 
             float f = 0.0F;
             BlockPos blockPos = this.blockPosition();
-            FluidState fluidState = this.level.getFluidState(blockPos);
+            FluidState fluidState = this.level().getFluidState(blockPos);
             if (fluidState.is(FluidTags.WATER)) {
-                f = fluidState.getHeight(this.level, blockPos);
+                f = fluidState.getHeight(this.level(), blockPos);
             }
 
             boolean bl = f > 0.0F;
@@ -186,7 +186,7 @@ public class FishingHook extends Projectile {
             } else {
                 if (this.currentState == FishingHook.FishHookState.HOOKED_IN_ENTITY) {
                     if (this.hookedIn != null) {
-                        if (!this.hookedIn.isRemoved() && this.hookedIn.level.dimension() == this.level.dimension()) {
+                        if (!this.hookedIn.isRemoved() && this.hookedIn.level().dimension() == this.level().dimension()) {
                             this.setPos(this.hookedIn.getX(), this.hookedIn.getY(0.8), this.hookedIn.getZ());
                         } else {
                             this.setHookedEntity(null);
@@ -219,7 +219,7 @@ public class FishingHook extends Projectile {
                             );
                         }
 
-                        if (!this.level.isClientSide) {
+                        if (!this.level().isClientSide) {
                             this.catchingFish(blockPos);
                         }
                     } else {
@@ -234,7 +234,7 @@ public class FishingHook extends Projectile {
 
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.updateRotation();
-            if (this.currentState == FishingHook.FishHookState.FLYING && (this.onGround || this.horizontalCollision)) {
+            if (this.currentState == FishingHook.FishHookState.FLYING && (this.onGround() || this.horizontalCollision)) {
                 this.setDeltaMovement(Vec3.ZERO);
             }
 
@@ -258,7 +258,7 @@ public class FishingHook extends Projectile {
     }
 
     private void checkCollision() {
-        HitResult hitResult = ProjectileUtil.getHitResult(this, this::canHitEntity);
+        HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
         this.onHit(hitResult);
     }
 
@@ -273,7 +273,7 @@ public class FishingHook extends Projectile {
     @Override
     protected void onHitEntity(EntityHitResult result) {
         super.onHitEntity(result);
-        if (!this.level.isClientSide) {
+        if (!this.level().isClientSide) {
             this.setHookedEntity(result.getEntity());
         }
     }
@@ -290,14 +290,14 @@ public class FishingHook extends Projectile {
     }
 
     private void catchingFish(BlockPos pos) {
-        ServerLevel serverLevel = (ServerLevel)this.level;
+        ServerLevel serverLevel = (ServerLevel)this.level();
         int i = 1;
         BlockPos blockPos = pos.above();
-        if (this.random.nextFloat() < 0.25F && this.level.isRainingAt(blockPos)) {
+        if (this.random.nextFloat() < 0.25F && this.level().isRainingAt(blockPos)) {
             i++;
         }
 
-        if (this.random.nextFloat() < 0.5F && !this.level.canSeeSky(blockPos)) {
+        if (this.random.nextFloat() < 0.5F && !this.level().canSeeSky(blockPos)) {
             i--;
         }
 
@@ -415,10 +415,10 @@ public class FishingHook extends Projectile {
     }
 
     private FishingHook.OpenWaterType getOpenWaterTypeForBlock(BlockPos pos) {
-        BlockState blockState = this.level.getBlockState(pos);
+        BlockState blockState = this.level().getBlockState(pos);
         if (!blockState.isAir() && !blockState.is(Blocks.LILY_PAD)) {
             FluidState fluidState = blockState.getFluidState();
-            return fluidState.is(FluidTags.WATER) && fluidState.isSource() && blockState.getCollisionShape(this.level, pos).isEmpty()
+            return fluidState.is(FluidTags.WATER) && fluidState.isSource() && blockState.getCollisionShape(this.level(), pos).isEmpty()
                 ? FishingHook.OpenWaterType.INSIDE_WATER
                 : FishingHook.OpenWaterType.INVALID;
         } else {
@@ -443,34 +443,34 @@ public class FishingHook extends Projectile {
 
     public int retrieve(ItemStack stack) {
         Player player = this.getPlayerOwner();
-        if (!this.level.isClientSide && player != null && !this.shouldStopFishing(player)) {
+        if (!this.level().isClientSide && player != null && !this.shouldStopFishing(player)) {
             int i = 0;
             if (this.hookedIn != null) {
                 this.pullEntity(this.hookedIn);
                 CriteriaTriggers.FISHING_ROD_HOOKED.trigger((ServerPlayer)player, stack, this, Collections.emptyList());
-                this.level.broadcastEntityEvent(this, (byte)31);
+                this.level().broadcastEntityEvent(this, (byte)31);
                 i = this.hookedIn instanceof ItemEntity ? 3 : 5;
             } else if (this.nibble > 0) {
-                LootContext.Builder builder = new LootContext.Builder((ServerLevel)this.level)
+                LootParams lootParams = new LootParams.Builder((ServerLevel)this.level())
                     .withParameter(LootContextParams.ORIGIN, this.position())
                     .withParameter(LootContextParams.TOOL, stack)
                     .withParameter(LootContextParams.THIS_ENTITY, this)
-                    .withRandom(this.random)
-                    .withLuck(this.luck + player.getLuck());
-                LootTable lootTable = this.level.getServer().getLootTables().get(BuiltInLootTables.FISHING);
-                List<ItemStack> list = lootTable.getRandomItems(builder.create(LootContextParamSets.FISHING));
+                    .withLuck(this.luck + player.getLuck())
+                    .create(LootContextParamSets.FISHING);
+                LootTable lootTable = this.level().getServer().getLootData().getLootTable(BuiltInLootTables.FISHING);
+                List<ItemStack> list = lootTable.getRandomItems(lootParams);
                 CriteriaTriggers.FISHING_ROD_HOOKED.trigger((ServerPlayer)player, stack, this, list);
 
                 for (ItemStack itemStack : list) {
-                    ItemEntity itemEntity = new ItemEntity(this.level, this.getX(), this.getY(), this.getZ(), itemStack);
+                    ItemEntity itemEntity = new ItemEntity(this.level(), this.getX(), this.getY(), this.getZ(), itemStack);
                     double d = player.getX() - this.getX();
                     double e = player.getY() - this.getY();
                     double f = player.getZ() - this.getZ();
                     double g = 0.1;
                     itemEntity.setDeltaMovement(d * 0.1, e * 0.1 + Math.sqrt(Math.sqrt(d * d + e * e + f * f)) * 0.08, f * 0.1);
-                    this.level.addFreshEntity(itemEntity);
-                    player.level
-                        .addFreshEntity(new ExperienceOrb(player.level, player.getX(), player.getY() + 0.5, player.getZ() + 0.5, this.random.nextInt(6) + 1));
+                    this.level().addFreshEntity(itemEntity);
+                    player.level()
+                        .addFreshEntity(new ExperienceOrb(player.level(), player.getX(), player.getY() + 0.5, player.getZ() + 0.5, this.random.nextInt(6) + 1));
                     if (itemStack.is(ItemTags.FISHES)) {
                         player.awardStat(Stats.FISH_CAUGHT, 1);
                     }
@@ -479,7 +479,7 @@ public class FishingHook extends Projectile {
                 i = 1;
             }
 
-            if (this.onGround) {
+            if (this.onGround()) {
                 i = 2;
             }
 
@@ -495,7 +495,7 @@ public class FishingHook extends Projectile {
      */
     @Override
     public void handleEntityEvent(byte id) {
-        if (id == 31 && this.level.isClientSide && this.hookedIn instanceof Player && ((Player)this.hookedIn).isLocalPlayer()) {
+        if (id == 31 && this.level().isClientSide && this.hookedIn instanceof Player && ((Player)this.hookedIn).isLocalPlayer()) {
             this.pullEntity(this.hookedIn);
         }
 
@@ -569,7 +569,7 @@ public class FishingHook extends Projectile {
         super.recreateFromPacket(packet);
         if (this.getPlayerOwner() == null) {
             int i = packet.getData();
-            LOGGER.error("Failed to recreate fishing hook on client. {} (id: {}) is not a valid owner.", this.level.getEntity(i), i);
+            LOGGER.error("Failed to recreate fishing hook on client. {} (id: {}) is not a valid owner.", this.level().getEntity(i), i);
             this.kill();
         }
     }

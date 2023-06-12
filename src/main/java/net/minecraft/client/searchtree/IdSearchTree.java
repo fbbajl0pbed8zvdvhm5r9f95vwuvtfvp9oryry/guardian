@@ -16,10 +16,10 @@ public class IdSearchTree<T> implements RefreshableSearchTree<T> {
     protected final Comparator<T> additionOrder;
     protected final ResourceLocationSearchTree<T> resourceLocationSearchTree;
 
-    public IdSearchTree(Function<T, Stream<ResourceLocation>> function, List<T> contents) {
+    public IdSearchTree(Function<T, Stream<ResourceLocation>> idGetter, List<T> contents) {
         ToIntFunction<T> toIntFunction = Util.createIndexLookup(contents);
         this.additionOrder = Comparator.comparingInt(toIntFunction);
-        this.resourceLocationSearchTree = ResourceLocationSearchTree.create(contents, function);
+        this.resourceLocationSearchTree = ResourceLocationSearchTree.create(contents, idGetter);
     }
 
     /**

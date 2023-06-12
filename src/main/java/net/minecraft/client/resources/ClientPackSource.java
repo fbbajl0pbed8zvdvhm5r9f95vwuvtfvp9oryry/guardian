@@ -46,25 +46,22 @@ public class ClientPackSource extends BuiltInPackSource {
     }
 
     @Nullable
-    private Path findExplodedAssetPacks(Path path) {
-        if (SharedConstants.IS_RUNNING_IN_IDE && path.getFileSystem() == FileSystems.getDefault()) {
-            Path path2 = path.getParent().resolve("resourcepacks");
-            if (Files.isDirectory(path2)) {
-                return path2;
+    private Path findExplodedAssetPacks(Path assetIndex) {
+        if (SharedConstants.IS_RUNNING_IN_IDE && assetIndex.getFileSystem() == FileSystems.getDefault()) {
+            Path path = assetIndex.getParent().resolve("resourcepacks");
+            if (Files.isDirectory(path)) {
+                return path;
             }
         }
 
         return null;
     }
 
-    private static VanillaPackResources createVanillaPackSource(Path path) {
-        return new VanillaPackResourcesBuilder()
+    private static VanillaPackResources createVanillaPackSource(Path assetIndex) {
+        VanillaPackResourcesBuilder vanillaPackResourcesBuilder = new VanillaPackResourcesBuilder()
             .setMetadata(BUILT_IN_METADATA)
-            .exposeNamespace("minecraft", "realms")
-            .applyDevelopmentConfig()
-            .pushJarResources()
-            .pushAssetPath(PackType.CLIENT_RESOURCES, path)
-            .build();
+            .exposeNamespace("minecraft", "realms");
+        return vanillaPackResourcesBuilder.applyDevelopmentConfig().pushJarResources().pushAssetPath(PackType.CLIENT_RESOURCES, assetIndex).build();
     }
 
     @Override
@@ -81,8 +78,8 @@ public class ClientPackSource extends BuiltInPackSource {
 
     @Nullable
     @Override
-    protected Pack createBuiltinPack(String string, Pack.ResourcesSupplier resourcesSupplier, Component component) {
-        return Pack.readMetaAndCreate(string, component, false, resourcesSupplier, PackType.CLIENT_RESOURCES, Pack.Position.TOP, PackSource.BUILT_IN);
+    protected Pack createBuiltinPack(String id, Pack.ResourcesSupplier resources, Component title) {
+        return Pack.readMetaAndCreate(id, title, false, resources, PackType.CLIENT_RESOURCES, Pack.Position.TOP, PackSource.BUILT_IN);
     }
 
     @Override

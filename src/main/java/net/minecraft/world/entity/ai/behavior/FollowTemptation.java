@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.Util;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.Brain;
@@ -18,8 +19,13 @@ public class FollowTemptation extends Behavior<PathfinderMob> {
     public static final int TEMPTATION_COOLDOWN = 100;
     public static final double CLOSE_ENOUGH_DIST = 2.5;
     private final Function<LivingEntity, Float> speedModifier;
+    private final Function<LivingEntity, Double> closeEnoughDistance;
 
     public FollowTemptation(Function<LivingEntity, Float> speedModifier) {
+        this(speedModifier, livingEntity -> 2.5);
+    }
+
+    public FollowTemptation(Function<LivingEntity, Float> speedModifier, Function<LivingEntity, Double> closeEnoughDistance) {
         super(Util.make(() -> {
             Builder<MemoryModuleType<?>, MemoryStatus> builder = ImmutableMap.builder();
             builder.put(MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED);
@@ -32,6 +38,7 @@ public class FollowTemptation extends Behavior<PathfinderMob> {
             return builder.build();
         }));
         this.speedModifier = speedModifier;
+        this.closeEnoughDistance = closeEnoughDistance;
     }
 
     protected float getSpeedModifier(PathfinderMob pathfinder) {
@@ -69,7 +76,8 @@ public class FollowTemptation extends Behavior<PathfinderMob> {
         Player player = this.getTemptingPlayer(owner).get();
         Brain<?> brain = owner.getBrain();
         brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(player, true));
-        if (owner.distanceToSqr(player) < 6.25) {
+        double d = this.closeEnoughDistance.apply(owner);
+        if (owner.distanceToSqr(player) < Mth.square(d)) {
             brain.eraseMemory(MemoryModuleType.WALK_TARGET);
         } else {
             brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(player, false), this.getSpeedModifier(owner), 2));

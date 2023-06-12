@@ -59,42 +59,42 @@ public class FolderRepositorySource implements RepositorySource {
         }
     }
 
-    public static void discoverPacks(Path directoryPath, boolean bl, BiConsumer<Path, Pack.ResourcesSupplier> biConsumer) throws IOException {
+    public static void discoverPacks(Path directoryPath, boolean isBuiltin, BiConsumer<Path, Pack.ResourcesSupplier> resources) throws IOException {
         try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(directoryPath)) {
             for (Path path : directoryStream) {
-                Pack.ResourcesSupplier resourcesSupplier = detectPackResources(path, bl);
+                Pack.ResourcesSupplier resourcesSupplier = detectPackResources(path, isBuiltin);
                 if (resourcesSupplier != null) {
-                    biConsumer.accept(path, resourcesSupplier);
+                    resources.accept(path, resourcesSupplier);
                 }
             }
         }
     }
 
     @Nullable
-    public static Pack.ResourcesSupplier detectPackResources(Path path, boolean bl) {
+    public static Pack.ResourcesSupplier detectPackResources(Path directoryPath, boolean isBuiltin) {
         BasicFileAttributes basicFileAttributes;
         try {
-            basicFileAttributes = Files.readAttributes(path, BasicFileAttributes.class);
+            basicFileAttributes = Files.readAttributes(directoryPath, BasicFileAttributes.class);
         } catch (NoSuchFileException noSuchFileException) {
             return null;
         } catch (IOException iOException) {
-            LOGGER.warn("Failed to read properties of '{}', ignoring", path, iOException);
+            LOGGER.warn("Failed to read properties of '{}', ignoring", directoryPath, iOException);
             return null;
         }
 
-        if (basicFileAttributes.isDirectory() && Files.isRegularFile(path.resolve("pack.mcmeta"))) {
-            return string -> new PathPackResources(string, path, bl);
+        if (basicFileAttributes.isDirectory() && Files.isRegularFile(directoryPath.resolve("pack.mcmeta"))) {
+            return string -> new PathPackResources(string, directoryPath, isBuiltin);
         }
 
-        if (basicFileAttributes.isRegularFile() && path.getFileName().toString().endsWith(".zip")) {
-            FileSystem fileSystem = path.getFileSystem();
+        if (basicFileAttributes.isRegularFile() && directoryPath.getFileName().toString().endsWith(".zip")) {
+            FileSystem fileSystem = directoryPath.getFileSystem();
             if (fileSystem == FileSystems.getDefault() || fileSystem instanceof LinkFileSystem) {
-                File file = path.toFile();
-                return string -> new FilePackResources(string, file, bl);
+                File file = directoryPath.toFile();
+                return string -> new FilePackResources(string, file, isBuiltin);
             }
         }
 
-        LOGGER.info("Found non-pack entry '{}', ignoring", path);
+        LOGGER.info("Found non-pack entry '{}', ignoring", directoryPath);
         return null;
     }
 }

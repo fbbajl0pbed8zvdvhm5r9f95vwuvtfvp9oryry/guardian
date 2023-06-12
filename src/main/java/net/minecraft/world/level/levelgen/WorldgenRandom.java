@@ -111,8 +111,8 @@ public class WorldgenRandom extends LegacyRandomSource {
             this.constructor = constructor;
         }
 
-        public RandomSource newInstance(long l) {
-            return this.constructor.apply(l);
+        public RandomSource newInstance(long seed) {
+            return this.constructor.apply(seed);
         }
     }
 }

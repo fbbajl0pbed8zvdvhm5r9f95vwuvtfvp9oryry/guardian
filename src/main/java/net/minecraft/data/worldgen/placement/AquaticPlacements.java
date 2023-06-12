@@ -42,8 +42,8 @@ public class AquaticPlacements {
         return List.of(InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP_TOP_SOLID, CountPlacement.of(count), BiomeFilter.biome());
     }
 
-    public static void bootstrap(BootstapContext<PlacedFeature> bootstapContext) {
-        HolderGetter<ConfiguredFeature<?, ?>> holderGetter = bootstapContext.lookup(Registries.CONFIGURED_FEATURE);
+    public static void bootstrap(BootstapContext<PlacedFeature> context) {
+        HolderGetter<ConfiguredFeature<?, ?>> holderGetter = context.lookup(Registries.CONFIGURED_FEATURE);
         Holder.Reference<ConfiguredFeature<?, ?>> reference = holderGetter.getOrThrow(AquaticFeatures.SEAGRASS_SHORT);
         Holder.Reference<ConfiguredFeature<?, ?>> reference2 = holderGetter.getOrThrow(AquaticFeatures.SEAGRASS_SLIGHTLY_LESS_SHORT);
         Holder.Reference<ConfiguredFeature<?, ?>> reference3 = holderGetter.getOrThrow(AquaticFeatures.SEAGRASS_MID);
@@ -52,16 +52,16 @@ public class AquaticPlacements {
         Holder.Reference<ConfiguredFeature<?, ?>> reference6 = holderGetter.getOrThrow(AquaticFeatures.SEA_PICKLE);
         Holder.Reference<ConfiguredFeature<?, ?>> reference7 = holderGetter.getOrThrow(AquaticFeatures.KELP);
         Holder.Reference<ConfiguredFeature<?, ?>> reference8 = holderGetter.getOrThrow(AquaticFeatures.WARM_OCEAN_VEGETATION);
-        PlacementUtils.register(bootstapContext, SEAGRASS_WARM, reference, seagrassPlacement(80));
-        PlacementUtils.register(bootstapContext, SEAGRASS_NORMAL, reference, seagrassPlacement(48));
-        PlacementUtils.register(bootstapContext, SEAGRASS_COLD, reference, seagrassPlacement(32));
-        PlacementUtils.register(bootstapContext, SEAGRASS_RIVER, reference2, seagrassPlacement(48));
-        PlacementUtils.register(bootstapContext, SEAGRASS_SWAMP, reference3, seagrassPlacement(64));
-        PlacementUtils.register(bootstapContext, SEAGRASS_DEEP_WARM, reference4, seagrassPlacement(80));
-        PlacementUtils.register(bootstapContext, SEAGRASS_DEEP, reference4, seagrassPlacement(48));
-        PlacementUtils.register(bootstapContext, SEAGRASS_DEEP_COLD, reference4, seagrassPlacement(40));
+        PlacementUtils.register(context, SEAGRASS_WARM, reference, seagrassPlacement(80));
+        PlacementUtils.register(context, SEAGRASS_NORMAL, reference, seagrassPlacement(48));
+        PlacementUtils.register(context, SEAGRASS_COLD, reference, seagrassPlacement(32));
+        PlacementUtils.register(context, SEAGRASS_RIVER, reference2, seagrassPlacement(48));
+        PlacementUtils.register(context, SEAGRASS_SWAMP, reference3, seagrassPlacement(64));
+        PlacementUtils.register(context, SEAGRASS_DEEP_WARM, reference4, seagrassPlacement(80));
+        PlacementUtils.register(context, SEAGRASS_DEEP, reference4, seagrassPlacement(48));
+        PlacementUtils.register(context, SEAGRASS_DEEP_COLD, reference4, seagrassPlacement(40));
         PlacementUtils.register(
-            bootstapContext,
+            context,
             SEAGRASS_SIMPLE,
             reference5,
             CarvingMaskPlacement.forStep(GenerationStep.Carving.LIQUID),
@@ -76,7 +76,7 @@ public class AquaticPlacements {
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstapContext,
+            context,
             SEA_PICKLE,
             reference6,
             RarityFilter.onAverageOnceEvery(16),
@@ -85,7 +85,7 @@ public class AquaticPlacements {
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstapContext,
+            context,
             KELP_COLD,
             reference7,
             NoiseBasedCountPlacement.of(120, 80.0, 0.0),
@@ -94,7 +94,7 @@ public class AquaticPlacements {
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstapContext,
+            context,
             KELP_WARM,
             reference7,
             NoiseBasedCountPlacement.of(80, 80.0, 0.0),
@@ -103,7 +103,7 @@ public class AquaticPlacements {
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstapContext,
+            context,
             WARM_OCEAN_VEGETATION,
             reference8,
             NoiseBasedCountPlacement.of(20, 400.0, 0.0),

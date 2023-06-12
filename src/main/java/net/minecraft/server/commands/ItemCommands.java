@@ -31,40 +31,42 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.storage.loot.ItemModifierManager;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootDataManager;
+import net.minecraft.world.level.storage.loot.LootDataType;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public class ItemCommands {
     static final Dynamic3CommandExceptionType ERROR_TARGET_NOT_A_CONTAINER = new Dynamic3CommandExceptionType(
-        (object, object2, object3) -> Component.translatable("commands.item.target.not_a_container", object, object2, object3)
+        (x, y, z) -> Component.translatable("commands.item.target.not_a_container", x, y, z)
     );
     private static final Dynamic3CommandExceptionType ERROR_SOURCE_NOT_A_CONTAINER = new Dynamic3CommandExceptionType(
-        (object, object2, object3) -> Component.translatable("commands.item.source.not_a_container", object, object2, object3)
+        (x, y, z) -> Component.translatable("commands.item.source.not_a_container", x, y, z)
     );
     static final DynamicCommandExceptionType ERROR_TARGET_INAPPLICABLE_SLOT = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.item.target.no_such_slot", object)
+        invalidSlot -> Component.translatable("commands.item.target.no_such_slot", invalidSlot)
     );
     private static final DynamicCommandExceptionType ERROR_SOURCE_INAPPLICABLE_SLOT = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.item.source.no_such_slot", object)
+        invalidSlot -> Component.translatable("commands.item.source.no_such_slot", invalidSlot)
     );
     private static final DynamicCommandExceptionType ERROR_TARGET_NO_CHANGES = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.item.target.no_changes", object)
+        slot -> Component.translatable("commands.item.target.no_changes", slot)
     );
     private static final Dynamic2CommandExceptionType ERROR_TARGET_NO_CHANGES_KNOWN_ITEM = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatable("commands.item.target.no_changed.known_item", object, object2)
+        (stackName, slot) -> Component.translatable("commands.item.target.no_changed.known_item", stackName, slot)
     );
-    private static final SuggestionProvider<CommandSourceStack> SUGGEST_MODIFIER = (commandContext, suggestionsBuilder) -> {
-        ItemModifierManager itemModifierManager = commandContext.getSource().getServer().getItemModifierManager();
-        return SharedSuggestionProvider.suggestResource(itemModifierManager.getKeys(), suggestionsBuilder);
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_MODIFIER = (context, builder) -> {
+        LootDataManager lootDataManager = context.getSource().getServer().getLootData();
+        return SharedSuggestionProvider.suggestResource(lootDataManager.getKeys(LootDataType.MODIFIER), builder);
     };
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("item")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.literal("replace")
                         .then(
@@ -78,24 +80,22 @@ public class ItemCommands {
                                                         .then(
                                                             Commands.argument("item", ItemArgument.item(context))
                                                                 .executes(
-                                                                    commandContext -> setBlockItem(
-                                                                        commandContext.getSource(),
-                                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
-                                                                        SlotArgument.getSlot(commandContext, "slot"),
-                                                                        ItemArgument.getItem(commandContext, "item").createItemStack(1, false)
+                                                                    contextx -> setBlockItem(
+                                                                        (CommandSourceStack)contextx.getSource(),
+                                                                        BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
+                                                                        SlotArgument.getSlot(contextx, "slot"),
+                                                                        ItemArgument.getItem(contextx, "item").createItemStack(1, false)
                                                                     )
                                                                 )
                                                                 .then(
                                                                     Commands.argument("count", IntegerArgumentType.integer(1, 64))
                                                                         .executes(
-                                                                            commandContext -> setBlockItem(
-                                                                                commandContext.getSource(),
-                                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
-                                                                                SlotArgument.getSlot(commandContext, "slot"),
-                                                                                ItemArgument.getItem(commandContext, "item")
-                                                                                    .createItemStack(
-                                                                                        IntegerArgumentType.getInteger(commandContext, "count"), true
-                                                                                    )
+                                                                            contextx -> setBlockItem(
+                                                                                (CommandSourceStack)contextx.getSource(),
+                                                                                BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
+                                                                                SlotArgument.getSlot(contextx, "slot"),
+                                                                                ItemArgument.getItem(contextx, "item")
+                                                                                    .createItemStack(IntegerArgumentType.getInteger(contextx, "count"), true)
                                                                             )
                                                                         )
                                                                 )
@@ -110,27 +110,25 @@ public class ItemCommands {
                                                                         .then(
                                                                             Commands.argument("sourceSlot", SlotArgument.slot())
                                                                                 .executes(
-                                                                                    commandContext -> blockToBlock(
-                                                                                        commandContext.getSource(),
-                                                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "source"),
-                                                                                        SlotArgument.getSlot(commandContext, "sourceSlot"),
-                                                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
-                                                                                        SlotArgument.getSlot(commandContext, "slot")
+                                                                                    contextx -> blockToBlock(
+                                                                                        (CommandSourceStack)contextx.getSource(),
+                                                                                        BlockPosArgument.getLoadedBlockPos(contextx, "source"),
+                                                                                        SlotArgument.getSlot(contextx, "sourceSlot"),
+                                                                                        BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
+                                                                                        SlotArgument.getSlot(contextx, "slot")
                                                                                     )
                                                                                 )
                                                                                 .then(
                                                                                     Commands.argument("modifier", ResourceLocationArgument.id())
                                                                                         .suggests(SUGGEST_MODIFIER)
                                                                                         .executes(
-                                                                                            commandContext -> blockToBlock(
-                                                                                                commandContext.getSource(),
-                                                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "source"),
-                                                                                                SlotArgument.getSlot(commandContext, "sourceSlot"),
-                                                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
-                                                                                                SlotArgument.getSlot(commandContext, "slot"),
-                                                                                                ResourceLocationArgument.getItemModifier(
-                                                                                                    commandContext, "modifier"
-                                                                                                )
+                                                                                            contextx -> blockToBlock(
+                                                                                                (CommandSourceStack)contextx.getSource(),
+                                                                                                BlockPosArgument.getLoadedBlockPos(contextx, "source"),
+                                                                                                SlotArgument.getSlot(contextx, "sourceSlot"),
+                                                                                                BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
+                                                                                                SlotArgument.getSlot(contextx, "slot"),
+                                                                                                ResourceLocationArgument.getItemModifier(contextx, "modifier")
                                                                                             )
                                                                                         )
                                                                                 )
@@ -144,27 +142,25 @@ public class ItemCommands {
                                                                         .then(
                                                                             Commands.argument("sourceSlot", SlotArgument.slot())
                                                                                 .executes(
-                                                                                    commandContext -> entityToBlock(
-                                                                                        commandContext.getSource(),
-                                                                                        EntityArgument.getEntity(commandContext, "source"),
-                                                                                        SlotArgument.getSlot(commandContext, "sourceSlot"),
-                                                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
-                                                                                        SlotArgument.getSlot(commandContext, "slot")
+                                                                                    contextx -> entityToBlock(
+                                                                                        (CommandSourceStack)contextx.getSource(),
+                                                                                        EntityArgument.getEntity(contextx, "source"),
+                                                                                        SlotArgument.getSlot(contextx, "sourceSlot"),
+                                                                                        BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
+                                                                                        SlotArgument.getSlot(contextx, "slot")
                                                                                     )
                                                                                 )
                                                                                 .then(
                                                                                     Commands.argument("modifier", ResourceLocationArgument.id())
                                                                                         .suggests(SUGGEST_MODIFIER)
                                                                                         .executes(
-                                                                                            commandContext -> entityToBlock(
-                                                                                                commandContext.getSource(),
-                                                                                                EntityArgument.getEntity(commandContext, "source"),
-                                                                                                SlotArgument.getSlot(commandContext, "sourceSlot"),
-                                                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
-                                                                                                SlotArgument.getSlot(commandContext, "slot"),
-                                                                                                ResourceLocationArgument.getItemModifier(
-                                                                                                    commandContext, "modifier"
-                                                                                                )
+                                                                                            contextx -> entityToBlock(
+                                                                                                (CommandSourceStack)contextx.getSource(),
+                                                                                                EntityArgument.getEntity(contextx, "source"),
+                                                                                                SlotArgument.getSlot(contextx, "sourceSlot"),
+                                                                                                BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
+                                                                                                SlotArgument.getSlot(contextx, "slot"),
+                                                                                                ResourceLocationArgument.getItemModifier(contextx, "modifier")
                                                                                             )
                                                                                         )
                                                                                 )
@@ -186,24 +182,22 @@ public class ItemCommands {
                                                         .then(
                                                             Commands.argument("item", ItemArgument.item(context))
                                                                 .executes(
-                                                                    commandContext -> setEntityItem(
-                                                                        commandContext.getSource(),
-                                                                        EntityArgument.getEntities(commandContext, "targets"),
-                                                                        SlotArgument.getSlot(commandContext, "slot"),
-                                                                        ItemArgument.getItem(commandContext, "item").createItemStack(1, false)
+                                                                    contextx -> setEntityItem(
+                                                                        (CommandSourceStack)contextx.getSource(),
+                                                                        EntityArgument.getEntities(contextx, "targets"),
+                                                                        SlotArgument.getSlot(contextx, "slot"),
+                                                                        ItemArgument.getItem(contextx, "item").createItemStack(1, false)
                                                                     )
                                                                 )
                                                                 .then(
                                                                     Commands.argument("count", IntegerArgumentType.integer(1, 64))
                                                                         .executes(
-                                                                            commandContext -> setEntityItem(
-                                                                                commandContext.getSource(),
-                                                                                EntityArgument.getEntities(commandContext, "targets"),
-                                                                                SlotArgument.getSlot(commandContext, "slot"),
-                                                                                ItemArgument.getItem(commandContext, "item")
-                                                                                    .createItemStack(
-                                                                                        IntegerArgumentType.getInteger(commandContext, "count"), true
-                                                                                    )
+                                                                            contextx -> setEntityItem(
+                                                                                (CommandSourceStack)contextx.getSource(),
+                                                                                EntityArgument.getEntities(contextx, "targets"),
+                                                                                SlotArgument.getSlot(contextx, "slot"),
+                                                                                ItemArgument.getItem(contextx, "item")
+                                                                                    .createItemStack(IntegerArgumentType.getInteger(contextx, "count"), true)
                                                                             )
                                                                         )
                                                                 )
@@ -218,27 +212,25 @@ public class ItemCommands {
                                                                         .then(
                                                                             Commands.argument("sourceSlot", SlotArgument.slot())
                                                                                 .executes(
-                                                                                    commandContext -> blockToEntities(
-                                                                                        commandContext.getSource(),
-                                                                                        BlockPosArgument.getLoadedBlockPos(commandContext, "source"),
-                                                                                        SlotArgument.getSlot(commandContext, "sourceSlot"),
-                                                                                        EntityArgument.getEntities(commandContext, "targets"),
-                                                                                        SlotArgument.getSlot(commandContext, "slot")
+                                                                                    contextx -> blockToEntities(
+                                                                                        (CommandSourceStack)contextx.getSource(),
+                                                                                        BlockPosArgument.getLoadedBlockPos(contextx, "source"),
+                                                                                        SlotArgument.getSlot(contextx, "sourceSlot"),
+                                                                                        EntityArgument.getEntities(contextx, "targets"),
+                                                                                        SlotArgument.getSlot(contextx, "slot")
                                                                                     )
                                                                                 )
                                                                                 .then(
                                                                                     Commands.argument("modifier", ResourceLocationArgument.id())
                                                                                         .suggests(SUGGEST_MODIFIER)
                                                                                         .executes(
-                                                                                            commandContext -> blockToEntities(
-                                                                                                commandContext.getSource(),
-                                                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "source"),
-                                                                                                SlotArgument.getSlot(commandContext, "sourceSlot"),
-                                                                                                EntityArgument.getEntities(commandContext, "targets"),
-                                                                                                SlotArgument.getSlot(commandContext, "slot"),
-                                                                                                ResourceLocationArgument.getItemModifier(
-                                                                                                    commandContext, "modifier"
-                                                                                                )
+                                                                                            contextx -> blockToEntities(
+                                                                                                (CommandSourceStack)contextx.getSource(),
+                                                                                                BlockPosArgument.getLoadedBlockPos(contextx, "source"),
+                                                                                                SlotArgument.getSlot(contextx, "sourceSlot"),
+                                                                                                EntityArgument.getEntities(contextx, "targets"),
+                                                                                                SlotArgument.getSlot(contextx, "slot"),
+                                                                                                ResourceLocationArgument.getItemModifier(contextx, "modifier")
                                                                                             )
                                                                                         )
                                                                                 )
@@ -252,27 +244,25 @@ public class ItemCommands {
                                                                         .then(
                                                                             Commands.argument("sourceSlot", SlotArgument.slot())
                                                                                 .executes(
-                                                                                    commandContext -> entityToEntities(
-                                                                                        commandContext.getSource(),
-                                                                                        EntityArgument.getEntity(commandContext, "source"),
-                                                                                        SlotArgument.getSlot(commandContext, "sourceSlot"),
-                                                                                        EntityArgument.getEntities(commandContext, "targets"),
-                                                                                        SlotArgument.getSlot(commandContext, "slot")
+                                                                                    contextx -> entityToEntities(
+                                                                                        (CommandSourceStack)contextx.getSource(),
+                                                                                        EntityArgument.getEntity(contextx, "source"),
+                                                                                        SlotArgument.getSlot(contextx, "sourceSlot"),
+                                                                                        EntityArgument.getEntities(contextx, "targets"),
+                                                                                        SlotArgument.getSlot(contextx, "slot")
                                                                                     )
                                                                                 )
                                                                                 .then(
                                                                                     Commands.argument("modifier", ResourceLocationArgument.id())
                                                                                         .suggests(SUGGEST_MODIFIER)
                                                                                         .executes(
-                                                                                            commandContext -> entityToEntities(
-                                                                                                commandContext.getSource(),
-                                                                                                EntityArgument.getEntity(commandContext, "source"),
-                                                                                                SlotArgument.getSlot(commandContext, "sourceSlot"),
-                                                                                                EntityArgument.getEntities(commandContext, "targets"),
-                                                                                                SlotArgument.getSlot(commandContext, "slot"),
-                                                                                                ResourceLocationArgument.getItemModifier(
-                                                                                                    commandContext, "modifier"
-                                                                                                )
+                                                                                            contextx -> entityToEntities(
+                                                                                                (CommandSourceStack)contextx.getSource(),
+                                                                                                EntityArgument.getEntity(contextx, "source"),
+                                                                                                SlotArgument.getSlot(contextx, "sourceSlot"),
+                                                                                                EntityArgument.getEntities(contextx, "targets"),
+                                                                                                SlotArgument.getSlot(contextx, "slot"),
+                                                                                                ResourceLocationArgument.getItemModifier(contextx, "modifier")
                                                                                             )
                                                                                         )
                                                                                 )
@@ -296,11 +286,11 @@ public class ItemCommands {
                                                     Commands.argument("modifier", ResourceLocationArgument.id())
                                                         .suggests(SUGGEST_MODIFIER)
                                                         .executes(
-                                                            commandContext -> modifyBlockItem(
-                                                                commandContext.getSource(),
-                                                                BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
-                                                                SlotArgument.getSlot(commandContext, "slot"),
-                                                                ResourceLocationArgument.getItemModifier(commandContext, "modifier")
+                                                            contextx -> modifyBlockItem(
+                                                                (CommandSourceStack)contextx.getSource(),
+                                                                BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
+                                                                SlotArgument.getSlot(contextx, "slot"),
+                                                                ResourceLocationArgument.getItemModifier(contextx, "modifier")
                                                             )
                                                         )
                                                 )
@@ -317,11 +307,11 @@ public class ItemCommands {
                                                     Commands.argument("modifier", ResourceLocationArgument.id())
                                                         .suggests(SUGGEST_MODIFIER)
                                                         .executes(
-                                                            commandContext -> modifyEntityItem(
-                                                                commandContext.getSource(),
-                                                                EntityArgument.getEntities(commandContext, "targets"),
-                                                                SlotArgument.getSlot(commandContext, "slot"),
-                                                                ResourceLocationArgument.getItemModifier(commandContext, "modifier")
+                                                            contextx -> modifyEntityItem(
+                                                                (CommandSourceStack)contextx.getSource(),
+                                                                EntityArgument.getEntities(contextx, "targets"),
+                                                                SlotArgument.getSlot(contextx, "slot"),
+                                                                ResourceLocationArgument.getItemModifier(contextx, "modifier")
                                                             )
                                                         )
                                                 )
@@ -337,7 +327,9 @@ public class ItemCommands {
         if (slot >= 0 && slot < container.getContainerSize()) {
             ItemStack itemStack = applyModifier(source, modifier, container.getItem(slot));
             container.setItem(slot, itemStack);
-            source.sendSuccess(Component.translatable("commands.item.block.set.success", pos.getX(), pos.getY(), pos.getZ(), itemStack.getDisplayName()), true);
+            source.sendSuccess(
+                () -> Component.translatable("commands.item.block.set.success", pos.getX(), pos.getY(), pos.getZ(), itemStack.getDisplayName()), true
+            );
             return 1;
         } else {
             throw ERROR_TARGET_INAPPLICABLE_SLOT.create(slot);
@@ -367,10 +359,11 @@ public class ItemCommands {
         if (map.size() == 1) {
             Entry<Entity, ItemStack> entry = map.entrySet().iterator().next();
             source.sendSuccess(
-                Component.translatable("commands.item.entity.set.success.single", entry.getKey().getDisplayName(), entry.getValue().getDisplayName()), true
+                () -> Component.translatable("commands.item.entity.set.success.single", entry.getKey().getDisplayName(), entry.getValue().getDisplayName()),
+                true
             );
         } else {
-            source.sendSuccess(Component.translatable("commands.item.entity.set.success.multiple", map.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.item.entity.set.success.multiple", map.size()), true);
         }
 
         return map.size();
@@ -380,17 +373,17 @@ public class ItemCommands {
         Container container = getContainer(source, pos, ERROR_TARGET_NOT_A_CONTAINER);
         if (slot >= 0 && slot < container.getContainerSize()) {
             container.setItem(slot, item);
-            source.sendSuccess(Component.translatable("commands.item.block.set.success", pos.getX(), pos.getY(), pos.getZ(), item.getDisplayName()), true);
+            source.sendSuccess(() -> Component.translatable("commands.item.block.set.success", pos.getX(), pos.getY(), pos.getZ(), item.getDisplayName()), true);
             return 1;
         } else {
             throw ERROR_TARGET_INAPPLICABLE_SLOT.create(slot);
         }
     }
 
-    private static Container getContainer(CommandSourceStack source, BlockPos pos, Dynamic3CommandExceptionType dynamic3CommandExceptionType) throws CommandSyntaxException {
+    private static Container getContainer(CommandSourceStack source, BlockPos pos, Dynamic3CommandExceptionType exception) throws CommandSyntaxException {
         BlockEntity blockEntity = source.getLevel().getBlockEntity(pos);
         if (!(blockEntity instanceof Container)) {
-            throw dynamic3CommandExceptionType.create(pos.getX(), pos.getY(), pos.getZ());
+            throw exception.create(pos.getX(), pos.getY(), pos.getZ());
         } else {
             return (Container)blockEntity;
         }
@@ -415,10 +408,10 @@ public class ItemCommands {
 
         if (list.size() == 1) {
             source.sendSuccess(
-                Component.translatable("commands.item.entity.set.success.single", list.iterator().next().getDisplayName(), item.getDisplayName()), true
+                () -> Component.translatable("commands.item.entity.set.success.single", list.iterator().next().getDisplayName(), item.getDisplayName()), true
             );
         } else {
-            source.sendSuccess(Component.translatable("commands.item.entity.set.success.multiple", list.size(), item.getDisplayName()), true);
+            source.sendSuccess(() -> Component.translatable("commands.item.entity.set.success.multiple", list.size(), item.getDisplayName()), true);
         }
 
         return list.size();
@@ -462,10 +455,13 @@ public class ItemCommands {
 
     private static ItemStack applyModifier(CommandSourceStack source, LootItemFunction modifier, ItemStack item) {
         ServerLevel serverLevel = source.getLevel();
-        LootContext.Builder builder = new LootContext.Builder(serverLevel)
+        LootParams lootParams = new LootParams.Builder(serverLevel)
             .withParameter(LootContextParams.ORIGIN, source.getPosition())
-            .withOptionalParameter(LootContextParams.THIS_ENTITY, source.getEntity());
-        return modifier.apply(item, builder.create(LootContextParamSets.COMMAND));
+            .withOptionalParameter(LootContextParams.THIS_ENTITY, source.getEntity())
+            .create(LootContextParamSets.COMMAND);
+        LootContext lootContext = new LootContext.Builder(lootParams).create(null);
+        lootContext.pushVisitedElement(LootContext.createVisitedEntry(modifier));
+        return modifier.apply(item, lootContext);
     }
 
     private static ItemStack getEntityItem(Entity entity, int slot) throws CommandSyntaxException {

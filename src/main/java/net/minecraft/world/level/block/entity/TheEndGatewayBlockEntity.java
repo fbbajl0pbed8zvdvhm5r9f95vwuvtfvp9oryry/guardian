@@ -208,10 +208,8 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
             LOGGER.debug("Failed to find a suitable block to teleport to, spawning an island on {}", blockPos2);
             level.registryAccess()
                 .registry(Registries.CONFIGURED_FEATURE)
-                .flatMap(registry -> registry.getHolder(EndFeatures.END_ISLAND))
-                .ifPresent(
-                    reference -> reference.value().place(level, level.getChunkSource().getGenerator(), RandomSource.create(blockPos2.asLong()), blockPos2)
-                );
+                .flatMap(configuredFeatureRegistry -> configuredFeatureRegistry.getHolder(EndFeatures.END_ISLAND))
+                .ifPresent(feature -> feature.value().place(level, level.getChunkSource().getGenerator(), RandomSource.create(blockPos2.asLong()), blockPos2));
             blockPos = blockPos2;
         } else {
             LOGGER.debug("Found suitable block to teleport to: {}", blockPos);
@@ -238,7 +236,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     }
 
     private static boolean isChunkEmpty(ServerLevel level, Vec3 pos) {
-        return getChunk(level, pos).getHighestSectionPosition() <= level.getMinBuildHeight();
+        return getChunk(level, pos).getHighestFilledSectionIndex() == -1;
     }
 
     private static BlockPos findTallestBlock(BlockGetter level, BlockPos pos, int radius, boolean allowBedrock) {

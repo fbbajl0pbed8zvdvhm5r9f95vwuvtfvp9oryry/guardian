@@ -22,7 +22,6 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.carver.CarvingContext;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
-import net.minecraft.world.level.material.Material;
 
 public class SurfaceSystem {
     private static final BlockState WHITE_TERRACOTTA = Blocks.WHITE_TERRACOTTA.defaultBlockState();
@@ -68,7 +67,7 @@ public class SurfaceSystem {
         RandomState randomState,
         BiomeManager biomeManager,
         Registry<Biome> biomes,
-        boolean bl,
+        boolean useLegacyRandomSource,
         WorldGenerationContext context,
         final ChunkAccess chunk,
         NoiseChunk noiseChunk,
@@ -110,7 +109,7 @@ public class SurfaceSystem {
                 int n = j + l;
                 int o = chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, k, l) + 1;
                 mutableBlockPos.setX(m).setZ(n);
-                Holder<Biome> holder = biomeManager.getBiome(mutableBlockPos2.set(m, bl ? 0 : o, n));
+                Holder<Biome> holder = biomeManager.getBiome(mutableBlockPos2.set(m, useLegacyRandomSource ? 0 : o, n));
                 if (holder.is(Biomes.ERODED_BADLANDS)) {
                     this.erodedBadlandsExtension(blockColumn, m, n, o, chunk);
                 }
@@ -184,7 +183,7 @@ public class SurfaceSystem {
         ChunkAccess chunk,
         NoiseChunk noiseChunk,
         BlockPos pos,
-        boolean bl
+        boolean hasFluid
     ) {
         SurfaceRules.Context context2 = new SurfaceRules.Context(
             this, context.randomState(), chunk, noiseChunk, biomeGetter, context.registryAccess().registryOrThrow(Registries.BIOME), context
@@ -194,23 +193,23 @@ public class SurfaceSystem {
         int j = pos.getY();
         int k = pos.getZ();
         context2.updateXZ(i, k);
-        context2.updateY(1, 1, bl ? j + 1 : Integer.MIN_VALUE, i, j, k);
+        context2.updateY(1, 1, hasFluid ? j + 1 : Integer.MIN_VALUE, i, j, k);
         BlockState blockState = surfaceRule.tryApply(i, j, k);
         return Optional.ofNullable(blockState);
     }
 
-    private void erodedBadlandsExtension(BlockColumn blockColumn, int i, int j, int k, LevelHeightAccessor levelHeightAccessor) {
+    private void erodedBadlandsExtension(BlockColumn blockColumn, int x, int z, int height, LevelHeightAccessor level) {
         double d = 0.2;
-        double e = Math.min(Math.abs(this.badlandsSurfaceNoise.getValue(i, 0.0, j) * 8.25), this.badlandsPillarNoise.getValue(i * 0.2, 0.0, j * 0.2) * 15.0);
+        double e = Math.min(Math.abs(this.badlandsSurfaceNoise.getValue(x, 0.0, z) * 8.25), this.badlandsPillarNoise.getValue(x * 0.2, 0.0, z * 0.2) * 15.0);
         if (!(e <= 0.0)) {
             double f = 0.75;
             double g = 1.5;
-            double h = Math.abs(this.badlandsPillarRoofNoise.getValue(i * 0.75, 0.0, j * 0.75) * 1.5);
-            double l = 64.0 + Math.min(e * e * 2.5, Math.ceil(h * 50.0) + 24.0);
-            int m = Mth.floor(l);
-            if (k <= m) {
-                for (int n = m; n >= levelHeightAccessor.getMinBuildHeight(); n--) {
-                    BlockState blockState = blockColumn.getBlock(n);
+            double h = Math.abs(this.badlandsPillarRoofNoise.getValue(x * 0.75, 0.0, z * 0.75) * 1.5);
+            double i = 64.0 + Math.min(e * e * 2.5, Math.ceil(h * 50.0) + 24.0);
+            int j = Mth.floor(i);
+            if (height <= j) {
+                for (int k = j; k >= level.getMinBuildHeight(); k--) {
+                    BlockState blockState = blockColumn.getBlock(k);
                     if (blockState.is(this.defaultBlock.getBlock())) {
                         break;
                     }
@@ -220,52 +219,48 @@ public class SurfaceSystem {
                     }
                 }
 
-                for (int o = m; o >= levelHeightAccessor.getMinBuildHeight() && blockColumn.getBlock(o).isAir(); o--) {
-                    blockColumn.setBlock(o, this.defaultBlock);
+                for (int l = j; l >= level.getMinBuildHeight() && blockColumn.getBlock(l).isAir(); l--) {
+                    blockColumn.setBlock(l, this.defaultBlock);
                 }
             }
         }
     }
 
-    private void frozenOceanExtension(int i, Biome biome, BlockColumn blockColumn, BlockPos.MutableBlockPos mutableBlockPos, int x, int z, int j) {
+    private void frozenOceanExtension(int minSurfaceLevel, Biome biome, BlockColumn blockColumn, BlockPos.MutableBlockPos topWaterPos, int x, int z, int height) {
         double d = 1.28;
         double e = Math.min(Math.abs(this.icebergSurfaceNoise.getValue(x, 0.0, z) * 8.25), this.icebergPillarNoise.getValue(x * 1.28, 0.0, z * 1.28) * 15.0);
         if (!(e <= 1.8)) {
             double f = 1.17;
             double g = 1.5;
             double h = Math.abs(this.icebergPillarRoofNoise.getValue(x * 1.17, 0.0, z * 1.17) * 1.5);
-            double k = Math.min(e * e * 1.2, Math.ceil(h * 40.0) + 14.0);
-            if (biome.shouldMeltFrozenOceanIcebergSlightly(mutableBlockPos.set(x, 63, z))) {
-                k -= 2.0;
+            double i = Math.min(e * e * 1.2, Math.ceil(h * 40.0) + 14.0);
+            if (biome.shouldMeltFrozenOceanIcebergSlightly(topWaterPos.set(x, 63, z))) {
+                i -= 2.0;
             }
 
-            double l;
-            if (k > 2.0) {
-                l = this.seaLevel - k - 7.0;
-                k += this.seaLevel;
+            double j;
+            if (i > 2.0) {
+                j = this.seaLevel - i - 7.0;
+                i += this.seaLevel;
             } else {
-                k = 0.0;
-                l = 0.0;
+                i = 0.0;
+                j = 0.0;
             }
 
-            double n = k;
+            double l = i;
             RandomSource randomSource = this.noiseRandom.at(x, 0, z);
-            int o = 2 + randomSource.nextInt(4);
-            int p = this.seaLevel + 18 + randomSource.nextInt(10);
-            int q = 0;
+            int m = 2 + randomSource.nextInt(4);
+            int n = this.seaLevel + 18 + randomSource.nextInt(10);
+            int o = 0;
 
-            for (int r = Math.max(j, (int)n + 1); r >= i; r--) {
-                if (blockColumn.getBlock(r).isAir() && r < (int)n && randomSource.nextDouble() > 0.01
-                    || blockColumn.getBlock(r).getMaterial() == Material.WATER
-                        && r > (int)l
-                        && r < this.seaLevel
-                        && l != 0.0
-                        && randomSource.nextDouble() > 0.15) {
-                    if (q <= o && r > p) {
-                        blockColumn.setBlock(r, SNOW_BLOCK);
-                        q++;
+            for (int p = Math.max(height, (int)l + 1); p >= minSurfaceLevel; p--) {
+                if (blockColumn.getBlock(p).isAir() && p < (int)l && randomSource.nextDouble() > 0.01
+                    || blockColumn.getBlock(p).is(Blocks.WATER) && p > (int)j && p < this.seaLevel && j != 0.0 && randomSource.nextDouble() > 0.15) {
+                    if (o <= m && p > n) {
+                        blockColumn.setBlock(p, SNOW_BLOCK);
+                        o++;
                     } else {
-                        blockColumn.setBlock(r, PACKED_ICE);
+                        blockColumn.setBlock(p, PACKED_ICE);
                     }
                 }
             }
@@ -305,15 +300,15 @@ public class SurfaceSystem {
         return blockStates;
     }
 
-    private static void makeBands(RandomSource random, BlockState[] blockStates, int i, BlockState blockState) {
-        int j = random.nextIntBetweenInclusive(6, 15);
+    private static void makeBands(RandomSource random, BlockState[] output, int minSize, BlockState state) {
+        int i = random.nextIntBetweenInclusive(6, 15);
 
-        for (int k = 0; k < j; k++) {
-            int l = i + random.nextInt(3);
-            int m = random.nextInt(blockStates.length);
+        for (int j = 0; j < i; j++) {
+            int k = minSize + random.nextInt(3);
+            int l = random.nextInt(output.length);
 
-            for (int n = 0; m + n < blockStates.length && n < l; n++) {
-                blockStates[m + n] = blockState;
+            for (int m = 0; l + m < output.length && m < k; m++) {
+                output[l + m] = state;
             }
         }
     }

@@ -21,17 +21,17 @@ import net.minecraft.world.entity.player.Player;
 
 public class EntityDataAccessor implements DataAccessor {
     private static final SimpleCommandExceptionType ERROR_NO_PLAYERS = new SimpleCommandExceptionType(Component.translatable("commands.data.entity.invalid"));
-    public static final Function<String, DataCommands.DataProvider> PROVIDER = string -> new DataCommands.DataProvider() {
+    public static final Function<String, DataCommands.DataProvider> PROVIDER = argumentName -> new DataCommands.DataProvider() {
         @Override
         public DataAccessor access(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-            return new EntityDataAccessor(EntityArgument.getEntity(context, string));
+            return new EntityDataAccessor(EntityArgument.getEntity(context, argumentName));
         }
 
         @Override
         public ArgumentBuilder<CommandSourceStack, ?> wrap(
             ArgumentBuilder<CommandSourceStack, ?> builder, Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> action
         ) {
-            return builder.then(Commands.literal("entity").then(action.apply(Commands.argument(string, EntityArgument.entity()))));
+            return builder.then(Commands.literal("entity").then(action.apply(Commands.argument(argumentName, EntityArgument.entity()))));
         }
     };
     private final Entity entity;

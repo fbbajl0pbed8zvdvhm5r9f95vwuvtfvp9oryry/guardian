@@ -1,13 +1,15 @@
 package net.minecraft.client.gui.screens;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.network.chat.CommonComponents;
@@ -38,26 +40,52 @@ public class LanguageSelectScreen extends OptionsSubScreen {
         this.packSelectionList = new LanguageSelectScreen.LanguageSelectionList(this.minecraft);
         this.addWidget(this.packSelectionList);
         this.addRenderableWidget(this.options.forceUnicodeFont().createButton(this.options, this.width / 2 - 155, this.height - 38, 150));
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> {
-            LanguageSelectScreen.LanguageSelectionList.Entry entry = this.packSelectionList.getSelected();
-            if (entry != null && !entry.code.equals(this.languageManager.getSelected())) {
-                this.languageManager.setSelected(entry.code);
-                this.options.languageCode = entry.code;
-                this.minecraft.reloadResourcePacks();
-                this.options.save();
-            }
-
-            this.minecraft.setScreen(this.lastScreen);
-        }).bounds(this.width / 2 - 155 + 160, this.height - 38, 150, 20).build());
+        this.addRenderableWidget(
+            Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).bounds(this.width / 2 - 155 + 160, this.height - 38, 150, 20).build()
+        );
         super.init();
     }
 
+    void onDone() {
+        LanguageSelectScreen.LanguageSelectionList.Entry entry = this.packSelectionList.getSelected();
+        if (entry != null && !entry.code.equals(this.languageManager.getSelected())) {
+            this.languageManager.setSelected(entry.code);
+            this.options.languageCode = entry.code;
+            this.minecraft.reloadResourcePacks();
+            this.options.save();
+        }
+
+        this.minecraft.setScreen(this.lastScreen);
+    }
+
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.packSelectionList.render(poseStack, mouseX, mouseY, partialTick);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 16, 16777215);
-        drawCenteredString(poseStack, this.font, WARNING_LABEL, this.width / 2, this.height - 56, 8421504);
-        super.render(poseStack, mouseX, mouseY, partialTick);
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (CommonInputs.selected(keyCode)) {
+            LanguageSelectScreen.LanguageSelectionList.Entry entry = this.packSelectionList.getSelected();
+            if (entry != null) {
+                entry.select();
+                this.onDone();
+                return true;
+            }
+        }
+
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
+    @Override
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.packSelectionList.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 16, 16777215);
+        guiGraphics.drawCenteredString(this.font, WARNING_LABEL, this.width / 2, this.height - 56, 8421504);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Environment(EnvType.CLIENT)
@@ -88,14 +116,15 @@ public class LanguageSelectScreen extends OptionsSubScreen {
         }
 
         @Override
-        protected void renderBackground(PoseStack poseStack) {
-            LanguageSelectScreen.this.renderBackground(poseStack);
+        protected void renderBackground(GuiGraphics guiGraphics) {
+            LanguageSelectScreen.this.renderBackground(guiGraphics);
         }
 
         @Environment(EnvType.CLIENT)
         public class Entry extends ObjectSelectionList.Entry<LanguageSelectScreen.LanguageSelectionList.Entry> {
             final String code;
             private final Component language;
+            private long lastClickTime;
 
             public Entry(String code, LanguageInfo language) {
                 this.code = code;
@@ -104,29 +133,37 @@ public class LanguageSelectScreen extends OptionsSubScreen {
 
             @Override
             public void render(
-                PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
+                GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
             ) {
-                LanguageSelectScreen.this.font
-                    .drawShadow(
-                        poseStack,
-                        this.language,
-                        LanguageSelectionList.this.width / 2 - LanguageSelectScreen.this.font.width(this.language) / 2,
-                        top + 1,
-                        16777215
-                    );
+                guiGraphics.drawCenteredString(LanguageSelectScreen.this.font, this.language, LanguageSelectionList.this.width / 2, top + 1, 16777215);
             }
 
+            /**
+             * Called when a mouse button is clicked within the GUI element.
+             * <p>
+             * @return {@code true} if the event is consumed, {@code false} otherwise.
+             * 
+             * @param mouseX the X coordinate of the mouse.
+             * @param mouseY the Y coordinate of the mouse.
+             * @param button the button that was clicked.
+             */
             @Override
             public boolean mouseClicked(double mouseX, double mouseY, int button) {
                 if (button == 0) {
                     this.select();
+                    if (Util.getMillis() - this.lastClickTime < 250L) {
+                        LanguageSelectScreen.this.onDone();
+                    }
+
+                    this.lastClickTime = Util.getMillis();
                     return true;
                 } else {
+                    this.lastClickTime = Util.getMillis();
                     return false;
                 }
             }
 
-            private void select() {
+            void select() {
                 LanguageSelectionList.this.setSelected(this);
             }
 

@@ -249,6 +249,7 @@ import net.minecraft.tags.TagNetworkSerialization;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.SignatureValidator;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
@@ -293,7 +294,6 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -387,7 +387,7 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
         this.connection = connection;
         this.serverData = serverData;
         this.localGameProfile = localGameProfile;
-        this.advancements = new ClientAdvancements(minecraft);
+        this.advancements = new ClientAdvancements(minecraft, telemetryManager);
         this.suggestionsProvider = new ClientSuggestionProvider(this, minecraft);
         this.telemetryManager = telemetryManager;
     }
@@ -464,6 +464,7 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
         this.minecraft.player.setReducedDebugInfo(packet.reducedDebugInfo());
         this.minecraft.player.setShowDeathScreen(packet.showDeathScreen());
         this.minecraft.player.setLastDeathLocation(packet.lastDeathLocation());
+        this.minecraft.player.setPortalCooldown(packet.portalCooldown());
         this.minecraft.gameMode.setLocalMode(packet.gameType(), packet.previousGameType());
         this.minecraft.options.setServerRenderDistance(packet.chunkRadius());
         this.minecraft.options.broadcastOptions();
@@ -481,6 +482,7 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
         }
 
         this.telemetryManager.onPlayerInfoReceived(packet.gameType(), packet.hardcore());
+        this.minecraft.quickPlayLog().log(this.minecraft);
     }
 
     /**
@@ -741,15 +743,23 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
     @Override
     public void handleChunkBlocksUpdate(ClientboundSectionBlocksUpdatePacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
-        int i = 19 | (packet.shouldSuppressLightUpdates() ? 128 : 0);
-        packet.runUpdates((blockPos, blockState) -> this.level.setServerVerifiedBlockState(blockPos, blockState, i));
+        packet.runUpdates((blockPos, blockState) -> this.level.setServerVerifiedBlockState(blockPos, blockState, 19));
     }
 
     @Override
     public void handleLevelChunkWithLight(ClientboundLevelChunkWithLightPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
-        this.updateLevelChunk(packet.getX(), packet.getZ(), packet.getChunkData());
-        this.queueLightUpdate(packet.getX(), packet.getZ(), packet.getLightData());
+        int i = packet.getX();
+        int j = packet.getZ();
+        this.updateLevelChunk(i, j, packet.getChunkData());
+        ClientboundLightUpdatePacketData clientboundLightUpdatePacketData = packet.getLightData();
+        this.level.queueLightUpdate(() -> {
+            this.applyLightData(i, j, clientboundLightUpdatePacketData);
+            LevelChunk levelChunk = this.level.getChunkSource().getChunk(i, j, false);
+            if (levelChunk != null) {
+                this.enableChunkLight(levelChunk, i, j);
+            }
+        });
     }
 
     @Override
@@ -779,21 +789,10 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
         this.level.getChunkSource().replaceWithPacketData(x, z, data.getReadBuffer(), data.getHeightmaps(), data.getBlockEntitiesTagsConsumer(x, z));
     }
 
-    private void queueLightUpdate(int x, int z, ClientboundLightUpdatePacketData data) {
-        this.level.queueLightUpdate(() -> {
-            this.applyLightData(x, z, data);
-            LevelChunk levelChunk = this.level.getChunkSource().getChunk(x, z, false);
-            if (levelChunk != null) {
-                this.enableChunkLight(levelChunk, x, z);
-            }
-        });
-    }
-
     private void enableChunkLight(LevelChunk chunk, int x, int z) {
         LevelLightEngine levelLightEngine = this.level.getChunkSource().getLightEngine();
         LevelChunkSection[] levelChunkSections = chunk.getSections();
         ChunkPos chunkPos = chunk.getPos();
-        levelLightEngine.enableLightSources(chunkPos, true);
 
         for (int i = 0; i < levelChunkSections.length; i++) {
             LevelChunkSection levelChunkSection = levelChunkSections[i];
@@ -801,8 +800,6 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
             levelLightEngine.updateSectionStatus(SectionPos.of(chunkPos, j), levelChunkSection.hasOnlyAir());
             this.level.setSectionDirtyWithNeighbors(x, j, z);
         }
-
-        this.level.setLightReady(x, z);
     }
 
     @Override
@@ -812,19 +809,24 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
         int j = packet.getZ();
         ClientChunkCache clientChunkCache = this.level.getChunkSource();
         clientChunkCache.drop(i, j);
-        this.queueLightUpdate(packet);
+        this.queueLightRemoval(packet);
     }
 
-    private void queueLightUpdate(ClientboundForgetLevelChunkPacket packet) {
+    private void queueLightRemoval(ClientboundForgetLevelChunkPacket packet) {
+        ChunkPos chunkPos = new ChunkPos(packet.getX(), packet.getZ());
         this.level.queueLightUpdate(() -> {
             LevelLightEngine levelLightEngine = this.level.getLightEngine();
+            levelLightEngine.setLightEnabled(chunkPos, false);
 
-            for (int i = this.level.getMinSection(); i < this.level.getMaxSection(); i++) {
-                levelLightEngine.updateSectionStatus(SectionPos.of(packet.getX(), i, packet.getZ()), true);
+            for (int i = levelLightEngine.getMinLightSection(); i < levelLightEngine.getMaxLightSection(); i++) {
+                SectionPos sectionPos = SectionPos.of(chunkPos, i);
+                levelLightEngine.queueSectionData(LightLayer.BLOCK, sectionPos, null);
+                levelLightEngine.queueSectionData(LightLayer.SKY, sectionPos, null);
             }
 
-            levelLightEngine.enableLightSources(new ChunkPos(packet.getX(), packet.getZ()), false);
-            this.level.setLightReady(packet.getX(), packet.getZ());
+            for (int j = this.level.getMinSection(); j < this.level.getMaxSection(); j++) {
+                levelLightEngine.updateSectionStatus(SectionPos.of(chunkPos, j), true);
+            }
         });
     }
 
@@ -908,7 +910,10 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
                 .add(new ItemPickupParticle(this.minecraft.getEntityRenderDispatcher(), this.minecraft.renderBuffers(), this.level, entity, livingEntity));
             if (entity instanceof ItemEntity itemEntity) {
                 ItemStack itemStack = itemEntity.getItem();
-                itemStack.shrink(packet.getAmount());
+                if (!itemStack.isEmpty()) {
+                    itemStack.shrink(packet.getAmount());
+                }
+
                 if (itemStack.isEmpty()) {
                     this.level.removeEntity(packet.getItemId(), Entity.RemovalReason.DISCARDED);
                 }
@@ -1146,7 +1151,7 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
             .getHolderOrThrow(packet.getDimensionType());
         LocalPlayer localPlayer = this.minecraft.player;
         int i = localPlayer.getId();
-        if (resourceKey != localPlayer.level.dimension()) {
+        if (resourceKey != localPlayer.level().dimension()) {
             Scoreboard scoreboard = this.level.getScoreboard();
             Map<String, MapItemSavedData> map = this.level.getAllMapData();
             boolean bl = packet.isDebug();
@@ -1177,12 +1182,18 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
             localPlayer.closeContainer();
         }
 
-        LocalPlayer localPlayer2 = this.minecraft
-            .gameMode
-            .createPlayer(this.level, localPlayer.getStats(), localPlayer.getRecipeBook(), localPlayer.isShiftKeyDown(), localPlayer.isSprinting());
+        LocalPlayer localPlayer2;
+        if (packet.shouldKeep((byte)2)) {
+            localPlayer2 = this.minecraft
+                .gameMode
+                .createPlayer(this.level, localPlayer.getStats(), localPlayer.getRecipeBook(), localPlayer.isShiftKeyDown(), localPlayer.isSprinting());
+        } else {
+            localPlayer2 = this.minecraft.gameMode.createPlayer(this.level, localPlayer.getStats(), localPlayer.getRecipeBook());
+        }
+
         localPlayer2.setId(i);
         this.minecraft.player = localPlayer2;
-        if (resourceKey != localPlayer.level.dimension()) {
+        if (resourceKey != localPlayer.level().dimension()) {
             this.minecraft.getMusicManager().stopPlaying();
         }
 
@@ -1207,6 +1218,9 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
         localPlayer2.setReducedDebugInfo(localPlayer.isReducedDebugInfo());
         localPlayer2.setShowDeathScreen(localPlayer.shouldShowDeathScreen());
         localPlayer2.setLastDeathLocation(packet.getLastDeathLocation());
+        localPlayer2.setPortalCooldown(packet.getPortalCooldown());
+        localPlayer2.spinningEffectIntensity = localPlayer.spinningEffectIntensity;
+        localPlayer2.oSpinningEffectIntensity = localPlayer.oSpinningEffectIntensity;
         if (this.minecraft.screen instanceof DeathScreen || this.minecraft.screen instanceof DeathScreen.TitleConfirmScreen) {
             this.minecraft.setScreen(null);
         }
@@ -1305,14 +1319,14 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
     public void handleOpenSignEditor(ClientboundOpenSignEditorPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         BlockPos blockPos = packet.getPos();
-        BlockEntity blockEntity = this.level.getBlockEntity(blockPos);
-        if (!(blockEntity instanceof SignBlockEntity)) {
+        if (this.level.getBlockEntity(blockPos) instanceof SignBlockEntity signBlockEntity) {
+            this.minecraft.player.openTextEdit(signBlockEntity, packet.isFrontText());
+        } else {
             BlockState blockState = this.level.getBlockState(blockPos);
-            blockEntity = new SignBlockEntity(blockPos, blockState);
-            blockEntity.setLevel(this.level);
+            SignBlockEntity signBlockEntity2 = new SignBlockEntity(blockPos, blockState);
+            signBlockEntity2.setLevel(this.level);
+            this.minecraft.player.openTextEdit(signBlockEntity2, packet.isFrontText());
         }
-
-        this.minecraft.player.openTextEdit((SignBlockEntity)blockEntity);
     }
 
     /**
@@ -1852,6 +1866,10 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
                 this.initializeChatSession(entry, playerInfo);
                 break;
             case UPDATE_GAME_MODE:
+                if (playerInfo.getGameMode() != entry.gameMode() && this.minecraft.player != null && this.minecraft.player.getUUID().equals(entry.profileId())) {
+                    this.minecraft.player.onGameModeChanged(entry.gameMode());
+                }
+
                 playerInfo.setGameMode(entry.gameMode());
                 break;
             case UPDATE_LISTED:
@@ -1871,19 +1889,23 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
 
     private void initializeChatSession(ClientboundPlayerInfoUpdatePacket.Entry entry, PlayerInfo playerInfo) {
         GameProfile gameProfile = playerInfo.getProfile();
-        RemoteChatSession.Data data = entry.chatSession();
-        if (data != null) {
-            try {
-                RemoteChatSession remoteChatSession = data.validate(
-                    gameProfile, this.minecraft.getServiceSignatureValidator(), ProfilePublicKey.EXPIRY_GRACE_PERIOD
-                );
-                playerInfo.setChatSession(remoteChatSession);
-            } catch (ProfilePublicKey.ValidationException validationException) {
-                LOGGER.error("Failed to validate profile key for player: '{}'", gameProfile.getName(), validationException);
-                this.connection.disconnect(validationException.getComponent());
-            }
-        } else {
+        SignatureValidator signatureValidator = this.minecraft.getProfileKeySignatureValidator();
+        if (signatureValidator == null) {
+            LOGGER.warn("Ignoring chat session from {} due to missing Services public key", gameProfile.getName());
             playerInfo.clearChatSession(this.enforcesSecureChat());
+        } else {
+            RemoteChatSession.Data data = entry.chatSession();
+            if (data != null) {
+                try {
+                    RemoteChatSession remoteChatSession = data.validate(gameProfile, signatureValidator, ProfilePublicKey.EXPIRY_GRACE_PERIOD);
+                    playerInfo.setChatSession(remoteChatSession);
+                } catch (ProfilePublicKey.ValidationException validationException) {
+                    LOGGER.error("Failed to validate profile key for player: '{}'", gameProfile.getName(), validationException);
+                    playerInfo.clearChatSession(this.enforcesSecureChat());
+                }
+            } else {
+                playerInfo.clearChatSession(this.enforcesSecureChat());
+            }
         }
     }
 
@@ -2535,12 +2557,12 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
         BitSet bitSet = data.getSkyYMask();
         BitSet bitSet2 = data.getEmptySkyYMask();
         Iterator<byte[]> iterator = data.getSkyUpdates().iterator();
-        this.readSectionList(x, z, levelLightEngine, LightLayer.SKY, bitSet, bitSet2, iterator, data.getTrustEdges());
+        this.readSectionList(x, z, levelLightEngine, LightLayer.SKY, bitSet, bitSet2, iterator);
         BitSet bitSet3 = data.getBlockYMask();
         BitSet bitSet4 = data.getEmptyBlockYMask();
         Iterator<byte[]> iterator2 = data.getBlockUpdates().iterator();
-        this.readSectionList(x, z, levelLightEngine, LightLayer.BLOCK, bitSet3, bitSet4, iterator2, data.getTrustEdges());
-        this.level.setLightReady(x, z);
+        this.readSectionList(x, z, levelLightEngine, LightLayer.BLOCK, bitSet3, bitSet4, iterator2);
+        levelLightEngine.setLightEnabled(new ChunkPos(x, z), true);
     }
 
     @Override
@@ -2593,17 +2615,15 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
     }
 
     private void readSectionList(
-        int x, int y, LevelLightEngine lightEngine, LightLayer lightLayer, BitSet yMask, BitSet emptyYMask, Iterator<byte[]> updatesIterator, boolean trusted
+        int x, int z, LevelLightEngine lightEngine, LightLayer lightLayer, BitSet skyYMask, BitSet emptySkyYMask, Iterator<byte[]> skyUpdates
     ) {
         for (int i = 0; i < lightEngine.getLightSectionCount(); i++) {
             int j = lightEngine.getMinLightSection() + i;
-            boolean bl = yMask.get(i);
-            boolean bl2 = emptyYMask.get(i);
+            boolean bl = skyYMask.get(i);
+            boolean bl2 = emptySkyYMask.get(i);
             if (bl || bl2) {
-                lightEngine.queueSectionData(
-                    lightLayer, SectionPos.of(x, j, y), bl ? new DataLayer((byte[])updatesIterator.next().clone()) : new DataLayer(), trusted
-                );
-                this.level.setSectionDirtyWithNeighbors(x, j, y);
+                lightEngine.queueSectionData(lightLayer, SectionPos.of(x, j, z), bl ? new DataLayer((byte[])skyUpdates.next().clone()) : new DataLayer());
+                this.level.setSectionDirtyWithNeighbors(x, j, z);
             }
         }
     }

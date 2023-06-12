@@ -36,16 +36,16 @@ import org.slf4j.Logger;
 public class LocateCommand {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final DynamicCommandExceptionType ERROR_STRUCTURE_NOT_FOUND = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.locate.structure.not_found", object)
+        structureType -> Component.translatable("commands.locate.structure.not_found", structureType)
     );
     private static final DynamicCommandExceptionType ERROR_STRUCTURE_INVALID = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.locate.structure.invalid", object)
+        structureType -> Component.translatable("commands.locate.structure.invalid", structureType)
     );
     private static final DynamicCommandExceptionType ERROR_BIOME_NOT_FOUND = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.locate.biome.not_found", object)
+        biomeType -> Component.translatable("commands.locate.biome.not_found", biomeType)
     );
     private static final DynamicCommandExceptionType ERROR_POI_NOT_FOUND = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.locate.poi.not_found", object)
+        biomeType -> Component.translatable("commands.locate.poi.not_found", biomeType)
     );
     private static final int MAX_STRUCTURE_SEARCH_RADIUS = 100;
     private static final int MAX_BIOME_SEARCH_RADIUS = 6400;
@@ -56,15 +56,15 @@ public class LocateCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("locate")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.literal("structure")
                         .then(
                             Commands.argument("structure", ResourceOrTagKeyArgument.resourceOrTagKey(Registries.STRUCTURE))
                                 .executes(
-                                    commandContext -> locateStructure(
-                                        commandContext.getSource(),
-                                        ResourceOrTagKeyArgument.getResourceOrTagKey(commandContext, "structure", Registries.STRUCTURE, ERROR_STRUCTURE_INVALID)
+                                    contextx -> locateStructure(
+                                        (CommandSourceStack)contextx.getSource(),
+                                        ResourceOrTagKeyArgument.getResourceOrTagKey(contextx, "structure", Registries.STRUCTURE, ERROR_STRUCTURE_INVALID)
                                     )
                                 )
                         )
@@ -74,8 +74,8 @@ public class LocateCommand {
                         .then(
                             Commands.argument("biome", ResourceOrTagArgument.resourceOrTag(context, Registries.BIOME))
                                 .executes(
-                                    commandContext -> locateBiome(
-                                        commandContext.getSource(), ResourceOrTagArgument.getResourceOrTag(commandContext, "biome", Registries.BIOME)
+                                    contextx -> locateBiome(
+                                        (CommandSourceStack)contextx.getSource(), ResourceOrTagArgument.getResourceOrTag(contextx, "biome", Registries.BIOME)
                                     )
                                 )
                         )
@@ -85,9 +85,9 @@ public class LocateCommand {
                         .then(
                             Commands.argument("poi", ResourceOrTagArgument.resourceOrTag(context, Registries.POINT_OF_INTEREST_TYPE))
                                 .executes(
-                                    commandContext -> locatePoi(
-                                        commandContext.getSource(),
-                                        ResourceOrTagArgument.getResourceOrTag(commandContext, "poi", Registries.POINT_OF_INTEREST_TYPE)
+                                    contextx -> locatePoi(
+                                        (CommandSourceStack)contextx.getSource(),
+                                        ResourceOrTagArgument.getResourceOrTag(contextx, "poi", Registries.POINT_OF_INTEREST_TYPE)
                                     )
                                 )
                         )
@@ -100,7 +100,7 @@ public class LocateCommand {
     ) {
         return structure.unwrap()
             .map(
-                resourceKey -> structureRegistry.getHolder((ResourceKey<Structure>)resourceKey).map(holder -> HolderSet.direct(holder)),
+                structureKey -> structureRegistry.getHolder((ResourceKey<Structure>)structureKey).map(structureHolder -> HolderSet.direct(structureHolder)),
                 structureRegistry::getTag
             );
     }
@@ -149,7 +149,7 @@ public class LocateCommand {
     }
 
     private static String getElementName(Pair<BlockPos, ? extends Holder<?>> resultWithPosition) {
-        return resultWithPosition.getSecond().unwrapKey().map(resourceKey -> resourceKey.location().toString()).orElse("[unregistered]");
+        return resultWithPosition.getSecond().unwrapKey().map(elementKey -> elementKey.location().toString()).orElse("[unregistered]");
     }
 
     public static int showLocateResult(
@@ -161,7 +161,8 @@ public class LocateCommand {
         boolean absoluteY,
         Duration duration
     ) {
-        String string = result.unwrap().map(reference -> result.asPrintable(), named -> result.asPrintable() + " (" + getElementName(resultWithPosition) + ")");
+        String string = result.unwrap()
+            .map(locatedHolder -> result.asPrintable(), locatedHolderSet -> result.asPrintable() + " (" + getElementName(resultWithPosition) + ")");
         return showLocateResult(source, sourcePosition, resultWithPosition, translationKey, absoluteY, string, duration);
     }
 
@@ -175,7 +176,10 @@ public class LocateCommand {
         Duration duration
     ) {
         String string = result.unwrap()
-            .map(resourceKey -> resourceKey.location().toString(), tagKey -> "#" + tagKey.location() + " (" + getElementName(resultWithPosition) + ")");
+            .map(
+                locatedKey -> locatedKey.location().toString(),
+                locatedTagKey -> "#" + locatedTagKey.location() + " (" + getElementName(resultWithPosition) + ")"
+            );
         return showLocateResult(source, sourcePosition, resultWithPosition, translationKey, absoluteY, string, duration);
     }
 
@@ -199,7 +203,7 @@ public class LocateCommand {
                     .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tp @s " + blockPos.getX() + " " + string + " " + blockPos.getZ()))
                     .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("chat.coordinates.tooltip")))
             );
-        source.sendSuccess(Component.translatable(translationKey, elementName, component, i), false);
+        source.sendSuccess(() -> Component.translatable(translationKey, elementName, component, i), false);
         LOGGER.info("Locating element " + elementName + " took " + duration.toMillis() + " ms");
         return i;
     }

@@ -59,7 +59,7 @@ public class FungusBlock extends BushBlock implements BonemealableBlock {
 
     @Override
     public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
-        this.getFeature(level).ifPresent(holder -> holder.value().place(level, level.getChunkSource().getGenerator(), random, pos));
+        this.getFeature(level).ifPresent(configuredFeature -> configuredFeature.value().place(level, level.getChunkSource().getGenerator(), random, pos));
     }
 }
 

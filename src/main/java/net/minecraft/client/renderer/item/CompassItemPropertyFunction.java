@@ -71,11 +71,11 @@ public class CompassItemPropertyFunction implements ClampedItemPropertyFunction 
 
     @Nullable
     private ClientLevel tryFetchLevelIfMissing(Entity entity, @Nullable ClientLevel level) {
-        return level == null && entity.level instanceof ClientLevel ? (ClientLevel)entity.level : level;
+        return level == null && entity.level() instanceof ClientLevel ? (ClientLevel)entity.level() : level;
     }
 
     private boolean isValidCompassTargetPos(Entity entity, @Nullable GlobalPos pos) {
-        return pos != null && pos.dimension() == entity.level.dimension() && !(pos.pos().distToCenterSqr(entity.position()) < 1.0E-5F);
+        return pos != null && pos.dimension() == entity.level().dimension() && !(pos.pos().distToCenterSqr(entity.position()) < 1.0E-5F);
     }
 
     private double getAngleFromEntityToPos(Entity entity, BlockPos pos) {
@@ -107,11 +107,11 @@ public class CompassItemPropertyFunction implements ClampedItemPropertyFunction 
             return this.lastUpdateTick != ticks;
         }
 
-        void update(long ticks, double d) {
+        void update(long ticks, double rotation) {
             this.lastUpdateTick = ticks;
-            double e = d - this.rotation;
-            e = Mth.positiveModulo(e + 0.5, 1.0) - 0.5;
-            this.deltaRotation += e * 0.1;
+            double d = rotation - this.rotation;
+            d = Mth.positiveModulo(d + 0.5, 1.0) - 0.5;
+            this.deltaRotation += d * 0.1;
             this.deltaRotation *= 0.8;
             this.rotation = Mth.positiveModulo(this.rotation + this.deltaRotation, 1.0);
         }

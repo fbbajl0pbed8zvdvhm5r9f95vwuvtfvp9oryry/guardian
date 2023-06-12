@@ -87,9 +87,9 @@ public class FilterMask {
     }
 
     @Nullable
-    public Component applyWithFormatting(String string) {
+    public Component applyWithFormatting(String text) {
         return switch (this.type) {
-            case PASS_THROUGH -> Component.literal(string);
+            case PASS_THROUGH -> Component.literal(text);
             case FULLY_FILTERED -> null;
             case PARTIALLY_FILTERED -> {
                 MutableComponent mutableComponent = Component.empty();
@@ -98,7 +98,7 @@ public class FilterMask {
 
                 while (true) {
                     int j = bl ? this.mask.nextClearBit(i) : this.mask.nextSetBit(i);
-                    j = j < 0 ? string.length() : j;
+                    j = j < 0 ? text.length() : j;
                     if (j == i) {
                         yield mutableComponent;
                     }
@@ -106,7 +106,7 @@ public class FilterMask {
                     if (bl) {
                         mutableComponent.append(Component.literal(StringUtils.repeat('#', j - i)).withStyle(FILTERED_STYLE));
                     } else {
-                        mutableComponent.append(string.substring(i, j));
+                        mutableComponent.append(text.substring(i, j));
                     }
 
                     bl = !bl;
@@ -125,11 +125,11 @@ public class FilterMask {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            FilterMask filterMask = (FilterMask)object;
+        } else if (other != null && this.getClass() == other.getClass()) {
+            FilterMask filterMask = (FilterMask)other;
             return this.mask.equals(filterMask.mask) && this.type == filterMask.type;
         } else {
             return false;
@@ -150,9 +150,9 @@ public class FilterMask {
         private final String serializedName;
         private final Supplier<Codec<FilterMask>> codec;
 
-        Type(String string, Supplier<Codec<FilterMask>> supplier) {
-            this.serializedName = string;
-            this.codec = supplier;
+        Type(String serializedName, Supplier<Codec<FilterMask>> codec) {
+            this.serializedName = serializedName;
+            this.codec = codec;
         }
 
         @Override

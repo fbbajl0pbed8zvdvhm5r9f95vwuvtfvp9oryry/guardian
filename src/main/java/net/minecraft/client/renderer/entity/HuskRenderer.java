@@ -15,10 +15,10 @@ public class HuskRenderer extends ZombieRenderer {
         super(context, ModelLayers.HUSK, ModelLayers.HUSK_INNER_ARMOR, ModelLayers.HUSK_OUTER_ARMOR);
     }
 
-    protected void scale(Zombie livingEntity, PoseStack matrixStack, float partialTickTime) {
+    protected void scale(Zombie livingEntity, PoseStack poseStack, float partialTickTime) {
         float f = 1.0625F;
-        matrixStack.scale(1.0625F, 1.0625F, 1.0625F);
-        super.scale(livingEntity, matrixStack, partialTickTime);
+        poseStack.scale(1.0625F, 1.0625F, 1.0625F);
+        super.scale(livingEntity, poseStack, partialTickTime);
     }
 
     /**

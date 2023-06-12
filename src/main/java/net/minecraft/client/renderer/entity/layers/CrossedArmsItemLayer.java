@@ -23,7 +23,7 @@ public class CrossedArmsItemLayer<T extends LivingEntity, M extends EntityModel<
     }
 
     public void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         T livingEntity,
@@ -34,12 +34,12 @@ public class CrossedArmsItemLayer<T extends LivingEntity, M extends EntityModel<
         float netHeadYaw,
         float headPitch
     ) {
-        matrixStack.pushPose();
-        matrixStack.translate(0.0F, 0.4F, -0.4F);
-        matrixStack.mulPose(Axis.XP.rotationDegrees(180.0F));
+        poseStack.pushPose();
+        poseStack.translate(0.0F, 0.4F, -0.4F);
+        poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
         ItemStack itemStack = livingEntity.getItemBySlot(EquipmentSlot.MAINHAND);
-        this.itemInHandRenderer.renderItem(livingEntity, itemStack, ItemDisplayContext.GROUND, false, matrixStack, buffer, packedLight);
-        matrixStack.popPose();
+        this.itemInHandRenderer.renderItem(livingEntity, itemStack, ItemDisplayContext.GROUND, false, poseStack, buffer, packedLight);
+        poseStack.popPose();
     }
 }
 

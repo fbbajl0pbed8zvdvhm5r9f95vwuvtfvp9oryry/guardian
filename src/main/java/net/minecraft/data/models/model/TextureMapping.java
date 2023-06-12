@@ -150,6 +150,13 @@ public class TextureMapping {
         return new TextureMapping().put(TextureSlot.SIDE, getBlockTexture(block, "_side")).put(TextureSlot.TOP, getBlockTexture(block, "_top"));
     }
 
+    public static TextureMapping pottedAzalea(Block azaleaBlock) {
+        return new TextureMapping()
+            .put(TextureSlot.PLANT, getBlockTexture(azaleaBlock, "_plant"))
+            .put(TextureSlot.SIDE, getBlockTexture(azaleaBlock, "_side"))
+            .put(TextureSlot.TOP, getBlockTexture(azaleaBlock, "_top"));
+    }
+
     public static TextureMapping logColumn(Block logBlock) {
         return new TextureMapping()
             .put(TextureSlot.SIDE, getBlockTexture(logBlock))
@@ -290,6 +297,17 @@ public class TextureMapping {
             .put(TextureSlot.SOUTH, getBlockTexture(fletchingTableBlock, "_front"))
             .put(TextureSlot.EAST, getBlockTexture(fletchingTableBlock, "_side"))
             .put(TextureSlot.WEST, getBlockTexture(fletchingTableBlock, "_side"));
+    }
+
+    public static TextureMapping snifferEgg(String crackLevel) {
+        return new TextureMapping()
+            .put(TextureSlot.PARTICLE, getBlockTexture(Blocks.SNIFFER_EGG, crackLevel + "_north"))
+            .put(TextureSlot.BOTTOM, getBlockTexture(Blocks.SNIFFER_EGG, crackLevel + "_bottom"))
+            .put(TextureSlot.TOP, getBlockTexture(Blocks.SNIFFER_EGG, crackLevel + "_top"))
+            .put(TextureSlot.NORTH, getBlockTexture(Blocks.SNIFFER_EGG, crackLevel + "_north"))
+            .put(TextureSlot.SOUTH, getBlockTexture(Blocks.SNIFFER_EGG, crackLevel + "_south"))
+            .put(TextureSlot.EAST, getBlockTexture(Blocks.SNIFFER_EGG, crackLevel + "_east"))
+            .put(TextureSlot.WEST, getBlockTexture(Blocks.SNIFFER_EGG, crackLevel + "_west"));
     }
 
     public static TextureMapping campfire(Block campfireBlock) {

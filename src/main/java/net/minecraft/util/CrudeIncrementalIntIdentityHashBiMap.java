@@ -53,8 +53,8 @@ public class CrudeIncrementalIntIdentityHashBiMap<K> implements IdMap<K> {
         return key == -1 ? -1 : this.values[key];
     }
 
-    public boolean contains(K object) {
-        return this.getId(object) != -1;
+    public boolean contains(K value) {
+        return this.getId(value) != -1;
     }
 
     public boolean contains(int value) {

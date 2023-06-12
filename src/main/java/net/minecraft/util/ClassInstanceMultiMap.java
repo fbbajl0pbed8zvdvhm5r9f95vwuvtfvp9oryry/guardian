@@ -55,13 +55,13 @@ public class ClassInstanceMultiMap<T> extends AbstractCollection<T> {
         return this.find(key.getClass()).contains(key);
     }
 
-    public <S> Collection<S> find(Class<S> class_) {
-        if (!this.baseClass.isAssignableFrom(class_)) {
-            throw new IllegalArgumentException("Don't know how to search for " + class_);
+    public <S> Collection<S> find(Class<S> type) {
+        if (!this.baseClass.isAssignableFrom(type)) {
+            throw new IllegalArgumentException("Don't know how to search for " + type);
         }
 
         List<? extends T> list = this.byClass
-            .computeIfAbsent(class_, class_x -> this.allInstances.stream().filter(class_x::isInstance).collect(Collectors.toList()));
+            .computeIfAbsent(type, class_ -> this.allInstances.stream().filter(class_::isInstance).collect(Collectors.toList()));
         return (Collection<S>)Collections.unmodifiableCollection(list);
     }
 

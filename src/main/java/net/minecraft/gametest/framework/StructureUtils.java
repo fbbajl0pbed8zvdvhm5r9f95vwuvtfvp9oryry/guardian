@@ -110,13 +110,13 @@ public class StructureUtils {
         return BoundingBox.fromCorners(blockPos, blockPos3);
     }
 
-    public static void addCommandBlockAndButtonToStartTest(BlockPos blockPos, BlockPos blockPos2, Rotation rotation, ServerLevel serverLevel) {
-        BlockPos blockPos3 = StructureTemplate.transform(blockPos.offset(blockPos2), Mirror.NONE, rotation, blockPos);
-        serverLevel.setBlockAndUpdate(blockPos3, Blocks.COMMAND_BLOCK.defaultBlockState());
-        CommandBlockEntity commandBlockEntity = (CommandBlockEntity)serverLevel.getBlockEntity(blockPos3);
+    public static void addCommandBlockAndButtonToStartTest(BlockPos structureBlockPos, BlockPos offset, Rotation rotation, ServerLevel serverLevel) {
+        BlockPos blockPos = StructureTemplate.transform(structureBlockPos.offset(offset), Mirror.NONE, rotation, structureBlockPos);
+        serverLevel.setBlockAndUpdate(blockPos, Blocks.COMMAND_BLOCK.defaultBlockState());
+        CommandBlockEntity commandBlockEntity = (CommandBlockEntity)serverLevel.getBlockEntity(blockPos);
         commandBlockEntity.getCommandBlock().setCommand("test runthis");
-        BlockPos blockPos4 = StructureTemplate.transform(blockPos3.offset(0, 0, -1), Mirror.NONE, rotation, blockPos3);
-        serverLevel.setBlockAndUpdate(blockPos4, Blocks.STONE_BUTTON.defaultBlockState().rotate(rotation));
+        BlockPos blockPos2 = StructureTemplate.transform(blockPos.offset(0, 0, -1), Mirror.NONE, rotation, blockPos);
+        serverLevel.setBlockAndUpdate(blockPos2, Blocks.STONE_BUTTON.defaultBlockState().rotate(rotation));
     }
 
     public static void createNewEmptyStructureBlock(String structureName, BlockPos pos, Vec3i size, Rotation rotation, ServerLevel serverLevel) {
@@ -131,7 +131,12 @@ public class StructureUtils {
         structureBlockEntity.setShowBoundingBox(true);
     }
 
-    public static StructureBlockEntity spawnStructure(String structureName, BlockPos pos, Rotation rotation, int i, ServerLevel serverLevel, boolean bl) {
+    /**
+     * @param dontPlaceOnSizeMismatch If true, the structure won't be placed if the structure block size doesn't match the structure template size
+     */
+    public static StructureBlockEntity spawnStructure(
+        String structureName, BlockPos pos, Rotation rotation, int i, ServerLevel serverLevel, boolean dontPlaceOnSizeMismatch
+    ) {
         Vec3i vec3i = getStructureTemplate(structureName, serverLevel).getSize();
         BoundingBox boundingBox = getStructureBoundingBox(pos, vec3i, rotation);
         BlockPos blockPos;
@@ -151,7 +156,7 @@ public class StructureUtils {
 
         forceLoadChunks(pos, serverLevel);
         clearSpaceForStructure(boundingBox, pos.getY(), serverLevel);
-        StructureBlockEntity structureBlockEntity = createStructureBlock(structureName, blockPos, rotation, serverLevel, bl);
+        StructureBlockEntity structureBlockEntity = createStructureBlock(structureName, blockPos, rotation, serverLevel, dontPlaceOnSizeMismatch);
         serverLevel.getBlockTicks().clearArea(boundingBox);
         serverLevel.clearBlockEvents(boundingBox);
         return structureBlockEntity;
@@ -169,11 +174,11 @@ public class StructureUtils {
         }
     }
 
-    public static void clearSpaceForStructure(BoundingBox boundingBox, int i, ServerLevel serverLevel) {
+    public static void clearSpaceForStructure(BoundingBox boundingBox, int structureBlockY, ServerLevel serverLevel) {
         BoundingBox boundingBox2 = new BoundingBox(
             boundingBox.minX() - 2, boundingBox.minY() - 3, boundingBox.minZ() - 3, boundingBox.maxX() + 3, boundingBox.maxY() + 20, boundingBox.maxZ() + 3
         );
-        BlockPos.betweenClosedStream(boundingBox2).forEach(pos -> clearBlock(i, pos, serverLevel));
+        BlockPos.betweenClosedStream(boundingBox2).forEach(pos -> clearBlock(structureBlockY, pos, serverLevel));
         serverLevel.getBlockTicks().clearArea(boundingBox2);
         serverLevel.clearBlockEvents(boundingBox2);
         AABB aABB = new AABB(boundingBox2.minX(), boundingBox2.minY(), boundingBox2.minZ(), boundingBox2.maxX(), boundingBox2.maxY(), boundingBox2.maxZ());
@@ -190,30 +195,30 @@ public class StructureUtils {
         return boundingBox.move(pos.getX() - i, 0, pos.getZ() - j);
     }
 
-    public static Optional<BlockPos> findStructureBlockContainingPos(BlockPos pos, int i, ServerLevel serverLevel) {
-        return findStructureBlocks(pos, i, serverLevel)
+    public static Optional<BlockPos> findStructureBlockContainingPos(BlockPos pos, int radius, ServerLevel serverLevel) {
+        return findStructureBlocks(pos, radius, serverLevel)
             .stream()
             .filter(structureBlockPos -> doesStructureContain(structureBlockPos, pos, serverLevel))
             .findFirst();
     }
 
     @Nullable
-    public static BlockPos findNearestStructureBlock(BlockPos pos, int i, ServerLevel serverLevel) {
+    public static BlockPos findNearestStructureBlock(BlockPos pos, int radius, ServerLevel serverLevel) {
         Comparator<BlockPos> comparator = Comparator.comparingInt(blockPos2 -> blockPos2.distManhattan(pos));
-        Collection<BlockPos> collection = findStructureBlocks(pos, i, serverLevel);
+        Collection<BlockPos> collection = findStructureBlocks(pos, radius, serverLevel);
         Optional<BlockPos> optional = collection.stream().min(comparator);
         return optional.orElse(null);
     }
 
-    public static Collection<BlockPos> findStructureBlocks(BlockPos pos, int i, ServerLevel serverLevel) {
+    public static Collection<BlockPos> findStructureBlocks(BlockPos pos, int radius, ServerLevel serverLevel) {
         Collection<BlockPos> collection = Lists.newArrayList();
         AABB aABB = new AABB(pos);
-        aABB = aABB.inflate(i);
+        aABB = aABB.inflate(radius);
 
-        for (int j = (int)aABB.minX; j <= (int)aABB.maxX; j++) {
-            for (int k = (int)aABB.minY; k <= (int)aABB.maxY; k++) {
-                for (int l = (int)aABB.minZ; l <= (int)aABB.maxZ; l++) {
-                    BlockPos blockPos = new BlockPos(j, k, l);
+        for (int i = (int)aABB.minX; i <= (int)aABB.maxX; i++) {
+            for (int j = (int)aABB.minY; j <= (int)aABB.maxY; j++) {
+                for (int k = (int)aABB.minZ; k <= (int)aABB.maxZ; k++) {
+                    BlockPos blockPos = new BlockPos(i, j, k);
                     BlockState blockState = serverLevel.getBlockState(blockPos);
                     if (blockState.is(Blocks.STRUCTURE_BLOCK)) {
                         collection.add(blockPos);
@@ -242,19 +247,21 @@ public class StructureUtils {
         }
     }
 
-    private static StructureBlockEntity createStructureBlock(String structureName, BlockPos pos, Rotation rotation, ServerLevel serverLevel, boolean bl) {
+    private static StructureBlockEntity createStructureBlock(
+        String structureName, BlockPos pos, Rotation rotation, ServerLevel serverLevel, boolean dontPlaceOnSizeMismatch
+    ) {
         serverLevel.setBlockAndUpdate(pos, Blocks.STRUCTURE_BLOCK.defaultBlockState());
         StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(pos);
         structureBlockEntity.setMode(StructureMode.LOAD);
         structureBlockEntity.setRotation(rotation);
         structureBlockEntity.setIgnoreEntities(false);
         structureBlockEntity.setStructureName(new ResourceLocation(structureName));
-        structureBlockEntity.loadStructure(serverLevel, bl);
+        structureBlockEntity.loadStructure(serverLevel, dontPlaceOnSizeMismatch);
         if (structureBlockEntity.getStructureSize() != Vec3i.ZERO) {
             return structureBlockEntity;
         } else {
             StructureTemplate structureTemplate = getStructureTemplate(structureName, serverLevel);
-            structureBlockEntity.loadStructure(serverLevel, bl, structureTemplate);
+            structureBlockEntity.loadStructure(serverLevel, dontPlaceOnSizeMismatch, structureTemplate);
             if (structureBlockEntity.getStructureSize() == Vec3i.ZERO) {
                 throw new RuntimeException("Failed to load structure " + structureName);
             } else {
@@ -276,7 +283,7 @@ public class StructureUtils {
         }
     }
 
-    private static void clearBlock(int i, BlockPos pos, ServerLevel serverLevel) {
+    private static void clearBlock(int structureBlockY, BlockPos pos, ServerLevel serverLevel) {
         BlockState blockState = null;
         RegistryAccess registryAccess = serverLevel.registryAccess();
         FlatLevelGeneratorSettings flatLevelGeneratorSettings = FlatLevelGeneratorSettings.getDefault(
@@ -285,9 +292,9 @@ public class StructureUtils {
             registryAccess.lookupOrThrow(Registries.PLACED_FEATURE)
         );
         List<BlockState> list = flatLevelGeneratorSettings.getLayers();
-        int j = pos.getY() - serverLevel.getMinBuildHeight();
-        if (pos.getY() < i && j > 0 && j <= list.size()) {
-            blockState = list.get(j - 1);
+        int i = pos.getY() - serverLevel.getMinBuildHeight();
+        if (pos.getY() < structureBlockY && i > 0 && i <= list.size()) {
+            blockState = list.get(i - 1);
         }
 
         if (blockState == null) {

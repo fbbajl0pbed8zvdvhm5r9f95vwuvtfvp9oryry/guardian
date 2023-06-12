@@ -111,13 +111,13 @@ public class CopyBlockState extends LootItemConditionalFunction {
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<CopyBlockState> {
         /**
-         * Serialize the value by putting its data into the JsonObject.
+         * Serialize the {@link LootItemConditionalFunction} by putting its data into the JsonObject.
          */
-        public void serialize(JsonObject json, CopyBlockState value, JsonSerializationContext serializationContext) {
-            super.serialize(json, value, serializationContext);
-            json.addProperty("block", BuiltInRegistries.BLOCK.getKey(value.block).toString());
+        public void serialize(JsonObject json, CopyBlockState lootItemConditionalFunction, JsonSerializationContext serializationContext) {
+            super.serialize(json, lootItemConditionalFunction, serializationContext);
+            json.addProperty("block", BuiltInRegistries.BLOCK.getKey(lootItemConditionalFunction.block).toString());
             JsonArray jsonArray = new JsonArray();
-            value.properties.forEach(property -> jsonArray.add(property.getName()));
+            lootItemConditionalFunction.properties.forEach(property -> jsonArray.add(property.getName()));
             json.add("properties", jsonArray);
         }
 
@@ -130,7 +130,7 @@ public class CopyBlockState extends LootItemConditionalFunction {
             Set<Property<?>> set = Sets.newHashSet();
             JsonArray jsonArray = GsonHelper.getAsJsonArray(object, "properties", null);
             if (jsonArray != null) {
-                jsonArray.forEach(jsonElement -> set.add(stateDefinition.getProperty(GsonHelper.convertToString(jsonElement, "property"))));
+                jsonArray.forEach(property -> set.add(stateDefinition.getProperty(GsonHelper.convertToString(property, "property"))));
             }
 
             return new CopyBlockState(conditions, block, set);

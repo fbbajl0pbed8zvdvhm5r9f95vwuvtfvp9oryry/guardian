@@ -28,7 +28,7 @@ public class EnchantTableRenderer implements BlockEntityRenderer<EnchantmentTabl
     }
 
     public void render(
-        EnchantmentTableBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
+        EnchantmentTableBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay
     ) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.75F, 0.5F);
@@ -52,7 +52,7 @@ public class EnchantTableRenderer implements BlockEntityRenderer<EnchantmentTabl
         float k = Mth.frac(i + 0.75F) * 1.6F - 0.3F;
         float l = Mth.lerp(partialTick, blockEntity.oOpen, blockEntity.open);
         this.bookModel.setupAnim(f, Mth.clamp(j, 0.0F, 1.0F), Mth.clamp(k, 0.0F, 1.0F), l);
-        VertexConsumer vertexConsumer = BOOK_LOCATION.buffer(bufferSource, RenderType::entitySolid);
+        VertexConsumer vertexConsumer = BOOK_LOCATION.buffer(buffer, RenderType::entitySolid);
         this.bookModel.render(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
         poseStack.popPose();
     }

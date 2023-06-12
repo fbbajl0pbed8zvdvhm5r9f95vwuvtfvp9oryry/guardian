@@ -75,44 +75,44 @@ public class TextFilterClient implements AutoCloseable {
         this.workerPool = Executors.newFixedThreadPool(workerThreadCount, THREAD_FACTORY);
     }
 
-    private static URL getEndpoint(URI uRI, @Nullable JsonObject jsonObject, String string, String string2) throws MalformedURLException {
-        String string3 = getEndpointFromConfig(jsonObject, string, string2);
-        return uRI.resolve("/" + string3).toURL();
+    private static URL getEndpoint(URI uri, @Nullable JsonObject json, String memberName, String fallback) throws MalformedURLException {
+        String string = getEndpointFromConfig(json, memberName, fallback);
+        return uri.resolve("/" + string).toURL();
     }
 
-    private static String getEndpointFromConfig(@Nullable JsonObject jsonObject, String string, String string2) {
-        return jsonObject != null ? GsonHelper.getAsString(jsonObject, string, string2) : string2;
+    private static String getEndpointFromConfig(@Nullable JsonObject json, String memberName, String fallback) {
+        return json != null ? GsonHelper.getAsString(json, memberName, fallback) : fallback;
     }
 
     @Nullable
-    public static TextFilterClient createFromConfig(String string) {
-        if (Strings.isNullOrEmpty(string)) {
+    public static TextFilterClient createFromConfig(String config) {
+        if (Strings.isNullOrEmpty(config)) {
             return null;
         }
 
         try {
-            JsonObject jsonObject = GsonHelper.parse(string);
+            JsonObject jsonObject = GsonHelper.parse(config);
             URI uRI = new URI(GsonHelper.getAsString(jsonObject, "apiServer"));
-            String string2 = GsonHelper.getAsString(jsonObject, "apiKey");
-            if (string2.isEmpty()) {
+            String string = GsonHelper.getAsString(jsonObject, "apiKey");
+            if (string.isEmpty()) {
                 throw new IllegalArgumentException("Missing API key");
             }
 
             int i = GsonHelper.getAsInt(jsonObject, "ruleId", 1);
-            String string3 = GsonHelper.getAsString(jsonObject, "serverId", "");
-            String string4 = GsonHelper.getAsString(jsonObject, "roomId", "Java:Chat");
+            String string2 = GsonHelper.getAsString(jsonObject, "serverId", "");
+            String string3 = GsonHelper.getAsString(jsonObject, "roomId", "Java:Chat");
             int j = GsonHelper.getAsInt(jsonObject, "hashesToDrop", -1);
             int k = GsonHelper.getAsInt(jsonObject, "maxConcurrentRequests", 7);
             JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "endpoints", null);
-            String string5 = getEndpointFromConfig(jsonObject2, "chat", "v1/chat");
-            boolean bl = string5.equals("v1/chat");
-            URL uRL = uRI.resolve("/" + string5).toURL();
+            String string4 = getEndpointFromConfig(jsonObject2, "chat", "v1/chat");
+            boolean bl = string4.equals("v1/chat");
+            URL uRL = uRI.resolve("/" + string4).toURL();
             URL uRL2 = getEndpoint(uRI, jsonObject2, "join", "v1/join");
             URL uRL3 = getEndpoint(uRI, jsonObject2, "leave", "v1/leave");
             TextFilterClient.JoinOrLeaveEncoder joinOrLeaveEncoder = gameProfile -> {
                 JsonObject jsonObjectx = new JsonObject();
-                jsonObjectx.addProperty("server", string3);
-                jsonObjectx.addProperty("room", string4);
+                jsonObjectx.addProperty("server", string2);
+                jsonObjectx.addProperty("room", string3);
                 jsonObjectx.addProperty("user_id", gameProfile.getId().toString());
                 jsonObjectx.addProperty("user_display_name", gameProfile.getName());
                 return jsonObjectx;
@@ -122,8 +122,8 @@ public class TextFilterClient implements AutoCloseable {
                 messageEncoder = (gameProfile, string3x) -> {
                     JsonObject jsonObjectx = new JsonObject();
                     jsonObjectx.addProperty("rule", i);
-                    jsonObjectx.addProperty("server", string3);
-                    jsonObjectx.addProperty("room", string4);
+                    jsonObjectx.addProperty("server", string2);
+                    jsonObjectx.addProperty("room", string3);
                     jsonObjectx.addProperty("player", gameProfile.getId().toString());
                     jsonObjectx.addProperty("player_display_name", gameProfile.getName());
                     jsonObjectx.addProperty("text", string3x);
@@ -131,12 +131,12 @@ public class TextFilterClient implements AutoCloseable {
                     return jsonObjectx;
                 };
             } else {
-                String string6 = String.valueOf(i);
+                String string5 = String.valueOf(i);
                 messageEncoder = (gameProfile, string4x) -> {
                     JsonObject jsonObjectx = new JsonObject();
-                    jsonObjectx.addProperty("rule_id", string6);
-                    jsonObjectx.addProperty("category", string3);
-                    jsonObjectx.addProperty("subcategory", string4);
+                    jsonObjectx.addProperty("rule_id", string5);
+                    jsonObjectx.addProperty("category", string2);
+                    jsonObjectx.addProperty("subcategory", string3);
                     jsonObjectx.addProperty("user_id", gameProfile.getId().toString());
                     jsonObjectx.addProperty("user_display_name", gameProfile.getName());
                     jsonObjectx.addProperty("text", string4x);
@@ -146,10 +146,10 @@ public class TextFilterClient implements AutoCloseable {
             }
 
             TextFilterClient.IgnoreStrategy ignoreStrategy = TextFilterClient.IgnoreStrategy.select(j);
-            String string7 = Base64.getEncoder().encodeToString(string2.getBytes(StandardCharsets.US_ASCII));
-            return new TextFilterClient(uRL, messageEncoder, uRL2, joinOrLeaveEncoder, uRL3, joinOrLeaveEncoder, string7, ignoreStrategy, k);
+            String string6 = Base64.getEncoder().encodeToString(string.getBytes(StandardCharsets.US_ASCII));
+            return new TextFilterClient(uRL, messageEncoder, uRL2, joinOrLeaveEncoder, uRL3, joinOrLeaveEncoder, string6, ignoreStrategy, k);
         } catch (Exception exception) {
-            LOGGER.warn("Failed to parse chat filter config {}", string, exception);
+            LOGGER.warn("Failed to parse chat filter config {}", config, exception);
             return null;
         }
     }
@@ -217,15 +217,15 @@ public class TextFilterClient implements AutoCloseable {
         this.workerPool.shutdownNow();
     }
 
-    private void drainStream(InputStream inputStream) throws IOException {
+    private void drainStream(InputStream stream) throws IOException {
         byte[] bs = new byte[1024];
 
-        while (inputStream.read(bs) != -1) {
+        while (stream.read(bs) != -1) {
         }
     }
 
-    private JsonObject processRequestResponse(JsonObject jsonObject, URL uRL) throws IOException {
-        HttpURLConnection httpURLConnection = this.makeRequest(jsonObject, uRL);
+    private JsonObject processRequestResponse(JsonObject json, URL requestUrl) throws IOException {
+        HttpURLConnection httpURLConnection = this.makeRequest(json, requestUrl);
 
         try (InputStream inputStream = httpURLConnection.getInputStream()) {
             if (httpURLConnection.getResponseCode() == 204) {
@@ -240,16 +240,16 @@ public class TextFilterClient implements AutoCloseable {
         }
     }
 
-    private void processRequest(JsonObject jsonObject, URL uRL) throws IOException {
-        HttpURLConnection httpURLConnection = this.makeRequest(jsonObject, uRL);
+    private void processRequest(JsonObject json, URL requestUrl) throws IOException {
+        HttpURLConnection httpURLConnection = this.makeRequest(json, requestUrl);
 
         try (InputStream inputStream = httpURLConnection.getInputStream()) {
             this.drainStream(inputStream);
         }
     }
 
-    private HttpURLConnection makeRequest(JsonObject jsonObject, URL uRL) throws IOException {
-        HttpURLConnection httpURLConnection = (HttpURLConnection)uRL.openConnection();
+    private HttpURLConnection makeRequest(JsonObject json, URL requestUrl) throws IOException {
+        HttpURLConnection httpURLConnection = (HttpURLConnection)requestUrl.openConnection();
         httpURLConnection.setConnectTimeout(15000);
         httpURLConnection.setReadTimeout(2000);
         httpURLConnection.setUseCaches(false);
@@ -263,7 +263,7 @@ public class TextFilterClient implements AutoCloseable {
         OutputStreamWriter outputStreamWriter = new OutputStreamWriter(httpURLConnection.getOutputStream(), StandardCharsets.UTF_8);
 
         try (JsonWriter jsonWriter = new JsonWriter(outputStreamWriter)) {
-            Streams.write(jsonObject, jsonWriter);
+            Streams.write(json, jsonWriter);
         } catch (Throwable var11) {
             try {
                 outputStreamWriter.close();
@@ -292,15 +292,15 @@ public class TextFilterClient implements AutoCloseable {
         TextFilterClient.IgnoreStrategy NEVER_IGNORE = (string, i) -> false;
         TextFilterClient.IgnoreStrategy IGNORE_FULLY_FILTERED = (string, i) -> string.length() == i;
 
-        static TextFilterClient.IgnoreStrategy ignoreOverThreshold(int i) {
-            return (string, j) -> j >= i;
+        static TextFilterClient.IgnoreStrategy ignoreOverThreshold(int threshold) {
+            return (string, j) -> j >= threshold;
         }
 
-        static TextFilterClient.IgnoreStrategy select(int i) {
-            return switch (i) {
+        static TextFilterClient.IgnoreStrategy select(int threshold) {
+            return switch (threshold) {
                 case -1 -> NEVER_IGNORE;
                 case 0 -> IGNORE_FULLY_FILTERED;
-                default -> ignoreOverThreshold(i);
+                default -> ignoreOverThreshold(threshold);
             };
         }
 

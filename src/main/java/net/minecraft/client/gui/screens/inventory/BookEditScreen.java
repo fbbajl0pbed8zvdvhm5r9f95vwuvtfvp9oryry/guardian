@@ -1,9 +1,6 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Arrays;
@@ -19,11 +16,12 @@ import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -246,6 +244,15 @@ public class BookEditScreen extends Screen {
         }
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (super.keyPressed(keyCode, scanCode, modifiers)) {
@@ -263,6 +270,14 @@ public class BookEditScreen extends Screen {
         }
     }
 
+    /**
+     * Called when a character is typed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param codePoint the code point of the typed character.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean charTyped(char codePoint, int modifiers) {
         if (super.charTyped(codePoint, modifiers)) {
@@ -425,66 +440,68 @@ public class BookEditScreen extends Screen {
         }
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
         this.setFocused(null);
-        RenderSystem.setShaderTexture(0, BookViewScreen.BOOK_LOCATION);
         int i = (this.width - 192) / 2;
         int j = 2;
-        blit(poseStack, i, 2, 0, 0, 192, 192);
+        guiGraphics.blit(BookViewScreen.BOOK_LOCATION, i, 2, 0, 0, 192, 192);
         if (this.isSigning) {
             boolean bl = this.frameTick / 6 % 2 == 0;
             FormattedCharSequence formattedCharSequence = FormattedCharSequence.composite(
                 FormattedCharSequence.forward(this.title, Style.EMPTY), bl ? BLACK_CURSOR : GRAY_CURSOR
             );
             int k = this.font.width(EDIT_TITLE_LABEL);
-            this.font.draw(poseStack, EDIT_TITLE_LABEL, i + 36 + (114 - k) / 2, 34.0F, 0);
+            guiGraphics.drawString(this.font, EDIT_TITLE_LABEL, i + 36 + (114 - k) / 2, 34, 0, false);
             int l = this.font.width(formattedCharSequence);
-            this.font.draw(poseStack, formattedCharSequence, i + 36 + (114 - l) / 2, 50.0F, 0);
+            guiGraphics.drawString(this.font, formattedCharSequence, i + 36 + (114 - l) / 2, 50, 0, false);
             int m = this.font.width(this.ownerText);
-            this.font.draw(poseStack, this.ownerText, i + 36 + (114 - m) / 2, 60.0F, 0);
-            this.font.drawWordWrap(poseStack, FINALIZE_WARNING_LABEL, i + 36, 82, 114, 0);
+            guiGraphics.drawString(this.font, this.ownerText, i + 36 + (114 - m) / 2, 60, 0, false);
+            guiGraphics.drawWordWrap(this.font, FINALIZE_WARNING_LABEL, i + 36, 82, 114, 0);
         } else {
             int n = this.font.width(this.pageMsg);
-            this.font.draw(poseStack, this.pageMsg, i - n + 192 - 44, 18.0F, 0);
+            guiGraphics.drawString(this.font, this.pageMsg, i - n + 192 - 44, 18, 0, false);
             BookEditScreen.DisplayCache displayCache = this.getDisplayCache();
 
             for (BookEditScreen.LineInfo lineInfo : displayCache.lines) {
-                this.font.draw(poseStack, lineInfo.asComponent, lineInfo.x, lineInfo.y, -16777216);
+                guiGraphics.drawString(this.font, lineInfo.asComponent, lineInfo.x, lineInfo.y, -16777216, false);
             }
 
-            this.renderHighlight(poseStack, displayCache.selection);
-            this.renderCursor(poseStack, displayCache.cursor, displayCache.cursorAtEnd);
+            this.renderHighlight(guiGraphics, displayCache.selection);
+            this.renderCursor(guiGraphics, displayCache.cursor, displayCache.cursorAtEnd);
         }
 
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
-    private void renderCursor(PoseStack poseStack, BookEditScreen.Pos2i cursorPos, boolean isEndOfText) {
+    private void renderCursor(GuiGraphics guiGraphics, BookEditScreen.Pos2i cursorPos, boolean isEndOfText) {
         if (this.frameTick / 6 % 2 == 0) {
             cursorPos = this.convertLocalToScreen(cursorPos);
             if (!isEndOfText) {
-                GuiComponent.fill(poseStack, cursorPos.x, cursorPos.y - 1, cursorPos.x + 1, cursorPos.y + 9, -16777216);
+                guiGraphics.fill(cursorPos.x, cursorPos.y - 1, cursorPos.x + 1, cursorPos.y + 9, -16777216);
             } else {
-                this.font.draw(poseStack, "_", cursorPos.x, cursorPos.y, 0);
+                guiGraphics.drawString(this.font, "_", cursorPos.x, cursorPos.y, 0, false);
             }
         }
     }
 
-    private void renderHighlight(PoseStack poseStack, Rect2i[] highlightAreas) {
-        RenderSystem.enableColorLogicOp();
-        RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
-
+    private void renderHighlight(GuiGraphics guiGraphics, Rect2i[] highlightAreas) {
         for (Rect2i rect2i : highlightAreas) {
             int i = rect2i.getX();
             int j = rect2i.getY();
             int k = i + rect2i.getWidth();
             int l = j + rect2i.getHeight();
-            fill(poseStack, i, j, k, l, -16776961);
+            guiGraphics.fill(RenderType.guiTextHighlight(), i, j, k, l, -16776961);
         }
-
-        RenderSystem.disableColorLogicOp();
     }
 
     private BookEditScreen.Pos2i convertScreenToLocal(BookEditScreen.Pos2i screenPos) {
@@ -495,6 +512,15 @@ public class BookEditScreen extends Screen {
         return new BookEditScreen.Pos2i(localScreenPos.x + (this.width - 192) / 2 + 36, localScreenPos.y + 32);
     }
 
+    /**
+     * Called when a mouse button is clicked within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was clicked.
+     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (super.mouseClicked(mouseX, mouseY, button)) {
@@ -529,6 +555,17 @@ public class BookEditScreen extends Screen {
         this.pageEdit.setSelectionRange(StringSplitter.getWordPosition(string, -1, index, false), StringSplitter.getWordPosition(string, 1, index, false));
     }
 
+    /**
+     * Called when the mouse is dragged within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that is being dragged.
+     * @param dragX the X distance of the drag.
+     * @param dragY the Y distance of the drag.
+     */
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         if (super.mouseDragged(mouseX, mouseY, button, dragX, dragY)) {
@@ -630,11 +667,11 @@ public class BookEditScreen extends Screen {
         return i < 0 ? -(i + 2) : i;
     }
 
-    private Rect2i createPartialLineSelection(String input, StringSplitter splitter, int i, int j, int k, int l) {
-        String string = input.substring(l, i);
-        String string2 = input.substring(l, j);
-        BookEditScreen.Pos2i pos2i = new BookEditScreen.Pos2i((int)splitter.stringWidth(string), k);
-        BookEditScreen.Pos2i pos2i2 = new BookEditScreen.Pos2i((int)splitter.stringWidth(string2), k + 9);
+    private Rect2i createPartialLineSelection(String input, StringSplitter splitter, int startPos, int endPos, int y, int lineStart) {
+        String string = input.substring(lineStart, startPos);
+        String string2 = input.substring(lineStart, endPos);
+        BookEditScreen.Pos2i pos2i = new BookEditScreen.Pos2i((int)splitter.stringWidth(string), y);
+        BookEditScreen.Pos2i pos2i2 = new BookEditScreen.Pos2i((int)splitter.stringWidth(string2), y + 9);
         return this.createSelection(pos2i, pos2i2);
     }
 
