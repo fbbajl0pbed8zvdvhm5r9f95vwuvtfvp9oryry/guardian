@@ -52,12 +52,12 @@ public class GetServerDetailsTask extends LongRunningTask {
             LOGGER.info("User aborted connecting to realms");
             return;
         } catch (RealmsServiceException realmsServiceException) {
-            switch (realmsServiceException.realmsErrorCodeOrDefault(-1)) {
+            switch (realmsServiceException.realmsError.errorCode()) {
                 case 6002:
                     setScreen(new RealmsTermsScreen(this.lastScreen, this.mainScreen, this.server));
                     return;
                 case 6006:
-                    boolean bl = this.server.ownerUUID.equals(Minecraft.getInstance().getUser().getUuid());
+                    boolean bl = Minecraft.getInstance().isLocalPlayer(this.server.ownerUUID);
                     setScreen(
                         bl
                             ? new RealmsBrokenWorldScreen(
@@ -71,7 +71,7 @@ public class GetServerDetailsTask extends LongRunningTask {
                     );
                     return;
                 default:
-                    this.error(realmsServiceException.toString());
+                    this.error(realmsServiceException);
                     LOGGER.error("Couldn't connect to world", realmsServiceException);
                     return;
             }
@@ -80,7 +80,7 @@ public class GetServerDetailsTask extends LongRunningTask {
             return;
         } catch (Exception exception) {
             LOGGER.error("Couldn't connect to world", exception);
-            this.error(exception.getLocalizedMessage());
+            this.error(exception);
             return;
         }
 

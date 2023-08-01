@@ -59,9 +59,8 @@ public class BucketItem extends Item implements DispensibleContainerItem {
 
         if (this.content == Fluids.EMPTY) {
             BlockState blockState = level.getBlockState(blockPos);
-            if (blockState.getBlock() instanceof BucketPickup) {
-                BucketPickup bucketPickup = (BucketPickup)blockState.getBlock();
-                ItemStack itemStack2 = bucketPickup.pickupBlock(level, blockPos, blockState);
+            if (blockState.getBlock() instanceof BucketPickup bucketPickup) {
+                ItemStack itemStack2 = bucketPickup.pickupBlock(player, level, blockPos, blockState);
                 if (!itemStack2.isEmpty()) {
                     player.awardStat(Stats.ITEM_USED.get(this));
                     bucketPickup.getPickupSound().ifPresent(soundEvent -> player.playSound(soundEvent, 1.0F, 1.0F));
@@ -103,50 +102,54 @@ public class BucketItem extends Item implements DispensibleContainerItem {
 
     @Override
     public boolean emptyContents(@Nullable Player player, Level level, BlockPos blockPos, @Nullable BlockHitResult blockHitResult) {
-        if (!(this.content instanceof FlowingFluid)) {
+        if (!(this.content instanceof FlowingFluid flowingFluid)) {
             return false;
-        }
-
-        BlockState blockState = level.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        boolean bl = blockState.canBeReplaced(this.content);
-        boolean bl2 = blockState.isAir()
-            || bl
-            || block instanceof LiquidBlockContainer && ((LiquidBlockContainer)block).canPlaceLiquid(level, blockPos, blockState, this.content);
-        if (!bl2) {
-            return blockHitResult != null && this.emptyContents(player, level, blockHitResult.getBlockPos().relative(blockHitResult.getDirection()), null);
-        }
-
-        if (level.dimensionType().ultraWarm() && this.content.is(FluidTags.WATER)) {
-            int i = blockPos.getX();
-            int j = blockPos.getY();
-            int k = blockPos.getZ();
-            level.playSound(
-                player, blockPos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 2.6F + (level.random.nextFloat() - level.random.nextFloat()) * 0.8F
-            );
-
-            for (int l = 0; l < 8; l++) {
-                level.addParticle(ParticleTypes.LARGE_SMOKE, i + Math.random(), j + Math.random(), k + Math.random(), 0.0, 0.0, 0.0);
+        } else {
+            BlockState blockState = level.getBlockState(blockPos);
+            Block block = blockState.getBlock();
+            boolean bl = blockState.canBeReplaced(this.content);
+            boolean bl2 = blockState.isAir()
+                || bl
+                || block instanceof LiquidBlockContainer liquidBlockContainer
+                    && liquidBlockContainer.canPlaceLiquid(player, level, blockPos, blockState, this.content);
+            if (!bl2) {
+                return blockHitResult != null && this.emptyContents(player, level, blockHitResult.getBlockPos().relative(blockHitResult.getDirection()), null);
             }
 
-            return true;
-        } else {
-            if (block instanceof LiquidBlockContainer && this.content == Fluids.WATER) {
-                ((LiquidBlockContainer)block).placeLiquid(level, blockPos, blockState, ((FlowingFluid)this.content).getSource(false));
+            if (level.dimensionType().ultraWarm() && this.content.is(FluidTags.WATER)) {
+                int i = blockPos.getX();
+                int j = blockPos.getY();
+                int k = blockPos.getZ();
+                level.playSound(
+                    player,
+                    blockPos,
+                    SoundEvents.FIRE_EXTINGUISH,
+                    SoundSource.BLOCKS,
+                    0.5F,
+                    2.6F + (level.random.nextFloat() - level.random.nextFloat()) * 0.8F
+                );
+
+                for (int l = 0; l < 8; l++) {
+                    level.addParticle(ParticleTypes.LARGE_SMOKE, i + Math.random(), j + Math.random(), k + Math.random(), 0.0, 0.0, 0.0);
+                }
+
+                return true;
+            } else if (block instanceof LiquidBlockContainer liquidBlockContainer2 && this.content == Fluids.WATER) {
+                liquidBlockContainer2.placeLiquid(level, blockPos, blockState, flowingFluid.getSource(false));
+                this.playEmptySound(player, level, blockPos);
+                return true;
+            } else {
+                if (!level.isClientSide && bl && !blockState.liquid()) {
+                    level.destroyBlock(blockPos, true);
+                }
+
+                if (!level.setBlock(blockPos, this.content.defaultFluidState().createLegacyBlock(), 11) && !blockState.getFluidState().isSource()) {
+                    return false;
+                }
+
                 this.playEmptySound(player, level, blockPos);
                 return true;
             }
-
-            if (!level.isClientSide && bl && !blockState.liquid()) {
-                level.destroyBlock(blockPos, true);
-            }
-
-            if (!level.setBlock(blockPos, this.content.defaultFluidState().createLegacyBlock(), 11) && !blockState.getFluidState().isSource()) {
-                return false;
-            }
-
-            this.playEmptySound(player, level, blockPos);
-            return true;
         }
     }
 

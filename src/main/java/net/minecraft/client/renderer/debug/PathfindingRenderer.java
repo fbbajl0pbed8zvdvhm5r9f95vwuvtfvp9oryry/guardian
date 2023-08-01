@@ -99,8 +99,9 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
             }
         }
 
-        if (bl) {
-            for (Node node2 : path.getClosedSet()) {
+        Path.DebugData debugData = path.debugData();
+        if (bl && debugData != null) {
+            for (Node node2 : debugData.closedSet()) {
                 if (distanceToCamera(node2.asBlockPos(), d, e, g) <= 80.0F) {
                     DebugRenderer.renderFilledBox(
                         poseStack,
@@ -122,7 +123,7 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
                 }
             }
 
-            for (Node node3 : path.getOpenSet()) {
+            for (Node node3 : debugData.openSet()) {
                 if (distanceToCamera(node3.asBlockPos(), d, e, g) <= 80.0F) {
                     DebugRenderer.renderFilledBox(
                         poseStack,

@@ -62,6 +62,16 @@ public interface CollisionGetter extends BlockGetter {
         return voxelShape2 == null || !Shapes.joinIsNotEmpty(voxelShape2, Shapes.create(aABB), BooleanOp.AND);
     }
 
+    default boolean noBlockCollision(@Nullable Entity entity, AABB aABB) {
+        for (VoxelShape voxelShape : this.getBlockCollisions(entity, aABB)) {
+            if (!voxelShape.isEmpty()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     List<VoxelShape> getEntityCollisions(@Nullable Entity entity, AABB aABB);
 
     default Iterable<VoxelShape> getCollisions(@Nullable Entity entity, AABB aABB) {

@@ -6,6 +6,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
@@ -97,7 +98,7 @@ public class EuclideanGameEventListenerRegistry implements GameEventListenerRegi
             return Optional.empty();
         }
 
-        double d = optional.get().distanceToSqr(vec3);
+        double d = BlockPos.containing(optional.get()).distSqr(BlockPos.containing(vec3));
         int i = gameEventListener.getListenerRadius() * gameEventListener.getListenerRadius();
         return d > i ? Optional.empty() : optional;
     }

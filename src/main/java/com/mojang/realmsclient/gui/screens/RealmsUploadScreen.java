@@ -133,7 +133,7 @@ public class RealmsUploadScreen extends RealmsScreen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, i, j, f);
         if (!this.uploadFinished && this.uploadStatus.bytesWritten != 0L && this.uploadStatus.bytesWritten == this.uploadStatus.totalBytes) {
             this.status = VERIFYING_TEXT;
             this.cancelButton.active = false;
@@ -154,8 +154,6 @@ public class RealmsUploadScreen extends RealmsScreen {
                 guiGraphics.drawCenteredString(this.font, this.errorMessage[k], this.width / 2, 110 + 12 * k, 16711680);
             }
         }
-
-        super.render(guiGraphics, i, j, f);
     }
 
     private void drawDots(GuiGraphics guiGraphics) {
@@ -331,7 +329,7 @@ public class RealmsUploadScreen extends RealmsScreen {
                     } catch (IOException iOException) {
                         this.setErrorMessage(Component.translatable("mco.upload.failed", iOException.getMessage()));
                     } catch (RealmsServiceException realmsServiceException) {
-                        this.setErrorMessage(Component.translatable("mco.upload.failed", realmsServiceException.toString()));
+                        this.setErrorMessage(Component.translatable("mco.upload.failed", realmsServiceException.realmsError.errorMessage()));
                     } catch (InterruptedException interruptedException2) {
                         LOGGER.error("Could not acquire upload lock");
                     } finally {
