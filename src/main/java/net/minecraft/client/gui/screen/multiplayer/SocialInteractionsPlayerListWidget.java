@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen.multiplayer;
 
 import com.google.common.base.Strings;
-import com.google.common.base.Suppliers;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
@@ -37,7 +36,6 @@ public class SocialInteractionsPlayerListWidget extends ElementListWidget<Social
         super(client, width, height, top, bottom, itemHeight);
         this.parent = parent;
         this.setRenderBackground(false);
-        this.setRenderHorizontalShadows(false);
     }
 
     @Override
@@ -62,7 +60,7 @@ public class SocialInteractionsPlayerListWidget extends ElementListWidget<Social
                 entriesByUuids.put(
                     uUID,
                     new SocialInteractionsPlayerListEntry(
-                        this.client, this.parent, uUID, playerListEntry.getProfile().getName(), playerListEntry::getSkinTexture, bl
+                        this.client, this.parent, uUID, playerListEntry.getProfile().getName(), playerListEntry::getSkinTextures, bl
                     )
                 );
             }
@@ -81,7 +79,7 @@ public class SocialInteractionsPlayerListWidget extends ElementListWidget<Social
                             this.parent,
                             gameProfile.getId(),
                             gameProfile.getName(),
-                            Suppliers.memoize(() -> this.client.getSkinProvider().loadSkin(gameProfile)),
+                            this.client.getSkinProvider().getSkinTexturesSupplier(gameProfile),
                             true
                         );
                         socialInteractionsPlayerListEntryx.setOffline(true);
@@ -113,7 +111,7 @@ public class SocialInteractionsPlayerListWidget extends ElementListWidget<Social
 
     private void sortPlayers() {
         this.players.sort(Comparator.<SocialInteractionsPlayerListEntry, Integer>comparing(player -> {
-            if (player.getUuid().equals(this.client.getSession().getUuidOrNull())) {
+            if (this.client.uuidEquals(player.getUuid())) {
                 return 0;
             } else if (player.getUuid().version() == 2) {
                 return 4;
@@ -172,7 +170,7 @@ public class SocialInteractionsPlayerListWidget extends ElementListWidget<Social
             && (Strings.isNullOrEmpty(this.currentSearch) || player.getProfile().getName().toLowerCase(Locale.ROOT).contains(this.currentSearch))) {
             boolean bl = player.hasPublicKey();
             SocialInteractionsPlayerListEntry socialInteractionsPlayerListEntry2 = new SocialInteractionsPlayerListEntry(
-                this.client, this.parent, player.getProfile().getId(), player.getProfile().getName(), player::getSkinTexture, bl
+                this.client, this.parent, player.getProfile().getId(), player.getProfile().getName(), player::getSkinTextures, bl
             );
             this.addEntry(socialInteractionsPlayerListEntry2);
             this.players.add(socialInteractionsPlayerListEntry2);

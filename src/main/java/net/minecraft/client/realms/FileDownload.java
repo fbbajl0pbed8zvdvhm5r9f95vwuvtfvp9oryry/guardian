@@ -342,7 +342,7 @@ public class FileDownload {
                 nbtCompound2.remove("Player");
                 NbtIo.writeCompressed(nbtCompound, file);
             } catch (Exception exception) {
-                exception.printStackTrace();
+                LOGGER.info("Exception while removing player tag", exception);
             }
         }
     }

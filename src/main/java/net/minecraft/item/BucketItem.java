@@ -59,9 +59,8 @@ public class BucketItem extends Item implements FluidModificationItem {
 
         if (this.fluid == Fluids.EMPTY) {
             BlockState blockState = world.getBlockState(blockPos);
-            if (blockState.getBlock() instanceof FluidDrainable) {
-                FluidDrainable fluidDrainable = (FluidDrainable)blockState.getBlock();
-                ItemStack itemStack2 = fluidDrainable.tryDrainFluid(world, blockPos, blockState);
+            if (blockState.getBlock() instanceof FluidDrainable fluidDrainable) {
+                ItemStack itemStack2 = fluidDrainable.tryDrainFluid(user, world, blockPos, blockState);
                 if (!itemStack2.isEmpty()) {
                     user.incrementStat(Stats.USED.getOrCreateStat(this));
                     fluidDrainable.getBucketFillSound().ifPresent(sound -> user.playSound(sound, 1.0F, 1.0F));
@@ -103,49 +102,54 @@ public class BucketItem extends Item implements FluidModificationItem {
 
     @Override
     public boolean placeFluid(@Nullable PlayerEntity player, World world, BlockPos pos, @Nullable BlockHitResult hitResult) {
-        if (!(this.fluid instanceof FlowableFluid)) {
+        if (!(this.fluid instanceof FlowableFluid flowableFluid)) {
             return false;
-        }
-
-        BlockState blockState = world.getBlockState(pos);
-        Block block = blockState.getBlock();
-        boolean bl = blockState.canBucketPlace(this.fluid);
-        boolean bl2 = blockState.isAir() || bl || block instanceof FluidFillable && ((FluidFillable)block).canFillWithFluid(world, pos, blockState, this.fluid);
-        if (!bl2) {
-            return hitResult != null && this.placeFluid(player, world, hitResult.getBlockPos().offset(hitResult.getSide()), null);
-        }
-
-        if (world.getDimension().ultrawarm() && this.fluid.isIn(FluidTags.WATER)) {
-            int i = pos.getX();
-            int j = pos.getY();
-            int k = pos.getZ();
-            world.playSound(
-                player, pos, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.BLOCKS, 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F
-            );
-
-            for (int l = 0; l < 8; l++) {
-                world.addParticle(ParticleTypes.LARGE_SMOKE, i + Math.random(), j + Math.random(), k + Math.random(), 0.0, 0.0, 0.0);
+        } else {
+            BlockState blockState = world.getBlockState(pos);
+            Block block = blockState.getBlock();
+            boolean bl = blockState.canBucketPlace(this.fluid);
+            boolean bl2 = blockState.isAir()
+                || bl
+                || block instanceof FluidFillable fluidFillable && fluidFillable.canFillWithFluid(player, world, pos, blockState, this.fluid);
+            if (!bl2) {
+                return hitResult != null && this.placeFluid(player, world, hitResult.getBlockPos().offset(hitResult.getSide()), null);
             }
 
-            return true;
-        } else {
-            if (block instanceof FluidFillable && this.fluid == Fluids.WATER) {
-                ((FluidFillable)block).tryFillWithFluid(world, pos, blockState, ((FlowableFluid)this.fluid).getStill(false));
+            if (world.getDimension().ultrawarm() && this.fluid.isIn(FluidTags.WATER)) {
+                int i = pos.getX();
+                int j = pos.getY();
+                int k = pos.getZ();
+                world.playSound(
+                    player,
+                    pos,
+                    SoundEvents.BLOCK_FIRE_EXTINGUISH,
+                    SoundCategory.BLOCKS,
+                    0.5F,
+                    2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F
+                );
+
+                for (int l = 0; l < 8; l++) {
+                    world.addParticle(ParticleTypes.LARGE_SMOKE, i + Math.random(), j + Math.random(), k + Math.random(), 0.0, 0.0, 0.0);
+                }
+
+                return true;
+            } else if (block instanceof FluidFillable fluidFillable2 && this.fluid == Fluids.WATER) {
+                fluidFillable2.tryFillWithFluid(world, pos, blockState, flowableFluid.getStill(false));
+                this.playEmptyingSound(player, world, pos);
+                return true;
+            } else {
+                if (!world.isClient && bl && !blockState.isLiquid()) {
+                    world.breakBlock(pos, true);
+                }
+
+                if (!world.setBlockState(pos, this.fluid.getDefaultState().getBlockState(), Block.NOTIFY_ALL | Block.REDRAW_ON_MAIN_THREAD)
+                    && !blockState.getFluidState().isStill()) {
+                    return false;
+                }
+
                 this.playEmptyingSound(player, world, pos);
                 return true;
             }
-
-            if (!world.isClient && bl && !blockState.isLiquid()) {
-                world.breakBlock(pos, true);
-            }
-
-            if (!world.setBlockState(pos, this.fluid.getDefaultState().getBlockState(), Block.NOTIFY_ALL | Block.REDRAW_ON_MAIN_THREAD)
-                && !blockState.getFluidState().isStill()) {
-                return false;
-            }
-
-            this.playEmptyingSound(player, world, pos);
-            return true;
         }
     }
 

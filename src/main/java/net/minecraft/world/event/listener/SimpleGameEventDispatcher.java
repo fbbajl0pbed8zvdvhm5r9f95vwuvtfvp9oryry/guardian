@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.Set;
 import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.event.GameEvent;
 
@@ -104,7 +105,7 @@ public class SimpleGameEventDispatcher implements GameEventDispatcher {
             return Optional.empty();
         }
 
-        double d = optional.get().squaredDistanceTo(listenerPos);
+        double d = BlockPos.ofFloored(optional.get()).getSquaredDistance(BlockPos.ofFloored(listenerPos));
         int i = listener.getRange() * listener.getRange();
         return d > i ? Optional.empty() : optional;
     }

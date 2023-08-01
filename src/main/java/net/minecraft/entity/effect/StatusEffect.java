@@ -10,16 +10,16 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.AttributeContainer;
+import net.minecraft.entity.attribute.AttributeModifierCreator;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 
 public class StatusEffect {
-    private final Map<EntityAttribute, EntityAttributeModifier> attributeModifiers = Maps.newHashMap();
+    private final Map<EntityAttribute, AttributeModifierCreator> attributeModifiers = Maps.newHashMap();
     private final StatusEffectCategory category;
     private final int color;
     @Nullable
@@ -49,62 +49,17 @@ public class StatusEffect {
     }
 
     public void applyUpdateEffect(LivingEntity entity, int amplifier) {
-        if (this == StatusEffects.REGENERATION) {
-            if (entity.getHealth() < entity.getMaxHealth()) {
-                entity.heal(1.0F);
-            }
-        } else if (this == StatusEffects.POISON) {
-            if (entity.getHealth() > 1.0F) {
-                entity.damage(entity.getDamageSources().magic(), 1.0F);
-            }
-        } else if (this == StatusEffects.WITHER) {
-            entity.damage(entity.getDamageSources().wither(), 1.0F);
-        } else if (this == StatusEffects.HUNGER && entity instanceof PlayerEntity) {
-            ((PlayerEntity)entity).addExhaustion(0.005F * (amplifier + 1));
-        } else if (this == StatusEffects.SATURATION && entity instanceof PlayerEntity) {
-            if (!entity.getWorld().isClient) {
-                ((PlayerEntity)entity).getHungerManager().add(amplifier + 1, 1.0F);
-            }
-        } else if ((this != StatusEffects.INSTANT_HEALTH || entity.isUndead()) && (this != StatusEffects.INSTANT_DAMAGE || !entity.isUndead())) {
-            if (this == StatusEffects.INSTANT_DAMAGE && !entity.isUndead() || this == StatusEffects.INSTANT_HEALTH && entity.isUndead()) {
-                entity.damage(entity.getDamageSources().magic(), 6 << amplifier);
-            }
-        } else {
-            entity.heal(Math.max(4 << amplifier, 0));
-        }
     }
 
     public void applyInstantEffect(@Nullable Entity source, @Nullable Entity attacker, LivingEntity target, int amplifier, double proximity) {
-        if ((this != StatusEffects.INSTANT_HEALTH || target.isUndead()) && (this != StatusEffects.INSTANT_DAMAGE || !target.isUndead())) {
-            if (this == StatusEffects.INSTANT_DAMAGE && !target.isUndead() || this == StatusEffects.INSTANT_HEALTH && target.isUndead()) {
-                int j = (int)(proximity * (6 << amplifier) + 0.5);
-                if (source == null) {
-                    target.damage(target.getDamageSources().magic(), j);
-                } else {
-                    target.damage(target.getDamageSources().indirectMagic(source, attacker), j);
-                }
-            } else {
-                this.applyUpdateEffect(target, amplifier);
-            }
-        } else {
-            int i = (int)(proximity * (4 << amplifier) + 0.5);
-            target.heal(i);
-        }
+        this.applyUpdateEffect(target, amplifier);
     }
 
     public boolean canApplyUpdateEffect(int duration, int amplifier) {
-        if (this == StatusEffects.REGENERATION) {
-            int i = 50 >> amplifier;
-            return i > 0 ? duration % i == 0 : true;
-        } else if (this == StatusEffects.POISON) {
-            int j = 25 >> amplifier;
-            return j > 0 ? duration % j == 0 : true;
-        } else if (this == StatusEffects.WITHER) {
-            int k = 40 >> amplifier;
-            return k > 0 ? duration % k == 0 : true;
-        } else {
-            return this == StatusEffects.HUNGER;
-        }
+        return false;
+    }
+
+    public void onApplied(LivingEntity entity, int amplifier) {
     }
 
     public boolean isInstant() {
@@ -136,8 +91,7 @@ public class StatusEffect {
     }
 
     public StatusEffect addAttributeModifier(EntityAttribute attribute, String uuid, double amount, EntityAttributeModifier.Operation operation) {
-        EntityAttributeModifier entityAttributeModifier = new EntityAttributeModifier(UUID.fromString(uuid), this::getTranslationKey, amount, operation);
-        this.attributeModifiers.put(attribute, entityAttributeModifier);
+        this.attributeModifiers.put(attribute, new StatusEffect.EffectAttributeModifierCreator(UUID.fromString(uuid), amount, operation));
         return this;
     }
 
@@ -146,43 +100,55 @@ public class StatusEffect {
         return this;
     }
 
-    public Map<EntityAttribute, EntityAttributeModifier> getAttributeModifiers() {
+    public Map<EntityAttribute, AttributeModifierCreator> getAttributeModifiers() {
         return this.attributeModifiers;
     }
 
-    public void onRemoved(LivingEntity entity, AttributeContainer attributes, int amplifier) {
-        for (Entry<EntityAttribute, EntityAttributeModifier> entry : this.attributeModifiers.entrySet()) {
-            EntityAttributeInstance entityAttributeInstance = attributes.getCustomInstance(entry.getKey());
+    public void onRemoved(AttributeContainer attributeContainer) {
+        for (Entry<EntityAttribute, AttributeModifierCreator> entry : this.attributeModifiers.entrySet()) {
+            EntityAttributeInstance entityAttributeInstance = attributeContainer.getCustomInstance(entry.getKey());
             if (entityAttributeInstance != null) {
-                entityAttributeInstance.removeModifier(entry.getValue());
+                entityAttributeInstance.removeModifier(entry.getValue().getUuid());
             }
         }
     }
 
-    public void onApplied(LivingEntity entity, AttributeContainer attributes, int amplifier) {
-        for (Entry<EntityAttribute, EntityAttributeModifier> entry : this.attributeModifiers.entrySet()) {
-            EntityAttributeInstance entityAttributeInstance = attributes.getCustomInstance(entry.getKey());
+    public void onApplied(AttributeContainer attributeContainer, int amplifier) {
+        for (Entry<EntityAttribute, AttributeModifierCreator> entry : this.attributeModifiers.entrySet()) {
+            EntityAttributeInstance entityAttributeInstance = attributeContainer.getCustomInstance(entry.getKey());
             if (entityAttributeInstance != null) {
-                EntityAttributeModifier entityAttributeModifier = entry.getValue();
-                entityAttributeInstance.removeModifier(entityAttributeModifier);
-                entityAttributeInstance.addPersistentModifier(
-                    new EntityAttributeModifier(
-                        entityAttributeModifier.getId(),
-                        this.getTranslationKey() + " " + amplifier,
-                        this.adjustModifierAmount(amplifier, entityAttributeModifier),
-                        entityAttributeModifier.getOperation()
-                    )
-                );
+                entityAttributeInstance.removeModifier(entry.getValue().getUuid());
+                entityAttributeInstance.addPersistentModifier(entry.getValue().createAttributeModifier(amplifier));
             }
         }
-    }
-
-    public double adjustModifierAmount(int amplifier, EntityAttributeModifier modifier) {
-        return modifier.getValue() * (amplifier + 1);
     }
 
     public boolean isBeneficial() {
         return this.category == StatusEffectCategory.BENEFICIAL;
+    }
+
+    class EffectAttributeModifierCreator implements AttributeModifierCreator {
+        private final UUID uuid;
+        private final double baseValue;
+        private final EntityAttributeModifier.Operation operation;
+
+        public EffectAttributeModifierCreator(UUID uuid, double baseValue, EntityAttributeModifier.Operation operation) {
+            this.uuid = uuid;
+            this.baseValue = baseValue;
+            this.operation = operation;
+        }
+
+        @Override
+        public UUID getUuid() {
+            return this.uuid;
+        }
+
+        @Override
+        public EntityAttributeModifier createAttributeModifier(int amplifier) {
+            return new EntityAttributeModifier(
+                this.uuid, StatusEffect.this.getTranslationKey() + " " + amplifier, this.baseValue * (amplifier + 1), this.operation
+            );
+        }
     }
 }
 

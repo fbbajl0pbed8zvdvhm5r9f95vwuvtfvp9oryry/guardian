@@ -107,7 +107,7 @@ public class PropaguleBlock extends SaplingBlock implements Waterloggable {
     }
 
     @Override
-    public boolean isFertilizable(WorldView world, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isFertilizable(WorldView world, BlockPos pos, BlockState state) {
         return !isHanging(state) || !isFullyGrown(state);
     }
 

@@ -46,7 +46,6 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     @Nullable
     private E selected;
     private boolean renderBackground = true;
-    private boolean renderHorizontalShadows = true;
     @Nullable
     private E hoveredEntry;
 
@@ -95,10 +94,6 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
 
     public void setRenderBackground(boolean renderBackground) {
         this.renderBackground = renderBackground;
-    }
-
-    public void setRenderHorizontalShadows(boolean renderHorizontalShadows) {
-        this.renderHorizontalShadows = renderHorizontalShadows;
     }
 
     @Nullable
@@ -186,15 +181,11 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     protected void renderHeader(DrawContext context, int x, int y) {
     }
 
-    protected void renderBackground(DrawContext context) {
-    }
-
     protected void renderDecorations(DrawContext context, int mouseX, int mouseY) {
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.renderBackground(context);
         int i = this.getScrollbarPositionX();
         int j = i + 6;
         this.hoveredEntry = this.isMouseOver(mouseX, mouseY) ? this.getEntryAtPosition(mouseX, mouseY) : null;
@@ -213,40 +204,32 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
                 32
             );
             context.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        }
-
-        int l = this.getRowLeft();
-        int m = this.top + 4 - (int)this.getScrollAmount();
-        this.enableScissor(context);
-        if (this.renderHeader) {
-            this.renderHeader(context, l, m);
-        }
-
-        this.renderList(context, mouseX, mouseY, delta);
-        context.disableScissor();
-        if (this.renderHorizontalShadows) {
-            int n = 32;
-            context.setShaderColor(0.25F, 0.25F, 0.25F, 1.0F);
-            context.drawTexture(Screen.OPTIONS_BACKGROUND_TEXTURE, this.left, 0, 0.0F, 0.0F, this.width, this.top, 32, 32);
-            context.drawTexture(Screen.OPTIONS_BACKGROUND_TEXTURE, this.left, this.bottom, 0.0F, this.bottom, this.width, this.height - this.bottom, 32, 32);
-            context.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            int o = 4;
+            int l = 4;
             context.fillGradient(RenderLayer.getGuiOverlay(), this.left, this.top, this.right, this.top + 4, -16777216, 0, 0);
             context.fillGradient(RenderLayer.getGuiOverlay(), this.left, this.bottom - 4, this.right, this.bottom, 0, -16777216, 0);
         }
 
-        int p = this.getMaxScroll();
-        if (p > 0) {
-            int q = (int)((float)((this.bottom - this.top) * (this.bottom - this.top)) / this.getMaxPosition());
-            q = MathHelper.clamp(q, 32, this.bottom - this.top - 8);
-            int r = (int)this.getScrollAmount() * (this.bottom - this.top - q) / p + this.top;
-            if (r < this.top) {
-                r = this.top;
+        int m = this.getRowLeft();
+        int n = this.top + 4 - (int)this.getScrollAmount();
+        this.enableScissor(context);
+        if (this.renderHeader) {
+            this.renderHeader(context, m, n);
+        }
+
+        this.renderList(context, mouseX, mouseY, delta);
+        context.disableScissor();
+        int o = this.getMaxScroll();
+        if (o > 0) {
+            int p = (int)((float)((this.bottom - this.top) * (this.bottom - this.top)) / this.getMaxPosition());
+            p = MathHelper.clamp(p, 32, this.bottom - this.top - 8);
+            int q = (int)this.getScrollAmount() * (this.bottom - this.top - p) / o + this.top;
+            if (q < this.top) {
+                q = this.top;
             }
 
             context.fill(i, this.top, j, this.bottom, -16777216);
-            context.fill(i, r, j, r + q, -8355712);
-            context.fill(i, r, j - 1, r + q - 1, -4144960);
+            context.fill(i, q, j, q + p, -8355712);
+            context.fill(i, q, j - 1, q + p - 1, -4144960);
         }
 
         this.renderDecorations(context, mouseX, mouseY);
@@ -366,8 +349,8 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
-        this.setScrollAmount(this.getScrollAmount() - amount * this.itemHeight / 2.0);
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        this.setScrollAmount(this.getScrollAmount() - verticalAmount * this.itemHeight / 2.0);
         return true;
     }
 

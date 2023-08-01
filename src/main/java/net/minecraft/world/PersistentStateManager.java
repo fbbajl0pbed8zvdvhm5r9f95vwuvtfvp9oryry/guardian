@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.io.PushbackInputStream;
 import java.util.Map;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.datafixer.DataFixTypes;
@@ -34,22 +33,22 @@ public class PersistentStateManager {
         return new File(this.directory, id + ".dat");
     }
 
-    public <T extends PersistentState> T getOrCreate(Function<NbtCompound, T> readFunction, Supplier<T> supplier, String id) {
-        T persistentState = this.get(readFunction, id);
+    public <T extends PersistentState> T getOrCreate(PersistentState.Type<T> type, String id) {
+        T persistentState = this.get(type, id);
         if (persistentState != null) {
             return persistentState;
         }
 
-        T persistentState2 = (T)supplier.get();
+        T persistentState2 = (T)type.constructor().get();
         this.set(id, persistentState2);
         return persistentState2;
     }
 
     @Nullable
-    public <T extends PersistentState> T get(Function<NbtCompound, T> readFunction, String id) {
+    public <T extends PersistentState> T get(PersistentState.Type type, String id) {
         PersistentState persistentState = this.loadedStates.get(id);
         if (persistentState == null && !this.loadedStates.containsKey(id)) {
-            persistentState = this.readFromFile(readFunction, id);
+            persistentState = this.readFromFile(type.deserializer(), type.type(), id);
             this.loadedStates.put(id, persistentState);
         }
 
@@ -57,11 +56,11 @@ public class PersistentStateManager {
     }
 
     @Nullable
-    private <T extends PersistentState> T readFromFile(Function<NbtCompound, T> readFunction, String id) {
+    private <T extends PersistentState> T readFromFile(Function<NbtCompound, T> readFunction, DataFixTypes dataFixTypes, String id) {
         try {
             File file = this.getFile(id);
             if (file.exists()) {
-                NbtCompound nbtCompound = this.readNbt(id, SharedConstants.getGameVersion().getSaveVersion().getId());
+                NbtCompound nbtCompound = this.readNbt(id, dataFixTypes, SharedConstants.getGameVersion().getSaveVersion().getId());
                 return readFunction.apply(nbtCompound.getCompound("data"));
             }
         } catch (Exception exception) {
@@ -75,7 +74,7 @@ public class PersistentStateManager {
         this.loadedStates.put(id, state);
     }
 
-    public NbtCompound readNbt(String id, int dataVersion) throws IOException {
+    public NbtCompound readNbt(String id, DataFixTypes dataFixTypes, int currentSaveVersion) throws IOException {
         File file = this.getFile(id);
 
         try (
@@ -87,12 +86,12 @@ public class PersistentStateManager {
                 nbtCompound = NbtIo.readCompressed(pushbackInputStream);
             } else {
                 try (DataInputStream dataInputStream = new DataInputStream(pushbackInputStream)) {
-                    nbtCompound = NbtIo.read(dataInputStream);
+                    nbtCompound = NbtIo.readCompound(dataInputStream);
                 }
             }
 
             int i = NbtHelper.getDataVersion(nbtCompound, 1343);
-            return DataFixTypes.SAVED_DATA.update(this.dataFixer, nbtCompound, i, dataVersion);
+            return dataFixTypes.update(this.dataFixer, nbtCompound, i, currentSaveVersion);
         }
     }
 

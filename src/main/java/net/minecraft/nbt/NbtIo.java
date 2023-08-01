@@ -55,7 +55,7 @@ public class NbtIo {
      */
     public static NbtCompound readCompressed(InputStream stream) throws IOException {
         try (DataInputStream dataInputStream = decompress(stream)) {
-            return read(dataInputStream, NbtTagSizeTracker.EMPTY);
+            return readCompound(dataInputStream, NbtTagSizeTracker.EMPTY);
         }
     }
 
@@ -111,7 +111,7 @@ public class NbtIo {
      */
     public static void writeCompressed(NbtCompound nbt, OutputStream stream) throws IOException {
         try (DataOutputStream dataOutputStream = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(stream)))) {
-            write(nbt, dataOutputStream);
+            writeCompound(nbt, dataOutputStream);
         }
     }
 
@@ -126,7 +126,7 @@ public class NbtIo {
             FileOutputStream fileOutputStream = new FileOutputStream(file);
             DataOutputStream dataOutputStream = new DataOutputStream(fileOutputStream);
         ) {
-            write(nbt, dataOutputStream);
+            writeCompound(nbt, dataOutputStream);
         }
     }
 
@@ -147,7 +147,7 @@ public class NbtIo {
             FileInputStream fileInputStream = new FileInputStream(file);
             DataInputStream dataInputStream = new DataInputStream(fileInputStream);
         ) {
-            return read(dataInputStream, NbtTagSizeTracker.EMPTY);
+            return readCompound(dataInputStream, NbtTagSizeTracker.EMPTY);
         }
     }
 
@@ -158,8 +158,8 @@ public class NbtIo {
      * @throws IOException if the IO operation fails or if the root NBT element is
      * not a compound
      */
-    public static NbtCompound read(DataInput input) throws IOException {
-        return read(input, NbtTagSizeTracker.EMPTY);
+    public static NbtCompound readCompound(DataInput input) throws IOException {
+        return readCompound(input, NbtTagSizeTracker.EMPTY);
     }
 
     /**
@@ -169,7 +169,7 @@ public class NbtIo {
      * @throws IOException if the IO operation fails or if the root NBT element is
      * not a compound
      */
-    public static NbtCompound read(DataInput input, NbtTagSizeTracker tracker) throws IOException {
+    public static NbtCompound readCompound(DataInput input, NbtTagSizeTracker tracker) throws IOException {
         NbtElement nbtElement = read(input, 0, tracker);
         if (nbtElement instanceof NbtCompound) {
             return (NbtCompound)nbtElement;
@@ -179,13 +179,13 @@ public class NbtIo {
     }
 
     /**
-     * Writes the {@code nbt} to {@code file}.
+     * Writes the {@code nbt} to {@code output}.
      * 
      * @throws IOException if the IO operation fails
      * @see #write(NbtCompound, File)
      */
-    public static void write(NbtCompound nbt, DataOutput output) throws IOException {
-        write((NbtElement)nbt, output);
+    public static void writeCompound(NbtCompound nbt, DataOutput output) throws IOException {
+        write(nbt, output);
     }
 
     /**
@@ -219,6 +219,44 @@ public class NbtIo {
         }
     }
 
+    /**
+     * Reads an NBT element from {@code input}. Unlike {@link
+     * #readCompound(DataInput, NbtTagSizeTracker)}, the element does not have to
+     * be a compound.
+     * 
+     * @return the NBT element from the input
+     * @throws IOException if the IO operation fails
+     */
+    public static NbtElement read(DataInput input, NbtTagSizeTracker tracker) throws IOException {
+        byte b = input.readByte();
+        return b == 0 ? NbtEnd.INSTANCE : read(input, 0, tracker, b);
+    }
+
+    /**
+     * Writes the {@code nbt} to {@code output}. The output is the byte indicating
+     * the element type, followed by the NBT data.
+     * 
+     * @apiNote In vanilla, this is used exclusively in networking.
+     * @throws IOException if the IO operation fails
+     * @see #read(DataInput, NbtTagSizeTracker)
+     * @see #write(NbtElement, DataOutput)
+     */
+    public static void writeForPacket(NbtElement nbt, DataOutput output) throws IOException {
+        output.writeByte(nbt.getType());
+        if (nbt.getType() != 0) {
+            nbt.write(output);
+        }
+    }
+
+    /**
+     * Writes the {@code nbt} to {@code output}. The output is the byte indicating
+     * the element type, followed by {@linkplain DataOutput#writeUTF an empty string}
+     * and the NBT data.
+     * 
+     * @throws IOException if the IO operation fails
+     * @see #read(DataInput, NbtTagSizeTracker)
+     * @see #writeForPacket(NbtElement, DataOutput)
+     */
     public static void write(NbtElement nbt, DataOutput output) throws IOException {
         output.writeByte(nbt.getType());
         if (nbt.getType() != 0) {
@@ -234,13 +272,16 @@ public class NbtIo {
         }
 
         NbtString.skip(input);
+        return read(input, depth, tracker, b);
+    }
 
+    private static NbtElement read(DataInput input, int depth, NbtTagSizeTracker tracker, byte type) {
         try {
-            return NbtTypes.byId(b).read(input, depth, tracker);
+            return NbtTypes.byId(type).read(input, depth, tracker);
         } catch (IOException iOException) {
             CrashReport crashReport = CrashReport.create(iOException, "Loading NBT data");
             CrashReportSection crashReportSection = crashReport.addElement("NBT Tag");
-            crashReportSection.add("Tag type", b);
+            crashReportSection.add("Tag type", type);
             throw new CrashException(crashReport);
         }
     }

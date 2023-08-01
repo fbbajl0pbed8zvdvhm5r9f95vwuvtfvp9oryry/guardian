@@ -68,15 +68,15 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
         float m = backSprite.getMinU();
         float n = backSprite.getMaxU();
         float o = backSprite.getMinV();
-        float p = backSprite.getFrameV(1.0);
+        float p = backSprite.getFrameV(0.0625F);
         float q = backSprite.getMinU();
-        float r = backSprite.getFrameU(1.0);
+        float r = backSprite.getFrameU(0.0625F);
         float s = backSprite.getMinV();
         float t = backSprite.getMaxV();
         int u = width / 16;
         int v = height / 16;
-        double d = 16.0 / u;
-        double e = 16.0 / v;
+        double d = 1.0 / u;
+        double e = 1.0 / v;
 
         for (int w = 0; w < u; w++) {
             for (int x = 0; x < v; x++) {
@@ -105,10 +105,10 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
                 }
 
                 int fb = WorldRenderer.getLightmapCoordinates(entity.getWorld(), new BlockPos(cb, db, eb));
-                float gb = paintingSprite.getFrameU(d * (u - w));
-                float hb = paintingSprite.getFrameU(d * (u - (w + 1)));
-                float ib = paintingSprite.getFrameV(e * (v - x));
-                float jb = paintingSprite.getFrameV(e * (v - (x + 1)));
+                float gb = paintingSprite.getFrameU((float)(d * (u - w)));
+                float hb = paintingSprite.getFrameU((float)(d * (u - (w + 1))));
+                float ib = paintingSprite.getFrameV((float)(e * (v - x)));
+                float jb = paintingSprite.getFrameV((float)(e * (v - (x + 1))));
                 this.vertex(matrix4f, matrix3f, vertexConsumer, y, bb, hb, ib, -0.5F, 0, 0, -1, fb);
                 this.vertex(matrix4f, matrix3f, vertexConsumer, z, bb, gb, ib, -0.5F, 0, 0, -1, fb);
                 this.vertex(matrix4f, matrix3f, vertexConsumer, z, ab, gb, jb, -0.5F, 0, 0, -1, fb);

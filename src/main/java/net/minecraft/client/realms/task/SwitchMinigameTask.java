@@ -50,7 +50,7 @@ public class SwitchMinigameTask extends LongRunningTask {
                 }
 
                 LOGGER.error("Couldn't start mini game!");
-                this.error(exception.toString());
+                this.error(exception);
             }
         }
     }

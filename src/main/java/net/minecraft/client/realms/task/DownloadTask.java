@@ -60,7 +60,7 @@ public class DownloadTask extends LongRunningTask {
                     return;
                 }
 
-                LOGGER.error("Couldn't download world data");
+                LOGGER.error("Couldn't download world data", realmsServiceException);
                 setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.lastScreen));
                 return;
             } catch (Exception exception) {
@@ -69,7 +69,7 @@ public class DownloadTask extends LongRunningTask {
                 }
 
                 LOGGER.error("Couldn't download world data", exception);
-                this.error(exception.getLocalizedMessage());
+                this.error(exception);
                 return;
             }
         }

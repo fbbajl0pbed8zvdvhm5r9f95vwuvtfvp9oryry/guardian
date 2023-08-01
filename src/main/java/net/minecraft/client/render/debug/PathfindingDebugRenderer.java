@@ -114,8 +114,9 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
             }
         }
 
-        if (drawDebugNodes) {
-            for (PathNode pathNode2 : path.getDebugSecondNodes()) {
+        Path.DebugNodeInfo debugNodeInfo = path.getDebugNodeInfos();
+        if (drawDebugNodes && debugNodeInfo != null) {
+            for (PathNode pathNode2 : debugNodeInfo.closedSet()) {
                 if (getManhattanDistance(pathNode2.getBlockPos(), cameraX, cameraY, cameraZ) <= 80.0F) {
                     DebugRenderer.drawBox(
                         matrices,
@@ -137,7 +138,7 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
                 }
             }
 
-            for (PathNode pathNode3 : path.getDebugNodes()) {
+            for (PathNode pathNode3 : debugNodeInfo.openSet()) {
                 if (getManhattanDistance(pathNode3.getBlockPos(), cameraX, cameraY, cameraZ) <= 80.0F) {
                     DebugRenderer.drawBox(
                         matrices,

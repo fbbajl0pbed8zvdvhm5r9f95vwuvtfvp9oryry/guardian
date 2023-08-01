@@ -20,6 +20,7 @@ import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Nullables;
+import net.minecraft.util.collection.ArrayListDeque;
 import net.minecraft.util.math.MathHelper;
 import org.slf4j.Logger;
 
@@ -40,7 +41,7 @@ public class ChatHud {
     private static final int REMOVAL_QUEUE_TICKS = 60;
     private static final Text DELETED_MARKER_TEXT = Text.translatable("chat.deleted_marker").formatted(Formatting.GRAY, Formatting.ITALIC);
     private final MinecraftClient client;
-    private final List<String> messageHistory = Lists.newArrayList();
+    private final ArrayListDeque<String> messageHistory = new ArrayListDeque<>(100);
     private final List<ChatHudLine> messages = Lists.newArrayList();
     private final List<ChatHudLine.Visible> visibleMessages = Lists.newArrayList();
     private int scrolledLines;
@@ -49,6 +50,7 @@ public class ChatHud {
 
     public ChatHud(MinecraftClient client) {
         this.client = client;
+        this.messageHistory.addAll(client.getCommandHistoryManager().getHistory());
     }
 
     public void tickRemovalQueueIfExists() {
@@ -136,8 +138,8 @@ public class ChatHud {
                         int kb = ib > 0 ? 170 : 96;
                         int lb = this.hasUnreadNewMessages ? 13382451 : 3355562;
                         int mb = k + 4;
-                        context.fill(mb, -ib, mb + 2, -ib - jb, lb + (kb << 24));
-                        context.fill(mb + 2, -ib, mb + 1, -ib - jb, 13421772 + (kb << 24));
+                        context.fill(mb, -ib, mb + 2, -ib - jb, 100, lb + (kb << 24));
+                        context.fill(mb + 2, -ib, mb + 1, -ib - jb, 100, 13421772 + (kb << 24));
                     }
                 }
 
@@ -174,6 +176,7 @@ public class ChatHud {
         this.messages.clear();
         if (clearHistory) {
             this.messageHistory.clear();
+            this.messageHistory.addAll(this.client.getCommandHistoryManager().getHistory());
         }
     }
 
@@ -281,13 +284,21 @@ public class ChatHud {
         }
     }
 
-    public List<String> getMessageHistory() {
+    public ArrayListDeque<String> getMessageHistory() {
         return this.messageHistory;
     }
 
     public void addToMessageHistory(String message) {
-        if (this.messageHistory.isEmpty() || !this.messageHistory.get(this.messageHistory.size() - 1).equals(message)) {
-            this.messageHistory.add(message);
+        if (!message.equals(this.messageHistory.peekLast())) {
+            if (this.messageHistory.size() >= 100) {
+                this.messageHistory.removeFirst();
+            }
+
+            this.messageHistory.addLast(message);
+        }
+
+        if (message.startsWith("/")) {
+            this.client.getCommandHistoryManager().add(message);
         }
     }
 

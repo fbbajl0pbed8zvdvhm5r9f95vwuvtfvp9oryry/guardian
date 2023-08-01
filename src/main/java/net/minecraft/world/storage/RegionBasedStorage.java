@@ -48,7 +48,7 @@ public final class RegionBasedStorage implements AutoCloseable {
         RegionFile regionFile = this.getRegionFile(pos);
 
         try (DataInputStream dataInputStream = regionFile.getChunkInputStream(pos)) {
-            return dataInputStream == null ? null : NbtIo.read(dataInputStream);
+            return dataInputStream == null ? null : NbtIo.readCompound(dataInputStream);
         }
     }
 
@@ -68,7 +68,7 @@ public final class RegionBasedStorage implements AutoCloseable {
             regionFile.delete(pos);
         } else {
             try (DataOutputStream dataOutputStream = regionFile.getChunkOutputStream(pos)) {
-                NbtIo.write(nbt, dataOutputStream);
+                NbtIo.writeCompound(nbt, dataOutputStream);
             }
         }
     }

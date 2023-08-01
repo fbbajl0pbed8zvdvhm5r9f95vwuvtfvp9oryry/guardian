@@ -147,11 +147,11 @@ public class FluidRenderer {
                 float kb;
                 if (vec3d.x == 0.0 && vec3d.z == 0.0) {
                     Sprite sprite = sprites[0];
-                    db = sprite.getFrameU(0.0);
-                    eb = sprite.getFrameV(0.0);
+                    db = sprite.getFrameU(0.0F);
+                    eb = sprite.getFrameV(0.0F);
                     fb = db;
-                    gb = sprite.getFrameV(16.0);
-                    hb = sprite.getFrameU(16.0);
+                    gb = sprite.getFrameV(1.0F);
+                    hb = sprite.getFrameU(1.0F);
                     ib = gb;
                     jb = hb;
                     kb = eb;
@@ -160,15 +160,15 @@ public class FluidRenderer {
                     float lb = (float)MathHelper.atan2(vec3d.z, vec3d.x) - (float) (Math.PI / 2);
                     float mb = MathHelper.sin(lb) * 0.25F;
                     float nb = MathHelper.cos(lb) * 0.25F;
-                    float ob = 8.0F;
-                    db = sprite2.getFrameU(8.0F + (-nb - mb) * 16.0F);
-                    eb = sprite2.getFrameV(8.0F + (-nb + mb) * 16.0F);
-                    fb = sprite2.getFrameU(8.0F + (-nb + mb) * 16.0F);
-                    gb = sprite2.getFrameV(8.0F + (nb + mb) * 16.0F);
-                    hb = sprite2.getFrameU(8.0F + (nb + mb) * 16.0F);
-                    ib = sprite2.getFrameV(8.0F + (nb - mb) * 16.0F);
-                    jb = sprite2.getFrameU(8.0F + (nb - mb) * 16.0F);
-                    kb = sprite2.getFrameV(8.0F + (-nb - mb) * 16.0F);
+                    float ob = 0.5F;
+                    db = sprite2.getFrameU(0.5F + (-nb - mb));
+                    eb = sprite2.getFrameV(0.5F + (-nb + mb));
+                    fb = sprite2.getFrameU(0.5F + (-nb + mb));
+                    gb = sprite2.getFrameV(0.5F + (nb + mb));
+                    hb = sprite2.getFrameU(0.5F + (nb + mb));
+                    ib = sprite2.getFrameV(0.5F + (nb - mb));
+                    jb = sprite2.getFrameU(0.5F + (nb - mb));
+                    kb = sprite2.getFrameV(0.5F + (-nb - mb));
                 }
 
                 float xb = (db + fb + hb + jb) / 4.0F;
@@ -271,11 +271,11 @@ public class FluidRenderer {
                         }
                     }
 
-                    float ld = sprite3.getFrameU(0.0);
-                    float md = sprite3.getFrameU(8.0);
-                    float nd = sprite3.getFrameV((1.0F - nc) * 16.0F * 0.5F);
-                    float od = sprite3.getFrameV((1.0F - oc) * 16.0F * 0.5F);
-                    float pd = sprite3.getFrameV(8.0);
+                    float ld = sprite3.getFrameU(0.0F);
+                    float md = sprite3.getFrameU(0.5F);
+                    float nd = sprite3.getFrameV((1.0F - nc) * 0.5F);
+                    float od = sprite3.getFrameV((1.0F - oc) * 0.5F);
+                    float pd = sprite3.getFrameV(0.5F);
                     float qd = direction.getAxis() == Direction.Axis.Z ? l : m;
                     float rd = k * qd * f;
                     float sd = k * qd * g;

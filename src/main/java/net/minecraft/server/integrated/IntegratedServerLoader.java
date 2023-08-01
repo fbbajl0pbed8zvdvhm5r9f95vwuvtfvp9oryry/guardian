@@ -112,7 +112,7 @@ public class IntegratedServerLoader {
             return null;
         } catch (SymlinkValidationException symlinkValidationException) {
             LOGGER.warn("{}", symlinkValidationException.getMessage());
-            this.client.setScreen(new SymlinkWarningScreen(null));
+            this.client.setScreen(SymlinkWarningScreen.world(null));
             return null;
         }
     }

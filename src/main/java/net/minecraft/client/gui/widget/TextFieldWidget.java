@@ -30,6 +30,7 @@ import net.minecraft.util.math.MathHelper;
 public class TextFieldWidget extends ClickableWidget implements Drawable {
     public static final int field_32194 = -1;
     public static final int field_32195 = 1;
+    public static final int field_45353 = 4;
     private static final int field_32197 = 1;
     private static final int VERTICAL_CURSOR_COLOR = -3092272;
     private static final String HORIZONTAL_CURSOR = "_";
@@ -37,14 +38,13 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
     private static final int field_32201 = -1;
     private static final int BORDER_COLOR = -6250336;
     private static final int BACKGROUND_COLOR = -16777216;
+    private static final int field_45354 = 300;
     private final TextRenderer textRenderer;
     private String text = "";
     private int maxLength = 32;
-    private int focusedTicks;
     private boolean drawsBackground = true;
     private boolean focusUnlocked = true;
     private boolean editable = true;
-    private boolean selecting;
     /**
      * The index of the leftmost character that is rendered on a screen.
      */
@@ -63,6 +63,11 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
     );
     @Nullable
     private Text placeholder;
+    private long lastSwitchFocusTime = Util.getMeasuringTimeMs();
+
+    public TextFieldWidget(TextRenderer textRenderer, int width, int height, Text text) {
+        this(textRenderer, 0, 0, width, height, text);
+    }
 
     public TextFieldWidget(TextRenderer textRenderer, int x, int y, int width, int height, Text text) {
         this(textRenderer, x, y, width, height, null, text);
@@ -84,10 +89,6 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
         this.renderTextProvider = renderTextProvider;
     }
 
-    public void tick() {
-        this.focusedTicks++;
-    }
-
     @Override
     protected MutableText getNarrationMessage() {
         Text text = this.getMessage();
@@ -102,7 +103,7 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
                 this.text = text;
             }
 
-            this.setCursorToEnd();
+            this.setCursorToEnd(false);
             this.setSelectionEnd(this.selectionStart);
             this.onChanged(text);
         }
@@ -178,7 +179,7 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
                     String string = new StringBuilder(this.text).delete(j, k).toString();
                     if (this.textPredicate.test(string)) {
                         this.text = string;
-                        this.setCursor(j);
+                        this.setCursor(j, false);
                     }
                 }
             }
@@ -223,17 +224,17 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
         return i;
     }
 
-    public void moveCursor(int offset) {
-        this.setCursor(this.getCursorPosWithOffset(offset));
+    public void moveCursor(int offset, boolean shiftKeyPressed) {
+        this.setCursor(this.getCursorPosWithOffset(offset), shiftKeyPressed);
     }
 
     private int getCursorPosWithOffset(int offset) {
         return Util.moveCursor(this.text, this.selectionStart, offset);
     }
 
-    public void setCursor(int cursor) {
+    public void setCursor(int cursor, boolean shiftKeyPressed) {
         this.setSelectionStart(cursor);
-        if (!this.selecting) {
+        if (!shiftKeyPressed) {
             this.setSelectionEnd(this.selectionStart);
         }
 
@@ -242,14 +243,15 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
 
     public void setSelectionStart(int cursor) {
         this.selectionStart = MathHelper.clamp(cursor, 0, this.text.length());
+        this.updateFirstCharacterIndex(this.selectionStart);
     }
 
-    public void setCursorToStart() {
-        this.setCursor(0);
+    public void setCursorToStart(boolean shiftKeyPressed) {
+        this.setCursor(0, shiftKeyPressed);
     }
 
-    public void setCursorToEnd() {
-        this.setCursor(this.text.length());
+    public void setCursorToEnd(boolean shiftKeyPressed) {
+        this.setCursor(this.text.length(), shiftKeyPressed);
     }
 
     @Override
@@ -258,9 +260,8 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
             return false;
         }
 
-        this.selecting = Screen.hasShiftDown();
         if (Screen.isSelectAll(keyCode)) {
-            this.setCursorToEnd();
+            this.setCursorToEnd(false);
             this.setSelectionEnd(0);
             return true;
         }
@@ -287,9 +288,7 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
             switch (keyCode) {
                 case 259:
                     if (this.editable) {
-                        this.selecting = false;
                         this.erase(-1);
-                        this.selecting = Screen.hasShiftDown();
                     }
 
                     return true;
@@ -302,33 +301,31 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
                     return false;
                 case 261:
                     if (this.editable) {
-                        this.selecting = false;
                         this.erase(1);
-                        this.selecting = Screen.hasShiftDown();
                     }
 
                     return true;
                 case 262:
                     if (Screen.hasControlDown()) {
-                        this.setCursor(this.getWordSkipPosition(1));
+                        this.setCursor(this.getWordSkipPosition(1), Screen.hasShiftDown());
                     } else {
-                        this.moveCursor(1);
+                        this.moveCursor(1, Screen.hasShiftDown());
                     }
 
                     return true;
                 case 263:
                     if (Screen.hasControlDown()) {
-                        this.setCursor(this.getWordSkipPosition(-1));
+                        this.setCursor(this.getWordSkipPosition(-1), Screen.hasShiftDown());
                     } else {
-                        this.moveCursor(-1);
+                        this.moveCursor(-1, Screen.hasShiftDown());
                     }
 
                     return true;
                 case 268:
-                    this.setCursorToStart();
+                    this.setCursorToStart(Screen.hasShiftDown());
                     return true;
                 case 269:
-                    this.setCursorToEnd();
+                    this.setCursorToEnd(Screen.hasShiftDown());
                     return true;
             }
         }
@@ -363,7 +360,7 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
         }
 
         String string = this.textRenderer.trimToWidth(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
-        this.setCursor(this.textRenderer.trimToWidth(string, i).length() + this.firstCharacterIndex);
+        this.setCursor(this.textRenderer.trimToWidth(string, i).length() + this.firstCharacterIndex, Screen.hasShiftDown());
     }
 
     @Override
@@ -381,54 +378,50 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
 
             int j = this.editable ? this.editableColor : this.uneditableColor;
             int k = this.selectionStart - this.firstCharacterIndex;
-            int l = this.selectionEnd - this.firstCharacterIndex;
             String string = this.textRenderer.trimToWidth(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
             boolean bl = k >= 0 && k <= string.length();
-            boolean bl2 = this.isFocused() && this.focusedTicks / 6 % 2 == 0 && bl;
-            int m = this.drawsBackground ? this.getX() + 4 : this.getX();
-            int n = this.drawsBackground ? this.getY() + (this.height - 8) / 2 : this.getY();
-            int o = m;
-            if (l > string.length()) {
-                l = string.length();
-            }
-
+            boolean bl2 = this.isFocused() && (Util.getMeasuringTimeMs() - this.lastSwitchFocusTime) / 300L % 2L == 0L && bl;
+            int l = this.drawsBackground ? this.getX() + 4 : this.getX();
+            int m = this.drawsBackground ? this.getY() + (this.height - 8) / 2 : this.getY();
+            int n = l;
+            int o = MathHelper.clamp(this.selectionEnd - this.firstCharacterIndex, 0, string.length());
             if (!string.isEmpty()) {
                 String string2 = bl ? string.substring(0, k) : string;
-                o = context.drawTextWithShadow(this.textRenderer, this.renderTextProvider.apply(string2, this.firstCharacterIndex), o, n, j);
+                n = context.drawTextWithShadow(this.textRenderer, this.renderTextProvider.apply(string2, this.firstCharacterIndex), n, m, j);
             }
 
             boolean bl3 = this.selectionStart < this.text.length() || this.text.length() >= this.getMaxLength();
-            int p = o;
+            int p = n;
             if (!bl) {
-                p = k > 0 ? m + this.width : m;
+                p = k > 0 ? l + this.width : l;
             } else if (bl3) {
                 p--;
-                o--;
+                n--;
             }
 
             if (!string.isEmpty() && bl && k < string.length()) {
-                context.drawTextWithShadow(this.textRenderer, this.renderTextProvider.apply(string.substring(k), this.selectionStart), o, n, j);
+                context.drawTextWithShadow(this.textRenderer, this.renderTextProvider.apply(string.substring(k), this.selectionStart), n, m, j);
             }
 
             if (this.placeholder != null && string.isEmpty() && !this.isFocused()) {
-                context.drawTextWithShadow(this.textRenderer, this.placeholder, o, n, j);
+                context.drawTextWithShadow(this.textRenderer, this.placeholder, n, m, j);
             }
 
             if (!bl3 && this.suggestion != null) {
-                context.drawTextWithShadow(this.textRenderer, this.suggestion, p - 1, n, -8355712);
+                context.drawTextWithShadow(this.textRenderer, this.suggestion, p - 1, m, -8355712);
             }
 
             if (bl2) {
                 if (bl3) {
-                    context.fill(RenderLayer.getGuiOverlay(), p, n - 1, p + 1, n + 1 + 9, -3092272);
+                    context.fill(RenderLayer.getGuiOverlay(), p, m - 1, p + 1, m + 1 + 9, -3092272);
                 } else {
-                    context.drawTextWithShadow(this.textRenderer, "_", p, n, j);
+                    context.drawTextWithShadow(this.textRenderer, "_", p, m, j);
                 }
             }
 
-            if (l != k) {
-                int q = m + this.textRenderer.getWidth(string.substring(0, l));
-                this.drawSelectionHighlight(context, p, n - 1, q - 1, n + 1 + 9);
+            if (o != k) {
+                int q = l + this.textRenderer.getWidth(string.substring(0, o));
+                this.drawSelectionHighlight(context, p, m - 1, q - 1, m + 1 + 9);
             }
         }
     }
@@ -505,7 +498,7 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
         if (this.focusUnlocked || focused) {
             super.method_25365(focused);
             if (focused) {
-                this.focusedTicks = 0;
+                this.lastSwitchFocusTime = Util.getMeasuringTimeMs();
             }
         }
     }
@@ -523,27 +516,27 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
     }
 
     public void setSelectionEnd(int index) {
-        int i = this.text.length();
-        this.selectionEnd = MathHelper.clamp(index, 0, i);
+        this.selectionEnd = MathHelper.clamp(index, 0, this.text.length());
+        this.updateFirstCharacterIndex(this.selectionEnd);
+    }
+
+    private void updateFirstCharacterIndex(int cursor) {
         if (this.textRenderer != null) {
-            if (this.firstCharacterIndex > i) {
-                this.firstCharacterIndex = i;
+            this.firstCharacterIndex = Math.min(this.firstCharacterIndex, this.text.length());
+            int i = this.getInnerWidth();
+            String string = this.textRenderer.trimToWidth(this.text.substring(this.firstCharacterIndex), i);
+            int j = string.length() + this.firstCharacterIndex;
+            if (cursor == this.firstCharacterIndex) {
+                this.firstCharacterIndex = this.firstCharacterIndex - this.textRenderer.trimToWidth(this.text, i, true).length();
             }
 
-            int j = this.getInnerWidth();
-            String string = this.textRenderer.trimToWidth(this.text.substring(this.firstCharacterIndex), j);
-            int k = string.length() + this.firstCharacterIndex;
-            if (this.selectionEnd == this.firstCharacterIndex) {
-                this.firstCharacterIndex = this.firstCharacterIndex - this.textRenderer.trimToWidth(this.text, j, true).length();
+            if (cursor > j) {
+                this.firstCharacterIndex += cursor - j;
+            } else if (cursor <= this.firstCharacterIndex) {
+                this.firstCharacterIndex = this.firstCharacterIndex - (this.firstCharacterIndex - cursor);
             }
 
-            if (this.selectionEnd > k) {
-                this.firstCharacterIndex = this.firstCharacterIndex + (this.selectionEnd - k);
-            } else if (this.selectionEnd <= this.firstCharacterIndex) {
-                this.firstCharacterIndex = this.firstCharacterIndex - (this.firstCharacterIndex - this.selectionEnd);
-            }
-
-            this.firstCharacterIndex = MathHelper.clamp(this.firstCharacterIndex, 0, i);
+            this.firstCharacterIndex = MathHelper.clamp(this.firstCharacterIndex, 0, this.text.length());
         }
     }
 
