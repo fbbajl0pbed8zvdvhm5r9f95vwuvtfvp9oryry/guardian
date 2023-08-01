@@ -15,6 +15,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.AttributeModifierTemplate;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
@@ -172,15 +173,13 @@ public class PotionUtils {
                 MobEffectInstance mobEffectInstance = (MobEffectInstance)var4.next();
                 mutableComponent = Component.translatable(mobEffectInstance.getDescriptionId());
                 mobEffect = mobEffectInstance.getEffect();
-                Map<Attribute, AttributeModifier> map = mobEffect.getAttributeModifiers();
+                Map<Attribute, AttributeModifierTemplate> map = mobEffect.getAttributeModifiers();
                 if (!map.isEmpty()) {
                     Iterator var9 = map.entrySet().iterator();
 
                     while(var9.hasNext()) {
-                        Map.Entry<Attribute, AttributeModifier> entry = (Map.Entry)var9.next();
-                        AttributeModifier attributeModifier = (AttributeModifier)entry.getValue();
-                        AttributeModifier attributeModifier2 = new AttributeModifier(attributeModifier.getName(), mobEffect.getAttributeModifierValue(mobEffectInstance.getAmplifier(), attributeModifier), attributeModifier.getOperation());
-                        list3.add(new Pair((Attribute)entry.getKey(), attributeModifier2));
+                        Map.Entry<Attribute, AttributeModifierTemplate> entry = (Map.Entry)var9.next();
+                        list3.add(new Pair((Attribute)entry.getKey(), ((AttributeModifierTemplate)entry.getValue()).create(mobEffectInstance.getAmplifier())));
                     }
                 }
 
@@ -201,20 +200,20 @@ public class PotionUtils {
 
             while(var4.hasNext()) {
                 Pair<Attribute, AttributeModifier> pair = (Pair)var4.next();
-                AttributeModifier attributeModifier3 = (AttributeModifier)pair.getSecond();
-                double d = attributeModifier3.getAmount();
+                AttributeModifier attributeModifier = (AttributeModifier)pair.getSecond();
+                double d = attributeModifier.getAmount();
                 double g;
-                if (attributeModifier3.getOperation() != AttributeModifier.Operation.MULTIPLY_BASE && attributeModifier3.getOperation() != AttributeModifier.Operation.MULTIPLY_TOTAL) {
-                    g = attributeModifier3.getAmount();
+                if (attributeModifier.getOperation() != AttributeModifier.Operation.MULTIPLY_BASE && attributeModifier.getOperation() != AttributeModifier.Operation.MULTIPLY_TOTAL) {
+                    g = attributeModifier.getAmount();
                 } else {
-                    g = attributeModifier3.getAmount() * 100.0;
+                    g = attributeModifier.getAmount() * 100.0;
                 }
 
                 if (d > 0.0) {
-                    list2.add(Component.translatable("attribute.modifier.plus." + attributeModifier3.getOperation().toValue(), ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(g), Component.translatable(((Attribute)pair.getFirst()).getDescriptionId())).withStyle(ChatFormatting.BLUE));
+                    list2.add(Component.translatable("attribute.modifier.plus." + attributeModifier.getOperation().toValue(), ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(g), Component.translatable(((Attribute)pair.getFirst()).getDescriptionId())).withStyle(ChatFormatting.BLUE));
                 } else if (d < 0.0) {
                     g *= -1.0;
-                    list2.add(Component.translatable("attribute.modifier.take." + attributeModifier3.getOperation().toValue(), ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(g), Component.translatable(((Attribute)pair.getFirst()).getDescriptionId())).withStyle(ChatFormatting.RED));
+                    list2.add(Component.translatable("attribute.modifier.take." + attributeModifier.getOperation().toValue(), ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(g), Component.translatable(((Attribute)pair.getFirst()).getDescriptionId())).withStyle(ChatFormatting.RED));
                 }
             }
         }

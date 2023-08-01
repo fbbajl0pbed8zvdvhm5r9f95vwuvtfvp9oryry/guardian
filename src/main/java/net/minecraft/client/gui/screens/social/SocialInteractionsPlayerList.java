@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.social;
 
 import com.google.common.base.Strings;
-import com.google.common.base.Suppliers;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
@@ -38,7 +37,6 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
         super(minecraft, i, j, k, l, m);
         this.socialInteractionsScreen = socialInteractionsScreen;
         this.setRenderBackground(false);
-        this.setRenderTopAndBottom(false);
     }
 
     protected void enableScissor(GuiGraphics guiGraphics) {
@@ -65,7 +63,7 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
                 SocialInteractionsScreen var10005 = this.socialInteractionsScreen;
                 String var10007 = playerInfo.getProfile().getName();
                 Objects.requireNonNull(playerInfo);
-                map.put(uUID, new PlayerEntry(var10004, var10005, uUID, var10007, playerInfo::getSkinLocation, bl));
+                map.put(uUID, new PlayerEntry(var10004, var10005, uUID, var10007, playerInfo::getSkin, bl));
             }
         }
 
@@ -85,9 +83,7 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
                 GameProfile gameProfile = (GameProfile)var4.next();
                 if (bl) {
                     playerEntry2 = (PlayerEntry)map.computeIfAbsent(gameProfile.getId(), (uUID) -> {
-                        PlayerEntry playerEntry = new PlayerEntry(this.minecraft, this.socialInteractionsScreen, gameProfile.getId(), gameProfile.getName(), Suppliers.memoize(() -> {
-                            return this.minecraft.getSkinManager().getInsecureSkinLocation(gameProfile);
-                        }), true);
+                        PlayerEntry playerEntry = new PlayerEntry(this.minecraft, this.socialInteractionsScreen, gameProfile.getId(), gameProfile.getName(), this.minecraft.getSkinManager().lookupInsecure(gameProfile), true);
                         playerEntry.setRemoved(true);
                         return playerEntry;
                     });
@@ -118,7 +114,7 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
 
     private void sortPlayerEntries() {
         this.players.sort(Comparator.comparing((playerEntry) -> {
-            if (playerEntry.getPlayerId().equals(this.minecraft.getUser().getProfileId())) {
+            if (this.minecraft.isLocalPlayer(playerEntry.getPlayerId())) {
                 return 0;
             } else if (playerEntry.getPlayerId().version() == 2) {
                 return 4;
@@ -186,7 +182,7 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
             UUID var10004 = playerInfo.getProfile().getId();
             String var10005 = playerInfo.getProfile().getName();
             Objects.requireNonNull(playerInfo);
-            playerEntry2 = new PlayerEntry(var10002, var10003, var10004, var10005, playerInfo::getSkinLocation, bl);
+            playerEntry2 = new PlayerEntry(var10002, var10003, var10004, var10005, playerInfo::getSkin, bl);
             this.addEntry(playerEntry2);
             this.players.add(playerEntry2);
         }

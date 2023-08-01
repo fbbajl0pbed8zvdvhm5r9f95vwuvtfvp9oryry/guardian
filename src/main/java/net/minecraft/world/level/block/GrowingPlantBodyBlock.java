@@ -48,7 +48,7 @@ public abstract class GrowingPlantBodyBlock extends GrowingPlantBlock implements
         return new ItemStack(this.getHeadBlock());
     }
 
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
         Optional<BlockPos> optional = this.getHeadPos(levelReader, blockPos, blockState.getBlock());
         return optional.isPresent() && this.getHeadBlock().canGrowInto(levelReader.getBlockState(((BlockPos)optional.get()).relative(this.growthDirection)));
     }

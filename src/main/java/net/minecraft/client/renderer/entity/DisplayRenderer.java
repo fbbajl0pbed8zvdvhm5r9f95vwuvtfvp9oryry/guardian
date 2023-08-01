@@ -22,6 +22,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Display;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -52,7 +53,7 @@ public abstract class DisplayRenderer<T extends Display, S> extends EntityRender
                 int k = j != -1 ? j : i;
                 super.render(display, f, g, poseStack, multiBufferSource, k);
                 poseStack.pushPose();
-                poseStack.mulPose(this.calculateOrientation(renderState, display));
+                poseStack.mulPose(this.calculateOrientation(renderState, display, g, new Quaternionf()));
                 Transformation transformation = (Transformation)renderState.transformation().get(h);
                 poseStack.mulPoseMatrix(transformation.getMatrix());
                 poseStack.last().normal().rotate((Quaternionfc)transformation.getLeftRotation()).rotate((Quaternionfc)transformation.getRightRotation());
@@ -62,27 +63,43 @@ public abstract class DisplayRenderer<T extends Display, S> extends EntityRender
         }
     }
 
-    private Quaternionf calculateOrientation(Display.RenderState renderState, T display) {
+    private Quaternionf calculateOrientation(Display.RenderState renderState, T display, float f, Quaternionf quaternionf) {
         Camera camera = this.entityRenderDispatcher.camera;
         Quaternionf var10000;
         switch (renderState.billboardConstraints()) {
             case FIXED:
-                var10000 = display.orientation();
+                var10000 = quaternionf.rotationYXZ(-0.017453292F * entityYRot(display, f), 0.017453292F * entityXRot(display, f), 0.0F);
                 break;
             case HORIZONTAL:
-                var10000 = (new Quaternionf()).rotationYXZ(-0.017453292F * display.getYRot(), -0.017453292F * camera.getXRot(), 0.0F);
+                var10000 = quaternionf.rotationYXZ(-0.017453292F * entityYRot(display, f), 0.017453292F * cameraXRot(camera), 0.0F);
                 break;
             case VERTICAL:
-                var10000 = (new Quaternionf()).rotationYXZ(3.1415927F - 0.017453292F * camera.getYRot(), 0.017453292F * display.getXRot(), 0.0F);
+                var10000 = quaternionf.rotationYXZ(-0.017453292F * cameraYrot(camera), 0.017453292F * entityXRot(display, f), 0.0F);
                 break;
             case CENTER:
-                var10000 = (new Quaternionf()).rotationYXZ(3.1415927F - 0.017453292F * camera.getYRot(), -0.017453292F * camera.getXRot(), 0.0F);
+                var10000 = quaternionf.rotationYXZ(-0.017453292F * cameraYrot(camera), 0.017453292F * cameraXRot(camera), 0.0F);
                 break;
             default:
                 throw new IncompatibleClassChangeError();
         }
 
         return var10000;
+    }
+
+    private static float cameraYrot(Camera camera) {
+        return camera.getYRot() - 180.0F;
+    }
+
+    private static float cameraXRot(Camera camera) {
+        return -camera.getXRot();
+    }
+
+    private static <T extends Display> float entityYRot(T display, float f) {
+        return Mth.rotLerp(f, display.yRotO, display.getYRot());
+    }
+
+    private static <T extends Display> float entityXRot(T display, float f) {
+        return Mth.lerp(f, display.xRotO, display.getXRot());
     }
 
     @Nullable

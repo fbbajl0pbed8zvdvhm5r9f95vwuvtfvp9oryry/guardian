@@ -21,14 +21,15 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.SpriteContents;
+import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.minecraft.client.renderer.texture.atlas.SpriteSourceType;
 import net.minecraft.client.renderer.texture.atlas.SpriteSources;
-import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceMetadata;
 import net.minecraft.util.FastColor;
 import org.slf4j.Logger;
 
@@ -184,20 +185,20 @@ public class PalettedPermutations implements SpriteSource {
         }
 
         @Nullable
-        public SpriteContents get() {
-            SpriteContents var2;
+        public SpriteContents apply(SpriteResourceLoader spriteResourceLoader) {
+            SpriteContents var3;
             try {
                 NativeImage nativeImage = this.baseImage.get().mappedCopy((IntUnaryOperator)this.palette.get());
-                var2 = new SpriteContents(this.permutationLocation, new FrameSize(nativeImage.getWidth(), nativeImage.getHeight()), nativeImage, AnimationMetadataSection.EMPTY);
-                return var2;
-            } catch (IllegalArgumentException | IOException var6) {
-                PalettedPermutations.LOGGER.error((String)"unable to apply palette to {}", (Object)this.permutationLocation, (Object)var6);
-                var2 = null;
+                var3 = new SpriteContents(this.permutationLocation, new FrameSize(nativeImage.getWidth(), nativeImage.getHeight()), nativeImage, ResourceMetadata.EMPTY);
+                return var3;
+            } catch (IllegalArgumentException | IOException var7) {
+                PalettedPermutations.LOGGER.error((String)"unable to apply palette to {}", (Object)this.permutationLocation, (Object)var7);
+                var3 = null;
             } finally {
                 this.baseImage.release();
             }
 
-            return var2;
+            return var3;
         }
 
         public void discard() {

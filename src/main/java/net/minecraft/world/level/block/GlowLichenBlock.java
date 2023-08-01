@@ -52,7 +52,7 @@ public class GlowLichenBlock extends MultifaceBlock implements BonemealableBlock
         return !blockPlaceContext.getItemInHand().is(Items.GLOW_LICHEN) || super.canBeReplaced(blockState, blockPlaceContext);
     }
 
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
         return Direction.stream().anyMatch((direction) -> {
             return this.spreader.canSpreadInAnyDirection(blockState, levelReader, blockPos, direction.getOpposite());
         });

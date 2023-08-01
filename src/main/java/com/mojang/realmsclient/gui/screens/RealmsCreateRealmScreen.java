@@ -3,11 +3,17 @@ package com.mojang.realmsclient.gui.screens;
 import com.mojang.realmsclient.RealmsMainScreen;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.util.task.WorldCreationTask;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.Util;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
+import net.minecraft.client.gui.layouts.LayoutSettings;
+import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
@@ -16,11 +22,13 @@ import net.minecraft.realms.RealmsScreen;
 public class RealmsCreateRealmScreen extends RealmsScreen {
     private static final Component NAME_LABEL = Component.translatable("mco.configure.world.name");
     private static final Component DESCRIPTION_LABEL = Component.translatable("mco.configure.world.description");
+    private static final int BUTTON_SPACING = 10;
+    private static final int CONTENT_WIDTH = 210;
     private final RealmsServer server;
     private final RealmsMainScreen lastScreen;
+    private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     private EditBox nameBox;
     private EditBox descriptionBox;
-    private Button createButton;
 
     public RealmsCreateRealmScreen(RealmsServer realmsServer, RealmsMainScreen realmsMainScreen) {
         super(Component.translatable("mco.selectServer.create"));
@@ -28,82 +36,59 @@ public class RealmsCreateRealmScreen extends RealmsScreen {
         this.lastScreen = realmsMainScreen;
     }
 
-    public void tick() {
-        if (this.nameBox != null) {
-            this.nameBox.tick();
-        }
-
-        if (this.descriptionBox != null) {
-            this.descriptionBox.tick();
-        }
-
-    }
-
     public void init() {
-        this.createButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("mco.create.world"), (button) -> {
+        this.layout.addToHeader(new StringWidget(this.title, this.font));
+        LinearLayout linearLayout = ((LinearLayout)this.layout.addToContents(LinearLayout.vertical())).spacing(10);
+        linearLayout.defaultCellSetting().alignHorizontallyCenter();
+        Button button = Button.builder(Component.translatable("mco.create.world"), (buttonx) -> {
             this.createWorld();
-        }).bounds(this.width / 2 - 100, this.height / 4 + 120 + 17, 97, 20).build());
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, (button) -> {
-            this.minecraft.setScreen(this.lastScreen);
-        }).bounds(this.width / 2 + 5, this.height / 4 + 120 + 17, 95, 20).build());
-        this.createButton.active = false;
-        this.nameBox = new EditBox(this.minecraft.font, this.width / 2 - 100, 65, 200, 20, (EditBox)null, Component.translatable("mco.configure.world.name"));
-        this.addWidget(this.nameBox);
+        }).build();
+        button.active = false;
+        this.nameBox = new EditBox(this.font, 208, 20, Component.translatable("mco.configure.world.name"));
+        this.nameBox.setResponder((string) -> {
+            button.active = !Util.isBlank(string);
+        });
+        this.descriptionBox = new EditBox(this.font, 208, 20, Component.translatable("mco.configure.world.description"));
+        LinearLayout linearLayout2 = (LinearLayout)linearLayout.addChild(LinearLayout.vertical().spacing(4));
+        linearLayout2.addChild(new StringWidget(NAME_LABEL, this.font), (Consumer)(LayoutSettings::alignHorizontallyLeft));
+        linearLayout2.addChild(this.nameBox, (Consumer)((layoutSettings) -> {
+            layoutSettings.padding(1);
+        }));
+        LinearLayout linearLayout3 = (LinearLayout)linearLayout.addChild(LinearLayout.vertical().spacing(4));
+        linearLayout3.addChild(new StringWidget(DESCRIPTION_LABEL, this.font), (Consumer)(LayoutSettings::alignHorizontallyLeft));
+        linearLayout3.addChild(this.descriptionBox, (Consumer)((layoutSettings) -> {
+            layoutSettings.padding(1);
+        }));
+        LinearLayout linearLayout4 = (LinearLayout)this.layout.addToFooter(LinearLayout.horizontal().spacing(10));
+        linearLayout4.addChild(button);
+        linearLayout4.addChild(Button.builder(CommonComponents.GUI_CANCEL, (buttonx) -> {
+            this.onClose();
+        }).build());
+        this.layout.visitWidgets((guiEventListener) -> {
+            AbstractWidget var10000 = (AbstractWidget)this.addRenderableWidget(guiEventListener);
+        });
+        this.repositionElements();
         this.setInitialFocus(this.nameBox);
-        this.descriptionBox = new EditBox(this.minecraft.font, this.width / 2 - 100, 115, 200, 20, (EditBox)null, Component.translatable("mco.configure.world.description"));
-        this.addWidget(this.descriptionBox);
     }
 
-    public boolean charTyped(char c, int i) {
-        boolean bl = super.charTyped(c, i);
-        this.createButton.active = this.valid();
-        return bl;
-    }
-
-    public boolean keyPressed(int i, int j, int k) {
-        if (i == 256) {
-            this.minecraft.setScreen(this.lastScreen);
-            return true;
-        } else {
-            boolean bl = super.keyPressed(i, j, k);
-            this.createButton.active = this.valid();
-            return bl;
-        }
+    protected void repositionElements() {
+        this.layout.arrangeElements();
     }
 
     private void createWorld() {
-        if (this.valid()) {
-            RealmsResetWorldScreen realmsResetWorldScreen = new RealmsResetWorldScreen(this.lastScreen, this.server, Component.translatable("mco.selectServer.create"), Component.translatable("mco.create.world.subtitle"), 10526880, Component.translatable("mco.create.world.skip"), () -> {
-                this.minecraft.execute(() -> {
-                    this.minecraft.setScreen(this.lastScreen.newScreen());
-                });
-            }, () -> {
+        RealmsResetWorldScreen realmsResetWorldScreen = new RealmsResetWorldScreen(this.lastScreen, this.server, Component.translatable("mco.selectServer.create"), Component.translatable("mco.create.world.subtitle"), -6250336, Component.translatable("mco.create.world.skip"), () -> {
+            this.minecraft.execute(() -> {
                 this.minecraft.setScreen(this.lastScreen.newScreen());
             });
-            realmsResetWorldScreen.setResetTitle(Component.translatable("mco.create.world.reset.title"));
-            this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new WorldCreationTask(this.server.id, this.nameBox.getValue(), this.descriptionBox.getValue(), realmsResetWorldScreen)));
-        }
-
+        }, () -> {
+            this.minecraft.setScreen(this.lastScreen.newScreen());
+        });
+        realmsResetWorldScreen.setResetTitle(Component.translatable("mco.create.world.reset.title"));
+        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new WorldCreationTask(this.server.id, this.nameBox.getValue(), this.descriptionBox.getValue(), realmsResetWorldScreen)));
     }
 
-    private boolean valid() {
-        return !this.nameBox.getValue().trim().isEmpty();
-    }
-
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderBackground(guiGraphics);
-        guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 11, 16777215);
-        guiGraphics.drawString(this.font, (Component)NAME_LABEL, this.width / 2 - 100, 52, 10526880, false);
-        guiGraphics.drawString(this.font, (Component)DESCRIPTION_LABEL, this.width / 2 - 100, 102, 10526880, false);
-        if (this.nameBox != null) {
-            this.nameBox.render(guiGraphics, i, j, f);
-        }
-
-        if (this.descriptionBox != null) {
-            this.descriptionBox.render(guiGraphics, i, j, f);
-        }
-
-        super.render(guiGraphics, i, j, f);
+    public void onClose() {
+        this.minecraft.setScreen(this.lastScreen);
     }
 }
 

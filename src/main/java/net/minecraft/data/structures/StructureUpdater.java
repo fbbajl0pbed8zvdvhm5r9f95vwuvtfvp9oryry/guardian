@@ -20,8 +20,8 @@ public class StructureUpdater implements SnbtToNbt.Filter {
         StructureTemplate structureTemplate = new StructureTemplate();
         int i = NbtUtils.getDataVersion(compoundTag, 500);
         int j = true;
-        if (i < 3437) {
-            LOGGER.warn("SNBT Too old, do not forget to update: {} < {}: {}", i, 3437, string);
+        if (i < 3563) {
+            LOGGER.warn("SNBT Too old, do not forget to update: {} < {}: {}", i, 3563, string);
         }
 
         CompoundTag compoundTag2 = DataFixTypes.STRUCTURE.updateToCurrentVersion(DataFixers.getDataFixer(), compoundTag, i);

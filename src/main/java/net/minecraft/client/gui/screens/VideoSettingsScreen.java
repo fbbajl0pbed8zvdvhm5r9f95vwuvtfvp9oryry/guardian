@@ -137,10 +137,10 @@ public class VideoSettingsScreen extends OptionsSubScreen {
         }
     }
 
-    public boolean mouseScrolled(double d, double e, double f) {
+    public boolean mouseScrolled(double d, double e, double f, double g) {
         if (Screen.hasControlDown()) {
             OptionInstance<Integer> optionInstance = this.options.guiScale();
-            int i = (Integer)optionInstance.get() + (int)Math.signum(f);
+            int i = (Integer)optionInstance.get() + (int)Math.signum(g);
             if (i != 0) {
                 optionInstance.set(i);
                 if ((Integer)optionInstance.get() == i) {
@@ -151,12 +151,16 @@ public class VideoSettingsScreen extends OptionsSubScreen {
 
             return false;
         } else {
-            return super.mouseScrolled(d, e, f);
+            return super.mouseScrolled(d, e, f, g);
         }
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         this.basicListRender(guiGraphics, this.list, i, j, f);
+    }
+
+    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderDirtBackground(guiGraphics);
     }
 
     static {

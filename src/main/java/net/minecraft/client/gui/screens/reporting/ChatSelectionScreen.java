@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -27,6 +28,7 @@ import net.minecraft.client.multiplayer.chat.ChatTrustLevel;
 import net.minecraft.client.multiplayer.chat.LoggedChatMessage;
 import net.minecraft.client.multiplayer.chat.report.ChatReportBuilder;
 import net.minecraft.client.multiplayer.chat.report.ReportingContext;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -37,6 +39,7 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class ChatSelectionScreen extends Screen {
+    static final ResourceLocation CHECKMARK_SPRITE = new ResourceLocation("icon/checkmark");
     private static final Component TITLE = Component.translatable("gui.chatSelection.title");
     private static final Component CONTEXT_INFO;
     @Nullable
@@ -65,7 +68,6 @@ public class ChatSelectionScreen extends Screen {
         int var10005 = this.contextInfoLabel.getLineCount() + 1;
         Objects.requireNonNull(this.font);
         this.chatSelectionList = new ChatSelectionList(var10004, var10005 * 9);
-        this.chatSelectionList.setRenderBackground(false);
         this.addWidget(this.chatSelectionList);
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, (button) -> {
             this.onClose();
@@ -97,7 +99,7 @@ public class ChatSelectionScreen extends Screen {
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, i, j, f);
         this.chatSelectionList.render(guiGraphics, i, j, f);
         guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 16, 16777215);
         AbuseReportLimits abuseReportLimits = this.reportingContext.sender().reportLimits();
@@ -109,7 +111,10 @@ public class ChatSelectionScreen extends Screen {
         Objects.requireNonNull(this.font);
         guiGraphics.drawCenteredString(var10001, (Component)component, var10003, 16 + 9 * 3 / 2, 10526880);
         this.contextInfoLabel.renderCentered(guiGraphics, this.width / 2, this.chatSelectionList.getFooterTop());
-        super.render(guiGraphics, i, j, f);
+    }
+
+    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderDirtBackground(guiGraphics);
     }
 
     public void onClose() {
@@ -230,7 +235,6 @@ public class ChatSelectionScreen extends Screen {
 
         @Environment(EnvType.CLIENT)
         public class MessageEntry extends Entry {
-            private static final ResourceLocation CHECKMARK_TEXTURE = new ResourceLocation("minecraft", "textures/gui/checkmark.png");
             private static final int CHECKMARK_WIDTH = 9;
             private static final int CHECKMARK_HEIGHT = 8;
             private static final int INDENT_AMOUNT = 11;
@@ -298,7 +302,7 @@ public class ChatSelectionScreen extends Screen {
             private void renderSelectedCheckmark(GuiGraphics guiGraphics, int i, int j, int k) {
                 int m = i + (k - 8) / 2;
                 RenderSystem.enableBlend();
-                guiGraphics.blit(CHECKMARK_TEXTURE, j, m, 0.0F, 0.0F, 9, 8, 9, 8);
+                guiGraphics.blitSprite(ChatSelectionScreen.CHECKMARK_SPRITE, j, m, 9, 8);
                 RenderSystem.disableBlend();
             }
 
@@ -355,20 +359,20 @@ public class ChatSelectionScreen extends Screen {
         public class MessageHeadingEntry extends Entry {
             private static final int FACE_SIZE = 12;
             private final Component heading;
-            private final ResourceLocation skin;
+            private final Supplier<PlayerSkin> skin;
             private final boolean canReport;
 
             public MessageHeadingEntry(GameProfile gameProfile, Component component, boolean bl) {
                 super();
                 this.heading = component;
                 this.canReport = bl;
-                this.skin = ChatSelectionList.this.minecraft.getSkinManager().getInsecureSkinLocation(gameProfile);
+                this.skin = ChatSelectionList.this.minecraft.getSkinManager().lookupInsecure(gameProfile);
             }
 
             public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
                 int p = k - 12 - 4;
                 int q = j + (m - 12) / 2;
-                PlayerFaceRenderer.draw(guiGraphics, this.skin, p, q, 12);
+                PlayerFaceRenderer.draw(guiGraphics, (PlayerSkin)((PlayerSkin)this.skin.get()), p, q, 12);
                 int var10000 = j + 1;
                 Objects.requireNonNull(ChatSelectionScreen.this.font);
                 int r = var10000 + (m - 9) / 2;

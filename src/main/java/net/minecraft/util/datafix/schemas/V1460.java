@@ -237,8 +237,17 @@ public class V1460 extends NamespacedSchema {
         schema.registerType(false, References.STATS, () -> {
             return DSL.optionalFields("stats", DSL.optionalFields("minecraft:mined", DSL.compoundList(References.BLOCK_NAME.in(schema), DSL.constType(DSL.intType())), "minecraft:crafted", (TypeTemplate)supplier.get(), "minecraft:used", (TypeTemplate)supplier.get(), "minecraft:broken", (TypeTemplate)supplier.get(), "minecraft:picked_up", (TypeTemplate)supplier.get(), DSL.optionalFields("minecraft:dropped", (TypeTemplate)supplier.get(), "minecraft:killed", DSL.compoundList(References.ENTITY_NAME.in(schema), DSL.constType(DSL.intType())), "minecraft:killed_by", DSL.compoundList(References.ENTITY_NAME.in(schema), DSL.constType(DSL.intType())), "minecraft:custom", DSL.compoundList(DSL.constType(namespacedString()), DSL.constType(DSL.intType())))));
         });
-        schema.registerType(false, References.SAVED_DATA, () -> {
-            return DSL.optionalFields("data", DSL.optionalFields("Features", DSL.compoundList(References.STRUCTURE_FEATURE.in(schema)), "Objectives", DSL.list(References.OBJECTIVE.in(schema)), "Teams", DSL.list(References.TEAM.in(schema))));
+        schema.registerType(false, References.SAVED_DATA_COMMAND_STORAGE, DSL::remainder);
+        schema.registerType(false, References.SAVED_DATA_FORCED_CHUNKS, DSL::remainder);
+        schema.registerType(false, References.SAVED_DATA_MAP_DATA, DSL::remainder);
+        schema.registerType(false, References.SAVED_DATA_MAP_INDEX, DSL::remainder);
+        schema.registerType(false, References.SAVED_DATA_RAIDS, DSL::remainder);
+        schema.registerType(false, References.SAVED_DATA_RANDOM_SEQUENCES, DSL::remainder);
+        schema.registerType(false, References.SAVED_DATA_SCOREBOARD, () -> {
+            return DSL.optionalFields("data", DSL.optionalFields("Objectives", DSL.list(References.OBJECTIVE.in(schema)), "Teams", DSL.list(References.TEAM.in(schema))));
+        });
+        schema.registerType(false, References.SAVED_DATA_STRUCTURE_FEATURE_INDICES, () -> {
+            return DSL.optionalFields("data", DSL.optionalFields("Features", DSL.compoundList(References.STRUCTURE_FEATURE.in(schema))));
         });
         schema.registerType(false, References.STRUCTURE_FEATURE, DSL::remainder);
         Map<String, Supplier<TypeTemplate>> map3 = V1451_6.createCriterionTypes(schema);

@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 
 public class CommandStorage {
@@ -23,21 +24,23 @@ public class CommandStorage {
         return container;
     }
 
+    private SavedData.Factory<Container> factory(String string) {
+        return new SavedData.Factory(() -> {
+            return this.newStorage(string);
+        }, (compoundTag) -> {
+            return this.newStorage(string).load(compoundTag);
+        }, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
+    }
+
     public CompoundTag get(ResourceLocation resourceLocation) {
         String string = resourceLocation.getNamespace();
-        Container container = (Container)this.storage.get((compoundTag) -> {
-            return this.newStorage(string).load(compoundTag);
-        }, createId(string));
+        Container container = (Container)this.storage.get(this.factory(string), createId(string));
         return container != null ? container.get(resourceLocation.getPath()) : new CompoundTag();
     }
 
     public void set(ResourceLocation resourceLocation, CompoundTag compoundTag) {
         String string = resourceLocation.getNamespace();
-        ((Container)this.storage.computeIfAbsent((compoundTagx) -> {
-            return this.newStorage(string).load(compoundTagx);
-        }, () -> {
-            return this.newStorage(string);
-        }, createId(string))).put(resourceLocation.getPath(), compoundTag);
+        ((Container)this.storage.computeIfAbsent(this.factory(string), createId(string))).put(resourceLocation.getPath(), compoundTag);
     }
 
     public Stream<ResourceLocation> keys() {

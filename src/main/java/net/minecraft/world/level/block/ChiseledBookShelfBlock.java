@@ -4,6 +4,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvent;
@@ -31,7 +32,6 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 
 public class ChiseledBookShelfBlock extends BaseEntityBlock {
     private static final int MAX_BOOKS_IN_STORAGE = 6;
@@ -160,7 +160,8 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
         }
     }
 
-    public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+    @Nullable
+    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
         return new ChiseledBookShelfBlockEntity(blockPos, blockState);
     }
 

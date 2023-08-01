@@ -90,10 +90,6 @@ public abstract class Animal extends AgeableMob {
 
     }
 
-    public double getMyRidingOffset() {
-        return 0.14;
-    }
-
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         this.inLove = compoundTag.getInt("InLove");

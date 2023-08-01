@@ -164,10 +164,9 @@ public class BookViewScreen extends Screen {
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, i, j, f);
         int k = (this.width - 192) / 2;
         int l = true;
-        guiGraphics.blit(BOOK_LOCATION, k, 2, 0, 0, 192, 192);
         if (this.cachedPage != this.currentPage) {
             FormattedText formattedText = this.bookAccess.getPage(this.currentPage);
             this.cachedPageComponents = this.font.split(formattedText, 114);
@@ -193,7 +192,11 @@ public class BookViewScreen extends Screen {
             guiGraphics.renderComponentHoverEffect(this.font, style, i, j);
         }
 
-        super.render(guiGraphics, i, j, f);
+    }
+
+    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+        super.renderBackground(guiGraphics, i, j, f);
+        guiGraphics.blit(BOOK_LOCATION, (this.width - 192) / 2, 2, 0, 0, 192, 192);
     }
 
     public boolean mouseClicked(double d, double e, int i) {

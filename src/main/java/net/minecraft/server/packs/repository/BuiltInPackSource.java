@@ -17,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.VanillaPackResources;
+import net.minecraft.world.level.validation.DirectoryValidator;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 
@@ -26,11 +27,13 @@ public abstract class BuiltInPackSource implements RepositorySource {
     private final PackType packType;
     private final VanillaPackResources vanillaPack;
     private final ResourceLocation packDir;
+    private final DirectoryValidator validator;
 
-    public BuiltInPackSource(PackType packType, VanillaPackResources vanillaPackResources, ResourceLocation resourceLocation) {
+    public BuiltInPackSource(PackType packType, VanillaPackResources vanillaPackResources, ResourceLocation resourceLocation, DirectoryValidator directoryValidator) {
         this.packType = packType;
         this.vanillaPack = vanillaPackResources;
         this.packDir = resourceLocation;
+        this.validator = directoryValidator;
     }
 
     public void loadPacks(Consumer<Pack> consumer) {
@@ -73,7 +76,7 @@ public abstract class BuiltInPackSource implements RepositorySource {
     protected void discoverPacksInPath(@Nullable Path path, BiConsumer<String, Function<String, Pack>> biConsumer) {
         if (path != null && Files.isDirectory(path, new LinkOption[0])) {
             try {
-                FolderRepositorySource.discoverPacks(path, true, (pathx, resourcesSupplier) -> {
+                FolderRepositorySource.discoverPacks(path, this.validator, true, (pathx, resourcesSupplier) -> {
                     biConsumer.accept(pathToId(pathx), (string) -> {
                         return this.createBuiltinPack(string, resourcesSupplier, this.getPackTitle(string));
                     });
@@ -91,5 +94,17 @@ public abstract class BuiltInPackSource implements RepositorySource {
 
     @Nullable
     protected abstract Pack createBuiltinPack(String var1, Pack.ResourcesSupplier var2, Component var3);
+
+    protected static Pack.ResourcesSupplier fixedResources(final PackResources packResources) {
+        return new Pack.ResourcesSupplier() {
+            public PackResources openPrimary(String string) {
+                return packResources;
+            }
+
+            public PackResources openFull(String string, Pack.Info info) {
+                return packResources;
+            }
+        };
+    }
 }
 

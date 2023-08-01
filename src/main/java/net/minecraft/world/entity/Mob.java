@@ -218,11 +218,10 @@ public abstract class Mob extends LivingEntity implements Targeting {
 
     @Nullable
     public LivingEntity getControllingPassenger() {
+        Entity entity = this.getFirstPassenger();
         Mob var10000;
-        if (!this.isNoAi()) {
-            Entity var2 = this.getFirstPassenger();
-            if (var2 instanceof Mob) {
-                Mob mob = (Mob)var2;
+        if (!this.isNoAi() && entity instanceof Mob mob) {
+            if (entity.canControlVehicle()) {
                 var10000 = mob;
                 return var10000;
             }

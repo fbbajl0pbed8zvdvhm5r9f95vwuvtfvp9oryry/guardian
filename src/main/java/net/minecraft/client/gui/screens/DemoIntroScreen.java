@@ -38,15 +38,15 @@ public class DemoIntroScreen extends Screen {
         this.durationMessage = MultiLineLabel.create(this.font, Component.translatable("demo.help.fullWrapped"), 218);
     }
 
-    public void renderBackground(GuiGraphics guiGraphics) {
-        super.renderBackground(guiGraphics);
-        int i = (this.width - 248) / 2;
-        int j = (this.height - 166) / 2;
-        guiGraphics.blit(DEMO_BACKGROUND_LOCATION, i, j, 0, 0, 248, 166);
+    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+        super.renderBackground(guiGraphics, i, j, f);
+        int k = (this.width - 248) / 2;
+        int l = (this.height - 166) / 2;
+        guiGraphics.blit(DEMO_BACKGROUND_LOCATION, k, l, 0, 0, 248, 166);
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, i, j, f);
         int k = (this.width - 248) / 2 + 10;
         int l = (this.height - 166) / 2 + 8;
         guiGraphics.drawString(this.font, this.title, k, l, 2039583, false);
@@ -55,7 +55,6 @@ public class DemoIntroScreen extends Screen {
         int var10003 = l + 20;
         Objects.requireNonNull(this.font);
         var10000.renderLeftAlignedNoShadow(guiGraphics, k, var10003, 9, 2039583);
-        super.render(guiGraphics, i, j, f);
     }
 }
 

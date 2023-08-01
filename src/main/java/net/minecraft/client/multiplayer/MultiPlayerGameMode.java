@@ -151,7 +151,7 @@ public class MultiPlayerGameMode {
                 this.destroyDelay = 5;
             } else if (!this.isDestroying || !this.sameDestroyTarget(blockPos)) {
                 if (this.isDestroying) {
-                    this.connection.send((Packet)(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK, this.destroyBlockPos, direction)));
+                    this.connection.send(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK, this.destroyBlockPos, direction));
                 }
 
                 blockState2 = this.minecraft.level.getBlockState(blockPos);
@@ -185,7 +185,7 @@ public class MultiPlayerGameMode {
         if (this.isDestroying) {
             BlockState blockState = this.minecraft.level.getBlockState(this.destroyBlockPos);
             this.minecraft.getTutorial().onDestroyBlock(this.minecraft.level, this.destroyBlockPos, blockState, -1.0F);
-            this.connection.send((Packet)(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK, this.destroyBlockPos, Direction.DOWN)));
+            this.connection.send(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK, this.destroyBlockPos, Direction.DOWN));
             this.isDestroying = false;
             this.destroyProgress = 0.0F;
             this.minecraft.level.destroyBlockProgress(this.minecraft.player.getId(), this.destroyBlockPos, -1);
@@ -292,7 +292,7 @@ public class MultiPlayerGameMode {
         int i = this.minecraft.player.getInventory().selected;
         if (i != this.carriedIndex) {
             this.carriedIndex = i;
-            this.connection.send((Packet)(new ServerboundSetCarriedItemPacket(this.carriedIndex)));
+            this.connection.send(new ServerboundSetCarriedItemPacket(this.carriedIndex));
         }
 
     }
@@ -354,7 +354,7 @@ public class MultiPlayerGameMode {
             return InteractionResult.PASS;
         } else {
             this.ensureHasSentCarriedItem();
-            this.connection.send((Packet)(new ServerboundMovePlayerPacket.PosRot(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(), player.onGround())));
+            this.connection.send(new ServerboundMovePlayerPacket.PosRot(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(), player.onGround()));
             MutableObject<InteractionResult> mutableObject = new MutableObject();
             this.startPrediction(this.minecraft.level, (i) -> {
                 ServerboundUseItemPacket serverboundUseItemPacket = new ServerboundUseItemPacket(interactionHand, i);
@@ -387,7 +387,7 @@ public class MultiPlayerGameMode {
 
     public void attack(Player player, Entity entity) {
         this.ensureHasSentCarriedItem();
-        this.connection.send((Packet)ServerboundInteractPacket.createAttackPacket(entity, player.isShiftKeyDown()));
+        this.connection.send(ServerboundInteractPacket.createAttackPacket(entity, player.isShiftKeyDown()));
         if (this.localPlayerMode != GameType.SPECTATOR) {
             player.attack(entity);
             player.resetAttackStrengthTicker();
@@ -397,14 +397,14 @@ public class MultiPlayerGameMode {
 
     public InteractionResult interact(Player player, Entity entity, InteractionHand interactionHand) {
         this.ensureHasSentCarriedItem();
-        this.connection.send((Packet)ServerboundInteractPacket.createInteractionPacket(entity, player.isShiftKeyDown(), interactionHand));
+        this.connection.send(ServerboundInteractPacket.createInteractionPacket(entity, player.isShiftKeyDown(), interactionHand));
         return this.localPlayerMode == GameType.SPECTATOR ? InteractionResult.PASS : player.interactOn(entity, interactionHand);
     }
 
     public InteractionResult interactAt(Player player, Entity entity, EntityHitResult entityHitResult, InteractionHand interactionHand) {
         this.ensureHasSentCarriedItem();
         Vec3 vec3 = entityHitResult.getLocation().subtract(entity.getX(), entity.getY(), entity.getZ());
-        this.connection.send((Packet)ServerboundInteractPacket.createInteractionPacket(entity, player.isShiftKeyDown(), interactionHand, vec3));
+        this.connection.send(ServerboundInteractPacket.createInteractionPacket(entity, player.isShiftKeyDown(), interactionHand, vec3));
         return this.localPlayerMode == GameType.SPECTATOR ? InteractionResult.PASS : entity.interactAt(player, vec3, interactionHand);
     }
 
@@ -434,35 +434,35 @@ public class MultiPlayerGameMode {
                 }
             }
 
-            this.connection.send((Packet)(new ServerboundContainerClickPacket(i, abstractContainerMenu.getStateId(), j, k, clickType, abstractContainerMenu.getCarried().copy(), int2ObjectMap)));
+            this.connection.send(new ServerboundContainerClickPacket(i, abstractContainerMenu.getStateId(), j, k, clickType, abstractContainerMenu.getCarried().copy(), int2ObjectMap));
         }
     }
 
     public void handlePlaceRecipe(int i, Recipe<?> recipe, boolean bl) {
-        this.connection.send((Packet)(new ServerboundPlaceRecipePacket(i, recipe, bl)));
+        this.connection.send(new ServerboundPlaceRecipePacket(i, recipe, bl));
     }
 
     public void handleInventoryButtonClick(int i, int j) {
-        this.connection.send((Packet)(new ServerboundContainerButtonClickPacket(i, j)));
+        this.connection.send(new ServerboundContainerButtonClickPacket(i, j));
     }
 
     public void handleCreativeModeItemAdd(ItemStack itemStack, int i) {
         if (this.localPlayerMode.isCreative() && this.connection.isFeatureEnabled(itemStack.getItem().requiredFeatures())) {
-            this.connection.send((Packet)(new ServerboundSetCreativeModeSlotPacket(i, itemStack)));
+            this.connection.send(new ServerboundSetCreativeModeSlotPacket(i, itemStack));
         }
 
     }
 
     public void handleCreativeModeItemDrop(ItemStack itemStack) {
         if (this.localPlayerMode.isCreative() && !itemStack.isEmpty() && this.connection.isFeatureEnabled(itemStack.getItem().requiredFeatures())) {
-            this.connection.send((Packet)(new ServerboundSetCreativeModeSlotPacket(-1, itemStack)));
+            this.connection.send(new ServerboundSetCreativeModeSlotPacket(-1, itemStack));
         }
 
     }
 
     public void releaseUsingItem(Player player) {
         this.ensureHasSentCarriedItem();
-        this.connection.send((Packet)(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.RELEASE_USE_ITEM, BlockPos.ZERO, Direction.DOWN)));
+        this.connection.send(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.RELEASE_USE_ITEM, BlockPos.ZERO, Direction.DOWN));
         player.releaseUsingItem();
     }
 
@@ -508,7 +508,7 @@ public class MultiPlayerGameMode {
     }
 
     public void handlePickItem(int i) {
-        this.connection.send((Packet)(new ServerboundPickItemPacket(i)));
+        this.connection.send(new ServerboundPickItemPacket(i));
     }
 }
 

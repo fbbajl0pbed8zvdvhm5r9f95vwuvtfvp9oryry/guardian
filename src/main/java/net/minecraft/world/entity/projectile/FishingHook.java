@@ -130,7 +130,7 @@ public class FishingHook extends Projectile {
         return d < 4096.0;
     }
 
-    public void lerpTo(double d, double e, double f, float g, float h, int i, boolean bl) {
+    public void lerpTo(double d, double e, double f, float g, float h, int i) {
     }
 
     public void tick() {

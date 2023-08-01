@@ -76,9 +76,9 @@ public interface ContainerEventHandler extends GuiEventListener {
 
     void setDragging(boolean var1);
 
-    default boolean mouseScrolled(double d, double e, double f) {
+    default boolean mouseScrolled(double d, double e, double f, double g) {
         return this.getChildAt(d, e).filter((guiEventListener) -> {
-            return guiEventListener.mouseScrolled(d, e, f);
+            return guiEventListener.mouseScrolled(d, e, f, g);
         }).isPresent();
     }
 

@@ -16,9 +16,12 @@ public class GenericDirtMessageScreen extends Screen {
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderDirtBackground(guiGraphics);
-        guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 70, 16777215);
         super.render(guiGraphics, i, j, f);
+        guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 70, 16777215);
+    }
+
+    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderDirtBackground(guiGraphics);
     }
 }
 

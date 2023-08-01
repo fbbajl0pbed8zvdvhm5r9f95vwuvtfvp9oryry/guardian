@@ -7,8 +7,10 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.util.JsonUtils;
+import com.mojang.util.UndashedUuid;
 import java.util.Iterator;
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.slf4j.Logger;
@@ -16,9 +18,8 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class RealmsServerPlayerList extends ValueObject {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final JsonParser JSON_PARSER = new JsonParser();
     public long serverId;
-    public List<String> players;
+    public List<UUID> players;
 
     public static RealmsServerPlayerList parse(JsonObject jsonObject) {
         RealmsServerPlayerList realmsServerPlayerList = new RealmsServerPlayerList();
@@ -27,7 +28,7 @@ public class RealmsServerPlayerList extends ValueObject {
             realmsServerPlayerList.serverId = JsonUtils.getLongOr("serverId", jsonObject, -1L);
             String string = JsonUtils.getStringOr("playerList", jsonObject, (String)null);
             if (string != null) {
-                JsonElement jsonElement = JSON_PARSER.parse(string);
+                JsonElement jsonElement = JsonParser.parseString(string);
                 if (jsonElement.isJsonArray()) {
                     realmsServerPlayerList.players = parsePlayers(jsonElement.getAsJsonArray());
                 } else {
@@ -43,15 +44,15 @@ public class RealmsServerPlayerList extends ValueObject {
         return realmsServerPlayerList;
     }
 
-    private static List<String> parsePlayers(JsonArray jsonArray) {
-        List<String> list = Lists.newArrayList();
+    private static List<UUID> parsePlayers(JsonArray jsonArray) {
+        List<UUID> list = Lists.newArrayList();
         Iterator var2 = jsonArray.iterator();
 
         while(var2.hasNext()) {
             JsonElement jsonElement = (JsonElement)var2.next();
 
             try {
-                list.add(jsonElement.getAsString());
+                list.add(UndashedUuid.fromStringLenient(jsonElement.getAsString()));
             } catch (Exception var5) {
             }
         }

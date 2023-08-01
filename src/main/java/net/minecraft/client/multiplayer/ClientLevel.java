@@ -307,6 +307,7 @@ public class ClientLevel extends Level {
             blockTintCache.invalidateForChunk(chunkPos.x, chunkPos.z);
         });
         this.entityStorage.startTicking(chunkPos);
+        this.levelRenderer.onChunkLoaded(chunkPos);
     }
 
     public void clearTintCaches() {
@@ -451,7 +452,7 @@ public class ClientLevel extends Level {
     public CrashReportCategory fillReportDetails(CrashReport crashReport) {
         CrashReportCategory crashReportCategory = super.fillReportDetails(crashReport);
         crashReportCategory.setDetail("Server brand", () -> {
-            return this.minecraft.player.getServerBrand();
+            return this.minecraft.player.connection.serverBrand();
         });
         crashReportCategory.setDetail("Server type", () -> {
             return this.minecraft.getSingleplayerServer() == null ? "Non-integrated multiplayer server" : "Integrated singleplayer server";

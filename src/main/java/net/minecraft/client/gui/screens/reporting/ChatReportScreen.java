@@ -195,8 +195,8 @@ public class ChatReportScreen extends Screen {
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+        super.render(guiGraphics, i, j, f);
         int k = this.width / 2;
-        this.renderBackground(guiGraphics);
         guiGraphics.drawCenteredString(this.font, (Component)this.title, k, 10, 16777215);
         Font var10001 = this.font;
         Component var10002 = OBSERVED_WHAT_LABEL;
@@ -218,12 +218,6 @@ public class ChatReportScreen extends Screen {
         var10004 = this.commentBoxTop();
         Objects.requireNonNull(this.font);
         guiGraphics.drawString(var10001, var10002, var10003, var10004 - 9 - 6, 16777215);
-        super.render(guiGraphics, i, j, f);
-    }
-
-    public void tick() {
-        this.commentBox.tick();
-        super.tick();
     }
 
     public void onClose() {

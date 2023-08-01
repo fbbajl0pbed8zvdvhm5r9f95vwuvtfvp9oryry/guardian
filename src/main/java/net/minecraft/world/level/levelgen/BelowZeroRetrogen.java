@@ -116,7 +116,7 @@ public final class BelowZeroRetrogen {
                 return belowZeroRetrogen.missingBedrock.isEmpty() ? Optional.empty() : Optional.of(belowZeroRetrogen.missingBedrock);
             })).apply(instance, (BiFunction)(BelowZeroRetrogen::new));
         });
-        RETAINED_RETROGEN_BIOMES = Set.of(Biomes.LUSH_CAVES, Biomes.DRIPSTONE_CAVES);
+        RETAINED_RETROGEN_BIOMES = Set.of(Biomes.LUSH_CAVES, Biomes.DRIPSTONE_CAVES, Biomes.DEEP_DARK);
         UPGRADE_HEIGHT_ACCESSOR = new LevelHeightAccessor() {
             public int getHeight() {
                 return 64;

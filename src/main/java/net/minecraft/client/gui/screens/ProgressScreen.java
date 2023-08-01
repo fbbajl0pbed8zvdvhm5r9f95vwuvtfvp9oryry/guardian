@@ -60,7 +60,7 @@ public class ProgressScreen extends Screen implements ProgressListener {
             }
 
         } else {
-            this.renderBackground(guiGraphics);
+            super.render(guiGraphics, i, j, f);
             if (this.header != null) {
                 guiGraphics.drawCenteredString(this.font, (Component)this.header, this.width / 2, 70, 16777215);
             }
@@ -69,7 +69,6 @@ public class ProgressScreen extends Screen implements ProgressListener {
                 guiGraphics.drawCenteredString(this.font, (Component)Component.empty().append(this.stage).append(" " + this.progress + "%"), this.width / 2, 90, 16777215);
             }
 
-            super.render(guiGraphics, i, j, f);
         }
     }
 }

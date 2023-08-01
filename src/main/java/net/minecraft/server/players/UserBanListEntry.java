@@ -3,17 +3,16 @@ package net.minecraft.server.players;
 import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
 import java.util.Date;
-import java.util.Objects;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 
 public class UserBanListEntry extends BanListEntry<GameProfile> {
-    public UserBanListEntry(GameProfile gameProfile) {
+    public UserBanListEntry(@Nullable GameProfile gameProfile) {
         this(gameProfile, (Date)null, (String)null, (Date)null, (String)null);
     }
 
-    public UserBanListEntry(GameProfile gameProfile, @Nullable Date date, @Nullable String string, @Nullable Date date2, @Nullable String string2) {
+    public UserBanListEntry(@Nullable GameProfile gameProfile, @Nullable Date date, @Nullable String string, @Nullable Date date2, @Nullable String string2) {
         super(gameProfile, date, string, date2, string2);
     }
 
@@ -23,7 +22,7 @@ public class UserBanListEntry extends BanListEntry<GameProfile> {
 
     protected void serialize(JsonObject jsonObject) {
         if (this.getUser() != null) {
-            jsonObject.addProperty("uuid", ((GameProfile)this.getUser()).getId() == null ? "" : ((GameProfile)this.getUser()).getId().toString());
+            jsonObject.addProperty("uuid", ((GameProfile)this.getUser()).getId().toString());
             jsonObject.addProperty("name", ((GameProfile)this.getUser()).getName());
             super.serialize(jsonObject);
         }
@@ -31,9 +30,10 @@ public class UserBanListEntry extends BanListEntry<GameProfile> {
 
     public Component getDisplayName() {
         GameProfile gameProfile = (GameProfile)this.getUser();
-        return Component.literal(gameProfile.getName() != null ? gameProfile.getName() : Objects.toString(gameProfile.getId(), "(Unknown)"));
+        return Component.literal(gameProfile != null ? gameProfile.getName() : "(Unknown)");
     }
 
+    @Nullable
     private static GameProfile createGameProfile(JsonObject jsonObject) {
         if (jsonObject.has("uuid") && jsonObject.has("name")) {
             String string = jsonObject.get("uuid").getAsString();

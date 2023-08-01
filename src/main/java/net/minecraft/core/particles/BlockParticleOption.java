@@ -4,6 +4,7 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import net.minecraft.core.IdMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -18,7 +19,7 @@ public class BlockParticleOption implements ParticleOptions {
         }
 
         public BlockParticleOption fromNetwork(ParticleType<BlockParticleOption> particleType, FriendlyByteBuf friendlyByteBuf) {
-            return new BlockParticleOption(particleType, (BlockState)friendlyByteBuf.readById(Block.BLOCK_STATE_REGISTRY));
+            return new BlockParticleOption(particleType, (BlockState)friendlyByteBuf.readById((IdMap)Block.BLOCK_STATE_REGISTRY));
         }
     };
     private final ParticleType<BlockParticleOption> type;

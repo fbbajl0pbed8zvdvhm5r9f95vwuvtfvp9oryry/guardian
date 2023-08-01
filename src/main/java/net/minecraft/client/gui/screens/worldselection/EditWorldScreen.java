@@ -43,10 +43,6 @@ public class EditWorldScreen extends Screen {
         this.levelAccess = levelStorageAccess;
     }
 
-    public void tick() {
-        this.nameEdit.tick();
-    }
-
     protected void init() {
         this.renameButton = Button.builder(Component.translatable("selectWorld.edit.save"), (buttonx) -> {
             this.onRename();
@@ -56,7 +52,7 @@ public class EditWorldScreen extends Screen {
         String string = levelSummary == null ? "" : levelSummary.getLevelName();
         this.nameEdit.setValue(string);
         this.nameEdit.setResponder((stringx) -> {
-            this.renameButton.active = !stringx.trim().isEmpty();
+            this.renameButton.active = !Util.isBlank(stringx);
         });
         this.addWidget(this.nameEdit);
         Button button = (Button)this.addRenderableWidget(Button.builder(Component.translatable("selectWorld.edit.resetIcon"), (buttonx) -> {
@@ -188,11 +184,10 @@ public class EditWorldScreen extends Screen {
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, i, j, f);
         guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 15, 16777215);
         guiGraphics.drawString(this.font, (Component)NAME_LABEL, this.width / 2 - 100, 24, 10526880);
         this.nameEdit.render(guiGraphics, i, j, f);
-        super.render(guiGraphics, i, j, f);
     }
 }
 

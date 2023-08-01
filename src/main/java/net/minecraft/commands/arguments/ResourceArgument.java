@@ -116,12 +116,11 @@ public class ResourceArgument<T> implements ArgumentType<Holder.Reference<T>> {
 
     public static class Info<T> implements ArgumentTypeInfo<ResourceArgument<T>, Info<T>.Template> {
         public void serializeToNetwork(Info<T>.Template template, FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeResourceLocation(template.registryKey.location());
+            friendlyByteBuf.writeResourceKey(template.registryKey);
         }
 
         public Info<T>.Template deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
-            ResourceLocation resourceLocation = friendlyByteBuf.readResourceLocation();
-            return new Template(ResourceKey.createRegistryKey(resourceLocation));
+            return new Template(friendlyByteBuf.readRegistryKey());
         }
 
         public void serializeToJson(Info<T>.Template template, JsonObject jsonObject) {

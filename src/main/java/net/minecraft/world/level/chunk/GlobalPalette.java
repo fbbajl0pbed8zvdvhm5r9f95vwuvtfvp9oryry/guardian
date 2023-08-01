@@ -41,7 +41,7 @@ public class GlobalPalette<T> implements Palette<T> {
     }
 
     public int getSerializedSize() {
-        return FriendlyByteBuf.getVarIntSize(0);
+        return 0;
     }
 
     public int getSize() {

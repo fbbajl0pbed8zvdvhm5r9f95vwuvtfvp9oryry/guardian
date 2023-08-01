@@ -6,13 +6,16 @@ import java.util.List;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
+import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.packs.FeatureFlagsMetadataSection;
+import net.minecraft.server.packs.OverlayMetadataSection;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
+import net.minecraft.util.InclusiveRange;
 import net.minecraft.world.flag.FeatureFlagSet;
 import org.slf4j.Logger;
 
@@ -21,9 +24,7 @@ public class Pack {
     private final String id;
     private final ResourcesSupplier resources;
     private final Component title;
-    private final Component description;
-    private final PackCompatibility compatibility;
-    private final FeatureFlagSet requestedFeatures;
+    private final Info info;
     private final Position defaultPosition;
     private final boolean required;
     private final boolean fixedPosition;
@@ -31,21 +32,20 @@ public class Pack {
 
     @Nullable
     public static Pack readMetaAndCreate(String string, Component component, boolean bl, ResourcesSupplier resourcesSupplier, PackType packType, Position position, PackSource packSource) {
-        Info info = readPackInfo(string, resourcesSupplier);
-        return info != null ? create(string, component, bl, resourcesSupplier, info, packType, position, false, packSource) : null;
+        int i = SharedConstants.getCurrentVersion().getPackVersion(packType);
+        Info info = readPackInfo(string, resourcesSupplier, i);
+        return info != null ? create(string, component, bl, resourcesSupplier, info, position, false, packSource) : null;
     }
 
-    public static Pack create(String string, Component component, boolean bl, ResourcesSupplier resourcesSupplier, Info info, PackType packType, Position position, boolean bl2, PackSource packSource) {
-        return new Pack(string, bl, resourcesSupplier, component, info, info.compatibility(packType), position, bl2, packSource);
+    public static Pack create(String string, Component component, boolean bl, ResourcesSupplier resourcesSupplier, Info info, Position position, boolean bl2, PackSource packSource) {
+        return new Pack(string, bl, resourcesSupplier, component, info, position, bl2, packSource);
     }
 
-    private Pack(String string, boolean bl, ResourcesSupplier resourcesSupplier, Component component, Info info, PackCompatibility packCompatibility, Position position, boolean bl2, PackSource packSource) {
+    private Pack(String string, boolean bl, ResourcesSupplier resourcesSupplier, Component component, Info info, Position position, boolean bl2, PackSource packSource) {
         this.id = string;
         this.resources = resourcesSupplier;
         this.title = component;
-        this.description = info.description();
-        this.compatibility = packCompatibility;
-        this.requestedFeatures = info.requestedFeatures();
+        this.info = info;
         this.required = bl;
         this.defaultPosition = position;
         this.fixedPosition = bl2;
@@ -53,41 +53,45 @@ public class Pack {
     }
 
     @Nullable
-    public static Info readPackInfo(String string, ResourcesSupplier resourcesSupplier) {
+    public static Info readPackInfo(String string, ResourcesSupplier resourcesSupplier, int i) {
         try {
-            PackResources packResources = resourcesSupplier.open(string);
+            PackResources packResources = resourcesSupplier.openPrimary(string);
 
             FeatureFlagsMetadataSection featureFlagsMetadataSection;
-            label52: {
-                Info var6;
+            label57: {
+                Info var11;
                 try {
                     PackMetadataSection packMetadataSection = (PackMetadataSection)packResources.getMetadataSection(PackMetadataSection.TYPE);
                     if (packMetadataSection == null) {
                         LOGGER.warn((String)"Missing metadata in pack {}", (Object)string);
                         featureFlagsMetadataSection = null;
-                        break label52;
+                        break label57;
                     }
 
                     featureFlagsMetadataSection = (FeatureFlagsMetadataSection)packResources.getMetadataSection(FeatureFlagsMetadataSection.TYPE);
                     FeatureFlagSet featureFlagSet = featureFlagsMetadataSection != null ? featureFlagsMetadataSection.flags() : FeatureFlagSet.of();
-                    var6 = new Info(packMetadataSection.getDescription(), packMetadataSection.getPackFormat(), featureFlagSet);
-                } catch (Throwable var8) {
+                    InclusiveRange<Integer> inclusiveRange = getDeclaredPackVersions(string, packMetadataSection);
+                    PackCompatibility packCompatibility = PackCompatibility.forVersion(inclusiveRange, i);
+                    OverlayMetadataSection overlayMetadataSection = (OverlayMetadataSection)packResources.getMetadataSection(OverlayMetadataSection.TYPE);
+                    List<String> list = overlayMetadataSection != null ? overlayMetadataSection.overlaysForVersion(i) : List.of();
+                    var11 = new Info(packMetadataSection.description(), packCompatibility, featureFlagSet, list);
+                } catch (Throwable var13) {
                     if (packResources != null) {
                         try {
                             packResources.close();
-                        } catch (Throwable var7) {
-                            var8.addSuppressed(var7);
+                        } catch (Throwable var12) {
+                            var13.addSuppressed(var12);
                         }
                     }
 
-                    throw var8;
+                    throw var13;
                 }
 
                 if (packResources != null) {
                     packResources.close();
                 }
 
-                return var6;
+                return var11;
             }
 
             if (packResources != null) {
@@ -95,9 +99,24 @@ public class Pack {
             }
 
             return featureFlagsMetadataSection;
-        } catch (Exception var9) {
-            LOGGER.warn((String)"Failed to read pack metadata", (Throwable)var9);
+        } catch (Exception var14) {
+            LOGGER.warn((String)"Failed to read pack {} metadata", (Object)string, (Object)var14);
             return null;
+        }
+    }
+
+    private static InclusiveRange<Integer> getDeclaredPackVersions(String string, PackMetadataSection packMetadataSection) {
+        int i = packMetadataSection.packFormat();
+        if (packMetadataSection.supportedFormats().isEmpty()) {
+            return new InclusiveRange(i);
+        } else {
+            InclusiveRange<Integer> inclusiveRange = (InclusiveRange)packMetadataSection.supportedFormats().get();
+            if (!inclusiveRange.isValueInRange(i)) {
+                LOGGER.warn("Pack {} declared support for versions {} but declared main format is {}, defaulting to {}", string, inclusiveRange, i, i);
+                return new InclusiveRange(i);
+            } else {
+                return inclusiveRange;
+            }
         }
     }
 
@@ -106,25 +125,25 @@ public class Pack {
     }
 
     public Component getDescription() {
-        return this.description;
+        return this.info.description();
     }
 
     public Component getChatLink(boolean bl) {
         return ComponentUtils.wrapInSquareBrackets(this.packSource.decorate(Component.literal(this.id))).withStyle((style) -> {
-            return style.withColor(bl ? ChatFormatting.GREEN : ChatFormatting.RED).withInsertion(StringArgumentType.escapeIfRequired(this.id)).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.empty().append(this.title).append("\n").append(this.description)));
+            return style.withColor(bl ? ChatFormatting.GREEN : ChatFormatting.RED).withInsertion(StringArgumentType.escapeIfRequired(this.id)).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.empty().append(this.title).append("\n").append(this.info.description)));
         });
     }
 
     public PackCompatibility getCompatibility() {
-        return this.compatibility;
+        return this.info.compatibility();
     }
 
     public FeatureFlagSet getRequestedFeatures() {
-        return this.requestedFeatures;
+        return this.info.requestedFeatures();
     }
 
     public PackResources open() {
-        return this.resources.open(this.id);
+        return this.resources.openFull(this.id, this.info);
     }
 
     public String getId() {
@@ -162,32 +181,34 @@ public class Pack {
         return this.id.hashCode();
     }
 
-    @FunctionalInterface
     public interface ResourcesSupplier {
-        PackResources open(String var1);
+        PackResources openPrimary(String var1);
+
+        PackResources openFull(String var1, Info var2);
     }
 
-    public static record Info(Component description, int format, FeatureFlagSet requestedFeatures) {
-        public Info(Component component, int i, FeatureFlagSet featureFlagSet) {
+    public static record Info(Component description, PackCompatibility compatibility, FeatureFlagSet requestedFeatures, List<String> overlays) {
+        public Info(Component component, PackCompatibility packCompatibility, FeatureFlagSet featureFlagSet, List<String> list) {
             this.description = component;
-            this.format = i;
+            this.compatibility = packCompatibility;
             this.requestedFeatures = featureFlagSet;
-        }
-
-        public PackCompatibility compatibility(PackType packType) {
-            return PackCompatibility.forFormat(this.format, packType);
+            this.overlays = list;
         }
 
         public Component description() {
             return this.description;
         }
 
-        public int format() {
-            return this.format;
+        public PackCompatibility compatibility() {
+            return this.compatibility;
         }
 
         public FeatureFlagSet requestedFeatures() {
             return this.requestedFeatures;
+        }
+
+        public List<String> overlays() {
+            return this.overlays;
         }
     }
 

@@ -1,6 +1,5 @@
 package com.mojang.math;
 
-import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Function4;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -166,13 +165,7 @@ public final class Transformation {
     }
 
     static {
-        EXTENDED_CODEC = Codec.either(CODEC, ExtraCodecs.MATRIX4F.xmap(Transformation::new, Transformation::getMatrix)).xmap((either) -> {
-            return (Transformation)either.map((transformation) -> {
-                return transformation;
-            }, (transformation) -> {
-                return transformation;
-            });
-        }, Either::left);
+        EXTENDED_CODEC = ExtraCodecs.withAlternative(CODEC, ExtraCodecs.MATRIX4F.xmap(Transformation::new, Transformation::getMatrix));
         IDENTITY = (Transformation)Util.make(() -> {
             Transformation transformation = new Transformation(new Matrix4f());
             transformation.translation = new Vector3f();

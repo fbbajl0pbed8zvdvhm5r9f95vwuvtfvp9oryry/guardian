@@ -9,7 +9,6 @@ import java.util.Set;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -35,9 +34,10 @@ public class FillPlayerHead extends LootItemConditionalFunction {
 
     public ItemStack run(ItemStack itemStack, LootContext lootContext) {
         if (itemStack.is(Items.PLAYER_HEAD)) {
-            Entity entity = (Entity)lootContext.getParamOrNull(this.entityTarget.getParam());
-            if (entity instanceof Player) {
-                GameProfile gameProfile = ((Player)entity).getGameProfile();
+            Object var4 = lootContext.getParamOrNull(this.entityTarget.getParam());
+            if (var4 instanceof Player) {
+                Player player = (Player)var4;
+                GameProfile gameProfile = player.getGameProfile();
                 itemStack.getOrCreateTag().put("SkullOwner", NbtUtils.writeGameProfile(new CompoundTag(), gameProfile));
             }
         }

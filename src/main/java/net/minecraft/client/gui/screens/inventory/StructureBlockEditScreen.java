@@ -17,7 +17,6 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundSetStructureBlockPacket;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
@@ -76,19 +75,6 @@ public class StructureBlockEditScreen extends Screen {
         this.decimalFormat = new DecimalFormat("0.0###");
         this.structure = structureBlockEntity;
         this.decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
-    }
-
-    public void tick() {
-        this.nameEdit.tick();
-        this.posXEdit.tick();
-        this.posYEdit.tick();
-        this.posZEdit.tick();
-        this.sizeXEdit.tick();
-        this.sizeYEdit.tick();
-        this.sizeZEdit.tick();
-        this.integrityEdit.tick();
-        this.seedEdit.tick();
-        this.dataEdit.tick();
     }
 
     private void onDone() {
@@ -339,7 +325,7 @@ public class StructureBlockEditScreen extends Screen {
         Vec3i vec3i = new Vec3i(this.parseCoordinate(this.sizeXEdit.getValue()), this.parseCoordinate(this.sizeYEdit.getValue()), this.parseCoordinate(this.sizeZEdit.getValue()));
         float f = this.parseIntegrity(this.integrityEdit.getValue());
         long l = this.parseSeed(this.seedEdit.getValue());
-        this.minecraft.getConnection().send((Packet)(new ServerboundSetStructureBlockPacket(this.structure.getBlockPos(), updateType, this.structure.getMode(), this.nameEdit.getValue(), blockPos, vec3i, this.structure.getMirror(), this.structure.getRotation(), this.dataEdit.getValue(), this.structure.isIgnoreEntities(), this.structure.getShowAir(), this.structure.getShowBoundingBox(), f, l)));
+        this.minecraft.getConnection().send(new ServerboundSetStructureBlockPacket(this.structure.getBlockPos(), updateType, this.structure.getMode(), this.nameEdit.getValue(), blockPos, vec3i, this.structure.getMirror(), this.structure.getRotation(), this.dataEdit.getValue(), this.structure.isIgnoreEntities(), this.structure.getShowAir(), this.structure.getShowBoundingBox(), f, l));
         return true;
     }
 
@@ -383,7 +369,7 @@ public class StructureBlockEditScreen extends Screen {
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, i, j, f);
         StructureMode structureMode = this.structure.getMode();
         guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 10, 16777215);
         if (structureMode != StructureMode.DATA) {
@@ -421,7 +407,6 @@ public class StructureBlockEditScreen extends Screen {
         }
 
         guiGraphics.drawString(this.font, (Component)structureMode.getDisplayName(), this.width / 2 - 153, 174, 10526880);
-        super.render(guiGraphics, i, j, f);
     }
 
     public boolean isPauseScreen() {

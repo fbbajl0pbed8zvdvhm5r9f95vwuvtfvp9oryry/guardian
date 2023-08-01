@@ -1,56 +1,54 @@
 package net.minecraft.network.protocol.handshake;
 
-import net.minecraft.SharedConstants;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
-public class ClientIntentionPacket implements Packet<ServerHandshakePacketListener> {
+public record ClientIntentionPacket(int protocolVersion, String hostName, int port, ClientIntent intention) implements Packet<ServerHandshakePacketListener> {
     private static final int MAX_HOST_LENGTH = 255;
-    private final int protocolVersion;
-    private final String hostName;
-    private final int port;
-    private final ConnectionProtocol intention;
 
-    public ClientIntentionPacket(String string, int i, ConnectionProtocol connectionProtocol) {
-        this.protocolVersion = SharedConstants.getCurrentVersion().getProtocolVersion();
+    /** @deprecated */
+    @Deprecated
+    public ClientIntentionPacket(int i, String string, int j, ClientIntent clientIntent) {
+        this.protocolVersion = i;
         this.hostName = string;
-        this.port = i;
-        this.intention = connectionProtocol;
+        this.port = j;
+        this.intention = clientIntent;
     }
 
     public ClientIntentionPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.protocolVersion = friendlyByteBuf.readVarInt();
-        this.hostName = friendlyByteBuf.readUtf(255);
-        this.port = friendlyByteBuf.readUnsignedShort();
-        this.intention = ConnectionProtocol.getById(friendlyByteBuf.readVarInt());
+        this(friendlyByteBuf.readVarInt(), friendlyByteBuf.readUtf(255), friendlyByteBuf.readUnsignedShort(), ClientIntent.byId(friendlyByteBuf.readVarInt()));
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeVarInt(this.protocolVersion);
         friendlyByteBuf.writeUtf(this.hostName);
         friendlyByteBuf.writeShort(this.port);
-        friendlyByteBuf.writeVarInt(this.intention.getId());
+        friendlyByteBuf.writeVarInt(this.intention.id());
     }
 
     public void handle(ServerHandshakePacketListener serverHandshakePacketListener) {
         serverHandshakePacketListener.handleIntention(this);
     }
 
-    public ConnectionProtocol getIntention() {
-        return this.intention;
+    public ConnectionProtocol nextProtocol() {
+        return this.intention.protocol();
     }
 
-    public int getProtocolVersion() {
+    public int protocolVersion() {
         return this.protocolVersion;
     }
 
-    public String getHostName() {
+    public String hostName() {
         return this.hostName;
     }
 
-    public int getPort() {
+    public int port() {
         return this.port;
+    }
+
+    public ClientIntent intention() {
+        return this.intention;
     }
 }
 

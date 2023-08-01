@@ -40,6 +40,20 @@ import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
 @Environment(EnvType.CLIENT)
 public class PlayerTabOverlay {
+    private static final ResourceLocation PING_UNKNOWN_SPRITE = new ResourceLocation("icon/ping_unknown");
+    private static final ResourceLocation PING_1_SPRITE = new ResourceLocation("icon/ping_1");
+    private static final ResourceLocation PING_2_SPRITE = new ResourceLocation("icon/ping_2");
+    private static final ResourceLocation PING_3_SPRITE = new ResourceLocation("icon/ping_3");
+    private static final ResourceLocation PING_4_SPRITE = new ResourceLocation("icon/ping_4");
+    private static final ResourceLocation PING_5_SPRITE = new ResourceLocation("icon/ping_5");
+    private static final ResourceLocation HEART_CONTAINER_BLINKING_SPRITE = new ResourceLocation("hud/heart/container_blinking");
+    private static final ResourceLocation HEART_CONTAINER_SPRITE = new ResourceLocation("hud/heart/container");
+    private static final ResourceLocation HEART_FULL_BLINKING_SPRITE = new ResourceLocation("hud/heart/full_blinking");
+    private static final ResourceLocation HEART_HALF_BLINKING_SPRITE = new ResourceLocation("hud/heart/half_blinking");
+    private static final ResourceLocation HEART_ABSORBING_FULL_BLINKING_SPRITE = new ResourceLocation("hud/heart/absorbing_full_blinking");
+    private static final ResourceLocation HEART_FULL_SPRITE = new ResourceLocation("hud/heart/full");
+    private static final ResourceLocation HEART_ABSORBING_HALF_BLINKING_SPRITE = new ResourceLocation("hud/heart/absorbing_half_blinking");
+    private static final ResourceLocation HEART_HALF_SPRITE = new ResourceLocation("hud/heart/half");
     private static final Comparator<PlayerInfo> PLAYER_COMPARATOR = Comparator.comparingInt((playerInfo) -> {
         return playerInfo.getGameMode() == GameType.SPECTATOR ? 1 : 0;
     }).thenComparing((playerInfo) -> {
@@ -47,16 +61,7 @@ public class PlayerTabOverlay {
     }).thenComparing((playerInfo) -> {
         return playerInfo.getProfile().getName();
     }, String::compareToIgnoreCase);
-    private static final ResourceLocation GUI_ICONS_LOCATION = new ResourceLocation("textures/gui/icons.png");
     public static final int MAX_ROWS_PER_COL = 20;
-    public static final int HEART_EMPTY_CONTAINER = 16;
-    public static final int HEART_EMPTY_CONTAINER_BLINKING = 25;
-    public static final int HEART_FULL = 52;
-    public static final int HEART_HALF_FULL = 61;
-    public static final int HEART_GOLDEN_FULL = 160;
-    public static final int HEART_GOLDEN_HALF_FULL = 169;
-    public static final int HEART_GHOST_FULL = 70;
-    public static final int HEART_GHOST_HALF_FULL = 79;
     private final Minecraft minecraft;
     private final Gui gui;
     @Nullable
@@ -208,7 +213,7 @@ public class PlayerTabOverlay {
                     Player player = this.minecraft.level.getPlayerByUUID(gameProfile.getId());
                     boolean bl2 = player != null && LivingEntityRenderer.isEntityUpsideDown(player);
                     boolean bl3 = player != null && player.isModelPartShown(PlayerModelPart.HAT);
-                    PlayerFaceRenderer.draw(guiGraphics, playerInfo2.getSkinLocation(), bb, cb, 8, bl3, bl2);
+                    PlayerFaceRenderer.draw(guiGraphics, playerInfo2.getSkin().texture(), bb, cb, 8, bl3, bl2);
                     bb += 9;
                 }
 
@@ -245,25 +250,24 @@ public class PlayerTabOverlay {
     }
 
     protected void renderPingIcon(GuiGraphics guiGraphics, int i, int j, int k, PlayerInfo playerInfo) {
-        int l = false;
-        byte r;
+        ResourceLocation resourceLocation6;
         if (playerInfo.getLatency() < 0) {
-            r = 5;
+            resourceLocation6 = PING_UNKNOWN_SPRITE;
         } else if (playerInfo.getLatency() < 150) {
-            r = 0;
+            resourceLocation6 = PING_5_SPRITE;
         } else if (playerInfo.getLatency() < 300) {
-            r = 1;
+            resourceLocation6 = PING_4_SPRITE;
         } else if (playerInfo.getLatency() < 600) {
-            r = 2;
+            resourceLocation6 = PING_3_SPRITE;
         } else if (playerInfo.getLatency() < 1000) {
-            r = 3;
+            resourceLocation6 = PING_2_SPRITE;
         } else {
-            r = 4;
+            resourceLocation6 = PING_1_SPRITE;
         }
 
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(0.0F, 0.0F, 100.0F);
-        guiGraphics.blit(GUI_ICONS_LOCATION, j + i - 11, k, 0, 176 + r * 8, 10, 8);
+        guiGraphics.blitSprite(resourceLocation6, j + i - 11, k, 10, 8);
         guiGraphics.pose().popPose();
     }
 
@@ -287,39 +291,41 @@ public class PlayerTabOverlay {
         boolean bl = healthState.isBlinking((long)this.gui.getGuiTicks());
         if (m > 0) {
             int o = Mth.floor(Math.min((float)(k - j - 4) / (float)n, 9.0F));
+            int r;
             if (o <= 3) {
                 float f = Mth.clamp((float)l / 20.0F, 0.0F, 1.0F);
-                int p = (int)((1.0F - f) * 255.0F) << 16 | (int)(f * 255.0F) << 8;
+                r = (int)((1.0F - f) * 255.0F) << 16 | (int)(f * 255.0F) << 8;
                 String string = "" + (float)l / 2.0F;
                 if (k - this.minecraft.font.width(string + "hp") >= j) {
                     string = string + "hp";
                 }
 
-                guiGraphics.drawString(this.minecraft.font, string, (k + j - this.minecraft.font.width(string)) / 2, i, p);
+                guiGraphics.drawString(this.minecraft.font, string, (k + j - this.minecraft.font.width(string)) / 2, i, r);
             } else {
-                int r;
+                ResourceLocation resourceLocation = bl ? HEART_CONTAINER_BLINKING_SPRITE : HEART_CONTAINER_SPRITE;
+
                 for(r = m; r < n; ++r) {
-                    guiGraphics.blit(GUI_ICONS_LOCATION, j + r * o, i, bl ? 25 : 16, 0, 9, 9);
+                    guiGraphics.blitSprite(resourceLocation, j + r * o, i, 9, 9);
                 }
 
                 for(r = 0; r < m; ++r) {
-                    guiGraphics.blit(GUI_ICONS_LOCATION, j + r * o, i, bl ? 25 : 16, 0, 9, 9);
+                    guiGraphics.blitSprite(resourceLocation, j + r * o, i, 9, 9);
                     if (bl) {
                         if (r * 2 + 1 < healthState.displayedValue()) {
-                            guiGraphics.blit(GUI_ICONS_LOCATION, j + r * o, i, 70, 0, 9, 9);
+                            guiGraphics.blitSprite(HEART_FULL_BLINKING_SPRITE, j + r * o, i, 9, 9);
                         }
 
                         if (r * 2 + 1 == healthState.displayedValue()) {
-                            guiGraphics.blit(GUI_ICONS_LOCATION, j + r * o, i, 79, 0, 9, 9);
+                            guiGraphics.blitSprite(HEART_HALF_BLINKING_SPRITE, j + r * o, i, 9, 9);
                         }
                     }
 
                     if (r * 2 + 1 < l) {
-                        guiGraphics.blit(GUI_ICONS_LOCATION, j + r * o, i, r >= 10 ? 160 : 52, 0, 9, 9);
+                        guiGraphics.blitSprite(r >= 10 ? HEART_ABSORBING_FULL_BLINKING_SPRITE : HEART_FULL_SPRITE, j + r * o, i, 9, 9);
                     }
 
                     if (r * 2 + 1 == l) {
-                        guiGraphics.blit(GUI_ICONS_LOCATION, j + r * o, i, r >= 10 ? 169 : 61, 0, 9, 9);
+                        guiGraphics.blitSprite(r >= 10 ? HEART_ABSORBING_HALF_BLINKING_SPRITE : HEART_HALF_SPRITE, j + r * o, i, 9, 9);
                     }
                 }
 

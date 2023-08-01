@@ -27,7 +27,7 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementWidget {
-    private static final ResourceLocation WIDGETS_LOCATION = new ResourceLocation("textures/gui/advancements/widgets.png");
+    private static final ResourceLocation TITLE_BOX_SPRITE = new ResourceLocation("advancements/title_box");
     private static final int HEIGHT = 26;
     private static final int BOX_X = 0;
     private static final int BOX_WIDTH = 200;
@@ -164,7 +164,7 @@ public class AdvancementWidget {
                 advancementWidgetType2 = AdvancementWidgetType.UNOBTAINED;
             }
 
-            guiGraphics.blit(WIDGETS_LOCATION, i + this.x + 3, j + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType2.getIndex() * 26, 26, 26);
+            guiGraphics.blitSprite(advancementWidgetType2.frameSprite(this.display.getFrame()), i + this.x + 3, j + this.y, 26, 26);
             guiGraphics.renderFakeItem(this.display.getIcon(), i + this.x + 8, j + this.y + 5);
         }
 
@@ -238,15 +238,15 @@ public class AdvancementWidget {
         int s = 32 + var10001 * 9;
         if (!this.description.isEmpty()) {
             if (bl2) {
-                guiGraphics.blitNineSliced(WIDGETS_LOCATION, r, p + 26 - s, this.width, s, 10, 200, 26, 0, 52);
+                guiGraphics.blitSprite(TITLE_BOX_SPRITE, r, p + 26 - s, this.width, s);
             } else {
-                guiGraphics.blitNineSliced(WIDGETS_LOCATION, r, p, this.width, s, 10, 200, 26, 0, 52);
+                guiGraphics.blitSprite(TITLE_BOX_SPRITE, r, p, this.width, s);
             }
         }
 
-        guiGraphics.blit(WIDGETS_LOCATION, r, p, 0, advancementWidgetType10.getIndex() * 26, n, 26);
-        guiGraphics.blit(WIDGETS_LOCATION, r + n, p, 200 - o, advancementWidgetType11.getIndex() * 26, o, 26);
-        guiGraphics.blit(WIDGETS_LOCATION, i + this.x + 3, j + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType12.getIndex() * 26, 26, 26);
+        guiGraphics.blitSprite(advancementWidgetType10.boxSprite(), 200, 26, 0, 0, r, p, n, 26);
+        guiGraphics.blitSprite(advancementWidgetType11.boxSprite(), 200, 26, 200 - o, 0, r + n, p, o, 26);
+        guiGraphics.blitSprite(advancementWidgetType12.frameSprite(this.display.getFrame()), i + this.x + 3, j + this.y, 26, 26);
         if (bl) {
             guiGraphics.drawString(this.minecraft.font, (FormattedCharSequence)this.title, r + 5, j + this.y + 9, -1);
             if (string != null) {

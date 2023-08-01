@@ -1,12 +1,11 @@
 package net.minecraft.core;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.Lifecycle;
-import com.mojang.util.UUIDTypeAdapter;
+import com.mojang.util.UndashedUuid;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
@@ -54,15 +53,6 @@ public final class UUIDUtil {
         }
     }
 
-    public static UUID getOrCreatePlayerUUID(GameProfile gameProfile) {
-        UUID uUID = gameProfile.getId();
-        if (uUID == null) {
-            uUID = createOfflinePlayerUUID(gameProfile.getName());
-        }
-
-        return uUID;
-    }
-
     public static UUID createOfflinePlayerUUID(String string) {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + string).getBytes(StandardCharsets.UTF_8));
     }
@@ -84,13 +74,13 @@ public final class UUIDUtil {
         }, UUID::toString);
         AUTHLIB_CODEC = Codec.either(CODEC, Codec.STRING.comapFlatMap((string) -> {
             try {
-                return DataResult.success(UUIDTypeAdapter.fromString(string), Lifecycle.stable());
+                return DataResult.success(UndashedUuid.fromStringLenient(string), Lifecycle.stable());
             } catch (IllegalArgumentException var2) {
                 return DataResult.error(() -> {
                     return "Invalid UUID " + string + ": " + var2.getMessage();
                 });
             }
-        }, UUIDTypeAdapter::fromUUID)).xmap((either) -> {
+        }, UndashedUuid::toString)).xmap((either) -> {
             return (UUID)either.map((uUID) -> {
                 return uUID;
             }, (uUID) -> {

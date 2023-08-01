@@ -1,5 +1,6 @@
 package net.minecraft.network.protocol.game;
 
+import net.minecraft.core.IdMap;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,7 +33,7 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
     }
 
     public ClientboundLevelParticlesPacket(FriendlyByteBuf friendlyByteBuf) {
-        ParticleType<?> particleType = (ParticleType)friendlyByteBuf.readById(BuiltInRegistries.PARTICLE_TYPE);
+        ParticleType<?> particleType = (ParticleType)friendlyByteBuf.readById((IdMap)BuiltInRegistries.PARTICLE_TYPE);
         this.overrideLimiter = friendlyByteBuf.readBoolean();
         this.x = friendlyByteBuf.readDouble();
         this.y = friendlyByteBuf.readDouble();

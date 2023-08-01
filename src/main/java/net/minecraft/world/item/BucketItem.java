@@ -52,9 +52,10 @@ public class BucketItem extends Item implements DispensibleContainerItem {
                 BlockState blockState;
                 if (this.content == Fluids.EMPTY) {
                     blockState = level.getBlockState(blockPos);
-                    if (blockState.getBlock() instanceof BucketPickup) {
-                        BucketPickup bucketPickup = (BucketPickup)blockState.getBlock();
-                        ItemStack itemStack2 = bucketPickup.pickupBlock(level, blockPos, blockState);
+                    Block var11 = blockState.getBlock();
+                    if (var11 instanceof BucketPickup) {
+                        BucketPickup bucketPickup = (BucketPickup)var11;
+                        ItemStack itemStack2 = bucketPickup.pickupBlock(player, level, blockPos, blockState);
                         if (!itemStack2.isEmpty()) {
                             player.awardStat(Stats.ITEM_USED.get(this));
                             bucketPickup.getPickupSound().ifPresent((soundEvent) -> {
@@ -100,13 +101,38 @@ public class BucketItem extends Item implements DispensibleContainerItem {
     }
 
     public boolean emptyContents(@Nullable Player player, Level level, BlockPos blockPos, @Nullable BlockHitResult blockHitResult) {
-        if (!(this.content instanceof FlowingFluid)) {
+        Fluid var6 = this.content;
+        if (!(var6 instanceof FlowingFluid flowingFluid2)) {
             return false;
         } else {
-            BlockState blockState = level.getBlockState(blockPos);
-            Block block = blockState.getBlock();
-            boolean bl = blockState.canBeReplaced(this.content);
-            boolean bl2 = blockState.isAir() || bl || block instanceof LiquidBlockContainer && ((LiquidBlockContainer)block).canPlaceLiquid(level, blockPos, blockState, this.content);
+            FlowingFluid flowingFluid2;
+            Block block;
+            boolean bl;
+            LiquidBlockContainer liquidBlockContainer2;
+            BlockState blockState;
+            boolean var10000;
+            label82: {
+                blockState = level.getBlockState(blockPos);
+                block = blockState.getBlock();
+                bl = blockState.canBeReplaced(this.content);
+                if (!blockState.isAir() && !bl) {
+                    label80: {
+                        if (block instanceof LiquidBlockContainer) {
+                            liquidBlockContainer2 = (LiquidBlockContainer)block;
+                            if (liquidBlockContainer2.canPlaceLiquid(player, level, blockPos, blockState, this.content)) {
+                                break label80;
+                            }
+                        }
+
+                        var10000 = false;
+                        break label82;
+                    }
+                }
+
+                var10000 = true;
+            }
+
+            boolean bl2 = var10000;
             if (!bl2) {
                 return blockHitResult != null && this.emptyContents(player, level, blockHitResult.getBlockPos().relative(blockHitResult.getDirection()), (BlockHitResult)null);
             } else if (level.dimensionType().ultraWarm() && this.content.is(FluidTags.WATER)) {
@@ -120,11 +146,16 @@ public class BucketItem extends Item implements DispensibleContainerItem {
                 }
 
                 return true;
-            } else if (block instanceof LiquidBlockContainer && this.content == Fluids.WATER) {
-                ((LiquidBlockContainer)block).placeLiquid(level, blockPos, blockState, ((FlowingFluid)this.content).getSource(false));
-                this.playEmptySound(player, level, blockPos);
-                return true;
             } else {
+                if (block instanceof LiquidBlockContainer) {
+                    liquidBlockContainer2 = (LiquidBlockContainer)block;
+                    if (this.content == Fluids.WATER) {
+                        liquidBlockContainer2.placeLiquid(level, blockPos, blockState, flowingFluid2.getSource(false));
+                        this.playEmptySound(player, level, blockPos);
+                        return true;
+                    }
+                }
+
                 if (!level.isClientSide && bl && !blockState.liquid()) {
                     level.destroyBlock(blockPos, true);
                 }

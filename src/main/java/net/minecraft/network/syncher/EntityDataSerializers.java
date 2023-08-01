@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.IdMap;
 import net.minecraft.core.Rotations;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
@@ -116,7 +117,7 @@ public class EntityDataSerializers {
             }
 
             public ParticleOptions read(FriendlyByteBuf friendlyByteBuf) {
-                return this.readParticle(friendlyByteBuf, (ParticleType)friendlyByteBuf.readById(BuiltInRegistries.PARTICLE_TYPE));
+                return this.readParticle(friendlyByteBuf, (ParticleType)friendlyByteBuf.readById((IdMap)BuiltInRegistries.PARTICLE_TYPE));
             }
 
             private <T extends ParticleOptions> T readParticle(FriendlyByteBuf friendlyByteBuf, ParticleType<T> particleType) {
@@ -160,7 +161,7 @@ public class EntityDataSerializers {
             }
 
             public VillagerData read(FriendlyByteBuf friendlyByteBuf) {
-                return new VillagerData((VillagerType)friendlyByteBuf.readById(BuiltInRegistries.VILLAGER_TYPE), (VillagerProfession)friendlyByteBuf.readById(BuiltInRegistries.VILLAGER_PROFESSION), friendlyByteBuf.readVarInt());
+                return new VillagerData((VillagerType)friendlyByteBuf.readById((IdMap)BuiltInRegistries.VILLAGER_TYPE), (VillagerProfession)friendlyByteBuf.readById((IdMap)BuiltInRegistries.VILLAGER_PROFESSION), friendlyByteBuf.readVarInt());
             }
         };
         OPTIONAL_UNSIGNED_INT = new EntityDataSerializer.ForValueType<OptionalInt>() {

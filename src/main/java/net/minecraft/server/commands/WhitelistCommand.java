@@ -12,7 +12,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.server.players.UserWhiteList;
 import net.minecraft.server.players.UserWhiteListEntry;
@@ -70,7 +69,7 @@ public class WhitelistCommand {
                 UserWhiteListEntry userWhiteListEntry = new UserWhiteListEntry(gameProfile);
                 userWhiteList.add(userWhiteListEntry);
                 commandSourceStack.sendSuccess(() -> {
-                    return Component.translatable("commands.whitelist.add.success", ComponentUtils.getDisplayName(gameProfile));
+                    return Component.translatable("commands.whitelist.add.success", Component.literal(gameProfile.getName()));
                 }, true);
                 ++i;
             }
@@ -94,7 +93,7 @@ public class WhitelistCommand {
                 UserWhiteListEntry userWhiteListEntry = new UserWhiteListEntry(gameProfile);
                 userWhiteList.remove(userWhiteListEntry);
                 commandSourceStack.sendSuccess(() -> {
-                    return Component.translatable("commands.whitelist.remove.success", ComponentUtils.getDisplayName(gameProfile));
+                    return Component.translatable("commands.whitelist.remove.success", Component.literal(gameProfile.getName()));
                 }, true);
                 ++i;
             }

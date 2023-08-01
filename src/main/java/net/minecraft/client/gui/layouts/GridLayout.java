@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
@@ -111,7 +112,11 @@ public class GridLayout extends AbstractLayout {
     }
 
     public <T extends LayoutElement> T addChild(T layoutElement, int i, int j, LayoutSettings layoutSettings) {
-        return this.addChild(layoutElement, i, j, 1, 1, layoutSettings);
+        return this.addChild(layoutElement, i, j, 1, 1, (LayoutSettings)layoutSettings);
+    }
+
+    public <T extends LayoutElement> T addChild(T layoutElement, int i, int j, Consumer<LayoutSettings> consumer) {
+        return this.addChild(layoutElement, i, j, 1, 1, (LayoutSettings)((LayoutSettings)Util.make(this.newCellSettings(), consumer)));
     }
 
     public <T extends LayoutElement> T addChild(T layoutElement, int i, int j, int k, int l) {
@@ -128,6 +133,10 @@ public class GridLayout extends AbstractLayout {
             this.children.add(layoutElement);
             return layoutElement;
         }
+    }
+
+    public <T extends LayoutElement> T addChild(T layoutElement, int i, int j, int k, int l, Consumer<LayoutSettings> consumer) {
+        return this.addChild(layoutElement, i, j, k, l, (LayoutSettings)Util.make(this.newCellSettings(), consumer));
     }
 
     public GridLayout columnSpacing(int i) {
@@ -215,7 +224,7 @@ public class GridLayout extends AbstractLayout {
             }
 
             this.index += i;
-            return GridLayout.this.addChild(layoutElement, j, k, 1, i, layoutSettings);
+            return GridLayout.this.addChild(layoutElement, j, k, 1, i, (LayoutSettings)layoutSettings);
         }
 
         public GridLayout getGrid() {

@@ -7,6 +7,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -16,6 +17,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -47,8 +49,10 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import org.apache.commons.io.IOUtils;
+import org.slf4j.Logger;
 
 public class TestCommand {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int DEFAULT_CLEAR_RADIUS = 200;
     private static final int MAX_CLEAR_RADIUS = 1024;
     private static final int STRUCTURE_BLOCK_NEARBY_SEARCH_RADIUS = 15;
@@ -60,7 +64,7 @@ public class TestCommand {
     private static final int DEFAULT_Z_SIZE = 5;
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("test").then(Commands.literal("runthis").executes((commandContext) -> {
+        commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("test").then(Commands.literal("runthis").executes((commandContext) -> {
             return runNearbyTest((CommandSourceStack)commandContext.getSource());
         }))).then(Commands.literal("runthese").executes((commandContext) -> {
             return runAllNearbyTests((CommandSourceStack)commandContext.getSource());
@@ -92,6 +96,8 @@ public class TestCommand {
             return exportTestStructure((CommandSourceStack)commandContext.getSource(), StringArgumentType.getString(commandContext, "testName"));
         })))).then(Commands.literal("exportthis").executes((commandContext) -> {
             return exportNearestTestStructure((CommandSourceStack)commandContext.getSource());
+        }))).then(Commands.literal("exportthese").executes((commandContext) -> {
+            return exportAllNearbyTests((CommandSourceStack)commandContext.getSource());
         }))).then(Commands.literal("import").then(Commands.argument("testName", StringArgumentType.word()).executes((commandContext) -> {
             return importTestStructure((CommandSourceStack)commandContext.getSource(), StringArgumentType.getString(commandContext, "testName"));
         })))).then(((LiteralArgumentBuilder)Commands.literal("pos").executes((commandContext) -> {
@@ -326,6 +332,30 @@ public class TestCommand {
         }
     }
 
+    private static int exportAllNearbyTests(CommandSourceStack commandSourceStack) {
+        BlockPos blockPos = BlockPos.containing(commandSourceStack.getPosition());
+        ServerLevel serverLevel = commandSourceStack.getLevel();
+        Collection<BlockPos> collection = StructureUtils.findStructureBlocks(blockPos, 200, serverLevel);
+        if (collection.isEmpty()) {
+            say(serverLevel, "Couldn't find any structure blocks within 200 block radius", ChatFormatting.RED);
+            return 1;
+        } else {
+            boolean bl = true;
+            Iterator var5 = collection.iterator();
+
+            while(var5.hasNext()) {
+                BlockPos blockPos2 = (BlockPos)var5.next();
+                StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(blockPos2);
+                String string = structureBlockEntity.getStructurePath();
+                if (exportTestStructure(commandSourceStack, string) != 0) {
+                    bl = false;
+                }
+            }
+
+            return bl ? 0 : 1;
+        }
+    }
+
     private static int exportTestStructure(CommandSourceStack commandSourceStack, String string) {
         Path path = Paths.get(StructureUtils.testStructuresDir);
         ResourceLocation resourceLocation = new ResourceLocation("minecraft", string);
@@ -339,7 +369,7 @@ public class TestCommand {
                 Files.createDirectories(path3.getParent());
             } catch (IOException var7) {
                 say(commandSourceStack, "Could not create folder " + path3.getParent());
-                var7.printStackTrace();
+                LOGGER.error((String)"Could not create export folder", (Throwable)var7);
                 return 1;
             }
 
@@ -380,8 +410,7 @@ public class TestCommand {
             say(commandSourceStack, "Imported to " + path2.toAbsolutePath());
             return 0;
         } catch (CommandSyntaxException | IOException var12) {
-            System.err.println("Failed to load structure " + string);
-            var12.printStackTrace();
+            LOGGER.error((String)"Failed to load structure {}", (Object)string, (Object)var12);
             return 1;
         }
     }

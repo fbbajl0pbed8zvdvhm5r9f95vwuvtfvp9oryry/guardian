@@ -1,12 +1,11 @@
 package net.minecraft.world.level.block.entity;
 
-import com.google.common.collect.Iterables;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
-import com.mojang.authlib.properties.Property;
-import java.util.UUID;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -29,6 +28,13 @@ public class SkullBlockEntity extends BlockEntity {
     private static MinecraftSessionService sessionService;
     @Nullable
     private static Executor mainThreadExecutor;
+    private static final Executor CHECKED_MAIN_THREAD_EXECUTOR = (runnable) -> {
+        Executor executor = mainThreadExecutor;
+        if (executor != null) {
+            executor.execute(runnable);
+        }
+
+    };
     @Nullable
     private GameProfile owner;
     @Nullable
@@ -73,7 +79,7 @@ public class SkullBlockEntity extends BlockEntity {
         } else if (compoundTag.contains("ExtraType", 8)) {
             String string = compoundTag.getString("ExtraType");
             if (!StringUtil.isNullOrEmpty(string)) {
-                this.setOwner(new GameProfile((UUID)null, string));
+                this.setOwner(new GameProfile(Util.NIL_UUID, string));
             }
         }
 
@@ -124,53 +130,77 @@ public class SkullBlockEntity extends BlockEntity {
     }
 
     private void updateOwnerProfile() {
-        updateGameprofile(this.owner, (gameProfile) -> {
-            this.owner = gameProfile;
+        if (this.owner != null && !Util.isBlank(this.owner.getName()) && !hasTextures(this.owner)) {
+            fetchGameProfile(this.owner.getName()).thenAcceptAsync((optional) -> {
+                this.owner = (GameProfile)optional.orElse(this.owner);
+                this.setChanged();
+            }, this.level.getServer());
+        } else {
             this.setChanged();
+        }
+    }
+
+    @Nullable
+    public static GameProfile getOrResolveGameProfile(CompoundTag compoundTag) {
+        if (compoundTag.contains("SkullOwner", 10)) {
+            return NbtUtils.readGameProfile(compoundTag.getCompound("SkullOwner"));
+        } else {
+            if (compoundTag.contains("SkullOwner", 8)) {
+                String string = compoundTag.getString("SkullOwner");
+                if (!Util.isBlank(string)) {
+                    compoundTag.remove("SkullOwner");
+                    resolveGameProfile(compoundTag, string);
+                }
+            }
+
+            return null;
+        }
+    }
+
+    public static void resolveGameProfile(CompoundTag compoundTag) {
+        String string = compoundTag.getString("SkullOwner");
+        if (!Util.isBlank(string)) {
+            resolveGameProfile(compoundTag, string);
+        }
+
+    }
+
+    private static void resolveGameProfile(CompoundTag compoundTag, String string) {
+        fetchGameProfile(string).thenAccept((optional) -> {
+            compoundTag.put("SkullOwner", NbtUtils.writeGameProfile(new CompoundTag(), (GameProfile)optional.orElse(new GameProfile(Util.NIL_UUID, string))));
         });
     }
 
-    public static void updateGameprofile(@Nullable GameProfile gameProfile, Consumer<GameProfile> consumer) {
-        if (gameProfile != null && !StringUtil.isNullOrEmpty(gameProfile.getName()) && (!gameProfile.isComplete() || !gameProfile.getProperties().containsKey("textures")) && profileCache != null && sessionService != null) {
-            profileCache.getAsync(gameProfile.getName(), (optional) -> {
-                Util.backgroundExecutor().execute(() -> {
-                    Util.ifElse(optional, (gameProfilex) -> {
-                        Property property = (Property)Iterables.getFirst(gameProfilex.getProperties().get("textures"), (Object)null);
-                        if (property == null) {
-                            MinecraftSessionService minecraftSessionService = sessionService;
-                            if (minecraftSessionService == null) {
-                                return;
-                            }
+    private static CompletableFuture<Optional<GameProfile>> fetchGameProfile(String string) {
+        GameProfileCache gameProfileCache = profileCache;
+        return gameProfileCache == null ? CompletableFuture.completedFuture(Optional.empty()) : gameProfileCache.getAsync(string).thenCompose((optional) -> {
+            return optional.isPresent() ? fillProfileTextures((GameProfile)optional.get()) : CompletableFuture.completedFuture(Optional.empty());
+        }).thenApplyAsync((optional) -> {
+            GameProfileCache gameProfileCache = profileCache;
+            if (gameProfileCache != null) {
+                Objects.requireNonNull(gameProfileCache);
+                optional.ifPresent(gameProfileCache::add);
+                return optional;
+            } else {
+                return Optional.empty();
+            }
+        }, CHECKED_MAIN_THREAD_EXECUTOR);
+    }
 
-                            gameProfilex = minecraftSessionService.fillProfileProperties(gameProfilex, true);
-                        }
+    private static CompletableFuture<Optional<GameProfile>> fillProfileTextures(GameProfile gameProfile) {
+        return hasTextures(gameProfile) ? CompletableFuture.completedFuture(Optional.of(gameProfile)) : CompletableFuture.supplyAsync(() -> {
+            MinecraftSessionService minecraftSessionService = sessionService;
+            if (minecraftSessionService != null) {
+                GameProfile gameProfile2 = minecraftSessionService.fetchProfile(gameProfile.getId(), true);
+                return Optional.of((GameProfile)Objects.requireNonNullElse(gameProfile2, gameProfile));
+            } else {
+                return Optional.empty();
+            }
+        }, Util.backgroundExecutor());
+    }
 
-                        Executor executor = mainThreadExecutor;
-                        if (executor != null) {
-                            executor.execute(() -> {
-                                GameProfileCache gameProfileCache = profileCache;
-                                if (gameProfileCache != null) {
-                                    gameProfileCache.add(gameProfilex);
-                                    consumer.accept(gameProfilex);
-                                }
-
-                            });
-                        }
-
-                    }, () -> {
-                        Executor executor = mainThreadExecutor;
-                        if (executor != null) {
-                            executor.execute(() -> {
-                                consumer.accept(gameProfile);
-                            });
-                        }
-
-                    });
-                });
-            });
-        } else {
-            consumer.accept(gameProfile);
-        }
+    private static boolean hasTextures(GameProfile gameProfile) {
+        return gameProfile.getProperties().containsKey("textures");
     }
 }
 

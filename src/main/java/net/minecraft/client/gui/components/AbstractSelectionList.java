@@ -45,7 +45,6 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
     @Nullable
     private E selected;
     private boolean renderBackground = true;
-    private boolean renderTopAndBottom = true;
     @Nullable
     private E hovered;
 
@@ -92,10 +91,6 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
 
     public void setRenderBackground(boolean bl) {
         this.renderBackground = bl;
-    }
-
-    public void setRenderTopAndBottom(boolean bl) {
-        this.renderTopAndBottom = bl;
     }
 
     @Nullable
@@ -182,14 +177,10 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
     protected void renderHeader(GuiGraphics guiGraphics, int i, int j) {
     }
 
-    protected void renderBackground(GuiGraphics guiGraphics) {
-    }
-
     protected void renderDecorations(GuiGraphics guiGraphics, int i, int j) {
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderBackground(guiGraphics);
         int k = this.getScrollbarPosition();
         int l = k + 6;
         this.hovered = this.isMouseOver((double)i, (double)j) ? this.getEntryAtPosition((double)i, (double)j) : null;
@@ -198,40 +189,32 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
             int m = true;
             guiGraphics.blit(Screen.BACKGROUND_LOCATION, this.x0, this.y0, (float)this.x1, (float)(this.y1 + (int)this.getScrollAmount()), this.x1 - this.x0, this.y1 - this.y0, 32, 32);
             guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-        }
-
-        int n = this.getRowLeft();
-        int o = this.y0 + 4 - (int)this.getScrollAmount();
-        this.enableScissor(guiGraphics);
-        if (this.renderHeader) {
-            this.renderHeader(guiGraphics, n, o);
-        }
-
-        this.renderList(guiGraphics, i, j, f);
-        guiGraphics.disableScissor();
-        if (this.renderTopAndBottom) {
-            int p = true;
-            guiGraphics.setColor(0.25F, 0.25F, 0.25F, 1.0F);
-            guiGraphics.blit(Screen.BACKGROUND_LOCATION, this.x0, 0, 0.0F, 0.0F, this.width, this.y0, 32, 32);
-            guiGraphics.blit(Screen.BACKGROUND_LOCATION, this.x0, this.y1, 0.0F, (float)this.y1, this.width, this.height - this.y1, 32, 32);
-            guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-            int q = true;
+            int n = true;
             guiGraphics.fillGradient((RenderType)RenderType.guiOverlay(), this.x0, this.y0, this.x1, this.y0 + 4, -16777216, 0, 0);
             guiGraphics.fillGradient((RenderType)RenderType.guiOverlay(), this.x0, this.y1 - 4, this.x1, this.y1, 0, -16777216, 0);
         }
 
-        int r = this.getMaxScroll();
-        if (r > 0) {
-            int s = (int)((float)((this.y1 - this.y0) * (this.y1 - this.y0)) / (float)this.getMaxPosition());
-            s = Mth.clamp(s, 32, this.y1 - this.y0 - 8);
-            int t = (int)this.getScrollAmount() * (this.y1 - this.y0 - s) / r + this.y0;
-            if (t < this.y0) {
-                t = this.y0;
+        int o = this.getRowLeft();
+        int p = this.y0 + 4 - (int)this.getScrollAmount();
+        this.enableScissor(guiGraphics);
+        if (this.renderHeader) {
+            this.renderHeader(guiGraphics, o, p);
+        }
+
+        this.renderList(guiGraphics, i, j, f);
+        guiGraphics.disableScissor();
+        int q = this.getMaxScroll();
+        if (q > 0) {
+            int r = (int)((float)((this.y1 - this.y0) * (this.y1 - this.y0)) / (float)this.getMaxPosition());
+            r = Mth.clamp(r, 32, this.y1 - this.y0 - 8);
+            int s = (int)this.getScrollAmount() * (this.y1 - this.y0 - r) / q + this.y0;
+            if (s < this.y0) {
+                s = this.y0;
             }
 
             guiGraphics.fill(k, this.y0, l, this.y1, -16777216);
-            guiGraphics.fill(k, t, l, t + s, -8355712);
-            guiGraphics.fill(k, t, l - 1, t + s - 1, -4144960);
+            guiGraphics.fill(k, s, l, s + r, -8355712);
+            guiGraphics.fill(k, s, l - 1, s + r - 1, -4144960);
         }
 
         this.renderDecorations(guiGraphics, i, j);
@@ -345,8 +328,8 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
         }
     }
 
-    public boolean mouseScrolled(double d, double e, double f) {
-        this.setScrollAmount(this.getScrollAmount() - f * (double)this.itemHeight / 2.0);
+    public boolean mouseScrolled(double d, double e, double f, double g) {
+        this.setScrollAmount(this.getScrollAmount() - g * (double)this.itemHeight / 2.0);
         return true;
     }
 

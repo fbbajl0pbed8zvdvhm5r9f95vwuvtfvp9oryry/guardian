@@ -7,7 +7,6 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
-import io.netty.buffer.Unpooled;
 import java.io.File;
 import java.net.SocketAddress;
 import java.nio.file.Path;
@@ -30,21 +29,17 @@ import net.minecraft.FileUtil;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.LayeredRegistryAccess;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.RegistrySynchronization;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.Connection;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.OutgoingChatMessage;
 import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket;
 import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
-import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket;
@@ -66,10 +61,8 @@ import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
 import net.minecraft.network.protocol.game.ClientboundSetSimulationDistancePacket;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
-import net.minecraft.network.protocol.game.ClientboundUpdateEnabledFeaturesPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket;
-import net.minecraft.network.protocol.game.ClientboundUpdateTagsPacket;
 import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -90,10 +83,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.BorderChangeListener;
@@ -103,6 +94,7 @@ import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.PlayerDataStorage;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Team;
@@ -114,6 +106,7 @@ public abstract class PlayerList {
     public static final File OPLIST_FILE = new File("ops.json");
     public static final File WHITELIST_FILE = new File("whitelist.json");
     public static final Component CHAT_FILTERED_FULL = Component.translatable("chat.filtered_full");
+    public static final Component DUPLICATE_LOGIN_DISCONNECT_MESSAGE = Component.translatable("multiplayer.disconnect.duplicate_login");
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int SEND_PLAYER_INFO_INTERVAL = 600;
     private static final SimpleDateFormat BAN_DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd 'at' HH:mm:ss z");
@@ -129,7 +122,6 @@ public abstract class PlayerList {
     private final PlayerDataStorage playerIo;
     private boolean doWhiteList;
     private final LayeredRegistryAccess<RegistryLayer> registries;
-    private final RegistryAccess.Frozen synchronizedRegistries;
     protected final int maxPlayers;
     private int viewDistance;
     private int simulationDistance;
@@ -146,12 +138,11 @@ public abstract class PlayerList {
         this.advancements = Maps.newHashMap();
         this.server = minecraftServer;
         this.registries = layeredRegistryAccess;
-        this.synchronizedRegistries = (new RegistryAccess.ImmutableRegistryAccess(RegistrySynchronization.networkedRegistries(layeredRegistryAccess))).freeze();
         this.maxPlayers = i;
         this.playerIo = playerDataStorage;
     }
 
-    public void placeNewPlayer(Connection connection, ServerPlayer serverPlayer) {
+    public void placeNewPlayer(Connection connection, ServerPlayer serverPlayer, int i) {
         GameProfile gameProfile = serverPlayer.getGameProfile();
         GameProfileCache gameProfileCache = this.server.getProfileCache();
         String string2;
@@ -164,17 +155,17 @@ public abstract class PlayerList {
         }
 
         CompoundTag compoundTag = this.load(serverPlayer);
-        ResourceKey var24;
+        ResourceKey var25;
         if (compoundTag != null) {
             DataResult var10000 = DimensionType.parseLegacy(new Dynamic(NbtOps.INSTANCE, compoundTag.get("Dimension")));
             Logger var10001 = LOGGER;
             Objects.requireNonNull(var10001);
-            var24 = (ResourceKey)var10000.resultOrPartial(var10001::error).orElse(Level.OVERWORLD);
+            var25 = (ResourceKey)var10000.resultOrPartial(var10001::error).orElse(Level.OVERWORLD);
         } else {
-            var24 = Level.OVERWORLD;
+            var25 = Level.OVERWORLD;
         }
 
-        ResourceKey<Level> resourceKey = var24;
+        ResourceKey<Level> resourceKey = var25;
         ServerLevel serverLevel = this.server.getLevel(resourceKey);
         ServerLevel serverLevel3;
         if (serverLevel == null) {
@@ -185,26 +176,19 @@ public abstract class PlayerList {
         }
 
         serverPlayer.setServerLevel(serverLevel3);
-        String string3 = "local";
-        if (connection.getRemoteAddress() != null) {
-            string3 = connection.getRemoteAddress().toString();
-        }
-
+        String string3 = connection.getLoggableAddress(this.server.logIPs());
         LOGGER.info("{}[{}] logged in with entity id {} at ({}, {}, {})", serverPlayer.getName().getString(), string3, serverPlayer.getId(), serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ());
         LevelData levelData = serverLevel3.getLevelData();
         serverPlayer.loadGameTypes(compoundTag);
-        ServerGamePacketListenerImpl serverGamePacketListenerImpl = new ServerGamePacketListenerImpl(this.server, connection, serverPlayer);
+        ServerGamePacketListenerImpl serverGamePacketListenerImpl = new ServerGamePacketListenerImpl(this.server, connection, serverPlayer, i);
         GameRules gameRules = serverLevel3.getGameRules();
         boolean bl = gameRules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN);
         boolean bl2 = gameRules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO);
-        serverGamePacketListenerImpl.send(new ClientboundLoginPacket(serverPlayer.getId(), levelData.isHardcore(), serverPlayer.gameMode.getGameModeForPlayer(), serverPlayer.gameMode.getPreviousGameModeForPlayer(), this.server.levelKeys(), this.synchronizedRegistries, serverLevel3.dimensionTypeId(), serverLevel3.dimension(), BiomeManager.obfuscateSeed(serverLevel3.getSeed()), this.getMaxPlayers(), this.viewDistance, this.simulationDistance, bl2, !bl, serverLevel3.isDebug(), serverLevel3.isFlat(), serverPlayer.getLastDeathLocation(), serverPlayer.getPortalCooldown()));
-        serverGamePacketListenerImpl.send(new ClientboundUpdateEnabledFeaturesPacket(FeatureFlags.REGISTRY.toNames(serverLevel3.enabledFeatures())));
-        serverGamePacketListenerImpl.send(new ClientboundCustomPayloadPacket(ClientboundCustomPayloadPacket.BRAND, (new FriendlyByteBuf(Unpooled.buffer())).writeUtf(this.getServer().getServerModName())));
+        serverGamePacketListenerImpl.send(new ClientboundLoginPacket(serverPlayer.getId(), levelData.isHardcore(), this.server.levelKeys(), this.getMaxPlayers(), this.viewDistance, this.simulationDistance, bl2, !bl, serverPlayer.createCommonSpawnInfo(serverLevel3)));
         serverGamePacketListenerImpl.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
         serverGamePacketListenerImpl.send(new ClientboundPlayerAbilitiesPacket(serverPlayer.getAbilities()));
         serverGamePacketListenerImpl.send(new ClientboundSetCarriedItemPacket(serverPlayer.getInventory().selected));
         serverGamePacketListenerImpl.send(new ClientboundUpdateRecipesPacket(this.server.getRecipeManager().getRecipes()));
-        serverGamePacketListenerImpl.send(new ClientboundUpdateTagsPacket(TagNetworkSerialization.serializeTagsToNetwork(this.registries)));
         this.sendPlayerPermissionLevel(serverPlayer);
         serverPlayer.getStats().markAllDirty();
         serverPlayer.getRecipeBook().sendInitialRecipeBook(serverPlayer);
@@ -231,13 +215,10 @@ public abstract class PlayerList {
         this.sendLevelInfo(serverPlayer, serverLevel3);
         serverLevel3.addNewPlayer(serverPlayer);
         this.server.getCustomBossEvents().onPlayerConnect(serverPlayer);
-        this.server.getServerResourcePack().ifPresent((serverResourcePackInfo) -> {
-            serverPlayer.sendTexturePack(serverResourcePackInfo.url(), serverResourcePackInfo.hash(), serverResourcePackInfo.isRequired(), serverResourcePackInfo.prompt());
-        });
-        Iterator var18 = serverPlayer.getActiveEffects().iterator();
+        Iterator var19 = serverPlayer.getActiveEffects().iterator();
 
-        while(var18.hasNext()) {
-            MobEffectInstance mobEffectInstance = (MobEffectInstance)var18.next();
+        while(var19.hasNext()) {
+            MobEffectInstance mobEffectInstance = (MobEffectInstance)var19.next();
             serverGamePacketListenerImpl.send(new ClientboundUpdateMobEffectPacket(serverPlayer.getId(), mobEffectInstance));
         }
 
@@ -254,15 +235,15 @@ public abstract class PlayerList {
                     uUID2 = null;
                 }
 
-                Iterator var21;
+                Iterator var22;
                 Entity entity3;
                 if (entity.getUUID().equals(uUID2)) {
                     serverPlayer.startRiding(entity, true);
                 } else {
-                    var21 = entity.getIndirectPassengers().iterator();
+                    var22 = entity.getIndirectPassengers().iterator();
 
-                    while(var21.hasNext()) {
-                        entity3 = (Entity)var21.next();
+                    while(var22.hasNext()) {
+                        entity3 = (Entity)var22.next();
                         if (entity3.getUUID().equals(uUID2)) {
                             serverPlayer.startRiding(entity3, true);
                             break;
@@ -273,10 +254,10 @@ public abstract class PlayerList {
                 if (!serverPlayer.isPassenger()) {
                     LOGGER.warn("Couldn't reattach entity to player");
                     entity.discard();
-                    var21 = entity.getIndirectPassengers().iterator();
+                    var22 = entity.getIndirectPassengers().iterator();
 
-                    while(var21.hasNext()) {
-                        entity3 = (Entity)var21.next();
+                    while(var22.hasNext()) {
+                        entity3 = (Entity)var22.next();
                         entity3.discard();
                     }
                 }
@@ -295,14 +276,18 @@ public abstract class PlayerList {
             serverPlayer.connection.send(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(playerTeam, true));
         }
 
-        for(int i = 0; i < 19; ++i) {
-            Objective objective = serverScoreboard.getDisplayObjective(i);
+        DisplaySlot[] var12 = DisplaySlot.values();
+        int var13 = var12.length;
+
+        for(int var6 = 0; var6 < var13; ++var6) {
+            DisplaySlot displaySlot = var12[var6];
+            Objective objective = serverScoreboard.getDisplayObjective(displaySlot);
             if (objective != null && !set.contains(objective)) {
                 List<Packet<?>> list = serverScoreboard.getStartTrackingPackets(objective);
-                Iterator var7 = list.iterator();
+                Iterator var10 = list.iterator();
 
-                while(var7.hasNext()) {
-                    Packet<?> packet = (Packet)var7.next();
+                while(var10.hasNext()) {
+                    Packet<?> packet = (Packet)var10.next();
                     serverPlayer.connection.send(packet);
                 }
 
@@ -429,29 +414,34 @@ public abstract class PlayerList {
     }
 
     public ServerPlayer getPlayerForLogin(GameProfile gameProfile) {
-        UUID uUID = UUIDUtil.getOrCreatePlayerUUID(gameProfile);
-        List<ServerPlayer> list = Lists.newArrayList();
+        return new ServerPlayer(this.server, this.server.overworld(), gameProfile);
+    }
 
-        for(int i = 0; i < this.players.size(); ++i) {
-            ServerPlayer serverPlayer = (ServerPlayer)this.players.get(i);
+    public boolean disconnectAllPlayersWithProfile(GameProfile gameProfile) {
+        UUID uUID = gameProfile.getId();
+        Set<ServerPlayer> set = Sets.newIdentityHashSet();
+        Iterator var4 = this.players.iterator();
+
+        while(var4.hasNext()) {
+            ServerPlayer serverPlayer = (ServerPlayer)var4.next();
             if (serverPlayer.getUUID().equals(uUID)) {
-                list.add(serverPlayer);
+                set.add(serverPlayer);
             }
         }
 
         ServerPlayer serverPlayer2 = (ServerPlayer)this.playersByUUID.get(gameProfile.getId());
-        if (serverPlayer2 != null && !list.contains(serverPlayer2)) {
-            list.add(serverPlayer2);
+        if (serverPlayer2 != null) {
+            set.add(serverPlayer2);
         }
 
-        Iterator var8 = list.iterator();
+        Iterator var8 = set.iterator();
 
         while(var8.hasNext()) {
             ServerPlayer serverPlayer3 = (ServerPlayer)var8.next();
-            serverPlayer3.connection.disconnect(Component.translatable("multiplayer.disconnect.duplicate_login"));
+            serverPlayer3.connection.disconnect(DUPLICATE_LOGIN_DISCONNECT_MESSAGE);
         }
 
-        return new ServerPlayer(this.server, this.server.overworld(), gameProfile);
+        return !set.isEmpty();
     }
 
     public ServerPlayer respawn(ServerPlayer serverPlayer, boolean bl) {
@@ -506,8 +496,9 @@ public abstract class PlayerList {
         }
 
         byte b = bl ? 1 : 0;
-        LevelData levelData = serverPlayer2.level().getLevelData();
-        serverPlayer2.connection.send(new ClientboundRespawnPacket(serverPlayer2.level().dimensionTypeId(), serverPlayer2.level().dimension(), BiomeManager.obfuscateSeed(serverPlayer2.serverLevel().getSeed()), serverPlayer2.gameMode.getGameModeForPlayer(), serverPlayer2.gameMode.getPreviousGameModeForPlayer(), serverPlayer2.level().isDebug(), serverPlayer2.serverLevel().isFlat(), (byte)b, serverPlayer2.getLastDeathLocation(), serverPlayer2.getPortalCooldown()));
+        ServerLevel serverLevel3 = serverPlayer2.serverLevel();
+        LevelData levelData = serverLevel3.getLevelData();
+        serverPlayer2.connection.send(new ClientboundRespawnPacket(serverPlayer2.createCommonSpawnInfo(serverLevel3), (byte)b));
         serverPlayer2.connection.teleport(serverPlayer2.getX(), serverPlayer2.getY(), serverPlayer2.getZ(), serverPlayer2.getYRot(), serverPlayer2.getXRot());
         serverPlayer2.connection.send(new ClientboundSetDefaultSpawnPositionPacket(serverLevel2.getSharedSpawnPos(), serverLevel2.getSharedSpawnAngle()));
         serverPlayer2.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));

@@ -20,7 +20,9 @@ import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.FunctionInstantiationException;
 import net.minecraft.commands.arguments.item.FunctionArgument;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -88,31 +90,36 @@ public class DebugCommand {
 
             try {
                 PrintWriter printWriter = new PrintWriter(writer);
+                Iterator var8 = collection.iterator();
 
-                CommandFunction commandFunction;
-                Tracer tracer;
-                for(Iterator var8 = collection.iterator(); var8.hasNext(); i += commandSourceStack.getServer().getFunctions().execute(commandFunction, commandSourceStack.withSource(tracer).withMaximumPermission(2), tracer)) {
-                    commandFunction = (CommandFunction)var8.next();
+                while(var8.hasNext()) {
+                    CommandFunction commandFunction = (CommandFunction)var8.next();
                     printWriter.println(commandFunction.getId());
-                    tracer = new Tracer(printWriter);
+                    Tracer tracer = new Tracer(printWriter);
+
+                    try {
+                        i += commandSourceStack.getServer().getFunctions().execute(commandFunction, commandSourceStack.withSource(tracer).withMaximumPermission(2), tracer, (CompoundTag)null);
+                    } catch (FunctionInstantiationException var13) {
+                        commandSourceStack.sendFailure(var13.messageComponent());
+                    }
                 }
-            } catch (Throwable var12) {
+            } catch (Throwable var14) {
                 if (writer != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var11) {
-                        var12.addSuppressed(var11);
+                    } catch (Throwable var12) {
+                        var14.addSuppressed(var12);
                     }
                 }
 
-                throw var12;
+                throw var14;
             }
 
             if (writer != null) {
                 writer.close();
             }
-        } catch (IOException | UncheckedIOException var13) {
-            LOGGER.warn((String)"Tracing failed", (Throwable)var13);
+        } catch (IOException | UncheckedIOException var15) {
+            LOGGER.warn((String)"Tracing failed", (Throwable)var15);
             commandSourceStack.sendFailure(Component.translatable("commands.debug.function.traceFailed"));
         }
 

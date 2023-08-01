@@ -40,11 +40,6 @@ public class V1451_6 extends NamespacedSchema {
         }
     };
     protected static final Hook.HookFunction REPACK_OBJECTIVE_ID = new Hook.HookFunction() {
-        private String packWithDot(String string) {
-            ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
-            return resourceLocation != null ? resourceLocation.getNamespace() + "." + resourceLocation.getPath() : string;
-        }
-
         public <T> T apply(DynamicOps<T> dynamicOps, T object) {
             Dynamic<T> dynamic = new Dynamic(dynamicOps, object);
             Optional<Dynamic<T>> optional = dynamic.get("CriteriaType").get().get().left().flatMap((dynamic2) -> {
@@ -55,8 +50,8 @@ public class V1451_6 extends NamespacedSchema {
                     if (string.equals("_special")) {
                         return Optional.of(dynamic.createString((String)optional2.get()));
                     } else {
-                        String var10001 = this.packWithDot(string);
-                        return Optional.of(dynamic2.createString(var10001 + ":" + this.packWithDot((String)optional2.get())));
+                        String var10001 = V1451_6.packNamespacedWithDot(string);
+                        return Optional.of(dynamic2.createString(var10001 + ":" + V1451_6.packNamespacedWithDot((String)optional2.get())));
                     }
                 } else {
                     return Optional.empty();
@@ -112,6 +107,11 @@ public class V1451_6 extends NamespacedSchema {
             return DSL.optionalFields("id", DSL.constType(DSL.string()));
         });
         return map;
+    }
+
+    public static String packNamespacedWithDot(String string) {
+        ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
+        return resourceLocation != null ? resourceLocation.getNamespace() + "." + resourceLocation.getPath() : string;
     }
 }
 

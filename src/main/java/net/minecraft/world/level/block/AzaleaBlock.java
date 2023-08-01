@@ -29,7 +29,7 @@ public class AzaleaBlock extends BushBlock implements BonemealableBlock {
         return blockState.is(Blocks.CLAY) || super.mayPlaceOn(blockState, blockGetter, blockPos);
     }
 
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
         return levelReader.getFluidState(blockPos.above()).isEmpty();
     }
 

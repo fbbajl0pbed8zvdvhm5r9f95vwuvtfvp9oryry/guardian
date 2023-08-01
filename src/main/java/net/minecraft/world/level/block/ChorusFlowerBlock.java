@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -17,10 +18,12 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ChorusFlowerBlock extends Block {
     public static final int DEAD_AGE = 5;
     public static final IntegerProperty AGE;
+    protected static final VoxelShape BLOCK_SUPPORT_SHAPE;
     private final ChorusPlantBlock plant;
 
     protected ChorusFlowerBlock(ChorusPlantBlock chorusPlantBlock, BlockBehaviour.Properties properties) {
@@ -38,6 +41,10 @@ public class ChorusFlowerBlock extends Block {
 
     public boolean isRandomlyTicking(BlockState blockState) {
         return (Integer)blockState.getValue(AGE) < 5;
+    }
+
+    public VoxelShape getBlockSupportShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+        return BLOCK_SUPPORT_SHAPE;
     }
 
     public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
@@ -230,6 +237,7 @@ public class ChorusFlowerBlock extends Block {
 
     static {
         AGE = BlockStateProperties.AGE_5;
+        BLOCK_SUPPORT_SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 15.0, 15.0);
     }
 }
 

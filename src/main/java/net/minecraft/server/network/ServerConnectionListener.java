@@ -1,5 +1,6 @@
 package net.minecraft.server.network;
 
+import com.google.common.base.Suppliers;
 import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.mojang.logging.LogUtils;
@@ -32,6 +33,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
@@ -40,17 +42,16 @@ import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.RateKickingConnection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.network.protocol.game.ClientboundDisconnectPacket;
+import net.minecraft.network.protocol.common.ClientboundDisconnectPacket;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.LazyLoadedValue;
 import org.slf4j.Logger;
 
 public class ServerConnectionListener {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final LazyLoadedValue<NioEventLoopGroup> SERVER_EVENT_GROUP = new LazyLoadedValue(() -> {
+    public static final Supplier<NioEventLoopGroup> SERVER_EVENT_GROUP = Suppliers.memoize(() -> {
         return new NioEventLoopGroup(0, (new ThreadFactoryBuilder()).setNameFormat("Netty Server IO #%d").setDaemon(true).build());
     });
-    public static final LazyLoadedValue<EpollEventLoopGroup> SERVER_EPOLL_EVENT_GROUP = new LazyLoadedValue(() -> {
+    public static final Supplier<EpollEventLoopGroup> SERVER_EPOLL_EVENT_GROUP = Suppliers.memoize(() -> {
         return new EpollEventLoopGroup(0, (new ThreadFactoryBuilder()).setNameFormat("Netty Epoll Server IO #%d").setDaemon(true).build());
     });
     final MinecraftServer server;
@@ -66,33 +67,35 @@ public class ServerConnectionListener {
     public void startTcpServerListener(@Nullable InetAddress inetAddress, int i) throws IOException {
         synchronized(this.channels) {
             Class class_2;
-            LazyLoadedValue lazyLoadedValue2;
+            EventLoopGroup eventLoopGroup2;
             if (Epoll.isAvailable() && this.server.isEpollEnabled()) {
                 class_2 = EpollServerSocketChannel.class;
-                lazyLoadedValue2 = SERVER_EPOLL_EVENT_GROUP;
+                eventLoopGroup2 = (EventLoopGroup)SERVER_EPOLL_EVENT_GROUP.get();
                 LOGGER.info("Using epoll channel type");
             } else {
                 class_2 = NioServerSocketChannel.class;
-                lazyLoadedValue2 = SERVER_EVENT_GROUP;
+                eventLoopGroup2 = (EventLoopGroup)SERVER_EVENT_GROUP.get();
                 LOGGER.info("Using default channel type");
             }
 
             this.channels.add(((ServerBootstrap)((ServerBootstrap)(new ServerBootstrap()).channel(class_2)).childHandler(new ChannelInitializer<Channel>() {
                 protected void initChannel(Channel channel) {
+                    Connection.setInitialProtocolAttributes(channel);
+
                     try {
                         channel.config().setOption(ChannelOption.TCP_NODELAY, true);
                     } catch (ChannelException var5) {
                     }
 
-                    ChannelPipeline channelPipeline = channel.pipeline().addLast((String)"timeout", (ChannelHandler)(new ReadTimeoutHandler(30))).addLast((String)"legacy_query", (ChannelHandler)(new LegacyQueryHandler(ServerConnectionListener.this)));
+                    ChannelPipeline channelPipeline = channel.pipeline().addLast((String)"timeout", (ChannelHandler)(new ReadTimeoutHandler(30))).addLast((String)"legacy_query", (ChannelHandler)(new LegacyQueryHandler(ServerConnectionListener.this.getServer())));
                     Connection.configureSerialization(channelPipeline, PacketFlow.SERVERBOUND);
                     int i = ServerConnectionListener.this.server.getRateLimitPacketsPerSecond();
                     Connection connection = i > 0 ? new RateKickingConnection(i) : new Connection(PacketFlow.SERVERBOUND);
                     ServerConnectionListener.this.connections.add(connection);
                     channelPipeline.addLast((String)"packet_handler", (ChannelHandler)connection);
-                    ((Connection)connection).setListener(new ServerHandshakePacketListenerImpl(ServerConnectionListener.this.server, (Connection)connection));
+                    ((Connection)connection).setListenerForServerboundHandshake(new ServerHandshakePacketListenerImpl(ServerConnectionListener.this.server, (Connection)connection));
                 }
-            }).group((EventLoopGroup)lazyLoadedValue2.get()).localAddress(inetAddress, i)).bind().syncUninterruptibly());
+            }).group(eventLoopGroup2).localAddress(inetAddress, i)).bind().syncUninterruptibly());
         }
     }
 
@@ -101,10 +104,12 @@ public class ServerConnectionListener {
         synchronized(this.channels) {
             channelFuture2 = ((ServerBootstrap)((ServerBootstrap)(new ServerBootstrap()).channel(LocalServerChannel.class)).childHandler(new ChannelInitializer<Channel>() {
                 protected void initChannel(Channel channel) {
+                    Connection.setInitialProtocolAttributes(channel);
                     Connection connection = new Connection(PacketFlow.SERVERBOUND);
-                    connection.setListener(new MemoryServerHandshakePacketListenerImpl(ServerConnectionListener.this.server, connection));
+                    connection.setListenerForServerboundHandshake(new MemoryServerHandshakePacketListenerImpl(ServerConnectionListener.this.server, connection));
                     ServerConnectionListener.this.connections.add(connection);
                     ChannelPipeline channelPipeline = channel.pipeline();
+                    Connection.configureInMemoryPipeline(channelPipeline, PacketFlow.SERVERBOUND);
                     channelPipeline.addLast((String)"packet_handler", (ChannelHandler)connection);
                 }
             }).group((EventLoopGroup)SERVER_EVENT_GROUP.get()).localAddress(LocalAddress.ANY)).bind().syncUninterruptibly();
@@ -153,7 +158,7 @@ public class ServerConnectionListener {
                                 throw new ReportedException(CrashReport.forThrowable(var7, "Ticking memory connection"));
                             }
 
-                            LOGGER.warn((String)"Failed to handle packet for {}", (Object)connection.getRemoteAddress(), (Object)var7);
+                            LOGGER.warn((String)"Failed to handle packet for {}", (Object)connection.getLoggableAddress(this.server.logIPs()), (Object)var7);
                             Component component = Component.literal("Internal server error");
                             connection.send(new ClientboundDisconnectPacket(component), PacketSendListener.thenRun(() -> {
                                 connection.disconnect(component);

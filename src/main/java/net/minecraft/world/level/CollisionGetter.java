@@ -64,6 +64,21 @@ public interface CollisionGetter extends BlockGetter {
         }
     }
 
+    default boolean noBlockCollision(@Nullable Entity entity, AABB aABB) {
+        Iterator var3 = this.getBlockCollisions(entity, aABB).iterator();
+
+        VoxelShape voxelShape;
+        do {
+            if (!var3.hasNext()) {
+                return true;
+            }
+
+            voxelShape = (VoxelShape)var3.next();
+        } while(voxelShape.isEmpty());
+
+        return false;
+    }
+
     List<VoxelShape> getEntityCollisions(@Nullable Entity var1, AABB var2);
 
     default Iterable<VoxelShape> getCollisions(@Nullable Entity entity, AABB aABB) {

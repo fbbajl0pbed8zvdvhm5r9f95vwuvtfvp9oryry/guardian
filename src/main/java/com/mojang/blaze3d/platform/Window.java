@@ -151,67 +151,76 @@ public final class Window implements AutoCloseable {
 
     public void setIcon(PackResources packResources, IconSet iconSet) throws IOException {
         RenderSystem.assertInInitPhase();
-        if (Minecraft.ON_OSX) {
-            MacosUtil.loadIcon(iconSet.getMacIcon(packResources));
-        } else {
-            List<IoSupplier<InputStream>> list = iconSet.getStandardIcons(packResources);
-            List<ByteBuffer> list2 = new ArrayList(list.size());
-
-            try {
-                MemoryStack memoryStack = MemoryStack.stackPush();
+        int i = GLFW.glfwGetPlatform();
+        switch (i) {
+            case 393217:
+            case 393220:
+                List<IoSupplier<InputStream>> list = iconSet.getStandardIcons(packResources);
+                List<ByteBuffer> list2 = new ArrayList(list.size());
 
                 try {
-                    GLFWImage.Buffer buffer = GLFWImage.malloc(list.size(), memoryStack);
+                    MemoryStack memoryStack = MemoryStack.stackPush();
 
-                    for(int i = 0; i < list.size(); ++i) {
-                        NativeImage nativeImage = NativeImage.read((InputStream)((IoSupplier)list.get(i)).get());
+                    try {
+                        GLFWImage.Buffer buffer = GLFWImage.malloc(list.size(), memoryStack);
 
-                        try {
-                            ByteBuffer byteBuffer = MemoryUtil.memAlloc(nativeImage.getWidth() * nativeImage.getHeight() * 4);
-                            list2.add(byteBuffer);
-                            byteBuffer.asIntBuffer().put(nativeImage.getPixelsRGBA());
-                            buffer.position(i);
-                            buffer.width(nativeImage.getWidth());
-                            buffer.height(nativeImage.getHeight());
-                            buffer.pixels(byteBuffer);
-                        } catch (Throwable var19) {
-                            if (nativeImage != null) {
-                                try {
-                                    nativeImage.close();
-                                } catch (Throwable var18) {
-                                    var19.addSuppressed(var18);
+                        for(int j = 0; j < list.size(); ++j) {
+                            NativeImage nativeImage = NativeImage.read((InputStream)((IoSupplier)list.get(j)).get());
+
+                            try {
+                                ByteBuffer byteBuffer = MemoryUtil.memAlloc(nativeImage.getWidth() * nativeImage.getHeight() * 4);
+                                list2.add(byteBuffer);
+                                byteBuffer.asIntBuffer().put(nativeImage.getPixelsRGBA());
+                                buffer.position(j);
+                                buffer.width(nativeImage.getWidth());
+                                buffer.height(nativeImage.getHeight());
+                                buffer.pixels(byteBuffer);
+                            } catch (Throwable var20) {
+                                if (nativeImage != null) {
+                                    try {
+                                        nativeImage.close();
+                                    } catch (Throwable var19) {
+                                        var20.addSuppressed(var19);
+                                    }
                                 }
+
+                                throw var20;
                             }
 
-                            throw var19;
+                            if (nativeImage != null) {
+                                nativeImage.close();
+                            }
                         }
 
-                        if (nativeImage != null) {
-                            nativeImage.close();
+                        GLFW.glfwSetWindowIcon(this.window, (GLFWImage.Buffer)buffer.position(0));
+                    } catch (Throwable var21) {
+                        if (memoryStack != null) {
+                            try {
+                                memoryStack.close();
+                            } catch (Throwable var18) {
+                                var21.addSuppressed(var18);
+                            }
                         }
+
+                        throw var21;
                     }
 
-                    GLFW.glfwSetWindowIcon(this.window, (GLFWImage.Buffer)buffer.position(0));
-                } catch (Throwable var20) {
                     if (memoryStack != null) {
-                        try {
-                            memoryStack.close();
-                        } catch (Throwable var17) {
-                            var20.addSuppressed(var17);
-                        }
+                        memoryStack.close();
                     }
-
-                    throw var20;
+                    break;
+                } finally {
+                    list2.forEach(MemoryUtil::memFree);
                 }
-
-                if (memoryStack != null) {
-                    memoryStack.close();
-                }
-            } finally {
-                list2.forEach(MemoryUtil::memFree);
-            }
-
+            case 393218:
+                MacosUtil.loadIcon(iconSet.getMacIcon(packResources));
+            case 393219:
+            case 393221:
+                break;
+            default:
+                LOGGER.warn((String)"Not setting icon for unrecognized platform: {}", (Object)i);
         }
+
     }
 
     public void setErrorSection(String string) {

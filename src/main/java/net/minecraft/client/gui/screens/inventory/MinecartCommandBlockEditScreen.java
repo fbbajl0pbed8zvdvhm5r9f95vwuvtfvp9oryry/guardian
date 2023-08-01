@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens.inventory;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundSetCommandMinecartPacket;
 import net.minecraft.world.entity.vehicle.MinecartCommandBlock;
 import net.minecraft.world.level.BaseCommandBlock;
@@ -30,7 +29,7 @@ public class MinecartCommandBlockEditScreen extends AbstractCommandBlockEditScre
 
     protected void populateAndSendPacket(BaseCommandBlock baseCommandBlock) {
         if (baseCommandBlock instanceof MinecartCommandBlock.MinecartCommandBase minecartCommandBase) {
-            this.minecraft.getConnection().send((Packet)(new ServerboundSetCommandMinecartPacket(minecartCommandBase.getMinecart().getId(), this.commandEdit.getValue(), baseCommandBlock.isTrackOutput())));
+            this.minecraft.getConnection().send(new ServerboundSetCommandMinecartPacket(minecartCommandBase.getMinecart().getId(), this.commandEdit.getValue(), baseCommandBlock.isTrackOutput()));
         }
 
     }

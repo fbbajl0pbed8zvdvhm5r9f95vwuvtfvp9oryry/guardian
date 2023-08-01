@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.function.DoubleConsumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -15,8 +16,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractScrollWidget;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
-import net.minecraft.client.gui.layouts.GridLayout;
-import net.minecraft.client.gui.layouts.LayoutSettings;
+import net.minecraft.client.gui.layouts.Layout;
+import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.layouts.SpacerElement;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -132,13 +133,13 @@ public class TelemetryEventWidget extends AbstractScrollWidget {
     }
 
     @Environment(EnvType.CLIENT)
-    private static record Content(GridLayout container, Component narration) {
-        Content(GridLayout gridLayout, Component component) {
-            this.container = gridLayout;
+    private static record Content(Layout container, Component narration) {
+        Content(Layout layout, Component component) {
+            this.container = layout;
             this.narration = component;
         }
 
-        public GridLayout container() {
+        public Layout container() {
             return this.container;
         }
 
@@ -150,18 +151,14 @@ public class TelemetryEventWidget extends AbstractScrollWidget {
     @Environment(EnvType.CLIENT)
     private static class ContentBuilder {
         private final int width;
-        private final GridLayout grid;
-        private final GridLayout.RowHelper helper;
-        private final LayoutSettings alignHeader;
+        private final LinearLayout layout;
         private final MutableComponent narration = Component.empty();
 
         public ContentBuilder(int i) {
             this.width = i;
-            this.grid = new GridLayout();
-            this.grid.defaultCellSetting().alignHorizontallyLeft();
-            this.helper = this.grid.createRowHelper(1);
-            this.helper.addChild(SpacerElement.width(i));
-            this.alignHeader = this.helper.newCellSettings().alignHorizontallyCenter().paddingHorizontal(32);
+            this.layout = LinearLayout.vertical();
+            this.layout.defaultCellSetting().alignHorizontallyLeft();
+            this.layout.addChild(SpacerElement.width(i));
         }
 
         public void addLine(Font font, Component component) {
@@ -169,22 +166,26 @@ public class TelemetryEventWidget extends AbstractScrollWidget {
         }
 
         public void addLine(Font font, Component component, int i) {
-            this.helper.addChild((new MultiLineTextWidget(component, font)).setMaxWidth(this.width), this.helper.newCellSettings().paddingBottom(i));
+            this.layout.addChild((new MultiLineTextWidget(component, font)).setMaxWidth(this.width), (Consumer)((layoutSettings) -> {
+                layoutSettings.paddingBottom(i);
+            }));
             this.narration.append(component).append("\n");
         }
 
         public void addHeader(Font font, Component component) {
-            this.helper.addChild((new MultiLineTextWidget(component, font)).setMaxWidth(this.width - 64).setCentered(true), this.alignHeader);
+            this.layout.addChild((new MultiLineTextWidget(component, font)).setMaxWidth(this.width - 64).setCentered(true), (Consumer)((layoutSettings) -> {
+                layoutSettings.alignHorizontallyCenter().paddingHorizontal(32);
+            }));
             this.narration.append(component).append("\n");
         }
 
         public void addSpacer(int i) {
-            this.helper.addChild(SpacerElement.height(i));
+            this.layout.addChild(SpacerElement.height(i));
         }
 
         public Content build() {
-            this.grid.arrangeElements();
-            return new Content(this.grid, this.narration);
+            this.layout.arrangeElements();
+            return new Content(this.layout, this.narration);
         }
     }
 }

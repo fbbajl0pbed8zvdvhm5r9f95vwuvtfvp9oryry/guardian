@@ -7,7 +7,6 @@ import com.mojang.logging.LogUtils;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -99,8 +98,9 @@ public class AttributeMap {
         multimap.asMap().forEach((attribute, collection) -> {
             AttributeInstance attributeInstance = (AttributeInstance)this.attributes.get(attribute);
             if (attributeInstance != null) {
-                Objects.requireNonNull(attributeInstance);
-                collection.forEach(attributeInstance::removeModifier);
+                collection.forEach((attributeModifier) -> {
+                    attributeInstance.removeModifier(attributeModifier.getId());
+                });
             }
 
         });
@@ -110,7 +110,7 @@ public class AttributeMap {
         multimap.forEach((attribute, attributeModifier) -> {
             AttributeInstance attributeInstance = this.getInstance(attribute);
             if (attributeInstance != null) {
-                attributeInstance.removeModifier(attributeModifier);
+                attributeInstance.removeModifier(attributeModifier.getId());
                 attributeInstance.addTransientModifier(attributeModifier);
             }
 

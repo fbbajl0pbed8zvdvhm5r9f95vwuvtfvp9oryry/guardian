@@ -1,6 +1,5 @@
 package net.minecraft.network.protocol;
 
-import io.netty.util.AttributeKey;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -9,7 +8,6 @@ import javax.annotation.Nullable;
 import net.minecraft.network.PacketListener;
 
 public interface BundlerInfo {
-    AttributeKey<Provider> BUNDLER_PROVIDER = AttributeKey.valueOf("bundler");
     int BUNDLE_SIZE_LIMIT = 4096;
     BundlerInfo EMPTY = new BundlerInfo() {
         public void unbundlePacket(Packet<?> packet, Consumer<Packet<?>> consumer) {
@@ -63,7 +61,7 @@ public interface BundlerInfo {
     Bundler startPacketBundling(Packet<?> var1);
 
     public interface Provider {
-        BundlerInfo getBundlerInfo(PacketFlow var1);
+        BundlerInfo bundlerInfo();
     }
 
     public interface Bundler {

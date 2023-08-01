@@ -1,17 +1,22 @@
 package net.minecraft.world.entity;
 
+import com.mojang.serialization.Codec;
 import net.minecraft.util.OptionEnum;
+import net.minecraft.util.StringRepresentable;
 
-public enum HumanoidArm implements OptionEnum {
-    LEFT(0, "options.mainHand.left"),
-    RIGHT(1, "options.mainHand.right");
+public enum HumanoidArm implements OptionEnum, StringRepresentable {
+    LEFT(0, "left", "options.mainHand.left"),
+    RIGHT(1, "right", "options.mainHand.right");
 
+    public static final Codec<HumanoidArm> CODEC = StringRepresentable.fromEnum(HumanoidArm::values);
     private final int id;
     private final String name;
+    private final String translationKey;
 
-    private HumanoidArm(int i, String string) {
+    private HumanoidArm(int i, String string, String string2) {
         this.id = i;
         this.name = string;
+        this.translationKey = string2;
     }
 
     public HumanoidArm getOpposite() {
@@ -23,6 +28,10 @@ public enum HumanoidArm implements OptionEnum {
     }
 
     public String getKey() {
+        return this.translationKey;
+    }
+
+    public String getSerializedName() {
         return this.name;
     }
 }

@@ -15,6 +15,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -41,6 +42,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 public class Spider extends Monster {
     private static final EntityDataAccessor<Byte> DATA_FLAGS_ID;
@@ -62,8 +64,8 @@ public class Spider extends Monster {
         this.targetSelector.addGoal(3, new SpiderTargetGoal(this, IronGolem.class));
     }
 
-    public double getPassengersRidingOffset() {
-        return (double)(this.getBbHeight() * 0.5F);
+    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions entityDimensions, float f) {
+        return new Vector3f(0.0F, entityDimensions.height * 0.85F, 0.0F);
     }
 
     protected PathNavigation createNavigation(Level level) {
@@ -169,6 +171,10 @@ public class Spider extends Monster {
 
     protected float getStandingEyeHeight(Pose pose, EntityDimensions entityDimensions) {
         return 0.65F;
+    }
+
+    protected float ridingOffset(Entity entity) {
+        return entity.getBbWidth() <= this.getBbWidth() ? -0.3125F : 0.0F;
     }
 
     static {

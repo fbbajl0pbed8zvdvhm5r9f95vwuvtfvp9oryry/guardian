@@ -23,7 +23,6 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundCustomChatCompletionsPacket;
 import net.minecraft.network.protocol.game.ServerboundCommandSuggestionPacket;
 import net.minecraft.resources.ResourceKey;
@@ -108,7 +107,7 @@ public class ClientSuggestionProvider implements SharedSuggestionProvider {
 
         this.pendingSuggestionsFuture = new CompletableFuture();
         int i = ++this.pendingSuggestionsId;
-        this.connection.send((Packet)(new ServerboundCommandSuggestionPacket(i, commandContext.getInput())));
+        this.connection.send(new ServerboundCommandSuggestionPacket(i, commandContext.getInput()));
         return this.pendingSuggestionsFuture;
     }
 

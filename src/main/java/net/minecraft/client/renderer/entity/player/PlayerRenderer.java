@@ -39,6 +39,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Scoreboard;
@@ -143,7 +144,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
     }
 
     public ResourceLocation getTextureLocation(AbstractClientPlayer abstractClientPlayer) {
-        return abstractClientPlayer.getSkinTextureLocation();
+        return abstractClientPlayer.getSkin().texture();
     }
 
     protected void scale(AbstractClientPlayer abstractClientPlayer, PoseStack poseStack, float f) {
@@ -156,7 +157,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         poseStack.pushPose();
         if (d < 100.0) {
             Scoreboard scoreboard = abstractClientPlayer.getScoreboard();
-            Objective objective = scoreboard.getDisplayObjective(2);
+            Objective objective = scoreboard.getDisplayObjective(DisplaySlot.BELOW_NAME);
             if (objective != null) {
                 Score score = scoreboard.getOrCreatePlayerScore(abstractClientPlayer.getScoreboardName(), objective);
                 super.renderNameTag(abstractClientPlayer, Component.literal(Integer.toString(score.getScore())).append(CommonComponents.SPACE).append(objective.getDisplayName()), poseStack, multiBufferSource, i);
@@ -185,21 +186,23 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         playerModel.swimAmount = 0.0F;
         playerModel.setupAnim((LivingEntity)abstractClientPlayer, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
         modelPart.xRot = 0.0F;
-        modelPart.render(poseStack, multiBufferSource.getBuffer(RenderType.entitySolid(abstractClientPlayer.getSkinTextureLocation())), i, OverlayTexture.NO_OVERLAY);
+        ResourceLocation resourceLocation = abstractClientPlayer.getSkin().texture();
+        modelPart.render(poseStack, multiBufferSource.getBuffer(RenderType.entitySolid(resourceLocation)), i, OverlayTexture.NO_OVERLAY);
         modelPart2.xRot = 0.0F;
-        modelPart2.render(poseStack, multiBufferSource.getBuffer(RenderType.entityTranslucent(abstractClientPlayer.getSkinTextureLocation())), i, OverlayTexture.NO_OVERLAY);
+        modelPart2.render(poseStack, multiBufferSource.getBuffer(RenderType.entityTranslucent(resourceLocation)), i, OverlayTexture.NO_OVERLAY);
     }
 
     protected void setupRotations(AbstractClientPlayer abstractClientPlayer, PoseStack poseStack, float f, float g, float h) {
         float i = abstractClientPlayer.getSwimAmount(h);
-        float n;
-        float k;
+        float j = abstractClientPlayer.getViewXRot(h);
+        float o;
+        float l;
         if (abstractClientPlayer.isFallFlying()) {
             super.setupRotations(abstractClientPlayer, poseStack, f, g, h);
-            n = (float)abstractClientPlayer.getFallFlyingTicks() + h;
-            k = Mth.clamp(n * n / 100.0F, 0.0F, 1.0F);
+            o = (float)abstractClientPlayer.getFallFlyingTicks() + h;
+            l = Mth.clamp(o * o / 100.0F, 0.0F, 1.0F);
             if (!abstractClientPlayer.isAutoSpinAttack()) {
-                poseStack.mulPose(Axis.XP.rotationDegrees(k * (-90.0F - abstractClientPlayer.getXRot())));
+                poseStack.mulPose(Axis.XP.rotationDegrees(l * (-90.0F - j)));
             }
 
             Vec3 vec3 = abstractClientPlayer.getViewVector(h);
@@ -207,15 +210,15 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
             double d = vec32.horizontalDistanceSqr();
             double e = vec3.horizontalDistanceSqr();
             if (d > 0.0 && e > 0.0) {
-                double l = (vec32.x * vec3.x + vec32.z * vec3.z) / Math.sqrt(d * e);
-                double m = vec32.x * vec3.z - vec32.z * vec3.x;
-                poseStack.mulPose(Axis.YP.rotation((float)(Math.signum(m) * Math.acos(l))));
+                double m = (vec32.x * vec3.x + vec32.z * vec3.z) / Math.sqrt(d * e);
+                double n = vec32.x * vec3.z - vec32.z * vec3.x;
+                poseStack.mulPose(Axis.YP.rotation((float)(Math.signum(n) * Math.acos(m))));
             }
         } else if (i > 0.0F) {
             super.setupRotations(abstractClientPlayer, poseStack, f, g, h);
-            n = abstractClientPlayer.isInWater() ? -90.0F - abstractClientPlayer.getXRot() : -90.0F;
-            k = Mth.lerp(i, 0.0F, n);
-            poseStack.mulPose(Axis.XP.rotationDegrees(k));
+            o = abstractClientPlayer.isInWater() ? -90.0F - j : -90.0F;
+            l = Mth.lerp(i, 0.0F, o);
+            poseStack.mulPose(Axis.XP.rotationDegrees(l));
             if (abstractClientPlayer.isVisuallySwimming()) {
                 poseStack.translate(0.0F, -1.0F, 0.3F);
             }

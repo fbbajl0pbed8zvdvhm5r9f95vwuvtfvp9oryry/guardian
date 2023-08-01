@@ -27,20 +27,18 @@ public class DisconnectedRealmsScreen extends RealmsScreen {
     }
 
     public void init() {
-        Minecraft minecraft = Minecraft.getInstance();
-        minecraft.setConnectedToRealms(false);
-        minecraft.getDownloadedPackSource().clearServerPack();
+        this.minecraft.getDownloadedPackSource().clearServerPack();
         this.message = MultiLineLabel.create(this.font, this.reason, this.width - 50);
         int var10001 = this.message.getLineCount();
         Objects.requireNonNull(this.font);
         this.textHeight = var10001 * 9;
-        Button.Builder var2 = Button.builder(CommonComponents.GUI_BACK, (button) -> {
-            minecraft.setScreen(this.parent);
+        Button.Builder var1 = Button.builder(CommonComponents.GUI_BACK, (button) -> {
+            this.minecraft.setScreen(this.parent);
         });
         int var10002 = this.width / 2 - 100;
         int var10003 = this.height / 2 + this.textHeight / 2;
         Objects.requireNonNull(this.font);
-        this.addRenderableWidget(var2.bounds(var10002, var10003 + 9, 200, 20).build());
+        this.addRenderableWidget(var1.bounds(var10002, var10003 + 9, 200, 20).build());
     }
 
     public Component getNarrationMessage() {
@@ -52,7 +50,7 @@ public class DisconnectedRealmsScreen extends RealmsScreen {
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, i, j, f);
         Font var10001 = this.font;
         Component var10002 = this.title;
         int var10003 = this.width / 2;
@@ -60,7 +58,6 @@ public class DisconnectedRealmsScreen extends RealmsScreen {
         Objects.requireNonNull(this.font);
         guiGraphics.drawCenteredString(var10001, var10002, var10003, var10004 - 9 * 2, 11184810);
         this.message.renderCentered(guiGraphics, this.width / 2, this.height / 2 - this.textHeight / 2);
-        super.render(guiGraphics, i, j, f);
     }
 }
 

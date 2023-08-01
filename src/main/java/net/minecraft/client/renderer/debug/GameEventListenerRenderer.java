@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -97,7 +98,7 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
                 double l = vec32.y + 0.20000000298023224 + 0.5;
                 double m = vec32.z + 0.20000000298023224;
                 renderFilledBox(poseStack, multiBufferSource, new AABB(h, i, j, k, l, m), 1.0F, 1.0F, 1.0F, 0.2F);
-                DebugRenderer.renderFloatingText(poseStack, multiBufferSource, trackedGameEvent.gameEvent.getName(), vec32.x, vec32.y + 0.8500000238418579, vec32.z, -7564911, 0.0075F);
+                DebugRenderer.renderFloatingText(poseStack, multiBufferSource, trackedGameEvent.gameEvent.location().toString(), vec32.x, vec32.y + 0.8500000238418579, vec32.z, -7564911, 0.0075F);
             }
 
         }
@@ -111,8 +112,8 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
         }
     }
 
-    public void trackGameEvent(GameEvent gameEvent, Vec3 vec3) {
-        this.trackedGameEvents.add(new TrackedGameEvent(Util.getMillis(), gameEvent, vec3));
+    public void trackGameEvent(ResourceKey<GameEvent> resourceKey, Vec3 vec3) {
+        this.trackedGameEvents.add(new TrackedGameEvent(Util.getMillis(), resourceKey, vec3));
     }
 
     public void trackListener(PositionSource positionSource, int i) {
@@ -153,10 +154,10 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
     }
 
     @Environment(EnvType.CLIENT)
-    private static record TrackedGameEvent(long timeStamp, GameEvent gameEvent, Vec3 position) {
-        TrackedGameEvent(long l, GameEvent gameEvent, Vec3 vec3) {
+    private static record TrackedGameEvent(long timeStamp, ResourceKey<GameEvent> gameEvent, Vec3 position) {
+        TrackedGameEvent(long l, ResourceKey<GameEvent> resourceKey, Vec3 vec3) {
             this.timeStamp = l;
-            this.gameEvent = gameEvent;
+            this.gameEvent = resourceKey;
             this.position = vec3;
         }
 
@@ -168,7 +169,7 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
             return this.timeStamp;
         }
 
-        public GameEvent gameEvent() {
+        public ResourceKey<GameEvent> gameEvent() {
             return this.gameEvent;
         }
 

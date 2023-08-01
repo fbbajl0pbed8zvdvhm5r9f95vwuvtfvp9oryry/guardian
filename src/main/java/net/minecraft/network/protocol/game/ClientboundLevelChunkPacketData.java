@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.IdMap;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -152,7 +153,7 @@ public class ClientboundLevelChunkPacketData {
         private BlockEntityInfo(FriendlyByteBuf friendlyByteBuf) {
             this.packedXZ = friendlyByteBuf.readByte();
             this.y = friendlyByteBuf.readShort();
-            this.type = (BlockEntityType)friendlyByteBuf.readById(BuiltInRegistries.BLOCK_ENTITY_TYPE);
+            this.type = (BlockEntityType)friendlyByteBuf.readById((IdMap)BuiltInRegistries.BLOCK_ENTITY_TYPE);
             this.tag = friendlyByteBuf.readNbt();
         }
 

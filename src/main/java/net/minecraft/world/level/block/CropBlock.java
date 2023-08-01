@@ -132,7 +132,11 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
     }
 
     public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return (levelReader.getRawBrightness(blockPos, 0) >= 8 || levelReader.canSeeSky(blockPos)) && super.canSurvive(blockState, levelReader, blockPos);
+        return hasSufficientLight(levelReader, blockPos) && super.canSurvive(blockState, levelReader, blockPos);
+    }
+
+    protected static boolean hasSufficientLight(LevelReader levelReader, BlockPos blockPos) {
+        return levelReader.getRawBrightness(blockPos, 0) >= 8;
     }
 
     public void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity) {
@@ -151,7 +155,7 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
         return new ItemStack(this.getBaseSeedId());
     }
 
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
         return !this.isMaxAge(blockState);
     }
 

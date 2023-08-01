@@ -4,7 +4,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
-import com.mojang.realmsclient.RealmsMainScreen;
+import com.mojang.realmsclient.gui.screens.RealmsPopupScreen;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,7 +21,6 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
@@ -187,11 +186,11 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
 
     public CompletableFuture<Void> reload(PreparableReloadListener.PreparationBarrier preparationBarrier, ResourceManager resourceManager, ProfilerFiller profilerFiller, ProfilerFiller profilerFiller2, Executor executor, Executor executor2) {
         CompletableFuture<Void> completableFuture = new CompletableFuture();
-        CompletableFuture var10000 = CompletableFuture.allOf(TitleScreen.preloadResources(this, executor), this.preload(AbstractWidget.WIDGETS_LOCATION, executor));
+        CompletableFuture var10000 = TitleScreen.preloadResources(this, executor);
         Objects.requireNonNull(preparationBarrier);
         var10000.thenCompose(preparationBarrier::wait).thenAcceptAsync((void_) -> {
             MissingTextureAtlasSprite.getTexture();
-            RealmsMainScreen.updateTeaserImages(this.resourceManager);
+            RealmsPopupScreen.updateCarouselImages(this.resourceManager);
             Iterator<Map.Entry<ResourceLocation, AbstractTexture>> iterator = this.byPath.entrySet().iterator();
 
             while(true) {

@@ -14,7 +14,6 @@ import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
@@ -45,9 +44,9 @@ import net.minecraft.client.gui.screens.ErrorScreen;
 import net.minecraft.client.gui.screens.FaviconTexture;
 import net.minecraft.client.gui.screens.GenericDirtMessageScreen;
 import net.minecraft.client.gui.screens.LoadingDotsText;
+import net.minecraft.client.gui.screens.NoticeWithLinkScreen;
 import net.minecraft.client.gui.screens.ProgressScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.SymlinkWarningScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
@@ -69,16 +68,24 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class WorldSelectionList extends ObjectSelectionList<Entry> {
+    static final ResourceLocation ERROR_HIGHLIGHTED_SPRITE = new ResourceLocation("world_list/error_highlighted");
+    static final ResourceLocation ERROR_SPRITE = new ResourceLocation("world_list/error");
+    static final ResourceLocation MARKED_JOIN_HIGHLIGHTED_SPRITE = new ResourceLocation("world_list/marked_join_highlighted");
+    static final ResourceLocation MARKED_JOIN_SPRITE = new ResourceLocation("world_list/marked_join");
+    static final ResourceLocation WARNING_HIGHLIGHTED_SPRITE = new ResourceLocation("world_list/warning_highlighted");
+    static final ResourceLocation WARNING_SPRITE = new ResourceLocation("world_list/warning");
+    static final ResourceLocation JOIN_HIGHLIGHTED_SPRITE = new ResourceLocation("world_list/join_highlighted");
+    static final ResourceLocation JOIN_SPRITE = new ResourceLocation("world_list/join");
     static final Logger LOGGER = LogUtils.getLogger();
     static final DateFormat DATE_FORMAT = new SimpleDateFormat();
     private static final ResourceLocation ICON_MISSING = new ResourceLocation("textures/misc/unknown_server.png");
-    static final ResourceLocation ICON_OVERLAY_LOCATION = new ResourceLocation("textures/gui/world_selection.png");
     static final Component FROM_NEWER_TOOLTIP_1;
     static final Component FROM_NEWER_TOOLTIP_2;
     static final Component SNAPSHOT_TOOLTIP_1;
     static final Component SNAPSHOT_TOOLTIP_2;
     static final Component WORLD_LOCKED_TOOLTIP;
     static final Component WORLD_REQUIRES_CONVERSION;
+    static final Component WORLD_EXPERIMENTAL;
     private final SelectWorldScreen screen;
     private CompletableFuture<List<LevelSummary>> pendingLevels;
     @Nullable
@@ -252,6 +259,7 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
         SNAPSHOT_TOOLTIP_2 = Component.translatable("selectWorld.tooltip.snapshot2").withStyle(ChatFormatting.GOLD);
         WORLD_LOCKED_TOOLTIP = Component.translatable("selectWorld.locked").withStyle(ChatFormatting.RED);
         WORLD_REQUIRES_CONVERSION = Component.translatable("selectWorld.conversion.tooltip").withStyle(ChatFormatting.RED);
+        WORLD_EXPERIMENTAL = Component.translatable("selectWorld.experimental");
     }
 
     @Environment(EnvType.CLIENT)
@@ -272,7 +280,7 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
             int r = (this.minecraft.screen.width - this.minecraft.font.width(string)) / 2;
             Objects.requireNonNull(this.minecraft.font);
             int s = q + 9;
-            guiGraphics.drawString(this.minecraft.font, string, r, s, 8421504, false);
+            guiGraphics.drawString(this.minecraft.font, string, r, s, -8355712, false);
         }
 
         public Component getNarration() {
@@ -288,12 +296,6 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
     public final class WorldListEntry extends Entry implements AutoCloseable {
         private static final int ICON_WIDTH = 32;
         private static final int ICON_HEIGHT = 32;
-        private static final int ICON_OVERLAY_X_JOIN = 0;
-        private static final int ICON_OVERLAY_X_JOIN_WITH_NOTIFY = 32;
-        private static final int ICON_OVERLAY_X_WARNING = 64;
-        private static final int ICON_OVERLAY_X_ERROR = 96;
-        private static final int ICON_OVERLAY_Y_UNSELECTED = 0;
-        private static final int ICON_OVERLAY_Y_SELECTED = 32;
         private final Minecraft minecraft;
         private final SelectWorldScreen screen;
         private final LevelSummary summary;
@@ -317,10 +319,9 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
                 try {
                     BasicFileAttributes basicFileAttributes = Files.readAttributes(this.iconFile, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
                     if (basicFileAttributes.isSymbolicLink()) {
-                        List<ForbiddenSymlinkInfo> list = new ArrayList();
-                        this.minecraft.getLevelSource().getWorldDirValidator().validateSymlink(this.iconFile, list);
+                        List<ForbiddenSymlinkInfo> list = this.minecraft.directoryValidator().validateSymlink(this.iconFile);
                         if (!list.isEmpty()) {
-                            WorldSelectionList.LOGGER.warn(ContentValidationException.getMessage(this.iconFile, list));
+                            WorldSelectionList.LOGGER.warn((String)"{}", (Object)ContentValidationException.getMessage(this.iconFile, list));
                             this.iconFile = null;
                         } else {
                             basicFileAttributes = Files.readAttributes(this.iconFile, BasicFileAttributes.class);
@@ -342,14 +343,15 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
 
         public Component getNarration() {
             Component component = Component.translatable("narrator.select.world_info", this.summary.getLevelName(), new Date(this.summary.getLastPlayed()), this.summary.getInfo());
-            MutableComponent component3;
             if (this.summary.isLocked()) {
-                component3 = CommonComponents.joinForNarration(component, WorldSelectionList.WORLD_LOCKED_TOOLTIP);
-            } else {
-                component3 = component;
+                component = CommonComponents.joinForNarration(component, WorldSelectionList.WORLD_LOCKED_TOOLTIP);
             }
 
-            return Component.translatable("narrator.select", component3);
+            if (this.summary.isExperimental()) {
+                component = CommonComponents.joinForNarration(component, WorldSelectionList.WORLD_EXPERIMENTAL);
+            }
+
+            return Component.translatable("narrator.select", component);
         }
 
         public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
@@ -370,13 +372,13 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
             Font var10001 = this.minecraft.font;
             int var10003 = k + 32 + 3;
             Objects.requireNonNull(this.minecraft.font);
-            guiGraphics.drawString(var10001, string2, var10003, j + 9 + 3, 8421504, false);
+            guiGraphics.drawString(var10001, string2, var10003, j + 9 + 3, -8355712, false);
             var10001 = this.minecraft.font;
             var10003 = k + 32 + 3;
             Objects.requireNonNull(this.minecraft.font);
             int var10004 = j + 9;
             Objects.requireNonNull(this.minecraft.font);
-            guiGraphics.drawString(var10001, component, var10003, var10004 + 9 + 3, 8421504, false);
+            guiGraphics.drawString(var10001, component, var10003, var10004 + 9 + 3, -8355712, false);
             RenderSystem.enableBlend();
             guiGraphics.blit(this.icon.textureLocation(), k, j, 0.0F, 0.0F, 32, 32, 32, 32);
             RenderSystem.disableBlend();
@@ -384,38 +386,41 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
                 guiGraphics.fill(k, j, k + 32, j + 32, -1601138544);
                 int q = n - k;
                 boolean bl2 = q < 32;
-                int r = bl2 ? 32 : 0;
+                ResourceLocation resourceLocation = bl2 ? WorldSelectionList.JOIN_HIGHLIGHTED_SPRITE : WorldSelectionList.JOIN_SPRITE;
+                ResourceLocation resourceLocation2 = bl2 ? WorldSelectionList.WARNING_HIGHLIGHTED_SPRITE : WorldSelectionList.WARNING_SPRITE;
+                ResourceLocation resourceLocation3 = bl2 ? WorldSelectionList.ERROR_HIGHLIGHTED_SPRITE : WorldSelectionList.ERROR_SPRITE;
+                ResourceLocation resourceLocation4 = bl2 ? WorldSelectionList.MARKED_JOIN_HIGHLIGHTED_SPRITE : WorldSelectionList.MARKED_JOIN_SPRITE;
                 if (this.summary instanceof LevelSummary.SymlinkLevelSummary) {
-                    guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 96.0F, (float)r, 32, 32, 256, 256);
-                    guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 32.0F, (float)r, 32, 32, 256, 256);
+                    guiGraphics.blitSprite(resourceLocation3, k, j, 32, 32);
+                    guiGraphics.blitSprite(resourceLocation4, k, j, 32, 32);
                     return;
                 }
 
                 if (this.summary.isLocked()) {
-                    guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 96.0F, (float)r, 32, 32, 256, 256);
+                    guiGraphics.blitSprite(resourceLocation3, k, j, 32, 32);
                     if (bl2) {
                         this.screen.setTooltipForNextRenderPass(this.minecraft.font.split(WorldSelectionList.WORLD_LOCKED_TOOLTIP, 175));
                     }
                 } else if (this.summary.requiresManualConversion()) {
-                    guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 96.0F, (float)r, 32, 32, 256, 256);
+                    guiGraphics.blitSprite(resourceLocation3, k, j, 32, 32);
                     if (bl2) {
                         this.screen.setTooltipForNextRenderPass(this.minecraft.font.split(WorldSelectionList.WORLD_REQUIRES_CONVERSION, 175));
                     }
                 } else if (this.summary.markVersionInList()) {
-                    guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 32.0F, (float)r, 32, 32, 256, 256);
+                    guiGraphics.blitSprite(resourceLocation4, k, j, 32, 32);
                     if (this.summary.askToOpenWorld()) {
-                        guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 96.0F, (float)r, 32, 32, 256, 256);
+                        guiGraphics.blitSprite(resourceLocation3, k, j, 32, 32);
                         if (bl2) {
                             this.screen.setTooltipForNextRenderPass(ImmutableList.of(WorldSelectionList.FROM_NEWER_TOOLTIP_1.getVisualOrderText(), WorldSelectionList.FROM_NEWER_TOOLTIP_2.getVisualOrderText()));
                         }
                     } else if (!SharedConstants.getCurrentVersion().isStable()) {
-                        guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 64.0F, (float)r, 32, 32, 256, 256);
+                        guiGraphics.blitSprite(resourceLocation2, k, j, 32, 32);
                         if (bl2) {
                             this.screen.setTooltipForNextRenderPass(ImmutableList.of(WorldSelectionList.SNAPSHOT_TOOLTIP_1.getVisualOrderText(), WorldSelectionList.SNAPSHOT_TOOLTIP_2.getVisualOrderText()));
                         }
                     }
                 } else {
-                    guiGraphics.blit(WorldSelectionList.ICON_OVERLAY_LOCATION, k, j, 0.0F, (float)r, 32, 32, 256, 256);
+                    guiGraphics.blitSprite(resourceLocation, k, j, 32, 32);
                 }
             }
 
@@ -442,7 +447,7 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
         public void joinWorld() {
             if (!this.summary.isDisabled()) {
                 if (this.summary instanceof LevelSummary.SymlinkLevelSummary) {
-                    this.minecraft.setScreen(new SymlinkWarningScreen(this.screen));
+                    this.minecraft.setScreen(NoticeWithLinkScreen.createWorldSymlinkWarningScreen(this.screen));
                 } else {
                     LevelSummary.BackupStatus backupStatus = this.summary.backupStatus();
                     if (backupStatus.shouldBackup()) {
@@ -483,7 +488,7 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
                                     WorldSelectionList.LOGGER.error((String)"Failed to backup level {}", (Object)string, (Object)var9);
                                 } catch (ContentValidationException var10) {
                                     WorldSelectionList.LOGGER.warn((String)"{}", (Object)var10.getMessage());
-                                    this.minecraft.setScreen(new SymlinkWarningScreen(this.screen));
+                                    this.minecraft.setScreen(NoticeWithLinkScreen.createWorldSymlinkWarningScreen(this.screen));
                                 }
                             }
 
@@ -558,7 +563,7 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
 
         public void editWorld() {
             if (this.summary instanceof LevelSummary.SymlinkLevelSummary) {
-                this.minecraft.setScreen(new SymlinkWarningScreen(this.screen));
+                this.minecraft.setScreen(NoticeWithLinkScreen.createWorldSymlinkWarningScreen(this.screen));
             } else {
                 this.queueLoadScreen();
                 String string = this.summary.getLevelId();
@@ -584,7 +589,7 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
                     WorldSelectionList.this.reloadWorldList();
                 } catch (ContentValidationException var4) {
                     WorldSelectionList.LOGGER.warn((String)"{}", (Object)var4.getMessage());
-                    this.minecraft.setScreen(new SymlinkWarningScreen(this.screen));
+                    this.minecraft.setScreen(NoticeWithLinkScreen.createWorldSymlinkWarningScreen(this.screen));
                 }
 
             }
@@ -592,7 +597,7 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
 
         public void recreateWorld() {
             if (this.summary instanceof LevelSummary.SymlinkLevelSummary) {
-                this.minecraft.setScreen(new SymlinkWarningScreen(this.screen));
+                this.minecraft.setScreen(NoticeWithLinkScreen.createWorldSymlinkWarningScreen(this.screen));
             } else {
                 this.queueLoadScreen();
 
@@ -628,7 +633,7 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
                     }
                 } catch (ContentValidationException var8) {
                     WorldSelectionList.LOGGER.warn((String)"{}", (Object)var8.getMessage());
-                    this.minecraft.setScreen(new SymlinkWarningScreen(this.screen));
+                    this.minecraft.setScreen(NoticeWithLinkScreen.createWorldSymlinkWarningScreen(this.screen));
                 } catch (Exception var9) {
                     WorldSelectionList.LOGGER.error((String)"Unable to recreate world", (Throwable)var9);
                     this.minecraft.setScreen(new AlertScreen(() -> {

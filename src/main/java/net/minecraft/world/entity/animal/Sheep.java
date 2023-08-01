@@ -63,6 +63,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import org.joml.Vector3f;
 
 public class Sheep extends Animal implements Shearable {
     private static final int EAT_ANIMATION_TICKS = 40;
@@ -374,6 +375,10 @@ public class Sheep extends Animal implements Shearable {
 
     protected float getStandingEyeHeight(Pose pose, EntityDimensions entityDimensions) {
         return 0.95F * entityDimensions.height;
+    }
+
+    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions entityDimensions, float f) {
+        return new Vector3f(0.0F, entityDimensions.height - 0.0625F * f, 0.0F);
     }
 
     static {

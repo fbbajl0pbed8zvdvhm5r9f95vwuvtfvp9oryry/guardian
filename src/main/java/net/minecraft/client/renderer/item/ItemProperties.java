@@ -92,7 +92,7 @@ public class ItemProperties {
             if (!itemStack.is(ItemTags.TRIMMABLE_ARMOR)) {
                 return Float.NEGATIVE_INFINITY;
             } else {
-                return clientLevel == null ? 0.0F : (Float)ArmorTrim.getTrim(clientLevel.registryAccess(), itemStack).map(ArmorTrim::material).map(Holder::value).map(TrimMaterial::itemModelIndex).orElse(0.0F);
+                return clientLevel == null ? 0.0F : (Float)ArmorTrim.getTrim(clientLevel.registryAccess(), itemStack, true).map(ArmorTrim::material).map(Holder::value).map(TrimMaterial::itemModelIndex).orElse(0.0F);
             }
         };
         registerGeneric(ItemModelGenerators.TRIM_TYPE_PREDICATE_ID, clampedItemPropertyFunction);

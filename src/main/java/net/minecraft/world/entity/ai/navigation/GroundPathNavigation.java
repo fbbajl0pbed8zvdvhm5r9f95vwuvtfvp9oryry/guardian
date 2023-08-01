@@ -28,7 +28,7 @@ public class GroundPathNavigation extends PathNavigation {
     }
 
     protected boolean canUpdatePath() {
-        return this.mob.onGround() || this.isInLiquid() || this.mob.isPassenger();
+        return this.mob.onGround() || this.mob.isInLiquid() || this.mob.isPassenger();
     }
 
     protected Vec3 getTempMobPos() {

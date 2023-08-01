@@ -85,6 +85,10 @@ public class WitherSkeleton extends AbstractSkeleton {
         return 2.1F;
     }
 
+    protected float ridingOffset(Entity entity) {
+        return -0.875F;
+    }
+
     public boolean doHurtTarget(Entity entity) {
         if (!super.doHurtTarget(entity)) {
             return false;

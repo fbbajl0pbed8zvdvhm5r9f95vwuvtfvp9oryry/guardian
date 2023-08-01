@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
@@ -55,8 +56,9 @@ public class FollowBoatGoal extends Goal {
 
         while(var2.hasNext()) {
             Boat boat = (Boat)var2.next();
-            if (boat.getControllingPassenger() != null && boat.getControllingPassenger() instanceof Player) {
-                this.following = (Player)boat.getControllingPassenger();
+            LivingEntity var5 = boat.getControllingPassenger();
+            if (var5 instanceof Player player) {
+                this.following = player;
                 break;
             }
         }

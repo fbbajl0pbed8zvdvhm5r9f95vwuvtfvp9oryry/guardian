@@ -8,6 +8,7 @@ import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ComponentPath;
@@ -28,7 +29,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import org.jetbrains.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TabNavigationBar extends AbstractContainerEventHandler implements Renderable, GuiEventListener, NarratableEntry {
@@ -85,7 +85,8 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
 
     }
 
-    public @Nullable ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
+    @Nullable
+    public ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
         if (!this.isFocused()) {
             TabButton tabButton = this.currentTabButton();
             if (tabButton != null) {
@@ -202,7 +203,8 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         return i != -1 ? i : -1;
     }
 
-    private @Nullable TabButton currentTabButton() {
+    @Nullable
+    private TabButton currentTabButton() {
         int i = this.currentTabIndex();
         return i != -1 ? (TabButton)this.tabButtons.get(i) : null;
     }

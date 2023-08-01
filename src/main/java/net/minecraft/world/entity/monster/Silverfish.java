@@ -32,6 +32,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.InfestedBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Vector3f;
 
 public class Silverfish extends Monster {
     @Nullable
@@ -50,10 +51,6 @@ public class Silverfish extends Monster {
         this.goalSelector.addGoal(5, new SilverfishMergeWithStoneGoal(this));
         this.targetSelector.addGoal(1, (new HurtByTargetGoal(this, new Class[0])).setAlertOthers());
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal(this, Player.class, true));
-    }
-
-    public double getMyRidingOffset() {
-        return 0.1;
     }
 
     protected float getStandingEyeHeight(Pose pose, EntityDimensions entityDimensions) {
@@ -121,6 +118,10 @@ public class Silverfish extends Monster {
 
     public MobType getMobType() {
         return MobType.ARTHROPOD;
+    }
+
+    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions entityDimensions, float f) {
+        return new Vector3f(0.0F, entityDimensions.height - 0.0625F * f, 0.0F);
     }
 
     static class SilverfishWakeUpFriendsGoal extends Goal {

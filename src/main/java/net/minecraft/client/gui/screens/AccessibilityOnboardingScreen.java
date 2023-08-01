@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.text2speech.Narrator;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,12 +9,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.AccessibilityOnboardingTextWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CommonButtons;
+import net.minecraft.client.gui.components.FocusableTextWidget;
 import net.minecraft.client.gui.components.LogoRenderer;
 import net.minecraft.client.gui.layouts.FrameLayout;
-import net.minecraft.client.gui.layouts.GridLayout;
+import net.minecraft.client.gui.layouts.LayoutSettings;
+import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.renderer.PanoramaRenderer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -30,7 +32,7 @@ public class AccessibilityOnboardingScreen extends Screen {
     private boolean hasNarrated;
     private float timer;
     @Nullable
-    private AccessibilityOnboardingTextWidget textWidget;
+    private FocusableTextWidget textWidget;
 
     public AccessibilityOnboardingScreen(Options options) {
         super(Component.translatable("accessibility.onboarding.screen.title"));
@@ -44,28 +46,28 @@ public class AccessibilityOnboardingScreen extends Screen {
         int i = this.initTitleYPos();
         FrameLayout frameLayout = new FrameLayout(this.width, this.height - i);
         frameLayout.defaultChildLayoutSetting().alignVerticallyTop().padding(4);
-        GridLayout gridLayout = (GridLayout)frameLayout.addChild(new GridLayout());
-        gridLayout.defaultCellSetting().alignHorizontallyCenter().padding(4);
-        GridLayout.RowHelper rowHelper = gridLayout.createRowHelper(1);
-        rowHelper.defaultCellSetting().padding(2);
-        this.textWidget = new AccessibilityOnboardingTextWidget(this.font, this.title, this.width);
-        rowHelper.addChild(this.textWidget, rowHelper.newCellSettings().paddingBottom(16));
+        LinearLayout linearLayout = (LinearLayout)frameLayout.addChild(LinearLayout.vertical());
+        linearLayout.defaultCellSetting().alignHorizontallyCenter().padding(2);
+        this.textWidget = new FocusableTextWidget(this.width - 16, this.title, this.font);
+        linearLayout.addChild(this.textWidget, (Consumer)((layoutSettings) -> {
+            layoutSettings.paddingBottom(16);
+        }));
         AbstractWidget abstractWidget = this.options.narrator().createButton(this.options, 0, 0, 150);
         abstractWidget.active = this.narratorAvailable;
-        rowHelper.addChild(abstractWidget);
+        linearLayout.addChild(abstractWidget);
         if (this.narratorAvailable) {
             this.setInitialFocus(abstractWidget);
         }
 
-        rowHelper.addChild(CommonButtons.accessibilityTextAndImage((button) -> {
+        linearLayout.addChild(CommonButtons.accessibility(150, (button) -> {
             this.closeAndSetScreen(new AccessibilityOptionsScreen(this, this.minecraft.options));
-        }));
-        rowHelper.addChild(CommonButtons.languageTextAndImage((button) -> {
+        }, false));
+        linearLayout.addChild(CommonButtons.language(150, (button) -> {
             this.closeAndSetScreen(new LanguageSelectScreen(this, this.minecraft.options, this.minecraft.getLanguageManager()));
-        }));
+        }, false));
         frameLayout.addChild(Button.builder(CommonComponents.GUI_CONTINUE, (button) -> {
             this.onClose();
-        }).build(), frameLayout.newChildLayoutSettings().alignVerticallyBottom().padding(8));
+        }).build(), (LayoutSettings)frameLayout.newChildLayoutSettings().alignVerticallyBottom().padding(8));
         frameLayout.arrangeElements();
         FrameLayout.alignInRectangle(frameLayout, 0, i, this.width, this.height, 0.5F, 0.0F);
         frameLayout.visitWidgets(this::addRenderableWidget);
@@ -87,15 +89,18 @@ public class AccessibilityOnboardingScreen extends Screen {
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+        super.render(guiGraphics, i, j, f);
         this.handleInitialNarrationDelay();
-        this.panorama.render(0.0F, 1.0F);
-        guiGraphics.fill(0, 0, this.width, this.height, -1877995504);
         this.logoRenderer.renderLogo(guiGraphics, this.width, 1.0F);
         if (this.textWidget != null) {
             this.textWidget.render(guiGraphics, i, j, f);
         }
 
-        super.render(guiGraphics, i, j, f);
+    }
+
+    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.panorama.render(0.0F, 1.0F);
+        guiGraphics.fill(0, 0, this.width, this.height, -1877995504);
     }
 
     private void handleInitialNarrationDelay() {

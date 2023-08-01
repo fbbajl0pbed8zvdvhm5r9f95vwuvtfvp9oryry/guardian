@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.npc;
 
 import java.util.EnumSet;
+import java.util.Iterator;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -35,6 +36,7 @@ import net.minecraft.world.entity.monster.Vindicator;
 import net.minecraft.world.entity.monster.Zoglin;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
@@ -43,6 +45,7 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.apache.commons.lang3.tuple.Pair;
 
 public class WanderingTrader extends AbstractVillager {
     private static final int NUMBER_OF_TRADE_OFFERS = 5;
@@ -111,19 +114,35 @@ public class WanderingTrader extends AbstractVillager {
     }
 
     protected void updateTrades() {
-        VillagerTrades.ItemListing[] itemListings = (VillagerTrades.ItemListing[])VillagerTrades.WANDERING_TRADER_TRADES.get(1);
-        VillagerTrades.ItemListing[] itemListings2 = (VillagerTrades.ItemListing[])VillagerTrades.WANDERING_TRADER_TRADES.get(2);
-        if (itemListings != null && itemListings2 != null) {
-            MerchantOffers merchantOffers = this.getOffers();
-            this.addOffersFromItemListings(merchantOffers, itemListings, 5);
-            int i = this.random.nextInt(itemListings2.length);
-            VillagerTrades.ItemListing itemListing = itemListings2[i];
-            MerchantOffer merchantOffer = itemListing.getOffer(this, this.random);
-            if (merchantOffer != null) {
-                merchantOffers.add(merchantOffer);
-            }
+        if (this.level().enabledFeatures().contains(FeatureFlags.TRADE_REBALANCE)) {
+            this.experimentalUpdateTrades();
+        } else {
+            VillagerTrades.ItemListing[] itemListings = (VillagerTrades.ItemListing[])VillagerTrades.WANDERING_TRADER_TRADES.get(1);
+            VillagerTrades.ItemListing[] itemListings2 = (VillagerTrades.ItemListing[])VillagerTrades.WANDERING_TRADER_TRADES.get(2);
+            if (itemListings != null && itemListings2 != null) {
+                MerchantOffers merchantOffers = this.getOffers();
+                this.addOffersFromItemListings(merchantOffers, itemListings, 5);
+                int i = this.random.nextInt(itemListings2.length);
+                VillagerTrades.ItemListing itemListing = itemListings2[i];
+                MerchantOffer merchantOffer = itemListing.getOffer(this, this.random);
+                if (merchantOffer != null) {
+                    merchantOffers.add(merchantOffer);
+                }
 
+            }
         }
+    }
+
+    private void experimentalUpdateTrades() {
+        MerchantOffers merchantOffers = this.getOffers();
+        Iterator var2 = VillagerTrades.EXPERIMENTAL_WANDERING_TRADER_TRADES.iterator();
+
+        while(var2.hasNext()) {
+            Pair<VillagerTrades.ItemListing[], Integer> pair = (Pair)var2.next();
+            VillagerTrades.ItemListing[] itemListings = (VillagerTrades.ItemListing[])pair.getLeft();
+            this.addOffersFromItemListings(merchantOffers, itemListings, (Integer)pair.getRight());
+        }
+
     }
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {

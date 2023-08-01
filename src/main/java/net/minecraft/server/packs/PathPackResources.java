@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -20,6 +21,7 @@ import javax.annotation.Nullable;
 import net.minecraft.FileUtil;
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.resources.IoSupplier;
 import org.slf4j.Logger;
 
@@ -128,10 +130,10 @@ public class PathPackResources extends AbstractPackResources {
                 while(var5.hasNext()) {
                     Path path2 = (Path)var5.next();
                     String string = path2.getFileName().toString();
-                    if (string.equals(string.toLowerCase(Locale.ROOT))) {
+                    if (ResourceLocation.isValidNamespace(string)) {
                         set.add(string);
                     } else {
-                        LOGGER.warn((String)"Ignored non-lowercase namespace: {} in {}", (Object)string, (Object)this.root);
+                        LOGGER.warn((String)"Non [a-z0-9_.-] character in namespace {} in pack {}, ignoring", (Object)string, (Object)this.root);
                     }
                 }
             } catch (Throwable var9) {
@@ -158,6 +160,39 @@ public class PathPackResources extends AbstractPackResources {
     }
 
     public void close() {
+    }
+
+    public static class PathResourcesSupplier implements Pack.ResourcesSupplier {
+        private final Path content;
+        private final boolean isBuiltin;
+
+        public PathResourcesSupplier(Path path, boolean bl) {
+            this.content = path;
+            this.isBuiltin = bl;
+        }
+
+        public PackResources openPrimary(String string) {
+            return new PathPackResources(string, this.content, this.isBuiltin);
+        }
+
+        public PackResources openFull(String string, Pack.Info info) {
+            PackResources packResources = this.openPrimary(string);
+            List<String> list = info.overlays();
+            if (list.isEmpty()) {
+                return packResources;
+            } else {
+                List<PackResources> list2 = new ArrayList(list.size());
+                Iterator var6 = list.iterator();
+
+                while(var6.hasNext()) {
+                    String string2 = (String)var6.next();
+                    Path path = this.content.resolve(string2);
+                    list2.add(new PathPackResources(string, path, this.isBuiltin));
+                }
+
+                return new CompositePackResources(packResources, list2);
+            }
+        }
     }
 }
 

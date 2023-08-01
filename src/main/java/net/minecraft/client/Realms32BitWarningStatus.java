@@ -50,7 +50,7 @@ public class Realms32BitWarningStatus {
     private boolean hasRealmsSubscription() {
         try {
             return RealmsClient.create(this.minecraft).listWorlds().servers.stream().anyMatch((realmsServer) -> {
-                return realmsServer.ownerUUID != null && !realmsServer.expired && realmsServer.ownerUUID.equals(this.minecraft.getUser().getUuid());
+                return !realmsServer.expired && this.minecraft.isLocalPlayer(realmsServer.ownerUUID);
             });
         } catch (RealmsServiceException var2) {
             return false;

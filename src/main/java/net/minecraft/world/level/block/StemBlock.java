@@ -70,7 +70,7 @@ public class StemBlock extends BushBlock implements BonemealableBlock {
         return new ItemStack((ItemLike)this.seedSupplier.get());
     }
 
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
         return (Integer)blockState.getValue(AGE) != 7;
     }
 

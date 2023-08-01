@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
@@ -13,12 +14,15 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Dynamic;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.minecraft.util.datafix.schemas.V1451_6;
 import org.apache.commons.lang3.StringUtils;
 
 public class StatsCounterFix extends DataFix {
+    private static final Set<String> SPECIAL_OBJECTIVE_CRITERIA = Set.of("dummy", "trigger", "deathCount", "playerKillCount", "totalKillCount", "health", "food", "air", "armor", "xp", "level", "killedByTeam.aqua", "killedByTeam.black", "killedByTeam.blue", "killedByTeam.dark_aqua", "killedByTeam.dark_blue", "killedByTeam.dark_gray", "killedByTeam.dark_green", "killedByTeam.dark_purple", "killedByTeam.dark_red", "killedByTeam.gold", "killedByTeam.gray", "killedByTeam.green", "killedByTeam.light_purple", "killedByTeam.red", "killedByTeam.white", "killedByTeam.yellow", "teamkill.aqua", "teamkill.black", "teamkill.blue", "teamkill.dark_aqua", "teamkill.dark_blue", "teamkill.dark_gray", "teamkill.dark_green", "teamkill.dark_purple", "teamkill.dark_red", "teamkill.gold", "teamkill.gray", "teamkill.green", "teamkill.light_purple", "teamkill.red", "teamkill.white", "teamkill.yellow");
     private static final Set<String> SKIP = ImmutableSet.builder().add((Object)"stat.craftItem.minecraft.spawn_egg").add((Object)"stat.useItem.minecraft.spawn_egg").add((Object)"stat.breakItem.minecraft.spawn_egg").add((Object)"stat.pickup.minecraft.spawn_egg").add((Object)"stat.drop.minecraft.spawn_egg").build();
     private static final Map<String, String> CUSTOM_MAP = ImmutableMap.builder().put("stat.leaveGame", "minecraft:leave_game").put("stat.playOneMinute", "minecraft:play_one_minute").put("stat.timeSinceDeath", "minecraft:time_since_death").put("stat.sneakTime", "minecraft:sneak_time").put("stat.walkOneCm", "minecraft:walk_one_cm").put("stat.crouchOneCm", "minecraft:crouch_one_cm").put("stat.sprintOneCm", "minecraft:sprint_one_cm").put("stat.swimOneCm", "minecraft:swim_one_cm").put("stat.fallOneCm", "minecraft:fall_one_cm").put("stat.climbOneCm", "minecraft:climb_one_cm").put("stat.flyOneCm", "minecraft:fly_one_cm").put("stat.diveOneCm", "minecraft:dive_one_cm").put("stat.minecartOneCm", "minecraft:minecart_one_cm").put("stat.boatOneCm", "minecraft:boat_one_cm").put("stat.pigOneCm", "minecraft:pig_one_cm").put("stat.horseOneCm", "minecraft:horse_one_cm").put("stat.aviateOneCm", "minecraft:aviate_one_cm").put("stat.jump", "minecraft:jump").put("stat.drop", "minecraft:drop").put("stat.damageDealt", "minecraft:damage_dealt").put("stat.damageTaken", "minecraft:damage_taken").put("stat.deaths", "minecraft:deaths").put("stat.mobKills", "minecraft:mob_kills").put("stat.animalsBred", "minecraft:animals_bred").put("stat.playerKills", "minecraft:player_kills").put("stat.fishCaught", "minecraft:fish_caught").put("stat.talkedToVillager", "minecraft:talked_to_villager").put("stat.tradedWithVillager", "minecraft:traded_with_villager").put("stat.cakeSlicesEaten", "minecraft:eat_cake_slice").put("stat.cauldronFilled", "minecraft:fill_cauldron").put("stat.cauldronUsed", "minecraft:use_cauldron").put("stat.armorCleaned", "minecraft:clean_armor").put("stat.bannerCleaned", "minecraft:clean_banner").put("stat.brewingstandInteraction", "minecraft:interact_with_brewingstand").put("stat.beaconInteraction", "minecraft:interact_with_beacon").put("stat.dropperInspected", "minecraft:inspect_dropper").put("stat.hopperInspected", "minecraft:inspect_hopper").put("stat.dispenserInspected", "minecraft:inspect_dispenser").put("stat.noteblockPlayed", "minecraft:play_noteblock").put("stat.noteblockTuned", "minecraft:tune_noteblock").put("stat.flowerPotted", "minecraft:pot_flower").put("stat.trappedChestTriggered", "minecraft:trigger_trapped_chest").put("stat.enderchestOpened", "minecraft:open_enderchest").put("stat.itemEnchanted", "minecraft:enchant_item").put("stat.recordPlayed", "minecraft:play_record").put("stat.furnaceInteraction", "minecraft:interact_with_furnace").put("stat.craftingTableInteraction", "minecraft:interact_with_crafting_table").put("stat.chestOpened", "minecraft:open_chest").put("stat.sleepInBed", "minecraft:sleep_in_bed").put("stat.shulkerBoxOpened", "minecraft:open_shulker_box").build();
     private static final String BLOCK_KEY = "stat.mineBlock";
@@ -32,89 +36,136 @@ public class StatsCounterFix extends DataFix {
         super(schema, bl);
     }
 
+    @Nullable
+    private static StatType unpackLegacyKey(String string) {
+        if (SKIP.contains(string)) {
+            return null;
+        } else {
+            String string2 = (String)CUSTOM_MAP.get(string);
+            if (string2 != null) {
+                return new StatType("minecraft:custom", string2);
+            } else {
+                int i = StringUtils.ordinalIndexOf(string, ".", 2);
+                if (i < 0) {
+                    return null;
+                } else {
+                    String string3 = string.substring(0, i);
+                    String string5;
+                    if ("stat.mineBlock".equals(string3)) {
+                        string5 = upgradeBlock(string.substring(i + 1).replace('.', ':'));
+                        return new StatType("minecraft:mined", string5);
+                    } else {
+                        string5 = (String)ITEM_KEYS.get(string3);
+                        String string9;
+                        String string10;
+                        String string11;
+                        if (string5 != null) {
+                            string9 = string.substring(i + 1).replace('.', ':');
+                            string10 = upgradeItem(string9);
+                            string11 = string10 == null ? string9 : string10;
+                            return new StatType(string5, string11);
+                        } else {
+                            string9 = (String)ENTITY_KEYS.get(string3);
+                            if (string9 != null) {
+                                string10 = string.substring(i + 1).replace('.', ':');
+                                string11 = (String)ENTITIES.getOrDefault(string10, string10);
+                                return new StatType(string9, string11);
+                            } else {
+                                return null;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getOutputSchema().getType(References.STATS);
-        return this.fixTypeEverywhereTyped("StatsCounterFix", this.getInputSchema().getType(References.STATS), type, (typed) -> {
+        return TypeRewriteRule.seq(this.makeStatFixer(), this.makeObjectiveFixer());
+    }
+
+    private TypeRewriteRule makeStatFixer() {
+        Type<?> type = this.getInputSchema().getType(References.STATS);
+        Type<?> type2 = this.getOutputSchema().getType(References.STATS);
+        return this.fixTypeEverywhereTyped("StatsCounterFix", type, type2, (typed) -> {
             Dynamic<?> dynamic = (Dynamic)typed.get(DSL.remainderFinder());
             Map<Dynamic<?>, Dynamic<?>> map = Maps.newHashMap();
             Optional<? extends Map<? extends Dynamic<?>, ? extends Dynamic<?>>> optional = dynamic.getMapValues().result();
             if (optional.isPresent()) {
-                Iterator var6 = ((Map)optional.get()).entrySet().iterator();
+                Iterator var5 = ((Map)optional.get()).entrySet().iterator();
 
-                while(true) {
-                    Map.Entry entry;
-                    String string11;
-                    String string13;
-                    while(true) {
-                        String string;
-                        do {
-                            do {
-                                if (!var6.hasNext()) {
-                                    return (Typed)((Pair)type.readTyped(dynamic.emptyMap().set("stats", dynamic.createMap(map))).result().orElseThrow(() -> {
-                                        return new IllegalStateException("Could not parse new stats object.");
-                                    })).getFirst();
-                                }
-
-                                entry = (Map.Entry)var6.next();
-                            } while(!((Dynamic)entry.getValue()).asNumber().result().isPresent());
-
-                            string = ((Dynamic)entry.getKey()).asString("");
-                        } while(SKIP.contains(string));
-
-                        if (CUSTOM_MAP.containsKey(string)) {
-                            string11 = "minecraft:custom";
-                            string13 = (String)CUSTOM_MAP.get(string);
-                            break;
-                        }
-
-                        int i = StringUtils.ordinalIndexOf(string, ".", 2);
-                        if (i >= 0) {
-                            String string4 = string.substring(0, i);
-                            if ("stat.mineBlock".equals(string4)) {
-                                string11 = "minecraft:mined";
-                                string13 = this.upgradeBlock(string.substring(i + 1).replace('.', ':'));
-                                break;
-                            }
-
-                            String string12;
-                            if (ITEM_KEYS.containsKey(string4)) {
-                                string11 = (String)ITEM_KEYS.get(string4);
-                                string12 = string.substring(i + 1).replace('.', ':');
-                                String string9 = this.upgradeItem(string12);
-                                string13 = string9 == null ? string12 : string9;
-                                break;
-                            }
-
-                            if (ENTITY_KEYS.containsKey(string4)) {
-                                string11 = (String)ENTITY_KEYS.get(string4);
-                                string12 = string.substring(i + 1).replace('.', ':');
-                                string13 = (String)ENTITIES.getOrDefault(string12, string12);
-                                break;
-                            }
+                while(var5.hasNext()) {
+                    Map.Entry<? extends Dynamic<?>, ? extends Dynamic<?>> entry = (Map.Entry)var5.next();
+                    if (((Dynamic)entry.getValue()).asNumber().result().isPresent()) {
+                        String string = ((Dynamic)entry.getKey()).asString("");
+                        StatType statType = unpackLegacyKey(string);
+                        if (statType != null) {
+                            Dynamic<?> dynamic2 = dynamic.createString(statType.type());
+                            Dynamic<?> dynamic3 = (Dynamic)map.computeIfAbsent(dynamic2, (dynamic2x) -> {
+                                return dynamic.emptyMap();
+                            });
+                            map.put(dynamic2, dynamic3.set(statType.typeKey(), (Dynamic)entry.getValue()));
                         }
                     }
-
-                    Dynamic<?> dynamic2 = dynamic.createString(string11);
-                    Dynamic<?> dynamic3 = (Dynamic)map.computeIfAbsent(dynamic2, (dynamic2x) -> {
-                        return dynamic.emptyMap();
-                    });
-                    map.put(dynamic2, dynamic3.set(string13, (Dynamic)entry.getValue()));
                 }
-            } else {
-                return (Typed)((Pair)type.readTyped(dynamic.emptyMap().set("stats", dynamic.createMap(map))).result().orElseThrow(() -> {
-                    return new IllegalStateException("Could not parse new stats object.");
-                })).getFirst();
             }
+
+            return (Typed)((Pair)type2.readTyped(dynamic.emptyMap().set("stats", dynamic.createMap(map))).result().orElseThrow(() -> {
+                return new IllegalStateException("Could not parse new stats object.");
+            })).getFirst();
+        });
+    }
+
+    private TypeRewriteRule makeObjectiveFixer() {
+        Type<?> type = this.getInputSchema().getType(References.OBJECTIVE);
+        Type<?> type2 = this.getOutputSchema().getType(References.OBJECTIVE);
+        return this.fixTypeEverywhereTyped("ObjectiveStatFix", type, type2, (typed) -> {
+            Dynamic<?> dynamic = (Dynamic)typed.get(DSL.remainderFinder());
+            Dynamic<?> dynamic2 = dynamic.update("CriteriaName", (dynamicx) -> {
+                Optional var10000 = dynamicx.asString().result().map((string) -> {
+                    if (SPECIAL_OBJECTIVE_CRITERIA.contains(string)) {
+                        return string;
+                    } else {
+                        StatType statType = unpackLegacyKey(string);
+                        if (statType == null) {
+                            return "dummy";
+                        } else {
+                            String var10000 = V1451_6.packNamespacedWithDot(statType.type);
+                            return var10000 + ":" + V1451_6.packNamespacedWithDot(statType.typeKey);
+                        }
+                    }
+                });
+                Objects.requireNonNull(dynamicx);
+                return (Dynamic)DataFixUtils.orElse(var10000.map(dynamicx::createString), dynamicx);
+            });
+            return (Typed)((Pair)type2.readTyped(dynamic2).result().orElseThrow(() -> {
+                return new IllegalStateException("Could not parse new objective object.");
+            })).getFirst();
         });
     }
 
     @Nullable
-    protected String upgradeItem(String string) {
+    private static String upgradeItem(String string) {
         return ItemStackTheFlatteningFix.updateItem(string, 0);
     }
 
-    protected String upgradeBlock(String string) {
+    private static String upgradeBlock(String string) {
         return BlockStateData.upgradeBlock(string);
+    }
+
+    static record StatType(String type, String typeKey) {
+        StatType(String string, String string2) {
+            this.type = string;
+            this.typeKey = string2;
+        }
+
+        public String type() {
+            return this.type;
+        }
+
+        public String typeKey() {
+            return this.typeKey;
+        }
     }
 }
 

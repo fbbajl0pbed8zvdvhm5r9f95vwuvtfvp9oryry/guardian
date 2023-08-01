@@ -2,6 +2,7 @@ package net.minecraft.client.resources;
 
 import com.google.common.hash.Hashing;
 import com.mojang.logging.LogUtils;
+import com.mojang.util.UndashedUuid;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
@@ -73,7 +74,7 @@ public class DownloadedPackSource implements RepositorySource {
     }
 
     private static Map<String, String> getDownloadHeaders() {
-        return Map.of("X-Minecraft-Username", Minecraft.getInstance().getUser().getName(), "X-Minecraft-UUID", Minecraft.getInstance().getUser().getUuid(), "X-Minecraft-Version", SharedConstants.getCurrentVersion().getName(), "X-Minecraft-Version-ID", SharedConstants.getCurrentVersion().getId(), "X-Minecraft-Pack-Format", String.valueOf(SharedConstants.getCurrentVersion().getPackVersion(PackType.CLIENT_RESOURCES)), "User-Agent", "Minecraft Java/" + SharedConstants.getCurrentVersion().getName());
+        return Map.of("X-Minecraft-Username", Minecraft.getInstance().getUser().getName(), "X-Minecraft-UUID", UndashedUuid.toString(Minecraft.getInstance().getUser().getProfileId()), "X-Minecraft-Version", SharedConstants.getCurrentVersion().getName(), "X-Minecraft-Version-ID", SharedConstants.getCurrentVersion().getId(), "X-Minecraft-Pack-Format", String.valueOf(SharedConstants.getCurrentVersion().getPackVersion(PackType.CLIENT_RESOURCES)), "User-Agent", "Minecraft Java/" + SharedConstants.getCurrentVersion().getName());
     }
 
     public CompletableFuture<?> downloadAndSelectResourcePack(URL uRL, String string, boolean bl) {
@@ -149,24 +150,22 @@ public class DownloadedPackSource implements RepositorySource {
     public CompletableFuture<Void> clearServerPack() {
         this.downloadLock.lock();
 
-        CompletableFuture var1;
         try {
             if (this.currentDownload != null) {
                 this.currentDownload.cancel(true);
             }
 
             this.currentDownload = null;
-            if (this.serverPack == null) {
-                return CompletableFuture.completedFuture((Object)null);
+            if (this.serverPack != null) {
+                this.serverPack = null;
+                CompletableFuture var1 = Minecraft.getInstance().delayTextureReload();
+                return var1;
             }
-
-            this.serverPack = null;
-            var1 = Minecraft.getInstance().delayTextureReload();
         } finally {
             this.downloadLock.unlock();
         }
 
-        return var1;
+        return CompletableFuture.completedFuture((Object)null);
     }
 
     private boolean checkHash(String string, File file) {
@@ -213,15 +212,14 @@ public class DownloadedPackSource implements RepositorySource {
     }
 
     public CompletableFuture<Void> setServerPack(File file, PackSource packSource) {
-        Pack.ResourcesSupplier resourcesSupplier = (string) -> {
-            return new FilePackResources(string, file, false);
-        };
-        Pack.Info info = Pack.readPackInfo("server", resourcesSupplier);
+        Pack.ResourcesSupplier resourcesSupplier = new FilePackResources.FileResourcesSupplier(file, false);
+        int i = SharedConstants.getCurrentVersion().getPackVersion(PackType.CLIENT_RESOURCES);
+        Pack.Info info = Pack.readPackInfo("server", resourcesSupplier, i);
         if (info == null) {
             return CompletableFuture.failedFuture(new IllegalArgumentException("Invalid pack metadata at " + file));
         } else {
             LOGGER.info((String)"Applying server pack {}", (Object)file);
-            this.serverPack = Pack.create("server", SERVER_NAME, true, resourcesSupplier, info, PackType.CLIENT_RESOURCES, Pack.Position.TOP, true, packSource);
+            this.serverPack = Pack.create("server", SERVER_NAME, true, resourcesSupplier, info, Pack.Position.TOP, true, packSource);
             return Minecraft.getInstance().delayTextureReload();
         }
     }

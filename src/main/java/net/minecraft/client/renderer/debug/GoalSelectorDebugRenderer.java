@@ -1,28 +1,30 @@
 package net.minecraft.client.renderer.debug;
 
-import com.google.common.collect.Maps;
 import com.mojang.blaze3d.vertex.PoseStack;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.List;
-import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.common.custom.GoalDebugPayload;
 
 @Environment(EnvType.CLIENT)
 public class GoalSelectorDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final int MAX_RENDER_DIST = 160;
     private final Minecraft minecraft;
-    private final Map<Integer, List<DebugGoal>> goalSelectors = Maps.newHashMap();
+    private final Int2ObjectMap<EntityGoalInfo> goalSelectors = new Int2ObjectOpenHashMap();
 
     public void clear() {
         this.goalSelectors.clear();
     }
 
-    public void addGoalSelector(int i, List<DebugGoal> list) {
-        this.goalSelectors.put(i, list);
+    public void addGoalSelector(int i, BlockPos blockPos, List<GoalDebugPayload.DebugGoal> list) {
+        this.goalSelectors.put(i, new EntityGoalInfo(blockPos, list));
     }
 
     public void removeGoalSelector(int i) {
@@ -36,33 +38,44 @@ public class GoalSelectorDebugRenderer implements DebugRenderer.SimpleDebugRende
     public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f) {
         Camera camera = this.minecraft.gameRenderer.getMainCamera();
         BlockPos blockPos = BlockPos.containing(camera.getPosition().x, 0.0, camera.getPosition().z);
-        this.goalSelectors.forEach((integer, list) -> {
-            for(int i = 0; i < list.size(); ++i) {
-                DebugGoal debugGoal = (DebugGoal)list.get(i);
-                if (blockPos.closerThan(debugGoal.pos, 160.0)) {
-                    double d = (double)debugGoal.pos.getX() + 0.5;
-                    double e = (double)debugGoal.pos.getY() + 2.0 + (double)i * 0.25;
-                    double f = (double)debugGoal.pos.getZ() + 0.5;
-                    int j = debugGoal.isRunning ? -16711936 : -3355444;
-                    DebugRenderer.renderFloatingText(poseStack, multiBufferSource, debugGoal.name, d, e, f, j);
-                }
-            }
+        ObjectIterator var11 = this.goalSelectors.values().iterator();
 
-        });
+        while(true) {
+            EntityGoalInfo entityGoalInfo;
+            BlockPos blockPos2;
+            do {
+                if (!var11.hasNext()) {
+                    return;
+                }
+
+                entityGoalInfo = (EntityGoalInfo)var11.next();
+                blockPos2 = entityGoalInfo.entityPos;
+            } while(!blockPos.closerThan(blockPos2, 160.0));
+
+            for(int i = 0; i < entityGoalInfo.goals.size(); ++i) {
+                GoalDebugPayload.DebugGoal debugGoal = (GoalDebugPayload.DebugGoal)entityGoalInfo.goals.get(i);
+                double g = (double)blockPos2.getX() + 0.5;
+                double h = (double)blockPos2.getY() + 2.0 + (double)i * 0.25;
+                double j = (double)blockPos2.getZ() + 0.5;
+                int k = debugGoal.isRunning() ? -16711936 : -3355444;
+                DebugRenderer.renderFloatingText(poseStack, multiBufferSource, debugGoal.name(), g, h, j, k);
+            }
+        }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class DebugGoal {
-        public final BlockPos pos;
-        public final int priority;
-        public final String name;
-        public final boolean isRunning;
+    static record EntityGoalInfo(BlockPos entityPos, List<GoalDebugPayload.DebugGoal> goals) {
+        EntityGoalInfo(BlockPos blockPos, List<GoalDebugPayload.DebugGoal> list) {
+            this.entityPos = blockPos;
+            this.goals = list;
+        }
 
-        public DebugGoal(BlockPos blockPos, int i, String string, boolean bl) {
-            this.pos = blockPos;
-            this.priority = i;
-            this.name = string;
-            this.isRunning = bl;
+        public BlockPos entityPos() {
+            return this.entityPos;
+        }
+
+        public List<GoalDebugPayload.DebugGoal> goals() {
+            return this.goals;
         }
     }
 }

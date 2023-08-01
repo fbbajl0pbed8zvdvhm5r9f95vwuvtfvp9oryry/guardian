@@ -45,10 +45,6 @@ public class RealmsInviteScreen extends RealmsScreen {
         this.serverData = realmsServer;
     }
 
-    public void tick() {
-        this.profileName.tick();
-    }
-
     public void init() {
         this.profileName = new EditBox(this.minecraft.font, this.width / 2 - 100, row(2), 200, 20, (EditBox)null, Component.translatable("mco.configure.world.invite.profile.name"));
         this.addWidget(this.profileName);
@@ -106,14 +102,13 @@ public class RealmsInviteScreen extends RealmsScreen {
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, i, j, f);
         guiGraphics.drawString(this.font, (Component)NAME_LABEL, this.width / 2 - 100, row(1), -1, false);
         if (this.message != null) {
             guiGraphics.drawCenteredString(this.font, (Component)this.message, this.width / 2, row(5), -1);
         }
 
         this.profileName.render(guiGraphics, i, j, f);
-        super.render(guiGraphics, i, j, f);
     }
 }
 

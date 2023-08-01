@@ -37,7 +37,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
@@ -115,8 +114,6 @@ public class LocalPlayer extends AbstractClientPlayer {
     private boolean wasSprinting;
     private int positionReminder;
     private boolean flashOnSetHealth;
-    @Nullable
-    private String serverBrand;
     public Input input;
     protected final Minecraft minecraft;
     protected int sprintTriggerTime;
@@ -188,11 +185,11 @@ public class LocalPlayer extends AbstractClientPlayer {
         if (this.level().hasChunkAt(this.getBlockX(), this.getBlockZ())) {
             super.tick();
             if (this.isPassenger()) {
-                this.connection.send((Packet)(new ServerboundMovePlayerPacket.Rot(this.getYRot(), this.getXRot(), this.onGround())));
-                this.connection.send((Packet)(new ServerboundPlayerInputPacket(this.xxa, this.zza, this.input.jumping, this.input.shiftKeyDown)));
+                this.connection.send(new ServerboundMovePlayerPacket.Rot(this.getYRot(), this.getXRot(), this.onGround()));
+                this.connection.send(new ServerboundPlayerInputPacket(this.xxa, this.zza, this.input.jumping, this.input.shiftKeyDown));
                 Entity entity = this.getRootVehicle();
                 if (entity != this && entity.isControlledByLocalInstance()) {
-                    this.connection.send((Packet)(new ServerboundMoveVehiclePacket(entity)));
+                    this.connection.send(new ServerboundMoveVehiclePacket(entity));
                     this.sendIsSprintingIfNeeded();
                 }
             } else {
@@ -229,7 +226,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         boolean bl = this.isShiftKeyDown();
         if (bl != this.wasShiftKeyDown) {
             ServerboundPlayerCommandPacket.Action action = bl ? ServerboundPlayerCommandPacket.Action.PRESS_SHIFT_KEY : ServerboundPlayerCommandPacket.Action.RELEASE_SHIFT_KEY;
-            this.connection.send((Packet)(new ServerboundPlayerCommandPacket(this, action)));
+            this.connection.send(new ServerboundPlayerCommandPacket(this, action));
             this.wasShiftKeyDown = bl;
         }
 
@@ -244,16 +241,16 @@ public class LocalPlayer extends AbstractClientPlayer {
             boolean bl3 = g != 0.0 || h != 0.0;
             if (this.isPassenger()) {
                 Vec3 vec3 = this.getDeltaMovement();
-                this.connection.send((Packet)(new ServerboundMovePlayerPacket.PosRot(vec3.x, -999.0, vec3.z, this.getYRot(), this.getXRot(), this.onGround())));
+                this.connection.send(new ServerboundMovePlayerPacket.PosRot(vec3.x, -999.0, vec3.z, this.getYRot(), this.getXRot(), this.onGround()));
                 bl2 = false;
             } else if (bl2 && bl3) {
-                this.connection.send((Packet)(new ServerboundMovePlayerPacket.PosRot(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot(), this.onGround())));
+                this.connection.send(new ServerboundMovePlayerPacket.PosRot(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot(), this.onGround()));
             } else if (bl2) {
-                this.connection.send((Packet)(new ServerboundMovePlayerPacket.Pos(this.getX(), this.getY(), this.getZ(), this.onGround())));
+                this.connection.send(new ServerboundMovePlayerPacket.Pos(this.getX(), this.getY(), this.getZ(), this.onGround()));
             } else if (bl3) {
-                this.connection.send((Packet)(new ServerboundMovePlayerPacket.Rot(this.getYRot(), this.getXRot(), this.onGround())));
+                this.connection.send(new ServerboundMovePlayerPacket.Rot(this.getYRot(), this.getXRot(), this.onGround()));
             } else if (this.lastOnGround != this.onGround()) {
-                this.connection.send((Packet)(new ServerboundMovePlayerPacket.StatusOnly(this.onGround())));
+                this.connection.send(new ServerboundMovePlayerPacket.StatusOnly(this.onGround()));
             }
 
             if (bl2) {
@@ -278,7 +275,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         boolean bl = this.isSprinting();
         if (bl != this.wasSprinting) {
             ServerboundPlayerCommandPacket.Action action = bl ? ServerboundPlayerCommandPacket.Action.START_SPRINTING : ServerboundPlayerCommandPacket.Action.STOP_SPRINTING;
-            this.connection.send((Packet)(new ServerboundPlayerCommandPacket(this, action)));
+            this.connection.send(new ServerboundPlayerCommandPacket(this, action));
             this.wasSprinting = bl;
         }
 
@@ -287,17 +284,17 @@ public class LocalPlayer extends AbstractClientPlayer {
     public boolean drop(boolean bl) {
         ServerboundPlayerActionPacket.Action action = bl ? ServerboundPlayerActionPacket.Action.DROP_ALL_ITEMS : ServerboundPlayerActionPacket.Action.DROP_ITEM;
         ItemStack itemStack = this.getInventory().removeFromSelected(bl);
-        this.connection.send((Packet)(new ServerboundPlayerActionPacket(action, BlockPos.ZERO, Direction.DOWN)));
+        this.connection.send(new ServerboundPlayerActionPacket(action, BlockPos.ZERO, Direction.DOWN));
         return !itemStack.isEmpty();
     }
 
     public void swing(InteractionHand interactionHand) {
         super.swing(interactionHand);
-        this.connection.send((Packet)(new ServerboundSwingPacket(interactionHand)));
+        this.connection.send(new ServerboundSwingPacket(interactionHand));
     }
 
     public void respawn() {
-        this.connection.send((Packet)(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN)));
+        this.connection.send(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
         KeyMapping.resetToggleKeys();
     }
 
@@ -308,7 +305,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     public void closeContainer() {
-        this.connection.send((Packet)(new ServerboundContainerClosePacket(this.containerMenu.containerId)));
+        this.connection.send(new ServerboundContainerClosePacket(this.containerMenu.containerId));
         this.clientSideCloseContainer();
     }
 
@@ -340,7 +337,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     public void onUpdateAbilities() {
-        this.connection.send((Packet)(new ServerboundPlayerAbilitiesPacket(this.getAbilities())));
+        this.connection.send(new ServerboundPlayerAbilitiesPacket(this.getAbilities()));
     }
 
     public boolean isLocalPlayer() {
@@ -360,20 +357,11 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     protected void sendRidingJump() {
-        this.connection.send((Packet)(new ServerboundPlayerCommandPacket(this, ServerboundPlayerCommandPacket.Action.START_RIDING_JUMP, Mth.floor(this.getJumpRidingScale() * 100.0F))));
+        this.connection.send(new ServerboundPlayerCommandPacket(this, ServerboundPlayerCommandPacket.Action.START_RIDING_JUMP, Mth.floor(this.getJumpRidingScale() * 100.0F)));
     }
 
     public void sendOpenInventory() {
-        this.connection.send((Packet)(new ServerboundPlayerCommandPacket(this, ServerboundPlayerCommandPacket.Action.OPEN_INVENTORY)));
-    }
-
-    public void setServerBrand(@Nullable String string) {
-        this.serverBrand = string;
-    }
-
-    @Nullable
-    public String getServerBrand() {
-        return this.serverBrand;
+        this.connection.send(new ServerboundPlayerCommandPacket(this, ServerboundPlayerCommandPacket.Action.OPEN_INVENTORY));
     }
 
     public StatsCounter getStats() {
@@ -387,7 +375,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     public void removeRecipeHighlight(Recipe<?> recipe) {
         if (this.recipeBook.willHighlight(recipe)) {
             this.recipeBook.removeHighlight(recipe);
-            this.connection.send((Packet)(new ServerboundRecipeBookSeenRecipePacket(recipe)));
+            this.connection.send(new ServerboundRecipeBookSeenRecipePacket(recipe));
         }
 
     }
@@ -645,7 +633,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         boolean bl = this.input.jumping;
         boolean bl2 = this.input.shiftKeyDown;
         boolean bl3 = this.hasEnoughImpulseToStartSprinting();
-        this.crouching = !this.getAbilities().flying && !this.isSwimming() && this.canEnterPose(Pose.CROUCHING) && (this.isShiftKeyDown() || !this.isSleeping() && !this.canEnterPose(Pose.STANDING));
+        this.crouching = !this.getAbilities().flying && !this.isSwimming() && !this.isPassenger() && this.canPlayerFitWithinBlocksAndEntitiesWhen(Pose.CROUCHING) && (this.isShiftKeyDown() || !this.isSleeping() && !this.canPlayerFitWithinBlocksAndEntitiesWhen(Pose.STANDING));
         float f = Mth.clamp(0.3F + EnchantmentHelper.getSneakingSpeedBonus(this), 0.0F, 1.0F);
         this.input.tick(this.isMovingSlowly(), f);
         this.minecraft.getTutorial().onInput(this.input);
@@ -726,7 +714,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         if (this.input.jumping && !bl10 && !bl && !this.getAbilities().flying && !this.isPassenger() && !this.onClimbable()) {
             ItemStack itemStack = this.getItemBySlot(EquipmentSlot.CHEST);
             if (itemStack.is(Items.ELYTRA) && ElytraItem.isFlyEnabled(itemStack) && this.tryToStartFallFlying()) {
-                this.connection.send((Packet)(new ServerboundPlayerCommandPacket(this, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING)));
+                this.connection.send(new ServerboundPlayerCommandPacket(this, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
             }
         }
 

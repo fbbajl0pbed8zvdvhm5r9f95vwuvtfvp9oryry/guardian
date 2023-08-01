@@ -72,6 +72,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
+import org.joml.Vector3f;
 
 public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
     public static final double TEMPT_SPEED_MOD = 0.6;
@@ -442,6 +443,10 @@ public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
 
     public boolean isSteppingCarefully() {
         return this.isCrouching() || super.isSteppingCarefully();
+    }
+
+    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions entityDimensions, float f) {
+        return new Vector3f(0.0F, entityDimensions.height - 0.1875F * f, 0.0F);
     }
 
     static {

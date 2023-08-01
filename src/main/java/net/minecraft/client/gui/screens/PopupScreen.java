@@ -65,7 +65,7 @@ public class PopupScreen extends Screen {
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderDirtBackground(guiGraphics);
+        super.render(guiGraphics, i, j, f);
         Font var10001 = this.font;
         Component var10002 = this.title;
         int var10003 = this.width / 2;
@@ -73,7 +73,10 @@ public class PopupScreen extends Screen {
         Objects.requireNonNull(this.font);
         guiGraphics.drawCenteredString(var10001, (Component)var10002, var10003, var10004 - 9 * 2, -1);
         this.messageLines.renderCentered(guiGraphics, this.width / 2, this.contentTop);
-        super.render(guiGraphics, i, j, f);
+    }
+
+    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderDirtBackground(guiGraphics);
     }
 
     public boolean shouldCloseOnEsc() {

@@ -1,9 +1,7 @@
 package net.minecraft.world.level.levelgen.heightproviders;
 
-import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.function.Function;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
@@ -38,17 +36,7 @@ public class ConstantHeight extends HeightProvider {
     }
 
     static {
-        CODEC = Codec.either(VerticalAnchor.CODEC, RecordCodecBuilder.create((instance) -> {
-            return instance.group(VerticalAnchor.CODEC.fieldOf("value").forGetter((constantHeight) -> {
-                return constantHeight.value;
-            })).apply(instance, (Function)(ConstantHeight::new));
-        })).xmap((either) -> {
-            return (ConstantHeight)either.map(ConstantHeight::of, (constantHeight) -> {
-                return constantHeight;
-            });
-        }, (constantHeight) -> {
-            return Either.left(constantHeight.value);
-        });
+        CODEC = ExtraCodecs.withAlternative(VerticalAnchor.CODEC, VerticalAnchor.CODEC.fieldOf("value").codec()).xmap(ConstantHeight::new, ConstantHeight::getValue);
     }
 }
 

@@ -6,7 +6,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 
 @Environment(EnvType.CLIENT)
@@ -31,6 +30,9 @@ public class InBedChatScreen extends ChatScreen {
         } else {
             super.render(guiGraphics, i, j, f);
         }
+    }
+
+    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
     }
 
     public void onClose() {
@@ -63,7 +65,7 @@ public class InBedChatScreen extends ChatScreen {
 
     private void sendWakeUp() {
         ClientPacketListener clientPacketListener = this.minecraft.player.connection;
-        clientPacketListener.send((Packet)(new ServerboundPlayerCommandPacket(this.minecraft.player, ServerboundPlayerCommandPacket.Action.STOP_SLEEPING)));
+        clientPacketListener.send(new ServerboundPlayerCommandPacket(this.minecraft.player, ServerboundPlayerCommandPacket.Action.STOP_SLEEPING));
     }
 
     public void onPlayerWokeUp() {

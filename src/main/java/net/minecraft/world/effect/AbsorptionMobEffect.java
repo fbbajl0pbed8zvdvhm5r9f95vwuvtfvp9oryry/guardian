@@ -1,0 +1,27 @@
+package net.minecraft.world.effect;
+
+import net.minecraft.world.entity.LivingEntity;
+
+class AbsorptionMobEffect extends MobEffect {
+    protected AbsorptionMobEffect(MobEffectCategory mobEffectCategory, int i) {
+        super(mobEffectCategory, i);
+    }
+
+    public void applyEffectTick(LivingEntity livingEntity, int i) {
+        super.applyEffectTick(livingEntity, i);
+        if (livingEntity.getAbsorptionAmount() <= 0.0F) {
+            livingEntity.removeEffect(this);
+        }
+
+    }
+
+    public boolean shouldApplyEffectTickThisTick(int i, int j) {
+        return true;
+    }
+
+    public void onEffectStarted(LivingEntity livingEntity, int i) {
+        super.onEffectStarted(livingEntity, i);
+        livingEntity.setAbsorptionAmount(livingEntity.getAbsorptionAmount() + (float)(4 * (1 + i)));
+    }
+}
+

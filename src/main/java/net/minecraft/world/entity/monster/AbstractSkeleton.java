@@ -208,8 +208,8 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
         return 1.74F;
     }
 
-    public double getMyRidingOffset() {
-        return -0.6;
+    protected float ridingOffset(Entity entity) {
+        return -0.7F;
     }
 
     public boolean isShaking() {

@@ -23,7 +23,7 @@ public class TallGrassBlock extends BushBlock implements BonemealableBlock {
         return SHAPE;
     }
 
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
         return true;
     }
 

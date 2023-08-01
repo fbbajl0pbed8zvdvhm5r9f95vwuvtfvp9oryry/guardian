@@ -45,7 +45,6 @@ public class ReportReasonSelectionScreen extends Screen {
 
     protected void init() {
         this.reasonSelectionList = new ReasonSelectionList(this.minecraft);
-        this.reasonSelectionList.setRenderBackground(false);
         this.addWidget(this.reasonSelectionList);
         ReportReason var10000 = this.currentlySelectedReason;
         ReasonSelectionList var10001 = this.reasonSelectionList;
@@ -75,10 +74,9 @@ public class ReportReasonSelectionScreen extends Screen {
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, i, j, f);
         this.reasonSelectionList.render(guiGraphics, i, j, f);
         guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 16, 16777215);
-        super.render(guiGraphics, i, j, f);
         guiGraphics.fill(this.contentLeft(), this.descriptionTop(), this.contentRight(), this.descriptionBottom(), 2130706432);
         guiGraphics.drawString(this.font, REASON_DESCRIPTION, this.contentLeft() + 4, this.descriptionTop() + 4, -8421505);
         ReasonSelectionList.Entry entry = (ReasonSelectionList.Entry)this.reasonSelectionList.getSelected();
@@ -95,6 +93,10 @@ public class ReportReasonSelectionScreen extends Screen {
             guiGraphics.drawWordWrap(this.font, entry.reason.description(), k, m + (p - q) / 2, o, -1);
         }
 
+    }
+
+    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderDirtBackground(guiGraphics);
     }
 
     private int buttonTop() {

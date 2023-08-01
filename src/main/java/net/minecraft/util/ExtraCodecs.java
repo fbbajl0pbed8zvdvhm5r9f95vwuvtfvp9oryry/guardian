@@ -37,7 +37,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalLong;
-import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.IntFunction;
@@ -79,9 +78,11 @@ public class ExtraCodecs {
     private static final Codec<Property> PROPERTY;
     @VisibleForTesting
     public static final Codec<PropertyMap> PROPERTY_MAP;
+    private static final MapCodec<GameProfile> GAME_PROFILE_WITHOUT_PROPERTIES;
     public static final Codec<GameProfile> GAME_PROFILE;
     public static final Codec<String> NON_EMPTY_STRING;
     public static final Codec<Integer> CODEPOINT;
+    public static Codec<String> RESOURCE_PATH_CODEC;
 
     public static <F, S> Codec<Either<F, S>> xor(Codec<F> codec, Codec<S> codec2) {
         return new XorCodec(codec, codec2);
@@ -104,13 +105,7 @@ public class ExtraCodecs {
         }, (object) -> {
             return Pair.of(function.apply(object), function2.apply(object));
         });
-        Codec<I> codec4 = (new EitherCodec(codec2, codec3)).xmap((either) -> {
-            return either.map((object) -> {
-                return object;
-            }, (object) -> {
-                return object;
-            });
-        }, Either::left);
+        Codec<I> codec4 = withAlternative(codec2, codec3);
         return Codec.either(codec, codec4).comapFlatMap((either) -> {
             return (DataResult)either.map((object) -> {
                 return (DataResult)biFunction.apply(object, object);
@@ -333,19 +328,6 @@ public class ExtraCodecs {
         return mapCodec.xmap(toOptionalLong, fromOptionalLong);
     }
 
-    private static DataResult<GameProfile> mapIdNameToGameProfile(Pair<Optional<UUID>, Optional<String>> pair) {
-        try {
-            return DataResult.success(new GameProfile((UUID)((Optional)pair.getFirst()).orElse((Object)null), (String)((Optional)pair.getSecond()).orElse((Object)null)));
-        } catch (Throwable var2) {
-            Objects.requireNonNull(var2);
-            return DataResult.error(var2::getMessage);
-        }
-    }
-
-    private static DataResult<Pair<Optional<UUID>, Optional<String>>> mapGameProfileToIdName(GameProfile gameProfile) {
-        return DataResult.success(Pair.of(Optional.ofNullable(gameProfile.getId()), Optional.ofNullable(gameProfile.getName())));
-    }
-
     public static Codec<String> sizeLimitedString(int i, int j) {
         return validate((Codec)Codec.STRING, (string) -> {
             int k = string.length();
@@ -359,6 +341,24 @@ public class ExtraCodecs {
                 }) : DataResult.success(string);
             }
         });
+    }
+
+    public static <T> Codec<T> withAlternative(Codec<T> codec, Codec<T> codec2) {
+        return Codec.either(codec, codec2).xmap((either) -> {
+            return either.map((object) -> {
+                return object;
+            }, (object) -> {
+                return object;
+            });
+        }, Either::left);
+    }
+
+    public static <T, U> Codec<T> withAlternative(Codec<T> codec, Codec<U> codec2, Function<U, T> function) {
+        return Codec.either(codec, codec2).xmap((either) -> {
+            return either.map((object) -> {
+                return object;
+            }, function);
+        }, Either::left);
     }
 
     static {
@@ -418,13 +418,7 @@ public class ExtraCodecs {
                 return new Vector3f(axisAngle4f.x, axisAngle4f.y, axisAngle4f.z);
             })).apply(instance, (BiFunction)(AxisAngle4f::new));
         });
-        QUATERNIONF = Codec.either(QUATERNIONF_COMPONENTS, AXISANGLE4F.xmap(Quaternionf::new, AxisAngle4f::new)).xmap((either) -> {
-            return (Quaternionf)either.map((quaternionf) -> {
-                return quaternionf;
-            }, (quaternionf) -> {
-                return quaternionf;
-            });
-        }, Either::left);
+        QUATERNIONF = withAlternative(QUATERNIONF_COMPONENTS, AXISANGLE4F.xmap(Quaternionf::new, AxisAngle4f::new));
         MATRIX4F = Codec.FLOAT.listOf().comapFlatMap((list) -> {
             return Util.fixedSize((List)list, 16).map((listx) -> {
                 Matrix4f matrix4f = new Matrix4f();
@@ -493,8 +487,8 @@ public class ExtraCodecs {
             return Arrays.stream(bitSet.toLongArray());
         });
         PROPERTY = RecordCodecBuilder.create((instance) -> {
-            return instance.group(Codec.STRING.fieldOf("name").forGetter(Property::getName), Codec.STRING.fieldOf("value").forGetter(Property::getValue), Codec.STRING.optionalFieldOf("signature").forGetter((property) -> {
-                return Optional.ofNullable(property.getSignature());
+            return instance.group(Codec.STRING.fieldOf("name").forGetter(Property::name), Codec.STRING.fieldOf("value").forGetter(Property::value), Codec.STRING.optionalFieldOf("signature").forGetter((property) -> {
+                return Optional.ofNullable(property.signature());
             })).apply(instance, (Function3)((string, string2, optional) -> {
                 return new Property(string, string2, (String)optional.orElse((Object)null));
             }));
@@ -516,7 +510,7 @@ public class ExtraCodecs {
 
                 while(var2.hasNext()) {
                     Property property = (Property)var2.next();
-                    propertyMap.put(property.getName(), property);
+                    propertyMap.put(property.name(), property);
                 }
 
             });
@@ -524,12 +518,11 @@ public class ExtraCodecs {
         }, (propertyMap) -> {
             return Either.right(propertyMap.values().stream().toList());
         });
+        GAME_PROFILE_WITHOUT_PROPERTIES = RecordCodecBuilder.mapCodec((instance) -> {
+            return instance.group(UUIDUtil.AUTHLIB_CODEC.fieldOf("id").forGetter(GameProfile::getId), Codec.STRING.fieldOf("name").forGetter(GameProfile::getName)).apply(instance, (BiFunction)(GameProfile::new));
+        });
         GAME_PROFILE = RecordCodecBuilder.create((instance) -> {
-            return instance.group(Codec.mapPair(UUIDUtil.AUTHLIB_CODEC.xmap(Optional::of, (optional) -> {
-                return (UUID)optional.orElse((Object)null);
-            }).optionalFieldOf("id", Optional.empty()), Codec.STRING.xmap(Optional::of, (optional) -> {
-                return (String)optional.orElse((Object)null);
-            }).optionalFieldOf("name", Optional.empty())).flatXmap(ExtraCodecs::mapIdNameToGameProfile, ExtraCodecs::mapGameProfileToIdName).forGetter(Function.identity()), PROPERTY_MAP.optionalFieldOf("properties", new PropertyMap()).forGetter(GameProfile::getProperties)).apply(instance, (BiFunction)((gameProfile, propertyMap) -> {
+            return instance.group(GAME_PROFILE_WITHOUT_PROPERTIES.forGetter(Function.identity()), PROPERTY_MAP.optionalFieldOf("properties", new PropertyMap()).forGetter(GameProfile::getProperties)).apply(instance, (BiFunction)((gameProfile, propertyMap) -> {
                 propertyMap.forEach((string, property) -> {
                     gameProfile.getProperties().put(string, property);
                 });
@@ -547,6 +540,11 @@ public class ExtraCodecs {
                 return "Expected one codepoint, got: " + string;
             }) : DataResult.success(is[0]);
         }, Character::toString);
+        RESOURCE_PATH_CODEC = validate((Codec)Codec.STRING, (string) -> {
+            return !ResourceLocation.isValidPath(string) ? DataResult.error(() -> {
+                return "Invalid string to use as a resource path element: " + string;
+            }) : DataResult.success(string);
+        });
     }
 
     private static final class XorCodec<F, S> implements Codec<Either<F, S>> {
@@ -605,6 +603,49 @@ public class ExtraCodecs {
         }
     }
 
+    private static record LazyInitializedCodec<A>(Supplier<Codec<A>> delegate) implements Codec<A> {
+        LazyInitializedCodec(Supplier<Codec<A>> supplier) {
+            Objects.requireNonNull(supplier);
+            Supplier<Codec<A>> supplier = Suppliers.memoize(supplier::get);
+            this.delegate = supplier;
+        }
+
+        public <T> DataResult<Pair<A, T>> decode(DynamicOps<T> dynamicOps, T object) {
+            return ((Codec)this.delegate.get()).decode(dynamicOps, object);
+        }
+
+        public <T> DataResult<T> encode(A object, DynamicOps<T> dynamicOps, T object2) {
+            return ((Codec)this.delegate.get()).encode(object, dynamicOps, object2);
+        }
+
+        public Supplier<Codec<A>> delegate() {
+            return this.delegate;
+        }
+    }
+
+    public static record TagOrElementLocation(ResourceLocation id, boolean tag) {
+        public TagOrElementLocation(ResourceLocation resourceLocation, boolean bl) {
+            this.id = resourceLocation;
+            this.tag = bl;
+        }
+
+        public String toString() {
+            return this.decoratedId();
+        }
+
+        private String decoratedId() {
+            return this.tag ? "#" + this.id : this.id.toString();
+        }
+
+        public ResourceLocation id() {
+            return this.id;
+        }
+
+        public boolean tag() {
+            return this.tag;
+        }
+    }
+
     private static final class EitherCodec<F, S> implements Codec<Either<F, S>> {
         private final Codec<F> first;
         private final Codec<S> second;
@@ -655,49 +696,6 @@ public class ExtraCodecs {
 
         public String toString() {
             return "EitherCodec[" + this.first + ", " + this.second + "]";
-        }
-    }
-
-    private static record LazyInitializedCodec<A>(Supplier<Codec<A>> delegate) implements Codec<A> {
-        LazyInitializedCodec(Supplier<Codec<A>> supplier) {
-            Objects.requireNonNull(supplier);
-            Supplier<Codec<A>> supplier = Suppliers.memoize(supplier::get);
-            this.delegate = supplier;
-        }
-
-        public <T> DataResult<Pair<A, T>> decode(DynamicOps<T> dynamicOps, T object) {
-            return ((Codec)this.delegate.get()).decode(dynamicOps, object);
-        }
-
-        public <T> DataResult<T> encode(A object, DynamicOps<T> dynamicOps, T object2) {
-            return ((Codec)this.delegate.get()).encode(object, dynamicOps, object2);
-        }
-
-        public Supplier<Codec<A>> delegate() {
-            return this.delegate;
-        }
-    }
-
-    public static record TagOrElementLocation(ResourceLocation id, boolean tag) {
-        public TagOrElementLocation(ResourceLocation resourceLocation, boolean bl) {
-            this.id = resourceLocation;
-            this.tag = bl;
-        }
-
-        public String toString() {
-            return this.decoratedId();
-        }
-
-        private String decoratedId() {
-            return this.tag ? "#" + this.id : this.id.toString();
-        }
-
-        public ResourceLocation id() {
-            return this.id;
-        }
-
-        public boolean tag() {
-            return this.tag;
         }
     }
 }

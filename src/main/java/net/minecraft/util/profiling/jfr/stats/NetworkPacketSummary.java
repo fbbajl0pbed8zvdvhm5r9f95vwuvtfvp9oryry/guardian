@@ -66,13 +66,13 @@ public final class NetworkPacketSummary {
         }
     }
 
-    public static record PacketIdentification(PacketFlow direction, int protocolId, int packetId) {
+    public static record PacketIdentification(PacketFlow direction, String protocolId, int packetId) {
         private static final Map<PacketIdentification, String> PACKET_NAME_BY_ID;
 
-        public PacketIdentification(PacketFlow packetFlow, int i, int j) {
+        public PacketIdentification(PacketFlow packetFlow, String string, int i) {
             this.direction = packetFlow;
-            this.protocolId = i;
-            this.packetId = j;
+            this.protocolId = string;
+            this.packetId = i;
         }
 
         public String packetName() {
@@ -80,14 +80,14 @@ public final class NetworkPacketSummary {
         }
 
         public static PacketIdentification from(RecordedEvent recordedEvent) {
-            return new PacketIdentification(recordedEvent.getEventType().getName().equals("minecraft.PacketSent") ? PacketFlow.CLIENTBOUND : PacketFlow.SERVERBOUND, recordedEvent.getInt("protocolId"), recordedEvent.getInt("packetId"));
+            return new PacketIdentification(recordedEvent.getEventType().getName().equals("minecraft.PacketSent") ? PacketFlow.CLIENTBOUND : PacketFlow.SERVERBOUND, recordedEvent.getString("protocolId"), recordedEvent.getInt("packetId"));
         }
 
         public PacketFlow direction() {
             return this.direction;
         }
 
-        public int protocolId() {
+        public String protocolId() {
             return this.protocolId;
         }
 
@@ -109,7 +109,7 @@ public final class NetworkPacketSummary {
                     PacketFlow packetFlow = var5[var7];
                     Int2ObjectMap<Class<? extends Packet<?>>> int2ObjectMap = connectionProtocol.getPacketsByIds(packetFlow);
                     int2ObjectMap.forEach((integer, class_) -> {
-                        builder.put(new PacketIdentification(packetFlow, connectionProtocol.getId(), integer), class_.getSimpleName());
+                        builder.put(new PacketIdentification(packetFlow, connectionProtocol.id(), integer), class_.getSimpleName());
                     });
                 }
             }

@@ -31,7 +31,7 @@ public class ServerOpListEntry extends StoredUserEntry<GameProfile> {
 
     protected void serialize(JsonObject jsonObject) {
         if (this.getUser() != null) {
-            jsonObject.addProperty("uuid", ((GameProfile)this.getUser()).getId() == null ? "" : ((GameProfile)this.getUser()).getId().toString());
+            jsonObject.addProperty("uuid", ((GameProfile)this.getUser()).getId().toString());
             jsonObject.addProperty("name", ((GameProfile)this.getUser()).getName());
             jsonObject.addProperty("level", (Number)this.level);
             jsonObject.addProperty("bypassesPlayerLimit", this.bypassesPlayerLimit);

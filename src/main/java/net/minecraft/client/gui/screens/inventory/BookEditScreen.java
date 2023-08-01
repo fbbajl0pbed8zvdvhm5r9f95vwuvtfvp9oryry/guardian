@@ -32,7 +32,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundEditBookPacket;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.InteractionHand;
@@ -190,7 +189,7 @@ public class BookEditScreen extends Screen {
         this.signButton.visible = !this.isSigning;
         this.cancelButton.visible = this.isSigning;
         this.finalizeButton.visible = this.isSigning;
-        this.finalizeButton.active = !this.title.trim().isEmpty();
+        this.finalizeButton.active = !Util.isBlank(this.title);
     }
 
     private void eraseEmptyTrailingPages() {
@@ -207,7 +206,7 @@ public class BookEditScreen extends Screen {
             this.eraseEmptyTrailingPages();
             this.updateLocalCopy(bl);
             int i = this.hand == InteractionHand.MAIN_HAND ? this.owner.getInventory().selected : 40;
-            this.minecraft.getConnection().send((Packet)(new ServerboundEditBookPacket(i, this.pages, bl ? Optional.of(this.title.trim()) : Optional.empty())));
+            this.minecraft.getConnection().send(new ServerboundEditBookPacket(i, this.pages, bl ? Optional.of(this.title.trim()) : Optional.empty()));
         }
     }
 
@@ -398,11 +397,10 @@ public class BookEditScreen extends Screen {
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, i, j, f);
         this.setFocused((GuiEventListener)null);
         int k = (this.width - 192) / 2;
         int l = true;
-        guiGraphics.blit(BookViewScreen.BOOK_LOCATION, k, 2, 0, 0, 192, 192);
         int n;
         int o;
         if (this.isSigning) {
@@ -431,7 +429,11 @@ public class BookEditScreen extends Screen {
             this.renderCursor(guiGraphics, displayCache.cursor, displayCache.cursorAtEnd);
         }
 
-        super.render(guiGraphics, i, j, f);
+    }
+
+    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+        super.renderBackground(guiGraphics, i, j, f);
+        guiGraphics.blit(BookViewScreen.BOOK_LOCATION, (this.width - 192) / 2, 2, 0, 0, 192, 192);
     }
 
     private void renderCursor(GuiGraphics guiGraphics, Pos2i pos2i, boolean bl) {

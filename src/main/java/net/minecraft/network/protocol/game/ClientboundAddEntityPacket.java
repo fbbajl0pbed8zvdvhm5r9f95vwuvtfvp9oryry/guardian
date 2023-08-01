@@ -2,6 +2,7 @@ package net.minecraft.network.protocol.game;
 
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.IdMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
@@ -58,7 +59,7 @@ public class ClientboundAddEntityPacket implements Packet<ClientGamePacketListen
     public ClientboundAddEntityPacket(FriendlyByteBuf friendlyByteBuf) {
         this.id = friendlyByteBuf.readVarInt();
         this.uuid = friendlyByteBuf.readUUID();
-        this.type = (EntityType)friendlyByteBuf.readById(BuiltInRegistries.ENTITY_TYPE);
+        this.type = (EntityType)friendlyByteBuf.readById((IdMap)BuiltInRegistries.ENTITY_TYPE);
         this.x = friendlyByteBuf.readDouble();
         this.y = friendlyByteBuf.readDouble();
         this.z = friendlyByteBuf.readDouble();

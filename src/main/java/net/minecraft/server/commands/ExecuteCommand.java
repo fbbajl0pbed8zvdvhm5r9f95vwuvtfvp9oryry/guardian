@@ -31,8 +31,10 @@ import java.util.function.IntFunction;
 import java.util.stream.Stream;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.FunctionInstantiationException;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -50,6 +52,7 @@ import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.RotationArgument;
 import net.minecraft.commands.arguments.coordinates.SwizzleArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
+import net.minecraft.commands.arguments.item.FunctionArgument;
 import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -298,7 +301,7 @@ public class ExecuteCommand {
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> addConditionals(CommandNode<CommandSourceStack> commandNode, LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder, boolean bl, CommandBuildContext commandBuildContext) {
-        ((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)literalArgumentBuilder.then(Commands.literal("block").then(Commands.argument("pos", BlockPosArgument.blockPos()).then(addConditional(commandNode, Commands.argument("block", BlockPredicateArgument.blockPredicate(commandBuildContext)), bl, (commandContext) -> {
+        ((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)literalArgumentBuilder.then(Commands.literal("block").then(Commands.argument("pos", BlockPosArgument.blockPos()).then(addConditional(commandNode, Commands.argument("block", BlockPredicateArgument.blockPredicate(commandBuildContext)), bl, (commandContext) -> {
             return BlockPredicateArgument.getBlockPredicate(commandContext, "block").test(new BlockInWorld(((CommandSourceStack)commandContext.getSource()).getLevel(), BlockPosArgument.getLoadedBlockPos(commandContext, "pos"), true));
         }))))).then(Commands.literal("biome").then(Commands.argument("pos", BlockPosArgument.blockPos()).then(addConditional(commandNode, Commands.argument("biome", ResourceOrTagArgument.resourceOrTag(commandBuildContext, Registries.BIOME)), bl, (commandContext) -> {
             return ResourceOrTagArgument.getResourceOrTag(commandContext, "biome", Registries.BIOME).test(((CommandSourceStack)commandContext.getSource()).getLevel().getBiome(BlockPosArgument.getLoadedBlockPos(commandContext, "pos")));
@@ -332,6 +335,8 @@ public class ExecuteCommand {
             return EntityArgument.getOptionalEntities(commandContext, "entities").size();
         }))))).then(Commands.literal("predicate").then(addConditional(commandNode, Commands.argument("predicate", ResourceLocationArgument.id()).suggests(SUGGEST_PREDICATE), bl, (commandContext) -> {
             return checkCustomPredicate((CommandSourceStack)commandContext.getSource(), ResourceLocationArgument.getPredicate(commandContext, "predicate"));
+        })))).then(Commands.literal("function").then(addConditional(commandNode, Commands.argument("function", FunctionArgument.functions()).suggests(FunctionCommand.SUGGEST_FUNCTION), bl, (commandContext) -> {
+            return checkFunction((CommandSourceStack)commandContext.getSource(), FunctionArgument.getFunctions(commandContext, "function"));
         })));
         Iterator var4 = DataCommands.SOURCE_PROVIDERS.iterator();
 
@@ -397,6 +402,25 @@ public class ExecuteCommand {
         Objective objective = ObjectiveArgument.getObjective(commandContext, "targetObjective");
         Scoreboard scoreboard = ((CommandSourceStack)commandContext.getSource()).getServer().getScoreboard();
         return !scoreboard.hasPlayerScore(string, objective) ? false : ints.matches(scoreboard.getOrCreatePlayerScore(string, objective).getScore());
+    }
+
+    private static boolean checkFunction(CommandSourceStack commandSourceStack, Collection<CommandFunction> collection) {
+        boolean bl = false;
+        Iterator var3 = collection.iterator();
+
+        while(var3.hasNext()) {
+            CommandFunction commandFunction = (CommandFunction)var3.next();
+
+            try {
+                FunctionCommand.FunctionResult functionResult = FunctionCommand.runFunction(commandSourceStack, (CommandFunction)commandFunction, (CompoundTag)null);
+                if (functionResult.isReturn() && functionResult.value() != 0) {
+                    bl = true;
+                }
+            } catch (FunctionInstantiationException var6) {
+            }
+        }
+
+        return bl;
     }
 
     private static boolean checkCustomPredicate(CommandSourceStack commandSourceStack, LootItemCondition lootItemCondition) {

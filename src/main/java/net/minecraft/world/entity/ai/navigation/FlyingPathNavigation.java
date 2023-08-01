@@ -27,7 +27,7 @@ public class FlyingPathNavigation extends PathNavigation {
     }
 
     protected boolean canUpdatePath() {
-        return this.canFloat() && this.isInLiquid() || !this.mob.isPassenger();
+        return this.canFloat() && this.mob.isInLiquid() || !this.mob.isPassenger();
     }
 
     protected Vec3 getTempMobPos() {

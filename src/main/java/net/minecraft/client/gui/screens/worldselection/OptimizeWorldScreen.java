@@ -109,7 +109,7 @@ public class OptimizeWorldScreen extends Screen {
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, i, j, f);
         guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 20, 16777215);
         int k = this.width / 2 - 150;
         int l = this.width / 2 + 150;
@@ -154,7 +154,6 @@ public class OptimizeWorldScreen extends Screen {
             guiGraphics.drawCenteredString(var10001, var15, var10003, var10004 - 9 / 2, 10526880);
         }
 
-        super.render(guiGraphics, i, j, f);
     }
 }
 

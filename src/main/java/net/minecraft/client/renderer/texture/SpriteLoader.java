@@ -1,20 +1,18 @@
 package net.minecraft.client.renderer.texture;
 
-import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
-import java.io.IOException;
-import java.io.InputStream;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import java.util.function.Supplier;
+import java.util.function.Function;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -22,17 +20,18 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
+import net.minecraft.client.renderer.texture.atlas.SpriteSourceList;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
-import net.minecraft.client.resources.metadata.animation.FrameSize;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class SpriteLoader {
-    private static final Logger LOGGER = LogUtils.getLogger();
+    public static final Set<MetadataSectionSerializer<?>> DEFAULT_METADATA_SECTIONS;
+    private static final Logger LOGGER;
     private final ResourceLocation location;
     private final int maxSupportedTextureSize;
     private final int minWidth;
@@ -106,9 +105,11 @@ public class SpriteLoader {
         return new Preparations(r, s, q, textureAtlasSprite, map, completableFuture2);
     }
 
-    public static CompletableFuture<List<SpriteContents>> runSpriteSuppliers(List<Supplier<SpriteContents>> list, Executor executor) {
-        List<CompletableFuture<SpriteContents>> list2 = list.stream().map((supplier) -> {
-            return CompletableFuture.supplyAsync(supplier, executor);
+    public static CompletableFuture<List<SpriteContents>> runSpriteSuppliers(SpriteResourceLoader spriteResourceLoader, List<Function<SpriteResourceLoader, SpriteContents>> list, Executor executor) {
+        List<CompletableFuture<SpriteContents>> list2 = list.stream().map((function) -> {
+            return CompletableFuture.supplyAsync(() -> {
+                return (SpriteContents)function.apply(spriteResourceLoader);
+            }, executor);
         }).toList();
         return Util.sequence(list2).thenApply((listx) -> {
             return listx.stream().filter(Objects::nonNull).toList();
@@ -116,59 +117,18 @@ public class SpriteLoader {
     }
 
     public CompletableFuture<Preparations> loadAndStitch(ResourceManager resourceManager, ResourceLocation resourceLocation, int i, Executor executor) {
+        return this.loadAndStitch(resourceManager, resourceLocation, i, executor, DEFAULT_METADATA_SECTIONS);
+    }
+
+    public CompletableFuture<Preparations> loadAndStitch(ResourceManager resourceManager, ResourceLocation resourceLocation, int i, Executor executor, Collection<MetadataSectionSerializer<?>> collection) {
+        SpriteResourceLoader spriteResourceLoader = SpriteResourceLoader.create(collection);
         return CompletableFuture.supplyAsync(() -> {
-            return SpriteResourceLoader.load(resourceManager, resourceLocation).list(resourceManager);
+            return SpriteSourceList.load(resourceManager, resourceLocation).list(resourceManager);
         }, executor).thenCompose((list) -> {
-            return runSpriteSuppliers(list, executor);
+            return runSpriteSuppliers(spriteResourceLoader, list, executor);
         }).thenApply((list) -> {
             return this.stitch(list, i, executor);
         });
-    }
-
-    @Nullable
-    public static SpriteContents loadSprite(ResourceLocation resourceLocation, Resource resource) {
-        AnimationMetadataSection animationMetadataSection2;
-        try {
-            animationMetadataSection2 = (AnimationMetadataSection)resource.metadata().getSection(AnimationMetadataSection.SERIALIZER).orElse(AnimationMetadataSection.EMPTY);
-        } catch (Exception var8) {
-            LOGGER.error((String)"Unable to parse metadata from {}", (Object)resourceLocation, (Object)var8);
-            return null;
-        }
-
-        NativeImage nativeImage3;
-        try {
-            InputStream inputStream = resource.open();
-
-            try {
-                nativeImage3 = NativeImage.read(inputStream);
-            } catch (Throwable var9) {
-                if (inputStream != null) {
-                    try {
-                        inputStream.close();
-                    } catch (Throwable var7) {
-                        var9.addSuppressed(var7);
-                    }
-                }
-
-                throw var9;
-            }
-
-            if (inputStream != null) {
-                inputStream.close();
-            }
-        } catch (IOException var10) {
-            LOGGER.error((String)"Using missing texture, unable to load {}", (Object)resourceLocation, (Object)var10);
-            return null;
-        }
-
-        FrameSize frameSize = animationMetadataSection2.calculateFrameSize(nativeImage3.getWidth(), nativeImage3.getHeight());
-        if (Mth.isMultipleOf(nativeImage3.getWidth(), frameSize.width()) && Mth.isMultipleOf(nativeImage3.getHeight(), frameSize.height())) {
-            return new SpriteContents(resourceLocation, frameSize, nativeImage3, animationMetadataSection2);
-        } else {
-            LOGGER.error("Image {} size {},{} is not multiple of frame size {},{}", resourceLocation, nativeImage3.getWidth(), nativeImage3.getHeight(), frameSize.width(), frameSize.height());
-            nativeImage3.close();
-            return null;
-        }
     }
 
     private Map<ResourceLocation, TextureAtlasSprite> getStitchedSprites(Stitcher<SpriteContents> stitcher, int i, int j) {
@@ -177,6 +137,11 @@ public class SpriteLoader {
             map.put(spriteContents.name(), new TextureAtlasSprite(this.location, spriteContents, i, j, k, l));
         });
         return map;
+    }
+
+    static {
+        DEFAULT_METADATA_SECTIONS = Set.of(AnimationMetadataSection.SERIALIZER);
+        LOGGER = LogUtils.getLogger();
     }
 
     @Environment(EnvType.CLIENT)

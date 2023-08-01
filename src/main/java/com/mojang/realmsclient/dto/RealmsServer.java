@@ -8,17 +8,20 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.util.JsonUtils;
-import com.mojang.realmsclient.util.RealmsUtil;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import org.apache.commons.lang3.builder.EqualsBuilder;
@@ -33,7 +36,7 @@ public class RealmsServer extends ValueObject {
     public String motd;
     public State state;
     public String owner;
-    public String ownerUUID;
+    public UUID ownerUUID;
     public List<PlayerInfo> players;
     public Map<Integer, RealmsWorldOptions> slots;
     public boolean expired;
@@ -44,7 +47,12 @@ public class RealmsServer extends ValueObject {
     public String minigameName;
     public int minigameId;
     public String minigameImage;
-    public RealmsServerPing serverPing = new RealmsServerPing();
+    public RealmsServerPing serverPing;
+
+    public RealmsServer() {
+        this.ownerUUID = Util.NIL_UUID;
+        this.serverPing = new RealmsServerPing();
+    }
 
     public String getDescription() {
         return this.motd;
@@ -69,32 +77,27 @@ public class RealmsServer extends ValueObject {
     public void updateServerPing(RealmsServerPlayerList realmsServerPlayerList) {
         List<String> list = Lists.newArrayList();
         int i = 0;
-        Iterator var4 = realmsServerPlayerList.players.iterator();
+        MinecraftSessionService minecraftSessionService = Minecraft.getInstance().getMinecraftSessionService();
+        Iterator var5 = realmsServerPlayerList.players.iterator();
 
-        while(true) {
-            String string;
-            do {
-                if (!var4.hasNext()) {
-                    this.serverPing.nrOfPlayers = String.valueOf(i);
-                    this.serverPing.playerList = Joiner.on('\n').join((Iterable)list);
-                    return;
+        while(var5.hasNext()) {
+            UUID uUID = (UUID)var5.next();
+            if (!Minecraft.getInstance().isLocalPlayer(uUID)) {
+                try {
+                    GameProfile gameProfile = minecraftSessionService.fetchProfile(uUID, false);
+                    if (gameProfile != null) {
+                        list.add(gameProfile.getName());
+                    }
+
+                    ++i;
+                } catch (Exception var8) {
+                    LOGGER.error((String)"Could not get name for {}", (Object)uUID, (Object)var8);
                 }
-
-                string = (String)var4.next();
-            } while(string.equals(Minecraft.getInstance().getUser().getUuid()));
-
-            String string2 = "";
-
-            try {
-                string2 = RealmsUtil.uuidToName(string);
-            } catch (Exception var8) {
-                LOGGER.error((String)"Could not get name for {}", (Object)string, (Object)var8);
-                continue;
             }
-
-            list.add(string2);
-            ++i;
         }
+
+        this.serverPing.nrOfPlayers = String.valueOf(i);
+        this.serverPing.playerList = Joiner.on('\n').join((Iterable)list);
     }
 
     public static RealmsServer parse(JsonObject jsonObject) {
@@ -118,7 +121,7 @@ public class RealmsServer extends ValueObject {
             realmsServer.expired = JsonUtils.getBooleanOr("expired", jsonObject, false);
             realmsServer.expiredTrial = JsonUtils.getBooleanOr("expiredTrial", jsonObject, false);
             realmsServer.worldType = getWorldType(JsonUtils.getStringOr("worldType", jsonObject, RealmsServer.WorldType.NORMAL.name()));
-            realmsServer.ownerUUID = JsonUtils.getStringOr("ownerUUID", jsonObject, "");
+            realmsServer.ownerUUID = JsonUtils.getUuidOr("ownerUUID", jsonObject, Util.NIL_UUID);
             if (jsonObject.get("slots") != null && jsonObject.get("slots").isJsonArray()) {
                 realmsServer.slots = parseSlots(jsonObject.get("slots").getAsJsonArray());
             } else {
@@ -153,7 +156,7 @@ public class RealmsServer extends ValueObject {
                 JsonObject jsonObject = jsonElement.getAsJsonObject();
                 PlayerInfo playerInfo = new PlayerInfo();
                 playerInfo.setName(JsonUtils.getStringOr("name", jsonObject, (String)null));
-                playerInfo.setUuid(JsonUtils.getStringOr("uuid", jsonObject, (String)null));
+                playerInfo.setUuid(JsonUtils.getUuidOr("uuid", jsonObject, Util.NIL_UUID));
                 playerInfo.setOperator(JsonUtils.getBooleanOr("operator", jsonObject, false));
                 playerInfo.setAccepted(JsonUtils.getBooleanOr("accepted", jsonObject, false));
                 playerInfo.setOnline(JsonUtils.getBooleanOr("online", jsonObject, false));
@@ -290,7 +293,7 @@ public class RealmsServer extends ValueObject {
     }
 
     public ServerData toServerData(String string) {
-        return new ServerData(this.name, string, false);
+        return new ServerData(this.name, string, ServerData.Type.REALM);
     }
 
     @Environment(EnvType.CLIENT)

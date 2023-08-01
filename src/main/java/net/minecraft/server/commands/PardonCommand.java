@@ -12,7 +12,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.server.players.UserBanList;
 
 public class PardonCommand {
@@ -39,7 +38,7 @@ public class PardonCommand {
                 userBanList.remove(gameProfile);
                 ++i;
                 commandSourceStack.sendSuccess(() -> {
-                    return Component.translatable("commands.pardon.success", ComponentUtils.getDisplayName(gameProfile));
+                    return Component.translatable("commands.pardon.success", Component.literal(gameProfile.getName()));
                 }, true);
             }
         }

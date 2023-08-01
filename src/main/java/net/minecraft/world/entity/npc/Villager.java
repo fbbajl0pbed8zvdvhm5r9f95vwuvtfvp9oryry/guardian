@@ -81,6 +81,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.entity.schedule.Schedule;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -803,9 +804,16 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
 
     protected void updateTrades() {
         VillagerData villagerData = this.getVillagerData();
-        Int2ObjectMap<VillagerTrades.ItemListing[]> int2ObjectMap = (Int2ObjectMap)VillagerTrades.TRADES.get(villagerData.getProfession());
-        if (int2ObjectMap != null && !int2ObjectMap.isEmpty()) {
-            VillagerTrades.ItemListing[] itemListings = (VillagerTrades.ItemListing[])int2ObjectMap.get(villagerData.getLevel());
+        Int2ObjectMap int2ObjectMap3;
+        if (this.level().enabledFeatures().contains(FeatureFlags.TRADE_REBALANCE)) {
+            Int2ObjectMap<VillagerTrades.ItemListing[]> int2ObjectMap = (Int2ObjectMap)VillagerTrades.EXPERIMENTAL_TRADES.get(villagerData.getProfession());
+            int2ObjectMap3 = int2ObjectMap != null ? int2ObjectMap : (Int2ObjectMap)VillagerTrades.TRADES.get(villagerData.getProfession());
+        } else {
+            int2ObjectMap3 = (Int2ObjectMap)VillagerTrades.TRADES.get(villagerData.getProfession());
+        }
+
+        if (int2ObjectMap3 != null && !int2ObjectMap3.isEmpty()) {
+            VillagerTrades.ItemListing[] itemListings = (VillagerTrades.ItemListing[])int2ObjectMap3.get(villagerData.getLevel());
             if (itemListings != null) {
                 MerchantOffers merchantOffers = this.getOffers();
                 this.addOffersFromItemListings(merchantOffers, itemListings, 2);

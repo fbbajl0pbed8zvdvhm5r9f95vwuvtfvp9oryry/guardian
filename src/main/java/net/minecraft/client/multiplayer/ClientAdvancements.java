@@ -13,7 +13,6 @@ import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.AdvancementToast;
 import net.minecraft.client.telemetry.WorldSessionTelemetryManager;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundUpdateAdvancementsPacket;
 import net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -80,7 +79,7 @@ public class ClientAdvancements {
     public void setSelectedTab(@Nullable Advancement advancement, boolean bl) {
         ClientPacketListener clientPacketListener = this.minecraft.getConnection();
         if (clientPacketListener != null && advancement != null && bl) {
-            clientPacketListener.send((Packet)ServerboundSeenAdvancementsPacket.openedTab(advancement));
+            clientPacketListener.send(ServerboundSeenAdvancementsPacket.openedTab(advancement));
         }
 
         if (this.selectedTab != advancement) {

@@ -48,6 +48,10 @@ public abstract class SimpleOptionsSubScreen extends OptionsSubScreen {
         this.basicListRender(guiGraphics, this.list, i, j, f);
     }
 
+    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderDirtBackground(guiGraphics);
+    }
+
     public void updateNarratorButton() {
         if (this.narratorButton instanceof CycleButton) {
             ((CycleButton)this.narratorButton).setValue((NarratorStatus)this.options.narrator().get());

@@ -1,5 +1,6 @@
 package net.minecraft.world.inventory;
 
+import com.mojang.datafixers.util.Pair;
 import java.util.Iterator;
 import java.util.List;
 import net.minecraft.Util;
@@ -8,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -26,6 +28,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EnchantmentTableBlock;
 
 public class EnchantmentMenu extends AbstractContainerMenu {
+    static final ResourceLocation EMPTY_SLOT_LAPIS_LAZULI = new ResourceLocation("item/empty_slot_lapis_lazuli");
     private final Container enchantSlots;
     private final ContainerLevelAccess access;
     private final RandomSource random;
@@ -53,10 +56,6 @@ public class EnchantmentMenu extends AbstractContainerMenu {
         this.levelClue = new int[]{-1, -1, -1};
         this.access = containerLevelAccess;
         this.addSlot(new Slot(this.enchantSlots, 0, 15, 47) {
-            public boolean mayPlace(ItemStack itemStack) {
-                return true;
-            }
-
             public int getMaxStackSize() {
                 return 1;
             }
@@ -64,6 +63,10 @@ public class EnchantmentMenu extends AbstractContainerMenu {
         this.addSlot(new Slot(this.enchantSlots, 1, 35, 47) {
             public boolean mayPlace(ItemStack itemStack) {
                 return itemStack.is(Items.LAPIS_LAZULI);
+            }
+
+            public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
+                return Pair.of(InventoryMenu.BLOCK_ATLAS, EnchantmentMenu.EMPTY_SLOT_LAPIS_LAZULI);
             }
         });
 

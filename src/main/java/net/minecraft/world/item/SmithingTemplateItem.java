@@ -14,7 +14,6 @@ import net.minecraft.world.level.Level;
 public class SmithingTemplateItem extends Item {
     private static final ChatFormatting TITLE_FORMAT;
     private static final ChatFormatting DESCRIPTION_FORMAT;
-    private static final String DESCRIPTION_ID;
     private static final Component INGREDIENTS_TITLE;
     private static final Component APPLIES_TO_TITLE;
     private static final Component NETHERITE_UPGRADE;
@@ -115,14 +114,9 @@ public class SmithingTemplateItem extends Item {
         return this.additionalSlotEmptyIcons;
     }
 
-    public String getDescriptionId() {
-        return DESCRIPTION_ID;
-    }
-
     static {
         TITLE_FORMAT = ChatFormatting.GRAY;
         DESCRIPTION_FORMAT = ChatFormatting.BLUE;
-        DESCRIPTION_ID = Util.makeDescriptionId("item", new ResourceLocation("smithing_template"));
         INGREDIENTS_TITLE = Component.translatable(Util.makeDescriptionId("item", new ResourceLocation("smithing_template.ingredients"))).withStyle(TITLE_FORMAT);
         APPLIES_TO_TITLE = Component.translatable(Util.makeDescriptionId("item", new ResourceLocation("smithing_template.applies_to"))).withStyle(TITLE_FORMAT);
         NETHERITE_UPGRADE = Component.translatable(Util.makeDescriptionId("upgrade", new ResourceLocation("netherite_upgrade"))).withStyle(TITLE_FORMAT);

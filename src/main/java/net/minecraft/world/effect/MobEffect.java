@@ -16,10 +16,9 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.player.Player;
 
 public class MobEffect {
-    private final Map<Attribute, AttributeModifier> attributeModifiers = Maps.newHashMap();
+    private final Map<Attribute, AttributeModifierTemplate> attributeModifiers = Maps.newHashMap();
     private final MobEffectCategory category;
     private final int color;
     @Nullable
@@ -51,78 +50,17 @@ public class MobEffect {
     }
 
     public void applyEffectTick(LivingEntity livingEntity, int i) {
-        if (this == MobEffects.REGENERATION) {
-            if (livingEntity.getHealth() < livingEntity.getMaxHealth()) {
-                livingEntity.heal(1.0F);
-            }
-        } else if (this == MobEffects.POISON) {
-            if (livingEntity.getHealth() > 1.0F) {
-                livingEntity.hurt(livingEntity.damageSources().magic(), 1.0F);
-            }
-        } else if (this == MobEffects.WITHER) {
-            livingEntity.hurt(livingEntity.damageSources().wither(), 1.0F);
-        } else if (this == MobEffects.HUNGER && livingEntity instanceof Player) {
-            ((Player)livingEntity).causeFoodExhaustion(0.005F * (float)(i + 1));
-        } else if (this == MobEffects.SATURATION && livingEntity instanceof Player) {
-            if (!livingEntity.level().isClientSide) {
-                ((Player)livingEntity).getFoodData().eat(i + 1, 1.0F);
-            }
-        } else if ((this != MobEffects.HEAL || livingEntity.isInvertedHealAndHarm()) && (this != MobEffects.HARM || !livingEntity.isInvertedHealAndHarm())) {
-            if (this == MobEffects.HARM && !livingEntity.isInvertedHealAndHarm() || this == MobEffects.HEAL && livingEntity.isInvertedHealAndHarm()) {
-                livingEntity.hurt(livingEntity.damageSources().magic(), (float)(6 << i));
-            }
-        } else {
-            livingEntity.heal((float)Math.max(4 << i, 0));
-        }
-
     }
 
     public void applyInstantenousEffect(@Nullable Entity entity, @Nullable Entity entity2, LivingEntity livingEntity, int i, double d) {
-        int k;
-        if ((this != MobEffects.HEAL || livingEntity.isInvertedHealAndHarm()) && (this != MobEffects.HARM || !livingEntity.isInvertedHealAndHarm())) {
-            if ((this != MobEffects.HARM || livingEntity.isInvertedHealAndHarm()) && (this != MobEffects.HEAL || !livingEntity.isInvertedHealAndHarm())) {
-                this.applyEffectTick(livingEntity, i);
-            } else {
-                k = (int)(d * (double)(6 << i) + 0.5);
-                if (entity == null) {
-                    livingEntity.hurt(livingEntity.damageSources().magic(), (float)k);
-                } else {
-                    livingEntity.hurt(livingEntity.damageSources().indirectMagic(entity, entity2), (float)k);
-                }
-            }
-        } else {
-            k = (int)(d * (double)(4 << i) + 0.5);
-            livingEntity.heal((float)k);
-        }
-
+        this.applyEffectTick(livingEntity, i);
     }
 
-    public boolean isDurationEffectTick(int i, int j) {
-        int m;
-        if (this == MobEffects.REGENERATION) {
-            m = 50 >> j;
-            if (m > 0) {
-                return i % m == 0;
-            } else {
-                return true;
-            }
-        } else if (this == MobEffects.POISON) {
-            m = 25 >> j;
-            if (m > 0) {
-                return i % m == 0;
-            } else {
-                return true;
-            }
-        } else if (this == MobEffects.WITHER) {
-            m = 40 >> j;
-            if (m > 0) {
-                return i % m == 0;
-            } else {
-                return true;
-            }
-        } else {
-            return this == MobEffects.HUNGER;
-        }
+    public boolean shouldApplyEffectTickThisTick(int i, int j) {
+        return false;
+    }
+
+    public void onEffectStarted(LivingEntity livingEntity, int i) {
     }
 
     public boolean isInstantenous() {
@@ -154,8 +92,7 @@ public class MobEffect {
     }
 
     public MobEffect addAttributeModifier(Attribute attribute, String string, double d, AttributeModifier.Operation operation) {
-        AttributeModifier attributeModifier = new AttributeModifier(UUID.fromString(string), this::getDescriptionId, d, operation);
-        this.attributeModifiers.put(attribute, attributeModifier);
+        this.attributeModifiers.put(attribute, new MobEffectAttributeModifierTemplate(UUID.fromString(string), d, operation));
         return this;
     }
 
@@ -164,44 +101,59 @@ public class MobEffect {
         return this;
     }
 
-    public Map<Attribute, AttributeModifier> getAttributeModifiers() {
+    public Map<Attribute, AttributeModifierTemplate> getAttributeModifiers() {
         return this.attributeModifiers;
     }
 
-    public void removeAttributeModifiers(LivingEntity livingEntity, AttributeMap attributeMap, int i) {
-        Iterator var4 = this.attributeModifiers.entrySet().iterator();
+    public void removeAttributeModifiers(AttributeMap attributeMap) {
+        Iterator var2 = this.attributeModifiers.entrySet().iterator();
 
-        while(var4.hasNext()) {
-            Map.Entry<Attribute, AttributeModifier> entry = (Map.Entry)var4.next();
+        while(var2.hasNext()) {
+            Map.Entry<Attribute, AttributeModifierTemplate> entry = (Map.Entry)var2.next();
             AttributeInstance attributeInstance = attributeMap.getInstance((Attribute)entry.getKey());
             if (attributeInstance != null) {
-                attributeInstance.removeModifier((AttributeModifier)entry.getValue());
+                attributeInstance.removeModifier(((AttributeModifierTemplate)entry.getValue()).getAttributeModifierId());
             }
         }
 
     }
 
-    public void addAttributeModifiers(LivingEntity livingEntity, AttributeMap attributeMap, int i) {
-        Iterator var4 = this.attributeModifiers.entrySet().iterator();
+    public void addAttributeModifiers(AttributeMap attributeMap, int i) {
+        Iterator var3 = this.attributeModifiers.entrySet().iterator();
 
-        while(var4.hasNext()) {
-            Map.Entry<Attribute, AttributeModifier> entry = (Map.Entry)var4.next();
+        while(var3.hasNext()) {
+            Map.Entry<Attribute, AttributeModifierTemplate> entry = (Map.Entry)var3.next();
             AttributeInstance attributeInstance = attributeMap.getInstance((Attribute)entry.getKey());
             if (attributeInstance != null) {
-                AttributeModifier attributeModifier = (AttributeModifier)entry.getValue();
-                attributeInstance.removeModifier(attributeModifier);
-                attributeInstance.addPermanentModifier(new AttributeModifier(attributeModifier.getId(), this.getDescriptionId() + " " + i, this.getAttributeModifierValue(i, attributeModifier), attributeModifier.getOperation()));
+                attributeInstance.removeModifier(((AttributeModifierTemplate)entry.getValue()).getAttributeModifierId());
+                attributeInstance.addPermanentModifier(((AttributeModifierTemplate)entry.getValue()).create(i));
             }
         }
 
-    }
-
-    public double getAttributeModifierValue(int i, AttributeModifier attributeModifier) {
-        return attributeModifier.getAmount() * (double)(i + 1);
     }
 
     public boolean isBeneficial() {
         return this.category == MobEffectCategory.BENEFICIAL;
+    }
+
+    private class MobEffectAttributeModifierTemplate implements AttributeModifierTemplate {
+        private final UUID id;
+        private final double amount;
+        private final AttributeModifier.Operation operation;
+
+        public MobEffectAttributeModifierTemplate(UUID uUID, double d, AttributeModifier.Operation operation) {
+            this.id = uUID;
+            this.amount = d;
+            this.operation = operation;
+        }
+
+        public UUID getAttributeModifierId() {
+            return this.id;
+        }
+
+        public AttributeModifier create(int i) {
+            return new AttributeModifier(this.id, MobEffect.this.getDescriptionId() + " " + i, this.amount * (double)(i + 1), this.operation);
+        }
     }
 }
 

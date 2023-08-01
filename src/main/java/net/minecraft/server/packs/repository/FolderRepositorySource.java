@@ -1,17 +1,15 @@
 package net.minecraft.server.packs.repository;
 
 import com.mojang.logging.LogUtils;
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
-import java.nio.file.LinkOption;
-import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
-import java.nio.file.attribute.BasicFileAttributes;
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
@@ -21,18 +19,23 @@ import net.minecraft.server.packs.FilePackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.PathPackResources;
 import net.minecraft.server.packs.linkfs.LinkFileSystem;
+import net.minecraft.world.level.validation.ContentValidationException;
+import net.minecraft.world.level.validation.DirectoryValidator;
+import net.minecraft.world.level.validation.ForbiddenSymlinkInfo;
 import org.slf4j.Logger;
 
 public class FolderRepositorySource implements RepositorySource {
-    private static final Logger LOGGER = LogUtils.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     private final Path folder;
     private final PackType packType;
     private final PackSource packSource;
+    private final DirectoryValidator validator;
 
-    public FolderRepositorySource(Path path, PackType packType, PackSource packSource) {
+    public FolderRepositorySource(Path path, PackType packType, PackSource packSource, DirectoryValidator directoryValidator) {
         this.folder = path;
         this.packType = packType;
         this.packSource = packSource;
+        this.validator = directoryValidator;
     }
 
     private static String nameFromPath(Path path) {
@@ -42,7 +45,7 @@ public class FolderRepositorySource implements RepositorySource {
     public void loadPacks(Consumer<Pack> consumer) {
         try {
             FileUtil.createDirectoriesSafe(this.folder);
-            discoverPacks(this.folder, false, (path, resourcesSupplier) -> {
+            discoverPacks(this.folder, this.validator, false, (path, resourcesSupplier) -> {
                 String string = nameFromPath(path);
                 Pack pack = Pack.readMetaAndCreate("file/" + string, Component.literal(string), false, resourcesSupplier, this.packType, Pack.Position.TOP, this.packSource);
                 if (pack != null) {
@@ -56,29 +59,40 @@ public class FolderRepositorySource implements RepositorySource {
 
     }
 
-    public static void discoverPacks(Path path, boolean bl, BiConsumer<Path, Pack.ResourcesSupplier> biConsumer) throws IOException {
+    public static void discoverPacks(Path path, DirectoryValidator directoryValidator, boolean bl, BiConsumer<Path, Pack.ResourcesSupplier> biConsumer) throws IOException {
+        FolderPackDetector folderPackDetector = new FolderPackDetector(directoryValidator, bl);
         DirectoryStream<Path> directoryStream = Files.newDirectoryStream(path);
 
         try {
-            Iterator var4 = directoryStream.iterator();
+            Iterator var6 = directoryStream.iterator();
 
-            while(var4.hasNext()) {
-                Path path2 = (Path)var4.next();
-                Pack.ResourcesSupplier resourcesSupplier = detectPackResources(path2, bl);
-                if (resourcesSupplier != null) {
-                    biConsumer.accept(path2, resourcesSupplier);
+            while(var6.hasNext()) {
+                Path path2 = (Path)var6.next();
+
+                try {
+                    List<ForbiddenSymlinkInfo> list = new ArrayList();
+                    Pack.ResourcesSupplier resourcesSupplier = (Pack.ResourcesSupplier)folderPackDetector.detectPackResources(path2, list);
+                    if (!list.isEmpty()) {
+                        LOGGER.warn((String)"Ignoring potential pack entry: {}", (Object)ContentValidationException.getMessage(path2, list));
+                    } else if (resourcesSupplier != null) {
+                        biConsumer.accept(path2, resourcesSupplier);
+                    } else {
+                        LOGGER.info((String)"Found non-pack entry '{}', ignoring", (Object)path2);
+                    }
+                } catch (IOException var11) {
+                    LOGGER.warn((String)"Failed to read properties of '{}', ignoring", (Object)path2, (Object)var11);
                 }
             }
-        } catch (Throwable var8) {
+        } catch (Throwable var12) {
             if (directoryStream != null) {
                 try {
                     directoryStream.close();
-                } catch (Throwable var7) {
-                    var8.addSuppressed(var7);
+                } catch (Throwable var10) {
+                    var12.addSuppressed(var10);
                 }
             }
 
-            throw var8;
+            throw var12;
         }
 
         if (directoryStream != null) {
@@ -87,35 +101,27 @@ public class FolderRepositorySource implements RepositorySource {
 
     }
 
-    @Nullable
-    public static Pack.ResourcesSupplier detectPackResources(Path path, boolean bl) {
-        BasicFileAttributes basicFileAttributes2;
-        try {
-            basicFileAttributes2 = Files.readAttributes(path, BasicFileAttributes.class);
-        } catch (NoSuchFileException var5) {
-            return null;
-        } catch (IOException var6) {
-            LOGGER.warn((String)"Failed to read properties of '{}', ignoring", (Object)path, (Object)var6);
-            return null;
+    static class FolderPackDetector extends PackDetector<Pack.ResourcesSupplier> {
+        private final boolean isBuiltin;
+
+        protected FolderPackDetector(DirectoryValidator directoryValidator, boolean bl) {
+            super(directoryValidator);
+            this.isBuiltin = bl;
         }
 
-        if (basicFileAttributes2.isDirectory() && Files.isRegularFile(path.resolve("pack.mcmeta"), new LinkOption[0])) {
-            return (string) -> {
-                return new PathPackResources(string, path, bl);
-            };
-        } else {
-            if (basicFileAttributes2.isRegularFile() && path.getFileName().toString().endsWith(".zip")) {
-                FileSystem fileSystem = path.getFileSystem();
-                if (fileSystem == FileSystems.getDefault() || fileSystem instanceof LinkFileSystem) {
-                    File file = path.toFile();
-                    return (string) -> {
-                        return new FilePackResources(string, file, bl);
-                    };
-                }
+        @Nullable
+        protected Pack.ResourcesSupplier createZipPack(Path path) {
+            FileSystem fileSystem = path.getFileSystem();
+            if (fileSystem != FileSystems.getDefault() && !(fileSystem instanceof LinkFileSystem)) {
+                FolderRepositorySource.LOGGER.info((String)"Can't open pack archive at {}", (Object)path);
+                return null;
+            } else {
+                return new FilePackResources.FileResourcesSupplier(path, this.isBuiltin);
             }
+        }
 
-            LOGGER.info((String)"Found non-pack entry '{}', ignoring", (Object)path);
-            return null;
+        protected Pack.ResourcesSupplier createDirectoryPack(Path path) {
+            return new PathPackResources.PathResourcesSupplier(path, this.isBuiltin);
         }
     }
 }

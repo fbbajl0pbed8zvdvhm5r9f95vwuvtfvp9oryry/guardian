@@ -78,7 +78,27 @@ public class Library {
             throw new IllegalStateException("OpenAL 1.1 not supported");
         } else {
             this.setHrtf(aLCCapabilities.ALC_SOFT_HRTF && bl);
-            this.context = ALC10.alcCreateContext(this.currentDevice, (IntBuffer)null);
+            MemoryStack memoryStack = MemoryStack.stackPush();
+
+            try {
+                IntBuffer intBuffer = memoryStack.callocInt(3).put(6554).put(1).put(0).flip();
+                this.context = ALC10.alcCreateContext(this.currentDevice, intBuffer);
+            } catch (Throwable var9) {
+                if (memoryStack != null) {
+                    try {
+                        memoryStack.close();
+                    } catch (Throwable var8) {
+                        var9.addSuppressed(var8);
+                    }
+                }
+
+                throw var9;
+            }
+
+            if (memoryStack != null) {
+                memoryStack.close();
+            }
+
             ALC10.alcMakeContextCurrent(this.context);
             int i = this.getChannelCount();
             int j = Mth.clamp((int)Mth.sqrt((float)i), 2, 8);

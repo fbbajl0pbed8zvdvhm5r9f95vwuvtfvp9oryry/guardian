@@ -191,7 +191,7 @@ public class JfrResultJsonSerializer {
             jsonArray.add((JsonElement)jsonObject);
             NetworkPacketSummary.PacketIdentification packetIdentification = (NetworkPacketSummary.PacketIdentification)pair.getFirst();
             NetworkPacketSummary.PacketCountAndSize packetCountAndSize = (NetworkPacketSummary.PacketCountAndSize)pair.getSecond();
-            jsonObject.addProperty("protocolId", (Number)packetIdentification.protocolId());
+            jsonObject.addProperty("protocolId", packetIdentification.protocolId());
             jsonObject.addProperty("packetId", (Number)packetIdentification.packetId());
             jsonObject.addProperty("packetName", packetIdentification.packetName());
             jsonObject.addProperty("totalBytes", (Number)packetCountAndSize.totalSize());

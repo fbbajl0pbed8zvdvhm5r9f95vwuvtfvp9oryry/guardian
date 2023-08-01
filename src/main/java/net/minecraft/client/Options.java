@@ -17,7 +17,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.VideoMode;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -62,12 +61,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundClientInformationPacket;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -81,7 +80,7 @@ import org.slf4j.Logger;
 public class Options {
     static final Logger LOGGER = LogUtils.getLogger();
     static final Gson GSON = new Gson();
-    private static final TypeToken<List<String>> RESOURCE_PACK_TYPE = new TypeToken<List<String>>() {
+    private static final TypeToken<List<String>> LIST_OF_STRINGS_TYPE = new TypeToken<List<String>>() {
     };
     public static final int RENDER_DISTANCE_TINY = 2;
     public static final int RENDER_DISTANCE_SHORT = 4;
@@ -588,41 +587,8 @@ public class Options {
         }), Codec.intRange(10, 260), 120, (integer) -> {
             Minecraft.getInstance().getWindow().setFramerateLimit(integer);
         });
-        this.cloudStatus = new OptionInstance("options.renderClouds", OptionInstance.noTooltip(), OptionInstance.forOptionEnum(), new OptionInstance.Enum(Arrays.asList(CloudStatus.values()), Codec.either(Codec.BOOL, Codec.STRING).xmap((either) -> {
-            return (CloudStatus)either.map((boolean_) -> {
-                return boolean_ ? CloudStatus.FANCY : CloudStatus.OFF;
-            }, (string) -> {
-                CloudStatus var10000;
-                switch (string) {
-                    case "true":
-                        var10000 = CloudStatus.FANCY;
-                        break;
-                    case "fast":
-                        var10000 = CloudStatus.FAST;
-                        break;
-                    default:
-                        var10000 = CloudStatus.OFF;
-                }
-
-                return var10000;
-            });
-        }, (cloudStatus) -> {
-            String var10000;
-            switch (cloudStatus) {
-                case FANCY:
-                    var10000 = "true";
-                    break;
-                case FAST:
-                    var10000 = "fast";
-                    break;
-                case OFF:
-                    var10000 = "false";
-                    break;
-                default:
-                    throw new IncompatibleClassChangeError();
-            }
-
-            return Either.right(var10000);
+        this.cloudStatus = new OptionInstance("options.renderClouds", OptionInstance.noTooltip(), OptionInstance.forOptionEnum(), new OptionInstance.Enum(Arrays.asList(CloudStatus.values()), ExtraCodecs.withAlternative(CloudStatus.CODEC, Codec.BOOL, (boolean_) -> {
+            return boolean_ ? CloudStatus.FANCY : CloudStatus.OFF;
         })), CloudStatus.FANCY, (cloudStatus) -> {
             if (Minecraft.useShaderTransparency()) {
                 RenderTarget renderTarget = Minecraft.getInstance().levelRenderer.getCloudsTarget();
@@ -719,11 +685,7 @@ public class Options {
         });
         this.pauseOnLostFocus = true;
         this.modelParts = EnumSet.allOf(PlayerModelPart.class);
-        this.mainHand = new OptionInstance("options.mainHand", OptionInstance.noTooltip(), OptionInstance.forOptionEnum(), new OptionInstance.Enum(Arrays.asList(HumanoidArm.values()), Codec.STRING.xmap((string) -> {
-            return "left".equals(string) ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
-        }, (humanoidArm) -> {
-            return humanoidArm == HumanoidArm.LEFT ? "left" : "right";
-        })), HumanoidArm.RIGHT, (humanoidArm) -> {
+        this.mainHand = new OptionInstance("options.mainHand", OptionInstance.noTooltip(), OptionInstance.forOptionEnum(), new OptionInstance.Enum(Arrays.asList(HumanoidArm.values()), HumanoidArm.CODEC), HumanoidArm.RIGHT, (humanoidArm) -> {
             this.broadcastOptions();
         });
         this.chatScale = new OptionInstance("options.chat.scale", OptionInstance.noTooltip(), (component, double_) -> {
@@ -1069,12 +1031,12 @@ public class Options {
         fieldAccess.process("biomeBlendRadius", this.biomeBlendRadius);
         fieldAccess.process("renderClouds", this.cloudStatus);
         List var10003 = this.resourcePacks;
-        Function var10004 = Options::readPackList;
+        Function var10004 = Options::readListOfStrings;
         Gson var10005 = GSON;
         Objects.requireNonNull(var10005);
         this.resourcePacks = (List)fieldAccess.process("resourcePacks", var10003, var10004, var10005::toJson);
         var10003 = this.incompatibleResourcePacks;
-        var10004 = Options::readPackList;
+        var10004 = Options::readListOfStrings;
         var10005 = GSON;
         Objects.requireNonNull(var10005);
         this.incompatibleResourcePacks = (List)fieldAccess.process("incompatibleResourcePacks", var10003, var10004, var10005::toJson);
@@ -1384,7 +1346,7 @@ public class Options {
                 playerModelPart = (PlayerModelPart)var2.next();
             }
 
-            this.minecraft.player.connection.send((Packet)(new ServerboundClientInformationPacket(this.languageCode, (Integer)this.renderDistance.get(), (ChatVisiblity)this.chatVisibility.get(), (Boolean)this.chatColors.get(), i, (HumanoidArm)this.mainHand.get(), this.minecraft.isTextFilteringEnabled(), (Boolean)this.allowServerListing.get())));
+            this.minecraft.player.connection.send(new ServerboundClientInformationPacket(this.languageCode, (Integer)this.renderDistance.get(), (ChatVisiblity)this.chatVisibility.get(), (Boolean)this.chatColors.get(), i, (HumanoidArm)this.mainHand.get(), this.minecraft.isTextFilteringEnabled(), (Boolean)this.allowServerListing.get()));
         }
 
     }
@@ -1454,8 +1416,8 @@ public class Options {
         this.cameraType = cameraType;
     }
 
-    private static List<String> readPackList(String string) {
-        List<String> list = (List)GsonHelper.fromNullableJson(GSON, string, RESOURCE_PACK_TYPE);
+    private static List<String> readListOfStrings(String string) {
+        List<String> list = (List)GsonHelper.fromNullableJson(GSON, string, LIST_OF_STRINGS_TYPE);
         return (List)(list != null ? list : Lists.newArrayList());
     }
 

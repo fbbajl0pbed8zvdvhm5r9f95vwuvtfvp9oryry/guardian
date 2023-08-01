@@ -73,11 +73,6 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
         FrameLayout.alignInRectangle(this.layout, 0, 0, this.width, this.height, 0.5F, 0.5F);
     }
 
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderBackground(guiGraphics);
-        super.render(guiGraphics, i, j, f);
-    }
-
     public void onClose() {
         this.callback.accept(false);
     }
@@ -104,10 +99,9 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
         }
 
         public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-            this.renderBackground(guiGraphics);
+            super.render(guiGraphics, i, j, f);
             this.packList.render(guiGraphics, i, j, f);
             guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 10, 16777215);
-            super.render(guiGraphics, i, j, f);
         }
 
         @Environment(EnvType.CLIENT)

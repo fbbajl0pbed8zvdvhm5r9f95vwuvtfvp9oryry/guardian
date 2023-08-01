@@ -18,6 +18,7 @@ import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
+import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
@@ -53,8 +54,10 @@ public class ExperimentsScreen extends Screen {
 
     protected void init() {
         this.layout.addToHeader(new StringWidget(Component.translatable("selectWorld.experiments"), this.font));
-        GridLayout.RowHelper rowHelper = ((GridLayout)this.layout.addToContents(new GridLayout())).createRowHelper(1);
-        rowHelper.addChild((new MultiLineTextWidget(Component.translatable("selectWorld.experiments.info").withStyle(ChatFormatting.RED), this.font)).setMaxWidth(310), rowHelper.newCellSettings().paddingBottom(15));
+        LinearLayout linearLayout = (LinearLayout)this.layout.addToContents(LinearLayout.vertical());
+        linearLayout.addChild((new MultiLineTextWidget(Component.translatable("selectWorld.experiments.info").withStyle(ChatFormatting.RED), this.font)).setMaxWidth(310), (Consumer)((layoutSettings) -> {
+            layoutSettings.paddingBottom(15);
+        }));
         SwitchGrid.Builder builder = SwitchGrid.builder(310).withInfoUnderneath(2, true).withRowSpacing(4);
         this.packs.forEach((pack, boolean_) -> {
             builder.addSwitch(getHumanReadableTitle(pack), () -> {
@@ -63,13 +66,13 @@ public class ExperimentsScreen extends Screen {
                 this.packs.put(pack, boolean_x);
             }).withInfo(pack.getDescription());
         });
-        Objects.requireNonNull(rowHelper);
-        builder.build(rowHelper::addChild);
-        GridLayout.RowHelper rowHelper2 = ((GridLayout)this.layout.addToFooter((new GridLayout()).columnSpacing(10))).createRowHelper(2);
-        rowHelper2.addChild(Button.builder(CommonComponents.GUI_DONE, (button) -> {
+        Objects.requireNonNull(linearLayout);
+        builder.build(linearLayout::addChild);
+        GridLayout.RowHelper rowHelper = ((GridLayout)this.layout.addToFooter((new GridLayout()).columnSpacing(10))).createRowHelper(2);
+        rowHelper.addChild(Button.builder(CommonComponents.GUI_DONE, (button) -> {
             this.onDone();
         }).build());
-        rowHelper2.addChild(Button.builder(CommonComponents.GUI_CANCEL, (button) -> {
+        rowHelper.addChild(Button.builder(CommonComponents.GUI_CANCEL, (button) -> {
             this.onClose();
         }).build());
         this.layout.visitWidgets((guiEventListener) -> {
@@ -106,13 +109,12 @@ public class ExperimentsScreen extends Screen {
         this.layout.arrangeElements();
     }
 
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderBackground(guiGraphics);
+    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+        super.renderBackground(guiGraphics, i, j, f);
         guiGraphics.setColor(0.125F, 0.125F, 0.125F, 1.0F);
         int k = true;
         guiGraphics.blit(BACKGROUND_LOCATION, 0, this.layout.getHeaderHeight(), 0.0F, 0.0F, this.width, this.height - this.layout.getHeaderHeight() - this.layout.getFooterHeight(), 32, 32);
         guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-        super.render(guiGraphics, i, j, f);
     }
 }
 

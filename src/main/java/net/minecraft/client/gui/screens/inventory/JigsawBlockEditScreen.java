@@ -13,7 +13,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundJigsawGeneratePacket;
 import net.minecraft.network.protocol.game.ServerboundSetJigsawBlockPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -46,13 +45,6 @@ public class JigsawBlockEditScreen extends Screen {
         this.jigsawEntity = jigsawBlockEntity;
     }
 
-    public void tick() {
-        this.nameEdit.tick();
-        this.targetEdit.tick();
-        this.poolEdit.tick();
-        this.finalStateEdit.tick();
-    }
-
     private void onDone() {
         this.sendToServer();
         this.minecraft.setScreen((Screen)null);
@@ -63,11 +55,11 @@ public class JigsawBlockEditScreen extends Screen {
     }
 
     private void sendToServer() {
-        this.minecraft.getConnection().send((Packet)(new ServerboundSetJigsawBlockPacket(this.jigsawEntity.getBlockPos(), new ResourceLocation(this.nameEdit.getValue()), new ResourceLocation(this.targetEdit.getValue()), new ResourceLocation(this.poolEdit.getValue()), this.finalStateEdit.getValue(), this.joint)));
+        this.minecraft.getConnection().send(new ServerboundSetJigsawBlockPacket(this.jigsawEntity.getBlockPos(), new ResourceLocation(this.nameEdit.getValue()), new ResourceLocation(this.targetEdit.getValue()), new ResourceLocation(this.poolEdit.getValue()), this.finalStateEdit.getValue(), this.joint));
     }
 
     private void sendGenerate() {
-        this.minecraft.getConnection().send((Packet)(new ServerboundJigsawGeneratePacket(this.jigsawEntity.getBlockPos(), this.levels, this.keepJigsaws)));
+        this.minecraft.getConnection().send(new ServerboundJigsawGeneratePacket(this.jigsawEntity.getBlockPos(), this.levels, this.keepJigsaws));
     }
 
     public void onClose() {
@@ -173,7 +165,7 @@ public class JigsawBlockEditScreen extends Screen {
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, i, j, f);
         guiGraphics.drawString(this.font, (Component)POOL_LABEL, this.width / 2 - 153, 10, 10526880);
         this.poolEdit.render(guiGraphics, i, j, f);
         guiGraphics.drawString(this.font, (Component)NAME_LABEL, this.width / 2 - 153, 45, 10526880);
@@ -186,7 +178,6 @@ public class JigsawBlockEditScreen extends Screen {
             guiGraphics.drawString(this.font, (Component)JOINT_LABEL, this.width / 2 - 153, 156, 16777215);
         }
 
-        super.render(guiGraphics, i, j, f);
     }
 }
 

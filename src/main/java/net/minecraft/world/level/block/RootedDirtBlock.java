@@ -13,7 +13,7 @@ public class RootedDirtBlock extends Block implements BonemealableBlock {
         super(properties);
     }
 
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
         return levelReader.getBlockState(blockPos.below()).isAir();
     }
 

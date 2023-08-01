@@ -19,6 +19,7 @@ import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.LayoutElement;
+import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.layouts.SpacerElement;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -176,7 +177,7 @@ class SwitchGrid {
         LabeledSwitch build(Builder builder, GridLayout gridLayout, int i) {
             builder.increaseRow();
             StringWidget stringWidget = (new StringWidget(this.label, Minecraft.getInstance().font)).alignLeft();
-            gridLayout.addChild(stringWidget, builder.rowCount, i, gridLayout.newCellSettings().align(0.0F, 0.5F).paddingLeft(builder.paddingLeft));
+            gridLayout.addChild(stringWidget, builder.rowCount, i, (LayoutSettings)gridLayout.newCellSettings().align(0.0F, 0.5F).paddingLeft(builder.paddingLeft));
             Optional<InfoUnderneathSettings> optional = builder.infoUnderneath;
             CycleButton.Builder<Boolean> builder2 = CycleButton.onOffBuilder(this.stateSupplier.getAsBoolean());
             builder2.displayOnlyValue();
@@ -205,7 +206,7 @@ class SwitchGrid {
                 cycleButton.active = this.isActiveCondition.getAsBoolean();
             }
 
-            gridLayout.addChild(cycleButton, builder.rowCount, i + 1, gridLayout.newCellSettings().alignHorizontallyRight());
+            gridLayout.addChild(cycleButton, builder.rowCount, i + 1, (LayoutSettings)gridLayout.newCellSettings().alignHorizontallyRight());
             if (this.info != null) {
                 optional.ifPresent((infoUnderneathSettings) -> {
                     Component component = this.info.copy().withStyle(ChatFormatting.GRAY);
@@ -223,7 +224,7 @@ class SwitchGrid {
                     }
 
                     int j = var10000;
-                    gridLayout.addChild(multiLineTextWidget, builder.rowCount, i, gridLayout.newCellSettings().paddingTop(-builder.rowSpacing).paddingBottom(j));
+                    gridLayout.addChild(multiLineTextWidget, builder.rowCount, i, (LayoutSettings)gridLayout.newCellSettings().paddingTop(-builder.rowSpacing).paddingBottom(j));
                 });
             }
 

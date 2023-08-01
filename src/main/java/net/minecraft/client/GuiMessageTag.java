@@ -20,7 +20,6 @@ public record GuiMessageTag(int indicatorColor, @Nullable Icon icon, @Nullable C
     private static final GuiMessageTag SYSTEM;
     private static final GuiMessageTag SYSTEM_SINGLE_PLAYER;
     private static final GuiMessageTag CHAT_NOT_SECURE;
-    static final ResourceLocation TEXTURE_LOCATION;
 
     public GuiMessageTag(int i, @Nullable Icon icon, @Nullable Component component, @Nullable String string) {
         this.indicatorColor = i;
@@ -70,27 +69,24 @@ public record GuiMessageTag(int indicatorColor, @Nullable Icon icon, @Nullable C
         SYSTEM = new GuiMessageTag(13684944, (Icon)null, SYSTEM_TEXT, "System");
         SYSTEM_SINGLE_PLAYER = new GuiMessageTag(13684944, (Icon)null, SYSTEM_TEXT_SINGLE_PLAYER, "System");
         CHAT_NOT_SECURE = new GuiMessageTag(13684944, (Icon)null, CHAT_NOT_SECURE_TEXT, "Not Secure");
-        TEXTURE_LOCATION = new ResourceLocation("textures/gui/chat_tags.png");
     }
 
     @Environment(EnvType.CLIENT)
     public static enum Icon {
-        CHAT_MODIFIED(0, 0, 9, 9);
+        CHAT_MODIFIED(new ResourceLocation("icon/chat_modified"), 9, 9);
 
-        public final int u;
-        public final int v;
+        public final ResourceLocation sprite;
         public final int width;
         public final int height;
 
-        private Icon(int i, int j, int k, int l) {
-            this.u = i;
-            this.v = j;
-            this.width = k;
-            this.height = l;
+        private Icon(ResourceLocation resourceLocation, int i, int j) {
+            this.sprite = resourceLocation;
+            this.width = i;
+            this.height = j;
         }
 
         public void draw(GuiGraphics guiGraphics, int i, int j) {
-            guiGraphics.blit(GuiMessageTag.TEXTURE_LOCATION, i, j, (float)this.u, (float)this.v, this.width, this.height, 32, 32);
+            guiGraphics.blitSprite(this.sprite, i, j, this.width, this.height);
         }
     }
 }

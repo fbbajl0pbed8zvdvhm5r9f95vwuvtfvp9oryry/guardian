@@ -25,8 +25,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -42,8 +40,11 @@ import net.minecraft.world.level.block.Block;
 
 @Environment(EnvType.CLIENT)
 public class StatsScreen extends Screen implements StatsUpdateListener {
+    static final ResourceLocation SLOT_SPRITE = new ResourceLocation("container/slot");
+    static final ResourceLocation HEADER_SPRITE = new ResourceLocation("statistics/header");
+    static final ResourceLocation SORT_UP_SPRITE = new ResourceLocation("statistics/sort_up");
+    static final ResourceLocation SORT_DOWN_SPRITE = new ResourceLocation("statistics/sort_down");
     private static final Component PENDING_TEXT = Component.translatable("multiplayer.downloadingStats");
-    private static final ResourceLocation STATS_ICON_LOCATION = new ResourceLocation("textures/gui/container/stats_icons.png");
     protected final Screen lastScreen;
     private GeneralStatisticsList statsList;
     ItemStatisticsList itemStatsList;
@@ -52,7 +53,6 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
     @Nullable
     private ObjectSelectionList<?> activeList;
     private boolean isLoading = true;
-    private static final int SLOT_TEX_SIZE = 128;
     private static final int SLOT_BG_SIZE = 18;
     private static final int SLOT_STAT_HEIGHT = 20;
     private static final int SLOT_BG_X = 1;
@@ -73,7 +73,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
 
     protected void init() {
         this.isLoading = true;
-        this.minecraft.getConnection().send((Packet)(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.REQUEST_STATS)));
+        this.minecraft.getConnection().send(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.REQUEST_STATS));
     }
 
     public void initLists() {
@@ -107,7 +107,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         if (this.isLoading) {
-            this.renderBackground(guiGraphics);
+            this.renderBackground(guiGraphics, i, j, f);
             guiGraphics.drawCenteredString(this.font, PENDING_TEXT, this.width / 2, this.height / 2, 16777215);
             Font var10001 = this.font;
             String var10002 = LOADING_SYMBOLS[(int)(Util.getMillis() / 150L % (long)LOADING_SYMBOLS.length)];
@@ -116,11 +116,15 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
             Objects.requireNonNull(this.font);
             guiGraphics.drawCenteredString(var10001, var10002, var10003, var10004 + 9 * 2, 16777215);
         } else {
+            super.render(guiGraphics, i, j, f);
             this.getActiveList().render(guiGraphics, i, j, f);
             guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 20, 16777215);
-            super.render(guiGraphics, i, j, f);
         }
 
+    }
+
+    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderDirtBackground(guiGraphics);
     }
 
     public void onStatsUpdated() {
@@ -164,12 +168,12 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
     }
 
     void blitSlot(GuiGraphics guiGraphics, int i, int j, Item item) {
-        this.blitSlotIcon(guiGraphics, i + 1, j + 1, 0, 0);
+        this.blitSlotIcon(guiGraphics, i + 1, j + 1, SLOT_SPRITE);
         guiGraphics.renderFakeItem(item.getDefaultInstance(), i + 2, j + 2);
     }
 
-    void blitSlotIcon(GuiGraphics guiGraphics, int i, int j, int k, int l) {
-        guiGraphics.blit(STATS_ICON_LOCATION, i, j, 0, (float)k, (float)l, 18, 18, 128, 128);
+    void blitSlotIcon(GuiGraphics guiGraphics, int i, int j, ResourceLocation resourceLocation) {
+        guiGraphics.blitSprite((ResourceLocation)resourceLocation, i, j, 0, 18, 18);
     }
 
     @Environment(EnvType.CLIENT)
@@ -187,10 +191,6 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
                 this.addEntry(new Entry(stat));
             }
 
-        }
-
-        protected void renderBackground(GuiGraphics guiGraphics) {
-            StatsScreen.this.renderBackground(guiGraphics);
         }
 
         @Environment(EnvType.CLIENT)
@@ -223,7 +223,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
     class ItemStatisticsList extends ObjectSelectionList<ItemRow> {
         protected final List<StatType<Block>> blockColumns = Lists.newArrayList();
         protected final List<StatType<Item>> itemColumns;
-        private final int[] iconOffsets = new int[]{3, 4, 1, 2, 5, 6};
+        private final ResourceLocation[] iconSprites = new ResourceLocation[]{new ResourceLocation("statistics/block_mined"), new ResourceLocation("statistics/item_broken"), new ResourceLocation("statistics/item_crafted"), new ResourceLocation("statistics/item_used"), new ResourceLocation("statistics/item_picked_up"), new ResourceLocation("statistics/item_dropped")};
         protected int headerPressed = -1;
         protected final Comparator<ItemRow> itemStatSorter = new ItemRowComparator();
         @Nullable
@@ -293,21 +293,22 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
                 this.headerPressed = -1;
             }
 
-            int n;
-            for(n = 0; n < this.iconOffsets.length; ++n) {
-                StatsScreen.this.blitSlotIcon(guiGraphics, i + StatsScreen.this.getColumnX(n) - 18, j + 1, 0, this.headerPressed == n ? 0 : 18);
+            int m;
+            ResourceLocation resourceLocation2;
+            for(m = 0; m < this.iconSprites.length; ++m) {
+                resourceLocation2 = this.headerPressed == m ? StatsScreen.SLOT_SPRITE : StatsScreen.HEADER_SPRITE;
+                StatsScreen.this.blitSlotIcon(guiGraphics, i + StatsScreen.this.getColumnX(m) - 18, j + 1, resourceLocation2);
             }
 
-            int o;
             if (this.sortColumn != null) {
-                n = StatsScreen.this.getColumnX(this.getColumnIndex(this.sortColumn)) - 36;
-                o = this.sortOrder == 1 ? 2 : 1;
-                StatsScreen.this.blitSlotIcon(guiGraphics, i + n, j + 1, 18 * o, 0);
+                m = StatsScreen.this.getColumnX(this.getColumnIndex(this.sortColumn)) - 36;
+                resourceLocation2 = this.sortOrder == 1 ? StatsScreen.SORT_UP_SPRITE : StatsScreen.SORT_DOWN_SPRITE;
+                StatsScreen.this.blitSlotIcon(guiGraphics, i + m, j + 1, resourceLocation2);
             }
 
-            for(n = 0; n < this.iconOffsets.length; ++n) {
-                o = this.headerPressed == n ? 1 : 0;
-                StatsScreen.this.blitSlotIcon(guiGraphics, i + StatsScreen.this.getColumnX(n) - 18 + o, j + 1 + o, 18 * this.iconOffsets[n], 18);
+            for(m = 0; m < this.iconSprites.length; ++m) {
+                int n = this.headerPressed == m ? 1 : 0;
+                StatsScreen.this.blitSlotIcon(guiGraphics, i + StatsScreen.this.getColumnX(m) - 18 + n, j + 1 + n, this.iconSprites[m]);
             }
 
         }
@@ -320,14 +321,10 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
             return this.width / 2 + 140;
         }
 
-        protected void renderBackground(GuiGraphics guiGraphics) {
-            StatsScreen.this.renderBackground(guiGraphics);
-        }
-
         protected void clickedHeader(int i, int j) {
             this.headerPressed = -1;
 
-            for(int k = 0; k < this.iconOffsets.length; ++k) {
+            for(int k = 0; k < this.iconSprites.length; ++k) {
                 int l = i - StatsScreen.this.getColumnX(k);
                 if (l >= -36 && l <= 0) {
                     this.headerPressed = k;
@@ -366,12 +363,12 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
                     }
 
                     Item item = itemRow.getItem();
-                    this.renderMousehoverTooltip(guiGraphics, this.getString(item), i, j);
+                    guiGraphics.renderTooltip(StatsScreen.this.font, this.getString(item), i, j);
                 } else {
                     Component component = null;
                     int l = i - k;
 
-                    for(int m = 0; m < this.iconOffsets.length; ++m) {
+                    for(int m = 0; m < this.iconSprites.length; ++m) {
                         int n = StatsScreen.this.getColumnX(m);
                         if (l >= n - 18 && l <= n) {
                             component = this.getColumn(m).getDisplayName();
@@ -379,22 +376,11 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
                         }
                     }
 
-                    this.renderMousehoverTooltip(guiGraphics, component, i, j);
+                    if (component != null) {
+                        guiGraphics.renderTooltip(StatsScreen.this.font, component, i, j);
+                    }
                 }
 
-            }
-        }
-
-        protected void renderMousehoverTooltip(GuiGraphics guiGraphics, @Nullable Component component, int i, int j) {
-            if (component != null) {
-                int k = i + 12;
-                int l = j - 12;
-                int m = StatsScreen.this.font.width((FormattedText)component);
-                guiGraphics.fillGradient(k - 3, l - 3, k + m + 3, l + 8 + 3, -1073741824, -1073741824);
-                guiGraphics.pose().pushPose();
-                guiGraphics.pose().translate(0.0F, 0.0F, 400.0F);
-                guiGraphics.drawString(StatsScreen.this.font, (Component)component, k, l, -1);
-                guiGraphics.pose().popPose();
             }
         }
 
@@ -512,10 +498,6 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
 
                 this.addEntry(new MobRow(entityType));
             }
-        }
-
-        protected void renderBackground(GuiGraphics guiGraphics) {
-            StatsScreen.this.renderBackground(guiGraphics);
         }
 
         @Environment(EnvType.CLIENT)

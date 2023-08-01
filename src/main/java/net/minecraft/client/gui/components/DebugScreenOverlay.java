@@ -31,6 +31,7 @@ import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.server.IntegratedServer;
@@ -175,14 +176,15 @@ public class DebugScreenOverlay {
 
     protected List<String> getGameInformation() {
         IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
-        Connection connection = this.minecraft.getConnection().getConnection();
+        ClientPacketListener clientPacketListener = this.minecraft.getConnection();
+        Connection connection = clientPacketListener.getConnection();
         float f = connection.getAverageSentPackets();
         float g = connection.getAverageReceivedPackets();
         String string2;
         if (integratedServer != null) {
             string2 = String.format(Locale.ROOT, "Integrated server @ %.0f ms ticks, %.0f tx, %.0f rx", integratedServer.getAverageTickTime(), f, g);
         } else {
-            string2 = String.format(Locale.ROOT, "\"%s\" server, %.0f tx, %.0f rx", this.minecraft.player.getServerBrand(), f, g);
+            string2 = String.format(Locale.ROOT, "\"%s\" server, %.0f tx, %.0f rx", clientPacketListener.serverBrand(), f, g);
         }
 
         BlockPos blockPos = this.minecraft.getCameraEntity().blockPosition();
@@ -194,7 +196,7 @@ public class DebugScreenOverlay {
             var10000[0] = "Minecraft " + var10003 + " (" + this.minecraft.getLaunchedVersion() + "/" + ClientBrandRetriever.getClientModName() + ")";
             var10000[1] = this.minecraft.fpsString;
             var10000[2] = string2;
-            var10000[3] = this.minecraft.levelRenderer.getChunkStatistics();
+            var10000[3] = this.minecraft.levelRenderer.getSectionStatistics();
             var10000[4] = this.minecraft.levelRenderer.getEntityStatistics();
             var10003 = this.minecraft.particleEngine.countParticles();
             var10000[5] = "P: " + var10003 + ". T: " + this.minecraft.level.getEntityCount();
@@ -236,7 +238,7 @@ public class DebugScreenOverlay {
             var10000[0] = "Minecraft " + var10003 + " (" + this.minecraft.getLaunchedVersion() + "/" + ClientBrandRetriever.getClientModName() + ("release".equalsIgnoreCase(this.minecraft.getVersionType()) ? "" : "/" + this.minecraft.getVersionType()) + ")";
             var10000[1] = this.minecraft.fpsString;
             var10000[2] = string2;
-            var10000[3] = this.minecraft.levelRenderer.getChunkStatistics();
+            var10000[3] = this.minecraft.levelRenderer.getSectionStatistics();
             var10000[4] = this.minecraft.levelRenderer.getEntityStatistics();
             var10003 = this.minecraft.particleEngine.countParticles();
             var10000[5] = "P: " + var10003 + ". T: " + this.minecraft.level.getEntityCount();
@@ -264,13 +266,13 @@ public class DebugScreenOverlay {
                 list.add("Client Light: " + i + " (" + j + " sky, " + k + " block)");
                 LevelChunk levelChunk2 = this.getServerChunk();
                 StringBuilder stringBuilder = new StringBuilder("CH");
-                Heightmap.Types[] var21 = Heightmap.Types.values();
-                int var22 = var21.length;
+                Heightmap.Types[] var22 = Heightmap.Types.values();
+                int var23 = var22.length;
 
-                int var23;
+                int var24;
                 Heightmap.Types types2;
-                for(var23 = 0; var23 < var22; ++var23) {
-                    types2 = var21[var23];
+                for(var24 = 0; var24 < var23; ++var24) {
+                    types2 = var22[var24];
                     if (types2.sendToClient()) {
                         stringBuilder.append(" ").append((String)HEIGHTMAP_NAMES.get(types2)).append(": ").append(levelChunk.getHeight(types2, blockPos.getX(), blockPos.getZ()));
                     }
@@ -279,11 +281,11 @@ public class DebugScreenOverlay {
                 list.add(stringBuilder.toString());
                 stringBuilder.setLength(0);
                 stringBuilder.append("SH");
-                var21 = Heightmap.Types.values();
-                var22 = var21.length;
+                var22 = Heightmap.Types.values();
+                var23 = var22.length;
 
-                for(var23 = 0; var23 < var22; ++var23) {
-                    types2 = var21[var23];
+                for(var24 = 0; var24 < var23; ++var24) {
+                    types2 = var22[var24];
                     if (types2.keepAfterWorldgen()) {
                         stringBuilder.append(" ").append((String)HEIGHTMAP_NAMES.get(types2)).append(": ");
                         if (levelChunk2 != null) {
@@ -298,15 +300,14 @@ public class DebugScreenOverlay {
                 if (blockPos.getY() >= this.minecraft.level.getMinBuildHeight() && blockPos.getY() < this.minecraft.level.getMaxBuildHeight()) {
                     Holder var27 = this.minecraft.level.getBiome(blockPos);
                     list.add("Biome: " + printBiome(var27));
-                    long l = 0L;
-                    float h = 0.0F;
                     if (levelChunk2 != null) {
-                        h = level.getMoonBrightness();
-                        l = levelChunk2.getInhabitedTime();
+                        float h = level.getMoonBrightness();
+                        long l = levelChunk2.getInhabitedTime();
+                        DifficultyInstance difficultyInstance = new DifficultyInstance(level.getDifficulty(), level.getDayTime(), l, h);
+                        list.add(String.format(Locale.ROOT, "Local Difficulty: %.2f // %.2f (Day %d)", difficultyInstance.getEffectiveDifficulty(), difficultyInstance.getSpecialMultiplier(), this.minecraft.level.getDayTime() / 24000L));
+                    } else {
+                        list.add("Local Difficulty: ??");
                     }
-
-                    DifficultyInstance difficultyInstance = new DifficultyInstance(level.getDifficulty(), level.getDayTime(), l, h);
-                    list.add(String.format(Locale.ROOT, "Local Difficulty: %.2f // %.2f (Day %d)", difficultyInstance.getEffectiveDifficulty(), difficultyInstance.getSpecialMultiplier(), this.minecraft.level.getDayTime() / 24000L));
                 }
 
                 if (levelChunk2 != null && levelChunk2.isOldNoiseGeneration()) {
@@ -341,8 +342,8 @@ public class DebugScreenOverlay {
                 list.add("Shader: " + postChain.getName());
             }
 
-            String var29 = this.minecraft.getSoundManager().getDebugString();
-            list.add(var29 + String.format(Locale.ROOT, " (Mood %d%%)", Math.round(this.minecraft.player.getCurrentMood() * 100.0F)));
+            String var28 = this.minecraft.getSoundManager().getDebugString();
+            list.add(var28 + String.format(Locale.ROOT, " (Mood %d%%)", Math.round(this.minecraft.player.getCurrentMood() * 100.0F)));
             return list;
         }
     }
@@ -377,19 +378,17 @@ public class DebugScreenOverlay {
     private LevelChunk getServerChunk() {
         if (this.serverChunk == null) {
             ServerLevel serverLevel = this.getServerLevel();
-            if (serverLevel != null) {
-                this.serverChunk = serverLevel.getChunkSource().getChunkFuture(this.lastPos.x, this.lastPos.z, ChunkStatus.FULL, false).thenApply((either) -> {
-                    return (LevelChunk)either.map((chunkAccess) -> {
-                        return (LevelChunk)chunkAccess;
-                    }, (chunkLoadingFailure) -> {
-                        return null;
-                    });
-                });
+            if (serverLevel == null) {
+                return null;
             }
 
-            if (this.serverChunk == null) {
-                this.serverChunk = CompletableFuture.completedFuture(this.getClientChunk());
-            }
+            this.serverChunk = serverLevel.getChunkSource().getChunkFuture(this.lastPos.x, this.lastPos.z, ChunkStatus.FULL, false).thenApply((either) -> {
+                return (LevelChunk)either.map((chunkAccess) -> {
+                    return (LevelChunk)chunkAccess;
+                }, (chunkLoadingFailure) -> {
+                    return null;
+                });
+            });
         }
 
         return (LevelChunk)this.serverChunk.getNow((Object)null);

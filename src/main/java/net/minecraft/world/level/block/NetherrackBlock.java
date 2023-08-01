@@ -15,19 +15,19 @@ public class NetherrackBlock extends Block implements BonemealableBlock {
         super(properties);
     }
 
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
         if (!levelReader.getBlockState(blockPos.above()).propagatesSkylightDown(levelReader, blockPos)) {
             return false;
         } else {
-            Iterator var5 = BlockPos.betweenClosed(blockPos.offset(-1, -1, -1), blockPos.offset(1, 1, 1)).iterator();
+            Iterator var4 = BlockPos.betweenClosed(blockPos.offset(-1, -1, -1), blockPos.offset(1, 1, 1)).iterator();
 
             BlockPos blockPos2;
             do {
-                if (!var5.hasNext()) {
+                if (!var4.hasNext()) {
                     return false;
                 }
 
-                blockPos2 = (BlockPos)var5.next();
+                blockPos2 = (BlockPos)var4.next();
             } while(!levelReader.getBlockState(blockPos2).is(BlockTags.NYLIUM));
 
             return true;

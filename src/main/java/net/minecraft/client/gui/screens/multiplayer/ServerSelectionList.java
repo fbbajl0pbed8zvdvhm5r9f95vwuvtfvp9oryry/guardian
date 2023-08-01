@@ -41,11 +41,27 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ServerSelectionList extends ObjectSelectionList<Entry> {
+    static final ResourceLocation INCOMPATIBLE_SPRITE = new ResourceLocation("server_list/incompatible");
+    static final ResourceLocation UNREACHABLE_SPRITE = new ResourceLocation("server_list/unreachable");
+    static final ResourceLocation PING_1_SPRITE = new ResourceLocation("server_list/ping_1");
+    static final ResourceLocation PING_2_SPRITE = new ResourceLocation("server_list/ping_2");
+    static final ResourceLocation PING_3_SPRITE = new ResourceLocation("server_list/ping_3");
+    static final ResourceLocation PING_4_SPRITE = new ResourceLocation("server_list/ping_4");
+    static final ResourceLocation PING_5_SPRITE = new ResourceLocation("server_list/ping_5");
+    static final ResourceLocation PINGING_1_SPRITE = new ResourceLocation("server_list/pinging_1");
+    static final ResourceLocation PINGING_2_SPRITE = new ResourceLocation("server_list/pinging_2");
+    static final ResourceLocation PINGING_3_SPRITE = new ResourceLocation("server_list/pinging_3");
+    static final ResourceLocation PINGING_4_SPRITE = new ResourceLocation("server_list/pinging_4");
+    static final ResourceLocation PINGING_5_SPRITE = new ResourceLocation("server_list/pinging_5");
+    static final ResourceLocation JOIN_HIGHLIGHTED_SPRITE = new ResourceLocation("server_list/join_highlighted");
+    static final ResourceLocation JOIN_SPRITE = new ResourceLocation("server_list/join");
+    static final ResourceLocation MOVE_UP_HIGHLIGHTED_SPRITE = new ResourceLocation("server_list/move_up_highlighted");
+    static final ResourceLocation MOVE_UP_SPRITE = new ResourceLocation("server_list/move_up");
+    static final ResourceLocation MOVE_DOWN_HIGHLIGHTED_SPRITE = new ResourceLocation("server_list/move_down_highlighted");
+    static final ResourceLocation MOVE_DOWN_SPRITE = new ResourceLocation("server_list/move_down");
     static final Logger LOGGER = LogUtils.getLogger();
     static final ThreadPoolExecutor THREAD_POOL;
     private static final ResourceLocation ICON_MISSING;
-    static final ResourceLocation ICON_OVERLAY_LOCATION;
-    static final ResourceLocation GUI_ICONS_LOCATION;
     static final Component SCANNING_LABEL;
     static final Component CANT_RESOLVE_TEXT;
     static final Component CANT_CONNECT_TEXT;
@@ -132,8 +148,6 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
     static {
         THREAD_POOL = new ScheduledThreadPoolExecutor(5, (new ThreadFactoryBuilder()).setNameFormat("Server Pinger #%d").setDaemon(true).setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER)).build());
         ICON_MISSING = new ResourceLocation("textures/misc/unknown_server.png");
-        ICON_OVERLAY_LOCATION = new ResourceLocation("textures/gui/server_selection.png");
-        GUI_ICONS_LOCATION = new ResourceLocation("textures/gui/icons.png");
         SCANNING_LABEL = Component.translatable("lanServer.scanning");
         CANT_RESOLVE_TEXT = Component.translatable("multiplayer.status.cannot_resolve").withStyle((style) -> {
             return style.withColor(-65536);
@@ -160,7 +174,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
             Font var10001 = this.minecraft.font;
             int var10003 = this.minecraft.screen.width / 2 - this.minecraft.font.width(string) / 2;
             Objects.requireNonNull(this.minecraft.font);
-            guiGraphics.drawString(var10001, string, var10003, p + 9, 8421504, false);
+            guiGraphics.drawString(var10001, string, var10003, p + 9, -8355712, false);
         }
 
         public Component getNarration() {
@@ -178,12 +192,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
     public class OnlineServerEntry extends Entry {
         private static final int ICON_WIDTH = 32;
         private static final int ICON_HEIGHT = 32;
-        private static final int ICON_OVERLAY_X_MOVE_RIGHT = 0;
         private static final int ICON_OVERLAY_X_MOVE_LEFT = 32;
-        private static final int ICON_OVERLAY_X_MOVE_DOWN = 64;
-        private static final int ICON_OVERLAY_X_MOVE_UP = 96;
-        private static final int ICON_OVERLAY_Y_UNSELECTED = 0;
-        private static final int ICON_OVERLAY_Y_SELECTED = 32;
         private final JoinMultiplayerScreen screen;
         private final Minecraft minecraft;
         private final ServerData serverData;
@@ -231,33 +240,32 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                 int var10003 = k + 32 + 3;
                 int var10004 = j + 12;
                 Objects.requireNonNull(this.minecraft.font);
-                guiGraphics.drawString(var10001, var10002, var10003, var10004 + 9 * p, 8421504, false);
+                guiGraphics.drawString(var10001, var10002, var10003, var10004 + 9 * p, -8355712, false);
             }
 
             Component component = bl2 ? this.serverData.version.copy().withStyle(ChatFormatting.RED) : this.serverData.status;
             int q = this.minecraft.font.width((FormattedText)component);
-            guiGraphics.drawString(this.minecraft.font, (Component)component, k + l - q - 15 - 2, j + 1, 8421504, false);
-            int r = 0;
-            int y;
+            guiGraphics.drawString(this.minecraft.font, (Component)component, k + l - q - 15 - 2, j + 1, -8355712, false);
+            ResourceLocation resourceLocation7;
             List list5;
             Object component3;
             if (bl2) {
-                y = 5;
+                resourceLocation7 = ServerSelectionList.INCOMPATIBLE_SPRITE;
                 component3 = ServerSelectionList.INCOMPATIBLE_STATUS;
                 list5 = this.serverData.playerList;
             } else if (this.pingCompleted()) {
                 if (this.serverData.ping < 0L) {
-                    y = 5;
+                    resourceLocation7 = ServerSelectionList.UNREACHABLE_SPRITE;
                 } else if (this.serverData.ping < 150L) {
-                    y = 0;
+                    resourceLocation7 = ServerSelectionList.PING_5_SPRITE;
                 } else if (this.serverData.ping < 300L) {
-                    y = 1;
+                    resourceLocation7 = ServerSelectionList.PING_4_SPRITE;
                 } else if (this.serverData.ping < 600L) {
-                    y = 2;
+                    resourceLocation7 = ServerSelectionList.PING_3_SPRITE;
                 } else if (this.serverData.ping < 1000L) {
-                    y = 3;
+                    resourceLocation7 = ServerSelectionList.PING_2_SPRITE;
                 } else {
-                    y = 4;
+                    resourceLocation7 = ServerSelectionList.PING_1_SPRITE;
                 }
 
                 if (this.serverData.ping < 0L) {
@@ -268,17 +276,35 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                     list5 = this.serverData.playerList;
                 }
             } else {
-                r = 1;
-                y = (int)(Util.getMillis() / 100L + (long)(i * 2) & 7L);
-                if (y > 4) {
-                    y = 8 - y;
+                int r = (int)(Util.getMillis() / 100L + (long)(i * 2) & 7L);
+                if (r > 4) {
+                    r = 8 - r;
                 }
 
+                ResourceLocation var10000;
+                switch (r) {
+                    case 1:
+                        var10000 = ServerSelectionList.PINGING_2_SPRITE;
+                        break;
+                    case 2:
+                        var10000 = ServerSelectionList.PINGING_3_SPRITE;
+                        break;
+                    case 3:
+                        var10000 = ServerSelectionList.PINGING_4_SPRITE;
+                        break;
+                    case 4:
+                        var10000 = ServerSelectionList.PINGING_5_SPRITE;
+                        break;
+                    default:
+                        var10000 = ServerSelectionList.PINGING_1_SPRITE;
+                }
+
+                resourceLocation7 = var10000;
                 component3 = ServerSelectionList.PINGING_STATUS;
                 list5 = Collections.emptyList();
             }
 
-            guiGraphics.blit(ServerSelectionList.GUI_ICONS_LOCATION, k + l - 15, j, (float)(r * 10), (float)(176 + y * 8), 10, 8, 256, 256);
+            guiGraphics.blitSprite(resourceLocation7, k + l - 15, j, 10, 8);
             byte[] bs = this.serverData.getIconBytes();
             if (!Arrays.equals(bs, this.lastIconBytes)) {
                 if (this.uploadServerIcon(bs)) {
@@ -290,39 +316,39 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
             }
 
             this.drawIcon(guiGraphics, k, j, this.icon.textureLocation());
-            int ab = n - k;
-            int bb = o - j;
-            if (ab >= l - 15 && ab <= l - 5 && bb >= 0 && bb <= 8) {
+            int s = n - k;
+            int t = o - j;
+            if (s >= l - 15 && s <= l - 5 && t >= 0 && t <= 8) {
                 this.screen.setToolTip(Collections.singletonList(component3));
-            } else if (ab >= l - q - 15 - 2 && ab <= l - 15 - 2 && bb >= 0 && bb <= 8) {
+            } else if (s >= l - q - 15 - 2 && s <= l - 15 - 2 && t >= 0 && t <= 8) {
                 this.screen.setToolTip(list5);
             }
 
             if ((Boolean)this.minecraft.options.touchscreen().get() || bl) {
                 guiGraphics.fill(k, j, k + 32, j + 32, -1601138544);
-                int cb = n - k;
-                int db = o - j;
+                int u = n - k;
+                int v = o - j;
                 if (this.canJoin()) {
-                    if (cb < 32 && cb > 16) {
-                        guiGraphics.blit(ServerSelectionList.ICON_OVERLAY_LOCATION, k, j, 0.0F, 32.0F, 32, 32, 256, 256);
+                    if (u < 32 && u > 16) {
+                        guiGraphics.blitSprite(ServerSelectionList.JOIN_HIGHLIGHTED_SPRITE, k, j, 32, 32);
                     } else {
-                        guiGraphics.blit(ServerSelectionList.ICON_OVERLAY_LOCATION, k, j, 0.0F, 0.0F, 32, 32, 256, 256);
+                        guiGraphics.blitSprite(ServerSelectionList.JOIN_SPRITE, k, j, 32, 32);
                     }
                 }
 
                 if (i > 0) {
-                    if (cb < 16 && db < 16) {
-                        guiGraphics.blit(ServerSelectionList.ICON_OVERLAY_LOCATION, k, j, 96.0F, 32.0F, 32, 32, 256, 256);
+                    if (u < 16 && v < 16) {
+                        guiGraphics.blitSprite(ServerSelectionList.MOVE_UP_HIGHLIGHTED_SPRITE, k, j, 32, 32);
                     } else {
-                        guiGraphics.blit(ServerSelectionList.ICON_OVERLAY_LOCATION, k, j, 96.0F, 0.0F, 32, 32, 256, 256);
+                        guiGraphics.blitSprite(ServerSelectionList.MOVE_UP_SPRITE, k, j, 32, 32);
                     }
                 }
 
                 if (i < this.screen.getServers().size() - 1) {
-                    if (cb < 16 && db > 16) {
-                        guiGraphics.blit(ServerSelectionList.ICON_OVERLAY_LOCATION, k, j, 64.0F, 32.0F, 32, 32, 256, 256);
+                    if (u < 16 && v > 16) {
+                        guiGraphics.blitSprite(ServerSelectionList.MOVE_DOWN_HIGHLIGHTED_SPRITE, k, j, 32, 32);
                     } else {
-                        guiGraphics.blit(ServerSelectionList.ICON_OVERLAY_LOCATION, k, j, 64.0F, 0.0F, 32, 32, 256, 256);
+                        guiGraphics.blitSprite(ServerSelectionList.MOVE_DOWN_SPRITE, k, j, 32, 32);
                     }
                 }
             }
@@ -480,7 +506,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
 
         public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             guiGraphics.drawString(this.minecraft.font, LAN_SERVER_HEADER, k + 32 + 3, j + 1, 16777215, false);
-            guiGraphics.drawString(this.minecraft.font, this.serverData.getMotd(), k + 32 + 3, j + 12, 8421504, false);
+            guiGraphics.drawString(this.minecraft.font, this.serverData.getMotd(), k + 32 + 3, j + 12, -8355712, false);
             if (this.minecraft.options.hideServerAddress) {
                 guiGraphics.drawString(this.minecraft.font, HIDDEN_ADDRESS_TEXT, k + 32 + 3, j + 12 + 11, 3158064, false);
             } else {

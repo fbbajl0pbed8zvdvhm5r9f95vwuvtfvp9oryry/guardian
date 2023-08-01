@@ -2,8 +2,10 @@ package net.minecraft.server.packs.metadata;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
+import net.minecraft.Util;
 
 public interface MetadataSectionType<T> extends MetadataSectionSerializer<T> {
     JsonObject toJson(T var1);
@@ -15,13 +17,11 @@ public interface MetadataSectionType<T> extends MetadataSectionSerializer<T> {
             }
 
             public T fromJson(JsonObject jsonObject) {
-                return codec.parse(JsonOps.INSTANCE, jsonObject).getOrThrow(false, (stringx) -> {
-                });
+                return Util.getOrThrow(codec.parse(JsonOps.INSTANCE, jsonObject), JsonParseException::new);
             }
 
             public JsonObject toJson(T object) {
-                return ((JsonElement)codec.encodeStart(JsonOps.INSTANCE, object).getOrThrow(false, (stringx) -> {
-                })).getAsJsonObject();
+                return ((JsonElement)Util.getOrThrow(codec.encodeStart(JsonOps.INSTANCE, object), IllegalArgumentException::new)).getAsJsonObject();
             }
         };
     }

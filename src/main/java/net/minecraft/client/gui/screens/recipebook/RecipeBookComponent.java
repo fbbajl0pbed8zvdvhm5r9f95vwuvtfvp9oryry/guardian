@@ -20,6 +20,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.StateSwitchingButton;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -28,7 +29,6 @@ import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.client.searchtree.SearchRegistry;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket;
 import net.minecraft.recipebook.PlaceRecipe;
 import net.minecraft.resources.ResourceLocation;
@@ -42,6 +42,8 @@ import net.minecraft.world.item.crafting.Recipe;
 
 @Environment(EnvType.CLIENT)
 public class RecipeBookComponent implements PlaceRecipe<Ingredient>, Renderable, GuiEventListener, NarratableEntry, RecipeShownListener {
+    public static final WidgetSprites RECIPE_BUTTON_SPRITES = new WidgetSprites(new ResourceLocation("recipe_book/button"), new ResourceLocation("recipe_book/button_highlighted"));
+    private static final WidgetSprites FILTER_BUTTON_SPRITES = new WidgetSprites(new ResourceLocation("recipe_book/filter_enabled"), new ResourceLocation("recipe_book/filter_disabled"), new ResourceLocation("recipe_book/filter_enabled_highlighted"), new ResourceLocation("recipe_book/filter_disabled_highlighted"));
     protected static final ResourceLocation RECIPE_BOOK_LOCATION = new ResourceLocation("textures/gui/recipe_book.png");
     private static final Component SEARCH_HINT;
     public static final int IMAGE_WIDTH = 147;
@@ -137,7 +139,7 @@ public class RecipeBookComponent implements PlaceRecipe<Ingredient>, Renderable,
     }
 
     protected void initFilterButtonTextures() {
-        this.filterButton.initTextureValues(152, 41, 28, 18, RECIPE_BOOK_LOCATION);
+        this.filterButton.initTextureValues(FILTER_BUTTON_SPRITES);
     }
 
     public int updateScreenPosition(int i, int j) {
@@ -254,7 +256,6 @@ public class RecipeBookComponent implements PlaceRecipe<Ingredient>, Renderable,
                 this.timesInventoryChanged = this.minecraft.player.getInventory().getTimesChanged();
             }
 
-            this.searchBox.tick();
         }
     }
 
@@ -520,7 +521,7 @@ public class RecipeBookComponent implements PlaceRecipe<Ingredient>, Renderable,
             RecipeBookType recipeBookType = this.menu.getRecipeBookType();
             boolean bl = this.book.getBookSettings().isOpen(recipeBookType);
             boolean bl2 = this.book.getBookSettings().isFiltering(recipeBookType);
-            this.minecraft.getConnection().send((Packet)(new ServerboundRecipeBookChangeSettingsPacket(recipeBookType, bl, bl2)));
+            this.minecraft.getConnection().send(new ServerboundRecipeBookChangeSettingsPacket(recipeBookType, bl, bl2));
         }
 
     }

@@ -1,6 +1,7 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.IdMap;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.level.BlockGetter;
@@ -22,7 +23,7 @@ public class ClientboundBlockUpdatePacket implements Packet<ClientGamePacketList
 
     public ClientboundBlockUpdatePacket(FriendlyByteBuf friendlyByteBuf) {
         this.pos = friendlyByteBuf.readBlockPos();
-        this.blockState = (BlockState)friendlyByteBuf.readById(Block.BLOCK_STATE_REGISTRY);
+        this.blockState = (BlockState)friendlyByteBuf.readById((IdMap)Block.BLOCK_STATE_REGISTRY);
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {

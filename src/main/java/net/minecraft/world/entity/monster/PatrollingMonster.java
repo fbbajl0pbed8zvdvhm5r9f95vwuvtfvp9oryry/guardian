@@ -58,10 +58,6 @@ public abstract class PatrollingMonster extends Monster {
         this.patrolling = compoundTag.getBoolean("Patrolling");
     }
 
-    public double getMyRidingOffset() {
-        return -0.45;
-    }
-
     public boolean canBeLeader() {
         return true;
     }
@@ -148,7 +144,7 @@ public abstract class PatrollingMonster extends Monster {
 
         public boolean canUse() {
             boolean bl = this.mob.level().getGameTime() < this.cooldownUntil;
-            return this.mob.isPatrolling() && this.mob.getTarget() == null && !this.mob.isVehicle() && this.mob.hasPatrolTarget() && !bl;
+            return this.mob.isPatrolling() && this.mob.getTarget() == null && !this.mob.hasControllingPassenger() && this.mob.hasPatrolTarget() && !bl;
         }
 
         public void start() {

@@ -1,6 +1,7 @@
 package net.minecraft.network.protocol.game;
 
 import javax.annotation.Nullable;
+import net.minecraft.core.IdMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.FriendlyByteBuf;
@@ -44,12 +45,12 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
 
     public ClientboundUpdateMobEffectPacket(FriendlyByteBuf friendlyByteBuf) {
         this.entityId = friendlyByteBuf.readVarInt();
-        this.effect = (MobEffect)friendlyByteBuf.readById(BuiltInRegistries.MOB_EFFECT);
+        this.effect = (MobEffect)friendlyByteBuf.readById((IdMap)BuiltInRegistries.MOB_EFFECT);
         this.effectAmplifier = friendlyByteBuf.readByte();
         this.effectDurationTicks = friendlyByteBuf.readVarInt();
         this.flags = friendlyByteBuf.readByte();
         this.factorData = (MobEffectInstance.FactorData)friendlyByteBuf.readNullable((friendlyByteBufx) -> {
-            return (MobEffectInstance.FactorData)friendlyByteBufx.readWithCodec(NbtOps.INSTANCE, MobEffectInstance.FactorData.CODEC);
+            return (MobEffectInstance.FactorData)friendlyByteBufx.readWithCodecTrusted(NbtOps.INSTANCE, MobEffectInstance.FactorData.CODEC);
         });
     }
 

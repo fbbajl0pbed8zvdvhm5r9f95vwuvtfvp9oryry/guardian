@@ -354,7 +354,7 @@ public abstract class RecipeProvider implements DataProvider {
             if (biFunction != null) {
                 RecipeBuilder recipeBuilder = (RecipeBuilder)biFunction.apply(block, itemLike);
                 blockFamily.getRecipeGroupPrefix().ifPresent((string) -> {
-                    recipeBuilder.group(string + (variant == BlockFamily.Variant.CUT ? "" : "_" + variant.getName()));
+                    recipeBuilder.group(string + (variant == BlockFamily.Variant.CUT ? "" : "_" + variant.getRecipeGroup()));
                 });
                 recipeBuilder.unlockedBy((String)blockFamily.getRecipeUnlockedBy().orElseGet(() -> {
                     return getHasName(itemLike);

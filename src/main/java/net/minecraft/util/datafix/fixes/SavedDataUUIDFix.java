@@ -11,20 +11,20 @@ public class SavedDataUUIDFix extends AbstractUUIDFix {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public SavedDataUUIDFix(Schema schema) {
-        super(schema, References.SAVED_DATA);
+        super(schema, References.SAVED_DATA_RAIDS);
     }
 
     protected TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped("SavedDataUUIDFix", this.getInputSchema().getType(this.typeReference), (typed) -> {
-            return typed.updateTyped(typed.getType().findField("data"), (typedx) -> {
-                return typedx.update(DSL.remainderFinder(), (dynamic) -> {
-                    return dynamic.update("Raids", (dynamicx) -> {
-                        return dynamicx.createList(dynamicx.asStream().map((dynamic) -> {
-                            return dynamic.update("HeroesOfTheVillage", (dynamicx) -> {
-                                return dynamicx.createList(dynamicx.asStream().map((dynamic) -> {
-                                    return (Dynamic)createUUIDFromLongs(dynamic, "UUIDMost", "UUIDLeast").orElseGet(() -> {
+            return typed.update(DSL.remainderFinder(), (dynamic) -> {
+                return dynamic.update("data", (dynamicx) -> {
+                    return dynamicx.update("Raids", (dynamic) -> {
+                        return dynamic.createList(dynamic.asStream().map((dynamicx) -> {
+                            return dynamicx.update("HeroesOfTheVillage", (dynamic) -> {
+                                return dynamic.createList(dynamic.asStream().map((dynamicx) -> {
+                                    return (Dynamic)createUUIDFromLongs(dynamicx, "UUIDMost", "UUIDLeast").orElseGet(() -> {
                                         LOGGER.warn("HeroesOfTheVillage contained invalid UUIDs.");
-                                        return dynamic;
+                                        return dynamicx;
                                     });
                                 }));
                             });

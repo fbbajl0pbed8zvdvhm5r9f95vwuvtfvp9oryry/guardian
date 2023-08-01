@@ -7,7 +7,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -19,6 +18,9 @@ import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
+    private static final ResourceLocation TEXT_FIELD_SPRITE = new ResourceLocation("container/anvil/text_field");
+    private static final ResourceLocation TEXT_FIELD_DISABLED_SPRITE = new ResourceLocation("container/anvil/text_field_disabled");
+    private static final ResourceLocation ERROR_SPRITE = new ResourceLocation("container/anvil/error");
     private static final ResourceLocation ANVIL_LOCATION = new ResourceLocation("textures/gui/container/anvil.png");
     private static final Component TOO_EXPENSIVE_TEXT = Component.translatable("container.repair.expensive");
     private EditBox name;
@@ -28,11 +30,6 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
         super(anvilMenu, inventory, component, ANVIL_LOCATION);
         this.player = inventory.player;
         this.titleLabelX = 60;
-    }
-
-    public void containerTick() {
-        super.containerTick();
-        this.name.tick();
     }
 
     protected void subInit() {
@@ -48,7 +45,7 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
         this.name.setValue("");
         this.addWidget(this.name);
         this.setInitialFocus(this.name);
-        this.name.setEditable(false);
+        this.name.setEditable(((AnvilMenu)this.menu).getSlot(0).hasItem());
     }
 
     public void resize(Minecraft minecraft, int i, int j) {
@@ -74,7 +71,7 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
             }
 
             if (((AnvilMenu)this.menu).setItemName(string2)) {
-                this.minecraft.player.connection.send((Packet)(new ServerboundRenameItemPacket(string2)));
+                this.minecraft.player.connection.send(new ServerboundRenameItemPacket(string2));
             }
 
         }
@@ -110,7 +107,7 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
 
     protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
         super.renderBg(guiGraphics, f, i, j);
-        guiGraphics.blit(ANVIL_LOCATION, this.leftPos + 59, this.topPos + 20, 0, this.imageHeight + (((AnvilMenu)this.menu).getSlot(0).hasItem() ? 0 : 16), 110, 16);
+        guiGraphics.blitSprite(((AnvilMenu)this.menu).getSlot(0).hasItem() ? TEXT_FIELD_SPRITE : TEXT_FIELD_DISABLED_SPRITE, this.leftPos + 59, this.topPos + 20, 110, 16);
     }
 
     public void renderFg(GuiGraphics guiGraphics, int i, int j, float f) {
@@ -119,7 +116,7 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
 
     protected void renderErrorIcon(GuiGraphics guiGraphics, int i, int j) {
         if ((((AnvilMenu)this.menu).getSlot(0).hasItem() || ((AnvilMenu)this.menu).getSlot(1).hasItem()) && !((AnvilMenu)this.menu).getSlot(((AnvilMenu)this.menu).getResultSlot()).hasItem()) {
-            guiGraphics.blit(ANVIL_LOCATION, i + 99, j + 45, this.imageWidth, 0, 28, 21);
+            guiGraphics.blitSprite(ERROR_SPRITE, i + 99, j + 45, 28, 21);
         }
 
     }

@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,8 +31,7 @@ public class GameEvent {
     public static final GameEvent ENTITY_INTERACT = register("entity_interact");
     public static final GameEvent ENTITY_MOUNT = register("entity_mount");
     public static final GameEvent ENTITY_PLACE = register("entity_place");
-    public static final GameEvent ENTITY_ROAR = register("entity_roar");
-    public static final GameEvent ENTITY_SHAKE = register("entity_shake");
+    public static final GameEvent ENTITY_ACTION = register("entity_action");
     public static final GameEvent EQUIP = register("equip");
     public static final GameEvent EXPLODE = register("explode");
     public static final GameEvent FLAP = register("flap");
@@ -71,18 +71,12 @@ public class GameEvent {
     public static final GameEvent RESONATE_14 = register("resonate_14");
     public static final GameEvent RESONATE_15 = register("resonate_15");
     public static final int DEFAULT_NOTIFICATION_RADIUS = 16;
-    private final String name;
     private final int notificationRadius;
     private final Holder.Reference<GameEvent> builtInRegistryHolder;
 
-    public GameEvent(String string, int i) {
+    public GameEvent(int i) {
         this.builtInRegistryHolder = BuiltInRegistries.GAME_EVENT.createIntrusiveHolder(this);
-        this.name = string;
         this.notificationRadius = i;
-    }
-
-    public String getName() {
-        return this.name;
     }
 
     public int getNotificationRadius() {
@@ -94,11 +88,12 @@ public class GameEvent {
     }
 
     private static GameEvent register(String string, int i) {
-        return (GameEvent)Registry.register(BuiltInRegistries.GAME_EVENT, (String)string, new GameEvent(string, i));
+        return (GameEvent)Registry.register(BuiltInRegistries.GAME_EVENT, (String)string, new GameEvent(i));
     }
 
     public String toString() {
-        return "Game Event{ " + this.name + " , " + this.notificationRadius + "}";
+        ResourceLocation var10000 = this.builtInRegistryHolder().key().location();
+        return "Game Event{ " + var10000 + " , " + this.notificationRadius + "}";
     }
 
     /** @deprecated */

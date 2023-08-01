@@ -99,6 +99,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final Settings<DedicatedServerProperties>.MutableValue<Integer> playerIdleTimeout;
     public final Settings<DedicatedServerProperties>.MutableValue<Boolean> whiteList;
     public final boolean enforceSecureProfile;
+    public final boolean logIPs;
     private final WorldDimensionData worldDimensionData;
     public final WorldOptions worldOptions;
 
@@ -145,6 +146,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         this.playerIdleTimeout = this.getMutable("player-idle-timeout", 0);
         this.whiteList = this.getMutable("white-list", false);
         this.enforceSecureProfile = this.get("enforce-secure-profile", true);
+        this.logIPs = this.get("log-ips", true);
         String string = this.get("level-seed", "");
         boolean bl = this.get("generate-structures", true);
         long l = WorldOptions.parseSeed(string).orElse(WorldOptions.randomSeed());

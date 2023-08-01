@@ -3,7 +3,6 @@ package net.minecraft.server.players;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.io.Files;
-import com.mojang.authlib.Agent;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.ProfileLookupCallback;
 import com.mojang.authlib.yggdrasil.ProfileNotFoundException;
@@ -58,14 +57,14 @@ public class OldUsersConverter {
             return new String[i];
         });
         if (minecraftServer.usesAuthentication()) {
-            minecraftServer.getProfileRepository().findProfilesByNames(strings, Agent.MINECRAFT, profileLookupCallback);
+            minecraftServer.getProfileRepository().findProfilesByNames(strings, profileLookupCallback);
         } else {
             String[] var4 = strings;
             int var5 = strings.length;
 
             for(int var6 = 0; var6 < var5; ++var6) {
                 String string = var4[var6];
-                UUID uUID = UUIDUtil.getOrCreatePlayerUUID(new GameProfile((UUID)null, string));
+                UUID uUID = UUIDUtil.createOfflinePlayerUUID(string);
                 GameProfile gameProfile = new GameProfile(uUID, string);
                 profileLookupCallback.onProfileLookupSucceeded(gameProfile);
             }
@@ -103,10 +102,10 @@ public class OldUsersConverter {
                         }
                     }
 
-                    public void onProfileLookupFailed(GameProfile gameProfile, Exception exception) {
-                        OldUsersConverter.LOGGER.warn((String)"Could not lookup user banlist entry for {}", (Object)gameProfile.getName(), (Object)exception);
+                    public void onProfileLookupFailed(String string, Exception exception) {
+                        OldUsersConverter.LOGGER.warn((String)"Could not lookup user banlist entry for {}", (Object)string, (Object)exception);
                         if (!(exception instanceof ProfileNotFoundException)) {
-                            throw new ConversionError("Could not request user " + gameProfile.getName() + " from backend systems", exception);
+                            throw new ConversionError("Could not request user " + string + " from backend systems", exception);
                         }
                     }
                 };
@@ -183,10 +182,10 @@ public class OldUsersConverter {
                         serverOpList.add(new ServerOpListEntry(gameProfile, minecraftServer.getOperatorUserPermissionLevel(), false));
                     }
 
-                    public void onProfileLookupFailed(GameProfile gameProfile, Exception exception) {
-                        OldUsersConverter.LOGGER.warn((String)"Could not lookup oplist entry for {}", (Object)gameProfile.getName(), (Object)exception);
+                    public void onProfileLookupFailed(String string, Exception exception) {
+                        OldUsersConverter.LOGGER.warn((String)"Could not lookup oplist entry for {}", (Object)string, (Object)exception);
                         if (!(exception instanceof ProfileNotFoundException)) {
-                            throw new ConversionError("Could not request user " + gameProfile.getName() + " from backend systems", exception);
+                            throw new ConversionError("Could not request user " + string + " from backend systems", exception);
                         }
                     }
                 };
@@ -225,10 +224,10 @@ public class OldUsersConverter {
                         userWhiteList.add(new UserWhiteListEntry(gameProfile));
                     }
 
-                    public void onProfileLookupFailed(GameProfile gameProfile, Exception exception) {
-                        OldUsersConverter.LOGGER.warn((String)"Could not lookup user whitelist entry for {}", (Object)gameProfile.getName(), (Object)exception);
+                    public void onProfileLookupFailed(String string, Exception exception) {
+                        OldUsersConverter.LOGGER.warn((String)"Could not lookup user whitelist entry for {}", (Object)string, (Object)exception);
                         if (!(exception instanceof ProfileNotFoundException)) {
-                            throw new ConversionError("Could not request user " + gameProfile.getName() + " from backend systems", exception);
+                            throw new ConversionError("Could not request user " + string + " from backend systems", exception);
                         }
                     }
                 };
@@ -262,14 +261,14 @@ public class OldUsersConverter {
                         list.add(gameProfile);
                     }
 
-                    public void onProfileLookupFailed(GameProfile gameProfile, Exception exception) {
-                        OldUsersConverter.LOGGER.warn((String)"Could not lookup user whitelist entry for {}", (Object)gameProfile.getName(), (Object)exception);
+                    public void onProfileLookupFailed(String string, Exception exception) {
+                        OldUsersConverter.LOGGER.warn((String)"Could not lookup user whitelist entry for {}", (Object)string, (Object)exception);
                     }
                 };
                 lookupPlayers(minecraftServer, Lists.newArrayList((Object[])(string)), profileLookupCallback);
-                return !list.isEmpty() && ((GameProfile)list.get(0)).getId() != null ? ((GameProfile)list.get(0)).getId() : null;
+                return !list.isEmpty() ? ((GameProfile)list.get(0)).getId() : null;
             } else {
-                return UUIDUtil.getOrCreatePlayerUUID(new GameProfile((UUID)null, string));
+                return UUIDUtil.createOfflinePlayerUUID(string);
             }
         } else {
             try {
@@ -307,20 +306,16 @@ public class OldUsersConverter {
                     public void onProfileLookupSucceeded(GameProfile gameProfile) {
                         dedicatedServer.getProfileCache().add(gameProfile);
                         UUID uUID = gameProfile.getId();
-                        if (uUID == null) {
-                            throw new ConversionError("Missing UUID for user profile " + gameProfile.getName());
-                        } else {
-                            this.movePlayerFile(file2, this.getFileNameForProfile(gameProfile), uUID.toString());
-                        }
+                        this.movePlayerFile(file2, this.getFileNameForProfile(gameProfile.getName()), uUID.toString());
                     }
 
-                    public void onProfileLookupFailed(GameProfile gameProfile, Exception exception) {
-                        OldUsersConverter.LOGGER.warn((String)"Could not lookup user uuid for {}", (Object)gameProfile.getName(), (Object)exception);
+                    public void onProfileLookupFailed(String string, Exception exception) {
+                        OldUsersConverter.LOGGER.warn((String)"Could not lookup user uuid for {}", (Object)string, (Object)exception);
                         if (exception instanceof ProfileNotFoundException) {
-                            String string = this.getFileNameForProfile(gameProfile);
-                            this.movePlayerFile(file3, string, string);
+                            String string2 = this.getFileNameForProfile(string);
+                            this.movePlayerFile(file3, string2, string2);
                         } else {
-                            throw new ConversionError("Could not request user " + gameProfile.getName() + " from backend systems", exception);
+                            throw new ConversionError("Could not request user " + string + " from backend systems", exception);
                         }
                     }
 
@@ -333,23 +328,23 @@ public class OldUsersConverter {
                         }
                     }
 
-                    private String getFileNameForProfile(GameProfile gameProfile) {
-                        String string = null;
+                    private String getFileNameForProfile(String string) {
+                        String string2 = null;
                         String[] var3 = strings;
                         int var4 = var3.length;
 
                         for(int var5 = 0; var5 < var4; ++var5) {
-                            String string2 = var3[var5];
-                            if (string2 != null && string2.equalsIgnoreCase(gameProfile.getName())) {
-                                string = string2;
+                            String string3 = var3[var5];
+                            if (string3 != null && string3.equalsIgnoreCase(string)) {
+                                string2 = string3;
                                 break;
                             }
                         }
 
-                        if (string == null) {
-                            throw new ConversionError("Could not find the filename for " + gameProfile.getName() + " anymore");
+                        if (string2 == null) {
+                            throw new ConversionError("Could not find the filename for " + string + " anymore");
                         } else {
-                            return string;
+                            return string2;
                         }
                     }
                 };

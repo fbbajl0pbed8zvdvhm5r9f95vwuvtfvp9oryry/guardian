@@ -24,10 +24,13 @@ public class ErrorScreen extends Screen {
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        guiGraphics.fillGradient(0, 0, this.width, this.height, -12574688, -11530224);
+        super.render(guiGraphics, i, j, f);
         guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 90, 16777215);
         guiGraphics.drawCenteredString(this.font, (Component)this.message, this.width / 2, 110, 16777215);
-        super.render(guiGraphics, i, j, f);
+    }
+
+    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+        guiGraphics.fillGradient(0, 0, this.width, this.height, -12574688, -11530224);
     }
 
     public boolean shouldCloseOnEsc() {

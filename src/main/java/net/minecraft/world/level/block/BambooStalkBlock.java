@@ -136,7 +136,7 @@ public class BambooStalkBlock extends Block implements BonemealableBlock {
         return super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
     }
 
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
         int i = this.getHeightAboveUpToMax(levelReader, blockPos);
         int j = this.getHeightBelowUpToMax(levelReader, blockPos);
         return i + j + 1 < 16 && (Integer)levelReader.getBlockState(blockPos.above(i)).getValue(STAGE) != 1;

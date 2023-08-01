@@ -1,7 +1,6 @@
 package net.minecraft.world.level.block;
 
 import com.mojang.authlib.GameProfile;
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -30,7 +29,7 @@ public class PlayerHeadBlock extends SkullBlock {
                 if (compoundTag.contains("SkullOwner", 10)) {
                     gameProfile = NbtUtils.readGameProfile(compoundTag.getCompound("SkullOwner"));
                 } else if (compoundTag.contains("SkullOwner", 8) && !Util.isBlank(compoundTag.getString("SkullOwner"))) {
-                    gameProfile = new GameProfile((UUID)null, compoundTag.getString("SkullOwner"));
+                    gameProfile = new GameProfile(Util.NIL_UUID, compoundTag.getString("SkullOwner"));
                 }
             }
 

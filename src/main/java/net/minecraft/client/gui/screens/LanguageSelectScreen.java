@@ -62,10 +62,14 @@ public class LanguageSelectScreen extends OptionsSubScreen {
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+        super.render(guiGraphics, i, j, f);
         this.packSelectionList.render(guiGraphics, i, j, f);
         guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 16, 16777215);
-        guiGraphics.drawCenteredString(this.font, WARNING_LABEL, this.width / 2, this.height - 56, 8421504);
-        super.render(guiGraphics, i, j, f);
+        guiGraphics.drawCenteredString(this.font, WARNING_LABEL, this.width / 2, this.height - 56, -8355712);
+    }
+
+    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderDirtBackground(guiGraphics);
     }
 
     static {
@@ -97,10 +101,6 @@ public class LanguageSelectScreen extends OptionsSubScreen {
 
         public int getRowWidth() {
             return super.getRowWidth() + 50;
-        }
-
-        protected void renderBackground(GuiGraphics guiGraphics) {
-            LanguageSelectScreen.this.renderBackground(guiGraphics);
         }
 
         @Environment(EnvType.CLIENT)

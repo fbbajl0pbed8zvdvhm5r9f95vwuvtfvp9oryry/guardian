@@ -29,10 +29,6 @@ public class SelectWorldScreen extends Screen {
         this.lastScreen = screen;
     }
 
-    public void tick() {
-        this.searchBox.tick();
-    }
-
     protected void init() {
         this.searchBox = new EditBox(this.font, this.width / 2 - 100, 22, 200, 20, this.searchBox, Component.translatable("selectWorld.search"));
         this.searchBox.setResponder((string) -> {
@@ -56,7 +52,7 @@ public class SelectWorldScreen extends Screen {
         this.copyButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("selectWorld.recreate"), (button) -> {
             this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::recreateWorld);
         }).bounds(this.width / 2 + 4, this.height - 28, 72, 20).build());
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, (button) -> {
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, (button) -> {
             this.minecraft.setScreen(this.lastScreen);
         }).bounds(this.width / 2 + 82, this.height - 28, 72, 20).build());
         this.updateButtonStatus(false, false);
@@ -76,10 +72,10 @@ public class SelectWorldScreen extends Screen {
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+        super.render(guiGraphics, i, j, f);
         this.list.render(guiGraphics, i, j, f);
         this.searchBox.render(guiGraphics, i, j, f);
         guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 8, 16777215);
-        super.render(guiGraphics, i, j, f);
     }
 
     public void updateButtonStatus(boolean bl, boolean bl2) {

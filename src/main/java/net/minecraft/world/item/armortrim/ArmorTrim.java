@@ -2,11 +2,9 @@ package net.minecraft.world.item.armortrim;
 
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -101,13 +99,15 @@ public class ArmorTrim {
         }
     }
 
-    public static Optional<ArmorTrim> getTrim(RegistryAccess registryAccess, ItemStack itemStack) {
+    public static Optional<ArmorTrim> getTrim(RegistryAccess registryAccess, ItemStack itemStack, boolean bl) {
         if (itemStack.is(ItemTags.TRIMMABLE_ARMOR) && itemStack.getTag() != null && itemStack.getTag().contains("Trim")) {
             CompoundTag compoundTag = itemStack.getTagElement("Trim");
-            DataResult var10000 = CODEC.parse(RegistryOps.create(NbtOps.INSTANCE, (HolderLookup.Provider)registryAccess), compoundTag);
-            Logger var10001 = LOGGER;
-            Objects.requireNonNull(var10001);
-            ArmorTrim armorTrim = (ArmorTrim)var10000.resultOrPartial(var10001::error).orElse((Object)null);
+            ArmorTrim armorTrim = (ArmorTrim)CODEC.parse(RegistryOps.create(NbtOps.INSTANCE, (HolderLookup.Provider)registryAccess), compoundTag).resultOrPartial((string) -> {
+                if (!bl) {
+                    LOGGER.warn(string);
+                }
+
+            }).orElse((Object)null);
             return Optional.ofNullable(armorTrim);
         } else {
             return Optional.empty();
@@ -115,7 +115,7 @@ public class ArmorTrim {
     }
 
     public static void appendUpgradeHoverText(ItemStack itemStack, RegistryAccess registryAccess, List<Component> list) {
-        Optional<ArmorTrim> optional = getTrim(registryAccess, itemStack);
+        Optional<ArmorTrim> optional = getTrim(registryAccess, itemStack, true);
         if (optional.isPresent()) {
             ArmorTrim armorTrim = (ArmorTrim)optional.get();
             list.add(UPGRADE_TITLE);

@@ -83,9 +83,9 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, (button) -> {
             this.minecraft.setScreen(this.lastScreen);
         }).bounds(this.width / 2 + 6, this.height - 32, 153, 20).build());
-        this.addLabel(new RealmsLabel(Component.translatable("mco.upload.select.world.subtitle"), this.width / 2, row(-1), 10526880));
+        this.addLabel(new RealmsLabel(Component.translatable("mco.upload.select.world.subtitle"), this.width / 2, row(-1), -6250336));
         if (this.levelList.isEmpty()) {
-            this.addLabel(new RealmsLabel(Component.translatable("mco.upload.select.world.none"), this.width / 2, this.height / 2 - 20, 16777215));
+            this.addLabel(new RealmsLabel(Component.translatable("mco.upload.select.world.none"), this.width / 2, this.height / 2 - 20, -1));
         }
 
     }
@@ -103,10 +103,9 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderBackground(guiGraphics);
-        this.worldSelectionList.render(guiGraphics, i, j, f);
-        guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 13, 16777215);
         super.render(guiGraphics, i, j, f);
+        this.worldSelectionList.render(guiGraphics, i, j, f);
+        guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 13, -1);
     }
 
     public boolean keyPressed(int i, int j, int k) {
@@ -138,10 +137,6 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
 
         public int getMaxPosition() {
             return RealmsSelectFileToUploadScreen.this.levelList.size() * 36;
-        }
-
-        public void renderBackground(GuiGraphics guiGraphics) {
-            RealmsSelectFileToUploadScreen.this.renderBackground(guiGraphics);
         }
 
         public void setSelected(@Nullable Entry entry) {
@@ -194,8 +189,8 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
             }
 
             guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, string2, j + 2, k + 1, 16777215, false);
-            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, this.id, j + 2, k + 12, 8421504, false);
-            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, this.info, j + 2, k + 12 + 10, 8421504, false);
+            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, this.id, j + 2, k + 12, -8355712, false);
+            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, this.info, j + 2, k + 12 + 10, -8355712, false);
         }
 
         public Component getNarration() {

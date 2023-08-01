@@ -60,7 +60,7 @@ public class BambooSaplingBlock extends Block implements BonemealableBlock {
         return new ItemStack(Items.BAMBOO);
     }
 
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
         return levelReader.getBlockState(blockPos.above()).isAir();
     }
 

@@ -1,6 +1,7 @@
 package net.minecraft.network.protocol.game;
 
 import javax.annotation.Nullable;
+import net.minecraft.core.IdMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -20,7 +21,7 @@ public class ClientboundOpenScreenPacket implements Packet<ClientGamePacketListe
 
     public ClientboundOpenScreenPacket(FriendlyByteBuf friendlyByteBuf) {
         this.containerId = friendlyByteBuf.readVarInt();
-        this.type = (MenuType)friendlyByteBuf.readById(BuiltInRegistries.MENU);
+        this.type = (MenuType)friendlyByteBuf.readById((IdMap)BuiltInRegistries.MENU);
         this.title = friendlyByteBuf.readComponent();
     }
 

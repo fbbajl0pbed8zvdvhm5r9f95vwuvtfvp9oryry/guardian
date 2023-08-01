@@ -1,6 +1,7 @@
 package net.minecraft.network.protocol.game;
 
 import java.util.Optional;
+import net.minecraft.core.IdMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
@@ -17,10 +18,10 @@ public class ServerboundSetBeaconPacket implements Packet<ServerGamePacketListen
 
     public ServerboundSetBeaconPacket(FriendlyByteBuf friendlyByteBuf) {
         this.primary = friendlyByteBuf.readOptional((friendlyByteBufx) -> {
-            return (MobEffect)friendlyByteBufx.readById(BuiltInRegistries.MOB_EFFECT);
+            return (MobEffect)friendlyByteBufx.readById((IdMap)BuiltInRegistries.MOB_EFFECT);
         });
         this.secondary = friendlyByteBuf.readOptional((friendlyByteBufx) -> {
-            return (MobEffect)friendlyByteBufx.readById(BuiltInRegistries.MOB_EFFECT);
+            return (MobEffect)friendlyByteBufx.readById((IdMap)BuiltInRegistries.MOB_EFFECT);
         });
     }
 

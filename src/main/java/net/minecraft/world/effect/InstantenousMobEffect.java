@@ -9,7 +9,7 @@ public class InstantenousMobEffect extends MobEffect {
         return true;
     }
 
-    public boolean isDurationEffectTick(int i, int j) {
+    public boolean shouldApplyEffectTickThisTick(int i, int j) {
         return i >= 1;
     }
 }

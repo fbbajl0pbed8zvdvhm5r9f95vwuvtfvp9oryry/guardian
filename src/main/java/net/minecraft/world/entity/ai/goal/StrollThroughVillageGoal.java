@@ -26,7 +26,7 @@ public class StrollThroughVillageGoal extends Goal {
     }
 
     public boolean canUse() {
-        if (this.mob.isVehicle()) {
+        if (this.mob.hasControllingPassenger()) {
             return false;
         } else if (this.mob.level().isDay()) {
             return false;

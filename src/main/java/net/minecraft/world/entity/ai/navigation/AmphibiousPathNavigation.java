@@ -31,7 +31,7 @@ public class AmphibiousPathNavigation extends PathNavigation {
     }
 
     protected boolean canMoveDirectly(Vec3 vec3, Vec3 vec32) {
-        return this.isInLiquid() ? isClearForMovementBetween(this.mob, vec3, vec32, false) : false;
+        return this.mob.isInLiquid() ? isClearForMovementBetween(this.mob, vec3, vec32, false) : false;
     }
 
     public boolean isStableDestination(BlockPos blockPos) {

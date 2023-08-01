@@ -443,7 +443,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         boolean forceSolidOff;
         boolean forceSolidOn;
         PushReaction pushReaction;
-        boolean spawnParticlesOnBreak;
+        boolean spawnTerrainParticles;
         NoteBlockInstrument instrument;
         boolean replaceable;
         StateArgumentPredicate<EntityType<?>> isValidSpawn;
@@ -466,7 +466,7 @@ public abstract class BlockBehaviour implements FeatureElement {
             this.jumpFactor = 1.0F;
             this.canOcclude = true;
             this.pushReaction = PushReaction.NORMAL;
-            this.spawnParticlesOnBreak = true;
+            this.spawnTerrainParticles = true;
             this.instrument = NoteBlockInstrument.HARP;
             this.isValidSpawn = (blockState, blockGetter, blockPos, entityType) -> {
                 return blockState.isFaceSturdy(blockGetter, blockPos, Direction.UP) && blockState.getLightEmission() < 14;
@@ -513,7 +513,7 @@ public abstract class BlockBehaviour implements FeatureElement {
             properties.pushReaction = blockBehaviour.properties.pushReaction;
             properties.requiresCorrectToolForDrops = blockBehaviour.properties.requiresCorrectToolForDrops;
             properties.offsetFunction = blockBehaviour.properties.offsetFunction;
-            properties.spawnParticlesOnBreak = blockBehaviour.properties.spawnParticlesOnBreak;
+            properties.spawnTerrainParticles = blockBehaviour.properties.spawnTerrainParticles;
             properties.requiredFeatures = blockBehaviour.properties.requiredFeatures;
             properties.emissiveRendering = blockBehaviour.properties.emissiveRendering;
             properties.instrument = blockBehaviour.properties.instrument;
@@ -716,8 +716,8 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this;
         }
 
-        public Properties noParticlesOnBreak() {
-            this.spawnParticlesOnBreak = false;
+        public Properties noTerrainParticles() {
+            this.spawnTerrainParticles = false;
             return this;
         }
 
@@ -771,7 +771,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         private final StatePredicate hasPostProcess;
         private final StatePredicate emissiveRendering;
         private final Optional<OffsetFunction> offsetFunction;
-        private final boolean spawnParticlesOnBreak;
+        private final boolean spawnTerrainParticles;
         private final NoteBlockInstrument instrument;
         private final boolean replaceable;
         @Nullable
@@ -799,7 +799,7 @@ public abstract class BlockBehaviour implements FeatureElement {
             this.hasPostProcess = properties.hasPostProcess;
             this.emissiveRendering = properties.emissiveRendering;
             this.offsetFunction = properties.offsetFunction;
-            this.spawnParticlesOnBreak = properties.spawnParticlesOnBreak;
+            this.spawnTerrainParticles = properties.spawnTerrainParticles;
             this.instrument = properties.instrument;
             this.replaceable = properties.replaceable;
         }
@@ -1205,8 +1205,8 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.requiresCorrectToolForDrops;
         }
 
-        public boolean shouldSpawnParticlesOnBreak() {
-            return this.spawnParticlesOnBreak;
+        public boolean shouldSpawnTerrainParticles() {
+            return this.spawnTerrainParticles;
         }
 
         public NoteBlockInstrument instrument() {

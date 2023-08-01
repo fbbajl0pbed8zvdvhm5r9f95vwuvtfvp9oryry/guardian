@@ -1,6 +1,7 @@
 package net.minecraft.client.resources;
 
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import net.fabricmc.api.EnvType;
@@ -11,6 +12,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -19,11 +21,17 @@ import net.minecraft.util.profiling.ProfilerFiller;
 public abstract class TextureAtlasHolder implements PreparableReloadListener, AutoCloseable {
     private final TextureAtlas textureAtlas;
     private final ResourceLocation atlasInfoLocation;
+    private final Set<MetadataSectionSerializer<?>> metadataSections;
 
     public TextureAtlasHolder(TextureManager textureManager, ResourceLocation resourceLocation, ResourceLocation resourceLocation2) {
+        this(textureManager, resourceLocation, resourceLocation2, SpriteLoader.DEFAULT_METADATA_SECTIONS);
+    }
+
+    public TextureAtlasHolder(TextureManager textureManager, ResourceLocation resourceLocation, ResourceLocation resourceLocation2, Set<MetadataSectionSerializer<?>> set) {
         this.atlasInfoLocation = resourceLocation2;
         this.textureAtlas = new TextureAtlas(resourceLocation);
         textureManager.register((ResourceLocation)this.textureAtlas.location(), (AbstractTexture)this.textureAtlas);
+        this.metadataSections = set;
     }
 
     protected TextureAtlasSprite getSprite(ResourceLocation resourceLocation) {
@@ -31,7 +39,7 @@ public abstract class TextureAtlasHolder implements PreparableReloadListener, Au
     }
 
     public final CompletableFuture<Void> reload(PreparableReloadListener.PreparationBarrier preparationBarrier, ResourceManager resourceManager, ProfilerFiller profilerFiller, ProfilerFiller profilerFiller2, Executor executor, Executor executor2) {
-        CompletableFuture var10000 = SpriteLoader.create(this.textureAtlas).loadAndStitch(resourceManager, this.atlasInfoLocation, 0, executor).thenCompose(SpriteLoader.Preparations::waitForUpload);
+        CompletableFuture var10000 = SpriteLoader.create(this.textureAtlas).loadAndStitch(resourceManager, this.atlasInfoLocation, 0, executor, this.metadataSections).thenCompose(SpriteLoader.Preparations::waitForUpload);
         Objects.requireNonNull(preparationBarrier);
         return var10000.thenCompose(preparationBarrier::wait).thenAcceptAsync((preparations) -> {
             this.apply(preparations, profilerFiller2);
