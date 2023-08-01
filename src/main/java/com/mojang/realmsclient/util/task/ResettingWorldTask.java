@@ -56,7 +56,7 @@ public abstract class ResettingWorldTask extends LongRunningTask {
                 }
 
                 LOGGER.error("Couldn't reset world");
-                this.error(exception.toString());
+                this.error(exception);
                 return;
             }
         }

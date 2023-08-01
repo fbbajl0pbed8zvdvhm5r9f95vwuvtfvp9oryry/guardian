@@ -51,7 +51,7 @@ public class CloseServerTask extends LongRunningTask {
                 }
 
                 LOGGER.error("Failed to close server", exception);
-                this.error("Failed to close the server");
+                this.error(exception);
             }
         }
     }

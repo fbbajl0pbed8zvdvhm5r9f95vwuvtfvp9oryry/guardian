@@ -131,6 +131,18 @@ public class NbtIo {
         }
     }
 
+    public static Tag readAnyTag(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
+        byte b = dataInput.readByte();
+        return b == 0 ? EndTag.INSTANCE : readTagSafe(dataInput, 0, nbtAccounter, b);
+    }
+
+    public static void writeAnyTag(Tag tag, DataOutput dataOutput) throws IOException {
+        dataOutput.writeByte(tag.getId());
+        if (tag.getId() != 0) {
+            tag.write(dataOutput);
+        }
+    }
+
     public static void writeUnnamedTag(Tag tag, DataOutput dataOutput) throws IOException {
         dataOutput.writeByte(tag.getId());
         if (tag.getId() != 0) {
@@ -146,7 +158,10 @@ public class NbtIo {
         }
 
         StringTag.skipString(dataInput);
+        return readTagSafe(dataInput, i, nbtAccounter, b);
+    }
 
+    private static Tag readTagSafe(DataInput dataInput, int i, NbtAccounter nbtAccounter, byte b) {
         try {
             return TagTypes.getType(b).load(dataInput, i, nbtAccounter);
         } catch (IOException iOException) {

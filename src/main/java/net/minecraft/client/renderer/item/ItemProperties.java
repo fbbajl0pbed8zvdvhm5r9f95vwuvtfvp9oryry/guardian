@@ -93,7 +93,7 @@ public class ItemProperties {
             } else {
                 return clientLevel == null
                     ? 0.0F
-                    : ArmorTrim.getTrim(clientLevel.registryAccess(), itemStack)
+                    : ArmorTrim.getTrim(clientLevel.registryAccess(), itemStack, true)
                         .map(ArmorTrim::material)
                         .map(Holder::value)
                         .map(TrimMaterial::itemModelIndex)

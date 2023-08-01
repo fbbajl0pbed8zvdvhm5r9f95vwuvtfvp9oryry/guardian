@@ -74,15 +74,15 @@ public class PaintingRenderer extends EntityRenderer<Painting> {
         float o = textureAtlasSprite2.getU0();
         float p = textureAtlasSprite2.getU1();
         float q = textureAtlasSprite2.getV0();
-        float r = textureAtlasSprite2.getV(1.0);
+        float r = textureAtlasSprite2.getV(0.0625F);
         float s = textureAtlasSprite2.getU0();
-        float t = textureAtlasSprite2.getU(1.0);
+        float t = textureAtlasSprite2.getU(0.0625F);
         float u = textureAtlasSprite2.getV0();
         float v = textureAtlasSprite2.getV1();
         int w = i / 16;
         int x = j / 16;
-        double d = 16.0 / w;
-        double e = 16.0 / x;
+        double d = 1.0 / w;
+        double e = 1.0 / x;
 
         for (int y = 0; y < w; y++) {
             for (int z = 0; z < x; z++) {
@@ -111,10 +111,10 @@ public class PaintingRenderer extends EntityRenderer<Painting> {
                 }
 
                 int hb = LevelRenderer.getLightColor(painting.level(), new BlockPos(eb, fb, gb));
-                float ib = textureAtlasSprite.getU(d * (w - y));
-                float jb = textureAtlasSprite.getU(d * (w - (y + 1)));
-                float kb = textureAtlasSprite.getV(e * (x - z));
-                float lb = textureAtlasSprite.getV(e * (x - (z + 1)));
+                float ib = textureAtlasSprite.getU((float)(d * (w - y)));
+                float jb = textureAtlasSprite.getU((float)(d * (w - (y + 1))));
+                float kb = textureAtlasSprite.getV((float)(e * (x - z)));
+                float lb = textureAtlasSprite.getV((float)(e * (x - (z + 1))));
                 this.vertex(matrix4f, matrix3f, vertexConsumer, ab, db, jb, kb, -0.5F, 0, 0, -1, hb);
                 this.vertex(matrix4f, matrix3f, vertexConsumer, bb, db, ib, kb, -0.5F, 0, 0, -1, hb);
                 this.vertex(matrix4f, matrix3f, vertexConsumer, bb, cb, ib, lb, -0.5F, 0, 0, -1, hb);
