@@ -1,10 +1,8 @@
 package net.minecraft.world.level.storage.loot;
 
 import com.google.common.collect.Sets;
-import com.google.gson.TypeAdapter;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
@@ -12,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
@@ -103,13 +102,14 @@ public class LootContext {
         }
     }
 
-    public static enum EntityTarget {
+    public static enum EntityTarget implements StringRepresentable {
         THIS("this", LootContextParams.THIS_ENTITY),
         KILLER("killer", LootContextParams.KILLER_ENTITY),
         DIRECT_KILLER("direct_killer", LootContextParams.DIRECT_KILLER_ENTITY),
         KILLER_PLAYER("killer_player", LootContextParams.LAST_DAMAGE_PLAYER);
 
-        final String name;
+        public static final StringRepresentable.EnumCodec<EntityTarget> CODEC = StringRepresentable.fromEnum(EntityTarget::values);
+        private final String name;
         private final LootContextParam<? extends Entity> param;
 
         private EntityTarget(String string, LootContextParam lootContextParam) {
@@ -122,27 +122,16 @@ public class LootContext {
         }
 
         public static EntityTarget getByName(String string) {
-            EntityTarget[] var1 = values();
-            int var2 = var1.length;
-
-            for(int var3 = 0; var3 < var2; ++var3) {
-                EntityTarget entityTarget = var1[var3];
-                if (entityTarget.name.equals(string)) {
-                    return entityTarget;
-                }
+            EntityTarget entityTarget = (EntityTarget)CODEC.byName(string);
+            if (entityTarget != null) {
+                return entityTarget;
+            } else {
+                throw new IllegalArgumentException("Invalid entity target " + string);
             }
-
-            throw new IllegalArgumentException("Invalid entity target " + string);
         }
 
-        public static class Serializer extends TypeAdapter<EntityTarget> {
-            public void write(JsonWriter jsonWriter, EntityTarget entityTarget) throws IOException {
-                jsonWriter.value(entityTarget.name);
-            }
-
-            public EntityTarget read(JsonReader jsonReader) throws IOException {
-                return LootContext.EntityTarget.getByName(jsonReader.nextString());
-            }
+        public String getSerializedName() {
+            return this.name;
         }
     }
 
@@ -167,19 +156,16 @@ public class LootContext {
             return this.params.getLevel();
         }
 
-        public LootContext create(@Nullable ResourceLocation resourceLocation) {
+        public LootContext create(Optional<ResourceLocation> optional) {
             ServerLevel serverLevel = this.getLevel();
             MinecraftServer minecraftServer = serverLevel.getServer();
-            RandomSource randomSource3;
-            if (this.random != null) {
-                randomSource3 = this.random;
-            } else if (resourceLocation != null) {
-                randomSource3 = serverLevel.getRandomSequence(resourceLocation);
-            } else {
-                randomSource3 = serverLevel.getRandom();
-            }
-
-            return new LootContext(this.params, randomSource3, minecraftServer.getLootData());
+            Optional var10000 = Optional.ofNullable(this.random).or(() -> {
+                Objects.requireNonNull(serverLevel);
+                return optional.map(serverLevel::getRandomSequence);
+            });
+            Objects.requireNonNull(serverLevel);
+            RandomSource randomSource = (RandomSource)var10000.orElseGet(serverLevel::getRandom);
+            return new LootContext(this.params, randomSource, minecraftServer.getLootData());
         }
     }
 }

@@ -138,6 +138,7 @@ import net.minecraft.util.datafix.fixes.LevelUUIDFix;
 import net.minecraft.util.datafix.fixes.MapIdFix;
 import net.minecraft.util.datafix.fixes.MemoryExpiryDataFix;
 import net.minecraft.util.datafix.fixes.MissingDimensionFix;
+import net.minecraft.util.datafix.fixes.MobEffectIdFix;
 import net.minecraft.util.datafix.fixes.MobSpawnerEntityIdentifiersFix;
 import net.minecraft.util.datafix.fixes.NamedEntityFix;
 import net.minecraft.util.datafix.fixes.NamespacedTypeRenameFix;
@@ -746,9 +747,9 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new CriteriaRenameFix(schema166, "Migrate cat variant advancement for british shorthair", "minecraft:husbandry/complete_catalogue", (string) -> {
             return (String)map.getOrDefault(string, string);
         }));
-        Set var198 = Set.of("minecraft:unemployed", "minecraft:nitwit");
-        Objects.requireNonNull(var198);
-        dataFixerBuilder.addFixer(new PoiTypeRemoveFix(schema166, "Remove unpopulated villager PoI types", var198::contains));
+        Set var199 = Set.of("minecraft:unemployed", "minecraft:nitwit");
+        Objects.requireNonNull(var199);
+        dataFixerBuilder.addFixer(new PoiTypeRemoveFix(schema166, "Remove unpopulated villager PoI types", var199::contains));
         Schema schema167 = dataFixerBuilder.addSchema(3108, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new BlendingDataRemoveFromNetherEndFix(schema167));
         Schema schema168 = dataFixerBuilder.addSchema(3201, SAME_NAMESPACED);
@@ -807,6 +808,8 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new RandomSequenceSettingsFix(schema190));
         Schema schema191 = dataFixerBuilder.addSchema(3566, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new ScoreboardDisplaySlotFix(schema191));
+        Schema schema192 = dataFixerBuilder.addSchema(3568, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new MobEffectIdFix(schema192));
     }
 
     private static UnaryOperator<String> createRenamer(Map<String, String> map) {

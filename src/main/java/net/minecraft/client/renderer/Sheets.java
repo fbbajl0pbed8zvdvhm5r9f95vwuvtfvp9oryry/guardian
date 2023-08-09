@@ -215,7 +215,7 @@ public class Sheets {
         SHIELD_SHEET_TYPE = RenderType.entityNoOutline(SHIELD_SHEET);
         SIGN_SHEET_TYPE = RenderType.entityCutoutNoCull(SIGN_SHEET);
         CHEST_SHEET_TYPE = RenderType.entityCutout(CHEST_SHEET);
-        ARMOR_TRIMS_SHEET_TYPE = RenderType.armorCutoutNoCull(ARMOR_TRIMS_SHEET);
+        ARMOR_TRIMS_SHEET_TYPE = RenderType.createArmorDecalCutoutNoCull(ARMOR_TRIMS_SHEET);
         SOLID_BLOCK_SHEET = RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS);
         CUTOUT_BLOCK_SHEET = RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS);
         TRANSLUCENT_ITEM_CULL_BLOCK_SHEET = RenderType.itemEntityTranslucentCull(TextureAtlas.LOCATION_BLOCKS);

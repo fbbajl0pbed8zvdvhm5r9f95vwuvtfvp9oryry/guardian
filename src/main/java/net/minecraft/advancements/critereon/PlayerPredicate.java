@@ -1,23 +1,29 @@
 package net.minecraft.advancements.critereon;
 
+import com.google.common.base.Suppliers;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonPrimitive;
+import com.mojang.datafixers.util.Either;
+import com.mojang.datafixers.util.Function6;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
+import it.unimi.dsi.fastutil.objects.Object2BooleanMaps;
 import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
-import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BiFunction;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.CriterionProgress;
-import net.minecraft.core.Registry;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.PlayerAdvancements;
@@ -28,7 +34,7 @@ import net.minecraft.stats.RecipeBook;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.StatType;
 import net.minecraft.stats.StatsCounter;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.GameType;
@@ -37,244 +43,245 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-public class PlayerPredicate implements EntitySubPredicate {
+public record PlayerPredicate(MinMaxBounds.Ints level, Optional<GameType> gameType, List<StatMatcher<?>> stats, Object2BooleanMap<ResourceLocation> recipes, Map<ResourceLocation, AdvancementPredicate> advancements, Optional<EntityPredicate> lookingAt) implements EntitySubPredicate {
     public static final int LOOKING_AT_RANGE = 100;
-    private final MinMaxBounds.Ints level;
-    @Nullable
-    private final GameType gameType;
-    private final Map<Stat<?>, MinMaxBounds.Ints> stats;
-    private final Object2BooleanMap<ResourceLocation> recipes;
-    private final Map<ResourceLocation, AdvancementPredicate> advancements;
-    private final EntityPredicate lookingAt;
+    public static final MapCodec<PlayerPredicate> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(ExtraCodecs.strictOptionalField(MinMaxBounds.Ints.CODEC, "level", MinMaxBounds.Ints.ANY).forGetter(PlayerPredicate::level), GameType.CODEC.optionalFieldOf("gamemode").forGetter(PlayerPredicate::gameType), ExtraCodecs.strictOptionalField(PlayerPredicate.StatMatcher.CODEC.listOf(), "stats", List.of()).forGetter(PlayerPredicate::stats), ExtraCodecs.strictOptionalField(ExtraCodecs.object2BooleanMap(ResourceLocation.CODEC), "recipes", Object2BooleanMaps.emptyMap()).forGetter(PlayerPredicate::recipes), ExtraCodecs.strictOptionalField(Codec.unboundedMap(ResourceLocation.CODEC, PlayerPredicate.AdvancementPredicate.CODEC), "advancements", Map.of()).forGetter(PlayerPredicate::advancements), ExtraCodecs.strictOptionalField(EntityPredicate.CODEC, "looking_at").forGetter(PlayerPredicate::lookingAt)).apply(instance, (Function6)(PlayerPredicate::new));
+    });
 
-    private static AdvancementPredicate advancementPredicateFromJson(JsonElement jsonElement) {
-        if (jsonElement.isJsonPrimitive()) {
-            boolean bl = jsonElement.getAsBoolean();
-            return new AdvancementDonePredicate(bl);
-        } else {
-            Object2BooleanMap<String> object2BooleanMap = new Object2BooleanOpenHashMap();
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "criterion data");
-            jsonObject.entrySet().forEach((entry) -> {
-                boolean bl = GsonHelper.convertToBoolean((JsonElement)entry.getValue(), "criterion test");
-                object2BooleanMap.put((String)entry.getKey(), bl);
-            });
-            return new AdvancementCriterionsPredicate(object2BooleanMap);
-        }
-    }
-
-    PlayerPredicate(MinMaxBounds.Ints ints, @Nullable GameType gameType, Map<Stat<?>, MinMaxBounds.Ints> map, Object2BooleanMap<ResourceLocation> object2BooleanMap, Map<ResourceLocation, AdvancementPredicate> map2, EntityPredicate entityPredicate) {
+    public PlayerPredicate(MinMaxBounds.Ints ints, Optional<GameType> optional, List<StatMatcher<?>> list, Object2BooleanMap<ResourceLocation> object2BooleanMap, Map<ResourceLocation, AdvancementPredicate> map, Optional<EntityPredicate> optional2) {
         this.level = ints;
-        this.gameType = gameType;
-        this.stats = map;
+        this.gameType = optional;
+        this.stats = list;
         this.recipes = object2BooleanMap;
-        this.advancements = map2;
-        this.lookingAt = entityPredicate;
+        this.advancements = map;
+        this.lookingAt = optional2;
     }
 
     public boolean matches(Entity entity, ServerLevel serverLevel, @Nullable Vec3 vec3) {
-        if (!(entity instanceof ServerPlayer serverPlayer)) {
+        if (!(entity instanceof ServerPlayer serverPlayer2)) {
             return false;
-        } else if (!this.level.matches(serverPlayer.experienceLevel)) {
+        } else if (!this.level.matches(serverPlayer2.experienceLevel)) {
             return false;
-        } else if (this.gameType != null && this.gameType != serverPlayer.gameMode.getGameModeForPlayer()) {
+        } else if (this.gameType.isPresent() && this.gameType.get() != serverPlayer2.gameMode.getGameModeForPlayer()) {
             return false;
         } else {
-            StatsCounter statsCounter = serverPlayer.getStats();
-            Iterator var6 = this.stats.entrySet().iterator();
+            StatsCounter statsCounter = serverPlayer2.getStats();
+            Iterator var6 = this.stats.iterator();
 
             while(var6.hasNext()) {
-                Map.Entry<Stat<?>, MinMaxBounds.Ints> entry = (Map.Entry)var6.next();
-                int i = statsCounter.getValue((Stat)entry.getKey());
-                if (!((MinMaxBounds.Ints)entry.getValue()).matches(i)) {
+                StatMatcher<?> statMatcher = (StatMatcher)var6.next();
+                if (!statMatcher.matches(statsCounter)) {
                     return false;
                 }
             }
 
-            RecipeBook recipeBook = serverPlayer.getRecipeBook();
+            RecipeBook recipeBook = serverPlayer2.getRecipeBook();
             ObjectIterator var13 = this.recipes.object2BooleanEntrySet().iterator();
 
             while(var13.hasNext()) {
-                Object2BooleanMap.Entry<ResourceLocation> entry2 = (Object2BooleanMap.Entry)var13.next();
-                if (recipeBook.contains((ResourceLocation)entry2.getKey()) != entry2.getBooleanValue()) {
+                Object2BooleanMap.Entry<ResourceLocation> entry = (Object2BooleanMap.Entry)var13.next();
+                if (recipeBook.contains((ResourceLocation)entry.getKey()) != entry.getBooleanValue()) {
                     return false;
                 }
             }
 
             if (!this.advancements.isEmpty()) {
-                PlayerAdvancements playerAdvancements = serverPlayer.getAdvancements();
-                ServerAdvancementManager serverAdvancementManager = serverPlayer.getServer().getAdvancements();
+                PlayerAdvancements playerAdvancements = serverPlayer2.getAdvancements();
+                ServerAdvancementManager serverAdvancementManager = serverPlayer2.getServer().getAdvancements();
                 Iterator var9 = this.advancements.entrySet().iterator();
 
                 while(var9.hasNext()) {
-                    Map.Entry<ResourceLocation, AdvancementPredicate> entry3 = (Map.Entry)var9.next();
-                    Advancement advancement = serverAdvancementManager.getAdvancement((ResourceLocation)entry3.getKey());
-                    if (advancement == null || !((AdvancementPredicate)entry3.getValue()).test(playerAdvancements.getOrStartProgress(advancement))) {
+                    Map.Entry<ResourceLocation, AdvancementPredicate> entry2 = (Map.Entry)var9.next();
+                    Advancement advancement = serverAdvancementManager.getAdvancement((ResourceLocation)entry2.getKey());
+                    if (advancement == null || !((AdvancementPredicate)entry2.getValue()).test(playerAdvancements.getOrStartProgress(advancement))) {
                         return false;
                     }
                 }
             }
 
-            if (this.lookingAt != EntityPredicate.ANY) {
-                Vec3 vec32 = serverPlayer.getEyePosition();
-                Vec3 vec33 = serverPlayer.getViewVector(1.0F);
+            if (this.lookingAt.isPresent()) {
+                Vec3 vec32 = serverPlayer2.getEyePosition();
+                Vec3 vec33 = serverPlayer2.getViewVector(1.0F);
                 Vec3 vec34 = vec32.add(vec33.x * 100.0, vec33.y * 100.0, vec33.z * 100.0);
-                EntityHitResult entityHitResult = ProjectileUtil.getEntityHitResult(serverPlayer.level(), serverPlayer, vec32, vec34, (new AABB(vec32, vec34)).inflate(1.0), (entityx) -> {
+                EntityHitResult entityHitResult = ProjectileUtil.getEntityHitResult(serverPlayer2.level(), serverPlayer2, vec32, vec34, (new AABB(vec32, vec34)).inflate(1.0), (entityx) -> {
                     return !entityx.isSpectator();
                 }, 0.0F);
-                if (entityHitResult != null && entityHitResult.getType() == HitResult.Type.ENTITY) {
-                    Entity entity2 = entityHitResult.getEntity();
-                    if (this.lookingAt.matches(serverPlayer, entity2) && serverPlayer.hasLineOfSight(entity2)) {
-                        return true;
-                    } else {
-                        return false;
-                    }
-                } else {
+                if (entityHitResult == null || entityHitResult.getType() != HitResult.Type.ENTITY) {
                     return false;
                 }
-            } else {
-                return true;
-            }
-        }
-    }
 
-    public static PlayerPredicate fromJson(JsonObject jsonObject) {
-        MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(jsonObject.get("level"));
-        String string = GsonHelper.getAsString(jsonObject, "gamemode", "");
-        GameType gameType = GameType.byName(string, (GameType)null);
-        Map<Stat<?>, MinMaxBounds.Ints> map = Maps.newHashMap();
-        JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "stats", (JsonArray)null);
-        if (jsonArray != null) {
-            Iterator var6 = jsonArray.iterator();
-
-            while(var6.hasNext()) {
-                JsonElement jsonElement = (JsonElement)var6.next();
-                JsonObject jsonObject2 = GsonHelper.convertToJsonObject(jsonElement, "stats entry");
-                ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject2, "type"));
-                StatType<?> statType = (StatType)BuiltInRegistries.STAT_TYPE.get(resourceLocation);
-                if (statType == null) {
-                    throw new JsonParseException("Invalid stat type: " + resourceLocation);
+                Entity entity2 = entityHitResult.getEntity();
+                if (!((EntityPredicate)this.lookingAt.get()).matches(serverPlayer2, entity2) || !serverPlayer2.hasLineOfSight(entity2)) {
+                    return false;
                 }
-
-                ResourceLocation resourceLocation2 = new ResourceLocation(GsonHelper.getAsString(jsonObject2, "stat"));
-                Stat<?> stat = getStat(statType, resourceLocation2);
-                MinMaxBounds.Ints ints2 = MinMaxBounds.Ints.fromJson(jsonObject2.get("value"));
-                map.put(stat, ints2);
             }
+
+            return true;
         }
-
-        Object2BooleanMap<ResourceLocation> object2BooleanMap = new Object2BooleanOpenHashMap();
-        JsonObject jsonObject3 = GsonHelper.getAsJsonObject(jsonObject, "recipes", new JsonObject());
-        Iterator var16 = jsonObject3.entrySet().iterator();
-
-        while(var16.hasNext()) {
-            Map.Entry<String, JsonElement> entry = (Map.Entry)var16.next();
-            ResourceLocation resourceLocation3 = new ResourceLocation((String)entry.getKey());
-            boolean bl = GsonHelper.convertToBoolean((JsonElement)entry.getValue(), "recipe present");
-            object2BooleanMap.put(resourceLocation3, bl);
-        }
-
-        Map<ResourceLocation, AdvancementPredicate> map2 = Maps.newHashMap();
-        JsonObject jsonObject4 = GsonHelper.getAsJsonObject(jsonObject, "advancements", new JsonObject());
-        Iterator var21 = jsonObject4.entrySet().iterator();
-
-        while(var21.hasNext()) {
-            Map.Entry<String, JsonElement> entry2 = (Map.Entry)var21.next();
-            ResourceLocation resourceLocation4 = new ResourceLocation((String)entry2.getKey());
-            AdvancementPredicate advancementPredicate = advancementPredicateFromJson((JsonElement)entry2.getValue());
-            map2.put(resourceLocation4, advancementPredicate);
-        }
-
-        EntityPredicate entityPredicate = EntityPredicate.fromJson(jsonObject.get("looking_at"));
-        return new PlayerPredicate(ints, gameType, map, object2BooleanMap, map2, entityPredicate);
-    }
-
-    private static <T> Stat<T> getStat(StatType<T> statType, ResourceLocation resourceLocation) {
-        Registry<T> registry = statType.getRegistry();
-        T object = registry.get(resourceLocation);
-        if (object == null) {
-            throw new JsonParseException("Unknown object " + resourceLocation + " for stat type " + BuiltInRegistries.STAT_TYPE.getKey(statType));
-        } else {
-            return statType.get(object);
-        }
-    }
-
-    private static <T> ResourceLocation getStatValueId(Stat<T> stat) {
-        return stat.getType().getRegistry().getKey(stat.getValue());
-    }
-
-    public JsonObject serializeCustomData() {
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.add("level", this.level.serializeToJson());
-        if (this.gameType != null) {
-            jsonObject.addProperty("gamemode", this.gameType.getName());
-        }
-
-        if (!this.stats.isEmpty()) {
-            JsonArray jsonArray = new JsonArray();
-            this.stats.forEach((stat, ints) -> {
-                JsonObject jsonObject = new JsonObject();
-                jsonObject.addProperty("type", BuiltInRegistries.STAT_TYPE.getKey(stat.getType()).toString());
-                jsonObject.addProperty("stat", getStatValueId(stat).toString());
-                jsonObject.add("value", ints.serializeToJson());
-                jsonArray.add((JsonElement)jsonObject);
-            });
-            jsonObject.add("stats", jsonArray);
-        }
-
-        JsonObject jsonObject3;
-        if (!this.recipes.isEmpty()) {
-            jsonObject3 = new JsonObject();
-            this.recipes.forEach((resourceLocation, boolean_) -> {
-                jsonObject3.addProperty(resourceLocation.toString(), boolean_);
-            });
-            jsonObject.add("recipes", jsonObject3);
-        }
-
-        if (!this.advancements.isEmpty()) {
-            jsonObject3 = new JsonObject();
-            this.advancements.forEach((resourceLocation, advancementPredicate) -> {
-                jsonObject3.add(resourceLocation.toString(), advancementPredicate.toJson());
-            });
-            jsonObject.add("advancements", jsonObject3);
-        }
-
-        jsonObject.add("looking_at", this.lookingAt.serializeToJson());
-        return jsonObject;
     }
 
     public EntitySubPredicate.Type type() {
         return EntitySubPredicate.Types.PLAYER;
     }
 
-    private static class AdvancementDonePredicate implements AdvancementPredicate {
-        private final boolean state;
+    public MinMaxBounds.Ints level() {
+        return this.level;
+    }
 
-        public AdvancementDonePredicate(boolean bl) {
-            this.state = bl;
+    public Optional<GameType> gameType() {
+        return this.gameType;
+    }
+
+    public List<StatMatcher<?>> stats() {
+        return this.stats;
+    }
+
+    public Object2BooleanMap<ResourceLocation> recipes() {
+        return this.recipes;
+    }
+
+    public Map<ResourceLocation, AdvancementPredicate> advancements() {
+        return this.advancements;
+    }
+
+    public Optional<EntityPredicate> lookingAt() {
+        return this.lookingAt;
+    }
+
+    static record StatMatcher<T>(StatType<T> type, Holder<T> value, MinMaxBounds.Ints range, Supplier<Stat<T>> stat) {
+        public static final Codec<StatMatcher<?>> CODEC;
+
+        public StatMatcher(StatType<T> statType, Holder<T> holder, MinMaxBounds.Ints ints) {
+            this(statType, holder, ints, Suppliers.memoize(() -> {
+                return statType.get(holder.value());
+            }));
         }
 
-        public JsonElement toJson() {
-            return new JsonPrimitive(this.state);
+        private StatMatcher(StatType<T> statType, Holder<T> holder, MinMaxBounds.Ints ints, Supplier<Stat<T>> supplier) {
+            this.type = statType;
+            this.value = holder;
+            this.range = ints;
+            this.stat = supplier;
         }
 
-        public boolean test(AdvancementProgress advancementProgress) {
-            return advancementProgress.isDone() == this.state;
+        private static <T> Codec<StatMatcher<T>> createTypedCodec(StatType<T> statType) {
+            return RecordCodecBuilder.create((instance) -> {
+                return instance.group(statType.getRegistry().holderByNameCodec().fieldOf("stat").forGetter(StatMatcher::value), ExtraCodecs.strictOptionalField(MinMaxBounds.Ints.CODEC, "value", MinMaxBounds.Ints.ANY).forGetter(StatMatcher::range)).apply(instance, (BiFunction)((holder, ints) -> {
+                    return new StatMatcher(statType, holder, ints);
+                }));
+            });
+        }
+
+        public boolean matches(StatsCounter statsCounter) {
+            return this.range.matches(statsCounter.getValue((Stat)this.stat.get()));
+        }
+
+        public StatType<T> type() {
+            return this.type;
+        }
+
+        public Holder<T> value() {
+            return this.value;
+        }
+
+        public MinMaxBounds.Ints range() {
+            return this.range;
+        }
+
+        public Supplier<Stat<T>> stat() {
+            return this.stat;
+        }
+
+        static {
+            CODEC = BuiltInRegistries.STAT_TYPE.byNameCodec().dispatch(StatMatcher::type, StatMatcher::createTypedCodec);
         }
     }
 
-    private static class AdvancementCriterionsPredicate implements AdvancementPredicate {
-        private final Object2BooleanMap<String> criterions;
+    private interface AdvancementPredicate extends Predicate<AdvancementProgress> {
+        Codec<AdvancementPredicate> CODEC = Codec.either(PlayerPredicate.AdvancementDonePredicate.CODEC, PlayerPredicate.AdvancementCriterionsPredicate.CODEC).xmap((either) -> {
+            return (AdvancementPredicate)either.map((advancementDonePredicate) -> {
+                return advancementDonePredicate;
+            }, (advancementCriterionsPredicate) -> {
+                return advancementCriterionsPredicate;
+            });
+        }, (advancementPredicate) -> {
+            if (advancementPredicate instanceof AdvancementDonePredicate advancementDonePredicate) {
+                return Either.left(advancementDonePredicate);
+            } else if (advancementPredicate instanceof AdvancementCriterionsPredicate advancementCriterionsPredicate) {
+                return Either.right(advancementCriterionsPredicate);
+            } else {
+                throw new UnsupportedOperationException();
+            }
+        });
+    }
 
-        public AdvancementCriterionsPredicate(Object2BooleanMap<String> object2BooleanMap) {
-            this.criterions = object2BooleanMap;
+    public static class Builder {
+        private MinMaxBounds.Ints level;
+        private Optional<GameType> gameType;
+        private final ImmutableList.Builder<StatMatcher<?>> stats;
+        private final Object2BooleanMap<ResourceLocation> recipes;
+        private final Map<ResourceLocation, AdvancementPredicate> advancements;
+        private Optional<EntityPredicate> lookingAt;
+
+        public Builder() {
+            this.level = MinMaxBounds.Ints.ANY;
+            this.gameType = Optional.empty();
+            this.stats = ImmutableList.builder();
+            this.recipes = new Object2BooleanOpenHashMap();
+            this.advancements = Maps.newHashMap();
+            this.lookingAt = Optional.empty();
         }
 
-        public JsonElement toJson() {
-            JsonObject jsonObject = new JsonObject();
-            Object2BooleanMap var10000 = this.criterions;
-            Objects.requireNonNull(jsonObject);
-            var10000.forEach(jsonObject::addProperty);
-            return jsonObject;
+        public static Builder player() {
+            return new Builder();
+        }
+
+        public Builder setLevel(MinMaxBounds.Ints ints) {
+            this.level = ints;
+            return this;
+        }
+
+        public <T> Builder addStat(StatType<T> statType, Holder.Reference<T> reference, MinMaxBounds.Ints ints) {
+            this.stats.add((Object)(new StatMatcher(statType, reference, ints)));
+            return this;
+        }
+
+        public Builder addRecipe(ResourceLocation resourceLocation, boolean bl) {
+            this.recipes.put(resourceLocation, bl);
+            return this;
+        }
+
+        public Builder setGameType(GameType gameType) {
+            this.gameType = Optional.of(gameType);
+            return this;
+        }
+
+        public Builder setLookingAt(Optional<EntityPredicate> optional) {
+            this.lookingAt = optional;
+            return this;
+        }
+
+        public Builder checkAdvancementDone(ResourceLocation resourceLocation, boolean bl) {
+            this.advancements.put(resourceLocation, new AdvancementDonePredicate(bl));
+            return this;
+        }
+
+        public Builder checkAdvancementCriterions(ResourceLocation resourceLocation, Map<String, Boolean> map) {
+            this.advancements.put(resourceLocation, new AdvancementCriterionsPredicate(new Object2BooleanOpenHashMap(map)));
+            return this;
+        }
+
+        public PlayerPredicate build() {
+            return new PlayerPredicate(this.level, this.gameType, this.stats.build(), this.recipes, this.advancements, this.lookingAt);
+        }
+    }
+
+    private static record AdvancementCriterionsPredicate(Object2BooleanMap<String> criterions) implements AdvancementPredicate {
+        public static final Codec<AdvancementCriterionsPredicate> CODEC;
+
+        AdvancementCriterionsPredicate(Object2BooleanMap<String> object2BooleanMap) {
+            this.criterions = object2BooleanMap;
         }
 
         public boolean test(AdvancementProgress advancementProgress) {
@@ -293,70 +300,33 @@ public class PlayerPredicate implements EntitySubPredicate {
 
             return false;
         }
+
+        public Object2BooleanMap<String> criterions() {
+            return this.criterions;
+        }
+
+        static {
+            CODEC = ExtraCodecs.object2BooleanMap(Codec.STRING).xmap(AdvancementCriterionsPredicate::new, AdvancementCriterionsPredicate::criterions);
+        }
     }
 
-    private interface AdvancementPredicate extends Predicate<AdvancementProgress> {
-        JsonElement toJson();
-    }
+    private static record AdvancementDonePredicate(boolean state) implements AdvancementPredicate {
+        public static final Codec<AdvancementDonePredicate> CODEC;
 
-    public static class Builder {
-        private MinMaxBounds.Ints level;
-        @Nullable
-        private GameType gameType;
-        private final Map<Stat<?>, MinMaxBounds.Ints> stats;
-        private final Object2BooleanMap<ResourceLocation> recipes;
-        private final Map<ResourceLocation, AdvancementPredicate> advancements;
-        private EntityPredicate lookingAt;
-
-        public Builder() {
-            this.level = MinMaxBounds.Ints.ANY;
-            this.stats = Maps.newHashMap();
-            this.recipes = new Object2BooleanOpenHashMap();
-            this.advancements = Maps.newHashMap();
-            this.lookingAt = EntityPredicate.ANY;
+        AdvancementDonePredicate(boolean bl) {
+            this.state = bl;
         }
 
-        public static Builder player() {
-            return new Builder();
+        public boolean test(AdvancementProgress advancementProgress) {
+            return advancementProgress.isDone() == this.state;
         }
 
-        public Builder setLevel(MinMaxBounds.Ints ints) {
-            this.level = ints;
-            return this;
+        public boolean state() {
+            return this.state;
         }
 
-        public Builder addStat(Stat<?> stat, MinMaxBounds.Ints ints) {
-            this.stats.put(stat, ints);
-            return this;
-        }
-
-        public Builder addRecipe(ResourceLocation resourceLocation, boolean bl) {
-            this.recipes.put(resourceLocation, bl);
-            return this;
-        }
-
-        public Builder setGameType(GameType gameType) {
-            this.gameType = gameType;
-            return this;
-        }
-
-        public Builder setLookingAt(EntityPredicate entityPredicate) {
-            this.lookingAt = entityPredicate;
-            return this;
-        }
-
-        public Builder checkAdvancementDone(ResourceLocation resourceLocation, boolean bl) {
-            this.advancements.put(resourceLocation, new AdvancementDonePredicate(bl));
-            return this;
-        }
-
-        public Builder checkAdvancementCriterions(ResourceLocation resourceLocation, Map<String, Boolean> map) {
-            this.advancements.put(resourceLocation, new AdvancementCriterionsPredicate(new Object2BooleanOpenHashMap(map)));
-            return this;
-        }
-
-        public PlayerPredicate build() {
-            return new PlayerPredicate(this.level, this.gameType, this.stats, this.recipes, this.advancements, this.lookingAt);
+        static {
+            CODEC = Codec.BOOL.xmap(AdvancementDonePredicate::new, AdvancementDonePredicate::state);
         }
     }
 }

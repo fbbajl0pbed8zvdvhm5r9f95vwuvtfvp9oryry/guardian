@@ -319,12 +319,21 @@ public abstract class AbstractMinecart extends Entity {
             if (this.getMinecartType() == AbstractMinecart.Type.RIDEABLE && this.getDeltaMovement().horizontalDistanceSqr() > 0.01) {
                 List<Entity> list = this.level().getEntities((Entity)this, this.getBoundingBox().inflate(0.20000000298023224, 0.0, 0.20000000298023224), EntitySelector.pushableBy(this));
                 if (!list.isEmpty()) {
-                    for(int l = 0; l < list.size(); ++l) {
-                        Entity entity = (Entity)list.get(l);
-                        if (!(entity instanceof Player) && !(entity instanceof IronGolem) && !(entity instanceof AbstractMinecart) && !this.isVehicle() && !entity.isPassenger()) {
-                            entity.startRiding(this);
-                        } else {
-                            entity.push(this);
+                    Iterator var17 = list.iterator();
+
+                    label92:
+                    while(true) {
+                        while(true) {
+                            if (!var17.hasNext()) {
+                                break label92;
+                            }
+
+                            Entity entity = (Entity)var17.next();
+                            if (!(entity instanceof Player) && !(entity instanceof IronGolem) && !(entity instanceof AbstractMinecart) && !this.isVehicle() && !entity.isPassenger()) {
+                                entity.startRiding(this);
+                            } else {
+                                entity.push(this);
+                            }
                         }
                     }
                 }

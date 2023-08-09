@@ -121,7 +121,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
             this.addLabel(new RealmsLabel(component3, this.width / 2, 26, 16711680));
         }
 
-        this.nameEdit = new EditBox(this.minecraft.font, this.column1X + 2, row(1), this.columnWidth - 4, 20, (EditBox)null, Component.translatable("mco.configure.world.edit.slot.name"));
+        this.nameEdit = new EditBox(this.minecraft.font, this.column1X, row(1), this.columnWidth, 20, (EditBox)null, Component.translatable("mco.configure.world.edit.slot.name"));
         this.nameEdit.setMaxLength(10);
         this.nameEdit.setValue(this.worldName);
         this.nameEdit.setResponder(this::setWorldName);

@@ -1,10 +1,11 @@
 package net.minecraft.world.level.storage.loot.functions;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import com.mojang.datafixers.kinds.App;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.Set;
-import net.minecraft.util.GsonHelper;
+import java.util.function.BiFunction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.IntRange;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -12,10 +13,15 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class LimitCount extends LootItemConditionalFunction {
-    final IntRange limiter;
+    public static final Codec<LimitCount> CODEC = RecordCodecBuilder.create((instance) -> {
+        return commonFields(instance).and((App)IntRange.CODEC.fieldOf("limit").forGetter((limitCount) -> {
+            return limitCount.limiter;
+        })).apply(instance, (BiFunction)(LimitCount::new));
+    });
+    private final IntRange limiter;
 
-    LimitCount(LootItemCondition[] lootItemConditions, IntRange intRange) {
-        super(lootItemConditions);
+    private LimitCount(List<LootItemCondition> list, IntRange intRange) {
+        super(list);
         this.limiter = intRange;
     }
 
@@ -34,21 +40,9 @@ public class LimitCount extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> limitCount(IntRange intRange) {
-        return simpleBuilder((lootItemConditions) -> {
-            return new LimitCount(lootItemConditions, intRange);
+        return simpleBuilder((list) -> {
+            return new LimitCount(list, intRange);
         });
-    }
-
-    public static class Serializer extends LootItemConditionalFunction.Serializer<LimitCount> {
-        public void serialize(JsonObject jsonObject, LimitCount limitCount, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, (LootItemConditionalFunction)limitCount, jsonSerializationContext);
-            jsonObject.add("limit", jsonSerializationContext.serialize(limitCount.limiter));
-        }
-
-        public LimitCount deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions) {
-            IntRange intRange = (IntRange)GsonHelper.getAsObject(jsonObject, "limit", jsonDeserializationContext, IntRange.class);
-            return new LimitCount(lootItemConditions, intRange);
-        }
     }
 }
 

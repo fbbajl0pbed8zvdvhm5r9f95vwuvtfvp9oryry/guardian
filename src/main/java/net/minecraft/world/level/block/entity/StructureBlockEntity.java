@@ -374,7 +374,7 @@ public class StructureBlockEntity extends BlockEntity {
                 return false;
             }
 
-            return !optional2.isPresent() ? false : this.loadStructure(serverLevel, bl, (StructureTemplate)optional2.get());
+            return optional2.isEmpty() ? false : this.loadStructure(serverLevel, bl, (StructureTemplate)optional2.get());
         } else {
             return false;
         }

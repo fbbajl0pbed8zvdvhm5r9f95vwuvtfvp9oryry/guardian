@@ -1,54 +1,64 @@
 package net.minecraft.world.level.storage.loot.entries;
 
-import com.google.common.collect.Lists;
+import com.google.common.collect.ImmutableList;
+import com.mojang.serialization.Codec;
 import java.util.Collection;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import org.apache.commons.lang3.ArrayUtils;
 
 public class AlternativesEntry extends CompositeEntryBase {
-    AlternativesEntry(LootPoolEntryContainer[] lootPoolEntryContainers, LootItemCondition[] lootItemConditions) {
-        super(lootPoolEntryContainers, lootItemConditions);
+    public static final Codec<AlternativesEntry> CODEC = createCodec(AlternativesEntry::new);
+
+    AlternativesEntry(List<LootPoolEntryContainer> list, List<LootItemCondition> list2) {
+        super(list, list2);
     }
 
     public LootPoolEntryType getType() {
         return LootPoolEntries.ALTERNATIVES;
     }
 
-    protected ComposableEntryContainer compose(ComposableEntryContainer[] composableEntryContainers) {
-        switch (composableEntryContainers.length) {
+    protected ComposableEntryContainer compose(List<? extends ComposableEntryContainer> list) {
+        ComposableEntryContainer var10000;
+        switch (list.size()) {
             case 0:
-                return ALWAYS_FALSE;
+                var10000 = ALWAYS_FALSE;
+                break;
             case 1:
-                return composableEntryContainers[0];
+                var10000 = (ComposableEntryContainer)list.get(0);
+                break;
             case 2:
-                return composableEntryContainers[0].or(composableEntryContainers[1]);
+                var10000 = ((ComposableEntryContainer)list.get(0)).or((ComposableEntryContainer)list.get(1));
+                break;
             default:
-                return (lootContext, consumer) -> {
-                    ComposableEntryContainer[] var3 = composableEntryContainers;
-                    int var4 = composableEntryContainers.length;
+                var10000 = (lootContext, consumer) -> {
+                    Iterator var3 = list.iterator();
 
-                    for(int var5 = 0; var5 < var4; ++var5) {
-                        ComposableEntryContainer composableEntryContainer = var3[var5];
-                        if (composableEntryContainer.expand(lootContext, consumer)) {
-                            return true;
+                    ComposableEntryContainer composableEntryContainer;
+                    do {
+                        if (!var3.hasNext()) {
+                            return false;
                         }
-                    }
 
-                    return false;
+                        composableEntryContainer = (ComposableEntryContainer)var3.next();
+                    } while(!composableEntryContainer.expand(lootContext, consumer));
+
+                    return true;
                 };
         }
+
+        return var10000;
     }
 
     public void validate(ValidationContext validationContext) {
         super.validate(validationContext);
 
-        for(int i = 0; i < this.children.length - 1; ++i) {
-            if (ArrayUtils.isEmpty((Object[])this.children[i].conditions)) {
+        for(int i = 0; i < this.children.size() - 1; ++i) {
+            if (((LootPoolEntryContainer)this.children.get(i)).conditions.isEmpty()) {
                 validationContext.reportProblem("Unreachable entry!");
             }
         }
@@ -68,7 +78,7 @@ public class AlternativesEntry extends CompositeEntryBase {
     }
 
     public static class Builder extends LootPoolEntryContainer.Builder<Builder> {
-        private final List<LootPoolEntryContainer> entries = Lists.newArrayList();
+        private final ImmutableList.Builder<LootPoolEntryContainer> entries = ImmutableList.builder();
 
         public Builder(LootPoolEntryContainer.Builder<?>... builders) {
             LootPoolEntryContainer.Builder[] var2 = builders;
@@ -76,7 +86,7 @@ public class AlternativesEntry extends CompositeEntryBase {
 
             for(int var4 = 0; var4 < var3; ++var4) {
                 LootPoolEntryContainer.Builder<?> builder = var2[var4];
-                this.entries.add(builder.build());
+                this.entries.add((Object)builder.build());
             }
 
         }
@@ -86,12 +96,12 @@ public class AlternativesEntry extends CompositeEntryBase {
         }
 
         public Builder otherwise(LootPoolEntryContainer.Builder<?> builder) {
-            this.entries.add(builder.build());
+            this.entries.add((Object)builder.build());
             return this;
         }
 
         public LootPoolEntryContainer build() {
-            return new AlternativesEntry((LootPoolEntryContainer[])this.entries.toArray(new LootPoolEntryContainer[0]), this.getConditions());
+            return new AlternativesEntry(this.entries.build(), this.getConditions());
         }
     }
 }

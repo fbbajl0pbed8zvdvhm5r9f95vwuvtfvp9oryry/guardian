@@ -1,11 +1,14 @@
 package net.minecraft.world.level.storage.loot.providers.nbt;
 
-import net.minecraft.world.level.storage.loot.Serializer;
-import net.minecraft.world.level.storage.loot.SerializerType;
+import com.mojang.serialization.Codec;
 
-public class LootNbtProviderType extends SerializerType<NbtProvider> {
-    public LootNbtProviderType(Serializer<? extends NbtProvider> serializer) {
-        super(serializer);
+public record LootNbtProviderType(Codec<? extends NbtProvider> codec) {
+    public LootNbtProviderType(Codec<? extends NbtProvider> codec) {
+        this.codec = codec;
+    }
+
+    public Codec<? extends NbtProvider> codec() {
+        return this.codec;
     }
 }
 

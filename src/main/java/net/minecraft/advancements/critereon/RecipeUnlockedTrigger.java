@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.GsonHelper;
@@ -13,9 +14,9 @@ public class RecipeUnlockedTrigger extends SimpleCriterionTrigger<TriggerInstanc
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, ContextAwarePredicate contextAwarePredicate, DeserializationContext deserializationContext) {
+    public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
         ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "recipe"));
-        return new TriggerInstance(contextAwarePredicate, resourceLocation);
+        return new TriggerInstance(optional, resourceLocation);
     }
 
     public void trigger(ServerPlayer serverPlayer, Recipe<?> recipe) {
@@ -25,19 +26,19 @@ public class RecipeUnlockedTrigger extends SimpleCriterionTrigger<TriggerInstanc
     }
 
     public static TriggerInstance unlocked(ResourceLocation resourceLocation) {
-        return new TriggerInstance(ContextAwarePredicate.ANY, resourceLocation);
+        return new TriggerInstance(Optional.empty(), resourceLocation);
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ResourceLocation recipe;
 
-        public TriggerInstance(ContextAwarePredicate contextAwarePredicate, ResourceLocation resourceLocation) {
-            super(RecipeUnlockedTrigger.ID, contextAwarePredicate);
+        public TriggerInstance(Optional<ContextAwarePredicate> optional, ResourceLocation resourceLocation) {
+            super(RecipeUnlockedTrigger.ID, optional);
             this.recipe = resourceLocation;
         }
 
-        public JsonObject serializeToJson(SerializationContext serializationContext) {
-            JsonObject jsonObject = super.serializeToJson(serializationContext);
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
             jsonObject.addProperty("recipe", this.recipe.toString());
             return jsonObject;
         }

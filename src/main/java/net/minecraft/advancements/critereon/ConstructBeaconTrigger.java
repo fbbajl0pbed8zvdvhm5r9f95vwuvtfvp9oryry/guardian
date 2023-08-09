@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -11,9 +12,9 @@ public class ConstructBeaconTrigger extends SimpleCriterionTrigger<TriggerInstan
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, ContextAwarePredicate contextAwarePredicate, DeserializationContext deserializationContext) {
+    public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(jsonObject.get("level"));
-        return new TriggerInstance(contextAwarePredicate, ints);
+        return new TriggerInstance(optional, ints);
     }
 
     public void trigger(ServerPlayer serverPlayer, int i) {
@@ -25,25 +26,25 @@ public class ConstructBeaconTrigger extends SimpleCriterionTrigger<TriggerInstan
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final MinMaxBounds.Ints level;
 
-        public TriggerInstance(ContextAwarePredicate contextAwarePredicate, MinMaxBounds.Ints ints) {
-            super(ConstructBeaconTrigger.ID, contextAwarePredicate);
+        public TriggerInstance(Optional<ContextAwarePredicate> optional, MinMaxBounds.Ints ints) {
+            super(ConstructBeaconTrigger.ID, optional);
             this.level = ints;
         }
 
         public static TriggerInstance constructedBeacon() {
-            return new TriggerInstance(ContextAwarePredicate.ANY, MinMaxBounds.Ints.ANY);
+            return new TriggerInstance(Optional.empty(), MinMaxBounds.Ints.ANY);
         }
 
         public static TriggerInstance constructedBeacon(MinMaxBounds.Ints ints) {
-            return new TriggerInstance(ContextAwarePredicate.ANY, ints);
+            return new TriggerInstance(Optional.empty(), ints);
         }
 
         public boolean matches(int i) {
             return this.level.matches(i);
         }
 
-        public JsonObject serializeToJson(SerializationContext serializationContext) {
-            JsonObject jsonObject = super.serializeToJson(serializationContext);
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
             jsonObject.add("level", this.level.serializeToJson());
             return jsonObject;
         }

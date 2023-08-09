@@ -9,6 +9,7 @@ import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
@@ -23,6 +24,7 @@ import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
 public class ChatListener {
+    private static final Component CHAT_VALIDATION_ERROR;
     private final Minecraft minecraft;
     private final Deque<Message> delayedMessageQueue = Queues.newArrayDeque();
     private long messageDelay;
@@ -97,6 +99,19 @@ public class ChatListener {
             }
 
             return bl2;
+        });
+    }
+
+    public void handleChatMessageError(UUID uUID, ChatType.Bound bound) {
+        this.handleMessage((MessageSignature)null, () -> {
+            if (this.minecraft.isBlocked(uUID)) {
+                return false;
+            } else {
+                Component component = bound.decorate(CHAT_VALIDATION_ERROR);
+                this.minecraft.gui.getChat().addMessage(component, (MessageSignature)null, GuiMessageTag.chatError());
+                this.previousMessageTime = Util.getMillis();
+                return true;
+            }
         });
     }
 
@@ -183,6 +198,10 @@ public class ChatListener {
         } else {
             return false;
         }
+    }
+
+    static {
+        CHAT_VALIDATION_ERROR = Component.translatable("chat.validation_error").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC);
     }
 
     @Environment(EnvType.CLIENT)

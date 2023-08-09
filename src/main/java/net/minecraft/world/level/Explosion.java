@@ -5,6 +5,7 @@ import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -183,47 +184,65 @@ public class Explosion {
         int w = Mth.floor(this.z + (double)q + 1.0);
         List<Entity> list = this.level.getEntities(this.source, new AABB((double)k, (double)t, (double)v, (double)l, (double)u, (double)w));
         Vec3 vec3 = new Vec3(this.x, this.y, this.z);
+        Iterator var36 = list.iterator();
 
-        for(int x = 0; x < list.size(); ++x) {
-            Entity entity = (Entity)list.get(x);
-            if (!entity.ignoreExplosion()) {
-                double y = Math.sqrt(entity.distanceToSqr(vec3)) / (double)q;
-                if (y <= 1.0) {
-                    double z = entity.getX() - this.x;
-                    double ab = (entity instanceof PrimedTnt ? entity.getY() : entity.getEyeY()) - this.y;
-                    double bb = entity.getZ() - this.z;
-                    double cb = Math.sqrt(z * z + ab * ab + bb * bb);
-                    if (cb != 0.0) {
-                        z /= cb;
-                        ab /= cb;
-                        bb /= cb;
-                        double db = (double)getSeenPercent(vec3, entity);
-                        double eb = (1.0 - y) * db;
-                        entity.hurt(this.getDamageSource(), (float)((int)((eb * eb + eb) / 2.0 * 7.0 * (double)q + 1.0)));
-                        double gb;
-                        if (entity instanceof LivingEntity) {
-                            LivingEntity livingEntity = (LivingEntity)entity;
-                            gb = ProtectionEnchantment.getExplosionKnockbackAfterDampener(livingEntity, eb);
+        while(true) {
+            Player player;
+            Vec3 vec32;
+            do {
+                do {
+                    Entity entity;
+                    do {
+                        double y;
+                        double z;
+                        double ab;
+                        double x;
+                        double bb;
+                        do {
+                            do {
+                                do {
+                                    if (!var36.hasNext()) {
+                                        return;
+                                    }
+
+                                    entity = (Entity)var36.next();
+                                } while(entity.ignoreExplosion());
+
+                                x = Math.sqrt(entity.distanceToSqr(vec3)) / (double)q;
+                            } while(!(x <= 1.0));
+
+                            y = entity.getX() - this.x;
+                            z = (entity instanceof PrimedTnt ? entity.getY() : entity.getEyeY()) - this.y;
+                            ab = entity.getZ() - this.z;
+                            bb = Math.sqrt(y * y + z * z + ab * ab);
+                        } while(bb == 0.0);
+
+                        y /= bb;
+                        z /= bb;
+                        ab /= bb;
+                        double cb = (double)getSeenPercent(vec3, entity);
+                        double db = (1.0 - x) * cb;
+                        entity.hurt(this.getDamageSource(), (float)((int)((db * db + db) / 2.0 * 7.0 * (double)q + 1.0)));
+                        double fb;
+                        if (entity instanceof LivingEntity livingEntity) {
+                            fb = ProtectionEnchantment.getExplosionKnockbackAfterDampener(livingEntity, db);
                         } else {
-                            gb = eb;
+                            fb = db;
                         }
 
-                        z *= gb;
-                        ab *= gb;
-                        bb *= gb;
-                        Vec3 vec32 = new Vec3(z, ab, bb);
+                        y *= fb;
+                        z *= fb;
+                        ab *= fb;
+                        vec32 = new Vec3(y, z, ab);
                         entity.setDeltaMovement(entity.getDeltaMovement().add(vec32));
-                        if (entity instanceof Player) {
-                            Player player = (Player)entity;
-                            if (!player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {
-                                this.hitPlayers.put(player, vec32);
-                            }
-                        }
-                    }
-                }
-            }
-        }
+                    } while(!(entity instanceof Player));
 
+                    player = (Player)entity;
+                } while(player.isSpectator());
+            } while(player.isCreative() && player.getAbilities().flying);
+
+            this.hitPlayers.put(player, vec32);
+        }
     }
 
     public void finalizeExplosion(boolean bl) {

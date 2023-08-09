@@ -13,6 +13,7 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.types.templates.List;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Dynamic;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -48,12 +49,13 @@ public class ChunkBedBlockEntityInjecterFix extends DataFix {
             int j = dynamic.get("zPos").asInt(0);
             java.util.List<TE> list = Lists.newArrayList((Iterable)typed2.getOrCreate(opticFinder2));
             java.util.List<? extends Dynamic<?>> list2 = dynamic.get("Sections").asList(Function.identity());
+            Iterator var10 = list2.iterator();
 
-            for(int k = 0; k < list2.size(); ++k) {
-                Dynamic<?> dynamic2 = (Dynamic)list2.get(k);
-                int l = dynamic2.get("Y").asInt(0);
-                Streams.mapWithIndex(dynamic2.get("Blocks").asIntStream(), (lx, m) -> {
-                    if (416 == (lx & 255) << 4) {
+            while(var10.hasNext()) {
+                Dynamic<?> dynamic2 = (Dynamic)var10.next();
+                int k = dynamic2.get("Y").asInt(0);
+                Streams.mapWithIndex(dynamic2.get("Blocks").asIntStream(), (l, m) -> {
+                    if (416 == (l & 255) << 4) {
                         int n = (int)m;
                         int o = n & 15;
                         int p = n >> 8 & 15;
@@ -61,7 +63,7 @@ public class ChunkBedBlockEntityInjecterFix extends DataFix {
                         Map<Dynamic<?>, Dynamic<?>> map = Maps.newHashMap();
                         map.put(dynamic2.createString("id"), dynamic2.createString("minecraft:bed"));
                         map.put(dynamic2.createString("x"), dynamic2.createInt(o + (i << 4)));
-                        map.put(dynamic2.createString("y"), dynamic2.createInt(p + (l << 4)));
+                        map.put(dynamic2.createString("y"), dynamic2.createInt(p + (k << 4)));
                         map.put(dynamic2.createString("z"), dynamic2.createInt(q + (j << 4)));
                         map.put(dynamic2.createString("color"), dynamic2.createShort((short)14));
                         return map;

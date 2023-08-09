@@ -31,7 +31,7 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
             return false;
         } else {
             Optional<Column> optional = Column.scan(worldGenLevel, blockPos, largeDripstoneConfiguration.floorToCeilingSearchRange, DripstoneUtils::isEmptyOrWater, DripstoneUtils::isDripstoneBaseOrLava);
-            if (optional.isPresent() && optional.get() instanceof Column.Range) {
+            if (!optional.isEmpty() && optional.get() instanceof Column.Range) {
                 Column.Range range = (Column.Range)optional.get();
                 if (range.height() < 4) {
                     return false;

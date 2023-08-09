@@ -114,7 +114,7 @@ public class PathFinder {
             return this.reconstructPath(targetx.getBestNode(), (BlockPos)map.get(targetx), false);
         }).min(Comparator.comparingDouble(Path::getDistToTarget).thenComparingInt(Path::getNodeCount));
         profilerFiller.pop();
-        if (!optional.isPresent()) {
+        if (optional.isEmpty()) {
             return null;
         } else {
             Path path = (Path)optional.get();

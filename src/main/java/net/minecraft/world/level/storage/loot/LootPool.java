@@ -1,23 +1,20 @@
 package net.minecraft.world.level.storage.loot;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonSerializationContext;
-import com.google.gson.JsonSerializer;
-import java.lang.reflect.Type;
+import com.mojang.datafixers.util.Function5;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Iterator;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.entries.LootPoolEntries;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntry;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.functions.FunctionUserBuilder;
@@ -28,24 +25,37 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditions;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
-import org.apache.commons.lang3.ArrayUtils;
+import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
 import org.apache.commons.lang3.mutable.MutableInt;
 
 public class LootPool {
-    final LootPoolEntryContainer[] entries;
-    final LootItemCondition[] conditions;
+    public static final Codec<LootPool> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(LootPoolEntries.CODEC.listOf().fieldOf("entries").forGetter((lootPool) -> {
+            return lootPool.entries;
+        }), ExtraCodecs.strictOptionalField(LootItemConditions.CODEC.listOf(), "conditions", List.of()).forGetter((lootPool) -> {
+            return lootPool.conditions;
+        }), ExtraCodecs.strictOptionalField(LootItemFunctions.CODEC.listOf(), "functions", List.of()).forGetter((lootPool) -> {
+            return lootPool.functions;
+        }), NumberProviders.CODEC.fieldOf("rolls").forGetter((lootPool) -> {
+            return lootPool.rolls;
+        }), NumberProviders.CODEC.fieldOf("bonus_rolls").orElse(ConstantValue.exactly(0.0F)).forGetter((lootPool) -> {
+            return lootPool.bonusRolls;
+        })).apply(instance, (Function5)(LootPool::new));
+    });
+    private final List<LootPoolEntryContainer> entries;
+    private final List<LootItemCondition> conditions;
     private final Predicate<LootContext> compositeCondition;
-    final LootItemFunction[] functions;
+    private final List<LootItemFunction> functions;
     private final BiFunction<ItemStack, LootContext, ItemStack> compositeFunction;
-    final NumberProvider rolls;
-    final NumberProvider bonusRolls;
+    private final NumberProvider rolls;
+    private final NumberProvider bonusRolls;
 
-    LootPool(LootPoolEntryContainer[] lootPoolEntryContainers, LootItemCondition[] lootItemConditions, LootItemFunction[] lootItemFunctions, NumberProvider numberProvider, NumberProvider numberProvider2) {
-        this.entries = lootPoolEntryContainers;
-        this.conditions = lootItemConditions;
-        this.compositeCondition = LootItemConditions.andConditions(lootItemConditions);
-        this.functions = lootItemFunctions;
-        this.compositeFunction = LootItemFunctions.compose(lootItemFunctions);
+    LootPool(List<LootPoolEntryContainer> list, List<LootItemCondition> list2, List<LootItemFunction> list3, NumberProvider numberProvider, NumberProvider numberProvider2) {
+        this.entries = list;
+        this.conditions = list2;
+        this.compositeCondition = LootItemConditions.andConditions(list2);
+        this.functions = list3;
+        this.compositeFunction = LootItemFunctions.compose(list3);
         this.rolls = numberProvider;
         this.bonusRolls = numberProvider2;
     }
@@ -54,11 +64,10 @@ public class LootPool {
         RandomSource randomSource = lootContext.getRandom();
         List<LootPoolEntry> list = Lists.newArrayList();
         MutableInt mutableInt = new MutableInt();
-        LootPoolEntryContainer[] var6 = this.entries;
-        int j = var6.length;
+        Iterator var6 = this.entries.iterator();
 
-        for(int var8 = 0; var8 < j; ++var8) {
-            LootPoolEntryContainer lootPoolEntryContainer = var6[var8];
+        while(var6.hasNext()) {
+            LootPoolEntryContainer lootPoolEntryContainer = (LootPoolEntryContainer)var6.next();
             lootPoolEntryContainer.expand(lootContext, (lootPoolEntryx) -> {
                 int i = lootPoolEntryx.getWeight(lootContext.getLuck());
                 if (i > 0) {
@@ -74,16 +83,16 @@ public class LootPool {
             if (i == 1) {
                 ((LootPoolEntry)list.get(0)).createItemStack(consumer, lootContext);
             } else {
-                j = randomSource.nextInt(mutableInt.intValue());
-                Iterator var11 = list.iterator();
+                int j = randomSource.nextInt(mutableInt.intValue());
+                Iterator var8 = list.iterator();
 
                 LootPoolEntry lootPoolEntry;
                 do {
-                    if (!var11.hasNext()) {
+                    if (!var8.hasNext()) {
                         return;
                     }
 
-                    lootPoolEntry = (LootPoolEntry)var11.next();
+                    lootPoolEntry = (LootPoolEntry)var8.next();
                     j -= lootPoolEntry.getWeight(lootContext.getLuck());
                 } while(j >= 0);
 
@@ -106,16 +115,16 @@ public class LootPool {
 
     public void validate(ValidationContext validationContext) {
         int k;
-        for(k = 0; k < this.conditions.length; ++k) {
-            this.conditions[k].validate(validationContext.forChild(".condition[" + k + "]"));
+        for(k = 0; k < this.conditions.size(); ++k) {
+            ((LootItemCondition)this.conditions.get(k)).validate(validationContext.forChild(".condition[" + k + "]"));
         }
 
-        for(k = 0; k < this.functions.length; ++k) {
-            this.functions[k].validate(validationContext.forChild(".functions[" + k + "]"));
+        for(k = 0; k < this.functions.size(); ++k) {
+            ((LootItemFunction)this.functions.get(k)).validate(validationContext.forChild(".functions[" + k + "]"));
         }
 
-        for(k = 0; k < this.entries.length; ++k) {
-            this.entries[k].validate(validationContext.forChild(".entries[" + k + "]"));
+        for(k = 0; k < this.entries.size(); ++k) {
+            ((LootPoolEntryContainer)this.entries.get(k)).validate(validationContext.forChild(".entries[" + k + "]"));
         }
 
         this.rolls.validate(validationContext.forChild(".rolls"));
@@ -127,9 +136,9 @@ public class LootPool {
     }
 
     public static class Builder implements FunctionUserBuilder<Builder>, ConditionUserBuilder<Builder> {
-        private final List<LootPoolEntryContainer> entries = Lists.newArrayList();
-        private final List<LootItemCondition> conditions = Lists.newArrayList();
-        private final List<LootItemFunction> functions = Lists.newArrayList();
+        private final ImmutableList.Builder<LootPoolEntryContainer> entries = ImmutableList.builder();
+        private final ImmutableList.Builder<LootItemCondition> conditions = ImmutableList.builder();
+        private final ImmutableList.Builder<LootItemFunction> functions = ImmutableList.builder();
         private NumberProvider rolls = ConstantValue.exactly(1.0F);
         private NumberProvider bonusRolls = ConstantValue.exactly(0.0F);
 
@@ -148,54 +157,22 @@ public class LootPool {
         }
 
         public Builder add(LootPoolEntryContainer.Builder<?> builder) {
-            this.entries.add(builder.build());
+            this.entries.add((Object)builder.build());
             return this;
         }
 
         public Builder when(LootItemCondition.Builder builder) {
-            this.conditions.add(builder.build());
+            this.conditions.add((Object)builder.build());
             return this;
         }
 
         public Builder apply(LootItemFunction.Builder builder) {
-            this.functions.add(builder.build());
+            this.functions.add((Object)builder.build());
             return this;
         }
 
         public LootPool build() {
-            if (this.rolls == null) {
-                throw new IllegalArgumentException("Rolls not set");
-            } else {
-                return new LootPool((LootPoolEntryContainer[])this.entries.toArray(new LootPoolEntryContainer[0]), (LootItemCondition[])this.conditions.toArray(new LootItemCondition[0]), (LootItemFunction[])this.functions.toArray(new LootItemFunction[0]), this.rolls, this.bonusRolls);
-            }
-        }
-    }
-
-    public static class Serializer implements JsonDeserializer<LootPool>, JsonSerializer<LootPool> {
-        public LootPool deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "loot pool");
-            LootPoolEntryContainer[] lootPoolEntryContainers = (LootPoolEntryContainer[])GsonHelper.getAsObject(jsonObject, "entries", jsonDeserializationContext, LootPoolEntryContainer[].class);
-            LootItemCondition[] lootItemConditions = (LootItemCondition[])GsonHelper.getAsObject(jsonObject, "conditions", new LootItemCondition[0], jsonDeserializationContext, LootItemCondition[].class);
-            LootItemFunction[] lootItemFunctions = (LootItemFunction[])GsonHelper.getAsObject(jsonObject, "functions", new LootItemFunction[0], jsonDeserializationContext, LootItemFunction[].class);
-            NumberProvider numberProvider = (NumberProvider)GsonHelper.getAsObject(jsonObject, "rolls", jsonDeserializationContext, NumberProvider.class);
-            NumberProvider numberProvider2 = (NumberProvider)GsonHelper.getAsObject(jsonObject, "bonus_rolls", ConstantValue.exactly(0.0F), jsonDeserializationContext, NumberProvider.class);
-            return new LootPool(lootPoolEntryContainers, lootItemConditions, lootItemFunctions, numberProvider, numberProvider2);
-        }
-
-        public JsonElement serialize(LootPool lootPool, Type type, JsonSerializationContext jsonSerializationContext) {
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.add("rolls", jsonSerializationContext.serialize(lootPool.rolls));
-            jsonObject.add("bonus_rolls", jsonSerializationContext.serialize(lootPool.bonusRolls));
-            jsonObject.add("entries", jsonSerializationContext.serialize(lootPool.entries));
-            if (!ArrayUtils.isEmpty((Object[])lootPool.conditions)) {
-                jsonObject.add("conditions", jsonSerializationContext.serialize(lootPool.conditions));
-            }
-
-            if (!ArrayUtils.isEmpty((Object[])lootPool.functions)) {
-                jsonObject.add("functions", jsonSerializationContext.serialize(lootPool.functions));
-            }
-
-            return jsonObject;
+            return new LootPool(this.entries.build(), this.conditions.build(), this.functions.build(), this.rolls, this.bonusRolls);
         }
     }
 }

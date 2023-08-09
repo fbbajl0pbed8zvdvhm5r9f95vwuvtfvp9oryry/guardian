@@ -7,6 +7,7 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -64,6 +65,7 @@ public class BlockEntityType<T extends BlockEntity> {
     private final BlockEntitySupplier<? extends T> factory;
     private final Set<Block> validBlocks;
     private final Type<?> dataType;
+    private final Holder.Reference<BlockEntityType<?>> builtInRegistryHolder;
 
     @Nullable
     public static ResourceLocation getKey(BlockEntityType<?> blockEntityType) {
@@ -80,6 +82,7 @@ public class BlockEntityType<T extends BlockEntity> {
     }
 
     public BlockEntityType(BlockEntitySupplier<? extends T> blockEntitySupplier, Set<Block> set, Type<?> type) {
+        this.builtInRegistryHolder = BuiltInRegistries.BLOCK_ENTITY_TYPE.createIntrusiveHolder(this);
         this.factory = blockEntitySupplier;
         this.validBlocks = set;
         this.dataType = type;
@@ -92,6 +95,11 @@ public class BlockEntityType<T extends BlockEntity> {
 
     public boolean isValid(BlockState blockState) {
         return this.validBlocks.contains(blockState.getBlock());
+    }
+
+    @Nullable
+    public Holder.Reference<BlockEntityType<?>> builtInRegistryHolder() {
+        return this.builtInRegistryHolder;
     }
 
     @Nullable

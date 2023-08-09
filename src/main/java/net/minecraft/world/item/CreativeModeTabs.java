@@ -1660,7 +1660,7 @@ public class CreativeModeTabs {
         while(var4.hasNext()) {
             SuspiciousEffectHolder suspiciousEffectHolder = (SuspiciousEffectHolder)var4.next();
             ItemStack itemStack = new ItemStack(Items.SUSPICIOUS_STEW);
-            SuspiciousStewItem.saveMobEffect(itemStack, suspiciousEffectHolder.getSuspiciousEffect(), suspiciousEffectHolder.getEffectDuration());
+            SuspiciousStewItem.saveMobEffects(itemStack, suspiciousEffectHolder.getSuspiciousEffects());
             set.add(itemStack);
         }
 

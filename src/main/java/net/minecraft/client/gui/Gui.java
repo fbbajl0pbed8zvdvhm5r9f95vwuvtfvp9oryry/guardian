@@ -869,11 +869,11 @@ public class Gui {
                     bb = n - z * 8 - 9;
                     guiGraphics.blitSprite(resourceLocation4, bb, ab, 9, 9);
                     if (z * 2 + 1 < k) {
-                        guiGraphics.blitSprite(resourceLocation5, bb, ab, 9, 9);
+                        guiGraphics.blitSprite(resourceLocation6, bb, ab, 9, 9);
                     }
 
                     if (z * 2 + 1 == k) {
-                        guiGraphics.blitSprite(resourceLocation6, bb, ab, 9, 9);
+                        guiGraphics.blitSprite(resourceLocation5, bb, ab, 9, 9);
                     }
                 }
 

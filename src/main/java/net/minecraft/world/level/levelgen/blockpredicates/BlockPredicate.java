@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.blockpredicates;
 
 import com.mojang.serialization.Codec;
+import java.util.Collection;
 import java.util.List;
 import java.util.function.BiPredicate;
 import net.minecraft.core.BlockPos;
@@ -48,7 +49,7 @@ public interface BlockPredicate extends BiPredicate<WorldGenLevel, BlockPos> {
     }
 
     static BlockPredicate matchesBlocks(Vec3i vec3i, List<Block> list) {
-        return new MatchingBlocksPredicate(vec3i, HolderSet.direct(Block::builtInRegistryHolder, list));
+        return new MatchingBlocksPredicate(vec3i, HolderSet.direct(Block::builtInRegistryHolder, (Collection)list));
     }
 
     static BlockPredicate matchesBlocks(List<Block> list) {
@@ -72,7 +73,7 @@ public interface BlockPredicate extends BiPredicate<WorldGenLevel, BlockPos> {
     }
 
     static BlockPredicate matchesFluids(Vec3i vec3i, List<Fluid> list) {
-        return new MatchingFluidsPredicate(vec3i, HolderSet.direct(Fluid::builtInRegistryHolder, list));
+        return new MatchingFluidsPredicate(vec3i, HolderSet.direct(Fluid::builtInRegistryHolder, (Collection)list));
     }
 
     static BlockPredicate matchesFluids(Vec3i vec3i, Fluid... fluids) {

@@ -3,6 +3,7 @@ package net.minecraft.advancements.critereon;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.util.Arrays;
+import java.util.Optional;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -31,12 +32,12 @@ public class ItemUsedOnLocationTrigger extends SimpleCriterionTrigger<TriggerIns
         return this.id;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, ContextAwarePredicate contextAwarePredicate, DeserializationContext deserializationContext) {
-        ContextAwarePredicate contextAwarePredicate2 = ContextAwarePredicate.fromElement("location", deserializationContext, jsonObject.get("location"), LootContextParamSets.ADVANCEMENT_LOCATION);
-        if (contextAwarePredicate2 == null) {
+    public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
+        Optional<Optional<ContextAwarePredicate>> optional2 = ContextAwarePredicate.fromElement("location", deserializationContext, jsonObject.get("location"), LootContextParamSets.ADVANCEMENT_LOCATION);
+        if (optional2.isEmpty()) {
             throw new JsonParseException("Failed to parse 'location' field");
         } else {
-            return new TriggerInstance(this.id, contextAwarePredicate, contextAwarePredicate2);
+            return new TriggerInstance(this.id, optional, (Optional)optional2.get());
         }
     }
 
@@ -44,35 +45,35 @@ public class ItemUsedOnLocationTrigger extends SimpleCriterionTrigger<TriggerIns
         ServerLevel serverLevel = serverPlayer.serverLevel();
         BlockState blockState = serverLevel.getBlockState(blockPos);
         LootParams lootParams = (new LootParams.Builder(serverLevel)).withParameter(LootContextParams.ORIGIN, blockPos.getCenter()).withParameter(LootContextParams.THIS_ENTITY, serverPlayer).withParameter(LootContextParams.BLOCK_STATE, blockState).withParameter(LootContextParams.TOOL, itemStack).create(LootContextParamSets.ADVANCEMENT_LOCATION);
-        LootContext lootContext = (new LootContext.Builder(lootParams)).create((ResourceLocation)null);
+        LootContext lootContext = (new LootContext.Builder(lootParams)).create(Optional.empty());
         this.trigger(serverPlayer, (triggerInstance) -> {
             return triggerInstance.matches(lootContext);
         });
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final ContextAwarePredicate location;
+        private final Optional<ContextAwarePredicate> location;
 
-        public TriggerInstance(ResourceLocation resourceLocation, ContextAwarePredicate contextAwarePredicate, ContextAwarePredicate contextAwarePredicate2) {
-            super(resourceLocation, contextAwarePredicate);
-            this.location = contextAwarePredicate2;
+        public TriggerInstance(ResourceLocation resourceLocation, Optional<ContextAwarePredicate> optional, Optional<ContextAwarePredicate> optional2) {
+            super(resourceLocation, optional);
+            this.location = optional2;
         }
 
         public static TriggerInstance placedBlock(Block block) {
             ContextAwarePredicate contextAwarePredicate = ContextAwarePredicate.create(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block).build());
-            return new TriggerInstance(CriteriaTriggers.PLACED_BLOCK.id, ContextAwarePredicate.ANY, contextAwarePredicate);
+            return new TriggerInstance(CriteriaTriggers.PLACED_BLOCK.id, Optional.empty(), Optional.of(contextAwarePredicate));
         }
 
         public static TriggerInstance placedBlock(LootItemCondition.Builder... builders) {
             ContextAwarePredicate contextAwarePredicate = ContextAwarePredicate.create((LootItemCondition[])Arrays.stream(builders).map(LootItemCondition.Builder::build).toArray((i) -> {
                 return new LootItemCondition[i];
             }));
-            return new TriggerInstance(CriteriaTriggers.PLACED_BLOCK.id, ContextAwarePredicate.ANY, contextAwarePredicate);
+            return new TriggerInstance(CriteriaTriggers.PLACED_BLOCK.id, Optional.empty(), Optional.of(contextAwarePredicate));
         }
 
         private static TriggerInstance itemUsedOnLocation(LocationPredicate.Builder builder, ItemPredicate.Builder builder2, ResourceLocation resourceLocation) {
             ContextAwarePredicate contextAwarePredicate = ContextAwarePredicate.create(LocationCheck.checkLocation(builder).build(), MatchTool.toolMatches(builder2).build());
-            return new TriggerInstance(resourceLocation, ContextAwarePredicate.ANY, contextAwarePredicate);
+            return new TriggerInstance(resourceLocation, Optional.empty(), Optional.of(contextAwarePredicate));
         }
 
         public static TriggerInstance itemUsedOnBlock(LocationPredicate.Builder builder, ItemPredicate.Builder builder2) {
@@ -84,12 +85,14 @@ public class ItemUsedOnLocationTrigger extends SimpleCriterionTrigger<TriggerIns
         }
 
         public boolean matches(LootContext lootContext) {
-            return this.location.matches(lootContext);
+            return this.location.isEmpty() || ((ContextAwarePredicate)this.location.get()).matches(lootContext);
         }
 
-        public JsonObject serializeToJson(SerializationContext serializationContext) {
-            JsonObject jsonObject = super.serializeToJson(serializationContext);
-            jsonObject.add("location", this.location.toJson(serializationContext));
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
+            this.location.ifPresent((contextAwarePredicate) -> {
+                jsonObject.add("location", contextAwarePredicate.toJson());
+            });
             return jsonObject;
         }
     }

@@ -68,14 +68,29 @@ public interface GuiSpriteScaling {
 
     @Environment(EnvType.CLIENT)
     public static record NineSlice(int width, int height, Border border) implements GuiSpriteScaling {
-        public static final Codec<NineSlice> CODEC = RecordCodecBuilder.create((instance) -> {
+        public static final Codec<NineSlice> CODEC = ExtraCodecs.validate(RecordCodecBuilder.create((instance) -> {
             return instance.group(ExtraCodecs.POSITIVE_INT.fieldOf("width").forGetter(NineSlice::width), ExtraCodecs.POSITIVE_INT.fieldOf("height").forGetter(NineSlice::height), GuiSpriteScaling.NineSlice.Border.CODEC.fieldOf("border").forGetter(NineSlice::border)).apply(instance, (Function3)(NineSlice::new));
-        });
+        }), NineSlice::validate);
 
         public NineSlice(int i, int j, Border border) {
             this.width = i;
             this.height = j;
             this.border = border;
+        }
+
+        private static DataResult<NineSlice> validate(NineSlice nineSlice) {
+            Border border = nineSlice.border();
+            if (border.left() + border.right() >= nineSlice.width()) {
+                return DataResult.error(() -> {
+                    int var10000 = border.left();
+                    return "Nine-sliced texture has no horizontal center slice: " + var10000 + " + " + border.right() + " >= " + nineSlice.width();
+                });
+            } else {
+                return border.top() + border.bottom() >= nineSlice.height() ? DataResult.error(() -> {
+                    int var10000 = border.top();
+                    return "Nine-sliced texture has no vertical center slice: " + var10000 + " + " + border.bottom() + " >= " + nineSlice.height();
+                }) : DataResult.success(nineSlice);
+            }
         }
 
         public Type type() {
@@ -137,7 +152,7 @@ public interface GuiSpriteScaling {
                     });
                 });
                 RECORD_CODEC = RecordCodecBuilder.create((instance) -> {
-                    return instance.group(ExtraCodecs.POSITIVE_INT.fieldOf("left").forGetter(Border::left), ExtraCodecs.POSITIVE_INT.fieldOf("top").forGetter(Border::top), ExtraCodecs.POSITIVE_INT.fieldOf("right").forGetter(Border::right), ExtraCodecs.POSITIVE_INT.fieldOf("bottom").forGetter(Border::bottom)).apply(instance, (Function4)(Border::new));
+                    return instance.group(ExtraCodecs.NON_NEGATIVE_INT.fieldOf("left").forGetter(Border::left), ExtraCodecs.NON_NEGATIVE_INT.fieldOf("top").forGetter(Border::top), ExtraCodecs.NON_NEGATIVE_INT.fieldOf("right").forGetter(Border::right), ExtraCodecs.NON_NEGATIVE_INT.fieldOf("bottom").forGetter(Border::bottom)).apply(instance, (Function4)(Border::new));
                 });
                 CODEC = Codec.either(VALUE_CODEC, RECORD_CODEC).xmap((either) -> {
                     return (Border)either.map(Function.identity(), Function.identity());

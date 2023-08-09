@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block.entity;
 
+import java.util.Iterator;
 import java.util.List;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
@@ -119,8 +120,10 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
             AABB aABB = Shulker.getProgressDeltaAabb(direction, this.progressOld, this.progress).move(blockPos);
             List<Entity> list = level.getEntities((Entity)null, aABB);
             if (!list.isEmpty()) {
-                for(int i = 0; i < list.size(); ++i) {
-                    Entity entity = (Entity)list.get(i);
+                Iterator var7 = list.iterator();
+
+                while(var7.hasNext()) {
+                    Entity entity = (Entity)var7.next();
                     if (entity.getPistonPushReaction() != PushReaction.IGNORE) {
                         entity.move(MoverType.SHULKER_BOX, new Vec3((aABB.getXsize() + 0.01) * (double)direction.getStepX(), (aABB.getYsize() + 0.01) * (double)direction.getStepY(), (aABB.getZsize() + 0.01) * (double)direction.getStepZ()));
                     }

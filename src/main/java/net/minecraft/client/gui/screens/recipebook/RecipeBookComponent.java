@@ -97,10 +97,10 @@ public class RecipeBookComponent implements PlaceRecipe<Ingredient>, Renderable,
         this.menu.fillCraftSlotsStackedContents(this.stackedContents);
         String string = this.searchBox != null ? this.searchBox.getValue() : "";
         Font var10003 = this.minecraft.font;
-        int var10004 = i + 26;
-        int var10005 = j + 14;
+        int var10004 = i + 25;
+        int var10005 = j + 13;
         Objects.requireNonNull(this.minecraft.font);
-        this.searchBox = new EditBox(var10003, var10004, var10005, 79, 9 + 3, Component.translatable("itemGroup.search"));
+        this.searchBox = new EditBox(var10003, var10004, var10005, 81, 9 + 5, Component.translatable("itemGroup.search"));
         this.searchBox.setMaxLength(50);
         this.searchBox.setVisible(true);
         this.searchBox.setTextColor(16777215);

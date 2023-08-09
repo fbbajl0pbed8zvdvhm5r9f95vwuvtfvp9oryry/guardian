@@ -44,21 +44,17 @@ public class RealmsCreateRealmScreen extends RealmsScreen {
             this.createWorld();
         }).build();
         button.active = false;
-        this.nameBox = new EditBox(this.font, 208, 20, Component.translatable("mco.configure.world.name"));
+        this.nameBox = new EditBox(this.font, 210, 20, Component.translatable("mco.configure.world.name"));
         this.nameBox.setResponder((string) -> {
             button.active = !Util.isBlank(string);
         });
-        this.descriptionBox = new EditBox(this.font, 208, 20, Component.translatable("mco.configure.world.description"));
+        this.descriptionBox = new EditBox(this.font, 210, 20, Component.translatable("mco.configure.world.description"));
         LinearLayout linearLayout2 = (LinearLayout)linearLayout.addChild(LinearLayout.vertical().spacing(4));
         linearLayout2.addChild(new StringWidget(NAME_LABEL, this.font), (Consumer)(LayoutSettings::alignHorizontallyLeft));
-        linearLayout2.addChild(this.nameBox, (Consumer)((layoutSettings) -> {
-            layoutSettings.padding(1);
-        }));
+        linearLayout2.addChild(this.nameBox);
         LinearLayout linearLayout3 = (LinearLayout)linearLayout.addChild(LinearLayout.vertical().spacing(4));
         linearLayout3.addChild(new StringWidget(DESCRIPTION_LABEL, this.font), (Consumer)(LayoutSettings::alignHorizontallyLeft));
-        linearLayout3.addChild(this.descriptionBox, (Consumer)((layoutSettings) -> {
-            layoutSettings.padding(1);
-        }));
+        linearLayout3.addChild(this.descriptionBox);
         LinearLayout linearLayout4 = (LinearLayout)this.layout.addToFooter(LinearLayout.horizontal().spacing(10));
         linearLayout4.addChild(button);
         linearLayout4.addChild(Button.builder(CommonComponents.GUI_CANCEL, (buttonx) -> {

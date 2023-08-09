@@ -26,6 +26,9 @@ import com.mojang.serialization.codecs.PrimitiveCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.floats.FloatList;
+import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
+import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
@@ -83,6 +86,26 @@ public class ExtraCodecs {
     public static final Codec<String> NON_EMPTY_STRING;
     public static final Codec<Integer> CODEPOINT;
     public static Codec<String> RESOURCE_PATH_CODEC;
+
+    /** @deprecated */
+    @Deprecated
+    public static <T> Codec<T> adaptJsonSerializer(Function<JsonElement, T> function, Function<T, JsonElement> function2) {
+        return JSON.flatXmap((jsonElement) -> {
+            try {
+                return DataResult.success(function.apply(jsonElement));
+            } catch (JsonParseException var3) {
+                Objects.requireNonNull(var3);
+                return DataResult.error(var3::getMessage);
+            }
+        }, (object) -> {
+            try {
+                return DataResult.success((JsonElement)function2.apply(object));
+            } catch (IllegalArgumentException var3) {
+                Objects.requireNonNull(var3);
+                return DataResult.error(var3::getMessage);
+            }
+        });
+    }
 
     public static <F, S> Codec<Either<F, S>> xor(Codec<F> codec, Codec<S> codec2) {
         return new XorCodec(codec, codec2);
@@ -204,7 +227,11 @@ public class ExtraCodecs {
     }
 
     public static <T> Codec<T> validate(Codec<T> codec, Function<T, DataResult<T>> function) {
-        return codec.flatXmap(function, function);
+        if (codec instanceof MapCodec.MapCodecCodec<T> mapCodecCodec) {
+            return validate(mapCodecCodec.codec(), function).codec();
+        } else {
+            return codec.flatXmap(function, function);
+        }
     }
 
     public static <T> MapCodec<T> validate(MapCodec<T> mapCodec, Function<T, DataResult<T>> function) {
@@ -249,8 +276,26 @@ public class ExtraCodecs {
         });
     }
 
+    public static <T> Codec<T> recursive(Function<Codec<T>, Codec<T>> function) {
+        return new RecursiveCodec(function);
+    }
+
     public static <A> Codec<A> lazyInitializedCodec(Supplier<Codec<A>> supplier) {
-        return new LazyInitializedCodec(supplier);
+        return new RecursiveCodec((codec) -> {
+            return (Codec)supplier.get();
+        });
+    }
+
+    public static <A> MapCodec<Optional<A>> strictOptionalField(Codec<A> codec, String string) {
+        return new StrictOptionalFieldCodec(string, codec);
+    }
+
+    public static <A> MapCodec<A> strictOptionalField(Codec<A> codec, String string, A object) {
+        return strictOptionalField(codec, string).xmap((optional) -> {
+            return optional.orElse(object);
+        }, (object2) -> {
+            return Objects.equals(object2, object) ? Optional.empty() : Optional.of(object2);
+        });
     }
 
     public static <E> MapCodec<E> retrieveContext(final Function<DynamicOps<?>, DataResult<E>> function) {
@@ -343,7 +388,7 @@ public class ExtraCodecs {
         });
     }
 
-    public static <T> Codec<T> withAlternative(Codec<T> codec, Codec<T> codec2) {
+    public static <T> Codec<T> withAlternative(Codec<T> codec, Codec<? extends T> codec2) {
         return Codec.either(codec, codec2).xmap((either) -> {
             return either.map((object) -> {
                 return object;
@@ -361,27 +406,17 @@ public class ExtraCodecs {
         }, Either::left);
     }
 
+    public static <T> Codec<Object2BooleanMap<T>> object2BooleanMap(Codec<T> codec) {
+        return Codec.unboundedMap(codec, Codec.BOOL).xmap(Object2BooleanOpenHashMap::new, Object2ObjectOpenHashMap::new);
+    }
+
     static {
         JSON = Codec.PASSTHROUGH.xmap((dynamic) -> {
             return (JsonElement)dynamic.convert(JsonOps.INSTANCE).getValue();
         }, (jsonElement) -> {
             return new Dynamic(JsonOps.INSTANCE, jsonElement);
         });
-        COMPONENT = JSON.flatXmap((jsonElement) -> {
-            try {
-                return DataResult.success(Component.Serializer.fromJson(jsonElement));
-            } catch (JsonParseException var2) {
-                Objects.requireNonNull(var2);
-                return DataResult.error(var2::getMessage);
-            }
-        }, (component) -> {
-            try {
-                return DataResult.success(Component.Serializer.toJsonTree(component));
-            } catch (IllegalArgumentException var2) {
-                Objects.requireNonNull(var2);
-                return DataResult.error(var2::getMessage);
-            }
-        });
+        COMPONENT = adaptJsonSerializer(Component.Serializer::fromJson, Component.Serializer::toJsonTree);
         FLAT_COMPONENT = Codec.STRING.flatXmap((string) -> {
             try {
                 return DataResult.success(Component.Serializer.fromJson(string));
@@ -603,23 +638,67 @@ public class ExtraCodecs {
         }
     }
 
-    private static record LazyInitializedCodec<A>(Supplier<Codec<A>> delegate) implements Codec<A> {
-        LazyInitializedCodec(Supplier<Codec<A>> supplier) {
-            Objects.requireNonNull(supplier);
-            Supplier<Codec<A>> supplier = Suppliers.memoize(supplier::get);
-            this.delegate = supplier;
+    private static class RecursiveCodec<T> implements Codec<T> {
+        private final Supplier<Codec<T>> wrapped;
+
+        RecursiveCodec(Function<Codec<T>, Codec<T>> function) {
+            this.wrapped = Suppliers.memoize(() -> {
+                return (Codec)function.apply(this);
+            });
         }
 
-        public <T> DataResult<Pair<A, T>> decode(DynamicOps<T> dynamicOps, T object) {
-            return ((Codec)this.delegate.get()).decode(dynamicOps, object);
+        public <S> DataResult<Pair<T, S>> decode(DynamicOps<S> dynamicOps, S object) {
+            return ((Codec)this.wrapped.get()).decode(dynamicOps, object);
         }
 
-        public <T> DataResult<T> encode(A object, DynamicOps<T> dynamicOps, T object2) {
-            return ((Codec)this.delegate.get()).encode(object, dynamicOps, object2);
+        public <S> DataResult<S> encode(T object, DynamicOps<S> dynamicOps, S object2) {
+            return ((Codec)this.wrapped.get()).encode(object, dynamicOps, object2);
         }
 
-        public Supplier<Codec<A>> delegate() {
-            return this.delegate;
+        public String toString() {
+            return "RecursiveCodec[" + this.wrapped + "]";
+        }
+    }
+
+    private static final class StrictOptionalFieldCodec<A> extends MapCodec<Optional<A>> {
+        private final String name;
+        private final Codec<A> elementCodec;
+
+        public StrictOptionalFieldCodec(String string, Codec<A> codec) {
+            this.name = string;
+            this.elementCodec = codec;
+        }
+
+        public <T> DataResult<Optional<A>> decode(DynamicOps<T> dynamicOps, MapLike<T> mapLike) {
+            T object = mapLike.get(this.name);
+            return object == null ? DataResult.success(Optional.empty()) : this.elementCodec.parse(dynamicOps, object).map(Optional::of);
+        }
+
+        public <T> RecordBuilder<T> encode(Optional<A> optional, DynamicOps<T> dynamicOps, RecordBuilder<T> recordBuilder) {
+            return optional.isPresent() ? recordBuilder.add(this.name, this.elementCodec.encodeStart(dynamicOps, optional.get())) : recordBuilder;
+        }
+
+        public <T> Stream<T> keys(DynamicOps<T> dynamicOps) {
+            return Stream.of(dynamicOps.createString(this.name));
+        }
+
+        public boolean equals(Object object) {
+            if (this == object) {
+                return true;
+            } else if (!(object instanceof StrictOptionalFieldCodec)) {
+                return false;
+            } else {
+                StrictOptionalFieldCodec<?> strictOptionalFieldCodec = (StrictOptionalFieldCodec)object;
+                return Objects.equals(this.name, strictOptionalFieldCodec.name) && Objects.equals(this.elementCodec, strictOptionalFieldCodec.elementCodec);
+            }
+        }
+
+        public int hashCode() {
+            return Objects.hash(new Object[]{this.name, this.elementCodec});
+        }
+
+        public String toString() {
+            return "StrictOptionalFieldCodec[" + this.name + ": " + this.elementCodec + "]";
         }
     }
 
@@ -659,13 +738,13 @@ public class ExtraCodecs {
             DataResult<Pair<Either<F, S>, T>> dataResult = this.first.decode(dynamicOps, object).map((pair) -> {
                 return pair.mapFirst(Either::left);
             });
-            if (!dataResult.error().isPresent()) {
+            if (dataResult.error().isEmpty()) {
                 return dataResult;
             } else {
                 DataResult<Pair<Either<F, S>, T>> dataResult2 = this.second.decode(dynamicOps, object).map((pair) -> {
                     return pair.mapFirst(Either::right);
                 });
-                return !dataResult2.error().isPresent() ? dataResult2 : dataResult.apply2((pair, pair2) -> {
+                return dataResult2.error().isEmpty() ? dataResult2 : dataResult.apply2((pair, pair2) -> {
                     return pair2;
                 }, dataResult2);
             }

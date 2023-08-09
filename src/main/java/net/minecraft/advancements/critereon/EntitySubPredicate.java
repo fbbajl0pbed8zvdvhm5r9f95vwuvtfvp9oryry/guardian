@@ -2,17 +2,16 @@ package net.minecraft.advancements.critereon;
 
 import com.google.common.collect.BiMap;
 import com.google.common.collect.ImmutableBiMap;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSyntaxException;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.animal.CatVariant;
@@ -35,53 +34,11 @@ import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.phys.Vec3;
 
 public interface EntitySubPredicate {
-    EntitySubPredicate ANY = new EntitySubPredicate() {
-        public boolean matches(Entity entity, ServerLevel serverLevel, @Nullable Vec3 vec3) {
-            return true;
-        }
-
-        public JsonObject serializeCustomData() {
-            return new JsonObject();
-        }
-
-        public Type type() {
-            return EntitySubPredicate.Types.ANY;
-        }
-    };
-
-    static EntitySubPredicate fromJson(@Nullable JsonElement jsonElement) {
-        if (jsonElement != null && !jsonElement.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "type_specific");
-            String string = GsonHelper.getAsString(jsonObject, "type", (String)null);
-            if (string == null) {
-                return ANY;
-            } else {
-                Type type = (Type)EntitySubPredicate.Types.TYPES.get(string);
-                if (type == null) {
-                    throw new JsonSyntaxException("Unknown sub-predicate type: " + string);
-                } else {
-                    return type.deserialize(jsonObject);
-                }
-            }
-        } else {
-            return ANY;
-        }
-    }
+    Codec<EntitySubPredicate> CODEC = EntitySubPredicate.Types.TYPE_CODEC.dispatch(EntitySubPredicate::type, (type) -> {
+        return type.codec().codec();
+    });
 
     boolean matches(Entity var1, ServerLevel var2, @Nullable Vec3 var3);
-
-    JsonObject serializeCustomData();
-
-    default JsonElement serialize() {
-        if (this.type() == EntitySubPredicate.Types.ANY) {
-            return JsonNull.INSTANCE;
-        } else {
-            JsonObject jsonObject = this.serializeCustomData();
-            String string = (String)EntitySubPredicate.Types.TYPES.inverse().get(this.type());
-            jsonObject.addProperty("type", string);
-            return jsonObject;
-        }
-    }
 
     Type type();
 
@@ -94,13 +51,19 @@ public interface EntitySubPredicate {
     }
 
     public static final class Types {
-        public static final Type ANY = (jsonObject) -> {
-            return EntitySubPredicate.ANY;
-        };
-        public static final Type LIGHTNING = LighthingBoltPredicate::fromJson;
-        public static final Type FISHING_HOOK = FishingHookPredicate::fromJson;
-        public static final Type PLAYER = PlayerPredicate::fromJson;
-        public static final Type SLIME = SlimePredicate::fromJson;
+        public static final Type ANY = new Type(MapCodec.unit((Object)(new EntitySubPredicate() {
+            public boolean matches(Entity entity, ServerLevel serverLevel, @Nullable Vec3 vec3) {
+                return true;
+            }
+
+            public Type type() {
+                return EntitySubPredicate.Types.ANY;
+            }
+        })));
+        public static final Type LIGHTNING;
+        public static final Type FISHING_HOOK;
+        public static final Type PLAYER;
+        public static final Type SLIME;
         public static final EntityVariantPredicate<CatVariant> CAT;
         public static final EntityVariantPredicate<FrogVariant> FROG;
         public static final EntityVariantPredicate<Axolotl.Variant> AXOLOTL;
@@ -115,8 +78,13 @@ public interface EntitySubPredicate {
         public static final EntityVariantPredicate<Parrot.Variant> PARROT;
         public static final EntityVariantPredicate<TropicalFish.Pattern> TROPICAL_FISH;
         public static final BiMap<String, Type> TYPES;
+        public static final Codec<Type> TYPE_CODEC;
 
         static {
+            LIGHTNING = new Type(LightningBoltPredicate.CODEC);
+            FISHING_HOOK = new Type(FishingHookPredicate.CODEC);
+            PLAYER = new Type(PlayerPredicate.CODEC);
+            SLIME = new Type(SlimePredicate.CODEC);
             CAT = EntityVariantPredicate.create(BuiltInRegistries.CAT_VARIANT, (entity) -> {
                 Optional var10000;
                 if (entity instanceof Cat cat) {
@@ -248,11 +216,23 @@ public interface EntitySubPredicate {
                 return var10000;
             });
             TYPES = ImmutableBiMap.builder().put("any", ANY).put("lightning", LIGHTNING).put("fishing_hook", FISHING_HOOK).put("player", PLAYER).put("slime", SLIME).put("cat", CAT.type()).put("frog", FROG.type()).put("axolotl", AXOLOTL.type()).put("boat", BOAT.type()).put("fox", FOX.type()).put("mooshroom", MOOSHROOM.type()).put("painting", PAINTING.type()).put("rabbit", RABBIT.type()).put("horse", HORSE.type()).put("llama", LLAMA.type()).put("villager", VILLAGER.type()).put("parrot", PARROT.type()).put("tropical_fish", TROPICAL_FISH.type()).buildOrThrow();
+            BiMap var10000 = TYPES.inverse();
+            Objects.requireNonNull(var10000);
+            Function var0 = var10000::get;
+            BiMap var10001 = TYPES;
+            Objects.requireNonNull(var10001);
+            TYPE_CODEC = ExtraCodecs.stringResolverCodec(var0, var10001::get);
         }
     }
 
-    public interface Type {
-        EntitySubPredicate deserialize(JsonObject var1);
+    public static record Type(MapCodec<? extends EntitySubPredicate> codec) {
+        public Type(MapCodec<? extends EntitySubPredicate> mapCodec) {
+            this.codec = mapCodec;
+        }
+
+        public MapCodec<? extends EntitySubPredicate> codec() {
+            return this.codec;
+        }
     }
 }
 

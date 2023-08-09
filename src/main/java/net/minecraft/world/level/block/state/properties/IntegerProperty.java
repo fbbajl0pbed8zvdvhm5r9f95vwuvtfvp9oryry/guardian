@@ -37,10 +37,14 @@ public class IntegerProperty extends Property<Integer> {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
-        } else if (object instanceof IntegerProperty && super.equals(object)) {
-            IntegerProperty integerProperty = (IntegerProperty)object;
-            return this.values.equals(integerProperty.values);
         } else {
+            if (object instanceof IntegerProperty) {
+                IntegerProperty integerProperty = (IntegerProperty)object;
+                if (super.equals(object)) {
+                    return this.values.equals(integerProperty.values);
+                }
+            }
+
             return false;
         }
     }

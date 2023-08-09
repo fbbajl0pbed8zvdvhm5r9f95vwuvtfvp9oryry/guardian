@@ -189,7 +189,7 @@ public class SectionStorage<R> implements AutoCloseable {
             long l = getKey(chunkPos, i);
             this.dirty.remove(l);
             Optional<R> optional = (Optional)this.storage.get(l);
-            if (optional != null && optional.isPresent()) {
+            if (optional != null && !optional.isEmpty()) {
                 DataResult<T> dataResult = ((Codec)this.codec.apply(() -> {
                     this.setDirty(l);
                 })).encodeStart(dynamicOps, optional.get());
@@ -214,7 +214,7 @@ public class SectionStorage<R> implements AutoCloseable {
 
     protected void setDirty(long l) {
         Optional<R> optional = (Optional)this.storage.get(l);
-        if (optional != null && optional.isPresent()) {
+        if (optional != null && !optional.isEmpty()) {
             this.dirty.add(l);
         } else {
             LOGGER.warn((String)"No data for position: {}", (Object)SectionPos.of(l));

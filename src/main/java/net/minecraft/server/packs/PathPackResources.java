@@ -10,6 +10,7 @@ import java.nio.file.FileVisitOption;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.NoSuchFileException;
+import java.nio.file.NotDirectoryException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -110,7 +111,7 @@ public class PathPackResources extends AbstractPackResources {
             if (stream != null) {
                 stream.close();
             }
-        } catch (NoSuchFileException var10) {
+        } catch (NotDirectoryException | NoSuchFileException var10) {
         } catch (IOException var11) {
             LOGGER.error((String)"Failed to list path {}", (Object)path2, (Object)var11);
         }
@@ -151,7 +152,7 @@ public class PathPackResources extends AbstractPackResources {
             if (directoryStream != null) {
                 directoryStream.close();
             }
-        } catch (NoSuchFileException var10) {
+        } catch (NotDirectoryException | NoSuchFileException var10) {
         } catch (IOException var11) {
             LOGGER.error((String)"Failed to list path {}", (Object)path, (Object)var11);
         }

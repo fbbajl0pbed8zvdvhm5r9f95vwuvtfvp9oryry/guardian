@@ -1,22 +1,26 @@
 package net.minecraft.world.level.storage.loot.predicates;
 
 import com.google.common.collect.ImmutableSet;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import net.minecraft.advancements.critereon.DamageSourcePredicate;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
-public class DamageSourceCondition implements LootItemCondition {
-    final DamageSourcePredicate predicate;
+public record DamageSourceCondition(Optional<DamageSourcePredicate> predicate) implements LootItemCondition {
+    public static final Codec<DamageSourceCondition> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(ExtraCodecs.strictOptionalField(DamageSourcePredicate.CODEC, "predicate").forGetter(DamageSourceCondition::predicate)).apply(instance, (Function)(DamageSourceCondition::new));
+    });
 
-    DamageSourceCondition(DamageSourcePredicate damageSourcePredicate) {
-        this.predicate = damageSourcePredicate;
+    public DamageSourceCondition(Optional<DamageSourcePredicate> optional) {
+        this.predicate = optional;
     }
 
     public LootItemConditionType getType() {
@@ -30,7 +34,11 @@ public class DamageSourceCondition implements LootItemCondition {
     public boolean test(LootContext lootContext) {
         DamageSource damageSource = (DamageSource)lootContext.getParamOrNull(LootContextParams.DAMAGE_SOURCE);
         Vec3 vec3 = (Vec3)lootContext.getParamOrNull(LootContextParams.ORIGIN);
-        return vec3 != null && damageSource != null && this.predicate.matches(lootContext.getLevel(), vec3, damageSource);
+        if (vec3 != null && damageSource != null) {
+            return this.predicate.isEmpty() || ((DamageSourcePredicate)this.predicate.get()).matches(lootContext.getLevel(), vec3, damageSource);
+        } else {
+            return false;
+        }
     }
 
     public static LootItemCondition.Builder hasDamageSource(DamageSourcePredicate.Builder builder) {
@@ -39,15 +47,8 @@ public class DamageSourceCondition implements LootItemCondition {
         };
     }
 
-    public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<DamageSourceCondition> {
-        public void serialize(JsonObject jsonObject, DamageSourceCondition damageSourceCondition, JsonSerializationContext jsonSerializationContext) {
-            jsonObject.add("predicate", damageSourceCondition.predicate.serializeToJson());
-        }
-
-        public DamageSourceCondition deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-            DamageSourcePredicate damageSourcePredicate = DamageSourcePredicate.fromJson(jsonObject.get("predicate"));
-            return new DamageSourceCondition(damageSourcePredicate);
-        }
+    public Optional<DamageSourcePredicate> predicate() {
+        return this.predicate;
     }
 }
 

@@ -1,9 +1,11 @@
 package net.minecraft.world.level.storage.loot.functions;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -14,9 +16,12 @@ import org.slf4j.Logger;
 
 public class SmeltItemFunction extends LootItemConditionalFunction {
     private static final Logger LOGGER = LogUtils.getLogger();
+    public static final Codec<SmeltItemFunction> CODEC = RecordCodecBuilder.create((instance) -> {
+        return commonFields(instance).apply(instance, (Function)(SmeltItemFunction::new));
+    });
 
-    SmeltItemFunction(LootItemCondition[] lootItemConditions) {
-        super(lootItemConditions);
+    private SmeltItemFunction(List<LootItemCondition> list) {
+        super(list);
     }
 
     public LootItemFunctionType getType() {
@@ -42,12 +47,6 @@ public class SmeltItemFunction extends LootItemConditionalFunction {
 
     public static LootItemConditionalFunction.Builder<?> smelted() {
         return simpleBuilder(SmeltItemFunction::new);
-    }
-
-    public static class Serializer extends LootItemConditionalFunction.Serializer<SmeltItemFunction> {
-        public SmeltItemFunction deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions) {
-            return new SmeltItemFunction(lootItemConditions);
-        }
     }
 }
 

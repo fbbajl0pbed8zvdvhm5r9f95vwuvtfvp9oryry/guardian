@@ -1,41 +1,52 @@
 package net.minecraft.world.level.storage.loot.entries;
 
-import com.google.common.collect.Lists;
+import com.google.common.collect.ImmutableList;
+import com.mojang.serialization.Codec;
+import java.util.Iterator;
 import java.util.List;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class SequentialEntry extends CompositeEntryBase {
-    SequentialEntry(LootPoolEntryContainer[] lootPoolEntryContainers, LootItemCondition[] lootItemConditions) {
-        super(lootPoolEntryContainers, lootItemConditions);
+    public static final Codec<SequentialEntry> CODEC = createCodec(SequentialEntry::new);
+
+    SequentialEntry(List<LootPoolEntryContainer> list, List<LootItemCondition> list2) {
+        super(list, list2);
     }
 
     public LootPoolEntryType getType() {
         return LootPoolEntries.SEQUENCE;
     }
 
-    protected ComposableEntryContainer compose(ComposableEntryContainer[] composableEntryContainers) {
-        switch (composableEntryContainers.length) {
+    protected ComposableEntryContainer compose(List<? extends ComposableEntryContainer> list) {
+        ComposableEntryContainer var10000;
+        switch (list.size()) {
             case 0:
-                return ALWAYS_TRUE;
+                var10000 = ALWAYS_TRUE;
+                break;
             case 1:
-                return composableEntryContainers[0];
+                var10000 = (ComposableEntryContainer)list.get(0);
+                break;
             case 2:
-                return composableEntryContainers[0].and(composableEntryContainers[1]);
+                var10000 = ((ComposableEntryContainer)list.get(0)).and((ComposableEntryContainer)list.get(1));
+                break;
             default:
-                return (lootContext, consumer) -> {
-                    ComposableEntryContainer[] var3 = composableEntryContainers;
-                    int var4 = composableEntryContainers.length;
+                var10000 = (lootContext, consumer) -> {
+                    Iterator var3 = list.iterator();
 
-                    for(int var5 = 0; var5 < var4; ++var5) {
-                        ComposableEntryContainer composableEntryContainer = var3[var5];
-                        if (!composableEntryContainer.expand(lootContext, consumer)) {
-                            return false;
+                    ComposableEntryContainer composableEntryContainer;
+                    do {
+                        if (!var3.hasNext()) {
+                            return true;
                         }
-                    }
 
-                    return true;
+                        composableEntryContainer = (ComposableEntryContainer)var3.next();
+                    } while(composableEntryContainer.expand(lootContext, consumer));
+
+                    return false;
                 };
         }
+
+        return var10000;
     }
 
     public static Builder sequential(LootPoolEntryContainer.Builder<?>... builders) {
@@ -43,7 +54,7 @@ public class SequentialEntry extends CompositeEntryBase {
     }
 
     public static class Builder extends LootPoolEntryContainer.Builder<Builder> {
-        private final List<LootPoolEntryContainer> entries = Lists.newArrayList();
+        private final ImmutableList.Builder<LootPoolEntryContainer> entries = ImmutableList.builder();
 
         public Builder(LootPoolEntryContainer.Builder<?>... builders) {
             LootPoolEntryContainer.Builder[] var2 = builders;
@@ -51,7 +62,7 @@ public class SequentialEntry extends CompositeEntryBase {
 
             for(int var4 = 0; var4 < var3; ++var4) {
                 LootPoolEntryContainer.Builder<?> builder = var2[var4];
-                this.entries.add(builder.build());
+                this.entries.add((Object)builder.build());
             }
 
         }
@@ -61,12 +72,12 @@ public class SequentialEntry extends CompositeEntryBase {
         }
 
         public Builder then(LootPoolEntryContainer.Builder<?> builder) {
-            this.entries.add(builder.build());
+            this.entries.add((Object)builder.build());
             return this;
         }
 
         public LootPoolEntryContainer build() {
-            return new SequentialEntry((LootPoolEntryContainer[])this.entries.toArray(new LootPoolEntryContainer[0]), this.getConditions());
+            return new SequentialEntry(this.entries.build(), this.getConditions());
         }
     }
 }

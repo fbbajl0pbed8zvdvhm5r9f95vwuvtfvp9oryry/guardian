@@ -15,11 +15,13 @@ public record GuiMessageTag(int indicatorColor, @Nullable Icon icon, @Nullable C
     private static final Component SYSTEM_TEXT_SINGLE_PLAYER = Component.translatable("chat.tag.system_single_player");
     private static final Component CHAT_NOT_SECURE_TEXT = Component.translatable("chat.tag.not_secure");
     private static final Component CHAT_MODIFIED_TEXT = Component.translatable("chat.tag.modified");
+    private static final Component CHAT_ERROR_TEXT = Component.translatable("chat.tag.error");
     private static final int CHAT_NOT_SECURE_INDICATOR_COLOR = 13684944;
     private static final int CHAT_MODIFIED_INDICATOR_COLOR = 6316128;
     private static final GuiMessageTag SYSTEM;
     private static final GuiMessageTag SYSTEM_SINGLE_PLAYER;
     private static final GuiMessageTag CHAT_NOT_SECURE;
+    private static final GuiMessageTag CHAT_ERROR;
 
     public GuiMessageTag(int i, @Nullable Icon icon, @Nullable Component component, @Nullable String string) {
         this.indicatorColor = i;
@@ -46,6 +48,10 @@ public record GuiMessageTag(int indicatorColor, @Nullable Icon icon, @Nullable C
         return new GuiMessageTag(6316128, GuiMessageTag.Icon.CHAT_MODIFIED, component2, "Modified");
     }
 
+    public static GuiMessageTag chatError() {
+        return CHAT_ERROR;
+    }
+
     public int indicatorColor() {
         return this.indicatorColor;
     }
@@ -69,6 +75,7 @@ public record GuiMessageTag(int indicatorColor, @Nullable Icon icon, @Nullable C
         SYSTEM = new GuiMessageTag(13684944, (Icon)null, SYSTEM_TEXT, "System");
         SYSTEM_SINGLE_PLAYER = new GuiMessageTag(13684944, (Icon)null, SYSTEM_TEXT_SINGLE_PLAYER, "System");
         CHAT_NOT_SECURE = new GuiMessageTag(13684944, (Icon)null, CHAT_NOT_SECURE_TEXT, "Not Secure");
+        CHAT_ERROR = new GuiMessageTag(16733525, (Icon)null, CHAT_ERROR_TEXT, "Chat Error");
     }
 
     @Environment(EnvType.CLIENT)

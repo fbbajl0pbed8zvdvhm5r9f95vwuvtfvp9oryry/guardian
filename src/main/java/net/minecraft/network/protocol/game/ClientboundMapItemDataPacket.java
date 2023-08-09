@@ -60,11 +60,11 @@ public class ClientboundMapItemDataPacket implements Packet<ClientGamePacketList
         friendlyByteBuf.writeBoolean(this.locked);
         friendlyByteBuf.writeNullable(this.decorations, (friendlyByteBufx, list) -> {
             friendlyByteBufx.writeCollection(list, (friendlyByteBuf, mapDecoration) -> {
-                friendlyByteBuf.writeEnum(mapDecoration.getType());
-                friendlyByteBuf.writeByte(mapDecoration.getX());
-                friendlyByteBuf.writeByte(mapDecoration.getY());
-                friendlyByteBuf.writeByte(mapDecoration.getRot() & 15);
-                friendlyByteBuf.writeNullable(mapDecoration.getName(), FriendlyByteBuf::writeComponent);
+                friendlyByteBuf.writeEnum(mapDecoration.type());
+                friendlyByteBuf.writeByte(mapDecoration.x());
+                friendlyByteBuf.writeByte(mapDecoration.y());
+                friendlyByteBuf.writeByte(mapDecoration.rot() & 15);
+                friendlyByteBuf.writeNullable(mapDecoration.name(), FriendlyByteBuf::writeComponent);
             });
         });
         if (this.colorPatch != null) {

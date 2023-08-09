@@ -153,49 +153,61 @@ public final class NbtUtils {
             return false;
         } else if (!tag.getClass().equals(tag2.getClass())) {
             return false;
-        } else if (tag instanceof CompoundTag) {
-            CompoundTag compoundTag = (CompoundTag)tag;
-            CompoundTag compoundTag2 = (CompoundTag)tag2;
-            Iterator var11 = compoundTag.getAllKeys().iterator();
+        } else {
+            Iterator var6;
+            if (tag instanceof CompoundTag) {
+                CompoundTag compoundTag = (CompoundTag)tag;
+                CompoundTag compoundTag2 = (CompoundTag)tag2;
+                var6 = compoundTag.getAllKeys().iterator();
 
-            String string;
-            Tag tag3;
-            do {
-                if (!var11.hasNext()) {
-                    return true;
-                }
-
-                string = (String)var11.next();
-                tag3 = compoundTag.get(string);
-            } while(compareNbt(tag3, compoundTag2.get(string), bl));
-
-            return false;
-        } else if (tag instanceof ListTag && bl) {
-            ListTag listTag = (ListTag)tag;
-            ListTag listTag2 = (ListTag)tag2;
-            if (listTag.isEmpty()) {
-                return listTag2.isEmpty();
-            } else {
-                for(int i = 0; i < listTag.size(); ++i) {
-                    Tag tag4 = listTag.get(i);
-                    boolean bl2 = false;
-
-                    for(int j = 0; j < listTag2.size(); ++j) {
-                        if (compareNbt(tag4, listTag2.get(j), bl)) {
-                            bl2 = true;
-                            break;
-                        }
+                String string;
+                Tag tag3;
+                do {
+                    if (!var6.hasNext()) {
+                        return true;
                     }
 
-                    if (!bl2) {
+                    string = (String)var6.next();
+                    tag3 = compoundTag.get(string);
+                } while(compareNbt(tag3, compoundTag2.get(string), bl));
+
+                return false;
+            } else {
+                if (tag instanceof ListTag) {
+                    ListTag listTag = (ListTag)tag;
+                    if (bl) {
+                        ListTag listTag2 = (ListTag)tag2;
+                        if (listTag.isEmpty()) {
+                            return listTag2.isEmpty();
+                        }
+
+                        var6 = listTag.iterator();
+
+                        boolean bl2;
+                        do {
+                            if (!var6.hasNext()) {
+                                return true;
+                            }
+
+                            Tag tag4 = (Tag)var6.next();
+                            bl2 = false;
+                            Iterator var9 = listTag2.iterator();
+
+                            while(var9.hasNext()) {
+                                Tag tag5 = (Tag)var9.next();
+                                if (compareNbt(tag4, tag5, bl)) {
+                                    bl2 = true;
+                                    break;
+                                }
+                            }
+                        } while(bl2);
+
                         return false;
                     }
                 }
 
-                return true;
+                return tag.equals(tag2);
             }
-        } else {
-            return tag.equals(tag2);
         }
     }
 
@@ -264,7 +276,7 @@ public final class NbtUtils {
         if (optional.isPresent()) {
             return (StateHolder)stateHolder.setValue(property, (Comparable)optional.get());
         } else {
-            LOGGER.warn("Unable to read property: {} with value: {} for blockstate: {}", string, compoundTag.getString(string), compoundTag2.toString());
+            LOGGER.warn("Unable to read property: {} with value: {} for blockstate: {}", string, compoundTag.getString(string), compoundTag2);
             return stateHolder;
         }
     }

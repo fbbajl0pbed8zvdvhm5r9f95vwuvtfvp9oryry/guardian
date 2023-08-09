@@ -5,6 +5,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -22,6 +23,7 @@ public abstract class Enchantment {
     public final EnchantmentCategory category;
     @Nullable
     protected String descriptionId;
+    private final Holder.Reference<Enchantment> builtInRegistryHolder;
 
     @Nullable
     public static Enchantment byId(int i) {
@@ -29,6 +31,7 @@ public abstract class Enchantment {
     }
 
     protected Enchantment(Rarity rarity, EnchantmentCategory enchantmentCategory, EquipmentSlot[] equipmentSlots) {
+        this.builtInRegistryHolder = BuiltInRegistries.ENCHANTMENT.createIntrusiveHolder(this);
         this.rarity = rarity;
         this.category = enchantmentCategory;
         this.slots = equipmentSlots;
@@ -137,6 +140,12 @@ public abstract class Enchantment {
 
     public boolean isDiscoverable() {
         return true;
+    }
+
+    /** @deprecated */
+    @Deprecated
+    public Holder.Reference<Enchantment> builtInRegistryHolder() {
+        return this.builtInRegistryHolder;
     }
 
     public static enum Rarity {

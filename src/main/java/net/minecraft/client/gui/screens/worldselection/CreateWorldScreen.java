@@ -570,7 +570,7 @@ public class CreateWorldScreen extends Screen {
             LayoutSettings layoutSettings = rowHelper.newCellSettings();
             GridLayout.RowHelper rowHelper2 = (new GridLayout()).rowSpacing(4).createRowHelper(1);
             rowHelper2.addChild(new StringWidget(CreateWorldScreen.NAME_LABEL, CreateWorldScreen.this.minecraft.font), rowHelper2.newCellSettings().paddingLeft(1));
-            this.nameEdit = (EditBox)rowHelper2.addChild(new EditBox(CreateWorldScreen.this.font, 208, 20, Component.translatable("selectWorld.enterName")), rowHelper2.newCellSettings().padding(1));
+            this.nameEdit = (EditBox)rowHelper2.addChild(new EditBox(CreateWorldScreen.this.font, 210, 20, Component.translatable("selectWorld.enterName")), rowHelper2.newCellSettings());
             this.nameEdit.setValue(CreateWorldScreen.this.uiState.getName());
             EditBox var10000 = this.nameEdit;
             WorldCreationUiState var10001 = CreateWorldScreen.this.uiState;
@@ -656,11 +656,11 @@ public class CreateWorldScreen extends Screen {
             });
             GridLayout.RowHelper rowHelper2 = (new GridLayout()).rowSpacing(4).createRowHelper(1);
             rowHelper2.addChild((new StringWidget(SEED_LABEL, CreateWorldScreen.this.font)).alignLeft());
-            this.seedEdit = (EditBox)rowHelper2.addChild(new EditBox(CreateWorldScreen.this.font, 308, 20, Component.translatable("selectWorld.enterSeed")) {
+            this.seedEdit = (EditBox)rowHelper2.addChild(new EditBox(CreateWorldScreen.this.font, 310, 20, Component.translatable("selectWorld.enterSeed")) {
                 protected MutableComponent createNarrationMessage() {
                     return super.createNarrationMessage().append(CommonComponents.NARRATION_SEPARATOR).append(CreateWorldScreen.WorldTab.SEED_EMPTY_HINT);
                 }
-            }, rowHelper.newCellSettings().padding(1));
+            });
             this.seedEdit.setHint(SEED_EMPTY_HINT);
             this.seedEdit.setValue(CreateWorldScreen.this.uiState.getSeed());
             this.seedEdit.setResponder((string) -> {

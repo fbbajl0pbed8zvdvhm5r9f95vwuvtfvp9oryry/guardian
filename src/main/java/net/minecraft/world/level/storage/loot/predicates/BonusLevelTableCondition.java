@@ -1,14 +1,14 @@
 package net.minecraft.world.level.storage.loot.predicates;
 
 import com.google.common.collect.ImmutableSet;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonSerializationContext;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
+import java.util.function.BiFunction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -16,13 +16,14 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
-public class BonusLevelTableCondition implements LootItemCondition {
-    final Enchantment enchantment;
-    final float[] values;
+public record BonusLevelTableCondition(Holder<Enchantment> enchantment, List<Float> values) implements LootItemCondition {
+    public static final Codec<BonusLevelTableCondition> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(BuiltInRegistries.ENCHANTMENT.holderByNameCodec().fieldOf("enchantment").forGetter(BonusLevelTableCondition::enchantment), Codec.FLOAT.listOf().fieldOf("chances").forGetter(BonusLevelTableCondition::values)).apply(instance, (BiFunction)(BonusLevelTableCondition::new));
+    });
 
-    BonusLevelTableCondition(Enchantment enchantment, float[] fs) {
-        this.enchantment = enchantment;
-        this.values = fs;
+    public BonusLevelTableCondition(Holder<Enchantment> holder, List<Float> list) {
+        this.enchantment = holder;
+        this.values = list;
     }
 
     public LootItemConditionType getType() {
@@ -35,31 +36,32 @@ public class BonusLevelTableCondition implements LootItemCondition {
 
     public boolean test(LootContext lootContext) {
         ItemStack itemStack = (ItemStack)lootContext.getParamOrNull(LootContextParams.TOOL);
-        int i = itemStack != null ? EnchantmentHelper.getItemEnchantmentLevel(this.enchantment, itemStack) : 0;
-        float f = this.values[Math.min(i, this.values.length - 1)];
+        int i = itemStack != null ? EnchantmentHelper.getItemEnchantmentLevel((Enchantment)this.enchantment.value(), itemStack) : 0;
+        float f = (Float)this.values.get(Math.min(i, this.values.size() - 1));
         return lootContext.getRandom().nextFloat() < f;
     }
 
     public static LootItemCondition.Builder bonusLevelFlatChance(Enchantment enchantment, float... fs) {
+        List<Float> list = new ArrayList(fs.length);
+        float[] var3 = fs;
+        int var4 = fs.length;
+
+        for(int var5 = 0; var5 < var4; ++var5) {
+            float f = var3[var5];
+            list.add(f);
+        }
+
         return () -> {
-            return new BonusLevelTableCondition(enchantment, fs);
+            return new BonusLevelTableCondition(enchantment.builtInRegistryHolder(), list);
         };
     }
 
-    public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<BonusLevelTableCondition> {
-        public void serialize(JsonObject jsonObject, BonusLevelTableCondition bonusLevelTableCondition, JsonSerializationContext jsonSerializationContext) {
-            jsonObject.addProperty("enchantment", BuiltInRegistries.ENCHANTMENT.getKey(bonusLevelTableCondition.enchantment).toString());
-            jsonObject.add("chances", jsonSerializationContext.serialize(bonusLevelTableCondition.values));
-        }
+    public Holder<Enchantment> enchantment() {
+        return this.enchantment;
+    }
 
-        public BonusLevelTableCondition deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "enchantment"));
-            Enchantment enchantment = (Enchantment)BuiltInRegistries.ENCHANTMENT.getOptional(resourceLocation).orElseThrow(() -> {
-                return new JsonParseException("Invalid enchantment id: " + resourceLocation);
-            });
-            float[] fs = (float[])GsonHelper.getAsObject(jsonObject, "chances", jsonDeserializationContext, float[].class);
-            return new BonusLevelTableCondition(enchantment, fs);
-        }
+    public List<Float> values() {
+        return this.values;
     }
 }
 

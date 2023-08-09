@@ -31,7 +31,7 @@ public class ImpossibleTrigger implements CriterionTrigger<TriggerInstance> {
             return ImpossibleTrigger.ID;
         }
 
-        public JsonObject serializeToJson(SerializationContext serializationContext) {
+        public JsonObject serializeToJson() {
             return new JsonObject();
         }
     }

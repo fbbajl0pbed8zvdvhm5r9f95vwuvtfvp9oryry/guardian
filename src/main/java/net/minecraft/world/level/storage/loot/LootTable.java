@@ -1,27 +1,23 @@
 package net.minecraft.world.level.storage.loot;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonSerializationContext;
-import com.google.gson.JsonSerializer;
+import com.mojang.datafixers.util.Function4;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
-import java.lang.reflect.Type;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
@@ -31,26 +27,25 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import org.apache.commons.lang3.ArrayUtils;
 import org.slf4j.Logger;
 
 public class LootTable {
-    static final Logger LOGGER = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final LootTable EMPTY;
     public static final LootContextParamSet DEFAULT_PARAM_SET;
-    final LootContextParamSet paramSet;
-    @Nullable
-    final ResourceLocation randomSequence;
-    final LootPool[] pools;
-    final LootItemFunction[] functions;
+    public static final Codec<LootTable> CODEC;
+    private final LootContextParamSet paramSet;
+    private final Optional<ResourceLocation> randomSequence;
+    private final List<LootPool> pools;
+    private final List<LootItemFunction> functions;
     private final BiFunction<ItemStack, LootContext, ItemStack> compositeFunction;
 
-    LootTable(LootContextParamSet lootContextParamSet, @Nullable ResourceLocation resourceLocation, LootPool[] lootPools, LootItemFunction[] lootItemFunctions) {
+    LootTable(LootContextParamSet lootContextParamSet, Optional<ResourceLocation> optional, List<LootPool> list, List<LootItemFunction> list2) {
         this.paramSet = lootContextParamSet;
-        this.randomSequence = resourceLocation;
-        this.pools = lootPools;
-        this.functions = lootItemFunctions;
-        this.compositeFunction = LootItemFunctions.compose(lootItemFunctions);
+        this.randomSequence = optional;
+        this.pools = list;
+        this.functions = list2;
+        this.compositeFunction = LootItemFunctions.compose(list2);
     }
 
     public static Consumer<ItemStack> createStackSplitter(ServerLevel serverLevel, Consumer<ItemStack> consumer) {
@@ -80,11 +75,10 @@ public class LootTable {
         LootContext.VisitedEntry<?> visitedEntry = LootContext.createVisitedEntry(this);
         if (lootContext.pushVisitedElement(visitedEntry)) {
             Consumer<ItemStack> consumer2 = LootItemFunction.decorate(this.compositeFunction, consumer, lootContext);
-            LootPool[] var5 = this.pools;
-            int var6 = var5.length;
+            Iterator var5 = this.pools.iterator();
 
-            for(int var7 = 0; var7 < var6; ++var7) {
-                LootPool lootPool = var5[var7];
+            while(var5.hasNext()) {
+                LootPool lootPool = (LootPool)var5.next();
                 lootPool.addRandomItems(consumer2, lootContext);
             }
 
@@ -128,12 +122,12 @@ public class LootTable {
 
     public void validate(ValidationContext validationContext) {
         int j;
-        for(j = 0; j < this.pools.length; ++j) {
-            this.pools[j].validate(validationContext.forChild(".pools[" + j + "]"));
+        for(j = 0; j < this.pools.size(); ++j) {
+            ((LootPool)this.pools.get(j)).validate(validationContext.forChild(".pools[" + j + "]"));
         }
 
-        for(j = 0; j < this.functions.length; ++j) {
-            this.functions[j].validate(validationContext.forChild(".functions[" + j + "]"));
+        for(j = 0; j < this.functions.size(); ++j) {
+            ((LootItemFunction)this.functions.get(j)).validate(validationContext.forChild(".functions[" + j + "]"));
         }
 
     }
@@ -215,24 +209,34 @@ public class LootTable {
     }
 
     static {
-        EMPTY = new LootTable(LootContextParamSets.EMPTY, (ResourceLocation)null, new LootPool[0], new LootItemFunction[0]);
+        EMPTY = new LootTable(LootContextParamSets.EMPTY, Optional.empty(), List.of(), List.of());
         DEFAULT_PARAM_SET = LootContextParamSets.ALL_PARAMS;
+        CODEC = RecordCodecBuilder.create((instance) -> {
+            return instance.group(LootContextParamSets.CODEC.optionalFieldOf("type", DEFAULT_PARAM_SET).forGetter((lootTable) -> {
+                return lootTable.paramSet;
+            }), ExtraCodecs.strictOptionalField(ResourceLocation.CODEC, "random_sequence").forGetter((lootTable) -> {
+                return lootTable.randomSequence;
+            }), ExtraCodecs.strictOptionalField(LootPool.CODEC.listOf(), "pools", List.of()).forGetter((lootTable) -> {
+                return lootTable.pools;
+            }), ExtraCodecs.strictOptionalField(LootItemFunctions.CODEC.listOf(), "functions", List.of()).forGetter((lootTable) -> {
+                return lootTable.functions;
+            })).apply(instance, (Function4)(LootTable::new));
+        });
     }
 
     public static class Builder implements FunctionUserBuilder<Builder> {
-        private final List<LootPool> pools = Lists.newArrayList();
-        private final List<LootItemFunction> functions = Lists.newArrayList();
+        private final ImmutableList.Builder<LootPool> pools = ImmutableList.builder();
+        private final ImmutableList.Builder<LootItemFunction> functions = ImmutableList.builder();
         private LootContextParamSet paramSet;
-        @Nullable
-        private ResourceLocation randomSequence;
+        private Optional<ResourceLocation> randomSequence;
 
         public Builder() {
             this.paramSet = LootTable.DEFAULT_PARAM_SET;
-            this.randomSequence = null;
+            this.randomSequence = Optional.empty();
         }
 
         public Builder withPool(LootPool.Builder builder) {
-            this.pools.add(builder.build());
+            this.pools.add((Object)builder.build());
             return this;
         }
 
@@ -242,12 +246,12 @@ public class LootTable {
         }
 
         public Builder setRandomSequence(ResourceLocation resourceLocation) {
-            this.randomSequence = resourceLocation;
+            this.randomSequence = Optional.of(resourceLocation);
             return this;
         }
 
         public Builder apply(LootItemFunction.Builder builder) {
-            this.functions.add(builder.build());
+            this.functions.add((Object)builder.build());
             return this;
         }
 
@@ -256,56 +260,7 @@ public class LootTable {
         }
 
         public LootTable build() {
-            return new LootTable(this.paramSet, this.randomSequence, (LootPool[])this.pools.toArray(new LootPool[0]), (LootItemFunction[])this.functions.toArray(new LootItemFunction[0]));
-        }
-    }
-
-    public static class Serializer implements JsonDeserializer<LootTable>, JsonSerializer<LootTable> {
-        public LootTable deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "loot table");
-            LootPool[] lootPools = (LootPool[])GsonHelper.getAsObject(jsonObject, "pools", new LootPool[0], jsonDeserializationContext, LootPool[].class);
-            LootContextParamSet lootContextParamSet = null;
-            if (jsonObject.has("type")) {
-                String string = GsonHelper.getAsString(jsonObject, "type");
-                lootContextParamSet = LootContextParamSets.get(new ResourceLocation(string));
-            }
-
-            ResourceLocation resourceLocation2;
-            if (jsonObject.has("random_sequence")) {
-                String string2 = GsonHelper.getAsString(jsonObject, "random_sequence");
-                resourceLocation2 = new ResourceLocation(string2);
-            } else {
-                resourceLocation2 = null;
-            }
-
-            LootItemFunction[] lootItemFunctions = (LootItemFunction[])GsonHelper.getAsObject(jsonObject, "functions", new LootItemFunction[0], jsonDeserializationContext, LootItemFunction[].class);
-            return new LootTable(lootContextParamSet != null ? lootContextParamSet : LootContextParamSets.ALL_PARAMS, resourceLocation2, lootPools, lootItemFunctions);
-        }
-
-        public JsonElement serialize(LootTable lootTable, Type type, JsonSerializationContext jsonSerializationContext) {
-            JsonObject jsonObject = new JsonObject();
-            if (lootTable.paramSet != LootTable.DEFAULT_PARAM_SET) {
-                ResourceLocation resourceLocation = LootContextParamSets.getKey(lootTable.paramSet);
-                if (resourceLocation != null) {
-                    jsonObject.addProperty("type", resourceLocation.toString());
-                } else {
-                    LootTable.LOGGER.warn((String)"Failed to find id for param set {}", (Object)lootTable.paramSet);
-                }
-            }
-
-            if (lootTable.randomSequence != null) {
-                jsonObject.addProperty("random_sequence", lootTable.randomSequence.toString());
-            }
-
-            if (lootTable.pools.length > 0) {
-                jsonObject.add("pools", jsonSerializationContext.serialize(lootTable.pools));
-            }
-
-            if (!ArrayUtils.isEmpty((Object[])lootTable.functions)) {
-                jsonObject.add("functions", jsonSerializationContext.serialize(lootTable.functions));
-            }
-
-            return jsonObject;
+            return new LootTable(this.paramSet, this.randomSequence, this.pools.build(), this.functions.build());
         }
     }
 }

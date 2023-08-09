@@ -121,6 +121,7 @@ import org.slf4j.Logger;
 
 public abstract class LivingEntity extends Entity implements Attackable {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final String TAG_ACTIVE_EFFECTS = "active_effects";
     private static final UUID SPEED_MODIFIER_SOUL_SPEED_UUID = UUID.fromString("87f46a96-686f-4796-b035-22e16ee9e038");
     private static final UUID SPEED_MODIFIER_POWDER_SNOW_UUID = UUID.fromString("1eaf83ff-7207-4596-b37a-d7a07b3ec4ce");
     private static final AttributeModifier SPEED_MODIFIER_SPRINTING;
@@ -646,13 +647,13 @@ public abstract class LivingEntity extends Entity implements Attackable {
         boolean bl = itemStack2.isEmpty() && itemStack.isEmpty();
         if (!bl && !ItemStack.isSameItemSameTags(itemStack, itemStack2) && !this.firstTick) {
             Equipable equipable = Equipable.get(itemStack2);
-            if (equipable != null && !this.isSpectator() && equipable.getEquipmentSlot() == equipmentSlot) {
-                if (!this.level().isClientSide() && !this.isSilent()) {
+            if (!this.level().isClientSide() && !this.isSpectator()) {
+                if (!this.isSilent() && equipable != null && equipable.getEquipmentSlot() == equipmentSlot) {
                     this.level().playSound((Player)null, this.getX(), this.getY(), this.getZ(), equipable.getEquipSound(), this.getSoundSource(), 1.0F, 1.0F);
                 }
 
                 if (this.doesEmitEquipEvent(equipmentSlot)) {
-                    this.gameEvent(GameEvent.EQUIP);
+                    this.gameEvent(equipable != null ? GameEvent.EQUIP : GameEvent.UNEQUIP);
                 }
             }
 
@@ -680,7 +681,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
                 listTag.add(mobEffectInstance.save(new CompoundTag()));
             }
 
-            compoundTag.put("ActiveEffects", listTag);
+            compoundTag.put("active_effects", listTag);
         }
 
         compoundTag.putBoolean("FallFlying", this.isFallFlying());
@@ -703,8 +704,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
             this.getAttributes().load(compoundTag.getList("Attributes", 10));
         }
 
-        if (compoundTag.contains("ActiveEffects", 9)) {
-            ListTag listTag = compoundTag.getList("ActiveEffects", 10);
+        if (compoundTag.contains("active_effects", 9)) {
+            ListTag listTag = compoundTag.getList("active_effects", 10);
 
             for(int i = 0; i < listTag.size(); ++i) {
                 CompoundTag compoundTag2 = listTag.getCompound(i);
@@ -2683,12 +2684,13 @@ public abstract class LivingEntity extends Entity implements Attackable {
             List<Entity> list = this.level().getEntities((Entity)this, this.getBoundingBox(), EntitySelector.pushableBy(this));
             if (!list.isEmpty()) {
                 int i = this.level().getGameRules().getInt(GameRules.RULE_MAX_ENTITY_CRAMMING);
-                int j;
                 if (i > 0 && list.size() > i - 1 && this.random.nextInt(4) == 0) {
-                    j = 0;
+                    int j = 0;
+                    Iterator var4 = list.iterator();
 
-                    for(int k = 0; k < list.size(); ++k) {
-                        if (!((Entity)list.get(k)).isPassenger()) {
+                    while(var4.hasNext()) {
+                        Entity entity = (Entity)var4.next();
+                        if (!entity.isPassenger()) {
                             ++j;
                         }
                     }
@@ -2698,9 +2700,11 @@ public abstract class LivingEntity extends Entity implements Attackable {
                     }
                 }
 
-                for(j = 0; j < list.size(); ++j) {
-                    Entity entity = (Entity)list.get(j);
-                    this.doPush(entity);
+                Iterator var6 = list.iterator();
+
+                while(var6.hasNext()) {
+                    Entity entity2 = (Entity)var6.next();
+                    this.doPush(entity2);
                 }
             }
 
@@ -2711,8 +2715,10 @@ public abstract class LivingEntity extends Entity implements Attackable {
         AABB aABB3 = aABB.minmax(aABB2);
         List<Entity> list = this.level().getEntities(this, aABB3);
         if (!list.isEmpty()) {
-            for(int i = 0; i < list.size(); ++i) {
-                Entity entity = (Entity)list.get(i);
+            Iterator var5 = list.iterator();
+
+            while(var5.hasNext()) {
+                Entity entity = (Entity)var5.next();
                 if (entity instanceof LivingEntity) {
                     this.doAutoAttackOnTouch((LivingEntity)entity);
                     this.autoSpinAttackTicks = 0;

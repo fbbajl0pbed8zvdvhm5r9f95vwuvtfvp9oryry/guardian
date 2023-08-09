@@ -12,9 +12,12 @@ public class MultipliedFloats implements SampledFloat {
 
     public float sample(RandomSource randomSource) {
         float f = 1.0F;
+        SampledFloat[] var3 = this.values;
+        int var4 = var3.length;
 
-        for(int i = 0; i < this.values.length; ++i) {
-            f *= this.values[i].sample(randomSource);
+        for(int var5 = 0; var5 < var4; ++var5) {
+            SampledFloat sampledFloat = var3[var5];
+            f *= sampledFloat.sample(randomSource);
         }
 
         return f;

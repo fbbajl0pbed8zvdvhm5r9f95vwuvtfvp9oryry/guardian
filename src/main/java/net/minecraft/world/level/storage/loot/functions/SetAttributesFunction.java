@@ -1,26 +1,25 @@
 package net.minecraft.world.level.storage.loot.functions;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonPrimitive;
-import com.google.gson.JsonSerializationContext;
-import com.google.gson.JsonSyntaxException;
-import java.util.Collection;
+import com.mojang.datafixers.kinds.App;
+import com.mojang.datafixers.util.Either;
+import com.mojang.datafixers.util.Function6;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import javax.annotation.Nullable;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 import net.minecraft.Util;
+import net.minecraft.core.Holder;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -30,13 +29,19 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
 
 public class SetAttributesFunction extends LootItemConditionalFunction {
-    final List<Modifier> modifiers;
+    public static final Codec<SetAttributesFunction> CODEC = RecordCodecBuilder.create((instance) -> {
+        return commonFields(instance).and((App)ExtraCodecs.nonEmptyList(SetAttributesFunction.Modifier.CODEC.listOf()).fieldOf("modifiers").forGetter((setAttributesFunction) -> {
+            return setAttributesFunction.modifiers;
+        })).apply(instance, (BiFunction)(SetAttributesFunction::new));
+    });
+    private final List<Modifier> modifiers;
 
-    SetAttributesFunction(LootItemCondition[] lootItemConditions, List<Modifier> list) {
-        super(lootItemConditions);
-        this.modifiers = ImmutableList.copyOf((Collection)list);
+    SetAttributesFunction(List<LootItemCondition> list, List<Modifier> list2) {
+        super(list);
+        this.modifiers = List.copyOf(list2);
     }
 
     public LootItemFunctionType getType() {
@@ -55,157 +60,82 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
 
         while(var4.hasNext()) {
             Modifier modifier = (Modifier)var4.next();
-            UUID uUID = modifier.id;
-            if (uUID == null) {
-                uUID = UUID.randomUUID();
-            }
-
-            EquipmentSlot equipmentSlot = (EquipmentSlot)Util.getRandom((Object[])modifier.slots, randomSource);
-            itemStack.addAttributeModifier(modifier.attribute, new AttributeModifier(uUID, modifier.name, (double)modifier.amount.getFloat(lootContext), modifier.operation), equipmentSlot);
+            UUID uUID = (UUID)modifier.id.orElseGet(UUID::randomUUID);
+            EquipmentSlot equipmentSlot = (EquipmentSlot)Util.getRandom(modifier.slots, randomSource);
+            itemStack.addAttributeModifier((Attribute)modifier.attribute.value(), new AttributeModifier(uUID, modifier.name, (double)modifier.amount.getFloat(lootContext), modifier.operation), equipmentSlot);
         }
 
         return itemStack;
     }
 
-    public static ModifierBuilder modifier(String string, Attribute attribute, AttributeModifier.Operation operation, NumberProvider numberProvider) {
-        return new ModifierBuilder(string, attribute, operation, numberProvider);
+    public static ModifierBuilder modifier(String string, Holder<Attribute> holder, AttributeModifier.Operation operation, NumberProvider numberProvider) {
+        return new ModifierBuilder(string, holder, operation, numberProvider);
     }
 
     public static Builder setAttributes() {
         return new Builder();
     }
 
-    static class Modifier {
-        final String name;
-        final Attribute attribute;
-        final AttributeModifier.Operation operation;
-        final NumberProvider amount;
-        @Nullable
-        final UUID id;
-        final EquipmentSlot[] slots;
+    static record Modifier(String name, Holder<Attribute> attribute, AttributeModifier.Operation operation, NumberProvider amount, List<EquipmentSlot> slots, Optional<UUID> id) {
+        private static final Codec<List<EquipmentSlot>> SLOTS_CODEC;
+        public static final Codec<Modifier> CODEC;
 
-        Modifier(String string, Attribute attribute, AttributeModifier.Operation operation, NumberProvider numberProvider, EquipmentSlot[] equipmentSlots, @Nullable UUID uUID) {
+        Modifier(String string, Holder<Attribute> holder, AttributeModifier.Operation operation, NumberProvider numberProvider, List<EquipmentSlot> list, Optional<UUID> optional) {
             this.name = string;
-            this.attribute = attribute;
+            this.attribute = holder;
             this.operation = operation;
             this.amount = numberProvider;
-            this.id = uUID;
-            this.slots = equipmentSlots;
+            this.slots = list;
+            this.id = optional;
         }
 
-        public JsonObject serialize(JsonSerializationContext jsonSerializationContext) {
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("name", this.name);
-            jsonObject.addProperty("attribute", BuiltInRegistries.ATTRIBUTE.getKey(this.attribute).toString());
-            jsonObject.addProperty("operation", operationToString(this.operation));
-            jsonObject.add("amount", jsonSerializationContext.serialize(this.amount));
-            if (this.id != null) {
-                jsonObject.addProperty("id", this.id.toString());
-            }
-
-            if (this.slots.length == 1) {
-                jsonObject.addProperty("slot", this.slots[0].getName());
-            } else {
-                JsonArray jsonArray = new JsonArray();
-                EquipmentSlot[] var4 = this.slots;
-                int var5 = var4.length;
-
-                for(int var6 = 0; var6 < var5; ++var6) {
-                    EquipmentSlot equipmentSlot = var4[var6];
-                    jsonArray.add((JsonElement)(new JsonPrimitive(equipmentSlot.getName())));
-                }
-
-                jsonObject.add("slot", jsonArray);
-            }
-
-            return jsonObject;
+        public String name() {
+            return this.name;
         }
 
-        public static Modifier deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-            String string = GsonHelper.getAsString(jsonObject, "name");
-            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "attribute"));
-            Attribute attribute = (Attribute)BuiltInRegistries.ATTRIBUTE.get(resourceLocation);
-            if (attribute == null) {
-                throw new JsonSyntaxException("Unknown attribute: " + resourceLocation);
-            } else {
-                AttributeModifier.Operation operation = operationFromString(GsonHelper.getAsString(jsonObject, "operation"));
-                NumberProvider numberProvider = (NumberProvider)GsonHelper.getAsObject(jsonObject, "amount", jsonDeserializationContext, NumberProvider.class);
-                UUID uUID = null;
-                EquipmentSlot[] equipmentSlots2;
-                if (GsonHelper.isStringValue(jsonObject, "slot")) {
-                    equipmentSlots2 = new EquipmentSlot[]{EquipmentSlot.byName(GsonHelper.getAsString(jsonObject, "slot"))};
-                } else {
-                    if (!GsonHelper.isArrayNode(jsonObject, "slot")) {
-                        throw new JsonSyntaxException("Invalid or missing attribute modifier slot; must be either string or array of strings.");
-                    }
-
-                    JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "slot");
-                    equipmentSlots2 = new EquipmentSlot[jsonArray.size()];
-                    int i = 0;
-
-                    JsonElement jsonElement;
-                    for(Iterator var11 = jsonArray.iterator(); var11.hasNext(); equipmentSlots2[i++] = EquipmentSlot.byName(GsonHelper.convertToString(jsonElement, "slot"))) {
-                        jsonElement = (JsonElement)var11.next();
-                    }
-
-                    if (equipmentSlots2.length == 0) {
-                        throw new JsonSyntaxException("Invalid attribute modifier slot; must contain at least one entry.");
-                    }
-                }
-
-                if (jsonObject.has("id")) {
-                    String string2 = GsonHelper.getAsString(jsonObject, "id");
-
-                    try {
-                        uUID = UUID.fromString(string2);
-                    } catch (IllegalArgumentException var13) {
-                        throw new JsonSyntaxException("Invalid attribute modifier id '" + string2 + "' (must be UUID format, with dashes)");
-                    }
-                }
-
-                return new Modifier(string, attribute, operation, numberProvider, equipmentSlots2, uUID);
-            }
+        public Holder<Attribute> attribute() {
+            return this.attribute;
         }
 
-        private static String operationToString(AttributeModifier.Operation operation) {
-            switch (operation) {
-                case ADDITION:
-                    return "addition";
-                case MULTIPLY_BASE:
-                    return "multiply_base";
-                case MULTIPLY_TOTAL:
-                    return "multiply_total";
-                default:
-                    throw new IllegalArgumentException("Unknown operation " + operation);
-            }
+        public AttributeModifier.Operation operation() {
+            return this.operation;
         }
 
-        private static AttributeModifier.Operation operationFromString(String string) {
-            switch (string) {
-                case "addition":
-                    return AttributeModifier.Operation.ADDITION;
-                case "multiply_base":
-                    return AttributeModifier.Operation.MULTIPLY_BASE;
-                case "multiply_total":
-                    return AttributeModifier.Operation.MULTIPLY_TOTAL;
-                default:
-                    throw new JsonSyntaxException("Unknown attribute modifier operation " + string);
-            }
+        public NumberProvider amount() {
+            return this.amount;
+        }
+
+        public List<EquipmentSlot> slots() {
+            return this.slots;
+        }
+
+        public Optional<UUID> id() {
+            return this.id;
+        }
+
+        static {
+            SLOTS_CODEC = ExtraCodecs.nonEmptyList(Codec.either(EquipmentSlot.CODEC, EquipmentSlot.CODEC.listOf()).xmap((either) -> {
+                return (List)either.map(List::of, Function.identity());
+            }, (list) -> {
+                return list.size() == 1 ? Either.left((EquipmentSlot)list.get(0)) : Either.right(list);
+            }));
+            CODEC = RecordCodecBuilder.create((instance) -> {
+                return instance.group(Codec.STRING.fieldOf("name").forGetter(Modifier::name), BuiltInRegistries.ATTRIBUTE.holderByNameCodec().fieldOf("attribute").forGetter(Modifier::attribute), AttributeModifier.Operation.CODEC.fieldOf("operation").forGetter(Modifier::operation), NumberProviders.CODEC.fieldOf("amount").forGetter(Modifier::amount), SLOTS_CODEC.fieldOf("slot").forGetter(Modifier::slots), ExtraCodecs.strictOptionalField(UUIDUtil.STRING_CODEC, "id").forGetter(Modifier::id)).apply(instance, (Function6)(Modifier::new));
+            });
         }
     }
 
     public static class ModifierBuilder {
         private final String name;
-        private final Attribute attribute;
+        private final Holder<Attribute> attribute;
         private final AttributeModifier.Operation operation;
         private final NumberProvider amount;
-        @Nullable
-        private UUID id;
+        private Optional<UUID> id = Optional.empty();
         private final Set<EquipmentSlot> slots = EnumSet.noneOf(EquipmentSlot.class);
 
-        public ModifierBuilder(String string, Attribute attribute, AttributeModifier.Operation operation, NumberProvider numberProvider) {
+        public ModifierBuilder(String string, Holder<Attribute> holder, AttributeModifier.Operation operation, NumberProvider numberProvider) {
             this.name = string;
-            this.attribute = attribute;
+            this.attribute = holder;
             this.operation = operation;
             this.amount = numberProvider;
         }
@@ -216,12 +146,12 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
         }
 
         public ModifierBuilder withUuid(UUID uUID) {
-            this.id = uUID;
+            this.id = Optional.of(uUID);
             return this;
         }
 
         public Modifier build() {
-            return new Modifier(this.name, this.attribute, this.operation, this.amount, (EquipmentSlot[])this.slots.toArray(new EquipmentSlot[0]), this.id);
+            return new Modifier(this.name, this.attribute, this.operation, this.amount, List.copyOf(this.slots), this.id);
         }
     }
 
@@ -239,38 +169,6 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
 
         public LootItemFunction build() {
             return new SetAttributesFunction(this.getConditions(), this.modifiers);
-        }
-    }
-
-    public static class Serializer extends LootItemConditionalFunction.Serializer<SetAttributesFunction> {
-        public void serialize(JsonObject jsonObject, SetAttributesFunction setAttributesFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, (LootItemConditionalFunction)setAttributesFunction, jsonSerializationContext);
-            JsonArray jsonArray = new JsonArray();
-            Iterator var5 = setAttributesFunction.modifiers.iterator();
-
-            while(var5.hasNext()) {
-                Modifier modifier = (Modifier)var5.next();
-                jsonArray.add((JsonElement)modifier.serialize(jsonSerializationContext));
-            }
-
-            jsonObject.add("modifiers", jsonArray);
-        }
-
-        public SetAttributesFunction deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions) {
-            JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "modifiers");
-            List<Modifier> list = Lists.newArrayListWithExpectedSize(jsonArray.size());
-            Iterator var6 = jsonArray.iterator();
-
-            while(var6.hasNext()) {
-                JsonElement jsonElement = (JsonElement)var6.next();
-                list.add(SetAttributesFunction.Modifier.deserialize(GsonHelper.convertToJsonObject(jsonElement, "modifier"), jsonDeserializationContext));
-            }
-
-            if (list.isEmpty()) {
-                throw new JsonSyntaxException("Invalid attribute modifiers array; cannot be empty");
-            } else {
-                return new SetAttributesFunction(lootItemConditions, list);
-            }
         }
     }
 }

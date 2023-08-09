@@ -1,31 +1,35 @@
 package net.minecraft.world.level.storage.loot.entries;
 
-import com.google.common.collect.Lists;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import com.google.common.collect.ImmutableList;
+import com.mojang.datafixers.Products;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.function.Predicate;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.predicates.ConditionUserBuilder;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditions;
-import org.apache.commons.lang3.ArrayUtils;
 
 public abstract class LootPoolEntryContainer implements ComposableEntryContainer {
-    protected final LootItemCondition[] conditions;
+    protected final List<LootItemCondition> conditions;
     private final Predicate<LootContext> compositeCondition;
 
-    protected LootPoolEntryContainer(LootItemCondition[] lootItemConditions) {
-        this.conditions = lootItemConditions;
-        this.compositeCondition = LootItemConditions.andConditions(lootItemConditions);
+    protected LootPoolEntryContainer(List<LootItemCondition> list) {
+        this.conditions = list;
+        this.compositeCondition = LootItemConditions.andConditions(list);
+    }
+
+    protected static <T extends LootPoolEntryContainer> Products.P1<RecordCodecBuilder.Mu<T>, List<LootItemCondition>> commonFields(RecordCodecBuilder.Instance<T> instance) {
+        return instance.group(ExtraCodecs.strictOptionalField(LootItemConditions.CODEC.listOf(), "conditions", List.of()).forGetter((lootPoolEntryContainer) -> {
+            return lootPoolEntryContainer.conditions;
+        }));
     }
 
     public void validate(ValidationContext validationContext) {
-        for(int i = 0; i < this.conditions.length; ++i) {
-            this.conditions[i].validate(validationContext.forChild(".condition[" + i + "]"));
+        for(int i = 0; i < this.conditions.size(); ++i) {
+            ((LootItemCondition)this.conditions.get(i)).validate(validationContext.forChild(".condition[" + i + "]"));
         }
 
     }
@@ -36,32 +40,13 @@ public abstract class LootPoolEntryContainer implements ComposableEntryContainer
 
     public abstract LootPoolEntryType getType();
 
-    public abstract static class Serializer<T extends LootPoolEntryContainer> implements net.minecraft.world.level.storage.loot.Serializer<T> {
-        public final void serialize(JsonObject jsonObject, T lootPoolEntryContainer, JsonSerializationContext jsonSerializationContext) {
-            if (!ArrayUtils.isEmpty((Object[])lootPoolEntryContainer.conditions)) {
-                jsonObject.add("conditions", jsonSerializationContext.serialize(lootPoolEntryContainer.conditions));
-            }
-
-            this.serializeCustom(jsonObject, lootPoolEntryContainer, jsonSerializationContext);
-        }
-
-        public final T deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-            LootItemCondition[] lootItemConditions = (LootItemCondition[])GsonHelper.getAsObject(jsonObject, "conditions", new LootItemCondition[0], jsonDeserializationContext, LootItemCondition[].class);
-            return this.deserializeCustom(jsonObject, jsonDeserializationContext, lootItemConditions);
-        }
-
-        public abstract void serializeCustom(JsonObject var1, T var2, JsonSerializationContext var3);
-
-        public abstract T deserializeCustom(JsonObject var1, JsonDeserializationContext var2, LootItemCondition[] var3);
-    }
-
     public abstract static class Builder<T extends Builder<T>> implements ConditionUserBuilder<T> {
-        private final List<LootItemCondition> conditions = Lists.newArrayList();
+        private final ImmutableList.Builder<LootItemCondition> conditions = ImmutableList.builder();
 
         protected abstract T getThis();
 
         public T when(LootItemCondition.Builder builder) {
-            this.conditions.add(builder.build());
+            this.conditions.add((Object)builder.build());
             return this.getThis();
         }
 
@@ -69,8 +54,8 @@ public abstract class LootPoolEntryContainer implements ComposableEntryContainer
             return this.getThis();
         }
 
-        protected LootItemCondition[] getConditions() {
-            return (LootItemCondition[])this.conditions.toArray(new LootItemCondition[0]);
+        protected List<LootItemCondition> getConditions() {
+            return this.conditions.build();
         }
 
         public AlternativesEntry.Builder otherwise(Builder<?> builder) {

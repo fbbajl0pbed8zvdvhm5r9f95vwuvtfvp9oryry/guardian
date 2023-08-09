@@ -2,16 +2,13 @@ package net.minecraft.world.level.storage.loot.predicates;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Maps;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiFunction;
 import java.util.stream.Stream;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.loot.IntRange;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -19,12 +16,13 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Scoreboard;
 
-public class EntityHasScoreCondition implements LootItemCondition {
-    final Map<String, IntRange> scores;
-    final LootContext.EntityTarget entityTarget;
+public record EntityHasScoreCondition(Map<String, IntRange> scores, LootContext.EntityTarget entityTarget) implements LootItemCondition {
+    public static final Codec<EntityHasScoreCondition> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(Codec.unboundedMap(Codec.STRING, IntRange.CODEC).fieldOf("scores").forGetter(EntityHasScoreCondition::scores), LootContext.EntityTarget.CODEC.fieldOf("entity").forGetter(EntityHasScoreCondition::entityTarget)).apply(instance, (BiFunction)(EntityHasScoreCondition::new));
+    });
 
-    EntityHasScoreCondition(Map<String, IntRange> map, LootContext.EntityTarget entityTarget) {
-        this.scores = ImmutableMap.copyOf(map);
+    public EntityHasScoreCondition(Map<String, IntRange> map, LootContext.EntityTarget entityTarget) {
+        this.scores = map;
         this.entityTarget = entityTarget;
     }
 
@@ -73,8 +71,16 @@ public class EntityHasScoreCondition implements LootItemCondition {
         return new Builder(entityTarget);
     }
 
+    public Map<String, IntRange> scores() {
+        return this.scores;
+    }
+
+    public LootContext.EntityTarget entityTarget() {
+        return this.entityTarget;
+    }
+
     public static class Builder implements LootItemCondition.Builder {
-        private final Map<String, IntRange> scores = Maps.newHashMap();
+        private final ImmutableMap.Builder<String, IntRange> scores = ImmutableMap.builder();
         private final LootContext.EntityTarget entityTarget;
 
         public Builder(LootContext.EntityTarget entityTarget) {
@@ -87,35 +93,7 @@ public class EntityHasScoreCondition implements LootItemCondition {
         }
 
         public LootItemCondition build() {
-            return new EntityHasScoreCondition(this.scores, this.entityTarget);
-        }
-    }
-
-    public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<EntityHasScoreCondition> {
-        public void serialize(JsonObject jsonObject, EntityHasScoreCondition entityHasScoreCondition, JsonSerializationContext jsonSerializationContext) {
-            JsonObject jsonObject2 = new JsonObject();
-            Iterator var5 = entityHasScoreCondition.scores.entrySet().iterator();
-
-            while(var5.hasNext()) {
-                Map.Entry<String, IntRange> entry = (Map.Entry)var5.next();
-                jsonObject2.add((String)entry.getKey(), jsonSerializationContext.serialize(entry.getValue()));
-            }
-
-            jsonObject.add("scores", jsonObject2);
-            jsonObject.add("entity", jsonSerializationContext.serialize(entityHasScoreCondition.entityTarget));
-        }
-
-        public EntityHasScoreCondition deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-            Set<Map.Entry<String, JsonElement>> set = GsonHelper.getAsJsonObject(jsonObject, "scores").entrySet();
-            Map<String, IntRange> map = Maps.newLinkedHashMap();
-            Iterator var5 = set.iterator();
-
-            while(var5.hasNext()) {
-                Map.Entry<String, JsonElement> entry = (Map.Entry)var5.next();
-                map.put((String)entry.getKey(), (IntRange)GsonHelper.convertToObject((JsonElement)entry.getValue(), "score", jsonDeserializationContext, IntRange.class));
-            }
-
-            return new EntityHasScoreCondition(map, (LootContext.EntityTarget)GsonHelper.getAsObject(jsonObject, "entity", jsonDeserializationContext, LootContext.EntityTarget.class));
+            return new EntityHasScoreCondition(this.scores.build(), this.entityTarget);
         }
     }
 }

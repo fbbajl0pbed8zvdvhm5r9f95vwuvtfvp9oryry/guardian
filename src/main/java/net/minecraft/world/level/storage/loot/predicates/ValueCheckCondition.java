@@ -1,21 +1,22 @@
 package net.minecraft.world.level.storage.loot.predicates;
 
 import com.google.common.collect.Sets;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
-import net.minecraft.util.GsonHelper;
+import java.util.function.BiFunction;
 import net.minecraft.world.level.storage.loot.IntRange;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
 
-public class ValueCheckCondition implements LootItemCondition {
-    final NumberProvider provider;
-    final IntRange range;
+public record ValueCheckCondition(NumberProvider provider, IntRange range) implements LootItemCondition {
+    public static final Codec<ValueCheckCondition> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(NumberProviders.CODEC.fieldOf("value").forGetter(ValueCheckCondition::provider), IntRange.CODEC.fieldOf("range").forGetter(ValueCheckCondition::range)).apply(instance, (BiFunction)(ValueCheckCondition::new));
+    });
 
-    ValueCheckCondition(NumberProvider numberProvider, IntRange intRange) {
+    public ValueCheckCondition(NumberProvider numberProvider, IntRange intRange) {
         this.provider = numberProvider;
         this.range = intRange;
     }
@@ -38,17 +39,12 @@ public class ValueCheckCondition implements LootItemCondition {
         };
     }
 
-    public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<ValueCheckCondition> {
-        public void serialize(JsonObject jsonObject, ValueCheckCondition valueCheckCondition, JsonSerializationContext jsonSerializationContext) {
-            jsonObject.add("value", jsonSerializationContext.serialize(valueCheckCondition.provider));
-            jsonObject.add("range", jsonSerializationContext.serialize(valueCheckCondition.range));
-        }
+    public NumberProvider provider() {
+        return this.provider;
+    }
 
-        public ValueCheckCondition deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-            NumberProvider numberProvider = (NumberProvider)GsonHelper.getAsObject(jsonObject, "value", jsonDeserializationContext, NumberProvider.class);
-            IntRange intRange = (IntRange)GsonHelper.getAsObject(jsonObject, "range", jsonDeserializationContext, IntRange.class);
-            return new ValueCheckCondition(numberProvider, intRange);
-        }
+    public IntRange range() {
+        return this.range;
     }
 }
 

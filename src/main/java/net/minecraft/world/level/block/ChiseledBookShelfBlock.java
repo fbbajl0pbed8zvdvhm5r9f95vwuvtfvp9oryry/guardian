@@ -143,7 +143,6 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
                 itemStack.grow(1);
             }
 
-            level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
         }
     }
 

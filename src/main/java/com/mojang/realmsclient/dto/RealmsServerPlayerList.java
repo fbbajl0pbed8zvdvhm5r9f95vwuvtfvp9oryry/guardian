@@ -7,7 +7,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.util.JsonUtils;
-import com.mojang.util.UndashedUuid;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
@@ -45,15 +45,16 @@ public class RealmsServerPlayerList extends ValueObject {
     }
 
     private static List<UUID> parsePlayers(JsonArray jsonArray) {
-        List<UUID> list = Lists.newArrayList();
+        List<UUID> list = new ArrayList(jsonArray.size());
         Iterator var2 = jsonArray.iterator();
 
         while(var2.hasNext()) {
             JsonElement jsonElement = (JsonElement)var2.next();
-
-            try {
-                list.add(UndashedUuid.fromStringLenient(jsonElement.getAsString()));
-            } catch (Exception var5) {
+            if (jsonElement.isJsonObject()) {
+                UUID uUID = JsonUtils.getUuidOr("playerId", jsonElement.getAsJsonObject(), (UUID)null);
+                if (uUID != null) {
+                    list.add(uUID);
+                }
             }
         }
 

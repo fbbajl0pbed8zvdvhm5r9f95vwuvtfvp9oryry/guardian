@@ -62,7 +62,7 @@ public class EntityRidingToPassengersFix extends DataFix {
                         }), Either.right(DSL.unit()));
                         optional = Optional.of(Pair.of(References.ENTITY_TREE.typeName(), Pair.of(either, ((Pair)pair2.getSecond()).getSecond())));
                         Optional<OldEntityTree> optional2 = ((Either)((Pair)pair2.getSecond()).getFirst()).left();
-                        if (!optional2.isPresent()) {
+                        if (optional2.isEmpty()) {
                             return (Pair)optional.orElseThrow(() -> {
                                 return new IllegalStateException("Should always have an entity tree here");
                             });

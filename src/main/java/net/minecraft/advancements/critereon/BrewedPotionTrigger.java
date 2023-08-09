@@ -2,6 +2,7 @@ package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -16,7 +17,7 @@ public class BrewedPotionTrigger extends SimpleCriterionTrigger<TriggerInstance>
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, ContextAwarePredicate contextAwarePredicate, DeserializationContext deserializationContext) {
+    public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
         Potion potion = null;
         if (jsonObject.has("potion")) {
             ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "potion"));
@@ -25,7 +26,7 @@ public class BrewedPotionTrigger extends SimpleCriterionTrigger<TriggerInstance>
             });
         }
 
-        return new TriggerInstance(contextAwarePredicate, potion);
+        return new TriggerInstance(optional, potion);
     }
 
     public void trigger(ServerPlayer serverPlayer, Potion potion) {
@@ -38,21 +39,21 @@ public class BrewedPotionTrigger extends SimpleCriterionTrigger<TriggerInstance>
         @Nullable
         private final Potion potion;
 
-        public TriggerInstance(ContextAwarePredicate contextAwarePredicate, @Nullable Potion potion) {
-            super(BrewedPotionTrigger.ID, contextAwarePredicate);
+        public TriggerInstance(Optional<ContextAwarePredicate> optional, @Nullable Potion potion) {
+            super(BrewedPotionTrigger.ID, optional);
             this.potion = potion;
         }
 
         public static TriggerInstance brewedPotion() {
-            return new TriggerInstance(ContextAwarePredicate.ANY, (Potion)null);
+            return new TriggerInstance(Optional.empty(), (Potion)null);
         }
 
         public boolean matches(Potion potion) {
             return this.potion == null || this.potion == potion;
         }
 
-        public JsonObject serializeToJson(SerializationContext serializationContext) {
-            JsonObject jsonObject = super.serializeToJson(serializationContext);
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
             if (this.potion != null) {
                 jsonObject.addProperty("potion", BuiltInRegistries.POTION.getKey(this.potion).toString());
             }

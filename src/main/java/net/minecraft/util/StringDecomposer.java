@@ -128,9 +128,9 @@ public class StringDecomposer {
     }
 
     public static boolean iterateFormatted(FormattedText formattedText, Style style, FormattedCharSink formattedCharSink) {
-        return !formattedText.visit((stylex, string) -> {
+        return formattedText.visit((stylex, string) -> {
             return iterateFormatted(string, 0, stylex, formattedCharSink) ? Optional.empty() : STOP_ITERATION;
-        }, style).isPresent();
+        }, style).isEmpty();
     }
 
     public static String filterBrokenSurrogates(String string) {

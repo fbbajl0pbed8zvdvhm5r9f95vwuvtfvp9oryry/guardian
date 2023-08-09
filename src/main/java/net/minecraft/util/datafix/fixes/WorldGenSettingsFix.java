@@ -71,7 +71,7 @@ public class WorldGenSettingsFix extends DataFix {
         Dynamic dynamic13;
         if (optional.equals(Optional.of("customized"))) {
             dynamic13 = defaultOverworld(dynamic, l);
-        } else if (!optional.isPresent()) {
+        } else if (optional.isEmpty()) {
             dynamic13 = defaultOverworld(dynamic, l);
         } else {
             switch ((String)optional.get()) {
@@ -151,7 +151,7 @@ public class WorldGenSettingsFix extends DataFix {
         MutableInt mutableInt3 = new MutableInt(128);
         MutableBoolean mutableBoolean = new MutableBoolean(false);
         Map<String, StructureFeatureConfiguration> map = Maps.newHashMap();
-        if (!optionalDynamic.result().isPresent()) {
+        if (optionalDynamic.result().isEmpty()) {
             mutableBoolean.setTrue();
             map.put("minecraft:village", (StructureFeatureConfiguration)DEFAULTS.get("minecraft:village"));
         }

@@ -4,8 +4,8 @@ import com.google.gson.JsonObject;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -18,9 +18,9 @@ public class ChanneledLightningTrigger extends SimpleCriterionTrigger<TriggerIns
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, ContextAwarePredicate contextAwarePredicate, DeserializationContext deserializationContext) {
-        ContextAwarePredicate[] contextAwarePredicates = EntityPredicate.fromJsonArray(jsonObject, "victims", deserializationContext);
-        return new TriggerInstance(contextAwarePredicate, contextAwarePredicates);
+    public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
+        List<ContextAwarePredicate> list = EntityPredicate.fromJsonArray(jsonObject, "victims", deserializationContext);
+        return new TriggerInstance(optional, list);
     }
 
     public void trigger(ServerPlayer serverPlayer, Collection<? extends Entity> collection) {
@@ -33,47 +33,45 @@ public class ChanneledLightningTrigger extends SimpleCriterionTrigger<TriggerIns
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final ContextAwarePredicate[] victims;
+        private final List<ContextAwarePredicate> victims;
 
-        public TriggerInstance(ContextAwarePredicate contextAwarePredicate, ContextAwarePredicate[] contextAwarePredicates) {
-            super(ChanneledLightningTrigger.ID, contextAwarePredicate);
-            this.victims = contextAwarePredicates;
+        public TriggerInstance(Optional<ContextAwarePredicate> optional, List<ContextAwarePredicate> list) {
+            super(ChanneledLightningTrigger.ID, optional);
+            this.victims = list;
         }
 
-        public static TriggerInstance channeledLightning(EntityPredicate... entityPredicates) {
-            return new TriggerInstance(ContextAwarePredicate.ANY, (ContextAwarePredicate[])Stream.of(entityPredicates).map(EntityPredicate::wrap).toArray((i) -> {
-                return new ContextAwarePredicate[i];
-            }));
+        public static TriggerInstance channeledLightning(EntityPredicate.Builder... builders) {
+            return new TriggerInstance(Optional.empty(), EntityPredicate.wrap(builders));
         }
 
         public boolean matches(Collection<? extends LootContext> collection) {
-            ContextAwarePredicate[] var2 = this.victims;
-            int var3 = var2.length;
+            Iterator var2 = this.victims.iterator();
 
-            for(int var4 = 0; var4 < var3; ++var4) {
-                ContextAwarePredicate contextAwarePredicate = var2[var4];
-                boolean bl = false;
-                Iterator var7 = collection.iterator();
+            boolean bl;
+            do {
+                if (!var2.hasNext()) {
+                    return true;
+                }
 
-                while(var7.hasNext()) {
-                    LootContext lootContext = (LootContext)var7.next();
+                ContextAwarePredicate contextAwarePredicate = (ContextAwarePredicate)var2.next();
+                bl = false;
+                Iterator var5 = collection.iterator();
+
+                while(var5.hasNext()) {
+                    LootContext lootContext = (LootContext)var5.next();
                     if (contextAwarePredicate.matches(lootContext)) {
                         bl = true;
                         break;
                     }
                 }
+            } while(bl);
 
-                if (!bl) {
-                    return false;
-                }
-            }
-
-            return true;
+            return false;
         }
 
-        public JsonObject serializeToJson(SerializationContext serializationContext) {
-            JsonObject jsonObject = super.serializeToJson(serializationContext);
-            jsonObject.add("victims", ContextAwarePredicate.toJson(this.victims, serializationContext));
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
+            jsonObject.add("victims", ContextAwarePredicate.toJson(this.victims));
             return jsonObject;
         }
     }

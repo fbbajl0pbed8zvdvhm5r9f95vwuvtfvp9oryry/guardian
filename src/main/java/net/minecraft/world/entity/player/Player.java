@@ -517,9 +517,10 @@ public abstract class Player extends LivingEntity {
 
             List<Entity> list = this.level().getEntities(this, aABB2);
             List<Entity> list2 = Lists.newArrayList();
+            Iterator var5 = list.iterator();
 
-            for(int i = 0; i < list.size(); ++i) {
-                Entity entity = (Entity)list.get(i);
+            while(var5.hasNext()) {
+                Entity entity = (Entity)var5.next();
                 if (entity.getType() == EntityType.EXPERIENCE_ORB) {
                     list2.add(entity);
                 } else if (!entity.isRemoved()) {

@@ -1,19 +1,17 @@
 package net.minecraft.world.level.storage.loot.functions;
 
 import com.google.common.collect.ImmutableSet;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
-import com.mojang.logging.LogUtils;
-import java.util.Locale;
+import com.mojang.datafixers.util.Function6;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
@@ -25,24 +23,22 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.phys.Vec3;
-import org.slf4j.Logger;
 
 public class ExplorationMapFunction extends LootItemConditionalFunction {
-    static final Logger LOGGER = LogUtils.getLogger();
     public static final TagKey<Structure> DEFAULT_DESTINATION;
-    public static final String DEFAULT_DECORATION_NAME = "mansion";
     public static final MapDecoration.Type DEFAULT_DECORATION;
     public static final byte DEFAULT_ZOOM = 2;
     public static final int DEFAULT_SEARCH_RADIUS = 50;
     public static final boolean DEFAULT_SKIP_EXISTING = true;
-    final TagKey<Structure> destination;
-    final MapDecoration.Type mapDecoration;
-    final byte zoom;
-    final int searchRadius;
-    final boolean skipKnownStructures;
+    public static final Codec<ExplorationMapFunction> CODEC;
+    private final TagKey<Structure> destination;
+    private final MapDecoration.Type mapDecoration;
+    private final byte zoom;
+    private final int searchRadius;
+    private final boolean skipKnownStructures;
 
-    ExplorationMapFunction(LootItemCondition[] lootItemConditions, TagKey<Structure> tagKey, MapDecoration.Type type, byte b, int i, boolean bl) {
-        super(lootItemConditions);
+    ExplorationMapFunction(List<LootItemCondition> list, TagKey<Structure> tagKey, MapDecoration.Type type, byte b, int i, boolean bl) {
+        super(list);
         this.destination = tagKey;
         this.mapDecoration = type;
         this.zoom = b;
@@ -85,6 +81,19 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
     static {
         DEFAULT_DESTINATION = StructureTags.ON_TREASURE_MAPS;
         DEFAULT_DECORATION = MapDecoration.Type.MANSION;
+        CODEC = RecordCodecBuilder.create((instance) -> {
+            return commonFields(instance).and(instance.group(ExtraCodecs.strictOptionalField(TagKey.codec(Registries.STRUCTURE), "destination", DEFAULT_DESTINATION).forGetter((explorationMapFunction) -> {
+                return explorationMapFunction.destination;
+            }), MapDecoration.Type.CODEC.optionalFieldOf("decoration", DEFAULT_DECORATION).forGetter((explorationMapFunction) -> {
+                return explorationMapFunction.mapDecoration;
+            }), ExtraCodecs.strictOptionalField(Codec.BYTE, "zoom", (byte)2).forGetter((explorationMapFunction) -> {
+                return explorationMapFunction.zoom;
+            }), ExtraCodecs.strictOptionalField(Codec.INT, "search_radius", 50).forGetter((explorationMapFunction) -> {
+                return explorationMapFunction.searchRadius;
+            }), ExtraCodecs.strictOptionalField(Codec.BOOL, "skip_existing_chunks", true).forGetter((explorationMapFunction) -> {
+                return explorationMapFunction.skipKnownStructures;
+            }))).apply(instance, (Function6)(ExplorationMapFunction::new));
+        });
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
@@ -133,58 +142,6 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
 
         public LootItemFunction build() {
             return new ExplorationMapFunction(this.getConditions(), this.destination, this.mapDecoration, this.zoom, this.searchRadius, this.skipKnownStructures);
-        }
-    }
-
-    public static class Serializer extends LootItemConditionalFunction.Serializer<ExplorationMapFunction> {
-        public void serialize(JsonObject jsonObject, ExplorationMapFunction explorationMapFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, (LootItemConditionalFunction)explorationMapFunction, jsonSerializationContext);
-            if (!explorationMapFunction.destination.equals(ExplorationMapFunction.DEFAULT_DESTINATION)) {
-                jsonObject.addProperty("destination", explorationMapFunction.destination.location().toString());
-            }
-
-            if (explorationMapFunction.mapDecoration != ExplorationMapFunction.DEFAULT_DECORATION) {
-                jsonObject.add("decoration", jsonSerializationContext.serialize(explorationMapFunction.mapDecoration.toString().toLowerCase(Locale.ROOT)));
-            }
-
-            if (explorationMapFunction.zoom != 2) {
-                jsonObject.addProperty("zoom", (Number)explorationMapFunction.zoom);
-            }
-
-            if (explorationMapFunction.searchRadius != 50) {
-                jsonObject.addProperty("search_radius", (Number)explorationMapFunction.searchRadius);
-            }
-
-            if (!explorationMapFunction.skipKnownStructures) {
-                jsonObject.addProperty("skip_existing_chunks", explorationMapFunction.skipKnownStructures);
-            }
-
-        }
-
-        public ExplorationMapFunction deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions) {
-            TagKey<Structure> tagKey = readStructure(jsonObject);
-            String string = jsonObject.has("decoration") ? GsonHelper.getAsString(jsonObject, "decoration") : "mansion";
-            MapDecoration.Type type = ExplorationMapFunction.DEFAULT_DECORATION;
-
-            try {
-                type = MapDecoration.Type.valueOf(string.toUpperCase(Locale.ROOT));
-            } catch (IllegalArgumentException var10) {
-                ExplorationMapFunction.LOGGER.error((String)"Error while parsing loot table decoration entry. Found {}. Defaulting to {}", (Object)string, (Object)ExplorationMapFunction.DEFAULT_DECORATION);
-            }
-
-            byte b = GsonHelper.getAsByte(jsonObject, "zoom", (byte)2);
-            int i = GsonHelper.getAsInt(jsonObject, "search_radius", 50);
-            boolean bl = GsonHelper.getAsBoolean(jsonObject, "skip_existing_chunks", true);
-            return new ExplorationMapFunction(lootItemConditions, tagKey, type, b, i, bl);
-        }
-
-        private static TagKey<Structure> readStructure(JsonObject jsonObject) {
-            if (jsonObject.has("destination")) {
-                String string = GsonHelper.getAsString(jsonObject, "destination");
-                return TagKey.create(Registries.STRUCTURE, new ResourceLocation(string));
-            } else {
-                return ExplorationMapFunction.DEFAULT_DESTINATION;
-            }
         }
     }
 }

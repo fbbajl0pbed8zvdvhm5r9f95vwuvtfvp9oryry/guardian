@@ -245,7 +245,7 @@ public class Brain<E extends LivingEntity> {
         if (optional == null) {
             return false;
         } else {
-            return memoryStatus == MemoryStatus.REGISTERED || memoryStatus == MemoryStatus.VALUE_PRESENT && optional.isPresent() || memoryStatus == MemoryStatus.VALUE_ABSENT && !optional.isPresent();
+            return memoryStatus == MemoryStatus.REGISTERED || memoryStatus == MemoryStatus.VALUE_PRESENT && optional.isPresent() || memoryStatus == MemoryStatus.VALUE_ABSENT && optional.isEmpty();
         }
     }
 

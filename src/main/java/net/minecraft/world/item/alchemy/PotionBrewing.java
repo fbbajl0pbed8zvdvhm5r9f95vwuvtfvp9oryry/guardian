@@ -37,39 +37,48 @@ public class PotionBrewing {
     }
 
     protected static boolean isContainerIngredient(ItemStack itemStack) {
-        int i = 0;
+        Iterator var1 = CONTAINER_MIXES.iterator();
 
-        for(int j = CONTAINER_MIXES.size(); i < j; ++i) {
-            if (((Mix)CONTAINER_MIXES.get(i)).ingredient.test(itemStack)) {
-                return true;
+        Mix mix;
+        do {
+            if (!var1.hasNext()) {
+                return false;
             }
-        }
 
-        return false;
+            mix = (Mix)var1.next();
+        } while(!mix.ingredient.test(itemStack));
+
+        return true;
     }
 
     protected static boolean isPotionIngredient(ItemStack itemStack) {
-        int i = 0;
+        Iterator var1 = POTION_MIXES.iterator();
 
-        for(int j = POTION_MIXES.size(); i < j; ++i) {
-            if (((Mix)POTION_MIXES.get(i)).ingredient.test(itemStack)) {
-                return true;
+        Mix mix;
+        do {
+            if (!var1.hasNext()) {
+                return false;
             }
-        }
 
-        return false;
+            mix = (Mix)var1.next();
+        } while(!mix.ingredient.test(itemStack));
+
+        return true;
     }
 
     public static boolean isBrewablePotion(Potion potion) {
-        int i = 0;
+        Iterator var1 = POTION_MIXES.iterator();
 
-        for(int j = POTION_MIXES.size(); i < j; ++i) {
-            if (((Mix)POTION_MIXES.get(i)).to == potion) {
-                return true;
+        Mix mix;
+        do {
+            if (!var1.hasNext()) {
+                return false;
             }
-        }
 
-        return false;
+            mix = (Mix)var1.next();
+        } while(mix.to != potion);
+
+        return true;
     }
 
     public static boolean hasMix(ItemStack itemStack, ItemStack itemStack2) {
@@ -82,51 +91,54 @@ public class PotionBrewing {
 
     protected static boolean hasContainerMix(ItemStack itemStack, ItemStack itemStack2) {
         Item item = itemStack.getItem();
-        int i = 0;
+        Iterator var3 = CONTAINER_MIXES.iterator();
 
-        for(int j = CONTAINER_MIXES.size(); i < j; ++i) {
-            Mix<Item> mix = (Mix)CONTAINER_MIXES.get(i);
-            if (mix.from == item && mix.ingredient.test(itemStack2)) {
-                return true;
+        Mix mix;
+        do {
+            if (!var3.hasNext()) {
+                return false;
             }
-        }
 
-        return false;
+            mix = (Mix)var3.next();
+        } while(mix.from != item || !mix.ingredient.test(itemStack2));
+
+        return true;
     }
 
     protected static boolean hasPotionMix(ItemStack itemStack, ItemStack itemStack2) {
         Potion potion = PotionUtils.getPotion(itemStack);
-        int i = 0;
+        Iterator var3 = POTION_MIXES.iterator();
 
-        for(int j = POTION_MIXES.size(); i < j; ++i) {
-            Mix<Potion> mix = (Mix)POTION_MIXES.get(i);
-            if (mix.from == potion && mix.ingredient.test(itemStack2)) {
-                return true;
+        Mix mix;
+        do {
+            if (!var3.hasNext()) {
+                return false;
             }
-        }
 
-        return false;
+            mix = (Mix)var3.next();
+        } while(mix.from != potion || !mix.ingredient.test(itemStack2));
+
+        return true;
     }
 
     public static ItemStack mix(ItemStack itemStack, ItemStack itemStack2) {
         if (!itemStack2.isEmpty()) {
             Potion potion = PotionUtils.getPotion(itemStack2);
             Item item = itemStack2.getItem();
-            int k = 0;
+            Iterator var4 = CONTAINER_MIXES.iterator();
 
-            int l;
             Mix mix2;
-            for(l = CONTAINER_MIXES.size(); k < l; ++k) {
-                mix2 = (Mix)CONTAINER_MIXES.get(k);
+            while(var4.hasNext()) {
+                mix2 = (Mix)var4.next();
                 if (mix2.from == item && mix2.ingredient.test(itemStack)) {
                     return PotionUtils.setPotion(new ItemStack((ItemLike)mix2.to), potion);
                 }
             }
 
-            k = 0;
+            var4 = POTION_MIXES.iterator();
 
-            for(l = POTION_MIXES.size(); k < l; ++k) {
-                mix2 = (Mix)POTION_MIXES.get(k);
+            while(var4.hasNext()) {
+                mix2 = (Mix)var4.next();
                 if (mix2.from == potion && mix2.ingredient.test(itemStack)) {
                     return PotionUtils.setPotion(new ItemStack(item), (Potion)mix2.to);
                 }

@@ -146,26 +146,30 @@ public class StackedContents {
                 this.data.clear(0, this.ingredientCount + this.itemCount + this.ingredientCount);
                 int m = 0;
                 List<Ingredient> list = this.recipe.getIngredients();
+                Iterator var8 = list.iterator();
 
-                for(int n = 0; n < list.size(); ++n) {
-                    if (bl2 && ((Ingredient)list.get(n)).isEmpty()) {
-                        intList.add(0);
-                    } else {
-                        for(int o = 0; o < this.itemCount; ++o) {
-                            if (this.hasResidual(false, m, o)) {
-                                this.toggleResidual(true, o, m);
-                                StackedContents.this.put(this.items[o], i);
-                                if (bl2) {
-                                    intList.add(this.items[o]);
+                while(true) {
+                    while(var8.hasNext()) {
+                        Ingredient ingredient = (Ingredient)var8.next();
+                        if (bl2 && ingredient.isEmpty()) {
+                            intList.add(0);
+                        } else {
+                            for(int n = 0; n < this.itemCount; ++n) {
+                                if (this.hasResidual(false, m, n)) {
+                                    this.toggleResidual(true, n, m);
+                                    StackedContents.this.put(this.items[n], i);
+                                    if (bl2) {
+                                        intList.add(this.items[n]);
+                                    }
                                 }
                             }
+
+                            ++m;
                         }
-
-                        ++m;
                     }
-                }
 
-                return bl;
+                    return bl;
+                }
             }
         }
 

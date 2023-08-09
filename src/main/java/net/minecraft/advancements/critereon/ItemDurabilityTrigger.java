@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -12,11 +13,11 @@ public class ItemDurabilityTrigger extends SimpleCriterionTrigger<TriggerInstanc
         return ID;
     }
 
-    public TriggerInstance createInstance(JsonObject jsonObject, ContextAwarePredicate contextAwarePredicate, DeserializationContext deserializationContext) {
-        ItemPredicate itemPredicate = ItemPredicate.fromJson(jsonObject.get("item"));
+    public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
+        Optional<ItemPredicate> optional2 = ItemPredicate.fromJson(jsonObject.get("item"));
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(jsonObject.get("durability"));
         MinMaxBounds.Ints ints2 = MinMaxBounds.Ints.fromJson(jsonObject.get("delta"));
-        return new TriggerInstance(contextAwarePredicate, itemPredicate, ints, ints2);
+        return new TriggerInstance(optional, optional2, ints, ints2);
     }
 
     public void trigger(ServerPlayer serverPlayer, ItemStack itemStack, int i) {
@@ -26,27 +27,27 @@ public class ItemDurabilityTrigger extends SimpleCriterionTrigger<TriggerInstanc
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final ItemPredicate item;
+        private final Optional<ItemPredicate> item;
         private final MinMaxBounds.Ints durability;
         private final MinMaxBounds.Ints delta;
 
-        public TriggerInstance(ContextAwarePredicate contextAwarePredicate, ItemPredicate itemPredicate, MinMaxBounds.Ints ints, MinMaxBounds.Ints ints2) {
-            super(ItemDurabilityTrigger.ID, contextAwarePredicate);
-            this.item = itemPredicate;
+        public TriggerInstance(Optional<ContextAwarePredicate> optional, Optional<ItemPredicate> optional2, MinMaxBounds.Ints ints, MinMaxBounds.Ints ints2) {
+            super(ItemDurabilityTrigger.ID, optional);
+            this.item = optional2;
             this.durability = ints;
             this.delta = ints2;
         }
 
-        public static TriggerInstance changedDurability(ItemPredicate itemPredicate, MinMaxBounds.Ints ints) {
-            return changedDurability(ContextAwarePredicate.ANY, itemPredicate, ints);
+        public static TriggerInstance changedDurability(Optional<ItemPredicate> optional, MinMaxBounds.Ints ints) {
+            return changedDurability(Optional.empty(), optional, ints);
         }
 
-        public static TriggerInstance changedDurability(ContextAwarePredicate contextAwarePredicate, ItemPredicate itemPredicate, MinMaxBounds.Ints ints) {
-            return new TriggerInstance(contextAwarePredicate, itemPredicate, ints, MinMaxBounds.Ints.ANY);
+        public static TriggerInstance changedDurability(Optional<ContextAwarePredicate> optional, Optional<ItemPredicate> optional2, MinMaxBounds.Ints ints) {
+            return new TriggerInstance(optional, optional2, ints, MinMaxBounds.Ints.ANY);
         }
 
         public boolean matches(ItemStack itemStack, int i) {
-            if (!this.item.matches(itemStack)) {
+            if (this.item.isPresent() && !((ItemPredicate)this.item.get()).matches(itemStack)) {
                 return false;
             } else if (!this.durability.matches(itemStack.getMaxDamage() - i)) {
                 return false;
@@ -55,9 +56,11 @@ public class ItemDurabilityTrigger extends SimpleCriterionTrigger<TriggerInstanc
             }
         }
 
-        public JsonObject serializeToJson(SerializationContext serializationContext) {
-            JsonObject jsonObject = super.serializeToJson(serializationContext);
-            jsonObject.add("item", this.item.serializeToJson());
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
+            this.item.ifPresent((itemPredicate) -> {
+                jsonObject.add("item", itemPredicate.serializeToJson());
+            });
             jsonObject.add("durability", this.durability.serializeToJson());
             jsonObject.add("delta", this.delta.serializeToJson());
             return jsonObject;

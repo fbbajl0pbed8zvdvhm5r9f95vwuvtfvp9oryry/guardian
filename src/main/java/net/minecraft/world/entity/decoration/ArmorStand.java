@@ -288,9 +288,10 @@ public class ArmorStand extends LivingEntity {
 
     protected void pushEntities() {
         List<Entity> list = this.level().getEntities((Entity)this, this.getBoundingBox(), RIDABLE_MINECARTS);
+        Iterator var2 = list.iterator();
 
-        for(int i = 0; i < list.size(); ++i) {
-            Entity entity = (Entity)list.get(i);
+        while(var2.hasNext()) {
+            Entity entity = (Entity)var2.next();
             if (this.distanceToSqr(entity) <= 0.2) {
                 entity.push(this);
             }

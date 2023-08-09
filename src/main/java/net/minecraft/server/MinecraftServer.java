@@ -98,12 +98,12 @@ import net.minecraft.server.players.ServerOpListEntry;
 import net.minecraft.server.players.UserWhiteList;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
-import net.minecraft.util.FrameTimer;
 import net.minecraft.util.ModCheck;
 import net.minecraft.util.Mth;
 import net.minecraft.util.NativeModuleLister;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.SampleLogger;
 import net.minecraft.util.SignatureValidator;
 import net.minecraft.util.Unit;
 import net.minecraft.util.profiling.EmptyProfileResults;
@@ -236,7 +236,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private CommandStorage commandStorage;
     private final CustomBossEvents customBossEvents;
     private final ServerFunctionManager functionManager;
-    private final FrameTimer frameTimer;
+    private final SampleLogger tickTimeLogger;
     private boolean enforceWhitelist;
     private float averageTickTime;
     private final Executor executor;
@@ -282,7 +282,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.nextTickTime = Util.getMillis();
         this.scoreboard = new ServerScoreboard(this);
         this.customBossEvents = new CustomBossEvents();
-        this.frameTimer = new FrameTimer();
+        this.tickTimeLogger = new SampleLogger();
         this.registries = worldStem.registries();
         this.worldData = worldStem.worldData();
         if (!this.registries.compositeAccess().registryOrThrow(Registries.LEVEL_STEM).containsKey(LevelStem.OVERWORLD)) {
@@ -855,7 +855,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         long m = this.tickTimes[this.tickCount % 100] = Util.getNanos() - l;
         this.averageTickTime = this.averageTickTime * 0.8F + (float)m / 1000000.0F * 0.19999999F;
         long n = Util.getNanos();
-        this.frameTimer.logFrameDuration(n - l);
+        this.tickTimeLogger.logSample(n - l);
         this.profiler.pop();
     }
 
@@ -885,6 +885,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     public void tickChildren(BooleanSupplier booleanSupplier) {
+        this.getPlayerList().getPlayers().forEach((serverPlayerx) -> {
+            serverPlayerx.connection.suspendFlushing();
+        });
         this.profiler.push("commandFunctions");
         this.getFunctions().tick();
         this.profiler.popPush("levels");
@@ -927,6 +930,15 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
         for(int i = 0; i < this.tickables.size(); ++i) {
             ((Runnable)this.tickables.get(i)).run();
+        }
+
+        this.profiler.popPush("send chunks");
+        var2 = this.playerList.getPlayers().iterator();
+
+        while(var2.hasNext()) {
+            ServerPlayer serverPlayer = (ServerPlayer)var2.next();
+            serverPlayer.connection.chunkSender.sendNextChunks(serverPlayer);
+            serverPlayer.connection.resumeFlushing();
         }
 
         this.profiler.pop();
@@ -1529,8 +1541,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         }
     }
 
-    public FrameTimer getFrameTimer() {
-        return this.frameTimer;
+    public SampleLogger getTickTimeLogger() {
+        return this.tickTimeLogger;
     }
 
     public ProfilerFiller getProfiler() {

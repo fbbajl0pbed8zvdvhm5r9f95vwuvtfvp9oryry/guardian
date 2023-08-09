@@ -6,6 +6,7 @@ import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
+import net.minecraft.util.ExtraCodecs;
 
 @Environment(EnvType.CLIENT)
 public record GuiMetadataSection(GuiSpriteScaling scaling) {
@@ -24,7 +25,7 @@ public record GuiMetadataSection(GuiSpriteScaling scaling) {
     static {
         DEFAULT = new GuiMetadataSection(GuiSpriteScaling.DEFAULT);
         CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(GuiSpriteScaling.CODEC.optionalFieldOf("scaling", GuiSpriteScaling.DEFAULT).forGetter(GuiMetadataSection::scaling)).apply(instance, (Function)(GuiMetadataSection::new));
+            return instance.group(ExtraCodecs.strictOptionalField(GuiSpriteScaling.CODEC, "scaling", GuiSpriteScaling.DEFAULT).forGetter(GuiMetadataSection::scaling)).apply(instance, (Function)(GuiMetadataSection::new));
         });
         TYPE = MetadataSectionType.fromCodec("gui", CODEC);
     }

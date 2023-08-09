@@ -1,22 +1,22 @@
 package net.minecraft.world.level.storage.loot.providers.score;
 
 import com.google.common.collect.ImmutableSet;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
+import java.util.function.Function;
 import javax.annotation.Nullable;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.storage.loot.GsonAdapterFactory;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 
-public class ContextScoreboardNameProvider implements ScoreboardNameProvider {
-    final LootContext.EntityTarget target;
+public record ContextScoreboardNameProvider(LootContext.EntityTarget target) implements ScoreboardNameProvider {
+    public static final Codec<ContextScoreboardNameProvider> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(LootContext.EntityTarget.CODEC.fieldOf("target").forGetter(ContextScoreboardNameProvider::target)).apply(instance, (Function)(ContextScoreboardNameProvider::new));
+    });
+    public static final Codec<ContextScoreboardNameProvider> INLINE_CODEC;
 
-    ContextScoreboardNameProvider(LootContext.EntityTarget entityTarget) {
+    public ContextScoreboardNameProvider(LootContext.EntityTarget entityTarget) {
         this.target = entityTarget;
     }
 
@@ -38,26 +38,12 @@ public class ContextScoreboardNameProvider implements ScoreboardNameProvider {
         return ImmutableSet.of(this.target.getParam());
     }
 
-    public static class InlineSerializer implements GsonAdapterFactory.InlineSerializer<ContextScoreboardNameProvider> {
-        public JsonElement serialize(ContextScoreboardNameProvider contextScoreboardNameProvider, JsonSerializationContext jsonSerializationContext) {
-            return jsonSerializationContext.serialize(contextScoreboardNameProvider.target);
-        }
-
-        public ContextScoreboardNameProvider deserialize(JsonElement jsonElement, JsonDeserializationContext jsonDeserializationContext) {
-            LootContext.EntityTarget entityTarget = (LootContext.EntityTarget)jsonDeserializationContext.deserialize(jsonElement, LootContext.EntityTarget.class);
-            return new ContextScoreboardNameProvider(entityTarget);
-        }
+    public LootContext.EntityTarget target() {
+        return this.target;
     }
 
-    public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<ContextScoreboardNameProvider> {
-        public void serialize(JsonObject jsonObject, ContextScoreboardNameProvider contextScoreboardNameProvider, JsonSerializationContext jsonSerializationContext) {
-            jsonObject.addProperty("target", contextScoreboardNameProvider.target.name());
-        }
-
-        public ContextScoreboardNameProvider deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-            LootContext.EntityTarget entityTarget = (LootContext.EntityTarget)GsonHelper.getAsObject(jsonObject, "target", jsonDeserializationContext, LootContext.EntityTarget.class);
-            return new ContextScoreboardNameProvider(entityTarget);
-        }
+    static {
+        INLINE_CODEC = LootContext.EntityTarget.CODEC.xmap(ContextScoreboardNameProvider::new, ContextScoreboardNameProvider::target);
     }
 }
 

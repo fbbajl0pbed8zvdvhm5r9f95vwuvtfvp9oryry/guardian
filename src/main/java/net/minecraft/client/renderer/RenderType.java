@@ -120,8 +120,17 @@ public abstract class RenderType extends RenderStateShard {
         return TRANSLUCENT_NO_CRUMBLING;
     }
 
+    private static CompositeRenderType createArmorCutoutNoCull(String string, ResourceLocation resourceLocation, boolean bl) {
+        CompositeState compositeState = RenderType.CompositeState.builder().setShaderState(RENDERTYPE_ARMOR_CUTOUT_NO_CULL_SHADER).setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false)).setTransparencyState(NO_TRANSPARENCY).setCullState(NO_CULL).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).setLayeringState(VIEW_OFFSET_Z_LAYERING).setDepthTestState(bl ? EQUAL_DEPTH_TEST : LEQUAL_DEPTH_TEST).createCompositeState(true);
+        return create(string, DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, false, compositeState);
+    }
+
     public static RenderType armorCutoutNoCull(ResourceLocation resourceLocation) {
         return (RenderType)ARMOR_CUTOUT_NO_CULL.apply(resourceLocation);
+    }
+
+    public static RenderType createArmorDecalCutoutNoCull(ResourceLocation resourceLocation) {
+        return createArmorCutoutNoCull("armor_decal_cutout_no_cull", resourceLocation, true);
     }
 
     public static RenderType entitySolid(ResourceLocation resourceLocation) {
@@ -419,8 +428,7 @@ public abstract class RenderType extends RenderStateShard {
         TRANSLUCENT_MOVING_BLOCK = create("translucent_moving_block", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 262144, false, true, translucentMovingBlockState());
         TRANSLUCENT_NO_CRUMBLING = create("translucent_no_crumbling", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 262144, false, true, translucentState(RENDERTYPE_TRANSLUCENT_NO_CRUMBLING_SHADER));
         ARMOR_CUTOUT_NO_CULL = Util.memoize((resourceLocation) -> {
-            CompositeState compositeState = RenderType.CompositeState.builder().setShaderState(RENDERTYPE_ARMOR_CUTOUT_NO_CULL_SHADER).setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false)).setTransparencyState(NO_TRANSPARENCY).setCullState(NO_CULL).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).setLayeringState(VIEW_OFFSET_Z_LAYERING).createCompositeState(true);
-            return create("armor_cutout_no_cull", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, false, compositeState);
+            return createArmorCutoutNoCull("armor_cutout_no_cull", resourceLocation, false);
         });
         ENTITY_SOLID = Util.memoize((resourceLocation) -> {
             CompositeState compositeState = RenderType.CompositeState.builder().setShaderState(RENDERTYPE_ENTITY_SOLID_SHADER).setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false)).setTransparencyState(NO_TRANSPARENCY).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).createCompositeState(true);

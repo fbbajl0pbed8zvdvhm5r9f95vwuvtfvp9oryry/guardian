@@ -12,13 +12,9 @@ import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.GsonHelper;
 
-public class WrappedMinMaxBounds {
+public record WrappedMinMaxBounds(@Nullable Float min, @Nullable Float max) {
     public static final WrappedMinMaxBounds ANY = new WrappedMinMaxBounds((Float)null, (Float)null);
     public static final SimpleCommandExceptionType ERROR_INTS_ONLY = new SimpleCommandExceptionType(Component.translatable("argument.range.ints"));
-    @Nullable
-    private final Float min;
-    @Nullable
-    private final Float max;
 
     public WrappedMinMaxBounds(@Nullable Float float_, @Nullable Float float_2) {
         this.min = float_;
@@ -59,16 +55,6 @@ public class WrappedMinMaxBounds {
         } else {
             return this.max == null || !((double)(this.max * this.max) < d);
         }
-    }
-
-    @Nullable
-    public Float getMin() {
-        return this.min;
-    }
-
-    @Nullable
-    public Float getMax() {
-        return this.max;
     }
 
     public JsonElement serializeToJson() {
@@ -185,6 +171,16 @@ public class WrappedMinMaxBounds {
     @Nullable
     private static Float optionallyFormat(@Nullable Float float_, Function<Float, Float> function) {
         return float_ == null ? null : (Float)function.apply(float_);
+    }
+
+    @Nullable
+    public Float min() {
+        return this.min;
+    }
+
+    @Nullable
+    public Float max() {
+        return this.max;
     }
 }
 

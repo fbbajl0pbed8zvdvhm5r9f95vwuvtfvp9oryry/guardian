@@ -1,20 +1,20 @@
 package net.minecraft.world.level.storage.loot.providers.number;
 
 import com.google.common.collect.Sets;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
-import net.minecraft.util.GsonHelper;
+import java.util.function.BiFunction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 
-public class UniformGenerator implements NumberProvider {
-    final NumberProvider min;
-    final NumberProvider max;
+public record UniformGenerator(NumberProvider min, NumberProvider max) implements NumberProvider {
+    public static final Codec<UniformGenerator> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(NumberProviders.CODEC.fieldOf("min").forGetter(UniformGenerator::min), NumberProviders.CODEC.fieldOf("max").forGetter(UniformGenerator::max)).apply(instance, (BiFunction)(UniformGenerator::new));
+    });
 
-    UniformGenerator(NumberProvider numberProvider, NumberProvider numberProvider2) {
+    public UniformGenerator(NumberProvider numberProvider, NumberProvider numberProvider2) {
         this.min = numberProvider;
         this.max = numberProvider2;
     }
@@ -39,17 +39,12 @@ public class UniformGenerator implements NumberProvider {
         return Sets.union(this.min.getReferencedContextParams(), this.max.getReferencedContextParams());
     }
 
-    public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<UniformGenerator> {
-        public UniformGenerator deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-            NumberProvider numberProvider = (NumberProvider)GsonHelper.getAsObject(jsonObject, "min", jsonDeserializationContext, NumberProvider.class);
-            NumberProvider numberProvider2 = (NumberProvider)GsonHelper.getAsObject(jsonObject, "max", jsonDeserializationContext, NumberProvider.class);
-            return new UniformGenerator(numberProvider, numberProvider2);
-        }
+    public NumberProvider min() {
+        return this.min;
+    }
 
-        public void serialize(JsonObject jsonObject, UniformGenerator uniformGenerator, JsonSerializationContext jsonSerializationContext) {
-            jsonObject.add("min", jsonSerializationContext.serialize(uniformGenerator.min));
-            jsonObject.add("max", jsonSerializationContext.serialize(uniformGenerator.max));
-        }
+    public NumberProvider max() {
+        return this.max;
     }
 }
 

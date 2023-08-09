@@ -23,15 +23,15 @@ public class RegistryCodecs {
 
     public static <T> Codec<Registry<T>> networkCodec(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, Codec<T> codec) {
         return withNameAndId(resourceKey, codec.fieldOf("element")).codec().listOf().xmap((list) -> {
-            WritableRegistry<T> writableRegistry = new MappedRegistry(resourceKey, lifecycle);
+            MappedRegistry<T> mappedRegistry = new MappedRegistry(resourceKey, lifecycle);
             Iterator var4 = list.iterator();
 
             while(var4.hasNext()) {
                 RegistryEntry<T> registryEntry = (RegistryEntry)var4.next();
-                writableRegistry.registerMapping(registryEntry.id(), registryEntry.key(), registryEntry.value(), lifecycle);
+                mappedRegistry.registerMapping(registryEntry.id(), registryEntry.key(), registryEntry.value(), lifecycle);
             }
 
-            return writableRegistry;
+            return mappedRegistry;
         }, (registry) -> {
             ImmutableList.Builder<RegistryEntry<T>> builder = ImmutableList.builder();
             Iterator var2 = registry.iterator();

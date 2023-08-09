@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.collect.Lists;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -121,9 +122,10 @@ public class RedstoneTorchBlock extends TorchBlock {
         }
 
         int i = 0;
+        Iterator var5 = list.iterator();
 
-        for(int j = 0; j < list.size(); ++j) {
-            Toggle toggle = (Toggle)list.get(j);
+        while(var5.hasNext()) {
+            Toggle toggle = (Toggle)var5.next();
             if (toggle.pos.equals(blockPos)) {
                 ++i;
                 if (i >= 8) {

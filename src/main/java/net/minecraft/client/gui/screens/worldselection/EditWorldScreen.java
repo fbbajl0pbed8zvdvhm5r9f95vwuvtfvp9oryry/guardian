@@ -186,7 +186,7 @@ public class EditWorldScreen extends Screen {
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
         guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 15, 16777215);
-        guiGraphics.drawString(this.font, (Component)NAME_LABEL, this.width / 2 - 100, 24, 10526880);
+        guiGraphics.drawString(this.font, (Component)NAME_LABEL, this.width / 2 - 100 + 1, 24, 10526880);
         this.nameEdit.render(guiGraphics, i, j, f);
     }
 }

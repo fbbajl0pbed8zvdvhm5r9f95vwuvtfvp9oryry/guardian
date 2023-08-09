@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.advancements.CriterionTrigger;
@@ -38,11 +39,11 @@ public abstract class SimpleCriterionTrigger<T extends AbstractCriterionTriggerI
         this.players.remove(playerAdvancements);
     }
 
-    protected abstract T createInstance(JsonObject var1, ContextAwarePredicate var2, DeserializationContext var3);
+    protected abstract T createInstance(JsonObject var1, Optional<ContextAwarePredicate> var2, DeserializationContext var3);
 
     public final T createInstance(JsonObject jsonObject, DeserializationContext deserializationContext) {
-        ContextAwarePredicate contextAwarePredicate = EntityPredicate.fromJson(jsonObject, "player", deserializationContext);
-        return this.createInstance(jsonObject, contextAwarePredicate, deserializationContext);
+        Optional<ContextAwarePredicate> optional = EntityPredicate.fromJson(jsonObject, "player", deserializationContext);
+        return this.createInstance(jsonObject, optional, deserializationContext);
     }
 
     protected void trigger(ServerPlayer serverPlayer, Predicate<T> predicate) {
@@ -53,28 +54,38 @@ public abstract class SimpleCriterionTrigger<T extends AbstractCriterionTriggerI
             List<CriterionTrigger.Listener<T>> list = null;
             Iterator var7 = set.iterator();
 
-            CriterionTrigger.Listener listener2;
-            while(var7.hasNext()) {
-                listener2 = (CriterionTrigger.Listener)var7.next();
-                T abstractCriterionTriggerInstance = (AbstractCriterionTriggerInstance)listener2.getTriggerInstance();
-                if (predicate.test(abstractCriterionTriggerInstance) && abstractCriterionTriggerInstance.getPlayerPredicate().matches(lootContext)) {
-                    if (list == null) {
-                        list = Lists.newArrayList();
-                    }
+            while(true) {
+                CriterionTrigger.Listener listener;
+                Optional optional;
+                do {
+                    AbstractCriterionTriggerInstance abstractCriterionTriggerInstance;
+                    do {
+                        if (!var7.hasNext()) {
+                            if (list != null) {
+                                var7 = list.iterator();
 
-                    list.add(listener2);
+                                while(var7.hasNext()) {
+                                    listener = (CriterionTrigger.Listener)var7.next();
+                                    listener.run(playerAdvancements);
+                                }
+                            }
+
+                            return;
+                        }
+
+                        listener = (CriterionTrigger.Listener)var7.next();
+                        abstractCriterionTriggerInstance = (AbstractCriterionTriggerInstance)listener.getTriggerInstance();
+                    } while(!predicate.test(abstractCriterionTriggerInstance));
+
+                    optional = abstractCriterionTriggerInstance.getPlayerPredicate();
+                } while(!optional.isEmpty() && !((ContextAwarePredicate)optional.get()).matches(lootContext));
+
+                if (list == null) {
+                    list = Lists.newArrayList();
                 }
+
+                list.add(listener);
             }
-
-            if (list != null) {
-                var7 = list.iterator();
-
-                while(var7.hasNext()) {
-                    listener2 = (CriterionTrigger.Listener)var7.next();
-                    listener2.run(playerAdvancements);
-                }
-            }
-
         }
     }
 }

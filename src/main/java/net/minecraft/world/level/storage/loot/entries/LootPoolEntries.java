@@ -1,27 +1,35 @@
 package net.minecraft.world.level.storage.loot.entries;
 
+import com.mojang.serialization.Codec;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.storage.loot.GsonAdapterFactory;
-import net.minecraft.world.level.storage.loot.Serializer;
 
 public class LootPoolEntries {
-    public static final LootPoolEntryType EMPTY = register("empty", new EmptyLootItem.Serializer());
-    public static final LootPoolEntryType ITEM = register("item", new LootItem.Serializer());
-    public static final LootPoolEntryType REFERENCE = register("loot_table", new LootTableReference.Serializer());
-    public static final LootPoolEntryType DYNAMIC = register("dynamic", new DynamicLoot.Serializer());
-    public static final LootPoolEntryType TAG = register("tag", new TagEntry.Serializer());
-    public static final LootPoolEntryType ALTERNATIVES = register("alternatives", CompositeEntryBase.createSerializer(AlternativesEntry::new));
-    public static final LootPoolEntryType SEQUENCE = register("sequence", CompositeEntryBase.createSerializer(SequentialEntry::new));
-    public static final LootPoolEntryType GROUP = register("group", CompositeEntryBase.createSerializer(EntryGroup::new));
+    public static final Codec<LootPoolEntryContainer> CODEC;
+    public static final LootPoolEntryType EMPTY;
+    public static final LootPoolEntryType ITEM;
+    public static final LootPoolEntryType REFERENCE;
+    public static final LootPoolEntryType DYNAMIC;
+    public static final LootPoolEntryType TAG;
+    public static final LootPoolEntryType ALTERNATIVES;
+    public static final LootPoolEntryType SEQUENCE;
+    public static final LootPoolEntryType GROUP;
 
-    private static LootPoolEntryType register(String string, Serializer<? extends LootPoolEntryContainer> serializer) {
-        return (LootPoolEntryType)Registry.register(BuiltInRegistries.LOOT_POOL_ENTRY_TYPE, (ResourceLocation)(new ResourceLocation(string)), new LootPoolEntryType(serializer));
+    private static LootPoolEntryType register(String string, Codec<? extends LootPoolEntryContainer> codec) {
+        return (LootPoolEntryType)Registry.register(BuiltInRegistries.LOOT_POOL_ENTRY_TYPE, (ResourceLocation)(new ResourceLocation(string)), new LootPoolEntryType(codec));
     }
 
-    public static Object createGsonAdapter() {
-        return GsonAdapterFactory.builder(BuiltInRegistries.LOOT_POOL_ENTRY_TYPE, "entry", "type", LootPoolEntryContainer::getType).build();
+    static {
+        CODEC = BuiltInRegistries.LOOT_POOL_ENTRY_TYPE.byNameCodec().dispatch(LootPoolEntryContainer::getType, LootPoolEntryType::codec);
+        EMPTY = register("empty", EmptyLootItem.CODEC);
+        ITEM = register("item", LootItem.CODEC);
+        REFERENCE = register("loot_table", LootTableReference.CODEC);
+        DYNAMIC = register("dynamic", DynamicLoot.CODEC);
+        TAG = register("tag", TagEntry.CODEC);
+        ALTERNATIVES = register("alternatives", AlternativesEntry.CODEC);
+        SEQUENCE = register("sequence", SequentialEntry.CODEC);
+        GROUP = register("group", EntryGroup.CODEC);
     }
 }
 

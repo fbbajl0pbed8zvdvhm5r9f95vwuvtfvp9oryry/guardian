@@ -11,6 +11,7 @@ import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import net.minecraft.advancements.Advancement;
@@ -100,7 +101,7 @@ public class EntitySelectorOptions {
             register("distance", (entitySelectorParser) -> {
                 int i = entitySelectorParser.getReader().getCursor();
                 MinMaxBounds.Doubles doubles = MinMaxBounds.Doubles.fromReader(entitySelectorParser.getReader());
-                if ((doubles.getMin() == null || !((Double)doubles.getMin() < 0.0)) && (doubles.getMax() == null || !((Double)doubles.getMax() < 0.0))) {
+                if ((!doubles.min().isPresent() || !((Double)doubles.min().get() < 0.0)) && (!doubles.max().isPresent() || !((Double)doubles.max().get() < 0.0))) {
                     entitySelectorParser.setDistance(doubles);
                     entitySelectorParser.setWorldLimited();
                 } else {
@@ -113,7 +114,7 @@ public class EntitySelectorOptions {
             register("level", (entitySelectorParser) -> {
                 int i = entitySelectorParser.getReader().getCursor();
                 MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromReader(entitySelectorParser.getReader());
-                if ((ints.getMin() == null || (Integer)ints.getMin() >= 0) && (ints.getMax() == null || (Integer)ints.getMax() >= 0)) {
+                if ((!ints.min().isPresent() || (Integer)ints.min().get() >= 0) && (!ints.max().isPresent() || (Integer)ints.max().get() >= 0)) {
                     entitySelectorParser.setLevel(ints);
                     entitySelectorParser.setIncludesEntities(false);
                 } else {
@@ -541,7 +542,7 @@ public class EntitySelectorOptions {
                             return false;
                         } else {
                             LootParams lootParams = (new LootParams.Builder(serverLevel)).withParameter(LootContextParams.THIS_ENTITY, entity).withParameter(LootContextParams.ORIGIN, entity.position()).create(LootContextParamSets.SELECTOR);
-                            LootContext lootContext = (new LootContext.Builder(lootParams)).create((ResourceLocation)null);
+                            LootContext lootContext = (new LootContext.Builder(lootParams)).create(Optional.empty());
                             lootContext.pushVisitedElement(LootContext.createVisitedEntry(lootItemCondition));
                             return bl ^ lootItemCondition.test(lootContext);
                         }

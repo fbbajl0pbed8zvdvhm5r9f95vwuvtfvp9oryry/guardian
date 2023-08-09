@@ -1,53 +1,36 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonObject;
-import javax.annotation.Nullable;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
+import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 
-public class LightPredicate {
-    public static final LightPredicate ANY;
-    private final MinMaxBounds.Ints composite;
+public record LightPredicate(MinMaxBounds.Ints composite) {
+    public static final Codec<LightPredicate> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(ExtraCodecs.strictOptionalField(MinMaxBounds.Ints.CODEC, "light", MinMaxBounds.Ints.ANY).forGetter(LightPredicate::composite)).apply(instance, (Function)(LightPredicate::new));
+    });
 
-    LightPredicate(MinMaxBounds.Ints ints) {
+    public LightPredicate(MinMaxBounds.Ints ints) {
         this.composite = ints;
     }
 
+    static Optional<LightPredicate> of(MinMaxBounds.Ints ints) {
+        return ints.isAny() ? Optional.empty() : Optional.of(new LightPredicate(ints));
+    }
+
     public boolean matches(ServerLevel serverLevel, BlockPos blockPos) {
-        if (this == ANY) {
-            return true;
-        } else if (!serverLevel.isLoaded(blockPos)) {
+        if (!serverLevel.isLoaded(blockPos)) {
             return false;
         } else {
             return this.composite.matches(serverLevel.getMaxLocalRawBrightness(blockPos));
         }
     }
 
-    public JsonElement serializeToJson() {
-        if (this == ANY) {
-            return JsonNull.INSTANCE;
-        } else {
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.add("light", this.composite.serializeToJson());
-            return jsonObject;
-        }
-    }
-
-    public static LightPredicate fromJson(@Nullable JsonElement jsonElement) {
-        if (jsonElement != null && !jsonElement.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "light");
-            MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(jsonObject.get("light"));
-            return new LightPredicate(ints);
-        } else {
-            return ANY;
-        }
-    }
-
-    static {
-        ANY = new LightPredicate(MinMaxBounds.Ints.ANY);
+    public MinMaxBounds.Ints composite() {
+        return this.composite;
     }
 
     public static class Builder {
@@ -66,8 +49,8 @@ public class LightPredicate {
             return this;
         }
 
-        public LightPredicate build() {
-            return new LightPredicate(this.composite);
+        public Optional<LightPredicate> build() {
+            return LightPredicate.of(this.composite);
         }
     }
 }

@@ -27,10 +27,8 @@ public record ProfilePublicKey(Data data) {
         this.data = data;
     }
 
-    public static ProfilePublicKey createValidated(SignatureValidator signatureValidator, UUID uUID, Data data, Duration duration) throws ValidationException {
-        if (data.hasExpired(duration)) {
-            throw new ValidationException(EXPIRED_PROFILE_PUBLIC_KEY);
-        } else if (!data.validateSignature(signatureValidator, uUID)) {
+    public static ProfilePublicKey createValidated(SignatureValidator signatureValidator, UUID uUID, Data data) throws ValidationException {
+        if (!data.validateSignature(signatureValidator, uUID)) {
             throw new ValidationException(INVALID_SIGNATURE);
         } else {
             return new ProfilePublicKey(data);

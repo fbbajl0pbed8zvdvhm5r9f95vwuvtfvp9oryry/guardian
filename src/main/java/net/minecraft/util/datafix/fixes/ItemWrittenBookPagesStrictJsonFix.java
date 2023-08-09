@@ -24,7 +24,7 @@ public class ItemWrittenBookPagesStrictJsonFix extends DataFix {
         return dynamic.update("pages", (dynamic2) -> {
             DataResult var10000 = dynamic2.asStreamOpt().map((stream) -> {
                 return stream.map((dynamic) -> {
-                    if (!dynamic.asString().result().isPresent()) {
+                    if (dynamic.asString().result().isEmpty()) {
                         return dynamic;
                     } else {
                         String string = dynamic.asString("");

@@ -110,7 +110,7 @@ public class ServerRecipeBook extends RecipeBook {
             try {
                 ResourceLocation resourceLocation = new ResourceLocation(string);
                 Optional<? extends Recipe<?>> optional = recipeManager.byKey(resourceLocation);
-                if (!optional.isPresent()) {
+                if (optional.isEmpty()) {
                     LOGGER.error((String)"Tried to load unrecognized recipe: {} removed now.", (Object)resourceLocation);
                 } else {
                     consumer.accept((Recipe)optional.get());

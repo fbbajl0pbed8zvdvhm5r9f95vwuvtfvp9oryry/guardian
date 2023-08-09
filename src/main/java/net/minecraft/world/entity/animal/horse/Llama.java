@@ -26,6 +26,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.VariantHolder;
@@ -482,8 +483,8 @@ public class Llama extends AbstractChestedHorse implements VariantHolder<Variant
         }
 
         public boolean canContinueToUse() {
-            if (this.mob instanceof Llama) {
-                Llama llama = (Llama)this.mob;
+            Mob var2 = this.mob;
+            if (var2 instanceof Llama llama) {
                 if (llama.didSpit) {
                     llama.setDidSpit(false);
                     return false;

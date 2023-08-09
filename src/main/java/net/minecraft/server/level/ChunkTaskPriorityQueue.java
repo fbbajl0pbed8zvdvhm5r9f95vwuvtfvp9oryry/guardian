@@ -71,7 +71,7 @@ public class ChunkTaskPriorityQueue<T> {
                     list.clear();
                 } else {
                     list.removeIf((optional) -> {
-                        return !optional.isPresent();
+                        return optional.isEmpty();
                     });
                 }
 

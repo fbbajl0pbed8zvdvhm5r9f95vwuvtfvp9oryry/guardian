@@ -35,6 +35,7 @@ import net.minecraft.network.protocol.status.ClientboundStatusResponsePacket;
 import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.network.protocol.status.ServerboundPingRequestPacket;
 import net.minecraft.network.protocol.status.ServerboundStatusRequestPacket;
+import net.minecraft.util.SampleLogger;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -52,7 +53,7 @@ public class ServerStatusPinger {
             this.onPingFailed(ConnectScreen.UNKNOWN_HOST_MESSAGE, serverData);
         } else {
             final InetSocketAddress inetSocketAddress = (InetSocketAddress)optional.get();
-            final Connection connection = Connection.connectToServer(inetSocketAddress, false);
+            final Connection connection = Connection.connectToServer(inetSocketAddress, false, (SampleLogger)null);
             this.connections.add(connection);
             serverData.motd = Component.translatable("multiplayer.status.pinging");
             serverData.ping = -1L;

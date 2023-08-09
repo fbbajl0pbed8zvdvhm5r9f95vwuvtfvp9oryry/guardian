@@ -758,8 +758,8 @@ public class GameRenderer implements AutoCloseable {
 
     private void tickFov() {
         float f = 1.0F;
-        if (this.minecraft.getCameraEntity() instanceof AbstractClientPlayer) {
-            AbstractClientPlayer abstractClientPlayer = (AbstractClientPlayer)this.minecraft.getCameraEntity();
+        Entity var3 = this.minecraft.getCameraEntity();
+        if (var3 instanceof AbstractClientPlayer abstractClientPlayer) {
             f = abstractClientPlayer.getFieldOfViewModifier();
         }
 
@@ -800,8 +800,8 @@ public class GameRenderer implements AutoCloseable {
     }
 
     private void bobHurt(PoseStack poseStack, float f) {
-        if (this.minecraft.getCameraEntity() instanceof LivingEntity) {
-            LivingEntity livingEntity = (LivingEntity)this.minecraft.getCameraEntity();
+        Entity var4 = this.minecraft.getCameraEntity();
+        if (var4 instanceof LivingEntity livingEntity) {
             float g = (float)livingEntity.hurtTime - f;
             float i;
             if (livingEntity.isDeadOrDying()) {
@@ -902,17 +902,20 @@ public class GameRenderer implements AutoCloseable {
     }
 
     public void render(float f, long l, boolean bl) {
-        if (this.minecraft.isWindowActive() || !this.minecraft.options.pauseOnLostFocus || (Boolean)this.minecraft.options.touchscreen().get() && this.minecraft.mouseHandler.isRightPressed()) {
+        if (!this.minecraft.isWindowActive() && this.minecraft.options.pauseOnLostFocus && (!(Boolean)this.minecraft.options.touchscreen().get() || !this.minecraft.mouseHandler.isRightPressed())) {
+            if (Util.getMillis() - this.lastActiveTime > 500L) {
+                this.minecraft.pauseGame(false);
+            }
+        } else {
             this.lastActiveTime = Util.getMillis();
-        } else if (Util.getMillis() - this.lastActiveTime > 500L) {
-            this.minecraft.pauseGame(false);
         }
 
         if (!this.minecraft.noRender) {
+            boolean bl2 = this.minecraft.isGameLoadFinished();
             int i = (int)(this.minecraft.mouseHandler.xpos() * (double)this.minecraft.getWindow().getGuiScaledWidth() / (double)this.minecraft.getWindow().getScreenWidth());
             int j = (int)(this.minecraft.mouseHandler.ypos() * (double)this.minecraft.getWindow().getGuiScaledHeight() / (double)this.minecraft.getWindow().getScreenHeight());
             RenderSystem.viewport(0, 0, this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight());
-            if (bl && this.minecraft.level != null) {
+            if (bl2 && bl && this.minecraft.level != null) {
                 this.minecraft.getProfiler().push("level");
                 this.renderLevel(f, l, new PoseStack());
                 this.tryTakeScreenshotIfNeeded();
@@ -938,7 +941,7 @@ public class GameRenderer implements AutoCloseable {
             RenderSystem.applyModelViewMatrix();
             Lighting.setupFor3DItems();
             GuiGraphics guiGraphics = new GuiGraphics(this.minecraft, this.renderBuffers.bufferSource());
-            if (bl && this.minecraft.level != null) {
+            if (bl2 && bl && this.minecraft.level != null) {
                 this.minecraft.getProfiler().popPush("gui");
                 if (this.minecraft.player != null) {
                     float g = Mth.lerp(f, this.minecraft.player.oSpinningEffectIntensity, this.minecraft.player.spinningEffectIntensity);
@@ -962,19 +965,19 @@ public class GameRenderer implements AutoCloseable {
             if (this.minecraft.getOverlay() != null) {
                 try {
                     this.minecraft.getOverlay().render(guiGraphics, i, j, this.minecraft.getDeltaFrameTime());
-                } catch (Throwable var16) {
-                    crashReport3 = CrashReport.forThrowable(var16, "Rendering overlay");
+                } catch (Throwable var17) {
+                    crashReport3 = CrashReport.forThrowable(var17, "Rendering overlay");
                     crashReportCategory3 = crashReport3.addCategory("Overlay render details");
                     crashReportCategory3.setDetail("Overlay name", () -> {
                         return this.minecraft.getOverlay().getClass().getCanonicalName();
                     });
                     throw new ReportedException(crashReport3);
                 }
-            } else if (this.minecraft.screen != null) {
+            } else if (bl2 && this.minecraft.screen != null) {
                 try {
                     this.minecraft.screen.renderWithTooltip(guiGraphics, i, j, this.minecraft.getDeltaFrameTime());
-                } catch (Throwable var15) {
-                    crashReport3 = CrashReport.forThrowable(var15, "Rendering screen");
+                } catch (Throwable var16) {
+                    crashReport3 = CrashReport.forThrowable(var16, "Rendering screen");
                     crashReportCategory3 = crashReport3.addCategory("Screen render details");
                     crashReportCategory3.setDetail("Screen name", () -> {
                         return this.minecraft.screen.getClass().getCanonicalName();
@@ -992,8 +995,8 @@ public class GameRenderer implements AutoCloseable {
                     if (this.minecraft.screen != null) {
                         this.minecraft.screen.handleDelayedNarration();
                     }
-                } catch (Throwable var14) {
-                    crashReport3 = CrashReport.forThrowable(var14, "Narrating screen");
+                } catch (Throwable var15) {
+                    crashReport3 = CrashReport.forThrowable(var15, "Narrating screen");
                     crashReportCategory3 = crashReport3.addCategory("Screen details");
                     crashReportCategory3.setDetail("Screen name", () -> {
                         return this.minecraft.screen.getClass().getCanonicalName();
@@ -1002,9 +1005,12 @@ public class GameRenderer implements AutoCloseable {
                 }
             }
 
-            this.minecraft.getProfiler().push("toasts");
-            this.minecraft.getToasts().render(guiGraphics);
-            this.minecraft.getProfiler().pop();
+            if (bl2) {
+                this.minecraft.getProfiler().push("toasts");
+                this.minecraft.getToasts().render(guiGraphics);
+                this.minecraft.getProfiler().pop();
+            }
+
             guiGraphics.flush();
             poseStack.popPose();
             RenderSystem.applyModelViewMatrix();

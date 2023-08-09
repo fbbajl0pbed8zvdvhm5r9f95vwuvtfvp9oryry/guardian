@@ -64,14 +64,14 @@ public class EntityEquipmentToArmorAndHandFix extends DataFix {
                 float f = ((Dynamic)iterator.next()).asFloat(0.0F);
                 Dynamic dynamic4;
                 Stream var10001;
-                if (!dynamic.get("HandDropChances").result().isPresent()) {
+                if (dynamic.get("HandDropChances").result().isEmpty()) {
                     var10001 = Stream.of(f, 0.0F);
                     Objects.requireNonNull(dynamic);
                     dynamic4 = dynamic.createList(var10001.map(dynamic::createFloat));
                     dynamic = dynamic.set("HandDropChances", dynamic4);
                 }
 
-                if (!dynamic.get("ArmorDropChances").result().isPresent()) {
+                if (dynamic.get("ArmorDropChances").result().isEmpty()) {
                     var10001 = Stream.of(((Dynamic)iterator.next()).asFloat(0.0F), ((Dynamic)iterator.next()).asFloat(0.0F), ((Dynamic)iterator.next()).asFloat(0.0F), ((Dynamic)iterator.next()).asFloat(0.0F));
                     Objects.requireNonNull(dynamic);
                     dynamic4 = dynamic.createList(var10001.map(dynamic::createFloat));

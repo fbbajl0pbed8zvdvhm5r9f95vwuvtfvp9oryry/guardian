@@ -1,21 +1,29 @@
 package net.minecraft.world.level.storage.loot.predicates;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import com.mojang.datafixers.util.Function3;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
+import java.util.function.BiFunction;
 import net.minecraft.advancements.critereon.LocationPredicate;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.core.Vec3i;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
-public class LocationCheck implements LootItemCondition {
-    final LocationPredicate predicate;
-    final BlockPos offset;
+public record LocationCheck(Optional<LocationPredicate> predicate, BlockPos offset) implements LootItemCondition {
+    private static final MapCodec<BlockPos> OFFSET_CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(ExtraCodecs.strictOptionalField(Codec.INT, "offsetX", 0).forGetter(Vec3i::getX), ExtraCodecs.strictOptionalField(Codec.INT, "offsetY", 0).forGetter(Vec3i::getY), ExtraCodecs.strictOptionalField(Codec.INT, "offsetZ", 0).forGetter(Vec3i::getZ)).apply(instance, (Function3)(BlockPos::new));
+    });
+    public static final Codec<LocationCheck> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(ExtraCodecs.strictOptionalField(LocationPredicate.CODEC, "predicate").forGetter(LocationCheck::predicate), OFFSET_CODEC.forGetter(LocationCheck::offset)).apply(instance, (BiFunction)(LocationCheck::new));
+    });
 
-    LocationCheck(LocationPredicate locationPredicate, BlockPos blockPos) {
-        this.predicate = locationPredicate;
+    public LocationCheck(Optional<LocationPredicate> optional, BlockPos blockPos) {
+        this.predicate = optional;
         this.offset = blockPos;
     }
 
@@ -25,7 +33,7 @@ public class LocationCheck implements LootItemCondition {
 
     public boolean test(LootContext lootContext) {
         Vec3 vec3 = (Vec3)lootContext.getParamOrNull(LootContextParams.ORIGIN);
-        return vec3 != null && this.predicate.matches(lootContext.getLevel(), vec3.x() + (double)this.offset.getX(), vec3.y() + (double)this.offset.getY(), vec3.z() + (double)this.offset.getZ());
+        return vec3 != null && (this.predicate.isEmpty() || ((LocationPredicate)this.predicate.get()).matches(lootContext.getLevel(), vec3.x() + (double)this.offset.getX(), vec3.y() + (double)this.offset.getY(), vec3.z() + (double)this.offset.getZ()));
     }
 
     public static LootItemCondition.Builder checkLocation(LocationPredicate.Builder builder) {
@@ -40,30 +48,12 @@ public class LocationCheck implements LootItemCondition {
         };
     }
 
-    public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<LocationCheck> {
-        public void serialize(JsonObject jsonObject, LocationCheck locationCheck, JsonSerializationContext jsonSerializationContext) {
-            jsonObject.add("predicate", locationCheck.predicate.serializeToJson());
-            if (locationCheck.offset.getX() != 0) {
-                jsonObject.addProperty("offsetX", (Number)locationCheck.offset.getX());
-            }
+    public Optional<LocationPredicate> predicate() {
+        return this.predicate;
+    }
 
-            if (locationCheck.offset.getY() != 0) {
-                jsonObject.addProperty("offsetY", (Number)locationCheck.offset.getY());
-            }
-
-            if (locationCheck.offset.getZ() != 0) {
-                jsonObject.addProperty("offsetZ", (Number)locationCheck.offset.getZ());
-            }
-
-        }
-
-        public LocationCheck deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-            LocationPredicate locationPredicate = LocationPredicate.fromJson(jsonObject.get("predicate"));
-            int i = GsonHelper.getAsInt(jsonObject, "offsetX", 0);
-            int j = GsonHelper.getAsInt(jsonObject, "offsetY", 0);
-            int k = GsonHelper.getAsInt(jsonObject, "offsetZ", 0);
-            return new LocationCheck(locationPredicate, new BlockPos(i, j, k));
-        }
+    public BlockPos offset() {
+        return this.offset;
     }
 }
 

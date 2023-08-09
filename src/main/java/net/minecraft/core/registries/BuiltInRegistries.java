@@ -184,6 +184,10 @@ public class BuiltInRegistries {
         return registerSimple(resourceKey, Lifecycle.stable(), registryBootstrap);
     }
 
+    private static <T> Registry<T> registerSimpleWithIntrusiveHolders(ResourceKey<? extends Registry<T>> resourceKey, RegistryBootstrap<T> registryBootstrap) {
+        return internalRegister(resourceKey, new MappedRegistry(resourceKey, Lifecycle.stable(), true), registryBootstrap, Lifecycle.stable());
+    }
+
     private static <T> DefaultedRegistry<T> registerDefaulted(ResourceKey<? extends Registry<T>> resourceKey, String string, RegistryBootstrap<T> registryBootstrap) {
         return registerDefaulted(resourceKey, string, Lifecycle.stable(), registryBootstrap);
     }
@@ -265,13 +269,13 @@ public class BuiltInRegistries {
         FLUID = registerDefaultedWithIntrusiveHolders(Registries.FLUID, "empty", (registry) -> {
             return Fluids.EMPTY;
         });
-        MOB_EFFECT = registerSimple(Registries.MOB_EFFECT, (registry) -> {
+        MOB_EFFECT = registerSimpleWithIntrusiveHolders(Registries.MOB_EFFECT, (registry) -> {
             return MobEffects.LUCK;
         });
         BLOCK = registerDefaultedWithIntrusiveHolders(Registries.BLOCK, "air", (registry) -> {
             return Blocks.AIR;
         });
-        ENCHANTMENT = registerSimple(Registries.ENCHANTMENT, (registry) -> {
+        ENCHANTMENT = registerSimpleWithIntrusiveHolders(Registries.ENCHANTMENT, (registry) -> {
             return Enchantments.BLOCK_FORTUNE;
         });
         ENTITY_TYPE = registerDefaultedWithIntrusiveHolders(Registries.ENTITY_TYPE, "pig", (registry) -> {
@@ -280,13 +284,13 @@ public class BuiltInRegistries {
         ITEM = registerDefaultedWithIntrusiveHolders(Registries.ITEM, "air", (registry) -> {
             return Items.AIR;
         });
-        POTION = registerDefaulted(Registries.POTION, "empty", (registry) -> {
+        POTION = registerDefaultedWithIntrusiveHolders(Registries.POTION, "empty", (registry) -> {
             return Potions.EMPTY;
         });
         PARTICLE_TYPE = registerSimple(Registries.PARTICLE_TYPE, (registry) -> {
             return ParticleTypes.BLOCK;
         });
-        BLOCK_ENTITY_TYPE = registerSimple(Registries.BLOCK_ENTITY_TYPE, (registry) -> {
+        BLOCK_ENTITY_TYPE = registerSimpleWithIntrusiveHolders(Registries.BLOCK_ENTITY_TYPE, (registry) -> {
             return BlockEntityType.FURNACE;
         });
         PAINTING_VARIANT = registerDefaulted(Registries.PAINTING_VARIANT, "kebab", PaintingVariants::bootstrap);

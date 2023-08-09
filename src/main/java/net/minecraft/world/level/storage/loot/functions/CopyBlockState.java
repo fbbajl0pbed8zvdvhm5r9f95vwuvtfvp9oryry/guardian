@@ -1,18 +1,18 @@
 package net.minecraft.world.level.storage.loot.functions;
 
 import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Sets;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import com.mojang.datafixers.util.Function3;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -24,13 +24,27 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class CopyBlockState extends LootItemConditionalFunction {
-    final Block block;
-    final Set<Property<?>> properties;
+    public static final Codec<CopyBlockState> CODEC = RecordCodecBuilder.create((instance) -> {
+        return commonFields(instance).and(instance.group(BuiltInRegistries.BLOCK.holderByNameCodec().fieldOf("block").forGetter((copyBlockState) -> {
+            return copyBlockState.block;
+        }), Codec.STRING.listOf().fieldOf("properties").forGetter((copyBlockState) -> {
+            return copyBlockState.properties.stream().map(Property::getName).toList();
+        }))).apply(instance, (Function3)(CopyBlockState::new));
+    });
+    private final Holder<Block> block;
+    private final Set<Property<?>> properties;
 
-    CopyBlockState(LootItemCondition[] lootItemConditions, Block block, Set<Property<?>> set) {
-        super(lootItemConditions);
-        this.block = block;
+    CopyBlockState(List<LootItemCondition> list, Holder<Block> holder, Set<Property<?>> set) {
+        super(list);
+        this.block = holder;
         this.properties = set;
+    }
+
+    private CopyBlockState(List<LootItemCondition> list, Holder<Block> holder, List<String> list2) {
+        Stream var10003 = list2.stream();
+        StateDefinition var10004 = ((Block)holder.value()).getStateDefinition();
+        Objects.requireNonNull(var10004);
+        this(list, holder, (Set)var10003.map(var10004::getProperty).filter(Objects::nonNull).collect(Collectors.toSet()));
     }
 
     public LootItemFunctionType getType() {
@@ -53,11 +67,14 @@ public class CopyBlockState extends LootItemConditionalFunction {
                 compoundTag.put("BlockStateTag", compoundTag3);
             }
 
-            Stream var10000 = this.properties.stream();
-            Objects.requireNonNull(blockState);
-            var10000.filter(blockState::hasProperty).forEach((property) -> {
-                compoundTag3.putString(property.getName(), serialize(blockState, property));
-            });
+            Iterator var6 = this.properties.iterator();
+
+            while(var6.hasNext()) {
+                Property<?> property = (Property)var6.next();
+                if (blockState.hasProperty(property)) {
+                    compoundTag3.putString(property.getName(), serialize(blockState, property));
+                }
+            }
         }
 
         return itemStack;
@@ -73,18 +90,18 @@ public class CopyBlockState extends LootItemConditionalFunction {
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
-        private final Block block;
-        private final Set<Property<?>> properties = Sets.newHashSet();
+        private final Holder<Block> block;
+        private final ImmutableSet.Builder<Property<?>> properties = ImmutableSet.builder();
 
         Builder(Block block) {
-            this.block = block;
+            this.block = block.builtInRegistryHolder();
         }
 
         public Builder copy(Property<?> property) {
-            if (!this.block.getStateDefinition().getProperties().contains(property)) {
+            if (!((Block)this.block.value()).getStateDefinition().getProperties().contains(property)) {
                 throw new IllegalStateException("Property " + property + " is not present on block " + this.block);
             } else {
-                this.properties.add(property);
+                this.properties.add((Object)property);
                 return this;
             }
         }
@@ -94,36 +111,7 @@ public class CopyBlockState extends LootItemConditionalFunction {
         }
 
         public LootItemFunction build() {
-            return new CopyBlockState(this.getConditions(), this.block, this.properties);
-        }
-    }
-
-    public static class Serializer extends LootItemConditionalFunction.Serializer<CopyBlockState> {
-        public void serialize(JsonObject jsonObject, CopyBlockState copyBlockState, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, (LootItemConditionalFunction)copyBlockState, jsonSerializationContext);
-            jsonObject.addProperty("block", BuiltInRegistries.BLOCK.getKey(copyBlockState.block).toString());
-            JsonArray jsonArray = new JsonArray();
-            copyBlockState.properties.forEach((property) -> {
-                jsonArray.add(property.getName());
-            });
-            jsonObject.add("properties", jsonArray);
-        }
-
-        public CopyBlockState deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions) {
-            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "block"));
-            Block block = (Block)BuiltInRegistries.BLOCK.getOptional(resourceLocation).orElseThrow(() -> {
-                return new IllegalArgumentException("Can't find block " + resourceLocation);
-            });
-            StateDefinition<Block, BlockState> stateDefinition = block.getStateDefinition();
-            Set<Property<?>> set = Sets.newHashSet();
-            JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "properties", (JsonArray)null);
-            if (jsonArray != null) {
-                jsonArray.forEach((jsonElement) -> {
-                    set.add(stateDefinition.getProperty(GsonHelper.convertToString(jsonElement, "property")));
-                });
-            }
-
-            return new CopyBlockState(lootItemConditions, block, set);
+            return new CopyBlockState(this.getConditions(), this.block, this.properties.build());
         }
     }
 }

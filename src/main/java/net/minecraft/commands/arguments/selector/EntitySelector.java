@@ -196,8 +196,9 @@ public class EntitySelector {
             Vec3 vec3 = (Vec3)this.position.apply(commandSourceStack.getPosition());
             Predicate<Entity> predicate = this.getPredicate(vec3);
             if (this.currentEntity) {
-                if (commandSourceStack.getEntity() instanceof ServerPlayer) {
-                    ServerPlayer serverPlayer3 = (ServerPlayer)commandSourceStack.getEntity();
+                Entity var10 = commandSourceStack.getEntity();
+                if (var10 instanceof ServerPlayer) {
+                    ServerPlayer serverPlayer3 = (ServerPlayer)var10;
                     if (predicate.test(serverPlayer3)) {
                         return Lists.newArrayList((Object[])(serverPlayer3));
                     }

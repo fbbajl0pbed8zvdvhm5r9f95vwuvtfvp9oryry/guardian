@@ -10,6 +10,7 @@ import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractFurnaceMenu;
 import net.minecraft.world.inventory.ClickType;
@@ -68,14 +69,17 @@ public abstract class AbstractFurnaceScreen<T extends AbstractFurnaceMenu> exten
         int k = this.leftPos;
         int l = this.topPos;
         guiGraphics.blit(this.texture, k, l, 0, 0, this.imageWidth, this.imageHeight);
-        int n;
+        boolean o;
+        int p;
         if (((AbstractFurnaceMenu)this.menu).isLit()) {
-            n = ((AbstractFurnaceMenu)this.menu).getLitProgress();
-            guiGraphics.blitSprite(this.litProgressSprite, 14, 14, 0, 12 - n, k + 56, l + 36 + 12 - n, 14, n + 1);
+            o = true;
+            p = Mth.ceil(((AbstractFurnaceMenu)this.menu).getLitProgress() * 13.0F) + 1;
+            guiGraphics.blitSprite(this.litProgressSprite, 14, 14, 0, 14 - p, k + 56, l + 36 + 14 - p, 14, p);
         }
 
-        n = ((AbstractFurnaceMenu)this.menu).getBurnProgress();
-        guiGraphics.blitSprite(this.burnProgressSprite, 24, 16, 0, 0, k + 79, l + 34, n + 1, 16);
+        o = true;
+        p = Mth.ceil(((AbstractFurnaceMenu)this.menu).getBurnProgress() * 24.0F);
+        guiGraphics.blitSprite(this.burnProgressSprite, 24, 16, 0, 0, k + 79, l + 34, p, 16);
     }
 
     public boolean mouseClicked(double d, double e, int i) {

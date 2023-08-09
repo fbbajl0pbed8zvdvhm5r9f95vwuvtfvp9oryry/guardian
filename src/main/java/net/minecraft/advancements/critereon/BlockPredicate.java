@@ -1,60 +1,53 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.common.collect.ImmutableSet;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSyntaxException;
-import java.util.Iterator;
-import java.util.Set;
-import javax.annotation.Nullable;
+import com.mojang.datafixers.util.Function4;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Collection;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class BlockPredicate {
-    public static final BlockPredicate ANY;
-    @Nullable
-    private final TagKey<Block> tag;
-    @Nullable
-    private final Set<Block> blocks;
-    private final StatePropertiesPredicate properties;
-    private final NbtPredicate nbt;
+public record BlockPredicate(Optional<TagKey<Block>> tag, Optional<HolderSet<Block>> blocks, Optional<StatePropertiesPredicate> properties, Optional<NbtPredicate> nbt) {
+    private static final Codec<HolderSet<Block>> BLOCKS_CODEC;
+    public static final Codec<BlockPredicate> CODEC;
 
-    public BlockPredicate(@Nullable TagKey<Block> tagKey, @Nullable Set<Block> set, StatePropertiesPredicate statePropertiesPredicate, NbtPredicate nbtPredicate) {
-        this.tag = tagKey;
-        this.blocks = set;
-        this.properties = statePropertiesPredicate;
-        this.nbt = nbtPredicate;
+    public BlockPredicate(Optional<TagKey<Block>> optional, Optional<HolderSet<Block>> optional2, Optional<StatePropertiesPredicate> optional3, Optional<NbtPredicate> optional4) {
+        this.tag = optional;
+        this.blocks = optional2;
+        this.properties = optional3;
+        this.nbt = optional4;
+    }
+
+    static Optional<BlockPredicate> of(Optional<TagKey<Block>> optional, Optional<HolderSet<Block>> optional2, Optional<StatePropertiesPredicate> optional3, Optional<NbtPredicate> optional4) {
+        return optional.isEmpty() && optional2.isEmpty() && optional3.isEmpty() && optional4.isEmpty() ? Optional.empty() : Optional.of(new BlockPredicate(optional, optional2, optional3, optional4));
     }
 
     public boolean matches(ServerLevel serverLevel, BlockPos blockPos) {
-        if (this == ANY) {
-            return true;
-        } else if (!serverLevel.isLoaded(blockPos)) {
+        if (!serverLevel.isLoaded(blockPos)) {
             return false;
         } else {
             BlockState blockState = serverLevel.getBlockState(blockPos);
-            if (this.tag != null && !blockState.is(this.tag)) {
+            if (this.tag.isPresent() && !blockState.is((TagKey)this.tag.get())) {
                 return false;
-            } else if (this.blocks != null && !this.blocks.contains(blockState.getBlock())) {
+            } else if (this.blocks.isPresent() && !blockState.is((HolderSet)this.blocks.get())) {
                 return false;
-            } else if (!this.properties.matches(blockState)) {
+            } else if (this.properties.isPresent() && !((StatePropertiesPredicate)this.properties.get()).matches(blockState)) {
                 return false;
             } else {
-                if (this.nbt != NbtPredicate.ANY) {
+                if (this.nbt.isPresent()) {
                     BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos);
-                    if (blockEntity == null || !this.nbt.matches((Tag)blockEntity.saveWithFullMetadata())) {
+                    if (blockEntity == null || !((NbtPredicate)this.nbt.get()).matches((Tag)blockEntity.saveWithFullMetadata())) {
                         return false;
                     }
                 }
@@ -64,82 +57,38 @@ public class BlockPredicate {
         }
     }
 
-    public static BlockPredicate fromJson(@Nullable JsonElement jsonElement) {
-        if (jsonElement != null && !jsonElement.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "block");
-            NbtPredicate nbtPredicate = NbtPredicate.fromJson(jsonObject.get("nbt"));
-            Set<Block> set = null;
-            JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "blocks", (JsonArray)null);
-            if (jsonArray != null) {
-                ImmutableSet.Builder<Block> builder = ImmutableSet.builder();
-                Iterator var6 = jsonArray.iterator();
-
-                while(var6.hasNext()) {
-                    JsonElement jsonElement2 = (JsonElement)var6.next();
-                    ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.convertToString(jsonElement2, "block"));
-                    builder.add((Object)((Block)BuiltInRegistries.BLOCK.getOptional(resourceLocation).orElseThrow(() -> {
-                        return new JsonSyntaxException("Unknown block id '" + resourceLocation + "'");
-                    })));
-                }
-
-                set = builder.build();
-            }
-
-            TagKey<Block> tagKey = null;
-            if (jsonObject.has("tag")) {
-                ResourceLocation resourceLocation2 = new ResourceLocation(GsonHelper.getAsString(jsonObject, "tag"));
-                tagKey = TagKey.create(Registries.BLOCK, resourceLocation2);
-            }
-
-            StatePropertiesPredicate statePropertiesPredicate = StatePropertiesPredicate.fromJson(jsonObject.get("state"));
-            return new BlockPredicate(tagKey, set, statePropertiesPredicate, nbtPredicate);
-        } else {
-            return ANY;
-        }
+    public Optional<TagKey<Block>> tag() {
+        return this.tag;
     }
 
-    public JsonElement serializeToJson() {
-        if (this == ANY) {
-            return JsonNull.INSTANCE;
-        } else {
-            JsonObject jsonObject = new JsonObject();
-            if (this.blocks != null) {
-                JsonArray jsonArray = new JsonArray();
-                Iterator var3 = this.blocks.iterator();
+    public Optional<HolderSet<Block>> blocks() {
+        return this.blocks;
+    }
 
-                while(var3.hasNext()) {
-                    Block block = (Block)var3.next();
-                    jsonArray.add(BuiltInRegistries.BLOCK.getKey(block).toString());
-                }
+    public Optional<StatePropertiesPredicate> properties() {
+        return this.properties;
+    }
 
-                jsonObject.add("blocks", jsonArray);
-            }
-
-            if (this.tag != null) {
-                jsonObject.addProperty("tag", this.tag.location().toString());
-            }
-
-            jsonObject.add("nbt", this.nbt.serializeToJson());
-            jsonObject.add("state", this.properties.serializeToJson());
-            return jsonObject;
-        }
+    public Optional<NbtPredicate> nbt() {
+        return this.nbt;
     }
 
     static {
-        ANY = new BlockPredicate((TagKey)null, (Set)null, StatePropertiesPredicate.ANY, NbtPredicate.ANY);
+        BLOCKS_CODEC = BuiltInRegistries.BLOCK.holderByNameCodec().listOf().xmap(HolderSet::direct, (holderSet) -> {
+            return holderSet.stream().toList();
+        });
+        CODEC = RecordCodecBuilder.create((instance) -> {
+            return instance.group(ExtraCodecs.strictOptionalField(TagKey.codec(Registries.BLOCK), "tag").forGetter(BlockPredicate::tag), ExtraCodecs.strictOptionalField(BLOCKS_CODEC, "blocks").forGetter(BlockPredicate::blocks), ExtraCodecs.strictOptionalField(StatePropertiesPredicate.CODEC, "state").forGetter(BlockPredicate::properties), ExtraCodecs.strictOptionalField(NbtPredicate.CODEC, "nbt").forGetter(BlockPredicate::nbt)).apply(instance, (Function4)(BlockPredicate::new));
+        });
     }
 
     public static class Builder {
-        @Nullable
-        private Set<Block> blocks;
-        @Nullable
-        private TagKey<Block> tag;
-        private StatePropertiesPredicate properties;
-        private NbtPredicate nbt;
+        private Optional<HolderSet<Block>> blocks = Optional.empty();
+        private Optional<TagKey<Block>> tag = Optional.empty();
+        private Optional<StatePropertiesPredicate> properties = Optional.empty();
+        private Optional<NbtPredicate> nbt = Optional.empty();
 
         private Builder() {
-            this.properties = StatePropertiesPredicate.ANY;
-            this.nbt = NbtPredicate.ANY;
         }
 
         public static Builder block() {
@@ -147,32 +96,32 @@ public class BlockPredicate {
         }
 
         public Builder of(Block... blocks) {
-            this.blocks = ImmutableSet.copyOf((Object[])blocks);
+            this.blocks = Optional.of(HolderSet.direct(Block::builtInRegistryHolder, (Object[])blocks));
             return this;
         }
 
-        public Builder of(Iterable<Block> iterable) {
-            this.blocks = ImmutableSet.copyOf(iterable);
+        public Builder of(Collection<Block> collection) {
+            this.blocks = Optional.of(HolderSet.direct(Block::builtInRegistryHolder, collection));
             return this;
         }
 
         public Builder of(TagKey<Block> tagKey) {
-            this.tag = tagKey;
+            this.tag = Optional.of(tagKey);
             return this;
         }
 
         public Builder hasNbt(CompoundTag compoundTag) {
-            this.nbt = new NbtPredicate(compoundTag);
+            this.nbt = Optional.of(new NbtPredicate(compoundTag));
             return this;
         }
 
-        public Builder setProperties(StatePropertiesPredicate statePropertiesPredicate) {
-            this.properties = statePropertiesPredicate;
+        public Builder setProperties(StatePropertiesPredicate.Builder builder) {
+            this.properties = builder.build();
             return this;
         }
 
-        public BlockPredicate build() {
-            return new BlockPredicate(this.tag, this.blocks, this.properties, this.nbt);
+        public Optional<BlockPredicate> build() {
+            return BlockPredicate.of(this.tag, this.blocks, this.properties, this.nbt);
         }
     }
 }

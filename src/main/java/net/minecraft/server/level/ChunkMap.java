@@ -1211,7 +1211,6 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         while(var1.hasNext()) {
             ServerPlayer serverPlayer = (ServerPlayer)var1.next();
             this.updateChunkTracking(serverPlayer);
-            serverPlayer.connection.chunkSender.sendNextChunks(serverPlayer);
         }
 
         List<ServerPlayer> list = Lists.newArrayList();

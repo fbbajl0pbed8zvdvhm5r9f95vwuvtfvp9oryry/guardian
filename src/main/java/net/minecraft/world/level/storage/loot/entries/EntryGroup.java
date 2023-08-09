@@ -1,45 +1,54 @@
 package net.minecraft.world.level.storage.loot.entries;
 
-import com.google.common.collect.Lists;
+import com.google.common.collect.ImmutableList;
+import com.mojang.serialization.Codec;
+import java.util.Iterator;
 import java.util.List;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class EntryGroup extends CompositeEntryBase {
-    EntryGroup(LootPoolEntryContainer[] lootPoolEntryContainers, LootItemCondition[] lootItemConditions) {
-        super(lootPoolEntryContainers, lootItemConditions);
+    public static final Codec<EntryGroup> CODEC = createCodec(EntryGroup::new);
+
+    EntryGroup(List<LootPoolEntryContainer> list, List<LootItemCondition> list2) {
+        super(list, list2);
     }
 
     public LootPoolEntryType getType() {
         return LootPoolEntries.GROUP;
     }
 
-    protected ComposableEntryContainer compose(ComposableEntryContainer[] composableEntryContainers) {
-        switch (composableEntryContainers.length) {
+    protected ComposableEntryContainer compose(List<? extends ComposableEntryContainer> list) {
+        ComposableEntryContainer var10000;
+        switch (list.size()) {
             case 0:
-                return ALWAYS_TRUE;
+                var10000 = ALWAYS_TRUE;
+                break;
             case 1:
-                return composableEntryContainers[0];
+                var10000 = (ComposableEntryContainer)list.get(0);
+                break;
             case 2:
-                ComposableEntryContainer composableEntryContainer = composableEntryContainers[0];
-                ComposableEntryContainer composableEntryContainer2 = composableEntryContainers[1];
-                return (lootContext, consumer) -> {
+                ComposableEntryContainer composableEntryContainer = (ComposableEntryContainer)list.get(0);
+                ComposableEntryContainer composableEntryContainer2 = (ComposableEntryContainer)list.get(1);
+                var10000 = (lootContext, consumer) -> {
                     composableEntryContainer.expand(lootContext, consumer);
                     composableEntryContainer2.expand(lootContext, consumer);
                     return true;
                 };
+                break;
             default:
-                return (lootContext, consumer) -> {
-                    ComposableEntryContainer[] var3 = composableEntryContainers;
-                    int var4 = composableEntryContainers.length;
+                var10000 = (lootContext, consumer) -> {
+                    Iterator var3 = list.iterator();
 
-                    for(int var5 = 0; var5 < var4; ++var5) {
-                        ComposableEntryContainer composableEntryContainer = var3[var5];
+                    while(var3.hasNext()) {
+                        ComposableEntryContainer composableEntryContainer = (ComposableEntryContainer)var3.next();
                         composableEntryContainer.expand(lootContext, consumer);
                     }
 
                     return true;
                 };
         }
+
+        return var10000;
     }
 
     public static Builder list(LootPoolEntryContainer.Builder<?>... builders) {
@@ -47,7 +56,7 @@ public class EntryGroup extends CompositeEntryBase {
     }
 
     public static class Builder extends LootPoolEntryContainer.Builder<Builder> {
-        private final List<LootPoolEntryContainer> entries = Lists.newArrayList();
+        private final ImmutableList.Builder<LootPoolEntryContainer> entries = ImmutableList.builder();
 
         public Builder(LootPoolEntryContainer.Builder<?>... builders) {
             LootPoolEntryContainer.Builder[] var2 = builders;
@@ -55,7 +64,7 @@ public class EntryGroup extends CompositeEntryBase {
 
             for(int var4 = 0; var4 < var3; ++var4) {
                 LootPoolEntryContainer.Builder<?> builder = var2[var4];
-                this.entries.add(builder.build());
+                this.entries.add((Object)builder.build());
             }
 
         }
@@ -65,12 +74,12 @@ public class EntryGroup extends CompositeEntryBase {
         }
 
         public Builder append(LootPoolEntryContainer.Builder<?> builder) {
-            this.entries.add(builder.build());
+            this.entries.add((Object)builder.build());
             return this;
         }
 
         public LootPoolEntryContainer build() {
-            return new EntryGroup((LootPoolEntryContainer[])this.entries.toArray(new LootPoolEntryContainer[0]), this.getConditions());
+            return new EntryGroup(this.entries.build(), this.getConditions());
         }
     }
 }

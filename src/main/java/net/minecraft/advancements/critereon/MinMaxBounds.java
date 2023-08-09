@@ -2,107 +2,87 @@ package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonParseException;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.BuiltInExceptionProvider;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.datafixers.Products;
+import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 
-public abstract class MinMaxBounds<T extends Number> {
-    public static final SimpleCommandExceptionType ERROR_EMPTY = new SimpleCommandExceptionType(Component.translatable("argument.range.empty"));
-    public static final SimpleCommandExceptionType ERROR_SWAPPED = new SimpleCommandExceptionType(Component.translatable("argument.range.swapped"));
-    @Nullable
-    protected final T min;
-    @Nullable
-    protected final T max;
+public interface MinMaxBounds<T extends Number> {
+    SimpleCommandExceptionType ERROR_EMPTY = new SimpleCommandExceptionType(Component.translatable("argument.range.empty"));
+    SimpleCommandExceptionType ERROR_SWAPPED = new SimpleCommandExceptionType(Component.translatable("argument.range.swapped"));
 
-    protected MinMaxBounds(@Nullable T number, @Nullable T number2) {
-        this.min = number;
-        this.max = number2;
+    Optional<T> min();
+
+    Optional<T> max();
+
+    default boolean isAny() {
+        return this.min().isEmpty() && this.max().isEmpty();
     }
 
-    @Nullable
-    public T getMin() {
-        return this.min;
+    default Optional<T> unwrapPoint() {
+        Optional<T> optional = this.min();
+        Optional<T> optional2 = this.max();
+        return optional.equals(optional2) ? optional : Optional.empty();
     }
 
-    @Nullable
-    public T getMax() {
-        return this.max;
+    static <T extends Number, R extends MinMaxBounds<T>> Codec<R> createCodec(Codec<T> codec, BoundsFactory<T, R> boundsFactory) {
+        Codec<R> codec2 = RecordCodecBuilder.create((instance) -> {
+            Products.P2 var10000 = instance.group(ExtraCodecs.strictOptionalField(codec, "min").forGetter(MinMaxBounds::min), ExtraCodecs.strictOptionalField(codec, "max").forGetter(MinMaxBounds::max));
+            Objects.requireNonNull(boundsFactory);
+            return var10000.apply(instance, (BiFunction)(boundsFactory::create));
+        });
+        return Codec.either(codec2, codec).xmap((either) -> {
+            return (MinMaxBounds)either.map((minMaxBounds) -> {
+                return minMaxBounds;
+            }, (number) -> {
+                return boundsFactory.create(Optional.of(number), Optional.of(number));
+            });
+        }, (minMaxBounds) -> {
+            Optional<T> optional = minMaxBounds.unwrapPoint();
+            return optional.isPresent() ? Either.right((Number)optional.get()) : Either.left(minMaxBounds);
+        });
     }
 
-    public boolean isAny() {
-        return this.min == null && this.max == null;
-    }
-
-    public JsonElement serializeToJson() {
-        if (this.isAny()) {
-            return JsonNull.INSTANCE;
-        } else if (this.min != null && this.min.equals(this.max)) {
-            return new JsonPrimitive(this.min);
-        } else {
-            JsonObject jsonObject = new JsonObject();
-            if (this.min != null) {
-                jsonObject.addProperty("min", this.min);
-            }
-
-            if (this.max != null) {
-                jsonObject.addProperty("max", this.max);
-            }
-
-            return jsonObject;
-        }
-    }
-
-    protected static <T extends Number, R extends MinMaxBounds<T>> R fromJson(@Nullable JsonElement jsonElement, R minMaxBounds, BiFunction<JsonElement, String, T> biFunction, BoundsFactory<T, R> boundsFactory) {
-        if (jsonElement != null && !jsonElement.isJsonNull()) {
-            if (GsonHelper.isNumberValue(jsonElement)) {
-                T number = (Number)biFunction.apply(jsonElement, "value");
-                return boundsFactory.create(number, number);
-            } else {
-                JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "value");
-                T number2 = jsonObject.has("min") ? (Number)biFunction.apply(jsonObject.get("min"), "min") : null;
-                T number3 = jsonObject.has("max") ? (Number)biFunction.apply(jsonObject.get("max"), "max") : null;
-                return boundsFactory.create(number2, number3);
-            }
-        } else {
-            return minMaxBounds;
-        }
-    }
-
-    protected static <T extends Number, R extends MinMaxBounds<T>> R fromReader(StringReader stringReader, BoundsFromReaderFactory<T, R> boundsFromReaderFactory, Function<String, T> function, Supplier<DynamicCommandExceptionType> supplier, Function<T, T> function2) throws CommandSyntaxException {
+    static <T extends Number, R extends MinMaxBounds<T>> R fromReader(StringReader stringReader, BoundsFromReaderFactory<T, R> boundsFromReaderFactory, Function<String, T> function, Supplier<DynamicCommandExceptionType> supplier, Function<T, T> function2) throws CommandSyntaxException {
         if (!stringReader.canRead()) {
             throw ERROR_EMPTY.createWithContext(stringReader);
         } else {
             int i = stringReader.getCursor();
 
             try {
-                T number = (Number)optionallyFormat(readNumber(stringReader, function, supplier), function2);
-                Number number3;
+                Optional<T> optional = readNumber(stringReader, function, supplier).map(function2);
+                Optional optional3;
                 if (stringReader.canRead(2) && stringReader.peek() == '.' && stringReader.peek(1) == '.') {
                     stringReader.skip();
                     stringReader.skip();
-                    number3 = (Number)optionallyFormat(readNumber(stringReader, function, supplier), function2);
-                    if (number == null && number3 == null) {
+                    optional3 = readNumber(stringReader, function, supplier).map(function2);
+                    if (optional.isEmpty() && optional3.isEmpty()) {
                         throw ERROR_EMPTY.createWithContext(stringReader);
                     }
                 } else {
-                    number3 = number;
+                    optional3 = optional;
                 }
 
-                if (number == null && number3 == null) {
+                if (optional.isEmpty() && optional3.isEmpty()) {
                     throw ERROR_EMPTY.createWithContext(stringReader);
                 } else {
-                    return boundsFromReaderFactory.create(stringReader, number, number3);
+                    return boundsFromReaderFactory.create(stringReader, optional, optional3);
                 }
             } catch (CommandSyntaxException var8) {
                 stringReader.setCursor(i);
@@ -111,8 +91,7 @@ public abstract class MinMaxBounds<T extends Number> {
         }
     }
 
-    @Nullable
-    private static <T extends Number> T readNumber(StringReader stringReader, Function<String, T> function, Supplier<DynamicCommandExceptionType> supplier) throws CommandSyntaxException {
+    private static <T extends Number> Optional<T> readNumber(StringReader stringReader, Function<String, T> function, Supplier<DynamicCommandExceptionType> supplier) throws CommandSyntaxException {
         int i = stringReader.getCursor();
 
         while(stringReader.canRead() && isAllowedInputChat(stringReader)) {
@@ -121,10 +100,10 @@ public abstract class MinMaxBounds<T extends Number> {
 
         String string = stringReader.getString().substring(i, stringReader.getCursor());
         if (string.isEmpty()) {
-            return null;
+            return Optional.empty();
         } else {
             try {
-                return (Number)function.apply(string);
+                return Optional.of((Number)function.apply(string));
             } catch (NumberFormatException var6) {
                 throw ((DynamicCommandExceptionType)supplier.get()).createWithContext(stringReader, string);
             }
@@ -144,81 +123,83 @@ public abstract class MinMaxBounds<T extends Number> {
         }
     }
 
-    @Nullable
-    private static <T> T optionallyFormat(@Nullable T object, Function<T, T> function) {
-        return object == null ? null : function.apply(object);
+    @FunctionalInterface
+    public interface BoundsFactory<T extends Number, R extends MinMaxBounds<T>> {
+        R create(Optional<T> var1, Optional<T> var2);
     }
 
     @FunctionalInterface
-    protected interface BoundsFactory<T extends Number, R extends MinMaxBounds<T>> {
-        R create(@Nullable T var1, @Nullable T var2);
+    public interface BoundsFromReaderFactory<T extends Number, R extends MinMaxBounds<T>> {
+        R create(StringReader var1, Optional<T> var2, Optional<T> var3) throws CommandSyntaxException;
     }
 
-    @FunctionalInterface
-    protected interface BoundsFromReaderFactory<T extends Number, R extends MinMaxBounds<T>> {
-        R create(StringReader var1, @Nullable T var2, @Nullable T var3) throws CommandSyntaxException;
-    }
+    public static record Doubles(Optional<Double> min, Optional<Double> max, Optional<Double> minSq, Optional<Double> maxSq) implements MinMaxBounds<Double> {
+        public static final Doubles ANY = new Doubles(Optional.empty(), Optional.empty());
+        public static final Codec<Doubles> CODEC;
 
-    public static class Doubles extends MinMaxBounds<Double> {
-        public static final Doubles ANY = new Doubles((Double)null, (Double)null);
-        @Nullable
-        private final Double minSq;
-        @Nullable
-        private final Double maxSq;
+        private Doubles(Optional<Double> optional, Optional<Double> optional2) {
+            this(optional, optional2, squareOpt(optional), squareOpt(optional2));
+        }
 
-        private static Doubles create(StringReader stringReader, @Nullable Double double_, @Nullable Double double_2) throws CommandSyntaxException {
-            if (double_ != null && double_2 != null && double_ > double_2) {
+        public Doubles(Optional<Double> optional, Optional<Double> optional2, Optional<Double> optional3, Optional<Double> optional4) {
+            this.min = optional;
+            this.max = optional2;
+            this.minSq = optional3;
+            this.maxSq = optional4;
+        }
+
+        private static Doubles create(StringReader stringReader, Optional<Double> optional, Optional<Double> optional2) throws CommandSyntaxException {
+            if (optional.isPresent() && optional2.isPresent() && (Double)optional.get() > (Double)optional2.get()) {
                 throw ERROR_SWAPPED.createWithContext(stringReader);
             } else {
-                return new Doubles(double_, double_2);
+                return new Doubles(optional, optional2);
             }
         }
 
-        @Nullable
-        private static Double squareOpt(@Nullable Double double_) {
-            return double_ == null ? null : double_ * double_;
-        }
-
-        private Doubles(@Nullable Double double_, @Nullable Double double_2) {
-            super(double_, double_2);
-            this.minSq = squareOpt(double_);
-            this.maxSq = squareOpt(double_2);
+        private static Optional<Double> squareOpt(Optional<Double> optional) {
+            return optional.map((double_) -> {
+                return double_ * double_;
+            });
         }
 
         public static Doubles exactly(double d) {
-            return new Doubles(d, d);
+            return new Doubles(Optional.of(d), Optional.of(d));
         }
 
         public static Doubles between(double d, double e) {
-            return new Doubles(d, e);
+            return new Doubles(Optional.of(d), Optional.of(e));
         }
 
         public static Doubles atLeast(double d) {
-            return new Doubles(d, (Double)null);
+            return new Doubles(Optional.of(d), Optional.empty());
         }
 
         public static Doubles atMost(double d) {
-            return new Doubles((Double)null, d);
+            return new Doubles(Optional.empty(), Optional.of(d));
         }
 
         public boolean matches(double d) {
-            if (this.min != null && (Double)this.min > d) {
+            if (this.min.isPresent() && (Double)this.min.get() > d) {
                 return false;
             } else {
-                return this.max == null || !((Double)this.max < d);
+                return this.max.isEmpty() || !((Double)this.max.get() < d);
             }
         }
 
         public boolean matchesSqr(double d) {
-            if (this.minSq != null && this.minSq > d) {
+            if (this.minSq.isPresent() && (Double)this.minSq.get() > d) {
                 return false;
             } else {
-                return this.maxSq == null || !(this.maxSq < d);
+                return this.maxSq.isEmpty() || !((Double)this.maxSq.get() < d);
             }
         }
 
         public static Doubles fromJson(@Nullable JsonElement jsonElement) {
-            return (Doubles)fromJson(jsonElement, ANY, GsonHelper::convertToDouble, Doubles::new);
+            return jsonElement != null && !jsonElement.isJsonNull() ? (Doubles)Util.getOrThrow(CODEC.parse(JsonOps.INSTANCE, jsonElement), JsonParseException::new) : ANY;
+        }
+
+        public JsonElement serializeToJson() {
+            return (JsonElement)(this.isAny() ? JsonNull.INSTANCE : (JsonElement)Util.getOrThrow(CODEC.encodeStart(JsonOps.INSTANCE, this), IllegalStateException::new));
         }
 
         public static Doubles fromReader(StringReader stringReader) throws CommandSyntaxException {
@@ -232,70 +213,99 @@ public abstract class MinMaxBounds<T extends Number> {
             Function var10002 = Double::parseDouble;
             BuiltInExceptionProvider var10003 = CommandSyntaxException.BUILT_IN_EXCEPTIONS;
             Objects.requireNonNull(var10003);
-            return (Doubles)fromReader(stringReader, var10001, var10002, var10003::readerInvalidDouble, function);
+            return (Doubles)MinMaxBounds.fromReader(stringReader, var10001, var10002, var10003::readerInvalidDouble, function);
+        }
+
+        public Optional<Double> min() {
+            return this.min;
+        }
+
+        public Optional<Double> max() {
+            return this.max;
+        }
+
+        public Optional<Double> minSq() {
+            return this.minSq;
+        }
+
+        public Optional<Double> maxSq() {
+            return this.maxSq;
+        }
+
+        static {
+            CODEC = MinMaxBounds.createCodec(Codec.DOUBLE, Doubles::new);
         }
     }
 
-    public static class Ints extends MinMaxBounds<Integer> {
-        public static final Ints ANY = new Ints((Integer)null, (Integer)null);
-        @Nullable
-        private final Long minSq;
-        @Nullable
-        private final Long maxSq;
+    public static record Ints(Optional<Integer> min, Optional<Integer> max, Optional<Long> minSq, Optional<Long> maxSq) implements MinMaxBounds<Integer> {
+        public static final Ints ANY = new Ints(Optional.empty(), Optional.empty());
+        public static final Codec<Ints> CODEC;
 
-        private static Ints create(StringReader stringReader, @Nullable Integer integer, @Nullable Integer integer2) throws CommandSyntaxException {
-            if (integer != null && integer2 != null && integer > integer2) {
+        private Ints(Optional<Integer> optional, Optional<Integer> optional2) {
+            this(optional, optional2, optional.map((integer) -> {
+                return integer.longValue() * integer.longValue();
+            }), squareOpt(optional2));
+        }
+
+        public Ints(Optional<Integer> optional, Optional<Integer> optional2, Optional<Long> optional3, Optional<Long> optional4) {
+            this.min = optional;
+            this.max = optional2;
+            this.minSq = optional3;
+            this.maxSq = optional4;
+        }
+
+        private static Ints create(StringReader stringReader, Optional<Integer> optional, Optional<Integer> optional2) throws CommandSyntaxException {
+            if (optional.isPresent() && optional2.isPresent() && (Integer)optional.get() > (Integer)optional2.get()) {
                 throw ERROR_SWAPPED.createWithContext(stringReader);
             } else {
-                return new Ints(integer, integer2);
+                return new Ints(optional, optional2);
             }
         }
 
-        @Nullable
-        private static Long squareOpt(@Nullable Integer integer) {
-            return integer == null ? null : integer.longValue() * integer.longValue();
-        }
-
-        private Ints(@Nullable Integer integer, @Nullable Integer integer2) {
-            super(integer, integer2);
-            this.minSq = squareOpt(integer);
-            this.maxSq = squareOpt(integer2);
+        private static Optional<Long> squareOpt(Optional<Integer> optional) {
+            return optional.map((integer) -> {
+                return integer.longValue() * integer.longValue();
+            });
         }
 
         public static Ints exactly(int i) {
-            return new Ints(i, i);
+            return new Ints(Optional.of(i), Optional.of(i));
         }
 
         public static Ints between(int i, int j) {
-            return new Ints(i, j);
+            return new Ints(Optional.of(i), Optional.of(j));
         }
 
         public static Ints atLeast(int i) {
-            return new Ints(i, (Integer)null);
+            return new Ints(Optional.of(i), Optional.empty());
         }
 
         public static Ints atMost(int i) {
-            return new Ints((Integer)null, i);
+            return new Ints(Optional.empty(), Optional.of(i));
         }
 
         public boolean matches(int i) {
-            if (this.min != null && (Integer)this.min > i) {
+            if (this.min.isPresent() && (Integer)this.min.get() > i) {
                 return false;
             } else {
-                return this.max == null || (Integer)this.max >= i;
+                return this.max.isEmpty() || (Integer)this.max.get() >= i;
             }
         }
 
         public boolean matchesSqr(long l) {
-            if (this.minSq != null && this.minSq > l) {
+            if (this.minSq.isPresent() && (Long)this.minSq.get() > l) {
                 return false;
             } else {
-                return this.maxSq == null || this.maxSq >= l;
+                return this.maxSq.isEmpty() || (Long)this.maxSq.get() >= l;
             }
         }
 
         public static Ints fromJson(@Nullable JsonElement jsonElement) {
-            return (Ints)fromJson(jsonElement, ANY, GsonHelper::convertToInt, Ints::new);
+            return jsonElement != null && !jsonElement.isJsonNull() ? (Ints)Util.getOrThrow(CODEC.parse(JsonOps.INSTANCE, jsonElement), JsonParseException::new) : ANY;
+        }
+
+        public JsonElement serializeToJson() {
+            return (JsonElement)(this.isAny() ? JsonNull.INSTANCE : (JsonElement)Util.getOrThrow(CODEC.encodeStart(JsonOps.INSTANCE, this), IllegalStateException::new));
         }
 
         public static Ints fromReader(StringReader stringReader) throws CommandSyntaxException {
@@ -309,7 +319,27 @@ public abstract class MinMaxBounds<T extends Number> {
             Function var10002 = Integer::parseInt;
             BuiltInExceptionProvider var10003 = CommandSyntaxException.BUILT_IN_EXCEPTIONS;
             Objects.requireNonNull(var10003);
-            return (Ints)fromReader(stringReader, var10001, var10002, var10003::readerInvalidInt, function);
+            return (Ints)MinMaxBounds.fromReader(stringReader, var10001, var10002, var10003::readerInvalidInt, function);
+        }
+
+        public Optional<Integer> min() {
+            return this.min;
+        }
+
+        public Optional<Integer> max() {
+            return this.max;
+        }
+
+        public Optional<Long> minSq() {
+            return this.minSq;
+        }
+
+        public Optional<Long> maxSq() {
+            return this.maxSq;
+        }
+
+        static {
+            CODEC = MinMaxBounds.createCodec(Codec.INT, Ints::new);
         }
     }
 }

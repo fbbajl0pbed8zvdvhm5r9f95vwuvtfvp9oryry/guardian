@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.attributes;
 
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -8,6 +9,7 @@ import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import org.slf4j.Logger;
 
 public class AttributeModifier {
@@ -93,15 +95,18 @@ public class AttributeModifier {
         }
     }
 
-    public static enum Operation {
-        ADDITION(0),
-        MULTIPLY_BASE(1),
-        MULTIPLY_TOTAL(2);
+    public static enum Operation implements StringRepresentable {
+        ADDITION("addition", 0),
+        MULTIPLY_BASE("multiply_base", 1),
+        MULTIPLY_TOTAL("multiply_total", 2);
 
         private static final Operation[] OPERATIONS = new Operation[]{ADDITION, MULTIPLY_BASE, MULTIPLY_TOTAL};
+        public static final Codec<Operation> CODEC = StringRepresentable.fromEnum(Operation::values);
+        private final String name;
         private final int value;
 
-        private Operation(int i) {
+        private Operation(String string, int i) {
+            this.name = string;
             this.value = i;
         }
 
@@ -115,6 +120,10 @@ public class AttributeModifier {
             } else {
                 throw new IllegalArgumentException("No operation with value " + i);
             }
+        }
+
+        public String getSerializedName() {
+            return this.name;
         }
     }
 }

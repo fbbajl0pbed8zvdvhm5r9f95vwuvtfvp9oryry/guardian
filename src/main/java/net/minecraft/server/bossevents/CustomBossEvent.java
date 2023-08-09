@@ -8,6 +8,7 @@ import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
@@ -180,9 +181,11 @@ public class CustomBossEvent extends ServerBossEvent {
         customBossEvent.setPlayBossMusic(compoundTag.getBoolean("PlayBossMusic"));
         customBossEvent.setCreateWorldFog(compoundTag.getBoolean("CreateWorldFog"));
         ListTag listTag = compoundTag.getList("Players", 11);
+        Iterator var4 = listTag.iterator();
 
-        for(int i = 0; i < listTag.size(); ++i) {
-            customBossEvent.addOfflinePlayer(NbtUtils.loadUUID(listTag.get(i)));
+        while(var4.hasNext()) {
+            Tag tag = (Tag)var4.next();
+            customBossEvent.addOfflinePlayer(NbtUtils.loadUUID(tag));
         }
 
         return customBossEvent;

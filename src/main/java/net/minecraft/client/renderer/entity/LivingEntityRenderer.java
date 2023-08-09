@@ -21,6 +21,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
@@ -58,25 +59,28 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         float j = Mth.rotLerp(g, livingEntity.yHeadRotO, livingEntity.yHeadRot);
         float k = j - h;
         float o;
-        if (livingEntity.isPassenger() && livingEntity.getVehicle() instanceof LivingEntity) {
-            LivingEntity livingEntity2 = (LivingEntity)livingEntity.getVehicle();
-            h = Mth.rotLerp(g, livingEntity2.yBodyRotO, livingEntity2.yBodyRot);
-            k = j - h;
-            o = Mth.wrapDegrees(k);
-            if (o < -85.0F) {
-                o = -85.0F;
-            }
+        if (livingEntity.isPassenger()) {
+            Entity var11 = livingEntity.getVehicle();
+            if (var11 instanceof LivingEntity) {
+                LivingEntity livingEntity2 = (LivingEntity)var11;
+                h = Mth.rotLerp(g, livingEntity2.yBodyRotO, livingEntity2.yBodyRot);
+                k = j - h;
+                o = Mth.wrapDegrees(k);
+                if (o < -85.0F) {
+                    o = -85.0F;
+                }
 
-            if (o >= 85.0F) {
-                o = 85.0F;
-            }
+                if (o >= 85.0F) {
+                    o = 85.0F;
+                }
 
-            h = j - o;
-            if (o * o > 2500.0F) {
-                h += o * 0.2F;
-            }
+                h = j - o;
+                if (o * o > 2500.0F) {
+                    h += o * 0.2F;
+                }
 
-            k = j - h;
+                k = j - h;
+            }
         }
 
         float m = Mth.lerp(g, livingEntity.xRotO, livingEntity.getXRot());
@@ -127,10 +131,10 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         }
 
         if (!livingEntity.isSpectator()) {
-            Iterator var23 = this.layers.iterator();
+            Iterator var24 = this.layers.iterator();
 
-            while(var23.hasNext()) {
-                RenderLayer<T, M> renderLayer = (RenderLayer)var23.next();
+            while(var24.hasNext()) {
+                RenderLayer<T, M> renderLayer = (RenderLayer)var24.next();
                 renderLayer.render(poseStack, multiBufferSource, i, livingEntity, q, p, g, o, k, m);
             }
         }
