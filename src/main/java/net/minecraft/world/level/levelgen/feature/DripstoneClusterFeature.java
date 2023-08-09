@@ -69,10 +69,10 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterConfigurati
             DripstoneUtils::isEmptyOrWater,
             DripstoneUtils::isNeitherEmptyNorWater
         );
-        if (optional.isPresent()) {
+        if (!optional.isEmpty()) {
             OptionalInt optionalInt = optional.get().getCeiling();
             OptionalInt optionalInt2 = optional.get().getFloor();
-            if (optionalInt.isPresent() || optionalInt2.isPresent()) {
+            if (!optionalInt.isEmpty() || !optionalInt2.isEmpty()) {
                 boolean bl = randomSource.nextFloat() < f;
                 Column column;
                 if (bl && optionalInt2.isPresent() && this.canPlacePool(worldGenLevel, blockPos.atY(optionalInt2.getAsInt()))) {

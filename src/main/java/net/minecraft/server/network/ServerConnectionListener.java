@@ -96,7 +96,7 @@ public class ServerConnectionListener {
                                     ChannelPipeline channelPipeline = channel.pipeline()
                                         .addLast("timeout", new ReadTimeoutHandler(30))
                                         .addLast("legacy_query", new LegacyQueryHandler(ServerConnectionListener.this.getServer()));
-                                    Connection.configureSerialization(channelPipeline, PacketFlow.SERVERBOUND);
+                                    Connection.configureSerialization(channelPipeline, PacketFlow.SERVERBOUND, null);
                                     int ix = ServerConnectionListener.this.server.getRateLimitPacketsPerSecond();
                                     Connection connection = ix > 0 ? new RateKickingConnection(ix) : new Connection(PacketFlow.SERVERBOUND);
                                     ServerConnectionListener.this.connections.add(connection);

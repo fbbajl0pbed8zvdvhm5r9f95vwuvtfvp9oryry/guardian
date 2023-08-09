@@ -206,34 +206,29 @@ public class EntitySelector {
         Vec3 vec3 = this.position.apply(commandSourceStack.getPosition());
         Predicate<Entity> predicate = this.getPredicate(vec3);
         if (this.currentEntity) {
-            if (commandSourceStack.getEntity() instanceof ServerPlayer) {
-                ServerPlayer serverPlayer3 = (ServerPlayer)commandSourceStack.getEntity();
-                if (predicate.test(serverPlayer3)) {
-                    return Lists.newArrayList(serverPlayer3);
-                }
-            }
+            return commandSourceStack.getEntity() instanceof ServerPlayer serverPlayer3 && predicate.test(serverPlayer3)
+                ? Lists.newArrayList(serverPlayer3)
+                : Collections.emptyList();
+        }
 
-            return Collections.emptyList();
+        int i = this.getResultLimit();
+        List<ServerPlayer> list;
+        if (this.isWorldLimited()) {
+            list = commandSourceStack.getLevel().getPlayers(predicate, i);
         } else {
-            int i = this.getResultLimit();
-            List<ServerPlayer> list;
-            if (this.isWorldLimited()) {
-                list = commandSourceStack.getLevel().getPlayers(predicate, i);
-            } else {
-                list = Lists.newArrayList();
+            list = Lists.newArrayList();
 
-                for (ServerPlayer serverPlayer4 : commandSourceStack.getServer().getPlayerList().getPlayers()) {
-                    if (predicate.test(serverPlayer4)) {
-                        list.add(serverPlayer4);
-                        if (list.size() >= i) {
-                            return list;
-                        }
+            for (ServerPlayer serverPlayer4 : commandSourceStack.getServer().getPlayerList().getPlayers()) {
+                if (predicate.test(serverPlayer4)) {
+                    list.add(serverPlayer4);
+                    if (list.size() >= i) {
+                        return list;
                     }
                 }
             }
-
-            return this.sortAndLimit(vec3, list);
         }
+
+        return this.sortAndLimit(vec3, list);
     }
 
     private Predicate<Entity> getPredicate(Vec3 vec3) {
