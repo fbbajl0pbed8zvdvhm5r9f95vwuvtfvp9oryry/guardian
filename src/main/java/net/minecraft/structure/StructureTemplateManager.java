@@ -222,7 +222,7 @@ public class StructureTemplateManager {
 
     public boolean saveTemplate(Identifier id) {
         Optional<StructureTemplate> optional = this.templates.get(id);
-        if (!optional.isPresent()) {
+        if (optional.isEmpty()) {
             return false;
         }
 

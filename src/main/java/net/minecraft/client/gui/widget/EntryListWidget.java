@@ -24,10 +24,13 @@ import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extends AbstractParentElement implements Drawable, Selectable {
+    protected static final int field_45909 = 6;
+    private static final Identifier SCROLLER_TEXTURE = new Identifier("widget/scroller");
     protected final MinecraftClient client;
     protected final int itemHeight;
     private final List<E> children = new EntryListWidget.Entries();
@@ -186,12 +189,10 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        int i = this.getScrollbarPositionX();
-        int j = i + 6;
         this.hoveredEntry = this.isMouseOver(mouseX, mouseY) ? this.getEntryAtPosition(mouseX, mouseY) : null;
         if (this.renderBackground) {
             context.setShaderColor(0.125F, 0.125F, 0.125F, 1.0F);
-            int k = 32;
+            int i = 32;
             context.drawTexture(
                 Screen.OPTIONS_BACKGROUND_TEXTURE,
                 this.left,
@@ -204,32 +205,32 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
                 32
             );
             context.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            int l = 4;
+            int j = 4;
             context.fillGradient(RenderLayer.getGuiOverlay(), this.left, this.top, this.right, this.top + 4, -16777216, 0, 0);
             context.fillGradient(RenderLayer.getGuiOverlay(), this.left, this.bottom - 4, this.right, this.bottom, 0, -16777216, 0);
         }
 
-        int m = this.getRowLeft();
-        int n = this.top + 4 - (int)this.getScrollAmount();
+        int k = this.getRowLeft();
+        int l = this.top + 4 - (int)this.getScrollAmount();
         this.enableScissor(context);
         if (this.renderHeader) {
-            this.renderHeader(context, m, n);
+            this.renderHeader(context, k, l);
         }
 
         this.renderList(context, mouseX, mouseY, delta);
         context.disableScissor();
-        int o = this.getMaxScroll();
-        if (o > 0) {
-            int p = (int)((float)((this.bottom - this.top) * (this.bottom - this.top)) / this.getMaxPosition());
-            p = MathHelper.clamp(p, 32, this.bottom - this.top - 8);
-            int q = (int)this.getScrollAmount() * (this.bottom - this.top - p) / o + this.top;
-            if (q < this.top) {
-                q = this.top;
+        int m = this.getMaxScroll();
+        if (m > 0) {
+            int n = this.getScrollbarPositionX();
+            int o = (int)((float)((this.bottom - this.top) * (this.bottom - this.top)) / this.getMaxPosition());
+            o = MathHelper.clamp(o, 32, this.bottom - this.top - 8);
+            int p = (int)this.getScrollAmount() * (this.bottom - this.top - o) / m + this.top;
+            if (p < this.top) {
+                p = this.top;
             }
 
-            context.fill(i, this.top, j, this.bottom, -16777216);
-            context.fill(i, q, j, q + p, -8355712);
-            context.fill(i, q, j - 1, q + p - 1, -4144960);
+            context.fill(n, this.top, n + 6, this.bottom, -16777216);
+            context.drawGuiTexture(SCROLLER_TEXTURE, n, p, 6, o);
         }
 
         this.renderDecorations(context, mouseX, mouseY);

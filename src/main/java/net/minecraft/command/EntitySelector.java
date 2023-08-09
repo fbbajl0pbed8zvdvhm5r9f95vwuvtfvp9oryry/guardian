@@ -204,34 +204,29 @@ public class EntitySelector {
         Vec3d vec3d = this.positionOffset.apply(source.getPosition());
         Predicate<Entity> predicate = this.getPositionPredicate(vec3d);
         if (this.senderOnly) {
-            if (source.getEntity() instanceof ServerPlayerEntity) {
-                ServerPlayerEntity serverPlayerEntity3 = (ServerPlayerEntity)source.getEntity();
-                if (predicate.test(serverPlayerEntity3)) {
-                    return Lists.newArrayList(serverPlayerEntity3);
-                }
-            }
+            return source.getEntity() instanceof ServerPlayerEntity serverPlayerEntity3 && predicate.test(serverPlayerEntity3)
+                ? Lists.newArrayList(serverPlayerEntity3)
+                : Collections.emptyList();
+        }
 
-            return Collections.emptyList();
+        int i = this.getAppendLimit();
+        List<ServerPlayerEntity> list;
+        if (this.isLocalWorldOnly()) {
+            list = source.getWorld().getPlayers(predicate, i);
         } else {
-            int i = this.getAppendLimit();
-            List<ServerPlayerEntity> list;
-            if (this.isLocalWorldOnly()) {
-                list = source.getWorld().getPlayers(predicate, i);
-            } else {
-                list = Lists.newArrayList();
+            list = Lists.newArrayList();
 
-                for (ServerPlayerEntity serverPlayerEntity4 : source.getServer().getPlayerManager().getPlayerList()) {
-                    if (predicate.test(serverPlayerEntity4)) {
-                        list.add(serverPlayerEntity4);
-                        if (list.size() >= i) {
-                            return list;
-                        }
+            for (ServerPlayerEntity serverPlayerEntity4 : source.getServer().getPlayerManager().getPlayerList()) {
+                if (predicate.test(serverPlayerEntity4)) {
+                    list.add(serverPlayerEntity4);
+                    if (list.size() >= i) {
+                        return list;
                     }
                 }
             }
-
-            return this.getEntities(vec3d, list);
         }
+
+        return this.getEntities(vec3d, list);
     }
 
     private Predicate<Entity> getPositionPredicate(Vec3d pos) {

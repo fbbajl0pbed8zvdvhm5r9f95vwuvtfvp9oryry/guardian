@@ -14,6 +14,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Drawable;
 import net.minecraft.client.gui.navigation.GuiNavigation;
 import net.minecraft.client.gui.navigation.GuiNavigationPath;
+import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
@@ -23,11 +24,13 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class TextFieldWidget extends ClickableWidget implements Drawable {
+    private static final ButtonTextures TEXTURES = new ButtonTextures(new Identifier("widget/text_field"), new Identifier("widget/text_field_highlighted"));
     public static final int field_32194 = -1;
     public static final int field_32195 = 1;
     public static final int field_45353 = 4;
@@ -35,9 +38,6 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
     private static final int VERTICAL_CURSOR_COLOR = -3092272;
     private static final String HORIZONTAL_CURSOR = "_";
     public static final int DEFAULT_EDITABLE_COLOR = 14737632;
-    private static final int field_32201 = -1;
-    private static final int BORDER_COLOR = -6250336;
-    private static final int BACKGROUND_COLOR = -16777216;
     private static final int field_45354 = 300;
     private final TextRenderer textRenderer;
     private String text = "";
@@ -371,57 +371,56 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
     public void renderButton(DrawContext context, int mouseX, int mouseY, float delta) {
         if (this.isVisible()) {
             if (this.drawsBackground()) {
-                int i = this.isFocused() ? -1 : -6250336;
-                context.fill(this.getX() - 1, this.getY() - 1, this.getX() + this.width + 1, this.getY() + this.height + 1, i);
-                context.fill(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, -16777216);
+                Identifier identifier = TEXTURES.get(this.isNarratable(), this.isFocused());
+                context.drawGuiTexture(identifier, this.getX(), this.getY(), this.getWidth(), this.getHeight());
             }
 
-            int j = this.editable ? this.editableColor : this.uneditableColor;
-            int k = this.selectionStart - this.firstCharacterIndex;
+            int i = this.editable ? this.editableColor : this.uneditableColor;
+            int j = this.selectionStart - this.firstCharacterIndex;
             String string = this.textRenderer.trimToWidth(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
-            boolean bl = k >= 0 && k <= string.length();
+            boolean bl = j >= 0 && j <= string.length();
             boolean bl2 = this.isFocused() && (Util.getMeasuringTimeMs() - this.lastSwitchFocusTime) / 300L % 2L == 0L && bl;
-            int l = this.drawsBackground ? this.getX() + 4 : this.getX();
-            int m = this.drawsBackground ? this.getY() + (this.height - 8) / 2 : this.getY();
-            int n = l;
-            int o = MathHelper.clamp(this.selectionEnd - this.firstCharacterIndex, 0, string.length());
+            int k = this.drawsBackground ? this.getX() + 4 : this.getX();
+            int l = this.drawsBackground ? this.getY() + (this.height - 8) / 2 : this.getY();
+            int m = k;
+            int n = MathHelper.clamp(this.selectionEnd - this.firstCharacterIndex, 0, string.length());
             if (!string.isEmpty()) {
-                String string2 = bl ? string.substring(0, k) : string;
-                n = context.drawTextWithShadow(this.textRenderer, this.renderTextProvider.apply(string2, this.firstCharacterIndex), n, m, j);
+                String string2 = bl ? string.substring(0, j) : string;
+                m = context.drawTextWithShadow(this.textRenderer, this.renderTextProvider.apply(string2, this.firstCharacterIndex), m, l, i);
             }
 
             boolean bl3 = this.selectionStart < this.text.length() || this.text.length() >= this.getMaxLength();
-            int p = n;
+            int o = m;
             if (!bl) {
-                p = k > 0 ? l + this.width : l;
+                o = j > 0 ? k + this.width : k;
             } else if (bl3) {
-                p--;
-                n--;
+                o--;
+                m--;
             }
 
-            if (!string.isEmpty() && bl && k < string.length()) {
-                context.drawTextWithShadow(this.textRenderer, this.renderTextProvider.apply(string.substring(k), this.selectionStart), n, m, j);
+            if (!string.isEmpty() && bl && j < string.length()) {
+                context.drawTextWithShadow(this.textRenderer, this.renderTextProvider.apply(string.substring(j), this.selectionStart), m, l, i);
             }
 
             if (this.placeholder != null && string.isEmpty() && !this.isFocused()) {
-                context.drawTextWithShadow(this.textRenderer, this.placeholder, n, m, j);
+                context.drawTextWithShadow(this.textRenderer, this.placeholder, m, l, i);
             }
 
             if (!bl3 && this.suggestion != null) {
-                context.drawTextWithShadow(this.textRenderer, this.suggestion, p - 1, m, -8355712);
+                context.drawTextWithShadow(this.textRenderer, this.suggestion, o - 1, l, -8355712);
             }
 
             if (bl2) {
                 if (bl3) {
-                    context.fill(RenderLayer.getGuiOverlay(), p, m - 1, p + 1, m + 1 + 9, -3092272);
+                    context.fill(RenderLayer.getGuiOverlay(), o, l - 1, o + 1, l + 1 + 9, -3092272);
                 } else {
-                    context.drawTextWithShadow(this.textRenderer, "_", p, m, j);
+                    context.drawTextWithShadow(this.textRenderer, "_", o, l, i);
                 }
             }
 
-            if (o != k) {
-                int q = l + this.textRenderer.getWidth(string.substring(0, o));
-                this.drawSelectionHighlight(context, p, m - 1, q - 1, m + 1 + 9);
+            if (n != j) {
+                int p = k + this.textRenderer.getWidth(string.substring(0, n));
+                this.drawSelectionHighlight(context, o, l - 1, p - 1, l + 1 + 9);
             }
         }
     }
@@ -466,7 +465,7 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
         return this.selectionStart;
     }
 
-    private boolean drawsBackground() {
+    public boolean drawsBackground() {
         return this.drawsBackground;
     }
 

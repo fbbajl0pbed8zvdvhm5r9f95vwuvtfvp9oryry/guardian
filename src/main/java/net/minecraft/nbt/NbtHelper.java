@@ -199,19 +199,17 @@ public final class NbtHelper {
             }
 
             return true;
-        } else if (standard instanceof NbtList && ignoreListOrder) {
-            NbtList nbtList = (NbtList)standard;
+        } else if (standard instanceof NbtList nbtList && ignoreListOrder) {
             NbtList nbtList2 = (NbtList)subject;
             if (nbtList.isEmpty()) {
                 return nbtList2.isEmpty();
             }
 
-            for (int i = 0; i < nbtList.size(); i++) {
-                NbtElement nbtElement2 = nbtList.get(i);
+            for (NbtElement nbtElement2 : nbtList) {
                 boolean bl = false;
 
-                for (int j = 0; j < nbtList2.size(); j++) {
-                    if (matches(nbtElement2, nbtList2.get(j), ignoreListOrder)) {
+                for (NbtElement nbtElement3 : nbtList2) {
+                    if (matches(nbtElement2, nbtElement3, ignoreListOrder)) {
                         bl = true;
                         break;
                     }
@@ -327,7 +325,7 @@ public final class NbtHelper {
             return state.with(property, optional.get());
         }
 
-        LOGGER.warn("Unable to read property: {} with value: {} for blockstate: {}", key, properties.getString(key), root.toString());
+        LOGGER.warn("Unable to read property: {} with value: {} for blockstate: {}", key, properties.getString(key), root);
         return state;
     }
 

@@ -32,10 +32,8 @@ public class BrewingRecipeRegistry {
     }
 
     protected static boolean isItemRecipeIngredient(ItemStack stack) {
-        int i = 0;
-
-        for (int j = ITEM_RECIPES.size(); i < j; i++) {
-            if (ITEM_RECIPES.get(i).ingredient.test(stack)) {
+        for (BrewingRecipeRegistry.Recipe<Item> recipe : ITEM_RECIPES) {
+            if (recipe.ingredient.test(stack)) {
                 return true;
             }
         }
@@ -44,10 +42,8 @@ public class BrewingRecipeRegistry {
     }
 
     protected static boolean isPotionRecipeIngredient(ItemStack stack) {
-        int i = 0;
-
-        for (int j = POTION_RECIPES.size(); i < j; i++) {
-            if (POTION_RECIPES.get(i).ingredient.test(stack)) {
+        for (BrewingRecipeRegistry.Recipe<Potion> recipe : POTION_RECIPES) {
+            if (recipe.ingredient.test(stack)) {
                 return true;
             }
         }
@@ -56,10 +52,8 @@ public class BrewingRecipeRegistry {
     }
 
     public static boolean isBrewable(Potion potion) {
-        int i = 0;
-
-        for (int j = POTION_RECIPES.size(); i < j; i++) {
-            if (POTION_RECIPES.get(i).output == potion) {
+        for (BrewingRecipeRegistry.Recipe<Potion> recipe : POTION_RECIPES) {
+            if (recipe.output == potion) {
                 return true;
             }
         }
@@ -73,10 +67,8 @@ public class BrewingRecipeRegistry {
 
     protected static boolean hasItemRecipe(ItemStack input, ItemStack ingredient) {
         Item item = input.getItem();
-        int i = 0;
 
-        for (int j = ITEM_RECIPES.size(); i < j; i++) {
-            BrewingRecipeRegistry.Recipe<Item> recipe = ITEM_RECIPES.get(i);
+        for (BrewingRecipeRegistry.Recipe<Item> recipe : ITEM_RECIPES) {
             if (recipe.input == item && recipe.ingredient.test(ingredient)) {
                 return true;
             }
@@ -87,10 +79,8 @@ public class BrewingRecipeRegistry {
 
     protected static boolean hasPotionRecipe(ItemStack input, ItemStack ingredient) {
         Potion potion = PotionUtil.getPotion(input);
-        int i = 0;
 
-        for (int j = POTION_RECIPES.size(); i < j; i++) {
-            BrewingRecipeRegistry.Recipe<Potion> recipe = POTION_RECIPES.get(i);
+        for (BrewingRecipeRegistry.Recipe<Potion> recipe : POTION_RECIPES) {
             if (recipe.input == potion && recipe.ingredient.test(ingredient)) {
                 return true;
             }
@@ -103,19 +93,14 @@ public class BrewingRecipeRegistry {
         if (!input.isEmpty()) {
             Potion potion = PotionUtil.getPotion(input);
             Item item = input.getItem();
-            int i = 0;
 
-            for (int j = ITEM_RECIPES.size(); i < j; i++) {
-                BrewingRecipeRegistry.Recipe<Item> recipe = ITEM_RECIPES.get(i);
+            for (BrewingRecipeRegistry.Recipe<Item> recipe : ITEM_RECIPES) {
                 if (recipe.input == item && recipe.ingredient.test(ingredient)) {
                     return PotionUtil.setPotion(new ItemStack(recipe.output), potion);
                 }
             }
 
-            i = 0;
-
-            for (int l = POTION_RECIPES.size(); i < l; i++) {
-                BrewingRecipeRegistry.Recipe<Potion> recipe2 = POTION_RECIPES.get(i);
+            for (BrewingRecipeRegistry.Recipe<Potion> recipe2 : POTION_RECIPES) {
                 if (recipe2.input == potion && recipe2.ingredient.test(ingredient)) {
                     return PotionUtil.setPotion(new ItemStack(item), recipe2.output);
                 }

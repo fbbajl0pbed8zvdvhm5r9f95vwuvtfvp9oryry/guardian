@@ -8,6 +8,7 @@ import java.io.InputStream;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
+import java.nio.file.NotDirectoryException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -85,7 +86,7 @@ public class DirectoryResourcePack extends AbstractFileResourcePack {
                     consumer.accept(identifier, InputSupplier.create(foundPath));
                 }
             });
-        } catch (NoSuchFileException var10) {
+        } catch (NoSuchFileException | NotDirectoryException var10) {
         } catch (IOException iOException) {
             LOGGER.error("Failed to list path {}", path2, iOException);
         }
@@ -105,7 +106,7 @@ public class DirectoryResourcePack extends AbstractFileResourcePack {
                     LOGGER.warn("Non [a-z0-9_.-] character in namespace {} in pack {}, ignoring", string, this.root);
                 }
             }
-        } catch (NoSuchFileException var10) {
+        } catch (NoSuchFileException | NotDirectoryException var10) {
         } catch (IOException iOException) {
             LOGGER.error("Failed to list path {}", path, iOException);
         }

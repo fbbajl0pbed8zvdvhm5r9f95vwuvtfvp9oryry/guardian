@@ -551,8 +551,7 @@ public abstract class PlayerEntity extends LivingEntity {
             List<Entity> list = this.getWorld().getOtherEntities(this, box);
             List<Entity> list2 = Lists.newArrayList();
 
-            for (int i = 0; i < list.size(); i++) {
-                Entity entity = list.get(i);
+            for (Entity entity : list) {
                 if (entity.getType() == EntityType.EXPERIENCE_ORB) {
                     list2.add(entity);
                 } else if (!entity.isRemoved()) {

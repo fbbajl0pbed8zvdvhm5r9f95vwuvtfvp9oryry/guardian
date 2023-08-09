@@ -47,11 +47,8 @@ public class IntProperty extends Property<Integer> {
     public boolean equals(Object o) {
         if (this == o) {
             return true;
-        } else if (o instanceof IntProperty && super.equals(o)) {
-            IntProperty intProperty = (IntProperty)o;
-            return this.values.equals(intProperty.values);
         } else {
-            return false;
+            return o instanceof IntProperty intProperty && super.equals(o) ? this.values.equals(intProperty.values) : false;
         }
     }
 

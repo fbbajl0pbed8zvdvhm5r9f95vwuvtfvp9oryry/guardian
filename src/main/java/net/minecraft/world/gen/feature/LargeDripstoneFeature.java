@@ -40,7 +40,7 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneFeatureConfig> 
             DripstoneHelper::canGenerate,
             DripstoneHelper::canReplaceOrLava
         );
-        if (optional.isPresent() && optional.get() instanceof CaveSurface.Bounded) {
+        if (!optional.isEmpty() && optional.get() instanceof CaveSurface.Bounded) {
             CaveSurface.Bounded bounded = (CaveSurface.Bounded)optional.get();
             if (bounded.getHeight() < 4) {
                 return false;

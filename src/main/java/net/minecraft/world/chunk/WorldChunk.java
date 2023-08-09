@@ -745,7 +745,7 @@ public class WorldChunk extends Chunk {
 
         @Override
         public String toString() {
-            return this.wrapped.toString() + " <wrapped>";
+            return this.wrapped + " <wrapped>";
         }
     }
 }

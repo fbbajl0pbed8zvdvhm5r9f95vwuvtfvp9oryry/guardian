@@ -366,7 +366,7 @@ public class StructureBlockBlockEntity extends BlockEntity {
                 return false;
             }
 
-            return !optional.isPresent() ? false : this.place(world, interactive, optional.get());
+            return optional.isEmpty() ? false : this.place(world, interactive, optional.get());
         } else {
             return false;
         }

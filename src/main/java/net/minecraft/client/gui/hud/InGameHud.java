@@ -828,11 +828,11 @@ public class InGameHud {
                     int bb = n - z * 8 - 9;
                     context.drawGuiTexture(identifier, bb, ab, 9, 9);
                     if (z * 2 + 1 < k) {
-                        context.drawGuiTexture(identifier2, bb, ab, 9, 9);
+                        context.drawGuiTexture(identifier3, bb, ab, 9, 9);
                     }
 
                     if (z * 2 + 1 == k) {
-                        context.drawGuiTexture(identifier3, bb, ab, 9, 9);
+                        context.drawGuiTexture(identifier2, bb, ab, 9, 9);
                     }
                 }
 

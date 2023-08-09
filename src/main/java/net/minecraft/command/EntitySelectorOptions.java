@@ -10,6 +10,7 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.function.Predicate;
 import net.minecraft.advancement.Advancement;
@@ -99,8 +100,8 @@ public class EntitySelectorOptions {
                 reader -> {
                     int i = reader.getReader().getCursor();
                     NumberRange.FloatRange floatRange = NumberRange.FloatRange.parse(reader.getReader());
-                    if ((floatRange.getMin() == null || !((Double)floatRange.getMin() < 0.0))
-                        && (floatRange.getMax() == null || !((Double)floatRange.getMax() < 0.0))) {
+                    if ((!floatRange.getMin().isPresent() || !(floatRange.getMin().get() < 0.0))
+                        && (!floatRange.getMax().isPresent() || !(floatRange.getMax().get() < 0.0))) {
                         reader.setDistance(floatRange);
                         reader.setLocalWorldOnly();
                     } else {
@@ -114,7 +115,7 @@ public class EntitySelectorOptions {
             putOption("level", reader -> {
                 int i = reader.getReader().getCursor();
                 NumberRange.IntRange intRange = NumberRange.IntRange.parse(reader.getReader());
-                if ((intRange.getMin() == null || (Integer)intRange.getMin() >= 0) && (intRange.getMax() == null || (Integer)intRange.getMax() >= 0)) {
+                if ((!intRange.getMin().isPresent() || intRange.getMin().get() >= 0) && (!intRange.getMax().isPresent() || intRange.getMax().get() >= 0)) {
                     reader.setLevelRange(intRange);
                     reader.setIncludesNonPlayers(false);
                 } else {
@@ -479,7 +480,7 @@ public class EntitySelectorOptions {
                                 .add(LootContextParameters.THIS_ENTITY, entity)
                                 .add(LootContextParameters.ORIGIN, entity.getPos())
                                 .build(LootContextTypes.SELECTOR);
-                            LootContext lootContext = new LootContext.Builder(lootContextParameterSet).build(null);
+                            LootContext lootContext = new LootContext.Builder(lootContextParameterSet).build(Optional.empty());
                             lootContext.markActive(LootContext.predicate(lootCondition));
                             return bl ^ lootCondition.test(lootContext);
                         }

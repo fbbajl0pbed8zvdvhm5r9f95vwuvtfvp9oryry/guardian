@@ -208,33 +208,32 @@ public class Explosion {
         List<Entity> list = this.world.getOtherEntities(this.entity, new Box(r, t, v, s, u, w));
         Vec3d vec3d = new Vec3d(this.x, this.y, this.z);
 
-        for (int x = 0; x < list.size(); x++) {
-            Entity entity = list.get(x);
+        for (Entity entity : list) {
             if (!entity.isImmuneToExplosion()) {
-                double y = Math.sqrt(entity.squaredDistanceTo(vec3d)) / q;
-                if (y <= 1.0) {
-                    double z = entity.getX() - this.x;
-                    double ab = (entity instanceof TntEntity ? entity.getY() : entity.getEyeY()) - this.y;
-                    double bb = entity.getZ() - this.z;
-                    double cb = Math.sqrt(z * z + ab * ab + bb * bb);
-                    if (cb != 0.0) {
-                        z /= cb;
-                        ab /= cb;
-                        bb /= cb;
-                        double db = getExposure(vec3d, entity);
-                        double eb = (1.0 - y) * db;
-                        entity.damage(this.getDamageSource(), (int)((eb * eb + eb) / 2.0 * 7.0 * q + 1.0));
-                        double fb;
+                double x = Math.sqrt(entity.squaredDistanceTo(vec3d)) / q;
+                if (x <= 1.0) {
+                    double y = entity.getX() - this.x;
+                    double z = (entity instanceof TntEntity ? entity.getY() : entity.getEyeY()) - this.y;
+                    double ab = entity.getZ() - this.z;
+                    double bb = Math.sqrt(y * y + z * z + ab * ab);
+                    if (bb != 0.0) {
+                        y /= bb;
+                        z /= bb;
+                        ab /= bb;
+                        double cb = getExposure(vec3d, entity);
+                        double db = (1.0 - x) * cb;
+                        entity.damage(this.getDamageSource(), (int)((db * db + db) / 2.0 * 7.0 * q + 1.0));
+                        double eb;
                         if (entity instanceof LivingEntity livingEntity) {
-                            fb = ProtectionEnchantment.transformExplosionKnockback(livingEntity, eb);
+                            eb = ProtectionEnchantment.transformExplosionKnockback(livingEntity, db);
                         } else {
-                            fb = eb;
+                            eb = db;
                         }
 
-                        z *= fb;
-                        ab *= fb;
-                        bb *= fb;
-                        Vec3d vec3d2 = new Vec3d(z, ab, bb);
+                        y *= eb;
+                        z *= eb;
+                        ab *= eb;
+                        Vec3d vec3d2 = new Vec3d(y, z, ab);
                         entity.setVelocity(entity.getVelocity().add(vec3d2));
                         if (entity instanceof PlayerEntity playerEntity
                             && !playerEntity.isSpectator()

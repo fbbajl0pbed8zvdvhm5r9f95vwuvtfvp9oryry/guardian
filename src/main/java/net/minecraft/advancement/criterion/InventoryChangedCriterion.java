@@ -1,20 +1,18 @@
 package net.minecraft.advancement.criterion;
 
-import com.google.common.collect.ImmutableSet;
-import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
-import net.minecraft.predicate.NbtPredicate;
 import net.minecraft.predicate.NumberRange;
 import net.minecraft.predicate.entity.AdvancementEntityPredicateDeserializer;
-import net.minecraft.predicate.entity.AdvancementEntityPredicateSerializer;
 import net.minecraft.predicate.entity.LootContextPredicate;
-import net.minecraft.predicate.item.EnchantmentPredicate;
 import net.minecraft.predicate.item.ItemPredicate;
+import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
@@ -28,14 +26,14 @@ public class InventoryChangedCriterion extends AbstractCriterion<InventoryChange
     }
 
     public InventoryChangedCriterion.Conditions conditionsFromJson(
-        JsonObject jsonObject, LootContextPredicate lootContextPredicate, AdvancementEntityPredicateDeserializer advancementEntityPredicateDeserializer
+        JsonObject jsonObject, Optional<LootContextPredicate> optional, AdvancementEntityPredicateDeserializer advancementEntityPredicateDeserializer
     ) {
         JsonObject jsonObject2 = JsonHelper.getObject(jsonObject, "slots", new JsonObject());
         NumberRange.IntRange intRange = NumberRange.IntRange.fromJson(jsonObject2.get("occupied"));
         NumberRange.IntRange intRange2 = NumberRange.IntRange.fromJson(jsonObject2.get("full"));
         NumberRange.IntRange intRange3 = NumberRange.IntRange.fromJson(jsonObject2.get("empty"));
-        ItemPredicate[] itemPredicates = ItemPredicate.deserializeAll(jsonObject.get("items"));
-        return new InventoryChangedCriterion.Conditions(lootContextPredicate, intRange, intRange2, intRange3, itemPredicates);
+        List<ItemPredicate> list = ItemPredicate.deserializeAll(jsonObject.get("items"));
+        return new InventoryChangedCriterion.Conditions(optional, intRange, intRange2, intRange3, list);
     }
 
     public void trigger(ServerPlayerEntity player, PlayerInventory inventory, ItemStack stack) {
@@ -66,21 +64,29 @@ public class InventoryChangedCriterion extends AbstractCriterion<InventoryChange
         private final NumberRange.IntRange occupied;
         private final NumberRange.IntRange full;
         private final NumberRange.IntRange empty;
-        private final ItemPredicate[] items;
+        private final List<ItemPredicate> items;
 
         public Conditions(
-            LootContextPredicate player, NumberRange.IntRange occupied, NumberRange.IntRange full, NumberRange.IntRange empty, ItemPredicate[] items
+            Optional<LootContextPredicate> playerPredicate,
+            NumberRange.IntRange occupied,
+            NumberRange.IntRange full,
+            NumberRange.IntRange empty,
+            List<ItemPredicate> items
         ) {
-            super(InventoryChangedCriterion.ID, player);
+            super(InventoryChangedCriterion.ID, playerPredicate);
             this.occupied = occupied;
             this.full = full;
             this.empty = empty;
             this.items = items;
         }
 
+        public static InventoryChangedCriterion.Conditions items(ItemPredicate.Builder... items) {
+            return items(Arrays.stream(items).flatMap(builder -> builder.build().stream()).toArray(ItemPredicate[]::new));
+        }
+
         public static InventoryChangedCriterion.Conditions items(ItemPredicate... items) {
             return new InventoryChangedCriterion.Conditions(
-                LootContextPredicate.EMPTY, NumberRange.IntRange.ANY, NumberRange.IntRange.ANY, NumberRange.IntRange.ANY, items
+                Optional.empty(), NumberRange.IntRange.ANY, NumberRange.IntRange.ANY, NumberRange.IntRange.ANY, List.of(items)
             );
         }
 
@@ -89,14 +95,14 @@ public class InventoryChangedCriterion extends AbstractCriterion<InventoryChange
 
             for (int i = 0; i < items.length; i++) {
                 itemPredicates[i] = new ItemPredicate(
-                    null,
-                    ImmutableSet.of(items[i].asItem()),
+                    Optional.empty(),
+                    Optional.of(RegistryEntryList.of(items[i].asItem().getRegistryEntry())),
                     NumberRange.IntRange.ANY,
                     NumberRange.IntRange.ANY,
-                    EnchantmentPredicate.ARRAY_OF_ANY,
-                    EnchantmentPredicate.ARRAY_OF_ANY,
-                    null,
-                    NbtPredicate.ANY
+                    List.of(),
+                    List.of(),
+                    Optional.empty(),
+                    Optional.empty()
                 );
             }
 
@@ -104,8 +110,8 @@ public class InventoryChangedCriterion extends AbstractCriterion<InventoryChange
         }
 
         @Override
-        public JsonObject toJson(AdvancementEntityPredicateSerializer predicateSerializer) {
-            JsonObject jsonObject = super.toJson(predicateSerializer);
+        public JsonObject toJson() {
+            JsonObject jsonObject = super.toJson();
             if (!this.occupied.isDummy() || !this.full.isDummy() || !this.empty.isDummy()) {
                 JsonObject jsonObject2 = new JsonObject();
                 jsonObject2.add("occupied", this.occupied.toJson());
@@ -114,14 +120,8 @@ public class InventoryChangedCriterion extends AbstractCriterion<InventoryChange
                 jsonObject.add("slots", jsonObject2);
             }
 
-            if (this.items.length > 0) {
-                JsonArray jsonArray = new JsonArray();
-
-                for (ItemPredicate itemPredicate : this.items) {
-                    jsonArray.add(itemPredicate.toJson());
-                }
-
-                jsonObject.add("items", jsonArray);
+            if (!this.items.isEmpty()) {
+                jsonObject.add("items", ItemPredicate.toJson(this.items));
             }
 
             return jsonObject;
@@ -140,21 +140,20 @@ public class InventoryChangedCriterion extends AbstractCriterion<InventoryChange
                 return false;
             }
 
-            int i = this.items.length;
-            if (i == 0) {
+            if (this.items.isEmpty()) {
                 return true;
             }
 
-            if (i != 1) {
+            if (this.items.size() != 1) {
                 List<ItemPredicate> list = new ObjectArrayList<>(this.items);
-                int j = inventory.size();
+                int i = inventory.size();
 
-                for (int k = 0; k < j; k++) {
+                for (int j = 0; j < i; j++) {
                     if (list.isEmpty()) {
                         return true;
                     }
 
-                    ItemStack itemStack = inventory.getStack(k);
+                    ItemStack itemStack = inventory.getStack(j);
                     if (!itemStack.isEmpty()) {
                         list.removeIf(item -> item.test(itemStack));
                     }
@@ -162,7 +161,7 @@ public class InventoryChangedCriterion extends AbstractCriterion<InventoryChange
 
                 return list.isEmpty();
             } else {
-                return !stack.isEmpty() && this.items[0].test(stack);
+                return !stack.isEmpty() && this.items.get(0).test(stack);
             }
         }
     }

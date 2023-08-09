@@ -118,8 +118,8 @@ public class MapRenderer implements AutoCloseable {
             for (MapIcon mapIcon : this.state.getIcons()) {
                 if (!hidePlayerIcons || mapIcon.isAlwaysRendered()) {
                     matrices.push();
-                    matrices.translate(0.0F + mapIcon.getX() / 2.0F + 64.0F, 0.0F + mapIcon.getZ() / 2.0F + 64.0F, -0.02F);
-                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(mapIcon.getRotation() * 360 / 16.0F));
+                    matrices.translate(0.0F + mapIcon.x() / 2.0F + 64.0F, 0.0F + mapIcon.z() / 2.0F + 64.0F, -0.02F);
+                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(mapIcon.rotation() * 360 / 16.0F));
                     matrices.scale(4.0F, 4.0F, 3.0F);
                     matrices.translate(-0.125F, 0.125F, 0.0F);
                     byte b = mapIcon.getTypeId();
@@ -135,13 +135,13 @@ public class MapRenderer implements AutoCloseable {
                     vertexConsumer2.vertex(matrix4f2, 1.0F, -1.0F, k * -0.001F).color(255, 255, 255, 255).texture(l, m).light(light).next();
                     vertexConsumer2.vertex(matrix4f2, -1.0F, -1.0F, k * -0.001F).color(255, 255, 255, 255).texture(g, m).light(light).next();
                     matrices.pop();
-                    if (mapIcon.getText() != null) {
+                    if (mapIcon.text() != null) {
                         TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
-                        Text text = mapIcon.getText();
+                        Text text = mapIcon.text();
                         float o = textRenderer.getWidth(text);
                         float p = MathHelper.clamp(25.0F / o, 0.0F, 6.0F / 9.0F);
                         matrices.push();
-                        matrices.translate(0.0F + mapIcon.getX() / 2.0F + 64.0F - o * p / 2.0F, 0.0F + mapIcon.getZ() / 2.0F + 64.0F + 4.0F, -0.025F);
+                        matrices.translate(0.0F + mapIcon.x() / 2.0F + 64.0F - o * p / 2.0F, 0.0F + mapIcon.z() / 2.0F + 64.0F + 4.0F, -0.025F);
                         matrices.scale(p, p, 1.0F);
                         matrices.translate(0.0F, 0.0F, -0.1F);
                         textRenderer.draw(
