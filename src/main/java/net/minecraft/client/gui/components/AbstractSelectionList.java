@@ -23,6 +23,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
@@ -30,6 +31,8 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     extends AbstractContainerEventHandler
     implements Renderable,
     NarratableEntry {
+    protected static final int SCROLLBAR_WIDTH = 6;
+    private static final ResourceLocation SCROLLER_SPRITE = new ResourceLocation("widget/scroller");
     protected final Minecraft minecraft;
     protected final int itemHeight;
     private final List<E> children = new AbstractSelectionList.TrackedList();
@@ -185,42 +188,40 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
 
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        int k = this.getScrollbarPosition();
-        int l = k + 6;
         this.hovered = this.isMouseOver(i, j) ? this.getEntryAtPosition(i, j) : null;
         if (this.renderBackground) {
             guiGraphics.setColor(0.125F, 0.125F, 0.125F, 1.0F);
-            int m = 32;
+            int k = 32;
             guiGraphics.blit(
                 Screen.BACKGROUND_LOCATION, this.x0, this.y0, this.x1, this.y1 + (int)this.getScrollAmount(), this.x1 - this.x0, this.y1 - this.y0, 32, 32
             );
             guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-            int n = 4;
+            int l = 4;
             guiGraphics.fillGradient(RenderType.guiOverlay(), this.x0, this.y0, this.x1, this.y0 + 4, -16777216, 0, 0);
             guiGraphics.fillGradient(RenderType.guiOverlay(), this.x0, this.y1 - 4, this.x1, this.y1, 0, -16777216, 0);
         }
 
-        int o = this.getRowLeft();
-        int p = this.y0 + 4 - (int)this.getScrollAmount();
+        int m = this.getRowLeft();
+        int n = this.y0 + 4 - (int)this.getScrollAmount();
         this.enableScissor(guiGraphics);
         if (this.renderHeader) {
-            this.renderHeader(guiGraphics, o, p);
+            this.renderHeader(guiGraphics, m, n);
         }
 
         this.renderList(guiGraphics, i, j, f);
         guiGraphics.disableScissor();
-        int q = this.getMaxScroll();
-        if (q > 0) {
-            int r = (int)((float)((this.y1 - this.y0) * (this.y1 - this.y0)) / this.getMaxPosition());
-            r = Mth.clamp(r, 32, this.y1 - this.y0 - 8);
-            int s = (int)this.getScrollAmount() * (this.y1 - this.y0 - r) / q + this.y0;
-            if (s < this.y0) {
-                s = this.y0;
+        int o = this.getMaxScroll();
+        if (o > 0) {
+            int p = this.getScrollbarPosition();
+            int q = (int)((float)((this.y1 - this.y0) * (this.y1 - this.y0)) / this.getMaxPosition());
+            q = Mth.clamp(q, 32, this.y1 - this.y0 - 8);
+            int r = (int)this.getScrollAmount() * (this.y1 - this.y0 - q) / o + this.y0;
+            if (r < this.y0) {
+                r = this.y0;
             }
 
-            guiGraphics.fill(k, this.y0, l, this.y1, -16777216);
-            guiGraphics.fill(k, s, l, s + r, -8355712);
-            guiGraphics.fill(k, s, l - 1, s + r - 1, -4144960);
+            guiGraphics.fill(p, this.y0, p + 6, this.y1, -16777216);
+            guiGraphics.blitSprite(SCROLLER_SPRITE, p, r, 6, q);
         }
 
         this.renderDecorations(guiGraphics, i, j);

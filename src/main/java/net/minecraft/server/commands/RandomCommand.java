@@ -159,8 +159,8 @@ public class RandomCommand {
             randomSource = commandSourceStack.getLevel().getRandom();
         }
 
-        int i = ints.getMin() == null ? Integer.MIN_VALUE : (Integer)ints.getMin();
-        int j = ints.getMax() == null ? Integer.MAX_VALUE : (Integer)ints.getMax();
+        int i = ints.min().orElse(Integer.MIN_VALUE);
+        int j = ints.max().orElse(Integer.MAX_VALUE);
         long l = (long)j - i;
         if (l == 0L) {
             throw ERROR_RANGE_TOO_SMALL.create();

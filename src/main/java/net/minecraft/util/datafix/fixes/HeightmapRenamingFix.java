@@ -25,7 +25,7 @@ public class HeightmapRenamingFix extends DataFix {
 
     private Dynamic<?> fix(Dynamic<?> dynamic) {
         Optional<? extends Dynamic<?>> optional = dynamic.get("Heightmaps").result();
-        if (!optional.isPresent()) {
+        if (optional.isEmpty()) {
             return dynamic;
         }
 

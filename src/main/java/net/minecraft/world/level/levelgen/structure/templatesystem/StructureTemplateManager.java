@@ -226,7 +226,7 @@ public class StructureTemplateManager {
 
     public boolean save(ResourceLocation resourceLocation) {
         Optional<StructureTemplate> optional = this.structureRepository.get(resourceLocation);
-        if (!optional.isPresent()) {
+        if (optional.isEmpty()) {
             return false;
         }
 

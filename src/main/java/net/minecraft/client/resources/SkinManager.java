@@ -99,11 +99,6 @@ public class SkinManager {
             .thenApply(void_ -> new PlayerSkin(completableFuture.join(), completableFuture3.join(), completableFuture4.join(), model, textureInfo.secure()));
     }
 
-    public boolean hasSecureTextureData(GameProfile gameProfile) {
-        Property property = getTextureProperty(gameProfile);
-        return property != null && property.hasSignature();
-    }
-
     @Nullable
     static Property getTextureProperty(GameProfile gameProfile) {
         return Iterables.getFirst(gameProfile.getProperties().get("textures"), null);
