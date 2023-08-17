@@ -62,7 +62,8 @@ public class TrimPatterns {
         TrimPattern trimPattern = new TrimPattern(
             resourceKey.location(),
             BuiltInRegistries.ITEM.wrapAsHolder(item),
-            Component.translatable(Util.makeDescriptionId("trim_pattern", resourceKey.location()))
+            Component.translatable(Util.makeDescriptionId("trim_pattern", resourceKey.location())),
+            false
         );
         bootstapContext.register(resourceKey, trimPattern);
     }

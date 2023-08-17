@@ -22,6 +22,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Optionull;
 import net.minecraft.Util;
 import net.minecraft.client.renderer.texture.HttpTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -87,6 +88,7 @@ public class SkinManager {
             model = playerSkin.model();
         }
 
+        String string = Optionull.map(minecraftProfileTexture, MinecraftProfileTexture::getUrl);
         MinecraftProfileTexture minecraftProfileTexture2 = textureInfo.cape();
         CompletableFuture<ResourceLocation> completableFuture3 = minecraftProfileTexture2 != null
             ? this.capeTextures.getOrLoad(minecraftProfileTexture2)
@@ -96,7 +98,9 @@ public class SkinManager {
             ? this.elytraTextures.getOrLoad(minecraftProfileTexture3)
             : CompletableFuture.completedFuture(null);
         return CompletableFuture.allOf(completableFuture, completableFuture3, completableFuture4)
-            .thenApply(void_ -> new PlayerSkin(completableFuture.join(), completableFuture3.join(), completableFuture4.join(), model, textureInfo.secure()));
+            .thenApply(
+                void_ -> new PlayerSkin(completableFuture.join(), string, completableFuture3.join(), completableFuture4.join(), model, textureInfo.secure())
+            );
     }
 
     @Nullable
