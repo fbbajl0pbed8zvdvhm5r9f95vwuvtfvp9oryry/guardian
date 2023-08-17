@@ -1,5 +1,6 @@
 package net.minecraft.util;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Keyable;
@@ -22,7 +23,7 @@ import net.minecraft.util.dynamic.Codecs;
  * field that holds {@linkplain #createCodec the codec for the enum}.
  */
 public interface StringIdentifiable {
-    int field_38377 = 16;
+    int CACHED_MAP_THRESHOLD = 16;
 
     /**
      * {@return the unique string representation of the enum, used for serialization}
@@ -34,7 +35,7 @@ public interface StringIdentifiable {
      * using its ordinals (when compressed) or using its {@link #asString()} method
      * and a given decode function.
      */
-    static <E extends Enum<E> & StringIdentifiable> StringIdentifiable.Codec<E> createCodec(Supplier<E[]> enumValues) {
+    static <E extends Enum<E> & StringIdentifiable> StringIdentifiable.EnumCodec<E> createCodec(Supplier<E[]> enumValues) {
         return createCodec(enumValues, id -> id);
     }
 
@@ -43,15 +44,15 @@ public interface StringIdentifiable {
      * using its ordinals (when compressed) or using its {@link #asString()} method
      * and a given decode function.
      */
-    static <E extends Enum<E> & StringIdentifiable> StringIdentifiable.Codec<E> createCodec(
+    static <E extends Enum<E> & StringIdentifiable> StringIdentifiable.EnumCodec<E> createCodec(
         Supplier<E[]> enumValues, Function<String, String> valueNameTransformer
     ) {
         E[] enums = (E[])enumValues.get();
         if (enums.length > 16) {
             Map<String, E> map = Arrays.stream(enums).collect(Collectors.toMap(enum_ -> valueNameTransformer.apply(enum_.asString()), enum_ -> (E)enum_));
-            return new StringIdentifiable.Codec<>(enums, id -> id == null ? null : map.get(id));
+            return new StringIdentifiable.EnumCodec<>(enums, id -> id == null ? null : map.get(id));
         } else {
-            return new StringIdentifiable.Codec<>(enums, id -> {
+            return new StringIdentifiable.EnumCodec<>(enums, id -> {
                 for (E enum_ : enums) {
                     if (valueNameTransformer.apply(enum_.asString()).equals(id)) {
                         return enum_;
@@ -73,11 +74,11 @@ public interface StringIdentifiable {
     }
 
     @Deprecated
-    class Codec<E extends Enum<E> & StringIdentifiable> implements com.mojang.serialization.Codec<E> {
-        private final com.mojang.serialization.Codec<E> base;
+    class EnumCodec<E extends Enum<E> & StringIdentifiable> implements Codec<E> {
+        private final Codec<E> base;
         private final Function<String, E> idToIdentifiable;
 
-        public Codec(E[] values, Function<String, E> idToIdentifiable) {
+        public EnumCodec(E[] values, Function<String, E> idToIdentifiable) {
             this.base = Codecs.orCompressed(
                 Codecs.idChecked(identifiable -> identifiable.asString(), idToIdentifiable),
                 Codecs.rawIdChecked(enum_ -> enum_.ordinal(), ordinal -> ordinal >= 0 && ordinal < values.length ? values[ordinal] : null, -1)

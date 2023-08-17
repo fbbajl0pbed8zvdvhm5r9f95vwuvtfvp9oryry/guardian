@@ -3,6 +3,7 @@ package net.minecraft.client.network;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.exceptions.AuthenticationException;
 import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
+import com.mojang.authlib.exceptions.ForcedUsernameChangeException;
 import com.mojang.authlib.exceptions.InsufficientPrivilegesException;
 import com.mojang.authlib.exceptions.InvalidCredentialsException;
 import com.mojang.authlib.exceptions.UserBannedException;
@@ -122,10 +123,10 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
             return Text.translatable("disconnect.loginFailedInfo", Text.translatable("disconnect.loginFailedInfo.invalidSession"));
         } catch (InsufficientPrivilegesException insufficientPrivilegesException) {
             return Text.translatable("disconnect.loginFailedInfo", Text.translatable("disconnect.loginFailedInfo.insufficientPrivileges"));
-        } catch (UserBannedException userBannedException) {
+        } catch (UserBannedException | ForcedUsernameChangeException authenticationException) {
             return Text.translatable("disconnect.loginFailedInfo", Text.translatable("disconnect.loginFailedInfo.userBanned"));
-        } catch (AuthenticationException authenticationException) {
-            return Text.translatable("disconnect.loginFailedInfo", authenticationException.getMessage());
+        } catch (AuthenticationException authenticationException2) {
+            return Text.translatable("disconnect.loginFailedInfo", authenticationException2.getMessage());
         }
     }
 

@@ -25,6 +25,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.util.DefaultSkinHelper;
 import net.minecraft.client.util.SkinTextures;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Nullables;
 import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
@@ -87,6 +88,7 @@ public class PlayerSkinProvider {
             model = skinTextures.model();
         }
 
+        String string = Nullables.map(minecraftProfileTexture, MinecraftProfileTexture::getUrl);
         MinecraftProfileTexture minecraftProfileTexture2 = textures.cape();
         CompletableFuture<Identifier> completableFuture3 = minecraftProfileTexture2 != null
             ? this.capeCache.get(minecraftProfileTexture2)
@@ -96,7 +98,9 @@ public class PlayerSkinProvider {
             ? this.elytraCache.get(minecraftProfileTexture3)
             : CompletableFuture.completedFuture(null);
         return CompletableFuture.allOf(completableFuture, completableFuture3, completableFuture4)
-            .thenApply(void_ -> new SkinTextures(completableFuture.join(), completableFuture3.join(), completableFuture4.join(), model, textures.secure()));
+            .thenApply(
+                void_ -> new SkinTextures(completableFuture.join(), string, completableFuture3.join(), completableFuture4.join(), model, textures.secure())
+            );
     }
 
     @Nullable

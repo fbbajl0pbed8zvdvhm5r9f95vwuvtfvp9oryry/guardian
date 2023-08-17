@@ -34,7 +34,7 @@ public abstract class AbstractSkullBlock extends BlockWithEntity implements Equi
                 || state.isOf(Blocks.PIGLIN_HEAD)
                 || state.isOf(Blocks.PIGLIN_WALL_HEAD);
             if (bl) {
-                return checkType(type, BlockEntityType.SKULL, SkullBlockEntity::tick);
+                return validateTicker(type, BlockEntityType.SKULL, SkullBlockEntity::tick);
             }
         }
 

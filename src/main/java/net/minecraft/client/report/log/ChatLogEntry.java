@@ -21,14 +21,14 @@ public interface ChatLogEntry {
         SYSTEM("system", () -> ReceivedMessage.GameMessage.GAME_MESSAGE_CODEC);
 
         private final String id;
-        private final Supplier<com.mojang.serialization.Codec<? extends ChatLogEntry>> codecSupplier;
+        private final Supplier<Codec<? extends ChatLogEntry>> codecSupplier;
 
-        Type(String id, Supplier<com.mojang.serialization.Codec<? extends ChatLogEntry>> codecSupplier) {
+        Type(String id, Supplier<Codec<? extends ChatLogEntry>> codecSupplier) {
             this.id = id;
             this.codecSupplier = codecSupplier;
         }
 
-        private com.mojang.serialization.Codec<? extends ChatLogEntry> getCodec() {
+        private Codec<? extends ChatLogEntry> getCodec() {
             return this.codecSupplier.get();
         }
 
