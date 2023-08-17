@@ -1258,8 +1258,8 @@ public class Blocks {
         MANGROVE_LEAVES = register((String)"mangrove_leaves", new MangroveLeavesBlock(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion().isValidSpawn(Blocks::ocelotOrParrot).isSuffocating(Blocks::never).isViewBlocking(Blocks::never).ignitedByLava().pushReaction(PushReaction.DESTROY).isRedstoneConductor(Blocks::never)));
         AZALEA_LEAVES = register((String)"azalea_leaves", leaves(SoundType.AZALEA_LEAVES));
         FLOWERING_AZALEA_LEAVES = register((String)"flowering_azalea_leaves", leaves(SoundType.AZALEA_LEAVES));
-        SPONGE = register((String)"sponge", new SpongeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.6F).sound(SoundType.GRASS)));
-        WET_SPONGE = register((String)"wet_sponge", new WetSpongeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.6F).sound(SoundType.GRASS)));
+        SPONGE = register((String)"sponge", new SpongeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.6F).sound(SoundType.SPONGE)));
+        WET_SPONGE = register((String)"wet_sponge", new WetSpongeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.6F).sound(SoundType.WET_SPONGE)));
         GLASS = register((String)"glass", new GlassBlock(BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.HAT).strength(0.3F).sound(SoundType.GLASS).noOcclusion().isValidSpawn(Blocks::never).isRedstoneConductor(Blocks::never).isSuffocating(Blocks::never).isViewBlocking(Blocks::never)));
         LAPIS_ORE = register((String)"lapis_ore", new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(3.0F, 3.0F), UniformInt.of(2, 5)));
         DEEPSLATE_LAPIS_ORE = register((String)"deepslate_lapis_ore", new DropExperienceBlock(BlockBehaviour.Properties.copy(LAPIS_ORE).mapColor(MapColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE), UniformInt.of(2, 5)));
@@ -1408,7 +1408,7 @@ public class Blocks {
         CRIMSON_WALL_HANGING_SIGN = register((String)"crimson_wall_hanging_sign", new WallHangingSignBlock(BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_STEM).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0F).dropsLike(CRIMSON_HANGING_SIGN), WoodType.CRIMSON));
         WARPED_WALL_HANGING_SIGN = register((String)"warped_wall_hanging_sign", new WallHangingSignBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WARPED_STEM).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0F).dropsLike(WARPED_HANGING_SIGN), WoodType.WARPED));
         BAMBOO_WALL_HANGING_SIGN = register((String)"bamboo_wall_hanging_sign", new WallHangingSignBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0F).ignitedByLava().dropsLike(BAMBOO_HANGING_SIGN), WoodType.BAMBOO));
-        LEVER = register((String)"lever", new LeverBlock(BlockBehaviour.Properties.of().noCollission().strength(0.5F).sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+        LEVER = register((String)"lever", new LeverBlock(BlockBehaviour.Properties.of().noCollission().strength(0.5F).sound(SoundType.STONE).pushReaction(PushReaction.DESTROY)));
         STONE_PRESSURE_PLATE = register((String)"stone_pressure_plate", new PressurePlateBlock(PressurePlateBlock.Sensitivity.MOBS, BlockBehaviour.Properties.of().mapColor(MapColor.STONE).forceSolidOn().instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().noCollission().strength(0.5F).pushReaction(PushReaction.DESTROY), BlockSetType.STONE));
         IRON_DOOR = register((String)"iron_door", new DoorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(5.0F).noOcclusion().pushReaction(PushReaction.DESTROY), BlockSetType.IRON));
         OAK_PRESSURE_PLATE = register((String)"oak_pressure_plate", new PressurePlateBlock(PressurePlateBlock.Sensitivity.EVERYTHING, BlockBehaviour.Properties.of().mapColor(OAK_PLANKS.defaultMapColor()).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(0.5F).ignitedByLava().pushReaction(PushReaction.DESTROY), BlockSetType.OAK));
@@ -1435,7 +1435,7 @@ public class Blocks {
         CACTUS = register((String)"cactus", new CactusBlock(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).randomTicks().strength(0.4F).sound(SoundType.WOOL).pushReaction(PushReaction.DESTROY)));
         CLAY = register("clay", new Block(BlockBehaviour.Properties.of().mapColor(MapColor.CLAY).instrument(NoteBlockInstrument.FLUTE).strength(0.6F).sound(SoundType.GRAVEL)));
         SUGAR_CANE = register((String)"sugar_cane", new SugarCaneBlock(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY)));
-        JUKEBOX = register((String)"jukebox", new JukeboxBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).instrument(NoteBlockInstrument.BASS).strength(2.0F, 6.0F).ignitedByLava()));
+        JUKEBOX = register((String)"jukebox", new JukeboxBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).instrument(NoteBlockInstrument.BASS).strength(2.0F, 6.0F).sound(SoundType.WOOD).ignitedByLava()));
         OAK_FENCE = register((String)"oak_fence", new FenceBlock(BlockBehaviour.Properties.of().mapColor(OAK_PLANKS.defaultMapColor()).forceSolidOn().instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava()));
         PUMPKIN = register((String)"pumpkin", new PumpkinBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instrument(NoteBlockInstrument.DIDGERIDOO).strength(1.0F).sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
         NETHERRACK = register((String)"netherrack", new NetherrackBlock(BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(0.4F).sound(SoundType.NETHERRACK)));
@@ -1460,7 +1460,7 @@ public class Blocks {
             return 15;
         }).isValidSpawn(Blocks::always).pushReaction(PushReaction.DESTROY)));
         CAKE = register((String)"cake", new CakeBlock(BlockBehaviour.Properties.of().forceSolidOn().strength(0.5F).sound(SoundType.WOOL).pushReaction(PushReaction.DESTROY)));
-        REPEATER = register((String)"repeater", new RepeaterBlock(BlockBehaviour.Properties.of().instabreak().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+        REPEATER = register((String)"repeater", new RepeaterBlock(BlockBehaviour.Properties.of().instabreak().sound(SoundType.STONE).pushReaction(PushReaction.DESTROY)));
         WHITE_STAINED_GLASS = register((String)"white_stained_glass", stainedGlass(DyeColor.WHITE));
         ORANGE_STAINED_GLASS = register((String)"orange_stained_glass", stainedGlass(DyeColor.ORANGE));
         MAGENTA_STAINED_GLASS = register((String)"magenta_stained_glass", stainedGlass(DyeColor.MAGENTA));
@@ -1559,7 +1559,7 @@ public class Blocks {
         ENDER_CHEST = register((String)"ender_chest", new EnderChestBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(22.5F, 600.0F).lightLevel((blockStatex) -> {
             return 7;
         })));
-        TRIPWIRE_HOOK = register((String)"tripwire_hook", new TripWireHookBlock(BlockBehaviour.Properties.of().noCollission().pushReaction(PushReaction.DESTROY)));
+        TRIPWIRE_HOOK = register((String)"tripwire_hook", new TripWireHookBlock(BlockBehaviour.Properties.of().noCollission().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
         TRIPWIRE = register((String)"tripwire", new TripWireBlock((TripWireHookBlock)TRIPWIRE_HOOK, BlockBehaviour.Properties.of().noCollission().pushReaction(PushReaction.DESTROY)));
         EMERALD_BLOCK = register("emerald_block", new Block(BlockBehaviour.Properties.of().mapColor(MapColor.EMERALD).instrument(NoteBlockInstrument.BIT).requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.METAL)));
         SPRUCE_STAIRS = register((String)"spruce_stairs", new StairBlock(SPRUCE_PLANKS.defaultBlockState(), BlockBehaviour.Properties.copy(SPRUCE_PLANKS)));
@@ -1630,7 +1630,7 @@ public class Blocks {
         TRAPPED_CHEST = register((String)"trapped_chest", new TrappedChestBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD).ignitedByLava()));
         LIGHT_WEIGHTED_PRESSURE_PLATE = register((String)"light_weighted_pressure_plate", new WeightedPressurePlateBlock(15, BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).forceSolidOn().requiresCorrectToolForDrops().noCollission().strength(0.5F).pushReaction(PushReaction.DESTROY), BlockSetType.GOLD));
         HEAVY_WEIGHTED_PRESSURE_PLATE = register((String)"heavy_weighted_pressure_plate", new WeightedPressurePlateBlock(150, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).forceSolidOn().requiresCorrectToolForDrops().noCollission().strength(0.5F).pushReaction(PushReaction.DESTROY), BlockSetType.IRON));
-        COMPARATOR = register((String)"comparator", new ComparatorBlock(BlockBehaviour.Properties.of().instabreak().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+        COMPARATOR = register((String)"comparator", new ComparatorBlock(BlockBehaviour.Properties.of().instabreak().sound(SoundType.STONE).pushReaction(PushReaction.DESTROY)));
         DAYLIGHT_DETECTOR = register((String)"daylight_detector", new DaylightDetectorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(0.2F).sound(SoundType.WOOD).ignitedByLava()));
         REDSTONE_BLOCK = register((String)"redstone_block", new PoweredBlock(BlockBehaviour.Properties.of().mapColor(MapColor.FIRE).requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.METAL).isRedstoneConductor(Blocks::never)));
         NETHER_QUARTZ_ORE = register((String)"nether_quartz_ore", new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(3.0F, 3.0F).sound(SoundType.NETHER_ORE), UniformInt.of(2, 5)));

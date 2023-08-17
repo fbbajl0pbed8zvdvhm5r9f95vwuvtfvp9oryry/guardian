@@ -239,10 +239,6 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Varia
         return axolotl;
     }
 
-    public double getMeleeAttackRangeSqr(LivingEntity livingEntity) {
-        return 1.5 + (double)livingEntity.getBbWidth() * 2.0;
-    }
-
     public boolean isFood(ItemStack itemStack) {
         return itemStack.is(ItemTags.AXOLOTL_TEMPT_ITEMS);
     }

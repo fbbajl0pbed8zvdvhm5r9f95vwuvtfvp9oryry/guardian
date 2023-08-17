@@ -1,6 +1,6 @@
 package net.minecraft.world.item.armortrim;
 
-import com.mojang.datafixers.util.Function3;
+import com.mojang.datafixers.util.Function4;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
@@ -12,16 +12,17 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.Item;
 
-public record TrimPattern(ResourceLocation assetId, Holder<Item> templateItem, Component description) {
+public record TrimPattern(ResourceLocation assetId, Holder<Item> templateItem, Component description, boolean decal) {
     public static final Codec<TrimPattern> DIRECT_CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(ResourceLocation.CODEC.fieldOf("asset_id").forGetter(TrimPattern::assetId), RegistryFixedCodec.create(Registries.ITEM).fieldOf("template_item").forGetter(TrimPattern::templateItem), ExtraCodecs.COMPONENT.fieldOf("description").forGetter(TrimPattern::description)).apply(instance, (Function3)(TrimPattern::new));
+        return instance.group(ResourceLocation.CODEC.fieldOf("asset_id").forGetter(TrimPattern::assetId), RegistryFixedCodec.create(Registries.ITEM).fieldOf("template_item").forGetter(TrimPattern::templateItem), ExtraCodecs.COMPONENT.fieldOf("description").forGetter(TrimPattern::description), Codec.BOOL.fieldOf("decal").orElse(false).forGetter(TrimPattern::decal)).apply(instance, (Function4)(TrimPattern::new));
     });
     public static final Codec<Holder<TrimPattern>> CODEC;
 
-    public TrimPattern(ResourceLocation resourceLocation, Holder<Item> holder, Component component) {
+    public TrimPattern(ResourceLocation resourceLocation, Holder<Item> holder, Component component, boolean bl) {
         this.assetId = resourceLocation;
         this.templateItem = holder;
         this.description = component;
+        this.decal = bl;
     }
 
     public Component copyWithStyle(Holder<TrimMaterial> holder) {
@@ -38,6 +39,10 @@ public record TrimPattern(ResourceLocation assetId, Holder<Item> templateItem, C
 
     public Component description() {
         return this.description;
+    }
+
+    public boolean decal() {
+        return this.decal;
     }
 
     static {

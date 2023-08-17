@@ -105,6 +105,10 @@ public class IntegratedServer extends MinecraftServer {
         }
     }
 
+    public void logTickTime(long l) {
+        this.minecraft.getDebugOverlay().logTickDuration(l);
+    }
+
     private void tickPaused() {
         Iterator var1 = this.getPlayerList().getPlayers().iterator();
 

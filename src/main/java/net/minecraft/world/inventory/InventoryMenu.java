@@ -54,9 +54,9 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
         for(n = 0; n < 4; ++n) {
             final EquipmentSlot equipmentSlot = SLOT_IDS[n];
             this.addSlot(new Slot(inventory, 39 - n, 8, 8 + n * 18) {
-                public void setByPlayer(ItemStack itemStack) {
-                    InventoryMenu.onEquipItem(player, equipmentSlot, itemStack, this.getItem());
-                    super.setByPlayer(itemStack);
+                public void setByPlayer(ItemStack itemStack, ItemStack itemStack2) {
+                    InventoryMenu.onEquipItem(player, equipmentSlot, itemStack, itemStack2);
+                    super.setByPlayer(itemStack, itemStack2);
                 }
 
                 public int getMaxStackSize() {
@@ -89,9 +89,9 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
         }
 
         this.addSlot(new Slot(inventory, 40, 77, 62) {
-            public void setByPlayer(ItemStack itemStack) {
-                InventoryMenu.onEquipItem(player, EquipmentSlot.OFFHAND, itemStack, this.getItem());
-                super.setByPlayer(itemStack);
+            public void setByPlayer(ItemStack itemStack, ItemStack itemStack2) {
+                InventoryMenu.onEquipItem(player, EquipmentSlot.OFFHAND, itemStack, itemStack2);
+                super.setByPlayer(itemStack, itemStack2);
             }
 
             public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {

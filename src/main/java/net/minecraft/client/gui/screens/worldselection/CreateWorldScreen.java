@@ -34,13 +34,13 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Renderable;
-import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.tabs.GridLayoutTab;
 import net.minecraft.client.gui.components.tabs.TabManager;
 import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.layouts.CommonLayouts;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.LayoutSettings;
@@ -94,7 +94,6 @@ public class CreateWorldScreen extends Screen {
     private static final int GROUP_BOTTOM = 1;
     private static final int TAB_COLUMN_WIDTH = 210;
     private static final int FOOTER_HEIGHT = 36;
-    private static final int TEXT_INDENT = 1;
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String TEMP_WORLD_PREFIX = "mcworld-";
     static final Component GAME_MODEL_LABEL = Component.translatable("selectWorld.gameMode");
@@ -568,9 +567,7 @@ public class CreateWorldScreen extends Screen {
             super(TITLE);
             GridLayout.RowHelper rowHelper = this.layout.rowSpacing(8).createRowHelper(1);
             LayoutSettings layoutSettings = rowHelper.newCellSettings();
-            GridLayout.RowHelper rowHelper2 = (new GridLayout()).rowSpacing(4).createRowHelper(1);
-            rowHelper2.addChild(new StringWidget(CreateWorldScreen.NAME_LABEL, CreateWorldScreen.this.minecraft.font), rowHelper2.newCellSettings().paddingLeft(1));
-            this.nameEdit = (EditBox)rowHelper2.addChild(new EditBox(CreateWorldScreen.this.font, 210, 20, Component.translatable("selectWorld.enterName")), rowHelper2.newCellSettings());
+            this.nameEdit = new EditBox(CreateWorldScreen.this.font, 208, 20, Component.translatable("selectWorld.enterName"));
             this.nameEdit.setValue(CreateWorldScreen.this.uiState.getName());
             EditBox var10000 = this.nameEdit;
             WorldCreationUiState var10001 = CreateWorldScreen.this.uiState;
@@ -580,7 +577,7 @@ public class CreateWorldScreen extends Screen {
                 this.nameEdit.setTooltip(Tooltip.create(Component.translatable("selectWorld.targetFolder", Component.literal(worldCreationUiState.getTargetFolder()).withStyle(ChatFormatting.ITALIC))));
             });
             CreateWorldScreen.this.setInitialFocus(this.nameEdit);
-            rowHelper.addChild(rowHelper2.getGrid(), rowHelper.newCellSettings().alignHorizontallyCenter());
+            rowHelper.addChild(CommonLayouts.labeledElement(CreateWorldScreen.this.font, this.nameEdit, CreateWorldScreen.NAME_LABEL), rowHelper.newCellSettings().alignHorizontallyCenter());
             CycleButton<WorldCreationUiState.SelectedGameMode> cycleButton = (CycleButton)rowHelper.addChild(CycleButton.builder((selectedGameMode) -> {
                 return selectedGameMode.displayName;
             }).withValues((Object[])(WorldCreationUiState.SelectedGameMode.SURVIVAL, WorldCreationUiState.SelectedGameMode.HARDCORE, WorldCreationUiState.SelectedGameMode.CREATIVE)).create(0, 0, 210, 20, CreateWorldScreen.GAME_MODEL_LABEL, (cycleButtonx, selectedGameMode) -> {
@@ -654,36 +651,34 @@ public class CreateWorldScreen extends Screen {
             CreateWorldScreen.this.uiState.addListener((worldCreationUiState) -> {
                 this.customizeTypeButton.active = !worldCreationUiState.isDebug() && worldCreationUiState.getPresetEditor() != null;
             });
-            GridLayout.RowHelper rowHelper2 = (new GridLayout()).rowSpacing(4).createRowHelper(1);
-            rowHelper2.addChild((new StringWidget(SEED_LABEL, CreateWorldScreen.this.font)).alignLeft());
-            this.seedEdit = (EditBox)rowHelper2.addChild(new EditBox(CreateWorldScreen.this.font, 310, 20, Component.translatable("selectWorld.enterSeed")) {
+            this.seedEdit = new EditBox(CreateWorldScreen.this.font, 308, 20, Component.translatable("selectWorld.enterSeed")) {
                 protected MutableComponent createNarrationMessage() {
                     return super.createNarrationMessage().append(CommonComponents.NARRATION_SEPARATOR).append(CreateWorldScreen.WorldTab.SEED_EMPTY_HINT);
                 }
-            });
+            };
             this.seedEdit.setHint(SEED_EMPTY_HINT);
             this.seedEdit.setValue(CreateWorldScreen.this.uiState.getSeed());
             this.seedEdit.setResponder((string) -> {
                 CreateWorldScreen.this.uiState.setSeed(this.seedEdit.getValue());
             });
-            rowHelper.addChild(rowHelper2.getGrid(), 2);
-            SwitchGrid.Builder builder = SwitchGrid.builder(310).withPaddingLeft(1);
+            rowHelper.addChild(CommonLayouts.labeledElement(CreateWorldScreen.this.font, this.seedEdit, SEED_LABEL), 2);
+            SwitchGrid.Builder builder = SwitchGrid.builder(310);
             Component var10001 = GENERATE_STRUCTURES;
             WorldCreationUiState var10002 = CreateWorldScreen.this.uiState;
             Objects.requireNonNull(var10002);
-            BooleanSupplier var7 = var10002::isGenerateStructures;
+            BooleanSupplier var6 = var10002::isGenerateStructures;
             WorldCreationUiState var10003 = CreateWorldScreen.this.uiState;
             Objects.requireNonNull(var10003);
-            builder.addSwitch(var10001, var7, var10003::setGenerateStructures).withIsActiveCondition(() -> {
+            builder.addSwitch(var10001, var6, var10003::setGenerateStructures).withIsActiveCondition(() -> {
                 return !CreateWorldScreen.this.uiState.isDebug();
             }).withInfo(GENERATE_STRUCTURES_INFO);
             var10001 = BONUS_CHEST;
             var10002 = CreateWorldScreen.this.uiState;
             Objects.requireNonNull(var10002);
-            var7 = var10002::isBonusChest;
+            var6 = var10002::isBonusChest;
             var10003 = CreateWorldScreen.this.uiState;
             Objects.requireNonNull(var10003);
-            builder.addSwitch(var10001, var7, var10003::setBonusChest).withIsActiveCondition(() -> {
+            builder.addSwitch(var10001, var6, var10003::setBonusChest).withIsActiveCondition(() -> {
                 return !CreateWorldScreen.this.uiState.isHardcore() && !CreateWorldScreen.this.uiState.isDebug();
             });
             SwitchGrid switchGrid = builder.build((layoutElement) -> {

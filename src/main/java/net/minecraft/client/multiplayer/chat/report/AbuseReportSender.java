@@ -22,7 +22,7 @@ public interface AbuseReportSender {
         return new Services(reportEnvironment, userApiService);
     }
 
-    CompletableFuture<Unit> send(UUID var1, AbuseReport var2);
+    CompletableFuture<Unit> send(UUID var1, ReportType var2, AbuseReport var3);
 
     boolean isEnabled();
 
@@ -41,20 +41,20 @@ public interface AbuseReportSender {
             this.userApiService = userApiService;
         }
 
-        public CompletableFuture<Unit> send(UUID uUID, AbuseReport abuseReport) {
+        public CompletableFuture<Unit> send(UUID uUID, ReportType reportType, AbuseReport abuseReport) {
             return CompletableFuture.supplyAsync(() -> {
-                AbuseReportRequest abuseReportRequest = new AbuseReportRequest(1, uUID, abuseReport, this.environment.clientInfo(), this.environment.thirdPartyServerInfo(), this.environment.realmInfo());
+                AbuseReportRequest abuseReportRequest = new AbuseReportRequest(1, uUID, abuseReport, this.environment.clientInfo(), this.environment.thirdPartyServerInfo(), this.environment.realmInfo(), reportType.backendName());
 
                 Component component2;
                 try {
                     this.userApiService.reportAbuse(abuseReportRequest);
                     return Unit.INSTANCE;
-                } catch (MinecraftClientHttpException var6) {
-                    component2 = this.getHttpErrorDescription(var6);
-                    throw new CompletionException(new SendException(component2, var6));
-                } catch (MinecraftClientException var7) {
-                    component2 = this.getErrorDescription(var7);
+                } catch (MinecraftClientHttpException var7) {
+                    component2 = this.getHttpErrorDescription(var7);
                     throw new CompletionException(new SendException(component2, var7));
+                } catch (MinecraftClientException var8) {
+                    component2 = this.getErrorDescription(var8);
+                    throw new CompletionException(new SendException(component2, var8));
                 }
             }, Util.ioPool());
         }

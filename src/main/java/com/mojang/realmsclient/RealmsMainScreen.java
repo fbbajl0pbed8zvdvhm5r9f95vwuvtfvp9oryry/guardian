@@ -291,7 +291,6 @@ public class RealmsMainScreen extends RealmsScreen {
         linearLayout.addChild(ImageWidget.texture(130, 64, NO_REALMS_LOCATION, 130, 64));
         FocusableTextWidget focusableTextWidget = new FocusableTextWidget(308, NO_REALMS_TEXT, this.font, false);
         linearLayout.addChild(focusableTextWidget);
-        this.setFocused(focusableTextWidget);
         return linearLayout;
     }
 
@@ -581,7 +580,22 @@ public class RealmsMainScreen extends RealmsScreen {
     }
 
     public Component getNarrationMessage() {
-        return (Component)(this.activeLayout == RealmsMainScreen.LayoutState.LOADING ? CommonComponents.joinForNarration(super.getNarrationMessage(), LOADING_TEXT) : super.getNarrationMessage());
+        Object var10000;
+        switch (this.activeLayout) {
+            case LOADING:
+                var10000 = CommonComponents.joinForNarration(super.getNarrationMessage(), LOADING_TEXT);
+                break;
+            case NO_REALMS:
+                var10000 = CommonComponents.joinForNarration(super.getNarrationMessage(), NO_REALMS_TEXT);
+                break;
+            case LIST:
+                var10000 = super.getNarrationMessage();
+                break;
+            default:
+                throw new IncompatibleClassChangeError();
+        }
+
+        return (Component)var10000;
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {

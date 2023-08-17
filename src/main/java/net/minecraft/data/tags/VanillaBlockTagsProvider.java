@@ -86,7 +86,7 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
         this.tag(BlockTags.WITHER_IMMUNE).add((Object[])(Blocks.BARRIER, Blocks.BEDROCK, Blocks.END_PORTAL, Blocks.END_PORTAL_FRAME, Blocks.END_GATEWAY, Blocks.COMMAND_BLOCK, Blocks.REPEATING_COMMAND_BLOCK, Blocks.CHAIN_COMMAND_BLOCK, Blocks.STRUCTURE_BLOCK, Blocks.JIGSAW, Blocks.MOVING_PISTON, Blocks.LIGHT, Blocks.REINFORCED_DEEPSLATE));
         this.tag(BlockTags.WITHER_SUMMON_BASE_BLOCKS).add((Object[])(Blocks.SOUL_SAND, Blocks.SOUL_SOIL));
         this.tag(BlockTags.TALL_FLOWERS).add((Object[])(Blocks.SUNFLOWER, Blocks.LILAC, Blocks.PEONY, Blocks.ROSE_BUSH, Blocks.PITCHER_PLANT));
-        this.tag(BlockTags.FLOWERS).addTag(BlockTags.SMALL_FLOWERS).addTag(BlockTags.TALL_FLOWERS).add((Object[])(Blocks.FLOWERING_AZALEA_LEAVES, Blocks.FLOWERING_AZALEA, Blocks.MANGROVE_PROPAGULE, Blocks.CHERRY_LEAVES, Blocks.PINK_PETALS));
+        this.tag(BlockTags.FLOWERS).addTag(BlockTags.SMALL_FLOWERS).addTag(BlockTags.TALL_FLOWERS).add((Object[])(Blocks.FLOWERING_AZALEA_LEAVES, Blocks.FLOWERING_AZALEA, Blocks.MANGROVE_PROPAGULE, Blocks.CHERRY_LEAVES, Blocks.PINK_PETALS, Blocks.CHORUS_FLOWER, Blocks.SPORE_BLOSSOM));
         this.tag(BlockTags.BEEHIVES).add((Object[])(Blocks.BEE_NEST, Blocks.BEEHIVE));
         this.tag(BlockTags.CROPS).add((Object[])(Blocks.BEETROOTS, Blocks.CARROTS, Blocks.POTATOES, Blocks.WHEAT, Blocks.MELON_STEM, Blocks.PUMPKIN_STEM, Blocks.TORCHFLOWER_CROP, Blocks.PITCHER_CROP));
         this.tag(BlockTags.BEE_GROWABLES).addTag(BlockTags.CROPS).add((Object)Blocks.SWEET_BERRY_BUSH).add((Object)Blocks.CAVE_VINES).add((Object)Blocks.CAVE_VINES_PLANT);

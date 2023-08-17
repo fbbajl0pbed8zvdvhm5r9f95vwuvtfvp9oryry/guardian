@@ -107,6 +107,8 @@ public class SoundType {
     public static final SoundType SUSPICIOUS_GRAVEL;
     public static final SoundType DECORATED_POT;
     public static final SoundType DECORATED_POT_CRACKED;
+    public static final SoundType SPONGE;
+    public static final SoundType WET_SPONGE;
     public final float volume;
     public final float pitch;
     private final SoundEvent breakSound;
@@ -257,6 +259,8 @@ public class SoundType {
         SUSPICIOUS_GRAVEL = new SoundType(1.0F, 1.0F, SoundEvents.SUSPICIOUS_GRAVEL_BREAK, SoundEvents.SUSPICIOUS_GRAVEL_STEP, SoundEvents.SUSPICIOUS_GRAVEL_PLACE, SoundEvents.SUSPICIOUS_GRAVEL_HIT, SoundEvents.SUSPICIOUS_GRAVEL_FALL);
         DECORATED_POT = new SoundType(1.0F, 1.0F, SoundEvents.DECORATED_POT_BREAK, SoundEvents.DECORATED_POT_STEP, SoundEvents.DECORATED_POT_PLACE, SoundEvents.DECORATED_POT_HIT, SoundEvents.DECORATED_POT_FALL);
         DECORATED_POT_CRACKED = new SoundType(1.0F, 1.0F, SoundEvents.DECORATED_POT_SHATTER, SoundEvents.DECORATED_POT_STEP, SoundEvents.DECORATED_POT_PLACE, SoundEvents.DECORATED_POT_HIT, SoundEvents.DECORATED_POT_FALL);
+        SPONGE = new SoundType(1.0F, 1.0F, SoundEvents.SPONGE_BREAK, SoundEvents.SPONGE_STEP, SoundEvents.SPONGE_PLACE, SoundEvents.SPONGE_HIT, SoundEvents.SPONGE_FALL);
+        WET_SPONGE = new SoundType(1.0F, 1.0F, SoundEvents.WET_SPONGE_BREAK, SoundEvents.WET_SPONGE_STEP, SoundEvents.WET_SPONGE_PLACE, SoundEvents.WET_SPONGE_HIT, SoundEvents.WET_SPONGE_FALL);
     }
 }
 

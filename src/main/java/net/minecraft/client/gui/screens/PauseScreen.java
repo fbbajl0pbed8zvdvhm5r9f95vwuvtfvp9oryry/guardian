@@ -51,6 +51,10 @@ public class PauseScreen extends Screen {
         this.showPauseMenu = bl;
     }
 
+    public boolean showsPauseMenu() {
+        return this.showPauseMenu;
+    }
+
     protected void init() {
         if (this.showPauseMenu) {
             this.createPauseMenu();

@@ -121,6 +121,7 @@ public class Options {
     private final OptionInstance<Double> panoramaSpeed;
     private static final Component ACCESSIBILITY_TOOLTIP_CONTRAST_MODE;
     private final OptionInstance<Boolean> highContrast;
+    private final OptionInstance<Boolean> narratorHotkey;
     @Nullable
     public String fullscreenVideoModeString;
     public boolean hideServerAddress;
@@ -213,10 +214,6 @@ public class Options {
     private final File optionsFile;
     public boolean hideGui;
     private CameraType cameraType;
-    public boolean renderDebug;
-    public boolean renderDebugCharts;
-    public boolean renderFpsChart;
-    public boolean renderNetworkChart;
     public String lastMpIp;
     public boolean smoothCamera;
     private final OptionInstance<Integer> fov;
@@ -335,6 +332,10 @@ public class Options {
 
     public OptionInstance<Boolean> highContrast() {
         return this.highContrast;
+    }
+
+    public OptionInstance<Boolean> narratorHotkey() {
+        return this.narratorHotkey;
     }
 
     public OptionInstance<HumanoidArm> mainHand() {
@@ -684,6 +685,7 @@ public class Options {
             }
 
         });
+        this.narratorHotkey = OptionInstance.createBoolean("options.accessibility.narrator_hotkey", OptionInstance.cachedConstantTooltip(Component.translatable("options.accessibility.narrator_hotkey.tooltip")), true);
         this.pauseOnLostFocus = true;
         this.modelParts = EnumSet.allOf(PlayerModelPart.class);
         this.mainHand = new OptionInstance("options.mainHand", OptionInstance.noTooltip(), OptionInstance.forOptionEnum(), new OptionInstance.Enum(Arrays.asList(HumanoidArm.values()), HumanoidArm.CODEC), HumanoidArm.RIGHT, (humanoidArm) -> {
@@ -1019,6 +1021,7 @@ public class Options {
         fieldAccess.process("glintStrength", this.glintStrength);
         fieldAccess.process("damageTiltStrength", this.damageTiltStrength);
         fieldAccess.process("highContrast", this.highContrast);
+        fieldAccess.process("narratorHotkey", this.narratorHotkey);
         fieldAccess.process("gamma", this.gamma);
         fieldAccess.process("renderDistance", this.renderDistance);
         fieldAccess.process("simulationDistance", this.simulationDistance);

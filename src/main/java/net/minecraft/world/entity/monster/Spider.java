@@ -199,10 +199,6 @@ public class Spider extends Monster {
                 return super.canContinueToUse();
             }
         }
-
-        protected double getAttackReachSqr(LivingEntity livingEntity) {
-            return (double)(4.0F + livingEntity.getBbWidth());
-        }
     }
 
     static class SpiderTargetGoal<T extends LivingEntity> extends NearestAttackableTargetGoal<T> {

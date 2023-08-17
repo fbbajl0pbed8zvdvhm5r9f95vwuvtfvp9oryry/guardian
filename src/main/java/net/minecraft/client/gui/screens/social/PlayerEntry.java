@@ -21,7 +21,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
-import net.minecraft.client.gui.screens.reporting.ChatReportScreen;
+import net.minecraft.client.gui.screens.reporting.ReportPlayerScreen;
 import net.minecraft.client.multiplayer.chat.report.ReportingContext;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.network.chat.CommonComponents;
@@ -45,8 +45,8 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     private boolean isRemoved;
     private boolean hasRecentMessages;
     private final boolean reportingEnabled;
-    private final boolean playerReportable;
     private final boolean hasDraftReport;
+    private final boolean chatReportable;
     @Nullable
     private Button hideButton;
     @Nullable
@@ -60,7 +60,6 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     private static final Component HIDDEN_OFFLINE;
     private static final Component BLOCKED_OFFLINE;
     private static final Component REPORT_DISABLED_TOOLTIP;
-    private static final Component NOT_REPORTABLE_TOOLTIP;
     private static final Component HIDE_TEXT_TOOLTIP;
     private static final Component SHOW_TEXT_TOOLTIP;
     private static final Component REPORT_PLAYER_TOOLTIP;
@@ -80,7 +79,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         this.skinGetter = supplier;
         ReportingContext reportingContext = minecraft.getReportingContext();
         this.reportingEnabled = reportingContext.sender().isEnabled();
-        this.playerReportable = bl;
+        this.chatReportable = bl;
         this.hasDraftReport = reportingContext.hasDraftReportFor(uUID);
         Component component = Component.translatable("gui.socialInteractions.narration.hide", string);
         Component component2 = Component.translatable("gui.socialInteractions.narration.show", string);
@@ -90,13 +89,14 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         if (bl3 && bl2 && !playerSocialManager.isBlocked(uUID)) {
             this.reportButton = new ImageButton(0, 0, 20, 20, REPORT_BUTTON_SPRITES, (button) -> {
                 reportingContext.draftReportHandled(minecraft, socialInteractionsScreen, () -> {
-                    minecraft.setScreen(new ChatReportScreen(socialInteractionsScreen, reportingContext, uUID));
+                    minecraft.setScreen(new ReportPlayerScreen(socialInteractionsScreen, reportingContext, this));
                 }, false);
             }, Component.translatable("gui.socialInteractions.report")) {
                 protected MutableComponent createNarrationMessage() {
                     return PlayerEntry.this.getEntryNarationMessage(super.createNarrationMessage());
                 }
             };
+            this.reportButton.active = this.reportingEnabled;
             this.reportButton.setTooltip(this.createReportButtonTooltip());
             this.reportButton.setTooltipDelay(10);
             this.hideButton = new ImageButton(0, 0, 20, 20, MUTE_BUTTON_SPRITES, (button) -> {
@@ -119,7 +119,6 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
             };
             this.showButton.setTooltip(Tooltip.create(SHOW_TEXT_TOOLTIP, component2));
             this.showButton.setTooltipDelay(10);
-            this.reportButton.active = false;
             this.children = new ArrayList();
             this.children.add(this.hideButton);
             this.children.add(this.reportButton);
@@ -131,13 +130,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     }
 
     private Tooltip createReportButtonTooltip() {
-        if (!this.playerReportable) {
-            return Tooltip.create(NOT_REPORTABLE_TOOLTIP);
-        } else if (!this.reportingEnabled) {
-            return Tooltip.create(REPORT_DISABLED_TOOLTIP);
-        } else {
-            return !this.hasRecentMessages ? Tooltip.create(Component.translatable("gui.socialInteractions.tooltip.report.no_messages", this.playerName)) : Tooltip.create(REPORT_PLAYER_TOOLTIP, Component.translatable("gui.socialInteractions.narration.report", this.playerName));
-        }
+        return !this.reportingEnabled ? Tooltip.create(REPORT_DISABLED_TOOLTIP) : Tooltip.create(REPORT_PLAYER_TOOLTIP, Component.translatable("gui.socialInteractions.narration.report", this.playerName));
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
@@ -202,6 +195,10 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         return this.id;
     }
 
+    public Supplier<PlayerSkin> getSkinGetter() {
+        return this.skinGetter;
+    }
+
     public void setRemoved(boolean bl) {
         this.isRemoved = bl;
     }
@@ -212,15 +209,14 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
 
     public void setHasRecentMessages(boolean bl) {
         this.hasRecentMessages = bl;
-        if (this.reportButton != null) {
-            this.reportButton.active = this.reportingEnabled && this.playerReportable && bl;
-            this.reportButton.setTooltip(this.createReportButtonTooltip());
-        }
-
     }
 
     public boolean hasRecentMessages() {
         return this.hasRecentMessages;
+    }
+
+    public boolean isChatReportable() {
+        return this.chatReportable;
     }
 
     private void onHiddenOrShown(boolean bl, Component component) {
@@ -263,7 +259,6 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         HIDDEN_OFFLINE = Component.translatable("gui.socialInteractions.status_hidden_offline").withStyle(ChatFormatting.ITALIC);
         BLOCKED_OFFLINE = Component.translatable("gui.socialInteractions.status_blocked_offline").withStyle(ChatFormatting.ITALIC);
         REPORT_DISABLED_TOOLTIP = Component.translatable("gui.socialInteractions.tooltip.report.disabled");
-        NOT_REPORTABLE_TOOLTIP = Component.translatable("gui.socialInteractions.tooltip.report.not_reportable");
         HIDE_TEXT_TOOLTIP = Component.translatable("gui.socialInteractions.tooltip.hide");
         SHOW_TEXT_TOOLTIP = Component.translatable("gui.socialInteractions.tooltip.show");
         REPORT_PLAYER_TOOLTIP = Component.translatable("gui.socialInteractions.tooltip.report");

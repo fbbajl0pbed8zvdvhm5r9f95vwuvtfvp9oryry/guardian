@@ -1476,17 +1476,19 @@ public abstract class LivingEntity extends Entity implements Attackable {
         return this.skipDropExperience;
     }
 
-    protected Vec3 getMeleeAttackReferencePosition() {
-        Entity var2 = this.getVehicle();
-        if (var2 instanceof RiderShieldingMount riderShieldingMount) {
-            return this.position().add(0.0, riderShieldingMount.getRiderShieldingHeight(), 0.0);
-        } else {
-            return this.position();
-        }
-    }
-
     public float getHurtDir() {
         return 0.0F;
+    }
+
+    protected AABB getHitbox() {
+        AABB aABB = this.getBoundingBox();
+        Entity entity = this.getVehicle();
+        if (entity != null) {
+            Vec3 vec3 = entity.getPassengerRidingPosition(this);
+            return aABB.setMinY(Math.max(vec3.y, aABB.minY));
+        } else {
+            return aABB;
+        }
     }
 
     public Fallsounds getFallSounds() {

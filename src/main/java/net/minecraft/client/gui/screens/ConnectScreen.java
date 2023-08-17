@@ -98,7 +98,7 @@ public class ConnectScreen extends Screen {
                         }
 
                         connection2 = new Connection(PacketFlow.CLIENTBOUND);
-                        connection2.setBandwidthLogger(minecraft.bandwidthLogger);
+                        connection2.setBandwidthLogger(minecraft.getDebugOverlay().getBandwidthLogger());
                         ConnectScreen.this.channelFuture = Connection.connect(inetSocketAddress, minecraft.options.useNativeTransport(), connection2);
                     }
 

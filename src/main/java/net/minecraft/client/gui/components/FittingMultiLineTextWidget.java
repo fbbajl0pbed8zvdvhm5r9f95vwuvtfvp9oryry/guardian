@@ -63,6 +63,10 @@ public class FittingMultiLineTextWidget extends AbstractScrollWidget {
         }
     }
 
+    public boolean showingScrollBar() {
+        return super.scrollbarVisible();
+    }
+
     protected void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate((float)(this.getX() + this.innerPadding()), (float)(this.getY() + this.innerPadding()), 0.0F);

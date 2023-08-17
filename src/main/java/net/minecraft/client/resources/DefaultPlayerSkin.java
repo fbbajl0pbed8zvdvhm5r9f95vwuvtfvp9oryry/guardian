@@ -23,7 +23,7 @@ public class DefaultPlayerSkin {
     }
 
     private static PlayerSkin create(String string, PlayerSkin.Model model) {
-        return new PlayerSkin(new ResourceLocation(string), (ResourceLocation)null, (ResourceLocation)null, model, true);
+        return new PlayerSkin(new ResourceLocation(string), (String)null, (ResourceLocation)null, (ResourceLocation)null, model, true);
     }
 
     static {

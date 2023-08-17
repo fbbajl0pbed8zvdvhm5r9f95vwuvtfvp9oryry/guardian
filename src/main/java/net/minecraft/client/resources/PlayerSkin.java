@@ -6,9 +6,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
-public record PlayerSkin(ResourceLocation texture, @Nullable ResourceLocation capeTexture, @Nullable ResourceLocation elytraTexture, Model model, boolean secure) {
-    public PlayerSkin(ResourceLocation resourceLocation, @Nullable ResourceLocation resourceLocation2, @Nullable ResourceLocation resourceLocation3, Model model, boolean bl) {
+public record PlayerSkin(ResourceLocation texture, @Nullable String textureUrl, @Nullable ResourceLocation capeTexture, @Nullable ResourceLocation elytraTexture, Model model, boolean secure) {
+    public PlayerSkin(ResourceLocation resourceLocation, @Nullable String string, @Nullable ResourceLocation resourceLocation2, @Nullable ResourceLocation resourceLocation3, Model model, boolean bl) {
         this.texture = resourceLocation;
+        this.textureUrl = string;
         this.capeTexture = resourceLocation2;
         this.elytraTexture = resourceLocation3;
         this.model = model;
@@ -17,6 +18,11 @@ public record PlayerSkin(ResourceLocation texture, @Nullable ResourceLocation ca
 
     public ResourceLocation texture() {
         return this.texture;
+    }
+
+    @Nullable
+    public String textureUrl() {
+        return this.textureUrl;
     }
 
     @Nullable

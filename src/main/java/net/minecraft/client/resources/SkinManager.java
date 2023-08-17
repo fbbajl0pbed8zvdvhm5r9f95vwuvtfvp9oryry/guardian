@@ -22,6 +22,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Optionull;
 import net.minecraft.Util;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.HttpTexture;
@@ -90,12 +91,13 @@ public class SkinManager {
             model2 = playerSkin.model();
         }
 
+        String string = (String)Optionull.map(minecraftProfileTexture, MinecraftProfileTexture::getUrl);
         MinecraftProfileTexture minecraftProfileTexture2 = textureInfo.cape();
         CompletableFuture<ResourceLocation> completableFuture3 = minecraftProfileTexture2 != null ? this.capeTextures.getOrLoad(minecraftProfileTexture2) : CompletableFuture.completedFuture((Object)null);
         MinecraftProfileTexture minecraftProfileTexture3 = textureInfo.elytra();
         CompletableFuture<ResourceLocation> completableFuture4 = minecraftProfileTexture3 != null ? this.elytraTextures.getOrLoad(minecraftProfileTexture3) : CompletableFuture.completedFuture((Object)null);
         return CompletableFuture.allOf(completableFuture2, completableFuture3, completableFuture4).thenApply((void_) -> {
-            return new PlayerSkin((ResourceLocation)completableFuture2.join(), (ResourceLocation)completableFuture3.join(), (ResourceLocation)completableFuture4.join(), model2, textureInfo.secure());
+            return new PlayerSkin((ResourceLocation)completableFuture2.join(), string, (ResourceLocation)completableFuture3.join(), (ResourceLocation)completableFuture4.join(), model2, textureInfo.secure());
         });
     }
 

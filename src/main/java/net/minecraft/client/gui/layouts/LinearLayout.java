@@ -11,7 +11,7 @@ public class LinearLayout implements Layout {
     private final Orientation orientation;
     private int nextChildIndex;
 
-    public LinearLayout(Orientation orientation) {
+    private LinearLayout(Orientation orientation) {
         this(0, 0, orientation);
     }
 

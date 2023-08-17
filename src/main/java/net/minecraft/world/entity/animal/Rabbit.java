@@ -345,7 +345,7 @@ public class Rabbit extends Animal implements VariantHolder<Variant> {
     public void setVariant(Variant variant) {
         if (variant == Rabbit.Variant.EVIL) {
             this.getAttribute(Attributes.ARMOR).setBaseValue(8.0);
-            this.goalSelector.addGoal(4, new EvilRabbitAttackGoal(this));
+            this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.4, true));
             this.targetSelector.addGoal(1, (new HurtByTargetGoal(this, new Class[0])).setAlertOthers());
             this.targetSelector.addGoal(2, new NearestAttackableTargetGoal(this, Player.class, true));
             this.targetSelector.addGoal(2, new NearestAttackableTargetGoal(this, Wolf.class, true));
@@ -597,16 +597,6 @@ public class Rabbit extends Animal implements VariantHolder<Variant> {
 
         public static Variant byId(int i) {
             return (Variant)BY_ID.apply(i);
-        }
-    }
-
-    static class EvilRabbitAttackGoal extends MeleeAttackGoal {
-        public EvilRabbitAttackGoal(Rabbit rabbit) {
-            super(rabbit, 1.4, true);
-        }
-
-        protected double getAttackReachSqr(LivingEntity livingEntity) {
-            return (double)(4.0F + livingEntity.getBbWidth());
         }
     }
 
