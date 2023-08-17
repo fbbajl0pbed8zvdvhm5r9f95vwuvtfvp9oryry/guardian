@@ -1,6 +1,6 @@
 # Minecraft
 
-- Minecraft version: `23w32a`
+- Minecraft version: `23w33a`
 - Asset index: `https://piston-meta.mojang.com/v1/packages/1a386bc28ded266d2bbce155bbf20f982027ddb3/7.json`
 - Mapping type: `mojang`
 - Mapping version: `latest`

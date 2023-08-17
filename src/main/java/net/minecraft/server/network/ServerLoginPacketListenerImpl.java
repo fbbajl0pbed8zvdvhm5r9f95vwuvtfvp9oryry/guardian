@@ -3,6 +3,7 @@ package net.minecraft.server.network;
 import com.google.common.primitives.Ints;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
+import com.mojang.authlib.yggdrasil.ProfileResult;
 import com.mojang.logging.LogUtils;
 import java.math.BigInteger;
 import java.net.InetAddress;
@@ -187,8 +188,11 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
                 String stringx = Objects.requireNonNull(ServerLoginPacketListenerImpl.this.requestedUsername, "Player name not initialized");
 
                 try {
-                    GameProfile gameProfile = ServerLoginPacketListenerImpl.this.server.getSessionService().hasJoinedServer(stringx, string, this.getAddress());
-                    if (gameProfile != null) {
+                    ProfileResult profileResult = ServerLoginPacketListenerImpl.this.server
+                        .getSessionService()
+                        .hasJoinedServer(stringx, string, this.getAddress());
+                    if (profileResult != null) {
+                        GameProfile gameProfile = profileResult.profile();
                         ServerLoginPacketListenerImpl.LOGGER.info("UUID of player {} is {}", gameProfile.getName(), gameProfile.getId());
                         ServerLoginPacketListenerImpl.this.startClientVerification(gameProfile);
                     } else if (ServerLoginPacketListenerImpl.this.server.isSingleplayer()) {

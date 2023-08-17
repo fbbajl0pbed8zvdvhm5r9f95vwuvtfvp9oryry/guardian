@@ -48,7 +48,7 @@ public class RealmsConnect {
                         }
 
                         RealmsConnect.this.connection = Connection.connectToServer(
-                            inetSocketAddress, minecraft.options.useNativeTransport(), minecraft.bandwidthLogger
+                            inetSocketAddress, minecraft.options.useNativeTransport(), minecraft.getDebugOverlay().getBandwidthLogger()
                         );
                         if (RealmsConnect.this.aborted) {
                             return;

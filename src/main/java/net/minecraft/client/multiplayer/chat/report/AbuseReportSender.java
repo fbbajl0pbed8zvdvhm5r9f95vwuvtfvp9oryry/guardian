@@ -22,7 +22,7 @@ public interface AbuseReportSender {
         return new AbuseReportSender.Services(reportEnvironment, userApiService);
     }
 
-    CompletableFuture<Unit> send(UUID uUID, AbuseReport abuseReport);
+    CompletableFuture<Unit> send(UUID uUID, ReportType reportType, AbuseReport abuseReport);
 
     boolean isEnabled();
 
@@ -44,11 +44,17 @@ public interface AbuseReportSender {
         private static final Component JSON_ERROR_TEXT = Component.translatable("gui.abuseReport.send.json_error");
 
         @Override
-        public CompletableFuture<Unit> send(UUID uUID, AbuseReport abuseReport) {
+        public CompletableFuture<Unit> send(UUID uUID, ReportType reportType, AbuseReport abuseReport) {
             return CompletableFuture.supplyAsync(
                 () -> {
                     AbuseReportRequest abuseReportRequest = new AbuseReportRequest(
-                        1, uUID, abuseReport, this.environment.clientInfo(), this.environment.thirdPartyServerInfo(), this.environment.realmInfo()
+                        1,
+                        uUID,
+                        abuseReport,
+                        this.environment.clientInfo(),
+                        this.environment.thirdPartyServerInfo(),
+                        this.environment.realmInfo(),
+                        reportType.backendName()
                     );
 
                     try {
