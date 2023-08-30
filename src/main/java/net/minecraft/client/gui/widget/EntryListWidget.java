@@ -200,20 +200,23 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
                 32
             );
             context.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            int j = 4;
-            context.fillGradient(RenderLayer.getGuiOverlay(), this.left, this.top, this.right, this.top + 4, -16777216, 0, 0);
-            context.fillGradient(RenderLayer.getGuiOverlay(), this.left, this.bottom - 4, this.right, this.bottom, 0, -16777216, 0);
         }
 
-        int k = this.getRowLeft();
-        int l = this.top + 4 - (int)this.getScrollAmount();
         this.enableScissor(context);
         if (this.renderHeader) {
-            this.renderHeader(context, k, l);
+            int j = this.getRowLeft();
+            int k = this.top + 4 - (int)this.getScrollAmount();
+            this.renderHeader(context, j, k);
         }
 
         this.renderList(context, mouseX, mouseY, delta);
         context.disableScissor();
+        if (this.renderBackground) {
+            int l = 4;
+            context.fillGradient(RenderLayer.getGuiOverlay(), this.left, this.top, this.right, this.top + 4, -16777216, 0, 0);
+            context.fillGradient(RenderLayer.getGuiOverlay(), this.left, this.bottom - 4, this.right, this.bottom, 0, -16777216, 0);
+        }
+
         int m = this.getMaxScroll();
         if (m > 0) {
             int n = this.getScrollbarPositionX();
@@ -281,8 +284,16 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         return this.width / 2 + 124;
     }
 
+    protected boolean isSelectButton(int button) {
+        return button == 0;
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (!this.isSelectButton(button)) {
+            return false;
+        }
+
         this.updateScrollingState(mouseX, mouseY, button);
         if (!this.isMouseOver(mouseX, mouseY)) {
             return false;
@@ -299,15 +310,15 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
                 this.setFocused(entry);
                 this.setDragging(true);
                 return true;
+            } else {
+                return this.scrolling;
             }
-        } else if (button == 0) {
+        } else {
             this.clickedHeader(
                 (int)(mouseX - (this.left + this.width / 2 - this.getRowWidth() / 2)), (int)(mouseY - this.top) + (int)this.getScrollAmount() - 4
             );
             return true;
         }
-
-        return this.scrolling;
     }
 
     @Override

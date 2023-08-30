@@ -102,6 +102,12 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
                 return;
             }
 
+            Text text = playerManager.checkCanJoin(this.connection.getAddress(), this.profile);
+            if (text != null) {
+                this.disconnect(text);
+                return;
+            }
+
             ServerPlayerEntity serverPlayerEntity = playerManager.createPlayer(this.profile);
             playerManager.onPlayerConnect(this.connection, serverPlayerEntity, this.getLatency());
             this.connection.enableAutoRead();

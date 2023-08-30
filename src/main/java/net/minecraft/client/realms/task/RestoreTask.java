@@ -15,6 +15,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class RestoreTask extends LongRunningTask {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Text TITLE = Text.translatable("mco.backup.restoring");
     private final Backup backup;
     private final long worldId;
     private final RealmsConfigureWorldScreen lastScreen;
@@ -27,7 +28,6 @@ public class RestoreTask extends LongRunningTask {
 
     @Override
     public void run() {
-        this.setTitle(Text.translatable("mco.backup.restoring"));
         RealmsClient realmsClient = RealmsClient.create();
         int i = 0;
 
@@ -70,6 +70,11 @@ public class RestoreTask extends LongRunningTask {
                 return;
             }
         }
+    }
+
+    @Override
+    public Text getTitle() {
+        return TITLE;
     }
 }
 

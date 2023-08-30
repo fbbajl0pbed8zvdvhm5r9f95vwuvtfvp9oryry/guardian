@@ -27,7 +27,9 @@ public class BreedTask extends MultiTickTask<AnimalEntity> {
                 MemoryModuleType.WALK_TARGET,
                 MemoryModuleState.REGISTERED,
                 MemoryModuleType.LOOK_TARGET,
-                MemoryModuleState.REGISTERED
+                MemoryModuleState.REGISTERED,
+                MemoryModuleType.IS_PANICKING,
+                MemoryModuleState.VALUE_ABSENT
             ),
             110
         );
@@ -57,7 +59,9 @@ public class BreedTask extends MultiTickTask<AnimalEntity> {
         return animalEntity2.isAlive()
             && animalEntity.canBreedWith(animalEntity2)
             && LookTargetUtil.canSee(animalEntity.getBrain(), animalEntity2)
-            && l <= this.breedTime;
+            && l <= this.breedTime
+            && !animalEntity.isPanicking()
+            && !animalEntity2.isPanicking();
     }
 
     protected void keepRunning(ServerWorld serverWorld, AnimalEntity animalEntity, long l) {
@@ -93,7 +97,12 @@ public class BreedTask extends MultiTickTask<AnimalEntity> {
         return animal.getBrain()
             .getOptionalRegisteredMemory(MemoryModuleType.VISIBLE_MOBS)
             .get()
-            .findFirst(entity -> entity.getType() == this.targetType && entity instanceof AnimalEntity animalEntity2 && animal.canBreedWith(animalEntity2))
+            .findFirst(
+                entity -> entity.getType() == this.targetType
+                    && entity instanceof AnimalEntity animalEntity2
+                    && animal.canBreedWith(animalEntity2)
+                    && !animalEntity2.isPanicking()
+            )
             .map(AnimalEntity.class::cast);
     }
 }

@@ -350,7 +350,7 @@ public class SheepEntity extends AnimalEntity implements Shearable {
         return this.method_48926()
             .getRecipeManager()
             .getFirstMatch(RecipeType.CRAFTING, recipeInputInventory, this.method_48926())
-            .map(recipe -> recipe.craft(recipeInputInventory, this.method_48926().getRegistryManager()))
+            .map(recipeEntry -> recipeEntry.value().craft(recipeInputInventory, this.method_48926().getRegistryManager()))
             .map(ItemStack::getItem)
             .filter(DyeItem.class::isInstance)
             .map(DyeItem.class::cast)

@@ -132,7 +132,7 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
         ) {
             ResourcePackCompatibility resourcePackCompatibility = this.pack.getCompatibility();
             if (!resourcePackCompatibility.isCompatible()) {
-                context.fill(x - 1, y - 1, x + entryWidth - 9, y + entryHeight + 1, -8978432);
+                context.fill(x - 1, y - 1, x + entryWidth - 3, y + entryHeight + 1, -8978432);
             }
 
             context.drawTexture(this.pack.getIconId(), x, y, 0.0F, 0.0F, 32, 32, 32, 32);
@@ -232,10 +232,6 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
 
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            if (button != 0) {
-                return false;
-            }
-
             double d = mouseX - this.widget.getRowLeft();
             double e = mouseY - this.widget.getRowTop(this.widget.children().indexOf(this));
             if (this.isSelectable() && d <= 32.0) {

@@ -16,6 +16,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class DownloadTask extends LongRunningTask {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Text TITLE = Text.translatable("mco.download.preparing");
     private final long worldId;
     private final int slot;
     private final Screen lastScreen;
@@ -30,7 +31,6 @@ public class DownloadTask extends LongRunningTask {
 
     @Override
     public void run() {
-        this.setTitle(Text.translatable("mco.download.preparing"));
         RealmsClient realmsClient = RealmsClient.create();
         int i = 0;
 
@@ -73,6 +73,11 @@ public class DownloadTask extends LongRunningTask {
                 return;
             }
         }
+    }
+
+    @Override
+    public Text getTitle() {
+        return TITLE;
     }
 }
 

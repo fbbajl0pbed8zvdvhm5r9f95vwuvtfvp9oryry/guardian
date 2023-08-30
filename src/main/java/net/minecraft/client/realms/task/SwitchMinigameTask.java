@@ -13,6 +13,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class SwitchMinigameTask extends LongRunningTask {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Text TITLE = Text.translatable("mco.minigame.world.starting.screen.title");
     private final long worldId;
     private final WorldTemplate worldTemplate;
     private final RealmsConfigureWorldScreen lastScreen;
@@ -26,7 +27,6 @@ public class SwitchMinigameTask extends LongRunningTask {
     @Override
     public void run() {
         RealmsClient realmsClient = RealmsClient.create();
-        this.setTitle(Text.translatable("mco.minigame.world.starting.screen.title"));
 
         for (int i = 0; i < 25; i++) {
             try {
@@ -53,6 +53,11 @@ public class SwitchMinigameTask extends LongRunningTask {
                 this.error(exception);
             }
         }
+    }
+
+    @Override
+    public Text getTitle() {
+        return TITLE;
     }
 }
 

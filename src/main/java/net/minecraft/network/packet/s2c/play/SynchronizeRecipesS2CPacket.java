@@ -7,14 +7,15 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.recipe.Recipe;
+import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.recipe.RecipeSerializer;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 
 public class SynchronizeRecipesS2CPacket implements Packet<ClientPlayPacketListener> {
-    private final List<Recipe<?>> recipes;
+    private final List<RecipeEntry<?>> recipes;
 
-    public SynchronizeRecipesS2CPacket(Collection<Recipe<?>> recipes) {
+    public SynchronizeRecipesS2CPacket(Collection<RecipeEntry<?>> recipes) {
         this.recipes = Lists.newArrayList(recipes);
     }
 
@@ -31,23 +32,24 @@ public class SynchronizeRecipesS2CPacket implements Packet<ClientPlayPacketListe
         clientPlayPacketListener.onSynchronizeRecipes(this);
     }
 
-    public List<Recipe<?>> getRecipes() {
+    public List<RecipeEntry<?>> getRecipes() {
         return this.recipes;
     }
 
-    public static Recipe<?> readRecipe(PacketByteBuf buf) {
+    private static RecipeEntry<?> readRecipe(PacketByteBuf buf) {
         Identifier identifier = buf.readIdentifier();
         Identifier identifier2 = buf.readIdentifier();
-        return Registries.RECIPE_SERIALIZER
+        Recipe<?> recipe = Registries.RECIPE_SERIALIZER
             .getOrEmpty(identifier)
             .orElseThrow(() -> new IllegalArgumentException("Unknown recipe serializer " + identifier))
-            .read(identifier2, buf);
+            .read(buf);
+        return new RecipeEntry<>(identifier2, recipe);
     }
 
-    public static <T extends Recipe<?>> void writeRecipe(PacketByteBuf buf, T recipe) {
-        buf.writeIdentifier(Registries.RECIPE_SERIALIZER.getId(recipe.getSerializer()));
-        buf.writeIdentifier(recipe.getId());
-        ((RecipeSerializer<T>)recipe.getSerializer()).write(buf, recipe);
+    public static <T extends Recipe<?>> void writeRecipe(PacketByteBuf buf, RecipeEntry<?> recipe) {
+        buf.writeIdentifier(Registries.RECIPE_SERIALIZER.getId(recipe.value().getSerializer()));
+        buf.writeIdentifier(recipe.id());
+        ((RecipeSerializer<Recipe<?>>)recipe.value().getSerializer()).write(buf, recipe.value());
     }
 }
 

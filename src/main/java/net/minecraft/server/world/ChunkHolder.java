@@ -42,7 +42,7 @@ public class ChunkHolder {
     public static final Either<Chunk, ChunkHolder.Unloaded> UNLOADED_CHUNK = Either.right(ChunkHolder.Unloaded.INSTANCE);
     public static final CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> UNLOADED_CHUNK_FUTURE = CompletableFuture.completedFuture(UNLOADED_CHUNK);
     public static final Either<WorldChunk, ChunkHolder.Unloaded> UNLOADED_WORLD_CHUNK = Either.right(ChunkHolder.Unloaded.INSTANCE);
-    private static final Either<Chunk, ChunkHolder.Unloaded> field_36388 = Either.right(ChunkHolder.Unloaded.INSTANCE);
+    private static final Either<Chunk, ChunkHolder.Unloaded> CHUNK_LOADING_NOT_FINISHED = Either.right(ChunkHolder.Unloaded.INSTANCE);
     private static final CompletableFuture<Either<WorldChunk, ChunkHolder.Unloaded>> UNLOADED_WORLD_CHUNK_FUTURE = CompletableFuture.completedFuture(
         UNLOADED_WORLD_CHUNK
     );
@@ -79,6 +79,7 @@ public class ChunkHolder {
     private final ChunkHolder.PlayersWatchingChunkProvider playersWatchingChunkProvider;
     private boolean accessible;
     private CompletableFuture<Void> field_26930 = CompletableFuture.completedFuture(null);
+    private CompletableFuture<?> postProcessingFuture = CompletableFuture.completedFuture(null);
 
     public ChunkHolder(
         ChunkPos pos,
@@ -128,8 +129,17 @@ public class ChunkHolder {
         return either == null ? null : either.left().orElse(null);
     }
 
+    public CompletableFuture<?> getPostProcessingFuture() {
+        return this.postProcessingFuture;
+    }
+
     @Nullable
-    public WorldChunk method_41205() {
+    public WorldChunk getPostProcessedChunk() {
+        return !this.postProcessingFuture.isDone() ? null : this.getWorldChunk();
+    }
+
+    @Nullable
+    public WorldChunk getAccessibleChunk() {
         CompletableFuture<Either<WorldChunk, ChunkHolder.Unloaded>> completableFuture = this.getAccessibleFuture();
         Either<WorldChunk, ChunkHolder.Unloaded> either = completableFuture.getNow(null);
         return either == null ? null : either.left().orElse(null);
@@ -277,13 +287,13 @@ public class ChunkHolder {
         int i = targetStatus.getIndex();
         CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> completableFuture = this.futuresByStatus.get(i);
         if (completableFuture != null) {
-            Either<Chunk, ChunkHolder.Unloaded> either = completableFuture.getNow(field_36388);
+            Either<Chunk, ChunkHolder.Unloaded> either = completableFuture.getNow(CHUNK_LOADING_NOT_FINISHED);
             if (either == null) {
                 String string = "value in future for status: " + targetStatus + " was incorrectly set to null at chunk: " + this.pos;
                 throw chunkStorage.crash(new IllegalStateException("null value previously set for chunk status"), string);
             }
 
-            if (either == field_36388 || either.right().isEmpty()) {
+            if (either == CHUNK_LOADING_NOT_FINISHED || either.right().isEmpty()) {
                 return completableFuture;
             }
         }
@@ -303,7 +313,7 @@ public class ChunkHolder {
             this.actionStack.push(new ChunkHolder.MultithreadAction(Thread.currentThread(), then, thenDesc));
         }
 
-        this.savingFuture = this.savingFuture.thenCombine((CompletionStage<? extends Object>)then, (chunk, object) -> (Chunk)chunk);
+        this.savingFuture = this.savingFuture.thenCombine((CompletionStage<? extends Object>)then, (result, thenResult) -> (Chunk)result);
     }
 
     private void combineSavingFuture(CompletableFuture<? extends Either<? extends Chunk, ChunkHolder.Unloaded>> then, String thenDesc) {
@@ -311,7 +321,16 @@ public class ChunkHolder {
             this.actionStack.push(new ChunkHolder.MultithreadAction(Thread.currentThread(), then, thenDesc));
         }
 
-        this.savingFuture = this.savingFuture.thenCombine(then, (chunk, either) -> either.map(chunkx -> chunkx, unloaded -> (Chunk)chunk));
+        this.savingFuture = this.savingFuture.thenCombine(then, (result, thenResult) -> thenResult.map(chunk -> (Chunk)chunk, unloaded -> (Chunk)result));
+    }
+
+    public void combinePostProcessingFuture(CompletableFuture<?> postProcessingFuture) {
+        if (this.postProcessingFuture.isDone()) {
+            this.postProcessingFuture = postProcessingFuture;
+        } else {
+            this.postProcessingFuture = this.postProcessingFuture
+                .thenCombine((CompletionStage<? extends Object>)postProcessingFuture, (object, object2) -> null);
+        }
     }
 
     public ChunkLevelType getLevelType() {
