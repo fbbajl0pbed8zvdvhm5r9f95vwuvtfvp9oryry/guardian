@@ -191,20 +191,23 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
                 Screen.BACKGROUND_LOCATION, this.x0, this.y0, this.x1, this.y1 + (int)this.getScrollAmount(), this.x1 - this.x0, this.y1 - this.y0, 32, 32
             );
             guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-            int l = 4;
-            guiGraphics.fillGradient(RenderType.guiOverlay(), this.x0, this.y0, this.x1, this.y0 + 4, -16777216, 0, 0);
-            guiGraphics.fillGradient(RenderType.guiOverlay(), this.x0, this.y1 - 4, this.x1, this.y1, 0, -16777216, 0);
         }
 
-        int m = this.getRowLeft();
-        int n = this.y0 + 4 - (int)this.getScrollAmount();
         this.enableScissor(guiGraphics);
         if (this.renderHeader) {
-            this.renderHeader(guiGraphics, m, n);
+            int l = this.getRowLeft();
+            int m = this.y0 + 4 - (int)this.getScrollAmount();
+            this.renderHeader(guiGraphics, l, m);
         }
 
         this.renderList(guiGraphics, i, j, f);
         guiGraphics.disableScissor();
+        if (this.renderBackground) {
+            int n = 4;
+            guiGraphics.fillGradient(RenderType.guiOverlay(), this.x0, this.y0, this.x1, this.y0 + 4, -16777216, 0, 0);
+            guiGraphics.fillGradient(RenderType.guiOverlay(), this.x0, this.y1 - 4, this.x1, this.y1, 0, -16777216, 0);
+        }
+
         int o = this.getMaxScroll();
         if (o > 0) {
             int p = this.getScrollbarPosition();
@@ -272,8 +275,16 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return this.width / 2 + 124;
     }
 
+    protected boolean isValidMouseClick(int i) {
+        return i == 0;
+    }
+
     @Override
     public boolean mouseClicked(double d, double e, int i) {
+        if (!this.isValidMouseClick(i)) {
+            return false;
+        }
+
         this.updateScrollingState(d, e, i);
         if (!this.isMouseOver(d, e)) {
             return false;
@@ -290,13 +301,13 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
                 this.setFocused(entry);
                 this.setDragging(true);
                 return true;
+            } else {
+                return this.scrolling;
             }
-        } else if (i == 0) {
+        } else {
             this.clickedHeader((int)(d - (this.x0 + this.width / 2 - this.getRowWidth() / 2)), (int)(e - this.y0) + (int)this.getScrollAmount() - 4);
             return true;
         }
-
-        return this.scrolling;
     }
 
     @Override

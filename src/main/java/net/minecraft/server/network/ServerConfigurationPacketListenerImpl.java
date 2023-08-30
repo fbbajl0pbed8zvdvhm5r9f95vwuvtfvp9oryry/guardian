@@ -107,6 +107,12 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
                 return;
             }
 
+            Component component = playerList.canPlayerLogin(this.connection.getRemoteAddress(), this.gameProfile);
+            if (component != null) {
+                this.disconnect(component);
+                return;
+            }
+
             ServerPlayer serverPlayer = playerList.getPlayerForLogin(this.gameProfile);
             playerList.placeNewPlayer(this.connection, serverPlayer, this.latency());
             this.connection.resumeInboundAfterProtocolChange();

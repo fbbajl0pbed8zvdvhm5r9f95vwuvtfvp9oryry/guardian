@@ -130,7 +130,7 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
         public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             PackCompatibility packCompatibility = this.pack.getCompatibility();
             if (!packCompatibility.isCompatible()) {
-                guiGraphics.fill(k - 1, j - 1, k + l - 9, j + m + 1, -8978432);
+                guiGraphics.fill(k - 1, j - 1, k + l - 3, j + m + 1, -8978432);
             }
 
             guiGraphics.blit(this.pack.getIconTexture(), k, j, 0.0F, 0.0F, 32, 32, 32, 32);
@@ -229,10 +229,6 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
 
         @Override
         public boolean mouseClicked(double d, double e, int i) {
-            if (i != 0) {
-                return false;
-            }
-
             double f = d - this.parent.getRowLeft();
             double g = e - this.parent.getRowTop(this.parent.children().indexOf(this));
             if (this.showHoverOverlay() && f <= 32.0) {

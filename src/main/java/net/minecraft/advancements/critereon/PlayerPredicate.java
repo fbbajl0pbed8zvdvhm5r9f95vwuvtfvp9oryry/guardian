@@ -19,7 +19,7 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
-import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.CriterionProgress;
 import net.minecraft.core.Holder;
@@ -101,8 +101,8 @@ public record PlayerPredicate(
                 ServerAdvancementManager serverAdvancementManager = serverPlayer.getServer().getAdvancements();
 
                 for (java.util.Map.Entry<ResourceLocation, PlayerPredicate.AdvancementPredicate> entry2 : this.advancements.entrySet()) {
-                    Advancement advancement = serverAdvancementManager.getAdvancement(entry2.getKey());
-                    if (advancement == null || !entry2.getValue().test(playerAdvancements.getOrStartProgress(advancement))) {
+                    AdvancementHolder advancementHolder = serverAdvancementManager.get(entry2.getKey());
+                    if (advancementHolder == null || !entry2.getValue().test(playerAdvancements.getOrStartProgress(advancementHolder))) {
                         return false;
                     }
                 }
@@ -209,8 +209,8 @@ public record PlayerPredicate(
             return this;
         }
 
-        public PlayerPredicate.Builder setLookingAt(Optional<EntityPredicate> optional) {
-            this.lookingAt = optional;
+        public PlayerPredicate.Builder setLookingAt(EntityPredicate.Builder builder) {
+            this.lookingAt = Optional.of(builder.build());
             return this;
         }
 
