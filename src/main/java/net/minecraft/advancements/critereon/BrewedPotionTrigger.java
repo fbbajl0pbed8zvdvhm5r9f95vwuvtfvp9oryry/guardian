@@ -4,6 +4,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import java.util.Optional;
 import javax.annotation.Nullable;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,12 +13,6 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.alchemy.Potion;
 
 public class BrewedPotionTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("brewed_potion");
-
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
         Potion potion = null;
         if (jsonObject.has("potion")) {
@@ -40,12 +36,12 @@ public class BrewedPotionTrigger extends SimpleCriterionTrigger<TriggerInstance>
         private final Potion potion;
 
         public TriggerInstance(Optional<ContextAwarePredicate> optional, @Nullable Potion potion) {
-            super(BrewedPotionTrigger.ID, optional);
+            super(optional);
             this.potion = potion;
         }
 
-        public static TriggerInstance brewedPotion() {
-            return new TriggerInstance(Optional.empty(), (Potion)null);
+        public static Criterion<TriggerInstance> brewedPotion() {
+            return CriteriaTriggers.BREWED_POTION.createCriterion(new TriggerInstance(Optional.empty(), (Potion)null));
         }
 
         public boolean matches(Potion potion) {

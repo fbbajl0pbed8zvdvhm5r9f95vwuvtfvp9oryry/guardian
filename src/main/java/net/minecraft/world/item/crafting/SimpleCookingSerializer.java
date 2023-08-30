@@ -1,46 +1,52 @@
 package net.minecraft.world.item.crafting;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import com.mojang.datafixers.Products;
+import com.mojang.datafixers.util.Function6;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Objects;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ItemLike;
 
 public class SimpleCookingSerializer<T extends AbstractCookingRecipe> implements RecipeSerializer<T> {
-    private final int defaultCookingTime;
     private final CookieBaker<T> factory;
+    private final Codec<T> codec;
 
     public SimpleCookingSerializer(CookieBaker<T> cookieBaker, int i) {
-        this.defaultCookingTime = i;
         this.factory = cookieBaker;
+        this.codec = RecordCodecBuilder.create((instance) -> {
+            Products.P6 var10000 = instance.group(ExtraCodecs.strictOptionalField(Codec.STRING, "group", "").forGetter((abstractCookingRecipe) -> {
+                return abstractCookingRecipe.group;
+            }), CookingBookCategory.CODEC.fieldOf("category").orElse(CookingBookCategory.MISC).forGetter((abstractCookingRecipe) -> {
+                return abstractCookingRecipe.category;
+            }), Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter((abstractCookingRecipe) -> {
+                return abstractCookingRecipe.ingredient;
+            }), BuiltInRegistries.ITEM.byNameCodec().xmap(ItemStack::new, ItemStack::getItem).fieldOf("result").forGetter((abstractCookingRecipe) -> {
+                return abstractCookingRecipe.result;
+            }), Codec.FLOAT.fieldOf("experience").orElse(0.0F).forGetter((abstractCookingRecipe) -> {
+                return abstractCookingRecipe.experience;
+            }), Codec.INT.fieldOf("cookingtime").orElse(i).forGetter((abstractCookingRecipe) -> {
+                return abstractCookingRecipe.cookingTime;
+            }));
+            Objects.requireNonNull(cookieBaker);
+            return var10000.apply(instance, (Function6)(cookieBaker::create));
+        });
     }
 
-    public T fromJson(ResourceLocation resourceLocation, JsonObject jsonObject) {
-        String string = GsonHelper.getAsString(jsonObject, "group", "");
-        CookingBookCategory cookingBookCategory = (CookingBookCategory)CookingBookCategory.CODEC.byName(GsonHelper.getAsString(jsonObject, "category", (String)null), CookingBookCategory.MISC);
-        JsonElement jsonElement = GsonHelper.isArrayNode(jsonObject, "ingredient") ? GsonHelper.getAsJsonArray(jsonObject, "ingredient") : GsonHelper.getAsJsonObject(jsonObject, "ingredient");
-        Ingredient ingredient = Ingredient.fromJson((JsonElement)jsonElement, false);
-        String string2 = GsonHelper.getAsString(jsonObject, "result");
-        ResourceLocation resourceLocation2 = new ResourceLocation(string2);
-        ItemStack itemStack = new ItemStack((ItemLike)BuiltInRegistries.ITEM.getOptional(resourceLocation2).orElseThrow(() -> {
-            return new IllegalStateException("Item: " + string2 + " does not exist");
-        }));
-        float f = GsonHelper.getAsFloat(jsonObject, "experience", 0.0F);
-        int i = GsonHelper.getAsInt(jsonObject, "cookingtime", this.defaultCookingTime);
-        return this.factory.create(resourceLocation, string, cookingBookCategory, ingredient, itemStack, f, i);
+    public Codec<T> codec() {
+        return this.codec;
     }
 
-    public T fromNetwork(ResourceLocation resourceLocation, FriendlyByteBuf friendlyByteBuf) {
+    public T fromNetwork(FriendlyByteBuf friendlyByteBuf) {
         String string = friendlyByteBuf.readUtf();
         CookingBookCategory cookingBookCategory = (CookingBookCategory)friendlyByteBuf.readEnum(CookingBookCategory.class);
         Ingredient ingredient = Ingredient.fromNetwork(friendlyByteBuf);
         ItemStack itemStack = friendlyByteBuf.readItem();
         float f = friendlyByteBuf.readFloat();
         int i = friendlyByteBuf.readVarInt();
-        return this.factory.create(resourceLocation, string, cookingBookCategory, ingredient, itemStack, f, i);
+        return this.factory.create(string, cookingBookCategory, ingredient, itemStack, f, i);
     }
 
     public void toNetwork(FriendlyByteBuf friendlyByteBuf, T abstractCookingRecipe) {
@@ -53,7 +59,7 @@ public class SimpleCookingSerializer<T extends AbstractCookingRecipe> implements
     }
 
     interface CookieBaker<T extends AbstractCookingRecipe> {
-        T create(ResourceLocation var1, String var2, CookingBookCategory var3, Ingredient var4, ItemStack var5, float var6, int var7);
+        T create(String var1, CookingBookCategory var2, Ingredient var3, ItemStack var4, float var5, int var6);
     }
 }
 

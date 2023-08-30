@@ -2,17 +2,12 @@ package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 
 public class EntityHurtPlayerTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("entity_hurt_player");
-
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
         Optional<DamagePredicate> optional2 = DamagePredicate.fromJson(jsonObject.get("damage"));
         return new TriggerInstance(optional, optional2);
@@ -28,20 +23,20 @@ public class EntityHurtPlayerTrigger extends SimpleCriterionTrigger<TriggerInsta
         private final Optional<DamagePredicate> damage;
 
         public TriggerInstance(Optional<ContextAwarePredicate> optional, Optional<DamagePredicate> optional2) {
-            super(EntityHurtPlayerTrigger.ID, optional);
+            super(optional);
             this.damage = optional2;
         }
 
-        public static TriggerInstance entityHurtPlayer() {
-            return new TriggerInstance(Optional.empty(), Optional.empty());
+        public static Criterion<TriggerInstance> entityHurtPlayer() {
+            return CriteriaTriggers.ENTITY_HURT_PLAYER.createCriterion(new TriggerInstance(Optional.empty(), Optional.empty()));
         }
 
-        public static TriggerInstance entityHurtPlayer(DamagePredicate damagePredicate) {
-            return new TriggerInstance(Optional.empty(), Optional.of(damagePredicate));
+        public static Criterion<TriggerInstance> entityHurtPlayer(DamagePredicate damagePredicate) {
+            return CriteriaTriggers.ENTITY_HURT_PLAYER.createCriterion(new TriggerInstance(Optional.empty(), Optional.of(damagePredicate)));
         }
 
-        public static TriggerInstance entityHurtPlayer(DamagePredicate.Builder builder) {
-            return new TriggerInstance(Optional.empty(), builder.build());
+        public static Criterion<TriggerInstance> entityHurtPlayer(DamagePredicate.Builder builder) {
+            return CriteriaTriggers.ENTITY_HURT_PLAYER.createCriterion(new TriggerInstance(Optional.empty(), Optional.of(builder.build())));
         }
 
         public boolean matches(ServerPlayer serverPlayer, DamageSource damageSource, float f, float g, boolean bl) {

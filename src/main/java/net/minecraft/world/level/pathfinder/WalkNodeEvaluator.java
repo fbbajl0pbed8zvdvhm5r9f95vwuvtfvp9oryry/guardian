@@ -517,12 +517,14 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                         return BlockPathTypes.RAIL;
                     } else if (block instanceof LeavesBlock) {
                         return BlockPathTypes.LEAVES;
-                    } else if (blockState.is(BlockTags.FENCES) || blockState.is(BlockTags.WALLS) || block instanceof FenceGateBlock && !(Boolean)blockState.getValue(FenceGateBlock.OPEN)) {
-                        return BlockPathTypes.FENCE;
-                    } else if (!blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND)) {
-                        return BlockPathTypes.BLOCKED;
+                    } else if (!blockState.is(BlockTags.FENCES) && !blockState.is(BlockTags.WALLS) && (!(block instanceof FenceGateBlock) || (Boolean)blockState.getValue(FenceGateBlock.OPEN))) {
+                        if (!blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND)) {
+                            return BlockPathTypes.BLOCKED;
+                        } else {
+                            return fluidState.is(FluidTags.WATER) ? BlockPathTypes.WATER : BlockPathTypes.OPEN;
+                        }
                     } else {
-                        return fluidState.is(FluidTags.WATER) ? BlockPathTypes.WATER : BlockPathTypes.OPEN;
+                        return BlockPathTypes.FENCE;
                     }
                 } else {
                     return BlockPathTypes.DAMAGE_CAUTIOUS;

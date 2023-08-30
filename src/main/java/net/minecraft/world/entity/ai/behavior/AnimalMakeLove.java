@@ -21,7 +21,7 @@ public class AnimalMakeLove extends Behavior<Animal> {
     private long spawnChildAtTime;
 
     public AnimalMakeLove(EntityType<? extends Animal> entityType, float f) {
-        super(ImmutableMap.of(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryStatus.VALUE_PRESENT, MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED), 110);
+        super(ImmutableMap.of(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryStatus.VALUE_PRESENT, MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.IS_PANICKING, MemoryStatus.VALUE_ABSENT), 110);
         this.partnerType = entityType;
         this.speedModifier = f;
     }
@@ -44,7 +44,7 @@ public class AnimalMakeLove extends Behavior<Animal> {
             return false;
         } else {
             Animal animal2 = this.getBreedTarget(animal);
-            return animal2.isAlive() && animal.canMate(animal2) && BehaviorUtils.entityIsVisible(animal.getBrain(), animal2) && l <= this.spawnChildAtTime;
+            return animal2.isAlive() && animal.canMate(animal2) && BehaviorUtils.entityIsVisible(animal.getBrain(), animal2) && l <= this.spawnChildAtTime && !animal.isPanicking() && !animal2.isPanicking();
         }
     }
 
@@ -81,7 +81,7 @@ public class AnimalMakeLove extends Behavior<Animal> {
         Optional var10000 = ((NearestVisibleLivingEntities)animal.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get()).findClosest((livingEntity) -> {
             boolean var10000;
             if (livingEntity.getType() == this.partnerType && livingEntity instanceof Animal animal2) {
-                if (animal.canMate(animal2)) {
+                if (animal.canMate(animal2) && !animal2.isPanicking()) {
                     var10000 = true;
                     return var10000;
                 }

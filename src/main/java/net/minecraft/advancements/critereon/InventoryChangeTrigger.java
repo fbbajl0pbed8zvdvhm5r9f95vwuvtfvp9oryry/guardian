@@ -2,11 +2,12 @@ package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.core.HolderSet;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.player.Inventory;
@@ -14,12 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
 public class InventoryChangeTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("inventory_changed");
-
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
         JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "slots", new JsonObject());
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(jsonObject2.get("occupied"));
@@ -62,26 +57,24 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<TriggerInstan
         private final List<ItemPredicate> predicates;
 
         public TriggerInstance(Optional<ContextAwarePredicate> optional, MinMaxBounds.Ints ints, MinMaxBounds.Ints ints2, MinMaxBounds.Ints ints3, List<ItemPredicate> list) {
-            super(InventoryChangeTrigger.ID, optional);
+            super(optional);
             this.slotsOccupied = ints;
             this.slotsFull = ints2;
             this.slotsEmpty = ints3;
             this.predicates = list;
         }
 
-        public static TriggerInstance hasItems(ItemPredicate.Builder... builders) {
-            return hasItems((ItemPredicate[])Arrays.stream(builders).flatMap((builder) -> {
-                return builder.build().stream();
-            }).toArray((i) -> {
+        public static Criterion<TriggerInstance> hasItems(ItemPredicate.Builder... builders) {
+            return hasItems((ItemPredicate[])Stream.of(builders).map(ItemPredicate.Builder::build).toArray((i) -> {
                 return new ItemPredicate[i];
             }));
         }
 
-        public static TriggerInstance hasItems(ItemPredicate... itemPredicates) {
-            return new TriggerInstance(Optional.empty(), MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, List.of(itemPredicates));
+        public static Criterion<TriggerInstance> hasItems(ItemPredicate... itemPredicates) {
+            return CriteriaTriggers.INVENTORY_CHANGED.createCriterion(new TriggerInstance(Optional.empty(), MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, List.of(itemPredicates)));
         }
 
-        public static TriggerInstance hasItems(ItemLike... itemLikes) {
+        public static Criterion<TriggerInstance> hasItems(ItemLike... itemLikes) {
             ItemPredicate[] itemPredicates = new ItemPredicate[itemLikes.length];
 
             for(int i = 0; i < itemLikes.length; ++i) {

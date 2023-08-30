@@ -2,7 +2,6 @@ package net.minecraft.advancements.critereon;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -15,10 +14,6 @@ public record LightPredicate(MinMaxBounds.Ints composite) {
 
     public LightPredicate(MinMaxBounds.Ints ints) {
         this.composite = ints;
-    }
-
-    static Optional<LightPredicate> of(MinMaxBounds.Ints ints) {
-        return ints.isAny() ? Optional.empty() : Optional.of(new LightPredicate(ints));
     }
 
     public boolean matches(ServerLevel serverLevel, BlockPos blockPos) {
@@ -49,8 +44,8 @@ public record LightPredicate(MinMaxBounds.Ints composite) {
             return this;
         }
 
-        public Optional<LightPredicate> build() {
-            return LightPredicate.of(this.composite);
+        public LightPredicate build() {
+            return new LightPredicate(this.composite);
         }
     }
 }

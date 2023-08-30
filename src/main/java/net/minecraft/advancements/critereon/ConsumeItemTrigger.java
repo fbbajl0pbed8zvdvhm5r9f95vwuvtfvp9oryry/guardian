@@ -2,18 +2,13 @@ package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
 public class ConsumeItemTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("consume_item");
-
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
         return new TriggerInstance(optional, ItemPredicate.fromJson(jsonObject.get("item")));
     }
@@ -28,20 +23,20 @@ public class ConsumeItemTrigger extends SimpleCriterionTrigger<TriggerInstance> 
         private final Optional<ItemPredicate> item;
 
         public TriggerInstance(Optional<ContextAwarePredicate> optional, Optional<ItemPredicate> optional2) {
-            super(ConsumeItemTrigger.ID, optional);
+            super(optional);
             this.item = optional2;
         }
 
-        public static TriggerInstance usedItem() {
-            return new TriggerInstance(Optional.empty(), Optional.empty());
+        public static Criterion<TriggerInstance> usedItem() {
+            return CriteriaTriggers.CONSUME_ITEM.createCriterion(new TriggerInstance(Optional.empty(), Optional.empty()));
         }
 
-        public static TriggerInstance usedItem(ItemPredicate itemPredicate) {
-            return new TriggerInstance(Optional.empty(), Optional.of(itemPredicate));
+        public static Criterion<TriggerInstance> usedItem(ItemLike itemLike) {
+            return usedItem(ItemPredicate.Builder.item().of(itemLike.asItem()));
         }
 
-        public static TriggerInstance usedItem(ItemLike itemLike) {
-            return new TriggerInstance(Optional.empty(), ItemPredicate.Builder.item().of(itemLike.asItem()).build());
+        public static Criterion<TriggerInstance> usedItem(ItemPredicate.Builder builder) {
+            return CriteriaTriggers.CONSUME_ITEM.createCriterion(new TriggerInstance(Optional.empty(), Optional.of(builder.build())));
         }
 
         public boolean matches(ItemStack itemStack) {

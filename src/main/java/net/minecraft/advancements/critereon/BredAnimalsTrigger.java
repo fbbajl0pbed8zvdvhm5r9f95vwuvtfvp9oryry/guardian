@@ -3,19 +3,14 @@ package net.minecraft.advancements.critereon;
 import com.google.gson.JsonObject;
 import java.util.Optional;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class BredAnimalsTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("bred_animals");
-
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
         Optional<ContextAwarePredicate> optional2 = EntityPredicate.fromJson(jsonObject, "parent", deserializationContext);
         Optional<ContextAwarePredicate> optional3 = EntityPredicate.fromJson(jsonObject, "partner", deserializationContext);
@@ -38,22 +33,22 @@ public class BredAnimalsTrigger extends SimpleCriterionTrigger<TriggerInstance> 
         private final Optional<ContextAwarePredicate> child;
 
         public TriggerInstance(Optional<ContextAwarePredicate> optional, Optional<ContextAwarePredicate> optional2, Optional<ContextAwarePredicate> optional3, Optional<ContextAwarePredicate> optional4) {
-            super(BredAnimalsTrigger.ID, optional);
+            super(optional);
             this.parent = optional2;
             this.partner = optional3;
             this.child = optional4;
         }
 
-        public static TriggerInstance bredAnimals() {
-            return new TriggerInstance(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
+        public static Criterion<TriggerInstance> bredAnimals() {
+            return CriteriaTriggers.BRED_ANIMALS.createCriterion(new TriggerInstance(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()));
         }
 
-        public static TriggerInstance bredAnimals(EntityPredicate.Builder builder) {
-            return new TriggerInstance(Optional.empty(), Optional.empty(), Optional.empty(), EntityPredicate.wrap(builder));
+        public static Criterion<TriggerInstance> bredAnimals(EntityPredicate.Builder builder) {
+            return CriteriaTriggers.BRED_ANIMALS.createCriterion(new TriggerInstance(Optional.empty(), Optional.empty(), Optional.empty(), Optional.of(EntityPredicate.wrap(builder))));
         }
 
-        public static TriggerInstance bredAnimals(Optional<EntityPredicate> optional, Optional<EntityPredicate> optional2, Optional<EntityPredicate> optional3) {
-            return new TriggerInstance(Optional.empty(), EntityPredicate.wrap(optional), EntityPredicate.wrap(optional2), EntityPredicate.wrap(optional3));
+        public static Criterion<TriggerInstance> bredAnimals(Optional<EntityPredicate> optional, Optional<EntityPredicate> optional2, Optional<EntityPredicate> optional3) {
+            return CriteriaTriggers.BRED_ANIMALS.createCriterion(new TriggerInstance(Optional.empty(), EntityPredicate.wrap(optional), EntityPredicate.wrap(optional2), EntityPredicate.wrap(optional3)));
         }
 
         public boolean matches(LootContext lootContext, LootContext lootContext2, @Nullable LootContext lootContext3) {

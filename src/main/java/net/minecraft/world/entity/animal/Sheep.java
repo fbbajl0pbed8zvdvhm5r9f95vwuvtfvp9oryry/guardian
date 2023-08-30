@@ -54,6 +54,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
@@ -347,8 +348,8 @@ public class Sheep extends Animal implements Shearable {
         DyeColor dyeColor = ((Sheep)animal).getColor();
         DyeColor dyeColor2 = ((Sheep)animal2).getColor();
         CraftingContainer craftingContainer = makeContainer(dyeColor, dyeColor2);
-        Optional var10000 = this.level().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, craftingContainer, this.level()).map((craftingRecipe) -> {
-            return craftingRecipe.assemble(craftingContainer, this.level().registryAccess());
+        Optional var10000 = this.level().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, craftingContainer, this.level()).map((recipeHolder) -> {
+            return ((CraftingRecipe)recipeHolder.value()).assemble(craftingContainer, this.level().registryAccess());
         }).map(ItemStack::getItem);
         Objects.requireNonNull(DyeItem.class);
         var10000 = var10000.filter(DyeItem.class::isInstance);

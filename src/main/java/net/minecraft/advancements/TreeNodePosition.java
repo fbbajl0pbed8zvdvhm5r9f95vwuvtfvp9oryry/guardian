@@ -6,7 +6,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 public class TreeNodePosition {
-    private final Advancement advancement;
+    private final AdvancementNode node;
     @Nullable
     private final TreeNodePosition parent;
     @Nullable
@@ -22,11 +22,11 @@ public class TreeNodePosition {
     private float change;
     private float shift;
 
-    public TreeNodePosition(Advancement advancement, @Nullable TreeNodePosition treeNodePosition, @Nullable TreeNodePosition treeNodePosition2, int i, int j) {
-        if (advancement.getDisplay() == null) {
+    public TreeNodePosition(AdvancementNode advancementNode, @Nullable TreeNodePosition treeNodePosition, @Nullable TreeNodePosition treeNodePosition2, int i, int j) {
+        if (advancementNode.advancement().display().isEmpty()) {
             throw new IllegalArgumentException("Can't position an invisible advancement!");
         } else {
-            this.advancement = advancement;
+            this.node = advancementNode;
             this.parent = treeNodePosition;
             this.previousSibling = treeNodePosition2;
             this.childIndex = i;
@@ -35,23 +35,23 @@ public class TreeNodePosition {
             this.y = -1.0F;
             TreeNodePosition treeNodePosition3 = null;
 
-            Advancement advancement2;
-            for(Iterator var7 = advancement.getChildren().iterator(); var7.hasNext(); treeNodePosition3 = this.addChild(advancement2, treeNodePosition3)) {
-                advancement2 = (Advancement)var7.next();
+            AdvancementNode advancementNode2;
+            for(Iterator var7 = advancementNode.children().iterator(); var7.hasNext(); treeNodePosition3 = this.addChild(advancementNode2, treeNodePosition3)) {
+                advancementNode2 = (AdvancementNode)var7.next();
             }
 
         }
     }
 
     @Nullable
-    private TreeNodePosition addChild(Advancement advancement, @Nullable TreeNodePosition treeNodePosition) {
-        Advancement advancement2;
-        if (advancement.getDisplay() != null) {
-            treeNodePosition = new TreeNodePosition(advancement, this, treeNodePosition, this.children.size() + 1, this.x + 1);
+    private TreeNodePosition addChild(AdvancementNode advancementNode, @Nullable TreeNodePosition treeNodePosition) {
+        AdvancementNode advancementNode2;
+        if (advancementNode.advancement().display().isPresent()) {
+            treeNodePosition = new TreeNodePosition(advancementNode, this, treeNodePosition, this.children.size() + 1, this.x + 1);
             this.children.add(treeNodePosition);
         } else {
-            for(Iterator var3 = advancement.getChildren().iterator(); var3.hasNext(); treeNodePosition = this.addChild(advancement2, treeNodePosition)) {
-                advancement2 = (Advancement)var3.next();
+            for(Iterator var3 = advancementNode.children().iterator(); var3.hasNext(); treeNodePosition = this.addChild(advancementNode2, treeNodePosition)) {
+                advancementNode2 = (AdvancementNode)var3.next();
             }
         }
 
@@ -209,10 +209,9 @@ public class TreeNodePosition {
     }
 
     private void finalizePosition() {
-        if (this.advancement.getDisplay() != null) {
-            this.advancement.getDisplay().setLocation((float)this.x, this.y);
-        }
-
+        this.node.advancement().display().ifPresent((displayInfo) -> {
+            displayInfo.setLocation((float)this.x, this.y);
+        });
         if (!this.children.isEmpty()) {
             Iterator var1 = this.children.iterator();
 
@@ -224,11 +223,11 @@ public class TreeNodePosition {
 
     }
 
-    public static void run(Advancement advancement) {
-        if (advancement.getDisplay() == null) {
+    public static void run(AdvancementNode advancementNode) {
+        if (advancementNode.advancement().display().isEmpty()) {
             throw new IllegalArgumentException("Can't position children of an invisible root!");
         } else {
-            TreeNodePosition treeNodePosition = new TreeNodePosition(advancement, (TreeNodePosition)null, (TreeNodePosition)null, 1, 0);
+            TreeNodePosition treeNodePosition = new TreeNodePosition(advancementNode, (TreeNodePosition)null, (TreeNodePosition)null, 1, 0);
             treeNodePosition.firstWalk();
             float f = treeNodePosition.secondWalk(0.0F, 0, treeNodePosition.y);
             if (f < 0.0F) {

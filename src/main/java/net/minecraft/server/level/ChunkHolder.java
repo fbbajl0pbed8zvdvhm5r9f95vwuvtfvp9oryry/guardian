@@ -64,6 +64,7 @@ public class ChunkHolder {
     private final PlayerProvider playerProvider;
     private boolean wasAccessibleSinceLastSave;
     private CompletableFuture<Void> pendingFullStateConfirmation;
+    private CompletableFuture<?> sendSync;
 
     public ChunkHolder(ChunkPos chunkPos, int i, LevelHeightAccessor levelHeightAccessor, LevelLightEngine levelLightEngine, LevelChangeListener levelChangeListener, PlayerProvider playerProvider) {
         this.futures = new AtomicReferenceArray(CHUNK_STATUSES.size());
@@ -75,6 +76,7 @@ public class ChunkHolder {
         this.blockChangedLightSectionFilter = new BitSet();
         this.skyChangedLightSectionFilter = new BitSet();
         this.pendingFullStateConfirmation = CompletableFuture.completedFuture((Object)null);
+        this.sendSync = CompletableFuture.completedFuture((Object)null);
         this.pos = chunkPos;
         this.levelHeightAccessor = levelHeightAccessor;
         this.lightEngine = levelLightEngine;
@@ -113,6 +115,15 @@ public class ChunkHolder {
         CompletableFuture<Either<LevelChunk, ChunkLoadingFailure>> completableFuture = this.getTickingChunkFuture();
         Either<LevelChunk, ChunkLoadingFailure> either = (Either)completableFuture.getNow((Object)null);
         return either == null ? null : (LevelChunk)either.left().orElse((Object)null);
+    }
+
+    public CompletableFuture<?> getChunkSendSyncFuture() {
+        return this.sendSync;
+    }
+
+    @Nullable
+    public LevelChunk getChunkToSend() {
+        return !this.sendSync.isDone() ? null : this.getTickingChunk();
     }
 
     @Nullable
@@ -310,6 +321,17 @@ public class ChunkHolder {
                 return chunkAccess;
             });
         });
+    }
+
+    public void addSendDependency(CompletableFuture<?> completableFuture) {
+        if (this.sendSync.isDone()) {
+            this.sendSync = completableFuture;
+        } else {
+            this.sendSync = this.sendSync.thenCombine(completableFuture, (object, object2) -> {
+                return null;
+            });
+        }
+
     }
 
     public FullChunkStatus getFullStatus() {

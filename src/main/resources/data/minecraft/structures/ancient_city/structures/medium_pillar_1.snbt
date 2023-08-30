@@ -130,7 +130,7 @@
         {pos: [4, 8, 5], state: "minecraft:deepslate_tile_stairs{half:top,waterlogged:false,shape:outer_right,facing:west}"},
         {pos: [6, 0, 3], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:connect_structure", pool: "minecraft:empty", target: "minecraft:empty"}},
         {pos: [6, 0, 4], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:connect_structure", pool: "minecraft:empty", target: "minecraft:empty"}},
-        {pos: [4, 1, 4], state: "minecraft:skeleton_skull{rotation:2}", nbt: {id: "minecraft:skull"}}
+        {pos: [4, 1, 4], state: "minecraft:skeleton_skull{powered:false,rotation:2}", nbt: {id: "minecraft:skull"}}
     ],
     entities: [],
     palette: [
@@ -154,6 +154,6 @@
         "minecraft:deepslate_tile_stairs{half:top,waterlogged:false,shape:straight,facing:west}",
         "minecraft:deepslate_tile_stairs{half:top,waterlogged:false,shape:outer_right,facing:west}",
         "minecraft:jigsaw{orientation:east_up}",
-        "minecraft:skeleton_skull{rotation:2}"
+        "minecraft:skeleton_skull{powered:false,rotation:2}"
     ]
 }

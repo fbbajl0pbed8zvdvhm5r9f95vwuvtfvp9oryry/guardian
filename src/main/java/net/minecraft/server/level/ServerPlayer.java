@@ -127,7 +127,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ServerItemCooldowns;
 import net.minecraft.world.item.WrittenBookItem;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
@@ -1061,16 +1061,16 @@ public class ServerPlayer extends Player {
         this.getScoreboard().forAllObjectives(stat, this.getScoreboardName(), Score::reset);
     }
 
-    public int awardRecipes(Collection<Recipe<?>> collection) {
+    public int awardRecipes(Collection<RecipeHolder<?>> collection) {
         return this.recipeBook.addRecipes(collection, this);
     }
 
-    public void triggerRecipeCrafted(Recipe<?> recipe, List<ItemStack> list) {
-        CriteriaTriggers.RECIPE_CRAFTED.trigger(this, recipe.getId(), list);
+    public void triggerRecipeCrafted(RecipeHolder<?> recipeHolder, List<ItemStack> list) {
+        CriteriaTriggers.RECIPE_CRAFTED.trigger(this, recipeHolder.id(), list);
     }
 
     public void awardRecipesByKey(ResourceLocation[] resourceLocations) {
-        List<Recipe<?>> list = Lists.newArrayList();
+        List<RecipeHolder<?>> list = Lists.newArrayList();
         ResourceLocation[] var3 = resourceLocations;
         int var4 = resourceLocations.length;
 
@@ -1084,7 +1084,7 @@ public class ServerPlayer extends Player {
         this.awardRecipes(list);
     }
 
-    public int resetRecipes(Collection<Recipe<?>> collection) {
+    public int resetRecipes(Collection<RecipeHolder<?>> collection) {
         return this.recipeBook.removeRecipes(collection, this);
     }
 

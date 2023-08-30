@@ -1,11 +1,12 @@
 package net.minecraft.world.item.crafting;
 
 import com.google.common.collect.Lists;
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonSyntaxException;
+import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntComparators;
 import it.unimi.dsi.fastutil.ints.IntList;
@@ -14,17 +15,17 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -37,11 +38,17 @@ public final class Ingredient implements Predicate<ItemStack> {
     private ItemStack[] itemStacks;
     @Nullable
     private IntList stackingIds;
+    public static final Codec<Ingredient> CODEC = codec(true);
+    public static final Codec<Ingredient> CODEC_NONEMPTY = codec(false);
 
     private Ingredient(Stream<? extends Value> stream) {
         this.values = (Value[])stream.toArray((i) -> {
             return new Value[i];
         });
+    }
+
+    private Ingredient(Value[] values) {
+        this.values = values;
     }
 
     public ItemStack[] getItems() {
@@ -98,25 +105,21 @@ public final class Ingredient implements Predicate<ItemStack> {
         friendlyByteBuf.writeCollection(Arrays.asList(this.getItems()), FriendlyByteBuf::writeItem);
     }
 
-    public JsonElement toJson() {
-        if (this.values.length == 1) {
-            return this.values[0].serialize();
-        } else {
-            JsonArray jsonArray = new JsonArray();
-            Value[] var2 = this.values;
-            int var3 = var2.length;
-
-            for(int var4 = 0; var4 < var3; ++var4) {
-                Value value = var2[var4];
-                jsonArray.add((JsonElement)value.serialize());
-            }
-
-            return jsonArray;
-        }
+    public JsonElement toJson(boolean bl) {
+        Codec<Ingredient> codec = bl ? CODEC : CODEC_NONEMPTY;
+        return (JsonElement)Util.getOrThrow(codec.encodeStart(JsonOps.INSTANCE, this), IllegalStateException::new);
     }
 
     public boolean isEmpty() {
         return this.values.length == 0;
+    }
+
+    public boolean equals(Object object) {
+        if (object instanceof Ingredient ingredient) {
+            return Arrays.equals(this.values, ingredient.values);
+        } else {
+            return false;
+        }
     }
 
     private static Ingredient fromValues(Stream<? extends Value> stream) {
@@ -150,57 +153,64 @@ public final class Ingredient implements Predicate<ItemStack> {
         return fromValues(friendlyByteBuf.readList(FriendlyByteBuf::readItem).stream().map(ItemValue::new));
     }
 
-    public static Ingredient fromJson(@Nullable JsonElement jsonElement) {
-        return fromJson(jsonElement, true);
-    }
-
-    public static Ingredient fromJson(@Nullable JsonElement jsonElement, boolean bl) {
-        if (jsonElement != null && !jsonElement.isJsonNull()) {
-            if (jsonElement.isJsonObject()) {
-                return fromValues(Stream.of(valueFromJson(jsonElement.getAsJsonObject())));
-            } else if (jsonElement.isJsonArray()) {
-                JsonArray jsonArray = jsonElement.getAsJsonArray();
-                if (jsonArray.size() == 0 && !bl) {
-                    throw new JsonSyntaxException("Item array cannot be empty, at least one item must be defined");
-                } else {
-                    return fromValues(StreamSupport.stream(jsonArray.spliterator(), false).map((jsonElementx) -> {
-                        return valueFromJson(GsonHelper.convertToJsonObject(jsonElementx, "item"));
-                    }));
-                }
+    private static Codec<Ingredient> codec(boolean bl) {
+        Codec<Value[]> codec = Codec.list(Ingredient.Value.CODEC).comapFlatMap((list) -> {
+            return !bl && list.size() < 1 ? DataResult.error(() -> {
+                return "Item array cannot be empty, at least one item must be defined";
+            }) : DataResult.success((Value[])list.toArray(new Value[0]));
+        }, List::of);
+        return ExtraCodecs.either(codec, Ingredient.Value.CODEC).flatComapMap((either) -> {
+            return (Ingredient)either.map(Ingredient::new, (value) -> {
+                return new Ingredient(new Value[]{value});
+            });
+        }, (ingredient) -> {
+            if (ingredient.values.length == 1) {
+                return DataResult.success(Either.right(ingredient.values[0]));
             } else {
-                throw new JsonSyntaxException("Expected item to be object or array of objects");
+                return ingredient.values.length == 0 && !bl ? DataResult.error(() -> {
+                    return "Item array cannot be empty, at least one item must be defined";
+                }) : DataResult.success(Either.left(ingredient.values));
             }
-        } else {
-            throw new JsonSyntaxException("Item cannot be null");
-        }
-    }
-
-    private static Value valueFromJson(JsonObject jsonObject) {
-        if (jsonObject.has("item") && jsonObject.has("tag")) {
-            throw new JsonParseException("An ingredient entry is either a tag or an item, not both");
-        } else if (jsonObject.has("item")) {
-            Item item = ShapedRecipe.itemFromJson(jsonObject);
-            return new ItemValue(new ItemStack(item));
-        } else if (jsonObject.has("tag")) {
-            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "tag"));
-            TagKey<Item> tagKey = TagKey.create(Registries.ITEM, resourceLocation);
-            return new TagValue(tagKey);
-        } else {
-            throw new JsonParseException("An ingredient entry needs either a tag or an item");
-        }
+        });
     }
 
     private interface Value {
-        Collection<ItemStack> getItems();
+        Codec<Value> CODEC = ExtraCodecs.xor(Ingredient.ItemValue.CODEC, Ingredient.TagValue.CODEC).xmap((either) -> {
+            return (Value)either.map((itemValue) -> {
+                return itemValue;
+            }, (tagValue) -> {
+                return tagValue;
+            });
+        }, (value) -> {
+            if (value instanceof TagValue tagValue) {
+                return Either.right(tagValue);
+            } else if (value instanceof ItemValue itemValue) {
+                return Either.left(itemValue);
+            } else {
+                throw new UnsupportedOperationException("This is neither an item value nor a tag value.");
+            }
+        });
 
-        JsonObject serialize();
+        Collection<ItemStack> getItems();
     }
 
-    static class TagValue implements Value {
-        private final TagKey<Item> tag;
+    private static record TagValue(TagKey<Item> tag) implements Value {
+        static final Codec<TagValue> CODEC = RecordCodecBuilder.create((instance) -> {
+            return instance.group(TagKey.codec(Registries.ITEM).fieldOf("tag").forGetter((tagValue) -> {
+                return tagValue.tag;
+            })).apply(instance, (Function)(TagValue::new));
+        });
 
         TagValue(TagKey<Item> tagKey) {
             this.tag = tagKey;
+        }
+
+        public boolean equals(Object object) {
+            if (object instanceof TagValue tagValue) {
+                return tagValue.tag.location().equals(this.tag.location());
+            } else {
+                return false;
+            }
         }
 
         public Collection<ItemStack> getItems() {
@@ -215,28 +225,36 @@ public final class Ingredient implements Predicate<ItemStack> {
             return list;
         }
 
-        public JsonObject serialize() {
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("tag", this.tag.location().toString());
-            return jsonObject;
+        public TagKey<Item> tag() {
+            return this.tag;
         }
     }
 
-    static class ItemValue implements Value {
-        private final ItemStack item;
+    static record ItemValue(ItemStack item) implements Value {
+        static final Codec<ItemValue> CODEC = RecordCodecBuilder.create((instance) -> {
+            return instance.group(CraftingRecipeCodecs.ITEMSTACK_NONAIR_CODEC.fieldOf("item").forGetter((itemValue) -> {
+                return itemValue.item;
+            })).apply(instance, (Function)(ItemValue::new));
+        });
 
-        ItemValue(ItemStack itemStack) {
+        private ItemValue(ItemStack itemStack) {
             this.item = itemStack;
+        }
+
+        public boolean equals(Object object) {
+            if (!(object instanceof ItemValue itemValue)) {
+                return false;
+            } else {
+                return itemValue.item.getItem().equals(this.item.getItem()) && itemValue.item.getCount() == this.item.getCount();
+            }
         }
 
         public Collection<ItemStack> getItems() {
             return Collections.singleton(this.item);
         }
 
-        public JsonObject serialize() {
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("item", BuiltInRegistries.ITEM.getKey(this.item.getItem()).toString());
-            return jsonObject;
+        public ItemStack item() {
+            return this.item;
         }
     }
 }

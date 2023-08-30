@@ -142,8 +142,7 @@ public record MobEffectsPredicate(Map<Holder<MobEffect>, MobEffectInstancePredic
         }
 
         public Optional<MobEffectsPredicate> build() {
-            ImmutableMap<Holder<MobEffect>, MobEffectInstancePredicate> immutableMap = this.effectMap.build();
-            return immutableMap.isEmpty() ? Optional.empty() : Optional.of(new MobEffectsPredicate(immutableMap));
+            return Optional.of(new MobEffectsPredicate(this.effectMap.build()));
         }
     }
 }

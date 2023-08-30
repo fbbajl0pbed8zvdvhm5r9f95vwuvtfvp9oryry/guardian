@@ -2,19 +2,14 @@ package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class PlayerInteractTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("player_interacted_with_entity");
-
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     protected TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
         Optional<ItemPredicate> optional2 = ItemPredicate.fromJson(jsonObject.get("item"));
         Optional<ContextAwarePredicate> optional3 = EntityPredicate.fromJson(jsonObject, "entity", deserializationContext);
@@ -33,16 +28,16 @@ public class PlayerInteractTrigger extends SimpleCriterionTrigger<TriggerInstanc
         private final Optional<ContextAwarePredicate> entity;
 
         public TriggerInstance(Optional<ContextAwarePredicate> optional, Optional<ItemPredicate> optional2, Optional<ContextAwarePredicate> optional3) {
-            super(PlayerInteractTrigger.ID, optional);
+            super(optional);
             this.item = optional2;
             this.entity = optional3;
         }
 
-        public static TriggerInstance itemUsedOnEntity(Optional<ContextAwarePredicate> optional, ItemPredicate.Builder builder, Optional<ContextAwarePredicate> optional2) {
-            return new TriggerInstance(optional, builder.build(), optional2);
+        public static Criterion<TriggerInstance> itemUsedOnEntity(Optional<ContextAwarePredicate> optional, ItemPredicate.Builder builder, Optional<ContextAwarePredicate> optional2) {
+            return CriteriaTriggers.PLAYER_INTERACTED_WITH_ENTITY.createCriterion(new TriggerInstance(optional, Optional.of(builder.build()), optional2));
         }
 
-        public static TriggerInstance itemUsedOnEntity(ItemPredicate.Builder builder, Optional<ContextAwarePredicate> optional) {
+        public static Criterion<TriggerInstance> itemUsedOnEntity(ItemPredicate.Builder builder, Optional<ContextAwarePredicate> optional) {
             return itemUsedOnEntity(Optional.empty(), builder, optional);
         }
 

@@ -180,28 +180,34 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         this.hovered = this.isMouseOver((double)i, (double)j) ? this.getEntryAtPosition((double)i, (double)j) : null;
+        boolean n;
         if (this.renderBackground) {
             guiGraphics.setColor(0.125F, 0.125F, 0.125F, 1.0F);
-            int k = true;
+            n = true;
             guiGraphics.blit(Screen.BACKGROUND_LOCATION, this.x0, this.y0, (float)this.x1, (float)(this.y1 + (int)this.getScrollAmount()), this.x1 - this.x0, this.y1 - this.y0, 32, 32);
             guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-            int l = true;
-            guiGraphics.fillGradient((RenderType)RenderType.guiOverlay(), this.x0, this.y0, this.x1, this.y0 + 4, -16777216, 0, 0);
-            guiGraphics.fillGradient((RenderType)RenderType.guiOverlay(), this.x0, this.y1 - 4, this.x1, this.y1, 0, -16777216, 0);
         }
 
-        int m = this.getRowLeft();
-        int n = this.y0 + 4 - (int)this.getScrollAmount();
         this.enableScissor(guiGraphics);
+        int p;
+        int o;
         if (this.renderHeader) {
-            this.renderHeader(guiGraphics, m, n);
+            o = this.getRowLeft();
+            p = this.y0 + 4 - (int)this.getScrollAmount();
+            this.renderHeader(guiGraphics, o, p);
         }
 
         this.renderList(guiGraphics, i, j, f);
         guiGraphics.disableScissor();
-        int o = this.getMaxScroll();
+        if (this.renderBackground) {
+            n = true;
+            guiGraphics.fillGradient((RenderType)RenderType.guiOverlay(), this.x0, this.y0, this.x1, this.y0 + 4, -16777216, 0, 0);
+            guiGraphics.fillGradient((RenderType)RenderType.guiOverlay(), this.x0, this.y1 - 4, this.x1, this.y1, 0, -16777216, 0);
+        }
+
+        o = this.getMaxScroll();
         if (o > 0) {
-            int p = this.getScrollbarPosition();
+            p = this.getScrollbarPosition();
             int q = (int)((float)((this.y1 - this.y0) * (this.y1 - this.y0)) / (float)this.getMaxPosition());
             q = Mth.clamp(q, 32, this.y1 - this.y0 - 8);
             int r = (int)this.getScrollAmount() * (this.y1 - this.y0 - q) / o + this.y0;
@@ -267,30 +273,38 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
         return this.width / 2 + 124;
     }
 
+    protected boolean isValidMouseClick(int i) {
+        return i == 0;
+    }
+
     public boolean mouseClicked(double d, double e, int i) {
-        this.updateScrollingState(d, e, i);
-        if (!this.isMouseOver(d, e)) {
+        if (!this.isValidMouseClick(i)) {
             return false;
         } else {
-            E entry = this.getEntryAtPosition(d, e);
-            if (entry != null) {
-                if (entry.mouseClicked(d, e, i)) {
-                    E entry2 = this.getFocused();
-                    if (entry2 != entry && entry2 instanceof ContainerEventHandler) {
-                        ContainerEventHandler containerEventHandler = (ContainerEventHandler)entry2;
-                        containerEventHandler.setFocused((GuiEventListener)null);
-                    }
+            this.updateScrollingState(d, e, i);
+            if (!this.isMouseOver(d, e)) {
+                return false;
+            } else {
+                E entry = this.getEntryAtPosition(d, e);
+                if (entry != null) {
+                    if (entry.mouseClicked(d, e, i)) {
+                        E entry2 = this.getFocused();
+                        if (entry2 != entry && entry2 instanceof ContainerEventHandler) {
+                            ContainerEventHandler containerEventHandler = (ContainerEventHandler)entry2;
+                            containerEventHandler.setFocused((GuiEventListener)null);
+                        }
 
-                    this.setFocused(entry);
-                    this.setDragging(true);
+                        this.setFocused(entry);
+                        this.setDragging(true);
+                        return true;
+                    } else {
+                        return this.scrolling;
+                    }
+                } else {
+                    this.clickedHeader((int)(d - (double)(this.x0 + this.width / 2 - this.getRowWidth() / 2)), (int)(e - (double)this.y0) + (int)this.getScrollAmount() - 4);
                     return true;
                 }
-            } else if (i == 0) {
-                this.clickedHeader((int)(d - (double)(this.x0 + this.width / 2 - this.getRowWidth() / 2)), (int)(e - (double)this.y0) + (int)this.getScrollAmount() - 4);
-                return true;
             }
-
-            return this.scrolling;
         }
     }
 

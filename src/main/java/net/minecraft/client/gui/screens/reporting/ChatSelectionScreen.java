@@ -320,12 +320,8 @@ public class ChatSelectionScreen extends Screen {
             }
 
             public boolean mouseClicked(double d, double e, int i) {
-                if (i == 0) {
-                    ChatSelectionList.this.setSelected((Entry)null);
-                    return this.toggleReport();
-                } else {
-                    return false;
-                }
+                ChatSelectionList.this.setSelected((Entry)null);
+                return this.toggleReport();
             }
 
             public boolean keyPressed(int i, int j, int k) {

@@ -14,18 +14,18 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.stats.RecipeBook;
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 @Environment(EnvType.CLIENT)
 public class RecipeCollection {
     private final RegistryAccess registryAccess;
-    private final List<Recipe<?>> recipes;
+    private final List<RecipeHolder<?>> recipes;
     private final boolean singleResultItem;
-    private final Set<Recipe<?>> craftable = Sets.newHashSet();
-    private final Set<Recipe<?>> fitsDimensions = Sets.newHashSet();
-    private final Set<Recipe<?>> known = Sets.newHashSet();
+    private final Set<RecipeHolder<?>> craftable = Sets.newHashSet();
+    private final Set<RecipeHolder<?>> fitsDimensions = Sets.newHashSet();
+    private final Set<RecipeHolder<?>> known = Sets.newHashSet();
 
-    public RecipeCollection(RegistryAccess registryAccess, List<Recipe<?>> list) {
+    public RecipeCollection(RegistryAccess registryAccess, List<RecipeHolder<?>> list) {
         this.registryAccess = registryAccess;
         this.recipes = ImmutableList.copyOf((Collection)list);
         if (list.size() <= 1) {
@@ -36,12 +36,12 @@ public class RecipeCollection {
 
     }
 
-    private static boolean allRecipesHaveSameResult(RegistryAccess registryAccess, List<Recipe<?>> list) {
+    private static boolean allRecipesHaveSameResult(RegistryAccess registryAccess, List<RecipeHolder<?>> list) {
         int i = list.size();
-        ItemStack itemStack = ((Recipe)list.get(0)).getResultItem(registryAccess);
+        ItemStack itemStack = ((RecipeHolder)list.get(0)).value().getResultItem(registryAccess);
 
         for(int j = 1; j < i; ++j) {
-            ItemStack itemStack2 = ((Recipe)list.get(j)).getResultItem(registryAccess);
+            ItemStack itemStack2 = ((RecipeHolder)list.get(j)).value().getResultItem(registryAccess);
             if (!ItemStack.isSameItemSameTags(itemStack, itemStack2)) {
                 return false;
             }
@@ -62,9 +62,9 @@ public class RecipeCollection {
         Iterator var2 = this.recipes.iterator();
 
         while(var2.hasNext()) {
-            Recipe<?> recipe = (Recipe)var2.next();
-            if (recipeBook.contains(recipe)) {
-                this.known.add(recipe);
+            RecipeHolder<?> recipeHolder = (RecipeHolder)var2.next();
+            if (recipeBook.contains(recipeHolder)) {
+                this.known.add(recipeHolder);
             }
         }
 
@@ -75,18 +75,18 @@ public class RecipeCollection {
 
         while(true) {
             while(var5.hasNext()) {
-                Recipe<?> recipe = (Recipe)var5.next();
-                boolean bl = recipe.canCraftInDimensions(i, j) && recipeBook.contains(recipe);
+                RecipeHolder<?> recipeHolder = (RecipeHolder)var5.next();
+                boolean bl = recipeHolder.value().canCraftInDimensions(i, j) && recipeBook.contains(recipeHolder);
                 if (bl) {
-                    this.fitsDimensions.add(recipe);
+                    this.fitsDimensions.add(recipeHolder);
                 } else {
-                    this.fitsDimensions.remove(recipe);
+                    this.fitsDimensions.remove(recipeHolder);
                 }
 
-                if (bl && stackedContents.canCraft(recipe, (IntList)null)) {
-                    this.craftable.add(recipe);
+                if (bl && stackedContents.canCraft(recipeHolder.value(), (IntList)null)) {
+                    this.craftable.add(recipeHolder);
                 } else {
-                    this.craftable.remove(recipe);
+                    this.craftable.remove(recipeHolder);
                 }
             }
 
@@ -94,8 +94,8 @@ public class RecipeCollection {
         }
     }
 
-    public boolean isCraftable(Recipe<?> recipe) {
-        return this.craftable.contains(recipe);
+    public boolean isCraftable(RecipeHolder<?> recipeHolder) {
+        return this.craftable.contains(recipeHolder);
     }
 
     public boolean hasCraftable() {
@@ -106,33 +106,33 @@ public class RecipeCollection {
         return !this.fitsDimensions.isEmpty();
     }
 
-    public List<Recipe<?>> getRecipes() {
+    public List<RecipeHolder<?>> getRecipes() {
         return this.recipes;
     }
 
-    public List<Recipe<?>> getRecipes(boolean bl) {
-        List<Recipe<?>> list = Lists.newArrayList();
-        Set<Recipe<?>> set = bl ? this.craftable : this.fitsDimensions;
+    public List<RecipeHolder<?>> getRecipes(boolean bl) {
+        List<RecipeHolder<?>> list = Lists.newArrayList();
+        Set<RecipeHolder<?>> set = bl ? this.craftable : this.fitsDimensions;
         Iterator var4 = this.recipes.iterator();
 
         while(var4.hasNext()) {
-            Recipe<?> recipe = (Recipe)var4.next();
-            if (set.contains(recipe)) {
-                list.add(recipe);
+            RecipeHolder<?> recipeHolder = (RecipeHolder)var4.next();
+            if (set.contains(recipeHolder)) {
+                list.add(recipeHolder);
             }
         }
 
         return list;
     }
 
-    public List<Recipe<?>> getDisplayRecipes(boolean bl) {
-        List<Recipe<?>> list = Lists.newArrayList();
+    public List<RecipeHolder<?>> getDisplayRecipes(boolean bl) {
+        List<RecipeHolder<?>> list = Lists.newArrayList();
         Iterator var3 = this.recipes.iterator();
 
         while(var3.hasNext()) {
-            Recipe<?> recipe = (Recipe)var3.next();
-            if (this.fitsDimensions.contains(recipe) && this.craftable.contains(recipe) == bl) {
-                list.add(recipe);
+            RecipeHolder<?> recipeHolder = (RecipeHolder)var3.next();
+            if (this.fitsDimensions.contains(recipeHolder) && this.craftable.contains(recipeHolder) == bl) {
+                list.add(recipeHolder);
             }
         }
 

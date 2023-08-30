@@ -54,7 +54,9 @@ public class ModelProvider implements DataProvider {
         Consumer<Item> consumer2 = set::add;
         (new BlockModelGenerators(consumer, biConsumer, consumer2)).run();
         (new ItemModelGenerators(biConsumer)).run();
-        List<Block> list = BuiltInRegistries.BLOCK.stream().filter((block) -> {
+        List<Block> list = BuiltInRegistries.BLOCK.entrySet().stream().filter((entry) -> {
+            return true;
+        }).map(Map.Entry::getValue).filter((block) -> {
             return !map.containsKey(block);
         }).toList();
         if (!list.isEmpty()) {

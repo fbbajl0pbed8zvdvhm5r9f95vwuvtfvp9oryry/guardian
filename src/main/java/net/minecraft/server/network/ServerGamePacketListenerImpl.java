@@ -33,7 +33,7 @@ import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
-import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.commands.CommandSigningContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -479,10 +479,10 @@ public class ServerGamePacketListenerImpl extends ServerCommonPacketListenerImpl
     public void handleSeenAdvancements(ServerboundSeenAdvancementsPacket serverboundSeenAdvancementsPacket) {
         PacketUtils.ensureRunningOnSameThread(serverboundSeenAdvancementsPacket, this, (ServerLevel)this.player.serverLevel());
         if (serverboundSeenAdvancementsPacket.getAction() == ServerboundSeenAdvancementsPacket.Action.OPENED_TAB) {
-            ResourceLocation resourceLocation = serverboundSeenAdvancementsPacket.getTab();
-            Advancement advancement = this.server.getAdvancements().getAdvancement(resourceLocation);
-            if (advancement != null) {
-                this.player.getAdvancements().setSelectedTab(advancement);
+            ResourceLocation resourceLocation = (ResourceLocation)Objects.requireNonNull(serverboundSeenAdvancementsPacket.getTab());
+            AdvancementHolder advancementHolder = this.server.getAdvancements().get(resourceLocation);
+            if (advancementHolder != null) {
+                this.player.getAdvancements().setSelectedTab(advancementHolder);
             }
         }
 
@@ -1158,10 +1158,10 @@ public class ServerGamePacketListenerImpl extends ServerCommonPacketListenerImpl
                     }
 
                     CompletableFuture<FilteredText> completableFuture = this.filterTextPacket(playerChatMessage2.signedContent());
-                    CompletableFuture<Component> completableFuture2 = this.server.getChatDecorator().decorate(this.player, playerChatMessage2.decoratedContent());
+                    Component component = this.server.getChatDecorator().decorate(this.player, playerChatMessage2.decoratedContent());
                     this.chatMessageChain.append((executor) -> {
-                        return CompletableFuture.allOf(completableFuture, completableFuture2).thenAcceptAsync((void_) -> {
-                            PlayerChatMessage playerChatMessage2x = playerChatMessage2.withUnsignedContent((Component)completableFuture2.join()).filter(((FilteredText)completableFuture.join()).mask());
+                        return completableFuture.thenAcceptAsync((filteredText) -> {
+                            PlayerChatMessage playerChatMessage2x = playerChatMessage2.withUnsignedContent(component).filter(filteredText.mask());
                             this.broadcastChatMessage(playerChatMessage2x);
                         }, executor);
                     });
@@ -1544,8 +1544,8 @@ public class ServerGamePacketListenerImpl extends ServerCommonPacketListenerImpl
             if (!this.player.containerMenu.stillValid(this.player)) {
                 LOGGER.debug((String)"Player {} interacted with invalid menu {}", (Object)this.player, (Object)this.player.containerMenu);
             } else {
-                this.server.getRecipeManager().byKey(serverboundPlaceRecipePacket.getRecipe()).ifPresent((recipe) -> {
-                    ((RecipeBookMenu)this.player.containerMenu).handlePlacement(serverboundPlaceRecipePacket.isShiftDown(), recipe, this.player);
+                this.server.getRecipeManager().byKey(serverboundPlaceRecipePacket.getRecipe()).ifPresent((recipeHolder) -> {
+                    ((RecipeBookMenu)this.player.containerMenu).handlePlacement(serverboundPlaceRecipePacket.isShiftDown(), recipeHolder, this.player);
                 });
             }
         }

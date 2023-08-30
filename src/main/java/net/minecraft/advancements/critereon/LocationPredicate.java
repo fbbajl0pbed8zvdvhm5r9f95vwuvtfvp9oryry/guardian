@@ -36,7 +36,7 @@ public record LocationPredicate(Optional<PositionPredicate> position, Optional<R
         this.fluid = optional8;
     }
 
-    static Optional<LocationPredicate> of(Optional<PositionPredicate> optional, Optional<ResourceKey<Biome>> optional2, Optional<ResourceKey<Structure>> optional3, Optional<ResourceKey<Level>> optional4, Optional<Boolean> optional5, Optional<LightPredicate> optional6, Optional<BlockPredicate> optional7, Optional<FluidPredicate> optional8) {
+    private static Optional<LocationPredicate> of(Optional<PositionPredicate> optional, Optional<ResourceKey<Biome>> optional2, Optional<ResourceKey<Structure>> optional3, Optional<ResourceKey<Level>> optional4, Optional<Boolean> optional5, Optional<LightPredicate> optional6, Optional<BlockPredicate> optional7, Optional<FluidPredicate> optional8) {
         return optional.isEmpty() && optional2.isEmpty() && optional3.isEmpty() && optional4.isEmpty() && optional5.isEmpty() && optional6.isEmpty() && optional7.isEmpty() && optional8.isEmpty() ? Optional.empty() : Optional.of(new LocationPredicate(optional, optional2, optional3, optional4, optional5, optional6, optional7, optional8));
     }
 
@@ -216,17 +216,17 @@ public record LocationPredicate(Optional<PositionPredicate> position, Optional<R
         }
 
         public Builder setLight(LightPredicate.Builder builder) {
-            this.light = builder.build();
+            this.light = Optional.of(builder.build());
             return this;
         }
 
         public Builder setBlock(BlockPredicate.Builder builder) {
-            this.block = builder.build();
+            this.block = Optional.of(builder.build());
             return this;
         }
 
         public Builder setFluid(FluidPredicate.Builder builder) {
-            this.fluid = builder.build();
+            this.fluid = Optional.of(builder.build());
             return this;
         }
 
@@ -235,8 +235,9 @@ public record LocationPredicate(Optional<PositionPredicate> position, Optional<R
             return this;
         }
 
-        public Optional<LocationPredicate> build() {
-            return LocationPredicate.of(LocationPredicate.PositionPredicate.of(this.x, this.y, this.z), this.biome, this.structure, this.dimension, this.smokey, this.light, this.block, this.fluid);
+        public LocationPredicate build() {
+            Optional<PositionPredicate> optional = LocationPredicate.PositionPredicate.of(this.x, this.y, this.z);
+            return new LocationPredicate(optional, this.biome, this.structure, this.dimension, this.smokey, this.light, this.block, this.fluid);
         }
     }
 }

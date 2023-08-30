@@ -11,11 +11,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.advancements.CriterionTrigger;
+import net.minecraft.advancements.CriterionTriggerInstance;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.loot.LootContext;
 
-public abstract class SimpleCriterionTrigger<T extends AbstractCriterionTriggerInstance> implements CriterionTrigger<T> {
+public abstract class SimpleCriterionTrigger<T extends SimpleInstance> implements CriterionTrigger<T> {
     private final Map<PlayerAdvancements, Set<CriterionTrigger.Listener<T>>> players = Maps.newIdentityHashMap();
 
     public final void addPlayerListener(PlayerAdvancements playerAdvancements, CriterionTrigger.Listener<T> listener) {
@@ -58,7 +59,7 @@ public abstract class SimpleCriterionTrigger<T extends AbstractCriterionTriggerI
                 CriterionTrigger.Listener listener;
                 Optional optional;
                 do {
-                    AbstractCriterionTriggerInstance abstractCriterionTriggerInstance;
+                    SimpleInstance simpleInstance;
                     do {
                         if (!var7.hasNext()) {
                             if (list != null) {
@@ -74,10 +75,10 @@ public abstract class SimpleCriterionTrigger<T extends AbstractCriterionTriggerI
                         }
 
                         listener = (CriterionTrigger.Listener)var7.next();
-                        abstractCriterionTriggerInstance = (AbstractCriterionTriggerInstance)listener.getTriggerInstance();
-                    } while(!predicate.test(abstractCriterionTriggerInstance));
+                        simpleInstance = (SimpleInstance)listener.trigger();
+                    } while(!predicate.test(simpleInstance));
 
-                    optional = abstractCriterionTriggerInstance.getPlayerPredicate();
+                    optional = simpleInstance.playerPredicate();
                 } while(!optional.isEmpty() && !((ContextAwarePredicate)optional.get()).matches(lootContext));
 
                 if (list == null) {
@@ -87,6 +88,10 @@ public abstract class SimpleCriterionTrigger<T extends AbstractCriterionTriggerI
                 list.add(listener);
             }
         }
+    }
+
+    public interface SimpleInstance extends CriterionTriggerInstance {
+        Optional<ContextAwarePredicate> playerPredicate();
     }
 }
 

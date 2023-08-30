@@ -20,7 +20,7 @@ import java.util.function.BiFunction;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
-import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.CriterionProgress;
 import net.minecraft.core.Holder;
@@ -93,8 +93,8 @@ public record PlayerPredicate(MinMaxBounds.Ints level, Optional<GameType> gameTy
 
                 while(var9.hasNext()) {
                     Map.Entry<ResourceLocation, AdvancementPredicate> entry2 = (Map.Entry)var9.next();
-                    Advancement advancement = serverAdvancementManager.getAdvancement((ResourceLocation)entry2.getKey());
-                    if (advancement == null || !((AdvancementPredicate)entry2.getValue()).test(playerAdvancements.getOrStartProgress(advancement))) {
+                    AdvancementHolder advancementHolder = serverAdvancementManager.get((ResourceLocation)entry2.getKey());
+                    if (advancementHolder == null || !((AdvancementPredicate)entry2.getValue()).test(playerAdvancements.getOrStartProgress(advancementHolder))) {
                         return false;
                     }
                 }
@@ -257,8 +257,8 @@ public record PlayerPredicate(MinMaxBounds.Ints level, Optional<GameType> gameTy
             return this;
         }
 
-        public Builder setLookingAt(Optional<EntityPredicate> optional) {
-            this.lookingAt = optional;
+        public Builder setLookingAt(EntityPredicate.Builder builder) {
+            this.lookingAt = Optional.of(builder.build());
             return this;
         }
 

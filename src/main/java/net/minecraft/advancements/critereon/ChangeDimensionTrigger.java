@@ -3,6 +3,8 @@ package net.minecraft.advancements.critereon;
 import com.google.gson.JsonObject;
 import java.util.Optional;
 import javax.annotation.Nullable;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -11,12 +13,6 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.Level;
 
 public class ChangeDimensionTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("changed_dimension");
-
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
         ResourceKey<Level> resourceKey = jsonObject.has("from") ? ResourceKey.create(Registries.DIMENSION, new ResourceLocation(GsonHelper.getAsString(jsonObject, "from"))) : null;
         ResourceKey<Level> resourceKey2 = jsonObject.has("to") ? ResourceKey.create(Registries.DIMENSION, new ResourceLocation(GsonHelper.getAsString(jsonObject, "to"))) : null;
@@ -36,25 +32,25 @@ public class ChangeDimensionTrigger extends SimpleCriterionTrigger<TriggerInstan
         private final ResourceKey<Level> to;
 
         public TriggerInstance(Optional<ContextAwarePredicate> optional, @Nullable ResourceKey<Level> resourceKey, @Nullable ResourceKey<Level> resourceKey2) {
-            super(ChangeDimensionTrigger.ID, optional);
+            super(optional);
             this.from = resourceKey;
             this.to = resourceKey2;
         }
 
-        public static TriggerInstance changedDimension() {
-            return new TriggerInstance(Optional.empty(), (ResourceKey)null, (ResourceKey)null);
+        public static Criterion<TriggerInstance> changedDimension() {
+            return CriteriaTriggers.CHANGED_DIMENSION.createCriterion(new TriggerInstance(Optional.empty(), (ResourceKey)null, (ResourceKey)null));
         }
 
-        public static TriggerInstance changedDimension(ResourceKey<Level> resourceKey, ResourceKey<Level> resourceKey2) {
-            return new TriggerInstance(Optional.empty(), resourceKey, resourceKey2);
+        public static Criterion<TriggerInstance> changedDimension(ResourceKey<Level> resourceKey, ResourceKey<Level> resourceKey2) {
+            return CriteriaTriggers.CHANGED_DIMENSION.createCriterion(new TriggerInstance(Optional.empty(), resourceKey, resourceKey2));
         }
 
-        public static TriggerInstance changedDimensionTo(ResourceKey<Level> resourceKey) {
-            return new TriggerInstance(Optional.empty(), (ResourceKey)null, resourceKey);
+        public static Criterion<TriggerInstance> changedDimensionTo(ResourceKey<Level> resourceKey) {
+            return CriteriaTriggers.CHANGED_DIMENSION.createCriterion(new TriggerInstance(Optional.empty(), (ResourceKey)null, resourceKey));
         }
 
-        public static TriggerInstance changedDimensionFrom(ResourceKey<Level> resourceKey) {
-            return new TriggerInstance(Optional.empty(), resourceKey, (ResourceKey)null);
+        public static Criterion<TriggerInstance> changedDimensionFrom(ResourceKey<Level> resourceKey) {
+            return CriteriaTriggers.CHANGED_DIMENSION.createCriterion(new TriggerInstance(Optional.empty(), resourceKey, (ResourceKey)null));
         }
 
         public boolean matches(ResourceKey<Level> resourceKey, ResourceKey<Level> resourceKey2) {

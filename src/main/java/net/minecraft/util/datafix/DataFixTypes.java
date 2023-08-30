@@ -2,7 +2,12 @@ package net.minecraft.util.datafix;
 
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFixer;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.DynamicOps;
+import java.util.Objects;
 import java.util.Set;
 import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
@@ -37,8 +42,27 @@ public enum DataFixTypes {
         this.type = typeReference;
     }
 
-    private static int currentVersion() {
+    static int currentVersion() {
         return SharedConstants.getCurrentVersion().getDataVersion().getVersion();
+    }
+
+    public <A> Codec<A> wrapCodec(final Codec<A> codec, final DataFixer dataFixer, final int i) {
+        return new Codec<A>() {
+            public <T> DataResult<T> encode(A object, DynamicOps<T> dynamicOps, T object2) {
+                return codec.encode(object, dynamicOps, object2).flatMap((objectx) -> {
+                    return dynamicOps.mergeToMap(objectx, dynamicOps.createString("DataVersion"), dynamicOps.createInt(DataFixTypes.currentVersion()));
+                });
+            }
+
+            public <T> DataResult<Pair<A, T>> decode(DynamicOps<T> dynamicOps, T object) {
+                DataResult var10000 = dynamicOps.get(object, "DataVersion");
+                Objects.requireNonNull(dynamicOps);
+                int ix = (Integer)var10000.flatMap(dynamicOps::getNumberValue).map(Number::intValue).result().orElse(i);
+                Dynamic<T> dynamic = new Dynamic(dynamicOps, dynamicOps.remove(object, "DataVersion"));
+                Dynamic<T> dynamic2 = DataFixTypes.this.updateToCurrentVersion(dataFixer, dynamic, ix);
+                return codec.decode(dynamic2);
+            }
+        };
     }
 
     public <T> Dynamic<T> update(DataFixer dataFixer, Dynamic<T> dynamic, int i, int j) {

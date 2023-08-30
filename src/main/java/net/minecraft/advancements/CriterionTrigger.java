@@ -2,12 +2,9 @@ package net.minecraft.advancements;
 
 import com.google.gson.JsonObject;
 import net.minecraft.advancements.critereon.DeserializationContext;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.PlayerAdvancements;
 
 public interface CriterionTrigger<T extends CriterionTriggerInstance> {
-    ResourceLocation getId();
-
     void addPlayerListener(PlayerAdvancements var1, Listener<T> var2);
 
     void removePlayerListener(PlayerAdvancements var1, Listener<T> var2);
@@ -16,45 +13,31 @@ public interface CriterionTrigger<T extends CriterionTriggerInstance> {
 
     T createInstance(JsonObject var1, DeserializationContext var2);
 
-    public static class Listener<T extends CriterionTriggerInstance> {
-        private final T trigger;
-        private final Advancement advancement;
-        private final String criterion;
+    default Criterion<T> createCriterion(T criterionTriggerInstance) {
+        return new Criterion(this, criterionTriggerInstance);
+    }
 
-        public Listener(T criterionTriggerInstance, Advancement advancement, String string) {
+    public static record Listener<T extends CriterionTriggerInstance>(T trigger, AdvancementHolder advancement, String criterion) {
+        public Listener(T criterionTriggerInstance, AdvancementHolder advancementHolder, String string) {
             this.trigger = criterionTriggerInstance;
-            this.advancement = advancement;
+            this.advancement = advancementHolder;
             this.criterion = string;
-        }
-
-        public T getTriggerInstance() {
-            return this.trigger;
         }
 
         public void run(PlayerAdvancements playerAdvancements) {
             playerAdvancements.award(this.advancement, this.criterion);
         }
 
-        public boolean equals(Object object) {
-            if (this == object) {
-                return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                Listener<?> listener = (Listener)object;
-                if (!this.trigger.equals(listener.trigger)) {
-                    return false;
-                } else {
-                    return !this.advancement.equals(listener.advancement) ? false : this.criterion.equals(listener.criterion);
-                }
-            } else {
-                return false;
-            }
+        public T trigger() {
+            return this.trigger;
         }
 
-        public int hashCode() {
-            int i = this.trigger.hashCode();
-            i = 31 * i + this.advancement.hashCode();
-            i = 31 * i + this.criterion.hashCode();
-            return i;
+        public AdvancementHolder advancement() {
+            return this.advancement;
+        }
+
+        public String criterion() {
+            return this.criterion;
         }
     }
 }

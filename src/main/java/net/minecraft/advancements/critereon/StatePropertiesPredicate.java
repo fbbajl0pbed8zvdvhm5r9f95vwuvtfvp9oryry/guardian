@@ -173,8 +173,7 @@ public record StatePropertiesPredicate(List<PropertyMatcher> properties) {
         }
 
         public Optional<StatePropertiesPredicate> build() {
-            ImmutableList<PropertyMatcher> immutableList = this.matchers.build();
-            return immutableList.isEmpty() ? Optional.empty() : Optional.of(new StatePropertiesPredicate(immutableList));
+            return Optional.of(new StatePropertiesPredicate(this.matchers.build()));
         }
     }
 

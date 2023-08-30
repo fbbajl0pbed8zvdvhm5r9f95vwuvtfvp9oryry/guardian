@@ -3,6 +3,7 @@ package net.minecraft.util;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.mojang.authlib.GameProfile;
@@ -22,6 +23,7 @@ import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
+import com.mojang.serialization.codecs.BaseMapCodec;
 import com.mojang.serialization.codecs.PrimitiveCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
@@ -31,12 +33,14 @@ import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.TemporalAccessor;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.BitSet;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -226,6 +230,14 @@ public class ExtraCodecs {
         });
     }
 
+    public static <F, S> EitherCodec<F, S> either(Codec<F> codec, Codec<S> codec2) {
+        return new EitherCodec(codec, codec2);
+    }
+
+    public static <K, V> StrictUnboundedMapCodec<K, V> strictUnboundedMap(Codec<K> codec, Codec<V> codec2) {
+        return new StrictUnboundedMapCodec(codec, codec2);
+    }
+
     public static <T> Codec<T> validate(Codec<T> codec, Function<T, DataResult<T>> function) {
         if (codec instanceof MapCodec.MapCodecCodec<T> mapCodecCodec) {
             return validate(mapCodecCodec.codec(), function).codec();
@@ -355,11 +367,11 @@ public class ExtraCodecs {
         }));
     }
 
-    public static Codec<Instant> instantCodec(DateTimeFormatter dateTimeFormatter) {
+    public static Codec<TemporalAccessor> temporalCodec(DateTimeFormatter dateTimeFormatter) {
         PrimitiveCodec var10000 = Codec.STRING;
         Function var10001 = (string) -> {
             try {
-                return DataResult.success(Instant.from(dateTimeFormatter.parse(string)));
+                return DataResult.success(dateTimeFormatter.parse(string));
             } catch (Exception var3) {
                 Objects.requireNonNull(var3);
                 return DataResult.error(var3::getMessage);
@@ -491,7 +503,7 @@ public class ExtraCodecs {
                 });
             }
         }, Pattern::pattern);
-        INSTANT_ISO8601 = instantCodec(DateTimeFormatter.ISO_INSTANT);
+        INSTANT_ISO8601 = temporalCodec(DateTimeFormatter.ISO_INSTANT).xmap(Instant::from, Function.identity());
         BASE64_STRING = Codec.STRING.comapFlatMap((string) -> {
             try {
                 return DataResult.success(Base64.getDecoder().decode(string));
@@ -582,11 +594,8 @@ public class ExtraCodecs {
         });
     }
 
-    private static final class XorCodec<F, S> implements Codec<Either<F, S>> {
-        private final Codec<F> first;
-        private final Codec<S> second;
-
-        public XorCodec(Codec<F> codec, Codec<S> codec2) {
+    private static record XorCodec<F, S>(Codec<F> first, Codec<S> second) implements Codec<Either<F, S>> {
+        XorCodec(Codec<F> codec, Codec<S> codec2) {
             this.first = codec;
             this.second = codec2;
         }
@@ -605,8 +614,58 @@ public class ExtraCodecs {
                     Object var10000 = optional.get();
                     return "Both alternatives read successfully, can not pick the correct one; first: " + var10000 + " second: " + optional2.get();
                 }, (Object)((Pair)optional.get()));
+            } else if (optional.isPresent()) {
+                return dataResult;
             } else {
-                return optional.isPresent() ? dataResult : dataResult2;
+                return optional2.isPresent() ? dataResult2 : dataResult.apply2((pair, pair2) -> {
+                    return pair2;
+                }, dataResult2);
+            }
+        }
+
+        public <T> DataResult<T> encode(Either<F, S> either, DynamicOps<T> dynamicOps, T object) {
+            return (DataResult)either.map((object2) -> {
+                return this.first.encode(object2, dynamicOps, object);
+            }, (object2) -> {
+                return this.second.encode(object2, dynamicOps, object);
+            });
+        }
+
+        public String toString() {
+            return "XorCodec[" + this.first + ", " + this.second + "]";
+        }
+
+        public Codec<F> first() {
+            return this.first;
+        }
+
+        public Codec<S> second() {
+            return this.second;
+        }
+    }
+
+    public static final class EitherCodec<F, S> implements Codec<Either<F, S>> {
+        private final Codec<F> first;
+        private final Codec<S> second;
+
+        public EitherCodec(Codec<F> codec, Codec<S> codec2) {
+            this.first = codec;
+            this.second = codec2;
+        }
+
+        public <T> DataResult<Pair<Either<F, S>, T>> decode(DynamicOps<T> dynamicOps, T object) {
+            DataResult<Pair<Either<F, S>, T>> dataResult = this.first.decode(dynamicOps, object).map((pair) -> {
+                return pair.mapFirst(Either::left);
+            });
+            if (dataResult.error().isEmpty()) {
+                return dataResult;
+            } else {
+                DataResult<Pair<Either<F, S>, T>> dataResult2 = this.second.decode(dynamicOps, object).map((pair) -> {
+                    return pair.mapFirst(Either::right);
+                });
+                return dataResult2.error().isEmpty() ? dataResult2 : dataResult.apply2((pair, pair2) -> {
+                    return pair2;
+                }, dataResult2);
             }
         }
 
@@ -622,8 +681,8 @@ public class ExtraCodecs {
             if (this == object) {
                 return true;
             } else if (object != null && this.getClass() == object.getClass()) {
-                XorCodec<?, ?> xorCodec = (XorCodec)object;
-                return Objects.equals(this.first, xorCodec.first) && Objects.equals(this.second, xorCodec.second);
+                EitherCodec<?, ?> eitherCodec = (EitherCodec)object;
+                return Objects.equals(this.first, eitherCodec.first) && Objects.equals(this.second, eitherCodec.second);
             } else {
                 return false;
             }
@@ -634,7 +693,76 @@ public class ExtraCodecs {
         }
 
         public String toString() {
-            return "XorCodec[" + this.first + ", " + this.second + "]";
+            return "EitherCodec[" + this.first + ", " + this.second + "]";
+        }
+    }
+
+    public static record StrictUnboundedMapCodec<K, V>(Codec<K> keyCodec, Codec<V> elementCodec) implements Codec<Map<K, V>>, BaseMapCodec<K, V> {
+        public StrictUnboundedMapCodec(Codec<K> codec, Codec<V> codec2) {
+            this.keyCodec = codec;
+            this.elementCodec = codec2;
+        }
+
+        public <T> DataResult<Map<K, V>> decode(DynamicOps<T> dynamicOps, MapLike<T> mapLike) {
+            ImmutableMap.Builder<K, V> builder = ImmutableMap.builder();
+            Iterator var4 = mapLike.entries().toList().iterator();
+
+            while(var4.hasNext()) {
+                Pair<T, T> pair = (Pair)var4.next();
+                DataResult<K> dataResult = this.keyCodec().parse(dynamicOps, pair.getFirst());
+                DataResult<V> dataResult2 = this.elementCodec().parse(dynamicOps, pair.getSecond());
+                DataResult<Pair<K, V>> dataResult3 = dataResult.apply2stable(Pair::of, dataResult2);
+                if (dataResult3.error().isPresent()) {
+                    return DataResult.error(() -> {
+                        DataResult.PartialResult<Pair<K, V>> partialResult = (DataResult.PartialResult)dataResult3.error().get();
+                        String string2;
+                        if (dataResult.result().isPresent()) {
+                            Object var10000 = dataResult.result().get();
+                            string2 = "Map entry '" + var10000 + "' : " + partialResult.message();
+                        } else {
+                            string2 = partialResult.message();
+                        }
+
+                        return string2;
+                    });
+                }
+
+                if (!dataResult3.result().isPresent()) {
+                    return DataResult.error(() -> {
+                        return "Empty or invalid map contents are not allowed";
+                    });
+                }
+
+                Pair<K, V> pair2 = (Pair)dataResult3.result().get();
+                builder.put(pair2.getFirst(), pair2.getSecond());
+            }
+
+            Map<K, V> map = builder.build();
+            return DataResult.success(map);
+        }
+
+        public <T> DataResult<Pair<Map<K, V>, T>> decode(DynamicOps<T> dynamicOps, T object) {
+            return dynamicOps.getMap(object).setLifecycle(Lifecycle.stable()).flatMap((mapLike) -> {
+                return this.decode(dynamicOps, mapLike);
+            }).map((map) -> {
+                return Pair.of(map, object);
+            });
+        }
+
+        public <T> DataResult<T> encode(Map<K, V> map, DynamicOps<T> dynamicOps, T object) {
+            return this.encode((Map)map, dynamicOps, (RecordBuilder)dynamicOps.mapBuilder()).build(object);
+        }
+
+        public String toString() {
+            return "StrictUnboundedMapCodec[" + this.keyCodec + " -> " + this.elementCodec + "]";
+        }
+
+        public Codec<K> keyCodec() {
+            return this.keyCodec;
+        }
+
+        public Codec<V> elementCodec() {
+            return this.elementCodec;
         }
     }
 
@@ -722,59 +850,6 @@ public class ExtraCodecs {
 
         public boolean tag() {
             return this.tag;
-        }
-    }
-
-    private static final class EitherCodec<F, S> implements Codec<Either<F, S>> {
-        private final Codec<F> first;
-        private final Codec<S> second;
-
-        public EitherCodec(Codec<F> codec, Codec<S> codec2) {
-            this.first = codec;
-            this.second = codec2;
-        }
-
-        public <T> DataResult<Pair<Either<F, S>, T>> decode(DynamicOps<T> dynamicOps, T object) {
-            DataResult<Pair<Either<F, S>, T>> dataResult = this.first.decode(dynamicOps, object).map((pair) -> {
-                return pair.mapFirst(Either::left);
-            });
-            if (dataResult.error().isEmpty()) {
-                return dataResult;
-            } else {
-                DataResult<Pair<Either<F, S>, T>> dataResult2 = this.second.decode(dynamicOps, object).map((pair) -> {
-                    return pair.mapFirst(Either::right);
-                });
-                return dataResult2.error().isEmpty() ? dataResult2 : dataResult.apply2((pair, pair2) -> {
-                    return pair2;
-                }, dataResult2);
-            }
-        }
-
-        public <T> DataResult<T> encode(Either<F, S> either, DynamicOps<T> dynamicOps, T object) {
-            return (DataResult)either.map((object2) -> {
-                return this.first.encode(object2, dynamicOps, object);
-            }, (object2) -> {
-                return this.second.encode(object2, dynamicOps, object);
-            });
-        }
-
-        public boolean equals(Object object) {
-            if (this == object) {
-                return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                EitherCodec<?, ?> eitherCodec = (EitherCodec)object;
-                return Objects.equals(this.first, eitherCodec.first) && Objects.equals(this.second, eitherCodec.second);
-            } else {
-                return false;
-            }
-        }
-
-        public int hashCode() {
-            return Objects.hash(new Object[]{this.first, this.second});
-        }
-
-        public String toString() {
-            return "EitherCodec[" + this.first + ", " + this.second + "]";
         }
     }
 }

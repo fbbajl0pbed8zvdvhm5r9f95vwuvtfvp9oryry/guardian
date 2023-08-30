@@ -4,7 +4,8 @@ import com.google.gson.JsonObject;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -14,12 +15,6 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public class FishingRodHookedTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("fishing_rod_hooked");
-
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
         Optional<ItemPredicate> optional2 = ItemPredicate.fromJson(jsonObject.get("rod"));
         Optional<ContextAwarePredicate> optional3 = EntityPredicate.fromJson(jsonObject, "entity", deserializationContext);
@@ -40,14 +35,14 @@ public class FishingRodHookedTrigger extends SimpleCriterionTrigger<TriggerInsta
         private final Optional<ItemPredicate> item;
 
         public TriggerInstance(Optional<ContextAwarePredicate> optional, Optional<ItemPredicate> optional2, Optional<ContextAwarePredicate> optional3, Optional<ItemPredicate> optional4) {
-            super(FishingRodHookedTrigger.ID, optional);
+            super(optional);
             this.rod = optional2;
             this.entity = optional3;
             this.item = optional4;
         }
 
-        public static TriggerInstance fishedItem(Optional<ItemPredicate> optional, Optional<EntityPredicate> optional2, Optional<ItemPredicate> optional3) {
-            return new TriggerInstance(Optional.empty(), optional, EntityPredicate.wrap(optional2), optional3);
+        public static Criterion<TriggerInstance> fishedItem(Optional<ItemPredicate> optional, Optional<EntityPredicate> optional2, Optional<ItemPredicate> optional3) {
+            return CriteriaTriggers.FISHING_ROD_HOOKED.createCriterion(new TriggerInstance(Optional.empty(), optional, EntityPredicate.wrap(optional2), optional3));
         }
 
         public boolean matches(ItemStack itemStack, LootContext lootContext, Collection<ItemStack> collection) {

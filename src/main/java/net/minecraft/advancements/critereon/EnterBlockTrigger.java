@@ -4,6 +4,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import java.util.Optional;
 import javax.annotation.Nullable;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,12 +14,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class EnterBlockTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("enter_block");
-
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
         Block block = deserializeBlock(jsonObject);
         Optional<StatePropertiesPredicate> optional2 = StatePropertiesPredicate.fromJson(jsonObject.get("state"));
@@ -56,13 +52,13 @@ public class EnterBlockTrigger extends SimpleCriterionTrigger<TriggerInstance> {
         private final Optional<StatePropertiesPredicate> state;
 
         public TriggerInstance(Optional<ContextAwarePredicate> optional, @Nullable Block block, Optional<StatePropertiesPredicate> optional2) {
-            super(EnterBlockTrigger.ID, optional);
+            super(optional);
             this.block = block;
             this.state = optional2;
         }
 
-        public static TriggerInstance entersBlock(Block block) {
-            return new TriggerInstance(Optional.empty(), block, Optional.empty());
+        public static Criterion<TriggerInstance> entersBlock(Block block) {
+            return CriteriaTriggers.ENTER_BLOCK.createCriterion(new TriggerInstance(Optional.empty(), block, Optional.empty()));
         }
 
         public JsonObject serializeToJson() {

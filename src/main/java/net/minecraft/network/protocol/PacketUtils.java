@@ -1,6 +1,7 @@
 package net.minecraft.network.protocol;
 
 import com.mojang.logging.LogUtils;
+import net.minecraft.ReportedException;
 import net.minecraft.network.PacketListener;
 import net.minecraft.server.RunningOnDifferentThreadException;
 import net.minecraft.server.level.ServerLevel;
@@ -20,12 +21,20 @@ public class PacketUtils {
                 if (packetListener.shouldHandleMessage(packet)) {
                     try {
                         packet.handle(packetListener);
-                    } catch (Exception var3) {
-                        if (packetListener.shouldPropagateHandlingExceptions()) {
-                            throw var3;
+                    } catch (Exception var4) {
+                        if (var4 instanceof ReportedException) {
+                            ReportedException reportedException = (ReportedException)var4;
+                            if (reportedException.getCause() instanceof OutOfMemoryError) {
+                                throw var4;
+                            }
                         }
 
-                        LOGGER.error((String)"Failed to handle packet {}, suppressing error", (Object)packet, (Object)var3);
+                        if (!packetListener.shouldPropagateHandlingExceptions()) {
+                            LOGGER.error((String)"Failed to handle packet {}, suppressing error", (Object)packet, (Object)var4);
+                            return;
+                        }
+
+                        throw var4;
                     }
                 } else {
                     LOGGER.debug((String)"Ignoring packet due to disconnection: {}", (Object)packet);

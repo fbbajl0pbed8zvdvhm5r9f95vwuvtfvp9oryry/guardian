@@ -22,7 +22,7 @@ public class SkullBlock extends AbstractSkullBlock {
 
     protected SkullBlock(Type type, BlockBehaviour.Properties properties) {
         super(type, properties);
-        this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(ROTATION, 0));
+        this.registerDefaultState((BlockState)this.defaultBlockState().setValue(ROTATION, 0));
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
@@ -34,7 +34,7 @@ public class SkullBlock extends AbstractSkullBlock {
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return (BlockState)this.defaultBlockState().setValue(ROTATION, RotationSegment.convertToSegment(blockPlaceContext.getRotation()));
+        return (BlockState)super.getStateForPlacement(blockPlaceContext).setValue(ROTATION, RotationSegment.convertToSegment(blockPlaceContext.getRotation()));
     }
 
     public BlockState rotate(BlockState blockState, Rotation rotation) {
@@ -46,6 +46,7 @@ public class SkullBlock extends AbstractSkullBlock {
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(ROTATION);
     }
 

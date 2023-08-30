@@ -2,19 +2,14 @@ package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class TradeTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("villager_trade");
-
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
         Optional<ContextAwarePredicate> optional2 = EntityPredicate.fromJson(jsonObject, "villager", deserializationContext);
         Optional<ItemPredicate> optional3 = ItemPredicate.fromJson(jsonObject.get("item"));
@@ -33,17 +28,17 @@ public class TradeTrigger extends SimpleCriterionTrigger<TriggerInstance> {
         private final Optional<ItemPredicate> item;
 
         public TriggerInstance(Optional<ContextAwarePredicate> optional, Optional<ContextAwarePredicate> optional2, Optional<ItemPredicate> optional3) {
-            super(TradeTrigger.ID, optional);
+            super(optional);
             this.villager = optional2;
             this.item = optional3;
         }
 
-        public static TriggerInstance tradedWithVillager() {
-            return new TriggerInstance(Optional.empty(), Optional.empty(), Optional.empty());
+        public static Criterion<TriggerInstance> tradedWithVillager() {
+            return CriteriaTriggers.TRADE.createCriterion(new TriggerInstance(Optional.empty(), Optional.empty(), Optional.empty()));
         }
 
-        public static TriggerInstance tradedWithVillager(EntityPredicate.Builder builder) {
-            return new TriggerInstance(EntityPredicate.wrap(builder), Optional.empty(), Optional.empty());
+        public static Criterion<TriggerInstance> tradedWithVillager(EntityPredicate.Builder builder) {
+            return CriteriaTriggers.TRADE.createCriterion(new TriggerInstance(Optional.of(EntityPredicate.wrap(builder)), Optional.empty(), Optional.empty()));
         }
 
         public boolean matches(LootContext lootContext, ItemStack itemStack) {

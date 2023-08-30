@@ -126,12 +126,8 @@ public class CreateBuffetWorldScreen extends Screen {
             }
 
             public boolean mouseClicked(double d, double e, int i) {
-                if (i == 0) {
-                    BiomeList.this.setSelected(this);
-                    return true;
-                } else {
-                    return false;
-                }
+                BiomeList.this.setSelected(this);
+                return true;
             }
         }
     }

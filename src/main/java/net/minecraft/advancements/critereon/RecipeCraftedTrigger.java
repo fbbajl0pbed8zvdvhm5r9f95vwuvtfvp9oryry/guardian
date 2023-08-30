@@ -5,18 +5,14 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 
 public class RecipeCraftedTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("recipe_crafted");
-
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     protected TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
         ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "recipe_id"));
         List<ItemPredicate> list = ItemPredicate.fromJsonArray(jsonObject.get("ingredients"));
@@ -34,19 +30,17 @@ public class RecipeCraftedTrigger extends SimpleCriterionTrigger<TriggerInstance
         private final List<ItemPredicate> predicates;
 
         public TriggerInstance(Optional<ContextAwarePredicate> optional, ResourceLocation resourceLocation, List<ItemPredicate> list) {
-            super(RecipeCraftedTrigger.ID, optional);
+            super(optional);
             this.recipeId = resourceLocation;
             this.predicates = list;
         }
 
-        public static TriggerInstance craftedItem(ResourceLocation resourceLocation, List<ItemPredicate.Builder> list) {
-            return new TriggerInstance(Optional.empty(), resourceLocation, list.stream().flatMap((builder) -> {
-                return builder.build().stream();
-            }).toList());
+        public static Criterion<TriggerInstance> craftedItem(ResourceLocation resourceLocation, List<ItemPredicate.Builder> list) {
+            return CriteriaTriggers.RECIPE_CRAFTED.createCriterion(new TriggerInstance(Optional.empty(), resourceLocation, list.stream().map(ItemPredicate.Builder::build).toList()));
         }
 
-        public static TriggerInstance craftedItem(ResourceLocation resourceLocation) {
-            return new TriggerInstance(Optional.empty(), resourceLocation, List.of());
+        public static Criterion<TriggerInstance> craftedItem(ResourceLocation resourceLocation) {
+            return CriteriaTriggers.RECIPE_CRAFTED.createCriterion(new TriggerInstance(Optional.empty(), resourceLocation, List.of()));
         }
 
         boolean matches(ResourceLocation resourceLocation, List<ItemStack> list) {

@@ -14,7 +14,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
-import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.CriterionProgress;
 import net.minecraft.advancements.critereon.MinMaxBounds;
@@ -501,23 +501,23 @@ public class EntitySelectorOptions {
                 stringReader.expect('}');
                 if (!map.isEmpty()) {
                     entitySelectorParser.addPredicate((entity) -> {
-                        if (!(entity instanceof ServerPlayer serverPlayer)) {
+                        if (!(entity instanceof ServerPlayer serverPlayer2)) {
                             return false;
                         } else {
-                            PlayerAdvancements playerAdvancements = serverPlayer.getAdvancements();
-                            ServerAdvancementManager serverAdvancementManager = serverPlayer.getServer().getAdvancements();
+                            PlayerAdvancements playerAdvancements = serverPlayer2.getAdvancements();
+                            ServerAdvancementManager serverAdvancementManager = serverPlayer2.getServer().getAdvancements();
                             Iterator var5 = map.entrySet().iterator();
 
                             Map.Entry entry;
-                            Advancement advancement;
+                            AdvancementHolder advancementHolder;
                             do {
                                 if (!var5.hasNext()) {
                                     return true;
                                 }
 
                                 entry = (Map.Entry)var5.next();
-                                advancement = serverAdvancementManager.getAdvancement((ResourceLocation)entry.getKey());
-                            } while(advancement != null && ((Predicate)entry.getValue()).test(playerAdvancements.getOrStartProgress(advancement)));
+                                advancementHolder = serverAdvancementManager.get((ResourceLocation)entry.getKey());
+                            } while(advancementHolder != null && ((Predicate)entry.getValue()).test(playerAdvancements.getOrStartProgress(advancementHolder)));
 
                             return false;
                         }

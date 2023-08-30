@@ -3,26 +3,16 @@ package net.minecraft.advancements.critereon;
 import com.google.gson.JsonObject;
 import java.util.Optional;
 import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 public class DistanceTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    final ResourceLocation id;
-
-    public DistanceTrigger(ResourceLocation resourceLocation) {
-        this.id = resourceLocation;
-    }
-
-    public ResourceLocation getId() {
-        return this.id;
-    }
-
     public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
         Optional<LocationPredicate> optional2 = LocationPredicate.fromJson(jsonObject.get("start_position"));
         Optional<DistancePredicate> optional3 = DistancePredicate.fromJson(jsonObject.get("distance"));
-        return new TriggerInstance(this.id, optional, optional2, optional3);
+        return new TriggerInstance(optional, optional2, optional3);
     }
 
     public void trigger(ServerPlayer serverPlayer, Vec3 vec3) {
@@ -36,22 +26,22 @@ public class DistanceTrigger extends SimpleCriterionTrigger<TriggerInstance> {
         private final Optional<LocationPredicate> startPosition;
         private final Optional<DistancePredicate> distance;
 
-        public TriggerInstance(ResourceLocation resourceLocation, Optional<ContextAwarePredicate> optional, Optional<LocationPredicate> optional2, Optional<DistancePredicate> optional3) {
-            super(resourceLocation, optional);
+        public TriggerInstance(Optional<ContextAwarePredicate> optional, Optional<LocationPredicate> optional2, Optional<DistancePredicate> optional3) {
+            super(optional);
             this.startPosition = optional2;
             this.distance = optional3;
         }
 
-        public static TriggerInstance fallFromHeight(EntityPredicate.Builder builder, DistancePredicate distancePredicate, LocationPredicate.Builder builder2) {
-            return new TriggerInstance(CriteriaTriggers.FALL_FROM_HEIGHT.id, EntityPredicate.wrap(builder), builder2.build(), Optional.of(distancePredicate));
+        public static Criterion<TriggerInstance> fallFromHeight(EntityPredicate.Builder builder, DistancePredicate distancePredicate, LocationPredicate.Builder builder2) {
+            return CriteriaTriggers.FALL_FROM_HEIGHT.createCriterion(new TriggerInstance(Optional.of(EntityPredicate.wrap(builder)), Optional.of(builder2.build()), Optional.of(distancePredicate)));
         }
 
-        public static TriggerInstance rideEntityInLava(EntityPredicate.Builder builder, DistancePredicate distancePredicate) {
-            return new TriggerInstance(CriteriaTriggers.RIDE_ENTITY_IN_LAVA_TRIGGER.id, EntityPredicate.wrap(builder), Optional.empty(), Optional.of(distancePredicate));
+        public static Criterion<TriggerInstance> rideEntityInLava(EntityPredicate.Builder builder, DistancePredicate distancePredicate) {
+            return CriteriaTriggers.RIDE_ENTITY_IN_LAVA_TRIGGER.createCriterion(new TriggerInstance(Optional.of(EntityPredicate.wrap(builder)), Optional.empty(), Optional.of(distancePredicate)));
         }
 
-        public static TriggerInstance travelledThroughNether(DistancePredicate distancePredicate) {
-            return new TriggerInstance(CriteriaTriggers.NETHER_TRAVEL.id, Optional.empty(), Optional.empty(), Optional.of(distancePredicate));
+        public static Criterion<TriggerInstance> travelledThroughNether(DistancePredicate distancePredicate) {
+            return CriteriaTriggers.NETHER_TRAVEL.createCriterion(new TriggerInstance(Optional.empty(), Optional.empty(), Optional.of(distancePredicate)));
         }
 
         public JsonObject serializeToJson() {

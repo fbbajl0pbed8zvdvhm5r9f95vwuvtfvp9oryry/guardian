@@ -91,21 +91,24 @@ public class PlayerChunkSender {
         LongStream var10000;
         List list2;
         if (!this.memoryConnection && this.pendingChunks.size() > i) {
-            Stream var5 = this.pendingChunks.stream();
+            Stream var7 = this.pendingChunks.stream();
             Objects.requireNonNull(chunkPos);
-            var10000 = ((List)var5.collect(Comparators.least(i, Comparator.comparingInt(chunkPos::distanceSquared)))).stream().mapToLong(Long::longValue);
-            LongSet var10001 = this.pendingChunks;
-            Objects.requireNonNull(var10001);
-            var10000 = var10000.peek(var10001::remove);
+            var10000 = ((List)var7.collect(Comparators.least(i, Comparator.comparingInt(chunkPos::distanceSquared)))).stream().mapToLong(Long::longValue);
             Objects.requireNonNull(chunkMap);
-            list2 = var10000.mapToObj(chunkMap::getTickingChunkIfPresent).filter(Objects::nonNull).toList();
+            list2 = var10000.mapToObj(chunkMap::getChunkToSend).filter(Objects::nonNull).toList();
         } else {
             var10000 = this.pendingChunks.longStream();
             Objects.requireNonNull(chunkMap);
-            list2 = var10000.mapToObj(chunkMap::getTickingChunkIfPresent).filter(Objects::nonNull).sorted(Comparator.comparingInt((levelChunk) -> {
-                return chunkPos.distanceSquared(levelChunk.getPos());
+            list2 = var10000.mapToObj(chunkMap::getChunkToSend).filter(Objects::nonNull).sorted(Comparator.comparingInt((levelChunkx) -> {
+                return chunkPos.distanceSquared(levelChunkx.getPos());
             })).toList();
-            this.pendingChunks.clear();
+        }
+
+        Iterator var5 = list2.iterator();
+
+        while(var5.hasNext()) {
+            LevelChunk levelChunk = (LevelChunk)var5.next();
+            this.pendingChunks.remove(levelChunk.getPos().toLong());
         }
 
         return list2;

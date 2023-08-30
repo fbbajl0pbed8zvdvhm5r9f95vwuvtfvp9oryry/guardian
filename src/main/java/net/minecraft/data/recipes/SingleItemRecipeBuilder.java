@@ -1,12 +1,15 @@
 package net.minecraft.data.recipes;
 
 import com.google.gson.JsonObject;
-import java.util.function.Consumer;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.advancements.RequirementsStrategy;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -20,7 +23,7 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
     private final Item result;
     private final Ingredient ingredient;
     private final int count;
-    private final Advancement.Builder advancement = Advancement.Builder.recipeAdvancement();
+    private final Map<String, Criterion<?>> criteria = new LinkedHashMap();
     @Nullable
     private String group;
     private final RecipeSerializer<?> type;
@@ -41,8 +44,8 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
         return new SingleItemRecipeBuilder(recipeCategory, RecipeSerializer.STONECUTTER, ingredient, itemLike, i);
     }
 
-    public SingleItemRecipeBuilder unlockedBy(String string, CriterionTriggerInstance criterionTriggerInstance) {
-        this.advancement.addCriterion(string, criterionTriggerInstance);
+    public SingleItemRecipeBuilder unlockedBy(String string, Criterion<?> criterion) {
+        this.criteria.put(string, criterion);
         return this;
     }
 
@@ -55,37 +58,30 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
         return this.result;
     }
 
-    public void save(Consumer<FinishedRecipe> consumer, ResourceLocation resourceLocation) {
+    public void save(RecipeOutput recipeOutput, ResourceLocation resourceLocation) {
         this.ensureValid(resourceLocation);
-        this.advancement.parent(ROOT_RECIPE_ADVANCEMENT).addCriterion("has_the_recipe", (CriterionTriggerInstance)RecipeUnlockedTrigger.unlocked(resourceLocation)).rewards(AdvancementRewards.Builder.recipe(resourceLocation)).requirements(RequirementsStrategy.OR);
-        consumer.accept(new Result(resourceLocation, this.type, this.group == null ? "" : this.group, this.ingredient, this.result, this.count, this.advancement, resourceLocation.withPrefix("recipes/" + this.category.getFolderName() + "/")));
+        Advancement.Builder builder = recipeOutput.advancement().addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(resourceLocation)).rewards(AdvancementRewards.Builder.recipe(resourceLocation)).requirements(AdvancementRequirements.Strategy.OR);
+        Map var10000 = this.criteria;
+        Objects.requireNonNull(builder);
+        var10000.forEach(builder::addCriterion);
+        recipeOutput.accept(new Result(resourceLocation, this.type, this.group == null ? "" : this.group, this.ingredient, this.result, this.count, builder.build(resourceLocation.withPrefix("recipes/" + this.category.getFolderName() + "/"))));
     }
 
     private void ensureValid(ResourceLocation resourceLocation) {
-        if (this.advancement.getCriteria().isEmpty()) {
+        if (this.criteria.isEmpty()) {
             throw new IllegalStateException("No way of obtaining recipe " + resourceLocation);
         }
     }
 
-    public static class Result implements FinishedRecipe {
-        private final ResourceLocation id;
-        private final String group;
-        private final Ingredient ingredient;
-        private final Item result;
-        private final int count;
-        private final Advancement.Builder advancement;
-        private final ResourceLocation advancementId;
-        private final RecipeSerializer<?> type;
-
-        public Result(ResourceLocation resourceLocation, RecipeSerializer<?> recipeSerializer, String string, Ingredient ingredient, Item item, int i, Advancement.Builder builder, ResourceLocation resourceLocation2) {
+    public static record Result(ResourceLocation id, RecipeSerializer<?> type, String group, Ingredient ingredient, Item result, int count, AdvancementHolder advancement) implements FinishedRecipe {
+        public Result(ResourceLocation resourceLocation, RecipeSerializer<?> recipeSerializer, String string, Ingredient ingredient, Item item, int i, AdvancementHolder advancementHolder) {
             this.id = resourceLocation;
             this.type = recipeSerializer;
             this.group = string;
             this.ingredient = ingredient;
             this.result = item;
             this.count = i;
-            this.advancement = builder;
-            this.advancementId = resourceLocation2;
+            this.advancement = advancementHolder;
         }
 
         public void serializeRecipeData(JsonObject jsonObject) {
@@ -93,27 +89,37 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
                 jsonObject.addProperty("group", this.group);
             }
 
-            jsonObject.add("ingredient", this.ingredient.toJson());
+            jsonObject.add("ingredient", this.ingredient.toJson(false));
             jsonObject.addProperty("result", BuiltInRegistries.ITEM.getKey(this.result).toString());
             jsonObject.addProperty("count", (Number)this.count);
         }
 
-        public ResourceLocation getId() {
+        public ResourceLocation id() {
             return this.id;
         }
 
-        public RecipeSerializer<?> getType() {
+        public RecipeSerializer<?> type() {
             return this.type;
         }
 
-        @Nullable
-        public JsonObject serializeAdvancement() {
-            return this.advancement.serializeToJson();
+        public String group() {
+            return this.group;
         }
 
-        @Nullable
-        public ResourceLocation getAdvancementId() {
-            return this.advancementId;
+        public Ingredient ingredient() {
+            return this.ingredient;
+        }
+
+        public Item result() {
+            return this.result;
+        }
+
+        public int count() {
+            return this.count;
+        }
+
+        public AdvancementHolder advancement() {
+            return this.advancement;
         }
     }
 }

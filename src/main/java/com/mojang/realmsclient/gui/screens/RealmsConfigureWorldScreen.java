@@ -102,12 +102,10 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
             this.minecraft.setScreen(new RealmsBackupScreen(this, this.serverData.clone(), this.serverData.activeSlot));
         }).bounds(this.leftButton(1), row(13) - 5, 90, 20).build());
         this.resetWorldButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("mco.configure.world.buttons.resetworld"), (button) -> {
-            this.minecraft.setScreen(new RealmsResetWorldScreen(this, this.serverData.clone(), () -> {
+            this.minecraft.setScreen(RealmsResetWorldScreen.forResetSlot(this, this.serverData.clone(), () -> {
                 this.minecraft.execute(() -> {
                     this.minecraft.setScreen(this.getNewScreen());
                 });
-            }, () -> {
-                this.minecraft.setScreen(this.getNewScreen());
             }));
         }).bounds(this.leftButton(2), row(13) - 5, 90, 20).build());
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, (button) -> {
@@ -304,15 +302,11 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         Component component2 = Component.translatable("mco.configure.world.slot.switch.question.line2");
         this.minecraft.setScreen(new RealmsLongConfirmationScreen((bl) -> {
             if (bl) {
-                RealmsResetWorldScreen realmsResetWorldScreen = new RealmsResetWorldScreen(this, realmsServer, Component.translatable("mco.configure.world.switch.slot"), Component.translatable("mco.configure.world.switch.slot.subtitle"), -6250336, CommonComponents.GUI_CANCEL, () -> {
+                RealmsResetWorldScreen realmsResetWorldScreen = RealmsResetWorldScreen.forEmptySlot(this, i, realmsServer, () -> {
                     this.minecraft.execute(() -> {
                         this.minecraft.setScreen(this.getNewScreen());
                     });
-                }, () -> {
-                    this.minecraft.setScreen(this.getNewScreen());
                 });
-                realmsResetWorldScreen.setSlot(i);
-                realmsResetWorldScreen.setResetTitle(Component.translatable("mco.create.world.reset.title"));
                 this.minecraft.setScreen(realmsResetWorldScreen);
             } else {
                 this.minecraft.setScreen(this);

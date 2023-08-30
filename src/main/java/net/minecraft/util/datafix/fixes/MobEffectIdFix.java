@@ -171,6 +171,13 @@ public class MobEffectIdFix extends DataFix {
         });
     }
 
+    private TypeRewriteRule playerFixer() {
+        Type<?> type = this.getInputSchema().getType(References.PLAYER);
+        return this.fixTypeEverywhereTyped("PlayerMobEffectIdFix", type, (typed) -> {
+            return typed.update(DSL.remainderFinder(), MobEffectIdFix::updateLivingEntityTag);
+        });
+    }
+
     private static <T> Dynamic<T> fixSuspiciousStewTag(Dynamic<T> dynamic) {
         Optional<Dynamic<T>> optional = dynamic.get("Effects").asStreamOpt().result().map((stream) -> {
             return dynamic.createList(stream.map(MobEffectIdFix::updateSuspiciousStewEntry));
@@ -206,7 +213,7 @@ public class MobEffectIdFix extends DataFix {
     }
 
     protected TypeRewriteRule makeRule() {
-        return TypeRewriteRule.seq(this.blockEntityFixer(), this.entityFixer(), this.itemStackFixer());
+        return TypeRewriteRule.seq(this.blockEntityFixer(), this.entityFixer(), this.playerFixer(), this.itemStackFixer());
     }
 }
 

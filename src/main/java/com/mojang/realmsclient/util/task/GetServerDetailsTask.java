@@ -11,6 +11,7 @@ import com.mojang.realmsclient.gui.screens.RealmsBrokenWorldScreen;
 import com.mojang.realmsclient.gui.screens.RealmsGenericErrorScreen;
 import com.mojang.realmsclient.gui.screens.RealmsLongConfirmationScreen;
 import com.mojang.realmsclient.gui.screens.RealmsLongRunningMcoTaskScreen;
+import com.mojang.realmsclient.gui.screens.RealmsLongRunningMcoTickTaskScreen;
 import com.mojang.realmsclient.gui.screens.RealmsTermsScreen;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.net.URL;
@@ -29,6 +30,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class GetServerDetailsTask extends LongRunningTask {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Component TITLE = Component.translatable("mco.connect.connecting");
     private final RealmsServer server;
     private final Screen lastScreen;
     private final RealmsMainScreen mainScreen;
@@ -42,8 +44,6 @@ public class GetServerDetailsTask extends LongRunningTask {
     }
 
     public void run() {
-        this.setTitle(Component.translatable("mco.connect.connecting"));
-
         RealmsServerAddress realmsServerAddress2;
         try {
             realmsServerAddress2 = this.fetchServerAddress();
@@ -78,6 +78,10 @@ public class GetServerDetailsTask extends LongRunningTask {
         setScreen((Screen)screen);
     }
 
+    public Component getTitle() {
+        return TITLE;
+    }
+
     private RealmsServerAddress fetchServerAddress() throws RealmsServiceException, TimeoutException, CancellationException {
         RealmsClient realmsClient = RealmsClient.create();
         int i = 0;
@@ -99,25 +103,25 @@ public class GetServerDetailsTask extends LongRunningTask {
     }
 
     public RealmsLongRunningMcoTaskScreen connectScreen(RealmsServerAddress realmsServerAddress) {
-        return new RealmsLongRunningMcoTaskScreen(this.lastScreen, new ConnectTask(this.lastScreen, this.server, realmsServerAddress));
+        return new RealmsLongRunningMcoTickTaskScreen(this.lastScreen, new ConnectTask(this.lastScreen, this.server, realmsServerAddress));
     }
 
     private RealmsLongConfirmationScreen resourcePackDownloadConfirmationScreen(RealmsServerAddress realmsServerAddress, Function<RealmsServerAddress, Screen> function) {
         BooleanConsumer booleanConsumer = (bl) -> {
             try {
-                if (!bl) {
-                    setScreen(this.lastScreen);
+                if (bl) {
+                    this.scheduleResourcePackDownload(realmsServerAddress).thenRun(() -> {
+                        setScreen((Screen)function.apply(realmsServerAddress));
+                    }).exceptionally((throwable) -> {
+                        Minecraft.getInstance().getDownloadedPackSource().clearServerPack();
+                        LOGGER.error((String)"Failed to download resource pack from {}", (Object)realmsServerAddress, (Object)throwable);
+                        setScreen(new RealmsGenericErrorScreen(Component.translatable("mco.download.resourcePack.fail"), this.lastScreen));
+                        return null;
+                    });
                     return;
                 }
 
-                this.scheduleResourcePackDownload(realmsServerAddress).thenRun(() -> {
-                    setScreen((Screen)function.apply(realmsServerAddress));
-                }).exceptionally((throwable) -> {
-                    Minecraft.getInstance().getDownloadedPackSource().clearServerPack();
-                    LOGGER.error((String)"Failed to download resource pack from {}", (Object)realmsServerAddress, (Object)throwable);
-                    setScreen(new RealmsGenericErrorScreen(Component.translatable("mco.download.resourcePack.fail"), this.lastScreen));
-                    return null;
-                });
+                setScreen(this.lastScreen);
             } finally {
                 if (this.connectLock.isHeldByCurrentThread()) {
                     this.connectLock.unlock();

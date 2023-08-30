@@ -2,17 +2,12 @@ package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 public class FilledBucketTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("filled_bucket");
-
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
         Optional<ItemPredicate> optional2 = ItemPredicate.fromJson(jsonObject.get("item"));
         return new TriggerInstance(optional, optional2);
@@ -28,12 +23,12 @@ public class FilledBucketTrigger extends SimpleCriterionTrigger<TriggerInstance>
         private final Optional<ItemPredicate> item;
 
         public TriggerInstance(Optional<ContextAwarePredicate> optional, Optional<ItemPredicate> optional2) {
-            super(FilledBucketTrigger.ID, optional);
+            super(optional);
             this.item = optional2;
         }
 
-        public static TriggerInstance filledBucket(Optional<ItemPredicate> optional) {
-            return new TriggerInstance(Optional.empty(), optional);
+        public static Criterion<TriggerInstance> filledBucket(ItemPredicate.Builder builder) {
+            return CriteriaTriggers.FILLED_BUCKET.createCriterion(new TriggerInstance(Optional.empty(), Optional.of(builder.build())));
         }
 
         public boolean matches(ItemStack itemStack) {

@@ -1,16 +1,20 @@
 package net.minecraft.server.commands;
 
-import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementNode;
 import net.minecraft.advancements.AdvancementProgress;
+import net.minecraft.advancements.AdvancementTree;
 import net.minecraft.commands.CommandRuntimeException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -22,45 +26,45 @@ import net.minecraft.server.level.ServerPlayer;
 
 public class AdvancementCommands {
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_ADVANCEMENTS = (commandContext, suggestionsBuilder) -> {
-        Collection<Advancement> collection = ((CommandSourceStack)commandContext.getSource()).getServer().getAdvancements().getAllAdvancements();
-        return SharedSuggestionProvider.suggestResource(collection.stream().map(Advancement::getId), suggestionsBuilder);
+        Collection<AdvancementHolder> collection = ((CommandSourceStack)commandContext.getSource()).getServer().getAdvancements().getAllAdvancements();
+        return SharedSuggestionProvider.suggestResource(collection.stream().map(AdvancementHolder::id), suggestionsBuilder);
     };
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("advancement").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
         })).then(Commands.literal("grant").then(((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)Commands.argument("targets", EntityArgument.players()).then(Commands.literal("only").then(((RequiredArgumentBuilder)Commands.argument("advancement", ResourceLocationArgument.id()).suggests(SUGGEST_ADVANCEMENTS).executes((commandContext) -> {
-            return perform((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), AdvancementCommands.Action.GRANT, getAdvancements(ResourceLocationArgument.getAdvancement(commandContext, "advancement"), AdvancementCommands.Mode.ONLY));
+            return perform((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), AdvancementCommands.Action.GRANT, getAdvancements(commandContext, ResourceLocationArgument.getAdvancement(commandContext, "advancement"), AdvancementCommands.Mode.ONLY));
         })).then(Commands.argument("criterion", StringArgumentType.greedyString()).suggests((commandContext, suggestionsBuilder) -> {
-            return SharedSuggestionProvider.suggest((Iterable)ResourceLocationArgument.getAdvancement(commandContext, "advancement").getCriteria().keySet(), suggestionsBuilder);
+            return SharedSuggestionProvider.suggest((Iterable)ResourceLocationArgument.getAdvancement(commandContext, "advancement").value().criteria().keySet(), suggestionsBuilder);
         }).executes((commandContext) -> {
             return performCriterion((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), AdvancementCommands.Action.GRANT, ResourceLocationArgument.getAdvancement(commandContext, "advancement"), StringArgumentType.getString(commandContext, "criterion"));
         }))))).then(Commands.literal("from").then(Commands.argument("advancement", ResourceLocationArgument.id()).suggests(SUGGEST_ADVANCEMENTS).executes((commandContext) -> {
-            return perform((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), AdvancementCommands.Action.GRANT, getAdvancements(ResourceLocationArgument.getAdvancement(commandContext, "advancement"), AdvancementCommands.Mode.FROM));
+            return perform((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), AdvancementCommands.Action.GRANT, getAdvancements(commandContext, ResourceLocationArgument.getAdvancement(commandContext, "advancement"), AdvancementCommands.Mode.FROM));
         })))).then(Commands.literal("until").then(Commands.argument("advancement", ResourceLocationArgument.id()).suggests(SUGGEST_ADVANCEMENTS).executes((commandContext) -> {
-            return perform((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), AdvancementCommands.Action.GRANT, getAdvancements(ResourceLocationArgument.getAdvancement(commandContext, "advancement"), AdvancementCommands.Mode.UNTIL));
+            return perform((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), AdvancementCommands.Action.GRANT, getAdvancements(commandContext, ResourceLocationArgument.getAdvancement(commandContext, "advancement"), AdvancementCommands.Mode.UNTIL));
         })))).then(Commands.literal("through").then(Commands.argument("advancement", ResourceLocationArgument.id()).suggests(SUGGEST_ADVANCEMENTS).executes((commandContext) -> {
-            return perform((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), AdvancementCommands.Action.GRANT, getAdvancements(ResourceLocationArgument.getAdvancement(commandContext, "advancement"), AdvancementCommands.Mode.THROUGH));
+            return perform((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), AdvancementCommands.Action.GRANT, getAdvancements(commandContext, ResourceLocationArgument.getAdvancement(commandContext, "advancement"), AdvancementCommands.Mode.THROUGH));
         })))).then(Commands.literal("everything").executes((commandContext) -> {
             return perform((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), AdvancementCommands.Action.GRANT, ((CommandSourceStack)commandContext.getSource()).getServer().getAdvancements().getAllAdvancements());
         }))))).then(Commands.literal("revoke").then(((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)Commands.argument("targets", EntityArgument.players()).then(Commands.literal("only").then(((RequiredArgumentBuilder)Commands.argument("advancement", ResourceLocationArgument.id()).suggests(SUGGEST_ADVANCEMENTS).executes((commandContext) -> {
-            return perform((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), AdvancementCommands.Action.REVOKE, getAdvancements(ResourceLocationArgument.getAdvancement(commandContext, "advancement"), AdvancementCommands.Mode.ONLY));
+            return perform((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), AdvancementCommands.Action.REVOKE, getAdvancements(commandContext, ResourceLocationArgument.getAdvancement(commandContext, "advancement"), AdvancementCommands.Mode.ONLY));
         })).then(Commands.argument("criterion", StringArgumentType.greedyString()).suggests((commandContext, suggestionsBuilder) -> {
-            return SharedSuggestionProvider.suggest((Iterable)ResourceLocationArgument.getAdvancement(commandContext, "advancement").getCriteria().keySet(), suggestionsBuilder);
+            return SharedSuggestionProvider.suggest((Iterable)ResourceLocationArgument.getAdvancement(commandContext, "advancement").value().criteria().keySet(), suggestionsBuilder);
         }).executes((commandContext) -> {
             return performCriterion((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), AdvancementCommands.Action.REVOKE, ResourceLocationArgument.getAdvancement(commandContext, "advancement"), StringArgumentType.getString(commandContext, "criterion"));
         }))))).then(Commands.literal("from").then(Commands.argument("advancement", ResourceLocationArgument.id()).suggests(SUGGEST_ADVANCEMENTS).executes((commandContext) -> {
-            return perform((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), AdvancementCommands.Action.REVOKE, getAdvancements(ResourceLocationArgument.getAdvancement(commandContext, "advancement"), AdvancementCommands.Mode.FROM));
+            return perform((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), AdvancementCommands.Action.REVOKE, getAdvancements(commandContext, ResourceLocationArgument.getAdvancement(commandContext, "advancement"), AdvancementCommands.Mode.FROM));
         })))).then(Commands.literal("until").then(Commands.argument("advancement", ResourceLocationArgument.id()).suggests(SUGGEST_ADVANCEMENTS).executes((commandContext) -> {
-            return perform((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), AdvancementCommands.Action.REVOKE, getAdvancements(ResourceLocationArgument.getAdvancement(commandContext, "advancement"), AdvancementCommands.Mode.UNTIL));
+            return perform((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), AdvancementCommands.Action.REVOKE, getAdvancements(commandContext, ResourceLocationArgument.getAdvancement(commandContext, "advancement"), AdvancementCommands.Mode.UNTIL));
         })))).then(Commands.literal("through").then(Commands.argument("advancement", ResourceLocationArgument.id()).suggests(SUGGEST_ADVANCEMENTS).executes((commandContext) -> {
-            return perform((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), AdvancementCommands.Action.REVOKE, getAdvancements(ResourceLocationArgument.getAdvancement(commandContext, "advancement"), AdvancementCommands.Mode.THROUGH));
+            return perform((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), AdvancementCommands.Action.REVOKE, getAdvancements(commandContext, ResourceLocationArgument.getAdvancement(commandContext, "advancement"), AdvancementCommands.Mode.THROUGH));
         })))).then(Commands.literal("everything").executes((commandContext) -> {
             return perform((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), AdvancementCommands.Action.REVOKE, ((CommandSourceStack)commandContext.getSource()).getServer().getAdvancements().getAllAdvancements());
         })))));
     }
 
-    private static int perform(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, Action action, Collection<Advancement> collection2) {
+    private static int perform(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, Action action, Collection<AdvancementHolder> collection2) {
         int i = 0;
 
         ServerPlayer serverPlayer;
@@ -71,9 +75,9 @@ public class AdvancementCommands {
         if (i == 0) {
             if (collection2.size() == 1) {
                 if (collection.size() == 1) {
-                    throw new CommandRuntimeException(Component.translatable(action.getKey() + ".one.to.one.failure", ((Advancement)collection2.iterator().next()).getChatComponent(), ((ServerPlayer)collection.iterator().next()).getDisplayName()));
+                    throw new CommandRuntimeException(Component.translatable(action.getKey() + ".one.to.one.failure", Advancement.name((AdvancementHolder)collection2.iterator().next()), ((ServerPlayer)collection.iterator().next()).getDisplayName()));
                 } else {
-                    throw new CommandRuntimeException(Component.translatable(action.getKey() + ".one.to.many.failure", ((Advancement)collection2.iterator().next()).getChatComponent(), collection.size()));
+                    throw new CommandRuntimeException(Component.translatable(action.getKey() + ".one.to.many.failure", Advancement.name((AdvancementHolder)collection2.iterator().next()), collection.size()));
                 }
             } else if (collection.size() == 1) {
                 throw new CommandRuntimeException(Component.translatable(action.getKey() + ".many.to.one.failure", collection2.size(), ((ServerPlayer)collection.iterator().next()).getDisplayName()));
@@ -84,11 +88,11 @@ public class AdvancementCommands {
             if (collection2.size() == 1) {
                 if (collection.size() == 1) {
                     commandSourceStack.sendSuccess(() -> {
-                        return Component.translatable(action.getKey() + ".one.to.one.success", ((Advancement)collection2.iterator().next()).getChatComponent(), ((ServerPlayer)collection.iterator().next()).getDisplayName());
+                        return Component.translatable(action.getKey() + ".one.to.one.success", Advancement.name((AdvancementHolder)collection2.iterator().next()), ((ServerPlayer)collection.iterator().next()).getDisplayName());
                     }, true);
                 } else {
                     commandSourceStack.sendSuccess(() -> {
-                        return Component.translatable(action.getKey() + ".one.to.many.success", ((Advancement)collection2.iterator().next()).getChatComponent(), collection.size());
+                        return Component.translatable(action.getKey() + ".one.to.many.success", Advancement.name((AdvancementHolder)collection2.iterator().next()), collection.size());
                     }, true);
                 }
             } else if (collection.size() == 1) {
@@ -105,34 +109,35 @@ public class AdvancementCommands {
         }
     }
 
-    private static int performCriterion(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, Action action, Advancement advancement, String string) {
+    private static int performCriterion(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, Action action, AdvancementHolder advancementHolder, String string) {
         int i = 0;
-        if (!advancement.getCriteria().containsKey(string)) {
-            throw new CommandRuntimeException(Component.translatable("commands.advancement.criterionNotFound", advancement.getChatComponent(), string));
+        Advancement advancement = advancementHolder.value();
+        if (!advancement.criteria().containsKey(string)) {
+            throw new CommandRuntimeException(Component.translatable("commands.advancement.criterionNotFound", Advancement.name(advancementHolder), string));
         } else {
-            Iterator var6 = collection.iterator();
+            Iterator var7 = collection.iterator();
 
-            while(var6.hasNext()) {
-                ServerPlayer serverPlayer = (ServerPlayer)var6.next();
-                if (action.performCriterion(serverPlayer, advancement, string)) {
+            while(var7.hasNext()) {
+                ServerPlayer serverPlayer = (ServerPlayer)var7.next();
+                if (action.performCriterion(serverPlayer, advancementHolder, string)) {
                     ++i;
                 }
             }
 
             if (i == 0) {
                 if (collection.size() == 1) {
-                    throw new CommandRuntimeException(Component.translatable(action.getKey() + ".criterion.to.one.failure", string, advancement.getChatComponent(), ((ServerPlayer)collection.iterator().next()).getDisplayName()));
+                    throw new CommandRuntimeException(Component.translatable(action.getKey() + ".criterion.to.one.failure", string, Advancement.name(advancementHolder), ((ServerPlayer)collection.iterator().next()).getDisplayName()));
                 } else {
-                    throw new CommandRuntimeException(Component.translatable(action.getKey() + ".criterion.to.many.failure", string, advancement.getChatComponent(), collection.size()));
+                    throw new CommandRuntimeException(Component.translatable(action.getKey() + ".criterion.to.many.failure", string, Advancement.name(advancementHolder), collection.size()));
                 }
             } else {
                 if (collection.size() == 1) {
                     commandSourceStack.sendSuccess(() -> {
-                        return Component.translatable(action.getKey() + ".criterion.to.one.success", string, advancement.getChatComponent(), ((ServerPlayer)collection.iterator().next()).getDisplayName());
+                        return Component.translatable(action.getKey() + ".criterion.to.one.success", string, Advancement.name(advancementHolder), ((ServerPlayer)collection.iterator().next()).getDisplayName());
                     }, true);
                 } else {
                     commandSourceStack.sendSuccess(() -> {
-                        return Component.translatable(action.getKey() + ".criterion.to.many.success", string, advancement.getChatComponent(), collection.size());
+                        return Component.translatable(action.getKey() + ".criterion.to.many.success", string, Advancement.name(advancementHolder), collection.size());
                     }, true);
                 }
 
@@ -141,37 +146,43 @@ public class AdvancementCommands {
         }
     }
 
-    private static List<Advancement> getAdvancements(Advancement advancement, Mode mode) {
-        List<Advancement> list = Lists.newArrayList();
-        if (mode.parents) {
-            for(Advancement advancement2 = advancement.getParent(); advancement2 != null; advancement2 = advancement2.getParent()) {
-                list.add(advancement2);
+    private static List<AdvancementHolder> getAdvancements(CommandContext<CommandSourceStack> commandContext, AdvancementHolder advancementHolder, Mode mode) {
+        AdvancementTree advancementTree = ((CommandSourceStack)commandContext.getSource()).getServer().getAdvancements().tree();
+        AdvancementNode advancementNode = advancementTree.get(advancementHolder);
+        if (advancementNode == null) {
+            return List.of(advancementHolder);
+        } else {
+            List<AdvancementHolder> list = new ArrayList();
+            if (mode.parents) {
+                for(AdvancementNode advancementNode2 = advancementNode.parent(); advancementNode2 != null; advancementNode2 = advancementNode2.parent()) {
+                    list.add(advancementNode2.holder());
+                }
             }
-        }
 
-        list.add(advancement);
-        if (mode.children) {
-            addChildren(advancement, list);
-        }
+            list.add(advancementHolder);
+            if (mode.children) {
+                addChildren(advancementNode, list);
+            }
 
-        return list;
+            return list;
+        }
     }
 
-    private static void addChildren(Advancement advancement, List<Advancement> list) {
-        Iterator var2 = advancement.getChildren().iterator();
+    private static void addChildren(AdvancementNode advancementNode, List<AdvancementHolder> list) {
+        Iterator var2 = advancementNode.children().iterator();
 
         while(var2.hasNext()) {
-            Advancement advancement2 = (Advancement)var2.next();
-            list.add(advancement2);
-            addChildren(advancement2, list);
+            AdvancementNode advancementNode2 = (AdvancementNode)var2.next();
+            list.add(advancementNode2.holder());
+            addChildren(advancementNode2, list);
         }
 
     }
 
     static enum Action {
         GRANT("grant") {
-            protected boolean perform(ServerPlayer serverPlayer, Advancement advancement) {
-                AdvancementProgress advancementProgress = serverPlayer.getAdvancements().getOrStartProgress(advancement);
+            protected boolean perform(ServerPlayer serverPlayer, AdvancementHolder advancementHolder) {
+                AdvancementProgress advancementProgress = serverPlayer.getAdvancements().getOrStartProgress(advancementHolder);
                 if (advancementProgress.isDone()) {
                     return false;
                 } else {
@@ -179,20 +190,20 @@ public class AdvancementCommands {
 
                     while(var4.hasNext()) {
                         String string = (String)var4.next();
-                        serverPlayer.getAdvancements().award(advancement, string);
+                        serverPlayer.getAdvancements().award(advancementHolder, string);
                     }
 
                     return true;
                 }
             }
 
-            protected boolean performCriterion(ServerPlayer serverPlayer, Advancement advancement, String string) {
-                return serverPlayer.getAdvancements().award(advancement, string);
+            protected boolean performCriterion(ServerPlayer serverPlayer, AdvancementHolder advancementHolder, String string) {
+                return serverPlayer.getAdvancements().award(advancementHolder, string);
             }
         },
         REVOKE("revoke") {
-            protected boolean perform(ServerPlayer serverPlayer, Advancement advancement) {
-                AdvancementProgress advancementProgress = serverPlayer.getAdvancements().getOrStartProgress(advancement);
+            protected boolean perform(ServerPlayer serverPlayer, AdvancementHolder advancementHolder) {
+                AdvancementProgress advancementProgress = serverPlayer.getAdvancements().getOrStartProgress(advancementHolder);
                 if (!advancementProgress.hasProgress()) {
                     return false;
                 } else {
@@ -200,15 +211,15 @@ public class AdvancementCommands {
 
                     while(var4.hasNext()) {
                         String string = (String)var4.next();
-                        serverPlayer.getAdvancements().revoke(advancement, string);
+                        serverPlayer.getAdvancements().revoke(advancementHolder, string);
                     }
 
                     return true;
                 }
             }
 
-            protected boolean performCriterion(ServerPlayer serverPlayer, Advancement advancement, String string) {
-                return serverPlayer.getAdvancements().revoke(advancement, string);
+            protected boolean performCriterion(ServerPlayer serverPlayer, AdvancementHolder advancementHolder, String string) {
+                return serverPlayer.getAdvancements().revoke(advancementHolder, string);
             }
         };
 
@@ -218,13 +229,13 @@ public class AdvancementCommands {
             this.key = "commands.advancement." + string;
         }
 
-        public int perform(ServerPlayer serverPlayer, Iterable<Advancement> iterable) {
+        public int perform(ServerPlayer serverPlayer, Iterable<AdvancementHolder> iterable) {
             int i = 0;
             Iterator var4 = iterable.iterator();
 
             while(var4.hasNext()) {
-                Advancement advancement = (Advancement)var4.next();
-                if (this.perform(serverPlayer, advancement)) {
+                AdvancementHolder advancementHolder = (AdvancementHolder)var4.next();
+                if (this.perform(serverPlayer, advancementHolder)) {
                     ++i;
                 }
             }
@@ -232,9 +243,9 @@ public class AdvancementCommands {
             return i;
         }
 
-        protected abstract boolean perform(ServerPlayer var1, Advancement var2);
+        protected abstract boolean perform(ServerPlayer var1, AdvancementHolder var2);
 
-        protected abstract boolean performCriterion(ServerPlayer var1, Advancement var2, String var3);
+        protected abstract boolean performCriterion(ServerPlayer var1, AdvancementHolder var2, String var3);
 
         protected String getKey() {
             return this.key;

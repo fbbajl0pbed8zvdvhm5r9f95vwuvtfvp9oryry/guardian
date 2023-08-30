@@ -19,7 +19,7 @@ public class LoadingDotsWidget extends AbstractWidget {
     public LoadingDotsWidget(Font font, Component component) {
         int var10003 = font.width((FormattedText)component);
         Objects.requireNonNull(font);
-        super(0, 0, var10003, 9 * 2, component);
+        super(0, 0, var10003, 9 * 3, component);
         this.font = font;
     }
 
@@ -32,7 +32,10 @@ public class LoadingDotsWidget extends AbstractWidget {
         Objects.requireNonNull(this.font);
         guiGraphics.drawString(var10001, (Component)component, var10003, l - 9, -1, false);
         String string = LoadingDotsText.get(Util.getMillis());
-        guiGraphics.drawString(this.font, string, k - this.font.width(string) / 2, l, -8355712, false);
+        var10001 = this.font;
+        var10003 = k - this.font.width(string) / 2;
+        Objects.requireNonNull(this.font);
+        guiGraphics.drawString(var10001, string, var10003, l + 9, -8355712, false);
     }
 
     protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {

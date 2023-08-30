@@ -6,19 +6,14 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class LightningStrikeTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("lightning_strike");
-
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
         Optional<ContextAwarePredicate> optional2 = EntityPredicate.fromJson(jsonObject, "lightning", deserializationContext);
         Optional<ContextAwarePredicate> optional3 = EntityPredicate.fromJson(jsonObject, "bystander", deserializationContext);
@@ -40,13 +35,13 @@ public class LightningStrikeTrigger extends SimpleCriterionTrigger<TriggerInstan
         private final Optional<ContextAwarePredicate> bystander;
 
         public TriggerInstance(Optional<ContextAwarePredicate> optional, Optional<ContextAwarePredicate> optional2, Optional<ContextAwarePredicate> optional3) {
-            super(LightningStrikeTrigger.ID, optional);
+            super(optional);
             this.lightning = optional2;
             this.bystander = optional3;
         }
 
-        public static TriggerInstance lighthingStrike(Optional<EntityPredicate> optional, Optional<EntityPredicate> optional2) {
-            return new TriggerInstance(Optional.empty(), EntityPredicate.wrap(optional), EntityPredicate.wrap(optional2));
+        public static Criterion<TriggerInstance> lightningStrike(Optional<EntityPredicate> optional, Optional<EntityPredicate> optional2) {
+            return CriteriaTriggers.LIGHTNING_STRIKE.createCriterion(new TriggerInstance(Optional.empty(), EntityPredicate.wrap(optional), EntityPredicate.wrap(optional2)));
         }
 
         public boolean matches(LootContext lootContext, List<LootContext> list) {

@@ -35,6 +35,7 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
+import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.animal.Animal;
@@ -79,6 +80,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Saddl
         super(entityType, level);
         this.setMaxUpStep(1.5F);
         this.moveControl = new CamelMoveControl();
+        this.lookControl = new CamelLookControl();
         GroundPathNavigation groundPathNavigation = (GroundPathNavigation)this.getNavigation();
         groundPathNavigation.setCanFloat(true);
         groundPathNavigation.setCanWalkOverFences(true);
@@ -414,11 +416,6 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Saddl
         super.actuallyHurt(damageSource, f);
     }
 
-    protected void positionRider(Entity entity, Entity.MoveFunction moveFunction) {
-        super.positionRider(entity, moveFunction);
-        this.clampRotation(entity);
-    }
-
     protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions entityDimensions, float f) {
         int i = Math.max(this.getPassengers().indexOf(entity), 0);
         boolean bl = i == 0;
@@ -478,24 +475,6 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Saddl
         EntityDimensions entityDimensions = this.getDimensions(this.getPose());
         float g = this.getScale();
         return new Vec3(0.0, this.getBodyAnchorAnimationYOffset(true, f, entityDimensions, g) - (double)(0.2F * g), (double)(entityDimensions.width * 0.56F));
-    }
-
-    public void onPassengerTurned(Entity entity) {
-        if (this.getControllingPassenger() != entity) {
-            this.clampRotation(entity);
-        }
-
-    }
-
-    private void clampRotation(Entity entity) {
-        entity.setYBodyRot(this.getYRot());
-        float f = entity.getYRot();
-        float g = Mth.wrapDegrees(f - this.getYRot());
-        float h = Mth.clamp(g, -160.0F, 160.0F);
-        entity.yRotO += h - g;
-        float i = f + h - g;
-        entity.setYRot(i);
-        entity.setYHeadRot(i);
     }
 
     private void clampHeadRotationToBody(Entity entity, float f) {
@@ -585,10 +564,6 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Saddl
         super.onSyncedDataUpdated(entityDataAccessor);
     }
 
-    protected BodyRotationControl createBodyControl() {
-        return new CamelBodyRotationControl(this);
-    }
-
     public boolean isTamed() {
         return true;
     }
@@ -598,6 +573,10 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Saddl
             player.openHorseInventory(this, this.inventory);
         }
 
+    }
+
+    protected BodyRotationControl createBodyControl() {
+        return new CamelBodyRotationControl(this);
     }
 
     static {
@@ -618,6 +597,19 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Saddl
             }
 
             super.tick();
+        }
+    }
+
+    class CamelLookControl extends LookControl {
+        CamelLookControl() {
+            super(Camel.this);
+        }
+
+        public void tick() {
+            if (!Camel.this.hasControllingPassenger()) {
+                super.tick();
+            }
+
         }
     }
 

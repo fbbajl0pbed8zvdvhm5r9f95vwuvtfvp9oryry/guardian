@@ -29,10 +29,6 @@ public record BlockPredicate(Optional<TagKey<Block>> tag, Optional<HolderSet<Blo
         this.nbt = optional4;
     }
 
-    static Optional<BlockPredicate> of(Optional<TagKey<Block>> optional, Optional<HolderSet<Block>> optional2, Optional<StatePropertiesPredicate> optional3, Optional<NbtPredicate> optional4) {
-        return optional.isEmpty() && optional2.isEmpty() && optional3.isEmpty() && optional4.isEmpty() ? Optional.empty() : Optional.of(new BlockPredicate(optional, optional2, optional3, optional4));
-    }
-
     public boolean matches(ServerLevel serverLevel, BlockPos blockPos) {
         if (!serverLevel.isLoaded(blockPos)) {
             return false;
@@ -120,8 +116,8 @@ public record BlockPredicate(Optional<TagKey<Block>> tag, Optional<HolderSet<Blo
             return this;
         }
 
-        public Optional<BlockPredicate> build() {
-            return BlockPredicate.of(this.tag, this.blocks, this.properties, this.nbt);
+        public BlockPredicate build() {
+            return new BlockPredicate(this.tag, this.blocks, this.properties, this.nbt);
         }
     }
 }

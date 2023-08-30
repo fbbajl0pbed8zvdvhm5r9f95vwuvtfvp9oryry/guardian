@@ -23,6 +23,7 @@ import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import org.slf4j.Logger;
 
@@ -32,8 +33,8 @@ public class ClientRecipeBook extends RecipeBook {
     private Map<RecipeBookCategories, List<RecipeCollection>> collectionsByTab = ImmutableMap.of();
     private List<RecipeCollection> allCollections = ImmutableList.of();
 
-    public void setupCollections(Iterable<Recipe<?>> iterable, RegistryAccess registryAccess) {
-        Map<RecipeBookCategories, List<List<Recipe<?>>>> map = categorizeAndGroupRecipes(iterable);
+    public void setupCollections(Iterable<RecipeHolder<?>> iterable, RegistryAccess registryAccess) {
+        Map<RecipeBookCategories, List<List<RecipeHolder<?>>>> map = categorizeAndGroupRecipes(iterable);
         Map<RecipeBookCategories, List<RecipeCollection>> map2 = Maps.newHashMap();
         ImmutableList.Builder<RecipeCollection> builder = ImmutableList.builder();
         map.forEach((recipeBookCategories, list) -> {
@@ -52,22 +53,23 @@ public class ClientRecipeBook extends RecipeBook {
         this.allCollections = builder.build();
     }
 
-    private static Map<RecipeBookCategories, List<List<Recipe<?>>>> categorizeAndGroupRecipes(Iterable<Recipe<?>> iterable) {
-        Map<RecipeBookCategories, List<List<Recipe<?>>>> map = Maps.newHashMap();
-        Table<RecipeBookCategories, String, List<Recipe<?>>> table = HashBasedTable.create();
+    private static Map<RecipeBookCategories, List<List<RecipeHolder<?>>>> categorizeAndGroupRecipes(Iterable<RecipeHolder<?>> iterable) {
+        Map<RecipeBookCategories, List<List<RecipeHolder<?>>>> map = Maps.newHashMap();
+        Table<RecipeBookCategories, String, List<RecipeHolder<?>>> table = HashBasedTable.create();
         Iterator var3 = iterable.iterator();
 
         while(var3.hasNext()) {
-            Recipe<?> recipe = (Recipe)var3.next();
+            RecipeHolder<?> recipeHolder = (RecipeHolder)var3.next();
+            Recipe<?> recipe = recipeHolder.value();
             if (!recipe.isSpecial() && !recipe.isIncomplete()) {
-                RecipeBookCategories recipeBookCategories = getCategory(recipe);
+                RecipeBookCategories recipeBookCategories = getCategory(recipeHolder);
                 String string = recipe.getGroup();
                 if (string.isEmpty()) {
                     ((List)map.computeIfAbsent(recipeBookCategories, (recipeBookCategoriesx) -> {
                         return Lists.newArrayList();
-                    })).add(ImmutableList.of(recipe));
+                    })).add(ImmutableList.of(recipeHolder));
                 } else {
-                    List<Recipe<?>> list = (List)table.get(recipeBookCategories, string);
+                    List<RecipeHolder<?>> list = (List)table.get(recipeBookCategories, string);
                     if (list == null) {
                         list = Lists.newArrayList();
                         table.put(recipeBookCategories, string, list);
@@ -76,7 +78,7 @@ public class ClientRecipeBook extends RecipeBook {
                         })).add(list);
                     }
 
-                    ((List)list).add(recipe);
+                    ((List)list).add(recipeHolder);
                 }
             }
         }
@@ -84,28 +86,29 @@ public class ClientRecipeBook extends RecipeBook {
         return map;
     }
 
-    private static RecipeBookCategories getCategory(Recipe<?> recipe) {
-        RecipeBookCategories var4;
+    private static RecipeBookCategories getCategory(RecipeHolder<?> recipeHolder) {
+        Recipe<?> recipe = recipeHolder.value();
+        RecipeBookCategories var5;
         if (recipe instanceof CraftingRecipe) {
             CraftingRecipe craftingRecipe = (CraftingRecipe)recipe;
             switch (craftingRecipe.category()) {
                 case BUILDING:
-                    var4 = RecipeBookCategories.CRAFTING_BUILDING_BLOCKS;
+                    var5 = RecipeBookCategories.CRAFTING_BUILDING_BLOCKS;
                     break;
                 case EQUIPMENT:
-                    var4 = RecipeBookCategories.CRAFTING_EQUIPMENT;
+                    var5 = RecipeBookCategories.CRAFTING_EQUIPMENT;
                     break;
                 case REDSTONE:
-                    var4 = RecipeBookCategories.CRAFTING_REDSTONE;
+                    var5 = RecipeBookCategories.CRAFTING_REDSTONE;
                     break;
                 case MISC:
-                    var4 = RecipeBookCategories.CRAFTING_MISC;
+                    var5 = RecipeBookCategories.CRAFTING_MISC;
                     break;
                 default:
                     throw new IncompatibleClassChangeError();
             }
 
-            return var4;
+            return var5;
         } else {
             RecipeType<?> recipeType = recipe.getType();
             if (recipe instanceof AbstractCookingRecipe) {
@@ -114,19 +117,19 @@ public class ClientRecipeBook extends RecipeBook {
                 if (recipeType == RecipeType.SMELTING) {
                     switch (cookingBookCategory) {
                         case BLOCKS:
-                            var4 = RecipeBookCategories.FURNACE_BLOCKS;
+                            var5 = RecipeBookCategories.FURNACE_BLOCKS;
                             break;
                         case FOOD:
-                            var4 = RecipeBookCategories.FURNACE_FOOD;
+                            var5 = RecipeBookCategories.FURNACE_FOOD;
                             break;
                         case MISC:
-                            var4 = RecipeBookCategories.FURNACE_MISC;
+                            var5 = RecipeBookCategories.FURNACE_MISC;
                             break;
                         default:
                             throw new IncompatibleClassChangeError();
                     }
 
-                    return var4;
+                    return var5;
                 }
 
                 if (recipeType == RecipeType.BLASTING) {
@@ -151,8 +154,8 @@ public class ClientRecipeBook extends RecipeBook {
                 Object var10002 = LogUtils.defer(() -> {
                     return BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType());
                 });
-                Objects.requireNonNull(recipe);
-                var10000.warn("Unknown recipe category: {}/{}", var10002, LogUtils.defer(recipe::getId));
+                Objects.requireNonNull(recipeHolder);
+                var10000.warn("Unknown recipe category: {}/{}", var10002, LogUtils.defer(recipeHolder::id));
                 return RecipeBookCategories.UNKNOWN;
             }
         }

@@ -18,6 +18,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CampfireCookingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
@@ -51,8 +52,8 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
                 int var10002 = campfireBlockEntity.cookingProgress[i]++;
                 if (campfireBlockEntity.cookingProgress[i] >= campfireBlockEntity.cookingTime[i]) {
                     Container container = new SimpleContainer(new ItemStack[]{itemStack});
-                    ItemStack itemStack2 = (ItemStack)campfireBlockEntity.quickCheck.getRecipeFor(container, level).map((campfireCookingRecipe) -> {
-                        return campfireCookingRecipe.assemble(container, level.registryAccess());
+                    ItemStack itemStack2 = (ItemStack)campfireBlockEntity.quickCheck.getRecipeFor(container, level).map((recipeHolder) -> {
+                        return ((CampfireCookingRecipe)recipeHolder.value()).assemble(container, level.registryAccess());
                     }).orElse(itemStack);
                     if (itemStack2.isItemEnabled(level.enabledFeatures())) {
                         Containers.dropItemStack(level, (double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ(), itemStack2);
@@ -151,7 +152,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
         return compoundTag;
     }
 
-    public Optional<CampfireCookingRecipe> getCookableRecipe(ItemStack itemStack) {
+    public Optional<RecipeHolder<CampfireCookingRecipe>> getCookableRecipe(ItemStack itemStack) {
         return this.items.stream().noneMatch(ItemStack::isEmpty) ? Optional.empty() : this.quickCheck.getRecipeFor(new SimpleContainer(new ItemStack[]{itemStack}), this.level);
     }
 

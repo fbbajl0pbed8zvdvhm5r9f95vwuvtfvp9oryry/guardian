@@ -227,6 +227,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         ItemStack itemStack2 = addItem((Container)null, container, itemStack, (Direction)null);
         if (itemStack2.isEmpty()) {
             bl = true;
+            itemEntity.setItem(ItemStack.EMPTY);
             itemEntity.discard();
         } else {
             itemEntity.setItem(itemStack2);
@@ -421,10 +422,12 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     public static void entityInside(Level level, BlockPos blockPos, BlockState blockState, Entity entity, HopperBlockEntity hopperBlockEntity) {
-        if (entity instanceof ItemEntity && Shapes.joinIsNotEmpty(Shapes.create(entity.getBoundingBox().move((double)(-blockPos.getX()), (double)(-blockPos.getY()), (double)(-blockPos.getZ()))), hopperBlockEntity.getSuckShape(), BooleanOp.AND)) {
-            tryMoveItems(level, blockPos, blockState, hopperBlockEntity, () -> {
-                return addItem(hopperBlockEntity, (ItemEntity)entity);
-            });
+        if (entity instanceof ItemEntity itemEntity) {
+            if (!itemEntity.getItem().isEmpty() && Shapes.joinIsNotEmpty(Shapes.create(entity.getBoundingBox().move((double)(-blockPos.getX()), (double)(-blockPos.getY()), (double)(-blockPos.getZ()))), hopperBlockEntity.getSuckShape(), BooleanOp.AND)) {
+                tryMoveItems(level, blockPos, blockState, hopperBlockEntity, () -> {
+                    return addItem(hopperBlockEntity, itemEntity);
+                });
+            }
         }
 
     }

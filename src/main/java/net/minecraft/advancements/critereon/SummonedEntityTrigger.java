@@ -2,18 +2,13 @@ package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class SummonedEntityTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("summoned_entity");
-
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
         Optional<ContextAwarePredicate> optional2 = EntityPredicate.fromJson(jsonObject, "entity", deserializationContext);
         return new TriggerInstance(optional, optional2);
@@ -30,12 +25,12 @@ public class SummonedEntityTrigger extends SimpleCriterionTrigger<TriggerInstanc
         private final Optional<ContextAwarePredicate> entity;
 
         public TriggerInstance(Optional<ContextAwarePredicate> optional, Optional<ContextAwarePredicate> optional2) {
-            super(SummonedEntityTrigger.ID, optional);
+            super(optional);
             this.entity = optional2;
         }
 
-        public static TriggerInstance summonedEntity(EntityPredicate.Builder builder) {
-            return new TriggerInstance(Optional.empty(), EntityPredicate.wrap(builder));
+        public static Criterion<TriggerInstance> summonedEntity(EntityPredicate.Builder builder) {
+            return CriteriaTriggers.SUMMONED_ENTITY.createCriterion(new TriggerInstance(Optional.empty(), Optional.of(EntityPredicate.wrap(builder))));
         }
 
         public boolean matches(LootContext lootContext) {

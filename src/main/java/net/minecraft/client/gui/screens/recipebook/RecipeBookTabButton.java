@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 @Environment(EnvType.CLIENT)
 public class RecipeBookTabButton extends StateSwitchingButton {
@@ -41,8 +41,8 @@ public class RecipeBookTabButton extends StateSwitchingButton {
                 Iterator var6 = recipeCollection.getRecipes(clientRecipeBook.isFiltering((RecipeBookMenu)minecraft.player.containerMenu)).iterator();
 
                 while(var6.hasNext()) {
-                    Recipe<?> recipe = (Recipe)var6.next();
-                    if (clientRecipeBook.willHighlight(recipe)) {
+                    RecipeHolder<?> recipeHolder = (RecipeHolder)var6.next();
+                    if (clientRecipeBook.willHighlight(recipeHolder)) {
                         this.animationTime = 15.0F;
                         return;
                     }

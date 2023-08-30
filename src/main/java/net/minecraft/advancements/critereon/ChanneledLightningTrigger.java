@@ -6,18 +6,13 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class ChanneledLightningTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("channeled_lightning");
-
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
         List<ContextAwarePredicate> list = EntityPredicate.fromJsonArray(jsonObject, "victims", deserializationContext);
         return new TriggerInstance(optional, list);
@@ -36,12 +31,12 @@ public class ChanneledLightningTrigger extends SimpleCriterionTrigger<TriggerIns
         private final List<ContextAwarePredicate> victims;
 
         public TriggerInstance(Optional<ContextAwarePredicate> optional, List<ContextAwarePredicate> list) {
-            super(ChanneledLightningTrigger.ID, optional);
+            super(optional);
             this.victims = list;
         }
 
-        public static TriggerInstance channeledLightning(EntityPredicate.Builder... builders) {
-            return new TriggerInstance(Optional.empty(), EntityPredicate.wrap(builders));
+        public static Criterion<TriggerInstance> channeledLightning(EntityPredicate.Builder... builders) {
+            return CriteriaTriggers.CHANNELED_LIGHTNING.createCriterion(new TriggerInstance(Optional.empty(), EntityPredicate.wrap(builders)));
         }
 
         public boolean matches(Collection<? extends LootContext> collection) {

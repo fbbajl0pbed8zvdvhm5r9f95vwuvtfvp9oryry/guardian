@@ -4,13 +4,16 @@ import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.function.Consumer;
+import java.util.Map;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.advancements.RequirementsStrategy;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -26,7 +29,7 @@ public class ShapelessRecipeBuilder extends CraftingRecipeBuilder implements Rec
     private final Item result;
     private final int count;
     private final List<Ingredient> ingredients = Lists.newArrayList();
-    private final Advancement.Builder advancement = Advancement.Builder.recipeAdvancement();
+    private final Map<String, Criterion<?>> criteria = new LinkedHashMap();
     @Nullable
     private String group;
 
@@ -72,8 +75,8 @@ public class ShapelessRecipeBuilder extends CraftingRecipeBuilder implements Rec
         return this;
     }
 
-    public ShapelessRecipeBuilder unlockedBy(String string, CriterionTriggerInstance criterionTriggerInstance) {
-        this.advancement.addCriterion(string, criterionTriggerInstance);
+    public ShapelessRecipeBuilder unlockedBy(String string, Criterion<?> criterion) {
+        this.criteria.put(string, criterion);
         return this;
     }
 
@@ -86,14 +89,17 @@ public class ShapelessRecipeBuilder extends CraftingRecipeBuilder implements Rec
         return this.result;
     }
 
-    public void save(Consumer<FinishedRecipe> consumer, ResourceLocation resourceLocation) {
+    public void save(RecipeOutput recipeOutput, ResourceLocation resourceLocation) {
         this.ensureValid(resourceLocation);
-        this.advancement.parent(ROOT_RECIPE_ADVANCEMENT).addCriterion("has_the_recipe", (CriterionTriggerInstance)RecipeUnlockedTrigger.unlocked(resourceLocation)).rewards(AdvancementRewards.Builder.recipe(resourceLocation)).requirements(RequirementsStrategy.OR);
-        consumer.accept(new Result(resourceLocation, this.result, this.count, this.group == null ? "" : this.group, determineBookCategory(this.category), this.ingredients, this.advancement, resourceLocation.withPrefix("recipes/" + this.category.getFolderName() + "/")));
+        Advancement.Builder builder = recipeOutput.advancement().addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(resourceLocation)).rewards(AdvancementRewards.Builder.recipe(resourceLocation)).requirements(AdvancementRequirements.Strategy.OR);
+        Map var10000 = this.criteria;
+        Objects.requireNonNull(builder);
+        var10000.forEach(builder::addCriterion);
+        recipeOutput.accept(new Result(resourceLocation, this.result, this.count, this.group == null ? "" : this.group, determineBookCategory(this.category), this.ingredients, builder.build(resourceLocation.withPrefix("recipes/" + this.category.getFolderName() + "/"))));
     }
 
     private void ensureValid(ResourceLocation resourceLocation) {
-        if (this.advancement.getCriteria().isEmpty()) {
+        if (this.criteria.isEmpty()) {
             throw new IllegalStateException("No way of obtaining recipe " + resourceLocation);
         }
     }
@@ -104,18 +110,16 @@ public class ShapelessRecipeBuilder extends CraftingRecipeBuilder implements Rec
         private final int count;
         private final String group;
         private final List<Ingredient> ingredients;
-        private final Advancement.Builder advancement;
-        private final ResourceLocation advancementId;
+        private final AdvancementHolder advancement;
 
-        public Result(ResourceLocation resourceLocation, Item item, int i, String string, CraftingBookCategory craftingBookCategory, List<Ingredient> list, Advancement.Builder builder, ResourceLocation resourceLocation2) {
+        public Result(ResourceLocation resourceLocation, Item item, int i, String string, CraftingBookCategory craftingBookCategory, List<Ingredient> list, AdvancementHolder advancementHolder) {
             super(craftingBookCategory);
             this.id = resourceLocation;
             this.result = item;
             this.count = i;
             this.group = string;
             this.ingredients = list;
-            this.advancement = builder;
-            this.advancementId = resourceLocation2;
+            this.advancement = advancementHolder;
         }
 
         public void serializeRecipeData(JsonObject jsonObject) {
@@ -129,7 +133,7 @@ public class ShapelessRecipeBuilder extends CraftingRecipeBuilder implements Rec
 
             while(var3.hasNext()) {
                 Ingredient ingredient = (Ingredient)var3.next();
-                jsonArray.add(ingredient.toJson());
+                jsonArray.add(ingredient.toJson(false));
             }
 
             jsonObject.add("ingredients", jsonArray);
@@ -142,22 +146,16 @@ public class ShapelessRecipeBuilder extends CraftingRecipeBuilder implements Rec
             jsonObject.add("result", jsonObject2);
         }
 
-        public RecipeSerializer<?> getType() {
+        public RecipeSerializer<?> type() {
             return RecipeSerializer.SHAPELESS_RECIPE;
         }
 
-        public ResourceLocation getId() {
+        public ResourceLocation id() {
             return this.id;
         }
 
-        @Nullable
-        public JsonObject serializeAdvancement() {
-            return this.advancement.serializeToJson();
-        }
-
-        @Nullable
-        public ResourceLocation getAdvancementId() {
-            return this.advancementId;
+        public AdvancementHolder advancement() {
+            return this.advancement;
         }
     }
 }

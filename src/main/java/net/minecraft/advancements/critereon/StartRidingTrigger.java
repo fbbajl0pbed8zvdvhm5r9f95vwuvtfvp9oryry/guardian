@@ -2,16 +2,11 @@ package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 
 public class StartRidingTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("started_riding");
-
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
         return new TriggerInstance(optional);
     }
@@ -24,11 +19,11 @@ public class StartRidingTrigger extends SimpleCriterionTrigger<TriggerInstance> 
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         public TriggerInstance(Optional<ContextAwarePredicate> optional) {
-            super(StartRidingTrigger.ID, optional);
+            super(optional);
         }
 
-        public static TriggerInstance playerStartsRiding(EntityPredicate.Builder builder) {
-            return new TriggerInstance(EntityPredicate.wrap(builder));
+        public static Criterion<TriggerInstance> playerStartsRiding(EntityPredicate.Builder builder) {
+            return CriteriaTriggers.START_RIDING_TRIGGER.createCriterion(new TriggerInstance(Optional.of(EntityPredicate.wrap(builder))));
         }
     }
 }

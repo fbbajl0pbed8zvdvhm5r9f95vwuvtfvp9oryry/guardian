@@ -2,17 +2,12 @@ package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 public class ItemDurabilityTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("item_durability_changed");
-
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public TriggerInstance createInstance(JsonObject jsonObject, Optional<ContextAwarePredicate> optional, DeserializationContext deserializationContext) {
         Optional<ItemPredicate> optional2 = ItemPredicate.fromJson(jsonObject.get("item"));
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(jsonObject.get("durability"));
@@ -32,18 +27,18 @@ public class ItemDurabilityTrigger extends SimpleCriterionTrigger<TriggerInstanc
         private final MinMaxBounds.Ints delta;
 
         public TriggerInstance(Optional<ContextAwarePredicate> optional, Optional<ItemPredicate> optional2, MinMaxBounds.Ints ints, MinMaxBounds.Ints ints2) {
-            super(ItemDurabilityTrigger.ID, optional);
+            super(optional);
             this.item = optional2;
             this.durability = ints;
             this.delta = ints2;
         }
 
-        public static TriggerInstance changedDurability(Optional<ItemPredicate> optional, MinMaxBounds.Ints ints) {
+        public static Criterion<TriggerInstance> changedDurability(Optional<ItemPredicate> optional, MinMaxBounds.Ints ints) {
             return changedDurability(Optional.empty(), optional, ints);
         }
 
-        public static TriggerInstance changedDurability(Optional<ContextAwarePredicate> optional, Optional<ItemPredicate> optional2, MinMaxBounds.Ints ints) {
-            return new TriggerInstance(optional, optional2, ints, MinMaxBounds.Ints.ANY);
+        public static Criterion<TriggerInstance> changedDurability(Optional<ContextAwarePredicate> optional, Optional<ItemPredicate> optional2, MinMaxBounds.Ints ints) {
+            return CriteriaTriggers.ITEM_DURABILITY_CHANGED.createCriterion(new TriggerInstance(optional, optional2, ints, MinMaxBounds.Ints.ANY));
         }
 
         public boolean matches(ItemStack itemStack, int i) {

@@ -42,7 +42,7 @@ public class BreedGoal extends Goal {
     }
 
     public boolean canContinueToUse() {
-        return this.partner.isAlive() && this.partner.isInLove() && this.loveTime < 60;
+        return this.partner.isAlive() && this.partner.isInLove() && this.loveTime < 60 && !this.partner.isPanicking();
     }
 
     public void stop() {
@@ -69,7 +69,7 @@ public class BreedGoal extends Goal {
 
         while(var5.hasNext()) {
             Animal animal2 = (Animal)var5.next();
-            if (this.animal.canMate(animal2) && this.animal.distanceToSqr(animal2) < d) {
+            if (this.animal.canMate(animal2) && !animal2.isPanicking() && this.animal.distanceToSqr(animal2) < d) {
                 animal = animal2;
                 d = this.animal.distanceToSqr(animal2);
             }
