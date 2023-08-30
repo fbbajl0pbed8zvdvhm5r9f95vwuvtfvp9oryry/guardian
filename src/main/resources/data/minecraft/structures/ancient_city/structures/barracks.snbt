@@ -1579,7 +1579,7 @@
         {pos: [11, 3, 2], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:deepslate", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:bottom", pool: "minecraft:ancient_city/sculk", target: "minecraft:bottom"}},
         {pos: [4, 4, 15], state: "minecraft:chest{waterlogged:false,facing:north,type:single}", nbt: {LootTable: "minecraft:chests/ancient_city", id: "minecraft:chest"}},
         {pos: [12, 4, 15], state: "minecraft:chest{waterlogged:false,facing:north,type:single}", nbt: {LootTable: "minecraft:chests/ancient_city", id: "minecraft:chest"}},
-        {pos: [19, 5, 12], state: "minecraft:skeleton_skull{rotation:14}", nbt: {id: "minecraft:skull"}}
+        {pos: [19, 5, 12], state: "minecraft:skeleton_skull{powered:false,rotation:14}", nbt: {id: "minecraft:skull"}}
     ],
     entities: [],
     palette: [
@@ -1614,6 +1614,6 @@
         "minecraft:jigsaw{orientation:up_west}",
         "minecraft:jigsaw{orientation:up_north}",
         "minecraft:chest{waterlogged:false,facing:north,type:single}",
-        "minecraft:skeleton_skull{rotation:14}"
+        "minecraft:skeleton_skull{powered:false,rotation:14}"
     ]
 }
