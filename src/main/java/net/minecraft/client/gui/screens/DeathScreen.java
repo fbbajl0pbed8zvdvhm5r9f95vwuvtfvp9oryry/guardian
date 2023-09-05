@@ -48,7 +48,7 @@ public class DeathScreen extends Screen {
         }).bounds(this.width / 2 - 100, this.height / 4 + 96, 200, 20).build());
         this.exitButtons.add(this.exitToTitleButton);
         this.setButtonsActive(false);
-        this.deathScore = Component.translatable("deathScreen.score").append(": ").append((Component)Component.literal(Integer.toString(this.minecraft.player.getScore())).withStyle(ChatFormatting.YELLOW));
+        this.deathScore = Component.translatable("deathScreen.score.value", Component.literal(Integer.toString(this.minecraft.player.getScore())).withStyle(ChatFormatting.YELLOW));
     }
 
     public boolean shouldCloseOnEsc() {

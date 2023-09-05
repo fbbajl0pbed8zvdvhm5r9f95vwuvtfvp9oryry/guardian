@@ -43,7 +43,9 @@ public class DirectoryValidator {
             return list;
         }
 
-        if (!basicFileAttributes2.isRegularFile() && !basicFileAttributes2.isOther()) {
+        if (basicFileAttributes2.isRegularFile()) {
+            throw new IOException("Path " + path + " is not a directory");
+        } else {
             if (basicFileAttributes2.isSymbolicLink()) {
                 if (!bl) {
                     this.validateSymlink(path, list);
@@ -55,8 +57,6 @@ public class DirectoryValidator {
 
             this.validateKnownDirectory(path, list);
             return list;
-        } else {
-            throw new IOException("Path " + path + " is not a directory");
         }
     }
 

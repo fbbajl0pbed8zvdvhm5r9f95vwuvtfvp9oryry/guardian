@@ -60,15 +60,13 @@ public class LevelLoadingScreen extends Screen {
         if (this.done) {
             narrationElementOutput.add(NarratedElementType.TITLE, (Component)Component.translatable("narrator.loading.done"));
         } else {
-            String string = this.getFormattedProgress();
-            narrationElementOutput.add(NarratedElementType.TITLE, string);
+            narrationElementOutput.add(NarratedElementType.TITLE, this.getFormattedProgress());
         }
 
     }
 
-    private String getFormattedProgress() {
-        int var10000 = this.progressListener.getProgress();
-        return Mth.clamp(var10000, 0, 100) + "%";
+    private Component getFormattedProgress() {
+        return Component.translatable("loading.progress", Mth.clamp(this.progressListener.getProgress(), 0, 100));
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
@@ -84,7 +82,7 @@ public class LevelLoadingScreen extends Screen {
         int n = true;
         renderChunks(guiGraphics, this.progressListener, k, m + 30, 2, 0);
         Font var10001 = this.font;
-        String var10002 = this.getFormattedProgress();
+        Component var10002 = this.getFormattedProgress();
         Objects.requireNonNull(this.font);
         guiGraphics.drawCenteredString(var10001, var10002, k, m - 9 / 2 - 30, 16777215);
     }

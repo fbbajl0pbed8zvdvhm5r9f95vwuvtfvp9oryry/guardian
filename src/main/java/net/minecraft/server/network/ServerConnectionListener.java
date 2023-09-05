@@ -93,7 +93,7 @@ public class ServerConnectionListener {
                     int i = ServerConnectionListener.this.server.getRateLimitPacketsPerSecond();
                     Connection connection = i > 0 ? new RateKickingConnection(i) : new Connection(PacketFlow.SERVERBOUND);
                     ServerConnectionListener.this.connections.add(connection);
-                    channelPipeline.addLast((String)"packet_handler", (ChannelHandler)connection);
+                    ((Connection)connection).configurePacketHandler(channelPipeline);
                     ((Connection)connection).setListenerForServerboundHandshake(new ServerHandshakePacketListenerImpl(ServerConnectionListener.this.server, (Connection)connection));
                 }
             }).group(eventLoopGroup2).localAddress(inetAddress, i)).bind().syncUninterruptibly());
@@ -111,7 +111,7 @@ public class ServerConnectionListener {
                     ServerConnectionListener.this.connections.add(connection);
                     ChannelPipeline channelPipeline = channel.pipeline();
                     Connection.configureInMemoryPipeline(channelPipeline, PacketFlow.SERVERBOUND);
-                    channelPipeline.addLast((String)"packet_handler", (ChannelHandler)connection);
+                    connection.configurePacketHandler(channelPipeline);
                 }
             }).group((EventLoopGroup)SERVER_EVENT_GROUP.get()).localAddress(LocalAddress.ANY)).bind().syncUninterruptibly();
             this.channels.add(channelFuture2);

@@ -124,13 +124,13 @@ public class OptimizeWorldScreen extends Screen {
             guiGraphics.fill(k - 1, m - 1, l + 1, n + 1, -16777216);
             guiGraphics.drawString(this.font, (Component)Component.translatable("optimizeWorld.info.converted", this.upgrader.getConverted()), k, 40, 10526880);
             var10001 = this.font;
-            MutableComponent var14 = Component.translatable("optimizeWorld.info.skipped", this.upgrader.getSkipped());
+            MutableComponent var16 = Component.translatable("optimizeWorld.info.skipped", this.upgrader.getSkipped());
             Objects.requireNonNull(this.font);
-            guiGraphics.drawString(var10001, (Component)var14, k, 40 + 9 + 3, 10526880);
+            guiGraphics.drawString(var10001, (Component)var16, k, 40 + 9 + 3, 10526880);
             var10001 = this.font;
-            var14 = Component.translatable("optimizeWorld.info.total", this.upgrader.getTotalChunks());
+            var16 = Component.translatable("optimizeWorld.info.total", this.upgrader.getTotalChunks());
             Objects.requireNonNull(this.font);
-            guiGraphics.drawString(var10001, (Component)var14, k, 40 + (9 + 3) * 2, 10526880);
+            guiGraphics.drawString(var10001, (Component)var16, k, 40 + (9 + 3) * 2, 10526880);
             int o = 0;
 
             int p;
@@ -141,17 +141,17 @@ public class OptimizeWorldScreen extends Screen {
             }
 
             int q = this.upgrader.getConverted() + this.upgrader.getSkipped();
+            Component component = Component.translatable("optimizeWorld.progress.counter", q, this.upgrader.getTotalChunks());
+            Component component2 = Component.translatable("optimizeWorld.progress.percentage", Mth.floor(this.upgrader.getProgress() * 100.0F));
             var10001 = this.font;
-            String var15 = "" + q + " / " + this.upgrader.getTotalChunks();
             var10003 = this.width / 2;
             Objects.requireNonNull(this.font);
-            guiGraphics.drawCenteredString(var10001, var15, var10003, m + 2 * 9 + 2, 10526880);
+            guiGraphics.drawCenteredString(var10001, (Component)component, var10003, m + 2 * 9 + 2, 10526880);
             var10001 = this.font;
-            var15 = Mth.floor(this.upgrader.getProgress() * 100.0F) + "%";
             var10003 = this.width / 2;
             int var10004 = m + (n - m) / 2;
             Objects.requireNonNull(this.font);
-            guiGraphics.drawCenteredString(var10001, var15, var10003, var10004 - 9 / 2, 10526880);
+            guiGraphics.drawCenteredString(var10001, (Component)component2, var10003, var10004 - 9 / 2, 10526880);
         }
 
     }

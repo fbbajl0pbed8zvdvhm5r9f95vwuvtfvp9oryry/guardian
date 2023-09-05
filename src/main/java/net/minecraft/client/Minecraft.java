@@ -835,21 +835,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 return itemStack.getTags().map(TagKey::location);
             }, list);
         });
-        this.searchRegistry.register(SearchRegistry.RECIPE_COLLECTIONS, (list) -> {
-            return new FullTextSearchTree((recipeCollection) -> {
-                return recipeCollection.getRecipes().stream().flatMap((recipeHolder) -> {
-                    return recipeHolder.value().getResultItem(recipeCollection.registryAccess()).getTooltipLines((Player)null, TooltipFlag.Default.NORMAL).stream();
-                }).map((component) -> {
-                    return ChatFormatting.stripFormatting(component.getString()).trim();
-                }).filter((string) -> {
-                    return !string.isEmpty();
-                });
-            }, (recipeCollection) -> {
-                return recipeCollection.getRecipes().stream().map((recipeHolder) -> {
-                    return BuiltInRegistries.ITEM.getKey(recipeHolder.value().getResultItem(recipeCollection.registryAccess()).getItem());
-                });
-            }, list);
-        });
         CreativeModeTabs.searchTab().setSearchTreeBuilder((list) -> {
             this.populateSearchTree(SearchRegistry.CREATIVE_NAMES, list);
             this.populateSearchTree(SearchRegistry.CREATIVE_TAGS, list);
@@ -1483,8 +1468,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             } catch (Throwable var22) {
                 try {
                     fileZipper.close();
-                } catch (Throwable var19) {
-                    var22.addSuppressed(var19);
+                } catch (Throwable var20) {
+                    var22.addSuppressed(var20);
                 }
 
                 throw var22;
@@ -1501,8 +1486,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
                     try {
                         FileUtils.forceDelete(path4.toFile());
-                    } catch (IOException var20) {
-                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var20);
+                    } catch (IOException var19) {
+                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var19);
                     }
                 }
 

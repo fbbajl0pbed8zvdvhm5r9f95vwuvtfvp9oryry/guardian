@@ -25,6 +25,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -45,6 +46,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
     static final ResourceLocation SORT_UP_SPRITE = new ResourceLocation("statistics/sort_up");
     static final ResourceLocation SORT_DOWN_SPRITE = new ResourceLocation("statistics/sort_down");
     private static final Component PENDING_TEXT = Component.translatable("multiplayer.downloadingStats");
+    static final Component NO_VALUE_DISPLAY = Component.translatable("stats.none");
     protected final Screen lastScreen;
     private GeneralStatisticsList statsList;
     ItemStatisticsList itemStatsList;
@@ -466,8 +468,8 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
             }
 
             protected void renderStat(GuiGraphics guiGraphics, @Nullable Stat<?> stat, int i, int j, boolean bl) {
-                String string = stat == null ? "-" : stat.format(StatsScreen.this.stats.getValue(stat));
-                guiGraphics.drawString(StatsScreen.this.font, string, i - StatsScreen.this.font.width(string), j + 5, bl ? 16777215 : 9474192);
+                Component component = stat == null ? StatsScreen.NO_VALUE_DISPLAY : Component.literal(stat.format(StatsScreen.this.stats.getValue(stat)));
+                guiGraphics.drawString(StatsScreen.this.font, (Component)component, i - StatsScreen.this.font.width((FormattedText)component), j + 5, bl ? 16777215 : 9474192);
             }
 
             public Component getNarration() {

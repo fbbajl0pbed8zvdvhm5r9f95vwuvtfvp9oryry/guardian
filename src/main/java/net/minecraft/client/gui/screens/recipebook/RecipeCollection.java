@@ -70,20 +70,20 @@ public class RecipeCollection {
 
     }
 
-    public void canCraft(StackedContents stackedContents, int i, int j, RecipeBook recipeBook) {
-        Iterator var5 = this.recipes.iterator();
+    public void canCraft(StackedContents stackedContents, int i, int j, RecipeBook recipeBook, boolean bl) {
+        Iterator var6 = this.recipes.iterator();
 
         while(true) {
-            while(var5.hasNext()) {
-                RecipeHolder<?> recipeHolder = (RecipeHolder)var5.next();
-                boolean bl = recipeHolder.value().canCraftInDimensions(i, j) && recipeBook.contains(recipeHolder);
-                if (bl) {
+            while(var6.hasNext()) {
+                RecipeHolder<?> recipeHolder = (RecipeHolder)var6.next();
+                boolean bl2 = recipeHolder.value().canCraftInDimensions(i, j) && (!bl || recipeBook.contains(recipeHolder));
+                if (bl2) {
                     this.fitsDimensions.add(recipeHolder);
                 } else {
                     this.fitsDimensions.remove(recipeHolder);
                 }
 
-                if (bl && stackedContents.canCraft(recipeHolder.value(), (IntList)null)) {
+                if (bl2 && stackedContents.canCraft(recipeHolder.value(), (IntList)null)) {
                     this.craftable.add(recipeHolder);
                 } else {
                     this.craftable.remove(recipeHolder);

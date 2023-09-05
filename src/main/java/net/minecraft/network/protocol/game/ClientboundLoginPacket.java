@@ -8,14 +8,14 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
-public record ClientboundLoginPacket(int playerId, boolean hardcore, Set<ResourceKey<Level>> levels, int maxPlayers, int chunkRadius, int simulationDistance, boolean reducedDebugInfo, boolean showDeathScreen, CommonPlayerSpawnInfo commonPlayerSpawnInfo) implements Packet<ClientGamePacketListener> {
+public record ClientboundLoginPacket(int playerId, boolean hardcore, Set<ResourceKey<Level>> levels, int maxPlayers, int chunkRadius, int simulationDistance, boolean reducedDebugInfo, boolean showDeathScreen, boolean doLimitedCrafting, CommonPlayerSpawnInfo commonPlayerSpawnInfo) implements Packet<ClientGamePacketListener> {
     public ClientboundLoginPacket(FriendlyByteBuf friendlyByteBuf) {
         this(friendlyByteBuf.readInt(), friendlyByteBuf.readBoolean(), (Set)friendlyByteBuf.readCollection(Sets::newHashSetWithExpectedSize, (friendlyByteBufx) -> {
             return friendlyByteBufx.readResourceKey(Registries.DIMENSION);
-        }), friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), new CommonPlayerSpawnInfo(friendlyByteBuf));
+        }), friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), new CommonPlayerSpawnInfo(friendlyByteBuf));
     }
 
-    public ClientboundLoginPacket(int i, boolean bl, Set<ResourceKey<Level>> set, int j, int k, int l, boolean bl2, boolean bl3, CommonPlayerSpawnInfo commonPlayerSpawnInfo) {
+    public ClientboundLoginPacket(int i, boolean bl, Set<ResourceKey<Level>> set, int j, int k, int l, boolean bl2, boolean bl3, boolean bl4, CommonPlayerSpawnInfo commonPlayerSpawnInfo) {
         this.playerId = i;
         this.hardcore = bl;
         this.levels = set;
@@ -24,6 +24,7 @@ public record ClientboundLoginPacket(int playerId, boolean hardcore, Set<Resourc
         this.simulationDistance = l;
         this.reducedDebugInfo = bl2;
         this.showDeathScreen = bl3;
+        this.doLimitedCrafting = bl4;
         this.commonPlayerSpawnInfo = commonPlayerSpawnInfo;
     }
 
@@ -36,6 +37,7 @@ public record ClientboundLoginPacket(int playerId, boolean hardcore, Set<Resourc
         friendlyByteBuf.writeVarInt(this.simulationDistance);
         friendlyByteBuf.writeBoolean(this.reducedDebugInfo);
         friendlyByteBuf.writeBoolean(this.showDeathScreen);
+        friendlyByteBuf.writeBoolean(this.doLimitedCrafting);
         this.commonPlayerSpawnInfo.write(friendlyByteBuf);
     }
 
@@ -73,6 +75,10 @@ public record ClientboundLoginPacket(int playerId, boolean hardcore, Set<Resourc
 
     public boolean showDeathScreen() {
         return this.showDeathScreen;
+    }
+
+    public boolean doLimitedCrafting() {
+        return this.doLimitedCrafting;
     }
 
     public CommonPlayerSpawnInfo commonPlayerSpawnInfo() {

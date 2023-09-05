@@ -432,7 +432,7 @@ public class MapItemSavedData extends SavedData {
             }
 
             mapDecoration = (MapDecoration)var1.next();
-        } while(mapDecoration.type() != MapDecoration.Type.MANSION && mapDecoration.type() != MapDecoration.Type.MONUMENT);
+        } while(!mapDecoration.type().isExplorationMapElement());
 
         return true;
     }

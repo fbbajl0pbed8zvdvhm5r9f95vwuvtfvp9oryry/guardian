@@ -18,6 +18,7 @@ public class ClientboundGameEventPacket implements Packet<ClientGamePacketListen
     public static final Type PUFFER_FISH_STING = new Type(9);
     public static final Type GUARDIAN_ELDER_EFFECT = new Type(10);
     public static final Type IMMEDIATE_RESPAWN = new Type(11);
+    public static final Type LIMITED_CRAFTING = new Type(12);
     public static final int DEMO_PARAM_INTRO = 0;
     public static final int DEMO_PARAM_HINT_1 = 101;
     public static final int DEMO_PARAM_HINT_2 = 102;

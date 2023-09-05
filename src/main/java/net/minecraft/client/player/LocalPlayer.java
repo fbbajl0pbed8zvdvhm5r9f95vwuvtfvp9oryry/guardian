@@ -134,6 +134,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     private boolean wasFallFlying;
     private int waterVisionTime;
     private boolean showDeathScreen = true;
+    private boolean doLimitedCrafting = false;
 
     public LocalPlayer(Minecraft minecraft, ClientLevel clientLevel, ClientPacketListener clientPacketListener, StatsCounter statsCounter, ClientRecipeBook clientRecipeBook, boolean bl, boolean bl2) {
         super(clientLevel, clientPacketListener.getLocalGameProfile());
@@ -456,6 +457,14 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     public boolean shouldShowDeathScreen() {
         return this.showDeathScreen;
+    }
+
+    public void setDoLimitedCrafting(boolean bl) {
+        this.doLimitedCrafting = bl;
+    }
+
+    public boolean getDoLimitedCrafting() {
+        return this.doLimitedCrafting;
     }
 
     public void playSound(SoundEvent soundEvent, float f, float g) {

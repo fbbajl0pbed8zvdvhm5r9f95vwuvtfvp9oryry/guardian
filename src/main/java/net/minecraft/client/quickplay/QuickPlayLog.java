@@ -83,7 +83,7 @@ public class QuickPlayLog {
     @Environment(EnvType.CLIENT)
     private static record QuickPlayWorld(Type type, String id, String name) {
         public static final MapCodec<QuickPlayWorld> MAP_CODEC = RecordCodecBuilder.mapCodec((instance) -> {
-            return instance.group(QuickPlayLog.Type.CODEC.fieldOf("type").forGetter(QuickPlayWorld::type), Codec.STRING.fieldOf("id").forGetter(QuickPlayWorld::id), Codec.STRING.fieldOf("name").forGetter(QuickPlayWorld::name)).apply(instance, (Function3)(QuickPlayWorld::new));
+            return instance.group(QuickPlayLog.Type.CODEC.fieldOf("type").forGetter(QuickPlayWorld::type), ExtraCodecs.ESCAPED_STRING.fieldOf("id").forGetter(QuickPlayWorld::id), Codec.STRING.fieldOf("name").forGetter(QuickPlayWorld::name)).apply(instance, (Function3)(QuickPlayWorld::new));
         });
 
         QuickPlayWorld(Type type, String string, String string2) {

@@ -59,6 +59,7 @@ import net.minecraft.network.chat.SignedMessageBody;
 import net.minecraft.network.chat.SignedMessageChain;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketUtils;
+import net.minecraft.network.protocol.common.ServerboundClientInformationPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockChangedAckPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundCommandSuggestionsPacket;
@@ -82,7 +83,6 @@ import net.minecraft.network.protocol.game.ServerboundChatPacket;
 import net.minecraft.network.protocol.game.ServerboundChatSessionUpdatePacket;
 import net.minecraft.network.protocol.game.ServerboundChunkBatchReceivedPacket;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
-import net.minecraft.network.protocol.game.ServerboundClientInformationPacket;
 import net.minecraft.network.protocol.game.ServerboundCommandSuggestionPacket;
 import net.minecraft.network.protocol.game.ServerboundConfigurationAcknowledgedPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
@@ -225,8 +225,8 @@ public class ServerGamePacketListenerImpl extends ServerCommonPacketListenerImpl
     private final FutureChain chatMessageChain;
     private boolean waitingForSwitchToConfig;
 
-    public ServerGamePacketListenerImpl(MinecraftServer minecraftServer, Connection connection, ServerPlayer serverPlayer, int i) {
-        super(minecraftServer, connection, i);
+    public ServerGamePacketListenerImpl(MinecraftServer minecraftServer, Connection connection, ServerPlayer serverPlayer, CommonListenerCookie commonListenerCookie) {
+        super(minecraftServer, connection, commonListenerCookie);
         this.lastChatTimeStamp = new AtomicReference(Instant.EPOCH);
         this.lastSeenMessages = new LastSeenMessagesValidator(20);
         this.messageSignatureCache = MessageSignatureCache.createDefault();
@@ -1199,7 +1199,7 @@ public class ServerGamePacketListenerImpl extends ServerCommonPacketListenerImpl
 
         CommandSigningContext commandSigningContext = new CommandSigningContext.SignedArguments(map2);
         parseResults = Commands.mapSource(parseResults, (commandSourceStack) -> {
-            return commandSourceStack.withSigningContext(commandSigningContext);
+            return commandSourceStack.withSigningContext(commandSigningContext, this.chatMessageChain);
         });
         this.server.getCommands().performCommand(parseResults, serverboundChatCommandPacket.command());
     }
@@ -1630,7 +1630,7 @@ public class ServerGamePacketListenerImpl extends ServerCommonPacketListenerImpl
 
     public void handleClientInformation(ServerboundClientInformationPacket serverboundClientInformationPacket) {
         PacketUtils.ensureRunningOnSameThread(serverboundClientInformationPacket, this, (ServerLevel)this.player.serverLevel());
-        this.player.updateOptions(serverboundClientInformationPacket);
+        this.player.updateOptions(serverboundClientInformationPacket.information());
     }
 
     public void handleChangeDifficulty(ServerboundChangeDifficultyPacket serverboundChangeDifficultyPacket) {
@@ -1677,7 +1677,7 @@ public class ServerGamePacketListenerImpl extends ServerCommonPacketListenerImpl
         if (!this.waitingForSwitchToConfig) {
             throw new IllegalStateException("Client acknowledged config, but none was requested");
         } else {
-            this.connection.setListener(new ServerConfigurationPacketListenerImpl(this.server, this.connection, this.playerProfile()));
+            this.connection.setListener(new ServerConfigurationPacketListenerImpl(this.server, this.connection, this.createCookie(this.player.clientInformation())));
         }
     }
 

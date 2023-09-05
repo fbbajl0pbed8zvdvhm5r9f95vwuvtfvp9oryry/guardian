@@ -61,7 +61,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.protocol.game.ServerboundClientInformationPacket;
+import net.minecraft.network.protocol.common.ServerboundClientInformationPacket;
+import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.sounds.SoundEvents;
@@ -1341,16 +1342,20 @@ public class Options {
         this.broadcastOptions();
     }
 
+    public ClientInformation buildPlayerInformation() {
+        int i = 0;
+
+        PlayerModelPart playerModelPart;
+        for(Iterator var2 = this.modelParts.iterator(); var2.hasNext(); i |= playerModelPart.getMask()) {
+            playerModelPart = (PlayerModelPart)var2.next();
+        }
+
+        return new ClientInformation(this.languageCode, (Integer)this.renderDistance.get(), (ChatVisiblity)this.chatVisibility.get(), (Boolean)this.chatColors.get(), i, (HumanoidArm)this.mainHand.get(), this.minecraft.isTextFilteringEnabled(), (Boolean)this.allowServerListing.get());
+    }
+
     public void broadcastOptions() {
         if (this.minecraft.player != null) {
-            int i = 0;
-
-            PlayerModelPart playerModelPart;
-            for(Iterator var2 = this.modelParts.iterator(); var2.hasNext(); i |= playerModelPart.getMask()) {
-                playerModelPart = (PlayerModelPart)var2.next();
-            }
-
-            this.minecraft.player.connection.send(new ServerboundClientInformationPacket(this.languageCode, (Integer)this.renderDistance.get(), (ChatVisiblity)this.chatVisibility.get(), (Boolean)this.chatColors.get(), i, (HumanoidArm)this.mainHand.get(), this.minecraft.isTextFilteringEnabled(), (Boolean)this.allowServerListing.get()));
+            this.minecraft.player.connection.send(new ServerboundClientInformationPacket(this.buildPlayerInformation()));
         }
 
     }

@@ -45,6 +45,7 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.NativeModuleLister;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
+import org.apache.commons.lang3.StringEscapeUtils;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -140,9 +141,9 @@ public class Main {
         String string7 = (String)optionSet.valueOf((OptionSpec)optionSpec15);
         String string8 = (String)optionSet.valueOf((OptionSpec)optionSpec16);
         String string9 = (String)parseArgument(optionSet, optionSpec2);
-        String string10 = (String)parseArgument(optionSet, optionSpec3);
-        String string11 = (String)parseArgument(optionSet, optionSpec4);
-        String string12 = (String)parseArgument(optionSet, optionSpec5);
+        String string10 = unescapeJavaArgument((String)parseArgument(optionSet, optionSpec3));
+        String string11 = unescapeJavaArgument((String)parseArgument(optionSet, optionSpec4));
+        String string12 = unescapeJavaArgument((String)parseArgument(optionSet, optionSpec5));
         if (optionSet.has((OptionSpec)optionSpec)) {
             JvmProfiler.INSTANCE.start(net.minecraft.util.profiling.jfr.Environment.CLIENT);
         }
@@ -238,6 +239,11 @@ public class Main {
             minecraft2.destroy();
         }
 
+    }
+
+    @Nullable
+    private static String unescapeJavaArgument(@Nullable String string) {
+        return string == null ? null : StringEscapeUtils.unescapeJava(string);
     }
 
     private static Optional<String> emptyStringToEmptyOptional(String string) {

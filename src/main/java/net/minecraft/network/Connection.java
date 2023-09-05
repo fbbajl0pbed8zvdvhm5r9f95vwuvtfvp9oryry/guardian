@@ -24,6 +24,7 @@ import io.netty.channel.local.LocalChannel;
 import io.netty.channel.local.LocalServerChannel;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.nio.NioSocketChannel;
+import io.netty.handler.flow.FlowControlHandler;
 import io.netty.handler.timeout.ReadTimeoutHandler;
 import io.netty.handler.timeout.TimeoutException;
 import io.netty.util.AttributeKey;
@@ -455,7 +456,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
 
                 ChannelPipeline channelPipeline = channel.pipeline().addLast((String)"timeout", (ChannelHandler)(new ReadTimeoutHandler(30)));
                 Connection.configureSerialization(channelPipeline, PacketFlow.CLIENTBOUND, connection.bandwidthDebugMonitor);
-                channelPipeline.addLast((String)"packet_handler", (ChannelHandler)connection);
+                connection.configurePacketHandler(channelPipeline);
             }
         })).channel(class_2)).connect(inetSocketAddress.getAddress(), inetSocketAddress.getPort());
     }
@@ -465,6 +466,10 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         AttributeKey<ConnectionProtocol.CodecData<?>> attributeKey = getProtocolKey(packetFlow);
         AttributeKey<ConnectionProtocol.CodecData<?>> attributeKey2 = getProtocolKey(packetFlow2);
         channelPipeline.addLast((String)"splitter", (ChannelHandler)(new Varint21FrameDecoder(bandwidthDebugMonitor))).addLast((String)"decoder", (ChannelHandler)(new PacketDecoder(attributeKey))).addLast((String)"prepender", (ChannelHandler)(new Varint21LengthFieldPrepender())).addLast((String)"encoder", (ChannelHandler)(new PacketEncoder(attributeKey2))).addLast((String)"unbundler", (ChannelHandler)(new PacketBundleUnpacker(attributeKey2))).addLast((String)"bundler", (ChannelHandler)(new PacketBundlePacker(attributeKey)));
+    }
+
+    public void configurePacketHandler(ChannelPipeline channelPipeline) {
+        channelPipeline.addLast(new FlowControlHandler()).addLast((String)"packet_handler", (ChannelHandler)this);
     }
 
     private static void configureInMemoryPacketValidation(ChannelPipeline channelPipeline, PacketFlow packetFlow) {
@@ -485,7 +490,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
                 Connection.setInitialProtocolAttributes(channel);
                 ChannelPipeline channelPipeline = channel.pipeline();
                 Connection.configureInMemoryPipeline(channelPipeline, PacketFlow.CLIENTBOUND);
-                channelPipeline.addLast((String)"packet_handler", (ChannelHandler)connection);
+                connection.configurePacketHandler(channelPipeline);
             }
         })).channel(LocalChannel.class)).connect(socketAddress).syncUninterruptibly();
         return connection;

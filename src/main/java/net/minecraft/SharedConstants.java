@@ -17,19 +17,19 @@ public class SharedConstants {
     public static final boolean SNAPSHOT = true;
     /** @deprecated */
     @Deprecated
-    public static final int WORLD_VERSION = 3571;
+    public static final int WORLD_VERSION = 3572;
     /** @deprecated */
     @Deprecated
     public static final String SERIES = "main";
     /** @deprecated */
     @Deprecated
-    public static final String VERSION_STRING = "23w35a";
+    public static final String VERSION_STRING = "1.20.2-pre1";
     /** @deprecated */
     @Deprecated
     public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 764;
     /** @deprecated */
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 147;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 148;
     public static final int SNBT_NAG_VERSION = 3563;
     private static final int SNAPSHOT_PROTOCOL_BIT = 30;
     public static final boolean THROW_ON_TASK_FAILURE = true;
@@ -38,7 +38,7 @@ public class SharedConstants {
     public static final int RESOURCE_PACK_FORMAT = 17;
     /** @deprecated */
     @Deprecated
-    public static final int DATA_PACK_FORMAT = 17;
+    public static final int DATA_PACK_FORMAT = 18;
     /** @deprecated */
     @Deprecated
     public static final int LANGUAGE_FORMAT = 1;
@@ -93,6 +93,7 @@ public class SharedConstants {
     public static final boolean DEBUG_BYPASS_REALMS_VERSION_CHECK = false;
     public static final boolean DEBUG_SOCIAL_INTERACTIONS = false;
     public static final boolean DEBUG_VALIDATE_RESOURCE_PATH_CASE = false;
+    public static final boolean DEBUG_UNLOCK_ALL_TRADES = false;
     public static final boolean DEBUG_IGNORE_LOCAL_MOB_CAP = false;
     public static final boolean DEBUG_SMALL_SPAWN = false;
     public static final boolean DEBUG_DISABLE_LIQUID_SPREADING = false;
@@ -196,7 +197,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 1073741971;
+        return 1073741972;
     }
 
     public static boolean debugVoidTerrain(ChunkPos chunkPos) {

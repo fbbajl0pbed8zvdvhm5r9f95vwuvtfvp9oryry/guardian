@@ -930,18 +930,18 @@ public abstract class LivingEntity extends Entity implements Attackable {
             return false;
         } else {
             MobEffectInstance mobEffectInstance2 = (MobEffectInstance)this.activeEffects.get(mobEffectInstance.getEffect());
+            boolean bl = false;
             if (mobEffectInstance2 == null) {
                 this.activeEffects.put(mobEffectInstance.getEffect(), mobEffectInstance);
                 this.onEffectAdded(mobEffectInstance, entity);
-                mobEffectInstance.onEffectStarted(this);
-                return true;
+                bl = true;
             } else if (mobEffectInstance2.update(mobEffectInstance)) {
                 this.onEffectUpdated(mobEffectInstance2, true, entity);
-                mobEffectInstance.onEffectStarted(this);
-                return true;
-            } else {
-                return false;
+                bl = true;
             }
+
+            mobEffectInstance.onEffectStarted(this);
+            return bl;
         }
     }
 
@@ -2772,6 +2772,26 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.lerpYRot = (double)g;
         this.lerpXRot = (double)h;
         this.lerpSteps = i;
+    }
+
+    public double lerpTargetX() {
+        return this.lerpX;
+    }
+
+    public double lerpTargetY() {
+        return this.lerpY;
+    }
+
+    public double lerpTargetZ() {
+        return this.lerpZ;
+    }
+
+    public float lerpTargetXRot() {
+        return (float)this.lerpXRot;
+    }
+
+    public float lerpTargetYRot() {
+        return (float)this.lerpYRot;
     }
 
     public void lerpHeadTo(float f, int i) {

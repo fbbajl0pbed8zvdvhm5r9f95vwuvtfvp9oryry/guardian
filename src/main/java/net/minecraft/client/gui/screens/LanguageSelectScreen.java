@@ -73,7 +73,7 @@ public class LanguageSelectScreen extends OptionsSubScreen {
     }
 
     static {
-        WARNING_LABEL = Component.literal("(").append((Component)Component.translatable("options.languageWarning")).append(")").withStyle(ChatFormatting.GRAY);
+        WARNING_LABEL = Component.translatable("options.languageAccuracyWarning").withStyle(ChatFormatting.GRAY);
     }
 
     @Environment(EnvType.CLIENT)

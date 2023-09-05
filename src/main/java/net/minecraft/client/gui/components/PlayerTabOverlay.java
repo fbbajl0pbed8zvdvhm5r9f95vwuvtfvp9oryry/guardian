@@ -295,12 +295,16 @@ public class PlayerTabOverlay {
             if (o <= 3) {
                 float f = Mth.clamp((float)l / 20.0F, 0.0F, 1.0F);
                 r = (int)((1.0F - f) * 255.0F) << 16 | (int)(f * 255.0F) << 8;
-                String string = "" + (float)l / 2.0F;
-                if (k - this.minecraft.font.width(string + "hp") >= j) {
-                    string = string + "hp";
+                float g = (float)l / 2.0F;
+                Component component = Component.translatable("multiplayer.player.list.hp", g);
+                MutableComponent component3;
+                if (k - this.minecraft.font.width((FormattedText)component) >= j) {
+                    component3 = component;
+                } else {
+                    component3 = Component.literal("" + g);
                 }
 
-                guiGraphics.drawString(this.minecraft.font, string, (k + j - this.minecraft.font.width(string)) / 2, i, r);
+                guiGraphics.drawString(this.minecraft.font, (Component)component3, (k + j - this.minecraft.font.width((FormattedText)component3)) / 2, i, r);
             } else {
                 ResourceLocation resourceLocation = bl ? HEART_CONTAINER_BLINKING_SPRITE : HEART_CONTAINER_SPRITE;
 

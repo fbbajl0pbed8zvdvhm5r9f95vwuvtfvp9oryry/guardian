@@ -272,6 +272,26 @@ public class Boat extends Entity implements VariantHolder<Type> {
         this.lerpSteps = 10;
     }
 
+    public double lerpTargetX() {
+        return this.lerpX;
+    }
+
+    public double lerpTargetY() {
+        return this.lerpY;
+    }
+
+    public double lerpTargetZ() {
+        return this.lerpZ;
+    }
+
+    public float lerpTargetXRot() {
+        return (float)this.lerpXRot;
+    }
+
+    public float lerpTargetYRot() {
+        return (float)this.lerpYRot;
+    }
+
     public Direction getMotionDirection() {
         return this.getDirection().getClockWise();
     }

@@ -75,7 +75,6 @@ import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.network.protocol.game.CommonPlayerSpawnInfo;
-import net.minecraft.network.protocol.game.ServerboundClientInformationPacket;
 import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -185,7 +184,8 @@ public class ServerPlayer extends Player {
     private Vec3 levitationStartPos;
     private int levitationStartTime;
     private boolean disconnected;
-    private OptionalInt requestedViewDistance;
+    private int requestedViewDistance;
+    private String language;
     @Nullable
     private Vec3 startingToFallPosition;
     @Nullable
@@ -210,13 +210,14 @@ public class ServerPlayer extends Player {
     private int containerCounter;
     public boolean wonGame;
 
-    public ServerPlayer(MinecraftServer minecraftServer, ServerLevel serverLevel, GameProfile gameProfile) {
+    public ServerPlayer(MinecraftServer minecraftServer, ServerLevel serverLevel, GameProfile gameProfile, ClientInformation clientInformation) {
         super(serverLevel, serverLevel.getSharedSpawnPos(), serverLevel.getSharedSpawnAngle(), gameProfile);
         this.chatVisibility = ChatVisiblity.FULL;
         this.canChatColor = true;
         this.lastActionTime = Util.getMillis();
         this.recipeBook = new ServerRecipeBook();
-        this.requestedViewDistance = OptionalInt.empty();
+        this.requestedViewDistance = 2;
+        this.language = "en_us";
         this.lastSectionPos = SectionPos.of(0, 0, 0);
         this.chunkTrackingView = ChunkTrackingView.EMPTY;
         this.respawnDimension = Level.OVERWORLD;
@@ -268,6 +269,7 @@ public class ServerPlayer extends Player {
         this.advancements = minecraftServer.getPlayerList().getPlayerAdvancements(this);
         this.setMaxUpStep(1.0F);
         this.fudgeSpawnLocation(serverLevel);
+        this.updateOptions(clientInformation);
     }
 
     private void fudgeSpawnLocation(ServerLevel serverLevel) {
@@ -1135,7 +1137,6 @@ public class ServerPlayer extends Player {
 
     public void restoreFrom(ServerPlayer serverPlayer, boolean bl) {
         this.wardenSpawnTracker = serverPlayer.wardenSpawnTracker;
-        this.textFilteringEnabled = serverPlayer.textFilteringEnabled;
         this.chatSession = serverPlayer.chatSession;
         this.gameMode.setGameModeForPlayer(serverPlayer.gameMode.getGameModeForPlayer(), serverPlayer.gameMode.getPreviousGameModeForPlayer());
         this.onUpdateAbilities();
@@ -1166,7 +1167,6 @@ public class ServerPlayer extends Player {
         this.seenCredits = serverPlayer.seenCredits;
         this.enteredNetherPosition = serverPlayer.enteredNetherPosition;
         this.chunkTrackingView = serverPlayer.chunkTrackingView;
-        this.requestedViewDistance = serverPlayer.requestedViewDistance;
         this.setShoulderEntityLeft(serverPlayer.getShoulderEntityLeft());
         this.setShoulderEntityRight(serverPlayer.getShoulderEntityRight());
         this.setLastDeathLocation(serverPlayer.getLastDeathLocation());
@@ -1310,14 +1310,21 @@ public class ServerPlayer extends Player {
         }
     }
 
-    public void updateOptions(ServerboundClientInformationPacket serverboundClientInformationPacket) {
-        this.requestedViewDistance = OptionalInt.of(serverboundClientInformationPacket.viewDistance());
-        this.chatVisibility = serverboundClientInformationPacket.chatVisibility();
-        this.canChatColor = serverboundClientInformationPacket.chatColors();
-        this.textFilteringEnabled = serverboundClientInformationPacket.textFilteringEnabled();
-        this.allowsListing = serverboundClientInformationPacket.allowsListing();
-        this.getEntityData().set(DATA_PLAYER_MODE_CUSTOMISATION, (byte)serverboundClientInformationPacket.modelCustomisation());
-        this.getEntityData().set(DATA_PLAYER_MAIN_HAND, (byte)(serverboundClientInformationPacket.mainHand() == HumanoidArm.LEFT ? 0 : 1));
+    public void updateOptions(ClientInformation clientInformation) {
+        this.language = clientInformation.language();
+        this.requestedViewDistance = clientInformation.viewDistance();
+        this.chatVisibility = clientInformation.chatVisibility();
+        this.canChatColor = clientInformation.chatColors();
+        this.textFilteringEnabled = clientInformation.textFilteringEnabled();
+        this.allowsListing = clientInformation.allowsListing();
+        this.getEntityData().set(DATA_PLAYER_MODE_CUSTOMISATION, (byte)clientInformation.modelCustomisation());
+        this.getEntityData().set(DATA_PLAYER_MAIN_HAND, (byte)clientInformation.mainHand().getId());
+    }
+
+    public ClientInformation clientInformation() {
+        int i = (Byte)this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION);
+        HumanoidArm humanoidArm = (HumanoidArm)HumanoidArm.BY_ID.apply((Byte)this.getEntityData().get(DATA_PLAYER_MAIN_HAND));
+        return new ClientInformation(this.language, this.requestedViewDistance, this.chatVisibility, this.canChatColor, i, humanoidArm, this.textFilteringEnabled, this.allowsListing);
     }
 
     public boolean canChatInColor() {
@@ -1336,7 +1343,7 @@ public class ServerPlayer extends Player {
         return this.chatVisibility == ChatVisiblity.FULL;
     }
 
-    public OptionalInt requestedViewDistance() {
+    public int requestedViewDistance() {
         return this.requestedViewDistance;
     }
 

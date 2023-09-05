@@ -746,6 +746,26 @@ public abstract class AbstractMinecart extends Entity {
         this.setDeltaMovement(this.targetDeltaMovement);
     }
 
+    public double lerpTargetX() {
+        return this.lerpX;
+    }
+
+    public double lerpTargetY() {
+        return this.lerpY;
+    }
+
+    public double lerpTargetZ() {
+        return this.lerpZ;
+    }
+
+    public float lerpTargetXRot() {
+        return (float)this.lerpXRot;
+    }
+
+    public float lerpTargetYRot() {
+        return (float)this.lerpYRot;
+    }
+
     public void lerpMotion(double d, double e, double f) {
         this.targetDeltaMovement = new Vec3(d, e, f);
         this.setDeltaMovement(this.targetDeltaMovement);

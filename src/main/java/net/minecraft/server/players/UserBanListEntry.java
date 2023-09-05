@@ -30,7 +30,7 @@ public class UserBanListEntry extends BanListEntry<GameProfile> {
 
     public Component getDisplayName() {
         GameProfile gameProfile = (GameProfile)this.getUser();
-        return Component.literal(gameProfile != null ? gameProfile.getName() : "(Unknown)");
+        return gameProfile != null ? Component.literal(gameProfile.getName()) : Component.translatable("commands.banlist.entry.unknown");
     }
 
     @Nullable

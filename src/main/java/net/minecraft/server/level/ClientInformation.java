@@ -1,18 +1,18 @@
-package net.minecraft.network.protocol.game;
+package net.minecraft.server.level;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.ChatVisiblity;
+import net.minecraft.world.entity.player.Player;
 
-public record ServerboundClientInformationPacket(String language, int viewDistance, ChatVisiblity chatVisibility, boolean chatColors, int modelCustomisation, HumanoidArm mainHand, boolean textFilteringEnabled, boolean allowsListing) implements Packet<ServerGamePacketListener> {
+public record ClientInformation(String language, int viewDistance, ChatVisiblity chatVisibility, boolean chatColors, int modelCustomisation, HumanoidArm mainHand, boolean textFilteringEnabled, boolean allowsListing) {
     public static final int MAX_LANGUAGE_LENGTH = 16;
 
-    public ServerboundClientInformationPacket(FriendlyByteBuf friendlyByteBuf) {
+    public ClientInformation(FriendlyByteBuf friendlyByteBuf) {
         this(friendlyByteBuf.readUtf(16), friendlyByteBuf.readByte(), (ChatVisiblity)friendlyByteBuf.readEnum(ChatVisiblity.class), friendlyByteBuf.readBoolean(), friendlyByteBuf.readUnsignedByte(), (HumanoidArm)friendlyByteBuf.readEnum(HumanoidArm.class), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean());
     }
 
-    public ServerboundClientInformationPacket(String string, int i, ChatVisiblity chatVisiblity, boolean bl, int j, HumanoidArm humanoidArm, boolean bl2, boolean bl3) {
+    public ClientInformation(String string, int i, ChatVisiblity chatVisiblity, boolean bl, int j, HumanoidArm humanoidArm, boolean bl2, boolean bl3) {
         this.language = string;
         this.viewDistance = i;
         this.chatVisibility = chatVisiblity;
@@ -34,8 +34,8 @@ public record ServerboundClientInformationPacket(String language, int viewDistan
         friendlyByteBuf.writeBoolean(this.allowsListing);
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleClientInformation(this);
+    public static ClientInformation createDefault() {
+        return new ClientInformation("en_us", 2, ChatVisiblity.FULL, true, 0, Player.DEFAULT_MAIN_HAND, false, false);
     }
 
     public String language() {

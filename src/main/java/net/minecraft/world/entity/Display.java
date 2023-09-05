@@ -297,6 +297,26 @@ public abstract class Display extends Entity {
         this.posRotInterpolationTarget = new PosRotInterpolationTarget(j, d, e, f, (double)g, (double)h);
     }
 
+    public double lerpTargetX() {
+        return this.posRotInterpolationTarget != null ? this.posRotInterpolationTarget.targetX : this.getX();
+    }
+
+    public double lerpTargetY() {
+        return this.posRotInterpolationTarget != null ? this.posRotInterpolationTarget.targetY : this.getY();
+    }
+
+    public double lerpTargetZ() {
+        return this.posRotInterpolationTarget != null ? this.posRotInterpolationTarget.targetZ : this.getZ();
+    }
+
+    public float lerpTargetXRot() {
+        return this.posRotInterpolationTarget != null ? (float)this.posRotInterpolationTarget.targetXRot : this.getXRot();
+    }
+
+    public float lerpTargetYRot() {
+        return this.posRotInterpolationTarget != null ? (float)this.posRotInterpolationTarget.targetYRot : this.getYRot();
+    }
+
     public AABB getBoundingBoxForCulling() {
         return this.cullingBoundingBox;
     }
@@ -518,11 +538,11 @@ public abstract class Display extends Entity {
 
     static class PosRotInterpolationTarget {
         int steps;
-        private final double targetX;
-        private final double targetY;
-        private final double targetZ;
-        private final double targetYRot;
-        private final double targetXRot;
+        final double targetX;
+        final double targetY;
+        final double targetZ;
+        final double targetYRot;
+        final double targetXRot;
 
         PosRotInterpolationTarget(int i, double d, double e, double f, double g, double h) {
             this.steps = i;

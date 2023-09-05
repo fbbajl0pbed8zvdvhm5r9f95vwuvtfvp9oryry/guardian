@@ -37,7 +37,7 @@ public class ProgressScreen extends Screen implements ProgressListener {
 
     public void progressStart(Component component) {
         this.header = component;
-        this.progressStage(Component.translatable("progress.working"));
+        this.progressStage(Component.translatable("menu.working"));
     }
 
     public void progressStage(Component component) {

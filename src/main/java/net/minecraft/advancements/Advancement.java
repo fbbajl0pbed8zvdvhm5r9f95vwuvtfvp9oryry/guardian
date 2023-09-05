@@ -83,13 +83,16 @@ public record Advancement(Optional<ResourceLocation> parent, Optional<DisplayInf
         if (map.isEmpty()) {
             throw new JsonSyntaxException("Advancement criteria cannot be empty");
         } else {
-            AdvancementRequirements advancementRequirements = AdvancementRequirements.fromJson(GsonHelper.getAsJsonArray(jsonObject, "requirements", new JsonArray()), map.keySet());
-            if (advancementRequirements.isEmpty()) {
-                advancementRequirements = AdvancementRequirements.allOf(map.keySet());
+            JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "requirements", new JsonArray());
+            AdvancementRequirements advancementRequirements2;
+            if (jsonArray.isEmpty()) {
+                advancementRequirements2 = AdvancementRequirements.allOf(map.keySet());
+            } else {
+                advancementRequirements2 = AdvancementRequirements.fromJson(jsonArray, map.keySet());
             }
 
             boolean bl = GsonHelper.getAsBoolean(jsonObject, "sends_telemetry_event", false);
-            return new Advancement(optional, optional2, advancementRewards, map, advancementRequirements, bl);
+            return new Advancement(optional, optional2, advancementRewards, map, advancementRequirements2, bl);
         }
     }
 

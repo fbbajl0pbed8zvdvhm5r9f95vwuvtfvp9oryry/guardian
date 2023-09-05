@@ -57,6 +57,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.joml.AxisAngle4f;
 import org.joml.Matrix4f;
@@ -78,6 +79,7 @@ public class ExtraCodecs {
     public static final Codec<Pattern> PATTERN;
     public static final Codec<Instant> INSTANT_ISO8601;
     public static final Codec<byte[]> BASE64_STRING;
+    public static final Codec<String> ESCAPED_STRING;
     public static final Codec<TagOrElementLocation> TAG_OR_ELEMENT_ID;
     public static final Function<Optional<Long>, OptionalLong> toOptionalLong;
     public static final Function<OptionalLong, Optional<Long>> fromOptionalLong;
@@ -515,6 +517,9 @@ public class ExtraCodecs {
         }, (bs) -> {
             return Base64.getEncoder().encodeToString(bs);
         });
+        ESCAPED_STRING = Codec.STRING.comapFlatMap((string) -> {
+            return DataResult.success(StringEscapeUtils.unescapeJava(string));
+        }, StringEscapeUtils::escapeJava);
         TAG_OR_ELEMENT_ID = Codec.STRING.comapFlatMap((string) -> {
             return string.startsWith("#") ? ResourceLocation.read(string.substring(1)).map((resourceLocation) -> {
                 return new TagOrElementLocation(resourceLocation, true);
