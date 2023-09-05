@@ -42,21 +42,21 @@ public class DirectoryValidator {
             return list;
         }
 
-        if (!basicFileAttributes.isRegularFile() && !basicFileAttributes.isOther()) {
-            if (basicFileAttributes.isSymbolicLink()) {
-                if (!bl) {
-                    this.validateSymlink(path, list);
-                    return list;
-                }
-
-                path = Files.readSymbolicLink(path);
-            }
-
-            this.validateKnownDirectory(path, list);
-            return list;
-        } else {
+        if (basicFileAttributes.isRegularFile()) {
             throw new IOException("Path " + path + " is not a directory");
         }
+
+        if (basicFileAttributes.isSymbolicLink()) {
+            if (!bl) {
+                this.validateSymlink(path, list);
+                return list;
+            }
+
+            path = Files.readSymbolicLink(path);
+        }
+
+        this.validateKnownDirectory(path, list);
+        return list;
     }
 
     public void validateKnownDirectory(Path path, final List<ForbiddenSymlinkInfo> list) throws IOException {

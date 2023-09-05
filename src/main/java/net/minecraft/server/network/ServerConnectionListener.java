@@ -100,7 +100,7 @@ public class ServerConnectionListener {
                                     int ix = ServerConnectionListener.this.server.getRateLimitPacketsPerSecond();
                                     Connection connection = ix > 0 ? new RateKickingConnection(ix) : new Connection(PacketFlow.SERVERBOUND);
                                     ServerConnectionListener.this.connections.add(connection);
-                                    channelPipeline.addLast("packet_handler", connection);
+                                    connection.configurePacketHandler(channelPipeline);
                                     connection.setListenerForServerboundHandshake(
                                         new ServerHandshakePacketListenerImpl(ServerConnectionListener.this.server, connection)
                                     );
@@ -132,7 +132,7 @@ public class ServerConnectionListener {
                             ServerConnectionListener.this.connections.add(connection);
                             ChannelPipeline channelPipeline = channel.pipeline();
                             Connection.configureInMemoryPipeline(channelPipeline, PacketFlow.SERVERBOUND);
-                            channelPipeline.addLast("packet_handler", connection);
+                            connection.configurePacketHandler(channelPipeline);
                         }
                     }
                 )
