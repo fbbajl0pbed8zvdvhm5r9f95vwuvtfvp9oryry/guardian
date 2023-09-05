@@ -101,9 +101,9 @@ public class DispenserBlock extends BaseEntityBlock {
         boolean bl3 = blockState.getValue(TRIGGERED);
         if (bl2 && !bl3) {
             level.scheduleTick(blockPos, this, 4);
-            level.setBlock(blockPos, blockState.setValue(TRIGGERED, true), 4);
+            level.setBlock(blockPos, blockState.setValue(TRIGGERED, true), 2);
         } else if (!bl2 && bl3) {
-            level.setBlock(blockPos, blockState.setValue(TRIGGERED, false), 4);
+            level.setBlock(blockPos, blockState.setValue(TRIGGERED, false), 2);
         }
     }
 
