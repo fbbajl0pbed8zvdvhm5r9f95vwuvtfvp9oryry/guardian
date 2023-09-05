@@ -14,8 +14,6 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
-import net.minecraft.data.dev.NbtProvider;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtIo;
@@ -24,8 +22,6 @@ import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 
 public class SnbtProvider implements DataProvider {
-    @Nullable
-    private static final Path DEBUG_OUTPUT_DIRECTORY = null;
     private static final Logger LOGGER = LogUtils.getLogger();
     private final DataOutput output;
     private final Iterable<Path> paths;
@@ -93,40 +89,23 @@ public class SnbtProvider implements DataProvider {
             NbtIo.writeCompressed(nbtCompound, hashingOutputStream);
             byte[] bs = byteArrayOutputStream.toByteArray();
             HashCode hashCode = hashingOutputStream.hash();
-            String string2;
-            if (DEBUG_OUTPUT_DIRECTORY != null) {
-                string2 = NbtHelper.toNbtProviderString(nbtCompound);
-            } else {
-                string2 = null;
-            }
-
-            return new SnbtProvider.CompressedData(name, bs, string2, hashCode);
+            return new SnbtProvider.CompressedData(name, bs, hashCode);
         } catch (Throwable throwable) {
             throw new SnbtProvider.CompressionException(path, throwable);
         }
     }
 
     private void write(DataWriter cache, SnbtProvider.CompressedData data, Path root) {
-        if (data.snbtContent != null) {
-            Path path = DEBUG_OUTPUT_DIRECTORY.resolve(data.name + ".snbt");
-
-            try {
-                NbtProvider.writeTo(DataWriter.UNCACHED, path, data.snbtContent);
-            } catch (IOException iOException) {
-                LOGGER.error("Couldn't write structure SNBT {} at {}", data.name, path, iOException);
-            }
-        }
-
-        Path path2 = root.resolve(data.name + ".nbt");
+        Path path = root.resolve(data.name + ".nbt");
 
         try {
-            cache.write(path2, data.bytes, data.sha1);
-        } catch (IOException iOException2) {
-            LOGGER.error("Couldn't write structure {} at {}", data.name, path2, iOException2);
+            cache.write(path, data.bytes, data.sha1);
+        } catch (IOException iOException) {
+            LOGGER.error("Couldn't write structure {} at {}", data.name, path, iOException);
         }
     }
 
-    record CompressedData(String name, byte[] bytes, @Nullable String snbtContent, HashCode sha1) {
+    record CompressedData(String name, byte[] bytes, HashCode sha1) {
     }
 
     static class CompressionException extends RuntimeException {

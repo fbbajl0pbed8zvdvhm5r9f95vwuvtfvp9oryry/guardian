@@ -1004,21 +1004,21 @@ public abstract class LivingEntity extends Entity implements Attackable {
     public boolean addStatusEffect(StatusEffectInstance effect, @Nullable Entity source) {
         if (!this.canHaveStatusEffect(effect)) {
             return false;
-        } else {
-            StatusEffectInstance statusEffectInstance = this.activeStatusEffects.get(effect.getEffectType());
-            if (statusEffectInstance == null) {
-                this.activeStatusEffects.put(effect.getEffectType(), effect);
-                this.onStatusEffectApplied(effect, source);
-                effect.onApplied(this);
-                return true;
-            } else if (statusEffectInstance.upgrade(effect)) {
-                this.onStatusEffectUpgraded(statusEffectInstance, true, source);
-                effect.onApplied(this);
-                return true;
-            } else {
-                return false;
-            }
         }
+
+        StatusEffectInstance statusEffectInstance = this.activeStatusEffects.get(effect.getEffectType());
+        boolean bl = false;
+        if (statusEffectInstance == null) {
+            this.activeStatusEffects.put(effect.getEffectType(), effect);
+            this.onStatusEffectApplied(effect, source);
+            bl = true;
+        } else if (statusEffectInstance.upgrade(effect)) {
+            this.onStatusEffectUpgraded(statusEffectInstance, true, source);
+            bl = true;
+        }
+
+        effect.onApplied(this);
+        return bl;
     }
 
     public boolean canHaveStatusEffect(StatusEffectInstance effect) {
@@ -2915,6 +2915,31 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.serverYaw = yaw;
         this.serverPitch = pitch;
         this.bodyTrackingIncrements = interpolationSteps;
+    }
+
+    @Override
+    public double getLerpTargetX() {
+        return this.serverX;
+    }
+
+    @Override
+    public double getLerpTargetY() {
+        return this.serverY;
+    }
+
+    @Override
+    public double getLerpTargetZ() {
+        return this.serverZ;
+    }
+
+    @Override
+    public float getLerpTargetPitch() {
+        return (float)this.serverPitch;
+    }
+
+    @Override
+    public float getLerpTargetYaw() {
+        return (float)this.serverYaw;
     }
 
     @Override

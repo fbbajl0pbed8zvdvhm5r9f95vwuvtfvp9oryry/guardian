@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.PathMatcher;
 import java.nio.file.Paths;
@@ -362,7 +363,11 @@ public class LevelStorage {
     }
 
     public boolean levelExists(String name) {
-        return Files.isDirectory(this.resolve(name));
+        try {
+            return Files.isDirectory(this.resolve(name));
+        } catch (InvalidPathException invalidPathException) {
+            return false;
+        }
     }
 
     private Path resolve(String name) {

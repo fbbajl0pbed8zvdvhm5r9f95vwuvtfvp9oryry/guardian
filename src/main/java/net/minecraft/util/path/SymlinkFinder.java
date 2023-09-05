@@ -42,21 +42,21 @@ public class SymlinkFinder {
             return list;
         }
 
-        if (!basicFileAttributes.isRegularFile() && !basicFileAttributes.isOther()) {
-            if (basicFileAttributes.isSymbolicLink()) {
-                if (!resolveSymlink) {
-                    this.validate(path, list);
-                    return list;
-                }
-
-                path = Files.readSymbolicLink(path);
-            }
-
-            this.validateRecursively(path, list);
-            return list;
-        } else {
+        if (basicFileAttributes.isRegularFile()) {
             throw new IOException("Path " + path + " is not a directory");
         }
+
+        if (basicFileAttributes.isSymbolicLink()) {
+            if (!resolveSymlink) {
+                this.validate(path, list);
+                return list;
+            }
+
+            path = Files.readSymbolicLink(path);
+        }
+
+        this.validateRecursively(path, list);
+        return list;
     }
 
     public void validateRecursively(Path path, final List<SymlinkEntry> results) throws IOException {

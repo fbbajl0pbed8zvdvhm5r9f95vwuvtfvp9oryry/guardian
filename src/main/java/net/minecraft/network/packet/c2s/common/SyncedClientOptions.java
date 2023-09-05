@@ -1,24 +1,23 @@
-package net.minecraft.network.packet.c2s.play;
+package net.minecraft.network.packet.c2s.common;
 
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.PacketByteBuf;
-import net.minecraft.network.listener.ServerPlayPacketListener;
 import net.minecraft.network.message.ChatVisibility;
-import net.minecraft.network.packet.Packet;
 import net.minecraft.util.Arm;
 
-public record ClientSettingsC2SPacket(
+public record SyncedClientOptions(
     String language,
     int viewDistance,
     ChatVisibility chatVisibility,
-    boolean chatColors,
-    int playerModelBitMask,
+    boolean chatColorsEnabled,
+    int playerModelParts,
     Arm mainArm,
-    boolean filterText,
-    boolean allowsListing
-) implements Packet<ServerPlayPacketListener> {
-    public static final int MAX_LANGUAGE_LENGTH = 16;
+    boolean filtersText,
+    boolean allowsServerListing
+) {
+    public static final int MAX_LANGUAGE_CODE_LENGTH = 16;
 
-    public ClientSettingsC2SPacket(PacketByteBuf buf) {
+    public SyncedClientOptions(PacketByteBuf buf) {
         this(
             buf.readString(16),
             buf.readByte(),
@@ -31,20 +30,19 @@ public record ClientSettingsC2SPacket(
         );
     }
 
-    @Override
     public void write(PacketByteBuf buf) {
         buf.writeString(this.language);
         buf.writeByte(this.viewDistance);
         buf.writeEnumConstant(this.chatVisibility);
-        buf.writeBoolean(this.chatColors);
-        buf.writeByte(this.playerModelBitMask);
+        buf.writeBoolean(this.chatColorsEnabled);
+        buf.writeByte(this.playerModelParts);
         buf.writeEnumConstant(this.mainArm);
-        buf.writeBoolean(this.filterText);
-        buf.writeBoolean(this.allowsListing);
+        buf.writeBoolean(this.filtersText);
+        buf.writeBoolean(this.allowsServerListing);
     }
 
-    public void apply(ServerPlayPacketListener serverPlayPacketListener) {
-        serverPlayPacketListener.onClientSettings(this);
+    public static SyncedClientOptions createDefault() {
+        return new SyncedClientOptions("en_us", 2, ChatVisibility.FULL, true, 0, PlayerEntity.DEFAULT_MAIN_ARM, false, false);
     }
 }
 

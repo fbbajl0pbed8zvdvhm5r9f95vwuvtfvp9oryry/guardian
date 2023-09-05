@@ -83,11 +83,12 @@ public record Advancement(
             throw new JsonSyntaxException("Advancement criteria cannot be empty");
         }
 
-        AdvancementRequirements advancementRequirements = AdvancementRequirements.fromJson(
-            JsonHelper.getArray(json, "requirements", new JsonArray()), map.keySet()
-        );
-        if (advancementRequirements.isEmpty()) {
+        JsonArray jsonArray = JsonHelper.getArray(json, "requirements", new JsonArray());
+        AdvancementRequirements advancementRequirements;
+        if (jsonArray.isEmpty()) {
             advancementRequirements = AdvancementRequirements.allOf(map.keySet());
+        } else {
+            advancementRequirements = AdvancementRequirements.fromJson(jsonArray, map.keySet());
         }
 
         boolean bl = JsonHelper.getBoolean(json, "sends_telemetry_event", false);
