@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.item.ItemStack;
@@ -15,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 public class SearchRegistry implements ResourceManagerReloadListener {
     public static final Key<ItemStack> CREATIVE_NAMES = new Key();
     public static final Key<ItemStack> CREATIVE_TAGS = new Key();
+    public static final Key<RecipeCollection> RECIPE_COLLECTIONS = new Key();
     private final Map<Key<?>, TreeEntry<?>> searchTrees = new HashMap();
 
     public void onResourceManagerReload(ResourceManager resourceManager) {

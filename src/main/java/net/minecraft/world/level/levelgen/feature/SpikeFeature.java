@@ -22,6 +22,7 @@ import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -70,12 +71,13 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
         Iterator var6 = BlockPos.betweenClosed(new BlockPos(endSpike.getCenterX() - i, serverLevelAccessor.getMinBuildHeight(), endSpike.getCenterZ() - i), new BlockPos(endSpike.getCenterX() + i, endSpike.getHeight() + 10, endSpike.getCenterZ() + i)).iterator();
 
         while(true) {
+            BlockPos blockPos2;
             while(var6.hasNext()) {
-                BlockPos blockPos = (BlockPos)var6.next();
-                if (blockPos.distToLowCornerSqr((double)endSpike.getCenterX(), (double)blockPos.getY(), (double)endSpike.getCenterZ()) <= (double)(i * i + 1) && blockPos.getY() < endSpike.getHeight()) {
-                    this.setBlock(serverLevelAccessor, blockPos, Blocks.OBSIDIAN.defaultBlockState());
-                } else if (blockPos.getY() > 65) {
-                    this.setBlock(serverLevelAccessor, blockPos, Blocks.AIR.defaultBlockState());
+                blockPos2 = (BlockPos)var6.next();
+                if (blockPos2.distToLowCornerSqr((double)endSpike.getCenterX(), (double)blockPos2.getY(), (double)endSpike.getCenterZ()) <= (double)(i * i + 1) && blockPos2.getY() < endSpike.getHeight()) {
+                    this.setBlock(serverLevelAccessor, blockPos2, Blocks.OBSIDIAN.defaultBlockState());
+                } else if (blockPos2.getY() > 65) {
+                    this.setBlock(serverLevelAccessor, blockPos2, Blocks.AIR.defaultBlockState());
                 }
             }
 
@@ -108,7 +110,9 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
                 endCrystal.setInvulnerable(spikeConfiguration.isCrystalInvulnerable());
                 endCrystal.moveTo((double)endSpike.getCenterX() + 0.5, (double)(endSpike.getHeight() + 1), (double)endSpike.getCenterZ() + 0.5, randomSource.nextFloat() * 360.0F, 0.0F);
                 serverLevelAccessor.addFreshEntity(endCrystal);
-                this.setBlock(serverLevelAccessor, new BlockPos(endSpike.getCenterX(), endSpike.getHeight(), endSpike.getCenterZ()), Blocks.BEDROCK.defaultBlockState());
+                blockPos2 = endCrystal.blockPosition();
+                this.setBlock(serverLevelAccessor, blockPos2.below(), Blocks.BEDROCK.defaultBlockState());
+                this.setBlock(serverLevelAccessor, blockPos2, FireBlock.getState(serverLevelAccessor, blockPos2));
             }
 
             return;

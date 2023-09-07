@@ -12,7 +12,7 @@ public class CommonButtons {
     }
 
     public static SpriteIconButton accessibility(int i, Button.OnPress onPress, boolean bl) {
-        return SpriteIconButton.builder(Component.translatable("options.accessibility.title"), onPress, bl).width(i).sprite(new ResourceLocation("icon/accessibility"), 15, 15).build();
+        return SpriteIconButton.builder(Component.translatable("options.accessibility"), onPress, bl).width(i).sprite(new ResourceLocation("icon/accessibility"), 15, 15).build();
     }
 }
 

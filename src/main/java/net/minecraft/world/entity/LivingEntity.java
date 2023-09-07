@@ -2775,23 +2775,23 @@ public abstract class LivingEntity extends Entity implements Attackable {
     }
 
     public double lerpTargetX() {
-        return this.lerpX;
+        return this.lerpSteps > 0 ? this.lerpX : this.getX();
     }
 
     public double lerpTargetY() {
-        return this.lerpY;
+        return this.lerpSteps > 0 ? this.lerpY : this.getY();
     }
 
     public double lerpTargetZ() {
-        return this.lerpZ;
+        return this.lerpSteps > 0 ? this.lerpZ : this.getZ();
     }
 
     public float lerpTargetXRot() {
-        return (float)this.lerpXRot;
+        return this.lerpSteps > 0 ? (float)this.lerpXRot : this.getXRot();
     }
 
     public float lerpTargetYRot() {
-        return (float)this.lerpYRot;
+        return this.lerpSteps > 0 ? (float)this.lerpYRot : this.getYRot();
     }
 
     public void lerpHeadTo(float f, int i) {

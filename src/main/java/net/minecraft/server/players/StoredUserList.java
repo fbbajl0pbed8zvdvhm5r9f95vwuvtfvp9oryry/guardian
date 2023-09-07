@@ -149,29 +149,43 @@ public abstract class StoredUserList<K, V extends StoredUserEntry<K>> {
         if (this.file.exists()) {
             BufferedReader bufferedReader = Files.newReader(this.file, StandardCharsets.UTF_8);
 
-            try {
-                JsonArray jsonArray = (JsonArray)GSON.fromJson((Reader)bufferedReader, (Class)JsonArray.class);
-                this.map.clear();
-                Iterator var3 = jsonArray.iterator();
+            label54: {
+                try {
+                    this.map.clear();
+                    JsonArray jsonArray = (JsonArray)GSON.fromJson((Reader)bufferedReader, (Class)JsonArray.class);
+                    if (jsonArray != null) {
+                        Iterator var3 = jsonArray.iterator();
 
-                while(var3.hasNext()) {
-                    JsonElement jsonElement = (JsonElement)var3.next();
-                    JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "entry");
-                    StoredUserEntry<K> storedUserEntry = this.createEntry(jsonObject);
-                    if (storedUserEntry.getUser() != null) {
-                        this.map.put(this.getKeyForUser(storedUserEntry.getUser()), storedUserEntry);
+                        while(true) {
+                            if (!var3.hasNext()) {
+                                break label54;
+                            }
+
+                            JsonElement jsonElement = (JsonElement)var3.next();
+                            JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "entry");
+                            StoredUserEntry<K> storedUserEntry = this.createEntry(jsonObject);
+                            if (storedUserEntry.getUser() != null) {
+                                this.map.put(this.getKeyForUser(storedUserEntry.getUser()), storedUserEntry);
+                            }
+                        }
                     }
+                } catch (Throwable var8) {
+                    if (bufferedReader != null) {
+                        try {
+                            bufferedReader.close();
+                        } catch (Throwable var7) {
+                            var8.addSuppressed(var7);
+                        }
+                    }
+
+                    throw var8;
                 }
-            } catch (Throwable var8) {
+
                 if (bufferedReader != null) {
-                    try {
-                        bufferedReader.close();
-                    } catch (Throwable var7) {
-                        var8.addSuppressed(var7);
-                    }
+                    bufferedReader.close();
                 }
 
-                throw var8;
+                return;
             }
 
             if (bufferedReader != null) {

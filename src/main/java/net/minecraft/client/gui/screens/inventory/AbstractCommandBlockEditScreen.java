@@ -76,6 +76,10 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
         this.updatePreviousOutput(bl);
     }
 
+    protected Component getUsageNarration() {
+        return this.commandSuggestions.isVisible() ? this.commandSuggestions.getUsageNarration() : super.getUsageNarration();
+    }
+
     public void resize(Minecraft minecraft, int i, int j) {
         String string = this.commandEdit.getValue();
         this.init(minecraft, i, j);

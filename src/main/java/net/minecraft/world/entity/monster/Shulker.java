@@ -385,26 +385,6 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
         this.setRot(g, h);
     }
 
-    public double lerpTargetX() {
-        return this.getX();
-    }
-
-    public double lerpTargetY() {
-        return this.getY();
-    }
-
-    public double lerpTargetZ() {
-        return this.getZ();
-    }
-
-    public float lerpTargetXRot() {
-        return this.getXRot();
-    }
-
-    public float lerpTargetYRot() {
-        return this.getYRot();
-    }
-
     public boolean hurt(DamageSource damageSource, float f) {
         Entity entity2;
         if (this.isClosed()) {

@@ -44,7 +44,10 @@ import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import javax.annotation.Nullable;
+import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
 import net.minecraft.FileUtil;
+import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -76,7 +79,6 @@ import net.minecraft.world.level.validation.DirectoryValidator;
 import net.minecraft.world.level.validation.ForbiddenSymlinkInfo;
 import net.minecraft.world.level.validation.PathAllowList;
 import org.slf4j.Logger;
-import org.slf4j.Marker;
 
 public class LevelStorageSource {
     static final Logger LOGGER = LogUtils.getLogger();
@@ -217,23 +219,37 @@ public class LevelStorageSource {
                 boolean bl2;
                 try {
                     bl2 = DirectoryLock.isLocked(levelDirectory.path());
-                } catch (Exception var6) {
-                    LOGGER.warn((String)"Failed to read {} lock", (Object)levelDirectory.path(), (Object)var6);
+                } catch (Exception var14) {
+                    LOGGER.warn((String)"Failed to read {} lock", (Object)levelDirectory.path(), (Object)var14);
                     return null;
                 }
 
                 try {
                     LevelSummary levelSummary = (LevelSummary)this.readLevelData(levelDirectory, this.levelSummaryReader(levelDirectory, bl2));
                     return levelSummary != null ? levelSummary : null;
-                } catch (OutOfMemoryError var4) {
+                } catch (OutOfMemoryError var12) {
                     MemoryReserve.release();
                     System.gc();
-                    LOGGER.error((Marker)LogUtils.FATAL_MARKER, (String)"Ran out of memory trying to read summary of {}", (Object)levelDirectory.directoryName());
-                    throw var4;
-                } catch (StackOverflowError var5) {
-                    LOGGER.error((Marker)LogUtils.FATAL_MARKER, (String)"Ran out of stack trying to read summary of {}. Assuming corruption; attempting to restore from from level.dat_old.", (Object)levelDirectory.directoryName());
+                    String string = "Ran out of memory trying to read summary of world folder \"" + levelDirectory.directoryName() + "\"";
+                    LOGGER.error(LogUtils.FATAL_MARKER, string);
+                    OutOfMemoryError outOfMemoryError2 = new OutOfMemoryError("Ran out of memory reading level data");
+                    outOfMemoryError2.initCause(var12);
+                    CrashReport crashReport = CrashReport.forThrowable(outOfMemoryError2, string);
+                    CrashReportCategory crashReportCategory = crashReport.addCategory("World details");
+                    crashReportCategory.setDetail("Folder Name", (Object)levelDirectory.directoryName());
+
+                    try {
+                        long l = Files.size(levelDirectory.dataFile());
+                        crashReportCategory.setDetail("level.dat size", (Object)l);
+                    } catch (IOException var11) {
+                        crashReportCategory.setDetailError("level.dat size", var11);
+                    }
+
+                    throw new ReportedException(crashReport);
+                } catch (StackOverflowError var13) {
+                    LOGGER.error(LogUtils.FATAL_MARKER, "Ran out of stack trying to read summary of world folder \"{}\". Assuming corruption; attempting to restore from from {}.", levelDirectory.directoryName(), levelDirectory.oldDataFile());
                     Util.safeReplaceOrMoveFile(levelDirectory.dataFile(), levelDirectory.oldDataFile(), levelDirectory.corruptedDataFile(LocalDateTime.now()), true);
-                    throw var5;
+                    throw var13;
                 }
             }, Util.backgroundExecutor()));
         }

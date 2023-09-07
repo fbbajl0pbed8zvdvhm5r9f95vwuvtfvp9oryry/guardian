@@ -12,6 +12,8 @@ import com.mojang.logging.LogUtils;
 import java.math.BigInteger;
 import java.security.PublicKey;
 import java.time.Duration;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import javax.crypto.Cipher;
@@ -60,8 +62,10 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     private final Duration worldLoadDuration;
     @Nullable
     private String minigameName;
+    private final AtomicReference<State> state;
 
     public ClientHandshakePacketListenerImpl(Connection connection, Minecraft minecraft, @Nullable ServerData serverData, @Nullable Screen screen, boolean bl, @Nullable Duration duration, Consumer<Component> consumer) {
+        this.state = new AtomicReference(ClientHandshakePacketListenerImpl.State.CONNECTING);
         this.connection = connection;
         this.minecraft = minecraft;
         this.serverData = serverData;
@@ -71,7 +75,20 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         this.worldLoadDuration = duration;
     }
 
+    private void switchState(State state) {
+        State state2 = (State)this.state.updateAndGet((state2x) -> {
+            if (!state.fromStates.contains(state2x)) {
+                throw new IllegalStateException("Tried to switch to " + state + " from " + state2x + ", but expected one of " + state.fromStates);
+            } else {
+                return state;
+            }
+        });
+        this.updateStatus.accept(state2.message);
+    }
+
     public void handleHello(ClientboundHelloPacket clientboundHelloPacket) {
+        this.switchState(ClientHandshakePacketListenerImpl.State.AUTHORIZING);
+
         Cipher cipher3;
         Cipher cipher4;
         String string2;
@@ -88,7 +105,6 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
             throw new IllegalStateException("Protocol error", var9);
         }
 
-        this.updateStatus.accept(Component.translatable("connect.authorizing"));
         HttpUtil.DOWNLOAD_EXECUTOR.submit(() -> {
             Component component = this.authenticateServer(string2);
             if (component != null) {
@@ -100,7 +116,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
                 LOGGER.warn(component.getString());
             }
 
-            this.updateStatus.accept(Component.translatable("connect.encrypting"));
+            this.switchState(ClientHandshakePacketListenerImpl.State.ENCRYPTING);
             this.connection.send(serverboundKeyPacket2, PacketSendListener.thenRun(() -> {
                 this.connection.setEncryptionKey(cipher3, cipher4);
             }));
@@ -130,7 +146,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     }
 
     public void handleGameProfile(ClientboundGameProfilePacket clientboundGameProfilePacket) {
-        this.updateStatus.accept(Component.translatable("connect.joining"));
+        this.switchState(ClientHandshakePacketListenerImpl.State.JOINING);
         GameProfile gameProfile = clientboundGameProfilePacket.getGameProfile();
         this.connection.send(new ServerboundLoginAcknowledgedPacket());
         this.connection.setListener(new ClientConfigurationPacketListenerImpl(this.minecraft, this.connection, new CommonListenerCookie(gameProfile, this.minecraft.getTelemetryManager().createWorldSessionManager(this.newWorld, this.worldLoadDuration, this.minigameName), ClientRegistryLayer.createRegistryAccess().compositeAccess(), FeatureFlags.DEFAULT_FLAGS, (String)null, this.serverData, this.parent)));
@@ -169,6 +185,22 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
 
     public void setMinigameName(String string) {
         this.minigameName = string;
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static enum State {
+        CONNECTING(Component.translatable("connect.connecting"), Set.of()),
+        AUTHORIZING(Component.translatable("connect.authorizing"), Set.of(CONNECTING)),
+        ENCRYPTING(Component.translatable("connect.encrypting"), Set.of(AUTHORIZING)),
+        JOINING(Component.translatable("connect.joining"), Set.of(ENCRYPTING, CONNECTING));
+
+        final Component message;
+        final Set<State> fromStates;
+
+        private State(Component component, Set set) {
+            this.message = component;
+            this.fromStates = set;
+        }
     }
 }
 

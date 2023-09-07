@@ -61,6 +61,9 @@ public final class NativeImage implements AutoCloseable {
                 this.pixels = MemoryUtil.nmemAlloc(this.size);
             }
 
+            if (this.pixels == 0L) {
+                throw new IllegalStateException("Unable to allocate texture of size " + i + "x" + j + " (" + format.components() + " channels)");
+            }
         } else {
             throw new IllegalArgumentException("Invalid texture size: " + i + "x" + j);
         }
@@ -652,13 +655,11 @@ public final class NativeImage implements AutoCloseable {
 
     public void flipY() {
         this.checkAllocated();
-        MemoryStack memoryStack = MemoryStack.stackPush();
+        int i = this.format.components();
+        int j = this.getWidth() * i;
+        long l = MemoryUtil.nmemAlloc((long)j);
 
         try {
-            int i = this.format.components();
-            int j = this.getWidth() * i;
-            long l = memoryStack.nmalloc(j);
-
             for(int k = 0; k < this.getHeight() / 2; ++k) {
                 int m = k * this.getWidth() * i;
                 int n = (this.getHeight() - 1 - k) * this.getWidth() * i;
@@ -666,20 +667,8 @@ public final class NativeImage implements AutoCloseable {
                 MemoryUtil.memCopy(this.pixels + (long)n, this.pixels + (long)m, (long)j);
                 MemoryUtil.memCopy(l, this.pixels + (long)n, (long)j);
             }
-        } catch (Throwable var10) {
-            if (memoryStack != null) {
-                try {
-                    memoryStack.close();
-                } catch (Throwable var9) {
-                    var10.addSuppressed(var9);
-                }
-            }
-
-            throw var10;
-        }
-
-        if (memoryStack != null) {
-            memoryStack.close();
+        } finally {
+            MemoryUtil.nmemFree(l);
         }
 
     }
