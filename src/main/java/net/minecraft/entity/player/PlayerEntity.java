@@ -2221,7 +2221,7 @@ public abstract class PlayerEntity extends LivingEntity {
                 return this.getLerpedPos(delta).add(new Vec3d(d, 0.2, -0.15).rotateX(-f).rotateY(-g));
             }
 
-            double m = this.getBoundingBox().getYLength() - 1.0;
+            double m = this.getBoundingBox().getLengthY() - 1.0;
             double n = this.isInSneakingPose() ? -0.2 : 0.07;
             return this.getLerpedPos(delta).add(new Vec3d(d, m, n).rotateY(-g));
         }

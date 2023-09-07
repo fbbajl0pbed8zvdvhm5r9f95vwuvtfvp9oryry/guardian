@@ -114,8 +114,11 @@ public abstract class ServerConfigList<K, V extends ServerConfigEntry<K>> {
     public void load() throws IOException {
         if (this.file.exists()) {
             try (BufferedReader bufferedReader = Files.newReader(this.file, StandardCharsets.UTF_8)) {
-                JsonArray jsonArray = GSON.fromJson(bufferedReader, JsonArray.class);
                 this.map.clear();
+                JsonArray jsonArray = GSON.fromJson(bufferedReader, JsonArray.class);
+                if (jsonArray == null) {
+                    return;
+                }
 
                 for (JsonElement jsonElement : jsonArray) {
                     JsonObject jsonObject = JsonHelper.asObject(jsonElement, "entry");

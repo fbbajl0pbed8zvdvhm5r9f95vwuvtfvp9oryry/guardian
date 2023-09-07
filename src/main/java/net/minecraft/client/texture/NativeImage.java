@@ -65,6 +65,10 @@ public final class NativeImage implements AutoCloseable {
             } else {
                 this.pointer = MemoryUtil.nmemAlloc(this.sizeBytes);
             }
+
+            if (this.pointer == 0L) {
+                throw new IllegalStateException("Unable to allocate texture of size " + width + "x" + height + " (" + format.getChannelCount() + " channels)");
+            }
         } else {
             throw new IllegalArgumentException("Invalid texture size: " + width + "x" + height);
         }
@@ -639,12 +643,11 @@ public final class NativeImage implements AutoCloseable {
 
     public void mirrorVertically() {
         this.checkAllocated();
+        int i = this.format.getChannelCount();
+        int j = this.getWidth() * i;
+        long l = MemoryUtil.nmemAlloc(j);
 
-        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-            int i = this.format.getChannelCount();
-            int j = this.getWidth() * i;
-            long l = memoryStack.nmalloc(j);
-
+        try {
             for (int k = 0; k < this.getHeight() / 2; k++) {
                 int m = k * this.getWidth() * i;
                 int n = (this.getHeight() - 1 - k) * this.getWidth() * i;
@@ -652,6 +655,8 @@ public final class NativeImage implements AutoCloseable {
                 MemoryUtil.memCopy(this.pointer + n, this.pointer + m, j);
                 MemoryUtil.memCopy(l, this.pointer + n, j);
             }
+        } finally {
+            MemoryUtil.nmemFree(l);
         }
     }
 
