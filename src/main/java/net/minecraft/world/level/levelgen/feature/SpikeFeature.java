@@ -20,6 +20,7 @@ import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -118,9 +119,9 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
             endCrystal.setInvulnerable(spikeConfiguration.isCrystalInvulnerable());
             endCrystal.moveTo(endSpike.getCenterX() + 0.5, endSpike.getHeight() + 1, endSpike.getCenterZ() + 0.5, randomSource.nextFloat() * 360.0F, 0.0F);
             serverLevelAccessor.addFreshEntity(endCrystal);
-            this.setBlock(
-                serverLevelAccessor, new BlockPos(endSpike.getCenterX(), endSpike.getHeight(), endSpike.getCenterZ()), Blocks.BEDROCK.defaultBlockState()
-            );
+            BlockPos blockPos2 = endCrystal.blockPosition();
+            this.setBlock(serverLevelAccessor, blockPos2.below(), Blocks.BEDROCK.defaultBlockState());
+            this.setBlock(serverLevelAccessor, blockPos2, FireBlock.getState(serverLevelAccessor, blockPos2));
         }
     }
 
