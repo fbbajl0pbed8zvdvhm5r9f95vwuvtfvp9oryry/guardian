@@ -41,7 +41,10 @@ import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import javax.annotation.Nullable;
+import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
 import net.minecraft.FileUtil;
+import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -195,13 +198,28 @@ public class LevelStorageSource {
                         } catch (OutOfMemoryError outOfMemoryError) {
                             MemoryReserve.release();
                             System.gc();
-                            LOGGER.error(LogUtils.FATAL_MARKER, "Ran out of memory trying to read summary of {}", levelDirectory.directoryName());
-                            throw outOfMemoryError;
+                            String string = "Ran out of memory trying to read summary of world folder \"" + levelDirectory.directoryName() + "\"";
+                            LOGGER.error(LogUtils.FATAL_MARKER, string);
+                            OutOfMemoryError outOfMemoryError2 = new OutOfMemoryError("Ran out of memory reading level data");
+                            outOfMemoryError2.initCause(outOfMemoryError);
+                            CrashReport crashReport = CrashReport.forThrowable(outOfMemoryError2, string);
+                            CrashReportCategory crashReportCategory = crashReport.addCategory("World details");
+                            crashReportCategory.setDetail("Folder Name", levelDirectory.directoryName());
+
+                            try {
+                                long l = Files.size(levelDirectory.dataFile());
+                                crashReportCategory.setDetail("level.dat size", l);
+                            } catch (IOException iOException) {
+                                crashReportCategory.setDetailError("level.dat size", iOException);
+                            }
+
+                            throw new ReportedException(crashReport);
                         } catch (StackOverflowError stackOverflowError) {
                             LOGGER.error(
                                 LogUtils.FATAL_MARKER,
-                                "Ran out of stack trying to read summary of {}. Assuming corruption; attempting to restore from from level.dat_old.",
-                                levelDirectory.directoryName()
+                                "Ran out of stack trying to read summary of world folder \"{}\". Assuming corruption; attempting to restore from from {}.",
+                                levelDirectory.directoryName(),
+                                levelDirectory.oldDataFile()
                             );
                             Util.safeReplaceOrMoveFile(
                                 levelDirectory.dataFile(), levelDirectory.oldDataFile(), levelDirectory.corruptedDataFile(LocalDateTime.now()), true
