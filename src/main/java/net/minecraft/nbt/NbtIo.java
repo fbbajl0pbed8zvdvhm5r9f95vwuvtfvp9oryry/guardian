@@ -32,19 +32,19 @@ public class NbtIo {
 
     public static CompoundTag readCompressed(InputStream inputStream) throws IOException {
         try (DataInputStream dataInputStream = createDecompressorStream(inputStream)) {
-            return read(dataInputStream, NbtAccounter.UNLIMITED);
+            return read(dataInputStream, NbtAccounter.unlimitedHeap());
         }
     }
 
-    public static void parseCompressed(File file, StreamTagVisitor streamTagVisitor) throws IOException {
+    public static void parseCompressed(File file, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
         try (InputStream inputStream = new FileInputStream(file)) {
-            parseCompressed(inputStream, streamTagVisitor);
+            parseCompressed(inputStream, streamTagVisitor, nbtAccounter);
         }
     }
 
-    public static void parseCompressed(InputStream inputStream, StreamTagVisitor streamTagVisitor) throws IOException {
+    public static void parseCompressed(InputStream inputStream, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
         try (DataInputStream dataInputStream = createDecompressorStream(inputStream)) {
-            parse(dataInputStream, streamTagVisitor);
+            parse(dataInputStream, streamTagVisitor, nbtAccounter);
         }
     }
 
@@ -79,16 +79,16 @@ public class NbtIo {
             FileInputStream fileInputStream = new FileInputStream(file);
             DataInputStream dataInputStream = new DataInputStream(fileInputStream);
         ) {
-            return read(dataInputStream, NbtAccounter.UNLIMITED);
+            return read(dataInputStream, NbtAccounter.unlimitedHeap());
         }
     }
 
     public static CompoundTag read(DataInput dataInput) throws IOException {
-        return read(dataInput, NbtAccounter.UNLIMITED);
+        return read(dataInput, NbtAccounter.unlimitedHeap());
     }
 
     public static CompoundTag read(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-        Tag tag = readUnnamedTag(dataInput, 0, nbtAccounter);
+        Tag tag = readUnnamedTag(dataInput, nbtAccounter);
         if (tag instanceof CompoundTag) {
             return (CompoundTag)tag;
         } else {
@@ -100,7 +100,8 @@ public class NbtIo {
         writeUnnamedTag(compoundTag, dataOutput);
     }
 
-    public static void parse(DataInput dataInput, StreamTagVisitor streamTagVisitor) throws IOException {
+    public static void parse(DataInput dataInput, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
+        nbtAccounter.accountBytes(8L);
         TagType<?> tagType = TagTypes.getType(dataInput.readByte());
         if (tagType == EndTag.TYPE) {
             if (streamTagVisitor.visitRootEntry(EndTag.TYPE) == StreamTagVisitor.ValueResult.CONTINUE) {
@@ -113,18 +114,18 @@ public class NbtIo {
                     break;
                 case BREAK:
                     StringTag.skipString(dataInput);
-                    tagType.skip(dataInput);
+                    tagType.skip(dataInput, nbtAccounter);
                     break;
                 case CONTINUE:
                     StringTag.skipString(dataInput);
-                    tagType.parse(dataInput, streamTagVisitor);
+                    tagType.parse(dataInput, streamTagVisitor, nbtAccounter);
             }
         }
     }
 
     public static Tag readAnyTag(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
         byte b = dataInput.readByte();
-        return b == 0 ? EndTag.INSTANCE : readTagSafe(dataInput, 0, nbtAccounter, b);
+        return b == 0 ? EndTag.INSTANCE : readTagSafe(dataInput, nbtAccounter, b);
     }
 
     public static void writeAnyTag(Tag tag, DataOutput dataOutput) throws IOException {
@@ -142,19 +143,19 @@ public class NbtIo {
         }
     }
 
-    private static Tag readUnnamedTag(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
+    private static Tag readUnnamedTag(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
         byte b = dataInput.readByte();
         if (b == 0) {
             return EndTag.INSTANCE;
         }
 
         StringTag.skipString(dataInput);
-        return readTagSafe(dataInput, i, nbtAccounter, b);
+        return readTagSafe(dataInput, nbtAccounter, b);
     }
 
-    private static Tag readTagSafe(DataInput dataInput, int i, NbtAccounter nbtAccounter, byte b) {
+    private static Tag readTagSafe(DataInput dataInput, NbtAccounter nbtAccounter, byte b) {
         try {
-            return TagTypes.getType(b).load(dataInput, i, nbtAccounter);
+            return TagTypes.getType(b).load(dataInput, nbtAccounter);
         } catch (IOException iOException) {
             CrashReport crashReport = CrashReport.forThrowable(iOException, "Loading NBT data");
             CrashReportCategory crashReportCategory = crashReport.addCategory("NBT Tag");
