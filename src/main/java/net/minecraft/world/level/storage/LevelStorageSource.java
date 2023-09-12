@@ -52,6 +52,7 @@ import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
@@ -87,6 +88,7 @@ public class LevelStorageSource {
     private static final String TAG_DATA = "Data";
     private static final PathMatcher NO_SYMLINKS_ALLOWED;
     public static final String ALLOWED_SYMLINKS_CONFIG_NAME = "allowed_symlinks.txt";
+    private static final int SUMMARY_UNCOMPRESSED_NBT_QUOTA = 1073741824;
     private final Path baseDir;
     private final Path backupDir;
     final DataFixer fixerUpper;
@@ -219,8 +221,8 @@ public class LevelStorageSource {
                 boolean bl2;
                 try {
                     bl2 = DirectoryLock.isLocked(levelDirectory.path());
-                } catch (Exception var14) {
-                    LOGGER.warn((String)"Failed to read {} lock", (Object)levelDirectory.path(), (Object)var14);
+                } catch (Exception var13) {
+                    LOGGER.warn((String)"Failed to read {} lock", (Object)levelDirectory.path(), (Object)var13);
                     return null;
                 }
 
@@ -246,10 +248,6 @@ public class LevelStorageSource {
                     }
 
                     throw new ReportedException(crashReport);
-                } catch (StackOverflowError var13) {
-                    LOGGER.error(LogUtils.FATAL_MARKER, "Ran out of stack trying to read summary of world folder \"{}\". Assuming corruption; attempting to restore from from {}.", levelDirectory.directoryName(), levelDirectory.oldDataFile());
-                    Util.safeReplaceOrMoveFile(levelDirectory.dataFile(), levelDirectory.oldDataFile(), levelDirectory.corruptedDataFile(LocalDateTime.now()), true);
-                    throw var13;
                 }
             }, Util.backgroundExecutor()));
         }
@@ -375,7 +373,7 @@ public class LevelStorageSource {
     @Nullable
     private static Tag readLightweightData(Path path) throws IOException {
         SkipFields skipFields = new SkipFields(new FieldSelector[]{new FieldSelector("Data", CompoundTag.TYPE, "Player"), new FieldSelector("Data", CompoundTag.TYPE, "WorldGenSettings")});
-        NbtIo.parseCompressed((File)path.toFile(), skipFields);
+        NbtIo.parseCompressed((File)path.toFile(), skipFields, NbtAccounter.create(1073741824L));
         return skipFields.getResult();
     }
 

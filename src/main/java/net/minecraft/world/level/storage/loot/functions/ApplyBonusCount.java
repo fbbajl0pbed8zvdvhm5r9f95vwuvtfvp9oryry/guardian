@@ -172,7 +172,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
         }
     }
 
-    private static final class OreDrops extends Record implements Formula {
+    private static record OreDrops() implements Formula {
         public static final Codec<OreDrops> CODEC = Codec.unit(OreDrops::new);
         public static final FormulaType TYPE;
 
@@ -194,18 +194,6 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
 
         public FormulaType getType() {
             return TYPE;
-        }
-
-        public final String toString() {
-            return this.toString<invokedynamic>(this);
-        }
-
-        public final int hashCode() {
-            return this.hashCode<invokedynamic>(this);
-        }
-
-        public final boolean equals(Object object) {
-            return this.equals<invokedynamic>(this, object);
         }
 
         static {

@@ -1,6 +1,7 @@
 package net.minecraft.world.item.trading;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -89,6 +90,18 @@ public class MerchantOffers extends ArrayList<MerchantOffer> {
 
         compoundTag.put("Recipes", listTag);
         return compoundTag;
+    }
+
+    public MerchantOffers copy() {
+        MerchantOffers merchantOffers = new MerchantOffers(this.size());
+        Iterator var2 = this.iterator();
+
+        while(var2.hasNext()) {
+            MerchantOffer merchantOffer = (MerchantOffer)var2.next();
+            merchantOffers.add(merchantOffer.copy());
+        }
+
+        return merchantOffers;
     }
 }
 

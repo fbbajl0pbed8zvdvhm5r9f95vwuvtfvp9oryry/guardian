@@ -1,17 +1,18 @@
 package net.minecraft.world.item.crafting;
 
 import com.mojang.datafixers.Products;
-import com.mojang.datafixers.util.Function4;
+import com.mojang.datafixers.util.Function3;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Objects;
+import java.util.function.BiFunction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.Container;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public abstract class SingleItemRecipe implements Recipe<Container> {
@@ -60,23 +61,24 @@ public abstract class SingleItemRecipe implements Recipe<Container> {
     }
 
     public static class Serializer<T extends SingleItemRecipe> implements RecipeSerializer<T> {
+        private static final MapCodec<ItemStack> RESULT_CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+            return instance.group(BuiltInRegistries.ITEM.byNameCodec().fieldOf("result").forGetter(ItemStack::getItem), Codec.INT.fieldOf("count").forGetter(ItemStack::getCount)).apply(instance, (BiFunction)(ItemStack::new));
+        });
         final SingleItemMaker<T> factory;
         private final Codec<T> codec;
 
         protected Serializer(SingleItemMaker<T> singleItemMaker) {
             this.factory = singleItemMaker;
             this.codec = RecordCodecBuilder.create((instance) -> {
-                Products.P4 var10000 = instance.group(ExtraCodecs.strictOptionalField(Codec.STRING, "group", "").forGetter((singleItemRecipe) -> {
+                Products.P3 var10000 = instance.group(ExtraCodecs.strictOptionalField(Codec.STRING, "group", "").forGetter((singleItemRecipe) -> {
                     return singleItemRecipe.group;
                 }), Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter((singleItemRecipe) -> {
                     return singleItemRecipe.ingredient;
-                }), BuiltInRegistries.ITEM.byNameCodec().fieldOf("result").forGetter((singleItemRecipe) -> {
-                    return singleItemRecipe.result.getItem();
-                }), Codec.INT.fieldOf("count").forGetter((singleItemRecipe) -> {
-                    return singleItemRecipe.result.getCount();
+                }), RESULT_CODEC.forGetter((singleItemRecipe) -> {
+                    return singleItemRecipe.result;
                 }));
                 Objects.requireNonNull(singleItemMaker);
-                return var10000.apply(instance, (Function4)(singleItemMaker::create));
+                return var10000.apply(instance, (Function3)(singleItemMaker::create));
             });
         }
 
@@ -88,7 +90,7 @@ public abstract class SingleItemRecipe implements Recipe<Container> {
             String string = friendlyByteBuf.readUtf();
             Ingredient ingredient = Ingredient.fromNetwork(friendlyByteBuf);
             ItemStack itemStack = friendlyByteBuf.readItem();
-            return this.factory.create(string, ingredient, itemStack.getItem(), itemStack.getCount());
+            return this.factory.create(string, ingredient, itemStack);
         }
 
         public void toNetwork(FriendlyByteBuf friendlyByteBuf, T singleItemRecipe) {
@@ -98,7 +100,7 @@ public abstract class SingleItemRecipe implements Recipe<Container> {
         }
 
         interface SingleItemMaker<T extends SingleItemRecipe> {
-            T create(String var1, Ingredient var2, Item var3, int var4);
+            T create(String var1, Ingredient var2, ItemStack var3);
         }
     }
 }

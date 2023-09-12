@@ -101,7 +101,7 @@ public class ShowTradesToPlayer extends Behavior<Villager> {
         while(var2.hasNext()) {
             MerchantOffer merchantOffer = (MerchantOffer)var2.next();
             if (!merchantOffer.isOutOfStock() && this.playerItemStackMatchesCostOfOffer(merchantOffer)) {
-                this.displayItems.add(merchantOffer.getResult());
+                this.displayItems.add(merchantOffer.assemble());
             }
         }
 

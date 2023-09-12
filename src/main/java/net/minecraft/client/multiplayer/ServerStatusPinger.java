@@ -103,7 +103,7 @@ public class ServerStatusPinger {
                         });
                         serverStatus.favicon().ifPresent((favicon) -> {
                             if (!Arrays.equals(favicon.iconBytes(), serverData.getIconBytes())) {
-                                serverData.setIconBytes(favicon.iconBytes());
+                                serverData.setIconBytes(ServerData.validateIcon(favicon.iconBytes()));
                                 runnable.run();
                             }
 

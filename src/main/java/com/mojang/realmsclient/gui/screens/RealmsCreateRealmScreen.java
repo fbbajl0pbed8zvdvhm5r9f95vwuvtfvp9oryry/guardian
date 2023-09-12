@@ -69,7 +69,7 @@ public class RealmsCreateRealmScreen extends RealmsScreen {
         RealmsResetWorldScreen realmsResetWorldScreen = RealmsResetWorldScreen.forNewRealm(this.lastScreen, this.server, () -> {
             this.minecraft.execute(() -> {
                 this.lastScreen.refreshServerList();
-                this.minecraft.setScreen(this.lastScreen.newScreen());
+                this.minecraft.setScreen(this.lastScreen);
             });
         });
         this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new WorldCreationTask(this.server.id, this.nameBox.getValue(), this.descriptionBox.getValue(), realmsResetWorldScreen)));

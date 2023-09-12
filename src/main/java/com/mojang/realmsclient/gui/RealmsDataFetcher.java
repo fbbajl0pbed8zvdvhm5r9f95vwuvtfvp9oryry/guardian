@@ -4,7 +4,6 @@ import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsNews;
 import com.mojang.realmsclient.dto.RealmsNotification;
 import com.mojang.realmsclient.dto.RealmsServer;
-import com.mojang.realmsclient.dto.RealmsServerPlayerLists;
 import com.mojang.realmsclient.gui.task.DataFetcher;
 import com.mojang.realmsclient.gui.task.RepeatedDelayStrategy;
 import com.mojang.realmsclient.util.RealmsPersistence;
@@ -21,7 +20,6 @@ public class RealmsDataFetcher {
     public final DataFetcher dataFetcher;
     public final DataFetcher.Task<List<RealmsNotification>> notificationsTask;
     public final DataFetcher.Task<List<RealmsServer>> serverListUpdateTask;
-    public final DataFetcher.Task<RealmsServerPlayerLists> liveStatsTask;
     public final DataFetcher.Task<Integer> pendingInvitesTask;
     public final DataFetcher.Task<Boolean> trialAvailabilityTask;
     public final DataFetcher.Task<RealmsNews> newsTask;
@@ -34,9 +32,6 @@ public class RealmsDataFetcher {
             return realmsClient.listWorlds().servers;
         }, Duration.ofSeconds(60L), RepeatedDelayStrategy.CONSTANT);
         DataFetcher var10001 = this.dataFetcher;
-        Objects.requireNonNull(realmsClient);
-        this.liveStatsTask = var10001.createTask("live stats", realmsClient::getLiveStats, Duration.ofSeconds(10L), RepeatedDelayStrategy.CONSTANT);
-        var10001 = this.dataFetcher;
         Objects.requireNonNull(realmsClient);
         this.pendingInvitesTask = var10001.createTask("pending invite count", realmsClient::pendingInvitesCount, Duration.ofSeconds(10L), RepeatedDelayStrategy.exponentialBackoff(360));
         var10001 = this.dataFetcher;

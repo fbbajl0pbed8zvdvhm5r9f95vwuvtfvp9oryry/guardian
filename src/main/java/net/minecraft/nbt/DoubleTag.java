@@ -9,13 +9,17 @@ public class DoubleTag extends NumericTag {
     private static final int SELF_SIZE_IN_BYTES = 16;
     public static final DoubleTag ZERO = new DoubleTag(0.0);
     public static final TagType<DoubleTag> TYPE = new TagType.StaticSize<DoubleTag>() {
-        public DoubleTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(16L);
-            return DoubleTag.valueOf(dataInput.readDouble());
+        public DoubleTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
+            return DoubleTag.valueOf(readAccounted(dataInput, nbtAccounter));
         }
 
-        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor) throws IOException {
-            return streamTagVisitor.visit(dataInput.readDouble());
+        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
+            return streamTagVisitor.visit(readAccounted(dataInput, nbtAccounter));
+        }
+
+        private static double readAccounted(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
+            nbtAccounter.accountBytes(16L);
+            return dataInput.readDouble();
         }
 
         public int size() {

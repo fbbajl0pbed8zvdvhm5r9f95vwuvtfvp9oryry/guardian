@@ -46,23 +46,11 @@ public interface GuiSpriteScaling {
     }
 
     @Environment(EnvType.CLIENT)
-    public static final class Stretch extends Record implements GuiSpriteScaling {
+    public static record Stretch() implements GuiSpriteScaling {
         public static final Codec<Stretch> CODEC = Codec.unit(Stretch::new);
 
         public Type type() {
             return GuiSpriteScaling.Type.STRETCH;
-        }
-
-        public final String toString() {
-            return this.toString<invokedynamic>(this);
-        }
-
-        public final int hashCode() {
-            return this.hashCode<invokedynamic>(this);
-        }
-
-        public final boolean equals(Object object) {
-            return this.equals<invokedynamic>(this, object);
         }
     }
 
