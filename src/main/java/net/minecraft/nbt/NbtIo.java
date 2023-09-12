@@ -22,6 +22,8 @@ import net.minecraft.util.crash.CrashReportSection;
 
 /**
  * A set of utility functions for reading, writing, and scanning NBT files.
+ * Methods that do not require {@link NbtTagSizeTracker} accept any bytes of data,
+ * provided that its depth does not exceed {@value NbtTagSizeTracker#DEFAULT_MAX_DEPTH}.
  */
 public class NbtIo {
     /**
@@ -30,6 +32,7 @@ public class NbtIo {
      * @return the NBT compound from the file
      * @throws IOException if the IO operation fails or if the root NBT element is
      * not a compound
+     * @throws NbtSizeValidationException if the NBT is too deep
      * @see #readCompressed(InputStream)
      */
     public static NbtCompound readCompressed(File file) throws IOException {
@@ -51,11 +54,12 @@ public class NbtIo {
      * @return the NBT compound from the stream
      * @throws IOException if the IO operation fails or if the root NBT element is
      * not a compound
+     * @throws NbtSizeValidationException if the NBT is too deep
      * @see #readCompressed(File)
      */
     public static NbtCompound readCompressed(InputStream stream) throws IOException {
         try (DataInputStream dataInputStream = decompress(stream)) {
-            return readCompound(dataInputStream, NbtTagSizeTracker.EMPTY);
+            return readCompound(dataInputStream, NbtTagSizeTracker.ofUnlimitedBytes());
         }
     }
 
@@ -67,11 +71,12 @@ public class NbtIo {
      * {@link net.minecraft.nbt.scanner.NbtCollector#getRoot()}.
      * 
      * @throws IOException if the IO operation fails
-     * @see #scanCompressed(InputStream, NbtScanner)
+     * @throws NbtSizeValidationException if the {@code tracker}'s validation fails
+     * @see #scanCompressed(InputStream, NbtScanner, NbtTagSizeTracker)
      */
-    public static void scanCompressed(File file, NbtScanner scanner) throws IOException {
+    public static void scanCompressed(File file, NbtScanner scanner, NbtTagSizeTracker tracker) throws IOException {
         try (InputStream inputStream = new FileInputStream(file)) {
-            scanCompressed(inputStream, scanner);
+            scanCompressed(inputStream, scanner, tracker);
         }
     }
 
@@ -83,11 +88,12 @@ public class NbtIo {
      * {@link net.minecraft.nbt.scanner.NbtCollector#getRoot()}.
      * 
      * @throws IOException if the IO operation fails
-     * @see #scanCompressed(File, NbtScanner)
+     * @throws NbtSizeValidationException if the {@code tracker}'s validation fails
+     * @see #scanCompressed(File, NbtScanner, NbtTagSizeTracker)
      */
-    public static void scanCompressed(InputStream stream, NbtScanner scanner) throws IOException {
+    public static void scanCompressed(InputStream stream, NbtScanner scanner, NbtTagSizeTracker tracker) throws IOException {
         try (DataInputStream dataInputStream = decompress(stream)) {
-            scan(dataInputStream, scanner);
+            scan(dataInputStream, scanner, tracker);
         }
     }
 
@@ -136,6 +142,7 @@ public class NbtIo {
      * @return the NBT compound from the file, or {@code null} if the file does not exist
      * @throws IOException if the IO operation fails or if the root NBT element is
      * not a compound
+     * @throws NbtSizeValidationException if the NBT is too deep
      */
     @Nullable
     public static NbtCompound read(File file) throws IOException {
@@ -147,7 +154,7 @@ public class NbtIo {
             FileInputStream fileInputStream = new FileInputStream(file);
             DataInputStream dataInputStream = new DataInputStream(fileInputStream);
         ) {
-            return readCompound(dataInputStream, NbtTagSizeTracker.EMPTY);
+            return readCompound(dataInputStream, NbtTagSizeTracker.ofUnlimitedBytes());
         }
     }
 
@@ -157,9 +164,10 @@ public class NbtIo {
      * @return the NBT compound from the input
      * @throws IOException if the IO operation fails or if the root NBT element is
      * not a compound
+     * @throws NbtSizeValidationException if the NBT is too deep
      */
     public static NbtCompound readCompound(DataInput input) throws IOException {
-        return readCompound(input, NbtTagSizeTracker.EMPTY);
+        return readCompound(input, NbtTagSizeTracker.ofUnlimitedBytes());
     }
 
     /**
@@ -168,9 +176,10 @@ public class NbtIo {
      * @return the NBT compound from the input
      * @throws IOException if the IO operation fails or if the root NBT element is
      * not a compound
+     * @throws NbtSizeValidationException if the {@code tracker}'s validation fails
      */
     public static NbtCompound readCompound(DataInput input, NbtTagSizeTracker tracker) throws IOException {
-        NbtElement nbtElement = read(input, 0, tracker);
+        NbtElement nbtElement = readElement(input, tracker);
         if (nbtElement instanceof NbtCompound) {
             return (NbtCompound)nbtElement;
         } else {
@@ -196,8 +205,10 @@ public class NbtIo {
      * {@link net.minecraft.nbt.scanner.NbtCollector#getRoot()}.
      * 
      * @throws IOException if the IO operation fails
+     * @throws NbtSizeValidationException if the {@code tracker}'s validation fails
      */
-    public static void scan(DataInput input, NbtScanner scanner) throws IOException {
+    public static void scan(DataInput input, NbtScanner scanner, NbtTagSizeTracker tracker) throws IOException {
+        tracker.add(8L);
         NbtType<?> nbtType = NbtTypes.byId(input.readByte());
         if (nbtType == NbtEnd.TYPE) {
             if (scanner.start(NbtEnd.TYPE) == NbtScanner.Result.CONTINUE) {
@@ -210,11 +221,11 @@ public class NbtIo {
                     break;
                 case BREAK:
                     NbtString.skip(input);
-                    nbtType.skip(input);
+                    nbtType.skip(input, tracker);
                     break;
                 case CONTINUE:
                     NbtString.skip(input);
-                    nbtType.doAccept(input, scanner);
+                    nbtType.doAccept(input, scanner, tracker);
             }
         }
     }
@@ -226,10 +237,11 @@ public class NbtIo {
      * 
      * @return the NBT element from the input
      * @throws IOException if the IO operation fails
+     * @throws NbtSizeValidationException if the {@code tracker}'s validation fails
      */
     public static NbtElement read(DataInput input, NbtTagSizeTracker tracker) throws IOException {
         byte b = input.readByte();
-        return b == 0 ? NbtEnd.INSTANCE : read(input, 0, tracker, b);
+        return b == 0 ? NbtEnd.INSTANCE : readElement(input, tracker, b);
     }
 
     /**
@@ -265,23 +277,23 @@ public class NbtIo {
         }
     }
 
-    private static NbtElement read(DataInput input, int depth, NbtTagSizeTracker tracker) throws IOException {
+    private static NbtElement readElement(DataInput input, NbtTagSizeTracker tracker) throws IOException {
         byte b = input.readByte();
         if (b == 0) {
             return NbtEnd.INSTANCE;
         }
 
         NbtString.skip(input);
-        return read(input, depth, tracker, b);
+        return readElement(input, tracker, b);
     }
 
-    private static NbtElement read(DataInput input, int depth, NbtTagSizeTracker tracker, byte type) {
+    private static NbtElement readElement(DataInput input, NbtTagSizeTracker tracker, byte typeId) {
         try {
-            return NbtTypes.byId(type).read(input, depth, tracker);
+            return NbtTypes.byId(typeId).read(input, tracker);
         } catch (IOException iOException) {
             CrashReport crashReport = CrashReport.create(iOException, "Loading NBT data");
             CrashReportSection crashReportSection = crashReport.addElement("NBT Tag");
-            crashReportSection.add("Tag type", type);
+            crashReportSection.add("Tag type", typeId);
             throw new CrashException(crashReport);
         }
     }

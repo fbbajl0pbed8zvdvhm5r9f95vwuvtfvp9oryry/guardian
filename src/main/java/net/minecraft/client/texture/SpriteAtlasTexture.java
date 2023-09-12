@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.ResourceManager;
@@ -32,6 +33,8 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
     private List<SpriteContents> spritesToLoad = List.of();
     private List<Sprite.TickableAnimation> animatedSprites = List.of();
     private Map<Identifier, Sprite> sprites = Map.of();
+    @Nullable
+    private Sprite missingSprite;
     private final Identifier id;
     private final int maxTextureSize;
     private int width;
@@ -55,6 +58,11 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
         this.mipLevel = stitchResult.mipLevel();
         this.clear();
         this.sprites = Map.copyOf(stitchResult.regions());
+        this.missingSprite = this.sprites.get(MissingSprite.getMissingSpriteId());
+        if (this.missingSprite == null) {
+            throw new IllegalStateException("Atlas '" + this.id + "' (" + this.sprites.size() + " sprites) has no missing texture sprite");
+        }
+
         List<SpriteContents> list = new ArrayList<>();
         List<Sprite.TickableAnimation> list2 = new ArrayList<>();
 
@@ -129,8 +137,12 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
     }
 
     public Sprite getSprite(Identifier id) {
-        Sprite sprite = this.sprites.get(id);
-        return sprite == null ? this.sprites.get(MissingSprite.getMissingSpriteId()) : sprite;
+        Sprite sprite = this.sprites.getOrDefault(id, this.missingSprite);
+        if (sprite == null) {
+            throw new IllegalStateException("Tried to lookup sprite, but atlas is not initialized");
+        } else {
+            return sprite;
+        }
     }
 
     public void clear() {
@@ -139,6 +151,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
         this.spritesToLoad = List.of();
         this.animatedSprites = List.of();
         this.sprites = Map.of();
+        this.missingSprite = null;
     }
 
     public Identifier getId() {

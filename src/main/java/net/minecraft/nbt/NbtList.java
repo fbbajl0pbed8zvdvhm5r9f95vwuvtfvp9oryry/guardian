@@ -31,40 +31,58 @@ import net.minecraft.nbt.visitor.NbtElementVisitor;
 public class NbtList extends AbstractNbtList<NbtElement> {
     private static final int SIZE = 37;
     public static final NbtType<NbtList> TYPE = new NbtType.OfVariableSize<NbtList>() {
-        public NbtList read(DataInput dataInput, int i, NbtTagSizeTracker nbtTagSizeTracker) throws IOException {
-            nbtTagSizeTracker.add(37L);
-            if (i > 512) {
-                throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
-            }
+        public NbtList read(DataInput dataInput, NbtTagSizeTracker nbtTagSizeTracker) throws IOException {
+            nbtTagSizeTracker.pushStack();
 
-            byte b = dataInput.readByte();
-            int j = dataInput.readInt();
-            if (b == 0 && j > 0) {
+            try {
+                return readList(dataInput, nbtTagSizeTracker);
+            } finally {
+                nbtTagSizeTracker.popStack();
+            }
+        }
+
+        private static NbtList readList(DataInput input, NbtTagSizeTracker tracker) throws IOException {
+            tracker.add(37L);
+            byte b = input.readByte();
+            int i = input.readInt();
+            if (b == 0 && i > 0) {
                 throw new RuntimeException("Missing type on ListTag");
             }
 
-            nbtTagSizeTracker.add(4L * j);
+            tracker.add(4L * i);
             NbtType<?> nbtType = NbtTypes.byId(b);
-            List<NbtElement> list = Lists.newArrayListWithCapacity(j);
+            List<NbtElement> list = Lists.newArrayListWithCapacity(i);
 
-            for (int k = 0; k < j; k++) {
-                list.add(nbtType.read(dataInput, i + 1, nbtTagSizeTracker));
+            for (int j = 0; j < i; j++) {
+                list.add(nbtType.read(input, tracker));
             }
 
             return new NbtList(list, b);
         }
 
         @Override
-        public NbtScanner.Result doAccept(DataInput input, NbtScanner visitor) throws IOException {
+        public NbtScanner.Result doAccept(DataInput input, NbtScanner visitor, NbtTagSizeTracker tracker) throws IOException {
+            tracker.pushStack();
+
+            try {
+                return scanList(input, visitor, tracker);
+            } finally {
+                tracker.popStack();
+            }
+        }
+
+        private static NbtScanner.Result scanList(DataInput input, NbtScanner visitor, NbtTagSizeTracker tracker) throws IOException {
+            tracker.add(37L);
             NbtType<?> nbtType = NbtTypes.byId(input.readByte());
             int i = input.readInt();
             switch (visitor.visitListMeta(nbtType, i)) {
                 case HALT:
                     return NbtScanner.Result.HALT;
                 case BREAK:
-                    nbtType.skip(input, i);
+                    nbtType.skip(input, i, tracker);
                     return visitor.endNested();
                 default:
+                    tracker.add(4L * i);
                     int j = 0;
 
                     while (true) {
@@ -74,13 +92,13 @@ public class NbtList extends AbstractNbtList<NbtElement> {
                                     case HALT:
                                         return NbtScanner.Result.HALT;
                                     case BREAK:
-                                        nbtType.skip(input);
+                                        nbtType.skip(input, tracker);
                                         break;
                                     case SKIP:
-                                        nbtType.skip(input);
+                                        nbtType.skip(input, tracker);
                                         break label41;
                                     default:
-                                        switch (nbtType.doAccept(input, visitor)) {
+                                        switch (nbtType.doAccept(input, visitor, tracker)) {
                                             case HALT:
                                                 return NbtScanner.Result.HALT;
                                             case BREAK:
@@ -93,7 +111,7 @@ public class NbtList extends AbstractNbtList<NbtElement> {
 
                             int k = i - 1 - j;
                             if (k > 0) {
-                                nbtType.skip(input, k);
+                                nbtType.skip(input, k, tracker);
                             }
 
                             return visitor.endNested();
@@ -105,10 +123,27 @@ public class NbtList extends AbstractNbtList<NbtElement> {
         }
 
         @Override
-        public void skip(DataInput input) throws IOException {
-            NbtType<?> nbtType = NbtTypes.byId(input.readByte());
-            int i = input.readInt();
-            nbtType.skip(input, i);
+        public void skip(DataInput input, int count, NbtTagSizeTracker tracker) throws IOException {
+            tracker.pushStack();
+
+            try {
+                NbtType.OfVariableSize.super.skip(input, count, tracker);
+            } finally {
+                tracker.popStack();
+            }
+        }
+
+        @Override
+        public void skip(DataInput input, NbtTagSizeTracker tracker) throws IOException {
+            tracker.pushStack();
+
+            try {
+                NbtType<?> nbtType = NbtTypes.byId(input.readByte());
+                int i = input.readInt();
+                nbtType.skip(input, i, tracker);
+            } finally {
+                tracker.popStack();
+            }
         }
 
         @Override
