@@ -430,10 +430,9 @@ public class ArmorStandEntity extends LivingEntity {
             this.updateHealth(source, 4.0F);
             return false;
         } else {
-            boolean bl = source.getSource() instanceof PersistentProjectileEntity;
-            boolean bl2 = bl && ((PersistentProjectileEntity)source.getSource()).getPierceLevel() > 0;
-            boolean bl3 = "player".equals(source.getName());
-            if (!bl3 && !bl) {
+            boolean bl = "player".equals(source.getName());
+            boolean bl2 = source.isIn(DamageTypeTags.ALWAYS_KILLS_ARMOR_STANDS);
+            if (!bl && !bl2) {
                 return false;
             } else if (source.getAttacker() instanceof PlayerEntity playerEntity && !playerEntity.getAbilities().allowModifyWorld) {
                 return false;
@@ -442,11 +441,12 @@ public class ArmorStandEntity extends LivingEntity {
                     this.playBreakSound();
                     this.spawnBreakParticles();
                     this.kill();
-                    return bl2;
+                    return source.getSource() instanceof PersistentProjectileEntity persistentProjectileEntity
+                        && persistentProjectileEntity.getPierceLevel() > 0;
                 }
 
                 long l = this.getWorld().getTime();
-                if (l - this.lastHitTime > 5L && !bl) {
+                if (l - this.lastHitTime > 5L && !bl2) {
                     this.getWorld().sendEntityStatus(this, EntityStatuses.HIT_ARMOR_STAND);
                     this.emitGameEvent(GameEvent.ENTITY_DAMAGE, source.getAttacker());
                     this.lastHitTime = l;

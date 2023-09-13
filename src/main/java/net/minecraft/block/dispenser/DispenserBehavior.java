@@ -22,7 +22,6 @@ import net.minecraft.block.TntBlock;
 import net.minecraft.block.WitherSkullBlock;
 import net.minecraft.block.entity.BeehiveBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -70,6 +69,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Position;
 import net.minecraft.util.math.RotationPropertyHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
@@ -305,28 +305,23 @@ public interface DispenserBehavior {
                 }
             }
         );
-        DispenserBlock.registerBehavior(
-            Items.FIREWORK_ROCKET,
-            new ItemDispenserBehavior() {
-                @Override
-                public ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
-                    Direction direction = pointer.getBlockState().get(DispenserBlock.FACING);
-                    FireworkRocketEntity fireworkRocketEntity = new FireworkRocketEntity(
-                        pointer.getWorld(), stack, pointer.getX(), pointer.getY(), pointer.getX(), true
-                    );
-                    DispenserBehavior.setEntityPosition(pointer, fireworkRocketEntity, direction);
-                    fireworkRocketEntity.setVelocity(direction.getOffsetX(), direction.getOffsetY(), direction.getOffsetZ(), 0.5F, 1.0F);
-                    pointer.getWorld().spawnEntity(fireworkRocketEntity);
-                    stack.decrement(1);
-                    return stack;
-                }
-
-                @Override
-                protected void playSound(BlockPointer pointer) {
-                    pointer.getWorld().syncWorldEvent(WorldEvents.FIREWORK_ROCKET_SHOOTS, pointer.getPos(), 0);
-                }
+        DispenserBlock.registerBehavior(Items.FIREWORK_ROCKET, new ItemDispenserBehavior() {
+            @Override
+            public ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
+                Direction direction = pointer.getBlockState().get(DispenserBlock.FACING);
+                Vec3d vec3d = DispenserBehavior.setEntityPosition(pointer, EntityType.FIREWORK_ROCKET, direction);
+                FireworkRocketEntity fireworkRocketEntity = new FireworkRocketEntity(pointer.getWorld(), stack, vec3d.getX(), vec3d.getY(), vec3d.getZ(), true);
+                fireworkRocketEntity.setVelocity(direction.getOffsetX(), direction.getOffsetY(), direction.getOffsetZ(), 0.5F, 1.0F);
+                pointer.getWorld().spawnEntity(fireworkRocketEntity);
+                stack.decrement(1);
+                return stack;
             }
-        );
+
+            @Override
+            protected void playSound(BlockPointer pointer) {
+                pointer.getWorld().syncWorldEvent(WorldEvents.FIREWORK_ROCKET_SHOOTS, pointer.getPos(), 0);
+            }
+        });
         DispenserBlock.registerBehavior(Items.FIRE_CHARGE, new ItemDispenserBehavior() {
             @Override
             public ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
@@ -415,7 +410,7 @@ public interface DispenserBehavior {
                         return new ItemStack(item);
                     }
 
-                    if (pointer.<DispenserBlockEntity>getBlockEntity().addToFirstFreeSlot(new ItemStack(item)) < 0) {
+                    if (pointer.getBlockEntity().addToFirstFreeSlot(new ItemStack(item)) < 0) {
                         this.fallbackBehavior.dispense(pointer, new ItemStack(item));
                     }
 
@@ -563,7 +558,7 @@ public interface DispenserBehavior {
                         return filledBottleStack.copy();
                     }
 
-                    if (pointer.<DispenserBlockEntity>getBlockEntity().addToFirstFreeSlot(filledBottleStack.copy()) < 0) {
+                    if (pointer.getBlockEntity().addToFirstFreeSlot(filledBottleStack.copy()) < 0) {
                         this.fallbackBehavior.dispense(pointer, filledBottleStack.copy());
                     }
 
@@ -674,12 +669,13 @@ public interface DispenserBehavior {
         );
     }
 
-    static void setEntityPosition(BlockPointer pointer, Entity entity, Direction direction) {
-        entity.setPosition(
-            pointer.getX() + direction.getOffsetX() * (0.5000099999997474 - entity.getWidth() / 2.0),
-            pointer.getY() + direction.getOffsetY() * (0.5000099999997474 - entity.getHeight() / 2.0) - entity.getHeight() / 2.0,
-            pointer.getZ() + direction.getOffsetZ() * (0.5000099999997474 - entity.getWidth() / 2.0)
-        );
+    static Vec3d setEntityPosition(BlockPointer pointer, EntityType<?> entityType, Direction direction) {
+        return pointer.method_53906()
+            .add(
+                direction.getOffsetX() * (0.5000099999997474 - entityType.getWidth() / 2.0),
+                direction.getOffsetY() * (0.5000099999997474 - entityType.getHeight() / 2.0) - entityType.getHeight() / 2.0,
+                direction.getOffsetZ() * (0.5000099999997474 - entityType.getWidth() / 2.0)
+            );
     }
 }
 
