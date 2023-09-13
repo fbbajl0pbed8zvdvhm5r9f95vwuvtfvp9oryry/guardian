@@ -404,15 +404,14 @@ public class ArmorStand extends LivingEntity {
                     this.causeDamage(damageSource, 4.0F);
                     return false;
                 } else {
-                    boolean bl = damageSource.getDirectEntity() instanceof AbstractArrow;
-                    boolean bl2 = bl && ((AbstractArrow)damageSource.getDirectEntity()).getPierceLevel() > 0;
-                    boolean bl3 = "player".equals(damageSource.getMsgId());
-                    if (!bl3 && !bl) {
+                    boolean bl = "player".equals(damageSource.getMsgId());
+                    boolean bl2 = damageSource.is(DamageTypeTags.ALWAYS_KILLS_ARMOR_STANDS);
+                    if (!bl && !bl2) {
                         return false;
                     } else {
-                        Entity var7 = damageSource.getEntity();
-                        if (var7 instanceof Player) {
-                            Player player = (Player)var7;
+                        Entity var6 = damageSource.getEntity();
+                        if (var6 instanceof Player) {
+                            Player player = (Player)var6;
                             if (!player.getAbilities().mayBuild) {
                                 return false;
                             }
@@ -422,10 +421,21 @@ public class ArmorStand extends LivingEntity {
                             this.playBrokenSound();
                             this.showBreakingParticles();
                             this.kill();
-                            return bl2;
+                            var6 = damageSource.getDirectEntity();
+                            boolean var10000;
+                            if (var6 instanceof AbstractArrow) {
+                                AbstractArrow abstractArrow = (AbstractArrow)var6;
+                                if (abstractArrow.getPierceLevel() > 0) {
+                                    var10000 = true;
+                                    return var10000;
+                                }
+                            }
+
+                            var10000 = false;
+                            return var10000;
                         } else {
                             long l = this.level().getGameTime();
-                            if (l - this.lastHit > 5L && !bl) {
+                            if (l - this.lastHit > 5L && !bl2) {
                                 this.level().broadcastEntityEvent(this, (byte)32);
                                 this.gameEvent(GameEvent.ENTITY_DAMAGE, damageSource.getEntity());
                                 this.lastHit = l;

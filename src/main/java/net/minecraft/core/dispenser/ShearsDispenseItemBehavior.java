@@ -3,7 +3,6 @@ package net.minecraft.core.dispenser;
 import java.util.Iterator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.BlockSource;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,9 +24,9 @@ import net.minecraft.world.phys.AABB;
 
 public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
     protected ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
-        ServerLevel serverLevel = blockSource.getLevel();
+        ServerLevel serverLevel = blockSource.level();
         if (!serverLevel.isClientSide()) {
-            BlockPos blockPos = blockSource.getPos().relative((Direction)blockSource.getBlockState().getValue(DispenserBlock.FACING));
+            BlockPos blockPos = blockSource.pos().relative((Direction)blockSource.state().getValue(DispenserBlock.FACING));
             this.setSuccess(tryShearBeehive(serverLevel, blockPos) || tryShearLivingEntity(serverLevel, blockPos));
             if (this.isSuccess() && itemStack.hurt(1, serverLevel.getRandom(), (ServerPlayer)null)) {
                 itemStack.setCount(0);

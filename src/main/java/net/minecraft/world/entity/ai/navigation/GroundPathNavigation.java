@@ -1,12 +1,14 @@
 package net.minecraft.world.entity.ai.navigation;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
@@ -36,29 +38,34 @@ public class GroundPathNavigation extends PathNavigation {
     }
 
     public Path createPath(BlockPos blockPos, int i) {
-        BlockPos blockPos3;
-        if (this.level.getBlockState(blockPos).isAir()) {
-            for(blockPos3 = blockPos.below(); blockPos3.getY() > this.level.getMinBuildHeight() && this.level.getBlockState(blockPos3).isAir(); blockPos3 = blockPos3.below()) {
-            }
-
-            if (blockPos3.getY() > this.level.getMinBuildHeight()) {
-                return super.createPath(blockPos3.above(), i);
-            }
-
-            while(blockPos3.getY() < this.level.getMaxBuildHeight() && this.level.getBlockState(blockPos3).isAir()) {
-                blockPos3 = blockPos3.above();
-            }
-
-            blockPos = blockPos3;
-        }
-
-        if (!this.level.getBlockState(blockPos).isSolid()) {
-            return super.createPath(blockPos, i);
+        LevelChunk levelChunk = this.level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getZ()));
+        if (levelChunk == null) {
+            return null;
         } else {
-            for(blockPos3 = blockPos.above(); blockPos3.getY() < this.level.getMaxBuildHeight() && this.level.getBlockState(blockPos3).isSolid(); blockPos3 = blockPos3.above()) {
+            BlockPos blockPos3;
+            if (levelChunk.getBlockState(blockPos).isAir()) {
+                for(blockPos3 = blockPos.below(); blockPos3.getY() > this.level.getMinBuildHeight() && levelChunk.getBlockState(blockPos3).isAir(); blockPos3 = blockPos3.below()) {
+                }
+
+                if (blockPos3.getY() > this.level.getMinBuildHeight()) {
+                    return super.createPath(blockPos3.above(), i);
+                }
+
+                while(blockPos3.getY() < this.level.getMaxBuildHeight() && levelChunk.getBlockState(blockPos3).isAir()) {
+                    blockPos3 = blockPos3.above();
+                }
+
+                blockPos = blockPos3;
             }
 
-            return super.createPath(blockPos3, i);
+            if (!levelChunk.getBlockState(blockPos).isSolid()) {
+                return super.createPath(blockPos, i);
+            } else {
+                for(blockPos3 = blockPos.above(); blockPos3.getY() < this.level.getMaxBuildHeight() && levelChunk.getBlockState(blockPos3).isSolid(); blockPos3 = blockPos3.above()) {
+                }
+
+                return super.createPath(blockPos3, i);
+            }
         }
     }
 
