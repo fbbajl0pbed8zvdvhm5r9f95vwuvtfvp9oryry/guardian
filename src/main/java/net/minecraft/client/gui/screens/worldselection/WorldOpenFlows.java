@@ -6,7 +6,6 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import javax.annotation.Nullable;
@@ -71,14 +70,13 @@ public class WorldOpenFlows {
         } catch (OutOfMemoryError outOfMemoryError) {
             MemoryReserve.release();
             System.gc();
-            Path path = this.levelSource.getLevelPath(string);
-            String string2 = "Ran out of memory trying to read level data of world folder \"" + path + "\"";
+            String string2 = "Ran out of memory trying to read level data of world folder \"" + string + "\"";
             LOGGER.error(LogUtils.FATAL_MARKER, string2);
             OutOfMemoryError outOfMemoryError2 = new OutOfMemoryError("Ran out of memory reading level data");
             outOfMemoryError2.initCause(outOfMemoryError);
             CrashReport crashReport = CrashReport.forThrowable(outOfMemoryError2, string2);
             CrashReportCategory crashReportCategory = crashReport.addCategory("World details");
-            crashReportCategory.setDetail("World folder", path);
+            crashReportCategory.setDetail("World folder", string);
             throw new ReportedException(crashReport);
         }
     }
