@@ -72,6 +72,7 @@ import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.CommonLinks;
+import net.minecraft.util.Mth;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -117,6 +118,8 @@ public class RealmsMainScreen extends RealmsScreen {
     private static final int LOGO_PADDING = 5;
     private static final int HEADER_HEIGHT = 44;
     private static final int FOOTER_PADDING = 10;
+    private static final int ENTRY_WIDTH = 216;
+    private static final int ITEM_HEIGHT = 36;
     private final CompletableFuture<RealmsAvailability.Result> availability = RealmsAvailability.get();
     @Nullable
     private DataFetcher.Subscription dataSubscription;
@@ -427,7 +430,15 @@ public class RealmsMainScreen extends RealmsScreen {
 
     private void addEntriesForNotification(RealmSelectionList realmSelectionList, RealmsNotification realmsNotification) {
         if (realmsNotification instanceof RealmsNotification.VisitUrl visitUrl) {
-            realmSelectionList.addEntry(new NotificationMessageEntry(visitUrl.getMessage(), visitUrl));
+            Component component = visitUrl.getMessage();
+            int i = this.font.wordWrapHeight((FormattedText)component, 216);
+            int j = Mth.positiveCeilDiv(i + 7, 36) - 1;
+            realmSelectionList.addEntry(new NotificationMessageEntry(component, j + 2, visitUrl));
+
+            for(int k = 0; k < j; ++k) {
+                realmSelectionList.addEntry(new EmptyEntry());
+            }
+
             realmSelectionList.addEntry(new ButtonEntry(visitUrl.buildOpenLinkButton(this)));
         }
 
@@ -838,9 +849,9 @@ public class RealmsMainScreen extends RealmsScreen {
     @Environment(EnvType.CLIENT)
     class NotificationMessageEntry extends Entry {
         private static final int SIDE_MARGINS = 40;
-        private static final int ITEM_HEIGHT = 36;
         private static final int OUTLINE_COLOR = -12303292;
         private final Component text;
+        private final int frameItemHeight;
         private final List<AbstractWidget> children = new ArrayList();
         @Nullable
         private final CrossButton dismissButton;
@@ -849,17 +860,18 @@ public class RealmsMainScreen extends RealmsScreen {
         private final FrameLayout textFrame;
         private int lastEntryWidth = -1;
 
-        public NotificationMessageEntry(Component component, RealmsNotification realmsNotification) {
+        public NotificationMessageEntry(Component component, int i, RealmsNotification realmsNotification) {
             super();
             this.text = component;
+            this.frameItemHeight = i;
             this.gridLayout = new GridLayout();
-            int i = true;
+            int j = true;
             this.gridLayout.addChild(ImageWidget.sprite(20, 20, RealmsMainScreen.INFO_SPRITE), 0, 0, (LayoutSettings)this.gridLayout.newCellSettings().padding(7, 7, 0, 0));
             this.gridLayout.addChild(SpacerElement.width(40), 0, 0);
             GridLayout var10001 = this.gridLayout;
             Objects.requireNonNull(RealmsMainScreen.this.font);
-            this.textFrame = (FrameLayout)var10001.addChild(new FrameLayout(0, 9 * 3), 0, 1, (LayoutSettings)this.gridLayout.newCellSettings().paddingTop(7));
-            this.textWidget = (MultiLineTextWidget)this.textFrame.addChild((new MultiLineTextWidget(component, RealmsMainScreen.this.font)).setCentered(true).setMaxRows(3), (LayoutSettings)this.textFrame.newChildLayoutSettings().alignHorizontallyCenter().alignVerticallyTop());
+            this.textFrame = (FrameLayout)var10001.addChild(new FrameLayout(0, 9 * 3 * (i - 1)), 0, 1, (LayoutSettings)this.gridLayout.newCellSettings().paddingTop(7));
+            this.textWidget = (MultiLineTextWidget)this.textFrame.addChild((new MultiLineTextWidget(component, RealmsMainScreen.this.font)).setCentered(true), (LayoutSettings)this.textFrame.newChildLayoutSettings().alignHorizontallyCenter().alignVerticallyTop());
             this.gridLayout.addChild(SpacerElement.width(40), 0, 2);
             if (realmsNotification.dismissable()) {
                 this.dismissButton = (CrossButton)this.gridLayout.addChild(new CrossButton((button) -> {
@@ -870,9 +882,9 @@ public class RealmsMainScreen extends RealmsScreen {
             }
 
             GridLayout var10000 = this.gridLayout;
-            List var5 = this.children;
-            Objects.requireNonNull(var5);
-            var10000.visitWidgets(var5::add);
+            List var6 = this.children;
+            Objects.requireNonNull(var6);
+            var10000.visitWidgets(var6::add);
         }
 
         public boolean keyPressed(int i, int j, int k) {
@@ -896,7 +908,7 @@ public class RealmsMainScreen extends RealmsScreen {
 
         public void renderBack(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             super.renderBack(guiGraphics, i, j, k, l, m, n, o, bl, f);
-            guiGraphics.renderOutline(k - 2, j - 2, l, 70, -12303292);
+            guiGraphics.renderOutline(k - 2, j - 2, l, 36 * this.frameItemHeight - 2, -12303292);
         }
 
         public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
@@ -917,6 +929,20 @@ public class RealmsMainScreen extends RealmsScreen {
 
         public Component getNarration() {
             return this.text;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class EmptyEntry extends Entry {
+        EmptyEntry() {
+            super();
+        }
+
+        public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+        }
+
+        public Component getNarration() {
+            return Component.empty();
         }
     }
 

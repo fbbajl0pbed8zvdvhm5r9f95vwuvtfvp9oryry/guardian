@@ -33,7 +33,7 @@ public class ListTag extends CollectionTag<Tag> {
             if (b == 0 && i > 0) {
                 throw new RuntimeException("Missing type on ListTag");
             } else {
-                nbtAccounter.accountBytes(4L * (long)i);
+                nbtAccounter.accountBytes(4L, (long)i);
                 TagType<?> tagType = TagTypes.getType(b);
                 List<Tag> list = Lists.newArrayListWithCapacity(i);
 
@@ -69,7 +69,7 @@ public class ListTag extends CollectionTag<Tag> {
                     tagType.skip(dataInput, i, nbtAccounter);
                     return streamTagVisitor.visitContainerEnd();
                 default:
-                    nbtAccounter.accountBytes(4L * (long)i);
+                    nbtAccounter.accountBytes(4L, (long)i);
                     int j = 0;
 
                     label34:
@@ -100,17 +100,6 @@ public class ListTag extends CollectionTag<Tag> {
 
                     return streamTagVisitor.visitContainerEnd();
             }
-        }
-
-        public void skip(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.pushDepth();
-
-            try {
-                TagType.VariableSize.super.skip(dataInput, i, nbtAccounter);
-            } finally {
-                nbtAccounter.popDepth();
-            }
-
         }
 
         public void skip(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
