@@ -49,7 +49,7 @@ public class NbtList extends AbstractNbtList<NbtElement> {
                 throw new RuntimeException("Missing type on ListTag");
             }
 
-            tracker.add(4L * i);
+            tracker.add(4L, i);
             NbtType<?> nbtType = NbtTypes.byId(b);
             List<NbtElement> list = Lists.newArrayListWithCapacity(i);
 
@@ -82,7 +82,7 @@ public class NbtList extends AbstractNbtList<NbtElement> {
                     nbtType.skip(input, i, tracker);
                     return visitor.endNested();
                 default:
-                    tracker.add(4L * i);
+                    tracker.add(4L, i);
                     int j = 0;
 
                     while (true) {
@@ -119,17 +119,6 @@ public class NbtList extends AbstractNbtList<NbtElement> {
 
                         j++;
                     }
-            }
-        }
-
-        @Override
-        public void skip(DataInput input, int count, NbtTagSizeTracker tracker) throws IOException {
-            tracker.pushStack();
-
-            try {
-                NbtType.OfVariableSize.super.skip(input, count, tracker);
-            } finally {
-                tracker.popStack();
             }
         }
 

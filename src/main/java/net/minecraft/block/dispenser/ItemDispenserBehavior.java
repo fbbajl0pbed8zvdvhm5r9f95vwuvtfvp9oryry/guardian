@@ -14,15 +14,15 @@ public class ItemDispenserBehavior implements DispenserBehavior {
     public final ItemStack dispense(BlockPointer pointer, ItemStack stack) {
         ItemStack itemStack = this.dispenseSilently(pointer, stack);
         this.playSound(pointer);
-        this.spawnParticles(pointer, pointer.getBlockState().get(DispenserBlock.FACING));
+        this.spawnParticles(pointer, pointer.state().get(DispenserBlock.FACING));
         return itemStack;
     }
 
     protected ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
-        Direction direction = pointer.getBlockState().get(DispenserBlock.FACING);
+        Direction direction = pointer.state().get(DispenserBlock.FACING);
         Position position = DispenserBlock.getOutputLocation(pointer);
         ItemStack itemStack = stack.split(1);
-        spawnItem(pointer.getWorld(), itemStack, 6, direction, position);
+        spawnItem(pointer.world(), itemStack, 6, direction, position);
         return stack;
     }
 
@@ -47,11 +47,11 @@ public class ItemDispenserBehavior implements DispenserBehavior {
     }
 
     protected void playSound(BlockPointer pointer) {
-        pointer.getWorld().syncWorldEvent(WorldEvents.DISPENSER_DISPENSES, pointer.getPos(), 0);
+        pointer.world().syncWorldEvent(WorldEvents.DISPENSER_DISPENSES, pointer.pos(), 0);
     }
 
     protected void spawnParticles(BlockPointer pointer, Direction side) {
-        pointer.getWorld().syncWorldEvent(WorldEvents.DISPENSER_ACTIVATED, pointer.getPos(), side.getId());
+        pointer.world().syncWorldEvent(WorldEvents.DISPENSER_ACTIVATED, pointer.pos(), side.getId());
     }
 }
 
