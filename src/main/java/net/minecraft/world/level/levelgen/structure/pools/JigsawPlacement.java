@@ -175,12 +175,12 @@ public class JigsawPlacement {
         LevelHeightAccessor level,
         RandomSource random,
         Registry<StructureTemplatePool> pools,
-        PoolElementStructurePiece poolElementStructurePiece,
+        PoolElementStructurePiece currentPiece,
         List<PoolElementStructurePiece> pieces,
-        VoxelShape voxelShape
+        VoxelShape free
     ) {
         JigsawPlacement.Placer placer = new JigsawPlacement.Placer(pools, maxDepth, chunkGenerator, structureTemplateManager, pieces, random);
-        placer.placing.addLast(new JigsawPlacement.PieceState(poolElementStructurePiece, new MutableObject<>(voxelShape), 0));
+        placer.placing.addLast(new JigsawPlacement.PieceState(currentPiece, new MutableObject<>(free), 0));
 
         while (!placer.placing.isEmpty()) {
             JigsawPlacement.PieceState pieceState = placer.placing.removeFirst();
@@ -204,7 +204,7 @@ public class JigsawPlacement {
             level.getSeed(),
             new ChunkPos(pos),
             level,
-            holder -> true
+            biome -> true
         );
         Optional<Structure.GenerationStub> optional = addPieces(
             generationContext, startPool, Optional.of(startJigsawName), maxDepth, pos, false, Optional.empty(), 128

@@ -45,7 +45,7 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -467,8 +467,8 @@ public class MultiPlayerGameMode {
         }
     }
 
-    public void handlePlaceRecipe(int containerId, Recipe<?> recipe, boolean placeAll) {
-        this.connection.send(new ServerboundPlaceRecipePacket(containerId, recipe, placeAll));
+    public void handlePlaceRecipe(int containerId, RecipeHolder<?> recipe, boolean shiftDown) {
+        this.connection.send(new ServerboundPlaceRecipePacket(containerId, recipe, shiftDown));
     }
 
     /**

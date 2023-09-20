@@ -62,8 +62,8 @@ public class ResultSlot extends Slot {
             stack.onCraftedBy(this.player.level(), this.player, this.removeCount);
         }
 
-        if (this.container instanceof RecipeHolder recipeHolder) {
-            recipeHolder.awardUsedRecipes(this.player, this.craftSlots.getItems());
+        if (this.container instanceof RecipeCraftingHolder recipeCraftingHolder) {
+            recipeCraftingHolder.awardUsedRecipes(this.player, this.craftSlots.getItems());
         }
 
         this.removeCount = 0;

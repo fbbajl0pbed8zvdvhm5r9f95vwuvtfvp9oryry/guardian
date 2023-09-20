@@ -71,6 +71,10 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
                 break;
             case OPENING:
                 this.progress += 0.1F;
+                if (this.progressOld == 0.0F) {
+                    doNeighborUpdates(level, pos, state);
+                }
+
                 if (this.progress >= 1.0F) {
                     this.animationStatus = ShulkerBoxBlockEntity.AnimationStatus.OPENED;
                     this.progress = 1.0F;
@@ -81,6 +85,10 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
                 break;
             case CLOSING:
                 this.progress -= 0.1F;
+                if (this.progressOld == 1.0F) {
+                    doNeighborUpdates(level, pos, state);
+                }
+
                 if (this.progress <= 0.0F) {
                     this.animationStatus = ShulkerBoxBlockEntity.AnimationStatus.CLOSED;
                     this.progress = 0.0F;
@@ -106,8 +114,7 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
             AABB aABB = Shulker.getProgressDeltaAabb(direction, this.progressOld, this.progress).move(pos);
             List<Entity> list = level.getEntities(null, aABB);
             if (!list.isEmpty()) {
-                for (int i = 0; i < list.size(); i++) {
-                    Entity entity = list.get(i);
+                for (Entity entity : list) {
                     if (entity.getPistonPushReaction() != PushReaction.IGNORE) {
                         entity.move(
                             MoverType.SHULKER_BOX,
@@ -137,12 +144,10 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
             this.openCount = type;
             if (type == 0) {
                 this.animationStatus = ShulkerBoxBlockEntity.AnimationStatus.CLOSING;
-                doNeighborUpdates(this.getLevel(), this.worldPosition, this.getBlockState());
             }
 
             if (type == 1) {
                 this.animationStatus = ShulkerBoxBlockEntity.AnimationStatus.OPENING;
-                doNeighborUpdates(this.getLevel(), this.worldPosition, this.getBlockState());
             }
 
             return true;
@@ -153,6 +158,7 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
 
     private static void doNeighborUpdates(Level level, BlockPos pos, BlockState state) {
         state.updateNeighbourShapes(level, pos, 3);
+        level.updateNeighborsAt(pos, state.getBlock());
     }
 
     @Override

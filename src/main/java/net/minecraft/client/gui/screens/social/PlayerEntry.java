@@ -17,10 +17,12 @@ import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
-import net.minecraft.client.gui.screens.reporting.ChatReportScreen;
+import net.minecraft.client.gui.screens.reporting.ReportPlayerScreen;
 import net.minecraft.client.multiplayer.chat.report.ReportingContext;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -29,18 +31,29 @@ import net.minecraft.util.FastColor;
 
 @Environment(EnvType.CLIENT)
 public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry> {
-    private static final ResourceLocation REPORT_BUTTON_LOCATION = new ResourceLocation("textures/gui/report_button.png");
+    private static final ResourceLocation DRAFT_REPORT_SPRITE = new ResourceLocation("icon/draft_report");
     private static final int TOOLTIP_DELAY = 10;
+    private static final WidgetSprites REPORT_BUTTON_SPRITES = new WidgetSprites(
+        new ResourceLocation("social_interactions/report_button"),
+        new ResourceLocation("social_interactions/report_button_disabled"),
+        new ResourceLocation("social_interactions/report_button_highlighted")
+    );
+    private static final WidgetSprites MUTE_BUTTON_SPRITES = new WidgetSprites(
+        new ResourceLocation("social_interactions/mute_button"), new ResourceLocation("social_interactions/mute_button_highlighted")
+    );
+    private static final WidgetSprites UNMUTE_BUTTON_SPRITES = new WidgetSprites(
+        new ResourceLocation("social_interactions/unmute_button"), new ResourceLocation("social_interactions/unmute_button_highlighted")
+    );
     private final Minecraft minecraft;
     private final List<AbstractWidget> children;
     private final UUID id;
     private final String playerName;
-    private final Supplier<ResourceLocation> skinGetter;
+    private final Supplier<PlayerSkin> skinGetter;
     private boolean isRemoved;
     private boolean hasRecentMessages;
     private final boolean reportingEnabled;
-    private final boolean playerReportable;
     private final boolean hasDraftReport;
+    private final boolean chatReportable;
     @Nullable
     private Button hideButton;
     @Nullable
@@ -54,16 +67,13 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     private static final Component HIDDEN_OFFLINE = Component.translatable("gui.socialInteractions.status_hidden_offline").withStyle(ChatFormatting.ITALIC);
     private static final Component BLOCKED_OFFLINE = Component.translatable("gui.socialInteractions.status_blocked_offline").withStyle(ChatFormatting.ITALIC);
     private static final Component REPORT_DISABLED_TOOLTIP = Component.translatable("gui.socialInteractions.tooltip.report.disabled");
-    private static final Component NOT_REPORTABLE_TOOLTIP = Component.translatable("gui.socialInteractions.tooltip.report.not_reportable");
     private static final Component HIDE_TEXT_TOOLTIP = Component.translatable("gui.socialInteractions.tooltip.hide");
     private static final Component SHOW_TEXT_TOOLTIP = Component.translatable("gui.socialInteractions.tooltip.show");
     private static final Component REPORT_PLAYER_TOOLTIP = Component.translatable("gui.socialInteractions.tooltip.report");
     private static final int SKIN_SIZE = 24;
     private static final int PADDING = 4;
-    private static final int CHAT_TOGGLE_ICON_SIZE = 20;
-    private static final int CHAT_TOGGLE_ICON_X = 0;
-    private static final int CHAT_TOGGLE_ICON_Y = 38;
     public static final int SKIN_SHADE = FastColor.ARGB32.color(190, 0, 0, 0);
+    private static final int CHAT_TOGGLE_ICON_SIZE = 20;
     public static final int BG_FILL = FastColor.ARGB32.color(255, 74, 74, 74);
     public static final int BG_FILL_REMOVED = FastColor.ARGB32.color(255, 48, 48, 48);
     public static final int PLAYERNAME_COLOR = FastColor.ARGB32.color(255, 255, 255, 255);
@@ -74,7 +84,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         SocialInteractionsScreen socialInteractionsScreen,
         UUID id,
         String playerName,
-        Supplier<ResourceLocation> skinGetter,
+        Supplier<PlayerSkin> skinGetter,
         boolean playerReportable
     ) {
         this.minecraft = minecraft;
@@ -83,7 +93,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         this.skinGetter = skinGetter;
         ReportingContext reportingContext = minecraft.getReportingContext();
         this.reportingEnabled = reportingContext.sender().isEnabled();
-        this.playerReportable = playerReportable;
+        this.chatReportable = playerReportable;
         this.hasDraftReport = reportingContext.hasDraftReportFor(id);
         Component component = Component.translatable("gui.socialInteractions.narration.hide", playerName);
         Component component2 = Component.translatable("gui.socialInteractions.narration.show", playerName);
@@ -96,14 +106,12 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
                 0,
                 20,
                 20,
-                0,
-                0,
-                20,
-                REPORT_BUTTON_LOCATION,
-                64,
-                64,
+                REPORT_BUTTON_SPRITES,
                 button -> reportingContext.draftReportHandled(
-                    minecraft, socialInteractionsScreen, () -> minecraft.setScreen(new ChatReportScreen(socialInteractionsScreen, reportingContext, id)), false
+                    minecraft,
+                    socialInteractionsScreen,
+                    () -> minecraft.setScreen(new ReportPlayerScreen(socialInteractionsScreen, reportingContext, this)),
+                    false
                 ),
                 Component.translatable("gui.socialInteractions.report")
             ) {
@@ -112,9 +120,10 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
                     return PlayerEntry.this.getEntryNarationMessage(super.createNarrationMessage());
                 }
             };
+            this.reportButton.active = this.reportingEnabled;
             this.reportButton.setTooltip(this.createReportButtonTooltip());
             this.reportButton.setTooltipDelay(10);
-            this.hideButton = new ImageButton(0, 0, 20, 20, 0, 38, 20, SocialInteractionsScreen.SOCIAL_INTERACTIONS_LOCATION, 256, 256, button -> {
+            this.hideButton = new ImageButton(0, 0, 20, 20, MUTE_BUTTON_SPRITES, button -> {
                 playerSocialManager.hidePlayer(id);
                 this.onHiddenOrShown(true, Component.translatable("gui.socialInteractions.hidden_in_chat", playerName));
             }, Component.translatable("gui.socialInteractions.hide")) {
@@ -125,7 +134,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
             };
             this.hideButton.setTooltip(Tooltip.create(HIDE_TEXT_TOOLTIP, component));
             this.hideButton.setTooltipDelay(10);
-            this.showButton = new ImageButton(0, 0, 20, 20, 20, 38, 20, SocialInteractionsScreen.SOCIAL_INTERACTIONS_LOCATION, 256, 256, button -> {
+            this.showButton = new ImageButton(0, 0, 20, 20, UNMUTE_BUTTON_SPRITES, button -> {
                 playerSocialManager.showPlayer(id);
                 this.onHiddenOrShown(false, Component.translatable("gui.socialInteractions.shown_in_chat", playerName));
             }, Component.translatable("gui.socialInteractions.show")) {
@@ -136,7 +145,6 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
             };
             this.showButton.setTooltip(Tooltip.create(SHOW_TEXT_TOOLTIP, component2));
             this.showButton.setTooltipDelay(10);
-            this.reportButton.active = false;
             this.children = new ArrayList<>();
             this.children.add(this.hideButton);
             this.children.add(this.reportButton);
@@ -147,15 +155,9 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     }
 
     private Tooltip createReportButtonTooltip() {
-        if (!this.playerReportable) {
-            return Tooltip.create(NOT_REPORTABLE_TOOLTIP);
-        } else if (!this.reportingEnabled) {
-            return Tooltip.create(REPORT_DISABLED_TOOLTIP);
-        } else {
-            return !this.hasRecentMessages
-                ? Tooltip.create(Component.translatable("gui.socialInteractions.tooltip.report.no_messages", this.playerName))
-                : Tooltip.create(REPORT_PLAYER_TOOLTIP, Component.translatable("gui.socialInteractions.narration.report", this.playerName));
-        }
+        return !this.reportingEnabled
+            ? Tooltip.create(REPORT_DISABLED_TOOLTIP)
+            : Tooltip.create(REPORT_PLAYER_TOOLTIP, Component.translatable("gui.socialInteractions.narration.report", this.playerName));
     }
 
     @Override
@@ -199,7 +201,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         }
 
         if (this.hasDraftReport && this.reportButton != null) {
-            guiGraphics.blit(AbstractWidget.WIDGETS_LOCATION, this.reportButton.getX() + 5, this.reportButton.getY() + 1, 182.0F, 24.0F, 15, 15, 256, 256);
+            guiGraphics.blitSprite(DRAFT_REPORT_SPRITE, this.reportButton.getX() + 5, this.reportButton.getY() + 1, 15, 15);
         }
     }
 
@@ -224,6 +226,10 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         return this.id;
     }
 
+    public Supplier<PlayerSkin> getSkinGetter() {
+        return this.skinGetter;
+    }
+
     public void setRemoved(boolean isRemoved) {
         this.isRemoved = isRemoved;
     }
@@ -234,14 +240,14 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
 
     public void setHasRecentMessages(boolean hasRecentMessages) {
         this.hasRecentMessages = hasRecentMessages;
-        if (this.reportButton != null) {
-            this.reportButton.active = this.reportingEnabled && this.playerReportable && hasRecentMessages;
-            this.reportButton.setTooltip(this.createReportButtonTooltip());
-        }
     }
 
     public boolean hasRecentMessages() {
         return this.hasRecentMessages;
+    }
+
+    public boolean isChatReportable() {
+        return this.chatReportable;
     }
 
     private void onHiddenOrShown(boolean visible, Component message) {

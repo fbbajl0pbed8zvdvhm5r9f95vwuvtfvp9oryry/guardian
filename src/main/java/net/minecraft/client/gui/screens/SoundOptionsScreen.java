@@ -57,5 +57,10 @@ public class SoundOptionsScreen extends OptionsSubScreen {
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.basicListRender(guiGraphics, this.list, mouseX, mouseY, partialTick);
     }
+
+    @Override
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderDirtBackground(guiGraphics);
+    }
 }
 

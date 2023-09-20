@@ -18,7 +18,6 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -91,7 +90,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.BaseCommandBlock;
@@ -118,6 +117,8 @@ import org.slf4j.Logger;
 public abstract class Player extends LivingEntity {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final int MAX_NAME_LENGTH = 16;
+    public static final HumanoidArm DEFAULT_MAIN_HAND = HumanoidArm.RIGHT;
+    public static final int DEFAULT_MODEL_CUSTOMIZATION = 0;
     public static final int MAX_HEALTH = 20;
     public static final int SLEEP_DURATION = 100;
     public static final int WAKE_UP_DURATION = 10;
@@ -182,7 +183,7 @@ public abstract class Player extends LivingEntity {
 
     public Player(Level level, BlockPos pos, float yRot, GameProfile gameProfile) {
         super(EntityType.PLAYER, level);
-        this.setUUID(UUIDUtil.getOrCreatePlayerUUID(gameProfile));
+        this.setUUID(gameProfile.getId());
         this.gameProfile = gameProfile;
         this.inventoryMenu = new InventoryMenu(this.inventory, !level.isClientSide, this);
         this.containerMenu = this.inventoryMenu;
@@ -222,7 +223,7 @@ public abstract class Player extends LivingEntity {
         this.entityData.define(DATA_PLAYER_ABSORPTION_ID, 0.0F);
         this.entityData.define(DATA_SCORE_ID, 0);
         this.entityData.define(DATA_PLAYER_MODE_CUSTOMISATION, (byte)0);
-        this.entityData.define(DATA_PLAYER_MAIN_HAND, (byte)1);
+        this.entityData.define(DATA_PLAYER_MAIN_HAND, (byte)DEFAULT_MAIN_HAND.getId());
         this.entityData.define(DATA_SHOULDER_LEFT, new CompoundTag());
         this.entityData.define(DATA_SHOULDER_RIGHT, new CompoundTag());
     }
@@ -376,7 +377,7 @@ public abstract class Player extends LivingEntity {
     }
 
     protected void updatePlayerPose() {
-        if (this.canEnterPose(Pose.SWIMMING)) {
+        if (this.canPlayerFitWithinBlocksAndEntitiesWhen(Pose.SWIMMING)) {
             Pose pose;
             if (this.isFallFlying()) {
                 pose = Pose.FALL_FLYING;
@@ -393,9 +394,9 @@ public abstract class Player extends LivingEntity {
             }
 
             Pose pose7;
-            if (this.isSpectator() || this.isPassenger() || this.canEnterPose(pose)) {
+            if (this.isSpectator() || this.isPassenger() || this.canPlayerFitWithinBlocksAndEntitiesWhen(pose)) {
                 pose7 = pose;
-            } else if (this.canEnterPose(Pose.CROUCHING)) {
+            } else if (this.canPlayerFitWithinBlocksAndEntitiesWhen(Pose.CROUCHING)) {
                 pose7 = Pose.CROUCHING;
             } else {
                 pose7 = Pose.SWIMMING;
@@ -403,6 +404,10 @@ public abstract class Player extends LivingEntity {
 
             this.setPose(pose7);
         }
+    }
+
+    protected boolean canPlayerFitWithinBlocksAndEntitiesWhen(Pose pose) {
+        return this.level().noCollision(this, this.getDimensions(pose).makeBoundingBox(this.position()).deflate(1.0E-7));
     }
 
     /**
@@ -559,8 +564,7 @@ public abstract class Player extends LivingEntity {
             List<Entity> list = this.level().getEntities(this, aABB);
             List<Entity> list2 = Lists.newArrayList();
 
-            for (int i = 0; i < list.size(); i++) {
-                Entity entity = list.get(i);
+            for (Entity entity : list) {
                 if (entity.getType() == EntityType.EXPERIENCE_ORB) {
                     list2.add(entity);
                 } else if (!entity.isRemoved()) {
@@ -785,7 +789,7 @@ public abstract class Player extends LivingEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setUUID(UUIDUtil.getOrCreatePlayerUUID(this.gameProfile));
+        this.setUUID(this.gameProfile.getId());
         ListTag listTag = compound.getList("Inventory", 10);
         this.inventory.load(listTag);
         this.inventory.selected = compound.getInt("SelectedItemSlot");
@@ -1067,12 +1071,9 @@ public abstract class Player extends LivingEntity {
         }
     }
 
-    /**
-     * Returns the Y Offset of this entity.
-     */
     @Override
-    public double getMyRidingOffset() {
-        return -0.35;
+    protected float ridingOffset(Entity entity) {
+        return -0.6F;
     }
 
     @Override
@@ -1498,17 +1499,17 @@ public abstract class Player extends LivingEntity {
     public void resetStat(Stat<?> stat) {
     }
 
-    public int awardRecipes(Collection<Recipe<?>> recipes) {
+    public int awardRecipes(Collection<RecipeHolder<?>> recipes) {
         return 0;
     }
 
-    public void triggerRecipeCrafted(Recipe<?> recipe, List<ItemStack> items) {
+    public void triggerRecipeCrafted(RecipeHolder<?> recipe, List<ItemStack> items) {
     }
 
     public void awardRecipesByKey(ResourceLocation[] recipesKeys) {
     }
 
-    public int resetRecipes(Collection<Recipe<?>> recipes) {
+    public int resetRecipes(Collection<RecipeHolder<?>> recipes) {
         return 0;
     }
 
@@ -2050,12 +2051,8 @@ public abstract class Player extends LivingEntity {
     }
 
     @Override
-    public void setAbsorptionAmount(float amount) {
-        if (amount < 0.0F) {
-            amount = 0.0F;
-        }
-
-        this.getEntityData().set(DATA_PLAYER_ABSORPTION_ID, amount);
+    protected void internalSetAbsorptionAmount(float absorptionAmount) {
+        this.getEntityData().set(DATA_PLAYER_ABSORPTION_ID, absorptionAmount);
     }
 
     /**

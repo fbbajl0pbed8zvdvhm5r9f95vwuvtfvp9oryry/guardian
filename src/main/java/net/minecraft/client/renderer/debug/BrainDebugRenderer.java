@@ -3,7 +3,6 @@ package net.minecraft.client.renderer.debug;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import java.util.Collection;
@@ -21,10 +20,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Position;
+import net.minecraft.network.protocol.common.custom.BrainDebugPayload;
 import net.minecraft.network.protocol.game.DebugEntityNameGenerator;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.pathfinder.Path;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -66,7 +65,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final int ORANGE = -23296;
     private final Minecraft minecraft;
     private final Map<BlockPos, BrainDebugRenderer.PoiInfo> pois = Maps.newHashMap();
-    private final Map<UUID, BrainDebugRenderer.BrainDump> brainDumpsPerEntity = Maps.newHashMap();
+    private final Map<UUID, BrainDebugPayload.BrainDump> brainDumpsPerEntity = Maps.newHashMap();
     @Nullable
     private UUID lastLookedAtUuid;
 
@@ -98,12 +97,12 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
     }
 
-    public void addOrUpdateBrainDump(BrainDebugRenderer.BrainDump brainDump) {
-        this.brainDumpsPerEntity.put(brainDump.uuid, brainDump);
+    public void addOrUpdateBrainDump(BrainDebugPayload.BrainDump brainDump) {
+        this.brainDumpsPerEntity.put(brainDump.uuid(), brainDump);
     }
 
     public void removeBrainDump(int id) {
-        this.brainDumpsPerEntity.values().removeIf(brainDump -> brainDump.id == id);
+        this.brainDumpsPerEntity.values().removeIf(brainDump -> brainDump.id() == id);
     }
 
     @Override
@@ -117,7 +116,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
     private void clearRemovedEntities() {
         this.brainDumpsPerEntity.entrySet().removeIf(brainDump -> {
-            Entity entity = this.minecraft.level.getEntity(brainDump.getValue().id);
+            Entity entity = this.minecraft.level.getEntity(brainDump.getValue().id());
             return entity == null || entity.isRemoved();
         });
     }
@@ -181,71 +180,71 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         renderTextOverPoi(poseStack, buffer, poiInfo.type, poiInfo, ++i, -1);
     }
 
-    private void renderPath(PoseStack poseStack, MultiBufferSource buffer, BrainDebugRenderer.BrainDump brainDump, double x, double y, double z) {
-        if (brainDump.path != null) {
-            PathfindingRenderer.renderPath(poseStack, buffer, brainDump.path, 0.5F, false, false, x, y, z);
+    private void renderPath(PoseStack poseStack, MultiBufferSource buffer, BrainDebugPayload.BrainDump brainDump, double x, double y, double z) {
+        if (brainDump.path() != null) {
+            PathfindingRenderer.renderPath(poseStack, buffer, brainDump.path(), 0.5F, false, false, x, y, z);
         }
     }
 
-    private void renderBrainInfo(PoseStack poseStack, MultiBufferSource buffer, BrainDebugRenderer.BrainDump brainDump, double x, double y, double z) {
+    private void renderBrainInfo(PoseStack poseStack, MultiBufferSource buffer, BrainDebugPayload.BrainDump brainDump, double x, double y, double z) {
         boolean bl = this.isMobSelected(brainDump);
         int i = 0;
-        renderTextOverMob(poseStack, buffer, brainDump.pos, i, brainDump.name, -1, 0.03F);
+        renderTextOverMob(poseStack, buffer, brainDump.pos(), i, brainDump.name(), -1, 0.03F);
         i++;
         if (bl) {
-            renderTextOverMob(poseStack, buffer, brainDump.pos, i, brainDump.profession + " " + brainDump.xp + " xp", -1, 0.02F);
+            renderTextOverMob(poseStack, buffer, brainDump.pos(), i, brainDump.profession() + " " + brainDump.xp() + " xp", -1, 0.02F);
             i++;
         }
 
         if (bl) {
-            int j = brainDump.health < brainDump.maxHealth ? -23296 : -1;
+            int j = brainDump.health() < brainDump.maxHealth() ? -23296 : -1;
             renderTextOverMob(
                 poseStack,
                 buffer,
-                brainDump.pos,
+                brainDump.pos(),
                 i,
-                "health: " + String.format(Locale.ROOT, "%.1f", brainDump.health) + " / " + String.format(Locale.ROOT, "%.1f", brainDump.maxHealth),
+                "health: " + String.format(Locale.ROOT, "%.1f", brainDump.health()) + " / " + String.format(Locale.ROOT, "%.1f", brainDump.maxHealth()),
                 j,
                 0.02F
             );
             i++;
         }
 
-        if (bl && !brainDump.inventory.equals("")) {
-            renderTextOverMob(poseStack, buffer, brainDump.pos, i, brainDump.inventory, -98404, 0.02F);
+        if (bl && !brainDump.inventory().equals("")) {
+            renderTextOverMob(poseStack, buffer, brainDump.pos(), i, brainDump.inventory(), -98404, 0.02F);
             i++;
         }
 
         if (bl) {
-            for (String string : brainDump.behaviors) {
-                renderTextOverMob(poseStack, buffer, brainDump.pos, i, string, -16711681, 0.02F);
+            for (String string : brainDump.behaviors()) {
+                renderTextOverMob(poseStack, buffer, brainDump.pos(), i, string, -16711681, 0.02F);
                 i++;
             }
         }
 
         if (bl) {
-            for (String string2 : brainDump.activities) {
-                renderTextOverMob(poseStack, buffer, brainDump.pos, i, string2, -16711936, 0.02F);
+            for (String string2 : brainDump.activities()) {
+                renderTextOverMob(poseStack, buffer, brainDump.pos(), i, string2, -16711936, 0.02F);
                 i++;
             }
         }
 
-        if (brainDump.wantsGolem) {
-            renderTextOverMob(poseStack, buffer, brainDump.pos, i, "Wants Golem", -23296, 0.02F);
+        if (brainDump.wantsGolem()) {
+            renderTextOverMob(poseStack, buffer, brainDump.pos(), i, "Wants Golem", -23296, 0.02F);
             i++;
         }
 
-        if (bl && brainDump.angerLevel != -1) {
-            renderTextOverMob(poseStack, buffer, brainDump.pos, i, "Anger Level: " + brainDump.angerLevel, -98404, 0.02F);
+        if (bl && brainDump.angerLevel() != -1) {
+            renderTextOverMob(poseStack, buffer, brainDump.pos(), i, "Anger Level: " + brainDump.angerLevel(), -98404, 0.02F);
             i++;
         }
 
         if (bl) {
-            for (String string3 : brainDump.gossips) {
-                if (string3.startsWith(brainDump.name)) {
-                    renderTextOverMob(poseStack, buffer, brainDump.pos, i, string3, -1, 0.02F);
+            for (String string3 : brainDump.gossips()) {
+                if (string3.startsWith(brainDump.name())) {
+                    renderTextOverMob(poseStack, buffer, brainDump.pos(), i, string3, -1, 0.02F);
                 } else {
-                    renderTextOverMob(poseStack, buffer, brainDump.pos, i, string3, -23296, 0.02F);
+                    renderTextOverMob(poseStack, buffer, brainDump.pos(), i, string3, -23296, 0.02F);
                 }
 
                 i++;
@@ -253,8 +252,8 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         if (bl) {
-            for (String string4 : Lists.reverse(brainDump.memories)) {
-                renderTextOverMob(poseStack, buffer, brainDump.pos, i, string4, -3355444, 0.02F);
+            for (String string4 : Lists.reverse(brainDump.memories())) {
+                renderTextOverMob(poseStack, buffer, brainDump.pos(), i, string4, -3355444, 0.02F);
                 i++;
             }
         }
@@ -296,14 +295,14 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         return this.getPotentialTicketHolders(poiInfo.pos).stream().map(DebugEntityNameGenerator::getEntityName).collect(Collectors.toSet());
     }
 
-    private boolean isMobSelected(BrainDebugRenderer.BrainDump brainDump) {
-        return Objects.equals(this.lastLookedAtUuid, brainDump.uuid);
+    private boolean isMobSelected(BrainDebugPayload.BrainDump brainDump) {
+        return Objects.equals(this.lastLookedAtUuid, brainDump.uuid());
     }
 
-    private boolean isPlayerCloseEnoughToMob(BrainDebugRenderer.BrainDump brainDump) {
+    private boolean isPlayerCloseEnoughToMob(BrainDebugPayload.BrainDump brainDump) {
         Player player = this.minecraft.player;
-        BlockPos blockPos = BlockPos.containing(player.getX(), brainDump.pos.y(), player.getZ());
-        BlockPos blockPos2 = BlockPos.containing(brainDump.pos);
+        BlockPos blockPos = BlockPos.containing(player.getX(), brainDump.pos().y(), player.getZ());
+        BlockPos blockPos2 = BlockPos.containing(brainDump.pos());
         return blockPos.closerThan(blockPos2, 30.0);
     }
 
@@ -312,7 +311,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             .values()
             .stream()
             .filter(brainDump -> brainDump.hasPoi(pos))
-            .map(BrainDebugRenderer.BrainDump::getUuid)
+            .map(BrainDebugPayload.BrainDump::uuid)
             .collect(Collectors.toSet());
     }
 
@@ -321,17 +320,17 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             .values()
             .stream()
             .filter(brainDump -> brainDump.hasPotentialPoi(pos))
-            .map(BrainDebugRenderer.BrainDump::getUuid)
+            .map(BrainDebugPayload.BrainDump::uuid)
             .collect(Collectors.toSet());
     }
 
     private Map<BlockPos, List<String>> getGhostPois() {
         Map<BlockPos, List<String>> map = Maps.newHashMap();
 
-        for (BrainDebugRenderer.BrainDump brainDump : this.brainDumpsPerEntity.values()) {
-            for (BlockPos blockPos : Iterables.concat(brainDump.pois, brainDump.potentialPois)) {
+        for (BrainDebugPayload.BrainDump brainDump : this.brainDumpsPerEntity.values()) {
+            for (BlockPos blockPos : Iterables.concat(brainDump.pois(), brainDump.potentialPois())) {
                 if (!this.pois.containsKey(blockPos)) {
-                    map.computeIfAbsent(blockPos, pos -> Lists.newArrayList()).add(brainDump.name);
+                    map.computeIfAbsent(blockPos, pos -> Lists.newArrayList()).add(brainDump.name());
                 }
             }
         }
@@ -344,71 +343,9 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class BrainDump {
-        public final UUID uuid;
-        public final int id;
-        public final String name;
-        public final String profession;
-        public final int xp;
-        public final float health;
-        public final float maxHealth;
-        public final Position pos;
-        public final String inventory;
-        public final Path path;
-        public final boolean wantsGolem;
-        public final int angerLevel;
-        public final List<String> activities = Lists.newArrayList();
-        public final List<String> behaviors = Lists.newArrayList();
-        public final List<String> memories = Lists.newArrayList();
-        public final List<String> gossips = Lists.newArrayList();
-        public final Set<BlockPos> pois = Sets.newHashSet();
-        public final Set<BlockPos> potentialPois = Sets.newHashSet();
-
-        public BrainDump(
-            UUID uuid,
-            int id,
-            String name,
-            String profession,
-            int xp,
-            float health,
-            float maxHealth,
-            Position pos,
-            String inventory,
-            @Nullable Path path,
-            boolean wantsGolem,
-            int angerLevel
-        ) {
-            this.uuid = uuid;
-            this.id = id;
-            this.name = name;
-            this.profession = profession;
-            this.xp = xp;
-            this.health = health;
-            this.maxHealth = maxHealth;
-            this.pos = pos;
-            this.inventory = inventory;
-            this.path = path;
-            this.wantsGolem = wantsGolem;
-            this.angerLevel = angerLevel;
-        }
-
-        boolean hasPoi(BlockPos pos) {
-            return this.pois.stream().anyMatch(pos::equals);
-        }
-
-        boolean hasPotentialPoi(BlockPos pos) {
-            return this.potentialPois.contains(pos);
-        }
-
-        public UUID getUuid() {
-            return this.uuid;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
     public static class PoiInfo {
         public final BlockPos pos;
-        public String type;
+        public final String type;
         public int freeTicketCount;
 
         public PoiInfo(BlockPos pos, String type, int freeTicketCount) {

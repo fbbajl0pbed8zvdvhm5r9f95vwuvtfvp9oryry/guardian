@@ -1,13 +1,11 @@
 package net.minecraft.network.protocol.game;
 
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
-import com.google.common.collect.ImmutableMap.Builder;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
@@ -15,28 +13,22 @@ import net.minecraft.resources.ResourceLocation;
 
 public class ClientboundUpdateAdvancementsPacket implements Packet<ClientGamePacketListener> {
     private final boolean reset;
-    private final Map<ResourceLocation, Advancement.Builder> added;
+    private final List<AdvancementHolder> added;
     private final Set<ResourceLocation> removed;
     private final Map<ResourceLocation, AdvancementProgress> progress;
 
     public ClientboundUpdateAdvancementsPacket(
-        boolean reset, Collection<Advancement> added, Set<ResourceLocation> removed, Map<ResourceLocation, AdvancementProgress> progress
+        boolean reset, Collection<AdvancementHolder> added, Set<ResourceLocation> removed, Map<ResourceLocation, AdvancementProgress> progress
     ) {
         this.reset = reset;
-        Builder<ResourceLocation, Advancement.Builder> builder = ImmutableMap.builder();
-
-        for (Advancement advancement : added) {
-            builder.put(advancement.getId(), advancement.deconstruct());
-        }
-
-        this.added = builder.build();
-        this.removed = ImmutableSet.copyOf(removed);
-        this.progress = ImmutableMap.copyOf(progress);
+        this.added = List.copyOf(added);
+        this.removed = Set.copyOf(removed);
+        this.progress = Map.copyOf(progress);
     }
 
     public ClientboundUpdateAdvancementsPacket(FriendlyByteBuf buffer) {
         this.reset = buffer.readBoolean();
-        this.added = buffer.readMap(FriendlyByteBuf::readResourceLocation, Advancement.Builder::fromNetwork);
+        this.added = buffer.readList(AdvancementHolder::read);
         this.removed = buffer.readCollection(Sets::newLinkedHashSetWithExpectedSize, FriendlyByteBuf::readResourceLocation);
         this.progress = buffer.readMap(FriendlyByteBuf::readResourceLocation, AdvancementProgress::fromNetwork);
     }
@@ -47,7 +39,7 @@ public class ClientboundUpdateAdvancementsPacket implements Packet<ClientGamePac
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeBoolean(this.reset);
-        buffer.writeMap(this.added, FriendlyByteBuf::writeResourceLocation, (friendlyByteBuf, builder) -> builder.serializeToNetwork(friendlyByteBuf));
+        buffer.writeCollection(this.added, (friendlyByteBuf, advancementHolder) -> advancementHolder.write(friendlyByteBuf));
         buffer.writeCollection(this.removed, FriendlyByteBuf::writeResourceLocation);
         buffer.writeMap(
             this.progress,
@@ -63,7 +55,7 @@ public class ClientboundUpdateAdvancementsPacket implements Packet<ClientGamePac
         handler.handleUpdateAdvancementsPacket(this);
     }
 
-    public Map<ResourceLocation, Advancement.Builder> getAdded() {
+    public List<AdvancementHolder> getAdded() {
         return this.added;
     }
 

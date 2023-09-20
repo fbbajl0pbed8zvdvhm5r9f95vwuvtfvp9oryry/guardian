@@ -6,14 +6,16 @@ import com.google.common.collect.Sets;
 import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.advancements.CriterionTrigger;
+import net.minecraft.advancements.CriterionTriggerInstance;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.loot.LootContext;
 
-public abstract class SimpleCriterionTrigger<T extends AbstractCriterionTriggerInstance> implements CriterionTrigger<T> {
+public abstract class SimpleCriterionTrigger<T extends SimpleCriterionTrigger.SimpleInstance> implements CriterionTrigger<T> {
     private final Map<PlayerAdvancements, Set<CriterionTrigger.Listener<T>>> players = Maps.newIdentityHashMap();
 
     @Override
@@ -37,11 +39,11 @@ public abstract class SimpleCriterionTrigger<T extends AbstractCriterionTriggerI
         this.players.remove(playerAdvancements);
     }
 
-    protected abstract T createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext);
+    protected abstract T createInstance(JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext);
 
-    public final T createInstance(JsonObject object, DeserializationContext conditions) {
-        ContextAwarePredicate contextAwarePredicate = EntityPredicate.fromJson(object, "player", conditions);
-        return this.createInstance(object, contextAwarePredicate, conditions);
+    public final T createInstance(JsonObject json, DeserializationContext context) {
+        Optional<ContextAwarePredicate> optional = EntityPredicate.fromJson(json, "player", context);
+        return this.createInstance(json, optional, context);
     }
 
     protected void trigger(ServerPlayer player, Predicate<T> testTrigger) {
@@ -52,13 +54,16 @@ public abstract class SimpleCriterionTrigger<T extends AbstractCriterionTriggerI
             List<CriterionTrigger.Listener<T>> list = null;
 
             for (CriterionTrigger.Listener<T> listener : set) {
-                T abstractCriterionTriggerInstance = listener.getTriggerInstance();
-                if (testTrigger.test(abstractCriterionTriggerInstance) && abstractCriterionTriggerInstance.getPlayerPredicate().matches(lootContext)) {
-                    if (list == null) {
-                        list = Lists.newArrayList();
-                    }
+                T simpleInstance = listener.trigger();
+                if (testTrigger.test(simpleInstance)) {
+                    Optional<ContextAwarePredicate> optional = simpleInstance.playerPredicate();
+                    if (optional.isEmpty() || optional.get().matches(lootContext)) {
+                        if (list == null) {
+                            list = Lists.newArrayList();
+                        }
 
-                    list.add(listener);
+                        list.add(listener);
+                    }
                 }
             }
 
@@ -68,6 +73,10 @@ public abstract class SimpleCriterionTrigger<T extends AbstractCriterionTriggerI
                 }
             }
         }
+    }
+
+    public interface SimpleInstance extends CriterionTriggerInstance {
+        Optional<ContextAwarePredicate> playerPredicate();
     }
 }
 

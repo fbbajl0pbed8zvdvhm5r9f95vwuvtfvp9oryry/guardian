@@ -49,7 +49,7 @@ public class CaveVinesPlantBlock extends GrowingPlantBodyBlock implements Boneme
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return !state.getValue(BERRIES);
     }
 

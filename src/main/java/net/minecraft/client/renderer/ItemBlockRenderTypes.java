@@ -267,7 +267,6 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.SCULK_VEIN, renderType3);
         renderTypeByBlock.put(Blocks.SCULK_SHRIEKER, renderType3);
         renderTypeByBlock.put(Blocks.MANGROVE_PROPAGULE, renderType3);
-        renderTypeByBlock.put(Blocks.MANGROVE_LOG, renderType3);
         renderTypeByBlock.put(Blocks.FROGSPAWN, renderType3);
         RenderType renderType4 = RenderType.translucent();
         renderTypeByBlock.put(Blocks.ICE, renderType4);

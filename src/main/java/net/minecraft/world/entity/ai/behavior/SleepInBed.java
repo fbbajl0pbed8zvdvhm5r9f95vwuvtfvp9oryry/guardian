@@ -51,7 +51,7 @@ public class SleepInBed extends Behavior<LivingEntity> {
     @Override
     protected boolean canStillUse(ServerLevel level, LivingEntity entity, long gameTime) {
         Optional<GlobalPos> optional = entity.getBrain().getMemory(MemoryModuleType.HOME);
-        if (!optional.isPresent()) {
+        if (optional.isEmpty()) {
             return false;
         }
 

@@ -28,7 +28,7 @@ public class SignText {
     public static final Codec<SignText> DIRECT_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 LINES_CODEC.fieldOf("messages").forGetter(signText -> signText.messages),
-                LINES_CODEC.optionalFieldOf("filtered_messages").forGetter(SignText::getOnlyFilteredMessages),
+                LINES_CODEC.optionalFieldOf("filtered_messages").forGetter(SignText::filteredMessages),
                 DyeColor.CODEC.fieldOf("color").orElse(DyeColor.BLACK).forGetter(signText -> signText.color),
                 Codec.BOOL.fieldOf("has_glowing_text").orElse(false).forGetter(signText -> signText.hasGlowingText)
             )
@@ -59,17 +59,7 @@ public class SignText {
     }
 
     private static SignText load(Component[] messages, Optional<Component[]> filteredMessages, DyeColor color, boolean hasGlowingText) {
-        Component[] components = filteredMessages.orElseGet(SignText::emptyMessages);
-        populateFilteredMessagesWithRawMessages(messages, components);
-        return new SignText(messages, components, color, hasGlowingText);
-    }
-
-    private static void populateFilteredMessagesWithRawMessages(Component[] messages, Component[] filteredMessages) {
-        for (int i = 0; i < 4; i++) {
-            if (filteredMessages[i].equals(CommonComponents.EMPTY)) {
-                filteredMessages[i] = messages[i];
-            }
-        }
+        return new SignText(messages, filteredMessages.orElse(Arrays.copyOf(messages, messages.length)), color, hasGlowingText);
     }
 
     public boolean hasGlowingText() {
@@ -125,21 +115,14 @@ public class SignText {
         return this.renderMessages;
     }
 
-    private Optional<Component[]> getOnlyFilteredMessages() {
-        Component[] components = new Component[4];
-        boolean bl = false;
-
+    private Optional<Component[]> filteredMessages() {
         for (int i = 0; i < 4; i++) {
-            Component component = this.filteredMessages[i];
-            if (!component.equals(this.messages[i])) {
-                components[i] = component;
-                bl = true;
-            } else {
-                components[i] = CommonComponents.EMPTY;
+            if (!this.filteredMessages[i].equals(this.messages[i])) {
+                return Optional.of(this.filteredMessages);
             }
         }
 
-        return bl ? Optional.of(components) : Optional.empty();
+        return Optional.empty();
     }
 
     public boolean hasAnyClickCommands(Player player) {

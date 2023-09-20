@@ -1,15 +1,13 @@
 package net.minecraft.world.level.storage.loot.entries;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -21,10 +19,18 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * If {@code expand} is set to true, it will expand into separate LootPoolEntries for every item in the tag, otherwise it will simply generate all items in the tag.
  */
 public class TagEntry extends LootPoolSingletonContainer {
-    final TagKey<Item> tag;
-    final boolean expand;
+    public static final Codec<TagEntry> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+                TagKey.codec(Registries.ITEM).fieldOf("name").forGetter(tagEntry -> tagEntry.tag),
+                Codec.BOOL.fieldOf("expand").forGetter(tagEntry -> tagEntry.expand)
+            )
+            .and(singletonFields(instance))
+            .apply(instance, TagEntry::new)
+    );
+    private final TagKey<Item> tag;
+    private final boolean expand;
 
-    TagEntry(TagKey<Item> tag, boolean expand, int weight, int quality, LootItemCondition[] conditions, LootItemFunction[] functions) {
+    private TagEntry(TagKey<Item> tag, boolean expand, int weight, int quality, List<LootItemCondition> conditions, List<LootItemFunction> functions) {
         super(weight, quality, conditions, functions);
         this.tag = tag;
         this.expand = expand;
@@ -72,28 +78,11 @@ public class TagEntry extends LootPoolSingletonContainer {
     }
 
     public static LootPoolSingletonContainer.Builder<?> tagContents(TagKey<Item> tag) {
-        return simpleBuilder((i, j, lootItemConditions, lootItemFunctions) -> new TagEntry(tag, false, i, j, lootItemConditions, lootItemFunctions));
+        return simpleBuilder((i, j, list, list2) -> new TagEntry(tag, false, i, j, list, list2));
     }
 
     public static LootPoolSingletonContainer.Builder<?> expandTag(TagKey<Item> tag) {
-        return simpleBuilder((i, j, lootItemConditions, lootItemFunctions) -> new TagEntry(tag, true, i, j, lootItemConditions, lootItemFunctions));
-    }
-
-    public static class Serializer extends LootPoolSingletonContainer.Serializer<TagEntry> {
-        public void serializeCustom(JsonObject object, TagEntry context, JsonSerializationContext conditions) {
-            super.serializeCustom(object, context, conditions);
-            object.addProperty("name", context.tag.location().toString());
-            object.addProperty("expand", context.expand);
-        }
-
-        protected TagEntry deserialize(
-            JsonObject object, JsonDeserializationContext context, int weight, int quality, LootItemCondition[] conditions, LootItemFunction[] functions
-        ) {
-            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(object, "name"));
-            TagKey<Item> tagKey = TagKey.create(Registries.ITEM, resourceLocation);
-            boolean bl = GsonHelper.getAsBoolean(object, "expand");
-            return new TagEntry(tagKey, bl, weight, quality, conditions, functions);
-        }
+        return simpleBuilder((i, j, list, list2) -> new TagEntry(tag, true, i, j, list, list2));
     }
 }
 

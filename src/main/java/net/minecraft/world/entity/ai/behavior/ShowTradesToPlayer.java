@@ -31,7 +31,7 @@ public class ShowTradesToPlayer extends Behavior<Villager> {
 
     public boolean checkExtraStartConditions(ServerLevel level, Villager owner) {
         Brain<?> brain = owner.getBrain();
-        if (!brain.getMemory(MemoryModuleType.INTERACTION_TARGET).isPresent()) {
+        if (brain.getMemory(MemoryModuleType.INTERACTION_TARGET).isEmpty()) {
             return false;
         }
 
@@ -102,7 +102,7 @@ public class ShowTradesToPlayer extends Behavior<Villager> {
     private void updateDisplayItems(Villager villager) {
         for (MerchantOffer merchantOffer : villager.getOffers()) {
             if (!merchantOffer.isOutOfStock() && this.playerItemStackMatchesCostOfOffer(merchantOffer)) {
-                this.displayItems.add(merchantOffer.getResult());
+                this.displayItems.add(merchantOffer.assemble());
             }
         }
     }

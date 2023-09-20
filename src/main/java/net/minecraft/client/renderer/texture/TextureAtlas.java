@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -32,6 +33,8 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
     private List<SpriteContents> sprites = List.of();
     private List<TextureAtlasSprite.Ticker> animatedTextures = List.of();
     private Map<ResourceLocation, TextureAtlasSprite> texturesByName = Map.of();
+    @Nullable
+    private TextureAtlasSprite missingSprite;
     private final ResourceLocation location;
     private final int maxSupportedTextureSize;
     private int width;
@@ -55,6 +58,11 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
         this.mipLevel = preparations.mipLevel();
         this.clearTextureData();
         this.texturesByName = Map.copyOf(preparations.regions());
+        this.missingSprite = this.texturesByName.get(MissingTextureAtlasSprite.getLocation());
+        if (this.missingSprite == null) {
+            throw new IllegalStateException("Atlas '" + this.location + "' (" + this.texturesByName.size() + " sprites) has no missing texture sprite");
+        }
+
         List<SpriteContents> list = new ArrayList<>();
         List<TextureAtlasSprite.Ticker> list2 = new ArrayList<>();
 
@@ -129,8 +137,12 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
     }
 
     public TextureAtlasSprite getSprite(ResourceLocation name) {
-        TextureAtlasSprite textureAtlasSprite = this.texturesByName.get(name);
-        return textureAtlasSprite == null ? this.texturesByName.get(MissingTextureAtlasSprite.getLocation()) : textureAtlasSprite;
+        TextureAtlasSprite textureAtlasSprite = this.texturesByName.getOrDefault(name, this.missingSprite);
+        if (textureAtlasSprite == null) {
+            throw new IllegalStateException("Tried to lookup sprite, but atlas is not initialized");
+        } else {
+            return textureAtlasSprite;
+        }
     }
 
     public void clearTextureData() {
@@ -139,6 +151,7 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
         this.sprites = List.of();
         this.animatedTextures = List.of();
         this.texturesByName = Map.of();
+        this.missingSprite = null;
     }
 
     public ResourceLocation location() {

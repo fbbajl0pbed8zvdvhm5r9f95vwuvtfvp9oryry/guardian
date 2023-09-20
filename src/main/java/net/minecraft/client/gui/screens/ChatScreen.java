@@ -59,6 +59,7 @@ public class ChatScreen extends Screen {
         this.input.setCanLoseFocus(false);
         this.addWidget(this.input);
         this.commandSuggestions = new CommandSuggestions(this.minecraft, this, this.input, this.font, false, false, 1, 10, true, -805306368);
+        this.commandSuggestions.setAllowHiding(false);
         this.commandSuggestions.updateCommandInfo();
         this.setInitialFocus(this.input);
     }
@@ -74,11 +75,6 @@ public class ChatScreen extends Screen {
     @Override
     public void removed() {
         this.minecraft.gui.getChat().resetChatScroll();
-    }
-
-    @Override
-    public void tick() {
-        this.input.tick();
     }
 
     private void onEdited(String value) {
@@ -125,27 +121,18 @@ public class ChatScreen extends Screen {
         }
     }
 
-    /**
-     * Called when the mouse wheel is scrolled within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param delta the scrolling delta.
-     */
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        delta = Mth.clamp(delta, -1.0, 1.0);
-        if (this.commandSuggestions.mouseScrolled(delta)) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        scrollY = Mth.clamp(scrollY, -1.0, 1.0);
+        if (this.commandSuggestions.mouseScrolled(scrollY)) {
             return true;
         }
 
         if (!hasShiftDown()) {
-            delta *= 7.0;
+            scrollY *= 7.0;
         }
 
-        this.minecraft.gui.getChat().scrollChat((int)delta);
+        this.minecraft.gui.getChat().scrollChat((int)scrollY);
         return true;
     }
 
@@ -235,6 +222,10 @@ public class ChatScreen extends Screen {
                 guiGraphics.renderComponentHoverEffect(this.font, style, mouseX, mouseY);
             }
         }
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
     }
 
     @Override

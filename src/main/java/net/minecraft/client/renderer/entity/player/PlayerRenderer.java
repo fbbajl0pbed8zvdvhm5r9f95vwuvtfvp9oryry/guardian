@@ -37,6 +37,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Scoreboard;
@@ -150,7 +151,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
      * Returns the location of an entity's texture.
      */
     public ResourceLocation getTextureLocation(AbstractClientPlayer entity) {
-        return entity.getSkinTextureLocation();
+        return entity.getSkin().texture();
     }
 
     protected void scale(AbstractClientPlayer livingEntity, PoseStack poseStack, float partialTickTime) {
@@ -163,7 +164,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         poseStack.pushPose();
         if (d < 100.0) {
             Scoreboard scoreboard = entity.getScoreboard();
-            Objective objective = scoreboard.getDisplayObjective(2);
+            Objective objective = scoreboard.getDisplayObjective(DisplaySlot.BELOW_NAME);
             if (objective != null) {
                 Score score = scoreboard.getOrCreatePlayerScore(entity.getScoreboardName(), objective);
                 super.renderNameTag(
@@ -199,21 +200,21 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         playerModel.swimAmount = 0.0F;
         playerModel.setupAnim(player, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
         rendererArm.xRot = 0.0F;
-        rendererArm.render(poseStack, buffer.getBuffer(RenderType.entitySolid(player.getSkinTextureLocation())), combinedLight, OverlayTexture.NO_OVERLAY);
+        ResourceLocation resourceLocation = player.getSkin().texture();
+        rendererArm.render(poseStack, buffer.getBuffer(RenderType.entitySolid(resourceLocation)), combinedLight, OverlayTexture.NO_OVERLAY);
         rendererArmwear.xRot = 0.0F;
-        rendererArmwear.render(
-            poseStack, buffer.getBuffer(RenderType.entityTranslucent(player.getSkinTextureLocation())), combinedLight, OverlayTexture.NO_OVERLAY
-        );
+        rendererArmwear.render(poseStack, buffer.getBuffer(RenderType.entityTranslucent(resourceLocation)), combinedLight, OverlayTexture.NO_OVERLAY);
     }
 
     protected void setupRotations(AbstractClientPlayer entityLiving, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
         float f = entityLiving.getSwimAmount(partialTicks);
+        float g = entityLiving.getViewXRot(partialTicks);
         if (entityLiving.isFallFlying()) {
             super.setupRotations(entityLiving, poseStack, ageInTicks, rotationYaw, partialTicks);
-            float g = entityLiving.getFallFlyingTicks() + partialTicks;
-            float h = Mth.clamp(g * g / 100.0F, 0.0F, 1.0F);
+            float h = entityLiving.getFallFlyingTicks() + partialTicks;
+            float i = Mth.clamp(h * h / 100.0F, 0.0F, 1.0F);
             if (!entityLiving.isAutoSpinAttack()) {
-                poseStack.mulPose(Axis.XP.rotationDegrees(h * (-90.0F - entityLiving.getXRot())));
+                poseStack.mulPose(Axis.XP.rotationDegrees(i * (-90.0F - g)));
             }
 
             Vec3 vec3 = entityLiving.getViewVector(partialTicks);
@@ -221,15 +222,15 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
             double d = vec32.horizontalDistanceSqr();
             double e = vec3.horizontalDistanceSqr();
             if (d > 0.0 && e > 0.0) {
-                double i = (vec32.x * vec3.x + vec32.z * vec3.z) / Math.sqrt(d * e);
-                double j = vec32.x * vec3.z - vec32.z * vec3.x;
-                poseStack.mulPose(Axis.YP.rotation((float)(Math.signum(j) * Math.acos(i))));
+                double j = (vec32.x * vec3.x + vec32.z * vec3.z) / Math.sqrt(d * e);
+                double k = vec32.x * vec3.z - vec32.z * vec3.x;
+                poseStack.mulPose(Axis.YP.rotation((float)(Math.signum(k) * Math.acos(j))));
             }
         } else if (f > 0.0F) {
             super.setupRotations(entityLiving, poseStack, ageInTicks, rotationYaw, partialTicks);
-            float k = entityLiving.isInWater() ? -90.0F - entityLiving.getXRot() : -90.0F;
-            float l = Mth.lerp(f, 0.0F, k);
-            poseStack.mulPose(Axis.XP.rotationDegrees(l));
+            float l = entityLiving.isInWater() ? -90.0F - g : -90.0F;
+            float m = Mth.lerp(f, 0.0F, l);
+            poseStack.mulPose(Axis.XP.rotationDegrees(m));
             if (entityLiving.isVisuallySwimming()) {
                 poseStack.translate(0.0F, -1.0F, 0.3F);
             }

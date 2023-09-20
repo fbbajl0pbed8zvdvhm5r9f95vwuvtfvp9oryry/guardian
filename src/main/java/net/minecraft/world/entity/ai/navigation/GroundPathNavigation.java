@@ -1,12 +1,14 @@
 package net.minecraft.world.entity.ai.navigation;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
@@ -33,7 +35,7 @@ public class GroundPathNavigation extends PathNavigation {
      */
     @Override
     protected boolean canUpdatePath() {
-        return this.mob.onGround() || this.isInLiquid() || this.mob.isPassenger();
+        return this.mob.onGround() || this.mob.isInLiquid() || this.mob.isPassenger();
     }
 
     @Override
@@ -46,10 +48,15 @@ public class GroundPathNavigation extends PathNavigation {
      */
     @Override
     public Path createPath(BlockPos pos, int accuracy) {
-        if (this.level.getBlockState(pos).isAir()) {
+        LevelChunk levelChunk = this.level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
+        if (levelChunk == null) {
+            return null;
+        }
+
+        if (levelChunk.getBlockState(pos).isAir()) {
             BlockPos blockPos = pos.below();
 
-            while (blockPos.getY() > this.level.getMinBuildHeight() && this.level.getBlockState(blockPos).isAir()) {
+            while (blockPos.getY() > this.level.getMinBuildHeight() && levelChunk.getBlockState(blockPos).isAir()) {
                 blockPos = blockPos.below();
             }
 
@@ -57,20 +64,20 @@ public class GroundPathNavigation extends PathNavigation {
                 return super.createPath(blockPos.above(), accuracy);
             }
 
-            while (blockPos.getY() < this.level.getMaxBuildHeight() && this.level.getBlockState(blockPos).isAir()) {
+            while (blockPos.getY() < this.level.getMaxBuildHeight() && levelChunk.getBlockState(blockPos).isAir()) {
                 blockPos = blockPos.above();
             }
 
             pos = blockPos;
         }
 
-        if (!this.level.getBlockState(pos).isSolid()) {
+        if (!levelChunk.getBlockState(pos).isSolid()) {
             return super.createPath(pos, accuracy);
         }
 
         BlockPos blockPos2 = pos.above();
 
-        while (blockPos2.getY() < this.level.getMaxBuildHeight() && this.level.getBlockState(blockPos2).isSolid()) {
+        while (blockPos2.getY() < this.level.getMaxBuildHeight() && levelChunk.getBlockState(blockPos2).isSolid()) {
             blockPos2 = blockPos2.above();
         }
 

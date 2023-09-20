@@ -16,7 +16,9 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.nio.file.PathMatcher;
 import java.nio.file.Paths;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
@@ -39,11 +41,15 @@ import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import javax.annotation.Nullable;
+import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
 import net.minecraft.FileUtil;
+import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
@@ -91,8 +97,9 @@ public class LevelStorageSource {
         "RandomSeed", "generatorName", "generatorOptions", "generatorVersion", "legacy_custom_options", "MapFeatures", "BonusChest"
     );
     private static final String TAG_DATA = "Data";
-    private static final PathAllowList NO_SYMLINKS_ALLOWED = new PathAllowList(List.of());
+    private static final PathMatcher NO_SYMLINKS_ALLOWED = path -> false;
     public static final String ALLOWED_SYMLINKS_CONFIG_NAME = "allowed_symlinks.txt";
+    private static final int SUMMARY_UNCOMPRESSED_NBT_QUOTA = 104857600;
     private final Path baseDir;
     private final Path backupDir;
     final DataFixer fixerUpper;
@@ -157,7 +164,7 @@ public class LevelStorageSource {
         }
 
         try (Stream<Path> stream = Files.list(this.baseDir)) {
-            List<LevelStorageSource.LevelDirectory> list = stream.filter(subPath -> Files.isDirectory(subPath))
+            List<LevelStorageSource.LevelDirectory> list = stream.filter(path -> Files.isDirectory(path))
                 .map(LevelStorageSource.LevelDirectory::new)
                 .filter(levelDirectory -> Files.isRegularFile(levelDirectory.dataFile()) || Files.isRegularFile(levelDirectory.oldDataFile()))
                 .toList();
@@ -171,43 +178,42 @@ public class LevelStorageSource {
         List<CompletableFuture<LevelSummary>> list = new ArrayList<>(candidates.levels.size());
 
         for (LevelStorageSource.LevelDirectory levelDirectory : candidates.levels) {
-            list.add(
-                CompletableFuture.supplyAsync(
-                    () -> {
-                        boolean bl;
-                        try {
-                            bl = DirectoryLock.isLocked(levelDirectory.path());
-                        } catch (Exception exception) {
-                            LOGGER.warn("Failed to read {} lock", levelDirectory.path(), exception);
-                            return null;
-                        }
+            list.add(CompletableFuture.supplyAsync(() -> {
+                boolean bl;
+                try {
+                    bl = DirectoryLock.isLocked(levelDirectory.path());
+                } catch (Exception exception) {
+                    LOGGER.warn("Failed to read {} lock", levelDirectory.path(), exception);
+                    return null;
+                }
 
-                        try {
-                            LevelSummary levelSummary = this.readLevelData(levelDirectory, this.levelSummaryReader(levelDirectory, bl));
-                            return levelSummary != null ? levelSummary : null;
-                        } catch (OutOfMemoryError outOfMemoryError) {
-                            MemoryReserve.release();
-                            System.gc();
-                            LOGGER.error(LogUtils.FATAL_MARKER, "Ran out of memory trying to read summary of {}", levelDirectory.directoryName());
-                            throw outOfMemoryError;
-                        } catch (StackOverflowError stackOverflowError) {
-                            LOGGER.error(
-                                LogUtils.FATAL_MARKER,
-                                "Ran out of stack trying to read summary of {}. Assuming corruption; attempting to restore from from level.dat_old.",
-                                levelDirectory.directoryName()
-                            );
-                            Util.safeReplaceOrMoveFile(
-                                levelDirectory.dataFile(), levelDirectory.oldDataFile(), levelDirectory.corruptedDataFile(LocalDateTime.now()), true
-                            );
-                            throw stackOverflowError;
-                        }
-                    },
-                    Util.backgroundExecutor()
-                )
-            );
+                try {
+                    LevelSummary levelSummary = this.readLevelData(levelDirectory, this.levelSummaryReader(levelDirectory, bl));
+                    return levelSummary != null ? levelSummary : null;
+                } catch (OutOfMemoryError outOfMemoryError) {
+                    MemoryReserve.release();
+                    System.gc();
+                    String string = "Ran out of memory trying to read summary of world folder \"" + levelDirectory.directoryName() + "\"";
+                    LOGGER.error(LogUtils.FATAL_MARKER, string);
+                    OutOfMemoryError outOfMemoryError2 = new OutOfMemoryError("Ran out of memory reading level data");
+                    outOfMemoryError2.initCause(outOfMemoryError);
+                    CrashReport crashReport = CrashReport.forThrowable(outOfMemoryError2, string);
+                    CrashReportCategory crashReportCategory = crashReport.addCategory("World details");
+                    crashReportCategory.setDetail("Folder Name", levelDirectory.directoryName());
+
+                    try {
+                        long l = Files.size(levelDirectory.dataFile());
+                        crashReportCategory.setDetail("level.dat size", l);
+                    } catch (IOException iOException) {
+                        crashReportCategory.setDetailError("level.dat size", iOException);
+                    }
+
+                    throw new ReportedException(crashReport);
+                }
+            }, Util.backgroundExecutor()));
         }
 
-        return Util.sequenceFailFastAndCancel(list).thenApply(levelSummaries -> levelSummaries.stream().filter(Objects::nonNull).sorted().toList());
+        return Util.sequenceFailFastAndCancel(list).thenApply(listx -> listx.stream().filter(Objects::nonNull).sorted().toList());
     }
 
     private int getStorageVersion() {
@@ -251,7 +257,7 @@ public class LevelStorageSource {
     static BiFunction<Path, DataFixer, Pair<WorldData, WorldDimensions.Complete>> getLevelData(
         DynamicOps<Tag> ops, WorldDataConfiguration dataConfiguration, Registry<LevelStem> levelStemRegistry, Lifecycle lifecycle
     ) {
-        return (path, fixerUpper) -> {
+        return (path, dataFixer) -> {
             CompoundTag compoundTag;
             try {
                 compoundTag = NbtIo.readCompressed(path.toFile());
@@ -263,28 +269,26 @@ public class LevelStorageSource {
             CompoundTag compoundTag4 = compoundTag3.contains("Player", 10) ? compoundTag3.getCompound("Player") : null;
             compoundTag3.remove("Player");
             int i = NbtUtils.getDataVersion(compoundTag3, -1);
-            Dynamic<?> dynamic = DataFixTypes.LEVEL.updateToCurrentVersion(fixerUpper, new Dynamic<>(ops, compoundTag3), i);
-            WorldGenSettings worldGenSettings = readWorldGenSettings(dynamic, fixerUpper, i)
-                .getOrThrow(false, Util.prefix("WorldGenSettings: ", LOGGER::error));
+            Dynamic<?> dynamic = DataFixTypes.LEVEL.updateToCurrentVersion(dataFixer, new Dynamic<>(ops, compoundTag3), i);
+            WorldGenSettings worldGenSettings = readWorldGenSettings(dynamic, dataFixer, i).getOrThrow(false, Util.prefix("WorldGenSettings: ", LOGGER::error));
             LevelVersion levelVersion = LevelVersion.parse(dynamic);
             LevelSettings levelSettings = LevelSettings.parse(dynamic, dataConfiguration);
             WorldDimensions.Complete complete = worldGenSettings.dimensions().bake(levelStemRegistry);
             Lifecycle lifecycle2 = complete.lifecycle().add(lifecycle);
             PrimaryLevelData primaryLevelData = PrimaryLevelData.parse(
-                dynamic, fixerUpper, i, compoundTag4, levelSettings, levelVersion, complete.specialWorldProperty(), worldGenSettings.options(), lifecycle2
+                dynamic, dataFixer, i, compoundTag4, levelSettings, levelVersion, complete.specialWorldProperty(), worldGenSettings.options(), lifecycle2
             );
             return Pair.of(primaryLevelData, complete);
         };
     }
 
     BiFunction<Path, DataFixer, LevelSummary> levelSummaryReader(LevelStorageSource.LevelDirectory levelDirectory, boolean locked) {
-        return (path, fixerUpper) -> {
+        return (path, dataFixer) -> {
             try {
                 if (Files.isSymbolicLink(path)) {
-                    List<ForbiddenSymlinkInfo> list = new ArrayList<>();
-                    this.worldDirValidator.validateSymlink(path, list);
+                    List<ForbiddenSymlinkInfo> list = this.worldDirValidator.validateSymlink(path);
                     if (!list.isEmpty()) {
-                        LOGGER.warn(ContentValidationException.getMessage(path, list));
+                        LOGGER.warn("{}", ContentValidationException.getMessage(path, list));
                         return new LevelSummary.SymlinkLevelSummary(levelDirectory.directoryName(), levelDirectory.iconFile());
                     }
                 }
@@ -292,7 +296,7 @@ public class LevelStorageSource {
                 if (readLightweightData(path) instanceof CompoundTag compoundTag) {
                     CompoundTag compoundTag2 = compoundTag.getCompound("Data");
                     int i = NbtUtils.getDataVersion(compoundTag2, -1);
-                    Dynamic<?> dynamic = DataFixTypes.LEVEL.updateToCurrentVersion(fixerUpper, new Dynamic<>(NbtOps.INSTANCE, compoundTag2), i);
+                    Dynamic<?> dynamic = DataFixTypes.LEVEL.updateToCurrentVersion(dataFixer, new Dynamic<>(NbtOps.INSTANCE, compoundTag2), i);
                     LevelVersion levelVersion = LevelVersion.parse(dynamic);
                     int j = levelVersion.levelDataVersion();
                     if (j == 19132 || j == 19133) {
@@ -319,9 +323,9 @@ public class LevelStorageSource {
     private static FeatureFlagSet parseFeatureFlagsFromSummary(Dynamic<?> dataDynamic) {
         Set<ResourceLocation> set = dataDynamic.get("enabled_features")
             .asStream()
-            .flatMap(enabledFeaturesDynamic -> enabledFeaturesDynamic.asString().result().map(ResourceLocation::tryParse).stream())
+            .flatMap(dynamic -> dynamic.asString().result().map(ResourceLocation::tryParse).stream())
             .collect(Collectors.toSet());
-        return FeatureFlags.REGISTRY.fromNames(set, ignored -> {});
+        return FeatureFlags.REGISTRY.fromNames(set, resourceLocation -> {});
     }
 
     @Nullable
@@ -329,7 +333,7 @@ public class LevelStorageSource {
         SkipFields skipFields = new SkipFields(
             new FieldSelector("Data", CompoundTag.TYPE, "Player"), new FieldSelector("Data", CompoundTag.TYPE, "WorldGenSettings")
         );
-        NbtIo.parseCompressed(file.toFile(), skipFields);
+        NbtIo.parseCompressed(file.toFile(), skipFields, NbtAccounter.create(104857600L));
         return skipFields.getResult();
     }
 
@@ -348,10 +352,14 @@ public class LevelStorageSource {
      * Return whether the given world can be loaded.
      */
     public boolean levelExists(String saveName) {
-        return Files.isDirectory(this.getLevelPath(saveName));
+        try {
+            return Files.isDirectory(this.getLevelPath(saveName));
+        } catch (InvalidPathException invalidPathException) {
+            return false;
+        }
     }
 
-    private Path getLevelPath(String saveName) {
+    public Path getLevelPath(String saveName) {
         return this.baseDir.resolve(saveName);
     }
 
@@ -368,7 +376,7 @@ public class LevelStorageSource {
 
     public LevelStorageSource.LevelStorageAccess validateAndCreateAccess(String saveName) throws IOException, ContentValidationException {
         Path path = this.getLevelPath(saveName);
-        List<ForbiddenSymlinkInfo> list = this.worldDirValidator.validateSave(path, true);
+        List<ForbiddenSymlinkInfo> list = this.worldDirValidator.validateDirectory(path, true);
         if (!list.isEmpty()) {
             throw new ContentValidationException(path, list);
         } else {
@@ -436,6 +444,10 @@ public class LevelStorageSource {
             this.levelId = levelId;
             this.levelDirectory = new LevelStorageSource.LevelDirectory(levelDir);
             this.lock = DirectoryLock.create(levelDir);
+        }
+
+        public LevelStorageSource parent() {
+            return LevelStorageSource.this;
         }
 
         public String getLevelId() {

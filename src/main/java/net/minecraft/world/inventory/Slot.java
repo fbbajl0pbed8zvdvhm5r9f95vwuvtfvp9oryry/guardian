@@ -75,7 +75,11 @@ public class Slot {
     }
 
     public void setByPlayer(ItemStack stack) {
-        this.set(stack);
+        this.setByPlayer(stack, this.getItem());
+    }
+
+    public void setByPlayer(ItemStack newStack, ItemStack oldStack) {
+        this.set(newStack);
     }
 
     /**
@@ -146,7 +150,7 @@ public class Slot {
         }
 
         if (this.getItem().isEmpty()) {
-            this.setByPlayer(ItemStack.EMPTY);
+            this.setByPlayer(ItemStack.EMPTY, itemStack);
         }
 
         return Optional.of(itemStack);

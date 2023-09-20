@@ -1,18 +1,18 @@
 package net.minecraft.world.level.storage.loot.functions;
 
-import com.google.common.collect.ImmutableSet;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -26,11 +26,20 @@ import org.slf4j.Logger;
  */
 public class SetNameFunction extends LootItemConditionalFunction {
     private static final Logger LOGGER = LogUtils.getLogger();
-    final Component name;
-    @Nullable
-    final LootContext.EntityTarget resolutionContext;
+    public static final Codec<SetNameFunction> CODEC = RecordCodecBuilder.create(
+        instance -> commonFields(instance)
+            .and(
+                instance.group(
+                    ExtraCodecs.strictOptionalField(ExtraCodecs.COMPONENT, "name").forGetter(setNameFunction -> setNameFunction.name),
+                    ExtraCodecs.strictOptionalField(LootContext.EntityTarget.CODEC, "entity").forGetter(setNameFunction -> setNameFunction.resolutionContext)
+                )
+            )
+            .apply(instance, SetNameFunction::new)
+    );
+    private final Optional<Component> name;
+    private final Optional<LootContext.EntityTarget> resolutionContext;
 
-    SetNameFunction(LootItemCondition[] conditions, @Nullable Component name, @Nullable LootContext.EntityTarget resolutionContext) {
+    private SetNameFunction(List<LootItemCondition> conditions, Optional<Component> name, Optional<LootContext.EntityTarget> resolutionContext) {
         super(conditions);
         this.name = name;
         this.resolutionContext = resolutionContext;
@@ -46,7 +55,7 @@ public class SetNameFunction extends LootItemConditionalFunction {
      */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
-        return this.resolutionContext != null ? ImmutableSet.of(this.resolutionContext.getParam()) : ImmutableSet.of();
+        return this.resolutionContext.<Set<LootContextParam<?>>>map(entityTarget -> Set.of(entityTarget.getParam())).orElse(Set.of());
     }
 
     /**
@@ -77,41 +86,16 @@ public class SetNameFunction extends LootItemConditionalFunction {
      */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
-        if (this.name != null) {
-            stack.setHoverName(createResolver(context, this.resolutionContext).apply(this.name));
-        }
-
+        this.name.ifPresent(component -> stack.setHoverName(createResolver(context, this.resolutionContext.orElse(null)).apply(component)));
         return stack;
     }
 
     public static LootItemConditionalFunction.Builder<?> setName(Component name) {
-        return simpleBuilder(conditions -> new SetNameFunction(conditions, name, null));
+        return simpleBuilder(list -> new SetNameFunction(list, Optional.of(name), Optional.empty()));
     }
 
     public static LootItemConditionalFunction.Builder<?> setName(Component name, LootContext.EntityTarget resolutionContext) {
-        return simpleBuilder(conditions -> new SetNameFunction(conditions, name, resolutionContext));
-    }
-
-    public static class Serializer extends LootItemConditionalFunction.Serializer<SetNameFunction> {
-        /**
-         * Serialize the {@link SetNameFunction} by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, SetNameFunction setNameFunction, JsonSerializationContext serializationContext) {
-            super.serialize(json, setNameFunction, serializationContext);
-            if (setNameFunction.name != null) {
-                json.add("name", Component.Serializer.toJsonTree(setNameFunction.name));
-            }
-
-            if (setNameFunction.resolutionContext != null) {
-                json.add("entity", serializationContext.serialize(setNameFunction.resolutionContext));
-            }
-        }
-
-        public SetNameFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
-            Component component = Component.Serializer.fromJson(object.get("name"));
-            LootContext.EntityTarget entityTarget = GsonHelper.getAsObject(object, "entity", null, deserializationContext, LootContext.EntityTarget.class);
-            return new SetNameFunction(conditions, component, entityTarget);
-        }
+        return simpleBuilder(list -> new SetNameFunction(list, Optional.of(name), Optional.of(resolutionContext)));
     }
 }
 

@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.npc;
 
-import com.google.common.collect.Sets;
-import java.util.Set;
+import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.particles.ParticleOptions;
@@ -235,22 +235,14 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
      * Adds limited numbers of trades to the given {@link net.minecraft.world.item.trading.MerchantOffers}.
      */
     protected void addOffersFromItemListings(MerchantOffers givenMerchantOffers, VillagerTrades.ItemListing[] newTrades, int maxNumbers) {
-        Set<Integer> set = Sets.newHashSet();
-        if (newTrades.length > maxNumbers) {
-            while (set.size() < maxNumbers) {
-                set.add(this.random.nextInt(newTrades.length));
-            }
-        } else {
-            for (int i = 0; i < newTrades.length; i++) {
-                set.add(i);
-            }
-        }
+        ArrayList<VillagerTrades.ItemListing> arrayList = Lists.newArrayList(newTrades);
+        int i = 0;
 
-        for (Integer integer : set) {
-            VillagerTrades.ItemListing itemListing = newTrades[integer];
-            MerchantOffer merchantOffer = itemListing.getOffer(this, this.random);
+        while (i < maxNumbers && !arrayList.isEmpty()) {
+            MerchantOffer merchantOffer = arrayList.remove(this.random.nextInt(arrayList.size())).getOffer(this, this.random);
             if (merchantOffer != null) {
                 givenMerchantOffers.add(merchantOffer);
+                i++;
             }
         }
     }

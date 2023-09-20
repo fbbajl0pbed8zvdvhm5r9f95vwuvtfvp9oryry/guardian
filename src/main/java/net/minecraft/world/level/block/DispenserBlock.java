@@ -1,14 +1,13 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.BlockSource;
-import net.minecraft.core.BlockSourceImpl;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
-import net.minecraft.core.PositionImpl;
+import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.server.level.ServerLevel;
@@ -26,6 +25,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.entity.DropperBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -36,8 +36,10 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
+import org.slf4j.Logger;
 
 public class DispenserBlock extends BaseEntityBlock {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final DirectionProperty FACING = DirectionalBlock.FACING;
     public static final BooleanProperty TRIGGERED = BlockStateProperties.TRIGGERED;
     /**
@@ -76,18 +78,22 @@ public class DispenserBlock extends BaseEntityBlock {
         return InteractionResult.CONSUME;
     }
 
-    protected void dispenseFrom(ServerLevel level, BlockPos pos) {
-        BlockSourceImpl blockSourceImpl = new BlockSourceImpl(level, pos);
-        DispenserBlockEntity dispenserBlockEntity = blockSourceImpl.getEntity();
-        int i = dispenserBlockEntity.getRandomSlot(level.random);
-        if (i < 0) {
-            level.levelEvent(1001, pos, 0);
-            level.gameEvent(GameEvent.BLOCK_ACTIVATE, pos, GameEvent.Context.of(dispenserBlockEntity.getBlockState()));
+    protected void dispenseFrom(ServerLevel level, BlockState state, BlockPos pos) {
+        DispenserBlockEntity dispenserBlockEntity = level.getBlockEntity(pos, BlockEntityType.DISPENSER).orElse(null);
+        if (dispenserBlockEntity == null) {
+            LOGGER.warn("Ignoring dispensing attempt for Dispenser without matching block entity at {}", pos);
         } else {
-            ItemStack itemStack = dispenserBlockEntity.getItem(i);
-            DispenseItemBehavior dispenseItemBehavior = this.getDispenseMethod(itemStack);
-            if (dispenseItemBehavior != DispenseItemBehavior.NOOP) {
-                dispenserBlockEntity.setItem(i, dispenseItemBehavior.dispense(blockSourceImpl, itemStack));
+            BlockSource blockSource = new BlockSource(level, pos, state, dispenserBlockEntity);
+            int i = dispenserBlockEntity.getRandomSlot(level.random);
+            if (i < 0) {
+                level.levelEvent(1001, pos, 0);
+                level.gameEvent(GameEvent.BLOCK_ACTIVATE, pos, GameEvent.Context.of(dispenserBlockEntity.getBlockState()));
+            } else {
+                ItemStack itemStack = dispenserBlockEntity.getItem(i);
+                DispenseItemBehavior dispenseItemBehavior = this.getDispenseMethod(itemStack);
+                if (dispenseItemBehavior != DispenseItemBehavior.NOOP) {
+                    dispenserBlockEntity.setItem(i, dispenseItemBehavior.dispense(blockSource, itemStack));
+                }
             }
         }
     }
@@ -102,15 +108,15 @@ public class DispenserBlock extends BaseEntityBlock {
         boolean bl2 = state.getValue(TRIGGERED);
         if (bl && !bl2) {
             level.scheduleTick(pos, this, 4);
-            level.setBlock(pos, state.setValue(TRIGGERED, true), 4);
+            level.setBlock(pos, state.setValue(TRIGGERED, true), 2);
         } else if (!bl && bl2) {
-            level.setBlock(pos, state.setValue(TRIGGERED, false), 4);
+            level.setBlock(pos, state.setValue(TRIGGERED, false), 2);
         }
     }
 
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        this.dispenseFrom(level, pos);
+        this.dispenseFrom(level, state, pos);
     }
 
     @Override
@@ -149,15 +155,9 @@ public class DispenserBlock extends BaseEntityBlock {
         }
     }
 
-    /**
-     * @return the position where the dispenser at the given position should dispense to.
-     */
     public static Position getDispensePosition(BlockSource blockSource) {
-        Direction direction = blockSource.getBlockState().getValue(FACING);
-        double d = blockSource.x() + 0.7 * direction.getStepX();
-        double e = blockSource.y() + 0.7 * direction.getStepY();
-        double f = blockSource.z() + 0.7 * direction.getStepZ();
-        return new PositionImpl(d, e, f);
+        Direction direction = blockSource.state().getValue(FACING);
+        return blockSource.center().add(0.7 * direction.getStepX(), 0.7 * direction.getStepY(), 0.7 * direction.getStepZ());
     }
 
     /**

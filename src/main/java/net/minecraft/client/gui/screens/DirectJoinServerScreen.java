@@ -29,11 +29,6 @@ public class DirectJoinServerScreen extends Screen {
     }
 
     @Override
-    public void tick() {
-        this.ipEdit.tick();
-    }
-
-    @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (!this.selectButton.active || this.getFocused() != this.ipEdit || keyCode != 257 && keyCode != 335) {
             return super.keyPressed(keyCode, scanCode, modifiers);
@@ -101,11 +96,10 @@ public class DirectJoinServerScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
-        guiGraphics.drawString(this.font, ENTER_IP_LABEL, this.width / 2 - 100, 100, 10526880);
-        this.ipEdit.render(guiGraphics, mouseX, mouseY, partialTick);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
+        guiGraphics.drawString(this.font, ENTER_IP_LABEL, this.width / 2 - 100 + 1, 100, 10526880);
+        this.ipEdit.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 }
 

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.util.Mth;
 
@@ -79,9 +80,13 @@ public class FrameLayout extends AbstractLayout {
         return child;
     }
 
+    public <T extends LayoutElement> T addChild(T child, Consumer<LayoutSettings> layoutSettingsFactory) {
+        return this.addChild(child, Util.make(this.newChildLayoutSettings(), layoutSettingsFactory));
+    }
+
     @Override
-    public void visitChildren(Consumer<LayoutElement> consumer) {
-        this.children.forEach(childContainer -> consumer.accept(childContainer.child));
+    public void visitChildren(Consumer<LayoutElement> visitor) {
+        this.children.forEach(childContainer -> visitor.accept(childContainer.child));
     }
 
     public static void centerInRectangle(LayoutElement child, int x, int y, int width, int height) {

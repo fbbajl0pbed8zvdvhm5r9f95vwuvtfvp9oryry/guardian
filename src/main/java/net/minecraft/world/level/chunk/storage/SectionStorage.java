@@ -185,7 +185,7 @@ public class SectionStorage<R> implements AutoCloseable {
             long l = getKey(chunkPos, i);
             this.dirty.remove(l);
             Optional<R> optional = this.storage.get(l);
-            if (optional != null && optional.isPresent()) {
+            if (optional != null && !optional.isEmpty()) {
                 DataResult<T> dataResult = this.codec.apply(() -> this.setDirty(l)).encodeStart(ops, optional.get());
                 String string = Integer.toString(i);
                 dataResult.resultOrPartial(LOGGER::error).ifPresent(serializedValue -> map.put(ops.createString(string), (T)serializedValue));
@@ -214,7 +214,7 @@ public class SectionStorage<R> implements AutoCloseable {
 
     protected void setDirty(long sectionPos) {
         Optional<R> optional = this.storage.get(sectionPos);
-        if (optional != null && optional.isPresent()) {
+        if (optional != null && !optional.isEmpty()) {
             this.dirty.add(sectionPos);
         } else {
             LOGGER.warn("No data for position: {}", SectionPos.of(sectionPos));

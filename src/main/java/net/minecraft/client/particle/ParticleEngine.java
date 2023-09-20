@@ -455,7 +455,7 @@ public class ParticleEngine implements PreparableReloadListener {
     }
 
     public void destroy(BlockPos pos, BlockState state) {
-        if (!state.isAir() && state.shouldSpawnParticlesOnBreak()) {
+        if (!state.isAir() && state.shouldSpawnTerrainParticles()) {
             VoxelShape voxelShape = state.getShape(this.level, pos);
             double d = 0.25;
             voxelShape.forAllBoxes((dx, e, f, g, h, i) -> {
@@ -488,7 +488,7 @@ public class ParticleEngine implements PreparableReloadListener {
      */
     public void crack(BlockPos pos, Direction side) {
         BlockState blockState = this.level.getBlockState(pos);
-        if (blockState.getRenderShape() != RenderShape.INVISIBLE) {
+        if (blockState.getRenderShape() != RenderShape.INVISIBLE && blockState.shouldSpawnTerrainParticles()) {
             int i = pos.getX();
             int j = pos.getY();
             int k = pos.getZ();

@@ -76,11 +76,15 @@ public class CreateBuffetWorldScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderDirtBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.list.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
         guiGraphics.drawCenteredString(this.font, BIOME_SELECT_INFO, this.width / 2, 28, 10526880);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderDirtBackground(guiGraphics);
     }
 
     @Environment(EnvType.CLIENT)
@@ -150,12 +154,8 @@ public class CreateBuffetWorldScreen extends Screen {
              */
             @Override
             public boolean mouseClicked(double mouseX, double mouseY, int button) {
-                if (button == 0) {
-                    BiomeList.this.setSelected(this);
-                    return true;
-                } else {
-                    return false;
-                }
+                BiomeList.this.setSelected(this);
+                return true;
             }
         }
     }

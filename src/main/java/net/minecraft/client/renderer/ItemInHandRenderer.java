@@ -2,7 +2,6 @@ package net.minecraft.client.renderer;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.MoreObjects;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -148,7 +147,6 @@ public class ItemInHandRenderer {
     }
 
     private void renderMapHand(PoseStack poseStack, MultiBufferSource buffer, int combinedLight, HumanoidArm side) {
-        RenderSystem.setShaderTexture(0, this.minecraft.player.getSkinTextureLocation());
         PlayerRenderer playerRenderer = (PlayerRenderer)this.entityRenderDispatcher.<AbstractClientPlayer>getRenderer(this.minecraft.player);
         poseStack.pushPose();
         float f = side == HumanoidArm.RIGHT ? 1.0F : -1.0F;
@@ -248,7 +246,6 @@ public class ItemInHandRenderer {
         poseStack.mulPose(Axis.YP.rotationDegrees(f * l * 70.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(f * k * -20.0F));
         AbstractClientPlayer abstractClientPlayer = this.minecraft.player;
-        RenderSystem.setShaderTexture(0, abstractClientPlayer.getSkinTextureLocation());
         poseStack.translate(f * -1.0F, 3.6F, 3.5F);
         poseStack.mulPose(Axis.ZP.rotationDegrees(f * 120.0F));
         poseStack.mulPose(Axis.XP.rotationDegrees(200.0F));

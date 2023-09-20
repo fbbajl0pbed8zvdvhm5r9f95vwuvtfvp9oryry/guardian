@@ -11,6 +11,7 @@ import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -38,6 +39,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 public class Ravager extends Raider {
     private static final Predicate<Entity> NO_RAVAGER_AND_ALIVE = entity -> entity.isAlive() && !(entity instanceof Ravager);
@@ -64,7 +66,7 @@ public class Ravager extends Raider {
     protected void registerGoals() {
         super.registerGoals();
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(4, new Ravager.RavagerMeleeAttackGoal());
+        this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.0, true));
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.4));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
         this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, Mob.class, 8.0F));
@@ -126,18 +128,9 @@ public class Ravager extends Raider {
         return 45;
     }
 
-    /**
-     * Returns the Y offset from the entity's position for any entity riding this one.
-     */
     @Override
-    public double getPassengersRidingOffset() {
-        return 2.1;
-    }
-
-    @Nullable
-    @Override
-    public LivingEntity getControllingPassenger() {
-        return !this.isNoAi() && this.getFirstPassenger() instanceof LivingEntity livingEntity ? livingEntity : null;
+    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float scale) {
+        return new Vector3f(0.0F, dimensions.height + 0.0625F * scale, -0.0625F * scale);
     }
 
     /**
@@ -253,7 +246,7 @@ public class Ravager extends Raider {
                 this.level().addParticle(ParticleTypes.POOF, vec3.x, vec3.y, vec3.z, d, e, f);
             }
 
-            this.gameEvent(GameEvent.ENTITY_ROAR);
+            this.gameEvent(GameEvent.ENTITY_ACTION);
         }
     }
 
@@ -334,16 +327,10 @@ public class Ravager extends Raider {
         return false;
     }
 
-    class RavagerMeleeAttackGoal extends MeleeAttackGoal {
-        public RavagerMeleeAttackGoal() {
-            super(Ravager.this, 1.0, true);
-        }
-
-        @Override
-        protected double getAttackReachSqr(LivingEntity attackTarget) {
-            float f = Ravager.this.getBbWidth() - 0.1F;
-            return f * 2.0F * (f * 2.0F) + attackTarget.getBbWidth();
-        }
+    @Override
+    protected AABB getAttackBoundingBox() {
+        AABB aABB = super.getAttackBoundingBox();
+        return aABB.deflate(0.05, 0.0, 0.05);
     }
 }
 

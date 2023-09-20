@@ -16,6 +16,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -87,8 +88,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CaveVines;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 public class Fox extends Animal implements VariantHolder<Fox.Type> {
     private static final EntityDataAccessor<Integer> DATA_TYPE_ID = SynchedEntityData.defineId(Fox.class, EntityDataSerializers.INT);
@@ -423,10 +426,9 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        ListTag listTag = compound.getList("Trusted", 11);
 
-        for (int i = 0; i < listTag.size(); i++) {
-            this.addTrustedUUID(NbtUtils.loadUUID(listTag.get(i)));
+        for (Tag tag : compound.getList("Trusted", 11)) {
+            this.addTrustedUUID(NbtUtils.loadUUID(tag));
         }
 
         this.setSleeping(compound.getBoolean("Sleeping"));
@@ -724,6 +726,11 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         super.dropAllDeathLoot(damageSource);
     }
 
+    @Override
+    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float scale) {
+        return new Vector3f(0.0F, dimensions.height + -0.0625F * scale, -0.25F * scale);
+    }
+
     public static boolean isPathClear(Fox fox, LivingEntity livingEntity) {
         double d = livingEntity.getZ() - fox.getZ();
         double e = livingEntity.getX() - fox.getX();
@@ -1018,6 +1025,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
 
             Fox.this.playSound(SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, 1.0F, 1.0F);
             Fox.this.level().setBlock(this.blockPos, state.setValue(SweetBerryBushBlock.AGE, 1), 2);
+            Fox.this.level().gameEvent(GameEvent.BLOCK_CHANGE, this.blockPos, GameEvent.Context.of(Fox.this));
         }
 
         /**
@@ -1154,11 +1162,10 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         }
 
         @Override
-        protected void checkAndPerformAttack(LivingEntity enemy, double distToEnemySqr) {
-            double d = this.getAttackReachSqr(enemy);
-            if (distToEnemySqr <= d && this.isTimeToAttack()) {
+        protected void checkAndPerformAttack(LivingEntity target) {
+            if (this.canPerformAttack(target)) {
                 this.resetAttackCooldown();
-                this.mob.doHurtTarget(enemy);
+                this.mob.doHurtTarget(target);
                 Fox.this.playSound(SoundEvents.FOX_BITE, 1.0F, 1.0F);
             }
         }

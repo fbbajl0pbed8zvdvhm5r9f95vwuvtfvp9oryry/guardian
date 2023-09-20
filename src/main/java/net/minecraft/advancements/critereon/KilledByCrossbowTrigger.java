@@ -6,27 +6,22 @@ import com.google.gson.JsonObject;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class KilledByCrossbowTrigger extends SimpleCriterionTrigger<KilledByCrossbowTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("killed_by_crossbow");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public KilledByCrossbowTrigger.TriggerInstance createInstance(
-        JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
     ) {
-        ContextAwarePredicate[] contextAwarePredicates = EntityPredicate.fromJsonArray(json, "victims", deserializationContext);
+        List<ContextAwarePredicate> list = EntityPredicate.fromJsonArray(json, "victims", deserializationContext);
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(json.get("unique_entity_types"));
-        return new KilledByCrossbowTrigger.TriggerInstance(predicate, contextAwarePredicates, ints);
+        return new KilledByCrossbowTrigger.TriggerInstance(player, list, ints);
     }
 
     public void trigger(ServerPlayer player, Collection<Entity> entities) {
@@ -42,33 +37,27 @@ public class KilledByCrossbowTrigger extends SimpleCriterionTrigger<KilledByCros
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final ContextAwarePredicate[] victims;
+        private final List<ContextAwarePredicate> victims;
         private final MinMaxBounds.Ints uniqueEntityTypes;
 
-        public TriggerInstance(ContextAwarePredicate player, ContextAwarePredicate[] victims, MinMaxBounds.Ints uniqueEntityTypes) {
-            super(KilledByCrossbowTrigger.ID, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player, List<ContextAwarePredicate> victims, MinMaxBounds.Ints uniqueEntityTypes) {
+            super(player);
             this.victims = victims;
             this.uniqueEntityTypes = uniqueEntityTypes;
         }
 
-        public static KilledByCrossbowTrigger.TriggerInstance crossbowKilled(EntityPredicate.Builder... builders) {
-            ContextAwarePredicate[] contextAwarePredicates = new ContextAwarePredicate[builders.length];
-
-            for (int i = 0; i < builders.length; i++) {
-                EntityPredicate.Builder builder = builders[i];
-                contextAwarePredicates[i] = EntityPredicate.wrap(builder.build());
-            }
-
-            return new KilledByCrossbowTrigger.TriggerInstance(ContextAwarePredicate.ANY, contextAwarePredicates, MinMaxBounds.Ints.ANY);
+        public static Criterion<KilledByCrossbowTrigger.TriggerInstance> crossbowKilled(EntityPredicate.Builder... victims) {
+            return CriteriaTriggers.KILLED_BY_CROSSBOW
+                .createCriterion(new KilledByCrossbowTrigger.TriggerInstance(Optional.empty(), EntityPredicate.wrap(victims), MinMaxBounds.Ints.ANY));
         }
 
-        public static KilledByCrossbowTrigger.TriggerInstance crossbowKilled(MinMaxBounds.Ints bounds) {
-            ContextAwarePredicate[] contextAwarePredicates = new ContextAwarePredicate[0];
-            return new KilledByCrossbowTrigger.TriggerInstance(ContextAwarePredicate.ANY, contextAwarePredicates, bounds);
+        public static Criterion<KilledByCrossbowTrigger.TriggerInstance> crossbowKilled(MinMaxBounds.Ints uniqueEntityTypes) {
+            return CriteriaTriggers.KILLED_BY_CROSSBOW
+                .createCriterion(new KilledByCrossbowTrigger.TriggerInstance(Optional.empty(), List.of(), uniqueEntityTypes));
         }
 
         public boolean matches(Collection<LootContext> contexts, int bounds) {
-            if (this.victims.length > 0) {
+            if (!this.victims.isEmpty()) {
                 List<LootContext> list = Lists.newArrayList(contexts);
 
                 for (ContextAwarePredicate contextAwarePredicate : this.victims) {
@@ -94,9 +83,9 @@ public class KilledByCrossbowTrigger extends SimpleCriterionTrigger<KilledByCros
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
-            jsonObject.add("victims", ContextAwarePredicate.toJson(this.victims, conditions));
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
+            jsonObject.add("victims", ContextAwarePredicate.toJson(this.victims));
             jsonObject.add("unique_entity_types", this.uniqueEntityTypes.serializeToJson());
             return jsonObject;
         }

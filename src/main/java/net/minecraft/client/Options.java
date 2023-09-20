@@ -16,7 +16,6 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -59,11 +58,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.protocol.game.ServerboundClientInformationPacket;
+import net.minecraft.network.protocol.common.ServerboundClientInformationPacket;
+import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -77,7 +78,7 @@ import org.slf4j.Logger;
 public class Options {
     static final Logger LOGGER = LogUtils.getLogger();
     static final Gson GSON = new Gson();
-    private static final TypeToken<List<String>> RESOURCE_PACK_TYPE = new TypeToken<List<String>>() {};
+    private static final TypeToken<List<String>> LIST_OF_STRINGS_TYPE = new TypeToken<List<String>>() {};
     public static final int RENDER_DISTANCE_TINY = 2;
     public static final int RENDER_DISTANCE_SHORT = 4;
     public static final int RENDER_DISTANCE_NORMAL = 8;
@@ -141,19 +142,7 @@ public class Options {
         OptionInstance.forOptionEnum(),
         new OptionInstance.Enum<>(
             Arrays.asList(CloudStatus.values()),
-            Codec.either(Codec.BOOL, Codec.STRING).xmap(either -> either.map(boolean_ -> boolean_ ? CloudStatus.FANCY : CloudStatus.OFF, string -> {
-                return switch (string) {
-                    case "true" -> CloudStatus.FANCY;
-                    case "fast" -> CloudStatus.FAST;
-                    default -> CloudStatus.OFF;
-                };
-            }), cloudStatus -> {
-                return Either.right(switch (cloudStatus) {
-                    case FANCY -> "true";
-                    case FAST -> "fast";
-                    case OFF -> "false";
-                });
-            })
+            ExtraCodecs.withAlternative(CloudStatus.CODEC, Codec.BOOL, boolean_ -> boolean_ ? CloudStatus.FANCY : CloudStatus.OFF)
         ),
         CloudStatus.FANCY,
         cloudStatus -> {
@@ -268,6 +257,11 @@ public class Options {
             }
         }
     );
+    private final OptionInstance<Boolean> narratorHotkey = OptionInstance.createBoolean(
+        "options.accessibility.narrator_hotkey",
+        OptionInstance.cachedConstantTooltip(Component.translatable("options.accessibility.narrator_hotkey.tooltip")),
+        true
+    );
     @Nullable
     public String fullscreenVideoModeString;
     public boolean hideServerAddress;
@@ -278,11 +272,7 @@ public class Options {
         "options.mainHand",
         OptionInstance.noTooltip(),
         OptionInstance.forOptionEnum(),
-        new OptionInstance.Enum<>(
-            Arrays.asList(HumanoidArm.values()),
-            Codec.STRING
-                .xmap(string -> "left".equals(string) ? HumanoidArm.LEFT : HumanoidArm.RIGHT, humanoidArm -> humanoidArm == HumanoidArm.LEFT ? "left" : "right")
-        ),
+        new OptionInstance.Enum<>(Arrays.asList(HumanoidArm.values()), HumanoidArm.CODEC),
         HumanoidArm.RIGHT,
         humanoidArm -> this.broadcastOptions()
     );
@@ -546,9 +536,6 @@ public class Options {
     private final File optionsFile;
     public boolean hideGui;
     private CameraType cameraType = CameraType.FIRST_PERSON;
-    public boolean renderDebug;
-    public boolean renderDebugCharts;
-    public boolean renderFpsChart;
     public String lastMpIp = "";
     public boolean smoothCamera;
     private final OptionInstance<Integer> fov = new OptionInstance<>(
@@ -800,6 +787,10 @@ public class Options {
 
     public OptionInstance<Boolean> highContrast() {
         return this.highContrast;
+    }
+
+    public OptionInstance<Boolean> narratorHotkey() {
+        return this.narratorHotkey;
     }
 
     public OptionInstance<HumanoidArm> mainHand() {
@@ -1103,6 +1094,7 @@ public class Options {
         accessor.process("glintStrength", this.glintStrength);
         accessor.process("damageTiltStrength", this.damageTiltStrength);
         accessor.process("highContrast", this.highContrast);
+        accessor.process("narratorHotkey", this.narratorHotkey);
         accessor.process("gamma", this.gamma);
         accessor.process("renderDistance", this.renderDistance);
         accessor.process("simulationDistance", this.simulationDistance);
@@ -1115,8 +1107,8 @@ public class Options {
         accessor.process("prioritizeChunkUpdates", this.prioritizeChunkUpdates);
         accessor.process("biomeBlendRadius", this.biomeBlendRadius);
         accessor.process("renderClouds", this.cloudStatus);
-        this.resourcePacks = accessor.process("resourcePacks", this.resourcePacks, Options::readPackList, GSON::toJson);
-        this.incompatibleResourcePacks = accessor.process("incompatibleResourcePacks", this.incompatibleResourcePacks, Options::readPackList, GSON::toJson);
+        this.resourcePacks = accessor.process("resourcePacks", this.resourcePacks, Options::readListOfStrings, GSON::toJson);
+        this.incompatibleResourcePacks = accessor.process("incompatibleResourcePacks", this.incompatibleResourcePacks, Options::readListOfStrings, GSON::toJson);
         this.lastMpIp = accessor.process("lastServer", this.lastMpIp);
         this.languageCode = accessor.process("lang", this.languageCode);
         accessor.process("soundDevice", this.soundDevice);
@@ -1388,32 +1380,31 @@ public class Options {
         this.broadcastOptions();
     }
 
+    public ClientInformation buildPlayerInformation() {
+        int i = 0;
+
+        for (PlayerModelPart playerModelPart : this.modelParts) {
+            i |= playerModelPart.getMask();
+        }
+
+        return new ClientInformation(
+            this.languageCode,
+            this.renderDistance.get(),
+            this.chatVisibility.get(),
+            this.chatColors.get(),
+            i,
+            this.mainHand.get(),
+            this.minecraft.isTextFilteringEnabled(),
+            this.allowServerListing.get()
+        );
+    }
+
     /**
      * Send a client info packet with settings information to the server
      */
     public void broadcastOptions() {
         if (this.minecraft.player != null) {
-            int i = 0;
-
-            for (PlayerModelPart playerModelPart : this.modelParts) {
-                i |= playerModelPart.getMask();
-            }
-
-            this.minecraft
-                .player
-                .connection
-                .send(
-                    new ServerboundClientInformationPacket(
-                        this.languageCode,
-                        this.renderDistance.get(),
-                        this.chatVisibility.get(),
-                        this.chatColors.get(),
-                        i,
-                        this.mainHand.get(),
-                        this.minecraft.isTextFilteringEnabled(),
-                        this.allowServerListing.get()
-                    )
-                );
+            this.minecraft.player.connection.send(new ServerboundClientInformationPacket(this.buildPlayerInformation()));
         }
     }
 
@@ -1481,8 +1472,8 @@ public class Options {
         this.cameraType = pointOfView;
     }
 
-    private static List<String> readPackList(String compressedPackList) {
-        List<String> list = GsonHelper.fromNullableJson(GSON, compressedPackList, RESOURCE_PACK_TYPE);
+    private static List<String> readListOfStrings(String json) {
+        List<String> list = GsonHelper.fromNullableJson(GSON, json, LIST_OF_STRINGS_TYPE);
         return list != null ? list : Lists.newArrayList();
     }
 

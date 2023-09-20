@@ -64,8 +64,8 @@ public record SpawnData(CompoundTag entityToSpawn, Optional<SpawnData.CustomSpaw
                 : DataResult.success(lightValues);
         }
 
-        private static MapCodec<InclusiveRange<Integer>> lightLimit(String string) {
-            return ExtraCodecs.validate(InclusiveRange.INT.optionalFieldOf(string, LIGHT_RANGE), SpawnData.CustomSpawnRules::checkLightBoundaries);
+        private static MapCodec<InclusiveRange<Integer>> lightLimit(String fieldName) {
+            return ExtraCodecs.validate(InclusiveRange.INT.optionalFieldOf(fieldName, LIGHT_RANGE), SpawnData.CustomSpawnRules::checkLightBoundaries);
         }
     }
 }

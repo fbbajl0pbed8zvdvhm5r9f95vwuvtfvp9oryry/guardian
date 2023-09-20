@@ -8,9 +8,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedContents;
-import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
@@ -56,9 +56,9 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
             final EquipmentSlot equipmentSlot = SLOT_IDS[k];
             this.addSlot(new Slot(playerInventory, 39 - k, 8, 8 + k * 18) {
                 @Override
-                public void setByPlayer(ItemStack stack) {
-                    InventoryMenu.onEquipItem(owner, equipmentSlot, stack, this.getItem());
-                    super.setByPlayer(stack);
+                public void setByPlayer(ItemStack newStack, ItemStack oldStack) {
+                    InventoryMenu.onEquipItem(owner, equipmentSlot, newStack, oldStack);
+                    super.setByPlayer(newStack, oldStack);
                 }
 
                 @Override
@@ -96,9 +96,9 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
 
         this.addSlot(new Slot(playerInventory, 40, 77, 62) {
             @Override
-            public void setByPlayer(ItemStack stack) {
-                InventoryMenu.onEquipItem(owner, EquipmentSlot.OFFHAND, stack, this.getItem());
-                super.setByPlayer(stack);
+            public void setByPlayer(ItemStack newStack, ItemStack oldStack) {
+                InventoryMenu.onEquipItem(owner, EquipmentSlot.OFFHAND, newStack, oldStack);
+                super.setByPlayer(newStack, oldStack);
             }
 
             @Override
@@ -109,10 +109,7 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
     }
 
     static void onEquipItem(Player player, EquipmentSlot slot, ItemStack newItem, ItemStack oldItem) {
-        Equipable equipable = Equipable.get(newItem);
-        if (equipable != null) {
-            player.onEquipItem(slot, oldItem, newItem);
-        }
+        player.onEquipItem(slot, oldItem, newItem);
     }
 
     public static boolean isHotbarSlot(int index) {
@@ -131,8 +128,8 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
     }
 
     @Override
-    public boolean recipeMatches(Recipe<? super CraftingContainer> recipe) {
-        return recipe.matches(this.craftSlots, this.owner.level());
+    public boolean recipeMatches(RecipeHolder<? extends Recipe<CraftingContainer>> recipe) {
+        return recipe.value().matches(this.craftSlots, this.owner.level());
     }
 
     /**
@@ -210,7 +207,7 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
             }
 
             if (itemStack2.isEmpty()) {
-                slot.setByPlayer(ItemStack.EMPTY);
+                slot.setByPlayer(ItemStack.EMPTY, itemStack);
             } else {
                 slot.setChanged();
             }

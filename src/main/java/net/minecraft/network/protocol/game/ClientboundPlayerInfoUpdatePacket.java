@@ -5,6 +5,7 @@ import com.mojang.authlib.GameProfile;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.Optionull;
@@ -99,8 +100,9 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
             gameProfile.getProperties().putAll(buffer.readGameProfileProperties());
             entryBuilder.profile = gameProfile;
         }, (buffer, entry) -> {
-            buffer.writeUtf(entry.profile().getName(), 16);
-            buffer.writeGameProfileProperties(entry.profile().getProperties());
+            GameProfile gameProfile = Objects.requireNonNull(entry.profile());
+            buffer.writeUtf(gameProfile.getName(), 16);
+            buffer.writeGameProfileProperties(gameProfile.getProperties());
         }),
         INITIALIZE_CHAT(
             (entryBuilder, buffer) -> entryBuilder.chatSession = buffer.readNullable(RemoteChatSession.Data::read),
@@ -136,7 +138,7 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
 
     public record Entry(
         UUID profileId,
-        GameProfile profile,
+        @Nullable GameProfile profile,
         boolean listed,
         int latency,
         GameType gameMode,
@@ -148,7 +150,7 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
                 player.getUUID(),
                 player.getGameProfile(),
                 true,
-                player.latency,
+                player.connection.latency(),
                 player.gameMode.getGameModeForPlayer(),
                 player.getTabListDisplayName(),
                 Optionull.map(player.getChatSession(), RemoteChatSession::asData)
@@ -158,6 +160,7 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
 
     static class EntryBuilder {
         final UUID profileId;
+        @Nullable
         GameProfile profile;
         boolean listed;
         int latency;
@@ -169,7 +172,6 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
 
         EntryBuilder(UUID profileId) {
             this.profileId = profileId;
-            this.profile = new GameProfile(profileId, null);
         }
 
         ClientboundPlayerInfoUpdatePacket.Entry build() {

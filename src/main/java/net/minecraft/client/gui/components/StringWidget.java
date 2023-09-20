@@ -4,7 +4,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
 public class StringWidget extends AbstractStringWidget {
@@ -49,9 +53,18 @@ public class StringWidget extends AbstractStringWidget {
     public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         Component component = this.getMessage();
         Font font = this.getFont();
-        int i = this.getX() + Math.round(this.alignX * (this.getWidth() - font.width(component)));
-        int j = this.getY() + (this.getHeight() - 9) / 2;
-        guiGraphics.drawString(font, component, i, j, this.getColor());
+        int i = this.getWidth();
+        int j = font.width(component);
+        int k = this.getX() + Math.round(this.alignX * (i - j));
+        int l = this.getY() + (this.getHeight() - 9) / 2;
+        FormattedCharSequence formattedCharSequence = j > i ? this.clipText(component, i) : component.getVisualOrderText();
+        guiGraphics.drawString(font, formattedCharSequence, k, l, this.getColor());
+    }
+
+    private FormattedCharSequence clipText(Component message, int width) {
+        Font font = this.getFont();
+        FormattedText formattedText = font.substrByWidth(message, width - font.width(CommonComponents.ELLIPSIS));
+        return Language.getInstance().getVisualOrder(FormattedText.composite(formattedText, CommonComponents.ELLIPSIS));
     }
 }
 

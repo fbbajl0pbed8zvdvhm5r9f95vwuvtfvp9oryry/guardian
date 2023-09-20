@@ -55,7 +55,7 @@ public class TrappedChestBlockEntityFix extends DataFix {
                         opticFinder2,
                         typedx -> {
                             Optional<? extends Typed<?>> optional = typedx.getOptionalTyped(opticFinder3);
-                            if (!optional.isPresent()) {
+                            if (optional.isEmpty()) {
                                 return typedx;
                             }
 

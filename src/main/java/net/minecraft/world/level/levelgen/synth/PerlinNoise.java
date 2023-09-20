@@ -119,7 +119,7 @@ public class PerlinNoise {
                 }
             }
 
-            if (Arrays.stream(this.noiseLevels).filter(Objects::nonNull).count() != this.amplitudes.stream().filter(double_ -> double_ != 0.0).count()) {
+            if (Arrays.stream(this.noiseLevels).filter(Objects::nonNull).count() != this.amplitudes.stream().filter(amplitude -> amplitude != 0.0).count()) {
                 throw new IllegalStateException("Failed to create correct number of noise levels for given non-zero amplitudes");
             }
 
@@ -208,7 +208,7 @@ public class PerlinNoise {
     @VisibleForTesting
     public void parityConfigString(StringBuilder builder) {
         builder.append("PerlinNoise{");
-        List<String> list = this.amplitudes.stream().map(double_ -> String.format(Locale.ROOT, "%.2f", double_)).toList();
+        List<String> list = this.amplitudes.stream().map(amplitude -> String.format(Locale.ROOT, "%.2f", amplitude)).toList();
         builder.append("first octave: ").append(this.firstOctave).append(", amplitudes: ").append(list).append(", noise levels: [");
 
         for (int i = 0; i < this.noiseLevels.length; i++) {

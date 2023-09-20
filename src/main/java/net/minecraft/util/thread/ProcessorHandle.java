@@ -14,16 +14,16 @@ public interface ProcessorHandle<Msg> extends AutoCloseable {
     default void close() {
     }
 
-    default <Source> CompletableFuture<Source> ask(Function<? super ProcessorHandle<Source>, ? extends Msg> function) {
+    default <Source> CompletableFuture<Source> ask(Function<? super ProcessorHandle<Source>, ? extends Msg> task) {
         CompletableFuture<Source> completableFuture = new CompletableFuture<>();
-        Msg object = (Msg)function.apply(of("ask future procesor handle", completableFuture::complete));
+        Msg object = (Msg)task.apply(of("ask future procesor handle", completableFuture::complete));
         this.tell(object);
         return completableFuture;
     }
 
-    default <Source> CompletableFuture<Source> askEither(Function<? super ProcessorHandle<Either<Source, Exception>>, ? extends Msg> function) {
+    default <Source> CompletableFuture<Source> askEither(Function<? super ProcessorHandle<Either<Source, Exception>>, ? extends Msg> task) {
         CompletableFuture<Source> completableFuture = new CompletableFuture<>();
-        Msg object = (Msg)function.apply(of("ask future procesor handle", either -> {
+        Msg object = (Msg)task.apply(of("ask future procesor handle", either -> {
             either.ifLeft(completableFuture::complete);
             either.ifRight(completableFuture::completeExceptionally);
         }));
@@ -31,7 +31,7 @@ public interface ProcessorHandle<Msg> extends AutoCloseable {
         return completableFuture;
     }
 
-    static <Msg> ProcessorHandle<Msg> of(final String name, final Consumer<Msg> consumer) {
+    static <Msg> ProcessorHandle<Msg> of(final String name, final Consumer<Msg> task) {
         return new ProcessorHandle<Msg>() {
             @Override
             public String name() {
@@ -39,8 +39,8 @@ public interface ProcessorHandle<Msg> extends AutoCloseable {
             }
 
             @Override
-            public void tell(Msg task) {
-                consumer.accept(task);
+            public void tell(Msg taskx) {
+                task.accept(task);
             }
 
             @Override

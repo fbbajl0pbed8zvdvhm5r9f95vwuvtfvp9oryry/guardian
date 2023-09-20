@@ -1,27 +1,26 @@
 package net.minecraft.advancements;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonPrimitive;
-import com.google.gson.JsonSyntaxException;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
+import java.time.Instant;
 import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 
 public class CriterionProgress {
-    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT);
     @Nullable
-    private Date obtained;
+    private Instant obtained;
+
+    public CriterionProgress() {
+    }
+
+    public CriterionProgress(Instant obtained) {
+        this.obtained = obtained;
+    }
 
     public boolean isDone() {
         return this.obtained != null;
     }
 
     public void grant() {
-        this.obtained = new Date();
+        this.obtained = Instant.now();
     }
 
     public void revoke() {
@@ -29,7 +28,7 @@ public class CriterionProgress {
     }
 
     @Nullable
-    public Date getObtained() {
+    public Instant getObtained() {
         return this.obtained;
     }
 
@@ -39,28 +38,13 @@ public class CriterionProgress {
     }
 
     public void serializeToNetwork(FriendlyByteBuf buffer) {
-        buffer.writeNullable(this.obtained, FriendlyByteBuf::writeDate);
-    }
-
-    public JsonElement serializeToJson() {
-        return this.obtained != null ? new JsonPrimitive(DATE_FORMAT.format(this.obtained)) : JsonNull.INSTANCE;
+        buffer.writeNullable(this.obtained, FriendlyByteBuf::writeInstant);
     }
 
     public static CriterionProgress fromNetwork(FriendlyByteBuf buffer) {
         CriterionProgress criterionProgress = new CriterionProgress();
-        criterionProgress.obtained = buffer.readNullable(FriendlyByteBuf::readDate);
+        criterionProgress.obtained = buffer.readNullable(FriendlyByteBuf::readInstant);
         return criterionProgress;
-    }
-
-    public static CriterionProgress fromJson(String dateTime) {
-        CriterionProgress criterionProgress = new CriterionProgress();
-
-        try {
-            criterionProgress.obtained = DATE_FORMAT.parse(dateTime);
-            return criterionProgress;
-        } catch (ParseException parseException) {
-            throw new JsonSyntaxException("Invalid datetime: " + dateTime, parseException);
-        }
     }
 }
 

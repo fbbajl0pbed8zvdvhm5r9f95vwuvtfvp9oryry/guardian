@@ -3,6 +3,7 @@ package com.mojang.realmsclient.gui.screens;
 import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.RateLimiter;
 import com.mojang.logging.LogUtils;
+import com.mojang.realmsclient.RealmsMainScreen;
 import com.mojang.realmsclient.Unit;
 import com.mojang.realmsclient.client.FileUpload;
 import com.mojang.realmsclient.client.RealmsClient;
@@ -29,6 +30,7 @@ import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
@@ -70,9 +72,8 @@ public class RealmsUploadScreen extends RealmsScreen {
     @Nullable
     private Long previousTimeSnapshot;
     private long bytesPersSecond;
-    private final Runnable callback;
 
-    public RealmsUploadScreen(long worldId, int slotId, RealmsResetWorldScreen lastScreen, LevelSummary selectedLevel, Runnable callback) {
+    public RealmsUploadScreen(long worldId, int slotId, RealmsResetWorldScreen lastScreen, LevelSummary selectedLevel) {
         super(GameNarrator.NO_TITLE);
         this.worldId = worldId;
         this.slotId = slotId;
@@ -80,7 +81,6 @@ public class RealmsUploadScreen extends RealmsScreen {
         this.selectedLevel = selectedLevel;
         this.uploadStatus = new UploadStatus();
         this.narrationRateLimiter = RateLimiter.create(0.1F);
-        this.callback = callback;
     }
 
     @Override
@@ -108,7 +108,7 @@ public class RealmsUploadScreen extends RealmsScreen {
     }
 
     private void onBack() {
-        this.callback.run();
+        this.minecraft.setScreen(new RealmsConfigureWorldScreen(new RealmsMainScreen(new TitleScreen()), this.worldId));
     }
 
     private void onCancel() {
@@ -141,7 +141,7 @@ public class RealmsUploadScreen extends RealmsScreen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         if (!this.uploadFinished && this.uploadStatus.bytesWritten != 0L && this.uploadStatus.bytesWritten == this.uploadStatus.totalBytes) {
             this.status = VERIFYING_TEXT;
             this.cancelButton.active = false;
@@ -162,8 +162,6 @@ public class RealmsUploadScreen extends RealmsScreen {
                 guiGraphics.drawCenteredString(this.font, this.errorMessage[i], this.width / 2, 110 + 12 * i, 16711680);
             }
         }
-
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     private void drawDots(GuiGraphics guiGraphics) {
@@ -178,7 +176,7 @@ public class RealmsUploadScreen extends RealmsScreen {
         int j = i + (int)Math.round(200.0 * d);
         guiGraphics.fill(i - 1, 79, j + 1, 96, -2501934);
         guiGraphics.fill(i, 80, j, 95, -8355712);
-        guiGraphics.drawCenteredString(this.font, this.progress + " %", this.width / 2, 84, 16777215);
+        guiGraphics.drawCenteredString(this.font, Component.translatable("mco.upload.percent", this.progress), this.width / 2, 84, 16777215);
     }
 
     private void drawUploadSpeed(GuiGraphics guiGraphics) {
@@ -222,7 +220,7 @@ public class RealmsUploadScreen extends RealmsScreen {
         List<Component> list = Lists.newArrayList();
         list.add(this.status);
         if (this.progress != null) {
-            list.add(Component.literal(this.progress + "%"));
+            list.add(Component.translatable("mco.upload.percent", this.progress));
         }
 
         if (this.errorMessage != null) {
@@ -339,7 +337,7 @@ public class RealmsUploadScreen extends RealmsScreen {
                     } catch (IOException iOException) {
                         this.setErrorMessage(Component.translatable("mco.upload.failed", iOException.getMessage()));
                     } catch (RealmsServiceException realmsServiceException) {
-                        this.setErrorMessage(Component.translatable("mco.upload.failed", realmsServiceException.toString()));
+                        this.setErrorMessage(Component.translatable("mco.upload.failed", realmsServiceException.realmsError.errorMessage()));
                     } catch (InterruptedException interruptedException2) {
                         LOGGER.error("Could not acquire upload lock");
                     } finally {

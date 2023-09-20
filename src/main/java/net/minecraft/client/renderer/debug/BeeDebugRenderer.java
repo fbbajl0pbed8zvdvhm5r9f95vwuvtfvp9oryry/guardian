@@ -5,6 +5,8 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -19,9 +21,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Position;
+import net.minecraft.network.protocol.common.custom.BeeDebugPayload;
+import net.minecraft.network.protocol.common.custom.HiveDebugPayload;
 import net.minecraft.network.protocol.game.DebugEntityNameGenerator;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.pathfinder.Path;
 
 @Environment(EnvType.CLIENT)
 public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -52,8 +55,9 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final int PINK = -98404;
     private static final int RED = -65536;
     private final Minecraft minecraft;
-    private final Map<BlockPos, BeeDebugRenderer.HiveInfo> hives = Maps.newHashMap();
-    private final Map<UUID, BeeDebugRenderer.BeeInfo> beeInfosPerEntity = Maps.newHashMap();
+    private final Map<BlockPos, BeeDebugRenderer.HiveDebugInfo> hives = new HashMap<>();
+    private final Map<UUID, BeeDebugPayload.BeeInfo> beeInfosPerEntity = new HashMap<>();
+    @Nullable
     private UUID lastLookedAtUuid;
 
     public BeeDebugRenderer(Minecraft minecraft) {
@@ -67,16 +71,16 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         this.lastLookedAtUuid = null;
     }
 
-    public void addOrUpdateHiveInfo(BeeDebugRenderer.HiveInfo hiveInfo) {
-        this.hives.put(hiveInfo.pos, hiveInfo);
+    public void addOrUpdateHiveInfo(HiveDebugPayload.HiveInfo hiveInfo, long lastSeen) {
+        this.hives.put(hiveInfo.pos(), new BeeDebugRenderer.HiveDebugInfo(hiveInfo, lastSeen));
     }
 
-    public void addOrUpdateBeeInfo(BeeDebugRenderer.BeeInfo beeInfo) {
-        this.beeInfosPerEntity.put(beeInfo.uuid, beeInfo);
+    public void addOrUpdateBeeInfo(BeeDebugPayload.BeeInfo beeInfo) {
+        this.beeInfosPerEntity.put(beeInfo.uuid(), beeInfo);
     }
 
     public void removeBeeInfo(int id) {
-        this.beeInfosPerEntity.values().removeIf(beeInfo -> beeInfo.id == id);
+        this.beeInfosPerEntity.values().removeIf(beeInfo -> beeInfo.id() == id);
     }
 
     @Override
@@ -90,12 +94,12 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     private void clearRemovedBees() {
-        this.beeInfosPerEntity.entrySet().removeIf(beeInfo -> this.minecraft.level.getEntity(beeInfo.getValue().id) == null);
+        this.beeInfosPerEntity.entrySet().removeIf(beeInfo -> this.minecraft.level.getEntity(beeInfo.getValue().id()) == null);
     }
 
     private void clearRemovedHives() {
         long l = this.minecraft.level.getGameTime() - 20L;
-        this.hives.entrySet().removeIf(hiveInfo -> hiveInfo.getValue().lastSeen < l);
+        this.hives.entrySet().removeIf(hiveInfo -> hiveInfo.getValue().lastSeen() < l);
     }
 
     private void doRender(PoseStack poseStack, MultiBufferSource buffer) {
@@ -114,10 +118,10 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         Map<BlockPos, Set<UUID>> map = this.createHiveBlacklistMap();
-        this.hives.values().forEach(hiveInfo -> {
-            if (blockPos.closerThan(hiveInfo.pos, 30.0)) {
-                Set<UUID> set = map.get(hiveInfo.pos);
-                this.renderHiveInfo(poseStack, buffer, hiveInfo, set == null ? Sets.newHashSet() : set);
+        this.hives.values().forEach(hiveDebugInfo -> {
+            if (blockPos.closerThan(hiveDebugInfo.info.pos(), 30.0)) {
+                Set<UUID> set = map.get(hiveDebugInfo.info.pos());
+                this.renderHiveInfo(poseStack, buffer, hiveDebugInfo.info, set == null ? Sets.newHashSet() : set);
             }
         });
         this.getGhostHives().forEach((blockPos2x, list) -> {
@@ -131,20 +135,18 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         Map<BlockPos, Set<UUID>> map = Maps.newHashMap();
         this.beeInfosPerEntity
             .values()
-            .forEach(beeInfo -> beeInfo.blacklistedHives.forEach(pos -> map.computeIfAbsent(pos, k -> Sets.newHashSet()).add(beeInfo.getUuid())));
+            .forEach(beeInfo -> beeInfo.blacklistedHives().forEach(blockPos -> map.computeIfAbsent(blockPos, k -> Sets.newHashSet()).add(beeInfo.uuid())));
         return map;
     }
 
     private void renderFlowerInfos(PoseStack poseStack, MultiBufferSource buffer) {
         Map<BlockPos, Set<UUID>> map = Maps.newHashMap();
-        this.beeInfosPerEntity
-            .values()
-            .stream()
-            .filter(BeeDebugRenderer.BeeInfo::hasFlower)
-            .forEach(beeInfo -> map.computeIfAbsent(beeInfo.flowerPos, k -> Sets.newHashSet()).add(beeInfo.getUuid()));
-        map.entrySet().forEach(entry -> {
-            BlockPos blockPos = entry.getKey();
-            Set<UUID> set = entry.getValue();
+        this.beeInfosPerEntity.values().forEach(beeInfo -> {
+            if (beeInfo.flowerPos() != null) {
+                map.computeIfAbsent(beeInfo.flowerPos(), k -> new HashSet<>()).add(beeInfo.uuid());
+            }
+        });
+        map.forEach((blockPos, set) -> {
             Set<String> set2 = set.stream().map(DebugEntityNameGenerator::getEntityName).collect(Collectors.toSet());
             int i = 1;
             renderTextOverPos(poseStack, buffer, set2.toString(), blockPos, i++, -256);
@@ -176,31 +178,31 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         renderTextOverPos(poseStack, buffer, "Ghost Hive", hivePos, 1, -65536);
     }
 
-    private void renderHiveInfo(PoseStack poseStack, MultiBufferSource buffer, BeeDebugRenderer.HiveInfo hiveInfo, Collection<UUID> beeUuids) {
+    private void renderHiveInfo(PoseStack poseStack, MultiBufferSource buffer, HiveDebugPayload.HiveInfo hiveInfo, Collection<UUID> beeUuids) {
         int i = 0;
         if (!beeUuids.isEmpty()) {
             renderTextOverHive(poseStack, buffer, "Blacklisted by " + getBeeUuidsAsString(beeUuids), hiveInfo, i++, -65536);
         }
 
-        renderTextOverHive(poseStack, buffer, "Out: " + getBeeUuidsAsString(this.getHiveMembers(hiveInfo.pos)), hiveInfo, i++, -3355444);
-        if (hiveInfo.occupantCount == 0) {
+        renderTextOverHive(poseStack, buffer, "Out: " + getBeeUuidsAsString(this.getHiveMembers(hiveInfo.pos())), hiveInfo, i++, -3355444);
+        if (hiveInfo.occupantCount() == 0) {
             renderTextOverHive(poseStack, buffer, "In: -", hiveInfo, i++, -256);
-        } else if (hiveInfo.occupantCount == 1) {
+        } else if (hiveInfo.occupantCount() == 1) {
             renderTextOverHive(poseStack, buffer, "In: 1 bee", hiveInfo, i++, -256);
         } else {
-            renderTextOverHive(poseStack, buffer, "In: " + hiveInfo.occupantCount + " bees", hiveInfo, i++, -256);
+            renderTextOverHive(poseStack, buffer, "In: " + hiveInfo.occupantCount() + " bees", hiveInfo, i++, -256);
         }
 
-        renderTextOverHive(poseStack, buffer, "Honey: " + hiveInfo.honeyLevel, hiveInfo, i++, -23296);
-        renderTextOverHive(poseStack, buffer, hiveInfo.hiveType + (hiveInfo.sedated ? " (sedated)" : ""), hiveInfo, i++, -1);
+        renderTextOverHive(poseStack, buffer, "Honey: " + hiveInfo.honeyLevel(), hiveInfo, i++, -23296);
+        renderTextOverHive(poseStack, buffer, hiveInfo.hiveType() + (hiveInfo.sedated() ? " (sedated)" : ""), hiveInfo, i++, -1);
     }
 
-    private void renderPath(PoseStack poseStack, MultiBufferSource buffer, BeeDebugRenderer.BeeInfo beeInfo) {
-        if (beeInfo.path != null) {
+    private void renderPath(PoseStack poseStack, MultiBufferSource buffer, BeeDebugPayload.BeeInfo beeInfo) {
+        if (beeInfo.path() != null) {
             PathfindingRenderer.renderPath(
                 poseStack,
                 buffer,
-                beeInfo.path,
+                beeInfo.path(),
                 0.5F,
                 false,
                 false,
@@ -211,39 +213,38 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
     }
 
-    private void renderBeeInfo(PoseStack poseStack, MultiBufferSource buffer, BeeDebugRenderer.BeeInfo beeInfo) {
+    private void renderBeeInfo(PoseStack poseStack, MultiBufferSource buffer, BeeDebugPayload.BeeInfo beeInfo) {
         boolean bl = this.isBeeSelected(beeInfo);
         int i = 0;
-        renderTextOverMob(poseStack, buffer, beeInfo.pos, i++, beeInfo.toString(), -1, 0.03F);
-        if (beeInfo.hivePos == null) {
-            renderTextOverMob(poseStack, buffer, beeInfo.pos, i++, "No hive", -98404, 0.02F);
+        renderTextOverMob(poseStack, buffer, beeInfo.pos(), i++, beeInfo.toString(), -1, 0.03F);
+        if (beeInfo.hivePos() == null) {
+            renderTextOverMob(poseStack, buffer, beeInfo.pos(), i++, "No hive", -98404, 0.02F);
         } else {
-            renderTextOverMob(poseStack, buffer, beeInfo.pos, i++, "Hive: " + this.getPosDescription(beeInfo, beeInfo.hivePos), -256, 0.02F);
+            renderTextOverMob(poseStack, buffer, beeInfo.pos(), i++, "Hive: " + this.getPosDescription(beeInfo, beeInfo.hivePos()), -256, 0.02F);
         }
 
-        if (beeInfo.flowerPos == null) {
-            renderTextOverMob(poseStack, buffer, beeInfo.pos, i++, "No flower", -98404, 0.02F);
+        if (beeInfo.flowerPos() == null) {
+            renderTextOverMob(poseStack, buffer, beeInfo.pos(), i++, "No flower", -98404, 0.02F);
         } else {
-            renderTextOverMob(poseStack, buffer, beeInfo.pos, i++, "Flower: " + this.getPosDescription(beeInfo, beeInfo.flowerPos), -256, 0.02F);
+            renderTextOverMob(poseStack, buffer, beeInfo.pos(), i++, "Flower: " + this.getPosDescription(beeInfo, beeInfo.flowerPos()), -256, 0.02F);
         }
 
-        for (String string : beeInfo.goals) {
-            renderTextOverMob(poseStack, buffer, beeInfo.pos, i++, string, -16711936, 0.02F);
+        for (String string : beeInfo.goals()) {
+            renderTextOverMob(poseStack, buffer, beeInfo.pos(), i++, string, -16711936, 0.02F);
         }
 
         if (bl) {
             this.renderPath(poseStack, buffer, beeInfo);
         }
 
-        if (beeInfo.travelTicks > 0) {
-            int j = beeInfo.travelTicks < 600 ? -3355444 : -23296;
-            renderTextOverMob(poseStack, buffer, beeInfo.pos, i++, "Travelling: " + beeInfo.travelTicks + " ticks", j, 0.02F);
+        if (beeInfo.travelTicks() > 0) {
+            int j = beeInfo.travelTicks() < 600 ? -3355444 : -23296;
+            renderTextOverMob(poseStack, buffer, beeInfo.pos(), i++, "Travelling: " + beeInfo.travelTicks() + " ticks", j, 0.02F);
         }
     }
 
-    private static void renderTextOverHive(PoseStack poseStack, MultiBufferSource buffer, String text, BeeDebugRenderer.HiveInfo hiveInfo, int layer, int color) {
-        BlockPos blockPos = hiveInfo.pos;
-        renderTextOverPos(poseStack, buffer, text, blockPos, layer, color);
+    private static void renderTextOverHive(PoseStack poseStack, MultiBufferSource buffer, String text, HiveDebugPayload.HiveInfo hiveInfo, int layer, int color) {
+        renderTextOverPos(poseStack, buffer, text, hiveInfo.pos(), layer, color);
     }
 
     private static void renderTextOverPos(PoseStack poseStack, MultiBufferSource buffer, String text, BlockPos pos, int layer, int color) {
@@ -270,42 +271,37 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         return this.minecraft.gameRenderer.getMainCamera();
     }
 
-    private Set<String> getHiveMemberNames(BeeDebugRenderer.HiveInfo hiveInfo) {
-        return this.getHiveMembers(hiveInfo.pos).stream().map(DebugEntityNameGenerator::getEntityName).collect(Collectors.toSet());
+    private Set<String> getHiveMemberNames(HiveDebugPayload.HiveInfo hiveInfo) {
+        return this.getHiveMembers(hiveInfo.pos()).stream().map(DebugEntityNameGenerator::getEntityName).collect(Collectors.toSet());
     }
 
-    private String getPosDescription(BeeDebugRenderer.BeeInfo beeInfo, BlockPos pos) {
-        double d = Math.sqrt(pos.distToCenterSqr(beeInfo.pos));
+    private String getPosDescription(BeeDebugPayload.BeeInfo beeInfo, BlockPos pos) {
+        double d = Math.sqrt(pos.distToCenterSqr(beeInfo.pos()));
         double e = Math.round(d * 10.0) / 10.0;
         return pos.toShortString() + " (dist " + e + ")";
     }
 
-    private boolean isBeeSelected(BeeDebugRenderer.BeeInfo beeInfo) {
-        return Objects.equals(this.lastLookedAtUuid, beeInfo.uuid);
+    private boolean isBeeSelected(BeeDebugPayload.BeeInfo beeInfo) {
+        return Objects.equals(this.lastLookedAtUuid, beeInfo.uuid());
     }
 
-    private boolean isPlayerCloseEnoughToMob(BeeDebugRenderer.BeeInfo beeInfo) {
+    private boolean isPlayerCloseEnoughToMob(BeeDebugPayload.BeeInfo beeInfo) {
         Player player = this.minecraft.player;
-        BlockPos blockPos = BlockPos.containing(player.getX(), beeInfo.pos.y(), player.getZ());
-        BlockPos blockPos2 = BlockPos.containing(beeInfo.pos);
+        BlockPos blockPos = BlockPos.containing(player.getX(), beeInfo.pos().y(), player.getZ());
+        BlockPos blockPos2 = BlockPos.containing(beeInfo.pos());
         return blockPos.closerThan(blockPos2, 30.0);
     }
 
     private Collection<UUID> getHiveMembers(BlockPos pos) {
-        return this.beeInfosPerEntity
-            .values()
-            .stream()
-            .filter(beeInfo -> beeInfo.hasHive(pos))
-            .map(BeeDebugRenderer.BeeInfo::getUuid)
-            .collect(Collectors.toSet());
+        return this.beeInfosPerEntity.values().stream().filter(beeInfo -> beeInfo.hasHive(pos)).map(BeeDebugPayload.BeeInfo::uuid).collect(Collectors.toSet());
     }
 
     private Map<BlockPos, List<String>> getGhostHives() {
         Map<BlockPos, List<String>> map = Maps.newHashMap();
 
-        for (BeeDebugRenderer.BeeInfo beeInfo : this.beeInfosPerEntity.values()) {
-            if (beeInfo.hivePos != null && !this.hives.containsKey(beeInfo.hivePos)) {
-                map.computeIfAbsent(beeInfo.hivePos, pos -> Lists.newArrayList()).add(beeInfo.getName());
+        for (BeeDebugPayload.BeeInfo beeInfo : this.beeInfosPerEntity.values()) {
+            if (beeInfo.hivePos() != null && !this.hives.containsKey(beeInfo.hivePos())) {
+                map.computeIfAbsent(beeInfo.hivePos(), pos -> Lists.newArrayList()).add(beeInfo.generateName());
             }
         }
 
@@ -317,69 +313,7 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class BeeInfo {
-        public final UUID uuid;
-        public final int id;
-        public final Position pos;
-        @Nullable
-        public final Path path;
-        @Nullable
-        public final BlockPos hivePos;
-        @Nullable
-        public final BlockPos flowerPos;
-        public final int travelTicks;
-        public final List<String> goals = Lists.newArrayList();
-        public final Set<BlockPos> blacklistedHives = Sets.newHashSet();
-
-        public BeeInfo(UUID uuid, int id, Position pos, @Nullable Path path, @Nullable BlockPos hivePos, @Nullable BlockPos flowerPos, int travelTicks) {
-            this.uuid = uuid;
-            this.id = id;
-            this.pos = pos;
-            this.path = path;
-            this.hivePos = hivePos;
-            this.flowerPos = flowerPos;
-            this.travelTicks = travelTicks;
-        }
-
-        public boolean hasHive(BlockPos pos) {
-            return this.hivePos != null && this.hivePos.equals(pos);
-        }
-
-        public UUID getUuid() {
-            return this.uuid;
-        }
-
-        public String getName() {
-            return DebugEntityNameGenerator.getEntityName(this.uuid);
-        }
-
-        @Override
-        public String toString() {
-            return this.getName();
-        }
-
-        public boolean hasFlower() {
-            return this.flowerPos != null;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class HiveInfo {
-        public final BlockPos pos;
-        public final String hiveType;
-        public final int occupantCount;
-        public final int honeyLevel;
-        public final boolean sedated;
-        public final long lastSeen;
-
-        public HiveInfo(BlockPos pos, String hiveType, int occupantCount, int honeyLevel, boolean sedated, long lastSeen) {
-            this.pos = pos;
-            this.hiveType = hiveType;
-            this.occupantCount = occupantCount;
-            this.honeyLevel = honeyLevel;
-            this.sedated = sedated;
-            this.lastSeen = lastSeen;
-        }
+    record HiveDebugInfo(HiveDebugPayload.HiveInfo info, long lastSeen) {
     }
 }
 

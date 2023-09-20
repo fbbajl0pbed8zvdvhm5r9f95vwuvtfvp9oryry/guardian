@@ -2,11 +2,11 @@ package net.minecraft.world.level.storage.loot.functions;
 
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.Set;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -16,19 +16,30 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
 
 /**
  * LootItemFunction that grows the stack's count by multiplying the {@linkplain LootContextParams#KILLER_ENTITY killer}'s looting enchantment level with some multiplier. Optionally a limit to the stack size is applied.
  */
 public class LootingEnchantFunction extends LootItemConditionalFunction {
     public static final int NO_LIMIT = 0;
-    final NumberProvider value;
-    final int limit;
+    public static final Codec<LootingEnchantFunction> CODEC = RecordCodecBuilder.create(
+        instance -> commonFields(instance)
+            .and(
+                instance.group(
+                    NumberProviders.CODEC.fieldOf("count").forGetter(lootingEnchantFunction -> lootingEnchantFunction.value),
+                    ExtraCodecs.strictOptionalField(Codec.INT, "limit", 0).forGetter(lootingEnchantFunction -> lootingEnchantFunction.limit)
+                )
+            )
+            .apply(instance, LootingEnchantFunction::new)
+    );
+    private final NumberProvider value;
+    private final int limit;
 
-    LootingEnchantFunction(LootItemCondition[] conditions, NumberProvider lootingMultiplier, int countLimit) {
+    LootingEnchantFunction(List<LootItemCondition> conditions, NumberProvider value, int limit) {
         super(conditions);
-        this.value = lootingMultiplier;
-        this.limit = countLimit;
+        this.value = value;
+        this.limit = limit;
     }
 
     @Override
@@ -44,7 +55,7 @@ public class LootingEnchantFunction extends LootItemConditionalFunction {
         return Sets.union(ImmutableSet.of(LootContextParams.KILLER_ENTITY), this.value.getReferencedContextParams());
     }
 
-    boolean hasLimit() {
+    private boolean hasLimit() {
         return this.limit > 0;
     }
 
@@ -94,24 +105,6 @@ public class LootingEnchantFunction extends LootItemConditionalFunction {
         @Override
         public LootItemFunction build() {
             return new LootingEnchantFunction(this.getConditions(), this.count, this.limit);
-        }
-    }
-
-    public static class Serializer extends LootItemConditionalFunction.Serializer<LootingEnchantFunction> {
-        /**
-         * Serialize the {@link LootingEnchantFunction} by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, LootingEnchantFunction lootingEnchantFunction, JsonSerializationContext serializationContext) {
-            super.serialize(json, lootingEnchantFunction, serializationContext);
-            json.add("count", serializationContext.serialize(lootingEnchantFunction.value));
-            if (lootingEnchantFunction.hasLimit()) {
-                json.add("limit", serializationContext.serialize(lootingEnchantFunction.limit));
-            }
-        }
-
-        public LootingEnchantFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
-            int i = GsonHelper.getAsInt(object, "limit", 0);
-            return new LootingEnchantFunction(conditions, GsonHelper.getAsObject(object, "count", deserializationContext, NumberProvider.class), i);
         }
     }
 }

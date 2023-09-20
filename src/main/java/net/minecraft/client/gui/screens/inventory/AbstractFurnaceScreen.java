@@ -9,6 +9,7 @@ import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractFurnaceMenu;
 import net.minecraft.world.inventory.ClickType;
@@ -16,17 +17,26 @@ import net.minecraft.world.inventory.Slot;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractFurnaceScreen<T extends AbstractFurnaceMenu> extends AbstractContainerScreen<T> implements RecipeUpdateListener {
-    private static final ResourceLocation RECIPE_BUTTON_LOCATION = new ResourceLocation("textures/gui/recipe_button.png");
     public final AbstractFurnaceRecipeBookComponent recipeBookComponent;
     private boolean widthTooNarrow;
     private final ResourceLocation texture;
+    private final ResourceLocation litProgressSprite;
+    private final ResourceLocation burnProgressSprite;
 
     public AbstractFurnaceScreen(
-        T menu, AbstractFurnaceRecipeBookComponent recipeBookComponent, Inventory playerInventory, Component title, ResourceLocation texture
+        T menu,
+        AbstractFurnaceRecipeBookComponent recipeBookComponent,
+        Inventory playerInventory,
+        Component title,
+        ResourceLocation texture,
+        ResourceLocation listProgressSprite,
+        ResourceLocation burnProgressSprite
     ) {
         super(menu, playerInventory, title);
         this.recipeBookComponent = recipeBookComponent;
         this.texture = texture;
+        this.litProgressSprite = listProgressSprite;
+        this.burnProgressSprite = burnProgressSprite;
     }
 
     @Override
@@ -35,7 +45,7 @@ public abstract class AbstractFurnaceScreen<T extends AbstractFurnaceMenu> exten
         this.widthTooNarrow = this.width < 379;
         this.recipeBookComponent.init(this.width, this.height, this.minecraft, this.widthTooNarrow, this.menu);
         this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
-        this.addRenderableWidget(new ImageButton(this.leftPos + 20, this.height / 2 - 49, 20, 18, 0, 0, 19, RECIPE_BUTTON_LOCATION, recipeButton -> {
+        this.addRenderableWidget(new ImageButton(this.leftPos + 20, this.height / 2 - 49, 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES, recipeButton -> {
             this.recipeBookComponent.toggleVisibility();
             this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
             recipeButton.setPosition(this.leftPos + 20, this.height / 2 - 49);
@@ -59,13 +69,12 @@ public abstract class AbstractFurnaceScreen<T extends AbstractFurnaceMenu> exten
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
         if (this.recipeBookComponent.isVisible() && this.widthTooNarrow) {
-            this.renderBg(guiGraphics, partialTick, mouseX, mouseY);
+            this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
             this.recipeBookComponent.render(guiGraphics, mouseX, mouseY, partialTick);
         } else {
-            this.recipeBookComponent.render(guiGraphics, mouseX, mouseY, partialTick);
             super.render(guiGraphics, mouseX, mouseY, partialTick);
+            this.recipeBookComponent.render(guiGraphics, mouseX, mouseY, partialTick);
             this.recipeBookComponent.renderGhostRecipe(guiGraphics, this.leftPos, this.topPos, true, partialTick);
         }
 
@@ -79,12 +88,14 @@ public abstract class AbstractFurnaceScreen<T extends AbstractFurnaceMenu> exten
         int j = this.topPos;
         guiGraphics.blit(this.texture, i, j, 0, 0, this.imageWidth, this.imageHeight);
         if (this.menu.isLit()) {
-            int k = this.menu.getLitProgress();
-            guiGraphics.blit(this.texture, i + 56, j + 36 + 12 - k, 176, 12 - k, 14, k + 1);
+            int k = 14;
+            int l = Mth.ceil(this.menu.getLitProgress() * 13.0F) + 1;
+            guiGraphics.blitSprite(this.litProgressSprite, 14, 14, 0, 14 - l, i + 56, j + 36 + 14 - l, 14, l);
         }
 
-        int l = this.menu.getBurnProgress();
-        guiGraphics.blit(this.texture, i + 79, j + 34, 176, 14, l + 1, 16);
+        int m = 24;
+        int n = Mth.ceil(this.menu.getBurnProgress() * 24.0F);
+        guiGraphics.blitSprite(this.burnProgressSprite, 24, 16, 0, 0, i + 79, j + 34, n, 16);
     }
 
     /**

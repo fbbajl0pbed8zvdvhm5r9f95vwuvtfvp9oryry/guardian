@@ -1,22 +1,17 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
+import java.util.Optional;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 
 public class ConstructBeaconTrigger extends SimpleCriterionTrigger<ConstructBeaconTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("construct_beacon");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public ConstructBeaconTrigger.TriggerInstance createInstance(
-        JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
     ) {
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(json.get("level"));
-        return new ConstructBeaconTrigger.TriggerInstance(predicate, ints);
+        return new ConstructBeaconTrigger.TriggerInstance(player, ints);
     }
 
     public void trigger(ServerPlayer player, int level) {
@@ -26,17 +21,17 @@ public class ConstructBeaconTrigger extends SimpleCriterionTrigger<ConstructBeac
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final MinMaxBounds.Ints level;
 
-        public TriggerInstance(ContextAwarePredicate player, MinMaxBounds.Ints level) {
-            super(ConstructBeaconTrigger.ID, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player, MinMaxBounds.Ints level) {
+            super(player);
             this.level = level;
         }
 
-        public static ConstructBeaconTrigger.TriggerInstance constructedBeacon() {
-            return new ConstructBeaconTrigger.TriggerInstance(ContextAwarePredicate.ANY, MinMaxBounds.Ints.ANY);
+        public static Criterion<ConstructBeaconTrigger.TriggerInstance> constructedBeacon() {
+            return CriteriaTriggers.CONSTRUCT_BEACON.createCriterion(new ConstructBeaconTrigger.TriggerInstance(Optional.empty(), MinMaxBounds.Ints.ANY));
         }
 
-        public static ConstructBeaconTrigger.TriggerInstance constructedBeacon(MinMaxBounds.Ints level) {
-            return new ConstructBeaconTrigger.TriggerInstance(ContextAwarePredicate.ANY, level);
+        public static Criterion<ConstructBeaconTrigger.TriggerInstance> constructedBeacon(MinMaxBounds.Ints level) {
+            return CriteriaTriggers.CONSTRUCT_BEACON.createCriterion(new ConstructBeaconTrigger.TriggerInstance(Optional.empty(), level));
         }
 
         public boolean matches(int level) {
@@ -44,8 +39,8 @@ public class ConstructBeaconTrigger extends SimpleCriterionTrigger<ConstructBeac
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
             jsonObject.add("level", this.level.serializeToJson());
             return jsonObject;
         }

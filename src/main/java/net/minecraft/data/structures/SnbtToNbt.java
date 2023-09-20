@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
@@ -26,8 +25,6 @@ import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 
 public class SnbtToNbt implements DataProvider {
-    @Nullable
-    private static final Path DUMP_SNBT_TO = null;
     private static final Logger LOGGER = LogUtils.getLogger();
     private final PackOutput output;
     private final Iterable<Path> inputFolders;
@@ -99,36 +96,19 @@ public class SnbtToNbt implements DataProvider {
             NbtIo.writeCompressed(compoundTag, hashingOutputStream);
             byte[] bs = byteArrayOutputStream.toByteArray();
             HashCode hashCode = hashingOutputStream.hash();
-            String string2;
-            if (DUMP_SNBT_TO != null) {
-                string2 = NbtUtils.structureToSnbt(compoundTag);
-            } else {
-                string2 = null;
-            }
-
-            return new SnbtToNbt.TaskResult(fileName, bs, string2, hashCode);
+            return new SnbtToNbt.TaskResult(fileName, bs, hashCode);
         } catch (Throwable throwable) {
             throw new SnbtToNbt.StructureConversionException(filePath, throwable);
         }
     }
 
     private void storeStructureIfChanged(CachedOutput output, SnbtToNbt.TaskResult taskResult, Path directoryPath) {
-        if (taskResult.snbtPayload != null) {
-            Path path = DUMP_SNBT_TO.resolve(taskResult.name + ".snbt");
-
-            try {
-                NbtToSnbt.writeSnbt(CachedOutput.NO_CACHE, path, taskResult.snbtPayload);
-            } catch (IOException iOException) {
-                LOGGER.error("Couldn't write structure SNBT {} at {}", taskResult.name, path, iOException);
-            }
-        }
-
-        Path path2 = directoryPath.resolve(taskResult.name + ".nbt");
+        Path path = directoryPath.resolve(taskResult.name + ".nbt");
 
         try {
-            output.writeIfNeeded(path2, taskResult.payload, taskResult.hash);
-        } catch (IOException iOException2) {
-            LOGGER.error("Couldn't write structure {} at {}", taskResult.name, path2, iOException2);
+            output.writeIfNeeded(path, taskResult.payload, taskResult.hash);
+        } catch (IOException iOException) {
+            LOGGER.error("Couldn't write structure {} at {}", taskResult.name, path, iOException);
         }
     }
 
@@ -146,7 +126,7 @@ public class SnbtToNbt implements DataProvider {
         }
     }
 
-    record TaskResult(String name, byte[] payload, @Nullable String snbtPayload, HashCode hash) {
+    record TaskResult(String name, byte[] payload, HashCode hash) {
     }
 }
 

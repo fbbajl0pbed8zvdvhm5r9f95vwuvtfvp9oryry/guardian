@@ -141,7 +141,7 @@ public class StringDecomposer {
     }
 
     public static boolean iterateFormatted(FormattedText text, Style style, FormattedCharSink sink) {
-        return !text.visit((stylex, string) -> iterateFormatted(string, 0, stylex, sink) ? Optional.empty() : STOP_ITERATION, style).isPresent();
+        return text.visit((stylex, string) -> iterateFormatted(string, 0, stylex, sink) ? Optional.empty() : STOP_ITERATION, style).isEmpty();
     }
 
     public static String filterBrokenSurrogates(String text) {

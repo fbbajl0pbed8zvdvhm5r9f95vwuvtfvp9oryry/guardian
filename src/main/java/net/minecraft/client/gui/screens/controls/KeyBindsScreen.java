@@ -102,7 +102,7 @@ public class KeyBindsScreen extends OptionsSubScreen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.keyBindsList.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
         boolean bl = false;
@@ -115,7 +115,11 @@ public class KeyBindsScreen extends OptionsSubScreen {
         }
 
         this.resetButton.active = bl;
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderDirtBackground(guiGraphics);
     }
 }
 

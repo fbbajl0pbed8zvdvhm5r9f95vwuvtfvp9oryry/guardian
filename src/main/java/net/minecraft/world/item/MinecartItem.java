@@ -1,8 +1,8 @@
 package net.minecraft.world.item;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.BlockSource;
 import net.minecraft.core.Direction;
+import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.tags.BlockTags;
@@ -15,19 +15,21 @@ import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.Vec3;
 
 public class MinecartItem extends Item {
     private static final DispenseItemBehavior DISPENSE_ITEM_BEHAVIOR = new DefaultDispenseItemBehavior() {
         private final DefaultDispenseItemBehavior defaultDispenseItemBehavior = new DefaultDispenseItemBehavior();
 
         @Override
-        public ItemStack execute(BlockSource source, ItemStack stack) {
-            Direction direction = source.getBlockState().getValue(DispenserBlock.FACING);
-            Level level = source.getLevel();
-            double d = source.x() + direction.getStepX() * 1.125;
-            double e = Math.floor(source.y()) + direction.getStepY();
-            double f = source.z() + direction.getStepZ() * 1.125;
-            BlockPos blockPos = source.getPos().relative(direction);
+        public ItemStack execute(BlockSource blockSource, ItemStack item) {
+            Direction direction = blockSource.state().getValue(DispenserBlock.FACING);
+            Level level = blockSource.level();
+            Vec3 vec3 = blockSource.center();
+            double d = vec3.x() + direction.getStepX() * 1.125;
+            double e = Math.floor(vec3.y()) + direction.getStepY();
+            double f = vec3.z() + direction.getStepZ() * 1.125;
+            BlockPos blockPos = blockSource.pos().relative(direction);
             BlockState blockState = level.getBlockState(blockPos);
             RailShape railShape = blockState.getBlock() instanceof BaseRailBlock
                 ? blockState.getValue(((BaseRailBlock)blockState.getBlock()).getShapeProperty())
@@ -41,7 +43,7 @@ public class MinecartItem extends Item {
                 }
             } else {
                 if (!blockState.isAir() || !level.getBlockState(blockPos.below()).is(BlockTags.RAILS)) {
-                    return this.defaultDispenseItemBehavior.dispense(source, stack);
+                    return this.defaultDispenseItemBehavior.dispense(blockSource, item);
                 }
 
                 BlockState blockState2 = level.getBlockState(blockPos.below());
@@ -55,19 +57,19 @@ public class MinecartItem extends Item {
                 }
             }
 
-            AbstractMinecart abstractMinecart = AbstractMinecart.createMinecart(level, d, e + g, f, ((MinecartItem)stack.getItem()).type);
-            if (stack.hasCustomHoverName()) {
-                abstractMinecart.setCustomName(stack.getHoverName());
+            AbstractMinecart abstractMinecart = AbstractMinecart.createMinecart(level, d, e + g, f, ((MinecartItem)item.getItem()).type);
+            if (item.hasCustomHoverName()) {
+                abstractMinecart.setCustomName(item.getHoverName());
             }
 
             level.addFreshEntity(abstractMinecart);
-            stack.shrink(1);
-            return stack;
+            item.shrink(1);
+            return item;
         }
 
         @Override
-        protected void playSound(BlockSource source) {
-            source.getLevel().levelEvent(1000, source.getPos(), 0);
+        protected void playSound(BlockSource blockSource) {
+            blockSource.level().levelEvent(1000, blockSource.pos(), 0);
         }
     };
     final AbstractMinecart.Type type;

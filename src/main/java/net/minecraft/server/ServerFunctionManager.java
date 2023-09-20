@@ -13,6 +13,8 @@ import java.util.function.IntConsumer;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.FunctionInstantiationException;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.GameRules;
@@ -63,22 +65,29 @@ public class ServerFunctionManager {
     }
 
     public int execute(CommandFunction functionObject, CommandSourceStack source) {
-        return this.execute(functionObject, source, null);
+        try {
+            return this.execute(functionObject, source, null, null);
+        } catch (FunctionInstantiationException var4) {
+            return 0;
+        }
     }
 
-    public int execute(CommandFunction functionObject, CommandSourceStack source, @Nullable ServerFunctionManager.TraceCallbacks tracer) {
+    public int execute(
+        CommandFunction functionObject, CommandSourceStack source, @Nullable ServerFunctionManager.TraceCallbacks tracer, @Nullable CompoundTag arguments
+    ) throws FunctionInstantiationException {
+        CommandFunction commandFunction = functionObject.instantiate(arguments, this.getDispatcher(), source);
         if (this.context != null) {
             if (tracer != null) {
                 this.context.reportError(NO_RECURSIVE_TRACES.getString());
                 return 0;
             } else {
-                this.context.delayFunctionCall(functionObject, source);
+                this.context.delayFunctionCall(commandFunction, source);
                 return 0;
             }
         } else {
             try {
                 this.context = new ServerFunctionManager.ExecutionContext(tracer);
-                return this.context.runTopCommand(functionObject, source);
+                return this.context.runTopCommand(commandFunction, source);
             } finally {
                 this.context = null;
             }

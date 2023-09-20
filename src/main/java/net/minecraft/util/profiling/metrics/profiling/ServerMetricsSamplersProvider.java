@@ -91,7 +91,7 @@ public class ServerMetricsSamplersProvider implements MetricsSamplerProvider {
         private double[] currentLoad = this.processor.getProcessorCpuLoadBetweenTicks(this.previousCpuLoadTick);
         private long lastPollMs;
 
-        public double loadForCpu(int i) {
+        public double loadForCpu(int index) {
             long l = System.currentTimeMillis();
             if (this.lastPollMs == 0L || this.lastPollMs + 501L < l) {
                 this.currentLoad = this.processor.getProcessorCpuLoadBetweenTicks(this.previousCpuLoadTick);
@@ -99,7 +99,7 @@ public class ServerMetricsSamplersProvider implements MetricsSamplerProvider {
                 this.lastPollMs = l;
             }
 
-            return this.currentLoad[i] * 100.0;
+            return this.currentLoad[index] * 100.0;
         }
     }
 }

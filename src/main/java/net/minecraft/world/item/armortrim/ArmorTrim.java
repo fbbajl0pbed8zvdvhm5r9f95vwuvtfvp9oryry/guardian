@@ -93,10 +93,14 @@ public class ArmorTrim {
         }
     }
 
-    public static Optional<ArmorTrim> getTrim(RegistryAccess registryAccess, ItemStack armor) {
+    public static Optional<ArmorTrim> getTrim(RegistryAccess registryAccess, ItemStack armor, boolean skipLogging) {
         if (armor.is(ItemTags.TRIMMABLE_ARMOR) && armor.getTag() != null && armor.getTag().contains("Trim")) {
             CompoundTag compoundTag = armor.getTagElement("Trim");
-            ArmorTrim armorTrim = CODEC.parse(RegistryOps.create(NbtOps.INSTANCE, registryAccess), compoundTag).resultOrPartial(LOGGER::error).orElse(null);
+            ArmorTrim armorTrim = CODEC.parse(RegistryOps.create(NbtOps.INSTANCE, registryAccess), compoundTag).resultOrPartial(string -> {
+                if (!skipLogging) {
+                    LOGGER.warn(string);
+                }
+            }).orElse(null);
             return Optional.ofNullable(armorTrim);
         } else {
             return Optional.empty();
@@ -104,7 +108,7 @@ public class ArmorTrim {
     }
 
     public static void appendUpgradeHoverText(ItemStack armor, RegistryAccess registryAccess, List<Component> tooltip) {
-        Optional<ArmorTrim> optional = getTrim(registryAccess, armor);
+        Optional<ArmorTrim> optional = getTrim(registryAccess, armor, true);
         if (optional.isPresent()) {
             ArmorTrim armorTrim = optional.get();
             tooltip.add(UPGRADE_TITLE);

@@ -22,7 +22,7 @@ import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 
 @Environment(EnvType.CLIENT)
 public class CreateFlatWorldScreen extends Screen {
-    private static final int SLOT_TEX_SIZE = 128;
+    static final ResourceLocation SLOT_SPRITE = new ResourceLocation("container/slot");
     private static final int SLOT_BG_SIZE = 18;
     private static final int SLOT_STAT_HEIGHT = 20;
     private static final int SLOT_BG_X = 1;
@@ -126,18 +126,17 @@ public class CreateFlatWorldScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.list.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
         int i = this.width / 2 - 92 - 16;
         guiGraphics.drawString(this.font, this.columnType, i, 32, 16777215);
         guiGraphics.drawString(this.font, this.columnHeight, i + 2 + 213 - this.font.width(this.columnHeight), 32, 16777215);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Environment(EnvType.CLIENT)
     class DetailsList extends ObjectSelectionList<CreateFlatWorldScreen.DetailsList.Entry> {
-        static final ResourceLocation STATS_ICON_LOCATION = new ResourceLocation("textures/gui/container/stats_icons.png");
+        private static final ResourceLocation STATS_ICON_LOCATION = new ResourceLocation("textures/gui/container/stats_icons.png");
 
         public DetailsList() {
             super(
@@ -238,12 +237,8 @@ public class CreateFlatWorldScreen extends Screen {
              */
             @Override
             public boolean mouseClicked(double mouseX, double mouseY, int button) {
-                if (button == 0) {
-                    DetailsList.this.setSelected(this);
-                    return true;
-                } else {
-                    return false;
-                }
+                DetailsList.this.setSelected(this);
+                return true;
             }
 
             private void blitSlot(GuiGraphics guiGraphics, int x, int y, ItemStack stack) {
@@ -254,7 +249,7 @@ public class CreateFlatWorldScreen extends Screen {
             }
 
             private void blitSlotBg(GuiGraphics guiGraphics, int x, int y) {
-                guiGraphics.blit(CreateFlatWorldScreen.DetailsList.STATS_ICON_LOCATION, x, y, 0, 0.0F, 0.0F, 18, 18, 128, 128);
+                guiGraphics.blitSprite(CreateFlatWorldScreen.SLOT_SPRITE, x, y, 0, 18, 18);
             }
         }
     }

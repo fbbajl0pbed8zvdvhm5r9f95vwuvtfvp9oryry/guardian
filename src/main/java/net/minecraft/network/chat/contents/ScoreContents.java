@@ -72,7 +72,7 @@ public class ScoreContents implements ComponentContents {
         if (minecraftServer != null) {
             Scoreboard scoreboard = minecraftServer.getScoreboard();
             Objective objective = scoreboard.getObjective(this.objective);
-            if (scoreboard.hasPlayerScore(name, objective)) {
+            if (objective != null && scoreboard.hasPlayerScore(name, objective)) {
                 Score score = scoreboard.getOrCreatePlayerScore(name, objective);
                 return Integer.toString(score.getScore());
             }

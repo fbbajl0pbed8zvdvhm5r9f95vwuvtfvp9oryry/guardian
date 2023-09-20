@@ -2,7 +2,7 @@ package net.minecraft.server;
 
 import net.minecraft.server.dedicated.DedicatedServerProperties;
 
-public interface ServerInterface {
+public interface ServerInterface extends ServerInfo {
     DedicatedServerProperties getProperties();
 
     /**
@@ -19,21 +19,6 @@ public interface ServerInterface {
      * Returns the server message of the day
      */
     String getServerName();
-
-    /**
-     * Returns the server's Minecraft version as string.
-     */
-    String getServerVersion();
-
-    /**
-     * Returns the number of players currently on the server.
-     */
-    int getPlayerCount();
-
-    /**
-     * Returns the maximum number of players allowed on the server.
-     */
-    int getMaxPlayers();
 
     /**
      * Returns an array of the usernames of all the connected players.

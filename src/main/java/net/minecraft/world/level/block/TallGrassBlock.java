@@ -24,11 +24,8 @@ public class TallGrassBlock extends BushBlock implements BonemealableBlock {
         return SHAPE;
     }
 
-    /**
-     * @return whether bonemeal can be used on this block
-     */
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return true;
     }
 

@@ -30,10 +30,8 @@ public class PotionBrewing {
     }
 
     protected static boolean isContainerIngredient(ItemStack input) {
-        int i = 0;
-
-        for (int j = CONTAINER_MIXES.size(); i < j; i++) {
-            if (CONTAINER_MIXES.get(i).ingredient.test(input)) {
+        for (PotionBrewing.Mix<Item> mix : CONTAINER_MIXES) {
+            if (mix.ingredient.test(input)) {
                 return true;
             }
         }
@@ -42,10 +40,8 @@ public class PotionBrewing {
     }
 
     protected static boolean isPotionIngredient(ItemStack input) {
-        int i = 0;
-
-        for (int j = POTION_MIXES.size(); i < j; i++) {
-            if (POTION_MIXES.get(i).ingredient.test(input)) {
+        for (PotionBrewing.Mix<Potion> mix : POTION_MIXES) {
+            if (mix.ingredient.test(input)) {
                 return true;
             }
         }
@@ -54,10 +50,8 @@ public class PotionBrewing {
     }
 
     public static boolean isBrewablePotion(Potion potion) {
-        int i = 0;
-
-        for (int j = POTION_MIXES.size(); i < j; i++) {
-            if (POTION_MIXES.get(i).to == potion) {
+        for (PotionBrewing.Mix<Potion> mix : POTION_MIXES) {
+            if (mix.to == potion) {
                 return true;
             }
         }
@@ -71,10 +65,8 @@ public class PotionBrewing {
 
     protected static boolean hasContainerMix(ItemStack input, ItemStack reagent) {
         Item item = input.getItem();
-        int i = 0;
 
-        for (int j = CONTAINER_MIXES.size(); i < j; i++) {
-            PotionBrewing.Mix<Item> mix = CONTAINER_MIXES.get(i);
+        for (PotionBrewing.Mix<Item> mix : CONTAINER_MIXES) {
             if (mix.from == item && mix.ingredient.test(reagent)) {
                 return true;
             }
@@ -85,10 +77,8 @@ public class PotionBrewing {
 
     protected static boolean hasPotionMix(ItemStack input, ItemStack reagent) {
         Potion potion = PotionUtils.getPotion(input);
-        int i = 0;
 
-        for (int j = POTION_MIXES.size(); i < j; i++) {
-            PotionBrewing.Mix<Potion> mix = POTION_MIXES.get(i);
+        for (PotionBrewing.Mix<Potion> mix : POTION_MIXES) {
             if (mix.from == potion && mix.ingredient.test(reagent)) {
                 return true;
             }
@@ -101,19 +91,14 @@ public class PotionBrewing {
         if (!potion.isEmpty()) {
             Potion potion2 = PotionUtils.getPotion(potion);
             Item item = potion.getItem();
-            int i = 0;
 
-            for (int j = CONTAINER_MIXES.size(); i < j; i++) {
-                PotionBrewing.Mix<Item> mix = CONTAINER_MIXES.get(i);
+            for (PotionBrewing.Mix<Item> mix : CONTAINER_MIXES) {
                 if (mix.from == item && mix.ingredient.test(reagent)) {
                     return PotionUtils.setPotion(new ItemStack(mix.to), potion2);
                 }
             }
 
-            i = 0;
-
-            for (int l = POTION_MIXES.size(); i < l; i++) {
-                PotionBrewing.Mix<Potion> mix2 = POTION_MIXES.get(i);
+            for (PotionBrewing.Mix<Potion> mix2 : POTION_MIXES) {
                 if (mix2.from == potion2 && mix2.ingredient.test(reagent)) {
                     return PotionUtils.setPotion(new ItemStack(item), mix2.to);
                 }

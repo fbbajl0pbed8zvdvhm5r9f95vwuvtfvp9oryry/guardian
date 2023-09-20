@@ -84,11 +84,8 @@ public class StemBlock extends BushBlock implements BonemealableBlock {
         return new ItemStack(this.seedSupplier.get());
     }
 
-    /**
-     * @return whether bonemeal can be used on this block
-     */
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return state.getValue(AGE) != 7;
     }
 

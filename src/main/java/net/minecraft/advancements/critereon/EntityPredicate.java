@@ -2,12 +2,21 @@ package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -21,129 +30,88 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyC
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Team;
 
-public class EntityPredicate {
-    public static final EntityPredicate ANY = new EntityPredicate(
-        EntityTypePredicate.ANY,
-        DistancePredicate.ANY,
-        LocationPredicate.ANY,
-        LocationPredicate.ANY,
-        MobEffectsPredicate.ANY,
-        NbtPredicate.ANY,
-        EntityFlagsPredicate.ANY,
-        EntityEquipmentPredicate.ANY,
-        EntitySubPredicate.ANY,
-        null
+public record EntityPredicate(
+    Optional<EntityTypePredicate> entityType,
+    Optional<DistancePredicate> distanceToPlayer,
+    Optional<LocationPredicate> location,
+    Optional<LocationPredicate> steppingOnLocation,
+    Optional<MobEffectsPredicate> effects,
+    Optional<NbtPredicate> nbt,
+    Optional<EntityFlagsPredicate> flags,
+    Optional<EntityEquipmentPredicate> equipment,
+    Optional<EntitySubPredicate> subPredicate,
+    Optional<EntityPredicate> vehicle,
+    Optional<EntityPredicate> passenger,
+    Optional<EntityPredicate> targetedEntity,
+    Optional<String> team
+) {
+    public static final Codec<EntityPredicate> CODEC = ExtraCodecs.recursive(
+        codec -> RecordCodecBuilder.create(
+            instance -> instance.group(
+                    ExtraCodecs.strictOptionalField(EntityTypePredicate.CODEC, "type").forGetter(EntityPredicate::entityType),
+                    ExtraCodecs.strictOptionalField(DistancePredicate.CODEC, "distance").forGetter(EntityPredicate::distanceToPlayer),
+                    ExtraCodecs.strictOptionalField(LocationPredicate.CODEC, "location").forGetter(EntityPredicate::location),
+                    ExtraCodecs.strictOptionalField(LocationPredicate.CODEC, "stepping_on").forGetter(EntityPredicate::steppingOnLocation),
+                    ExtraCodecs.strictOptionalField(MobEffectsPredicate.CODEC, "effects").forGetter(EntityPredicate::effects),
+                    ExtraCodecs.strictOptionalField(NbtPredicate.CODEC, "nbt").forGetter(EntityPredicate::nbt),
+                    ExtraCodecs.strictOptionalField(EntityFlagsPredicate.CODEC, "flags").forGetter(EntityPredicate::flags),
+                    ExtraCodecs.strictOptionalField(EntityEquipmentPredicate.CODEC, "equipment").forGetter(EntityPredicate::equipment),
+                    ExtraCodecs.strictOptionalField(EntitySubPredicate.CODEC, "type_specific").forGetter(EntityPredicate::subPredicate),
+                    ExtraCodecs.strictOptionalField(codec, "vehicle").forGetter(EntityPredicate::vehicle),
+                    ExtraCodecs.strictOptionalField(codec, "passenger").forGetter(EntityPredicate::passenger),
+                    ExtraCodecs.strictOptionalField(codec, "targeted_entity").forGetter(EntityPredicate::targetedEntity),
+                    ExtraCodecs.strictOptionalField(Codec.STRING, "team").forGetter(EntityPredicate::team)
+                )
+                .apply(instance, EntityPredicate::new)
+        )
     );
-    private final EntityTypePredicate entityType;
-    private final DistancePredicate distanceToPlayer;
-    private final LocationPredicate location;
-    private final LocationPredicate steppingOnLocation;
-    private final MobEffectsPredicate effects;
-    private final NbtPredicate nbt;
-    private final EntityFlagsPredicate flags;
-    private final EntityEquipmentPredicate equipment;
-    private final EntitySubPredicate subPredicate;
-    private final EntityPredicate vehicle;
-    private final EntityPredicate passenger;
-    private final EntityPredicate targetedEntity;
-    @Nullable
-    private final String team;
 
-    private EntityPredicate(
-        EntityTypePredicate entityType,
-        DistancePredicate distanceToPlayer,
-        LocationPredicate location,
-        LocationPredicate steppingOnLocation,
-        MobEffectsPredicate effects,
-        NbtPredicate nbt,
-        EntityFlagsPredicate flags,
-        EntityEquipmentPredicate equipment,
-        EntitySubPredicate subPredicate,
-        @Nullable String team
-    ) {
-        this.entityType = entityType;
-        this.distanceToPlayer = distanceToPlayer;
-        this.location = location;
-        this.steppingOnLocation = steppingOnLocation;
-        this.effects = effects;
-        this.nbt = nbt;
-        this.flags = flags;
-        this.equipment = equipment;
-        this.subPredicate = subPredicate;
-        this.passenger = this;
-        this.vehicle = this;
-        this.targetedEntity = this;
-        this.team = team;
+    public static Optional<ContextAwarePredicate> fromJson(JsonObject json, String key, DeserializationContext context) {
+        JsonElement jsonElement = json.get(key);
+        return fromElement(key, context, jsonElement);
     }
 
-    EntityPredicate(
-        EntityTypePredicate entityType,
-        DistancePredicate distanceToPlayer,
-        LocationPredicate location,
-        LocationPredicate steppingOnLocation,
-        MobEffectsPredicate effects,
-        NbtPredicate nbt,
-        EntityFlagsPredicate flags,
-        EntityEquipmentPredicate equipment,
-        EntitySubPredicate subPredicate,
-        EntityPredicate vehicle,
-        EntityPredicate passenger,
-        EntityPredicate targetedEntity,
-        @Nullable String team
-    ) {
-        this.entityType = entityType;
-        this.distanceToPlayer = distanceToPlayer;
-        this.location = location;
-        this.steppingOnLocation = steppingOnLocation;
-        this.effects = effects;
-        this.nbt = nbt;
-        this.flags = flags;
-        this.equipment = equipment;
-        this.subPredicate = subPredicate;
-        this.vehicle = vehicle;
-        this.passenger = passenger;
-        this.targetedEntity = targetedEntity;
-        this.team = team;
-    }
-
-    public static ContextAwarePredicate fromJson(JsonObject json, String id, DeserializationContext context) {
-        JsonElement jsonElement = json.get(id);
-        return fromElement(id, context, jsonElement);
-    }
-
-    public static ContextAwarePredicate[] fromJsonArray(JsonObject json, String id, DeserializationContext context) {
-        JsonElement jsonElement = json.get(id);
+    public static List<ContextAwarePredicate> fromJsonArray(JsonObject json, String key, DeserializationContext context) {
+        JsonElement jsonElement = json.get(key);
         if (jsonElement != null && !jsonElement.isJsonNull()) {
-            JsonArray jsonArray = GsonHelper.convertToJsonArray(jsonElement, id);
-            ContextAwarePredicate[] contextAwarePredicates = new ContextAwarePredicate[jsonArray.size()];
+            JsonArray jsonArray = GsonHelper.convertToJsonArray(jsonElement, key);
+            List<ContextAwarePredicate> list = new ArrayList<>(jsonArray.size());
 
             for (int i = 0; i < jsonArray.size(); i++) {
-                contextAwarePredicates[i] = fromElement(id + "[" + i + "]", context, jsonArray.get(i));
+                fromElement(key + "[" + i + "]", context, jsonArray.get(i)).ifPresent(list::add);
             }
 
-            return contextAwarePredicates;
+            return List.copyOf(list);
         } else {
-            return new ContextAwarePredicate[0];
+            return List.of();
         }
     }
 
-    private static ContextAwarePredicate fromElement(String id, DeserializationContext context, @Nullable JsonElement element) {
-        ContextAwarePredicate contextAwarePredicate = ContextAwarePredicate.fromElement(id, context, element, LootContextParamSets.ADVANCEMENT_ENTITY);
-        if (contextAwarePredicate != null) {
-            return contextAwarePredicate;
+    private static Optional<ContextAwarePredicate> fromElement(String key, DeserializationContext context, @Nullable JsonElement element) {
+        Optional<Optional<ContextAwarePredicate>> optional = ContextAwarePredicate.fromElement(key, context, element, LootContextParamSets.ADVANCEMENT_ENTITY);
+        if (optional.isPresent()) {
+            return optional.get();
         }
 
-        EntityPredicate entityPredicate = fromJson(element);
-        return wrap(entityPredicate);
+        Optional<EntityPredicate> optional2 = fromJson(element);
+        return wrap(optional2);
+    }
+
+    public static ContextAwarePredicate wrap(EntityPredicate.Builder builder) {
+        return wrap(builder.build());
+    }
+
+    public static Optional<ContextAwarePredicate> wrap(Optional<EntityPredicate> predicate) {
+        return predicate.map(EntityPredicate::wrap);
+    }
+
+    public static List<ContextAwarePredicate> wrap(EntityPredicate.Builder... builders) {
+        return Stream.of(builders).map(EntityPredicate::wrap).toList();
     }
 
     public static ContextAwarePredicate wrap(EntityPredicate predicate) {
-        if (predicate == ANY) {
-            return ContextAwarePredicate.ANY;
-        }
-
         LootItemCondition lootItemCondition = LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, predicate).build();
-        return new ContextAwarePredicate(new LootItemCondition[]{lootItemCondition});
+        return new ContextAwarePredicate(List.of(lootItemCondition));
     }
 
     public boolean matches(ServerPlayer player, @Nullable Entity entity) {
@@ -151,72 +119,69 @@ public class EntityPredicate {
     }
 
     public boolean matches(ServerLevel level, @Nullable Vec3 position, @Nullable Entity entity) {
-        if (this == ANY) {
-            return true;
-        }
-
         if (entity == null) {
             return false;
         }
 
-        if (!this.entityType.matches(entity.getType())) {
+        if (this.entityType.isPresent() && !this.entityType.get().matches(entity.getType())) {
             return false;
         }
 
         if (position == null) {
-            if (this.distanceToPlayer != DistancePredicate.ANY) {
+            if (this.distanceToPlayer.isPresent()) {
                 return false;
             }
-        } else if (!this.distanceToPlayer.matches(position.x, position.y, position.z, entity.getX(), entity.getY(), entity.getZ())) {
+        } else if (this.distanceToPlayer.isPresent()
+            && !this.distanceToPlayer.get().matches(position.x, position.y, position.z, entity.getX(), entity.getY(), entity.getZ())) {
             return false;
         }
 
-        if (!this.location.matches(level, entity.getX(), entity.getY(), entity.getZ())) {
+        if (this.location.isPresent() && !this.location.get().matches(level, entity.getX(), entity.getY(), entity.getZ())) {
             return false;
         }
 
-        if (this.steppingOnLocation != LocationPredicate.ANY) {
+        if (this.steppingOnLocation.isPresent()) {
             Vec3 vec3 = Vec3.atCenterOf(entity.getOnPos());
-            if (!this.steppingOnLocation.matches(level, vec3.x(), vec3.y(), vec3.z())) {
+            if (!this.steppingOnLocation.get().matches(level, vec3.x(), vec3.y(), vec3.z())) {
                 return false;
             }
         }
 
-        if (!this.effects.matches(entity)) {
+        if (this.effects.isPresent() && !this.effects.get().matches(entity)) {
             return false;
         }
 
-        if (!this.nbt.matches(entity)) {
+        if (this.nbt.isPresent() && !this.nbt.get().matches(entity)) {
             return false;
         }
 
-        if (!this.flags.matches(entity)) {
+        if (this.flags.isPresent() && !this.flags.get().matches(entity)) {
             return false;
         }
 
-        if (!this.equipment.matches(entity)) {
+        if (this.equipment.isPresent() && !this.equipment.get().matches(entity)) {
             return false;
         }
 
-        if (!this.subPredicate.matches(entity, level, position)) {
+        if (this.subPredicate.isPresent() && !this.subPredicate.get().matches(entity, level, position)) {
             return false;
         }
 
-        if (!this.vehicle.matches(level, position, entity.getVehicle())) {
+        if (this.vehicle.isPresent() && !this.vehicle.get().matches(level, position, entity.getVehicle())) {
             return false;
         }
 
-        if (this.passenger != ANY && entity.getPassengers().stream().noneMatch(passenger -> this.passenger.matches(level, position, passenger))) {
+        if (this.passenger.isPresent() && entity.getPassengers().stream().noneMatch(entityx -> this.passenger.get().matches(level, position, entityx))) {
             return false;
         }
 
-        if (!this.targetedEntity.matches(level, position, entity instanceof Mob ? ((Mob)entity).getTarget() : null)) {
+        if (this.targetedEntity.isPresent() && !this.targetedEntity.get().matches(level, position, entity instanceof Mob ? ((Mob)entity).getTarget() : null)) {
             return false;
         }
 
-        if (this.team != null) {
+        if (this.team.isPresent()) {
             Team team = entity.getTeam();
-            if (team == null || !this.team.equals(team.getName())) {
+            if (team == null || !this.team.get().equals(team.getName())) {
                 return false;
             }
         }
@@ -224,62 +189,14 @@ public class EntityPredicate {
         return true;
     }
 
-    public static EntityPredicate fromJson(@Nullable JsonElement json) {
-        if (json != null && !json.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "entity");
-            EntityTypePredicate entityTypePredicate = EntityTypePredicate.fromJson(jsonObject.get("type"));
-            DistancePredicate distancePredicate = DistancePredicate.fromJson(jsonObject.get("distance"));
-            LocationPredicate locationPredicate = LocationPredicate.fromJson(jsonObject.get("location"));
-            LocationPredicate locationPredicate2 = LocationPredicate.fromJson(jsonObject.get("stepping_on"));
-            MobEffectsPredicate mobEffectsPredicate = MobEffectsPredicate.fromJson(jsonObject.get("effects"));
-            NbtPredicate nbtPredicate = NbtPredicate.fromJson(jsonObject.get("nbt"));
-            EntityFlagsPredicate entityFlagsPredicate = EntityFlagsPredicate.fromJson(jsonObject.get("flags"));
-            EntityEquipmentPredicate entityEquipmentPredicate = EntityEquipmentPredicate.fromJson(jsonObject.get("equipment"));
-            EntitySubPredicate entitySubPredicate = EntitySubPredicate.fromJson(jsonObject.get("type_specific"));
-            EntityPredicate entityPredicate = fromJson(jsonObject.get("vehicle"));
-            EntityPredicate entityPredicate2 = fromJson(jsonObject.get("passenger"));
-            EntityPredicate entityPredicate3 = fromJson(jsonObject.get("targeted_entity"));
-            String string = GsonHelper.getAsString(jsonObject, "team", null);
-            return new EntityPredicate.Builder()
-                .entityType(entityTypePredicate)
-                .distance(distancePredicate)
-                .located(locationPredicate)
-                .steppingOn(locationPredicate2)
-                .effects(mobEffectsPredicate)
-                .nbt(nbtPredicate)
-                .flags(entityFlagsPredicate)
-                .equipment(entityEquipmentPredicate)
-                .subPredicate(entitySubPredicate)
-                .team(string)
-                .vehicle(entityPredicate)
-                .passenger(entityPredicate2)
-                .targetedEntity(entityPredicate3)
-                .build();
-        } else {
-            return ANY;
-        }
+    public static Optional<EntityPredicate> fromJson(@Nullable JsonElement json) {
+        return json != null && !json.isJsonNull()
+            ? Optional.of(Util.getOrThrow(CODEC.parse(JsonOps.INSTANCE, json), JsonParseException::new))
+            : Optional.empty();
     }
 
     public JsonElement serializeToJson() {
-        if (this == ANY) {
-            return JsonNull.INSTANCE;
-        }
-
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.add("type", this.entityType.serializeToJson());
-        jsonObject.add("distance", this.distanceToPlayer.serializeToJson());
-        jsonObject.add("location", this.location.serializeToJson());
-        jsonObject.add("stepping_on", this.steppingOnLocation.serializeToJson());
-        jsonObject.add("effects", this.effects.serializeToJson());
-        jsonObject.add("nbt", this.nbt.serializeToJson());
-        jsonObject.add("flags", this.flags.serializeToJson());
-        jsonObject.add("equipment", this.equipment.serializeToJson());
-        jsonObject.add("type_specific", this.subPredicate.serialize());
-        jsonObject.add("vehicle", this.vehicle.serializeToJson());
-        jsonObject.add("passenger", this.passenger.serializeToJson());
-        jsonObject.add("targeted_entity", this.targetedEntity.serializeToJson());
-        jsonObject.addProperty("team", this.team);
-        return jsonObject;
+        return Util.getOrThrow(CODEC.encodeStart(JsonOps.INSTANCE, this), IllegalStateException::new);
     }
 
     public static LootContext createContext(ServerPlayer player, Entity entity) {
@@ -287,101 +204,105 @@ public class EntityPredicate {
             .withParameter(LootContextParams.THIS_ENTITY, entity)
             .withParameter(LootContextParams.ORIGIN, player.position())
             .create(LootContextParamSets.ADVANCEMENT_ENTITY);
-        return new LootContext.Builder(lootParams).create(null);
+        return new LootContext.Builder(lootParams).create(Optional.empty());
     }
 
     public static class Builder {
-        private EntityTypePredicate entityType = EntityTypePredicate.ANY;
-        private DistancePredicate distanceToPlayer = DistancePredicate.ANY;
-        private LocationPredicate location = LocationPredicate.ANY;
-        private LocationPredicate steppingOnLocation = LocationPredicate.ANY;
-        private MobEffectsPredicate effects = MobEffectsPredicate.ANY;
-        private NbtPredicate nbt = NbtPredicate.ANY;
-        private EntityFlagsPredicate flags = EntityFlagsPredicate.ANY;
-        private EntityEquipmentPredicate equipment = EntityEquipmentPredicate.ANY;
-        private EntitySubPredicate subPredicate = EntitySubPredicate.ANY;
-        private EntityPredicate vehicle = EntityPredicate.ANY;
-        private EntityPredicate passenger = EntityPredicate.ANY;
-        private EntityPredicate targetedEntity = EntityPredicate.ANY;
-        @Nullable
-        private String team;
+        private Optional<EntityTypePredicate> entityType = Optional.empty();
+        private Optional<DistancePredicate> distanceToPlayer = Optional.empty();
+        private Optional<LocationPredicate> location = Optional.empty();
+        private Optional<LocationPredicate> steppingOnLocation = Optional.empty();
+        private Optional<MobEffectsPredicate> effects = Optional.empty();
+        private Optional<NbtPredicate> nbt = Optional.empty();
+        private Optional<EntityFlagsPredicate> flags = Optional.empty();
+        private Optional<EntityEquipmentPredicate> equipment = Optional.empty();
+        private Optional<EntitySubPredicate> subPredicate = Optional.empty();
+        private Optional<EntityPredicate> vehicle = Optional.empty();
+        private Optional<EntityPredicate> passenger = Optional.empty();
+        private Optional<EntityPredicate> targetedEntity = Optional.empty();
+        private Optional<String> team = Optional.empty();
 
         public static EntityPredicate.Builder entity() {
             return new EntityPredicate.Builder();
         }
 
         public EntityPredicate.Builder of(EntityType<?> entityType) {
-            this.entityType = EntityTypePredicate.of(entityType);
+            this.entityType = Optional.of(EntityTypePredicate.of(entityType));
             return this;
         }
 
         public EntityPredicate.Builder of(TagKey<EntityType<?>> entityTypeTag) {
-            this.entityType = EntityTypePredicate.of(entityTypeTag);
+            this.entityType = Optional.of(EntityTypePredicate.of(entityTypeTag));
             return this;
         }
 
         public EntityPredicate.Builder entityType(EntityTypePredicate entityType) {
-            this.entityType = entityType;
+            this.entityType = Optional.of(entityType);
             return this;
         }
 
         public EntityPredicate.Builder distance(DistancePredicate distanceToPlayer) {
-            this.distanceToPlayer = distanceToPlayer;
+            this.distanceToPlayer = Optional.of(distanceToPlayer);
             return this;
         }
 
-        public EntityPredicate.Builder located(LocationPredicate location) {
-            this.location = location;
+        public EntityPredicate.Builder located(LocationPredicate.Builder location) {
+            this.location = Optional.of(location.build());
             return this;
         }
 
-        public EntityPredicate.Builder steppingOn(LocationPredicate steppingOnLocation) {
-            this.steppingOnLocation = steppingOnLocation;
+        public EntityPredicate.Builder steppingOn(LocationPredicate.Builder steppingOnLocation) {
+            this.steppingOnLocation = Optional.of(steppingOnLocation.build());
             return this;
         }
 
-        public EntityPredicate.Builder effects(MobEffectsPredicate effects) {
-            this.effects = effects;
+        public EntityPredicate.Builder effects(MobEffectsPredicate.Builder effects) {
+            this.effects = effects.build();
             return this;
         }
 
         public EntityPredicate.Builder nbt(NbtPredicate nbt) {
-            this.nbt = nbt;
+            this.nbt = Optional.of(nbt);
             return this;
         }
 
-        public EntityPredicate.Builder flags(EntityFlagsPredicate flags) {
-            this.flags = flags;
+        public EntityPredicate.Builder flags(EntityFlagsPredicate.Builder flags) {
+            this.flags = Optional.of(flags.build());
+            return this;
+        }
+
+        public EntityPredicate.Builder equipment(EntityEquipmentPredicate.Builder equipment) {
+            this.equipment = Optional.of(equipment.build());
             return this;
         }
 
         public EntityPredicate.Builder equipment(EntityEquipmentPredicate equipment) {
-            this.equipment = equipment;
+            this.equipment = Optional.of(equipment);
             return this;
         }
 
         public EntityPredicate.Builder subPredicate(EntitySubPredicate subPredicate) {
-            this.subPredicate = subPredicate;
+            this.subPredicate = Optional.of(subPredicate);
             return this;
         }
 
-        public EntityPredicate.Builder vehicle(EntityPredicate vehicle) {
-            this.vehicle = vehicle;
+        public EntityPredicate.Builder vehicle(EntityPredicate.Builder vehicle) {
+            this.vehicle = Optional.of(vehicle.build());
             return this;
         }
 
-        public EntityPredicate.Builder passenger(EntityPredicate passenger) {
-            this.passenger = passenger;
+        public EntityPredicate.Builder passenger(EntityPredicate.Builder passenger) {
+            this.passenger = Optional.of(passenger.build());
             return this;
         }
 
-        public EntityPredicate.Builder targetedEntity(EntityPredicate targetedEntity) {
-            this.targetedEntity = targetedEntity;
+        public EntityPredicate.Builder targetedEntity(EntityPredicate.Builder targetedEntity) {
+            this.targetedEntity = Optional.of(targetedEntity.build());
             return this;
         }
 
-        public EntityPredicate.Builder team(@Nullable String team) {
-            this.team = team;
+        public EntityPredicate.Builder team(String team) {
+            this.team = Optional.of(team);
             return this;
         }
 

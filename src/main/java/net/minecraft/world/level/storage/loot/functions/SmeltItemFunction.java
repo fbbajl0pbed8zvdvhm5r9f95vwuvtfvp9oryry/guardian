@@ -1,11 +1,13 @@
 package net.minecraft.world.level.storage.loot.functions;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -17,9 +19,10 @@ import org.slf4j.Logger;
  */
 public class SmeltItemFunction extends LootItemConditionalFunction {
     private static final Logger LOGGER = LogUtils.getLogger();
+    public static final Codec<SmeltItemFunction> CODEC = RecordCodecBuilder.create(instance -> commonFields(instance).apply(instance, SmeltItemFunction::new));
 
-    SmeltItemFunction(LootItemCondition[] predicates) {
-        super(predicates);
+    private SmeltItemFunction(List<LootItemCondition> conditions) {
+        super(conditions);
     }
 
     @Override
@@ -36,11 +39,11 @@ public class SmeltItemFunction extends LootItemConditionalFunction {
             return stack;
         }
 
-        Optional<SmeltingRecipe> optional = context.getLevel()
+        Optional<RecipeHolder<SmeltingRecipe>> optional = context.getLevel()
             .getRecipeManager()
             .getRecipeFor(RecipeType.SMELTING, new SimpleContainer(stack), context.getLevel());
         if (optional.isPresent()) {
-            ItemStack itemStack = optional.get().getResultItem(context.getLevel().registryAccess());
+            ItemStack itemStack = optional.get().value().getResultItem(context.getLevel().registryAccess());
             if (!itemStack.isEmpty()) {
                 return itemStack.copyWithCount(stack.getCount());
             }
@@ -52,12 +55,6 @@ public class SmeltItemFunction extends LootItemConditionalFunction {
 
     public static LootItemConditionalFunction.Builder<?> smelted() {
         return simpleBuilder(SmeltItemFunction::new);
-    }
-
-    public static class Serializer extends LootItemConditionalFunction.Serializer<SmeltItemFunction> {
-        public SmeltItemFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
-            return new SmeltItemFunction(conditions);
-        }
     }
 }
 

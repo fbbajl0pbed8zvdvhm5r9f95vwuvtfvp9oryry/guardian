@@ -124,11 +124,8 @@ public class CocoaBlock extends HorizontalDirectionalBlock implements Bonemealab
             : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
     }
 
-    /**
-     * @return whether bonemeal can be used on this block
-     */
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return state.getValue(AGE) < 2;
     }
 

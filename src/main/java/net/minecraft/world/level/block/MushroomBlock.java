@@ -92,11 +92,8 @@ public class MushroomBlock extends BushBlock implements BonemealableBlock {
         return false;
     }
 
-    /**
-     * @return whether bonemeal can be used on this block
-     */
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return true;
     }
 

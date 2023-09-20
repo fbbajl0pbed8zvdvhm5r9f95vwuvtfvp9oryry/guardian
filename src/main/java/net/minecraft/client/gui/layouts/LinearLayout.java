@@ -1,100 +1,96 @@
 package net.minecraft.client.gui.layouts;
 
-import com.mojang.math.Divisor;
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 
 @Environment(EnvType.CLIENT)
-public class LinearLayout extends AbstractLayout {
+public class LinearLayout implements Layout {
+    private final GridLayout wrapped;
     private final LinearLayout.Orientation orientation;
-    private final List<LinearLayout.ChildContainer> children = new ArrayList<>();
-    private final LayoutSettings defaultChildLayoutSettings = LayoutSettings.defaults();
+    private int nextChildIndex = 0;
 
-    public LinearLayout(int width, int height, LinearLayout.Orientation orientation) {
-        this(0, 0, width, height, orientation);
+    private LinearLayout(LinearLayout.Orientation orientation) {
+        this(0, 0, orientation);
     }
 
-    public LinearLayout(int x, int y, int width, int height, LinearLayout.Orientation orientation) {
-        super(x, y, width, height);
+    public LinearLayout(int width, int height, LinearLayout.Orientation orientation) {
+        this.wrapped = new GridLayout(width, height);
         this.orientation = orientation;
+    }
+
+    public LinearLayout spacing(int spacing) {
+        this.orientation.setSpacing(this.wrapped, spacing);
+        return this;
+    }
+
+    public LayoutSettings newCellSettings() {
+        return this.wrapped.newCellSettings();
+    }
+
+    public LayoutSettings defaultCellSetting() {
+        return this.wrapped.defaultCellSetting();
+    }
+
+    public <T extends LayoutElement> T addChild(T child, LayoutSettings layoutSettings) {
+        return this.orientation.addChild(this.wrapped, child, this.nextChildIndex++, layoutSettings);
+    }
+
+    public <T extends LayoutElement> T addChild(T child) {
+        return this.addChild(child, this.newCellSettings());
+    }
+
+    public <T extends LayoutElement> T addChild(T child, Consumer<LayoutSettings> layoutSettingsFactory) {
+        return this.orientation.addChild(this.wrapped, child, this.nextChildIndex++, Util.make(this.newCellSettings(), layoutSettingsFactory));
+    }
+
+    @Override
+    public void visitChildren(Consumer<LayoutElement> visitor) {
+        this.wrapped.visitChildren(visitor);
     }
 
     @Override
     public void arrangeElements() {
-        super.arrangeElements();
-        if (!this.children.isEmpty()) {
-            int i = 0;
-            int j = this.orientation.getSecondaryLength(this);
-
-            for (LinearLayout.ChildContainer childContainer : this.children) {
-                i += this.orientation.getPrimaryLength(childContainer);
-                j = Math.max(j, this.orientation.getSecondaryLength(childContainer));
-            }
-
-            int k = this.orientation.getPrimaryLength(this) - i;
-            int l = this.orientation.getPrimaryPosition(this);
-            Iterator<LinearLayout.ChildContainer> iterator = this.children.iterator();
-            LinearLayout.ChildContainer childContainer2 = iterator.next();
-            this.orientation.setPrimaryPosition(childContainer2, l);
-            l += this.orientation.getPrimaryLength(childContainer2);
-            if (this.children.size() >= 2) {
-                Divisor divisor = new Divisor(k, this.children.size() - 1);
-
-                while (divisor.hasNext()) {
-                    l += divisor.nextInt();
-                    LinearLayout.ChildContainer childContainer3 = iterator.next();
-                    this.orientation.setPrimaryPosition(childContainer3, l);
-                    l += this.orientation.getPrimaryLength(childContainer3);
-                }
-            }
-
-            int m = this.orientation.getSecondaryPosition(this);
-
-            for (LinearLayout.ChildContainer childContainer4 : this.children) {
-                this.orientation.setSecondaryPosition(childContainer4, m, j);
-            }
-
-            switch (this.orientation) {
-                case HORIZONTAL:
-                    this.height = j;
-                    break;
-                case VERTICAL:
-                    this.width = j;
-            }
-        }
+        this.wrapped.arrangeElements();
     }
 
     @Override
-    public void visitChildren(Consumer<LayoutElement> consumer) {
-        this.children.forEach(childContainer -> consumer.accept(childContainer.child));
+    public int getWidth() {
+        return this.wrapped.getWidth();
     }
 
-    public LayoutSettings newChildLayoutSettings() {
-        return this.defaultChildLayoutSettings.copy();
+    @Override
+    public int getHeight() {
+        return this.wrapped.getHeight();
     }
 
-    public LayoutSettings defaultChildLayoutSetting() {
-        return this.defaultChildLayoutSettings;
+    @Override
+    public void setX(int x) {
+        this.wrapped.setX(x);
     }
 
-    public <T extends LayoutElement> T addChild(T child) {
-        return this.addChild(child, this.newChildLayoutSettings());
+    @Override
+    public void setY(int y) {
+        this.wrapped.setY(y);
     }
 
-    public <T extends LayoutElement> T addChild(T child, LayoutSettings layoutSettings) {
-        this.children.add(new LinearLayout.ChildContainer(child, layoutSettings));
-        return child;
+    @Override
+    public int getX() {
+        return this.wrapped.getX();
     }
 
-    @Environment(EnvType.CLIENT)
-    static class ChildContainer extends AbstractLayout.AbstractChildWrapper {
-        protected ChildContainer(LayoutElement layoutElement, LayoutSettings layoutSettings) {
-            super(layoutElement, layoutSettings);
-        }
+    @Override
+    public int getY() {
+        return this.wrapped.getY();
+    }
+
+    public static LinearLayout vertical() {
+        return new LinearLayout(LinearLayout.Orientation.VERTICAL);
+    }
+
+    public static LinearLayout horizontal() {
+        return new LinearLayout(LinearLayout.Orientation.HORIZONTAL);
     }
 
     @Environment(EnvType.CLIENT)
@@ -102,66 +98,21 @@ public class LinearLayout extends AbstractLayout {
         HORIZONTAL,
         VERTICAL;
 
-        int getPrimaryLength(LayoutElement element) {
-            return switch (this) {
-                case HORIZONTAL -> element.getWidth();
-                case VERTICAL -> element.getHeight();
-            };
-        }
-
-        int getPrimaryLength(LinearLayout.ChildContainer cotainer) {
-            return switch (this) {
-                case HORIZONTAL -> cotainer.getWidth();
-                case VERTICAL -> cotainer.getHeight();
-            };
-        }
-
-        int getSecondaryLength(LayoutElement element) {
-            return switch (this) {
-                case HORIZONTAL -> element.getHeight();
-                case VERTICAL -> element.getWidth();
-            };
-        }
-
-        int getSecondaryLength(LinearLayout.ChildContainer container) {
-            return switch (this) {
-                case HORIZONTAL -> container.getHeight();
-                case VERTICAL -> container.getWidth();
-            };
-        }
-
-        void setPrimaryPosition(LinearLayout.ChildContainer container, int primaryPosition) {
+        void setSpacing(GridLayout layout, int spacing) {
             switch (this) {
                 case HORIZONTAL:
-                    container.setX(primaryPosition, container.getWidth());
+                    layout.columnSpacing(spacing);
                     break;
                 case VERTICAL:
-                    container.setY(primaryPosition, container.getHeight());
+                    layout.rowSpacing(spacing);
             }
         }
 
-        void setSecondaryPosition(LinearLayout.ChildContainer container, int secondaryPosition, int secondaryLength) {
-            switch (this) {
-                case HORIZONTAL:
-                    container.setY(secondaryPosition, secondaryLength);
-                    break;
-                case VERTICAL:
-                    container.setX(secondaryPosition, secondaryLength);
-            }
-        }
-
-        int getPrimaryPosition(LayoutElement element) {
-            return switch (this) {
-                case HORIZONTAL -> element.getX();
-                case VERTICAL -> element.getY();
-            };
-        }
-
-        int getSecondaryPosition(LayoutElement element) {
-            return switch (this) {
-                case HORIZONTAL -> element.getY();
-                case VERTICAL -> element.getX();
-            };
+        public <T extends LayoutElement> T addChild(GridLayout layout, T element, int index, LayoutSettings layoutSettings) {
+            return (T)(switch (this) {
+                case HORIZONTAL -> layout.addChild(element, 0, index, layoutSettings);
+                case VERTICAL -> layout.addChild(element, index, 0, layoutSettings);
+            });
         }
     }
 }

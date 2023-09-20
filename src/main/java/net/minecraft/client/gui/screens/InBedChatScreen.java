@@ -43,6 +43,10 @@ public class InBedChatScreen extends ChatScreen {
     }
 
     @Override
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    }
+
+    @Override
     public void onClose() {
         this.sendWakeUp();
     }

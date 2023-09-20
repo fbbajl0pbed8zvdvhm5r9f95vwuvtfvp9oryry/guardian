@@ -58,9 +58,13 @@ public class RepeaterBlock extends DiodeBlock {
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        return !level.isClientSide() && facing.getAxis() != state.getValue(FACING).getAxis()
-            ? state.setValue(LOCKED, this.isLocked(level, currentPos, state))
-            : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+        if (facing == Direction.DOWN && !this.canSurviveOn(level, facingPos, facingState)) {
+            return Blocks.AIR.defaultBlockState();
+        } else {
+            return !level.isClientSide() && facing.getAxis() != state.getValue(FACING).getAxis()
+                ? state.setValue(LOCKED, this.isLocked(level, currentPos, state))
+                : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+        }
     }
 
     /**

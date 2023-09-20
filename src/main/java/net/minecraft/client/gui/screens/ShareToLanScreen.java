@@ -90,14 +90,6 @@ public class ShareToLanScreen extends Screen {
         );
     }
 
-    @Override
-    public void tick() {
-        super.tick();
-        if (this.portEdit != null) {
-            this.portEdit.tick();
-        }
-    }
-
     @Nullable
     private Component tryParsePort(String port) {
         if (port.isBlank()) {
@@ -128,11 +120,10 @@ public class ShareToLanScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 50, 16777215);
         guiGraphics.drawCenteredString(this.font, INFO_TEXT, this.width / 2, 82, 16777215);
         guiGraphics.drawCenteredString(this.font, PORT_INFO_TEXT, this.width / 2, 142, 16777215);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 }
 

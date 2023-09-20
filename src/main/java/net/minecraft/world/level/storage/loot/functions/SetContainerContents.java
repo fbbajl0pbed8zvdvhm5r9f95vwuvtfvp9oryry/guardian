@@ -1,18 +1,13 @@
 package net.minecraft.world.level.storage.loot.functions;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Lists;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
-import com.google.gson.JsonSyntaxException;
-import java.util.Arrays;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -20,6 +15,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.ValidationContext;
+import net.minecraft.world.level.storage.loot.entries.LootPoolEntries;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
@@ -28,13 +24,23 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * The contents are based on a list of loot pools.
  */
 public class SetContainerContents extends LootItemConditionalFunction {
-    final List<LootPoolEntryContainer> entries;
-    final BlockEntityType<?> type;
+    public static final Codec<SetContainerContents> CODEC = RecordCodecBuilder.create(
+        instance -> commonFields(instance)
+            .and(
+                instance.group(
+                    BuiltInRegistries.BLOCK_ENTITY_TYPE.holderByNameCodec().fieldOf("type").forGetter(setContainerContents -> setContainerContents.type),
+                    LootPoolEntries.CODEC.listOf().fieldOf("entries").forGetter(setContainerContents -> setContainerContents.entries)
+                )
+            )
+            .apply(instance, SetContainerContents::new)
+    );
+    private final Holder<BlockEntityType<?>> type;
+    private final List<LootPoolEntryContainer> entries;
 
-    SetContainerContents(LootItemCondition[] conditions, BlockEntityType<?> type, List<LootPoolEntryContainer> entries) {
+    SetContainerContents(List<LootItemCondition> conditions, Holder<BlockEntityType<?>> type, List<LootPoolEntryContainer> entries) {
         super(conditions);
         this.type = type;
-        this.entries = ImmutableList.copyOf(entries);
+        this.entries = List.copyOf(entries);
     }
 
     @Override
@@ -54,8 +60,8 @@ public class SetContainerContents extends LootItemConditionalFunction {
         NonNullList<ItemStack> nonNullList = NonNullList.create();
         this.entries
             .forEach(
-                entryContainer -> entryContainer.expand(
-                    context, entry -> entry.createItemStack(LootTable.createStackSplitter(context.getLevel(), nonNullList::add), context)
+                lootPoolEntryContainer -> lootPoolEntryContainer.expand(
+                    context, lootPoolEntry -> lootPoolEntry.createItemStack(LootTable.createStackSplitter(context.getLevel(), nonNullList::add), context)
                 )
             );
         CompoundTag compoundTag = new CompoundTag();
@@ -67,7 +73,7 @@ public class SetContainerContents extends LootItemConditionalFunction {
             compoundTag2.merge(compoundTag);
         }
 
-        BlockItem.setBlockEntityData(stack, this.type, compoundTag2);
+        BlockItem.setBlockEntityData(stack, this.type.value(), compoundTag2);
         return stack;
     }
 
@@ -88,7 +94,7 @@ public class SetContainerContents extends LootItemConditionalFunction {
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<SetContainerContents.Builder> {
-        private final List<LootPoolEntryContainer> entries = Lists.newArrayList();
+        private final ImmutableList.Builder<LootPoolEntryContainer> entries = ImmutableList.builder();
         private final BlockEntityType<?> type;
 
         public Builder(BlockEntityType<?> type) {
@@ -106,27 +112,7 @@ public class SetContainerContents extends LootItemConditionalFunction {
 
         @Override
         public LootItemFunction build() {
-            return new SetContainerContents(this.getConditions(), this.type, this.entries);
-        }
-    }
-
-    public static class Serializer extends LootItemConditionalFunction.Serializer<SetContainerContents> {
-        /**
-         * Serialize the {@link SetContainerContents} by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, SetContainerContents setContainerContents, JsonSerializationContext serializationContext) {
-            super.serialize(json, setContainerContents, serializationContext);
-            json.addProperty("type", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(setContainerContents.type).toString());
-            json.add("entries", serializationContext.serialize(setContainerContents.entries));
-        }
-
-        public SetContainerContents deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
-            LootPoolEntryContainer[] lootPoolEntryContainers = GsonHelper.getAsObject(object, "entries", deserializationContext, LootPoolEntryContainer[].class);
-            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(object, "type"));
-            BlockEntityType<?> blockEntityType = BuiltInRegistries.BLOCK_ENTITY_TYPE
-                .getOptional(resourceLocation)
-                .orElseThrow(() -> new JsonSyntaxException("Unknown block entity type id '" + resourceLocation + "'"));
-            return new SetContainerContents(conditions, blockEntityType, Arrays.asList(lootPoolEntryContainers));
+            return new SetContainerContents(this.getConditions(), this.type.builtInRegistryHolder(), this.entries.build());
         }
     }
 }

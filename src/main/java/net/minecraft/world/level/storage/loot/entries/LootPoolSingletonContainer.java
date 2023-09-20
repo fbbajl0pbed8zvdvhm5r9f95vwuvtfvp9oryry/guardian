@@ -1,13 +1,14 @@
 package net.minecraft.world.level.storage.loot.entries;
 
-import com.google.common.collect.Lists;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import com.google.common.collect.ImmutableList;
+import com.mojang.datafixers.Products.P4;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder.Instance;
+import com.mojang.serialization.codecs.RecordCodecBuilder.Mu;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -16,7 +17,6 @@ import net.minecraft.world.level.storage.loot.functions.FunctionUserBuilder;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import org.apache.commons.lang3.ArrayUtils;
 
 /**
  * A LootPoolEntryContainer that expands into a single LootPoolEntry.
@@ -35,7 +35,7 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
     /**
      * Functions that are ran on the entry.
      */
-    protected final LootItemFunction[] functions;
+    protected final List<LootItemFunction> functions;
     final BiFunction<ItemStack, LootContext, ItemStack> compositeFunction;
     private final LootPoolEntry entry = new LootPoolSingletonContainer.EntryBase() {
         @Override
@@ -46,7 +46,7 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
         }
     };
 
-    protected LootPoolSingletonContainer(int weight, int quality, LootItemCondition[] conditions, LootItemFunction[] functions) {
+    protected LootPoolSingletonContainer(int weight, int quality, List<LootItemCondition> conditions, List<LootItemFunction> functions) {
         super(conditions);
         this.weight = weight;
         this.quality = quality;
@@ -54,12 +54,26 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
         this.compositeFunction = LootItemFunctions.compose(functions);
     }
 
+    protected static <T extends LootPoolSingletonContainer> P4<Mu<T>, Integer, Integer, List<LootItemCondition>, List<LootItemFunction>> singletonFields(
+        Instance<T> instance
+    ) {
+        return instance.group(
+                ExtraCodecs.strictOptionalField(Codec.INT, "weight", 1).forGetter(lootPoolSingletonContainer -> lootPoolSingletonContainer.weight),
+                ExtraCodecs.strictOptionalField(Codec.INT, "quality", 0).forGetter(lootPoolSingletonContainer -> lootPoolSingletonContainer.quality)
+            )
+            .and(commonFields(instance).t1())
+            .and(
+                ExtraCodecs.strictOptionalField(LootItemFunctions.CODEC.listOf(), "functions", List.of())
+                    .forGetter(lootPoolSingletonContainer -> lootPoolSingletonContainer.functions)
+            );
+    }
+
     @Override
     public void validate(ValidationContext validationContext) {
         super.validate(validationContext);
 
-        for (int i = 0; i < this.functions.length; i++) {
-            this.functions[i].validate(validationContext.forChild(".functions[" + i + "]"));
+        for (int i = 0; i < this.functions.size(); i++) {
+            this.functions.get(i).validate(validationContext.forChild(".functions[" + i + "]"));
         }
     }
 
@@ -93,18 +107,15 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
         implements FunctionUserBuilder<T> {
         protected int weight = 1;
         protected int quality = 0;
-        private final List<LootItemFunction> functions = Lists.newArrayList();
+        private final ImmutableList.Builder<LootItemFunction> functions = ImmutableList.builder();
 
         public T apply(LootItemFunction.Builder functionBuilder) {
             this.functions.add(functionBuilder.build());
             return this.getThis();
         }
 
-        /**
-         * Creates an array from the functions list
-         */
-        protected LootItemFunction[] getFunctions() {
-            return this.functions.toArray(new LootItemFunction[0]);
+        protected List<LootItemFunction> getFunctions() {
+            return this.functions.build();
         }
 
         public T setWeight(int weight) {
@@ -147,34 +158,7 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
 
     @FunctionalInterface
     protected interface EntryConstructor {
-        LootPoolSingletonContainer build(int weight, int quality, LootItemCondition[] conditions, LootItemFunction[] functions);
-    }
-
-    public abstract static class Serializer<T extends LootPoolSingletonContainer> extends LootPoolEntryContainer.Serializer<T> {
-        public void serializeCustom(JsonObject object, T context, JsonSerializationContext conditions) {
-            if (context.weight != 1) {
-                object.addProperty("weight", context.weight);
-            }
-
-            if (context.quality != 0) {
-                object.addProperty("quality", context.quality);
-            }
-
-            if (!ArrayUtils.isEmpty(context.functions)) {
-                object.add("functions", conditions.serialize(context.functions));
-            }
-        }
-
-        public final T deserializeCustom(JsonObject object, JsonDeserializationContext context, LootItemCondition[] conditions) {
-            int i = GsonHelper.getAsInt(object, "weight", 1);
-            int j = GsonHelper.getAsInt(object, "quality", 0);
-            LootItemFunction[] lootItemFunctions = GsonHelper.getAsObject(object, "functions", new LootItemFunction[0], context, LootItemFunction[].class);
-            return this.deserialize(object, context, i, j, conditions, lootItemFunctions);
-        }
-
-        protected abstract T deserialize(
-            JsonObject object, JsonDeserializationContext context, int weight, int quality, LootItemCondition[] conditions, LootItemFunction[] functions
-        );
+        LootPoolSingletonContainer build(int weight, int quality, List<LootItemCondition> conditions, List<LootItemFunction> functions);
     }
 }
 

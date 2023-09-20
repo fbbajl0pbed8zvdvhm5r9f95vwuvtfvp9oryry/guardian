@@ -1,6 +1,7 @@
 package net.minecraft.client.multiplayer;
 
 import com.mojang.logging.LogUtils;
+import java.io.IOException;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
@@ -11,11 +12,13 @@ import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.status.ServerStatus;
+import net.minecraft.util.PngInfo;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ServerData {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final int MAX_ICON_SIZE = 1024;
     public String name;
     public String ip;
     public Component status;
@@ -30,16 +33,13 @@ public class ServerData {
     private ServerData.ServerPackStatus packStatus = ServerData.ServerPackStatus.PROMPT;
     @Nullable
     private byte[] iconBytes;
-    /**
-     * True if the server is a LAN server
-     */
-    private boolean lan;
+    private ServerData.Type type;
     private boolean enforcesSecureChat;
 
-    public ServerData(String name, String ip, boolean lan) {
+    public ServerData(String name, String ip, ServerData.Type type) {
         this.name = name;
         this.ip = ip;
-        this.lan = lan;
+        this.type = type;
     }
 
     /**
@@ -74,10 +74,11 @@ public class ServerData {
      * Takes an NBTTagCompound with 'name' and 'ip' keys, returns a ServerData instance.
      */
     public static ServerData read(CompoundTag nbtCompound) {
-        ServerData serverData = new ServerData(nbtCompound.getString("name"), nbtCompound.getString("ip"), false);
+        ServerData serverData = new ServerData(nbtCompound.getString("name"), nbtCompound.getString("ip"), ServerData.Type.OTHER);
         if (nbtCompound.contains("icon", 8)) {
             try {
-                serverData.setIconBytes(Base64.getDecoder().decode(nbtCompound.getString("icon")));
+                byte[] bs = Base64.getDecoder().decode(nbtCompound.getString("icon"));
+                serverData.setIconBytes(validateIcon(bs));
             } catch (IllegalArgumentException illegalArgumentException) {
                 LOGGER.warn("Malformed base64 server icon", illegalArgumentException);
             }
@@ -109,7 +110,11 @@ public class ServerData {
      * Returns {@code true} if the server is a LAN server.
      */
     public boolean isLan() {
-        return this.lan;
+        return this.type == ServerData.Type.LAN;
+    }
+
+    public boolean isRealm() {
+        return this.type == ServerData.Type.REALM;
     }
 
     public void setEnforcesSecureChat(boolean enforcesSecureChat) {
@@ -129,8 +134,24 @@ public class ServerData {
     public void copyFrom(ServerData serverData) {
         this.copyNameIconFrom(serverData);
         this.setResourcePackStatus(serverData.getResourcePackStatus());
-        this.lan = serverData.lan;
+        this.type = serverData.type;
         this.enforcesSecureChat = serverData.enforcesSecureChat;
+    }
+
+    @Nullable
+    public static byte[] validateIcon(@Nullable byte[] icon) {
+        if (icon != null) {
+            try {
+                PngInfo pngInfo = PngInfo.fromBytes(icon);
+                if (pngInfo.width() <= 1024 && pngInfo.height() <= 1024) {
+                    return icon;
+                }
+            } catch (IOException iOException) {
+                LOGGER.warn("Failed to decode server icon", iOException);
+            }
+        }
+
+        return null;
     }
 
     @Environment(EnvType.CLIENT)
@@ -148,6 +169,13 @@ public class ServerData {
         public Component getName() {
             return this.name;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Type {
+        LAN,
+        REALM,
+        OTHER;
     }
 }
 

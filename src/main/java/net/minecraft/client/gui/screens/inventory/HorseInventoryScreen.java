@@ -12,6 +12,10 @@ import net.minecraft.world.inventory.HorseInventoryMenu;
 
 @Environment(EnvType.CLIENT)
 public class HorseInventoryScreen extends AbstractContainerScreen<HorseInventoryMenu> {
+    private static final ResourceLocation CHEST_SLOTS_SPRITE = new ResourceLocation("container/horse/chest_slots");
+    private static final ResourceLocation SADDLE_SLOT_SPRITE = new ResourceLocation("container/horse/saddle_slot");
+    private static final ResourceLocation LLAMA_ARMOR_SLOT_SPRITE = new ResourceLocation("container/horse/llama_armor_slot");
+    private static final ResourceLocation ARMOR_SLOT_SPRITE = new ResourceLocation("container/horse/armor_slot");
     private static final ResourceLocation HORSE_INVENTORY_LOCATION = new ResourceLocation("textures/gui/container/horse.png");
     /**
      * The EntityHorse whose inventory is currently being accessed.
@@ -37,22 +41,22 @@ public class HorseInventoryScreen extends AbstractContainerScreen<HorseInventory
         int j = (this.height - this.imageHeight) / 2;
         guiGraphics.blit(HORSE_INVENTORY_LOCATION, i, j, 0, 0, this.imageWidth, this.imageHeight);
         if (this.horse instanceof AbstractChestedHorse abstractChestedHorse && abstractChestedHorse.hasChest()) {
-            guiGraphics.blit(HORSE_INVENTORY_LOCATION, i + 79, j + 17, 0, this.imageHeight, abstractChestedHorse.getInventoryColumns() * 18, 54);
+            guiGraphics.blitSprite(CHEST_SLOTS_SPRITE, 90, 54, 0, 0, i + 79, j + 17, abstractChestedHorse.getInventoryColumns() * 18, 54);
         }
 
         if (this.horse.isSaddleable()) {
-            guiGraphics.blit(HORSE_INVENTORY_LOCATION, i + 7, j + 35 - 18, 18, this.imageHeight + 54, 18, 18);
+            guiGraphics.blitSprite(SADDLE_SLOT_SPRITE, i + 7, j + 35 - 18, 18, 18);
         }
 
         if (this.horse.canWearArmor()) {
             if (this.horse instanceof Llama) {
-                guiGraphics.blit(HORSE_INVENTORY_LOCATION, i + 7, j + 35, 36, this.imageHeight + 54, 18, 18);
+                guiGraphics.blitSprite(LLAMA_ARMOR_SLOT_SPRITE, i + 7, j + 35, 18, 18);
             } else {
-                guiGraphics.blit(HORSE_INVENTORY_LOCATION, i + 7, j + 35, 0, this.imageHeight + 54, 18, 18);
+                guiGraphics.blitSprite(ARMOR_SLOT_SPRITE, i + 7, j + 35, 18, 18);
             }
         }
 
-        InventoryScreen.renderEntityInInventoryFollowsMouse(guiGraphics, i + 51, j + 60, 17, i + 51 - this.xMouse, j + 75 - 50 - this.yMouse, this.horse);
+        InventoryScreen.renderEntityInInventoryFollowsMouse(guiGraphics, i + 26, j + 18, i + 78, j + 70, 17, 0.25F, this.xMouse, this.yMouse, this.horse);
     }
 
     /**
@@ -65,7 +69,6 @@ public class HorseInventoryScreen extends AbstractContainerScreen<HorseInventory
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
         this.xMouse = mouseX;
         this.yMouse = mouseY;
         super.render(guiGraphics, mouseX, mouseY, partialTick);

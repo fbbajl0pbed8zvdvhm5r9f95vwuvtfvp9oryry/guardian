@@ -10,25 +10,26 @@ import org.apache.commons.lang3.ArrayUtils;
 public class ByteArrayTag extends CollectionTag<ByteTag> {
     private static final int SELF_SIZE_IN_BYTES = 24;
     public static final TagType<ByteArrayTag> TYPE = new TagType.VariableSize<ByteArrayTag>() {
-        public ByteArrayTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(24L);
-            int j = dataInput.readInt();
-            nbtAccounter.accountBytes(1L * j);
-            byte[] bs = new byte[j];
-            dataInput.readFully(bs);
-            return new ByteArrayTag(bs);
+        public ByteArrayTag load(DataInput input, NbtAccounter accounter) throws IOException {
+            return new ByteArrayTag(readAccounted(input, accounter));
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor) throws IOException {
+        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor, NbtAccounter accounter) throws IOException {
+            return visitor.visit(readAccounted(input, accounter));
+        }
+
+        private static byte[] readAccounted(DataInput input, NbtAccounter accounter) throws IOException {
+            accounter.accountBytes(24L);
             int i = input.readInt();
+            accounter.accountBytes(1L, i);
             byte[] bs = new byte[i];
             input.readFully(bs);
-            return visitor.visit(bs);
+            return bs;
         }
 
         @Override
-        public void skip(DataInput input) throws IOException {
+        public void skip(DataInput input, NbtAccounter accounter) throws IOException {
             input.skipBytes(input.readInt() * 1);
         }
 
@@ -127,14 +128,14 @@ public class ByteArrayTag extends CollectionTag<ByteTag> {
         return ByteTag.valueOf(this.data[i]);
     }
 
-    public ByteTag set(int i, ByteTag byteTag) {
-        byte b = this.data[i];
-        this.data[i] = byteTag.getAsByte();
+    public ByteTag set(int index, ByteTag tag) {
+        byte b = this.data[index];
+        this.data[index] = tag.getAsByte();
         return ByteTag.valueOf(b);
     }
 
-    public void add(int i, ByteTag byteTag) {
-        this.data = ArrayUtils.add(this.data, i, byteTag.getAsByte());
+    public void add(int index, ByteTag tag) {
+        this.data = ArrayUtils.add(this.data, index, tag.getAsByte());
     }
 
     @Override
@@ -157,9 +158,9 @@ public class ByteArrayTag extends CollectionTag<ByteTag> {
         }
     }
 
-    public ByteTag remove(int i) {
-        byte b = this.data[i];
-        this.data = ArrayUtils.remove(this.data, i);
+    public ByteTag remove(int index) {
+        byte b = this.data[index];
+        this.data = ArrayUtils.remove(this.data, index);
         return ByteTag.valueOf(b);
     }
 

@@ -37,6 +37,15 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 
 @Environment(EnvType.CLIENT)
 public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
+    private static final ResourceLocation BANNER_SLOT_SPRITE = new ResourceLocation("container/loom/banner_slot");
+    private static final ResourceLocation DYE_SLOT_SPRITE = new ResourceLocation("container/loom/dye_slot");
+    private static final ResourceLocation PATTERN_SLOT_SPRITE = new ResourceLocation("container/loom/pattern_slot");
+    private static final ResourceLocation SCROLLER_SPRITE = new ResourceLocation("container/loom/scroller");
+    private static final ResourceLocation SCROLLER_DISABLED_SPRITE = new ResourceLocation("container/loom/scroller_disabled");
+    private static final ResourceLocation PATTERN_SELECTED_SPRITE = new ResourceLocation("container/loom/pattern_selected");
+    private static final ResourceLocation PATTERN_HIGHLIGHTED_SPRITE = new ResourceLocation("container/loom/pattern_highlighted");
+    private static final ResourceLocation PATTERN_SPRITE = new ResourceLocation("container/loom/pattern");
+    private static final ResourceLocation ERROR_SPRITE = new ResourceLocation("container/loom/error");
     private static final ResourceLocation BG_LOCATION = new ResourceLocation("textures/gui/container/loom.png");
     private static final int PATTERN_COLUMNS = 4;
     private static final int PATTERN_ROWS = 4;
@@ -90,7 +99,6 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
 
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
-        this.renderBackground(guiGraphics);
         int i = this.leftPos;
         int j = this.topPos;
         guiGraphics.blit(BG_LOCATION, i, j, 0, 0, this.imageWidth, this.imageHeight);
@@ -99,19 +107,20 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         Slot slot3 = this.menu.getPatternSlot();
         Slot slot4 = this.menu.getResultSlot();
         if (!slot.hasItem()) {
-            guiGraphics.blit(BG_LOCATION, i + slot.x, j + slot.y, this.imageWidth, 0, 16, 16);
+            guiGraphics.blitSprite(BANNER_SLOT_SPRITE, i + slot.x, j + slot.y, 16, 16);
         }
 
         if (!slot2.hasItem()) {
-            guiGraphics.blit(BG_LOCATION, i + slot2.x, j + slot2.y, this.imageWidth + 16, 0, 16, 16);
+            guiGraphics.blitSprite(DYE_SLOT_SPRITE, i + slot2.x, j + slot2.y, 16, 16);
         }
 
         if (!slot3.hasItem()) {
-            guiGraphics.blit(BG_LOCATION, i + slot3.x, j + slot3.y, this.imageWidth + 32, 0, 16, 16);
+            guiGraphics.blitSprite(PATTERN_SLOT_SPRITE, i + slot3.x, j + slot3.y, 16, 16);
         }
 
         int k = (int)(41.0F * this.scrollOffs);
-        guiGraphics.blit(BG_LOCATION, i + 119, j + 13 + k, 232 + (this.displayPatterns ? 0 : 12), 0, 12, 15);
+        ResourceLocation resourceLocation = this.displayPatterns ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE;
+        guiGraphics.blitSprite(resourceLocation, i + 119, j + 13 + k, 12, 15);
         Lighting.setupForFlatItems();
         if (this.resultBannerPatterns != null && !this.hasMaxPatterns) {
             guiGraphics.pose().pushPose();
@@ -135,7 +144,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
             guiGraphics.pose().popPose();
             guiGraphics.flush();
         } else if (this.hasMaxPatterns) {
-            guiGraphics.blit(BG_LOCATION, i + slot4.x - 2, j + slot4.y - 2, this.imageWidth, 17, 17, 16);
+            guiGraphics.blitSprite(ERROR_SPRITE, i + slot4.x - 5, j + slot4.y - 5, 26, 26);
         }
 
         if (this.displayPatterns) {
@@ -155,16 +164,16 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
                     int r = l + o * 14;
                     int s = m + n * 14;
                     boolean bl = mouseX >= r && mouseY >= s && mouseX < r + 14 && mouseY < s + 14;
-                    int t;
+                    ResourceLocation resourceLocation2;
                     if (q == this.menu.getSelectedBannerPatternIndex()) {
-                        t = this.imageHeight + 14;
+                        resourceLocation2 = PATTERN_SELECTED_SPRITE;
                     } else if (bl) {
-                        t = this.imageHeight + 28;
+                        resourceLocation2 = PATTERN_HIGHLIGHTED_SPRITE;
                     } else {
-                        t = this.imageHeight;
+                        resourceLocation2 = PATTERN_SPRITE;
                     }
 
-                    guiGraphics.blit(BG_LOCATION, r, s, 0, t, 14, 14);
+                    guiGraphics.blitSprite(resourceLocation2, r, s, 14, 14);
                     this.renderPattern(guiGraphics, list.get(q), r, s);
                 }
             }
@@ -263,20 +272,11 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         }
     }
 
-    /**
-     * Called when the mouse wheel is scrolled within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param delta the scrolling delta.
-     */
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         int i = this.totalRowCount() - 4;
         if (this.displayPatterns && i > 0) {
-            float f = (float)delta / i;
+            float f = (float)scrollY / i;
             this.scrollOffs = Mth.clamp(this.scrollOffs - f, 0.0F, 1.0F);
             this.startRow = Math.max((int)(this.scrollOffs * i + 0.5F), 0);
         }

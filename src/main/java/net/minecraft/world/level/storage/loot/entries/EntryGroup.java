@@ -1,6 +1,7 @@
 package net.minecraft.world.level.storage.loot.entries;
 
-import com.google.common.collect.Lists;
+import com.google.common.collect.ImmutableList;
+import com.mojang.serialization.Codec;
 import java.util.List;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
@@ -9,7 +10,9 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * This container always succeeds.
  */
 public class EntryGroup extends CompositeEntryBase {
-    EntryGroup(LootPoolEntryContainer[] children, LootItemCondition[] conditions) {
+    public static final Codec<EntryGroup> CODEC = createCodec(EntryGroup::new);
+
+    EntryGroup(List<LootPoolEntryContainer> children, List<LootItemCondition> conditions) {
         super(children, conditions);
     }
 
@@ -18,33 +21,28 @@ public class EntryGroup extends CompositeEntryBase {
         return LootPoolEntries.GROUP;
     }
 
-    /**
-     * Compose the given children into one container.
-     */
     @Override
-    protected ComposableEntryContainer compose(ComposableEntryContainer[] entries) {
-        switch (entries.length) {
-            case 0:
-                return ALWAYS_TRUE;
-            case 1:
-                return entries[0];
-            case 2:
-                ComposableEntryContainer composableEntryContainer = entries[0];
-                ComposableEntryContainer composableEntryContainer2 = entries[1];
-                return (lootContext, consumer) -> {
+    protected ComposableEntryContainer compose(List<? extends ComposableEntryContainer> children) {
+        return switch (children.size()) {
+            case 0 -> ALWAYS_TRUE;
+            case 1 -> (ComposableEntryContainer)children.get(0);
+            case 2 -> {
+                ComposableEntryContainer composableEntryContainer = children.get(0);
+                ComposableEntryContainer composableEntryContainer2 = children.get(1);
+                yield (lootContext, consumer) -> {
                     composableEntryContainer.expand(lootContext, consumer);
                     composableEntryContainer2.expand(lootContext, consumer);
                     return true;
                 };
-            default:
-                return (lootContext, consumer) -> {
-                    for (ComposableEntryContainer composableEntryContainerx : entries) {
-                        composableEntryContainerx.expand(lootContext, consumer);
-                    }
+            }
+            default -> (lootContext, consumer) -> {
+                for (ComposableEntryContainer composableEntryContainerx : children) {
+                    composableEntryContainerx.expand(lootContext, consumer);
+                }
 
-                    return true;
-                };
-        }
+                return true;
+            };
+        };
     }
 
     public static EntryGroup.Builder list(LootPoolEntryContainer.Builder<?>... children) {
@@ -52,7 +50,7 @@ public class EntryGroup extends CompositeEntryBase {
     }
 
     public static class Builder extends LootPoolEntryContainer.Builder<EntryGroup.Builder> {
-        private final List<LootPoolEntryContainer> entries = Lists.newArrayList();
+        private final ImmutableList.Builder<LootPoolEntryContainer> entries = ImmutableList.builder();
 
         public Builder(LootPoolEntryContainer.Builder<?>... children) {
             for (LootPoolEntryContainer.Builder<?> builder : children) {
@@ -72,7 +70,7 @@ public class EntryGroup extends CompositeEntryBase {
 
         @Override
         public LootPoolEntryContainer build() {
-            return new EntryGroup(this.entries.toArray(new LootPoolEntryContainer[0]), this.getConditions());
+            return new EntryGroup(this.entries.build(), this.getConditions());
         }
     }
 }

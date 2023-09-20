@@ -121,11 +121,11 @@ import org.slf4j.Logger;
 
 public abstract class LivingEntity extends Entity implements Attackable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final UUID SPEED_MODIFIER_SPRINTING_UUID = UUID.fromString("662A6B8D-DA3E-4C1C-8813-96EA6097278D");
+    private static final String TAG_ACTIVE_EFFECTS = "active_effects";
     private static final UUID SPEED_MODIFIER_SOUL_SPEED_UUID = UUID.fromString("87f46a96-686f-4796-b035-22e16ee9e038");
     private static final UUID SPEED_MODIFIER_POWDER_SNOW_UUID = UUID.fromString("1eaf83ff-7207-4596-b37a-d7a07b3ec4ce");
     private static final AttributeModifier SPEED_MODIFIER_SPRINTING = new AttributeModifier(
-        SPEED_MODIFIER_SPRINTING_UUID, "Sprinting speed boost", 0.3F, AttributeModifier.Operation.MULTIPLY_TOTAL
+        UUID.fromString("662A6B8D-DA3E-4C1C-8813-96EA6097278D"), "Sprinting speed boost", 0.3F, AttributeModifier.Operation.MULTIPLY_TOTAL
     );
     public static final int HAND_SLOTS = 2;
     public static final int ARMOR_SLOTS = 4;
@@ -209,7 +209,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
     protected double lerpZ;
     protected double lerpYRot;
     protected double lerpXRot;
-    protected double lyHeadRot;
+    protected double lerpYHeadRot;
     protected int lerpHeadSteps;
     private boolean effectsDirty = true;
     @Nullable
@@ -293,7 +293,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
             .add(Attributes.KNOCKBACK_RESISTANCE)
             .add(Attributes.MOVEMENT_SPEED)
             .add(Attributes.ARMOR)
-            .add(Attributes.ARMOR_TOUGHNESS);
+            .add(Attributes.ARMOR_TOUGHNESS)
+            .add(Attributes.MAX_ABSORPTION);
     }
 
     @Override
@@ -698,13 +699,13 @@ public abstract class LivingEntity extends Entity implements Attackable {
         boolean bl = newItem.isEmpty() && oldItem.isEmpty();
         if (!bl && !ItemStack.isSameItemSameTags(oldItem, newItem) && !this.firstTick) {
             Equipable equipable = Equipable.get(newItem);
-            if (equipable != null && !this.isSpectator() && equipable.getEquipmentSlot() == slot) {
-                if (!this.level().isClientSide() && !this.isSilent()) {
+            if (!this.level().isClientSide() && !this.isSpectator()) {
+                if (!this.isSilent() && equipable != null && equipable.getEquipmentSlot() == slot) {
                     this.level().playSound(null, this.getX(), this.getY(), this.getZ(), equipable.getEquipSound(), this.getSoundSource(), 1.0F, 1.0F);
                 }
 
                 if (this.doesEmitEquipEvent(slot)) {
-                    this.gameEvent(GameEvent.EQUIP);
+                    this.gameEvent(equipable != null ? GameEvent.EQUIP : GameEvent.UNEQUIP);
                 }
             }
         }
@@ -731,7 +732,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
                 listTag.add(mobEffectInstance.save(new CompoundTag()));
             }
 
-            compound.put("ActiveEffects", listTag);
+            compound.put("active_effects", listTag);
         }
 
         compound.putBoolean("FallFlying", this.isFallFlying());
@@ -749,13 +750,13 @@ public abstract class LivingEntity extends Entity implements Attackable {
      */
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
-        this.setAbsorptionAmount(compound.getFloat("AbsorptionAmount"));
+        this.internalSetAbsorptionAmount(compound.getFloat("AbsorptionAmount"));
         if (compound.contains("Attributes", 9) && this.level() != null && !this.level().isClientSide) {
             this.getAttributes().load(compound.getList("Attributes", 10));
         }
 
-        if (compound.contains("ActiveEffects", 9)) {
-            ListTag listTag = compound.getList("ActiveEffects", 10);
+        if (compound.contains("active_effects", 9)) {
+            ListTag listTag = compound.getList("active_effects", 10);
 
             for (int i = 0; i < listTag.size(); i++) {
                 CompoundTag compoundTag = listTag.getCompound(i);
@@ -992,19 +993,21 @@ public abstract class LivingEntity extends Entity implements Attackable {
     public boolean addEffect(MobEffectInstance effectInstance, @Nullable Entity entity) {
         if (!this.canBeAffected(effectInstance)) {
             return false;
-        } else {
-            MobEffectInstance mobEffectInstance = this.activeEffects.get(effectInstance.getEffect());
-            if (mobEffectInstance == null) {
-                this.activeEffects.put(effectInstance.getEffect(), effectInstance);
-                this.onEffectAdded(effectInstance, entity);
-                return true;
-            } else if (mobEffectInstance.update(effectInstance)) {
-                this.onEffectUpdated(mobEffectInstance, true, entity);
-                return true;
-            } else {
-                return false;
-            }
         }
+
+        MobEffectInstance mobEffectInstance = this.activeEffects.get(effectInstance.getEffect());
+        boolean bl = false;
+        if (mobEffectInstance == null) {
+            this.activeEffects.put(effectInstance.getEffect(), effectInstance);
+            this.onEffectAdded(effectInstance, entity);
+            bl = true;
+        } else if (mobEffectInstance.update(effectInstance)) {
+            this.onEffectUpdated(mobEffectInstance, true, entity);
+            bl = true;
+        }
+
+        effectInstance.onEffectStarted(this);
+        return bl;
     }
 
     public boolean canBeAffected(MobEffectInstance effectInstance) {
@@ -1057,7 +1060,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
     protected void onEffectAdded(MobEffectInstance effectInstance, @Nullable Entity entity) {
         this.effectsDirty = true;
         if (!this.level().isClientSide) {
-            effectInstance.getEffect().addAttributeModifiers(this, this.getAttributes(), effectInstance.getAmplifier());
+            effectInstance.getEffect().addAttributeModifiers(this.getAttributes(), effectInstance.getAmplifier());
             this.sendEffectToPassengers(effectInstance);
         }
     }
@@ -1074,8 +1077,9 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.effectsDirty = true;
         if (forced && !this.level().isClientSide) {
             MobEffect mobEffect = effectInstance.getEffect();
-            mobEffect.removeAttributeModifiers(this, this.getAttributes(), effectInstance.getAmplifier());
-            mobEffect.addAttributeModifiers(this, this.getAttributes(), effectInstance.getAmplifier());
+            mobEffect.removeAttributeModifiers(this.getAttributes());
+            mobEffect.addAttributeModifiers(this.getAttributes(), effectInstance.getAmplifier());
+            this.refreshDirtyAttributes();
         }
 
         if (!this.level().isClientSide) {
@@ -1086,12 +1090,33 @@ public abstract class LivingEntity extends Entity implements Attackable {
     protected void onEffectRemoved(MobEffectInstance effectInstance) {
         this.effectsDirty = true;
         if (!this.level().isClientSide) {
-            effectInstance.getEffect().removeAttributeModifiers(this, this.getAttributes(), effectInstance.getAmplifier());
+            effectInstance.getEffect().removeAttributeModifiers(this.getAttributes());
+            this.refreshDirtyAttributes();
 
             for (Entity entity : this.getPassengers()) {
                 if (entity instanceof ServerPlayer serverPlayer) {
                     serverPlayer.connection.send(new ClientboundRemoveMobEffectPacket(this.getId(), effectInstance.getEffect()));
                 }
+            }
+        }
+    }
+
+    private void refreshDirtyAttributes() {
+        for (AttributeInstance attributeInstance : this.getAttributes().getDirtyAttributes()) {
+            this.onAttributeUpdated(attributeInstance.getAttribute());
+        }
+    }
+
+    private void onAttributeUpdated(Attribute attribute) {
+        if (attribute == Attributes.MAX_HEALTH) {
+            float f = this.getMaxHealth();
+            if (this.getHealth() > f) {
+                this.setHealth(f);
+            }
+        } else if (attribute == Attributes.MAX_ABSORPTION) {
+            float g = this.getMaxAbsorption();
+            if (this.getAbsorptionAmount() > g) {
+                this.setAbsorptionAmount(g);
             }
         }
     }
@@ -1215,7 +1240,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
                 this.markHurt();
             }
 
-            if (entity2 != null && !source.is(DamageTypeTags.IS_EXPLOSION)) {
+            if (entity2 != null && !source.is(DamageTypeTags.NO_KNOCKBACK)) {
                 double d = entity2.getX() - this.getX();
 
                 double e;
@@ -1291,6 +1316,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
             if (this instanceof ServerPlayer serverPlayer) {
                 serverPlayer.awardStat(Stats.ITEM_USED.get(Items.TOTEM_OF_UNDYING));
                 CriteriaTriggers.USED_TOTEM.trigger(serverPlayer, itemStack);
+                this.gameEvent(GameEvent.ITEM_INTERACT_FINISH);
             }
 
             this.setHealth(1.0F);
@@ -1520,14 +1546,19 @@ public abstract class LivingEntity extends Entity implements Attackable {
         return this.skipDropExperience;
     }
 
-    protected Vec3 getMeleeAttackReferencePosition() {
-        return this.getVehicle() instanceof RiderShieldingMount riderShieldingMount
-            ? this.position().add(0.0, riderShieldingMount.getRiderShieldingHeight(), 0.0)
-            : this.position();
-    }
-
     public float getHurtDir() {
         return 0.0F;
+    }
+
+    protected AABB getHitbox() {
+        AABB aABB = this.getBoundingBox();
+        Entity entity = this.getVehicle();
+        if (entity != null) {
+            Vec3 vec3 = entity.getPassengerRidingPosition(this);
+            return aABB.setMinY(Math.max(vec3.y, aABB.minY));
+        } else {
+            return aABB;
+        }
     }
 
     public LivingEntity.Fallsounds getFallSounds() {
@@ -1745,6 +1776,10 @@ public abstract class LivingEntity extends Entity implements Attackable {
      */
     public final float getMaxHealth() {
         return (float)this.getAttributeValue(Attributes.MAX_HEALTH);
+    }
+
+    public final float getMaxAbsorption() {
+        return (float)this.getAttributeValue(Attributes.MAX_ABSORPTION);
     }
 
     /**
@@ -2033,10 +2068,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
     public void setSprinting(boolean sprinting) {
         super.setSprinting(sprinting);
         AttributeInstance attributeInstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (attributeInstance.getModifier(SPEED_MODIFIER_SPRINTING_UUID) != null) {
-            attributeInstance.removeModifier(SPEED_MODIFIER_SPRINTING);
-        }
-
+        attributeInstance.removeModifier(SPEED_MODIFIER_SPRINTING.getId());
         if (sprinting) {
             attributeInstance.addTransientModifier(SPEED_MODIFIER_SPRINTING);
         }
@@ -2494,6 +2526,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
         if (this.isSleeping()) {
             this.setXRot(0.0F);
         }
+
+        this.refreshDirtyAttributes();
     }
 
     private void detectEquipmentUpdates() {
@@ -2624,41 +2658,34 @@ public abstract class LivingEntity extends Entity implements Attackable {
         }
 
         if (this.lerpSteps > 0) {
-            double d = this.getX() + (this.lerpX - this.getX()) / this.lerpSteps;
-            double e = this.getY() + (this.lerpY - this.getY()) / this.lerpSteps;
-            double f = this.getZ() + (this.lerpZ - this.getZ()) / this.lerpSteps;
-            double g = Mth.wrapDegrees(this.lerpYRot - this.getYRot());
-            this.setYRot(this.getYRot() + (float)g / this.lerpSteps);
-            this.setXRot(this.getXRot() + (float)(this.lerpXRot - this.getXRot()) / this.lerpSteps);
+            this.lerpPositionAndRotationStep(this.lerpSteps, this.lerpX, this.lerpY, this.lerpZ, this.lerpYRot, this.lerpXRot);
             this.lerpSteps--;
-            this.setPos(d, e, f);
-            this.setRot(this.getYRot(), this.getXRot());
         } else if (!this.isEffectiveAi()) {
             this.setDeltaMovement(this.getDeltaMovement().scale(0.98));
         }
 
         if (this.lerpHeadSteps > 0) {
-            this.yHeadRot = this.yHeadRot + (float)Mth.wrapDegrees(this.lyHeadRot - this.yHeadRot) / this.lerpHeadSteps;
+            this.lerpHeadRotationStep(this.lerpHeadSteps, this.lerpYHeadRot);
             this.lerpHeadSteps--;
         }
 
         Vec3 vec3 = this.getDeltaMovement();
-        double h = vec3.x;
-        double i = vec3.y;
-        double j = vec3.z;
+        double d = vec3.x;
+        double e = vec3.y;
+        double f = vec3.z;
         if (Math.abs(vec3.x) < 0.003) {
-            h = 0.0;
+            d = 0.0;
         }
 
         if (Math.abs(vec3.y) < 0.003) {
-            i = 0.0;
+            e = 0.0;
         }
 
         if (Math.abs(vec3.z) < 0.003) {
-            j = 0.0;
+            f = 0.0;
         }
 
-        this.setDeltaMovement(h, i, j);
+        this.setDeltaMovement(d, e, f);
         this.level().getProfiler().push("ai");
         if (this.isImmobile()) {
             this.jumping = false;
@@ -2673,18 +2700,18 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.level().getProfiler().pop();
         this.level().getProfiler().push("jump");
         if (this.jumping && this.isAffectedByFluids()) {
-            double k;
+            double g;
             if (this.isInLava()) {
-                k = this.getFluidHeight(FluidTags.LAVA);
+                g = this.getFluidHeight(FluidTags.LAVA);
             } else {
-                k = this.getFluidHeight(FluidTags.WATER);
+                g = this.getFluidHeight(FluidTags.WATER);
             }
 
-            boolean bl = this.isInWater() && k > 0.0;
-            double m = this.getFluidJumpThreshold();
-            if (!bl || this.onGround() && !(k > m)) {
-                if (!this.isInLava() || this.onGround() && !(k > m)) {
-                    if ((this.onGround() || bl && k <= m) && this.noJumpDelay == 0) {
+            boolean bl = this.isInWater() && g > 0.0;
+            double i = this.getFluidJumpThreshold();
+            if (!bl || this.onGround() && !(g > i)) {
+                if (!this.isInLava() || this.onGround() && !(g > i)) {
+                    if ((this.onGround() || bl && g <= i) && this.noJumpDelay == 0) {
                         this.jumpFromGround();
                         this.noJumpDelay = 10;
                     }
@@ -2718,11 +2745,11 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.level().getProfiler().pop();
         this.level().getProfiler().push("freezing");
         if (!this.level().isClientSide && !this.isDeadOrDying()) {
-            int n = this.getTicksFrozen();
+            int j = this.getTicksFrozen();
             if (this.isInPowderSnow && this.canFreeze()) {
-                this.setTicksFrozen(Math.min(this.getTicksRequiredToFreeze(), n + 1));
+                this.setTicksFrozen(Math.min(this.getTicksRequiredToFreeze(), j + 1));
             } else {
-                this.setTicksFrozen(Math.max(0, n - 2));
+                this.setTicksFrozen(Math.max(0, j - 2));
             }
         }
 
@@ -2793,8 +2820,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
                 if (i > 0 && list.size() > i - 1 && this.random.nextInt(4) == 0) {
                     int j = 0;
 
-                    for (int k = 0; k < list.size(); k++) {
-                        if (!list.get(k).isPassenger()) {
+                    for (Entity entity : list) {
+                        if (!entity.isPassenger()) {
                             j++;
                         }
                     }
@@ -2804,9 +2831,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
                     }
                 }
 
-                for (int l = 0; l < list.size(); l++) {
-                    Entity entity = list.get(l);
-                    this.doPush(entity);
+                for (Entity entity2 : list) {
+                    this.doPush(entity2);
                 }
             }
         }
@@ -2816,8 +2842,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         AABB aABB = boundingBoxBeforeSpin.minmax(boundingBoxAfterSpin);
         List<Entity> list = this.level().getEntities(this, aABB);
         if (!list.isEmpty()) {
-            for (int i = 0; i < list.size(); i++) {
-                Entity entity = list.get(i);
+            for (Entity entity : list) {
                 if (entity instanceof LivingEntity) {
                     this.doAutoAttackOnTouch((LivingEntity)entity);
                     this.autoSpinAttackTicks = 0;
@@ -2868,22 +2893,44 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.resetFallDistance();
     }
 
-    /**
-     * Sets a target for the client to interpolate towards over the next few ticks
-     */
     @Override
-    public void lerpTo(double x, double y, double z, float yaw, float pitch, int posRotationIncrements, boolean teleport) {
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
         this.lerpX = x;
         this.lerpY = y;
         this.lerpZ = z;
-        this.lerpYRot = yaw;
-        this.lerpXRot = pitch;
-        this.lerpSteps = posRotationIncrements;
+        this.lerpYRot = yRot;
+        this.lerpXRot = xRot;
+        this.lerpSteps = steps;
+    }
+
+    @Override
+    public double lerpTargetX() {
+        return this.lerpSteps > 0 ? this.lerpX : this.getX();
+    }
+
+    @Override
+    public double lerpTargetY() {
+        return this.lerpSteps > 0 ? this.lerpY : this.getY();
+    }
+
+    @Override
+    public double lerpTargetZ() {
+        return this.lerpSteps > 0 ? this.lerpZ : this.getZ();
+    }
+
+    @Override
+    public float lerpTargetXRot() {
+        return this.lerpSteps > 0 ? (float)this.lerpXRot : this.getXRot();
+    }
+
+    @Override
+    public float lerpTargetYRot() {
+        return this.lerpSteps > 0 ? (float)this.lerpYRot : this.getYRot();
     }
 
     @Override
     public void lerpHeadTo(float yaw, int pitch) {
-        this.lyHeadRot = yaw;
+        this.lerpYHeadRot = yaw;
         this.lerpHeadSteps = pitch;
     }
 
@@ -2994,11 +3041,11 @@ public abstract class LivingEntity extends Entity implements Attackable {
         return this.absorptionAmount;
     }
 
-    public void setAbsorptionAmount(float absorptionAmount) {
-        if (absorptionAmount < 0.0F) {
-            absorptionAmount = 0.0F;
-        }
+    public final void setAbsorptionAmount(float absorptionAmount) {
+        this.internalSetAbsorptionAmount(Mth.clamp(absorptionAmount, 0.0F, this.getMaxAbsorption()));
+    }
 
+    protected void internalSetAbsorptionAmount(float absorptionAmount) {
         this.absorptionAmount = absorptionAmount;
     }
 
@@ -3320,6 +3367,11 @@ public abstract class LivingEntity extends Entity implements Attackable {
         );
     }
 
+    protected boolean wouldNotSuffocateAtTargetPose(Pose pose) {
+        AABB aABB = this.getDimensions(pose).makeBoundingBox(this.position());
+        return this.level().noBlockCollision(this, aABB);
+    }
+
     /**
      * Returns false if this Entity can't move between dimensions. True if it can.
      */
@@ -3585,6 +3637,24 @@ public abstract class LivingEntity extends Entity implements Attackable {
     public float maxUpStep() {
         float f = super.maxUpStep();
         return this.getControllingPassenger() instanceof Player ? Math.max(f, 1.0F) : f;
+    }
+
+    @Override
+    public Vec3 getPassengerRidingPosition(Entity entity) {
+        return new Vec3(
+                this.getPassengerAttachmentPoint(entity, this.getDimensions(this.getPose()), this.getScale())
+                    .rotateY(-this.yBodyRot * (float) (Math.PI / 180.0))
+            )
+            .add(this.position());
+    }
+
+    @Override
+    public float getMyRidingOffset(Entity entity) {
+        return this.ridingOffset(entity) * this.getScale();
+    }
+
+    protected void lerpHeadRotationStep(int lerpHeadSteps, double lerpYHeadRot) {
+        this.yHeadRot = (float)Mth.rotLerp(1.0 / lerpHeadSteps, this.yHeadRot, lerpYHeadRot);
     }
 
     public record Fallsounds(SoundEvent small, SoundEvent big) {

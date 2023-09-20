@@ -31,8 +31,8 @@ public class Deadmau5EarsLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         float netHeadYaw,
         float headPitch
     ) {
-        if ("deadmau5".equals(livingEntity.getName().getString()) && livingEntity.isSkinLoaded() && !livingEntity.isInvisible()) {
-            VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entitySolid(livingEntity.getSkinTextureLocation()));
+        if ("deadmau5".equals(livingEntity.getName().getString()) && !livingEntity.isInvisible()) {
+            VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entitySolid(livingEntity.getSkin().texture()));
             int i = LivingEntityRenderer.getOverlayCoords(livingEntity, 0.0F);
 
             for (int j = 0; j < 2; j++) {

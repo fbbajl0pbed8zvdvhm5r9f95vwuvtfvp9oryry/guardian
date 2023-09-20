@@ -100,14 +100,6 @@ public abstract class Animal extends AgeableMob {
     }
 
     /**
-     * Returns the Y Offset of this entity.
-     */
-    @Override
-    public double getMyRidingOffset() {
-        return 0.14;
-    }
-
-    /**
      * (abstract) Protected helper method to read subclass entity data from NBT.
      */
     @Override

@@ -1,7 +1,6 @@
 package net.minecraft.world.item.crafting;
 
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
@@ -12,8 +11,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SuspiciousEffectHolder;
 
 public class SuspiciousStewRecipe extends CustomRecipe {
-    public SuspiciousStewRecipe(ResourceLocation id, CraftingBookCategory category) {
-        super(id, category);
+    public SuspiciousStewRecipe(CraftingBookCategory category) {
+        super(category);
     }
 
     /**
@@ -55,7 +54,7 @@ public class SuspiciousStewRecipe extends CustomRecipe {
             if (!itemStack2.isEmpty()) {
                 SuspiciousEffectHolder suspiciousEffectHolder = SuspiciousEffectHolder.tryGet(itemStack2.getItem());
                 if (suspiciousEffectHolder != null) {
-                    SuspiciousStewItem.saveMobEffect(itemStack, suspiciousEffectHolder.getSuspiciousEffect(), suspiciousEffectHolder.getEffectDuration());
+                    SuspiciousStewItem.saveMobEffects(itemStack, suspiciousEffectHolder.getSuspiciousEffects());
                     break;
                 }
             }

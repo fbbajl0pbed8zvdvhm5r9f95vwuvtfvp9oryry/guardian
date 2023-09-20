@@ -348,7 +348,7 @@ public class FileDownload {
                 compoundTag2.remove("Player");
                 NbtIo.writeCompressed(compoundTag, playerDataFile);
             } catch (Exception exception) {
-                exception.printStackTrace();
+                LOGGER.info("Exception while removing player tag", exception);
             }
         }
     }

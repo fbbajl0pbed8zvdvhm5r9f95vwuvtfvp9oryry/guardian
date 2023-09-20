@@ -130,7 +130,7 @@ public class RuinedPortalStructure extends Structure {
         return Optional.of(
             new Structure.GenerationStub(
                 blockPos4,
-                structurePiecesBuilder -> {
+                builder -> {
                     if (setup4.canBeCold()) {
                         properties.cold = isCold(
                             blockPos4,
@@ -145,7 +145,7 @@ public class RuinedPortalStructure extends Structure {
                         );
                     }
 
-                    structurePiecesBuilder.addPiece(
+                    builder.addPiece(
                         new RuinedPortalPiece(
                             context.structureTemplateManager(),
                             blockPos4,
@@ -215,7 +215,7 @@ public class RuinedPortalStructure extends Structure {
             new BlockPos(box.maxX(), 0, box.maxZ())
         );
         List<NoiseColumn> list2 = list.stream()
-            .map(blockPos -> chunkGenerator.getBaseColumn(blockPos.getX(), blockPos.getZ(), level, randomState))
+            .map(pos -> chunkGenerator.getBaseColumn(pos.getX(), pos.getZ(), level, randomState))
             .collect(Collectors.toList());
         Heightmap.Types types = verticalPlacement == RuinedPortalPiece.VerticalPlacement.ON_OCEAN_FLOOR
             ? Heightmap.Types.OCEAN_FLOOR_WG

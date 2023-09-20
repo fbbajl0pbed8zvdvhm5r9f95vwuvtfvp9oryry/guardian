@@ -67,10 +67,10 @@ public class SpatialLongSet extends LongLinkedOpenHashSet {
             return i << 4 | k << 2 | j;
         }
 
-        static long getFullKey(long l, int i) {
-            l |= (long)(i >>> 4 & 3) << X_OFFSET;
-            l |= (long)(i >>> 2 & 3) << Z_OFFSET;
-            return l | (long)(i >>> 0 & 3) << 0;
+        static long getFullKey(long value, int trailingZeros) {
+            value |= (long)(trailingZeros >>> 4 & 3) << X_OFFSET;
+            value |= (long)(trailingZeros >>> 2 & 3) << Z_OFFSET;
+            return value | (long)(trailingZeros >>> 0 & 3) << 0;
         }
 
         public boolean addBit(long value) {
@@ -122,9 +122,9 @@ public class SpatialLongSet extends LongLinkedOpenHashSet {
             return false;
         }
 
-        private boolean replaceBit(int i, long l) {
-            boolean bl = (this.value[i] & l) != 0L;
-            this.value[i] = this.value[i] | l;
+        private boolean replaceBit(int index, long value) {
+            boolean bl = (this.value[index] & value) != 0L;
+            this.value[index] = this.value[index] | value;
             return bl;
         }
 
@@ -156,12 +156,12 @@ public class SpatialLongSet extends LongLinkedOpenHashSet {
             return false;
         }
 
-        private boolean removeFromNullEntry(long l) {
-            if ((this.value[this.n] & l) == 0L) {
+        private boolean removeFromNullEntry(long value) {
+            if ((this.value[this.n] & value) == 0L) {
                 return false;
             }
 
-            this.value[this.n] = this.value[this.n] & ~l;
+            this.value[this.n] = this.value[this.n] & ~value;
             if (this.value[this.n] != 0L) {
                 return true;
             }
@@ -176,20 +176,20 @@ public class SpatialLongSet extends LongLinkedOpenHashSet {
             return true;
         }
 
-        private boolean removeFromEntry(int i, long l) {
-            if ((this.value[i] & l) == 0L) {
+        private boolean removeFromEntry(int index, long value) {
+            if ((this.value[index] & value) == 0L) {
                 return false;
             }
 
-            this.value[i] = this.value[i] & ~l;
-            if (this.value[i] != 0L) {
+            this.value[index] = this.value[index] & ~value;
+            if (this.value[index] != 0L) {
                 return true;
             }
 
             this.lastPos = -1;
             this.size--;
-            this.fixPointers(i);
-            this.shiftKeys(i);
+            this.fixPointers(index);
+            this.shiftKeys(index);
             if (this.size < this.maxFill / 4 && this.n > 16) {
                 this.rehash(this.n / 2);
             }

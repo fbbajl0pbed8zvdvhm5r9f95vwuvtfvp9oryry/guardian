@@ -1,21 +1,31 @@
 package net.minecraft.client;
 
+import com.mojang.serialization.Codec;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.OptionEnum;
+import net.minecraft.util.StringRepresentable;
 
 @Environment(EnvType.CLIENT)
-public enum CloudStatus implements OptionEnum {
-    OFF(0, "options.off"),
-    FAST(1, "options.clouds.fast"),
-    FANCY(2, "options.clouds.fancy");
+public enum CloudStatus implements OptionEnum, StringRepresentable {
+    OFF(0, "false", "options.off"),
+    FAST(1, "fast", "options.clouds.fast"),
+    FANCY(2, "true", "options.clouds.fancy");
 
+    public static final Codec<CloudStatus> CODEC = StringRepresentable.fromEnum(CloudStatus::values);
     private final int id;
+    private final String legacyName;
     private final String key;
 
-    CloudStatus(int id, String key) {
+    CloudStatus(int id, String legacyName, String key) {
         this.id = id;
+        this.legacyName = legacyName;
         this.key = key;
+    }
+
+    @Override
+    public String getSerializedName() {
+        return this.legacyName;
     }
 
     @Override

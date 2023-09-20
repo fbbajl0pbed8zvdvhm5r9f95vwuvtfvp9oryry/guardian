@@ -143,8 +143,7 @@ public class RedstoneTorchBlock extends TorchBlock {
 
         int i = 0;
 
-        for (int j = 0; j < list.size(); j++) {
-            RedstoneTorchBlock.Toggle toggle = list.get(j);
+        for (RedstoneTorchBlock.Toggle toggle : list) {
             if (toggle.pos.equals(pos) && ++i >= 8) {
                 return true;
             }

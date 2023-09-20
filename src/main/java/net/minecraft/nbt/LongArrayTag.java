@@ -11,33 +11,30 @@ import org.apache.commons.lang3.ArrayUtils;
 public class LongArrayTag extends CollectionTag<LongTag> {
     private static final int SELF_SIZE_IN_BYTES = 24;
     public static final TagType<LongArrayTag> TYPE = new TagType.VariableSize<LongArrayTag>() {
-        public LongArrayTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(24L);
-            int j = dataInput.readInt();
-            nbtAccounter.accountBytes(8L * j);
-            long[] ls = new long[j];
-
-            for (int k = 0; k < j; k++) {
-                ls[k] = dataInput.readLong();
-            }
-
-            return new LongArrayTag(ls);
+        public LongArrayTag load(DataInput input, NbtAccounter accounter) throws IOException {
+            return new LongArrayTag(readAccounted(input, accounter));
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor) throws IOException {
+        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor, NbtAccounter accounter) throws IOException {
+            return visitor.visit(readAccounted(input, accounter));
+        }
+
+        private static long[] readAccounted(DataInput input, NbtAccounter accounter) throws IOException {
+            accounter.accountBytes(24L);
             int i = input.readInt();
+            accounter.accountBytes(8L, i);
             long[] ls = new long[i];
 
             for (int j = 0; j < i; j++) {
                 ls[j] = input.readLong();
             }
 
-            return visitor.visit(ls);
+            return ls;
         }
 
         @Override
-        public void skip(DataInput input) throws IOException {
+        public void skip(DataInput input, NbtAccounter accounter) throws IOException {
             input.skipBytes(input.readInt() * 8);
         }
 
@@ -142,14 +139,14 @@ public class LongArrayTag extends CollectionTag<LongTag> {
         return LongTag.valueOf(this.data[i]);
     }
 
-    public LongTag set(int i, LongTag longTag) {
-        long l = this.data[i];
-        this.data[i] = longTag.getAsLong();
+    public LongTag set(int index, LongTag tag) {
+        long l = this.data[index];
+        this.data[index] = tag.getAsLong();
         return LongTag.valueOf(l);
     }
 
-    public void add(int i, LongTag longTag) {
-        this.data = ArrayUtils.add(this.data, i, longTag.getAsLong());
+    public void add(int index, LongTag tag) {
+        this.data = ArrayUtils.add(this.data, index, tag.getAsLong());
     }
 
     @Override
@@ -172,9 +169,9 @@ public class LongArrayTag extends CollectionTag<LongTag> {
         }
     }
 
-    public LongTag remove(int i) {
-        long l = this.data[i];
-        this.data = ArrayUtils.remove(this.data, i);
+    public LongTag remove(int index) {
+        long l = this.data[index];
+        this.data = ArrayUtils.remove(this.data, index);
         return LongTag.valueOf(l);
     }
 

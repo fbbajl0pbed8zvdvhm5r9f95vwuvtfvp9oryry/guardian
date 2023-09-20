@@ -11,7 +11,7 @@ public class EntityShulkerColorFix extends NamedEntityFix {
     }
 
     public Dynamic<?> fixTag(Dynamic<?> tag) {
-        return !tag.get("Color").map(Dynamic::asNumber).result().isPresent() ? tag.set("Color", tag.createByte((byte)10)) : tag;
+        return tag.get("Color").map(Dynamic::asNumber).result().isEmpty() ? tag.set("Color", tag.createByte((byte)10)) : tag;
     }
 
     @Override

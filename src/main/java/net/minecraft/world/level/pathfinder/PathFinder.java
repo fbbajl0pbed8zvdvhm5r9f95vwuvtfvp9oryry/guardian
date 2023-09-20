@@ -110,7 +110,7 @@ public class PathFinder {
                 .map(pathfinder -> this.reconstructPath(pathfinder.getBestNode(), targetPos.get(pathfinder), false))
                 .min(Comparator.comparingDouble(Path::getDistToTarget).thenComparingInt(Path::getNodeCount));
         profiler.pop();
-        return !optional.isPresent() ? null : optional.get();
+        return optional.isEmpty() ? null : optional.get();
     }
 
     protected float distance(Node first, Node second) {

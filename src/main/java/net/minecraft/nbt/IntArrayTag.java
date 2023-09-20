@@ -10,33 +10,30 @@ import org.apache.commons.lang3.ArrayUtils;
 public class IntArrayTag extends CollectionTag<IntTag> {
     private static final int SELF_SIZE_IN_BYTES = 24;
     public static final TagType<IntArrayTag> TYPE = new TagType.VariableSize<IntArrayTag>() {
-        public IntArrayTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(24L);
-            int j = dataInput.readInt();
-            nbtAccounter.accountBytes(4L * j);
-            int[] is = new int[j];
-
-            for (int k = 0; k < j; k++) {
-                is[k] = dataInput.readInt();
-            }
-
-            return new IntArrayTag(is);
+        public IntArrayTag load(DataInput input, NbtAccounter accounter) throws IOException {
+            return new IntArrayTag(readAccounted(input, accounter));
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor) throws IOException {
+        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor, NbtAccounter accounter) throws IOException {
+            return visitor.visit(readAccounted(input, accounter));
+        }
+
+        private static int[] readAccounted(DataInput input, NbtAccounter accounter) throws IOException {
+            accounter.accountBytes(24L);
             int i = input.readInt();
+            accounter.accountBytes(4L, i);
             int[] is = new int[i];
 
             for (int j = 0; j < i; j++) {
                 is[j] = input.readInt();
             }
 
-            return visitor.visit(is);
+            return is;
         }
 
         @Override
-        public void skip(DataInput input) throws IOException {
+        public void skip(DataInput input, NbtAccounter accounter) throws IOException {
             input.skipBytes(input.readInt() * 4);
         }
 
@@ -137,14 +134,14 @@ public class IntArrayTag extends CollectionTag<IntTag> {
         return IntTag.valueOf(this.data[i]);
     }
 
-    public IntTag set(int i, IntTag intTag) {
-        int j = this.data[i];
-        this.data[i] = intTag.getAsInt();
-        return IntTag.valueOf(j);
+    public IntTag set(int index, IntTag tag) {
+        int i = this.data[index];
+        this.data[index] = tag.getAsInt();
+        return IntTag.valueOf(i);
     }
 
-    public void add(int i, IntTag intTag) {
-        this.data = ArrayUtils.add(this.data, i, intTag.getAsInt());
+    public void add(int index, IntTag tag) {
+        this.data = ArrayUtils.add(this.data, index, tag.getAsInt());
     }
 
     @Override
@@ -167,10 +164,10 @@ public class IntArrayTag extends CollectionTag<IntTag> {
         }
     }
 
-    public IntTag remove(int i) {
-        int j = this.data[i];
-        this.data = ArrayUtils.remove(this.data, i);
-        return IntTag.valueOf(j);
+    public IntTag remove(int index) {
+        int i = this.data[index];
+        this.data = ArrayUtils.remove(this.data, index);
+        return IntTag.valueOf(i);
     }
 
     @Override

@@ -1,33 +1,26 @@
 package net.minecraft.client.gui.components;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
 public class StateSwitchingButton extends AbstractWidget {
-    protected ResourceLocation resourceLocation;
+    @Nullable
+    protected WidgetSprites sprites;
     protected boolean isStateTriggered;
-    protected int xTexStart;
-    protected int yTexStart;
-    protected int xDiffTex;
-    protected int yDiffTex;
 
     public StateSwitchingButton(int x, int y, int width, int height, boolean initialState) {
         super(x, y, width, height, CommonComponents.EMPTY);
         this.isStateTriggered = initialState;
     }
 
-    public void initTextureValues(int xTexStart, int yTexStart, int xDiffTex, int yDiffTex, ResourceLocation resourceLocation) {
-        this.xTexStart = xTexStart;
-        this.yTexStart = yTexStart;
-        this.xDiffTex = xDiffTex;
-        this.yDiffTex = yDiffTex;
-        this.resourceLocation = resourceLocation;
+    public void initTextureValues(WidgetSprites sprites) {
+        this.sprites = sprites;
     }
 
     public void setStateTriggered(boolean triggered) {
@@ -45,19 +38,11 @@ public class StateSwitchingButton extends AbstractWidget {
 
     @Override
     public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        RenderSystem.disableDepthTest();
-        int i = this.xTexStart;
-        int j = this.yTexStart;
-        if (this.isStateTriggered) {
-            i += this.xDiffTex;
+        if (this.sprites != null) {
+            RenderSystem.disableDepthTest();
+            guiGraphics.blitSprite(this.sprites.get(this.isStateTriggered, this.isHoveredOrFocused()), this.getX(), this.getY(), this.width, this.height);
+            RenderSystem.enableDepthTest();
         }
-
-        if (this.isHoveredOrFocused()) {
-            j += this.yDiffTex;
-        }
-
-        guiGraphics.blit(this.resourceLocation, this.getX(), this.getY(), i, j, this.width, this.height);
-        RenderSystem.enableDepthTest();
     }
 }
 

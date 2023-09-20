@@ -72,20 +72,6 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
         FrameLayout.alignInRectangle(this.layout, 0, 0, this.width, this.height, 0.5F, 0.5F);
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
-    @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-    }
-
     @Override
     public void onClose() {
         this.callback.accept(false);
@@ -124,10 +110,9 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
          */
         @Override
         public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-            this.renderBackground(guiGraphics);
+            super.render(guiGraphics, mouseX, mouseY, partialTick);
             this.packList.render(guiGraphics, mouseX, mouseY, partialTick);
             guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 10, 16777215);
-            super.render(guiGraphics, mouseX, mouseY, partialTick);
         }
 
         @Environment(EnvType.CLIENT)

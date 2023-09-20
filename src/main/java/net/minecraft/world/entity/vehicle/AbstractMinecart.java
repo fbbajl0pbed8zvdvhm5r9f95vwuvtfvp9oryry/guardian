@@ -29,6 +29,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -44,8 +46,11 @@ import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 public abstract class AbstractMinecart extends Entity {
+    private static final float LOWERED_PASSENGER_ATTACHMENT_Y = 0.0F;
+    private static final float PASSENGER_ATTACHMENT_Y = 0.1875F;
     private static final EntityDataAccessor<Integer> DATA_ID_HURT = SynchedEntityData.defineId(AbstractMinecart.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ID_HURTDIR = SynchedEntityData.defineId(AbstractMinecart.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> DATA_ID_DAMAGE = SynchedEntityData.defineId(AbstractMinecart.class, EntityDataSerializers.FLOAT);
@@ -58,6 +63,13 @@ public abstract class AbstractMinecart extends Entity {
     protected static final float WATER_SLOWDOWN_FACTOR = 0.95F;
     private boolean flipped;
     private boolean onRails;
+    private int lerpSteps;
+    private double lerpX;
+    private double lerpY;
+    private double lerpZ;
+    private double lerpYRot;
+    private double lerpXRot;
+    private Vec3 targetDeltaMovement = Vec3.ZERO;
     private static final Map<RailShape, Pair<Vec3i, Vec3i>> EXITS = Util.make(Maps.newEnumMap(RailShape.class), map -> {
         Vec3i vec3i = Direction.WEST.getNormal();
         Vec3i vec3i2 = Direction.EAST.getNormal();
@@ -78,15 +90,6 @@ public abstract class AbstractMinecart extends Entity {
         map.put(RailShape.NORTH_WEST, Pair.of(vec3i3, vec3i));
         map.put(RailShape.NORTH_EAST, Pair.of(vec3i3, vec3i2));
     });
-    private int lSteps;
-    private double lx;
-    private double ly;
-    private double lz;
-    private double lyr;
-    private double lxr;
-    private double lxd;
-    private double lyd;
-    private double lzd;
 
     protected AbstractMinecart(EntityType<?> entityType, Level level) {
         super(entityType, level);
@@ -150,12 +153,10 @@ public abstract class AbstractMinecart extends Entity {
         return LivingEntity.resetForwardDirectionOfRelativePortalPosition(super.getRelativePortalPosition(axis, portal));
     }
 
-    /**
-     * Returns the Y offset from the entity's position for any entity riding this one.
-     */
     @Override
-    public double getPassengersRidingOffset() {
-        return 0.0;
+    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float scale) {
+        boolean bl = entity instanceof Villager || entity instanceof WanderingTrader;
+        return new Vector3f(0.0F, bl ? 0.0F : 0.1875F, 0.0F);
     }
 
     @Override
@@ -304,24 +305,17 @@ public abstract class AbstractMinecart extends Entity {
         this.checkBelowWorld();
         this.handleNetherPortal();
         if (this.level().isClientSide) {
-            if (this.lSteps > 0) {
-                double d = this.getX() + (this.lx - this.getX()) / this.lSteps;
-                double e = this.getY() + (this.ly - this.getY()) / this.lSteps;
-                double f = this.getZ() + (this.lz - this.getZ()) / this.lSteps;
-                double g = Mth.wrapDegrees(this.lyr - this.getYRot());
-                this.setYRot(this.getYRot() + (float)g / this.lSteps);
-                this.setXRot(this.getXRot() + (float)(this.lxr - this.getXRot()) / this.lSteps);
-                this.lSteps--;
-                this.setPos(d, e, f);
-                this.setRot(this.getYRot(), this.getXRot());
+            if (this.lerpSteps > 0) {
+                this.lerpPositionAndRotationStep(this.lerpSteps, this.lerpX, this.lerpY, this.lerpZ, this.lerpYRot, this.lerpXRot);
+                this.lerpSteps--;
             } else {
                 this.reapplyPosition();
                 this.setRot(this.getYRot(), this.getXRot());
             }
         } else {
             if (!this.isNoGravity()) {
-                double h = this.isInWater() ? -0.005 : -0.04;
-                this.setDeltaMovement(this.getDeltaMovement().add(0.0, h, 0.0));
+                double d = this.isInWater() ? -0.005 : -0.04;
+                this.setDeltaMovement(this.getDeltaMovement().add(0.0, d, 0.0));
             }
 
             int i = Mth.floor(this.getX());
@@ -345,17 +339,17 @@ public abstract class AbstractMinecart extends Entity {
 
             this.checkInsideBlocks();
             this.setXRot(0.0F);
-            double l = this.xo - this.getX();
-            double m = this.zo - this.getZ();
-            if (l * l + m * m > 0.001) {
-                this.setYRot((float)(Mth.atan2(m, l) * 180.0 / Math.PI));
+            double e = this.xo - this.getX();
+            double f = this.zo - this.getZ();
+            if (e * e + f * f > 0.001) {
+                this.setYRot((float)(Mth.atan2(f, e) * 180.0 / Math.PI));
                 if (this.flipped) {
                     this.setYRot(this.getYRot() + 180.0F);
                 }
             }
 
-            double n = Mth.wrapDegrees(this.getYRot() - this.yRotO);
-            if (n < -170.0 || n >= 170.0) {
+            double g = Mth.wrapDegrees(this.getYRot() - this.yRotO);
+            if (g < -170.0 || g >= 170.0) {
                 this.setYRot(this.getYRot() + 180.0F);
                 this.flipped = !this.flipped;
             }
@@ -364,8 +358,7 @@ public abstract class AbstractMinecart extends Entity {
             if (this.getMinecartType() == AbstractMinecart.Type.RIDEABLE && this.getDeltaMovement().horizontalDistanceSqr() > 0.01) {
                 List<Entity> list = this.level().getEntities(this, this.getBoundingBox().inflate(0.2F, 0.0, 0.2F), EntitySelector.pushableBy(this));
                 if (!list.isEmpty()) {
-                    for (int o = 0; o < list.size(); o++) {
-                        Entity entity = list.get(o);
+                    for (Entity entity : list) {
                         if (!(entity instanceof Player)
                             && !(entity instanceof IronGolem)
                             && !(entity instanceof AbstractMinecart)
@@ -789,18 +782,40 @@ public abstract class AbstractMinecart extends Entity {
         }
     }
 
-    /**
-     * Sets a target for the client to interpolate towards over the next few ticks
-     */
     @Override
-    public void lerpTo(double x, double y, double z, float yaw, float pitch, int posRotationIncrements, boolean teleport) {
-        this.lx = x;
-        this.ly = y;
-        this.lz = z;
-        this.lyr = yaw;
-        this.lxr = pitch;
-        this.lSteps = posRotationIncrements + 2;
-        this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+        this.lerpX = x;
+        this.lerpY = y;
+        this.lerpZ = z;
+        this.lerpYRot = yRot;
+        this.lerpXRot = xRot;
+        this.lerpSteps = steps + 2;
+        this.setDeltaMovement(this.targetDeltaMovement);
+    }
+
+    @Override
+    public double lerpTargetX() {
+        return this.lerpSteps > 0 ? this.lerpX : this.getX();
+    }
+
+    @Override
+    public double lerpTargetY() {
+        return this.lerpSteps > 0 ? this.lerpY : this.getY();
+    }
+
+    @Override
+    public double lerpTargetZ() {
+        return this.lerpSteps > 0 ? this.lerpZ : this.getZ();
+    }
+
+    @Override
+    public float lerpTargetXRot() {
+        return this.lerpSteps > 0 ? (float)this.lerpXRot : this.getXRot();
+    }
+
+    @Override
+    public float lerpTargetYRot() {
+        return this.lerpSteps > 0 ? (float)this.lerpYRot : this.getYRot();
     }
 
     /**
@@ -808,10 +823,8 @@ public abstract class AbstractMinecart extends Entity {
      */
     @Override
     public void lerpMotion(double x, double y, double z) {
-        this.lxd = x;
-        this.lyd = y;
-        this.lzd = z;
-        this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
+        this.targetDeltaMovement = new Vec3(x, y, z);
+        this.setDeltaMovement(this.targetDeltaMovement);
     }
 
     /**

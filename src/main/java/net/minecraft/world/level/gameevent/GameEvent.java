@@ -66,8 +66,7 @@ public class GameEvent {
      * This event is broadcast when an entity is artificially placed in the world using an item. For example when a spawn egg is used.
      */
     public static final GameEvent ENTITY_PLACE = register("entity_place");
-    public static final GameEvent ENTITY_ROAR = register("entity_roar");
-    public static final GameEvent ENTITY_SHAKE = register("entity_shake");
+    public static final GameEvent ENTITY_ACTION = register("entity_action");
     /**
      * This event is broadcast when an item is equipped to an entity or armor stand.
      */
@@ -133,6 +132,7 @@ public class GameEvent {
      */
     public static final GameEvent SWIM = register("swim");
     public static final GameEvent TELEPORT = register("teleport");
+    public static final GameEvent UNEQUIP = register("unequip");
     public static final GameEvent RESONATE_1 = register("resonate_1");
     public static final GameEvent RESONATE_2 = register("resonate_2");
     public static final GameEvent RESONATE_3 = register("resonate_3");
@@ -153,26 +153,13 @@ public class GameEvent {
      */
     public static final int DEFAULT_NOTIFICATION_RADIUS = 16;
     /**
-     * The name of the event. This is primarily used for debugging game events. @see net.minecraft.client.renderer.debug.GameEventListenerRenderer#render
-     */
-    private final String name;
-    /**
      * The radius around an event source to broadcast this event. Any listeners within this radius will be notified when the event happens.
      */
     private final int notificationRadius;
     private final Holder.Reference<GameEvent> builtInRegistryHolder = BuiltInRegistries.GAME_EVENT.createIntrusiveHolder(this);
 
-    public GameEvent(String name, int notificationRadius) {
-        this.name = name;
+    public GameEvent(int notificationRadius) {
         this.notificationRadius = notificationRadius;
-    }
-
-    /**
-     * Gets the name of the event. This is primarily used for debugging game events.
-     * @see net.minecraft.client.renderer.debug.GameEventListenerRenderer#render
-     */
-    public String getName() {
-        return this.name;
     }
 
     /**
@@ -202,12 +189,12 @@ public class GameEvent {
      * @param notificationRadius The radius around an event source to broadcast the event. Any valid listeners within this radius will be notified when the event happens.
      */
     private static GameEvent register(String name, int notificationRadius) {
-        return Registry.register(BuiltInRegistries.GAME_EVENT, name, new GameEvent(name, notificationRadius));
+        return Registry.register(BuiltInRegistries.GAME_EVENT, name, new GameEvent(notificationRadius));
     }
 
     @Override
     public String toString() {
-        return "Game Event{ " + this.name + " , " + this.notificationRadius + "}";
+        return "Game Event{ " + this.builtInRegistryHolder().key().location() + " , " + this.notificationRadius + "}";
     }
 
     @Deprecated

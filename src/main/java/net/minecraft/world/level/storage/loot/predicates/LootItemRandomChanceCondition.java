@@ -1,20 +1,17 @@
 package net.minecraft.world.level.storage.loot.predicates;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
-import net.minecraft.util.GsonHelper;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 /**
  * A LootItemCondition that succeeds with a given probability.
  */
-public class LootItemRandomChanceCondition implements LootItemCondition {
-    final float probability;
-
-    LootItemRandomChanceCondition(float probability) {
-        this.probability = probability;
-    }
+public record LootItemRandomChanceCondition(float probability) implements LootItemCondition {
+    public static final Codec<LootItemRandomChanceCondition> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(Codec.FLOAT.fieldOf("chance").forGetter(LootItemRandomChanceCondition::probability))
+            .apply(instance, LootItemRandomChanceCondition::new)
+    );
 
     @Override
     public LootItemConditionType getType() {
@@ -27,18 +24,6 @@ public class LootItemRandomChanceCondition implements LootItemCondition {
 
     public static LootItemCondition.Builder randomChance(float probability) {
         return () -> new LootItemRandomChanceCondition(probability);
-    }
-
-    public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<LootItemRandomChanceCondition> {
-        public void serialize(
-            JsonObject jsonObject, LootItemRandomChanceCondition lootItemRandomChanceCondition, JsonSerializationContext jsonSerializationContext
-        ) {
-            jsonObject.addProperty("chance", lootItemRandomChanceCondition.probability);
-        }
-
-        public LootItemRandomChanceCondition deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-            return new LootItemRandomChanceCondition(GsonHelper.getAsFloat(jsonObject, "chance"));
-        }
     }
 }
 

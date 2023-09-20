@@ -201,7 +201,7 @@ public class BookEditScreen extends Screen {
         this.signButton.visible = !this.isSigning;
         this.cancelButton.visible = this.isSigning;
         this.finalizeButton.visible = this.isSigning;
-        this.finalizeButton.active = !this.title.trim().isEmpty();
+        this.finalizeButton.active = !Util.isBlank(this.title);
     }
 
     private void eraseEmptyTrailingPages() {
@@ -450,11 +450,10 @@ public class BookEditScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.setFocused(null);
         int i = (this.width - 192) / 2;
         int j = 2;
-        guiGraphics.blit(BookViewScreen.BOOK_LOCATION, i, 2, 0, 0, 192, 192);
         if (this.isSigning) {
             boolean bl = this.frameTick / 6 % 2 == 0;
             FormattedCharSequence formattedCharSequence = FormattedCharSequence.composite(
@@ -479,8 +478,12 @@ public class BookEditScreen extends Screen {
             this.renderHighlight(guiGraphics, displayCache.selection);
             this.renderCursor(guiGraphics, displayCache.cursor, displayCache.cursorAtEnd);
         }
+    }
 
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+    @Override
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.blit(BookViewScreen.BOOK_LOCATION, (this.width - 192) / 2, 2, 0, 0, 192, 192);
     }
 
     private void renderCursor(GuiGraphics guiGraphics, BookEditScreen.Pos2i cursorPos, boolean isEndOfText) {

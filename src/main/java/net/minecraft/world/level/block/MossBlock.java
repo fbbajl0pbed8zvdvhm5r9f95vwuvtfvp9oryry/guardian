@@ -15,11 +15,8 @@ public class MossBlock extends Block implements BonemealableBlock {
         super(properties);
     }
 
-    /**
-     * @return whether bonemeal can be used on this block
-     */
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return level.getBlockState(pos.above()).isAir();
     }
 

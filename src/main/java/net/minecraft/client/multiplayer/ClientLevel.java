@@ -302,6 +302,7 @@ public class ClientLevel extends Level {
     public void onChunkLoaded(ChunkPos chunkPos) {
         this.tintCaches.forEach((resolver, cache) -> cache.invalidateForChunk(chunkPos.x, chunkPos.z));
         this.entityStorage.startTicking(chunkPos);
+        this.levelRenderer.onChunkLoaded(chunkPos);
     }
 
     public void clearTintCaches() {
@@ -317,17 +318,9 @@ public class ClientLevel extends Level {
         return this.entityStorage.count();
     }
 
-    public void addPlayer(int playerId, AbstractClientPlayer playerEntity) {
-        this.addEntity(playerId, playerEntity);
-    }
-
-    public void putNonPlayerEntity(int entityId, Entity entityToSpawn) {
-        this.addEntity(entityId, entityToSpawn);
-    }
-
-    private void addEntity(int entityId, Entity entityToSpawn) {
-        this.removeEntity(entityId, Entity.RemovalReason.DISCARDED);
-        this.entityStorage.addEntity(entityToSpawn);
+    public void addEntity(Entity entity) {
+        this.removeEntity(entity.getId(), Entity.RemovalReason.DISCARDED);
+        this.entityStorage.addEntity(entity);
     }
 
     public void removeEntity(int entityId, Entity.RemovalReason reason) {
@@ -472,7 +465,7 @@ public class ClientLevel extends Level {
     @Override
     public CrashReportCategory fillReportDetails(CrashReport report) {
         CrashReportCategory crashReportCategory = super.fillReportDetails(report);
-        crashReportCategory.setDetail("Server brand", () -> this.minecraft.player.getServerBrand());
+        crashReportCategory.setDetail("Server brand", () -> this.minecraft.player.connection.serverBrand());
         crashReportCategory.setDetail(
             "Server type", () -> this.minecraft.getSingleplayerServer() == null ? "Non-integrated multiplayer server" : "Integrated singleplayer server"
         );

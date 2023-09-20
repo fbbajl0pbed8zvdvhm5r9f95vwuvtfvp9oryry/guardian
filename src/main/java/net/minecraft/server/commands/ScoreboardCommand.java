@@ -26,6 +26,7 @@ import net.minecraft.commands.arguments.ScoreHolderArgument;
 import net.minecraft.commands.arguments.ScoreboardSlotArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Scoreboard;
@@ -579,27 +580,26 @@ public class ScoreboardCommand {
         return map.size();
     }
 
-    private static int clearDisplaySlot(CommandSourceStack source, int slotId) throws CommandSyntaxException {
+    private static int clearDisplaySlot(CommandSourceStack source, DisplaySlot slot) throws CommandSyntaxException {
         Scoreboard scoreboard = source.getServer().getScoreboard();
-        if (scoreboard.getDisplayObjective(slotId) == null) {
+        if (scoreboard.getDisplayObjective(slot) == null) {
             throw ERROR_DISPLAY_SLOT_ALREADY_EMPTY.create();
         }
 
-        scoreboard.setDisplayObjective(slotId, null);
-        source.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.display.cleared", Scoreboard.getDisplaySlotNames()[slotId]), true);
+        scoreboard.setDisplayObjective(slot, null);
+        source.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.display.cleared", slot.getSerializedName()), true);
         return 0;
     }
 
-    private static int setDisplaySlot(CommandSourceStack source, int slotId, Objective objective) throws CommandSyntaxException {
+    private static int setDisplaySlot(CommandSourceStack source, DisplaySlot slot, Objective objective) throws CommandSyntaxException {
         Scoreboard scoreboard = source.getServer().getScoreboard();
-        if (scoreboard.getDisplayObjective(slotId) == objective) {
+        if (scoreboard.getDisplayObjective(slot) == objective) {
             throw ERROR_DISPLAY_SLOT_ALREADY_SET.create();
         }
 
-        scoreboard.setDisplayObjective(slotId, objective);
+        scoreboard.setDisplayObjective(slot, objective);
         source.sendSuccess(
-            () -> Component.translatable("commands.scoreboard.objectives.display.set", Scoreboard.getDisplaySlotNames()[slotId], objective.getDisplayName()),
-            true
+            () -> Component.translatable("commands.scoreboard.objectives.display.set", slot.getSerializedName(), objective.getDisplayName()), true
         );
         return 0;
     }

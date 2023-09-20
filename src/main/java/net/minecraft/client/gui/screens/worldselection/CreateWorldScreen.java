@@ -32,13 +32,13 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Renderable;
-import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.tabs.GridLayoutTab;
 import net.minecraft.client.gui.components.tabs.TabManager;
 import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.layouts.CommonLayouts;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.LayoutSettings;
@@ -79,6 +79,7 @@ import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.PrimaryLevelData;
 import net.minecraft.world.level.storage.WorldData;
+import net.minecraft.world.level.validation.DirectoryValidator;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.slf4j.Logger;
 
@@ -87,7 +88,6 @@ public class CreateWorldScreen extends Screen {
     private static final int GROUP_BOTTOM = 1;
     private static final int TAB_COLUMN_WIDTH = 210;
     private static final int FOOTER_HEIGHT = 36;
-    private static final int TEXT_INDENT = 1;
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String TEMP_WORLD_PREFIX = "mcworld-";
     static final Component GAME_MODEL_LABEL = Component.translatable("selectWorld.gameMode");
@@ -103,6 +103,7 @@ public class CreateWorldScreen extends Screen {
     final WorldCreationUiState uiState;
     private final TabManager tabManager = new TabManager(this::addRenderableWidget, guiEventListener -> this.removeWidget(guiEventListener));
     private boolean recreated;
+    private final DirectoryValidator packValidator;
     @Nullable
     private final Screen lastScreen;
     @Nullable
@@ -116,7 +117,7 @@ public class CreateWorldScreen extends Screen {
 
     public static void openFresh(Minecraft minecraft, @Nullable Screen lastScreen) {
         queueLoadScreen(minecraft, PREPARING_WORLD_DATA);
-        PackRepository packRepository = new PackRepository(new ServerPacksSource());
+        PackRepository packRepository = new PackRepository(new ServerPacksSource(minecraft.directoryValidator()));
         WorldLoader.InitConfig initConfig = createDefaultLoadConfig(packRepository, WorldDataConfiguration.DEFAULT);
         CompletableFuture<WorldCreationContext> completableFuture = WorldLoader.load(
             initConfig,
@@ -168,16 +169,12 @@ public class CreateWorldScreen extends Screen {
     ) {
         super(Component.translatable("selectWorld.create"));
         this.lastScreen = lastScreen;
+        this.packValidator = minecraft.directoryValidator();
         this.uiState = new WorldCreationUiState(minecraft.getLevelSource().getBaseDir(), settings, preset, seed);
     }
 
     public WorldCreationUiState getUiState() {
         return this.uiState;
-    }
-
-    @Override
-    public void tick() {
-        this.tabManager.tickCurrent();
     }
 
     @Override
@@ -317,9 +314,8 @@ public class CreateWorldScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
-        guiGraphics.blit(FOOTER_SEPERATOR, 0, Mth.roundToward(this.height - 36 - 2, 2), 0.0F, 0.0F, this.width, 2, 32, 2);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.blit(FOOTER_SEPERATOR, 0, Mth.roundToward(this.height - 36 - 2, 2), 0.0F, 0.0F, this.width, 2, 32, 2);
     }
 
     @Override
@@ -565,7 +561,7 @@ public class CreateWorldScreen extends Screen {
         Path path = this.getTempDataPackDir();
         if (path != null) {
             if (this.tempDataPackRepository == null) {
-                this.tempDataPackRepository = ServerPacksSource.createPackRepository(path);
+                this.tempDataPackRepository = ServerPacksSource.createPackRepository(path, this.packValidator);
                 this.tempDataPackRepository.reload();
             }
 
@@ -590,14 +586,7 @@ public class CreateWorldScreen extends Screen {
             super(TITLE);
             GridLayout.RowHelper rowHelper = this.layout.rowSpacing(8).createRowHelper(1);
             LayoutSettings layoutSettings = rowHelper.newCellSettings();
-            GridLayout.RowHelper rowHelper2 = new GridLayout().rowSpacing(4).createRowHelper(1);
-            rowHelper2.addChild(
-                new StringWidget(CreateWorldScreen.NAME_LABEL, CreateWorldScreen.this.minecraft.font), rowHelper2.newCellSettings().paddingLeft(1)
-            );
-            this.nameEdit = rowHelper2.addChild(
-                new EditBox(CreateWorldScreen.this.font, 0, 0, 208, 20, Component.translatable("selectWorld.enterName")),
-                rowHelper2.newCellSettings().padding(1)
-            );
+            this.nameEdit = new EditBox(CreateWorldScreen.this.font, 208, 20, Component.translatable("selectWorld.enterName"));
             this.nameEdit.setValue(CreateWorldScreen.this.uiState.getName());
             this.nameEdit.setResponder(CreateWorldScreen.this.uiState::setName);
             CreateWorldScreen.this.uiState
@@ -612,7 +601,10 @@ public class CreateWorldScreen extends Screen {
                         )
                 );
             CreateWorldScreen.this.setInitialFocus(this.nameEdit);
-            rowHelper.addChild(rowHelper2.getGrid(), rowHelper.newCellSettings().alignHorizontallyCenter());
+            rowHelper.addChild(
+                CommonLayouts.labeledElement(CreateWorldScreen.this.font, this.nameEdit, CreateWorldScreen.NAME_LABEL),
+                rowHelper.newCellSettings().alignHorizontallyCenter()
+            );
             CycleButton<WorldCreationUiState.SelectedGameMode> cycleButton = rowHelper.addChild(
                 CycleButton.<WorldCreationUiState.SelectedGameMode>builder(selectedGameMode -> selectedGameMode.displayName)
                     .withValues(
@@ -672,11 +664,6 @@ public class CreateWorldScreen extends Screen {
                         .build()
                 );
             }
-        }
-
-        @Override
-        public void tick() {
-            this.nameEdit.tick();
         }
     }
 
@@ -764,19 +751,17 @@ public class CreateWorldScreen extends Screen {
                 .addListener(
                     worldCreationUiState -> this.customizeTypeButton.active = !worldCreationUiState.isDebug() && worldCreationUiState.getPresetEditor() != null
                 );
-            GridLayout.RowHelper rowHelper2 = new GridLayout().rowSpacing(4).createRowHelper(1);
-            rowHelper2.addChild(new StringWidget(SEED_LABEL, CreateWorldScreen.this.font).alignLeft());
-            this.seedEdit = rowHelper2.addChild(new EditBox(CreateWorldScreen.this.font, 0, 0, 308, 20, Component.translatable("selectWorld.enterSeed")) {
+            this.seedEdit = new EditBox(CreateWorldScreen.this.font, 308, 20, Component.translatable("selectWorld.enterSeed")) {
                 @Override
                 protected MutableComponent createNarrationMessage() {
                     return super.createNarrationMessage().append(CommonComponents.NARRATION_SEPARATOR).append(CreateWorldScreen.WorldTab.SEED_EMPTY_HINT);
                 }
-            }, rowHelper.newCellSettings().padding(1));
+            };
             this.seedEdit.setHint(SEED_EMPTY_HINT);
             this.seedEdit.setValue(CreateWorldScreen.this.uiState.getSeed());
             this.seedEdit.setResponder(string -> CreateWorldScreen.this.uiState.setSeed(this.seedEdit.getValue()));
-            rowHelper.addChild(rowHelper2.getGrid(), 2);
-            SwitchGrid.Builder builder = SwitchGrid.builder(310).withPaddingLeft(1);
+            rowHelper.addChild(CommonLayouts.labeledElement(CreateWorldScreen.this.font, this.seedEdit, SEED_LABEL), 2);
+            SwitchGrid.Builder builder = SwitchGrid.builder(310);
             builder.addSwitch(GENERATE_STRUCTURES, CreateWorldScreen.this.uiState::isGenerateStructures, CreateWorldScreen.this.uiState::setGenerateStructures)
                 .withIsActiveCondition(() -> !CreateWorldScreen.this.uiState.isDebug())
                 .withInfo(GENERATE_STRUCTURES_INFO);
@@ -813,11 +798,6 @@ public class CreateWorldScreen extends Screen {
             return button.getValue().isAmplified()
                 ? CommonComponents.joinForNarration(button.createDefaultNarrationMessage(), AMPLIFIED_HELP_TEXT)
                 : button.createDefaultNarrationMessage();
-        }
-
-        @Override
-        public void tick() {
-            this.seedEdit.tick();
         }
     }
 }

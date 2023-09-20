@@ -80,11 +80,6 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
     }
 
     @Override
-    public void tick() {
-        this.nameEdit.tick();
-    }
-
-    @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == 256) {
             this.minecraft.setScreen(this.parent);
@@ -126,7 +121,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         }
 
         this.nameEdit = new EditBox(
-            this.minecraft.font, this.column1X + 2, row(1), this.columnWidth - 4, 20, null, Component.translatable("mco.configure.world.edit.slot.name")
+            this.minecraft.font, this.column1X, row(1), this.columnWidth, 20, null, Component.translatable("mco.configure.world.edit.slot.name")
         );
         this.nameEdit.setMaxLength(10);
         this.nameEdit.setValue(this.worldName);
@@ -276,11 +271,10 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 17, 16777215);
-        guiGraphics.drawString(this.font, NAME_LABEL, this.column1X + this.columnWidth / 2 - this.font.width(NAME_LABEL) / 2, row(0) - 5, 16777215, false);
-        this.nameEdit.render(guiGraphics, mouseX, mouseY, partialTick);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 17, -1);
+        guiGraphics.drawString(this.font, NAME_LABEL, this.column1X + this.columnWidth / 2 - this.font.width(NAME_LABEL) / 2, row(0) - 5, -1, false);
+        this.nameEdit.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     private void setWorldName(String name) {

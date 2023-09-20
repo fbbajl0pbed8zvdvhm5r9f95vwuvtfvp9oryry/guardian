@@ -16,41 +16,41 @@ import org.slf4j.Logger;
 
 public class V99 extends Schema {
     private static final Logger LOGGER = LogUtils.getLogger();
-    static final Map<String, String> ITEM_TO_BLOCKENTITY = DataFixUtils.make(Maps.newHashMap(), map -> {
-        map.put("minecraft:furnace", "Furnace");
-        map.put("minecraft:lit_furnace", "Furnace");
-        map.put("minecraft:chest", "Chest");
-        map.put("minecraft:trapped_chest", "Chest");
-        map.put("minecraft:ender_chest", "EnderChest");
-        map.put("minecraft:jukebox", "RecordPlayer");
-        map.put("minecraft:dispenser", "Trap");
-        map.put("minecraft:dropper", "Dropper");
-        map.put("minecraft:sign", "Sign");
-        map.put("minecraft:mob_spawner", "MobSpawner");
-        map.put("minecraft:noteblock", "Music");
-        map.put("minecraft:brewing_stand", "Cauldron");
-        map.put("minecraft:enhanting_table", "EnchantTable");
-        map.put("minecraft:command_block", "CommandBlock");
-        map.put("minecraft:beacon", "Beacon");
-        map.put("minecraft:skull", "Skull");
-        map.put("minecraft:daylight_detector", "DLDetector");
-        map.put("minecraft:hopper", "Hopper");
-        map.put("minecraft:banner", "Banner");
-        map.put("minecraft:flower_pot", "FlowerPot");
-        map.put("minecraft:repeating_command_block", "CommandBlock");
-        map.put("minecraft:chain_command_block", "CommandBlock");
-        map.put("minecraft:standing_sign", "Sign");
-        map.put("minecraft:wall_sign", "Sign");
-        map.put("minecraft:piston_head", "Piston");
-        map.put("minecraft:daylight_detector_inverted", "DLDetector");
-        map.put("minecraft:unpowered_comparator", "Comparator");
-        map.put("minecraft:powered_comparator", "Comparator");
-        map.put("minecraft:wall_banner", "Banner");
-        map.put("minecraft:standing_banner", "Banner");
-        map.put("minecraft:structure_block", "Structure");
-        map.put("minecraft:end_portal", "Airportal");
-        map.put("minecraft:end_gateway", "EndGateway");
-        map.put("minecraft:shield", "Banner");
+    static final Map<String, String> ITEM_TO_BLOCKENTITY = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
+        hashMap.put("minecraft:furnace", "Furnace");
+        hashMap.put("minecraft:lit_furnace", "Furnace");
+        hashMap.put("minecraft:chest", "Chest");
+        hashMap.put("minecraft:trapped_chest", "Chest");
+        hashMap.put("minecraft:ender_chest", "EnderChest");
+        hashMap.put("minecraft:jukebox", "RecordPlayer");
+        hashMap.put("minecraft:dispenser", "Trap");
+        hashMap.put("minecraft:dropper", "Dropper");
+        hashMap.put("minecraft:sign", "Sign");
+        hashMap.put("minecraft:mob_spawner", "MobSpawner");
+        hashMap.put("minecraft:noteblock", "Music");
+        hashMap.put("minecraft:brewing_stand", "Cauldron");
+        hashMap.put("minecraft:enhanting_table", "EnchantTable");
+        hashMap.put("minecraft:command_block", "CommandBlock");
+        hashMap.put("minecraft:beacon", "Beacon");
+        hashMap.put("minecraft:skull", "Skull");
+        hashMap.put("minecraft:daylight_detector", "DLDetector");
+        hashMap.put("minecraft:hopper", "Hopper");
+        hashMap.put("minecraft:banner", "Banner");
+        hashMap.put("minecraft:flower_pot", "FlowerPot");
+        hashMap.put("minecraft:repeating_command_block", "CommandBlock");
+        hashMap.put("minecraft:chain_command_block", "CommandBlock");
+        hashMap.put("minecraft:standing_sign", "Sign");
+        hashMap.put("minecraft:wall_sign", "Sign");
+        hashMap.put("minecraft:piston_head", "Piston");
+        hashMap.put("minecraft:daylight_detector_inverted", "DLDetector");
+        hashMap.put("minecraft:unpowered_comparator", "Comparator");
+        hashMap.put("minecraft:powered_comparator", "Comparator");
+        hashMap.put("minecraft:wall_banner", "Banner");
+        hashMap.put("minecraft:standing_banner", "Banner");
+        hashMap.put("minecraft:structure_block", "Structure");
+        hashMap.put("minecraft:end_portal", "Airportal");
+        hashMap.put("minecraft:end_gateway", "EndGateway");
+        hashMap.put("minecraft:shield", "Banner");
     });
     protected static final HookFunction ADD_NAMES = new HookFunction() {
         @Override
@@ -285,20 +285,23 @@ public class V99 extends Schema {
         schema.registerType(false, References.BLOCK_NAME, () -> DSL.or(DSL.constType(DSL.intType()), DSL.constType(NamespacedSchema.namespacedString())));
         schema.registerType(false, References.ITEM_NAME, () -> DSL.constType(NamespacedSchema.namespacedString()));
         schema.registerType(false, References.STATS, DSL::remainder);
+        schema.registerType(false, References.SAVED_DATA_COMMAND_STORAGE, DSL::remainder);
+        schema.registerType(false, References.SAVED_DATA_FORCED_CHUNKS, DSL::remainder);
+        schema.registerType(false, References.SAVED_DATA_MAP_DATA, DSL::remainder);
+        schema.registerType(false, References.SAVED_DATA_MAP_INDEX, DSL::remainder);
+        schema.registerType(false, References.SAVED_DATA_RAIDS, DSL::remainder);
+        schema.registerType(false, References.SAVED_DATA_RANDOM_SEQUENCES, DSL::remainder);
         schema.registerType(
             false,
-            References.SAVED_DATA,
+            References.SAVED_DATA_SCOREBOARD,
             () -> DSL.optionalFields(
-                "data",
-                DSL.optionalFields(
-                    "Features",
-                    DSL.compoundList(References.STRUCTURE_FEATURE.in(schema)),
-                    "Objectives",
-                    DSL.list(References.OBJECTIVE.in(schema)),
-                    "Teams",
-                    DSL.list(References.TEAM.in(schema))
-                )
+                "data", DSL.optionalFields("Objectives", DSL.list(References.OBJECTIVE.in(schema)), "Teams", DSL.list(References.TEAM.in(schema)))
             )
+        );
+        schema.registerType(
+            false,
+            References.SAVED_DATA_STRUCTURE_FEATURE_INDICES,
+            () -> DSL.optionalFields("data", DSL.optionalFields("Features", DSL.compoundList(References.STRUCTURE_FEATURE.in(schema))))
         );
         schema.registerType(false, References.STRUCTURE_FEATURE, DSL::remainder);
         schema.registerType(false, References.OBJECTIVE, DSL::remainder);

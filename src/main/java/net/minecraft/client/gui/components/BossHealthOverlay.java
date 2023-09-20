@@ -11,14 +11,43 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 
 @Environment(EnvType.CLIENT)
 public class BossHealthOverlay {
-    private static final ResourceLocation GUI_BARS_LOCATION = new ResourceLocation("textures/gui/bars.png");
     private static final int BAR_WIDTH = 182;
     private static final int BAR_HEIGHT = 5;
-    private static final int OVERLAY_OFFSET = 80;
+    private static final ResourceLocation[] BAR_BACKGROUND_SPRITES = new ResourceLocation[]{
+        new ResourceLocation("boss_bar/pink_background"),
+        new ResourceLocation("boss_bar/blue_background"),
+        new ResourceLocation("boss_bar/red_background"),
+        new ResourceLocation("boss_bar/green_background"),
+        new ResourceLocation("boss_bar/yellow_background"),
+        new ResourceLocation("boss_bar/purple_background"),
+        new ResourceLocation("boss_bar/white_background")
+    };
+    private static final ResourceLocation[] BAR_PROGRESS_SPRITES = new ResourceLocation[]{
+        new ResourceLocation("boss_bar/pink_progress"),
+        new ResourceLocation("boss_bar/blue_progress"),
+        new ResourceLocation("boss_bar/red_progress"),
+        new ResourceLocation("boss_bar/green_progress"),
+        new ResourceLocation("boss_bar/yellow_progress"),
+        new ResourceLocation("boss_bar/purple_progress"),
+        new ResourceLocation("boss_bar/white_progress")
+    };
+    private static final ResourceLocation[] OVERLAY_BACKGROUND_SPRITES = new ResourceLocation[]{
+        new ResourceLocation("boss_bar/notched_6_background"),
+        new ResourceLocation("boss_bar/notched_10_background"),
+        new ResourceLocation("boss_bar/notched_12_background"),
+        new ResourceLocation("boss_bar/notched_20_background")
+    };
+    private static final ResourceLocation[] OVERLAY_PROGRESS_SPRITES = new ResourceLocation[]{
+        new ResourceLocation("boss_bar/notched_6_progress"),
+        new ResourceLocation("boss_bar/notched_10_progress"),
+        new ResourceLocation("boss_bar/notched_12_progress"),
+        new ResourceLocation("boss_bar/notched_20_progress")
+    };
     private final Minecraft minecraft;
     final Map<UUID, LerpingBossEvent> events = Maps.newLinkedHashMap();
 
@@ -49,18 +78,26 @@ public class BossHealthOverlay {
     }
 
     private void drawBar(GuiGraphics guiGraphics, int x, int y, BossEvent bossEvent) {
-        this.drawBar(guiGraphics, x, y, bossEvent, 182, 0);
-        int i = (int)(bossEvent.getProgress() * 183.0F);
+        this.drawBar(guiGraphics, x, y, bossEvent, 182, BAR_BACKGROUND_SPRITES, OVERLAY_BACKGROUND_SPRITES);
+        int i = Mth.lerpDiscrete(bossEvent.getProgress(), 0, 182);
         if (i > 0) {
-            this.drawBar(guiGraphics, x, y, bossEvent, i, 5);
+            this.drawBar(guiGraphics, x, y, bossEvent, i, BAR_PROGRESS_SPRITES, OVERLAY_PROGRESS_SPRITES);
         }
     }
 
-    private void drawBar(GuiGraphics guiGraphics, int x, int y, BossEvent bossEvent, int width, int i) {
-        guiGraphics.blit(GUI_BARS_LOCATION, x, y, 0, bossEvent.getColor().ordinal() * 5 * 2 + i, width, 5);
+    private void drawBar(
+        GuiGraphics guiGraphics,
+        int x,
+        int y,
+        BossEvent bossEvent,
+        int progress,
+        ResourceLocation[] barProgressSprites,
+        ResourceLocation[] overlayProgressSprites
+    ) {
+        guiGraphics.blitSprite(barProgressSprites[bossEvent.getColor().ordinal()], 182, 5, 0, 0, x, y, progress, 5);
         if (bossEvent.getOverlay() != BossEvent.BossBarOverlay.PROGRESS) {
             RenderSystem.enableBlend();
-            guiGraphics.blit(GUI_BARS_LOCATION, x, y, 0, 80 + (bossEvent.getOverlay().ordinal() - 1) * 5 * 2 + i, width, 5);
+            guiGraphics.blitSprite(overlayProgressSprites[bossEvent.getOverlay().ordinal() - 1], 182, 5, 0, 0, x, y, progress, 5);
             RenderSystem.disableBlend();
         }
     }

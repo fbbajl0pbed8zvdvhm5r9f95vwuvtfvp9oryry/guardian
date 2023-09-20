@@ -378,7 +378,7 @@ public class MapItem extends ComplexItem {
         if (flag.isAdvanced()) {
             if (mapItemSavedData != null) {
                 if (!bl && b == 0) {
-                    tooltip.add(Component.translatable("filled_map.id", integer).withStyle(ChatFormatting.GRAY));
+                    tooltip.add(getTooltipForId(integer));
                 }
 
                 int i = Math.min(mapItemSavedData.scale + b, 4);
@@ -388,6 +388,14 @@ public class MapItem extends ComplexItem {
                 tooltip.add(Component.translatable("filled_map.unknown").withStyle(ChatFormatting.GRAY));
             }
         }
+    }
+
+    private static Component getTooltipForId(int id) {
+        return Component.translatable("filled_map.id", id).withStyle(ChatFormatting.GRAY);
+    }
+
+    public static Component getTooltipForId(ItemStack stack) {
+        return getTooltipForId(getMapId(stack));
     }
 
     public static int getColor(ItemStack stack) {

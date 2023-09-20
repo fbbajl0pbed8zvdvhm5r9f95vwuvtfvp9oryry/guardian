@@ -1,22 +1,19 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
+import java.util.Optional;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 public class EnchantedItemTrigger extends SimpleCriterionTrigger<EnchantedItemTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("enchanted_item");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
-    public EnchantedItemTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
-        ItemPredicate itemPredicate = ItemPredicate.fromJson(json.get("item"));
+    public EnchantedItemTrigger.TriggerInstance createInstance(
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
+    ) {
+        Optional<ItemPredicate> optional = ItemPredicate.fromJson(json.get("item"));
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(json.get("levels"));
-        return new EnchantedItemTrigger.TriggerInstance(predicate, itemPredicate, ints);
+        return new EnchantedItemTrigger.TriggerInstance(player, optional, ints);
     }
 
     public void trigger(ServerPlayer player, ItemStack item, int levelsSpent) {
@@ -24,27 +21,28 @@ public class EnchantedItemTrigger extends SimpleCriterionTrigger<EnchantedItemTr
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final ItemPredicate item;
+        private final Optional<ItemPredicate> item;
         private final MinMaxBounds.Ints levels;
 
-        public TriggerInstance(ContextAwarePredicate player, ItemPredicate item, MinMaxBounds.Ints levels) {
-            super(EnchantedItemTrigger.ID, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ItemPredicate> item, MinMaxBounds.Ints levels) {
+            super(player);
             this.item = item;
             this.levels = levels;
         }
 
-        public static EnchantedItemTrigger.TriggerInstance enchantedItem() {
-            return new EnchantedItemTrigger.TriggerInstance(ContextAwarePredicate.ANY, ItemPredicate.ANY, MinMaxBounds.Ints.ANY);
+        public static Criterion<EnchantedItemTrigger.TriggerInstance> enchantedItem() {
+            return CriteriaTriggers.ENCHANTED_ITEM
+                .createCriterion(new EnchantedItemTrigger.TriggerInstance(Optional.empty(), Optional.empty(), MinMaxBounds.Ints.ANY));
         }
 
         public boolean matches(ItemStack item, int levels) {
-            return !this.item.matches(item) ? false : this.levels.matches(levels);
+            return this.item.isPresent() && !this.item.get().matches(item) ? false : this.levels.matches(levels);
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
-            jsonObject.add("item", this.item.serializeToJson());
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
+            this.item.ifPresent(itemPredicate -> jsonObject.add("item", itemPredicate.serializeToJson()));
             jsonObject.add("levels", this.levels.serializeToJson());
             return jsonObject;
         }

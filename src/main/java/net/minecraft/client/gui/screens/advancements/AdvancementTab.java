@@ -3,10 +3,12 @@ package net.minecraft.client.gui.screens.advancements;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementNode;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -22,12 +24,12 @@ public class AdvancementTab {
     private final AdvancementsScreen screen;
     private final AdvancementTabType type;
     private final int index;
-    private final Advancement advancement;
+    private final AdvancementNode rootNode;
     private final DisplayInfo display;
     private final ItemStack icon;
     private final Component title;
     private final AdvancementWidget root;
-    private final Map<Advancement, AdvancementWidget> widgets = Maps.newLinkedHashMap();
+    private final Map<AdvancementHolder, AdvancementWidget> widgets = Maps.newLinkedHashMap();
     private double scrollX;
     private double scrollY;
     private int minX = Integer.MAX_VALUE;
@@ -37,17 +39,17 @@ public class AdvancementTab {
     private float fade;
     private boolean centered;
 
-    public AdvancementTab(Minecraft minecraft, AdvancementsScreen screen, AdvancementTabType type, int index, Advancement advancement, DisplayInfo display) {
+    public AdvancementTab(Minecraft minecraft, AdvancementsScreen screen, AdvancementTabType type, int index, AdvancementNode rootNode, DisplayInfo display) {
         this.minecraft = minecraft;
         this.screen = screen;
         this.type = type;
         this.index = index;
-        this.advancement = advancement;
+        this.rootNode = rootNode;
         this.display = display;
         this.icon = display.getIcon();
         this.title = display.getTitle();
-        this.root = new AdvancementWidget(this, minecraft, advancement, display);
-        this.addWidget(this.root, advancement);
+        this.root = new AdvancementWidget(this, minecraft, rootNode, display);
+        this.addWidget(this.root, rootNode.holder());
     }
 
     public AdvancementTabType getType() {
@@ -58,8 +60,8 @@ public class AdvancementTab {
         return this.index;
     }
 
-    public Advancement getAdvancement() {
-        return this.advancement;
+    public AdvancementNode getRootNode() {
+        return this.rootNode;
     }
 
     public Component getTitle() {
@@ -137,17 +139,18 @@ public class AdvancementTab {
     }
 
     @Nullable
-    public static AdvancementTab create(Minecraft minecraft, AdvancementsScreen screen, int tabIndex, Advancement advancement) {
-        if (advancement.getDisplay() == null) {
+    public static AdvancementTab create(Minecraft minecraft, AdvancementsScreen screen, int index, AdvancementNode rootNode) {
+        Optional<DisplayInfo> optional = rootNode.advancement().display();
+        if (optional.isEmpty()) {
             return null;
         }
 
         for (AdvancementTabType advancementTabType : AdvancementTabType.values()) {
-            if (tabIndex < advancementTabType.getMax()) {
-                return new AdvancementTab(minecraft, screen, advancementTabType, tabIndex, advancement, advancement.getDisplay());
+            if (index < advancementTabType.getMax()) {
+                return new AdvancementTab(minecraft, screen, advancementTabType, index, rootNode, optional.get());
             }
 
-            tabIndex -= advancementTabType.getMax();
+            index -= advancementTabType.getMax();
         }
 
         return null;
@@ -163,14 +166,15 @@ public class AdvancementTab {
         }
     }
 
-    public void addAdvancement(Advancement advancement) {
-        if (advancement.getDisplay() != null) {
-            AdvancementWidget advancementWidget = new AdvancementWidget(this, this.minecraft, advancement, advancement.getDisplay());
-            this.addWidget(advancementWidget, advancement);
+    public void addAdvancement(AdvancementNode node) {
+        Optional<DisplayInfo> optional = node.advancement().display();
+        if (!optional.isEmpty()) {
+            AdvancementWidget advancementWidget = new AdvancementWidget(this, this.minecraft, node, optional.get());
+            this.addWidget(advancementWidget, node.holder());
         }
     }
 
-    private void addWidget(AdvancementWidget widget, Advancement advancement) {
+    private void addWidget(AdvancementWidget widget, AdvancementHolder advancement) {
         this.widgets.put(advancement, widget);
         int i = widget.getX();
         int j = i + 28;
@@ -187,7 +191,7 @@ public class AdvancementTab {
     }
 
     @Nullable
-    public AdvancementWidget getWidget(Advancement advancement) {
+    public AdvancementWidget getWidget(AdvancementHolder advancement) {
         return this.widgets.get(advancement);
     }
 

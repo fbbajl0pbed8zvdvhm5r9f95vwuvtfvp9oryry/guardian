@@ -10,6 +10,7 @@ import net.minecraft.world.inventory.GrindstoneMenu;
 
 @Environment(EnvType.CLIENT)
 public class GrindstoneScreen extends AbstractContainerScreen<GrindstoneMenu> {
+    private static final ResourceLocation ERROR_SPRITE = new ResourceLocation("container/grindstone/error");
     private static final ResourceLocation GRINDSTONE_LOCATION = new ResourceLocation("textures/gui/container/grindstone.png");
 
     public GrindstoneScreen(GrindstoneMenu menu, Inventory playerInventory, Component title) {
@@ -26,8 +27,6 @@ public class GrindstoneScreen extends AbstractContainerScreen<GrindstoneMenu> {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
-        this.renderBg(guiGraphics, partialTick, mouseX, mouseY);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
@@ -38,7 +37,7 @@ public class GrindstoneScreen extends AbstractContainerScreen<GrindstoneMenu> {
         int j = (this.height - this.imageHeight) / 2;
         guiGraphics.blit(GRINDSTONE_LOCATION, i, j, 0, 0, this.imageWidth, this.imageHeight);
         if ((this.menu.getSlot(0).hasItem() || this.menu.getSlot(1).hasItem()) && !this.menu.getSlot(2).hasItem()) {
-            guiGraphics.blit(GRINDSTONE_LOCATION, i + 92, j + 31, this.imageWidth, 0, 28, 21);
+            guiGraphics.blitSprite(ERROR_SPRITE, i + 92, j + 31, 28, 21);
         }
     }
 }

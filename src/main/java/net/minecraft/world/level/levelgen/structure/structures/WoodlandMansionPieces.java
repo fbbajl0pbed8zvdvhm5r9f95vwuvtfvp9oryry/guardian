@@ -44,15 +44,6 @@ public class WoodlandMansionPieces {
         mansionPiecePlacer.createMansion(pos, rotation, pieces, mansionGrid);
     }
 
-    public static void main(String[] args) {
-        RandomSource randomSource = RandomSource.create();
-        long l = randomSource.nextLong();
-        System.out.println("Seed: " + l);
-        randomSource.setSeed(l);
-        WoodlandMansionPieces.MansionGrid mansionGrid = new WoodlandMansionPieces.MansionGrid(randomSource);
-        mansionGrid.print();
-    }
-
     static class FirstFloorRoomCollection extends WoodlandMansionPieces.FloorRoomCollection {
         @Override
         public String get1x1(RandomSource random) {
@@ -408,35 +399,6 @@ public class WoodlandMansionPieces {
 
                     k++;
                 }
-            }
-        }
-
-        public void print() {
-            for (int i = 0; i < 2; i++) {
-                WoodlandMansionPieces.SimpleGrid simpleGrid = i == 0 ? this.baseGrid : this.thirdFloorGrid;
-
-                for (int j = 0; j < simpleGrid.height; j++) {
-                    for (int k = 0; k < simpleGrid.width; k++) {
-                        int l = simpleGrid.get(k, j);
-                        if (l == 1) {
-                            System.out.print("+");
-                        } else if (l == 4) {
-                            System.out.print("x");
-                        } else if (l == 2) {
-                            System.out.print("X");
-                        } else if (l == 3) {
-                            System.out.print("O");
-                        } else if (l == 5) {
-                            System.out.print("#");
-                        } else {
-                            System.out.print(" ");
-                        }
-                    }
-
-                    System.out.println("");
-                }
-
-                System.out.println("");
             }
         }
     }
@@ -977,19 +939,19 @@ public class WoodlandMansionPieces {
             List<WoodlandMansionPieces.WoodlandMansionPiece> pieces,
             BlockPos pos,
             Rotation rotation,
-            Direction roomDirection,
-            Direction direction,
+            Direction frontDirection,
+            Direction sideDirection,
             WoodlandMansionPieces.FloorRoomCollection floorRooms,
             boolean isStairs
         ) {
-            if (direction == Direction.EAST && roomDirection == Direction.SOUTH) {
+            if (sideDirection == Direction.EAST && frontDirection == Direction.SOUTH) {
                 BlockPos blockPos = pos.relative(rotation.rotate(Direction.EAST), 1);
                 pieces.add(
                     new WoodlandMansionPieces.WoodlandMansionPiece(
                         this.structureTemplateManager, floorRooms.get1x2SideEntrance(this.random, isStairs), blockPos, rotation
                     )
                 );
-            } else if (direction == Direction.EAST && roomDirection == Direction.NORTH) {
+            } else if (sideDirection == Direction.EAST && frontDirection == Direction.NORTH) {
                 BlockPos blockPos2 = pos.relative(rotation.rotate(Direction.EAST), 1);
                 blockPos2 = blockPos2.relative(rotation.rotate(Direction.SOUTH), 6);
                 pieces.add(
@@ -997,7 +959,7 @@ public class WoodlandMansionPieces {
                         this.structureTemplateManager, floorRooms.get1x2SideEntrance(this.random, isStairs), blockPos2, rotation, Mirror.LEFT_RIGHT
                     )
                 );
-            } else if (direction == Direction.WEST && roomDirection == Direction.NORTH) {
+            } else if (sideDirection == Direction.WEST && frontDirection == Direction.NORTH) {
                 BlockPos blockPos3 = pos.relative(rotation.rotate(Direction.EAST), 7);
                 blockPos3 = blockPos3.relative(rotation.rotate(Direction.SOUTH), 6);
                 pieces.add(
@@ -1008,14 +970,14 @@ public class WoodlandMansionPieces {
                         rotation.getRotated(Rotation.CLOCKWISE_180)
                     )
                 );
-            } else if (direction == Direction.WEST && roomDirection == Direction.SOUTH) {
+            } else if (sideDirection == Direction.WEST && frontDirection == Direction.SOUTH) {
                 BlockPos blockPos4 = pos.relative(rotation.rotate(Direction.EAST), 7);
                 pieces.add(
                     new WoodlandMansionPieces.WoodlandMansionPiece(
                         this.structureTemplateManager, floorRooms.get1x2SideEntrance(this.random, isStairs), blockPos4, rotation, Mirror.FRONT_BACK
                     )
                 );
-            } else if (direction == Direction.SOUTH && roomDirection == Direction.EAST) {
+            } else if (sideDirection == Direction.SOUTH && frontDirection == Direction.EAST) {
                 BlockPos blockPos5 = pos.relative(rotation.rotate(Direction.EAST), 1);
                 pieces.add(
                     new WoodlandMansionPieces.WoodlandMansionPiece(
@@ -1026,7 +988,7 @@ public class WoodlandMansionPieces {
                         Mirror.LEFT_RIGHT
                     )
                 );
-            } else if (direction == Direction.SOUTH && roomDirection == Direction.WEST) {
+            } else if (sideDirection == Direction.SOUTH && frontDirection == Direction.WEST) {
                 BlockPos blockPos6 = pos.relative(rotation.rotate(Direction.EAST), 7);
                 pieces.add(
                     new WoodlandMansionPieces.WoodlandMansionPiece(
@@ -1036,7 +998,7 @@ public class WoodlandMansionPieces {
                         rotation.getRotated(Rotation.CLOCKWISE_90)
                     )
                 );
-            } else if (direction == Direction.NORTH && roomDirection == Direction.WEST) {
+            } else if (sideDirection == Direction.NORTH && frontDirection == Direction.WEST) {
                 BlockPos blockPos7 = pos.relative(rotation.rotate(Direction.EAST), 7);
                 blockPos7 = blockPos7.relative(rotation.rotate(Direction.SOUTH), 6);
                 pieces.add(
@@ -1048,7 +1010,7 @@ public class WoodlandMansionPieces {
                         Mirror.FRONT_BACK
                     )
                 );
-            } else if (direction == Direction.NORTH && roomDirection == Direction.EAST) {
+            } else if (sideDirection == Direction.NORTH && frontDirection == Direction.EAST) {
                 BlockPos blockPos8 = pos.relative(rotation.rotate(Direction.EAST), 1);
                 blockPos8 = blockPos8.relative(rotation.rotate(Direction.SOUTH), 6);
                 pieces.add(
@@ -1059,7 +1021,7 @@ public class WoodlandMansionPieces {
                         rotation.getRotated(Rotation.COUNTERCLOCKWISE_90)
                     )
                 );
-            } else if (direction == Direction.SOUTH && roomDirection == Direction.NORTH) {
+            } else if (sideDirection == Direction.SOUTH && frontDirection == Direction.NORTH) {
                 BlockPos blockPos9 = pos.relative(rotation.rotate(Direction.EAST), 1);
                 blockPos9 = blockPos9.relative(rotation.rotate(Direction.NORTH), 8);
                 pieces.add(
@@ -1067,7 +1029,7 @@ public class WoodlandMansionPieces {
                         this.structureTemplateManager, floorRooms.get1x2FrontEntrance(this.random, isStairs), blockPos9, rotation
                     )
                 );
-            } else if (direction == Direction.NORTH && roomDirection == Direction.SOUTH) {
+            } else if (sideDirection == Direction.NORTH && frontDirection == Direction.SOUTH) {
                 BlockPos blockPos10 = pos.relative(rotation.rotate(Direction.EAST), 7);
                 blockPos10 = blockPos10.relative(rotation.rotate(Direction.SOUTH), 14);
                 pieces.add(
@@ -1078,7 +1040,7 @@ public class WoodlandMansionPieces {
                         rotation.getRotated(Rotation.CLOCKWISE_180)
                     )
                 );
-            } else if (direction == Direction.WEST && roomDirection == Direction.EAST) {
+            } else if (sideDirection == Direction.WEST && frontDirection == Direction.EAST) {
                 BlockPos blockPos11 = pos.relative(rotation.rotate(Direction.EAST), 15);
                 pieces.add(
                     new WoodlandMansionPieces.WoodlandMansionPiece(
@@ -1088,7 +1050,7 @@ public class WoodlandMansionPieces {
                         rotation.getRotated(Rotation.CLOCKWISE_90)
                     )
                 );
-            } else if (direction == Direction.EAST && roomDirection == Direction.WEST) {
+            } else if (sideDirection == Direction.EAST && frontDirection == Direction.WEST) {
                 BlockPos blockPos12 = pos.relative(rotation.rotate(Direction.WEST), 7);
                 blockPos12 = blockPos12.relative(rotation.rotate(Direction.SOUTH), 6);
                 pieces.add(
@@ -1099,14 +1061,14 @@ public class WoodlandMansionPieces {
                         rotation.getRotated(Rotation.COUNTERCLOCKWISE_90)
                     )
                 );
-            } else if (direction == Direction.UP && roomDirection == Direction.EAST) {
+            } else if (sideDirection == Direction.UP && frontDirection == Direction.EAST) {
                 BlockPos blockPos13 = pos.relative(rotation.rotate(Direction.EAST), 15);
                 pieces.add(
                     new WoodlandMansionPieces.WoodlandMansionPiece(
                         this.structureTemplateManager, floorRooms.get1x2Secret(this.random), blockPos13, rotation.getRotated(Rotation.CLOCKWISE_90)
                     )
                 );
-            } else if (direction == Direction.UP && roomDirection == Direction.SOUTH) {
+            } else if (sideDirection == Direction.UP && frontDirection == Direction.SOUTH) {
                 BlockPos blockPos14 = pos.relative(rotation.rotate(Direction.EAST), 1);
                 blockPos14 = blockPos14.relative(rotation.rotate(Direction.NORTH), 0);
                 pieces.add(
@@ -1119,43 +1081,43 @@ public class WoodlandMansionPieces {
             List<WoodlandMansionPieces.WoodlandMansionPiece> pieces,
             BlockPos pos,
             Rotation rotation,
-            Direction direction,
-            Direction direction2,
+            Direction frontDirection,
+            Direction sideDirection,
             WoodlandMansionPieces.FloorRoomCollection floorRooms
         ) {
             int i = 0;
             int j = 0;
             Rotation rotation2 = rotation;
             Mirror mirror = Mirror.NONE;
-            if (direction2 == Direction.EAST && direction == Direction.SOUTH) {
+            if (sideDirection == Direction.EAST && frontDirection == Direction.SOUTH) {
                 i = -7;
-            } else if (direction2 == Direction.EAST && direction == Direction.NORTH) {
+            } else if (sideDirection == Direction.EAST && frontDirection == Direction.NORTH) {
                 i = -7;
                 j = 6;
                 mirror = Mirror.LEFT_RIGHT;
-            } else if (direction2 == Direction.NORTH && direction == Direction.EAST) {
+            } else if (sideDirection == Direction.NORTH && frontDirection == Direction.EAST) {
                 i = 1;
                 j = 14;
                 rotation2 = rotation.getRotated(Rotation.COUNTERCLOCKWISE_90);
-            } else if (direction2 == Direction.NORTH && direction == Direction.WEST) {
+            } else if (sideDirection == Direction.NORTH && frontDirection == Direction.WEST) {
                 i = 7;
                 j = 14;
                 rotation2 = rotation.getRotated(Rotation.COUNTERCLOCKWISE_90);
                 mirror = Mirror.LEFT_RIGHT;
-            } else if (direction2 == Direction.SOUTH && direction == Direction.WEST) {
+            } else if (sideDirection == Direction.SOUTH && frontDirection == Direction.WEST) {
                 i = 7;
                 j = -8;
                 rotation2 = rotation.getRotated(Rotation.CLOCKWISE_90);
-            } else if (direction2 == Direction.SOUTH && direction == Direction.EAST) {
+            } else if (sideDirection == Direction.SOUTH && frontDirection == Direction.EAST) {
                 i = 1;
                 j = -8;
                 rotation2 = rotation.getRotated(Rotation.CLOCKWISE_90);
                 mirror = Mirror.LEFT_RIGHT;
-            } else if (direction2 == Direction.WEST && direction == Direction.NORTH) {
+            } else if (sideDirection == Direction.WEST && frontDirection == Direction.NORTH) {
                 i = 15;
                 j = 6;
                 rotation2 = rotation.getRotated(Rotation.CLOCKWISE_180);
-            } else if (direction2 == Direction.WEST && direction == Direction.SOUTH) {
+            } else if (sideDirection == Direction.WEST && frontDirection == Direction.SOUTH) {
                 i = 15;
                 mirror = Mirror.FRONT_BACK;
             }

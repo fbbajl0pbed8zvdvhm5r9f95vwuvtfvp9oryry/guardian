@@ -1,7 +1,6 @@
 package net.minecraft.core.dispenser;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.BlockSource;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -19,21 +18,18 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 
 public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
-    /**
-     * Dispense the specified stack, play the dispense sound, and spawn particles.
-     */
     @Override
-    protected ItemStack execute(BlockSource source, ItemStack stack) {
-        ServerLevel serverLevel = source.getLevel();
+    protected ItemStack execute(BlockSource blockSource, ItemStack item) {
+        ServerLevel serverLevel = blockSource.level();
         if (!serverLevel.isClientSide()) {
-            BlockPos blockPos = source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING));
+            BlockPos blockPos = blockSource.pos().relative(blockSource.state().getValue(DispenserBlock.FACING));
             this.setSuccess(tryShearBeehive(serverLevel, blockPos) || tryShearLivingEntity(serverLevel, blockPos));
-            if (this.isSuccess() && stack.hurt(1, serverLevel.getRandom(), null)) {
-                stack.setCount(0);
+            if (this.isSuccess() && item.hurt(1, serverLevel.getRandom(), null)) {
+                item.setCount(0);
             }
         }
 
-        return stack;
+        return item;
     }
 
     private static boolean tryShearBeehive(ServerLevel level, BlockPos pos) {

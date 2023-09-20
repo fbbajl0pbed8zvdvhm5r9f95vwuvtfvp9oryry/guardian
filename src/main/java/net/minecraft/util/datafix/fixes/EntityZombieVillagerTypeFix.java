@@ -16,7 +16,7 @@ public class EntityZombieVillagerTypeFix extends NamedEntityFix {
 
     public Dynamic<?> fixTag(Dynamic<?> tag) {
         if (tag.get("IsVillager").asBoolean(false)) {
-            if (!tag.get("ZombieType").result().isPresent()) {
+            if (tag.get("ZombieType").result().isEmpty()) {
                 int i = this.getVillagerProfession(tag.get("VillagerProfession").asInt(-1));
                 if (i == -1) {
                     i = this.getVillagerProfession(RANDOM.nextInt(6));

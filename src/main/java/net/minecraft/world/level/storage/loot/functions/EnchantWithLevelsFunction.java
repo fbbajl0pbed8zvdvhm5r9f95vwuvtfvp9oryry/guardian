@@ -1,10 +1,9 @@
 package net.minecraft.world.level.storage.loot.functions;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.Set;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -12,6 +11,7 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
 
 /**
  * Applies a random enchantment to the stack.
@@ -19,10 +19,20 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
  * @see EnchantmentHelper#enchantItem
  */
 public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
-    final NumberProvider levels;
-    final boolean treasure;
+    public static final Codec<EnchantWithLevelsFunction> CODEC = RecordCodecBuilder.create(
+        instance -> commonFields(instance)
+            .and(
+                instance.group(
+                    NumberProviders.CODEC.fieldOf("levels").forGetter(enchantWithLevelsFunction -> enchantWithLevelsFunction.levels),
+                    Codec.BOOL.fieldOf("treasure").orElse(false).forGetter(enchantWithLevelsFunction -> enchantWithLevelsFunction.treasure)
+                )
+            )
+            .apply(instance, EnchantWithLevelsFunction::new)
+    );
+    private final NumberProvider levels;
+    private final boolean treasure;
 
-    EnchantWithLevelsFunction(LootItemCondition[] conditions, NumberProvider levels, boolean treasure) {
+    EnchantWithLevelsFunction(List<LootItemCondition> conditions, NumberProvider levels, boolean treasure) {
         super(conditions);
         this.levels = levels;
         this.treasure = treasure;
@@ -74,23 +84,6 @@ public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
         @Override
         public LootItemFunction build() {
             return new EnchantWithLevelsFunction(this.getConditions(), this.levels, this.treasure);
-        }
-    }
-
-    public static class Serializer extends LootItemConditionalFunction.Serializer<EnchantWithLevelsFunction> {
-        /**
-         * Serialize the {@link EnchantWithLevelsFunction} by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, EnchantWithLevelsFunction enchantWithLevelsFunction, JsonSerializationContext serializationContext) {
-            super.serialize(json, enchantWithLevelsFunction, serializationContext);
-            json.add("levels", serializationContext.serialize(enchantWithLevelsFunction.levels));
-            json.addProperty("treasure", enchantWithLevelsFunction.treasure);
-        }
-
-        public EnchantWithLevelsFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
-            NumberProvider numberProvider = GsonHelper.getAsObject(object, "levels", deserializationContext, NumberProvider.class);
-            boolean bl = GsonHelper.getAsBoolean(object, "treasure", false);
-            return new EnchantWithLevelsFunction(conditions, numberProvider, bl);
         }
     }
 }

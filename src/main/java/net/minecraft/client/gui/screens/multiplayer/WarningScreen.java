@@ -61,11 +61,10 @@ public abstract class WarningScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.renderTitle(guiGraphics);
         int i = this.width / 2 - this.message.getWidth() / 2;
         this.message.renderLeftAligned(guiGraphics, i, 70, this.getLineHeight(), 16777215);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     protected void renderTitle(GuiGraphics guiGraphics) {

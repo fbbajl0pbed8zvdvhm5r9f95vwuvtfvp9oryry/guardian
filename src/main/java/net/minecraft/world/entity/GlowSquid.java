@@ -104,8 +104,8 @@ public class GlowSquid extends Squid {
         return this.entityData.get(DATA_DARK_TICKS_REMAINING);
     }
 
-    public static boolean checkGlowSquideSpawnRules(
-        EntityType<? extends LivingEntity> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random
+    public static boolean checkGlowSquidSpawnRules(
+        EntityType<? extends LivingEntity> glowSquid, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random
     ) {
         return pos.getY() <= level.getSeaLevel() - 33 && level.getRawBrightness(pos, 0) == 0 && level.getBlockState(pos).is(Blocks.WATER);
     }

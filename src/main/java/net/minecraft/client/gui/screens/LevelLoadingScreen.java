@@ -62,13 +62,12 @@ public class LevelLoadingScreen extends Screen {
         if (this.done) {
             narrationElementOutput.add(NarratedElementType.TITLE, Component.translatable("narrator.loading.done"));
         } else {
-            String string = this.getFormattedProgress();
-            narrationElementOutput.add(NarratedElementType.TITLE, string);
+            narrationElementOutput.add(NarratedElementType.TITLE, this.getFormattedProgress());
         }
     }
 
-    private String getFormattedProgress() {
-        return Mth.clamp(this.progressListener.getProgress(), 0, 100) + "%";
+    private Component getFormattedProgress() {
+        return Component.translatable("loading.progress", Mth.clamp(this.progressListener.getProgress(), 0, 100));
     }
 
     /**
@@ -81,7 +80,7 @@ public class LevelLoadingScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         long l = Util.getMillis();
         if (l - this.lastNarration > 2000L) {
             this.lastNarration = l;

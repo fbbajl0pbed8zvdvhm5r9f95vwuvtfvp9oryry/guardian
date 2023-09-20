@@ -2,15 +2,13 @@ package net.minecraft.world.item.crafting;
 
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 public abstract class AbstractCookingRecipe implements Recipe<Container> {
     protected final RecipeType<?> type;
-    protected final ResourceLocation id;
-    private final CookingBookCategory category;
+    protected final CookingBookCategory category;
     protected final String group;
     protected final Ingredient ingredient;
     protected final ItemStack result;
@@ -18,18 +16,10 @@ public abstract class AbstractCookingRecipe implements Recipe<Container> {
     protected final int cookingTime;
 
     public AbstractCookingRecipe(
-        RecipeType<?> type,
-        ResourceLocation id,
-        String group,
-        CookingBookCategory category,
-        Ingredient ingredient,
-        ItemStack result,
-        float experience,
-        int cookingTime
+        RecipeType<?> type, String group, CookingBookCategory category, Ingredient ingredient, ItemStack result, float experience, int cookingTime
     ) {
         this.type = type;
         this.category = category;
-        this.id = id;
         this.group = group;
         this.ingredient = ingredient;
         this.result = result;
@@ -90,11 +80,6 @@ public abstract class AbstractCookingRecipe implements Recipe<Container> {
      */
     public int getCookingTime() {
         return this.cookingTime;
-    }
-
-    @Override
-    public ResourceLocation getId() {
-        return this.id;
     }
 
     @Override

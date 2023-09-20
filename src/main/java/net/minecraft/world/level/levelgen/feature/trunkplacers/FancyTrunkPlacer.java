@@ -96,10 +96,10 @@ public class FancyTrunkPlacer extends TrunkPlacer {
         RandomSource random,
         BlockPos basePos,
         BlockPos offsetPos,
-        boolean bl,
+        boolean modifyWorld,
         TreeConfiguration config
     ) {
-        if (!bl && Objects.equals(basePos, offsetPos)) {
+        if (!modifyWorld && Objects.equals(basePos, offsetPos)) {
             return true;
         }
 
@@ -111,7 +111,7 @@ public class FancyTrunkPlacer extends TrunkPlacer {
 
         for (int j = 0; j <= i; j++) {
             BlockPos blockPos2 = basePos.offset(Mth.floor(0.5F + j * f), Mth.floor(0.5F + j * g), Mth.floor(0.5F + j * h));
-            if (bl) {
+            if (modifyWorld) {
                 this.placeLog(
                     level,
                     blockSetter,

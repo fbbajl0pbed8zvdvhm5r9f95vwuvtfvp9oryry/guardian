@@ -1,11 +1,12 @@
 package net.minecraft.network;
 
 import io.netty.buffer.ByteBuf;
-import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.ByteToMessageDecoder;
 import io.netty.handler.codec.DecoderException;
+import java.nio.ByteBuffer;
 import java.util.List;
+import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;
 
 /**
@@ -29,10 +30,9 @@ public class CompressionDecoder extends ByteToMessageDecoder {
     @Override
     protected void decode(ChannelHandlerContext context, ByteBuf in, List<Object> out) throws Exception {
         if (in.readableBytes() != 0) {
-            FriendlyByteBuf friendlyByteBuf = new FriendlyByteBuf(in);
-            int i = friendlyByteBuf.readVarInt();
+            int i = VarInt.read(in);
             if (i == 0) {
-                out.add(friendlyByteBuf.readBytes(friendlyByteBuf.readableBytes()));
+                out.add(in.readBytes(in.readableBytes()));
             } else {
                 if (this.validateDecompressed) {
                     if (i < this.threshold) {
@@ -44,14 +44,45 @@ public class CompressionDecoder extends ByteToMessageDecoder {
                     }
                 }
 
-                byte[] bs = new byte[friendlyByteBuf.readableBytes()];
-                friendlyByteBuf.readBytes(bs);
-                this.inflater.setInput(bs);
-                byte[] cs = new byte[i];
-                this.inflater.inflate(cs);
-                out.add(Unpooled.wrappedBuffer(cs));
+                this.setupInflaterInput(in);
+                ByteBuf byteBuf = this.inflate(context, i);
                 this.inflater.reset();
+                out.add(byteBuf);
             }
+        }
+    }
+
+    private void setupInflaterInput(ByteBuf buffer) {
+        ByteBuffer byteBuffer;
+        if (buffer.nioBufferCount() > 0) {
+            byteBuffer = buffer.nioBuffer();
+            buffer.skipBytes(buffer.readableBytes());
+        } else {
+            byteBuffer = ByteBuffer.allocateDirect(buffer.readableBytes());
+            buffer.readBytes(byteBuffer);
+            byteBuffer.flip();
+        }
+
+        this.inflater.setInput(byteBuffer);
+    }
+
+    private ByteBuf inflate(ChannelHandlerContext context, int size) throws DataFormatException {
+        ByteBuf byteBuf = context.alloc().directBuffer(size);
+
+        try {
+            ByteBuffer byteBuffer = byteBuf.internalNioBuffer(0, size);
+            int i = byteBuffer.position();
+            this.inflater.inflate(byteBuffer);
+            int j = byteBuffer.position() - i;
+            if (j != size) {
+                throw new DecoderException("Badly compressed packet - actual length of uncompressed payload " + j + " is does not match declared size " + size);
+            }
+
+            byteBuf.writerIndex(byteBuf.writerIndex() + j);
+            return byteBuf;
+        } catch (Exception exception) {
+            byteBuf.release();
+            throw exception;
         }
     }
 

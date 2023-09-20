@@ -371,8 +371,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
         return this.withRotation(new Vec2(h, i));
     }
 
-    public CommandSourceStack withSigningContext(CommandSigningContext signingContext) {
-        return signingContext == this.signingContext
+    public CommandSourceStack withSigningContext(CommandSigningContext signingContext, TaskChainer chatMessageChainer) {
+        return signingContext == this.signingContext && chatMessageChainer == this.chatMessageChainer
             ? this
             : new CommandSourceStack(
                 this.source,
@@ -388,28 +388,6 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.consumer,
                 this.anchor,
                 signingContext,
-                this.chatMessageChainer,
-                this.returnValueConsumer
-            );
-    }
-
-    public CommandSourceStack withChatMessageChainer(TaskChainer chatMessageChainer) {
-        return chatMessageChainer == this.chatMessageChainer
-            ? this
-            : new CommandSourceStack(
-                this.source,
-                this.worldPosition,
-                this.rotation,
-                this.level,
-                this.permissionLevel,
-                this.textName,
-                this.displayName,
-                this.server,
-                this.entity,
-                this.silent,
-                this.consumer,
-                this.anchor,
-                this.signingContext,
                 chatMessageChainer,
                 this.returnValueConsumer
             );

@@ -1,22 +1,19 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
+import java.util.Optional;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 public class LevitationTrigger extends SimpleCriterionTrigger<LevitationTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("levitation");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
-    public LevitationTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
-        DistancePredicate distancePredicate = DistancePredicate.fromJson(json.get("distance"));
+    public LevitationTrigger.TriggerInstance createInstance(
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
+    ) {
+        Optional<DistancePredicate> optional = DistancePredicate.fromJson(json.get("distance"));
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(json.get("duration"));
-        return new LevitationTrigger.TriggerInstance(predicate, distancePredicate, ints);
+        return new LevitationTrigger.TriggerInstance(player, optional, ints);
     }
 
     public void trigger(ServerPlayer player, Vec3 startPos, int duration) {
@@ -24,29 +21,30 @@ public class LevitationTrigger extends SimpleCriterionTrigger<LevitationTrigger.
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final DistancePredicate distance;
+        private final Optional<DistancePredicate> distance;
         private final MinMaxBounds.Ints duration;
 
-        public TriggerInstance(ContextAwarePredicate player, DistancePredicate distance, MinMaxBounds.Ints duration) {
-            super(LevitationTrigger.ID, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player, Optional<DistancePredicate> distance, MinMaxBounds.Ints duration) {
+            super(player);
             this.distance = distance;
             this.duration = duration;
         }
 
-        public static LevitationTrigger.TriggerInstance levitated(DistancePredicate distance) {
-            return new LevitationTrigger.TriggerInstance(ContextAwarePredicate.ANY, distance, MinMaxBounds.Ints.ANY);
+        public static Criterion<LevitationTrigger.TriggerInstance> levitated(DistancePredicate distance) {
+            return CriteriaTriggers.LEVITATION
+                .createCriterion(new LevitationTrigger.TriggerInstance(Optional.empty(), Optional.of(distance), MinMaxBounds.Ints.ANY));
         }
 
         public boolean matches(ServerPlayer player, Vec3 startPos, int duration) {
-            return !this.distance.matches(startPos.x, startPos.y, startPos.z, player.getX(), player.getY(), player.getZ())
+            return this.distance.isPresent() && !this.distance.get().matches(startPos.x, startPos.y, startPos.z, player.getX(), player.getY(), player.getZ())
                 ? false
                 : this.duration.matches(duration);
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
-            jsonObject.add("distance", this.distance.serializeToJson());
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
+            this.distance.ifPresent(distancePredicate -> jsonObject.add("distance", distancePredicate.serializeToJson()));
             jsonObject.add("duration", this.duration.serializeToJson());
             return jsonObject;
         }

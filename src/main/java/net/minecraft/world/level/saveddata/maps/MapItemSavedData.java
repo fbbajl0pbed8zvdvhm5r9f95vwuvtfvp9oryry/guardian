@@ -19,6 +19,7 @@ import net.minecraft.network.protocol.game.ClientboundMapItemDataPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -49,6 +50,12 @@ public class MapItemSavedData extends SavedData {
     final Map<String, MapDecoration> decorations = Maps.newLinkedHashMap();
     private final Map<String, MapFrame> frameMarkers = Maps.newHashMap();
     private int trackedDecorationCount;
+
+    public static SavedData.Factory<MapItemSavedData> factory() {
+        return new SavedData.Factory<>(() -> {
+            throw new IllegalStateException("Should never create an empty map saved data");
+        }, MapItemSavedData::load, DataFixTypes.SAVED_DATA_MAP_DATA);
+    }
 
     private MapItemSavedData(int x, int z, byte scale, boolean trackingPosition, boolean unlimitedTracking, boolean locked, ResourceKey<Level> dimension) {
         this.scale = scale;
@@ -131,7 +138,7 @@ public class MapItemSavedData extends SavedData {
         ResourceLocation.CODEC
             .encodeStart(NbtOps.INSTANCE, this.dimension.location())
             .resultOrPartial(LOGGER::error)
-            .ifPresent(dimensionTag -> compound.put("dimension", dimensionTag));
+            .ifPresent(tag -> compound.put("dimension", tag));
         compound.putInt("xCenter", this.centerX);
         compound.putInt("zCenter", this.centerZ);
         compound.putByte("scale", this.scale);
@@ -254,7 +261,7 @@ public class MapItemSavedData extends SavedData {
 
     private void removeDecoration(String identifier) {
         MapDecoration mapDecoration = this.decorations.remove(identifier);
-        if (mapDecoration != null && mapDecoration.getType().shouldTrackCount()) {
+        if (mapDecoration != null && mapDecoration.type().shouldTrackCount()) {
             this.trackedDecorationCount--;
         }
 
@@ -339,7 +346,7 @@ public class MapItemSavedData extends SavedData {
         MapDecoration mapDecoration = new MapDecoration(type, b, c, d, name);
         MapDecoration mapDecoration2 = this.decorations.put(decorationName, mapDecoration);
         if (!mapDecoration.equals(mapDecoration2)) {
-            if (mapDecoration2 != null && mapDecoration2.getType().shouldTrackCount()) {
+            if (mapDecoration2 != null && mapDecoration2.type().shouldTrackCount()) {
                 this.trackedDecorationCount--;
             }
 
@@ -450,7 +457,7 @@ public class MapItemSavedData extends SavedData {
 
     public boolean isExplorationMap() {
         for (MapDecoration mapDecoration : this.decorations.values()) {
-            if (mapDecoration.getType() == MapDecoration.Type.MANSION || mapDecoration.getType() == MapDecoration.Type.MONUMENT) {
+            if (mapDecoration.type().isExplorationMapElement()) {
                 return true;
             }
         }
@@ -465,7 +472,7 @@ public class MapItemSavedData extends SavedData {
         for (int i = 0; i < decorations.size(); i++) {
             MapDecoration mapDecoration = decorations.get(i);
             this.decorations.put("icon-" + i, mapDecoration);
-            if (mapDecoration.getType().shouldTrackCount()) {
+            if (mapDecoration.type().shouldTrackCount()) {
                 this.trackedDecorationCount++;
             }
         }

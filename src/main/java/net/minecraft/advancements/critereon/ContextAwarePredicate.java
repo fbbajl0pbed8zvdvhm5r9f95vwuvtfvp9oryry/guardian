@@ -3,34 +3,42 @@ package net.minecraft.advancements.critereon;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
+import com.mojang.serialization.JsonOps;
+import java.util.List;
+import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditions;
 
 public class ContextAwarePredicate {
-    public static final ContextAwarePredicate ANY = new ContextAwarePredicate(new LootItemCondition[0]);
-    private final LootItemCondition[] conditions;
+    private final List<LootItemCondition> conditions;
     private final Predicate<LootContext> compositePredicates;
 
-    ContextAwarePredicate(LootItemCondition[] conditons) {
-        this.conditions = conditons;
-        this.compositePredicates = LootItemConditions.andConditions(conditons);
+    ContextAwarePredicate(List<LootItemCondition> conditions) {
+        if (conditions.isEmpty()) {
+            throw new IllegalArgumentException("ContextAwarePredicate must have at least one condition");
+        }
+
+        this.conditions = conditions;
+        this.compositePredicates = LootItemConditions.andConditions(conditions);
     }
 
     public static ContextAwarePredicate create(LootItemCondition... conditions) {
-        return new ContextAwarePredicate(conditions);
+        return new ContextAwarePredicate(List.of(conditions));
     }
 
-    @Nullable
-    public static ContextAwarePredicate fromElement(String id, DeserializationContext context, @Nullable JsonElement element, LootContextParamSet paramSet) {
-        if (element != null && element.isJsonArray()) {
-            LootItemCondition[] lootItemConditions = context.deserializeConditions(element.getAsJsonArray(), context.getAdvancementId() + "/" + id, paramSet);
-            return new ContextAwarePredicate(lootItemConditions);
+    public static Optional<Optional<ContextAwarePredicate>> fromElement(
+        String string, DeserializationContext context, @Nullable JsonElement json, LootContextParamSet lootContextParams
+    ) {
+        if (json != null && json.isJsonArray()) {
+            List<LootItemCondition> list = context.deserializeConditions(json.getAsJsonArray(), context.getAdvancementId() + "/" + string, lootContextParams);
+            return list.isEmpty() ? Optional.of(Optional.empty()) : Optional.of(Optional.of(new ContextAwarePredicate(list)));
         } else {
-            return null;
+            return Optional.empty();
         }
     }
 
@@ -38,19 +46,19 @@ public class ContextAwarePredicate {
         return this.compositePredicates.test(context);
     }
 
-    public JsonElement toJson(SerializationContext context) {
-        return this.conditions.length == 0 ? JsonNull.INSTANCE : context.serializeConditions(this.conditions);
+    public JsonElement toJson() {
+        return Util.getOrThrow(LootItemConditions.CODEC.listOf().encodeStart(JsonOps.INSTANCE, this.conditions), IllegalStateException::new);
     }
 
-    public static JsonElement toJson(ContextAwarePredicate[] predicates, SerializationContext context) {
-        if (predicates.length == 0) {
+    public static JsonElement toJson(List<ContextAwarePredicate> predicates) {
+        if (predicates.isEmpty()) {
             return JsonNull.INSTANCE;
         }
 
         JsonArray jsonArray = new JsonArray();
 
         for (ContextAwarePredicate contextAwarePredicate : predicates) {
-            jsonArray.add(contextAwarePredicate.toJson(context));
+            jsonArray.add(contextAwarePredicate.toJson());
         }
 
         return jsonArray;

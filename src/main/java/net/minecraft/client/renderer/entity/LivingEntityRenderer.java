@@ -57,8 +57,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         float f = Mth.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
         float g = Mth.rotLerp(partialTicks, entity.yHeadRotO, entity.yHeadRot);
         float h = g - f;
-        if (entity.isPassenger() && entity.getVehicle() instanceof LivingEntity) {
-            LivingEntity livingEntity = (LivingEntity)entity.getVehicle();
+        if (entity.isPassenger() && entity.getVehicle() instanceof LivingEntity livingEntity) {
             f = Mth.rotLerp(partialTicks, livingEntity.yBodyRotO, livingEntity.yBodyRot);
             h = g - f;
             float i = Mth.wrapDegrees(h);

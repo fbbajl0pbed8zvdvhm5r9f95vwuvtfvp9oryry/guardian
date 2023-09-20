@@ -11,6 +11,9 @@ import net.minecraft.world.inventory.BrewingStandMenu;
 
 @Environment(EnvType.CLIENT)
 public class BrewingStandScreen extends AbstractContainerScreen<BrewingStandMenu> {
+    private static final ResourceLocation FUEL_LENGTH_SPRITE = new ResourceLocation("container/brewing_stand/fuel_length");
+    private static final ResourceLocation BREW_PROGRESS_SPRITE = new ResourceLocation("container/brewing_stand/brew_progress");
+    private static final ResourceLocation BUBBLES_SPRITE = new ResourceLocation("container/brewing_stand/bubbles");
     private static final ResourceLocation BREWING_STAND_LOCATION = new ResourceLocation("textures/gui/container/brewing_stand.png");
     private static final int[] BUBBLELENGTHS = new int[]{29, 24, 20, 16, 11, 6, 0};
 
@@ -34,7 +37,6 @@ public class BrewingStandScreen extends AbstractContainerScreen<BrewingStandMenu
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
@@ -47,19 +49,19 @@ public class BrewingStandScreen extends AbstractContainerScreen<BrewingStandMenu
         int k = this.menu.getFuel();
         int l = Mth.clamp((18 * k + 20 - 1) / 20, 0, 18);
         if (l > 0) {
-            guiGraphics.blit(BREWING_STAND_LOCATION, i + 60, j + 44, 176, 29, l, 4);
+            guiGraphics.blitSprite(FUEL_LENGTH_SPRITE, 18, 4, 0, 0, i + 60, j + 44, l, 4);
         }
 
         int m = this.menu.getBrewingTicks();
         if (m > 0) {
             int n = (int)(28.0F * (1.0F - m / 400.0F));
             if (n > 0) {
-                guiGraphics.blit(BREWING_STAND_LOCATION, i + 97, j + 16, 176, 0, 9, n);
+                guiGraphics.blitSprite(BREW_PROGRESS_SPRITE, 9, 28, 0, 0, i + 97, j + 16, 9, n);
             }
 
             n = BUBBLELENGTHS[m / 2 % 7];
             if (n > 0) {
-                guiGraphics.blit(BREWING_STAND_LOCATION, i + 63, j + 14 + 29 - n, 185, 29 - n, 12, n);
+                guiGraphics.blitSprite(BUBBLES_SPRITE, 12, 29, 0, 29 - n, i + 63, j + 14 + 29 - n, 12, n);
             }
         }
     }

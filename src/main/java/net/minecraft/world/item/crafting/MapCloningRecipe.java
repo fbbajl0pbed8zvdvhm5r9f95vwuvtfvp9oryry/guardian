@@ -1,15 +1,14 @@
 package net.minecraft.world.item.crafting;
 
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 public class MapCloningRecipe extends CustomRecipe {
-    public MapCloningRecipe(ResourceLocation id, CraftingBookCategory category) {
-        super(id, category);
+    public MapCloningRecipe(CraftingBookCategory category) {
+        super(category);
     }
 
     /**

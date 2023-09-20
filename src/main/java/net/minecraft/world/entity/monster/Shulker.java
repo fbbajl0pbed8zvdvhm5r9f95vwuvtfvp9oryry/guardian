@@ -46,7 +46,6 @@ import net.minecraft.world.entity.animal.AbstractGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ShulkerBullet;
-import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -265,17 +264,6 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
             .contract(-direction.getStepX() * (1.0 + e), -direction.getStepY() * (1.0 + e), -direction.getStepZ() * (1.0 + e));
     }
 
-    /**
-     * Returns the Y Offset of this entity.
-     */
-    @Override
-    public double getMyRidingOffset() {
-        EntityType<?> entityType = this.getVehicle().getType();
-        return !(this.getVehicle() instanceof Boat) && entityType != EntityType.MINECART
-            ? super.getMyRidingOffset()
-            : 0.1875 - this.getVehicle().getPassengersRidingOffset();
-    }
-
     @Override
     public boolean startRiding(Entity entity, boolean force) {
         if (this.level().isClientSide()) {
@@ -427,14 +415,11 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
         }
     }
 
-    /**
-     * Sets a target for the client to interpolate towards over the next few ticks
-     */
     @Override
-    public void lerpTo(double x, double y, double z, float yaw, float pitch, int posRotationIncrements, boolean teleport) {
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
         this.lerpSteps = 0;
         this.setPos(x, y, z);
-        this.setRot(yaw, pitch);
+        this.setRot(yRot, xRot);
     }
 
     /**
@@ -517,7 +502,7 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
      */
     void setRawPeekAmount(int peekAmount) {
         if (!this.level().isClientSide) {
-            this.getAttribute(Attributes.ARMOR).removeModifier(COVERED_ARMOR_MODIFIER);
+            this.getAttribute(Attributes.ARMOR).removeModifier(COVERED_ARMOR_MODIFIER.getId());
             if (peekAmount == 0) {
                 this.getAttribute(Attributes.ARMOR).addPermanentModifier(COVERED_ARMOR_MODIFIER);
                 this.playSound(SoundEvents.SHULKER_CLOSE, 1.0F, 1.0F);

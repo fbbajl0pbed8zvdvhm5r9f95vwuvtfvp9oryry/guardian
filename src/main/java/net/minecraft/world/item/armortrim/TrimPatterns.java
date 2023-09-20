@@ -59,7 +59,8 @@ public class TrimPatterns {
         TrimPattern trimPattern = new TrimPattern(
             trimPatternKey.location(),
             BuiltInRegistries.ITEM.wrapAsHolder(templateItem),
-            Component.translatable(Util.makeDescriptionId("trim_pattern", trimPatternKey.location()))
+            Component.translatable(Util.makeDescriptionId("trim_pattern", trimPatternKey.location())),
+            false
         );
         context.register(trimPatternKey, trimPattern);
     }

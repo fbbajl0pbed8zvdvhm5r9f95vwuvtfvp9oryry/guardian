@@ -7,14 +7,18 @@ import java.io.IOException;
 public class ByteTag extends NumericTag {
     private static final int SELF_SIZE_IN_BYTES = 9;
     public static final TagType<ByteTag> TYPE = new TagType.StaticSize<ByteTag>() {
-        public ByteTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(9L);
-            return ByteTag.valueOf(dataInput.readByte());
+        public ByteTag load(DataInput input, NbtAccounter accounter) throws IOException {
+            return ByteTag.valueOf(readAccounted(input, accounter));
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor) throws IOException {
-            return visitor.visit(input.readByte());
+        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor, NbtAccounter accounter) throws IOException {
+            return visitor.visit(readAccounted(input, accounter));
+        }
+
+        private static byte readAccounted(DataInput input, NbtAccounter accounter) throws IOException {
+            accounter.accountBytes(9L);
+            return input.readByte();
         }
 
         @Override

@@ -287,11 +287,6 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
         return axolotl;
     }
 
-    @Override
-    public double getMeleeAttackRangeSqr(LivingEntity entity) {
-        return 1.5 + entity.getBbWidth() * 2.0;
-    }
-
     /**
      * Checks if the parameter is an item which this animal can be fed to breed it (wheat, carrots or seeds depending on the animal type)
      */

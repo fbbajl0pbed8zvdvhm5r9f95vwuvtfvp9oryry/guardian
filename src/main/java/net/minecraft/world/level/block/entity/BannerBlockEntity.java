@@ -165,9 +165,10 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
                 if (listTag.isEmpty()) {
                     compoundTag.remove("Patterns");
                 }
-
-                BlockItem.setBlockEntityData(stack, BlockEntityType.BANNER, compoundTag);
             }
+
+            compoundTag.remove("id");
+            BlockItem.setBlockEntityData(stack, BlockEntityType.BANNER, compoundTag);
         }
     }
 

@@ -44,9 +44,8 @@ public class DatapackLoadFailureScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
-        this.message.renderCentered(guiGraphics, this.width / 2, 70);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
+        this.message.renderCentered(guiGraphics, this.width / 2, 70);
     }
 
     @Override

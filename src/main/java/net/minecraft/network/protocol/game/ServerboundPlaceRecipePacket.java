@@ -3,16 +3,16 @@ package net.minecraft.network.protocol.game;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class ServerboundPlaceRecipePacket implements Packet<ServerGamePacketListener> {
     private final int containerId;
     private final ResourceLocation recipe;
     private final boolean shiftDown;
 
-    public ServerboundPlaceRecipePacket(int containerId, Recipe<?> recipe, boolean shiftDown) {
+    public ServerboundPlaceRecipePacket(int containerId, RecipeHolder<?> recipe, boolean shiftDown) {
         this.containerId = containerId;
-        this.recipe = recipe.getId();
+        this.recipe = recipe.id();
         this.shiftDown = shiftDown;
     }
 

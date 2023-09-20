@@ -369,7 +369,7 @@ public class DataCommands {
         return i;
     }
 
-    private static Tag getSingleTag(NbtPathArgument.NbtPath path, DataAccessor accessor) throws CommandSyntaxException {
+    public static Tag getSingleTag(NbtPathArgument.NbtPath path, DataAccessor accessor) throws CommandSyntaxException {
         Collection<Tag> collection = path.get(accessor.getData());
         Iterator<Tag> iterator = collection.iterator();
         Tag tag = iterator.next();

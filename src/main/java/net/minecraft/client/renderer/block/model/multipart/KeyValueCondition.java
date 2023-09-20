@@ -58,7 +58,7 @@ public class KeyValueCondition implements Condition {
 
     private Predicate<BlockState> getBlockStatePredicate(StateDefinition<Block, BlockState> definition, Property<?> property, String value) {
         Optional<?> optional = property.getValue(value);
-        if (!optional.isPresent()) {
+        if (optional.isEmpty()) {
             throw new RuntimeException(
                 String.format(Locale.ROOT, "Unknown value '%s' for property '%s' on '%s' in '%s'", value, this.key, definition.getOwner(), this.value)
             );

@@ -12,10 +12,9 @@ import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class ClientBundleTooltip implements ClientTooltipComponent {
-    public static final ResourceLocation TEXTURE_LOCATION = new ResourceLocation("textures/gui/container/bundle.png");
+    private static final ResourceLocation BACKGROUND_SPRITE = new ResourceLocation("container/bundle/background");
     private static final int MARGIN_Y = 4;
     private static final int BORDER_WIDTH = 1;
-    private static final int TEX_SIZE = 128;
     private static final int SLOT_SIZE_X = 18;
     private static final int SLOT_SIZE_Y = 20;
     private final NonNullList<ItemStack> items;
@@ -28,18 +27,27 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
 
     @Override
     public int getHeight() {
-        return this.gridSizeY() * 20 + 2 + 4;
+        return this.backgroundHeight() + 4;
     }
 
     @Override
     public int getWidth(Font font) {
+        return this.backgroundWidth();
+    }
+
+    private int backgroundWidth() {
         return this.gridSizeX() * 18 + 2;
+    }
+
+    private int backgroundHeight() {
+        return this.gridSizeY() * 20 + 2;
     }
 
     @Override
     public void renderImage(Font font, int x, int y, GuiGraphics guiGraphics) {
         int i = this.gridSizeX();
         int j = this.gridSizeY();
+        guiGraphics.blitSprite(BACKGROUND_SPRITE, x, y, this.backgroundWidth(), this.backgroundHeight());
         boolean bl = this.weight >= 64;
         int k = 0;
 
@@ -50,8 +58,6 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
                 this.renderSlot(n, o, k++, bl, guiGraphics, font);
             }
         }
-
-        this.drawBorder(x, y, i, j, guiGraphics);
     }
 
     private void renderSlot(int x, int y, int itemIndex, boolean isBundleFull, GuiGraphics guiGraphics, Font font) {
@@ -68,26 +74,8 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
         }
     }
 
-    private void drawBorder(int x, int y, int slotWidth, int slotHeight, GuiGraphics guiGraphics) {
-        this.blit(guiGraphics, x, y, ClientBundleTooltip.Texture.BORDER_CORNER_TOP);
-        this.blit(guiGraphics, x + slotWidth * 18 + 1, y, ClientBundleTooltip.Texture.BORDER_CORNER_TOP);
-
-        for (int i = 0; i < slotWidth; i++) {
-            this.blit(guiGraphics, x + 1 + i * 18, y, ClientBundleTooltip.Texture.BORDER_HORIZONTAL_TOP);
-            this.blit(guiGraphics, x + 1 + i * 18, y + slotHeight * 20, ClientBundleTooltip.Texture.BORDER_HORIZONTAL_BOTTOM);
-        }
-
-        for (int j = 0; j < slotHeight; j++) {
-            this.blit(guiGraphics, x, y + j * 20 + 1, ClientBundleTooltip.Texture.BORDER_VERTICAL);
-            this.blit(guiGraphics, x + slotWidth * 18 + 1, y + j * 20 + 1, ClientBundleTooltip.Texture.BORDER_VERTICAL);
-        }
-
-        this.blit(guiGraphics, x, y + slotHeight * 20, ClientBundleTooltip.Texture.BORDER_CORNER_BOTTOM);
-        this.blit(guiGraphics, x + slotWidth * 18 + 1, y + slotHeight * 20, ClientBundleTooltip.Texture.BORDER_CORNER_BOTTOM);
-    }
-
     private void blit(GuiGraphics guiGraphics, int x, int y, ClientBundleTooltip.Texture texture) {
-        guiGraphics.blit(TEXTURE_LOCATION, x, y, 0, texture.x, texture.y, texture.w, texture.h, 128, 128);
+        guiGraphics.blitSprite(texture.sprite, x, y, 0, texture.w, texture.h);
     }
 
     private int gridSizeX() {
@@ -100,22 +88,15 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
 
     @Environment(EnvType.CLIENT)
     enum Texture {
-        SLOT(0, 0, 18, 20),
-        BLOCKED_SLOT(0, 40, 18, 20),
-        BORDER_VERTICAL(0, 18, 1, 20),
-        BORDER_HORIZONTAL_TOP(0, 20, 18, 1),
-        BORDER_HORIZONTAL_BOTTOM(0, 60, 18, 1),
-        BORDER_CORNER_TOP(0, 20, 1, 1),
-        BORDER_CORNER_BOTTOM(0, 60, 1, 1);
+        BLOCKED_SLOT(new ResourceLocation("container/bundle/blocked_slot"), 18, 20),
+        SLOT(new ResourceLocation("container/bundle/slot"), 18, 20);
 
-        public final int x;
-        public final int y;
+        public final ResourceLocation sprite;
         public final int w;
         public final int h;
 
-        Texture(int x, int y, int w, int h) {
-            this.x = x;
-            this.y = y;
+        Texture(ResourceLocation sprite, int w, int h) {
+            this.sprite = sprite;
             this.w = w;
             this.h = h;
         }

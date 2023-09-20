@@ -3,88 +3,55 @@ package net.minecraft.world;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.BiConsumer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.slf4j.Logger;
 
 public class RandomSequences extends SavedData {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final long seed;
+    private final long worldSeed;
+    private int salt;
+    private boolean includeWorldSeed = true;
+    private boolean includeSequenceId = true;
     private final Map<ResourceLocation, RandomSequence> sequences = new Object2ObjectOpenHashMap<>();
 
+    public static SavedData.Factory<RandomSequences> factory(long seed) {
+        return new SavedData.Factory<>(() -> new RandomSequences(seed), compoundTag -> load(seed, compoundTag), DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES);
+    }
+
     public RandomSequences(long seed) {
-        this.seed = seed;
+        this.worldSeed = seed;
     }
 
     public RandomSource get(ResourceLocation location) {
-        final RandomSource randomSource = this.sequences
-            .computeIfAbsent(location, resourceLocation -> new RandomSequence(this.seed, resourceLocation))
-            .random();
-        return new RandomSource() {
-            @Override
-            public RandomSource fork() {
-                RandomSequences.this.setDirty();
-                return randomSource.fork();
-            }
+        RandomSource randomSource = this.sequences.computeIfAbsent(location, this::createSequence).random();
+        return new RandomSequences.DirtyMarkingRandomSource(randomSource);
+    }
 
-            @Override
-            public PositionalRandomFactory forkPositional() {
-                RandomSequences.this.setDirty();
-                return randomSource.forkPositional();
-            }
+    private RandomSequence createSequence(ResourceLocation location) {
+        return this.createSequence(location, this.salt, this.includeWorldSeed, this.includeSequenceId);
+    }
 
-            @Override
-            public void setSeed(long seed) {
-                RandomSequences.this.setDirty();
-                randomSource.setSeed(seed);
-            }
+    private RandomSequence createSequence(ResourceLocation location, int salt, boolean includeWorldSeed, boolean includeSequenceId) {
+        long l = (includeWorldSeed ? this.worldSeed : 0L) ^ salt;
+        return new RandomSequence(l, includeSequenceId ? Optional.of(location) : Optional.empty());
+    }
 
-            @Override
-            public int nextInt() {
-                RandomSequences.this.setDirty();
-                return randomSource.nextInt();
-            }
+    public void forAllSequences(BiConsumer<ResourceLocation, RandomSequence> action) {
+        this.sequences.forEach(action);
+    }
 
-            @Override
-            public int nextInt(int bound) {
-                RandomSequences.this.setDirty();
-                return randomSource.nextInt(bound);
-            }
-
-            @Override
-            public long nextLong() {
-                RandomSequences.this.setDirty();
-                return randomSource.nextLong();
-            }
-
-            @Override
-            public boolean nextBoolean() {
-                RandomSequences.this.setDirty();
-                return randomSource.nextBoolean();
-            }
-
-            @Override
-            public float nextFloat() {
-                RandomSequences.this.setDirty();
-                return randomSource.nextFloat();
-            }
-
-            @Override
-            public double nextDouble() {
-                RandomSequences.this.setDirty();
-                return randomSource.nextDouble();
-            }
-
-            @Override
-            public double nextGaussian() {
-                RandomSequences.this.setDirty();
-                return randomSource.nextGaussian();
-            }
-        };
+    public void setSeedDefaults(int salt, boolean includeWorldSeed, boolean includeSequenceId) {
+        this.salt = salt;
+        this.includeWorldSeed = includeWorldSeed;
+        this.includeSequenceId = includeSequenceId;
     }
 
     /**
@@ -94,21 +61,34 @@ public class RandomSequences extends SavedData {
      */
     @Override
     public CompoundTag save(CompoundTag compoundTag) {
+        compoundTag.putInt("salt", this.salt);
+        compoundTag.putBoolean("include_world_seed", this.includeWorldSeed);
+        compoundTag.putBoolean("include_sequence_id", this.includeSequenceId);
+        CompoundTag compoundTag2 = new CompoundTag();
         this.sequences
             .forEach(
-                (resourceLocation, randomSequence) -> compoundTag.put(
+                (resourceLocation, randomSequence) -> compoundTag2.put(
                     resourceLocation.toString(), RandomSequence.CODEC.encodeStart(NbtOps.INSTANCE, randomSequence).result().orElseThrow()
                 )
             );
+        compoundTag.put("sequences", compoundTag2);
         return compoundTag;
+    }
+
+    private static boolean getBooleanWithDefault(CompoundTag tag, String key, boolean defaultValue) {
+        return tag.contains(key, 1) ? tag.getBoolean(key) : defaultValue;
     }
 
     public static RandomSequences load(long seed, CompoundTag tag) {
         RandomSequences randomSequences = new RandomSequences(seed);
+        randomSequences.setSeedDefaults(
+            tag.getInt("salt"), getBooleanWithDefault(tag, "include_world_seed", true), getBooleanWithDefault(tag, "include_sequence_id", true)
+        );
+        CompoundTag compoundTag = tag.getCompound("sequences");
 
-        for (String string : tag.getAllKeys()) {
+        for (String string : compoundTag.getAllKeys()) {
             try {
-                RandomSequence randomSequence = RandomSequence.CODEC.decode(NbtOps.INSTANCE, tag.get(string)).result().get().getFirst();
+                RandomSequence randomSequence = RandomSequence.CODEC.decode(NbtOps.INSTANCE, compoundTag.get(string)).result().get().getFirst();
                 randomSequences.sequences.put(new ResourceLocation(string), randomSequence);
             } catch (Exception exception) {
                 LOGGER.error("Failed to load random sequence {}", string, exception);
@@ -116,6 +96,99 @@ public class RandomSequences extends SavedData {
         }
 
         return randomSequences;
+    }
+
+    public int clear() {
+        int i = this.sequences.size();
+        this.sequences.clear();
+        return i;
+    }
+
+    public void reset(ResourceLocation sequence) {
+        this.sequences.put(sequence, this.createSequence(sequence));
+    }
+
+    public void reset(ResourceLocation sequence, int seed, boolean includeWorldSeed, boolean includeSequenceId) {
+        this.sequences.put(sequence, this.createSequence(sequence, seed, includeWorldSeed, includeSequenceId));
+    }
+
+    class DirtyMarkingRandomSource implements RandomSource {
+        private final RandomSource random;
+
+        DirtyMarkingRandomSource(RandomSource random) {
+            this.random = random;
+        }
+
+        @Override
+        public RandomSource fork() {
+            RandomSequences.this.setDirty();
+            return this.random.fork();
+        }
+
+        @Override
+        public PositionalRandomFactory forkPositional() {
+            RandomSequences.this.setDirty();
+            return this.random.forkPositional();
+        }
+
+        @Override
+        public void setSeed(long seed) {
+            RandomSequences.this.setDirty();
+            this.random.setSeed(seed);
+        }
+
+        @Override
+        public int nextInt() {
+            RandomSequences.this.setDirty();
+            return this.random.nextInt();
+        }
+
+        @Override
+        public int nextInt(int bound) {
+            RandomSequences.this.setDirty();
+            return this.random.nextInt(bound);
+        }
+
+        @Override
+        public long nextLong() {
+            RandomSequences.this.setDirty();
+            return this.random.nextLong();
+        }
+
+        @Override
+        public boolean nextBoolean() {
+            RandomSequences.this.setDirty();
+            return this.random.nextBoolean();
+        }
+
+        @Override
+        public float nextFloat() {
+            RandomSequences.this.setDirty();
+            return this.random.nextFloat();
+        }
+
+        @Override
+        public double nextDouble() {
+            RandomSequences.this.setDirty();
+            return this.random.nextDouble();
+        }
+
+        @Override
+        public double nextGaussian() {
+            RandomSequences.this.setDirty();
+            return this.random.nextGaussian();
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            } else {
+                return other instanceof RandomSequences.DirtyMarkingRandomSource dirtyMarkingRandomSource
+                    ? this.random.equals(dirtyMarkingRandomSource.random)
+                    : false;
+            }
+        }
     }
 }
 

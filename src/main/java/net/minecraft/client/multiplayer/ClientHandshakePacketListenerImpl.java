@@ -3,6 +3,7 @@ package net.minecraft.client.multiplayer;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.exceptions.AuthenticationException;
 import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
+import com.mojang.authlib.exceptions.ForcedUsernameChangeException;
 import com.mojang.authlib.exceptions.InsufficientPrivilegesException;
 import com.mojang.authlib.exceptions.InvalidCredentialsException;
 import com.mojang.authlib.exceptions.UserBannedException;
@@ -11,32 +12,38 @@ import com.mojang.logging.LogUtils;
 import java.math.BigInteger;
 import java.security.PublicKey;
 import java.time.Duration;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.Connection;
-import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.ServerboundClientInformationPacket;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.custom.BrandPayload;
 import net.minecraft.network.protocol.login.ClientLoginPacketListener;
 import net.minecraft.network.protocol.login.ClientboundCustomQueryPacket;
 import net.minecraft.network.protocol.login.ClientboundGameProfilePacket;
 import net.minecraft.network.protocol.login.ClientboundHelloPacket;
 import net.minecraft.network.protocol.login.ClientboundLoginCompressionPacket;
 import net.minecraft.network.protocol.login.ClientboundLoginDisconnectPacket;
-import net.minecraft.network.protocol.login.ServerboundCustomQueryPacket;
+import net.minecraft.network.protocol.login.ServerboundCustomQueryAnswerPacket;
 import net.minecraft.network.protocol.login.ServerboundKeyPacket;
+import net.minecraft.network.protocol.login.ServerboundLoginAcknowledgedPacket;
 import net.minecraft.realms.DisconnectedRealmsScreen;
-import net.minecraft.realms.RealmsScreen;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.HttpUtil;
+import net.minecraft.world.flag.FeatureFlags;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -49,12 +56,12 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     private final Screen parent;
     private final Consumer<Component> updateStatus;
     private final Connection connection;
-    private GameProfile localGameProfile;
     private final boolean newWorld;
     @Nullable
     private final Duration worldLoadDuration;
     @Nullable
     private String minigameName;
+    private final AtomicReference<ClientHandshakePacketListenerImpl.State> state = new AtomicReference<>(ClientHandshakePacketListenerImpl.State.CONNECTING);
 
     public ClientHandshakePacketListenerImpl(
         Connection connection,
@@ -74,8 +81,21 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         this.worldLoadDuration = worldLoadDuration;
     }
 
+    private void switchState(ClientHandshakePacketListenerImpl.State state) {
+        ClientHandshakePacketListenerImpl.State state2 = this.state.updateAndGet(state2x -> {
+            if (!state.fromStates.contains(state2x)) {
+                throw new IllegalStateException("Tried to switch to " + state + " from " + state2x + ", but expected one of " + state.fromStates);
+            } else {
+                return state;
+            }
+        });
+        this.updateStatus.accept(state2.message);
+    }
+
     @Override
     public void handleHello(ClientboundHelloPacket packet) {
+        this.switchState(ClientHandshakePacketListenerImpl.State.AUTHORIZING);
+
         Cipher cipher;
         Cipher cipher2;
         String string;
@@ -92,7 +112,6 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
             throw new IllegalStateException("Protocol error", exception);
         }
 
-        this.updateStatus.accept(Component.translatable("connect.authorizing"));
         HttpUtil.DOWNLOAD_EXECUTOR.submit(() -> {
             Component component = this.authenticateServer(string);
             if (component != null) {
@@ -104,7 +123,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
                 LOGGER.warn(component.getString());
             }
 
-            this.updateStatus.accept(Component.translatable("connect.encrypting"));
+            this.switchState(ClientHandshakePacketListenerImpl.State.ENCRYPTING);
             this.connection.send(serverboundKeyPacket, PacketSendListener.thenRun(() -> this.connection.setEncryptionKey(cipher, cipher2)));
         });
     }
@@ -112,7 +131,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     @Nullable
     private Component authenticateServer(String serverHash) {
         try {
-            this.getMinecraftSessionService().joinServer(this.minecraft.getUser().getGameProfile(), this.minecraft.getUser().getAccessToken(), serverHash);
+            this.getMinecraftSessionService().joinServer(this.minecraft.getUser().getProfileId(), this.minecraft.getUser().getAccessToken(), serverHash);
             return null;
         } catch (AuthenticationUnavailableException authenticationUnavailableException) {
             return Component.translatable("disconnect.loginFailedInfo", Component.translatable("disconnect.loginFailedInfo.serversUnavailable"));
@@ -120,10 +139,10 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
             return Component.translatable("disconnect.loginFailedInfo", Component.translatable("disconnect.loginFailedInfo.invalidSession"));
         } catch (InsufficientPrivilegesException insufficientPrivilegesException) {
             return Component.translatable("disconnect.loginFailedInfo", Component.translatable("disconnect.loginFailedInfo.insufficientPrivileges"));
-        } catch (UserBannedException userBannedException) {
+        } catch (UserBannedException | ForcedUsernameChangeException authenticationException) {
             return Component.translatable("disconnect.loginFailedInfo", Component.translatable("disconnect.loginFailedInfo.userBanned"));
-        } catch (AuthenticationException authenticationException) {
-            return Component.translatable("disconnect.loginFailedInfo", authenticationException.getMessage());
+        } catch (AuthenticationException authenticationException2) {
+            return Component.translatable("disconnect.loginFailedInfo", authenticationException2.getMessage());
         }
     }
 
@@ -133,20 +152,27 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
 
     @Override
     public void handleGameProfile(ClientboundGameProfilePacket packet) {
-        this.updateStatus.accept(Component.translatable("connect.joining"));
-        this.localGameProfile = packet.getGameProfile();
-        this.connection.setProtocol(ConnectionProtocol.PLAY);
+        this.switchState(ClientHandshakePacketListenerImpl.State.JOINING);
+        GameProfile gameProfile = packet.getGameProfile();
+        this.connection.send(new ServerboundLoginAcknowledgedPacket());
         this.connection
             .setListener(
-                new ClientPacketListener(
+                new ClientConfigurationPacketListenerImpl(
                     this.minecraft,
-                    this.parent,
                     this.connection,
-                    this.serverData,
-                    this.localGameProfile,
-                    this.minecraft.getTelemetryManager().createWorldSessionManager(this.newWorld, this.worldLoadDuration, this.minigameName)
+                    new CommonListenerCookie(
+                        gameProfile,
+                        this.minecraft.getTelemetryManager().createWorldSessionManager(this.newWorld, this.worldLoadDuration, this.minigameName),
+                        ClientRegistryLayer.createRegistryAccess().compositeAccess(),
+                        FeatureFlags.DEFAULT_FLAGS,
+                        null,
+                        this.serverData,
+                        this.parent
+                    )
                 )
             );
+        this.connection.send(new ServerboundCustomPayloadPacket(new BrandPayload(ClientBrandRetriever.getClientModName())));
+        this.connection.send(new ServerboundClientInformationPacket(this.minecraft.options.buildPlayerInformation()));
     }
 
     /**
@@ -154,7 +180,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
      */
     @Override
     public void onDisconnect(Component reason) {
-        if (this.parent != null && this.parent instanceof RealmsScreen) {
+        if (this.serverData != null && this.serverData.isRealm()) {
             this.minecraft.setScreen(new DisconnectedRealmsScreen(this.parent, CommonComponents.CONNECT_FAILED, reason));
         } else {
             this.minecraft.setScreen(new DisconnectedScreen(this.parent, CommonComponents.CONNECT_FAILED, reason));
@@ -181,11 +207,27 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     @Override
     public void handleCustomQuery(ClientboundCustomQueryPacket packet) {
         this.updateStatus.accept(Component.translatable("connect.negotiating"));
-        this.connection.send(new ServerboundCustomQueryPacket(packet.getTransactionId(), null));
+        this.connection.send(new ServerboundCustomQueryAnswerPacket(packet.transactionId(), null));
     }
 
     public void setMinigameName(String minigameName) {
         this.minigameName = minigameName;
+    }
+
+    @Environment(EnvType.CLIENT)
+    enum State {
+        CONNECTING(Component.translatable("connect.connecting"), Set.of()),
+        AUTHORIZING(Component.translatable("connect.authorizing"), Set.of(CONNECTING)),
+        ENCRYPTING(Component.translatable("connect.encrypting"), Set.of(AUTHORIZING)),
+        JOINING(Component.translatable("connect.joining"), Set.of(ENCRYPTING, CONNECTING));
+
+        final Component message;
+        final Set<ClientHandshakePacketListenerImpl.State> fromStates;
+
+        State(Component message, Set<ClientHandshakePacketListenerImpl.State> fromStates) {
+            this.message = message;
+            this.fromStates = fromStates;
+        }
     }
 }
 

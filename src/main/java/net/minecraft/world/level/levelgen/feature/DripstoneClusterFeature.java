@@ -71,10 +71,10 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterConfigurati
         Optional<Column> optional = Column.scan(
             level, pos, config.floorToCeilingSearchRange, DripstoneUtils::isEmptyOrWater, DripstoneUtils::isNeitherEmptyNorWater
         );
-        if (optional.isPresent()) {
+        if (!optional.isEmpty()) {
             OptionalInt optionalInt = optional.get().getCeiling();
             OptionalInt optionalInt2 = optional.get().getFloor();
-            if (optionalInt.isPresent() || optionalInt2.isPresent()) {
+            if (!optionalInt.isEmpty() || !optionalInt2.isEmpty()) {
                 boolean bl = random.nextFloat() < wetness;
                 Column column;
                 if (bl && optionalInt2.isPresent() && this.canPlacePool(level, pos.atY(optionalInt2.getAsInt()))) {

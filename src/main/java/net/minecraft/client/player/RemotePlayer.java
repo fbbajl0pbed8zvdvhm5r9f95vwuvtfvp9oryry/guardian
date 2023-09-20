@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.phys.Vec3;
 
@@ -58,18 +58,12 @@ public class RemotePlayer extends AbstractClientPlayer {
     @Override
     public void aiStep() {
         if (this.lerpSteps > 0) {
-            double d = this.getX() + (this.lerpX - this.getX()) / this.lerpSteps;
-            double e = this.getY() + (this.lerpY - this.getY()) / this.lerpSteps;
-            double f = this.getZ() + (this.lerpZ - this.getZ()) / this.lerpSteps;
-            this.setYRot(this.getYRot() + (float)Mth.wrapDegrees(this.lerpYRot - this.getYRot()) / this.lerpSteps);
-            this.setXRot(this.getXRot() + (float)(this.lerpXRot - this.getXRot()) / this.lerpSteps);
+            this.lerpPositionAndRotationStep(this.lerpSteps, this.lerpX, this.lerpY, this.lerpZ, this.lerpYRot, this.lerpXRot);
             this.lerpSteps--;
-            this.setPos(d, e, f);
-            this.setRot(this.getYRot(), this.getXRot());
         }
 
         if (this.lerpHeadSteps > 0) {
-            this.yHeadRot = this.yHeadRot + (float)(Mth.wrapDegrees(this.lyHeadRot - this.yHeadRot) / this.lerpHeadSteps);
+            this.lerpHeadRotationStep(this.lerpHeadSteps, this.lerpYHeadRot);
             this.lerpHeadSteps--;
         }
 
@@ -86,14 +80,14 @@ public class RemotePlayer extends AbstractClientPlayer {
 
         this.oBob = this.bob;
         this.updateSwingTime();
-        float h;
+        float g;
         if (this.onGround() && !this.isDeadOrDying()) {
-            h = (float)Math.min(0.1, this.getDeltaMovement().horizontalDistance());
+            g = (float)Math.min(0.1, this.getDeltaMovement().horizontalDistance());
         } else {
-            h = 0.0F;
+            g = 0.0F;
         }
 
-        this.bob = this.bob + (h - this.bob) * 0.4F;
+        this.bob = this.bob + (g - this.bob) * 0.4F;
         this.level().getProfiler().push("push");
         this.pushEntities();
         this.level().getProfiler().pop();
@@ -116,6 +110,12 @@ public class RemotePlayer extends AbstractClientPlayer {
     public void sendSystemMessage(Component component) {
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.gui.getChat().addMessage(component);
+    }
+
+    @Override
+    public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        this.setOldPosAndRot();
     }
 }
 

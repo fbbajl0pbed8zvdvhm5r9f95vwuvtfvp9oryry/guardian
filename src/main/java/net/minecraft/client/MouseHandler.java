@@ -30,7 +30,8 @@ public class MouseHandler {
     private final SmoothDouble smoothTurnY = new SmoothDouble();
     private double accumulatedDX;
     private double accumulatedDY;
-    private double accumulatedScroll;
+    private double accumulatedScrollX;
+    private double accumulatedScrollY;
     private double lastMouseEventTime = Double.MIN_VALUE;
     private boolean mouseGrabbed;
 
@@ -127,35 +128,45 @@ public class MouseHandler {
      */
     private void onScroll(long windowPointer, double xOffset, double yOffset) {
         if (windowPointer == Minecraft.getInstance().getWindow().getWindow()) {
-            double d = (this.minecraft.options.discreteMouseScroll().get() ? Math.signum(yOffset) : yOffset)
-                * this.minecraft.options.mouseWheelSensitivity().get();
+            boolean bl = this.minecraft.options.discreteMouseScroll().get();
+            double d = this.minecraft.options.mouseWheelSensitivity().get();
+            double e = (bl ? Math.signum(xOffset) : xOffset) * d;
+            double f = (bl ? Math.signum(yOffset) : yOffset) * d;
             if (this.minecraft.getOverlay() == null) {
                 if (this.minecraft.screen != null) {
-                    double e = this.xpos * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth();
-                    double f = this.ypos * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight();
-                    this.minecraft.screen.mouseScrolled(e, f, d);
+                    double g = this.xpos * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth();
+                    double h = this.ypos * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight();
+                    this.minecraft.screen.mouseScrolled(g, h, e, f);
                     this.minecraft.screen.afterMouseAction();
                 } else if (this.minecraft.player != null) {
-                    if (this.accumulatedScroll != 0.0 && Math.signum(d) != Math.signum(this.accumulatedScroll)) {
-                        this.accumulatedScroll = 0.0;
+                    if (this.accumulatedScrollX != 0.0 && Math.signum(e) != Math.signum(this.accumulatedScrollX)) {
+                        this.accumulatedScrollX = 0.0;
                     }
 
-                    this.accumulatedScroll += d;
-                    int i = (int)this.accumulatedScroll;
-                    if (i == 0) {
+                    if (this.accumulatedScrollY != 0.0 && Math.signum(f) != Math.signum(this.accumulatedScrollY)) {
+                        this.accumulatedScrollY = 0.0;
+                    }
+
+                    this.accumulatedScrollX += e;
+                    this.accumulatedScrollY += f;
+                    int i = (int)this.accumulatedScrollX;
+                    int j = (int)this.accumulatedScrollY;
+                    if (i == 0 && j == 0) {
                         return;
                     }
 
-                    this.accumulatedScroll -= i;
+                    this.accumulatedScrollX -= i;
+                    this.accumulatedScrollY -= j;
+                    int k = j == 0 ? -i : j;
                     if (this.minecraft.player.isSpectator()) {
                         if (this.minecraft.gui.getSpectatorGui().isMenuActive()) {
-                            this.minecraft.gui.getSpectatorGui().onMouseScrolled(-i);
+                            this.minecraft.gui.getSpectatorGui().onMouseScrolled(-k);
                         } else {
-                            float g = Mth.clamp(this.minecraft.player.getAbilities().getFlyingSpeed() + i * 0.005F, 0.0F, 0.2F);
-                            this.minecraft.player.getAbilities().setFlyingSpeed(g);
+                            float l = Mth.clamp(this.minecraft.player.getAbilities().getFlyingSpeed() + j * 0.005F, 0.0F, 0.2F);
+                            this.minecraft.player.getAbilities().setFlyingSpeed(l);
                         }
                     } else {
-                        this.minecraft.player.getInventory().swapPaint(i);
+                        this.minecraft.player.getInventory().swapPaint(k);
                     }
                 }
             }

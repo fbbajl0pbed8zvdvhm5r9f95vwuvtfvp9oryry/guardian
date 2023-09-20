@@ -1,13 +1,18 @@
 package net.minecraft.network.protocol.status;
 
-import net.minecraft.network.PacketListener;
+import net.minecraft.network.ClientPongPacketListener;
+import net.minecraft.network.ClientboundPacketListener;
+import net.minecraft.network.ConnectionProtocol;
 
 /**
  * PacketListener for the client side of the STATUS protocol.
  */
-public interface ClientStatusPacketListener extends PacketListener {
-    void handleStatusResponse(ClientboundStatusResponsePacket packet);
+public interface ClientStatusPacketListener extends ClientPongPacketListener, ClientboundPacketListener {
+    @Override
+    default ConnectionProtocol protocol() {
+        return ConnectionProtocol.STATUS;
+    }
 
-    void handlePongResponse(ClientboundPongResponsePacket packet);
+    void handleStatusResponse(ClientboundStatusResponsePacket packet);
 }
 

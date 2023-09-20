@@ -1,153 +1,89 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonElement;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonObject;
-import com.mojang.logging.LogUtils;
+import com.google.gson.JsonParseException;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import org.slf4j.Logger;
 
-public class LocationPredicate {
-    private static final Logger LOGGER = LogUtils.getLogger();
-    public static final LocationPredicate ANY = new LocationPredicate(
-        MinMaxBounds.Doubles.ANY,
-        MinMaxBounds.Doubles.ANY,
-        MinMaxBounds.Doubles.ANY,
-        null,
-        null,
-        null,
-        null,
-        LightPredicate.ANY,
-        BlockPredicate.ANY,
-        FluidPredicate.ANY
+public record LocationPredicate(
+    Optional<LocationPredicate.PositionPredicate> position,
+    Optional<ResourceKey<Biome>> biome,
+    Optional<ResourceKey<Structure>> structure,
+    Optional<ResourceKey<Level>> dimension,
+    Optional<Boolean> smokey,
+    Optional<LightPredicate> light,
+    Optional<BlockPredicate> block,
+    Optional<FluidPredicate> fluid
+) {
+    public static final Codec<LocationPredicate> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+                ExtraCodecs.strictOptionalField(LocationPredicate.PositionPredicate.CODEC, "position").forGetter(LocationPredicate::position),
+                ExtraCodecs.strictOptionalField(ResourceKey.codec(Registries.BIOME), "biome").forGetter(LocationPredicate::biome),
+                ExtraCodecs.strictOptionalField(ResourceKey.codec(Registries.STRUCTURE), "structure").forGetter(LocationPredicate::structure),
+                ExtraCodecs.strictOptionalField(ResourceKey.codec(Registries.DIMENSION), "dimension").forGetter(LocationPredicate::dimension),
+                ExtraCodecs.strictOptionalField(Codec.BOOL, "smokey").forGetter(LocationPredicate::smokey),
+                ExtraCodecs.strictOptionalField(LightPredicate.CODEC, "light").forGetter(LocationPredicate::light),
+                ExtraCodecs.strictOptionalField(BlockPredicate.CODEC, "block").forGetter(LocationPredicate::block),
+                ExtraCodecs.strictOptionalField(FluidPredicate.CODEC, "fluid").forGetter(LocationPredicate::fluid)
+            )
+            .apply(instance, LocationPredicate::new)
     );
-    private final MinMaxBounds.Doubles x;
-    private final MinMaxBounds.Doubles y;
-    private final MinMaxBounds.Doubles z;
-    @Nullable
-    private final ResourceKey<Biome> biome;
-    @Nullable
-    private final ResourceKey<Structure> structure;
-    @Nullable
-    private final ResourceKey<Level> dimension;
-    @Nullable
-    private final Boolean smokey;
-    private final LightPredicate light;
-    private final BlockPredicate block;
-    private final FluidPredicate fluid;
 
-    public LocationPredicate(
-        MinMaxBounds.Doubles x,
-        MinMaxBounds.Doubles y,
-        MinMaxBounds.Doubles z,
-        @Nullable ResourceKey<Biome> biome,
-        @Nullable ResourceKey<Structure> feature,
-        @Nullable ResourceKey<Level> dimension,
-        @Nullable Boolean smokey,
-        LightPredicate light,
-        BlockPredicate block,
-        FluidPredicate fluid
+    private static Optional<LocationPredicate> of(
+        Optional<LocationPredicate.PositionPredicate> postition,
+        Optional<ResourceKey<Biome>> biome,
+        Optional<ResourceKey<Structure>> structure,
+        Optional<ResourceKey<Level>> dimension,
+        Optional<Boolean> smokey,
+        Optional<LightPredicate> light,
+        Optional<BlockPredicate> block,
+        Optional<FluidPredicate> fluid
     ) {
-        this.x = x;
-        this.y = y;
-        this.z = z;
-        this.biome = biome;
-        this.structure = feature;
-        this.dimension = dimension;
-        this.smokey = smokey;
-        this.light = light;
-        this.block = block;
-        this.fluid = fluid;
-    }
-
-    public static LocationPredicate inBiome(ResourceKey<Biome> biome) {
-        return new LocationPredicate(
-            MinMaxBounds.Doubles.ANY,
-            MinMaxBounds.Doubles.ANY,
-            MinMaxBounds.Doubles.ANY,
-            biome,
-            null,
-            null,
-            null,
-            LightPredicate.ANY,
-            BlockPredicate.ANY,
-            FluidPredicate.ANY
-        );
-    }
-
-    public static LocationPredicate inDimension(ResourceKey<Level> dimension) {
-        return new LocationPredicate(
-            MinMaxBounds.Doubles.ANY,
-            MinMaxBounds.Doubles.ANY,
-            MinMaxBounds.Doubles.ANY,
-            null,
-            null,
-            dimension,
-            null,
-            LightPredicate.ANY,
-            BlockPredicate.ANY,
-            FluidPredicate.ANY
-        );
-    }
-
-    public static LocationPredicate inStructure(ResourceKey<Structure> structure) {
-        return new LocationPredicate(
-            MinMaxBounds.Doubles.ANY,
-            MinMaxBounds.Doubles.ANY,
-            MinMaxBounds.Doubles.ANY,
-            null,
-            structure,
-            null,
-            null,
-            LightPredicate.ANY,
-            BlockPredicate.ANY,
-            FluidPredicate.ANY
-        );
-    }
-
-    public static LocationPredicate atYLocation(MinMaxBounds.Doubles yRange) {
-        return new LocationPredicate(
-            MinMaxBounds.Doubles.ANY, yRange, MinMaxBounds.Doubles.ANY, null, null, null, null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY
-        );
+        return postition.isEmpty()
+                && biome.isEmpty()
+                && structure.isEmpty()
+                && dimension.isEmpty()
+                && smokey.isEmpty()
+                && light.isEmpty()
+                && block.isEmpty()
+                && fluid.isEmpty()
+            ? Optional.empty()
+            : Optional.of(new LocationPredicate(postition, biome, structure, dimension, smokey, light, block, fluid));
     }
 
     public boolean matches(ServerLevel level, double x, double y, double z) {
-        if (!this.x.matches(x)) {
+        if (this.position.isPresent() && !this.position.get().matches(x, y, z)) {
             return false;
         }
 
-        if (!this.y.matches(y)) {
-            return false;
-        }
-
-        if (!this.z.matches(z)) {
-            return false;
-        }
-
-        if (this.dimension != null && this.dimension != level.dimension()) {
+        if (this.dimension.isPresent() && this.dimension.get() != level.dimension()) {
             return false;
         }
 
         BlockPos blockPos = BlockPos.containing(x, y, z);
         boolean bl = level.isLoaded(blockPos);
-        if (this.biome == null || bl && level.getBiome(blockPos).is(this.biome)) {
-            if (this.structure == null || bl && level.structureManager().getStructureWithPieceAt(blockPos, this.structure).isValid()) {
-                if (this.smokey == null || bl && this.smokey == CampfireBlock.isSmokeyPos(level, blockPos)) {
-                    if (!this.light.matches(level, blockPos)) {
+        if (!this.biome.isPresent() || bl && level.getBiome(blockPos).is(this.biome.get())) {
+            if (!this.structure.isPresent() || bl && level.structureManager().getStructureWithPieceAt(blockPos, this.structure.get()).isValid()) {
+                if (!this.smokey.isPresent() || bl && this.smokey.get() == CampfireBlock.isSmokeyPos(level, blockPos)) {
+                    if (this.light.isPresent() && !this.light.get().matches(level, blockPos)) {
                         return false;
                     } else {
-                        return !this.block.matches(level, blockPos) ? false : this.fluid.matches(level, blockPos);
+                        return this.block.isPresent() && !this.block.get().matches(level, blockPos)
+                            ? false
+                            : !this.fluid.isPresent() || this.fluid.get().matches(level, blockPos);
                     }
                 } else {
                     return false;
@@ -161,101 +97,45 @@ public class LocationPredicate {
     }
 
     public JsonElement serializeToJson() {
-        if (this == ANY) {
-            return JsonNull.INSTANCE;
-        }
-
-        JsonObject jsonObject = new JsonObject();
-        if (!this.x.isAny() || !this.y.isAny() || !this.z.isAny()) {
-            JsonObject jsonObject2 = new JsonObject();
-            jsonObject2.add("x", this.x.serializeToJson());
-            jsonObject2.add("y", this.y.serializeToJson());
-            jsonObject2.add("z", this.z.serializeToJson());
-            jsonObject.add("position", jsonObject2);
-        }
-
-        if (this.dimension != null) {
-            Level.RESOURCE_KEY_CODEC
-                .encodeStart(JsonOps.INSTANCE, this.dimension)
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(jsonElement -> jsonObject.add("dimension", jsonElement));
-        }
-
-        if (this.structure != null) {
-            jsonObject.addProperty("structure", this.structure.location().toString());
-        }
-
-        if (this.biome != null) {
-            jsonObject.addProperty("biome", this.biome.location().toString());
-        }
-
-        if (this.smokey != null) {
-            jsonObject.addProperty("smokey", this.smokey);
-        }
-
-        jsonObject.add("light", this.light.serializeToJson());
-        jsonObject.add("block", this.block.serializeToJson());
-        jsonObject.add("fluid", this.fluid.serializeToJson());
-        return jsonObject;
+        return Util.getOrThrow(CODEC.encodeStart(JsonOps.INSTANCE, this), IllegalStateException::new);
     }
 
-    public static LocationPredicate fromJson(@Nullable JsonElement json) {
-        if (json != null && !json.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "location");
-            JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "position", new JsonObject());
-            MinMaxBounds.Doubles doubles = MinMaxBounds.Doubles.fromJson(jsonObject2.get("x"));
-            MinMaxBounds.Doubles doubles2 = MinMaxBounds.Doubles.fromJson(jsonObject2.get("y"));
-            MinMaxBounds.Doubles doubles3 = MinMaxBounds.Doubles.fromJson(jsonObject2.get("z"));
-            ResourceKey<Level> resourceKey = jsonObject.has("dimension")
-                ? ResourceLocation.CODEC
-                    .parse(JsonOps.INSTANCE, jsonObject.get("dimension"))
-                    .resultOrPartial(LOGGER::error)
-                    .map(resourceLocation -> ResourceKey.create(Registries.DIMENSION, resourceLocation))
-                    .orElse(null)
-                : null;
-            ResourceKey<Structure> resourceKey2 = jsonObject.has("structure")
-                ? ResourceLocation.CODEC
-                    .parse(JsonOps.INSTANCE, jsonObject.get("structure"))
-                    .resultOrPartial(LOGGER::error)
-                    .map(resourceLocation -> ResourceKey.create(Registries.STRUCTURE, resourceLocation))
-                    .orElse(null)
-                : null;
-            ResourceKey<Biome> resourceKey3 = null;
-            if (jsonObject.has("biome")) {
-                ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "biome"));
-                resourceKey3 = ResourceKey.create(Registries.BIOME, resourceLocation);
-            }
-
-            Boolean boolean_ = jsonObject.has("smokey") ? jsonObject.get("smokey").getAsBoolean() : null;
-            LightPredicate lightPredicate = LightPredicate.fromJson(jsonObject.get("light"));
-            BlockPredicate blockPredicate = BlockPredicate.fromJson(jsonObject.get("block"));
-            FluidPredicate fluidPredicate = FluidPredicate.fromJson(jsonObject.get("fluid"));
-            return new LocationPredicate(
-                doubles, doubles2, doubles3, resourceKey3, resourceKey2, resourceKey, boolean_, lightPredicate, blockPredicate, fluidPredicate
-            );
-        } else {
-            return ANY;
-        }
+    public static Optional<LocationPredicate> fromJson(@Nullable JsonElement json) {
+        return json != null && !json.isJsonNull()
+            ? Optional.of(Util.getOrThrow(CODEC.parse(JsonOps.INSTANCE, json), JsonParseException::new))
+            : Optional.empty();
     }
 
     public static class Builder {
         private MinMaxBounds.Doubles x = MinMaxBounds.Doubles.ANY;
         private MinMaxBounds.Doubles y = MinMaxBounds.Doubles.ANY;
         private MinMaxBounds.Doubles z = MinMaxBounds.Doubles.ANY;
-        @Nullable
-        private ResourceKey<Biome> biome;
-        @Nullable
-        private ResourceKey<Structure> structure;
-        @Nullable
-        private ResourceKey<Level> dimension;
-        @Nullable
-        private Boolean smokey;
-        private LightPredicate light = LightPredicate.ANY;
-        private BlockPredicate block = BlockPredicate.ANY;
-        private FluidPredicate fluid = FluidPredicate.ANY;
+        private Optional<ResourceKey<Biome>> biome = Optional.empty();
+        private Optional<ResourceKey<Structure>> structure = Optional.empty();
+        private Optional<ResourceKey<Level>> dimension = Optional.empty();
+        private Optional<Boolean> smokey = Optional.empty();
+        private Optional<LightPredicate> light = Optional.empty();
+        private Optional<BlockPredicate> block = Optional.empty();
+        private Optional<FluidPredicate> fluid = Optional.empty();
 
         public static LocationPredicate.Builder location() {
             return new LocationPredicate.Builder();
+        }
+
+        public static LocationPredicate.Builder inBiome(ResourceKey<Biome> biome) {
+            return location().setBiome(biome);
+        }
+
+        public static LocationPredicate.Builder inDimension(ResourceKey<Level> dimension) {
+            return location().setDimension(dimension);
+        }
+
+        public static LocationPredicate.Builder inStructure(ResourceKey<Structure> stucture) {
+            return location().setStructure(stucture);
+        }
+
+        public static LocationPredicate.Builder atYLocation(MinMaxBounds.Doubles y) {
+            return location().setY(y);
         }
 
         public LocationPredicate.Builder setX(MinMaxBounds.Doubles x) {
@@ -273,43 +153,66 @@ public class LocationPredicate {
             return this;
         }
 
-        public LocationPredicate.Builder setBiome(@Nullable ResourceKey<Biome> biome) {
-            this.biome = biome;
+        public LocationPredicate.Builder setBiome(ResourceKey<Biome> biome) {
+            this.biome = Optional.of(biome);
             return this;
         }
 
-        public LocationPredicate.Builder setStructure(@Nullable ResourceKey<Structure> structure) {
-            this.structure = structure;
+        public LocationPredicate.Builder setStructure(ResourceKey<Structure> structure) {
+            this.structure = Optional.of(structure);
             return this;
         }
 
-        public LocationPredicate.Builder setDimension(@Nullable ResourceKey<Level> dimension) {
-            this.dimension = dimension;
+        public LocationPredicate.Builder setDimension(ResourceKey<Level> dimension) {
+            this.dimension = Optional.of(dimension);
             return this;
         }
 
-        public LocationPredicate.Builder setLight(LightPredicate light) {
-            this.light = light;
+        public LocationPredicate.Builder setLight(LightPredicate.Builder light) {
+            this.light = Optional.of(light.build());
             return this;
         }
 
-        public LocationPredicate.Builder setBlock(BlockPredicate block) {
-            this.block = block;
+        public LocationPredicate.Builder setBlock(BlockPredicate.Builder block) {
+            this.block = Optional.of(block.build());
             return this;
         }
 
-        public LocationPredicate.Builder setFluid(FluidPredicate fluid) {
-            this.fluid = fluid;
+        public LocationPredicate.Builder setFluid(FluidPredicate.Builder fluid) {
+            this.fluid = Optional.of(fluid.build());
             return this;
         }
 
-        public LocationPredicate.Builder setSmokey(Boolean smokey) {
-            this.smokey = smokey;
+        public LocationPredicate.Builder setSmokey(boolean smokey) {
+            this.smokey = Optional.of(smokey);
             return this;
         }
 
         public LocationPredicate build() {
-            return new LocationPredicate(this.x, this.y, this.z, this.biome, this.structure, this.dimension, this.smokey, this.light, this.block, this.fluid);
+            Optional<LocationPredicate.PositionPredicate> optional = LocationPredicate.PositionPredicate.of(this.x, this.y, this.z);
+            return new LocationPredicate(optional, this.biome, this.structure, this.dimension, this.smokey, this.light, this.block, this.fluid);
+        }
+    }
+
+    record PositionPredicate(MinMaxBounds.Doubles x, MinMaxBounds.Doubles y, MinMaxBounds.Doubles z) {
+        public static final Codec<LocationPredicate.PositionPredicate> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    ExtraCodecs.strictOptionalField(MinMaxBounds.Doubles.CODEC, "x", MinMaxBounds.Doubles.ANY)
+                        .forGetter(LocationPredicate.PositionPredicate::x),
+                    ExtraCodecs.strictOptionalField(MinMaxBounds.Doubles.CODEC, "y", MinMaxBounds.Doubles.ANY)
+                        .forGetter(LocationPredicate.PositionPredicate::y),
+                    ExtraCodecs.strictOptionalField(MinMaxBounds.Doubles.CODEC, "z", MinMaxBounds.Doubles.ANY)
+                        .forGetter(LocationPredicate.PositionPredicate::z)
+                )
+                .apply(instance, LocationPredicate.PositionPredicate::new)
+        );
+
+        static Optional<LocationPredicate.PositionPredicate> of(MinMaxBounds.Doubles x, MinMaxBounds.Doubles y, MinMaxBounds.Doubles z) {
+            return x.isAny() && y.isAny() && z.isAny() ? Optional.empty() : Optional.of(new LocationPredicate.PositionPredicate(x, y, z));
+        }
+
+        public boolean matches(double x, double y, double z) {
+            return this.x.matches(x) && this.y.matches(y) && this.z.matches(z);
         }
     }
 }

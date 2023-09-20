@@ -1,36 +1,28 @@
 package net.minecraft.world.item.crafting;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 public class ShapelessRecipe implements CraftingRecipe {
-    private final ResourceLocation id;
     final String group;
     final CraftingBookCategory category;
     final ItemStack result;
     final NonNullList<Ingredient> ingredients;
 
-    public ShapelessRecipe(ResourceLocation id, String group, CraftingBookCategory category, ItemStack result, NonNullList<Ingredient> ingredients) {
-        this.id = id;
+    public ShapelessRecipe(String group, CraftingBookCategory category, ItemStack result, NonNullList<Ingredient> ingredients) {
         this.group = group;
         this.category = category;
         this.result = result;
         this.ingredients = ingredients;
-    }
-
-    @Override
-    public ResourceLocation getId() {
-        return this.id;
     }
 
     @Override
@@ -92,37 +84,38 @@ public class ShapelessRecipe implements CraftingRecipe {
     }
 
     public static class Serializer implements RecipeSerializer<ShapelessRecipe> {
-        public ShapelessRecipe fromJson(ResourceLocation recipeId, JsonObject json) {
-            String string = GsonHelper.getAsString(json, "group", "");
-            CraftingBookCategory craftingBookCategory = CraftingBookCategory.CODEC
-                .byName(GsonHelper.getAsString(json, "category", null), CraftingBookCategory.MISC);
-            NonNullList<Ingredient> nonNullList = itemsFromJson(GsonHelper.getAsJsonArray(json, "ingredients"));
-            if (nonNullList.isEmpty()) {
-                throw new JsonParseException("No ingredients for shapeless recipe");
-            }
+        private static final Codec<ShapelessRecipe> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    ExtraCodecs.strictOptionalField(Codec.STRING, "group", "").forGetter(shapelessRecipe -> shapelessRecipe.group),
+                    CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(shapelessRecipe -> shapelessRecipe.category),
+                    CraftingRecipeCodecs.ITEMSTACK_OBJECT_CODEC.fieldOf("result").forGetter(shapelessRecipe -> shapelessRecipe.result),
+                    Ingredient.CODEC_NONEMPTY
+                        .listOf()
+                        .fieldOf("ingredients")
+                        .flatXmap(
+                            list -> {
+                                Ingredient[] ingredients = list.stream().filter(ingredient -> !ingredient.isEmpty()).toArray(Ingredient[]::new);
+                                if (ingredients.length == 0) {
+                                    return DataResult.error(() -> "No ingredients for shapeless recipe");
+                                } else {
+                                    return ingredients.length > 9
+                                        ? DataResult.error(() -> "Too many ingredients for shapeless recipe")
+                                        : DataResult.success(NonNullList.of(Ingredient.EMPTY, ingredients));
+                                }
+                            },
+                            DataResult::success
+                        )
+                        .forGetter(shapelessRecipe -> shapelessRecipe.ingredients)
+                )
+                .apply(instance, ShapelessRecipe::new)
+        );
 
-            if (nonNullList.size() > 9) {
-                throw new JsonParseException("Too many ingredients for shapeless recipe");
-            }
-
-            ItemStack itemStack = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
-            return new ShapelessRecipe(recipeId, string, craftingBookCategory, itemStack, nonNullList);
+        @Override
+        public Codec<ShapelessRecipe> codec() {
+            return CODEC;
         }
 
-        private static NonNullList<Ingredient> itemsFromJson(JsonArray ingredientArray) {
-            NonNullList<Ingredient> nonNullList = NonNullList.create();
-
-            for (int i = 0; i < ingredientArray.size(); i++) {
-                Ingredient ingredient = Ingredient.fromJson(ingredientArray.get(i), false);
-                if (!ingredient.isEmpty()) {
-                    nonNullList.add(ingredient);
-                }
-            }
-
-            return nonNullList;
-        }
-
-        public ShapelessRecipe fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
+        public ShapelessRecipe fromNetwork(FriendlyByteBuf buffer) {
             String string = buffer.readUtf();
             CraftingBookCategory craftingBookCategory = buffer.readEnum(CraftingBookCategory.class);
             int i = buffer.readVarInt();
@@ -133,7 +126,7 @@ public class ShapelessRecipe implements CraftingRecipe {
             }
 
             ItemStack itemStack = buffer.readItem();
-            return new ShapelessRecipe(recipeId, string, craftingBookCategory, itemStack, nonNullList);
+            return new ShapelessRecipe(string, craftingBookCategory, itemStack, nonNullList);
         }
 
         public void toNetwork(FriendlyByteBuf buffer, ShapelessRecipe recipe) {

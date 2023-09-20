@@ -79,6 +79,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.entity.schedule.Schedule;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -893,9 +894,16 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     @Override
     protected void updateTrades() {
         VillagerData villagerData = this.getVillagerData();
-        Int2ObjectMap<VillagerTrades.ItemListing[]> int2ObjectMap = VillagerTrades.TRADES.get(villagerData.getProfession());
-        if (int2ObjectMap != null && !int2ObjectMap.isEmpty()) {
-            VillagerTrades.ItemListing[] itemListings = int2ObjectMap.get(villagerData.getLevel());
+        Int2ObjectMap<VillagerTrades.ItemListing[]> int2ObjectMap2;
+        if (this.level().enabledFeatures().contains(FeatureFlags.TRADE_REBALANCE)) {
+            Int2ObjectMap<VillagerTrades.ItemListing[]> int2ObjectMap = VillagerTrades.EXPERIMENTAL_TRADES.get(villagerData.getProfession());
+            int2ObjectMap2 = int2ObjectMap != null ? int2ObjectMap : VillagerTrades.TRADES.get(villagerData.getProfession());
+        } else {
+            int2ObjectMap2 = VillagerTrades.TRADES.get(villagerData.getProfession());
+        }
+
+        if (int2ObjectMap2 != null && !int2ObjectMap2.isEmpty()) {
+            VillagerTrades.ItemListing[] itemListings = int2ObjectMap2.get(villagerData.getLevel());
             if (itemListings != null) {
                 MerchantOffers merchantOffers = this.getOffers();
                 this.addOffersFromItemListings(merchantOffers, itemListings, 2);
@@ -929,10 +937,10 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
             List<Villager> list = serverLevel.getEntitiesOfClass(Villager.class, aABB);
             List<Villager> list2 = list.stream().filter(villager -> villager.wantsToSpawnGolem(gameTime)).limit(5L).collect(Collectors.toList());
             if (list2.size() >= minVillagerAmount) {
-                if (SpawnUtil.trySpawnMob(
+                if (!SpawnUtil.trySpawnMob(
                         EntityType.IRON_GOLEM, MobSpawnType.MOB_SUMMONED, serverLevel, this.blockPosition(), 10, 8, 6, SpawnUtil.Strategy.LEGACY_IRON_GOLEM
                     )
-                    .isPresent()) {
+                    .isEmpty()) {
                     list.forEach(GolemSensor::golemDetected);
                 }
             }

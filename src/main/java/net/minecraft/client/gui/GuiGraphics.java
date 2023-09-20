@@ -11,14 +11,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.math.Divisor;
-import it.unimi.dsi.fastutil.ints.IntIterator;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -37,6 +36,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.metadata.gui.GuiSpriteScaling;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -51,7 +51,6 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector2ic;
 
@@ -64,12 +63,14 @@ public class GuiGraphics {
     private final PoseStack pose;
     private final MultiBufferSource.BufferSource bufferSource;
     private final GuiGraphics.ScissorStack scissorStack = new GuiGraphics.ScissorStack();
+    private final GuiSpriteManager sprites;
     private boolean managed;
 
     private GuiGraphics(Minecraft minecraft, PoseStack pose, MultiBufferSource.BufferSource bufferSource) {
         this.minecraft = minecraft;
         this.pose = pose;
         this.bufferSource = bufferSource;
+        this.sprites = minecraft.getGuiSprites();
     }
 
     public GuiGraphics(Minecraft minecraft, MultiBufferSource.BufferSource bufferSource) {
@@ -590,7 +591,7 @@ public class GuiGraphics {
      * @param sprite the texture atlas sprite to blit.
      */
     public void blit(int x, int y, int blitOffset, int width, int height, TextureAtlasSprite sprite) {
-        this.innerBlit(sprite.atlasLocation(), x, x + width, y, y + height, blitOffset, sprite.getU0(), sprite.getU1(), sprite.getV0(), sprite.getV1());
+        this.blitSprite(sprite, x, y, blitOffset, width, height);
     }
 
     /**
@@ -640,6 +641,59 @@ public class GuiGraphics {
         this.fill(x, y + height - 1, x + width, y + height, color);
         this.fill(x, y + 1, x + 1, y + height - 1, color);
         this.fill(x + width - 1, y + 1, x + width, y + height - 1, color);
+    }
+
+    public void blitSprite(ResourceLocation sprite, int x, int y, int width, int height) {
+        this.blitSprite(sprite, x, y, 0, width, height);
+    }
+
+    public void blitSprite(ResourceLocation sprite, int x, int y, int blitOffset, int width, int height) {
+        TextureAtlasSprite textureAtlasSprite = this.sprites.getSprite(sprite);
+        GuiSpriteScaling guiSpriteScaling = this.sprites.getSpriteScaling(textureAtlasSprite);
+        if (guiSpriteScaling instanceof GuiSpriteScaling.Stretch) {
+            this.blitSprite(textureAtlasSprite, x, y, blitOffset, width, height);
+        } else if (guiSpriteScaling instanceof GuiSpriteScaling.Tile tile) {
+            this.blitTiledSprite(textureAtlasSprite, x, y, blitOffset, width, height, 0, 0, tile.width(), tile.height(), tile.width(), tile.height());
+        } else if (guiSpriteScaling instanceof GuiSpriteScaling.NineSlice nineSlice) {
+            this.blitNineSlicedSprite(textureAtlasSprite, nineSlice, x, y, blitOffset, width, height);
+        }
+    }
+
+    public void blitSprite(ResourceLocation sprite, int sliceWidth, int sliceHeight, int i, int j, int x, int y, int width, int height) {
+        this.blitSprite(sprite, sliceWidth, sliceHeight, i, j, x, y, 0, width, height);
+    }
+
+    public void blitSprite(ResourceLocation sprite, int sliceWidth, int sliceHeight, int i, int j, int x, int y, int blitOffset, int width, int height) {
+        TextureAtlasSprite textureAtlasSprite = this.sprites.getSprite(sprite);
+        GuiSpriteScaling guiSpriteScaling = this.sprites.getSpriteScaling(textureAtlasSprite);
+        if (guiSpriteScaling instanceof GuiSpriteScaling.Stretch) {
+            this.blitSprite(textureAtlasSprite, sliceWidth, sliceHeight, i, j, x, y, blitOffset, width, height);
+        } else {
+            this.blitSprite(textureAtlasSprite, x, y, blitOffset, width, height);
+        }
+    }
+
+    private void blitSprite(TextureAtlasSprite sprite, int sliceWidth, int sliceHeight, int i, int j, int x, int y, int blitOffset, int width, int height) {
+        if (width != 0 && height != 0) {
+            this.innerBlit(
+                sprite.atlasLocation(),
+                x,
+                x + width,
+                y,
+                y + height,
+                blitOffset,
+                sprite.getU((float)i / sliceWidth),
+                sprite.getU((float)(i + width) / sliceWidth),
+                sprite.getV((float)j / sliceHeight),
+                sprite.getV((float)(j + height) / sliceHeight)
+            );
+        }
+    }
+
+    private void blitSprite(TextureAtlasSprite sprite, int x, int y, int blitOffset, int width, int height) {
+        if (width != 0 && height != 0) {
+            this.innerBlit(sprite.atlasLocation(), x, x + width, y, y + height, blitOffset, sprite.getU0(), sprite.getU1(), sprite.getV0(), sprite.getV1());
+        }
     }
 
     /**
@@ -853,248 +907,108 @@ public class GuiGraphics {
         RenderSystem.disableBlend();
     }
 
-    /**
-     * Blits a nine-sliced portion of the texture specified by the atlas location onto the screen.
-     * @see #blitNineSliced(ResourceLocation, int, int, int, int, int, int, int, int, int, int, int, int)
-     * 
-     * @param atlasLocation the location of the texture atlas.
-     * @param x the x-coordinate of the top-left corner of the target position.
-     * @param y the y-coordinate of the top-left corner of the target position.
-     * @param width the width of the target portion.
-     * @param height the height of the target portion.
-     * @param sliceSize the size of the corner slices.
-     * @param uOffset the x-coordinate of the top-left corner of the source position.
-     * @param vOffset the y-coordinate of the top-left corner of the source position.
-     * @param textureWidth the width of the source texture.
-     * @param textureHeight the height of the source texture.
-     */
-    public void blitNineSliced(
-        ResourceLocation atlasLocation, int x, int y, int width, int height, int sliceSize, int uOffset, int vOffset, int textureWidth, int textureHeight
-    ) {
-        this.blitNineSliced(atlasLocation, x, y, width, height, sliceSize, sliceSize, sliceSize, sliceSize, uOffset, vOffset, textureWidth, textureHeight);
-    }
-
-    /**
-     * Blits a nine-sliced portion of the texture specified by the atlas location onto the screen.
-     * @see #blitNineSliced(ResourceLocation, int, int, int, int, int, int, int, int, int, int, int, int)
-     * 
-     * @param atlasLocation the location of the texture atlas.
-     * @param x the x-coordinate of the top-left corner of the target position.
-     * @param y the y-coordinate of the top-left corner of the target position.
-     * @param width the width of the target portion.
-     * @param height the height of the target portion.
-     * @param sliceWidth the width of the corner slices.
-     * @param sliceHeight the height of the corner slices.
-     * @param uWidth the width of the source texture.
-     * @param vHeight the height of the source texture.
-     * @param textureX the x-coordinate of the top-left corner of the source position.
-     * @param textureY the y-coordinate of the top-left corner of the source position.
-     */
-    public void blitNineSliced(
-        ResourceLocation atlasLocation,
-        int x,
-        int y,
-        int width,
-        int height,
-        int sliceWidth,
-        int sliceHeight,
-        int uWidth,
-        int vHeight,
-        int textureX,
-        int textureY
-    ) {
-        this.blitNineSliced(atlasLocation, x, y, width, height, sliceWidth, sliceHeight, sliceWidth, sliceHeight, uWidth, vHeight, textureX, textureY);
-    }
-
-    /**
-     * Blits a nine-sliced portion of the texture specified by the atlas location onto the screen.
-     * <p>
-     * 9-slicing is a 2D technique which allows you to reuse an image at various sizes without needing to prepare multiple assets.
-     * It involves splitting the image into nine portions, so that when you re-size the sprite, the different portions scale or tile (that is, repeat in a grid formation) in different ways to keep the sprite in proportion.
-     * <p>
-     * This is useful when creating patterns or textures, such as walls or floors in a 2D environment.
-     * <p>
-     * This method is mainly used for GUI and Button rendering, to create scaleable/tileable assets.
-     * 
-     * @param atlasLocation the location of the texture atlas.
-     * @param x the x-coordinate of the top-left corner of the target position.
-     * @param y the y-coordinate of the top-left corner of the target position.
-     * @param width the width of the target portion.
-     * @param height the height of the target portion.
-     * @param leftSliceWidth the width of the left column's slices.
-     * @param topSliceHeight the height of the top row's slices.
-     * @param rightSliceWidth the width of the right column's slices.
-     * @param bottomSliceHeight the height of the bottom row's slices.
-     * @param uWidth the width of the source texture.
-     * @param vHeight the height of the source texture.
-     * @param textureX the x-coordinate of the top-left corner of the source.
-     * @param textureY the y-coordinate of the top-left corner of the source.
-     */
-    public void blitNineSliced(
-        ResourceLocation atlasLocation,
-        int x,
-        int y,
-        int width,
-        int height,
-        int leftSliceWidth,
-        int topSliceHeight,
-        int rightSliceWidth,
-        int bottomSliceHeight,
-        int uWidth,
-        int vHeight,
-        int textureX,
-        int textureY
-    ) {
-        leftSliceWidth = Math.min(leftSliceWidth, width / 2);
-        rightSliceWidth = Math.min(rightSliceWidth, width / 2);
-        topSliceHeight = Math.min(topSliceHeight, height / 2);
-        bottomSliceHeight = Math.min(bottomSliceHeight, height / 2);
-        if (width == uWidth && height == vHeight) {
-            this.blit(atlasLocation, x, y, textureX, textureY, width, height);
-        } else if (height == vHeight) {
-            this.blit(atlasLocation, x, y, textureX, textureY, leftSliceWidth, height);
-            this.blitRepeating(
-                atlasLocation,
-                x + leftSliceWidth,
-                y,
-                width - rightSliceWidth - leftSliceWidth,
-                height,
-                textureX + leftSliceWidth,
-                textureY,
-                uWidth - rightSliceWidth - leftSliceWidth,
-                vHeight
+    private void blitNineSlicedSprite(TextureAtlasSprite sprite, GuiSpriteScaling.NineSlice nineSlice, int x, int y, int blitOffset, int width, int height) {
+        GuiSpriteScaling.NineSlice.Border border = nineSlice.border();
+        int i = Math.min(border.left(), width / 2);
+        int j = Math.min(border.right(), width / 2);
+        int k = Math.min(border.top(), height / 2);
+        int l = Math.min(border.bottom(), height / 2);
+        if (width == nineSlice.width() && height == nineSlice.height()) {
+            this.blitSprite(sprite, nineSlice.width(), nineSlice.height(), 0, 0, x, y, blitOffset, width, height);
+        } else if (height == nineSlice.height()) {
+            this.blitSprite(sprite, nineSlice.width(), nineSlice.height(), 0, 0, x, y, blitOffset, i, height);
+            this.blitTiledSprite(
+                sprite, x + i, y, blitOffset, width - j - i, height, i, 0, nineSlice.width() - j - i, nineSlice.height(), nineSlice.width(), nineSlice.height()
             );
-            this.blit(atlasLocation, x + width - rightSliceWidth, y, textureX + uWidth - rightSliceWidth, textureY, rightSliceWidth, height);
-        } else if (width == uWidth) {
-            this.blit(atlasLocation, x, y, textureX, textureY, width, topSliceHeight);
-            this.blitRepeating(
-                atlasLocation,
-                x,
-                y + topSliceHeight,
-                width,
-                height - bottomSliceHeight - topSliceHeight,
-                textureX,
-                textureY + topSliceHeight,
-                uWidth,
-                vHeight - bottomSliceHeight - topSliceHeight
+            this.blitSprite(sprite, nineSlice.width(), nineSlice.height(), nineSlice.width() - j, 0, x + width - j, y, blitOffset, j, height);
+        } else if (width == nineSlice.width()) {
+            this.blitSprite(sprite, nineSlice.width(), nineSlice.height(), 0, 0, x, y, blitOffset, width, k);
+            this.blitTiledSprite(
+                sprite, x, y + k, blitOffset, width, height - l - k, 0, k, nineSlice.width(), nineSlice.height() - l - k, nineSlice.width(), nineSlice.height()
             );
-            this.blit(atlasLocation, x, y + height - bottomSliceHeight, textureX, textureY + vHeight - bottomSliceHeight, width, bottomSliceHeight);
+            this.blitSprite(sprite, nineSlice.width(), nineSlice.height(), 0, nineSlice.height() - l, x, y + height - l, blitOffset, width, l);
         } else {
-            this.blit(atlasLocation, x, y, textureX, textureY, leftSliceWidth, topSliceHeight);
-            this.blitRepeating(
-                atlasLocation,
-                x + leftSliceWidth,
-                y,
-                width - rightSliceWidth - leftSliceWidth,
-                topSliceHeight,
-                textureX + leftSliceWidth,
-                textureY,
-                uWidth - rightSliceWidth - leftSliceWidth,
-                topSliceHeight
+            this.blitSprite(sprite, nineSlice.width(), nineSlice.height(), 0, 0, x, y, blitOffset, i, k);
+            this.blitTiledSprite(sprite, x + i, y, blitOffset, width - j - i, k, i, 0, nineSlice.width() - j - i, k, nineSlice.width(), nineSlice.height());
+            this.blitSprite(sprite, nineSlice.width(), nineSlice.height(), nineSlice.width() - j, 0, x + width - j, y, blitOffset, j, k);
+            this.blitSprite(sprite, nineSlice.width(), nineSlice.height(), 0, nineSlice.height() - l, x, y + height - l, blitOffset, i, l);
+            this.blitTiledSprite(
+                sprite,
+                x + i,
+                y + height - l,
+                blitOffset,
+                width - j - i,
+                l,
+                i,
+                nineSlice.height() - l,
+                nineSlice.width() - j - i,
+                l,
+                nineSlice.width(),
+                nineSlice.height()
             );
-            this.blit(atlasLocation, x + width - rightSliceWidth, y, textureX + uWidth - rightSliceWidth, textureY, rightSliceWidth, topSliceHeight);
-            this.blit(atlasLocation, x, y + height - bottomSliceHeight, textureX, textureY + vHeight - bottomSliceHeight, leftSliceWidth, bottomSliceHeight);
-            this.blitRepeating(
-                atlasLocation,
-                x + leftSliceWidth,
-                y + height - bottomSliceHeight,
-                width - rightSliceWidth - leftSliceWidth,
-                bottomSliceHeight,
-                textureX + leftSliceWidth,
-                textureY + vHeight - bottomSliceHeight,
-                uWidth - rightSliceWidth - leftSliceWidth,
-                bottomSliceHeight
+            this.blitSprite(
+                sprite, nineSlice.width(), nineSlice.height(), nineSlice.width() - j, nineSlice.height() - l, x + width - j, y + height - l, blitOffset, j, l
             );
-            this.blit(
-                atlasLocation,
-                x + width - rightSliceWidth,
-                y + height - bottomSliceHeight,
-                textureX + uWidth - rightSliceWidth,
-                textureY + vHeight - bottomSliceHeight,
-                rightSliceWidth,
-                bottomSliceHeight
+            this.blitTiledSprite(sprite, x, y + k, blitOffset, i, height - l - k, 0, k, i, nineSlice.height() - l - k, nineSlice.width(), nineSlice.height());
+            this.blitTiledSprite(
+                sprite,
+                x + i,
+                y + k,
+                blitOffset,
+                width - j - i,
+                height - l - k,
+                i,
+                k,
+                nineSlice.width() - j - i,
+                nineSlice.height() - l - k,
+                nineSlice.width(),
+                nineSlice.height()
             );
-            this.blitRepeating(
-                atlasLocation,
-                x,
-                y + topSliceHeight,
-                leftSliceWidth,
-                height - bottomSliceHeight - topSliceHeight,
-                textureX,
-                textureY + topSliceHeight,
-                leftSliceWidth,
-                vHeight - bottomSliceHeight - topSliceHeight
-            );
-            this.blitRepeating(
-                atlasLocation,
-                x + leftSliceWidth,
-                y + topSliceHeight,
-                width - rightSliceWidth - leftSliceWidth,
-                height - bottomSliceHeight - topSliceHeight,
-                textureX + leftSliceWidth,
-                textureY + topSliceHeight,
-                uWidth - rightSliceWidth - leftSliceWidth,
-                vHeight - bottomSliceHeight - topSliceHeight
-            );
-            this.blitRepeating(
-                atlasLocation,
-                x + width - rightSliceWidth,
-                y + topSliceHeight,
-                leftSliceWidth,
-                height - bottomSliceHeight - topSliceHeight,
-                textureX + uWidth - rightSliceWidth,
-                textureY + topSliceHeight,
-                rightSliceWidth,
-                vHeight - bottomSliceHeight - topSliceHeight
+            this.blitTiledSprite(
+                sprite,
+                x + width - j,
+                y + k,
+                blitOffset,
+                i,
+                height - l - k,
+                nineSlice.width() - j,
+                k,
+                j,
+                nineSlice.height() - l - k,
+                nineSlice.width(),
+                nineSlice.height()
             );
         }
     }
 
-    /**
-     * Blits a repeating pattern of the texture specified by the atlas location onto the screen.
-     * 
-     * @param atlasLocation the location of the texture atlas.
-     * @param x the x-coordinate of the top-left corner of the target position.
-     * @param y the y-coordinate of the top-left corner of the target position.
-     * @param width the width of the target portion.
-     * @param height the height of the target portion.
-     * @param uOffset the x-coordinate of the top-left corner of the source position.
-     * @param vOffset the y-coordinate of the top-left corner of the source position.
-     * @param sourceWidth the width of the source texture.
-     * @param sourceHeight the height of the source texture.
-     */
-    public void blitRepeating(ResourceLocation atlasLocation, int x, int y, int width, int height, int uOffset, int vOffset, int sourceWidth, int sourceHeight) {
-        int i = x;
-        IntIterator intIterator = slices(width, sourceWidth);
+    private void blitTiledSprite(
+        TextureAtlasSprite sprite,
+        int x,
+        int y,
+        int blitOffset,
+        int width,
+        int height,
+        int i,
+        int j,
+        int spriteWidth,
+        int spriteHeight,
+        int nineSliceWidth,
+        int nineSliceHeight
+    ) {
+        if (width > 0 && height > 0) {
+            if (spriteWidth > 0 && spriteHeight > 0) {
+                for (int k = 0; k < width; k += spriteWidth) {
+                    int l = Math.min(spriteWidth, width - k);
 
-        while (intIterator.hasNext()) {
-            int j = intIterator.nextInt();
-            int k = (sourceWidth - j) / 2;
-            int l = y;
-            IntIterator intIterator2 = slices(height, sourceHeight);
-
-            while (intIterator2.hasNext()) {
-                int m = intIterator2.nextInt();
-                int n = (sourceHeight - m) / 2;
-                this.blit(atlasLocation, i, l, uOffset + k, vOffset + n, j, m);
-                l += m;
+                    for (int m = 0; m < height; m += spriteHeight) {
+                        int n = Math.min(spriteHeight, height - m);
+                        this.blitSprite(sprite, nineSliceWidth, nineSliceHeight, i, j, x + k, y + m, blitOffset, l, n);
+                    }
+                }
+            } else {
+                throw new IllegalArgumentException("Tiled sprite texture size must be positive, got " + spriteWidth + "x" + spriteHeight);
             }
-
-            i += j;
         }
-    }
-
-    /**
-     * Returns an iterator for dividing a value into slices of a specified size.
-     * <p>
-     * @return An iterator for iterating over the slices.
-     * 
-     * @param target the value to be divided.
-     * @param total the size of each slice.
-     */
-    private static IntIterator slices(int target, int total) {
-        int i = Mth.positiveCeilDiv(target, total);
-        return new Divisor(target, i);
     }
 
     /**

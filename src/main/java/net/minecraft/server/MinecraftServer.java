@@ -95,7 +95,6 @@ import net.minecraft.server.players.ServerOpListEntry;
 import net.minecraft.server.players.UserWhiteList;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
-import net.minecraft.util.FrameTimer;
 import net.minecraft.util.ModCheck;
 import net.minecraft.util.Mth;
 import net.minecraft.util.NativeModuleLister;
@@ -157,7 +156,7 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
-public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTask> implements CommandSource, AutoCloseable {
+public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTask> implements ServerInfo, CommandSource, AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String VANILLA_BRAND = "vanilla";
     private static final float AVERAGE_TICK_TIME_SMOOTHING = 0.8F;
@@ -232,7 +231,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private CommandStorage commandStorage;
     private final CustomBossEvents customBossEvents = new CustomBossEvents();
     private final ServerFunctionManager functionManager;
-    private final FrameTimer frameTimer = new FrameTimer();
     private boolean enforceWhitelist;
     private float averageTickTime;
     private final Executor executor;
@@ -299,7 +297,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     private void readScoreboard(DimensionDataStorage dataStorage) {
-        dataStorage.computeIfAbsent(this.getScoreboard()::createData, this.getScoreboard()::createData, "scoreboard");
+        dataStorage.computeIfAbsent(this.getScoreboard().dataFactory(), "scoreboard");
     }
 
     /**
@@ -495,7 +493,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.waitUntilNextTick();
 
         for (ServerLevel serverLevel2 : this.levels.values()) {
-            ForcedChunksSavedData forcedChunksSavedData = serverLevel2.getDataStorage().get(ForcedChunksSavedData::load, "chunks");
+            ForcedChunksSavedData forcedChunksSavedData = serverLevel2.getDataStorage().get(ForcedChunksSavedData.factory(), "chunks");
             if (forcedChunksSavedData != null) {
                 LongIterator longIterator = forcedChunksSavedData.getChunks().iterator();
 
@@ -582,10 +580,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         }
 
         LOGGER.info("Stopping server");
-        if (this.getConnection() != null) {
-            this.getConnection().stop();
-        }
-
+        this.getConnection().stop();
         this.isSaving = true;
         if (this.playerList != null) {
             LOGGER.info("Saving players");
@@ -861,8 +856,11 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         long m = this.tickTimes[this.tickCount % 100] = Util.getNanos() - l;
         this.averageTickTime = this.averageTickTime * 0.8F + (float)m / 1000000.0F * 0.19999999F;
         long n = Util.getNanos();
-        this.frameTimer.logFrameDuration(n - l);
+        this.logTickTime(n - l);
         this.profiler.pop();
+    }
+
+    protected void logTickTime(long tickTime) {
     }
 
     private ServerStatus buildServerStatus() {
@@ -897,6 +895,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     public void tickChildren(BooleanSupplier hasTimeLeft) {
+        this.getPlayerList().getPlayers().forEach(serverPlayerx -> serverPlayerx.connection.suspendFlushing());
         this.profiler.push("commandFunctions");
         this.getFunctions().tick();
         this.profiler.popPush("levels");
@@ -935,6 +934,13 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
         for (int i = 0; i < this.tickables.size(); i++) {
             this.tickables.get(i).run();
+        }
+
+        this.profiler.popPush("send chunks");
+
+        for (ServerPlayer serverPlayer : this.playerList.getPlayers()) {
+            serverPlayer.connection.chunkSender.sendNextChunks(serverPlayer);
+            serverPlayer.connection.resumeFlushing();
         }
 
         this.profiler.pop();
@@ -1004,6 +1010,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     /**
      * Returns the server's Minecraft version as string.
      */
+    @Override
     public String getServerVersion() {
         return SharedConstants.getCurrentVersion().getName();
     }
@@ -1011,6 +1018,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     /**
      * Returns the number of players currently on the server.
      */
+    @Override
     public int getPlayerCount() {
         return this.playerList.getPlayerCount();
     }
@@ -1018,6 +1026,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     /**
      * Returns the maximum number of players allowed on the server.
      */
+    @Override
     public int getMaxPlayers() {
         return this.playerList.getMaxPlayers();
     }
@@ -1222,6 +1231,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
      */
     public abstract boolean isCommandBlockEnabled();
 
+    @Override
     public String getMotd() {
         return this.motd;
     }
@@ -1254,7 +1264,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.worldData.setGameType(gameMode);
     }
 
-    @Nullable
     public ServerConnectionListener getConnection() {
         return this.connection;
     }
@@ -1612,10 +1621,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         }
     }
 
-    public FrameTimer getFrameTimer() {
-        return this.frameTimer;
-    }
-
     public ProfilerFiller getProfiler() {
         return this.profiler;
     }
@@ -1847,6 +1852,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     public ChatDecorator getChatDecorator() {
         return ChatDecorator.PLAIN;
+    }
+
+    public boolean logIPs() {
+        return true;
     }
 
     record ReloadableResources(CloseableResourceManager resourceManager, ReloadableServerResources managers) implements AutoCloseable {

@@ -282,14 +282,6 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     /**
-     * Returns the Y offset from the entity's position for any entity riding this one.
-     */
-    @Override
-    public double getPassengersRidingOffset() {
-        return this.getBbHeight() * 0.92;
-    }
-
-    /**
      * Set whether this zombie is a child.
      */
     @Override
@@ -297,7 +289,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         this.getEntityData().set(DATA_BABY_ID, childZombie);
         if (!this.level().isClientSide) {
             AttributeInstance attributeInstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
-            attributeInstance.removeModifier(SPEED_MODIFIER_BABY);
+            attributeInstance.removeModifier(SPEED_MODIFIER_BABY.getId());
             if (childZombie) {
                 attributeInstance.addTransientModifier(SPEED_MODIFIER_BABY);
             }

@@ -142,11 +142,11 @@ public class LiquidBlockRenderer {
                 float kb;
                 if (vec3.x == 0.0 && vec3.z == 0.0) {
                     TextureAtlasSprite textureAtlasSprite = textureAtlasSprites[0];
-                    db = textureAtlasSprite.getU(0.0);
-                    eb = textureAtlasSprite.getV(0.0);
+                    db = textureAtlasSprite.getU(0.0F);
+                    eb = textureAtlasSprite.getV(0.0F);
                     fb = db;
-                    gb = textureAtlasSprite.getV(16.0);
-                    hb = textureAtlasSprite.getU(16.0);
+                    gb = textureAtlasSprite.getV(1.0F);
+                    hb = textureAtlasSprite.getU(1.0F);
                     ib = gb;
                     jb = hb;
                     kb = eb;
@@ -155,15 +155,15 @@ public class LiquidBlockRenderer {
                     float lb = (float)Mth.atan2(vec3.z, vec3.x) - (float) (Math.PI / 2);
                     float mb = Mth.sin(lb) * 0.25F;
                     float nb = Mth.cos(lb) * 0.25F;
-                    float ob = 8.0F;
-                    db = textureAtlasSprite2.getU(8.0F + (-nb - mb) * 16.0F);
-                    eb = textureAtlasSprite2.getV(8.0F + (-nb + mb) * 16.0F);
-                    fb = textureAtlasSprite2.getU(8.0F + (-nb + mb) * 16.0F);
-                    gb = textureAtlasSprite2.getV(8.0F + (nb + mb) * 16.0F);
-                    hb = textureAtlasSprite2.getU(8.0F + (nb + mb) * 16.0F);
-                    ib = textureAtlasSprite2.getV(8.0F + (nb - mb) * 16.0F);
-                    jb = textureAtlasSprite2.getU(8.0F + (nb - mb) * 16.0F);
-                    kb = textureAtlasSprite2.getV(8.0F + (-nb - mb) * 16.0F);
+                    float ob = 0.5F;
+                    db = textureAtlasSprite2.getU(0.5F + (-nb - mb));
+                    eb = textureAtlasSprite2.getV(0.5F + (-nb + mb));
+                    fb = textureAtlasSprite2.getU(0.5F + (-nb + mb));
+                    gb = textureAtlasSprite2.getV(0.5F + (nb + mb));
+                    hb = textureAtlasSprite2.getU(0.5F + (nb + mb));
+                    ib = textureAtlasSprite2.getV(0.5F + (nb - mb));
+                    jb = textureAtlasSprite2.getU(0.5F + (nb - mb));
+                    kb = textureAtlasSprite2.getV(0.5F + (-nb - mb));
                 }
 
                 float xb = (db + fb + hb + jb) / 4.0F;
@@ -266,11 +266,11 @@ public class LiquidBlockRenderer {
                         }
                     }
 
-                    float ld = textureAtlasSprite3.getU(0.0);
-                    float md = textureAtlasSprite3.getU(8.0);
-                    float nd = textureAtlasSprite3.getV((1.0F - nc) * 16.0F * 0.5F);
-                    float od = textureAtlasSprite3.getV((1.0F - oc) * 16.0F * 0.5F);
-                    float pd = textureAtlasSprite3.getV(8.0);
+                    float ld = textureAtlasSprite3.getU(0.0F);
+                    float md = textureAtlasSprite3.getU(0.5F);
+                    float nd = textureAtlasSprite3.getV((1.0F - nc) * 0.5F);
+                    float od = textureAtlasSprite3.getV((1.0F - oc) * 0.5F);
+                    float pd = textureAtlasSprite3.getV(0.5F);
                     float qd = direction.getAxis() == Direction.Axis.Z ? l : m;
                     float rd = k * qd * f;
                     float sd = k * qd * g;

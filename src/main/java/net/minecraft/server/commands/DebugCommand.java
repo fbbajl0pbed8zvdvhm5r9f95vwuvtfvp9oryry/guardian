@@ -18,6 +18,7 @@ import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.FunctionInstantiationException;
 import net.minecraft.commands.arguments.item.FunctionArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -96,7 +97,12 @@ public class DebugCommand {
                 for (CommandFunction commandFunction : functions) {
                     printWriter.println(commandFunction.getId());
                     DebugCommand.Tracer tracer = new DebugCommand.Tracer(printWriter);
-                    i += source.getServer().getFunctions().execute(commandFunction, source.withSource(tracer).withMaximumPermission(2), tracer);
+
+                    try {
+                        i += source.getServer().getFunctions().execute(commandFunction, source.withSource(tracer).withMaximumPermission(2), tracer, null);
+                    } catch (FunctionInstantiationException functionInstantiationException) {
+                        source.sendFailure(functionInstantiationException.messageComponent());
+                    }
                 }
             }
         } catch (UncheckedIOException | IOException exception) {

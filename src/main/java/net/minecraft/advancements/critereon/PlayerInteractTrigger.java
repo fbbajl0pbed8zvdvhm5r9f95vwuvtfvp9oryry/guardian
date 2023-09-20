@@ -1,26 +1,21 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
+import java.util.Optional;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class PlayerInteractTrigger extends SimpleCriterionTrigger<PlayerInteractTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("player_interacted_with_entity");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     protected PlayerInteractTrigger.TriggerInstance createInstance(
-        JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
     ) {
-        ItemPredicate itemPredicate = ItemPredicate.fromJson(json.get("item"));
-        ContextAwarePredicate contextAwarePredicate = EntityPredicate.fromJson(json, "entity", deserializationContext);
-        return new PlayerInteractTrigger.TriggerInstance(predicate, itemPredicate, contextAwarePredicate);
+        Optional<ItemPredicate> optional = ItemPredicate.fromJson(json.get("item"));
+        Optional<ContextAwarePredicate> optional2 = EntityPredicate.fromJson(json, "entity", deserializationContext);
+        return new PlayerInteractTrigger.TriggerInstance(player, optional, optional2);
     }
 
     public void trigger(ServerPlayer player, ItemStack item, Entity entity) {
@@ -29,34 +24,35 @@ public class PlayerInteractTrigger extends SimpleCriterionTrigger<PlayerInteract
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final ItemPredicate item;
-        private final ContextAwarePredicate entity;
+        private final Optional<ItemPredicate> item;
+        private final Optional<ContextAwarePredicate> entity;
 
-        public TriggerInstance(ContextAwarePredicate player, ItemPredicate item, ContextAwarePredicate entity) {
-            super(PlayerInteractTrigger.ID, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ItemPredicate> item, Optional<ContextAwarePredicate> entity) {
+            super(player);
             this.item = item;
             this.entity = entity;
         }
 
-        public static PlayerInteractTrigger.TriggerInstance itemUsedOnEntity(
-            ContextAwarePredicate player, ItemPredicate.Builder item, ContextAwarePredicate entity
+        public static Criterion<PlayerInteractTrigger.TriggerInstance> itemUsedOnEntity(
+            Optional<ContextAwarePredicate> player, ItemPredicate.Builder item, Optional<ContextAwarePredicate> entity
         ) {
-            return new PlayerInteractTrigger.TriggerInstance(player, item.build(), entity);
+            return CriteriaTriggers.PLAYER_INTERACTED_WITH_ENTITY
+                .createCriterion(new PlayerInteractTrigger.TriggerInstance(player, Optional.of(item.build()), entity));
         }
 
-        public static PlayerInteractTrigger.TriggerInstance itemUsedOnEntity(ItemPredicate.Builder item, ContextAwarePredicate entity) {
-            return itemUsedOnEntity(ContextAwarePredicate.ANY, item, entity);
+        public static Criterion<PlayerInteractTrigger.TriggerInstance> itemUsedOnEntity(ItemPredicate.Builder item, Optional<ContextAwarePredicate> entity) {
+            return itemUsedOnEntity(Optional.empty(), item, entity);
         }
 
         public boolean matches(ItemStack item, LootContext lootContext) {
-            return !this.item.matches(item) ? false : this.entity.matches(lootContext);
+            return this.item.isPresent() && !this.item.get().matches(item) ? false : this.entity.isEmpty() || this.entity.get().matches(lootContext);
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
-            jsonObject.add("item", this.item.serializeToJson());
-            jsonObject.add("entity", this.entity.toJson(conditions));
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
+            this.item.ifPresent(itemPredicate -> jsonObject.add("item", itemPredicate.serializeToJson()));
+            this.entity.ifPresent(contextAwarePredicate -> jsonObject.add("entity", contextAwarePredicate.toJson()));
             return jsonObject;
         }
     }

@@ -1,22 +1,19 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
+import java.util.Optional;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
 public class ShotCrossbowTrigger extends SimpleCriterionTrigger<ShotCrossbowTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("shot_crossbow");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
-    public ShotCrossbowTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
-        ItemPredicate itemPredicate = ItemPredicate.fromJson(json.get("item"));
-        return new ShotCrossbowTrigger.TriggerInstance(predicate, itemPredicate);
+    public ShotCrossbowTrigger.TriggerInstance createInstance(
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
+    ) {
+        Optional<ItemPredicate> optional = ItemPredicate.fromJson(json.get("item"));
+        return new ShotCrossbowTrigger.TriggerInstance(player, optional);
     }
 
     public void trigger(ServerPlayer shooter, ItemStack stack) {
@@ -24,29 +21,30 @@ public class ShotCrossbowTrigger extends SimpleCriterionTrigger<ShotCrossbowTrig
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final ItemPredicate item;
+        private final Optional<ItemPredicate> item;
 
-        public TriggerInstance(ContextAwarePredicate player, ItemPredicate item) {
-            super(ShotCrossbowTrigger.ID, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ItemPredicate> item) {
+            super(player);
             this.item = item;
         }
 
-        public static ShotCrossbowTrigger.TriggerInstance shotCrossbow(ItemPredicate item) {
-            return new ShotCrossbowTrigger.TriggerInstance(ContextAwarePredicate.ANY, item);
+        public static Criterion<ShotCrossbowTrigger.TriggerInstance> shotCrossbow(Optional<ItemPredicate> item) {
+            return CriteriaTriggers.SHOT_CROSSBOW.createCriterion(new ShotCrossbowTrigger.TriggerInstance(Optional.empty(), item));
         }
 
-        public static ShotCrossbowTrigger.TriggerInstance shotCrossbow(ItemLike item) {
-            return new ShotCrossbowTrigger.TriggerInstance(ContextAwarePredicate.ANY, ItemPredicate.Builder.item().of(item).build());
+        public static Criterion<ShotCrossbowTrigger.TriggerInstance> shotCrossbow(ItemLike item) {
+            return CriteriaTriggers.SHOT_CROSSBOW
+                .createCriterion(new ShotCrossbowTrigger.TriggerInstance(Optional.empty(), Optional.of(ItemPredicate.Builder.item().of(item).build())));
         }
 
         public boolean matches(ItemStack item) {
-            return this.item.matches(item);
+            return this.item.isEmpty() || this.item.get().matches(item);
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
-            jsonObject.add("item", this.item.serializeToJson());
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
+            this.item.ifPresent(itemPredicate -> jsonObject.add("item", itemPredicate.serializeToJson()));
             return jsonObject;
         }
     }

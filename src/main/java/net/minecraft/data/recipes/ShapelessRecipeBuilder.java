@@ -3,13 +3,15 @@ package net.minecraft.data.recipes;
 import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.function.Consumer;
+import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.advancements.RequirementsStrategy;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -25,7 +27,7 @@ public class ShapelessRecipeBuilder extends CraftingRecipeBuilder implements Rec
     private final Item result;
     private final int count;
     private final List<Ingredient> ingredients = Lists.newArrayList();
-    private final Advancement.Builder advancement = Advancement.Builder.recipeAdvancement();
+    private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
     @Nullable
     private String group;
 
@@ -92,8 +94,8 @@ public class ShapelessRecipeBuilder extends CraftingRecipeBuilder implements Rec
         return this;
     }
 
-    public ShapelessRecipeBuilder unlockedBy(String criterionName, CriterionTriggerInstance criterionTrigger) {
-        this.advancement.addCriterion(criterionName, criterionTrigger);
+    public ShapelessRecipeBuilder unlockedBy(String name, Criterion<?> criterion) {
+        this.criteria.put(name, criterion);
         return this;
     }
 
@@ -108,23 +110,22 @@ public class ShapelessRecipeBuilder extends CraftingRecipeBuilder implements Rec
     }
 
     @Override
-    public void save(Consumer<FinishedRecipe> finishedRecipeConsumer, ResourceLocation recipeId) {
-        this.ensureValid(recipeId);
-        this.advancement
-            .parent(ROOT_RECIPE_ADVANCEMENT)
-            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
-            .rewards(AdvancementRewards.Builder.recipe(recipeId))
-            .requirements(RequirementsStrategy.OR);
-        finishedRecipeConsumer.accept(
+    public void save(RecipeOutput recipeOutput, ResourceLocation id) {
+        this.ensureValid(id);
+        Advancement.Builder builder = recipeOutput.advancement()
+            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
+            .rewards(AdvancementRewards.Builder.recipe(id))
+            .requirements(AdvancementRequirements.Strategy.OR);
+        this.criteria.forEach(builder::addCriterion);
+        recipeOutput.accept(
             new ShapelessRecipeBuilder.Result(
-                recipeId,
+                id,
                 this.result,
                 this.count,
                 this.group == null ? "" : this.group,
                 determineBookCategory(this.category),
                 this.ingredients,
-                this.advancement,
-                recipeId.withPrefix("recipes/" + this.category.getFolderName() + "/")
+                builder.build(id.withPrefix("recipes/" + this.category.getFolderName() + "/"))
             )
         );
     }
@@ -133,7 +134,7 @@ public class ShapelessRecipeBuilder extends CraftingRecipeBuilder implements Rec
      * Makes sure that this recipe is valid and obtainable.
      */
     private void ensureValid(ResourceLocation id) {
-        if (this.advancement.getCriteria().isEmpty()) {
+        if (this.criteria.isEmpty()) {
             throw new IllegalStateException("No way of obtaining recipe " + id);
         }
     }
@@ -144,8 +145,7 @@ public class ShapelessRecipeBuilder extends CraftingRecipeBuilder implements Rec
         private final int count;
         private final String group;
         private final List<Ingredient> ingredients;
-        private final Advancement.Builder advancement;
-        private final ResourceLocation advancementId;
+        private final AdvancementHolder advancement;
 
         public Result(
             ResourceLocation id,
@@ -154,8 +154,7 @@ public class ShapelessRecipeBuilder extends CraftingRecipeBuilder implements Rec
             String group,
             CraftingBookCategory category,
             List<Ingredient> ingredients,
-            Advancement.Builder advancement,
-            ResourceLocation advancementId
+            AdvancementHolder advancement
         ) {
             super(category);
             this.id = id;
@@ -164,7 +163,6 @@ public class ShapelessRecipeBuilder extends CraftingRecipeBuilder implements Rec
             this.group = group;
             this.ingredients = ingredients;
             this.advancement = advancement;
-            this.advancementId = advancementId;
         }
 
         @Override
@@ -177,7 +175,7 @@ public class ShapelessRecipeBuilder extends CraftingRecipeBuilder implements Rec
             JsonArray jsonArray = new JsonArray();
 
             for (Ingredient ingredient : this.ingredients) {
-                jsonArray.add(ingredient.toJson());
+                jsonArray.add(ingredient.toJson(false));
             }
 
             json.add("ingredients", jsonArray);
@@ -191,34 +189,18 @@ public class ShapelessRecipeBuilder extends CraftingRecipeBuilder implements Rec
         }
 
         @Override
-        public RecipeSerializer<?> getType() {
+        public RecipeSerializer<?> type() {
             return RecipeSerializer.SHAPELESS_RECIPE;
         }
 
-        /**
-         * Gets the ID for the recipe.
-         */
         @Override
-        public ResourceLocation getId() {
+        public ResourceLocation id() {
             return this.id;
         }
 
-        /**
-         * Gets the JSON for the advancement that unlocks this recipe. Null if there is no advancement.
-         */
-        @Nullable
         @Override
-        public JsonObject serializeAdvancement() {
-            return this.advancement.serializeToJson();
-        }
-
-        /**
-         * Gets the ID for the advancement associated with this recipe. Should not be null if {@link #getAdvancementJson} is non-null.
-         */
-        @Nullable
-        @Override
-        public ResourceLocation getAdvancementId() {
-            return this.advancementId;
+        public AdvancementHolder advancement() {
+            return this.advancement;
         }
     }
 }

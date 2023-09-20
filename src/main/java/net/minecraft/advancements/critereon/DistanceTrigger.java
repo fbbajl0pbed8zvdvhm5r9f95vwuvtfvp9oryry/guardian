@@ -1,28 +1,20 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+import java.util.Optional;
 import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 public class DistanceTrigger extends SimpleCriterionTrigger<DistanceTrigger.TriggerInstance> {
-    final ResourceLocation id;
-
-    public DistanceTrigger(ResourceLocation id) {
-        this.id = id;
-    }
-
-    @Override
-    public ResourceLocation getId() {
-        return this.id;
-    }
-
-    public DistanceTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
-        LocationPredicate locationPredicate = LocationPredicate.fromJson(json.get("start_position"));
-        DistancePredicate distancePredicate = DistancePredicate.fromJson(json.get("distance"));
-        return new DistanceTrigger.TriggerInstance(this.id, predicate, locationPredicate, distancePredicate);
+    public DistanceTrigger.TriggerInstance createInstance(
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
+    ) {
+        Optional<LocationPredicate> optional = LocationPredicate.fromJson(json.get("start_position"));
+        Optional<DistancePredicate> optional2 = DistancePredicate.fromJson(json.get("distance"));
+        return new DistanceTrigger.TriggerInstance(player, optional, optional2);
     }
 
     public void trigger(ServerPlayer player, Vec3 position) {
@@ -31,43 +23,47 @@ public class DistanceTrigger extends SimpleCriterionTrigger<DistanceTrigger.Trig
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final LocationPredicate startPosition;
-        private final DistancePredicate distance;
+        private final Optional<LocationPredicate> startPosition;
+        private final Optional<DistancePredicate> distance;
 
-        public TriggerInstance(ResourceLocation criterion, ContextAwarePredicate player, LocationPredicate startPosition, DistancePredicate distance) {
-            super(criterion, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player, Optional<LocationPredicate> startPosition, Optional<DistancePredicate> distance) {
+            super(player);
             this.startPosition = startPosition;
             this.distance = distance;
         }
 
-        public static DistanceTrigger.TriggerInstance fallFromHeight(
-            EntityPredicate.Builder player, DistancePredicate distance, LocationPredicate startPosition
+        public static Criterion<DistanceTrigger.TriggerInstance> fallFromHeight(
+            EntityPredicate.Builder player, DistancePredicate distance, LocationPredicate.Builder startPosition
         ) {
-            return new DistanceTrigger.TriggerInstance(CriteriaTriggers.FALL_FROM_HEIGHT.id, EntityPredicate.wrap(player.build()), startPosition, distance);
+            return CriteriaTriggers.FALL_FROM_HEIGHT
+                .createCriterion(
+                    new DistanceTrigger.TriggerInstance(Optional.of(EntityPredicate.wrap(player)), Optional.of(startPosition.build()), Optional.of(distance))
+                );
         }
 
-        public static DistanceTrigger.TriggerInstance rideEntityInLava(EntityPredicate.Builder player, DistancePredicate distance) {
-            return new DistanceTrigger.TriggerInstance(
-                CriteriaTriggers.RIDE_ENTITY_IN_LAVA_TRIGGER.id, EntityPredicate.wrap(player.build()), LocationPredicate.ANY, distance
-            );
+        public static Criterion<DistanceTrigger.TriggerInstance> rideEntityInLava(EntityPredicate.Builder player, DistancePredicate distance) {
+            return CriteriaTriggers.RIDE_ENTITY_IN_LAVA_TRIGGER
+                .createCriterion(new DistanceTrigger.TriggerInstance(Optional.of(EntityPredicate.wrap(player)), Optional.empty(), Optional.of(distance)));
         }
 
-        public static DistanceTrigger.TriggerInstance travelledThroughNether(DistancePredicate distance) {
-            return new DistanceTrigger.TriggerInstance(CriteriaTriggers.NETHER_TRAVEL.id, ContextAwarePredicate.ANY, LocationPredicate.ANY, distance);
+        public static Criterion<DistanceTrigger.TriggerInstance> travelledThroughNether(DistancePredicate distance) {
+            return CriteriaTriggers.NETHER_TRAVEL
+                .createCriterion(new DistanceTrigger.TriggerInstance(Optional.empty(), Optional.empty(), Optional.of(distance)));
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
-            jsonObject.add("start_position", this.startPosition.serializeToJson());
-            jsonObject.add("distance", this.distance.serializeToJson());
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
+            this.startPosition.ifPresent(locationPredicate -> jsonObject.add("start_position", locationPredicate.serializeToJson()));
+            this.distance.ifPresent(distancePredicate -> jsonObject.add("distance", distancePredicate.serializeToJson()));
             return jsonObject;
         }
 
         public boolean matches(ServerLevel level, Vec3 startPosition, Vec3 currentPosition) {
-            return !this.startPosition.matches(level, startPosition.x, startPosition.y, startPosition.z)
+            return this.startPosition.isPresent() && !this.startPosition.get().matches(level, startPosition.x, startPosition.y, startPosition.z)
                 ? false
-                : this.distance.matches(startPosition.x, startPosition.y, startPosition.z, currentPosition.x, currentPosition.y, currentPosition.z);
+                : !this.distance.isPresent()
+                    || this.distance.get().matches(startPosition.x, startPosition.y, startPosition.z, currentPosition.x, currentPosition.y, currentPosition.z);
         }
     }
 }

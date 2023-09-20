@@ -30,11 +30,6 @@ public class SelectWorldScreen extends Screen {
     }
 
     @Override
-    public void tick() {
-        this.searchBox.tick();
-    }
-
-    @Override
     protected void init() {
         this.searchBox = new EditBox(this.font, this.width / 2 - 100, 22, 200, 20, this.searchBox, Component.translatable("selectWorld.search"));
         this.searchBox.setResponder(string -> this.list.updateFilter(string));
@@ -77,7 +72,7 @@ public class SelectWorldScreen extends Screen {
                 .build()
         );
         this.addRenderableWidget(
-            Button.builder(CommonComponents.GUI_CANCEL, button -> this.minecraft.setScreen(this.lastScreen))
+            Button.builder(CommonComponents.GUI_BACK, button -> this.minecraft.setScreen(this.lastScreen))
                 .bounds(this.width / 2 + 82, this.height - 28, 72, 20)
                 .build()
         );
@@ -127,10 +122,10 @@ public class SelectWorldScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.list.render(guiGraphics, mouseX, mouseY, partialTick);
         this.searchBox.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     public void updateButtonStatus(boolean buttonsActive, boolean deleteButtonActive) {

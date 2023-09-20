@@ -25,6 +25,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     private static final Logger LOGGER = LogUtils.getLogger();
+    public static final Component TITLE = Component.translatable("mco.upload.select.world.title");
     private static final Component UNABLE_TO_LOAD_WORLD = Component.translatable("selectWorld.unable_to_load");
     static final Component WORLD_TEXT = Component.translatable("selectWorld.world");
     static final Component HARDCORE_TEXT = Component.translatable("mco.upload.hardcore").withStyle(style -> style.withColor(-65536));
@@ -37,14 +38,12 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     List<LevelSummary> levelList = Lists.newArrayList();
     int selectedWorld = -1;
     RealmsSelectFileToUploadScreen.WorldSelectionList worldSelectionList;
-    private final Runnable callback;
 
-    public RealmsSelectFileToUploadScreen(long worldId, int slotId, RealmsResetWorldScreen lastScreen, Runnable callback) {
-        super(Component.translatable("mco.upload.select.world.title"));
+    public RealmsSelectFileToUploadScreen(long worldId, int slotId, RealmsResetWorldScreen lastScreen) {
+        super(TITLE);
         this.lastScreen = lastScreen;
         this.worldId = worldId;
         this.slotId = slotId;
-        this.callback = callback;
     }
 
     private void loadLevelList() throws Exception {
@@ -86,9 +85,9 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
                 .bounds(this.width / 2 + 6, this.height - 32, 153, 20)
                 .build()
         );
-        this.addLabel(new RealmsLabel(Component.translatable("mco.upload.select.world.subtitle"), this.width / 2, row(-1), 10526880));
+        this.addLabel(new RealmsLabel(Component.translatable("mco.upload.select.world.subtitle"), this.width / 2, row(-1), -6250336));
         if (this.levelList.isEmpty()) {
-            this.addLabel(new RealmsLabel(Component.translatable("mco.upload.select.world.none"), this.width / 2, this.height / 2 - 20, 16777215));
+            this.addLabel(new RealmsLabel(Component.translatable("mco.upload.select.world.none"), this.width / 2, this.height / 2 - 20, -1));
         }
     }
 
@@ -100,7 +99,7 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     private void upload() {
         if (this.selectedWorld != -1 && !this.levelList.get(this.selectedWorld).isHardcore()) {
             LevelSummary levelSummary = this.levelList.get(this.selectedWorld);
-            this.minecraft.setScreen(new RealmsUploadScreen(this.worldId, this.slotId, this.lastScreen, levelSummary, this.callback));
+            this.minecraft.setScreen(new RealmsUploadScreen(this.worldId, this.slotId, this.lastScreen, levelSummary));
         }
     }
 
@@ -114,10 +113,9 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
-        this.worldSelectionList.render(guiGraphics, mouseX, mouseY, partialTick);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 13, 16777215);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
+        this.worldSelectionList.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 13, -1);
     }
 
     @Override
@@ -194,8 +192,8 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
             }
 
             guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, string, x + 2, y + 1, 16777215, false);
-            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, this.id, x + 2, y + 12, 8421504, false);
-            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, this.info, x + 2, y + 12 + 10, 8421504, false);
+            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, this.id, x + 2, y + 12, -8355712, false);
+            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, this.info, x + 2, y + 12 + 10, -8355712, false);
         }
 
         @Override
@@ -228,11 +226,6 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
         @Override
         public int getMaxPosition() {
             return RealmsSelectFileToUploadScreen.this.levelList.size() * 36;
-        }
-
-        @Override
-        public void renderBackground(GuiGraphics guiGraphics) {
-            RealmsSelectFileToUploadScreen.this.renderBackground(guiGraphics);
         }
 
         public void setSelected(@Nullable RealmsSelectFileToUploadScreen.Entry selected) {

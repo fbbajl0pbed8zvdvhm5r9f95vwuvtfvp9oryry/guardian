@@ -49,8 +49,8 @@ public class DemoIntroScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics) {
-        super.renderBackground(guiGraphics);
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
         int i = (this.width - 248) / 2;
         int j = (this.height - 166) / 2;
         guiGraphics.blit(DEMO_BACKGROUND_LOCATION, i, j, 0, 0, 248, 166);
@@ -58,13 +58,12 @@ public class DemoIntroScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         int i = (this.width - 248) / 2 + 10;
         int j = (this.height - 166) / 2 + 8;
         guiGraphics.drawString(this.font, this.title, i, j, 2039583, false);
         j = this.movementMessage.renderLeftAlignedNoShadow(guiGraphics, i, j + 12, 12, 5197647);
         this.durationMessage.renderLeftAlignedNoShadow(guiGraphics, i, j + 20, 9, 2039583);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 }
 

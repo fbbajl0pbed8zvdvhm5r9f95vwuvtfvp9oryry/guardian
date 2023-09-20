@@ -15,12 +15,13 @@ public record GuiMessageTag(int indicatorColor, @Nullable GuiMessageTag.Icon ico
     private static final Component SYSTEM_TEXT_SINGLE_PLAYER = Component.translatable("chat.tag.system_single_player");
     private static final Component CHAT_NOT_SECURE_TEXT = Component.translatable("chat.tag.not_secure");
     private static final Component CHAT_MODIFIED_TEXT = Component.translatable("chat.tag.modified");
+    private static final Component CHAT_ERROR_TEXT = Component.translatable("chat.tag.error");
     private static final int CHAT_NOT_SECURE_INDICATOR_COLOR = 13684944;
     private static final int CHAT_MODIFIED_INDICATOR_COLOR = 6316128;
     private static final GuiMessageTag SYSTEM = new GuiMessageTag(13684944, null, SYSTEM_TEXT, "System");
     private static final GuiMessageTag SYSTEM_SINGLE_PLAYER = new GuiMessageTag(13684944, null, SYSTEM_TEXT_SINGLE_PLAYER, "System");
     private static final GuiMessageTag CHAT_NOT_SECURE = new GuiMessageTag(13684944, null, CHAT_NOT_SECURE_TEXT, "Not Secure");
-    static final ResourceLocation TEXTURE_LOCATION = new ResourceLocation("textures/gui/chat_tags.png");
+    private static final GuiMessageTag CHAT_ERROR = new GuiMessageTag(16733525, null, CHAT_ERROR_TEXT, "Chat Error");
 
     public static GuiMessageTag system() {
         return SYSTEM;
@@ -40,24 +41,26 @@ public record GuiMessageTag(int indicatorColor, @Nullable GuiMessageTag.Icon ico
         return new GuiMessageTag(6316128, GuiMessageTag.Icon.CHAT_MODIFIED, component2, "Modified");
     }
 
+    public static GuiMessageTag chatError() {
+        return CHAT_ERROR;
+    }
+
     @Environment(EnvType.CLIENT)
     public enum Icon {
-        CHAT_MODIFIED(0, 0, 9, 9);
+        CHAT_MODIFIED(new ResourceLocation("icon/chat_modified"), 9, 9);
 
-        public final int u;
-        public final int v;
+        public final ResourceLocation sprite;
         public final int width;
         public final int height;
 
-        Icon(int u, int v, int width, int height) {
-            this.u = u;
-            this.v = v;
+        Icon(ResourceLocation sprite, int width, int height) {
+            this.sprite = sprite;
             this.width = width;
             this.height = height;
         }
 
         public void draw(GuiGraphics guiGraphics, int x, int y) {
-            guiGraphics.blit(GuiMessageTag.TEXTURE_LOCATION, x, y, this.u, this.v, this.width, this.height, 32, 32);
+            guiGraphics.blitSprite(this.sprite, x, y, this.width, this.height);
         }
     }
 }

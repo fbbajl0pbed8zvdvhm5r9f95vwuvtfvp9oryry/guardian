@@ -53,19 +53,17 @@ public abstract class RowButton {
     public static void rowButtonMouseClicked(
         RealmsObjectSelectionList<?> list, ObjectSelectionList.Entry<?> entry, List<RowButton> buttons, int button, double mouseX, double mouseY
     ) {
-        if (button == 0) {
-            int i = list.children().indexOf(entry);
-            if (i > -1) {
-                list.selectItem(i);
-                int j = list.getRowLeft();
-                int k = list.getRowTop(i);
-                int l = (int)(mouseX - j);
-                int m = (int)(mouseY - k);
+        int i = list.children().indexOf(entry);
+        if (i > -1) {
+            list.selectItem(i);
+            int j = list.getRowLeft();
+            int k = list.getRowTop(i);
+            int l = (int)(mouseX - j);
+            int m = (int)(mouseY - k);
 
-                for (RowButton rowButton : buttons) {
-                    if (l >= rowButton.xOffset && l <= rowButton.getRight() && m >= rowButton.yOffset && m <= rowButton.getBottom()) {
-                        rowButton.onClick(i);
-                    }
+            for (RowButton rowButton : buttons) {
+                if (l >= rowButton.xOffset && l <= rowButton.getRight() && m >= rowButton.yOffset && m <= rowButton.getBottom()) {
+                    rowButton.onClick(i);
                 }
             }
         }

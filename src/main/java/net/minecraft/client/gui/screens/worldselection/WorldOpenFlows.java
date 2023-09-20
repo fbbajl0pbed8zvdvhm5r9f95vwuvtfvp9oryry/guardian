@@ -12,6 +12,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
+import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
@@ -19,8 +21,8 @@ import net.minecraft.client.gui.screens.AlertScreen;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.DatapackLoadFailureScreen;
+import net.minecraft.client.gui.screens.NoticeWithLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.SymlinkWarningScreen;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.core.MappedRegistry;
@@ -39,6 +41,7 @@ import net.minecraft.server.WorldStem;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.server.packs.resources.CloseableResourceManager;
+import net.minecraft.util.MemoryReserve;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.dimension.LevelStem;
@@ -62,7 +65,20 @@ public class WorldOpenFlows {
     }
 
     public void loadLevel(Screen lastScreen, String levelName) {
-        this.doLoadLevel(lastScreen, levelName, false, true);
+        try {
+            this.doLoadLevel(lastScreen, levelName, false, true);
+        } catch (OutOfMemoryError outOfMemoryError) {
+            MemoryReserve.release();
+            System.gc();
+            String string = "Ran out of memory trying to read level data of world folder \"" + levelName + "\"";
+            LOGGER.error(LogUtils.FATAL_MARKER, string);
+            OutOfMemoryError outOfMemoryError2 = new OutOfMemoryError("Ran out of memory reading level data");
+            outOfMemoryError2.initCause(outOfMemoryError);
+            CrashReport crashReport = CrashReport.forThrowable(outOfMemoryError2, string);
+            CrashReportCategory crashReportCategory = crashReport.addCategory("World details");
+            crashReportCategory.setDetail("World folder", levelName);
+            throw new ReportedException(crashReport);
+        }
     }
 
     public void createFreshLevel(
@@ -106,7 +122,7 @@ public class WorldOpenFlows {
             return null;
         } catch (ContentValidationException contentValidationException) {
             LOGGER.warn("{}", contentValidationException.getMessage());
-            this.minecraft.setScreen(new SymlinkWarningScreen(null));
+            this.minecraft.setScreen(NoticeWithLinkScreen.createWorldSymlinkWarningScreen(null));
             return null;
         }
     }

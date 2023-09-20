@@ -1,9 +1,10 @@
 package net.minecraft.network.protocol.status;
 
+import net.minecraft.network.ClientPongPacketListener;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
-public class ClientboundPongResponsePacket implements Packet<ClientStatusPacketListener> {
+public class ClientboundPongResponsePacket implements Packet<ClientPongPacketListener> {
     private final long time;
 
     public ClientboundPongResponsePacket(long time) {
@@ -23,9 +24,9 @@ public class ClientboundPongResponsePacket implements Packet<ClientStatusPacketL
     }
 
     /**
-     * Passes this Packet on to the NetHandler for processing.
+     * Passes this Packet on to the PacketListener for processing.
      */
-    public void handle(ClientStatusPacketListener handler) {
+    public void handle(ClientPongPacketListener handler) {
         handler.handlePongResponse(this);
     }
 

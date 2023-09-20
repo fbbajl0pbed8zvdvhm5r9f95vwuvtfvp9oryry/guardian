@@ -161,11 +161,8 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
             : super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
 
-    /**
-     * @return whether bonemeal can be used on this block
-     */
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         BlockState blockState = level.getBlockState(pos.above());
         return canReplace(blockState);
     }

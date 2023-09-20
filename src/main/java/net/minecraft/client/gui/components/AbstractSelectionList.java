@@ -23,6 +23,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
@@ -30,6 +31,8 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     extends AbstractContainerEventHandler
     implements Renderable,
     NarratableEntry {
+    protected static final int SCROLLBAR_WIDTH = 6;
+    private static final ResourceLocation SCROLLER_SPRITE = new ResourceLocation("widget/scroller");
     protected final Minecraft minecraft;
     protected final int itemHeight;
     private final List<E> children = new AbstractSelectionList.TrackedList();
@@ -41,14 +44,12 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     protected int x0;
     protected boolean centerListVertically = true;
     private double scrollAmount;
-    private boolean renderSelection = true;
     private boolean renderHeader;
     protected int headerHeight;
     private boolean scrolling;
     @Nullable
     private E selected;
     private boolean renderBackground = true;
-    private boolean renderTopAndBottom = true;
     @Nullable
     private E hovered;
 
@@ -61,10 +62,6 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         this.itemHeight = itemHeight;
         this.x0 = 0;
         this.x1 = width;
-    }
-
-    public void setRenderSelection(boolean renderSelection) {
-        this.renderSelection = renderSelection;
     }
 
     protected void setRenderHeader(boolean renderHeader, int headerHeight) {
@@ -94,10 +91,6 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
 
     public void setRenderBackground(boolean renderBackground) {
         this.renderBackground = renderBackground;
-    }
-
-    public void setRenderTopAndBottom(boolean renderTopAndButton) {
-        this.renderTopAndBottom = renderTopAndButton;
     }
 
     /**
@@ -193,9 +186,6 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     protected void renderHeader(GuiGraphics guiGraphics, int x, int y) {
     }
 
-    protected void renderBackground(GuiGraphics guiGraphics) {
-    }
-
     protected void renderDecorations(GuiGraphics guiGraphics, int mouseX, int mouseY) {
     }
 
@@ -209,51 +199,43 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
-        int i = this.getScrollbarPosition();
-        int j = i + 6;
         this.hovered = this.isMouseOver(mouseX, mouseY) ? this.getEntryAtPosition(mouseX, mouseY) : null;
         if (this.renderBackground) {
             guiGraphics.setColor(0.125F, 0.125F, 0.125F, 1.0F);
-            int k = 32;
+            int i = 32;
             guiGraphics.blit(
                 Screen.BACKGROUND_LOCATION, this.x0, this.y0, this.x1, this.y1 + (int)this.getScrollAmount(), this.x1 - this.x0, this.y1 - this.y0, 32, 32
             );
             guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
-        int l = this.getRowLeft();
-        int m = this.y0 + 4 - (int)this.getScrollAmount();
         this.enableScissor(guiGraphics);
         if (this.renderHeader) {
-            this.renderHeader(guiGraphics, l, m);
+            int j = this.getRowLeft();
+            int k = this.y0 + 4 - (int)this.getScrollAmount();
+            this.renderHeader(guiGraphics, j, k);
         }
 
         this.renderList(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.disableScissor();
-        if (this.renderTopAndBottom) {
-            int n = 32;
-            guiGraphics.setColor(0.25F, 0.25F, 0.25F, 1.0F);
-            guiGraphics.blit(Screen.BACKGROUND_LOCATION, this.x0, 0, 0.0F, 0.0F, this.width, this.y0, 32, 32);
-            guiGraphics.blit(Screen.BACKGROUND_LOCATION, this.x0, this.y1, 0.0F, this.y1, this.width, this.height - this.y1, 32, 32);
-            guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-            int o = 4;
+        if (this.renderBackground) {
+            int l = 4;
             guiGraphics.fillGradient(RenderType.guiOverlay(), this.x0, this.y0, this.x1, this.y0 + 4, -16777216, 0, 0);
             guiGraphics.fillGradient(RenderType.guiOverlay(), this.x0, this.y1 - 4, this.x1, this.y1, 0, -16777216, 0);
         }
 
-        int p = this.getMaxScroll();
-        if (p > 0) {
-            int q = (int)((float)((this.y1 - this.y0) * (this.y1 - this.y0)) / this.getMaxPosition());
-            q = Mth.clamp(q, 32, this.y1 - this.y0 - 8);
-            int r = (int)this.getScrollAmount() * (this.y1 - this.y0 - q) / p + this.y0;
-            if (r < this.y0) {
-                r = this.y0;
+        int m = this.getMaxScroll();
+        if (m > 0) {
+            int n = this.getScrollbarPosition();
+            int o = (int)((float)((this.y1 - this.y0) * (this.y1 - this.y0)) / this.getMaxPosition());
+            o = Mth.clamp(o, 32, this.y1 - this.y0 - 8);
+            int p = (int)this.getScrollAmount() * (this.y1 - this.y0 - o) / m + this.y0;
+            if (p < this.y0) {
+                p = this.y0;
             }
 
-            guiGraphics.fill(i, this.y0, j, this.y1, -16777216);
-            guiGraphics.fill(i, r, j, r + q, -8355712);
-            guiGraphics.fill(i, r, j - 1, r + q - 1, -4144960);
+            guiGraphics.fill(n, this.y0, n + 6, this.y1, -16777216);
+            guiGraphics.blitSprite(SCROLLER_SPRITE, n, p, 6, o);
         }
 
         this.renderDecorations(guiGraphics, mouseX, mouseY);
@@ -309,6 +291,10 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return this.width / 2 + 124;
     }
 
+    protected boolean isValidMouseClick(int button) {
+        return button == 0;
+    }
+
     /**
      * Called when a mouse button is clicked within the GUI element.
      * <p>
@@ -320,6 +306,10 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
      */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (!this.isValidMouseClick(button)) {
+            return false;
+        }
+
         this.updateScrollingState(mouseX, mouseY, button);
         if (!this.isMouseOver(mouseX, mouseY)) {
             return false;
@@ -336,13 +326,13 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
                 this.setFocused(entry);
                 this.setDragging(true);
                 return true;
+            } else {
+                return this.scrolling;
             }
-        } else if (button == 0) {
+        } else {
             this.clickedHeader((int)(mouseX - (this.x0 + this.width / 2 - this.getRowWidth() / 2)), (int)(mouseY - this.y0) + (int)this.getScrollAmount() - 4);
             return true;
         }
-
-        return this.scrolling;
     }
 
     /**
@@ -399,18 +389,9 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         }
     }
 
-    /**
-     * Called when the mouse wheel is scrolled within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param delta the scrolling delta.
-     */
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        this.setScrollAmount(this.getScrollAmount() - delta * this.itemHeight / 2.0);
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        this.setScrollAmount(this.getScrollAmount() - scrollY * this.itemHeight / 2.0);
         return true;
     }
 
@@ -494,7 +475,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     protected void renderItem(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, int index, int left, int top, int width, int height) {
         E entry = this.getEntry(index);
         entry.renderBack(guiGraphics, index, top, left, width, height, mouseX, mouseY, Objects.equals(this.hovered, entry), partialTick);
-        if (this.renderSelection && this.isSelectedItem(index)) {
+        if (this.isSelectedItem(index)) {
             int i = this.isFocused() ? -1 : -8355712;
             this.renderSelection(guiGraphics, top, width, height, i, -16777216);
         }

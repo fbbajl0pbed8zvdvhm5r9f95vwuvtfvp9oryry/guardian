@@ -1,12 +1,13 @@
 package net.minecraft.server.packs;
 
-import com.google.common.base.Splitter;
-import com.google.common.collect.Lists;
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Locale;
@@ -15,40 +16,20 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.resources.IoSupplier;
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 
 public class FilePackResources extends AbstractPackResources {
-    private static final Logger LOGGER = LogUtils.getLogger();
-    public static final Splitter SPLITTER = Splitter.on('/').omitEmptyStrings().limit(3);
-    private final File file;
-    @Nullable
-    private ZipFile zipFile;
-    private boolean failedToLoad;
+    static final Logger LOGGER = LogUtils.getLogger();
+    private final FilePackResources.SharedZipFileAccess zipFileAccess;
+    private final String prefix;
 
-    public FilePackResources(String name, File file, boolean isBuiltin) {
+    FilePackResources(String name, FilePackResources.SharedZipFileAccess zipFileAccess, boolean isBuiltin, String prefix) {
         super(name, isBuiltin);
-        this.file = file;
-    }
-
-    @Nullable
-    private ZipFile getOrCreateZipFile() {
-        if (this.failedToLoad) {
-            return null;
-        }
-
-        if (this.zipFile == null) {
-            try {
-                this.zipFile = new ZipFile(this.file);
-            } catch (IOException iOException) {
-                LOGGER.error("Failed to open pack {}", this.file, iOException);
-                this.failedToLoad = true;
-                return null;
-            }
-        }
-
-        return this.zipFile;
+        this.zipFileAccess = zipFileAccess;
+        this.prefix = prefix;
     }
 
     private static String getPathFromLocation(PackType packType, ResourceLocation location) {
@@ -66,39 +47,41 @@ public class FilePackResources extends AbstractPackResources {
         return this.getResource(getPathFromLocation(packType, location));
     }
 
+    private String addPrefix(String resourcePath) {
+        return this.prefix.isEmpty() ? resourcePath : this.prefix + "/" + resourcePath;
+    }
+
     @Nullable
     private IoSupplier<InputStream> getResource(String resourcePath) {
-        ZipFile zipFile = this.getOrCreateZipFile();
+        ZipFile zipFile = this.zipFileAccess.getOrCreateZipFile();
         if (zipFile == null) {
             return null;
         }
 
-        ZipEntry zipEntry = zipFile.getEntry(resourcePath);
+        ZipEntry zipEntry = zipFile.getEntry(this.addPrefix(resourcePath));
         return zipEntry == null ? null : IoSupplier.create(zipFile, zipEntry);
     }
 
     @Override
     public Set<String> getNamespaces(PackType type) {
-        ZipFile zipFile = this.getOrCreateZipFile();
+        ZipFile zipFile = this.zipFileAccess.getOrCreateZipFile();
         if (zipFile == null) {
             return Set.of();
         }
 
         Enumeration<? extends ZipEntry> enumeration = zipFile.entries();
         Set<String> set = Sets.newHashSet();
+        String string = this.addPrefix(type.getDirectory() + "/");
 
         while (enumeration.hasMoreElements()) {
             ZipEntry zipEntry = enumeration.nextElement();
-            String string = zipEntry.getName();
-            if (string.startsWith(type.getDirectory() + "/")) {
-                List<String> list = Lists.newArrayList(SPLITTER.split(string));
-                if (list.size() > 1) {
-                    String string2 = list.get(1);
-                    if (string2.equals(string2.toLowerCase(Locale.ROOT))) {
-                        set.add(string2);
-                    } else {
-                        LOGGER.warn("Ignored non-lowercase namespace: {} in {}", string2, this.file);
-                    }
+            String string2 = zipEntry.getName();
+            String string3 = extractNamespace(string, string2);
+            if (!string3.isEmpty()) {
+                if (ResourceLocation.isValidNamespace(string3)) {
+                    set.add(string3);
+                } else {
+                    LOGGER.warn("Non [a-z0-9_.-] character in namespace {} in pack {}, ignoring", string3, this.zipFileAccess.file);
                 }
             }
         }
@@ -106,26 +89,28 @@ public class FilePackResources extends AbstractPackResources {
         return set;
     }
 
-    @Override
-    protected void finalize() throws Throwable {
-        this.close();
-        super.finalize();
+    @VisibleForTesting
+    public static String extractNamespace(String directory, String name) {
+        if (!name.startsWith(directory)) {
+            return "";
+        }
+
+        int i = directory.length();
+        int j = name.indexOf(47, i);
+        return j == -1 ? name.substring(i) : name.substring(i, j);
     }
 
     @Override
     public void close() {
-        if (this.zipFile != null) {
-            IOUtils.closeQuietly(this.zipFile);
-            this.zipFile = null;
-        }
+        this.zipFileAccess.close();
     }
 
     @Override
     public void listResources(PackType packType, String namespace, String path, PackResources.ResourceOutput resourceOutput) {
-        ZipFile zipFile = this.getOrCreateZipFile();
+        ZipFile zipFile = this.zipFileAccess.getOrCreateZipFile();
         if (zipFile != null) {
             Enumeration<? extends ZipEntry> enumeration = zipFile.entries();
-            String string = packType.getDirectory() + "/" + namespace + "/";
+            String string = this.addPrefix(packType.getDirectory() + "/" + namespace + "/");
             String string2 = string + path + "/";
 
             while (enumeration.hasMoreElements()) {
@@ -143,6 +128,88 @@ public class FilePackResources extends AbstractPackResources {
                     }
                 }
             }
+        }
+    }
+
+    public static class FileResourcesSupplier implements Pack.ResourcesSupplier {
+        private final File content;
+        private final boolean isBuiltin;
+
+        public FileResourcesSupplier(Path content, boolean isBuiltin) {
+            this(content.toFile(), isBuiltin);
+        }
+
+        public FileResourcesSupplier(File content, boolean isBuiltin) {
+            this.isBuiltin = isBuiltin;
+            this.content = content;
+        }
+
+        @Override
+        public PackResources openPrimary(String id) {
+            FilePackResources.SharedZipFileAccess sharedZipFileAccess = new FilePackResources.SharedZipFileAccess(this.content);
+            return new FilePackResources(id, sharedZipFileAccess, this.isBuiltin, "");
+        }
+
+        @Override
+        public PackResources openFull(String id, Pack.Info info) {
+            FilePackResources.SharedZipFileAccess sharedZipFileAccess = new FilePackResources.SharedZipFileAccess(this.content);
+            PackResources packResources = new FilePackResources(id, sharedZipFileAccess, this.isBuiltin, "");
+            List<String> list = info.overlays();
+            if (list.isEmpty()) {
+                return packResources;
+            }
+
+            List<PackResources> list2 = new ArrayList<>(list.size());
+
+            for (String string : list) {
+                list2.add(new FilePackResources(id, sharedZipFileAccess, this.isBuiltin, string));
+            }
+
+            return new CompositePackResources(packResources, list2);
+        }
+    }
+
+    static class SharedZipFileAccess implements AutoCloseable {
+        final File file;
+        @Nullable
+        private ZipFile zipFile;
+        private boolean failedToLoad;
+
+        SharedZipFileAccess(File file) {
+            this.file = file;
+        }
+
+        @Nullable
+        ZipFile getOrCreateZipFile() {
+            if (this.failedToLoad) {
+                return null;
+            }
+
+            if (this.zipFile == null) {
+                try {
+                    this.zipFile = new ZipFile(this.file);
+                } catch (IOException iOException) {
+                    FilePackResources.LOGGER.error("Failed to open pack {}", this.file, iOException);
+                    this.failedToLoad = true;
+                    return null;
+                }
+            }
+
+            return this.zipFile;
+        }
+
+        @Override
+        public void close() {
+            if (this.zipFile != null) {
+                IOUtils.closeQuietly(this.zipFile);
+                this.zipFile = null;
+            }
+        }
+
+        @Override
+        protected void finalize() throws Throwable {
+            this.close();
+            super.finalize();
         }
     }
 }

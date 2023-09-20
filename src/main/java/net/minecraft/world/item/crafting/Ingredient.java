@@ -1,11 +1,12 @@
 package net.minecraft.world.item.crafting;
 
 import com.google.common.collect.Lists;
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonSyntaxException;
+import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntComparators;
 import it.unimi.dsi.fastutil.ints.IntList;
@@ -15,15 +16,14 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -36,9 +36,15 @@ public final class Ingredient implements Predicate<ItemStack> {
     private ItemStack[] itemStacks;
     @Nullable
     private IntList stackingIds;
+    public static final Codec<Ingredient> CODEC = codec(true);
+    public static final Codec<Ingredient> CODEC_NONEMPTY = codec(false);
 
     private Ingredient(Stream<? extends Ingredient.Value> values) {
         this.values = values.toArray(Ingredient.Value[]::new);
+    }
+
+    private Ingredient(Ingredient.Value[] values) {
+        this.values = values;
     }
 
     public ItemStack[] getItems() {
@@ -86,22 +92,18 @@ public final class Ingredient implements Predicate<ItemStack> {
         buffer.writeCollection(Arrays.asList(this.getItems()), FriendlyByteBuf::writeItem);
     }
 
-    public JsonElement toJson() {
-        if (this.values.length == 1) {
-            return this.values[0].serialize();
-        }
-
-        JsonArray jsonArray = new JsonArray();
-
-        for (Ingredient.Value value : this.values) {
-            jsonArray.add(value.serialize());
-        }
-
-        return jsonArray;
+    public JsonElement toJson(boolean allowEmpty) {
+        Codec<Ingredient> codec = allowEmpty ? CODEC : CODEC_NONEMPTY;
+        return Util.getOrThrow(codec.encodeStart(JsonOps.INSTANCE, this), IllegalStateException::new);
     }
 
     public boolean isEmpty() {
         return this.values.length == 0;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof Ingredient ingredient ? Arrays.equals(this.values, ingredient.values) : false;
     }
 
     private static Ingredient fromValues(Stream<? extends Ingredient.Value> stream) {
@@ -133,73 +135,57 @@ public final class Ingredient implements Predicate<ItemStack> {
         return fromValues(buffer.<ItemStack>readList(FriendlyByteBuf::readItem).stream().map(Ingredient.ItemValue::new));
     }
 
-    public static Ingredient fromJson(@Nullable JsonElement json) {
-        return fromJson(json, true);
+    private static Codec<Ingredient> codec(boolean allowEmpty) {
+        Codec<Ingredient.Value[]> codec = Codec.list(Ingredient.Value.CODEC)
+            .comapFlatMap(
+                list -> !allowEmpty && list.size() < 1
+                    ? DataResult.error(() -> "Item array cannot be empty, at least one item must be defined")
+                    : DataResult.success(list.toArray(new Ingredient.Value[0])),
+                List::of
+            );
+        return ExtraCodecs.either(codec, Ingredient.Value.CODEC)
+            .flatComapMap(
+                either -> either.map(Ingredient::new, value -> new Ingredient(new Ingredient.Value[]{value})),
+                ingredient -> {
+                    if (ingredient.values.length == 1) {
+                        return DataResult.success(Either.right(ingredient.values[0]));
+                    } else {
+                        return ingredient.values.length == 0 && !allowEmpty
+                            ? DataResult.error(() -> "Item array cannot be empty, at least one item must be defined")
+                            : DataResult.success(Either.left(ingredient.values));
+                    }
+                }
+            );
     }
 
-    public static Ingredient fromJson(@Nullable JsonElement json, boolean canBeEmpty) {
-        if (json == null || json.isJsonNull()) {
-            throw new JsonSyntaxException("Item cannot be null");
-        }
+    record ItemValue(ItemStack item) implements Ingredient.Value {
+        static final Codec<Ingredient.ItemValue> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(CraftingRecipeCodecs.ITEMSTACK_NONAIR_CODEC.fieldOf("item").forGetter(itemValue -> itemValue.item))
+                .apply(instance, Ingredient.ItemValue::new)
+        );
 
-        if (json.isJsonObject()) {
-            return fromValues(Stream.of(valueFromJson(json.getAsJsonObject())));
-        }
-
-        if (json.isJsonArray()) {
-            JsonArray jsonArray = json.getAsJsonArray();
-            if (jsonArray.size() == 0 && !canBeEmpty) {
-                throw new JsonSyntaxException("Item array cannot be empty, at least one item must be defined");
-            } else {
-                return fromValues(
-                    StreamSupport.stream(jsonArray.spliterator(), false).map(element -> valueFromJson(GsonHelper.convertToJsonObject(element, "item")))
-                );
-            }
-        } else {
-            throw new JsonSyntaxException("Expected item to be object or array of objects");
-        }
-    }
-
-    private static Ingredient.Value valueFromJson(JsonObject json) {
-        if (json.has("item") && json.has("tag")) {
-            throw new JsonParseException("An ingredient entry is either a tag or an item, not both");
-        } else if (json.has("item")) {
-            Item item = ShapedRecipe.itemFromJson(json);
-            return new Ingredient.ItemValue(new ItemStack(item));
-        } else if (json.has("tag")) {
-            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(json, "tag"));
-            TagKey<Item> tagKey = TagKey.create(Registries.ITEM, resourceLocation);
-            return new Ingredient.TagValue(tagKey);
-        } else {
-            throw new JsonParseException("An ingredient entry needs either a tag or an item");
-        }
-    }
-
-    static class ItemValue implements Ingredient.Value {
-        private final ItemStack item;
-
-        ItemValue(ItemStack item) {
-            this.item = item;
+        @Override
+        public boolean equals(Object other) {
+            return !(other instanceof Ingredient.ItemValue itemValue)
+                ? false
+                : itemValue.item.getItem().equals(this.item.getItem()) && itemValue.item.getCount() == this.item.getCount();
         }
 
         @Override
         public Collection<ItemStack> getItems() {
             return Collections.singleton(this.item);
         }
-
-        @Override
-        public JsonObject serialize() {
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("item", BuiltInRegistries.ITEM.getKey(this.item.getItem()).toString());
-            return jsonObject;
-        }
     }
 
-    static class TagValue implements Ingredient.Value {
-        private final TagKey<Item> tag;
+    record TagValue(TagKey<Item> tag) implements Ingredient.Value {
+        static final Codec<Ingredient.TagValue> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(TagKey.codec(Registries.ITEM).fieldOf("tag").forGetter(tagValue -> tagValue.tag))
+                .apply(instance, Ingredient.TagValue::new)
+        );
 
-        TagValue(TagKey<Item> tag) {
-            this.tag = tag;
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Ingredient.TagValue tagValue ? tagValue.tag.location().equals(this.tag.location()) : false;
         }
 
         @Override
@@ -212,19 +198,21 @@ public final class Ingredient implements Predicate<ItemStack> {
 
             return list;
         }
-
-        @Override
-        public JsonObject serialize() {
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("tag", this.tag.location().toString());
-            return jsonObject;
-        }
     }
 
     interface Value {
-        Collection<ItemStack> getItems();
+        Codec<Ingredient.Value> CODEC = ExtraCodecs.xor(Ingredient.ItemValue.CODEC, Ingredient.TagValue.CODEC)
+            .xmap(either -> either.map(itemValue -> itemValue, tagValue -> tagValue), value -> {
+                if (value instanceof Ingredient.TagValue tagValue) {
+                    return Either.right(tagValue);
+                } else if (value instanceof Ingredient.ItemValue itemValue) {
+                    return Either.left(itemValue);
+                } else {
+                    throw new UnsupportedOperationException("This is neither an item value nor a tag value.");
+                }
+            });
 
-        JsonObject serialize();
+        Collection<ItemStack> getItems();
     }
 }
 

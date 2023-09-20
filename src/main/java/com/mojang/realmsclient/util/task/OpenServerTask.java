@@ -16,23 +16,21 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class OpenServerTask extends LongRunningTask {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Component TITLE = Component.translatable("mco.configure.world.opening");
     private final RealmsServer serverData;
     private final Screen returnScreen;
     private final boolean join;
-    private final RealmsMainScreen mainScreen;
     private final Minecraft minecraft;
 
-    public OpenServerTask(RealmsServer serverData, Screen returnScreen, RealmsMainScreen mainScreen, boolean join, Minecraft minecraft) {
+    public OpenServerTask(RealmsServer serverData, Screen returnScreen, boolean join, Minecraft minecraft) {
         this.serverData = serverData;
         this.returnScreen = returnScreen;
         this.join = join;
-        this.mainScreen = mainScreen;
         this.minecraft = minecraft;
     }
 
     @Override
     public void run() {
-        this.setTitle(Component.translatable("mco.configure.world.opening"));
         RealmsClient realmsClient = RealmsClient.create();
 
         for (int i = 0; i < 25; i++) {
@@ -50,7 +48,7 @@ public class OpenServerTask extends LongRunningTask {
 
                         this.serverData.state = RealmsServer.State.OPEN;
                         if (this.join) {
-                            this.mainScreen.play(this.serverData, this.returnScreen);
+                            RealmsMainScreen.play(this.serverData, this.returnScreen);
                         } else {
                             this.minecraft.setScreen(this.returnScreen);
                         }
@@ -69,9 +67,14 @@ public class OpenServerTask extends LongRunningTask {
                 }
 
                 LOGGER.error("Failed to open server", exception);
-                this.error("Failed to open the server");
+                this.error(exception);
             }
         }
+    }
+
+    @Override
+    public Component getTitle() {
+        return TITLE;
     }
 }
 

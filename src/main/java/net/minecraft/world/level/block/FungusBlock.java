@@ -43,11 +43,8 @@ public class FungusBlock extends BushBlock implements BonemealableBlock {
         return level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).getHolder(this.feature);
     }
 
-    /**
-     * @return whether bonemeal can be used on this block
-     */
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         BlockState blockState = level.getBlockState(pos.below());
         return blockState.is(this.requiredBlock);
     }

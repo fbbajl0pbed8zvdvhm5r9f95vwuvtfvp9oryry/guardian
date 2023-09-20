@@ -12,7 +12,7 @@ import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class RecipeCommand {
     private static final SimpleCommandExceptionType ERROR_GIVE_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.recipe.give.failed"));
@@ -79,7 +79,7 @@ public class RecipeCommand {
         );
     }
 
-    private static int giveRecipes(CommandSourceStack source, Collection<ServerPlayer> targets, Collection<Recipe<?>> recipes) throws CommandSyntaxException {
+    private static int giveRecipes(CommandSourceStack source, Collection<ServerPlayer> targets, Collection<RecipeHolder<?>> recipes) throws CommandSyntaxException {
         int i = 0;
 
         for (ServerPlayer serverPlayer : targets) {
@@ -101,7 +101,7 @@ public class RecipeCommand {
         return i;
     }
 
-    private static int takeRecipes(CommandSourceStack source, Collection<ServerPlayer> targets, Collection<Recipe<?>> recipes) throws CommandSyntaxException {
+    private static int takeRecipes(CommandSourceStack source, Collection<ServerPlayer> targets, Collection<RecipeHolder<?>> recipes) throws CommandSyntaxException {
         int i = 0;
 
         for (ServerPlayer serverPlayer : targets) {

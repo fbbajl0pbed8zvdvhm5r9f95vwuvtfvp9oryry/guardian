@@ -54,7 +54,7 @@ public class SurfaceRuleData {
         return overworldLike(true, false, true);
     }
 
-    public static SurfaceRules.RuleSource overworldLike(boolean bl, boolean bedrockRoof, boolean bedrockFloor) {
+    public static SurfaceRules.RuleSource overworldLike(boolean aboveGround, boolean bedrockRoof, boolean bedrockFloor) {
         SurfaceRules.ConditionSource conditionSource = SurfaceRules.yBlockCheck(VerticalAnchor.absolute(97), 2);
         SurfaceRules.ConditionSource conditionSource2 = SurfaceRules.yBlockCheck(VerticalAnchor.absolute(256), 0);
         SurfaceRules.ConditionSource conditionSource3 = SurfaceRules.yStartCheck(VerticalAnchor.absolute(63), -1);
@@ -278,7 +278,7 @@ public class SurfaceRuleData {
         }
 
         SurfaceRules.RuleSource ruleSource10 = SurfaceRules.ifTrue(SurfaceRules.abovePreliminarySurface(), ruleSource9);
-        builder.add(bl ? ruleSource10 : ruleSource9);
+        builder.add(aboveGround ? ruleSource10 : ruleSource9);
         builder.add(SurfaceRules.ifTrue(SurfaceRules.verticalGradient("deepslate", VerticalAnchor.absolute(0), VerticalAnchor.absolute(8)), DEEPSLATE));
         return SurfaceRules.sequence(builder.build().toArray(SurfaceRules.RuleSource[]::new));
     }

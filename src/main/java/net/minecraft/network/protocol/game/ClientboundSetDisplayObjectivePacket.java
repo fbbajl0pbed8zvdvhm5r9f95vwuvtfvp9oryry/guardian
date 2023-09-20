@@ -4,14 +4,15 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 
 public class ClientboundSetDisplayObjectivePacket implements Packet<ClientGamePacketListener> {
-    private final int slot;
+    private final DisplaySlot slot;
     private final String objectiveName;
 
-    public ClientboundSetDisplayObjectivePacket(int slot, @Nullable Objective objective) {
-        this.slot = slot;
+    public ClientboundSetDisplayObjectivePacket(DisplaySlot displaySlot, @Nullable Objective objective) {
+        this.slot = displaySlot;
         if (objective == null) {
             this.objectiveName = "";
         } else {
@@ -20,7 +21,7 @@ public class ClientboundSetDisplayObjectivePacket implements Packet<ClientGamePa
     }
 
     public ClientboundSetDisplayObjectivePacket(FriendlyByteBuf buffer) {
-        this.slot = buffer.readByte();
+        this.slot = buffer.readById(DisplaySlot.BY_ID);
         this.objectiveName = buffer.readUtf();
     }
 
@@ -29,7 +30,7 @@ public class ClientboundSetDisplayObjectivePacket implements Packet<ClientGamePa
      */
     @Override
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeByte(this.slot);
+        buffer.writeById(DisplaySlot::id, this.slot);
         buffer.writeUtf(this.objectiveName);
     }
 
@@ -40,7 +41,7 @@ public class ClientboundSetDisplayObjectivePacket implements Packet<ClientGamePa
         handler.handleSetDisplayObjective(this);
     }
 
-    public int getSlot() {
+    public DisplaySlot getSlot() {
         return this.slot;
     }
 

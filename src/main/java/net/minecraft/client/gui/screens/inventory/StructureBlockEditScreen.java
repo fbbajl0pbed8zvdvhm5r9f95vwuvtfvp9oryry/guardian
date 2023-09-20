@@ -74,20 +74,6 @@ public class StructureBlockEditScreen extends Screen {
         this.decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
     }
 
-    @Override
-    public void tick() {
-        this.nameEdit.tick();
-        this.posXEdit.tick();
-        this.posYEdit.tick();
-        this.posZEdit.tick();
-        this.sizeXEdit.tick();
-        this.sizeYEdit.tick();
-        this.sizeZEdit.tick();
-        this.integrityEdit.tick();
-        this.seedEdit.tick();
-        this.dataEdit.tick();
-    }
-
     private void onDone() {
         if (this.sendToServer(StructureBlockEntity.UpdateType.UPDATE_DATA)) {
             this.minecraft.setScreen(null);
@@ -434,7 +420,7 @@ public class StructureBlockEditScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         StructureMode structureMode = this.structure.getMode();
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 10, 16777215);
         if (structureMode != StructureMode.DATA) {
@@ -472,7 +458,6 @@ public class StructureBlockEditScreen extends Screen {
         }
 
         guiGraphics.drawString(this.font, structureMode.getDisplayName(), this.width / 2 - 153, 174, 10526880);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Override

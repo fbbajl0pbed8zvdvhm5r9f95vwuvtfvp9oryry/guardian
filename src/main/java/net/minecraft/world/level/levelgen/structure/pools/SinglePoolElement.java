@@ -44,7 +44,7 @@ public class SinglePoolElement extends StructurePoolElement {
 
     private static <T> DataResult<T> encodeTemplate(Either<ResourceLocation, StructureTemplate> template, DynamicOps<T> ops, T values) {
         Optional<ResourceLocation> optional = template.left();
-        return !optional.isPresent()
+        return optional.isEmpty()
             ? DataResult.error(() -> "Can not serialize a runtime pool element")
             : ResourceLocation.CODEC.encode(optional.get(), ops, values);
     }

@@ -1,23 +1,20 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
+import java.util.Optional;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 public class ItemDurabilityTrigger extends SimpleCriterionTrigger<ItemDurabilityTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("item_durability_changed");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
-    public ItemDurabilityTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
-        ItemPredicate itemPredicate = ItemPredicate.fromJson(json.get("item"));
+    public ItemDurabilityTrigger.TriggerInstance createInstance(
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
+    ) {
+        Optional<ItemPredicate> optional = ItemPredicate.fromJson(json.get("item"));
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(json.get("durability"));
         MinMaxBounds.Ints ints2 = MinMaxBounds.Ints.fromJson(json.get("delta"));
-        return new ItemDurabilityTrigger.TriggerInstance(predicate, itemPredicate, ints, ints2);
+        return new ItemDurabilityTrigger.TriggerInstance(player, optional, ints, ints2);
     }
 
     public void trigger(ServerPlayer player, ItemStack item, int newDurability) {
@@ -25,27 +22,30 @@ public class ItemDurabilityTrigger extends SimpleCriterionTrigger<ItemDurability
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final ItemPredicate item;
+        private final Optional<ItemPredicate> item;
         private final MinMaxBounds.Ints durability;
         private final MinMaxBounds.Ints delta;
 
-        public TriggerInstance(ContextAwarePredicate player, ItemPredicate item, MinMaxBounds.Ints durability, MinMaxBounds.Ints delta) {
-            super(ItemDurabilityTrigger.ID, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ItemPredicate> item, MinMaxBounds.Ints durability, MinMaxBounds.Ints delta) {
+            super(player);
             this.item = item;
             this.durability = durability;
             this.delta = delta;
         }
 
-        public static ItemDurabilityTrigger.TriggerInstance changedDurability(ItemPredicate item, MinMaxBounds.Ints durability) {
-            return changedDurability(ContextAwarePredicate.ANY, item, durability);
+        public static Criterion<ItemDurabilityTrigger.TriggerInstance> changedDurability(Optional<ItemPredicate> item, MinMaxBounds.Ints durability) {
+            return changedDurability(Optional.empty(), item, durability);
         }
 
-        public static ItemDurabilityTrigger.TriggerInstance changedDurability(ContextAwarePredicate player, ItemPredicate item, MinMaxBounds.Ints durability) {
-            return new ItemDurabilityTrigger.TriggerInstance(player, item, durability, MinMaxBounds.Ints.ANY);
+        public static Criterion<ItemDurabilityTrigger.TriggerInstance> changedDurability(
+            Optional<ContextAwarePredicate> player, Optional<ItemPredicate> item, MinMaxBounds.Ints durability
+        ) {
+            return CriteriaTriggers.ITEM_DURABILITY_CHANGED
+                .createCriterion(new ItemDurabilityTrigger.TriggerInstance(player, item, durability, MinMaxBounds.Ints.ANY));
         }
 
         public boolean matches(ItemStack item, int durability) {
-            if (!this.item.matches(item)) {
+            if (this.item.isPresent() && !this.item.get().matches(item)) {
                 return false;
             } else {
                 return !this.durability.matches(item.getMaxDamage() - durability) ? false : this.delta.matches(item.getDamageValue() - durability);
@@ -53,9 +53,9 @@ public class ItemDurabilityTrigger extends SimpleCriterionTrigger<ItemDurability
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
-            jsonObject.add("item", this.item.serializeToJson());
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
+            this.item.ifPresent(itemPredicate -> jsonObject.add("item", itemPredicate.serializeToJson()));
             jsonObject.add("durability", this.durability.serializeToJson());
             jsonObject.add("delta", this.delta.serializeToJson());
             return jsonObject;

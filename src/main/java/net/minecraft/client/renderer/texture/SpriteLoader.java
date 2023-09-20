@@ -1,19 +1,17 @@
 package net.minecraft.client.renderer.texture;
 
-import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
-import java.io.IOException;
-import java.io.InputStream;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import java.util.function.Supplier;
+import java.util.function.Function;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -21,16 +19,17 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
+import net.minecraft.client.renderer.texture.atlas.SpriteSourceList;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
-import net.minecraft.client.resources.metadata.animation.FrameSize;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class SpriteLoader {
+    public static final Set<MetadataSectionSerializer<?>> DEFAULT_METADATA_SECTIONS = Set.of(AnimationMetadataSection.SERIALIZER);
     private static final Logger LOGGER = LogUtils.getLogger();
     private final ResourceLocation location;
     private final int maxSupportedTextureSize;
@@ -114,56 +113,34 @@ public class SpriteLoader {
         return new SpriteLoader.Preparations(q, r, o, textureAtlasSprite, map, completableFuture);
     }
 
-    public static CompletableFuture<List<SpriteContents>> runSpriteSuppliers(List<Supplier<SpriteContents>> spriteSuppliers, Executor executor) {
-        List<CompletableFuture<SpriteContents>> list = spriteSuppliers.stream()
-            .map(supplier -> CompletableFuture.supplyAsync((Supplier<SpriteContents>)supplier, executor))
+    public static CompletableFuture<List<SpriteContents>> runSpriteSuppliers(
+        SpriteResourceLoader spriteResourceLoader, List<Function<SpriteResourceLoader, SpriteContents>> list, Executor executor
+    ) {
+        List<CompletableFuture<SpriteContents>> list2 = list.stream()
+            .map(function -> CompletableFuture.supplyAsync(() -> (SpriteContents)function.apply(spriteResourceLoader), executor))
             .toList();
-        return Util.sequence(list).thenApply(listx -> listx.stream().filter(Objects::nonNull).toList());
+        return Util.sequence(list2).thenApply(listx -> listx.stream().filter(Objects::nonNull).toList());
     }
 
     public CompletableFuture<SpriteLoader.Preparations> loadAndStitch(
         ResourceManager resouceManager, ResourceLocation location, int mipLevel, Executor executor
     ) {
-        return CompletableFuture.<List<Supplier<SpriteContents>>>supplyAsync(
-                () -> SpriteResourceLoader.load(resouceManager, location).list(resouceManager), executor
-            )
-            .thenCompose(list -> runSpriteSuppliers((List<Supplier<SpriteContents>>)list, executor))
-            .thenApply(contents -> this.stitch((List<SpriteContents>)contents, mipLevel, executor));
+        return this.loadAndStitch(resouceManager, location, mipLevel, executor, DEFAULT_METADATA_SECTIONS);
     }
 
-    @Nullable
-    public static SpriteContents loadSprite(ResourceLocation location, Resource resource) {
-        AnimationMetadataSection animationMetadataSection;
-        try {
-            animationMetadataSection = resource.metadata().getSection(AnimationMetadataSection.SERIALIZER).orElse(AnimationMetadataSection.EMPTY);
-        } catch (Exception exception) {
-            LOGGER.error("Unable to parse metadata from {}", location, exception);
-            return null;
-        }
-
-        NativeImage nativeImage;
-        try (InputStream inputStream = resource.open()) {
-            nativeImage = NativeImage.read(inputStream);
-        } catch (IOException iOException) {
-            LOGGER.error("Using missing texture, unable to load {}", location, iOException);
-            return null;
-        }
-
-        FrameSize frameSize = animationMetadataSection.calculateFrameSize(nativeImage.getWidth(), nativeImage.getHeight());
-        if (Mth.isMultipleOf(nativeImage.getWidth(), frameSize.width()) && Mth.isMultipleOf(nativeImage.getHeight(), frameSize.height())) {
-            return new SpriteContents(location, frameSize, nativeImage, animationMetadataSection);
-        }
-
-        LOGGER.error(
-            "Image {} size {},{} is not multiple of frame size {},{}",
-            location,
-            nativeImage.getWidth(),
-            nativeImage.getHeight(),
-            frameSize.width(),
-            frameSize.height()
-        );
-        nativeImage.close();
-        return null;
+    public CompletableFuture<SpriteLoader.Preparations> loadAndStitch(
+        ResourceManager resourceManager,
+        ResourceLocation location,
+        int mipLevel,
+        Executor executor,
+        Collection<MetadataSectionSerializer<?>> sectionSerializers
+    ) {
+        SpriteResourceLoader spriteResourceLoader = SpriteResourceLoader.create(sectionSerializers);
+        return CompletableFuture.<List<Function<SpriteResourceLoader, SpriteContents>>>supplyAsync(
+                () -> SpriteSourceList.load(resourceManager, location).list(resourceManager), executor
+            )
+            .thenCompose(list -> runSpriteSuppliers(spriteResourceLoader, (List<Function<SpriteResourceLoader, SpriteContents>>)list, executor))
+            .thenApply(list -> this.stitch((List<SpriteContents>)list, mipLevel, executor));
     }
 
     private Map<ResourceLocation, TextureAtlasSprite> getStitchedSprites(Stitcher<SpriteContents> stitcher, int x, int y) {

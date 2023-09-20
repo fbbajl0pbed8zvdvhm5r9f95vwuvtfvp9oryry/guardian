@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.BlockSource;
+import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.sounds.SoundEvent;
@@ -35,8 +35,8 @@ public class ArmorItem extends Item implements Equipable {
     });
     public static final DispenseItemBehavior DISPENSE_ITEM_BEHAVIOR = new DefaultDispenseItemBehavior() {
         @Override
-        protected ItemStack execute(BlockSource source, ItemStack stack) {
-            return ArmorItem.dispenseArmor(source, stack) ? stack : super.execute(source, stack);
+        protected ItemStack execute(BlockSource blockSource, ItemStack item) {
+            return ArmorItem.dispenseArmor(blockSource, item) ? item : super.execute(blockSource, item);
         }
     };
     protected final ArmorItem.Type type;
@@ -46,19 +46,19 @@ public class ArmorItem extends Item implements Equipable {
     protected final ArmorMaterial material;
     private final Multimap<Attribute, AttributeModifier> defaultModifiers;
 
-    public static boolean dispenseArmor(BlockSource source, ItemStack stack) {
-        BlockPos blockPos = source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING));
-        List<LivingEntity> list = source.getLevel()
+    public static boolean dispenseArmor(BlockSource blockSource, ItemStack armorItem) {
+        BlockPos blockPos = blockSource.pos().relative(blockSource.state().getValue(DispenserBlock.FACING));
+        List<LivingEntity> list = blockSource.level()
             .getEntitiesOfClass(
-                LivingEntity.class, new AABB(blockPos), EntitySelector.NO_SPECTATORS.and(new EntitySelector.MobCanWearArmorEntitySelector(stack))
+                LivingEntity.class, new AABB(blockPos), EntitySelector.NO_SPECTATORS.and(new EntitySelector.MobCanWearArmorEntitySelector(armorItem))
             );
         if (list.isEmpty()) {
             return false;
         }
 
         LivingEntity livingEntity = list.get(0);
-        EquipmentSlot equipmentSlot = Mob.getEquipmentSlotForItem(stack);
-        ItemStack itemStack = stack.split(1);
+        EquipmentSlot equipmentSlot = Mob.getEquipmentSlotForItem(armorItem);
+        ItemStack itemStack = armorItem.split(1);
         livingEntity.setItemSlot(equipmentSlot, itemStack);
         if (livingEntity instanceof Mob) {
             ((Mob)livingEntity).setDropChance(equipmentSlot, 2.0F);

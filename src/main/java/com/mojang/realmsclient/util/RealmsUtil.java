@@ -1,43 +1,23 @@
 package com.mojang.realmsclient.util;
 
-import com.google.common.cache.CacheBuilder;
-import com.google.common.cache.CacheLoader;
-import com.google.common.cache.LoadingCache;
-import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
-import com.mojang.util.UUIDTypeAdapter;
+import com.mojang.authlib.yggdrasil.ProfileResult;
 import java.util.Date;
-import java.util.concurrent.TimeUnit;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.resources.DefaultPlayerSkin;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
 public class RealmsUtil {
-    static final MinecraftSessionService SESSION_SERVICE = Minecraft.getInstance().getMinecraftSessionService();
     private static final Component RIGHT_NOW = Component.translatable("mco.util.time.now");
-    private static final LoadingCache<String, GameProfile> GAME_PROFILE_CACHE = CacheBuilder.newBuilder()
-        .expireAfterWrite(60L, TimeUnit.MINUTES)
-        .build(new CacheLoader<String, GameProfile>() {
-            public GameProfile load(String uuid) {
-                return RealmsUtil.SESSION_SERVICE.fillProfileProperties(new GameProfile(UUIDTypeAdapter.fromString(uuid), null), false);
-            }
-        });
     private static final int MINUTES = 60;
     private static final int HOURS = 3600;
     private static final int DAYS = 86400;
-
-    public static String uuidToName(String profileUuid) {
-        return GAME_PROFILE_CACHE.getUnchecked(profileUuid).getName();
-    }
-
-    public static GameProfile getGameProfile(String profileUuid) {
-        return GAME_PROFILE_CACHE.getUnchecked(profileUuid);
-    }
 
     public static Component convertToAgePresentation(long millis) {
         if (millis < 0L) {
@@ -63,10 +43,11 @@ public class RealmsUtil {
         return convertToAgePresentation(System.currentTimeMillis() - date.getTime());
     }
 
-    public static void renderPlayerFace(GuiGraphics graphics, int x, int y, int size, String playerUuid) {
-        GameProfile gameProfile = getGameProfile(playerUuid);
-        ResourceLocation resourceLocation = Minecraft.getInstance().getSkinManager().getInsecureSkinLocation(gameProfile);
-        PlayerFaceRenderer.draw(graphics, resourceLocation, x, y, size);
+    public static void renderPlayerFace(GuiGraphics guiGraphics, int x, int y, int size, UUID playerUuid) {
+        Minecraft minecraft = Minecraft.getInstance();
+        ProfileResult profileResult = minecraft.getMinecraftSessionService().fetchProfile(playerUuid, false);
+        PlayerSkin playerSkin = profileResult != null ? minecraft.getSkinManager().getInsecureSkin(profileResult.profile()) : DefaultPlayerSkin.get(playerUuid);
+        PlayerFaceRenderer.draw(guiGraphics, playerSkin.texture(), x, y, size);
     }
 }
 

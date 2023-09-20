@@ -75,7 +75,7 @@ public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<
                     this.renderModel(poseStack, buffer, packedLight, armorItem, model, bl, 1.0F, 1.0F, 1.0F, null);
                 }
 
-                ArmorTrim.getTrim(livingEntity.level().registryAccess(), itemStack)
+                ArmorTrim.getTrim(livingEntity.level().registryAccess(), itemStack, true)
                     .ifPresent(trim -> this.renderTrim(armorItem.getMaterial(), poseStack, buffer, packedLight, trim, model, bl));
                 if (itemStack.hasFoil()) {
                     this.renderGlint(poseStack, buffer, packedLight, model);
@@ -128,7 +128,7 @@ public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<
     ) {
         TextureAtlasSprite textureAtlasSprite = this.armorTrimAtlas
             .getSprite(innerTexture ? trim.innerTexture(armorMaterial) : trim.outerTexture(armorMaterial));
-        VertexConsumer vertexConsumer = textureAtlasSprite.wrap(buffer.getBuffer(Sheets.armorTrimsSheet()));
+        VertexConsumer vertexConsumer = textureAtlasSprite.wrap(buffer.getBuffer(Sheets.armorTrimsSheet(trim.pattern().value().decal())));
         model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
     }
 

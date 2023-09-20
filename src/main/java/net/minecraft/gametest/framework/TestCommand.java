@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -43,8 +44,10 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import org.apache.commons.io.IOUtils;
+import org.slf4j.Logger;
 
 public class TestCommand {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int DEFAULT_CLEAR_RADIUS = 200;
     private static final int MAX_CLEAR_RADIUS = 1024;
     private static final int STRUCTURE_BLOCK_NEARBY_SEARCH_RADIUS = 15;
@@ -175,6 +178,7 @@ public class TestCommand {
                         )
                 )
                 .then(Commands.literal("exportthis").executes(commandContext -> exportNearestTestStructure(commandContext.getSource())))
+                .then(Commands.literal("exportthese").executes(commandContext -> exportAllNearbyTests(commandContext.getSource())))
                 .then(
                     Commands.literal("import")
                         .then(
@@ -271,11 +275,11 @@ public class TestCommand {
         BlockPos blockPos = blockHitResult.getBlockPos();
         ServerLevel serverLevel = source.getLevel();
         Optional<BlockPos> optional = StructureUtils.findStructureBlockContainingPos(blockPos, 15, serverLevel);
-        if (!optional.isPresent()) {
+        if (optional.isEmpty()) {
             optional = StructureUtils.findStructureBlockContainingPos(blockPos, 200, serverLevel);
         }
 
-        if (!optional.isPresent()) {
+        if (optional.isEmpty()) {
             source.sendFailure(Component.literal("Can't find a structure block that contains the targeted pos " + blockPos));
             return 0;
         } else {
@@ -460,6 +464,28 @@ public class TestCommand {
         }
     }
 
+    private static int exportAllNearbyTests(CommandSourceStack commandSourceStack) {
+        BlockPos blockPos = BlockPos.containing(commandSourceStack.getPosition());
+        ServerLevel serverLevel = commandSourceStack.getLevel();
+        Collection<BlockPos> collection = StructureUtils.findStructureBlocks(blockPos, 200, serverLevel);
+        if (collection.isEmpty()) {
+            say(serverLevel, "Couldn't find any structure blocks within 200 block radius", ChatFormatting.RED);
+            return 1;
+        }
+
+        boolean bl = true;
+
+        for (BlockPos blockPos2 : collection) {
+            StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(blockPos2);
+            String string = structureBlockEntity.getStructurePath();
+            if (exportTestStructure(commandSourceStack, string) != 0) {
+                bl = false;
+            }
+        }
+
+        return bl ? 0 : 1;
+    }
+
     private static int exportTestStructure(CommandSourceStack source, String structurePath) {
         Path path = Paths.get(StructureUtils.testStructuresDir);
         ResourceLocation resourceLocation = new ResourceLocation("minecraft", structurePath);
@@ -474,7 +500,7 @@ public class TestCommand {
             Files.createDirectories(path3.getParent());
         } catch (IOException iOException) {
             say(source, "Could not create folder " + path3.getParent());
-            iOException.printStackTrace();
+            LOGGER.error("Could not create export folder", iOException);
             return 1;
         }
 
@@ -499,8 +525,7 @@ public class TestCommand {
             say(source, "Imported to " + path2.toAbsolutePath());
             return 0;
         } catch (IOException | CommandSyntaxException exception) {
-            System.err.println("Failed to load structure " + structurePath);
-            exception.printStackTrace();
+            LOGGER.error("Failed to load structure {}", structurePath, exception);
             return 1;
         }
     }

@@ -8,15 +8,16 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
 public class DeathScreen extends Screen {
+    private static final ResourceLocation DRAFT_REPORT_SPRITE = new ResourceLocation("icon/draft_report");
     /**
      * The integer value containing the number of ticks that have passed since the player's death
      */
@@ -53,9 +54,9 @@ public class DeathScreen extends Screen {
         );
         this.exitButtons.add(this.exitToTitleButton);
         this.setButtonsActive(false);
-        this.deathScore = Component.translatable("deathScreen.score")
-            .append(": ")
-            .append(Component.literal(Integer.toString(this.minecraft.player.getScore())).withStyle(ChatFormatting.YELLOW));
+        this.deathScore = Component.translatable(
+            "deathScreen.score.value", Component.literal(Integer.toString(this.minecraft.player.getScore())).withStyle(ChatFormatting.YELLOW)
+        );
     }
 
     @Override
@@ -91,7 +92,7 @@ public class DeathScreen extends Screen {
             this.minecraft.level.disconnect();
         }
 
-        this.minecraft.clearLevel(new GenericDirtMessageScreen(Component.translatable("menu.savingLevel")));
+        this.minecraft.disconnect(new GenericDirtMessageScreen(Component.translatable("menu.savingLevel")));
         this.minecraft.setScreen(new TitleScreen());
     }
 
@@ -105,7 +106,7 @@ public class DeathScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        guiGraphics.fillGradient(0, 0, this.width, this.height, 1615855616, -1602211792);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.pose().pushPose();
         guiGraphics.pose().scale(2.0F, 2.0F, 2.0F);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2 / 2, 30, 16777215);
@@ -120,18 +121,16 @@ public class DeathScreen extends Screen {
             guiGraphics.renderComponentHoverEffect(this.font, style, mouseX, mouseY);
         }
 
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
         if (this.exitToTitleButton != null && this.minecraft.getReportingContext().hasDraftReport()) {
-            guiGraphics.blit(
-                AbstractWidget.WIDGETS_LOCATION,
-                this.exitToTitleButton.getX() + this.exitToTitleButton.getWidth() - 17,
-                this.exitToTitleButton.getY() + 3,
-                182,
-                24,
-                15,
-                15
+            guiGraphics.blitSprite(
+                DRAFT_REPORT_SPRITE, this.exitToTitleButton.getX() + this.exitToTitleButton.getWidth() - 17, this.exitToTitleButton.getY() + 3, 15, 15
             );
         }
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        guiGraphics.fillGradient(0, 0, this.width, this.height, 1615855616, -1602211792);
     }
 
     @Nullable

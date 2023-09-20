@@ -1,22 +1,34 @@
 package net.minecraft.world.level.storage.loot.predicates;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
-import java.util.ArrayList;
+import com.google.common.collect.ImmutableList;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.function.Function;
 import java.util.function.Predicate;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 
 public abstract class CompositeLootItemCondition implements LootItemCondition {
-    final LootItemCondition[] terms;
+    protected final List<LootItemCondition> terms;
     private final Predicate<LootContext> composedPredicate;
 
-    protected CompositeLootItemCondition(LootItemCondition[] terms, Predicate<LootContext> composedPredicate) {
+    protected CompositeLootItemCondition(List<LootItemCondition> terms, Predicate<LootContext> composedPredicate) {
         this.terms = terms;
         this.composedPredicate = composedPredicate;
+    }
+
+    protected static <T extends CompositeLootItemCondition> Codec<T> createCodec(Function<List<LootItemCondition>, T> factory) {
+        return RecordCodecBuilder.create(
+            instance -> instance.group(
+                    LootItemConditions.CODEC.listOf().fieldOf("terms").forGetter(compositeLootItemCondition -> compositeLootItemCondition.terms)
+                )
+                .apply(instance, factory)
+        );
+    }
+
+    protected static <T extends CompositeLootItemCondition> Codec<T> createInlineCodec(Function<List<LootItemCondition>, T> factory) {
+        return LootItemConditions.CODEC.listOf().xmap(factory, compositeLootItemCondition -> compositeLootItemCondition.terms);
     }
 
     public final boolean test(LootContext context) {
@@ -30,15 +42,15 @@ public abstract class CompositeLootItemCondition implements LootItemCondition {
     public void validate(ValidationContext context) {
         LootItemCondition.super.validate(context);
 
-        for (int i = 0; i < this.terms.length; i++) {
-            this.terms[i].validate(context.forChild(".term[" + i + "]"));
+        for (int i = 0; i < this.terms.size(); i++) {
+            this.terms.get(i).validate(context.forChild(".term[" + i + "]"));
         }
     }
 
     public abstract static class Builder implements LootItemCondition.Builder {
-        private final List<LootItemCondition> terms = new ArrayList<>();
+        private final ImmutableList.Builder<LootItemCondition> terms = ImmutableList.builder();
 
-        public Builder(LootItemCondition.Builder... conditions) {
+        protected Builder(LootItemCondition.Builder... conditions) {
             for (LootItemCondition.Builder builder : conditions) {
                 this.terms.add(builder.build());
             }
@@ -50,30 +62,10 @@ public abstract class CompositeLootItemCondition implements LootItemCondition {
 
         @Override
         public LootItemCondition build() {
-            LootItemCondition[] lootItemConditions = this.terms.toArray(LootItemCondition[]::new);
-            return this.create(lootItemConditions);
+            return this.create(this.terms.build());
         }
 
-        protected abstract LootItemCondition create(LootItemCondition[] conditions);
-    }
-
-    public abstract static class Serializer<T extends CompositeLootItemCondition> implements net.minecraft.world.level.storage.loot.Serializer<T> {
-        /**
-         * Serialize the value by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, CompositeLootItemCondition value, JsonSerializationContext serializationContext) {
-            json.add("terms", serializationContext.serialize(value.terms));
-        }
-
-        /**
-         * Deserialize a value by reading it from the JsonObject.
-         */
-        public T deserialize(JsonObject json, JsonDeserializationContext serializationContext) {
-            LootItemCondition[] lootItemConditions = GsonHelper.getAsObject(json, "terms", serializationContext, LootItemCondition[].class);
-            return this.create(lootItemConditions);
-        }
-
-        protected abstract T create(LootItemCondition[] conditions);
+        protected abstract LootItemCondition create(List<LootItemCondition> conditions);
     }
 }
 

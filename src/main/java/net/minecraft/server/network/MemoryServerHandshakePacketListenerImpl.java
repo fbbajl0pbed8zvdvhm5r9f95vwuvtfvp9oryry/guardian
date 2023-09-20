@@ -2,6 +2,7 @@ package net.minecraft.server.network;
 
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.handshake.ClientIntent;
 import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
 import net.minecraft.network.protocol.handshake.ServerHandshakePacketListener;
 import net.minecraft.server.MinecraftServer;
@@ -20,7 +21,11 @@ public class MemoryServerHandshakePacketListenerImpl implements ServerHandshakeP
      */
     @Override
     public void handleIntention(ClientIntentionPacket packet) {
-        this.connection.setProtocol(packet.getIntention());
+        if (packet.intention() != ClientIntent.LOGIN) {
+            throw new UnsupportedOperationException("Invalid intention " + packet.intention());
+        }
+
+        this.connection.setClientboundProtocolAfterHandshake(ClientIntent.LOGIN);
         this.connection.setListener(new ServerLoginPacketListenerImpl(this.server, this.connection));
     }
 

@@ -24,9 +24,7 @@ public interface ProfileKeyPairManager {
     };
 
     static ProfileKeyPairManager create(UserApiService userApiService, User user, Path gameDirectory) {
-        return user.getType() == User.Type.MSA
-            ? new AccountProfileKeyPairManager(userApiService, user.getGameProfile().getId(), gameDirectory)
-            : EMPTY_KEY_MANAGER;
+        return user.getType() == User.Type.MSA ? new AccountProfileKeyPairManager(userApiService, user.getProfileId(), gameDirectory) : EMPTY_KEY_MANAGER;
     }
 
     CompletableFuture<Optional<ProfileKeyPair>> prepareKeyPair();

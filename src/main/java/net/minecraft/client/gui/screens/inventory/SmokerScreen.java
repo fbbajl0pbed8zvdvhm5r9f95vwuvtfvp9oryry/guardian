@@ -10,10 +10,12 @@ import net.minecraft.world.inventory.SmokerMenu;
 
 @Environment(EnvType.CLIENT)
 public class SmokerScreen extends AbstractFurnaceScreen<SmokerMenu> {
+    private static final ResourceLocation LIT_PROGRESS_SPRITE = new ResourceLocation("container/smoker/lit_progress");
+    private static final ResourceLocation BURN_PROGRESS_SPRITE = new ResourceLocation("container/smoker/burn_progress");
     private static final ResourceLocation TEXTURE = new ResourceLocation("textures/gui/container/smoker.png");
 
     public SmokerScreen(SmokerMenu menu, Inventory playerInventory, Component title) {
-        super(menu, new SmokingRecipeBookComponent(), playerInventory, title, TEXTURE);
+        super(menu, new SmokingRecipeBookComponent(), playerInventory, title, TEXTURE, LIT_PROGRESS_SPRITE, BURN_PROGRESS_SPRITE);
     }
 }
 

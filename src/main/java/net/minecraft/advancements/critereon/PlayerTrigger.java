@@ -1,26 +1,16 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+import java.util.Optional;
 import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
 public class PlayerTrigger extends SimpleCriterionTrigger<PlayerTrigger.TriggerInstance> {
-    final ResourceLocation id;
-
-    public PlayerTrigger(ResourceLocation id) {
-        this.id = id;
-    }
-
-    @Override
-    public ResourceLocation getId() {
-        return this.id;
-    }
-
-    public PlayerTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
-        return new PlayerTrigger.TriggerInstance(this.id, predicate);
+    public PlayerTrigger.TriggerInstance createInstance(JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext) {
+        return new PlayerTrigger.TriggerInstance(player);
     }
 
     public void trigger(ServerPlayer player) {
@@ -28,42 +18,44 @@ public class PlayerTrigger extends SimpleCriterionTrigger<PlayerTrigger.TriggerI
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        public TriggerInstance(ResourceLocation criterion, ContextAwarePredicate player) {
-            super(criterion, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player) {
+            super(player);
         }
 
-        public static PlayerTrigger.TriggerInstance located(LocationPredicate location) {
-            return new PlayerTrigger.TriggerInstance(
-                CriteriaTriggers.LOCATION.id, EntityPredicate.wrap(EntityPredicate.Builder.entity().located(location).build())
-            );
+        public static Criterion<PlayerTrigger.TriggerInstance> located(LocationPredicate.Builder location) {
+            return CriteriaTriggers.LOCATION
+                .createCriterion(new PlayerTrigger.TriggerInstance(Optional.of(EntityPredicate.wrap(EntityPredicate.Builder.entity().located(location)))));
         }
 
-        public static PlayerTrigger.TriggerInstance located(EntityPredicate location) {
-            return new PlayerTrigger.TriggerInstance(CriteriaTriggers.LOCATION.id, EntityPredicate.wrap(location));
+        public static Criterion<PlayerTrigger.TriggerInstance> located(EntityPredicate.Builder entity) {
+            return CriteriaTriggers.LOCATION.createCriterion(new PlayerTrigger.TriggerInstance(Optional.of(EntityPredicate.wrap(entity.build()))));
         }
 
-        public static PlayerTrigger.TriggerInstance sleptInBed() {
-            return new PlayerTrigger.TriggerInstance(CriteriaTriggers.SLEPT_IN_BED.id, ContextAwarePredicate.ANY);
+        public static Criterion<PlayerTrigger.TriggerInstance> located(Optional<EntityPredicate> entity) {
+            return CriteriaTriggers.LOCATION.createCriterion(new PlayerTrigger.TriggerInstance(EntityPredicate.wrap(entity)));
         }
 
-        public static PlayerTrigger.TriggerInstance raidWon() {
-            return new PlayerTrigger.TriggerInstance(CriteriaTriggers.RAID_WIN.id, ContextAwarePredicate.ANY);
+        public static Criterion<PlayerTrigger.TriggerInstance> sleptInBed() {
+            return CriteriaTriggers.SLEPT_IN_BED.createCriterion(new PlayerTrigger.TriggerInstance(Optional.empty()));
         }
 
-        public static PlayerTrigger.TriggerInstance avoidVibration() {
-            return new PlayerTrigger.TriggerInstance(CriteriaTriggers.AVOID_VIBRATION.id, ContextAwarePredicate.ANY);
+        public static Criterion<PlayerTrigger.TriggerInstance> raidWon() {
+            return CriteriaTriggers.RAID_WIN.createCriterion(new PlayerTrigger.TriggerInstance(Optional.empty()));
         }
 
-        public static PlayerTrigger.TriggerInstance tick() {
-            return new PlayerTrigger.TriggerInstance(CriteriaTriggers.TICK.id, ContextAwarePredicate.ANY);
+        public static Criterion<PlayerTrigger.TriggerInstance> avoidVibration() {
+            return CriteriaTriggers.AVOID_VIBRATION.createCriterion(new PlayerTrigger.TriggerInstance(Optional.empty()));
         }
 
-        public static PlayerTrigger.TriggerInstance walkOnBlockWithEquipment(Block block, Item equipment) {
+        public static Criterion<PlayerTrigger.TriggerInstance> tick() {
+            return CriteriaTriggers.TICK.createCriterion(new PlayerTrigger.TriggerInstance(Optional.empty()));
+        }
+
+        public static Criterion<PlayerTrigger.TriggerInstance> walkOnBlockWithEquipment(Block block, Item equipment) {
             return located(
                 EntityPredicate.Builder.entity()
-                    .equipment(EntityEquipmentPredicate.Builder.equipment().feet(ItemPredicate.Builder.item().of(equipment).build()).build())
-                    .steppingOn(LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(block).build()).build())
-                    .build()
+                    .equipment(EntityEquipmentPredicate.Builder.equipment().feet(ItemPredicate.Builder.item().of(equipment)))
+                    .steppingOn(LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(block)))
             );
         }
     }

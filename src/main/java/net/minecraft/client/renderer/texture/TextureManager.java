@@ -4,7 +4,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
-import com.mojang.realmsclient.RealmsMainScreen;
+import com.mojang.realmsclient.gui.screens.RealmsPopupScreen;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,7 +21,6 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
@@ -181,26 +180,24 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
         Executor gameExecutor
     ) {
         CompletableFuture<Void> completableFuture = new CompletableFuture<>();
-        CompletableFuture.allOf(TitleScreen.preloadResources(this, backgroundExecutor), this.preload(AbstractWidget.WIDGETS_LOCATION, backgroundExecutor))
-            .thenCompose(stage::wait)
-            .thenAcceptAsync(void_ -> {
-                MissingTextureAtlasSprite.getTexture();
-                RealmsMainScreen.updateTeaserImages(this.resourceManager);
-                Iterator<Entry<ResourceLocation, AbstractTexture>> iterator = this.byPath.entrySet().iterator();
+        TitleScreen.preloadResources(this, backgroundExecutor).thenCompose(stage::wait).thenAcceptAsync(void_ -> {
+            MissingTextureAtlasSprite.getTexture();
+            RealmsPopupScreen.updateCarouselImages(this.resourceManager);
+            Iterator<Entry<ResourceLocation, AbstractTexture>> iterator = this.byPath.entrySet().iterator();
 
-                while (iterator.hasNext()) {
-                    Entry<ResourceLocation, AbstractTexture> entry = iterator.next();
-                    ResourceLocation resourceLocation = entry.getKey();
-                    AbstractTexture abstractTexture = entry.getValue();
-                    if (abstractTexture == MissingTextureAtlasSprite.getTexture() && !resourceLocation.equals(MissingTextureAtlasSprite.getLocation())) {
-                        iterator.remove();
-                    } else {
-                        abstractTexture.reset(this, resourceManager, resourceLocation, gameExecutor);
-                    }
+            while (iterator.hasNext()) {
+                Entry<ResourceLocation, AbstractTexture> entry = iterator.next();
+                ResourceLocation resourceLocation = entry.getKey();
+                AbstractTexture abstractTexture = entry.getValue();
+                if (abstractTexture == MissingTextureAtlasSprite.getTexture() && !resourceLocation.equals(MissingTextureAtlasSprite.getLocation())) {
+                    iterator.remove();
+                } else {
+                    abstractTexture.reset(this, resourceManager, resourceLocation, gameExecutor);
                 }
+            }
 
-                Minecraft.getInstance().tell(() -> completableFuture.complete(null));
-            }, runnable -> RenderSystem.recordRenderCall(runnable::run));
+            Minecraft.getInstance().tell(() -> completableFuture.complete(null));
+        }, runnable -> RenderSystem.recordRenderCall(runnable::run));
         return completableFuture;
     }
 

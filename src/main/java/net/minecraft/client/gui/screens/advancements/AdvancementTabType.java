@@ -3,24 +3,81 @@ package net.minecraft.client.gui.screens.advancements;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 enum AdvancementTabType {
-    ABOVE(0, 0, 28, 32, 8),
-    BELOW(84, 0, 28, 32, 8),
-    LEFT(0, 64, 32, 28, 5),
-    RIGHT(96, 64, 32, 28, 5);
+    ABOVE(
+        new AdvancementTabType.Sprites(
+            new ResourceLocation("advancements/tab_above_left_selected"),
+            new ResourceLocation("advancements/tab_above_middle_selected"),
+            new ResourceLocation("advancements/tab_above_right_selected")
+        ),
+        new AdvancementTabType.Sprites(
+            new ResourceLocation("advancements/tab_above_left"),
+            new ResourceLocation("advancements/tab_above_middle"),
+            new ResourceLocation("advancements/tab_above_right")
+        ),
+        28,
+        32,
+        8
+    ),
+    BELOW(
+        new AdvancementTabType.Sprites(
+            new ResourceLocation("advancements/tab_below_left_selected"),
+            new ResourceLocation("advancements/tab_below_middle_selected"),
+            new ResourceLocation("advancements/tab_below_right_selected")
+        ),
+        new AdvancementTabType.Sprites(
+            new ResourceLocation("advancements/tab_below_left"),
+            new ResourceLocation("advancements/tab_below_middle"),
+            new ResourceLocation("advancements/tab_below_right")
+        ),
+        28,
+        32,
+        8
+    ),
+    LEFT(
+        new AdvancementTabType.Sprites(
+            new ResourceLocation("advancements/tab_left_top_selected"),
+            new ResourceLocation("advancements/tab_left_middle_selected"),
+            new ResourceLocation("advancements/tab_left_bottom_selected")
+        ),
+        new AdvancementTabType.Sprites(
+            new ResourceLocation("advancements/tab_left_top"),
+            new ResourceLocation("advancements/tab_left_middle"),
+            new ResourceLocation("advancements/tab_left_bottom")
+        ),
+        32,
+        28,
+        5
+    ),
+    RIGHT(
+        new AdvancementTabType.Sprites(
+            new ResourceLocation("advancements/tab_right_top_selected"),
+            new ResourceLocation("advancements/tab_right_middle_selected"),
+            new ResourceLocation("advancements/tab_right_bottom_selected")
+        ),
+        new AdvancementTabType.Sprites(
+            new ResourceLocation("advancements/tab_right_top"),
+            new ResourceLocation("advancements/tab_right_middle"),
+            new ResourceLocation("advancements/tab_right_bottom")
+        ),
+        32,
+        28,
+        5
+    );
 
-    private final int textureX;
-    private final int textureY;
+    private final AdvancementTabType.Sprites selectedSprites;
+    private final AdvancementTabType.Sprites unselectedSprites;
     private final int width;
     private final int height;
     private final int max;
 
-    AdvancementTabType(int textureX, int textureY, int width, int height, int max) {
-        this.textureX = textureX;
-        this.textureY = textureY;
+    AdvancementTabType(AdvancementTabType.Sprites selectedSprites, AdvancementTabType.Sprites unselectedSprites, int width, int height, int max) {
+        this.selectedSprites = selectedSprites;
+        this.unselectedSprites = unselectedSprites;
         this.width = width;
         this.height = height;
         this.max = max;
@@ -31,17 +88,17 @@ enum AdvancementTabType {
     }
 
     public void draw(GuiGraphics guiGraphics, int offsetX, int offsetY, boolean isSelected, int index) {
-        int i = this.textureX;
-        if (index > 0) {
-            i += this.width;
+        AdvancementTabType.Sprites sprites = isSelected ? this.selectedSprites : this.unselectedSprites;
+        ResourceLocation resourceLocation;
+        if (index == 0) {
+            resourceLocation = sprites.first();
+        } else if (index == this.max - 1) {
+            resourceLocation = sprites.last();
+        } else {
+            resourceLocation = sprites.middle();
         }
 
-        if (index == this.max - 1) {
-            i += this.width;
-        }
-
-        int j = isSelected ? this.textureY + this.height : this.textureY;
-        guiGraphics.blit(AdvancementsScreen.TABS_LOCATION, offsetX + this.getX(index), offsetY + this.getY(index), i, j, this.width, this.height);
+        guiGraphics.blitSprite(resourceLocation, offsetX + this.getX(index), offsetY + this.getY(index), this.width, this.height);
     }
 
     public void drawIcon(GuiGraphics guiGraphics, int offsetX, int offsetY, int index, ItemStack stack) {
@@ -102,6 +159,10 @@ enum AdvancementTabType {
         int i = offsetX + this.getX(index);
         int j = offsetY + this.getY(index);
         return mouseX > i && mouseX < i + this.width && mouseY > j && mouseY < j + this.height;
+    }
+
+    @Environment(EnvType.CLIENT)
+    record Sprites(ResourceLocation first, ResourceLocation middle, ResourceLocation last) {
     }
 }
 

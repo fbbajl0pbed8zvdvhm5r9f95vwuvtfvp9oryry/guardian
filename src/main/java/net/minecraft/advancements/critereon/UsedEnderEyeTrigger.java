@@ -1,21 +1,16 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 public class UsedEnderEyeTrigger extends SimpleCriterionTrigger<UsedEnderEyeTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("used_ender_eye");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
-    public UsedEnderEyeTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
+    public UsedEnderEyeTrigger.TriggerInstance createInstance(
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
+    ) {
         MinMaxBounds.Doubles doubles = MinMaxBounds.Doubles.fromJson(json.get("distance"));
-        return new UsedEnderEyeTrigger.TriggerInstance(predicate, doubles);
+        return new UsedEnderEyeTrigger.TriggerInstance(player, doubles);
     }
 
     public void trigger(ServerPlayer player, BlockPos pos) {
@@ -28,8 +23,8 @@ public class UsedEnderEyeTrigger extends SimpleCriterionTrigger<UsedEnderEyeTrig
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final MinMaxBounds.Doubles level;
 
-        public TriggerInstance(ContextAwarePredicate player, MinMaxBounds.Doubles level) {
-            super(UsedEnderEyeTrigger.ID, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player, MinMaxBounds.Doubles level) {
+            super(player);
             this.level = level;
         }
 

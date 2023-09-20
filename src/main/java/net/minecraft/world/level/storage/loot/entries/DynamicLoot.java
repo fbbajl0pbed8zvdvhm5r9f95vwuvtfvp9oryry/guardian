@@ -1,11 +1,10 @@
 package net.minecraft.world.level.storage.loot.entries;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
@@ -17,11 +16,16 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * @see LootContext.DynamicDrops
  */
 public class DynamicLoot extends LootPoolSingletonContainer {
-    final ResourceLocation name;
+    public static final Codec<DynamicLoot> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(ResourceLocation.CODEC.fieldOf("name").forGetter(dynamicLoot -> dynamicLoot.name))
+            .and(singletonFields(instance))
+            .apply(instance, DynamicLoot::new)
+    );
+    private final ResourceLocation name;
 
-    DynamicLoot(ResourceLocation dynamicDropsName, int weight, int quality, LootItemCondition[] conditions, LootItemFunction[] functions) {
+    private DynamicLoot(ResourceLocation name, int weight, int quality, List<LootItemCondition> conditions, List<LootItemFunction> functions) {
         super(weight, quality, conditions, functions);
-        this.name = dynamicDropsName;
+        this.name = name;
     }
 
     @Override
@@ -39,21 +43,7 @@ public class DynamicLoot extends LootPoolSingletonContainer {
     }
 
     public static LootPoolSingletonContainer.Builder<?> dynamicEntry(ResourceLocation dynamicDropsName) {
-        return simpleBuilder((i, j, lootItemConditions, lootItemFunctions) -> new DynamicLoot(dynamicDropsName, i, j, lootItemConditions, lootItemFunctions));
-    }
-
-    public static class Serializer extends LootPoolSingletonContainer.Serializer<DynamicLoot> {
-        public void serializeCustom(JsonObject object, DynamicLoot context, JsonSerializationContext conditions) {
-            super.serializeCustom(object, context, conditions);
-            object.addProperty("name", context.name.toString());
-        }
-
-        protected DynamicLoot deserialize(
-            JsonObject object, JsonDeserializationContext context, int weight, int quality, LootItemCondition[] conditions, LootItemFunction[] functions
-        ) {
-            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(object, "name"));
-            return new DynamicLoot(resourceLocation, weight, quality, conditions, functions);
-        }
+        return simpleBuilder((i, j, list, list2) -> new DynamicLoot(dynamicDropsName, i, j, list, list2));
     }
 }
 

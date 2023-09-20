@@ -30,32 +30,32 @@ public class StructurePiecesBuilder implements StructurePieceAccessor {
     }
 
     @Deprecated
-    public int moveBelowSeaLevel(int seaLevel, int minY, RandomSource random, int i) {
-        int j = seaLevel - i;
+    public int moveBelowSeaLevel(int seaLevel, int minY, RandomSource random, int amount) {
+        int i = seaLevel - amount;
         BoundingBox boundingBox = this.getBoundingBox();
-        int k = boundingBox.getYSpan() + minY + 1;
-        if (k < j) {
-            k += random.nextInt(j - k);
+        int j = boundingBox.getYSpan() + minY + 1;
+        if (j < i) {
+            j += random.nextInt(i - j);
         }
 
-        int l = k - boundingBox.maxY();
-        this.offsetPiecesVertically(l);
-        return l;
+        int k = j - boundingBox.maxY();
+        this.offsetPiecesVertically(k);
+        return k;
     }
 
     /** @deprecated */
-    public void moveInsideHeights(RandomSource random, int i, int j) {
+    public void moveInsideHeights(RandomSource random, int minY, int maxY) {
         BoundingBox boundingBox = this.getBoundingBox();
-        int k = j - i + 1 - boundingBox.getYSpan();
-        int l;
-        if (k > 1) {
-            l = i + random.nextInt(k);
+        int i = maxY - minY + 1 - boundingBox.getYSpan();
+        int j;
+        if (i > 1) {
+            j = minY + random.nextInt(i);
         } else {
-            l = i;
+            j = minY;
         }
 
-        int n = l - boundingBox.minY();
-        this.offsetPiecesVertically(n);
+        int l = j - boundingBox.minY();
+        this.offsetPiecesVertically(l);
     }
 
     public PiecesContainer build() {

@@ -7,14 +7,18 @@ import java.io.IOException;
 public class ShortTag extends NumericTag {
     private static final int SELF_SIZE_IN_BYTES = 10;
     public static final TagType<ShortTag> TYPE = new TagType.StaticSize<ShortTag>() {
-        public ShortTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(10L);
-            return ShortTag.valueOf(dataInput.readShort());
+        public ShortTag load(DataInput input, NbtAccounter accounter) throws IOException {
+            return ShortTag.valueOf(readAccounted(input, accounter));
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor) throws IOException {
-            return visitor.visit(input.readShort());
+        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor, NbtAccounter accounter) throws IOException {
+            return visitor.visit(readAccounted(input, accounter));
+        }
+
+        private static short readAccounted(DataInput input, NbtAccounter accounter) throws IOException {
+            accounter.accountBytes(10L);
+            return input.readShort();
         }
 
         @Override

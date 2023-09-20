@@ -98,12 +98,11 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
 
     public static class Info<T> implements ArgumentTypeInfo<ResourceKeyArgument<T>, ResourceKeyArgument.Info<T>.Template> {
         public void serializeToNetwork(ResourceKeyArgument.Info<T>.Template template, FriendlyByteBuf buffer) {
-            buffer.writeResourceLocation(template.registryKey.location());
+            buffer.writeResourceKey(template.registryKey);
         }
 
         public ResourceKeyArgument.Info<T>.Template deserializeFromNetwork(FriendlyByteBuf buffer) {
-            ResourceLocation resourceLocation = buffer.readResourceLocation();
-            return new ResourceKeyArgument.Info.Template(ResourceKey.createRegistryKey(resourceLocation));
+            return new ResourceKeyArgument.Info.Template(buffer.readRegistryKey());
         }
 
         public void serializeToJson(ResourceKeyArgument.Info<T>.Template template, JsonObject json) {

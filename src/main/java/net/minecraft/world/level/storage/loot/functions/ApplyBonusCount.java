@@ -1,16 +1,24 @@
 package net.minecraft.world.level.storage.loot.functions;
 
 import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Maps;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonSerializationContext;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.MapLike;
+import com.mojang.serialization.RecordBuilder;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -24,12 +32,64 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * LootItemFunction that modifies the stack's count based on an enchantment level on the {@linkplain LootContextParams#TOOL tool} using various formulas.
  */
 public class ApplyBonusCount extends LootItemConditionalFunction {
-    static final Map<ResourceLocation, ApplyBonusCount.FormulaDeserializer> FORMULAS = Maps.newHashMap();
-    final Enchantment enchantment;
-    final ApplyBonusCount.Formula formula;
+    private static final Map<ResourceLocation, ApplyBonusCount.FormulaType> FORMULAS = Stream.of(
+            ApplyBonusCount.BinomialWithBonusCount.TYPE, ApplyBonusCount.OreDrops.TYPE, ApplyBonusCount.UniformBonusCount.TYPE
+        )
+        .collect(Collectors.toMap(ApplyBonusCount.FormulaType::id, Function.identity()));
+    static final Codec<ApplyBonusCount.FormulaType> FORMULA_TYPE_CODEC = ResourceLocation.CODEC.comapFlatMap(resourceLocation -> {
+        ApplyBonusCount.FormulaType formulaType = FORMULAS.get(resourceLocation);
+        return formulaType != null ? DataResult.success(formulaType) : DataResult.error(() -> "No formula type with id: '" + resourceLocation + "'");
+    }, ApplyBonusCount.FormulaType::id);
+    private static final MapCodec<ApplyBonusCount.Formula> FORMULA_CODEC = new MapCodec<ApplyBonusCount.Formula>() {
+        private static final String TYPE_KEY = "formula";
+        private static final String VALUE_KEY = "parameters";
 
-    ApplyBonusCount(LootItemCondition[] conditions, Enchantment enchantment, ApplyBonusCount.Formula formula) {
-        super(conditions);
+        @Override
+        public <T> Stream<T> keys(DynamicOps<T> value) {
+            return Stream.of(value.createString("formula"), value.createString("parameters"));
+        }
+
+        @Override
+        public <T> DataResult<ApplyBonusCount.Formula> decode(DynamicOps<T> ops, MapLike<T> input) {
+            T object = input.get("formula");
+            return object == null
+                ? DataResult.error(() -> "Missing type for formula in: " + input)
+                : ApplyBonusCount.FORMULA_TYPE_CODEC.decode(ops, object).flatMap(pair -> {
+                    T objectx = Objects.requireNonNullElseGet(input.get("parameters"), ops::emptyMap);
+                    return pair.getFirst().codec().decode(ops, objectx).map(Pair::getFirst);
+                });
+        }
+
+        public <T> RecordBuilder<T> encode(ApplyBonusCount.Formula input, DynamicOps<T> ops, RecordBuilder<T> value) {
+            ApplyBonusCount.FormulaType formulaType = input.getType();
+            value.add("formula", ApplyBonusCount.FORMULA_TYPE_CODEC.encodeStart(ops, formulaType));
+            DataResult<T> dataResult = this.encode(formulaType.codec(), input, ops);
+            if (dataResult.result().isEmpty() || !Objects.equals(dataResult.result().get(), ops.emptyMap())) {
+                value.add("parameters", dataResult);
+            }
+
+            return value;
+        }
+
+        private <T, F extends ApplyBonusCount.Formula> DataResult<T> encode(Codec<F> codec, ApplyBonusCount.Formula input, DynamicOps<T> ops) {
+            return codec.encodeStart(ops, (F)input);
+        }
+    };
+    public static final Codec<ApplyBonusCount> CODEC = RecordCodecBuilder.create(
+        instance -> commonFields(instance)
+            .and(
+                instance.group(
+                    BuiltInRegistries.ENCHANTMENT.holderByNameCodec().fieldOf("enchantment").forGetter(applyBonusCount -> applyBonusCount.enchantment),
+                    FORMULA_CODEC.forGetter(applyBonusCount -> applyBonusCount.formula)
+                )
+            )
+            .apply(instance, ApplyBonusCount::new)
+    );
+    private final Holder<Enchantment> enchantment;
+    private final ApplyBonusCount.Formula formula;
+
+    private ApplyBonusCount(List<LootItemCondition> predicates, Holder<Enchantment> enchantment, ApplyBonusCount.Formula formula) {
+        super(predicates);
         this.enchantment = enchantment;
         this.formula = formula;
     }
@@ -54,7 +114,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
     public ItemStack run(ItemStack stack, LootContext context) {
         ItemStack itemStack = context.getParamOrNull(LootContextParams.TOOL);
         if (itemStack != null) {
-            int i = EnchantmentHelper.getItemEnchantmentLevel(this.enchantment, itemStack);
+            int i = EnchantmentHelper.getItemEnchantmentLevel(this.enchantment.value(), itemStack);
             int j = this.formula.calculateNewCount(context.getRandom(), stack.getCount(), i);
             stack.setCount(j);
         }
@@ -63,39 +123,35 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> addBonusBinomialDistributionCount(Enchantment enchantment, float probability, int extraRounds) {
-        return simpleBuilder(conditions -> new ApplyBonusCount(conditions, enchantment, new ApplyBonusCount.BinomialWithBonusCount(extraRounds, probability)));
+        return simpleBuilder(
+            list -> new ApplyBonusCount(list, enchantment.builtInRegistryHolder(), new ApplyBonusCount.BinomialWithBonusCount(extraRounds, probability))
+        );
     }
 
     public static LootItemConditionalFunction.Builder<?> addOreBonusCount(Enchantment enchantment) {
-        return simpleBuilder(conditions -> new ApplyBonusCount(conditions, enchantment, new ApplyBonusCount.OreDrops()));
+        return simpleBuilder(list -> new ApplyBonusCount(list, enchantment.builtInRegistryHolder(), new ApplyBonusCount.OreDrops()));
     }
 
     public static LootItemConditionalFunction.Builder<?> addUniformBonusCount(Enchantment enchantment) {
-        return simpleBuilder(conditions -> new ApplyBonusCount(conditions, enchantment, new ApplyBonusCount.UniformBonusCount(1)));
+        return simpleBuilder(list -> new ApplyBonusCount(list, enchantment.builtInRegistryHolder(), new ApplyBonusCount.UniformBonusCount(1)));
     }
 
     public static LootItemConditionalFunction.Builder<?> addUniformBonusCount(Enchantment enchantment, int bonusMultiplier) {
-        return simpleBuilder(conditions -> new ApplyBonusCount(conditions, enchantment, new ApplyBonusCount.UniformBonusCount(bonusMultiplier)));
-    }
-
-    static {
-        FORMULAS.put(ApplyBonusCount.BinomialWithBonusCount.TYPE, ApplyBonusCount.BinomialWithBonusCount::deserialize);
-        FORMULAS.put(ApplyBonusCount.OreDrops.TYPE, ApplyBonusCount.OreDrops::deserialize);
-        FORMULAS.put(ApplyBonusCount.UniformBonusCount.TYPE, ApplyBonusCount.UniformBonusCount::deserialize);
+        return simpleBuilder(list -> new ApplyBonusCount(list, enchantment.builtInRegistryHolder(), new ApplyBonusCount.UniformBonusCount(bonusMultiplier)));
     }
 
     /**
      * Applies a bonus based on a binomial distribution with {@code n = enchantmentLevel + extraRounds} and {@code p = probability}.
      */
-    static final class BinomialWithBonusCount implements ApplyBonusCount.Formula {
-        public static final ResourceLocation TYPE = new ResourceLocation("binomial_with_bonus_count");
-        private final int extraRounds;
-        private final float probability;
-
-        public BinomialWithBonusCount(int extraRounds, float probability) {
-            this.extraRounds = extraRounds;
-            this.probability = probability;
-        }
+    record BinomialWithBonusCount(int extraRounds, float probability) implements ApplyBonusCount.Formula {
+        private static final Codec<ApplyBonusCount.BinomialWithBonusCount> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    Codec.INT.fieldOf("extra").forGetter(ApplyBonusCount.BinomialWithBonusCount::extraRounds),
+                    Codec.FLOAT.fieldOf("probability").forGetter(ApplyBonusCount.BinomialWithBonusCount::probability)
+                )
+                .apply(instance, ApplyBonusCount.BinomialWithBonusCount::new)
+        );
+        public static final ApplyBonusCount.FormulaType TYPE = new ApplyBonusCount.FormulaType(new ResourceLocation("binomial_with_bonus_count"), CODEC);
 
         @Override
         public int calculateNewCount(RandomSource random, int originalCount, int enchantmentLevel) {
@@ -109,19 +165,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
         }
 
         @Override
-        public void serializeParams(JsonObject json, JsonSerializationContext serializationContext) {
-            json.addProperty("extra", this.extraRounds);
-            json.addProperty("probability", this.probability);
-        }
-
-        public static ApplyBonusCount.Formula deserialize(JsonObject json, JsonDeserializationContext deserializationContext) {
-            int i = GsonHelper.getAsInt(json, "extra");
-            float f = GsonHelper.getAsFloat(json, "probability");
-            return new ApplyBonusCount.BinomialWithBonusCount(i, f);
-        }
-
-        @Override
-        public ResourceLocation getType() {
+        public ApplyBonusCount.FormulaType getType() {
             return TYPE;
         }
     }
@@ -129,20 +173,18 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
     interface Formula {
         int calculateNewCount(RandomSource random, int originalCount, int enchantmentLevel);
 
-        void serializeParams(JsonObject json, JsonSerializationContext serializationContext);
-
-        ResourceLocation getType();
+        ApplyBonusCount.FormulaType getType();
     }
 
-    interface FormulaDeserializer {
-        ApplyBonusCount.Formula deserialize(JsonObject json, JsonDeserializationContext deserializationContext);
+    record FormulaType(ResourceLocation id, Codec<? extends ApplyBonusCount.Formula> codec) {
     }
 
     /**
      * Applies a bonus count with a special formula used for fortune ore drops.
      */
-    static final class OreDrops implements ApplyBonusCount.Formula {
-        public static final ResourceLocation TYPE = new ResourceLocation("ore_drops");
+    record OreDrops() implements ApplyBonusCount.Formula {
+        public static final Codec<ApplyBonusCount.OreDrops> CODEC = Codec.unit(ApplyBonusCount.OreDrops::new);
+        public static final ApplyBonusCount.FormulaType TYPE = new ApplyBonusCount.FormulaType(new ResourceLocation("ore_drops"), CODEC);
 
         @Override
         public int calculateNewCount(RandomSource random, int originalCount, int enchantmentLevel) {
@@ -159,66 +201,20 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
         }
 
         @Override
-        public void serializeParams(JsonObject json, JsonSerializationContext serializationContext) {
-        }
-
-        public static ApplyBonusCount.Formula deserialize(JsonObject json, JsonDeserializationContext deserializationContext) {
-            return new ApplyBonusCount.OreDrops();
-        }
-
-        @Override
-        public ResourceLocation getType() {
+        public ApplyBonusCount.FormulaType getType() {
             return TYPE;
-        }
-    }
-
-    public static class Serializer extends LootItemConditionalFunction.Serializer<ApplyBonusCount> {
-        /**
-         * Serialize the {@link ApplyBonusCount} by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, ApplyBonusCount applyBonusCount, JsonSerializationContext serializationContext) {
-            super.serialize(json, applyBonusCount, serializationContext);
-            json.addProperty("enchantment", BuiltInRegistries.ENCHANTMENT.getKey(applyBonusCount.enchantment).toString());
-            json.addProperty("formula", applyBonusCount.formula.getType().toString());
-            JsonObject jsonObject = new JsonObject();
-            applyBonusCount.formula.serializeParams(jsonObject, serializationContext);
-            if (jsonObject.size() > 0) {
-                json.add("parameters", jsonObject);
-            }
-        }
-
-        public ApplyBonusCount deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
-            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(object, "enchantment"));
-            Enchantment enchantment = BuiltInRegistries.ENCHANTMENT
-                .getOptional(resourceLocation)
-                .orElseThrow(() -> new JsonParseException("Invalid enchantment id: " + resourceLocation));
-            ResourceLocation resourceLocation2 = new ResourceLocation(GsonHelper.getAsString(object, "formula"));
-            ApplyBonusCount.FormulaDeserializer formulaDeserializer = ApplyBonusCount.FORMULAS.get(resourceLocation2);
-            if (formulaDeserializer == null) {
-                throw new JsonParseException("Invalid formula id: " + resourceLocation2);
-            }
-
-            ApplyBonusCount.Formula formula;
-            if (object.has("parameters")) {
-                formula = formulaDeserializer.deserialize(GsonHelper.getAsJsonObject(object, "parameters"), deserializationContext);
-            } else {
-                formula = formulaDeserializer.deserialize(new JsonObject(), deserializationContext);
-            }
-
-            return new ApplyBonusCount(conditions, enchantment, formula);
         }
     }
 
     /**
      * Adds a bonus count based on the enchantment level scaled by a constant multiplier.
      */
-    static final class UniformBonusCount implements ApplyBonusCount.Formula {
-        public static final ResourceLocation TYPE = new ResourceLocation("uniform_bonus_count");
-        private final int bonusMultiplier;
-
-        public UniformBonusCount(int bonusMultiplier) {
-            this.bonusMultiplier = bonusMultiplier;
-        }
+    record UniformBonusCount(int bonusMultiplier) implements ApplyBonusCount.Formula {
+        public static final Codec<ApplyBonusCount.UniformBonusCount> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(Codec.INT.fieldOf("bonusMultiplier").forGetter(ApplyBonusCount.UniformBonusCount::bonusMultiplier))
+                .apply(instance, ApplyBonusCount.UniformBonusCount::new)
+        );
+        public static final ApplyBonusCount.FormulaType TYPE = new ApplyBonusCount.FormulaType(new ResourceLocation("uniform_bonus_count"), CODEC);
 
         @Override
         public int calculateNewCount(RandomSource random, int originalCount, int enchantmentLevel) {
@@ -226,17 +222,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
         }
 
         @Override
-        public void serializeParams(JsonObject json, JsonSerializationContext serializationContext) {
-            json.addProperty("bonusMultiplier", this.bonusMultiplier);
-        }
-
-        public static ApplyBonusCount.Formula deserialize(JsonObject json, JsonDeserializationContext deserializationContext) {
-            int i = GsonHelper.getAsInt(json, "bonusMultiplier");
-            return new ApplyBonusCount.UniformBonusCount(i);
-        }
-
-        @Override
-        public ResourceLocation getType() {
+        public ApplyBonusCount.FormulaType getType() {
             return TYPE;
         }
     }

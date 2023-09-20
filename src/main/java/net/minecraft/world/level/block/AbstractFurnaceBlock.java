@@ -80,10 +80,11 @@ public abstract class AbstractFurnaceBlock extends BaseEntityBlock {
                     ((AbstractFurnaceBlockEntity)blockEntity).getRecipesToAwardAndPopExperience((ServerLevel)level, Vec3.atCenterOf(pos));
                 }
 
+                super.onRemove(state, level, pos, newState, isMoving);
                 level.updateNeighbourForOutputSignal(pos, this);
+            } else {
+                super.onRemove(state, level, pos, newState, isMoving);
             }
-
-            super.onRemove(state, level, pos, newState, isMoving);
         }
     }
 

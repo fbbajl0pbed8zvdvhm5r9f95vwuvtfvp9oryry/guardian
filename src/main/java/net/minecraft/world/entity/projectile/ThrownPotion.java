@@ -198,7 +198,7 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
     private void dowseFire(BlockPos pos) {
         BlockState blockState = this.level().getBlockState(pos);
         if (blockState.is(BlockTags.FIRE)) {
-            this.level().removeBlock(pos, false);
+            this.level().destroyBlock(pos, false, this);
         } else if (AbstractCandleBlock.isLit(blockState)) {
             AbstractCandleBlock.extinguish(null, blockState, this.level(), pos);
         } else if (CampfireBlock.isLitCampfire(blockState)) {

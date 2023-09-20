@@ -1,25 +1,19 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.Dynamic;
-import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.function.Function;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 public class EntityVariantPredicate<V> {
-    private static final String VARIANT_KEY = "variant";
-    final Codec<V> variantCodec;
-    final Function<Entity, Optional<V>> getter;
-    final EntitySubPredicate.Type type;
+    private final Function<Entity, Optional<V>> getter;
+    private final EntitySubPredicate.Type type;
 
     public static <V> EntityVariantPredicate<V> create(Registry<V> registry, Function<Entity, Optional<V>> getter) {
         return new EntityVariantPredicate<>(registry.byNameCodec(), getter);
@@ -30,48 +24,27 @@ public class EntityVariantPredicate<V> {
     }
 
     private EntityVariantPredicate(Codec<V> variantCodec, Function<Entity, Optional<V>> getter) {
-        this.variantCodec = variantCodec;
         this.getter = getter;
-        this.type = jsonObject -> {
-            JsonElement jsonElement = jsonObject.get("variant");
-            if (jsonElement == null) {
-                throw new JsonParseException("Missing variant field");
-            }
-
-            V object = Util.getOrThrow(variantCodec.decode(new Dynamic<>(JsonOps.INSTANCE, jsonElement)), JsonParseException::new).getFirst();
-            return this.createPredicate(object);
-        };
+        MapCodec<EntityVariantPredicate.SubPredicate<V>> mapCodec = RecordCodecBuilder.mapCodec(
+            instance -> instance.group(variantCodec.fieldOf("variant").forGetter(EntityVariantPredicate.SubPredicate::variant))
+                .apply(instance, this::createPredicate)
+        );
+        this.type = new EntitySubPredicate.Type(mapCodec);
     }
 
     public EntitySubPredicate.Type type() {
         return this.type;
     }
 
-    public EntitySubPredicate createPredicate(final V variant) {
-        return new EntitySubPredicate() {
-            @Override
-            public boolean matches(Entity entity, ServerLevel level, @Nullable Vec3 position) {
-                return EntityVariantPredicate.this.getter.apply(entity).filter(object2 -> object2.equals(variant)).isPresent();
-            }
+    public EntityVariantPredicate.SubPredicate<V> createPredicate(V variant) {
+        return new EntityVariantPredicate.SubPredicate<>(this.type, this.getter, variant);
+    }
 
-            @Override
-            public JsonObject serializeCustomData() {
-                JsonObject jsonObject = new JsonObject();
-                jsonObject.add(
-                    "variant",
-                    Util.getOrThrow(
-                        EntityVariantPredicate.this.variantCodec.encodeStart(JsonOps.INSTANCE, variant),
-                        string -> new JsonParseException("Can't serialize variant " + variant + ", message " + string)
-                    )
-                );
-                return jsonObject;
-            }
-
-            @Override
-            public EntitySubPredicate.Type type() {
-                return EntityVariantPredicate.this.type;
-            }
-        };
+    public record SubPredicate<V>(EntitySubPredicate.Type type, Function<Entity, Optional<V>> getter, V variant) implements EntitySubPredicate {
+        @Override
+        public boolean matches(Entity entity, ServerLevel level, @Nullable Vec3 position) {
+            return this.getter.apply(entity).filter(object -> object.equals(this.variant)).isPresent();
+        }
     }
 }
 

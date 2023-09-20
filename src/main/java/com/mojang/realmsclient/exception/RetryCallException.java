@@ -1,5 +1,6 @@
 package com.mojang.realmsclient.exception;
 
+import com.mojang.realmsclient.client.RealmsError;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -9,7 +10,7 @@ public class RetryCallException extends RealmsServiceException {
     public final int delaySeconds;
 
     public RetryCallException(int retryAfter, int httpResultCode) {
-        super(httpResultCode, "Retry operation");
+        super(RealmsError.CustomError.retry(httpResultCode));
         if (retryAfter >= 0 && retryAfter <= 120) {
             this.delaySeconds = retryAfter;
         } else {

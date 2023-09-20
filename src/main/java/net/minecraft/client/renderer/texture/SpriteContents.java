@@ -20,6 +20,7 @@ import net.minecraft.ReportedException;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceMetadata;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -32,12 +33,15 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
     NativeImage[] byMipLevel;
     @Nullable
     private final SpriteContents.AnimatedTexture animatedTexture;
+    private final ResourceMetadata metadata;
 
-    public SpriteContents(ResourceLocation name, FrameSize frameSize, NativeImage originalImage, AnimationMetadataSection metadata) {
+    public SpriteContents(ResourceLocation name, FrameSize frameSize, NativeImage originalImage, ResourceMetadata metadata) {
         this.name = name;
         this.width = frameSize.width();
         this.height = frameSize.height();
-        this.animatedTexture = this.createAnimatedTexture(frameSize, originalImage.getWidth(), originalImage.getHeight(), metadata);
+        this.metadata = metadata;
+        AnimationMetadataSection animationMetadataSection = metadata.getSection(AnimationMetadataSection.SERIALIZER).orElse(AnimationMetadataSection.EMPTY);
+        this.animatedTexture = this.createAnimatedTexture(frameSize, originalImage.getWidth(), originalImage.getHeight(), animationMetadataSection);
         this.originalImage = originalImage;
         this.byMipLevel = new NativeImage[]{this.originalImage};
     }
@@ -142,6 +146,10 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
     @Nullable
     public SpriteTicker createTicker() {
         return this.animatedTexture != null ? this.animatedTexture.createTicker() : null;
+    }
+
+    public ResourceMetadata metadata() {
+        return this.metadata;
     }
 
     @Override

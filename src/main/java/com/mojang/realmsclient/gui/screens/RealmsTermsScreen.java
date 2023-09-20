@@ -1,12 +1,10 @@
 package com.mojang.realmsclient.gui.screens;
 
 import com.mojang.logging.LogUtils;
-import com.mojang.realmsclient.RealmsMainScreen;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.util.task.GetServerDetailsTask;
-import java.util.concurrent.locks.ReentrantLock;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -27,7 +25,6 @@ public class RealmsTermsScreen extends RealmsScreen {
     private static final Component TERMS_LINK_TEXT = CommonComponents.space()
         .append(Component.translatable("mco.terms.sentence.2").withStyle(Style.EMPTY.withUnderlined(true)));
     private final Screen lastScreen;
-    private final RealmsMainScreen mainScreen;
     /**
      * The screen to display when OK is clicked on the disconnect screen.
      * 
@@ -36,10 +33,9 @@ public class RealmsTermsScreen extends RealmsScreen {
     private final RealmsServer realmsServer;
     private boolean onLink;
 
-    public RealmsTermsScreen(Screen lastScreen, RealmsMainScreen mainScreen, RealmsServer realmsServer) {
+    public RealmsTermsScreen(Screen lastScreen, RealmsServer realmsServer) {
         super(TITLE);
         this.lastScreen = lastScreen;
-        this.mainScreen = mainScreen;
         this.realmsServer = realmsServer;
     }
 
@@ -71,14 +67,9 @@ public class RealmsTermsScreen extends RealmsScreen {
 
         try {
             realmsClient.agreeToTos();
-            this.minecraft
-                .setScreen(
-                    new RealmsLongRunningMcoTaskScreen(
-                        this.lastScreen, new GetServerDetailsTask(this.mainScreen, this.lastScreen, this.realmsServer, new ReentrantLock())
-                    )
-                );
+            this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new GetServerDetailsTask(this.lastScreen, this.realmsServer)));
         } catch (RealmsServiceException realmsServiceException) {
-            LOGGER.error("Couldn't agree to TOS");
+            LOGGER.error("Couldn't agree to TOS", realmsServiceException);
         }
     }
 
@@ -117,9 +108,9 @@ public class RealmsTermsScreen extends RealmsScreen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 17, 16777215);
-        guiGraphics.drawString(this.font, TERMS_STATIC_TEXT, this.width / 2 - 120, row(5), 16777215, false);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 17, -1);
+        guiGraphics.drawString(this.font, TERMS_STATIC_TEXT, this.width / 2 - 120, row(5), -1, false);
         int i = this.font.width(TERMS_STATIC_TEXT);
         int j = this.width / 2 - 121 + i;
         int k = row(5);
@@ -127,7 +118,6 @@ public class RealmsTermsScreen extends RealmsScreen {
         int m = k + 1 + 9;
         this.onLink = j <= mouseX && mouseX <= l && k <= mouseY && mouseY <= m;
         guiGraphics.drawString(this.font, TERMS_LINK_TEXT, this.width / 2 - 120 + i, row(5), this.onLink ? 7107012 : 3368635, false);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 }
 

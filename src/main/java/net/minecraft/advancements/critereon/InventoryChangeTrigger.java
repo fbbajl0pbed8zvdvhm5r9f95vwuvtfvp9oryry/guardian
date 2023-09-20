@@ -1,11 +1,13 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.common.collect.ImmutableSet;
-import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import java.util.Optional;
+import java.util.stream.Stream;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
+import net.minecraft.core.HolderSet;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.player.Inventory;
@@ -13,22 +15,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
 public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChangeTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("inventory_changed");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public InventoryChangeTrigger.TriggerInstance createInstance(
-        JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
     ) {
         JsonObject jsonObject = GsonHelper.getAsJsonObject(json, "slots", new JsonObject());
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(jsonObject.get("occupied"));
         MinMaxBounds.Ints ints2 = MinMaxBounds.Ints.fromJson(jsonObject.get("full"));
         MinMaxBounds.Ints ints3 = MinMaxBounds.Ints.fromJson(jsonObject.get("empty"));
-        ItemPredicate[] itemPredicates = ItemPredicate.fromJsonArray(json.get("items"));
-        return new InventoryChangeTrigger.TriggerInstance(predicate, ints, ints2, ints3, itemPredicates);
+        List<ItemPredicate> list = ItemPredicate.fromJsonArray(json.get("items"));
+        return new InventoryChangeTrigger.TriggerInstance(player, ints, ints2, ints3, list);
     }
 
     public void trigger(ServerPlayer player, Inventory inventory, ItemStack stack) {
@@ -59,41 +54,48 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChan
         private final MinMaxBounds.Ints slotsOccupied;
         private final MinMaxBounds.Ints slotsFull;
         private final MinMaxBounds.Ints slotsEmpty;
-        private final ItemPredicate[] predicates;
+        private final List<ItemPredicate> predicates;
 
         public TriggerInstance(
-            ContextAwarePredicate player,
+            Optional<ContextAwarePredicate> player,
             MinMaxBounds.Ints slotsOccupied,
             MinMaxBounds.Ints slotsFull,
             MinMaxBounds.Ints slotsEmpty,
-            ItemPredicate[] predicates
+            List<ItemPredicate> predicates
         ) {
-            super(InventoryChangeTrigger.ID, player);
+            super(player);
             this.slotsOccupied = slotsOccupied;
             this.slotsFull = slotsFull;
             this.slotsEmpty = slotsEmpty;
             this.predicates = predicates;
         }
 
-        public static InventoryChangeTrigger.TriggerInstance hasItems(ItemPredicate... items) {
-            return new InventoryChangeTrigger.TriggerInstance(
-                ContextAwarePredicate.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, items
-            );
+        public static Criterion<InventoryChangeTrigger.TriggerInstance> hasItems(ItemPredicate.Builder... items) {
+            return hasItems(Stream.of(items).map(ItemPredicate.Builder::build).toArray(ItemPredicate[]::new));
         }
 
-        public static InventoryChangeTrigger.TriggerInstance hasItems(ItemLike... items) {
+        public static Criterion<InventoryChangeTrigger.TriggerInstance> hasItems(ItemPredicate... items) {
+            return CriteriaTriggers.INVENTORY_CHANGED
+                .createCriterion(
+                    new InventoryChangeTrigger.TriggerInstance(
+                        Optional.empty(), MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, List.of(items)
+                    )
+                );
+        }
+
+        public static Criterion<InventoryChangeTrigger.TriggerInstance> hasItems(ItemLike... items) {
             ItemPredicate[] itemPredicates = new ItemPredicate[items.length];
 
             for (int i = 0; i < items.length; i++) {
                 itemPredicates[i] = new ItemPredicate(
-                    null,
-                    ImmutableSet.of(items[i].asItem()),
+                    Optional.empty(),
+                    Optional.of(HolderSet.direct(items[i].asItem().builtInRegistryHolder())),
                     MinMaxBounds.Ints.ANY,
                     MinMaxBounds.Ints.ANY,
-                    EnchantmentPredicate.NONE,
-                    EnchantmentPredicate.NONE,
-                    null,
-                    NbtPredicate.ANY
+                    List.of(),
+                    List.of(),
+                    Optional.empty(),
+                    Optional.empty()
                 );
             }
 
@@ -101,8 +103,8 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChan
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
             if (!this.slotsOccupied.isAny() || !this.slotsFull.isAny() || !this.slotsEmpty.isAny()) {
                 JsonObject jsonObject2 = new JsonObject();
                 jsonObject2.add("occupied", this.slotsOccupied.serializeToJson());
@@ -111,14 +113,8 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChan
                 jsonObject.add("slots", jsonObject2);
             }
 
-            if (this.predicates.length > 0) {
-                JsonArray jsonArray = new JsonArray();
-
-                for (ItemPredicate itemPredicate : this.predicates) {
-                    jsonArray.add(itemPredicate.serializeToJson());
-                }
-
-                jsonObject.add("items", jsonArray);
+            if (!this.predicates.isEmpty()) {
+                jsonObject.add("items", ItemPredicate.serializeToJsonArray(this.predicates));
             }
 
             return jsonObject;
@@ -137,21 +133,20 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChan
                 return false;
             }
 
-            int i = this.predicates.length;
-            if (i == 0) {
+            if (this.predicates.isEmpty()) {
                 return true;
             }
 
-            if (i != 1) {
+            if (this.predicates.size() != 1) {
                 List<ItemPredicate> list = new ObjectArrayList<>(this.predicates);
-                int j = inventory.getContainerSize();
+                int i = inventory.getContainerSize();
 
-                for (int k = 0; k < j; k++) {
+                for (int j = 0; j < i; j++) {
                     if (list.isEmpty()) {
                         return true;
                     }
 
-                    ItemStack itemStack = inventory.getItem(k);
+                    ItemStack itemStack = inventory.getItem(j);
                     if (!itemStack.isEmpty()) {
                         list.removeIf(itemPredicate -> itemPredicate.matches(itemStack));
                     }
@@ -159,7 +154,7 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChan
 
                 return list.isEmpty();
             } else {
-                return !stack.isEmpty() && this.predicates[0].matches(stack);
+                return !stack.isEmpty() && this.predicates.get(0).matches(stack);
             }
         }
     }

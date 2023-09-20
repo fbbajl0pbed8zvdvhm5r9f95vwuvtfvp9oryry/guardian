@@ -70,7 +70,7 @@ import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BaseCommandBlock;
 import net.minecraft.world.level.GameType;
@@ -134,8 +134,6 @@ public class LocalPlayer extends AbstractClientPlayer {
      */
     private int positionReminder;
     private boolean flashOnSetHealth;
-    @Nullable
-    private String serverBrand;
     public Input input;
     protected final Minecraft minecraft;
     protected int sprintTriggerTime;
@@ -156,6 +154,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     private boolean wasFallFlying;
     private int waterVisionTime;
     private boolean showDeathScreen = true;
+    private boolean doLimitedCrafting = false;
 
     public LocalPlayer(
         Minecraft minecraft,
@@ -441,21 +440,6 @@ public class LocalPlayer extends AbstractClientPlayer {
         this.connection.send(new ServerboundPlayerCommandPacket(this, ServerboundPlayerCommandPacket.Action.OPEN_INVENTORY));
     }
 
-    /**
-     * Sets the brand of the currently connected server. Server brand information is sent over the {@code MC|Brand} plugin channel, and is used to identify modded servers in crash reports.
-     */
-    public void setServerBrand(@Nullable String serverBrand) {
-        this.serverBrand = serverBrand;
-    }
-
-    /**
-     * Gets the brand of the currently connected server. May be null if the server hasn't yet sent brand information. Server brand information is sent over the {@code MC|Brand} plugin channel, and is used to identify modded servers in crash reports.
-     */
-    @Nullable
-    public String getServerBrand() {
-        return this.serverBrand;
-    }
-
     public StatsCounter getStats() {
         return this.stats;
     }
@@ -464,7 +448,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         return this.recipeBook;
     }
 
-    public void removeRecipeHighlight(Recipe<?> recipe) {
+    public void removeRecipeHighlight(RecipeHolder<?> recipe) {
         if (this.recipeBook.willHighlight(recipe)) {
             this.recipeBook.removeHighlight(recipe);
             this.connection.send(new ServerboundRecipeBookSeenRecipePacket(recipe));
@@ -552,6 +536,14 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     public boolean shouldShowDeathScreen() {
         return this.showDeathScreen;
+    }
+
+    public void setDoLimitedCrafting(boolean doLimitedCrafting) {
+        this.doLimitedCrafting = doLimitedCrafting;
+    }
+
+    public boolean getDoLimitedCrafting() {
+        return this.doLimitedCrafting;
     }
 
     @Override
@@ -749,8 +741,9 @@ public class LocalPlayer extends AbstractClientPlayer {
         boolean bl3 = this.hasEnoughImpulseToStartSprinting();
         this.crouching = !this.getAbilities().flying
             && !this.isSwimming()
-            && this.canEnterPose(Pose.CROUCHING)
-            && (this.isShiftKeyDown() || !this.isSleeping() && !this.canEnterPose(Pose.STANDING));
+            && !this.isPassenger()
+            && this.canPlayerFitWithinBlocksAndEntitiesWhen(Pose.CROUCHING)
+            && (this.isShiftKeyDown() || !this.isSleeping() && !this.canPlayerFitWithinBlocksAndEntitiesWhen(Pose.STANDING));
         float f = Mth.clamp(0.3F + EnchantmentHelper.getSneakingSpeedBonus(this), 0.0F, 1.0F);
         this.input.tick(this.isMovingSlowly(), f);
         this.minecraft.getTutorial().onInput(this.input);

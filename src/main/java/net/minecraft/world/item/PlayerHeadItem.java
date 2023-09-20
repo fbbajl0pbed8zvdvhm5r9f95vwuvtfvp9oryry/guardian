@@ -1,10 +1,7 @@
 package net.minecraft.world.item;
 
-import com.mojang.authlib.GameProfile;
-import net.minecraft.Util;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
@@ -41,10 +38,7 @@ public class PlayerHeadItem extends StandingAndWallBlockItem {
     @Override
     public void verifyTagAfterLoad(CompoundTag tag) {
         super.verifyTagAfterLoad(tag);
-        if (tag.contains("SkullOwner", 8) && !Util.isBlank(tag.getString("SkullOwner"))) {
-            GameProfile gameProfile = new GameProfile(null, tag.getString("SkullOwner"));
-            SkullBlockEntity.updateGameprofile(gameProfile, profile -> tag.put("SkullOwner", NbtUtils.writeGameProfile(new CompoundTag(), profile)));
-        }
+        SkullBlockEntity.resolveGameProfile(tag);
     }
 }
 

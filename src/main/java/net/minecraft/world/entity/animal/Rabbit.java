@@ -63,6 +63,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CarrotBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
@@ -362,7 +363,7 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
     public void setVariant(Rabbit.Variant variant) {
         if (variant == Rabbit.Variant.EVIL) {
             this.getAttribute(Attributes.ARMOR).setBaseValue(8.0);
-            this.goalSelector.addGoal(4, new Rabbit.EvilRabbitAttackGoal(this));
+            this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.4, true));
             this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
             this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
             this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Wolf.class, true));
@@ -430,17 +431,6 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
     @Override
     public Vec3 getLeashOffset() {
         return new Vec3(0.0, 0.6F * this.getEyeHeight(), this.getBbWidth() * 0.4F);
-    }
-
-    static class EvilRabbitAttackGoal extends MeleeAttackGoal {
-        public EvilRabbitAttackGoal(Rabbit rabbit) {
-            super(rabbit, 1.4, true);
-        }
-
-        @Override
-        protected double getAttackReachSqr(LivingEntity attackTarget) {
-            return 4.0F + attackTarget.getBbWidth();
-        }
     }
 
     static class RabbitAvoidEntityGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
@@ -612,6 +602,7 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
                         level.destroyBlock(blockPos, true, this.rabbit);
                     } else {
                         level.setBlock(blockPos, blockState.setValue(CarrotBlock.AGE, i - 1), 2);
+                        level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(this.rabbit));
                         level.levelEvent(2001, blockPos, Block.getId(blockState));
                     }
 

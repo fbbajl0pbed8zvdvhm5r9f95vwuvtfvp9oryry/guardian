@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import java.net.SocketAddress;
 import java.nio.file.Path;
 import javax.annotation.Nullable;
+import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.profiling.jfr.callback.ProfiledDuration;
 import net.minecraft.world.level.ChunkPos;
@@ -23,9 +24,9 @@ public interface JvmProfiler {
 
     void onServerTick(float currentAverageTickTime);
 
-    void onPacketReceived(int protocolId, int packetId, SocketAddress remoteAddress, int bytes);
+    void onPacketReceived(ConnectionProtocol protocol, int packetId, SocketAddress remoteAddress, int bytes);
 
-    void onPacketSent(int protocolId, int packetId, SocketAddress remoteAddress, int bytes);
+    void onPacketSent(ConnectionProtocol protocol, int packetId, SocketAddress remoteAddress, int bytes);
 
     @Nullable
     ProfiledDuration onWorldLoadedStarted();
@@ -59,11 +60,11 @@ public interface JvmProfiler {
         }
 
         @Override
-        public void onPacketReceived(int protocolId, int packetId, SocketAddress remoteAddress, int bytes) {
+        public void onPacketReceived(ConnectionProtocol protocol, int packetId, SocketAddress remoteAddress, int bytes) {
         }
 
         @Override
-        public void onPacketSent(int protocolId, int packetId, SocketAddress remoteAddress, int bytes) {
+        public void onPacketSent(ConnectionProtocol protocol, int packetId, SocketAddress remoteAddress, int bytes) {
         }
 
         @Override

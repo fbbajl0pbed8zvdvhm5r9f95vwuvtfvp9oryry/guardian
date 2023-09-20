@@ -226,7 +226,7 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
     /**
      * @return {@code true} if the specified {@code path} is valid: consists only of {@code [a-z0-9/._-]} characters
      */
-    private static boolean isValidPath(String path) {
+    public static boolean isValidPath(String path) {
         for (int i = 0; i < path.length(); i++) {
             if (!validPathChar(path.charAt(i))) {
                 return false;
@@ -239,7 +239,7 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
     /**
      * @return {@code true} if the specified {@code namespace} is valid: consists only of {@code [a-z0-9_.-]} characters
      */
-    private static boolean isValidNamespace(String namespace) {
+    public static boolean isValidNamespace(String namespace) {
         for (int i = 0; i < namespace.length(); i++) {
             if (!validNamespaceChar(namespace.charAt(i))) {
                 return false;

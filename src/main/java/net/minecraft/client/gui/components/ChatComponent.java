@@ -19,6 +19,7 @@ import net.minecraft.client.multiplayer.chat.ChatListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.Style;
+import net.minecraft.util.ArrayListDeque;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.ChatVisiblity;
@@ -38,7 +39,7 @@ public class ChatComponent {
     /**
      * A list of messages previously sent through the chat GUI
      */
-    private final List<String> recentChat = Lists.newArrayList();
+    private final ArrayListDeque<String> recentChat = new ArrayListDeque<>(100);
     /**
      * Chat lines to be displayed in the chat box
      */
@@ -53,6 +54,7 @@ public class ChatComponent {
 
     public ChatComponent(Minecraft minecraft) {
         this.minecraft = minecraft;
+        this.recentChat.addAll(minecraft.commandHistory().history());
     }
 
     public void tick() {
@@ -140,8 +142,8 @@ public class ChatComponent {
                         int kb = ib > 0 ? 170 : 96;
                         int lb = this.newMessageSinceScroll ? 13382451 : 3355562;
                         int mb = k + 4;
-                        guiGraphics.fill(mb, -ib, mb + 2, -ib - jb, lb + (kb << 24));
-                        guiGraphics.fill(mb + 2, -ib, mb + 1, -ib - jb, 13421772 + (kb << 24));
+                        guiGraphics.fill(mb, -ib, mb + 2, -ib - jb, 100, lb + (kb << 24));
+                        guiGraphics.fill(mb + 2, -ib, mb + 1, -ib - jb, 100, 13421772 + (kb << 24));
                     }
                 }
 
@@ -183,6 +185,7 @@ public class ChatComponent {
         this.allMessages.clear();
         if (clearSentMsgHistory) {
             this.recentChat.clear();
+            this.recentChat.addAll(this.minecraft.commandHistory().history());
         }
     }
 
@@ -295,10 +298,7 @@ public class ChatComponent {
         }
     }
 
-    /**
-     * Gets the list of messages previously sent through the chat GUI
-     */
-    public List<String> getRecentChat() {
+    public ArrayListDeque<String> getRecentChat() {
         return this.recentChat;
     }
 
@@ -306,8 +306,16 @@ public class ChatComponent {
      * Adds this string to the list of sent messages, for recall using the up/down arrow keys
      */
     public void addRecentChat(String message) {
-        if (this.recentChat.isEmpty() || !this.recentChat.get(this.recentChat.size() - 1).equals(message)) {
-            this.recentChat.add(message);
+        if (!message.equals(this.recentChat.peekLast())) {
+            if (this.recentChat.size() >= 100) {
+                this.recentChat.removeFirst();
+            }
+
+            this.recentChat.addLast(message);
+        }
+
+        if (message.startsWith("/")) {
+            this.minecraft.commandHistory().addCommand(message);
         }
     }
 

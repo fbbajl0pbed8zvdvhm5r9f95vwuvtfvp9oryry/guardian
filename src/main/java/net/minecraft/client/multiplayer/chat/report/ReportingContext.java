@@ -9,7 +9,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.reporting.ChatReportScreen;
 import net.minecraft.client.multiplayer.chat.ChatLog;
 import net.minecraft.network.chat.Component;
 
@@ -20,7 +19,7 @@ public final class ReportingContext {
     private final ReportEnvironment environment;
     private final ChatLog chatLog;
     @Nullable
-    private ChatReportBuilder.ChatReport chatReportDraft;
+    private Report draftReport;
 
     public ReportingContext(AbuseReportSender sender, ReportEnvironment enviroment, ChatLog chatLog) {
         this.sender = sender;
@@ -34,23 +33,23 @@ public final class ReportingContext {
         return new ReportingContext(abuseReportSender, environment, chatLog);
     }
 
-    public void draftReportHandled(Minecraft minecraft, @Nullable Screen screen, Runnable quitter, boolean quitToTitle) {
-        if (this.chatReportDraft != null) {
-            ChatReportBuilder.ChatReport chatReport = this.chatReportDraft.copy();
+    public void draftReportHandled(Minecraft minecraft, Screen screen, Runnable quitter, boolean quitToTitle) {
+        if (this.draftReport != null) {
+            Report report = this.draftReport.copy();
             minecraft.setScreen(
                 new ConfirmScreen(
-                    confirmed -> {
-                        this.setChatReportDraft(null);
-                        if (confirmed) {
-                            minecraft.setScreen(new ChatReportScreen(screen, this, chatReport));
+                    bl -> {
+                        this.setReportDraft(null);
+                        if (bl) {
+                            minecraft.setScreen(report.createScreen(screen, this));
                         } else {
                             quitter.run();
                         }
                     },
-                    Component.translatable(quitToTitle ? "gui.chatReport.draft.quittotitle.title" : "gui.chatReport.draft.title"),
-                    Component.translatable(quitToTitle ? "gui.chatReport.draft.quittotitle.content" : "gui.chatReport.draft.content"),
-                    Component.translatable("gui.chatReport.draft.edit"),
-                    Component.translatable("gui.chatReport.draft.discard")
+                    Component.translatable(quitToTitle ? "gui.abuseReport.draft.quittotitle.title" : "gui.abuseReport.draft.title"),
+                    Component.translatable(quitToTitle ? "gui.abuseReport.draft.quittotitle.content" : "gui.abuseReport.draft.content"),
+                    Component.translatable("gui.abuseReport.draft.edit"),
+                    Component.translatable("gui.abuseReport.draft.discard")
                 )
             );
         } else {
@@ -70,16 +69,16 @@ public final class ReportingContext {
         return Objects.equals(this.environment, environment);
     }
 
-    public void setChatReportDraft(@Nullable ChatReportBuilder.ChatReport chatReportDraft) {
-        this.chatReportDraft = chatReportDraft;
+    public void setReportDraft(@Nullable Report draftReport) {
+        this.draftReport = draftReport;
     }
 
     public boolean hasDraftReport() {
-        return this.chatReportDraft != null;
+        return this.draftReport != null;
     }
 
     public boolean hasDraftReportFor(UUID uuid) {
-        return this.hasDraftReport() && this.chatReportDraft.isReportedPlayer(uuid);
+        return this.hasDraftReport() && this.draftReport.isReportedPlayer(uuid);
     }
 }
 

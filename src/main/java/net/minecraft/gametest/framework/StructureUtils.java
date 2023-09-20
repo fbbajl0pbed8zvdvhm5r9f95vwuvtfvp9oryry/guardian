@@ -19,13 +19,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.CachedOutput;
-import net.minecraft.data.structures.NbtToSnbt;
-import net.minecraft.data.structures.StructureUpdater;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.Bootstrap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -80,20 +76,6 @@ public class StructureUtils {
             default:
                 throw new IllegalArgumentException("Unknown rotation value, don't know how many steps it represents: " + rotation);
         }
-    }
-
-    public static void main(String[] args) throws IOException {
-        Bootstrap.bootStrap();
-        Files.walk(Paths.get(testStructuresDir)).filter(path -> path.toString().endsWith(".snbt")).forEach(path -> {
-            try {
-                String string = Files.readString(path);
-                CompoundTag compoundTag = NbtUtils.snbtToStructure(string);
-                CompoundTag compoundTag2 = StructureUpdater.update(path.toString(), compoundTag);
-                NbtToSnbt.writeSnbt(CachedOutput.NO_CACHE, path, NbtUtils.structureToSnbt(compoundTag2));
-            } catch (CommandSyntaxException | IOException exception) {
-                LOGGER.error("Something went wrong upgrading: {}", path, exception);
-            }
-        });
     }
 
     public static AABB getStructureBounds(StructureBlockEntity structureBlockEntity) {
@@ -178,7 +160,7 @@ public class StructureUtils {
         BoundingBox boundingBox2 = new BoundingBox(
             boundingBox.minX() - 2, boundingBox.minY() - 3, boundingBox.minZ() - 3, boundingBox.maxX() + 3, boundingBox.maxY() + 20, boundingBox.maxZ() + 3
         );
-        BlockPos.betweenClosedStream(boundingBox2).forEach(pos -> clearBlock(structureBlockY, pos, serverLevel));
+        BlockPos.betweenClosedStream(boundingBox2).forEach(blockPos -> clearBlock(structureBlockY, blockPos, serverLevel));
         serverLevel.getBlockTicks().clearArea(boundingBox2);
         serverLevel.clearBlockEvents(boundingBox2);
         AABB aABB = new AABB(boundingBox2.minX(), boundingBox2.minY(), boundingBox2.minZ(), boundingBox2.maxX(), boundingBox2.maxY(), boundingBox2.maxZ());
@@ -196,10 +178,7 @@ public class StructureUtils {
     }
 
     public static Optional<BlockPos> findStructureBlockContainingPos(BlockPos pos, int radius, ServerLevel serverLevel) {
-        return findStructureBlocks(pos, radius, serverLevel)
-            .stream()
-            .filter(structureBlockPos -> doesStructureContain(structureBlockPos, pos, serverLevel))
-            .findFirst();
+        return findStructureBlocks(pos, radius, serverLevel).stream().filter(blockPos2 -> doesStructureContain(blockPos2, pos, serverLevel)).findFirst();
     }
 
     @Nullable

@@ -12,40 +12,58 @@ import java.util.Objects;
 public class ListTag extends CollectionTag<Tag> {
     private static final int SELF_SIZE_IN_BYTES = 37;
     public static final TagType<ListTag> TYPE = new TagType.VariableSize<ListTag>() {
-        public ListTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(37L);
-            if (i > 512) {
-                throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
-            }
+        public ListTag load(DataInput input, NbtAccounter accounter) throws IOException {
+            accounter.pushDepth();
 
-            byte b = dataInput.readByte();
-            int j = dataInput.readInt();
-            if (b == 0 && j > 0) {
+            try {
+                return loadList(input, accounter);
+            } finally {
+                accounter.popDepth();
+            }
+        }
+
+        private static ListTag loadList(DataInput input, NbtAccounter accounter) throws IOException {
+            accounter.accountBytes(37L);
+            byte b = input.readByte();
+            int i = input.readInt();
+            if (b == 0 && i > 0) {
                 throw new RuntimeException("Missing type on ListTag");
             }
 
-            nbtAccounter.accountBytes(4L * j);
+            accounter.accountBytes(4L, i);
             TagType<?> tagType = TagTypes.getType(b);
-            List<Tag> list = Lists.newArrayListWithCapacity(j);
+            List<Tag> list = Lists.newArrayListWithCapacity(i);
 
-            for (int k = 0; k < j; k++) {
-                list.add(tagType.load(dataInput, i + 1, nbtAccounter));
+            for (int j = 0; j < i; j++) {
+                list.add(tagType.load(input, accounter));
             }
 
             return new ListTag(list, b);
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor) throws IOException {
+        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor, NbtAccounter accounter) throws IOException {
+            accounter.pushDepth();
+
+            try {
+                return parseList(input, visitor, accounter);
+            } finally {
+                accounter.popDepth();
+            }
+        }
+
+        private static StreamTagVisitor.ValueResult parseList(DataInput input, StreamTagVisitor visitor, NbtAccounter accounter) throws IOException {
+            accounter.accountBytes(37L);
             TagType<?> tagType = TagTypes.getType(input.readByte());
             int i = input.readInt();
             switch (visitor.visitList(tagType, i)) {
                 case HALT:
                     return StreamTagVisitor.ValueResult.HALT;
                 case BREAK:
-                    tagType.skip(input, i);
+                    tagType.skip(input, i, accounter);
                     return visitor.visitContainerEnd();
                 default:
+                    accounter.accountBytes(4L, i);
                     int j = 0;
 
                     while (true) {
@@ -55,13 +73,13 @@ public class ListTag extends CollectionTag<Tag> {
                                     case HALT:
                                         return StreamTagVisitor.ValueResult.HALT;
                                     case BREAK:
-                                        tagType.skip(input);
+                                        tagType.skip(input, accounter);
                                         break;
                                     case SKIP:
-                                        tagType.skip(input);
+                                        tagType.skip(input, accounter);
                                         break label41;
                                     default:
-                                        switch (tagType.parse(input, visitor)) {
+                                        switch (tagType.parse(input, visitor, accounter)) {
                                             case HALT:
                                                 return StreamTagVisitor.ValueResult.HALT;
                                             case BREAK:
@@ -74,7 +92,7 @@ public class ListTag extends CollectionTag<Tag> {
 
                             int k = i - 1 - j;
                             if (k > 0) {
-                                tagType.skip(input, k);
+                                tagType.skip(input, k, accounter);
                             }
 
                             return visitor.visitContainerEnd();
@@ -86,10 +104,16 @@ public class ListTag extends CollectionTag<Tag> {
         }
 
         @Override
-        public void skip(DataInput input) throws IOException {
-            TagType<?> tagType = TagTypes.getType(input.readByte());
-            int i = input.readInt();
-            tagType.skip(input, i);
+        public void skip(DataInput input, NbtAccounter accounter) throws IOException {
+            accounter.pushDepth();
+
+            try {
+                TagType<?> tagType = TagTypes.getType(input.readByte());
+                int i = input.readInt();
+                tagType.skip(input, i, accounter);
+            } finally {
+                accounter.popDepth();
+            }
         }
 
         @Override
@@ -164,8 +188,8 @@ public class ListTag extends CollectionTag<Tag> {
     }
 
     @Override
-    public Tag remove(int i) {
-        Tag tag = this.list.remove(i);
+    public Tag remove(int index) {
+        Tag tag = this.list.remove(index);
         this.updateTypeAfterRemove();
         return tag;
     }
@@ -277,14 +301,14 @@ public class ListTag extends CollectionTag<Tag> {
         return this.list.size();
     }
 
-    public Tag get(int i) {
-        return this.list.get(i);
+    public Tag get(int index) {
+        return this.list.get(index);
     }
 
     @Override
-    public Tag set(int i, Tag tag) {
-        Tag tag2 = this.get(i);
-        if (!this.setTag(i, tag)) {
+    public Tag set(int index, Tag tag) {
+        Tag tag2 = this.get(index);
+        if (!this.setTag(index, tag)) {
             throw new UnsupportedOperationException(String.format(Locale.ROOT, "Trying to add tag of type %d to list of %d", tag.getId(), this.type));
         } else {
             return tag2;
@@ -292,8 +316,8 @@ public class ListTag extends CollectionTag<Tag> {
     }
 
     @Override
-    public void add(int i, Tag tag) {
-        if (!this.addTag(i, tag)) {
+    public void add(int index, Tag tag) {
+        if (!this.addTag(index, tag)) {
             throw new UnsupportedOperationException(String.format(Locale.ROOT, "Trying to add tag of type %d to list of %d", tag.getId(), this.type));
         }
     }

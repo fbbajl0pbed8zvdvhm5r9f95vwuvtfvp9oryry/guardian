@@ -1,10 +1,12 @@
 package net.minecraft.world.entity.npc;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -34,16 +36,20 @@ import net.minecraft.world.item.SuspiciousStewItem;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SuspiciousEffectHolder;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import org.apache.commons.lang3.tuple.Pair;
 
 public class VillagerTrades {
     private static final int DEFAULT_SUPPLY = 12;
@@ -111,13 +117,13 @@ public class VillagerTrades {
                         new VillagerTrades.ItemListing[]{
                             new VillagerTrades.EmeraldForItems(Items.STRING, 20, 16, 2),
                             new VillagerTrades.EmeraldForItems(Items.COAL, 10, 16, 2),
-                            new VillagerTrades.ItemsAndEmeraldsToItems(Items.COD, 6, Items.COOKED_COD, 6, 16, 1),
+                            new VillagerTrades.ItemsAndEmeraldsToItems(Items.COD, 6, 1, Items.COOKED_COD, 6, 16, 1, 0.05F),
                             new VillagerTrades.ItemsForEmeralds(Items.COD_BUCKET, 3, 1, 16, 1)
                         },
                         2,
                         new VillagerTrades.ItemListing[]{
                             new VillagerTrades.EmeraldForItems(Items.COD, 15, 16, 10),
-                            new VillagerTrades.ItemsAndEmeraldsToItems(Items.SALMON, 6, Items.COOKED_SALMON, 6, 16, 5),
+                            new VillagerTrades.ItemsAndEmeraldsToItems(Items.SALMON, 6, 1, Items.COOKED_SALMON, 6, 16, 5, 0.05F),
                             new VillagerTrades.ItemsForEmeralds(Items.CAMPFIRE, 2, 1, 5)
                         },
                         3,
@@ -262,7 +268,7 @@ public class VillagerTrades {
                         new VillagerTrades.ItemListing[]{
                             new VillagerTrades.EmeraldForItems(Items.STICK, 32, 16, 2),
                             new VillagerTrades.ItemsForEmeralds(Items.ARROW, 1, 16, 1),
-                            new VillagerTrades.ItemsAndEmeraldsToItems(Blocks.GRAVEL, 10, Items.FLINT, 10, 12, 1)
+                            new VillagerTrades.ItemsAndEmeraldsToItems(Blocks.GRAVEL, 10, 1, Items.FLINT, 10, 12, 1, 0.05F)
                         },
                         2,
                         new VillagerTrades.ItemListing[]{
@@ -718,9 +724,581 @@ public class VillagerTrades {
             }
         )
     );
+    private static final VillagerTrades.TreasureMapForEmeralds DESERT_MAP = new VillagerTrades.TreasureMapForEmeralds(
+        8, StructureTags.ON_DESERT_VILLAGE_MAPS, "filled_map.village_desert", MapDecoration.Type.DESERT_VILLAGE, 12, 5
+    );
+    private static final VillagerTrades.TreasureMapForEmeralds SAVANNA_MAP = new VillagerTrades.TreasureMapForEmeralds(
+        8, StructureTags.ON_SAVANNA_VILLAGE_MAPS, "filled_map.village_savanna", MapDecoration.Type.SAVANNA_VILLAGE, 12, 5
+    );
+    private static final VillagerTrades.TreasureMapForEmeralds PLAINS_MAP = new VillagerTrades.TreasureMapForEmeralds(
+        8, StructureTags.ON_PLAINS_VILLAGE_MAPS, "filled_map.village_plains", MapDecoration.Type.PLAINS_VILLAGE, 12, 5
+    );
+    private static final VillagerTrades.TreasureMapForEmeralds TAIGA_MAP = new VillagerTrades.TreasureMapForEmeralds(
+        8, StructureTags.ON_TAIGA_VILLAGE_MAPS, "filled_map.village_taiga", MapDecoration.Type.TAIGA_VILLAGE, 12, 5
+    );
+    private static final VillagerTrades.TreasureMapForEmeralds SNOWY_MAP = new VillagerTrades.TreasureMapForEmeralds(
+        8, StructureTags.ON_SNOWY_VILLAGE_MAPS, "filled_map.village_snowy", MapDecoration.Type.SNOWY_VILLAGE, 12, 5
+    );
+    private static final VillagerTrades.TreasureMapForEmeralds JUNGLE_MAP = new VillagerTrades.TreasureMapForEmeralds(
+        8, StructureTags.ON_JUNGLE_EXPLORER_MAPS, "filled_map.explorer_jungle", MapDecoration.Type.JUNGLE_TEMPLE, 12, 5
+    );
+    private static final VillagerTrades.TreasureMapForEmeralds SWAMP_MAP = new VillagerTrades.TreasureMapForEmeralds(
+        8, StructureTags.ON_SWAMP_EXPLORER_MAPS, "filled_map.explorer_swamp", MapDecoration.Type.SWAMP_HUT, 12, 5
+    );
+    public static final Map<VillagerProfession, Int2ObjectMap<VillagerTrades.ItemListing[]>> EXPERIMENTAL_TRADES = Map.of(
+        VillagerProfession.LIBRARIAN,
+        toIntMap(
+            ImmutableMap.<Integer, VillagerTrades.ItemListing[]>builder()
+                .put(
+                    1,
+                    new VillagerTrades.ItemListing[]{
+                        new VillagerTrades.EmeraldForItems(Items.PAPER, 24, 16, 2),
+                        commonBooks(1),
+                        new VillagerTrades.ItemsForEmeralds(Blocks.BOOKSHELF, 9, 1, 12, 1)
+                    }
+                )
+                .put(
+                    2,
+                    new VillagerTrades.ItemListing[]{
+                        new VillagerTrades.EmeraldForItems(Items.BOOK, 4, 12, 10), commonBooks(5), new VillagerTrades.ItemsForEmeralds(Items.LANTERN, 1, 1, 5)
+                    }
+                )
+                .put(
+                    3,
+                    new VillagerTrades.ItemListing[]{
+                        new VillagerTrades.EmeraldForItems(Items.INK_SAC, 5, 12, 20),
+                        commonBooks(10),
+                        new VillagerTrades.ItemsForEmeralds(Items.GLASS, 1, 4, 10)
+                    }
+                )
+                .put(
+                    4,
+                    new VillagerTrades.ItemListing[]{
+                        new VillagerTrades.EmeraldForItems(Items.WRITABLE_BOOK, 2, 12, 30),
+                        new VillagerTrades.ItemsForEmeralds(Items.CLOCK, 5, 1, 15),
+                        new VillagerTrades.ItemsForEmeralds(Items.COMPASS, 4, 1, 15)
+                    }
+                )
+                .put(5, new VillagerTrades.ItemListing[]{specialBooks(), new VillagerTrades.ItemsForEmeralds(Items.NAME_TAG, 20, 1, 30)})
+                .build()
+        ),
+        VillagerProfession.ARMORER,
+        toIntMap(
+            ImmutableMap.<Integer, VillagerTrades.ItemListing[]>builder()
+                .put(
+                    1,
+                    new VillagerTrades.ItemListing[]{
+                        new VillagerTrades.EmeraldForItems(Items.COAL, 15, 12, 2), new VillagerTrades.EmeraldForItems(Items.IRON_INGOT, 5, 12, 2)
+                    }
+                )
+                .put(
+                    2,
+                    new VillagerTrades.ItemListing[]{
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(Items.IRON_BOOTS, 4, 1, 12, 5, 0.05F),
+                            VillagerType.DESERT,
+                            VillagerType.PLAINS,
+                            VillagerType.SAVANNA,
+                            VillagerType.SNOW,
+                            VillagerType.TAIGA
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(Items.CHAINMAIL_BOOTS, 4, 1, 12, 5, 0.05F), VillagerType.JUNGLE, VillagerType.SWAMP
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(Items.IRON_HELMET, 5, 1, 12, 5, 0.05F),
+                            VillagerType.DESERT,
+                            VillagerType.PLAINS,
+                            VillagerType.SAVANNA,
+                            VillagerType.SNOW,
+                            VillagerType.TAIGA
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(Items.CHAINMAIL_HELMET, 5, 1, 12, 5, 0.05F), VillagerType.JUNGLE, VillagerType.SWAMP
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(Items.IRON_LEGGINGS, 7, 1, 12, 5, 0.05F),
+                            VillagerType.DESERT,
+                            VillagerType.PLAINS,
+                            VillagerType.SAVANNA,
+                            VillagerType.SNOW,
+                            VillagerType.TAIGA
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(Items.CHAINMAIL_LEGGINGS, 7, 1, 12, 5, 0.05F), VillagerType.JUNGLE, VillagerType.SWAMP
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(Items.IRON_CHESTPLATE, 9, 1, 12, 5, 0.05F),
+                            VillagerType.DESERT,
+                            VillagerType.PLAINS,
+                            VillagerType.SAVANNA,
+                            VillagerType.SNOW,
+                            VillagerType.TAIGA
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(Items.CHAINMAIL_CHESTPLATE, 9, 1, 12, 5, 0.05F), VillagerType.JUNGLE, VillagerType.SWAMP
+                        )
+                    }
+                )
+                .put(
+                    3,
+                    new VillagerTrades.ItemListing[]{
+                        new VillagerTrades.EmeraldForItems(Items.LAVA_BUCKET, 1, 12, 20),
+                        new VillagerTrades.ItemsForEmeralds(Items.SHIELD, 5, 1, 12, 10, 0.05F),
+                        new VillagerTrades.ItemsForEmeralds(Items.BELL, 36, 1, 12, 10, 0.2F)
+                    }
+                )
+                .put(
+                    4,
+                    new VillagerTrades.ItemListing[]{
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.IRON_BOOTS, Enchantments.THORNS, 1), 8, 1, 3, 15, 0.05F), VillagerType.DESERT
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.IRON_HELMET, Enchantments.THORNS, 1), 9, 1, 3, 15, 0.05F), VillagerType.DESERT
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.IRON_LEGGINGS, Enchantments.THORNS, 1), 11, 1, 3, 15, 0.05F), VillagerType.DESERT
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.IRON_CHESTPLATE, Enchantments.THORNS, 1), 13, 1, 3, 15, 0.05F),
+                            VillagerType.DESERT
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.IRON_BOOTS, Enchantments.ALL_DAMAGE_PROTECTION, 1), 8, 1, 3, 15, 0.05F),
+                            VillagerType.PLAINS
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.IRON_HELMET, Enchantments.ALL_DAMAGE_PROTECTION, 1), 9, 1, 3, 15, 0.05F),
+                            VillagerType.PLAINS
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.IRON_LEGGINGS, Enchantments.ALL_DAMAGE_PROTECTION, 1), 11, 1, 3, 15, 0.05F),
+                            VillagerType.PLAINS
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.IRON_CHESTPLATE, Enchantments.ALL_DAMAGE_PROTECTION, 1), 13, 1, 3, 15, 0.05F),
+                            VillagerType.PLAINS
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.IRON_BOOTS, Enchantments.BINDING_CURSE, 1), 2, 1, 3, 15, 0.05F),
+                            VillagerType.SAVANNA
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.IRON_HELMET, Enchantments.BINDING_CURSE, 1), 3, 1, 3, 15, 0.05F),
+                            VillagerType.SAVANNA
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.IRON_LEGGINGS, Enchantments.BINDING_CURSE, 1), 5, 1, 3, 15, 0.05F),
+                            VillagerType.SAVANNA
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.IRON_CHESTPLATE, Enchantments.BINDING_CURSE, 1), 7, 1, 3, 15, 0.05F),
+                            VillagerType.SAVANNA
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.IRON_BOOTS, Enchantments.FROST_WALKER, 1), 8, 1, 3, 15, 0.05F), VillagerType.SNOW
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.IRON_HELMET, Enchantments.AQUA_AFFINITY, 1), 9, 1, 3, 15, 0.05F),
+                            VillagerType.SNOW
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.CHAINMAIL_BOOTS, Enchantments.UNBREAKING, 1), 8, 1, 3, 15, 0.05F),
+                            VillagerType.JUNGLE
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.CHAINMAIL_HELMET, Enchantments.UNBREAKING, 1), 9, 1, 3, 15, 0.05F),
+                            VillagerType.JUNGLE
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.CHAINMAIL_LEGGINGS, Enchantments.UNBREAKING, 1), 11, 1, 3, 15, 0.05F),
+                            VillagerType.JUNGLE
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.CHAINMAIL_CHESTPLATE, Enchantments.UNBREAKING, 1), 13, 1, 3, 15, 0.05F),
+                            VillagerType.JUNGLE
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.CHAINMAIL_BOOTS, Enchantments.MENDING, 1), 8, 1, 3, 15, 0.05F),
+                            VillagerType.SWAMP
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.CHAINMAIL_HELMET, Enchantments.MENDING, 1), 9, 1, 3, 15, 0.05F),
+                            VillagerType.SWAMP
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.CHAINMAIL_LEGGINGS, Enchantments.MENDING, 1), 11, 1, 3, 15, 0.05F),
+                            VillagerType.SWAMP
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.CHAINMAIL_CHESTPLATE, Enchantments.MENDING, 1), 13, 1, 3, 15, 0.05F),
+                            VillagerType.SWAMP
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsAndEmeraldsToItems(Items.DIAMOND_BOOTS, 1, 4, Items.DIAMOND_LEGGINGS, 1, 3, 15, 0.05F), VillagerType.TAIGA
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsAndEmeraldsToItems(Items.DIAMOND_LEGGINGS, 1, 4, Items.DIAMOND_CHESTPLATE, 1, 3, 15, 0.05F),
+                            VillagerType.TAIGA
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsAndEmeraldsToItems(Items.DIAMOND_HELMET, 1, 4, Items.DIAMOND_BOOTS, 1, 3, 15, 0.05F), VillagerType.TAIGA
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsAndEmeraldsToItems(Items.DIAMOND_CHESTPLATE, 1, 2, Items.DIAMOND_HELMET, 1, 3, 15, 0.05F),
+                            VillagerType.TAIGA
+                        )
+                    }
+                )
+                .put(
+                    5,
+                    new VillagerTrades.ItemListing[]{
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsAndEmeraldsToItems(
+                                Items.DIAMOND, 4, 16, enchant(Items.DIAMOND_CHESTPLATE, Enchantments.THORNS, 1), 1, 3, 30, 0.05F
+                            ),
+                            VillagerType.DESERT
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsAndEmeraldsToItems(
+                                Items.DIAMOND, 3, 16, enchant(Items.DIAMOND_LEGGINGS, Enchantments.THORNS, 1), 1, 3, 30, 0.05F
+                            ),
+                            VillagerType.DESERT
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsAndEmeraldsToItems(
+                                Items.DIAMOND, 3, 16, enchant(Items.DIAMOND_LEGGINGS, Enchantments.ALL_DAMAGE_PROTECTION, 1), 1, 3, 30, 0.05F
+                            ),
+                            VillagerType.PLAINS
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsAndEmeraldsToItems(
+                                Items.DIAMOND, 2, 12, enchant(Items.DIAMOND_BOOTS, Enchantments.ALL_DAMAGE_PROTECTION, 1), 1, 3, 30, 0.05F
+                            ),
+                            VillagerType.PLAINS
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsAndEmeraldsToItems(
+                                Items.DIAMOND, 2, 6, enchant(Items.DIAMOND_HELMET, Enchantments.BINDING_CURSE, 1), 1, 3, 30, 0.05F
+                            ),
+                            VillagerType.SAVANNA
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsAndEmeraldsToItems(
+                                Items.DIAMOND, 3, 8, enchant(Items.DIAMOND_CHESTPLATE, Enchantments.BINDING_CURSE, 1), 1, 3, 30, 0.05F
+                            ),
+                            VillagerType.SAVANNA
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsAndEmeraldsToItems(
+                                Items.DIAMOND, 2, 12, enchant(Items.DIAMOND_BOOTS, Enchantments.FROST_WALKER, 1), 1, 3, 30, 0.05F
+                            ),
+                            VillagerType.SNOW
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsAndEmeraldsToItems(
+                                Items.DIAMOND, 3, 12, enchant(Items.DIAMOND_HELMET, Enchantments.AQUA_AFFINITY, 1), 1, 3, 30, 0.05F
+                            ),
+                            VillagerType.SNOW
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.CHAINMAIL_HELMET, Enchantments.PROJECTILE_PROTECTION, 1), 9, 1, 3, 30, 0.05F),
+                            VillagerType.JUNGLE
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.CHAINMAIL_BOOTS, Enchantments.FALL_PROTECTION, 1), 8, 1, 3, 30, 0.05F),
+                            VillagerType.JUNGLE
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.CHAINMAIL_HELMET, Enchantments.RESPIRATION, 1), 9, 1, 3, 30, 0.05F),
+                            VillagerType.SWAMP
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsForEmeralds(enchant(Items.CHAINMAIL_BOOTS, Enchantments.DEPTH_STRIDER, 1), 8, 1, 3, 30, 0.05F),
+                            VillagerType.SWAMP
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsAndEmeraldsToItems(
+                                Items.DIAMOND, 4, 18, enchant(Items.DIAMOND_CHESTPLATE, Enchantments.BLAST_PROTECTION, 1), 1, 3, 30, 0.05F
+                            ),
+                            VillagerType.TAIGA
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.ItemsAndEmeraldsToItems(
+                                Items.DIAMOND, 3, 18, enchant(Items.DIAMOND_LEGGINGS, Enchantments.BLAST_PROTECTION, 1), 1, 3, 30, 0.05F
+                            ),
+                            VillagerType.TAIGA
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.EmeraldForItems(Items.DIAMOND_BLOCK, 1, 12, 30, 42), VillagerType.TAIGA
+                        ),
+                        VillagerTrades.TypeSpecificTrade.oneTradeInBiomes(
+                            new VillagerTrades.EmeraldForItems(Items.IRON_BLOCK, 1, 12, 30, 4),
+                            VillagerType.DESERT,
+                            VillagerType.JUNGLE,
+                            VillagerType.PLAINS,
+                            VillagerType.SAVANNA,
+                            VillagerType.SNOW,
+                            VillagerType.SWAMP
+                        )
+                    }
+                )
+                .build()
+        ),
+        VillagerProfession.CARTOGRAPHER,
+        toIntMap(
+            ImmutableMap.of(
+                1,
+                new VillagerTrades.ItemListing[]{
+                    new VillagerTrades.EmeraldForItems(Items.PAPER, 24, 16, 2), new VillagerTrades.ItemsForEmeralds(Items.MAP, 7, 1, 1)
+                },
+                2,
+                new VillagerTrades.ItemListing[]{
+                    new VillagerTrades.EmeraldForItems(Items.GLASS_PANE, 11, 16, 10),
+                    new VillagerTrades.TypeSpecificTrade(
+                        ImmutableMap.<VillagerType, VillagerTrades.ItemListing>builder()
+                            .put(VillagerType.DESERT, SAVANNA_MAP)
+                            .put(VillagerType.SAVANNA, PLAINS_MAP)
+                            .put(VillagerType.PLAINS, TAIGA_MAP)
+                            .put(VillagerType.TAIGA, SNOWY_MAP)
+                            .put(VillagerType.SNOW, PLAINS_MAP)
+                            .put(VillagerType.JUNGLE, SAVANNA_MAP)
+                            .put(VillagerType.SWAMP, SNOWY_MAP)
+                            .build()
+                    ),
+                    new VillagerTrades.TypeSpecificTrade(
+                        ImmutableMap.<VillagerType, VillagerTrades.ItemListing>builder()
+                            .put(VillagerType.DESERT, PLAINS_MAP)
+                            .put(VillagerType.SAVANNA, DESERT_MAP)
+                            .put(VillagerType.PLAINS, SAVANNA_MAP)
+                            .put(VillagerType.TAIGA, PLAINS_MAP)
+                            .put(VillagerType.SNOW, TAIGA_MAP)
+                            .put(VillagerType.JUNGLE, DESERT_MAP)
+                            .put(VillagerType.SWAMP, TAIGA_MAP)
+                            .build()
+                    ),
+                    new VillagerTrades.TypeSpecificTrade(
+                        ImmutableMap.<VillagerType, VillagerTrades.ItemListing>builder()
+                            .put(VillagerType.DESERT, JUNGLE_MAP)
+                            .put(VillagerType.SAVANNA, JUNGLE_MAP)
+                            .put(VillagerType.PLAINS, new VillagerTrades.FailureItemListing())
+                            .put(VillagerType.TAIGA, SWAMP_MAP)
+                            .put(VillagerType.SNOW, SWAMP_MAP)
+                            .put(VillagerType.JUNGLE, SWAMP_MAP)
+                            .put(VillagerType.SWAMP, JUNGLE_MAP)
+                            .build()
+                    )
+                },
+                3,
+                new VillagerTrades.ItemListing[]{
+                    new VillagerTrades.EmeraldForItems(Items.COMPASS, 1, 12, 20),
+                    new VillagerTrades.TreasureMapForEmeralds(
+                        13, StructureTags.ON_OCEAN_EXPLORER_MAPS, "filled_map.monument", MapDecoration.Type.MONUMENT, 12, 10
+                    )
+                },
+                4,
+                new VillagerTrades.ItemListing[]{
+                    new VillagerTrades.ItemsForEmeralds(Items.ITEM_FRAME, 7, 1, 15),
+                    new VillagerTrades.ItemsForEmeralds(Items.WHITE_BANNER, 3, 1, 15),
+                    new VillagerTrades.ItemsForEmeralds(Items.BLUE_BANNER, 3, 1, 15),
+                    new VillagerTrades.ItemsForEmeralds(Items.LIGHT_BLUE_BANNER, 3, 1, 15),
+                    new VillagerTrades.ItemsForEmeralds(Items.RED_BANNER, 3, 1, 15),
+                    new VillagerTrades.ItemsForEmeralds(Items.PINK_BANNER, 3, 1, 15),
+                    new VillagerTrades.ItemsForEmeralds(Items.GREEN_BANNER, 3, 1, 15),
+                    new VillagerTrades.ItemsForEmeralds(Items.LIME_BANNER, 3, 1, 15),
+                    new VillagerTrades.ItemsForEmeralds(Items.GRAY_BANNER, 3, 1, 15),
+                    new VillagerTrades.ItemsForEmeralds(Items.BLACK_BANNER, 3, 1, 15),
+                    new VillagerTrades.ItemsForEmeralds(Items.PURPLE_BANNER, 3, 1, 15),
+                    new VillagerTrades.ItemsForEmeralds(Items.MAGENTA_BANNER, 3, 1, 15),
+                    new VillagerTrades.ItemsForEmeralds(Items.CYAN_BANNER, 3, 1, 15),
+                    new VillagerTrades.ItemsForEmeralds(Items.BROWN_BANNER, 3, 1, 15),
+                    new VillagerTrades.ItemsForEmeralds(Items.YELLOW_BANNER, 3, 1, 15),
+                    new VillagerTrades.ItemsForEmeralds(Items.ORANGE_BANNER, 3, 1, 15),
+                    new VillagerTrades.ItemsForEmeralds(Items.LIGHT_GRAY_BANNER, 3, 1, 15)
+                },
+                5,
+                new VillagerTrades.ItemListing[]{
+                    new VillagerTrades.ItemsForEmeralds(Items.GLOBE_BANNER_PATTERN, 8, 1, 30),
+                    new VillagerTrades.TreasureMapForEmeralds(
+                        14, StructureTags.ON_WOODLAND_EXPLORER_MAPS, "filled_map.mansion", MapDecoration.Type.MANSION, 1, 30
+                    )
+                }
+            )
+        )
+    );
+    public static final List<Pair<VillagerTrades.ItemListing[], Integer>> EXPERIMENTAL_WANDERING_TRADER_TRADES = ImmutableList.<Pair<VillagerTrades.ItemListing[], Integer>>builder()
+        .add(
+            Pair.of(
+                new VillagerTrades.ItemListing[]{
+                    new VillagerTrades.EmeraldForItems(potion(Potions.WATER), 1, 1, 1),
+                    new VillagerTrades.EmeraldForItems(Items.WATER_BUCKET, 1, 1, 1, 2),
+                    new VillagerTrades.EmeraldForItems(Items.MILK_BUCKET, 1, 1, 1, 2),
+                    new VillagerTrades.EmeraldForItems(Items.FERMENTED_SPIDER_EYE, 1, 1, 1, 3),
+                    new VillagerTrades.EmeraldForItems(Items.BAKED_POTATO, 4, 1, 1),
+                    new VillagerTrades.EmeraldForItems(Items.HAY_BLOCK, 1, 1, 1)
+                },
+                2
+            )
+        )
+        .add(
+            Pair.of(
+                new VillagerTrades.ItemListing[]{
+                    new VillagerTrades.ItemsForEmeralds(Items.PACKED_ICE, 1, 1, 6, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.BLUE_ICE, 6, 1, 6, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.GUNPOWDER, 1, 4, 2, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.PODZOL, 3, 3, 6, 1),
+                    new VillagerTrades.ItemsForEmeralds(Blocks.ACACIA_LOG, 1, 8, 4, 1),
+                    new VillagerTrades.ItemsForEmeralds(Blocks.BIRCH_LOG, 1, 8, 4, 1),
+                    new VillagerTrades.ItemsForEmeralds(Blocks.DARK_OAK_LOG, 1, 8, 4, 1),
+                    new VillagerTrades.ItemsForEmeralds(Blocks.JUNGLE_LOG, 1, 8, 4, 1),
+                    new VillagerTrades.ItemsForEmeralds(Blocks.OAK_LOG, 1, 8, 4, 1),
+                    new VillagerTrades.ItemsForEmeralds(Blocks.SPRUCE_LOG, 1, 8, 4, 1),
+                    new VillagerTrades.ItemsForEmeralds(Blocks.CHERRY_LOG, 1, 8, 4, 1),
+                    new VillagerTrades.EnchantedItemForEmeralds(Items.IRON_PICKAXE, 1, 1, 1, 0.2F),
+                    new VillagerTrades.ItemsForEmeralds(potion(Potions.LONG_INVISIBILITY), 5, 1, 1, 1)
+                },
+                2
+            )
+        )
+        .add(
+            Pair.of(
+                new VillagerTrades.ItemListing[]{
+                    new VillagerTrades.ItemsForEmeralds(Items.TROPICAL_FISH_BUCKET, 3, 1, 4, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.PUFFERFISH_BUCKET, 3, 1, 4, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.SEA_PICKLE, 2, 1, 5, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.SLIME_BALL, 4, 1, 5, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.GLOWSTONE, 2, 1, 5, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.NAUTILUS_SHELL, 5, 1, 5, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.FERN, 1, 1, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.SUGAR_CANE, 1, 1, 8, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.PUMPKIN, 1, 1, 4, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.KELP, 3, 1, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.CACTUS, 3, 1, 8, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.DANDELION, 1, 1, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.POPPY, 1, 1, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.BLUE_ORCHID, 1, 1, 8, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.ALLIUM, 1, 1, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.AZURE_BLUET, 1, 1, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.RED_TULIP, 1, 1, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.ORANGE_TULIP, 1, 1, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.WHITE_TULIP, 1, 1, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.PINK_TULIP, 1, 1, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.OXEYE_DAISY, 1, 1, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.CORNFLOWER, 1, 1, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.LILY_OF_THE_VALLEY, 1, 1, 7, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.WHEAT_SEEDS, 1, 1, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.BEETROOT_SEEDS, 1, 1, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.PUMPKIN_SEEDS, 1, 1, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.MELON_SEEDS, 1, 1, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.ACACIA_SAPLING, 5, 1, 8, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.BIRCH_SAPLING, 5, 1, 8, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.DARK_OAK_SAPLING, 5, 1, 8, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.JUNGLE_SAPLING, 5, 1, 8, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.OAK_SAPLING, 5, 1, 8, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.SPRUCE_SAPLING, 5, 1, 8, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.CHERRY_SAPLING, 5, 1, 8, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.MANGROVE_PROPAGULE, 5, 1, 8, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.RED_DYE, 1, 3, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.WHITE_DYE, 1, 3, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.BLUE_DYE, 1, 3, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.PINK_DYE, 1, 3, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.BLACK_DYE, 1, 3, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.GREEN_DYE, 1, 3, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.LIGHT_GRAY_DYE, 1, 3, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.MAGENTA_DYE, 1, 3, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.YELLOW_DYE, 1, 3, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.GRAY_DYE, 1, 3, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.PURPLE_DYE, 1, 3, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.LIGHT_BLUE_DYE, 1, 3, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.LIME_DYE, 1, 3, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.ORANGE_DYE, 1, 3, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.BROWN_DYE, 1, 3, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.CYAN_DYE, 1, 3, 12, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.BRAIN_CORAL_BLOCK, 3, 1, 8, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.BUBBLE_CORAL_BLOCK, 3, 1, 8, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.FIRE_CORAL_BLOCK, 3, 1, 8, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.HORN_CORAL_BLOCK, 3, 1, 8, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.TUBE_CORAL_BLOCK, 3, 1, 8, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.VINE, 1, 3, 4, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.BROWN_MUSHROOM, 1, 3, 4, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.RED_MUSHROOM, 1, 3, 4, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.LILY_PAD, 1, 5, 2, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.SMALL_DRIPLEAF, 1, 2, 5, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.SAND, 1, 8, 8, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.RED_SAND, 1, 4, 6, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.POINTED_DRIPSTONE, 1, 2, 5, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.ROOTED_DIRT, 1, 2, 5, 1),
+                    new VillagerTrades.ItemsForEmeralds(Items.MOSS_BLOCK, 1, 2, 5, 1)
+                },
+                5
+            )
+        )
+        .build();
+
+    private static VillagerTrades.ItemListing commonBooks(int villagerXp) {
+        return new VillagerTrades.TypeSpecificTrade(
+            ImmutableMap.<VillagerType, VillagerTrades.ItemListing>builder()
+                .put(
+                    VillagerType.DESERT,
+                    new VillagerTrades.EnchantBookForEmeralds(villagerXp, Enchantments.FIRE_PROTECTION, Enchantments.THORNS, Enchantments.INFINITY_ARROWS)
+                )
+                .put(
+                    VillagerType.JUNGLE,
+                    new VillagerTrades.EnchantBookForEmeralds(
+                        villagerXp, Enchantments.FALL_PROTECTION, Enchantments.PROJECTILE_PROTECTION, Enchantments.POWER_ARROWS
+                    )
+                )
+                .put(
+                    VillagerType.PLAINS,
+                    new VillagerTrades.EnchantBookForEmeralds(villagerXp, Enchantments.PUNCH_ARROWS, Enchantments.SMITE, Enchantments.BANE_OF_ARTHROPODS)
+                )
+                .put(
+                    VillagerType.SAVANNA,
+                    new VillagerTrades.EnchantBookForEmeralds(villagerXp, Enchantments.KNOCKBACK, Enchantments.BINDING_CURSE, Enchantments.SWEEPING_EDGE)
+                )
+                .put(
+                    VillagerType.SNOW,
+                    new VillagerTrades.EnchantBookForEmeralds(villagerXp, Enchantments.AQUA_AFFINITY, Enchantments.MOB_LOOTING, Enchantments.FROST_WALKER)
+                )
+                .put(
+                    VillagerType.SWAMP,
+                    new VillagerTrades.EnchantBookForEmeralds(villagerXp, Enchantments.DEPTH_STRIDER, Enchantments.RESPIRATION, Enchantments.VANISHING_CURSE)
+                )
+                .put(
+                    VillagerType.TAIGA,
+                    new VillagerTrades.EnchantBookForEmeralds(villagerXp, Enchantments.BLAST_PROTECTION, Enchantments.FIRE_ASPECT, Enchantments.FLAMING_ARROWS)
+                )
+                .build()
+        );
+    }
+
+    private static VillagerTrades.ItemListing specialBooks() {
+        return new VillagerTrades.TypeSpecificTrade(
+            ImmutableMap.<VillagerType, VillagerTrades.ItemListing>builder()
+                .put(VillagerType.DESERT, new VillagerTrades.EnchantBookForEmeralds(30, 3, 3, Enchantments.BLOCK_EFFICIENCY))
+                .put(VillagerType.JUNGLE, new VillagerTrades.EnchantBookForEmeralds(30, 2, 2, Enchantments.UNBREAKING))
+                .put(VillagerType.PLAINS, new VillagerTrades.EnchantBookForEmeralds(30, 3, 3, Enchantments.ALL_DAMAGE_PROTECTION))
+                .put(VillagerType.SAVANNA, new VillagerTrades.EnchantBookForEmeralds(30, 3, 3, Enchantments.SHARPNESS))
+                .put(VillagerType.SNOW, new VillagerTrades.EnchantBookForEmeralds(30, Enchantments.SILK_TOUCH))
+                .put(VillagerType.SWAMP, new VillagerTrades.EnchantBookForEmeralds(30, Enchantments.MENDING))
+                .put(VillagerType.TAIGA, new VillagerTrades.EnchantBookForEmeralds(30, 2, 2, Enchantments.BLOCK_FORTUNE))
+                .build()
+        );
+    }
 
     private static Int2ObjectMap<VillagerTrades.ItemListing[]> toIntMap(ImmutableMap<Integer, VillagerTrades.ItemListing[]> map) {
         return new Int2ObjectOpenHashMap<>(map);
+    }
+
+    private static ItemStack potion(Potion potion) {
+        return PotionUtils.setPotion(new ItemStack(Items.POTION), potion);
+    }
+
+    private static ItemStack enchant(Item item, Enchantment enchantment, int level) {
+        ItemStack itemStack = new ItemStack(item);
+        itemStack.enchant(enchantment, level);
+        return itemStack;
     }
 
     static class DyedArmorForEmeralds implements VillagerTrades.ItemListing {
@@ -767,24 +1345,33 @@ public class VillagerTrades {
     }
 
     static class EmeraldForItems implements VillagerTrades.ItemListing {
-        private final Item item;
-        private final int cost;
+        private final ItemStack itemStack;
         private final int maxUses;
         private final int villagerXp;
+        private final int emeraldAmount;
         private final float priceMultiplier;
 
         public EmeraldForItems(ItemLike item, int cost, int maxUses, int villagerXp) {
-            this.item = item.asItem();
-            this.cost = cost;
+            this(item, cost, maxUses, villagerXp, 1);
+        }
+
+        public EmeraldForItems(ItemLike item, int cost, int maxUses, int villagerXp, int emeraldAmount) {
+            this(new ItemStack(item.asItem(), cost), maxUses, villagerXp, emeraldAmount);
+        }
+
+        public EmeraldForItems(ItemStack item, int maxUses, int villagerXp, int emeraldAmount) {
+            this.itemStack = item;
             this.maxUses = maxUses;
             this.villagerXp = villagerXp;
+            this.emeraldAmount = emeraldAmount;
             this.priceMultiplier = 0.05F;
         }
 
         @Override
         public MerchantOffer getOffer(Entity trader, RandomSource random) {
-            ItemStack itemStack = new ItemStack(this.item, this.cost);
-            return new MerchantOffer(itemStack, new ItemStack(Items.EMERALD), this.maxUses, this.villagerXp, this.priceMultiplier);
+            return new MerchantOffer(
+                this.itemStack.copy(), new ItemStack(Items.EMERALD, this.emeraldAmount), this.maxUses, this.villagerXp, this.priceMultiplier
+            );
         }
     }
 
@@ -807,8 +1394,8 @@ public class VillagerTrades {
         @Nullable
         @Override
         public MerchantOffer getOffer(Entity trader, RandomSource random) {
-            if (trader instanceof VillagerDataHolder) {
-                ItemStack itemStack = new ItemStack(this.trades.get(((VillagerDataHolder)trader).getVillagerData().getType()), this.cost);
+            if (trader instanceof VillagerDataHolder villagerDataHolder) {
+                ItemStack itemStack = new ItemStack(this.trades.get(villagerDataHolder.getVillagerData().getType()), this.cost);
                 return new MerchantOffer(itemStack, new ItemStack(Items.EMERALD), this.maxUses, this.villagerXp, 0.05F);
             } else {
                 return null;
@@ -818,27 +1405,42 @@ public class VillagerTrades {
 
     static class EnchantBookForEmeralds implements VillagerTrades.ItemListing {
         private final int villagerXp;
+        private final List<Enchantment> tradeableEnchantments;
+        private final int minLevel;
+        private final int maxLevel;
 
         public EnchantBookForEmeralds(int villagerXp) {
+            this(villagerXp, BuiltInRegistries.ENCHANTMENT.stream().filter(Enchantment::isTradeable).toArray(Enchantment[]::new));
+        }
+
+        public EnchantBookForEmeralds(int villagerXp, Enchantment... tradeableEnchantments) {
+            this(villagerXp, 0, Integer.MAX_VALUE, tradeableEnchantments);
+        }
+
+        public EnchantBookForEmeralds(int villagerXp, int minLevel, int maxLevel, Enchantment... tradeableEnchantments) {
+            this.minLevel = minLevel;
+            this.maxLevel = maxLevel;
             this.villagerXp = villagerXp;
+            this.tradeableEnchantments = Arrays.asList(tradeableEnchantments);
         }
 
         @Override
         public MerchantOffer getOffer(Entity trader, RandomSource random) {
-            List<Enchantment> list = BuiltInRegistries.ENCHANTMENT.stream().filter(Enchantment::isTradeable).collect(Collectors.toList());
-            Enchantment enchantment = list.get(random.nextInt(list.size()));
-            int i = Mth.nextInt(random, enchantment.getMinLevel(), enchantment.getMaxLevel());
-            ItemStack itemStack = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, i));
-            int j = 2 + random.nextInt(5 + i * 10) + 3 * i;
+            Enchantment enchantment = this.tradeableEnchantments.get(random.nextInt(this.tradeableEnchantments.size()));
+            int i = Math.max(enchantment.getMinLevel(), this.minLevel);
+            int j = Math.min(enchantment.getMaxLevel(), this.maxLevel);
+            int k = Mth.nextInt(random, i, j);
+            ItemStack itemStack = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, k));
+            int l = 2 + random.nextInt(5 + k * 10) + 3 * k;
             if (enchantment.isTreasureOnly()) {
-                j *= 2;
+                l *= 2;
             }
 
-            if (j > 64) {
-                j = 64;
+            if (l > 64) {
+                l = 64;
             }
 
-            return new MerchantOffer(new ItemStack(Items.EMERALD, j), new ItemStack(Items.BOOK), itemStack, 12, this.villagerXp, 0.2F);
+            return new MerchantOffer(new ItemStack(Items.EMERALD, l), new ItemStack(Items.BOOK), itemStack, 12, this.villagerXp, 0.2F);
         }
     }
 
@@ -871,6 +1473,13 @@ public class VillagerTrades {
         }
     }
 
+    static class FailureItemListing implements VillagerTrades.ItemListing {
+        @Override
+        public MerchantOffer getOffer(Entity trader, RandomSource random) {
+            return null;
+        }
+    }
+
     public interface ItemListing {
         @Nullable
         MerchantOffer getOffer(Entity trader, RandomSource random);
@@ -878,39 +1487,34 @@ public class VillagerTrades {
 
     static class ItemsAndEmeraldsToItems implements VillagerTrades.ItemListing {
         private final ItemStack fromItem;
-        private final int fromCount;
         private final int emeraldCost;
         private final ItemStack toItem;
-        private final int toCount;
         private final int maxUses;
         private final int villagerXp;
         private final float priceMultiplier;
 
-        public ItemsAndEmeraldsToItems(ItemLike fromItem, int fromCount, Item toItem, int toCount, int maxUses, int villagerXp) {
-            this(fromItem, fromCount, 1, toItem, toCount, maxUses, villagerXp);
+        public ItemsAndEmeraldsToItems(
+            ItemLike fromItem, int fromItemCount, int emeraldCost, Item toItem, int toItemCount, int maxUses, int villagerXp, float priceMultiplier
+        ) {
+            this(fromItem, fromItemCount, emeraldCost, new ItemStack(toItem), toItemCount, maxUses, villagerXp, priceMultiplier);
         }
 
-        public ItemsAndEmeraldsToItems(ItemLike fromItem, int fromCount, int emeraldCost, Item toItem, int toCount, int maxUses, int villagerXp) {
-            this.fromItem = new ItemStack(fromItem);
-            this.fromCount = fromCount;
+        public ItemsAndEmeraldsToItems(
+            ItemLike fromItem, int fromItemCount, int emeraldCost, ItemStack toItem, int toItemCount, int maxUses, int villagerXp, float priceMultiplier
+        ) {
+            this.fromItem = new ItemStack(fromItem, fromItemCount);
             this.emeraldCost = emeraldCost;
-            this.toItem = new ItemStack(toItem);
-            this.toCount = toCount;
+            this.toItem = toItem.copyWithCount(toItemCount);
             this.maxUses = maxUses;
             this.villagerXp = villagerXp;
-            this.priceMultiplier = 0.05F;
+            this.priceMultiplier = priceMultiplier;
         }
 
         @Nullable
         @Override
         public MerchantOffer getOffer(Entity trader, RandomSource random) {
             return new MerchantOffer(
-                new ItemStack(Items.EMERALD, this.emeraldCost),
-                new ItemStack(this.fromItem.getItem(), this.fromCount),
-                new ItemStack(this.toItem.getItem(), this.toCount),
-                this.maxUses,
-                this.villagerXp,
-                this.priceMultiplier
+                new ItemStack(Items.EMERALD, this.emeraldCost), this.fromItem.copy(), this.toItem.copy(), this.maxUses, this.villagerXp, this.priceMultiplier
             );
         }
     }
@@ -918,7 +1522,6 @@ public class VillagerTrades {
     static class ItemsForEmeralds implements VillagerTrades.ItemListing {
         private final ItemStack itemStack;
         private final int emeraldCost;
-        private final int numberOfItems;
         private final int maxUses;
         private final int villagerXp;
         private final float priceMultiplier;
@@ -939,10 +1542,14 @@ public class VillagerTrades {
             this(itemStack, emeraldCost, numberOfItems, maxUses, villagerXp, 0.05F);
         }
 
+        public ItemsForEmeralds(Item item, int emeraldCost, int numberOfItems, int maxUses, int villagerXp, float priceMultiplier) {
+            this(new ItemStack(item), emeraldCost, numberOfItems, maxUses, villagerXp, priceMultiplier);
+        }
+
         public ItemsForEmeralds(ItemStack itemStack, int emeraldCost, int numberOfItems, int maxUses, int villagerXp, float priceMultiplier) {
             this.itemStack = itemStack;
             this.emeraldCost = emeraldCost;
-            this.numberOfItems = numberOfItems;
+            this.itemStack.setCount(numberOfItems);
             this.maxUses = maxUses;
             this.villagerXp = villagerXp;
             this.priceMultiplier = priceMultiplier;
@@ -950,34 +1557,30 @@ public class VillagerTrades {
 
         @Override
         public MerchantOffer getOffer(Entity trader, RandomSource random) {
-            return new MerchantOffer(
-                new ItemStack(Items.EMERALD, this.emeraldCost),
-                new ItemStack(this.itemStack.getItem(), this.numberOfItems),
-                this.maxUses,
-                this.villagerXp,
-                this.priceMultiplier
-            );
+            return new MerchantOffer(new ItemStack(Items.EMERALD, this.emeraldCost), this.itemStack.copy(), this.maxUses, this.villagerXp, this.priceMultiplier);
         }
     }
 
     static class SuspiciousStewForEmerald implements VillagerTrades.ItemListing {
-        final MobEffect effect;
-        final int duration;
-        final int xp;
+        private final List<SuspiciousEffectHolder.EffectEntry> effects;
+        private final int xp;
         private final float priceMultiplier;
 
         public SuspiciousStewForEmerald(MobEffect effect, int duration, int xp) {
-            this.effect = effect;
-            this.duration = duration;
+            this(List.of(new SuspiciousEffectHolder.EffectEntry(effect, duration)), xp, 0.05F);
+        }
+
+        public SuspiciousStewForEmerald(List<SuspiciousEffectHolder.EffectEntry> effects, int xp, float priceMultiplier) {
+            this.effects = effects;
             this.xp = xp;
-            this.priceMultiplier = 0.05F;
+            this.priceMultiplier = priceMultiplier;
         }
 
         @Nullable
         @Override
         public MerchantOffer getOffer(Entity trader, RandomSource random) {
             ItemStack itemStack = new ItemStack(Items.SUSPICIOUS_STEW, 1);
-            SuspiciousStewItem.saveMobEffect(itemStack, this.effect, this.duration);
+            SuspiciousStewItem.saveMobEffects(itemStack, this.effects);
             return new MerchantOffer(new ItemStack(Items.EMERALD, 1), itemStack, 12, this.xp, this.priceMultiplier);
         }
     }
@@ -1057,6 +1660,26 @@ public class VillagerTrades {
                 } else {
                     return null;
                 }
+            }
+        }
+    }
+
+    record TypeSpecificTrade(Map<VillagerType, VillagerTrades.ItemListing> trades) implements VillagerTrades.ItemListing {
+        public static VillagerTrades.TypeSpecificTrade oneTradeInBiomes(VillagerTrades.ItemListing listing, VillagerType... types) {
+            return new VillagerTrades.TypeSpecificTrade(
+                Arrays.stream(types).collect(Collectors.toMap(villagerType -> (VillagerType)villagerType, villagerType -> listing))
+            );
+        }
+
+        @Nullable
+        @Override
+        public MerchantOffer getOffer(Entity trader, RandomSource random) {
+            if (trader instanceof VillagerDataHolder villagerDataHolder) {
+                VillagerType villagerType = villagerDataHolder.getVillagerData().getType();
+                VillagerTrades.ItemListing itemListing = this.trades.get(villagerType);
+                return itemListing == null ? null : itemListing.getOffer(trader, random);
+            } else {
+                return null;
             }
         }
     }

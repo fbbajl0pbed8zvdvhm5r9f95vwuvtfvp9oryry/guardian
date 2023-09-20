@@ -10,9 +10,10 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.function.Predicate;
-import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.CriterionProgress;
 import net.minecraft.advancements.critereon.MinMaxBounds;
@@ -101,7 +102,7 @@ public class EntitySelectorOptions {
             register("distance", parser -> {
                 int i = parser.getReader().getCursor();
                 MinMaxBounds.Doubles doubles = MinMaxBounds.Doubles.fromReader(parser.getReader());
-                if ((doubles.getMin() == null || !((Double)doubles.getMin() < 0.0)) && (doubles.getMax() == null || !((Double)doubles.getMax() < 0.0))) {
+                if ((!doubles.min().isPresent() || !(doubles.min().get() < 0.0)) && (!doubles.max().isPresent() || !(doubles.max().get() < 0.0))) {
                     parser.setDistance(doubles);
                     parser.setWorldLimited();
                 } else {
@@ -112,7 +113,7 @@ public class EntitySelectorOptions {
             register("level", parser -> {
                 int i = parser.getReader().getCursor();
                 MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromReader(parser.getReader());
-                if ((ints.getMin() == null || (Integer)ints.getMin() >= 0) && (ints.getMax() == null || (Integer)ints.getMax() >= 0)) {
+                if ((!ints.min().isPresent() || ints.min().get() >= 0) && (!ints.max().isPresent() || ints.max().get() >= 0)) {
                     parser.setLevel(ints);
                     parser.setIncludesEntities(false);
                 } else {
@@ -451,8 +452,8 @@ public class EntitySelectorOptions {
                             ServerAdvancementManager serverAdvancementManager = serverPlayer.getServer().getAdvancements();
 
                             for (Entry<ResourceLocation, Predicate<AdvancementProgress>> entry : map.entrySet()) {
-                                Advancement advancement = serverAdvancementManager.getAdvancement(entry.getKey());
-                                if (advancement == null || !entry.getValue().test(playerAdvancements.getOrStartProgress(advancement))) {
+                                AdvancementHolder advancementHolder = serverAdvancementManager.get(entry.getKey());
+                                if (advancementHolder == null || !entry.getValue().test(playerAdvancements.getOrStartProgress(advancementHolder))) {
                                     return false;
                                 }
                             }
@@ -486,7 +487,7 @@ public class EntitySelectorOptions {
                                 .withParameter(LootContextParams.THIS_ENTITY, entity)
                                 .withParameter(LootContextParams.ORIGIN, entity.position())
                                 .create(LootContextParamSets.SELECTOR);
-                            LootContext lootContext = new LootContext.Builder(lootParams).create(null);
+                            LootContext lootContext = new LootContext.Builder(lootParams).create(Optional.empty());
                             lootContext.pushVisitedElement(LootContext.createVisitedEntry(lootItemCondition));
                             return bl ^ lootItemCondition.test(lootContext);
                         }

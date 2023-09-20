@@ -2,6 +2,7 @@ package net.minecraft.world.level.block;
 
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -99,14 +100,18 @@ public class BeehiveBlock extends BaseEntityBlock {
     }
 
     private void angerNearbyBees(Level level, BlockPos pos) {
-        List<Bee> list = level.getEntitiesOfClass(Bee.class, new AABB(pos).inflate(8.0, 6.0, 8.0));
+        AABB aABB = new AABB(pos).inflate(8.0, 6.0, 8.0);
+        List<Bee> list = level.getEntitiesOfClass(Bee.class, aABB);
         if (!list.isEmpty()) {
-            List<Player> list2 = level.getEntitiesOfClass(Player.class, new AABB(pos).inflate(8.0, 6.0, 8.0));
-            int i = list2.size();
+            List<Player> list2 = level.getEntitiesOfClass(Player.class, aABB);
+            if (list2.isEmpty()) {
+                return;
+            }
 
             for (Bee bee : list) {
                 if (bee.getTarget() == null) {
-                    bee.setTarget(list2.get(level.random.nextInt(i)));
+                    Player player = Util.getRandom(list2, level.random);
+                    bee.setTarget(player);
                 }
             }
         }

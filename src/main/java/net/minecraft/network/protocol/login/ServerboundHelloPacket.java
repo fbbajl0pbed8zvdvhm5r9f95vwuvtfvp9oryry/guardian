@@ -1,13 +1,12 @@
 package net.minecraft.network.protocol.login;
 
-import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
-public record ServerboundHelloPacket(String name, Optional<UUID> profileId) implements Packet<ServerLoginPacketListener> {
+public record ServerboundHelloPacket(String name, UUID profileId) implements Packet<ServerLoginPacketListener> {
     public ServerboundHelloPacket(FriendlyByteBuf buffer) {
-        this(buffer.readUtf(16), buffer.readOptional(FriendlyByteBuf::readUUID));
+        this(buffer.readUtf(16), buffer.readUUID());
     }
 
     /**
@@ -16,7 +15,7 @@ public record ServerboundHelloPacket(String name, Optional<UUID> profileId) impl
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeUtf(this.name, 16);
-        buffer.writeOptional(this.profileId, FriendlyByteBuf::writeUUID);
+        buffer.writeUUID(this.profileId);
     }
 
     /**

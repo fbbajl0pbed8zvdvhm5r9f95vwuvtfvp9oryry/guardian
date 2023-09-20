@@ -1,9 +1,9 @@
 package net.minecraft.client.renderer.entity;
 
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Maps;
 import com.google.common.collect.ImmutableMap.Builder;
 import com.mojang.logging.LogUtils;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,6 +11,7 @@ import net.minecraft.client.model.SquidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -20,10 +21,9 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class EntityRenderers {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final String DEFAULT_PLAYER_MODEL = "default";
-    private static final Map<EntityType<?>, EntityRendererProvider<?>> PROVIDERS = Maps.newHashMap();
-    private static final Map<String, EntityRendererProvider<AbstractClientPlayer>> PLAYER_PROVIDERS = ImmutableMap.of(
-        "default", context -> new PlayerRenderer(context, false), "slim", context -> new PlayerRenderer(context, true)
+    private static final Map<EntityType<?>, EntityRendererProvider<?>> PROVIDERS = new Object2ObjectOpenHashMap<>();
+    private static final Map<PlayerSkin.Model, EntityRendererProvider<AbstractClientPlayer>> PLAYER_PROVIDERS = Map.of(
+        PlayerSkin.Model.WIDE, context -> new PlayerRenderer(context, false), PlayerSkin.Model.SLIM, context -> new PlayerRenderer(context, true)
     );
 
     private static <T extends Entity> void register(EntityType<? extends T> entityType, EntityRendererProvider<T> provider) {
@@ -42,13 +42,13 @@ public class EntityRenderers {
         return builder.build();
     }
 
-    public static Map<String, EntityRenderer<? extends Player>> createPlayerRenderers(EntityRendererProvider.Context context) {
-        Builder<String, EntityRenderer<? extends Player>> builder = ImmutableMap.builder();
-        PLAYER_PROVIDERS.forEach((string, entityRendererProvider) -> {
+    public static Map<PlayerSkin.Model, EntityRenderer<? extends Player>> createPlayerRenderers(EntityRendererProvider.Context context) {
+        Builder<PlayerSkin.Model, EntityRenderer<? extends Player>> builder = ImmutableMap.builder();
+        PLAYER_PROVIDERS.forEach((model, entityRendererProvider) -> {
             try {
-                builder.put(string, entityRendererProvider.create(context));
+                builder.put(model, entityRendererProvider.create(context));
             } catch (Exception exception) {
-                throw new IllegalArgumentException("Failed to create player model for " + string, exception);
+                throw new IllegalArgumentException("Failed to create player model for " + model, exception);
             }
         });
         return builder.build();

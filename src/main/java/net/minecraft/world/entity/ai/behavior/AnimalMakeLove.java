@@ -27,7 +27,9 @@ public class AnimalMakeLove extends Behavior<Animal> {
                 MemoryModuleType.WALK_TARGET,
                 MemoryStatus.REGISTERED,
                 MemoryModuleType.LOOK_TARGET,
-                MemoryStatus.REGISTERED
+                MemoryStatus.REGISTERED,
+                MemoryModuleType.IS_PANICKING,
+                MemoryStatus.VALUE_ABSENT
             ),
             110
         );
@@ -54,7 +56,12 @@ public class AnimalMakeLove extends Behavior<Animal> {
         }
 
         Animal animal = this.getBreedTarget(entity);
-        return animal.isAlive() && entity.canMate(animal) && BehaviorUtils.entityIsVisible(entity.getBrain(), animal) && gameTime <= this.spawnChildAtTime;
+        return animal.isAlive()
+            && entity.canMate(animal)
+            && BehaviorUtils.entityIsVisible(entity.getBrain(), animal)
+            && gameTime <= this.spawnChildAtTime
+            && !entity.isPanicking()
+            && !animal.isPanicking();
     }
 
     protected void tick(ServerLevel level, Animal owner, long gameTime) {
@@ -89,7 +96,9 @@ public class AnimalMakeLove extends Behavior<Animal> {
         return animal.getBrain()
             .getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
             .get()
-            .findClosest(entity -> entity.getType() == this.partnerType && entity instanceof Animal animal2 && animal.canMate(animal2))
+            .findClosest(
+                entity -> entity.getType() == this.partnerType && entity instanceof Animal animal2 && animal.canMate(animal2) && !animal2.isPanicking()
+            )
             .map(Animal.class::cast);
     }
 }

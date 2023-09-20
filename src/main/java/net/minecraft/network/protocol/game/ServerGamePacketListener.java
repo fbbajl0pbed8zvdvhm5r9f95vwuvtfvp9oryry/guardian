@@ -1,9 +1,17 @@
 package net.minecraft.network.protocol.game;
 
+import net.minecraft.network.ConnectionProtocol;
+import net.minecraft.network.protocol.common.ServerCommonPacketListener;
+
 /**
  * PacketListener for the server side of the PLAY protocol.
  */
-public interface ServerGamePacketListener extends ServerPacketListener {
+public interface ServerGamePacketListener extends ServerPingPacketListener, ServerCommonPacketListener {
+    @Override
+    default ConnectionProtocol protocol() {
+        return ConnectionProtocol.PLAY;
+    }
+
     void handleAnimate(ServerboundSwingPacket packet);
 
     /**
@@ -19,11 +27,6 @@ public interface ServerGamePacketListener extends ServerPacketListener {
      * Processes the client status updates: respawn attempt from player, opening statistics or achievements, or acquiring 'open inventory' achievement
      */
     void handleClientCommand(ServerboundClientCommandPacket packet);
-
-    /**
-     * Updates serverside copy of client settings: language, render distance, chat visibility, chat colours, difficulty, and whether to show the cape
-     */
-    void handleClientInformation(ServerboundClientInformationPacket packet);
 
     /**
      * Enchants the item identified by the packet given some convoluted conditions (matching window, which should/shouldn't be in use?)
@@ -43,26 +46,14 @@ public interface ServerGamePacketListener extends ServerPacketListener {
     void handleContainerClose(ServerboundContainerClosePacket packet);
 
     /**
-     * Synchronizes serverside and clientside book contents and signing
-     */
-    void handleCustomPayload(ServerboundCustomPayloadPacket packet);
-
-    /**
      * Processes left and right clicks on entities
      */
     void handleInteract(ServerboundInteractPacket packet);
 
     /**
-     * Updates a players' ping statistics
-     */
-    void handleKeepAlive(ServerboundKeepAlivePacket packet);
-
-    /**
      * Processes clients perspective on player positioning and/or orientation
      */
     void handleMovePlayer(ServerboundMovePlayerPacket packet);
-
-    void handlePong(ServerboundPongPacket packet);
 
     /**
      * Processes a player starting/stopping flying
@@ -104,8 +95,6 @@ public interface ServerGamePacketListener extends ServerPacketListener {
     void handleUseItem(ServerboundUseItemPacket packet);
 
     void handleTeleportToEntityPacket(ServerboundTeleportToEntityPacket packet);
-
-    void handleResourcePackResponse(ServerboundResourcePackPacket packet);
 
     void handlePaddleBoat(ServerboundPaddleBoatPacket packet);
 
@@ -153,5 +142,9 @@ public interface ServerGamePacketListener extends ServerPacketListener {
     void handleLockDifficulty(ServerboundLockDifficultyPacket packet);
 
     void handleChatSessionUpdate(ServerboundChatSessionUpdatePacket packet);
+
+    void handleConfigurationAcknowledged(ServerboundConfigurationAcknowledgedPacket packet);
+
+    void handleChunkBatchReceived(ServerboundChunkBatchReceivedPacket packet);
 }
 

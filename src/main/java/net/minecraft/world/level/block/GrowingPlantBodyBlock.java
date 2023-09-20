@@ -54,11 +54,8 @@ public abstract class GrowingPlantBodyBlock extends GrowingPlantBlock implements
         return new ItemStack(this.getHeadBlock());
     }
 
-    /**
-     * @return whether bonemeal can be used on this block
-     */
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         Optional<BlockPos> optional = this.getHeadPos(level, pos, state.getBlock());
         return optional.isPresent() && this.getHeadBlock().canGrowInto(level.getBlockState(optional.get().relative(this.growthDirection)));
     }

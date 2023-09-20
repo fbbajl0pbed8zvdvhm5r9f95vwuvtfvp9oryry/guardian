@@ -115,8 +115,8 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
         list.add(this.downloadTitle);
         list.add(this.status);
         if (this.progress != null) {
-            list.add(Component.literal(this.progress + "%"));
-            list.add(Component.literal(Unit.humanReadable(this.bytesPersSecond) + "/s"));
+            list.add(Component.translatable("mco.download.percent", this.progress));
+            list.add(Component.translatable("mco.download.speed.narration", Unit.humanReadable(this.bytesPersSecond)));
         }
 
         if (this.errorMessage != null) {
@@ -155,7 +155,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.downloadTitle, this.width / 2, 20, 16777215);
         guiGraphics.drawCenteredString(this.font, this.status, this.width / 2, 50, 16777215);
         if (this.showDots) {
@@ -170,8 +170,6 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
         if (this.errorMessage != null) {
             guiGraphics.drawCenteredString(this.font, this.errorMessage, this.width / 2, 110, 16711680);
         }
-
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     private void drawDots(GuiGraphics guiGraphics) {
@@ -277,7 +275,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
                     LOGGER.error("Could not acquire upload lock");
                 } catch (Exception exception) {
                     this.errorMessage = Component.translatable("mco.download.failed");
-                    exception.printStackTrace();
+                    LOGGER.info("Exception while downloading world", exception);
                 }
             } finally {
                 if (!DOWNLOAD_LOCK.isHeldByCurrentThread()) {

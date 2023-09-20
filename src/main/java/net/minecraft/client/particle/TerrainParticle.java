@@ -47,22 +47,22 @@ public class TerrainParticle extends TextureSheetParticle {
 
     @Override
     protected float getU0() {
-        return this.sprite.getU((this.uo + 1.0F) / 4.0F * 16.0F);
+        return this.sprite.getU((this.uo + 1.0F) / 4.0F);
     }
 
     @Override
     protected float getU1() {
-        return this.sprite.getU(this.uo / 4.0F * 16.0F);
+        return this.sprite.getU(this.uo / 4.0F);
     }
 
     @Override
     protected float getV0() {
-        return this.sprite.getV(this.vo / 4.0F * 16.0F);
+        return this.sprite.getV(this.vo / 4.0F);
     }
 
     @Override
     protected float getV1() {
-        return this.sprite.getV((this.vo + 1.0F) / 4.0F * 16.0F);
+        return this.sprite.getV((this.vo + 1.0F) / 4.0F);
     }
 
     @Override
@@ -75,7 +75,9 @@ public class TerrainParticle extends TextureSheetParticle {
     public static class Provider implements ParticleProvider<BlockParticleOption> {
         public Particle createParticle(BlockParticleOption type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
             BlockState blockState = type.getState();
-            return !blockState.isAir() && !blockState.is(Blocks.MOVING_PISTON) ? new TerrainParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, blockState) : null;
+            return !blockState.isAir() && !blockState.is(Blocks.MOVING_PISTON) && blockState.shouldSpawnTerrainParticles()
+                ? new TerrainParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, blockState)
+                : null;
         }
     }
 }

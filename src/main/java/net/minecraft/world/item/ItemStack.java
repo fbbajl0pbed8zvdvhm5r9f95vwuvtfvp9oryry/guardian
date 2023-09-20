@@ -26,6 +26,7 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -228,6 +229,10 @@ public final class ItemStack {
 
     public boolean is(Holder<Item> item) {
         return this.getItem().builtInRegistryHolder() == item;
+    }
+
+    public boolean is(HolderSet<Item> item) {
+        return item.contains(this.getItemHolder());
     }
 
     public Stream<TagKey<Item>> getTags() {
@@ -663,7 +668,7 @@ public final class ItemStack {
         if (!isAdvanced.isAdvanced() && !this.hasCustomHoverName() && this.is(Items.FILLED_MAP)) {
             Integer integer = MapItem.getMapId(this);
             if (integer != null) {
-                list.add(Component.literal("#" + integer).withStyle(ChatFormatting.GRAY));
+                list.add(MapItem.getTooltipForId(this));
             }
         }
 
@@ -944,7 +949,11 @@ public final class ItemStack {
      * Set this stack's repair cost.
      */
     public void setRepairCost(int cost) {
-        this.getOrCreateTag().putInt("RepairCost", cost);
+        if (cost > 0) {
+            this.getOrCreateTag().putInt("RepairCost", cost);
+        } else {
+            this.removeTagKey("RepairCost");
+        }
     }
 
     /**
@@ -961,7 +970,7 @@ public final class ItemStack {
                 CompoundTag compoundTag = listTag.getCompound(i);
                 if (!compoundTag.contains("Slot", 8) || compoundTag.getString("Slot").equals(slot.getName())) {
                     Optional<Attribute> optional = BuiltInRegistries.ATTRIBUTE.getOptional(ResourceLocation.tryParse(compoundTag.getString("AttributeName")));
-                    if (optional.isPresent()) {
+                    if (!optional.isEmpty()) {
                         AttributeModifier attributeModifier = AttributeModifier.load(compoundTag);
                         if (attributeModifier != null
                             && attributeModifier.getId().getLeastSignificantBits() != 0L

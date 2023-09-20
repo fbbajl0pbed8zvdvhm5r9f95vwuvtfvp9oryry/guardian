@@ -53,11 +53,10 @@ public class EnumProperty<T extends Enum<T> & StringRepresentable> extends Prope
     public boolean equals(Object other) {
         if (this == other) {
             return true;
-        } else if (other instanceof EnumProperty && super.equals(other)) {
-            EnumProperty<?> enumProperty = (EnumProperty<?>)other;
-            return this.values.equals(enumProperty.values) && this.names.equals(enumProperty.names);
         } else {
-            return false;
+            return other instanceof EnumProperty<?> enumProperty && super.equals(other)
+                ? this.values.equals(enumProperty.values) && this.names.equals(enumProperty.names)
+                : false;
         }
     }
 

@@ -15,7 +15,7 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.network.protocol.game.ClientboundRecipePacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import org.slf4j.Logger;
 
@@ -23,17 +23,17 @@ public class ServerRecipeBook extends RecipeBook {
     public static final String RECIPE_BOOK_TAG = "recipeBook";
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public int addRecipes(Collection<Recipe<?>> recipes, ServerPlayer player) {
+    public int addRecipes(Collection<RecipeHolder<?>> recipes, ServerPlayer player) {
         List<ResourceLocation> list = Lists.newArrayList();
         int i = 0;
 
-        for (Recipe<?> recipe : recipes) {
-            ResourceLocation resourceLocation = recipe.getId();
-            if (!this.known.contains(resourceLocation) && !recipe.isSpecial()) {
+        for (RecipeHolder<?> recipeHolder : recipes) {
+            ResourceLocation resourceLocation = recipeHolder.id();
+            if (!this.known.contains(resourceLocation) && !recipeHolder.value().isSpecial()) {
                 this.add(resourceLocation);
                 this.addHighlight(resourceLocation);
                 list.add(resourceLocation);
-                CriteriaTriggers.RECIPE_UNLOCKED.trigger(player, recipe);
+                CriteriaTriggers.RECIPE_UNLOCKED.trigger(player, recipeHolder);
                 i++;
             }
         }
@@ -45,12 +45,12 @@ public class ServerRecipeBook extends RecipeBook {
         return i;
     }
 
-    public int removeRecipes(Collection<Recipe<?>> recipes, ServerPlayer player) {
+    public int removeRecipes(Collection<RecipeHolder<?>> recipes, ServerPlayer player) {
         List<ResourceLocation> list = Lists.newArrayList();
         int i = 0;
 
-        for (Recipe<?> recipe : recipes) {
-            ResourceLocation resourceLocation = recipe.getId();
+        for (RecipeHolder<?> recipeHolder : recipes) {
+            ResourceLocation resourceLocation = recipeHolder.id();
             if (this.known.contains(resourceLocation)) {
                 this.remove(resourceLocation);
                 list.add(resourceLocation);
@@ -94,17 +94,17 @@ public class ServerRecipeBook extends RecipeBook {
         this.loadRecipes(listTag2, this::addHighlight, recipeManager);
     }
 
-    private void loadRecipes(ListTag tags, Consumer<Recipe<?>> recipeConsumer, RecipeManager recipeManager) {
+    private void loadRecipes(ListTag tags, Consumer<RecipeHolder<?>> recipeConsumer, RecipeManager recipeManager) {
         for (int i = 0; i < tags.size(); i++) {
             String string = tags.getString(i);
 
             try {
                 ResourceLocation resourceLocation = new ResourceLocation(string);
-                Optional<? extends Recipe<?>> optional = recipeManager.byKey(resourceLocation);
-                if (!optional.isPresent()) {
+                Optional<RecipeHolder<?>> optional = recipeManager.byKey(resourceLocation);
+                if (optional.isEmpty()) {
                     LOGGER.error("Tried to load unrecognized recipe: {} removed now.", resourceLocation);
                 } else {
-                    recipeConsumer.accept((Recipe<?>)optional.get());
+                    recipeConsumer.accept(optional.get());
                 }
             } catch (ResourceLocationException resourceLocationException) {
                 LOGGER.error("Tried to load improperly formatted recipe: {} removed now.", string);

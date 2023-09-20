@@ -1,37 +1,25 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.resources.ResourceLocation;
+import java.util.Optional;
 
-public abstract class AbstractCriterionTriggerInstance implements CriterionTriggerInstance {
-    private final ResourceLocation criterion;
-    private final ContextAwarePredicate player;
+public abstract class AbstractCriterionTriggerInstance implements SimpleCriterionTrigger.SimpleInstance {
+    private final Optional<ContextAwarePredicate> player;
 
-    public AbstractCriterionTriggerInstance(ResourceLocation criterion, ContextAwarePredicate player) {
-        this.criterion = criterion;
+    public AbstractCriterionTriggerInstance(Optional<ContextAwarePredicate> player) {
         this.player = player;
     }
 
     @Override
-    public ResourceLocation getCriterion() {
-        return this.criterion;
-    }
-
-    protected ContextAwarePredicate getPlayerPredicate() {
+    public Optional<ContextAwarePredicate> playerPredicate() {
         return this.player;
     }
 
     @Override
-    public JsonObject serializeToJson(SerializationContext conditions) {
+    public JsonObject serializeToJson() {
         JsonObject jsonObject = new JsonObject();
-        jsonObject.add("player", this.player.toJson(conditions));
+        this.player.ifPresent(contextAwarePredicate -> jsonObject.add("player", contextAwarePredicate.toJson()));
         return jsonObject;
-    }
-
-    @Override
-    public String toString() {
-        return "AbstractCriterionInstance{criterion=" + this.criterion + "}";
     }
 }
 

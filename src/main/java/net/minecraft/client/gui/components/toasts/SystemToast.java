@@ -9,10 +9,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
 public class SystemToast implements Toast {
+    private static final ResourceLocation BACKGROUND_SPRITE = new ResourceLocation("toast/system");
     private static final int MAX_LINE_SIZE = 200;
     private static final int LINE_SPACING = 12;
     private static final int MARGIN = 10;
@@ -69,18 +71,18 @@ public class SystemToast implements Toast {
 
         int i = this.width();
         if (i == 160 && this.messageLines.size() <= 1) {
-            guiGraphics.blit(TEXTURE, 0, 0, 0, 64, i, this.height());
+            guiGraphics.blitSprite(BACKGROUND_SPRITE, 0, 0, i, this.height());
         } else {
             int j = this.height();
             int k = 28;
             int l = Math.min(4, j - 28);
-            this.renderBackgroundRow(guiGraphics, toastComponent, i, 0, 0, 28);
+            this.renderBackgroundRow(guiGraphics, i, 0, 0, 28);
 
             for (int m = 28; m < j - l; m += 10) {
-                this.renderBackgroundRow(guiGraphics, toastComponent, i, 16, m, Math.min(16, j - m - l));
+                this.renderBackgroundRow(guiGraphics, i, 16, m, Math.min(16, j - m - l));
             }
 
-            this.renderBackgroundRow(guiGraphics, toastComponent, i, 32 - l, j - l, l);
+            this.renderBackgroundRow(guiGraphics, i, 32 - l, j - l, l);
         }
 
         if (this.messageLines == null) {
@@ -98,16 +100,17 @@ public class SystemToast implements Toast {
             : Toast.Visibility.HIDE;
     }
 
-    private void renderBackgroundRow(GuiGraphics guiGraphics, ToastComponent toastComponent, int width, int i, int j, int k) {
+    private void renderBackgroundRow(GuiGraphics guiGraphics, int width, int i, int j, int k) {
         int l = i == 0 ? 20 : 5;
         int m = Math.min(60, width - l);
-        guiGraphics.blit(TEXTURE, 0, j, 0, 64 + i, l, k);
+        ResourceLocation resourceLocation = BACKGROUND_SPRITE;
+        guiGraphics.blitSprite(resourceLocation, 160, 32, 0, i, 0, j, l, k);
 
         for (int n = l; n < width - m; n += 64) {
-            guiGraphics.blit(TEXTURE, n, j, 32, 64 + i, Math.min(64, width - n - m), k);
+            guiGraphics.blitSprite(resourceLocation, 160, 32, 32, i, n, j, Math.min(64, width - n - m), k);
         }
 
-        guiGraphics.blit(TEXTURE, width - m, j, 160 - m, 64 + i, m, k);
+        guiGraphics.blitSprite(resourceLocation, 160, 32, 160 - m, i, width - m, j, m, k);
     }
 
     public void reset(Component title, @Nullable Component message) {

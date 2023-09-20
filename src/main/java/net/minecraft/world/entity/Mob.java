@@ -70,6 +70,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.phys.AABB;
 
 public abstract class Mob extends LivingEntity implements Targeting {
     private static final EntityDataAccessor<Byte> DATA_MOB_FLAGS_ID = SynchedEntityData.defineId(Mob.class, EntityDataSerializers.BYTE);
@@ -86,6 +87,7 @@ public abstract class Mob extends LivingEntity implements Targeting {
     public static final float DEFAULT_EQUIPMENT_DROP_CHANCE = 0.085F;
     public static final int PRESERVE_ITEM_DROP_CHANCE = 2;
     public static final int UPDATE_GOAL_SELECTOR_EVERY_N_TICKS = 2;
+    private static final double DEFAULT_ATTACK_REACH = Math.sqrt(2.04F) - 0.6F;
     public int ambientSoundTime;
     protected int xpReward;
     protected LookControl lookControl;
@@ -193,7 +195,8 @@ public abstract class Mob extends LivingEntity implements Targeting {
     @Nullable
     @Override
     public LivingEntity getControllingPassenger() {
-        return !this.isNoAi() && this.getFirstPassenger() instanceof Mob mob ? mob : null;
+        Entity entity = this.getFirstPassenger();
+        return !this.isNoAi() && entity instanceof Mob mob && entity.canControlVehicle() ? mob : null;
     }
 
     public Sensing getSensing() {
@@ -652,13 +655,12 @@ public abstract class Mob extends LivingEntity implements Targeting {
                 return this.canReplaceEqualItem(candidate, existing);
             }
 
-            if (candidate.getItem() instanceof ArmorItem) {
+            if (candidate.getItem() instanceof ArmorItem armorItem) {
                 if (EnchantmentHelper.hasBindingCurse(existing)) {
                     return false;
                 } else if (!(existing.getItem() instanceof ArmorItem)) {
                     return true;
                 } else {
-                    ArmorItem armorItem = (ArmorItem)candidate.getItem();
                     ArmorItem armorItem2 = (ArmorItem)existing.getItem();
                     if (armorItem.getDefense() != armorItem2.getDefense()) {
                         return armorItem.getDefense() > armorItem2.getDefense();
@@ -674,11 +676,10 @@ public abstract class Mob extends LivingEntity implements Targeting {
                         return true;
                     }
 
-                    if (existing.getItem() instanceof DiggerItem) {
-                        DiggerItem diggerItem = (DiggerItem)candidate.getItem();
-                        DiggerItem diggerItem2 = (DiggerItem)existing.getItem();
-                        if (diggerItem.getAttackDamage() != diggerItem2.getAttackDamage()) {
-                            return diggerItem.getAttackDamage() > diggerItem2.getAttackDamage();
+                    if (existing.getItem() instanceof DiggerItem diggerItem) {
+                        DiggerItem diggerItem2 = (DiggerItem)candidate.getItem();
+                        if (diggerItem2.getAttackDamage() != diggerItem.getAttackDamage()) {
+                            return diggerItem2.getAttackDamage() > diggerItem.getAttackDamage();
                         }
 
                         return this.canReplaceEqualItem(candidate, existing);
@@ -1424,17 +1425,29 @@ public abstract class Mob extends LivingEntity implements Targeting {
         return this.isLeftHanded() ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
     }
 
-    public double getMeleeAttackRangeSqr(LivingEntity entity) {
-        return this.getBbWidth() * 2.0F * (this.getBbWidth() * 2.0F) + entity.getBbWidth();
-    }
-
-    public double getPerceivedTargetDistanceSquareForMeleeAttack(LivingEntity entity) {
-        return Math.max(this.distanceToSqr(entity.getMeleeAttackReferencePosition()), this.distanceToSqr(entity.position()));
-    }
-
     public boolean isWithinMeleeAttackRange(LivingEntity entity) {
-        double d = this.getPerceivedTargetDistanceSquareForMeleeAttack(entity);
-        return d <= this.getMeleeAttackRangeSqr(entity);
+        return this.getAttackBoundingBox().intersects(entity.getHitbox());
+    }
+
+    protected AABB getAttackBoundingBox() {
+        Entity entity = this.getVehicle();
+        AABB aABB3;
+        if (entity != null) {
+            AABB aABB = entity.getBoundingBox();
+            AABB aABB2 = this.getBoundingBox();
+            aABB3 = new AABB(
+                Math.min(aABB2.minX, aABB.minX),
+                aABB2.minY,
+                Math.min(aABB2.minZ, aABB.minZ),
+                Math.max(aABB2.maxX, aABB.maxX),
+                aABB2.maxY,
+                Math.max(aABB2.maxZ, aABB.maxZ)
+            );
+        } else {
+            aABB3 = this.getBoundingBox();
+        }
+
+        return aABB3.inflate(DEFAULT_ATTACK_REACH, 0.0, DEFAULT_ATTACK_REACH);
     }
 
     @Override

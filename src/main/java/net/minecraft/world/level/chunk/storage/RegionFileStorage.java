@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import javax.annotation.Nullable;
 import net.minecraft.FileUtil;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.StreamTagVisitor;
 import net.minecraft.util.ExceptionCollector;
@@ -60,7 +61,7 @@ public final class RegionFileStorage implements AutoCloseable {
 
         try (DataInputStream dataInputStream = regionFile.getChunkDataInputStream(chunkPos)) {
             if (dataInputStream != null) {
-                NbtIo.parse(dataInputStream, visitor);
+                NbtIo.parse(dataInputStream, visitor, NbtAccounter.unlimitedHeap());
             }
         }
     }

@@ -22,11 +22,19 @@ import net.minecraft.world.inventory.AbstractFurnaceMenu;
 import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 @Environment(EnvType.CLIENT)
 public class OverlayRecipeComponent implements Renderable, GuiEventListener {
-    static final ResourceLocation RECIPE_BOOK_LOCATION = new ResourceLocation("textures/gui/recipe_book.png");
+    private static final ResourceLocation OVERLAY_RECIPE_SPRITE = new ResourceLocation("recipe_book/overlay_recipe");
+    static final ResourceLocation FURNACE_OVERLAY_HIGHLIGHTED_SPRITE = new ResourceLocation("recipe_book/furnace_overlay_highlighted");
+    static final ResourceLocation FURNACE_OVERLAY_SPRITE = new ResourceLocation("recipe_book/furnace_overlay");
+    static final ResourceLocation CRAFTING_OVERLAY_HIGHLIGHTED_SPRITE = new ResourceLocation("recipe_book/crafting_overlay_highlighted");
+    static final ResourceLocation CRAFTING_OVERLAY_SPRITE = new ResourceLocation("recipe_book/crafting_overlay");
+    static final ResourceLocation FURNACE_OVERLAY_DISABLED_HIGHLIGHTED_SPRITE = new ResourceLocation("recipe_book/furnace_overlay_disabled_highlighted");
+    static final ResourceLocation FURNACE_OVERLAY_DISABLED_SPRITE = new ResourceLocation("recipe_book/furnace_overlay_disabled");
+    static final ResourceLocation CRAFTING_OVERLAY_DISABLED_HIGHLIGHTED_SPRITE = new ResourceLocation("recipe_book/crafting_overlay_disabled_highlighted");
+    static final ResourceLocation CRAFTING_OVERLAY_DISABLED_SPRITE = new ResourceLocation("recipe_book/crafting_overlay_disabled");
     private static final int MAX_ROW = 4;
     private static final int MAX_ROW_LARGE = 5;
     private static final float ITEM_RENDER_SCALE = 0.375F;
@@ -38,7 +46,7 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
     private Minecraft minecraft;
     private RecipeCollection collection;
     @Nullable
-    private Recipe<?> lastRecipeClicked;
+    private RecipeHolder<?> lastRecipeClicked;
     float time;
     boolean isFurnaceMenu;
 
@@ -50,8 +58,8 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
         }
 
         boolean bl = minecraft.player.getRecipeBook().isFiltering((RecipeBookMenu<?>)minecraft.player.containerMenu);
-        List<Recipe<?>> list = collection.getDisplayRecipes(true);
-        List<Recipe<?>> list2 = bl ? Collections.emptyList() : collection.getDisplayRecipes(false);
+        List<RecipeHolder<?>> list = collection.getDisplayRecipes(true);
+        List<RecipeHolder<?>> list2 = bl ? Collections.emptyList() : collection.getDisplayRecipes(false);
         int k = list.size();
         int l = k + list2.size();
         int m = l <= 16 ? 4 : 5;
@@ -81,13 +89,13 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
 
         for (int s = 0; s < l; s++) {
             boolean bl2 = s < k;
-            Recipe<?> recipe = bl2 ? list.get(s) : list2.get(s - k);
+            RecipeHolder<?> recipeHolder = bl2 ? list.get(s) : list2.get(s - k);
             int t = this.x + 4 + 25 * (s % m);
             int u = this.y + 5 + 25 * (s / m);
             if (this.isFurnaceMenu) {
-                this.recipeButtons.add(new OverlayRecipeComponent.OverlaySmeltingRecipeButton(t, u, recipe, bl2));
+                this.recipeButtons.add(new OverlayRecipeComponent.OverlaySmeltingRecipeButton(t, u, recipeHolder, bl2));
             } else {
-                this.recipeButtons.add(new OverlayRecipeComponent.OverlayRecipeButton(t, u, recipe, bl2));
+                this.recipeButtons.add(new OverlayRecipeComponent.OverlayRecipeButton(t, u, recipeHolder, bl2));
             }
         }
 
@@ -99,7 +107,7 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
     }
 
     @Nullable
-    public Recipe<?> getLastRecipeClicked() {
+    public RecipeHolder<?> getLastRecipeClicked() {
         return this.lastRecipeClicked;
     }
 
@@ -160,7 +168,7 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
             int j = Math.min(this.recipeButtons.size(), i);
             int k = Mth.ceil((float)this.recipeButtons.size() / i);
             int l = 4;
-            guiGraphics.blitNineSliced(RECIPE_BOOK_LOCATION, this.x, this.y, j * 25 + 8, k * 25 + 8, 4, 32, 32, 82, 208);
+            guiGraphics.blitSprite(OVERLAY_RECIPE_SPRITE, this.x, this.y, j * 25 + 8, k * 25 + 8);
             RenderSystem.disableBlend();
 
             for (OverlayRecipeComponent.OverlayRecipeButton overlayRecipeButton : this.recipeButtons) {
@@ -198,11 +206,11 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
 
     @Environment(EnvType.CLIENT)
     class OverlayRecipeButton extends AbstractWidget implements PlaceRecipe<Ingredient> {
-        final Recipe<?> recipe;
+        final RecipeHolder<?> recipe;
         private final boolean isCraftable;
         protected final List<OverlayRecipeComponent.OverlayRecipeButton.Pos> ingredientPos = Lists.newArrayList();
 
-        public OverlayRecipeButton(int x, int y, Recipe<?> recipe, boolean isCraftable) {
+        public OverlayRecipeButton(int x, int y, RecipeHolder<?> recipe, boolean isCraftable) {
             super(x, y, 200, 20, CommonComponents.EMPTY);
             this.width = 24;
             this.height = 24;
@@ -211,8 +219,8 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
             this.calculateIngredientsPositions(recipe);
         }
 
-        protected void calculateIngredientsPositions(Recipe<?> recipe) {
-            this.placeRecipe(3, 3, -1, recipe, recipe.getIngredients().iterator(), 0);
+        protected void calculateIngredientsPositions(RecipeHolder<?> recipe) {
+            this.placeRecipe(3, 3, -1, recipe, recipe.value().getIngredients().iterator(), 0);
         }
 
         @Override
@@ -230,17 +238,28 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
 
         @Override
         public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-            int i = 152;
-            if (!this.isCraftable) {
-                i += 26;
+            ResourceLocation resourceLocation;
+            if (this.isCraftable) {
+                if (OverlayRecipeComponent.this.isFurnaceMenu) {
+                    resourceLocation = this.isHoveredOrFocused()
+                        ? OverlayRecipeComponent.FURNACE_OVERLAY_HIGHLIGHTED_SPRITE
+                        : OverlayRecipeComponent.FURNACE_OVERLAY_SPRITE;
+                } else {
+                    resourceLocation = this.isHoveredOrFocused()
+                        ? OverlayRecipeComponent.CRAFTING_OVERLAY_HIGHLIGHTED_SPRITE
+                        : OverlayRecipeComponent.CRAFTING_OVERLAY_SPRITE;
+                }
+            } else if (OverlayRecipeComponent.this.isFurnaceMenu) {
+                resourceLocation = this.isHoveredOrFocused()
+                    ? OverlayRecipeComponent.FURNACE_OVERLAY_DISABLED_HIGHLIGHTED_SPRITE
+                    : OverlayRecipeComponent.FURNACE_OVERLAY_DISABLED_SPRITE;
+            } else {
+                resourceLocation = this.isHoveredOrFocused()
+                    ? OverlayRecipeComponent.CRAFTING_OVERLAY_DISABLED_HIGHLIGHTED_SPRITE
+                    : OverlayRecipeComponent.CRAFTING_OVERLAY_DISABLED_SPRITE;
             }
 
-            int j = OverlayRecipeComponent.this.isFurnaceMenu ? 130 : 78;
-            if (this.isHoveredOrFocused()) {
-                j += 26;
-            }
-
-            guiGraphics.blit(OverlayRecipeComponent.RECIPE_BOOK_LOCATION, this.getX(), this.getY(), i, j, this.width, this.height);
+            guiGraphics.blitSprite(resourceLocation, this.getX(), this.getY(), this.width, this.height);
             guiGraphics.pose().pushPose();
             guiGraphics.pose().translate(this.getX() + 2, this.getY() + 2, 150.0);
 
@@ -275,13 +294,14 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
 
     @Environment(EnvType.CLIENT)
     class OverlaySmeltingRecipeButton extends OverlayRecipeComponent.OverlayRecipeButton {
-        public OverlaySmeltingRecipeButton(int i, int j, Recipe<?> recipe, boolean bl) {
-            super(i, j, recipe, bl);
+        public OverlaySmeltingRecipeButton(int i, int j, RecipeHolder<?> recipeHolder, boolean bl) {
+            super(i, j, recipeHolder, bl);
         }
 
         @Override
-        protected void calculateIngredientsPositions(Recipe<?> recipe) {
-            ItemStack[] itemStacks = recipe.getIngredients().get(0).getItems();
+        protected void calculateIngredientsPositions(RecipeHolder<?> recipe) {
+            Ingredient ingredient = recipe.value().getIngredients().get(0);
+            ItemStack[] itemStacks = ingredient.getItems();
             this.ingredientPos.add(new OverlayRecipeComponent.OverlayRecipeButton.Pos(10, 10, itemStacks));
         }
     }

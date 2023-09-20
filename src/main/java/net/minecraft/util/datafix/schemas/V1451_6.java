@@ -60,11 +60,6 @@ public class V1451_6 extends NamespacedSchema {
         }
     };
     protected static final HookFunction REPACK_OBJECTIVE_ID = new HookFunction() {
-        private String packWithDot(String location) {
-            ResourceLocation resourceLocation = ResourceLocation.tryParse(location);
-            return resourceLocation != null ? resourceLocation.getNamespace() + "." + resourceLocation.getPath() : location;
-        }
-
         @Override
         public <T> T apply(DynamicOps<T> ops, T value) {
             Dynamic<T> dynamic = new Dynamic<>(ops, value);
@@ -80,7 +75,9 @@ public class V1451_6 extends NamespacedSchema {
                             String string = optionalx.get();
                             return string.equals("_special")
                                 ? Optional.of(dynamic.createString(optional2.get()))
-                                : Optional.of(dynamic2.createString(this.packWithDot(string) + ":" + this.packWithDot(optional2.get())));
+                                : Optional.of(
+                                    dynamic2.createString(V1451_6.packNamespacedWithDot(string) + ":" + V1451_6.packNamespacedWithDot(optional2.get()))
+                                );
                         } else {
                             return Optional.empty();
                         }
@@ -151,6 +148,11 @@ public class V1451_6 extends NamespacedSchema {
         map.put("minecraft:custom", () -> DSL.optionalFields("id", DSL.constType(namespacedString())));
         map.put("_special", () -> DSL.optionalFields("id", DSL.constType(DSL.string())));
         return map;
+    }
+
+    public static String packNamespacedWithDot(String namespace) {
+        ResourceLocation resourceLocation = ResourceLocation.tryParse(namespace);
+        return resourceLocation != null ? resourceLocation.getNamespace() + "." + resourceLocation.getPath() : namespace;
     }
 }
 

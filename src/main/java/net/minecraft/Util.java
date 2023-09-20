@@ -85,6 +85,7 @@ public class Util {
     private static final ExecutorService BACKGROUND_EXECUTOR = makeExecutor("Main");
     private static final ExecutorService IO_POOL = makeIoExecutor();
     private static final DateTimeFormatter FILENAME_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss", Locale.ROOT);
+    public static final long NANOS_PER_MILLI = 1000000L;
     public static TimeSource.NanoTimeSource timeSource = System::nanoTime;
     public static final Ticker TICKER = new Ticker() {
         @Override
@@ -348,7 +349,7 @@ public class Util {
         return supplier.get();
     }
 
-    public static <T> T make(T object, Consumer<T> consumer) {
+    public static <T> T make(T object, Consumer<? super T> consumer) {
         consumer.accept(object);
         return object;
     }

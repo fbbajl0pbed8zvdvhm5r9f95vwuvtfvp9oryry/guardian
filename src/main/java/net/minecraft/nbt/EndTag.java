@@ -7,22 +7,23 @@ import java.io.IOException;
 public class EndTag implements Tag {
     private static final int SELF_SIZE_IN_BYTES = 8;
     public static final TagType<EndTag> TYPE = new TagType<EndTag>() {
-        public EndTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) {
+        public EndTag load(DataInput dataInput, NbtAccounter nbtAccounter) {
             nbtAccounter.accountBytes(8L);
             return EndTag.INSTANCE;
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor) {
+        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor, NbtAccounter accounter) {
+            accounter.accountBytes(8L);
             return visitor.visitEnd();
         }
 
         @Override
-        public void skip(DataInput input, int entries) {
+        public void skip(DataInput input, int entries, NbtAccounter accounter) {
         }
 
         @Override
-        public void skip(DataInput input) {
+        public void skip(DataInput input, NbtAccounter accounter) {
         }
 
         @Override

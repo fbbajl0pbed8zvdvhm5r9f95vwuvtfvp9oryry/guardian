@@ -107,7 +107,7 @@ public class OptimizeWorldScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
         int i = this.width / 2 - 150;
         int j = this.width / 2 + 150;
@@ -128,11 +128,11 @@ public class OptimizeWorldScreen extends Screen {
             }
 
             int o = this.upgrader.getConverted() + this.upgrader.getSkipped();
-            guiGraphics.drawCenteredString(this.font, o + " / " + this.upgrader.getTotalChunks(), this.width / 2, k + 2 * 9 + 2, 10526880);
-            guiGraphics.drawCenteredString(this.font, Mth.floor(this.upgrader.getProgress() * 100.0F) + "%", this.width / 2, k + (l - k) / 2 - 9 / 2, 10526880);
+            Component component = Component.translatable("optimizeWorld.progress.counter", o, this.upgrader.getTotalChunks());
+            Component component2 = Component.translatable("optimizeWorld.progress.percentage", Mth.floor(this.upgrader.getProgress() * 100.0F));
+            guiGraphics.drawCenteredString(this.font, component, this.width / 2, k + 2 * 9 + 2, 10526880);
+            guiGraphics.drawCenteredString(this.font, component2, this.width / 2, k + (l - k) / 2 - 9 / 2, 10526880);
         }
-
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 }
 

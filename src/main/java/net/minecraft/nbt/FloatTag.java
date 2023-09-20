@@ -9,14 +9,18 @@ public class FloatTag extends NumericTag {
     private static final int SELF_SIZE_IN_BYTES = 12;
     public static final FloatTag ZERO = new FloatTag(0.0F);
     public static final TagType<FloatTag> TYPE = new TagType.StaticSize<FloatTag>() {
-        public FloatTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(12L);
-            return FloatTag.valueOf(dataInput.readFloat());
+        public FloatTag load(DataInput input, NbtAccounter accounter) throws IOException {
+            return FloatTag.valueOf(readAccounted(input, accounter));
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor) throws IOException {
-            return visitor.visit(input.readFloat());
+        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor, NbtAccounter accounter) throws IOException {
+            return visitor.visit(readAccounted(input, accounter));
+        }
+
+        private static float readAccounted(DataInput input, NbtAccounter accounter) throws IOException {
+            accounter.accountBytes(12L);
+            return input.readFloat();
         }
 
         @Override

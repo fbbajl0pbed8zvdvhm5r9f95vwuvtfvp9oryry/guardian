@@ -16,6 +16,7 @@ import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import org.slf4j.Logger;
 
 public class ServerPlaceRecipe<C extends Container> implements PlaceRecipe<Integer> {
@@ -28,14 +29,14 @@ public class ServerPlaceRecipe<C extends Container> implements PlaceRecipe<Integ
         this.menu = menu;
     }
 
-    public void recipeClicked(ServerPlayer player, @Nullable Recipe<C> recipe, boolean placeAll) {
+    public void recipeClicked(ServerPlayer player, @Nullable RecipeHolder<? extends Recipe<C>> recipe, boolean placeAll) {
         if (recipe != null && player.getRecipeBook().contains(recipe)) {
             this.inventory = player.getInventory();
             if (this.testClearGrid() || player.isCreative()) {
                 this.stackedContents.clear();
                 player.getInventory().fillStackedContents(this.stackedContents);
                 this.menu.fillCraftSlotsStackedContents(this.stackedContents);
-                if (this.stackedContents.canCraft(recipe, null)) {
+                if (this.stackedContents.canCraft((Recipe<?>)recipe.value(), null)) {
                     this.handleRecipeClicked(recipe, placeAll);
                 } else {
                     this.clearGrid();
@@ -59,7 +60,7 @@ public class ServerPlaceRecipe<C extends Container> implements PlaceRecipe<Integ
         this.menu.clearCraftingContent();
     }
 
-    protected void handleRecipeClicked(Recipe<C> recipe, boolean placeAll) {
+    protected void handleRecipeClicked(RecipeHolder<? extends Recipe<C>> recipe, boolean placeAll) {
         boolean bl = this.menu.recipeMatches(recipe);
         int i = this.stackedContents.getBiggestCraftableStack(recipe, null);
         if (bl) {
@@ -75,7 +76,7 @@ public class ServerPlaceRecipe<C extends Container> implements PlaceRecipe<Integ
 
         int k = this.getStackSize(placeAll, i, bl);
         IntList intList = new IntArrayList();
-        if (this.stackedContents.canCraft(recipe, intList, k)) {
+        if (this.stackedContents.canCraft((Recipe<?>)recipe.value(), intList, k)) {
             int l = k;
 
             for (int m : intList) {
@@ -86,7 +87,7 @@ public class ServerPlaceRecipe<C extends Container> implements PlaceRecipe<Integ
             }
 
             k = l;
-            if (this.stackedContents.canCraft(recipe, intList, k)) {
+            if (this.stackedContents.canCraft((Recipe<?>)recipe.value(), intList, k)) {
                 this.clearGrid();
                 this.placeRecipe(this.menu.getGridWidth(), this.menu.getGridHeight(), this.menu.getResultSlotIndex(), recipe, intList.iterator(), k);
             }

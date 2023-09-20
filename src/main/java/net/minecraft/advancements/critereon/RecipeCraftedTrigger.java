@@ -1,29 +1,24 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 
 public class RecipeCraftedTrigger extends SimpleCriterionTrigger<RecipeCraftedTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("recipe_crafted");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     protected RecipeCraftedTrigger.TriggerInstance createInstance(
-        JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
     ) {
         ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(json, "recipe_id"));
-        ItemPredicate[] itemPredicates = ItemPredicate.fromJsonArray(json.get("ingredients"));
-        return new RecipeCraftedTrigger.TriggerInstance(predicate, resourceLocation, List.of(itemPredicates));
+        List<ItemPredicate> list = ItemPredicate.fromJsonArray(json.get("ingredients"));
+        return new RecipeCraftedTrigger.TriggerInstance(player, resourceLocation, list);
     }
 
     public void trigger(ServerPlayer player, ResourceLocation recipeId, List<ItemStack> items) {
@@ -34,18 +29,21 @@ public class RecipeCraftedTrigger extends SimpleCriterionTrigger<RecipeCraftedTr
         private final ResourceLocation recipeId;
         private final List<ItemPredicate> predicates;
 
-        public TriggerInstance(ContextAwarePredicate player, ResourceLocation recipeId, List<ItemPredicate> predicates) {
-            super(RecipeCraftedTrigger.ID, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player, ResourceLocation recipeId, List<ItemPredicate> predicates) {
+            super(player);
             this.recipeId = recipeId;
             this.predicates = predicates;
         }
 
-        public static RecipeCraftedTrigger.TriggerInstance craftedItem(ResourceLocation recipeId, List<ItemPredicate> predicates) {
-            return new RecipeCraftedTrigger.TriggerInstance(ContextAwarePredicate.ANY, recipeId, predicates);
+        public static Criterion<RecipeCraftedTrigger.TriggerInstance> craftedItem(ResourceLocation recipeId, List<ItemPredicate.Builder> predicates) {
+            return CriteriaTriggers.RECIPE_CRAFTED
+                .createCriterion(
+                    new RecipeCraftedTrigger.TriggerInstance(Optional.empty(), recipeId, predicates.stream().map(ItemPredicate.Builder::build).toList())
+                );
         }
 
-        public static RecipeCraftedTrigger.TriggerInstance craftedItem(ResourceLocation recipeId) {
-            return new RecipeCraftedTrigger.TriggerInstance(ContextAwarePredicate.ANY, recipeId, List.of());
+        public static Criterion<RecipeCraftedTrigger.TriggerInstance> craftedItem(ResourceLocation recipeId) {
+            return CriteriaTriggers.RECIPE_CRAFTED.createCriterion(new RecipeCraftedTrigger.TriggerInstance(Optional.empty(), recipeId, List.of()));
         }
 
         boolean matches(ResourceLocation recipeId, List<ItemStack> items) {
@@ -76,17 +74,11 @@ public class RecipeCraftedTrigger extends SimpleCriterionTrigger<RecipeCraftedTr
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
             jsonObject.addProperty("recipe_id", this.recipeId.toString());
-            if (this.predicates.size() > 0) {
-                JsonArray jsonArray = new JsonArray();
-
-                for (ItemPredicate itemPredicate : this.predicates) {
-                    jsonArray.add(itemPredicate.serializeToJson());
-                }
-
-                jsonObject.add("ingredients", jsonArray);
+            if (!this.predicates.isEmpty()) {
+                jsonObject.add("ingredients", ItemPredicate.serializeToJsonArray(this.predicates));
             }
 
             return jsonObject;

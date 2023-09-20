@@ -9,9 +9,11 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -55,6 +57,8 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
     public static final int NUM_DATA_VALUES = 3;
     private static final int BLOCKS_CHECK_PER_TICK = 10;
     private static final Component DEFAULT_NAME = Component.translatable("container.beacon");
+    private static final String TAG_PRIMARY = "primary_effect";
+    private static final String TAG_SECONDARY = "secondary_effect";
     /**
      * A list of beam segments for this beacon.
      */
@@ -86,8 +90,8 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
         public int get(int index) {
             return switch (index) {
                 case 0 -> BeaconBlockEntity.this.levels;
-                case 1 -> MobEffect.getIdFromNullable(BeaconBlockEntity.this.primaryPower);
-                case 2 -> MobEffect.getIdFromNullable(BeaconBlockEntity.this.secondaryPower);
+                case 1 -> BeaconMenu.encodeEffect(BeaconBlockEntity.this.primaryPower);
+                case 2 -> BeaconMenu.encodeEffect(BeaconBlockEntity.this.secondaryPower);
                 default -> 0;
             };
         }
@@ -103,10 +107,10 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
                         BeaconBlockEntity.playSound(BeaconBlockEntity.this.level, BeaconBlockEntity.this.worldPosition, SoundEvents.BEACON_POWER_SELECT);
                     }
 
-                    BeaconBlockEntity.this.primaryPower = BeaconBlockEntity.getValidEffectById(value);
+                    BeaconBlockEntity.this.primaryPower = BeaconBlockEntity.filterEffect(BeaconMenu.decodeEffect(value));
                     break;
                 case 2:
-                    BeaconBlockEntity.this.secondaryPower = BeaconBlockEntity.getValidEffectById(value);
+                    BeaconBlockEntity.this.secondaryPower = BeaconBlockEntity.filterEffect(BeaconMenu.decodeEffect(value));
             }
         }
 
@@ -115,6 +119,11 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
             return 3;
         }
     };
+
+    @Nullable
+    static MobEffect filterEffect(@Nullable MobEffect effect) {
+        return VALID_EFFECTS.contains(effect) ? effect : null;
+    }
 
     public BeaconBlockEntity(BlockPos pos, BlockState blockState) {
         super(BlockEntityType.BEACON, pos, blockState);
@@ -283,17 +292,30 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
         return this.saveWithoutMetadata();
     }
 
+    private static void storeEffect(CompoundTag tag, String key, @Nullable MobEffect effect) {
+        if (effect != null) {
+            ResourceLocation resourceLocation = BuiltInRegistries.MOB_EFFECT.getKey(effect);
+            if (resourceLocation != null) {
+                tag.putString(key, resourceLocation.toString());
+            }
+        }
+    }
+
     @Nullable
-    static MobEffect getValidEffectById(int effectId) {
-        MobEffect mobEffect = MobEffect.byId(effectId);
-        return VALID_EFFECTS.contains(mobEffect) ? mobEffect : null;
+    private static MobEffect loadEffect(CompoundTag tag, String key) {
+        if (tag.contains(key, 8)) {
+            ResourceLocation resourceLocation = ResourceLocation.tryParse(tag.getString(key));
+            return filterEffect(BuiltInRegistries.MOB_EFFECT.get(resourceLocation));
+        } else {
+            return null;
+        }
     }
 
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        this.primaryPower = getValidEffectById(tag.getInt("Primary"));
-        this.secondaryPower = getValidEffectById(tag.getInt("Secondary"));
+        this.primaryPower = loadEffect(tag, "primary_effect");
+        this.secondaryPower = loadEffect(tag, "secondary_effect");
         if (tag.contains("CustomName", 8)) {
             this.name = Component.Serializer.fromJson(tag.getString("CustomName"));
         }
@@ -304,8 +326,8 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.putInt("Primary", MobEffect.getIdFromNullable(this.primaryPower));
-        tag.putInt("Secondary", MobEffect.getIdFromNullable(this.secondaryPower));
+        storeEffect(tag, "primary_effect", this.primaryPower);
+        storeEffect(tag, "secondary_effect", this.secondaryPower);
         tag.putInt("Levels", this.levels);
         if (this.name != null) {
             tag.putString("CustomName", Component.Serializer.toJson(this.name));

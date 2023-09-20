@@ -27,19 +27,24 @@ public class CompoundTag implements Tag {
     private static final int SELF_SIZE_IN_BYTES = 48;
     private static final int MAP_ENTRY_SIZE_IN_BYTES = 32;
     public static final TagType<CompoundTag> TYPE = new TagType.VariableSize<CompoundTag>() {
-        public CompoundTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(48L);
-            if (i > 512) {
-                throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
-            }
+        public CompoundTag load(DataInput input, NbtAccounter accounter) throws IOException {
+            accounter.pushDepth();
 
+            try {
+                return loadCompound(input, accounter);
+            } finally {
+                accounter.popDepth();
+            }
+        }
+
+        private static CompoundTag loadCompound(DataInput input, NbtAccounter nbtAccounter) throws IOException {
+            nbtAccounter.accountBytes(48L);
             Map<String, Tag> map = Maps.newHashMap();
 
             byte b;
-            while ((b = CompoundTag.readNamedTagType(dataInput, nbtAccounter)) != 0) {
-                String string = CompoundTag.readNamedTagName(dataInput, nbtAccounter);
-                nbtAccounter.accountBytes(28 + 2 * string.length());
-                Tag tag = CompoundTag.readNamedTagData(TagTypes.getType(b), string, dataInput, i + 1, nbtAccounter);
+            while ((b = input.readByte()) != 0) {
+                String string = readString(input, nbtAccounter);
+                Tag tag = CompoundTag.readNamedTagData(TagTypes.getType(b), string, input, nbtAccounter);
                 if (map.put(string, tag) == null) {
                     nbtAccounter.accountBytes(36L);
                 }
@@ -49,9 +54,21 @@ public class CompoundTag implements Tag {
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor) throws IOException {
+        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor, NbtAccounter accounter) throws IOException {
+            accounter.pushDepth();
+
+            try {
+                return parseCompound(input, visitor, accounter);
+            } finally {
+                accounter.popDepth();
+            }
+        }
+
+        private static StreamTagVisitor.ValueResult parseCompound(DataInput input, StreamTagVisitor visitor, NbtAccounter nbtAccounter) throws IOException {
+            nbtAccounter.accountBytes(48L);
+
             byte b;
-            label33:
+            label35:
             while ((b = input.readByte()) != 0) {
                 TagType<?> tagType = TagTypes.getType(b);
                 switch (visitor.visitEntry(tagType)) {
@@ -59,25 +76,26 @@ public class CompoundTag implements Tag {
                         return StreamTagVisitor.ValueResult.HALT;
                     case BREAK:
                         StringTag.skipString(input);
-                        tagType.skip(input);
-                        break label33;
+                        tagType.skip(input, nbtAccounter);
+                        break label35;
                     case SKIP:
                         StringTag.skipString(input);
-                        tagType.skip(input);
+                        tagType.skip(input, nbtAccounter);
                         break;
                     default:
-                        String string = input.readUTF();
+                        String string = readString(input, nbtAccounter);
                         switch (visitor.visitEntry(tagType, string)) {
                             case HALT:
                                 return StreamTagVisitor.ValueResult.HALT;
                             case BREAK:
-                                tagType.skip(input);
-                                break label33;
+                                tagType.skip(input, nbtAccounter);
+                                break label35;
                             case SKIP:
-                                tagType.skip(input);
+                                tagType.skip(input, nbtAccounter);
                                 break;
                             default:
-                                switch (tagType.parse(input, visitor)) {
+                                nbtAccounter.accountBytes(36L);
+                                switch (tagType.parse(input, visitor, nbtAccounter)) {
                                     case HALT:
                                         return StreamTagVisitor.ValueResult.HALT;
                                     case BREAK:
@@ -89,19 +107,32 @@ public class CompoundTag implements Tag {
             if (b != 0) {
                 while ((b = input.readByte()) != 0) {
                     StringTag.skipString(input);
-                    TagTypes.getType(b).skip(input);
+                    TagTypes.getType(b).skip(input, nbtAccounter);
                 }
             }
 
             return visitor.visitContainerEnd();
         }
 
+        private static String readString(DataInput input, NbtAccounter accounter) throws IOException {
+            String string = input.readUTF();
+            accounter.accountBytes(28L);
+            accounter.accountBytes(2L, string.length());
+            return string;
+        }
+
         @Override
-        public void skip(DataInput input) throws IOException {
+        public void skip(DataInput input, NbtAccounter accounter) throws IOException {
+            accounter.pushDepth();
+
             byte b;
-            while ((b = input.readByte()) != 0) {
-                StringTag.skipString(input);
-                TagTypes.getType(b).skip(input);
+            try {
+                while ((b = input.readByte()) != 0) {
+                    StringTag.skipString(input);
+                    TagTypes.getType(b).skip(input, accounter);
+                }
+            } finally {
+                accounter.popDepth();
             }
         }
 
@@ -463,17 +494,9 @@ public class CompoundTag implements Tag {
         }
     }
 
-    static byte readNamedTagType(DataInput input, NbtAccounter accounter) throws IOException {
-        return input.readByte();
-    }
-
-    static String readNamedTagName(DataInput input, NbtAccounter accounter) throws IOException {
-        return input.readUTF();
-    }
-
-    static Tag readNamedTagData(TagType<?> type, String name, DataInput input, int depth, NbtAccounter accounter) {
+    static Tag readNamedTagData(TagType<?> type, String name, DataInput input, NbtAccounter accounter) {
         try {
-            return type.load(input, depth, accounter);
+            return type.load(input, accounter);
         } catch (IOException iOException) {
             CrashReport crashReport = CrashReport.forThrowable(iOException, "Loading NBT data");
             CrashReportCategory crashReportCategory = crashReport.addCategory("NBT Tag");

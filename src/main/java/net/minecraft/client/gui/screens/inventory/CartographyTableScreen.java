@@ -15,6 +15,11 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 @Environment(EnvType.CLIENT)
 public class CartographyTableScreen extends AbstractContainerScreen<CartographyTableMenu> {
+    private static final ResourceLocation ERROR_SPRITE = new ResourceLocation("container/cartography_table/error");
+    private static final ResourceLocation SCALED_MAP_SPRITE = new ResourceLocation("container/cartography_table/scaled_map");
+    private static final ResourceLocation DUPLICATED_MAP_SPRITE = new ResourceLocation("container/cartography_table/duplicated_map");
+    private static final ResourceLocation MAP_SPRITE = new ResourceLocation("container/cartography_table/map");
+    private static final ResourceLocation LOCKED_SPRITE = new ResourceLocation("container/cartography_table/locked");
     private static final ResourceLocation BG_LOCATION = new ResourceLocation("textures/gui/container/cartography_table.png");
 
     public CartographyTableScreen(CartographyTableMenu menu, Inventory playerInventory, Component title) {
@@ -38,7 +43,6 @@ public class CartographyTableScreen extends AbstractContainerScreen<CartographyT
 
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
-        this.renderBackground(guiGraphics);
         int i = this.leftPos;
         int j = this.topPos;
         guiGraphics.blit(BG_LOCATION, i, j, 0, 0, this.imageWidth, this.imageHeight);
@@ -57,13 +61,13 @@ public class CartographyTableScreen extends AbstractContainerScreen<CartographyT
                 if (mapItemSavedData.locked) {
                     bl4 = true;
                     if (bl2 || bl3) {
-                        guiGraphics.blit(BG_LOCATION, i + 35, j + 31, this.imageWidth + 50, 132, 28, 21);
+                        guiGraphics.blitSprite(ERROR_SPRITE, i + 35, j + 31, 28, 21);
                     }
                 }
 
                 if (bl2 && mapItemSavedData.scale >= 4) {
                     bl4 = true;
-                    guiGraphics.blit(BG_LOCATION, i + 35, j + 31, this.imageWidth + 50, 132, 28, 21);
+                    guiGraphics.blitSprite(ERROR_SPRITE, i + 35, j + 31, 28, 21);
                 }
             }
         } else {
@@ -86,25 +90,25 @@ public class CartographyTableScreen extends AbstractContainerScreen<CartographyT
         int i = this.leftPos;
         int j = this.topPos;
         if (hasPaper && !isMaxSize) {
-            guiGraphics.blit(BG_LOCATION, i + 67, j + 13, this.imageWidth, 66, 66, 66);
+            guiGraphics.blitSprite(SCALED_MAP_SPRITE, i + 67, j + 13, 66, 66);
             this.renderMap(guiGraphics, mapId, mapData, i + 85, j + 31, 0.226F);
         } else if (hasMap) {
-            guiGraphics.blit(BG_LOCATION, i + 67 + 16, j + 13, this.imageWidth, 132, 50, 66);
+            guiGraphics.blitSprite(DUPLICATED_MAP_SPRITE, i + 67 + 16, j + 13, 50, 66);
             this.renderMap(guiGraphics, mapId, mapData, i + 86, j + 16, 0.34F);
             guiGraphics.pose().pushPose();
             guiGraphics.pose().translate(0.0F, 0.0F, 1.0F);
-            guiGraphics.blit(BG_LOCATION, i + 67, j + 13 + 16, this.imageWidth, 132, 50, 66);
+            guiGraphics.blitSprite(DUPLICATED_MAP_SPRITE, i + 67, j + 13 + 16, 50, 66);
             this.renderMap(guiGraphics, mapId, mapData, i + 70, j + 32, 0.34F);
             guiGraphics.pose().popPose();
         } else if (hasGlassPane) {
-            guiGraphics.blit(BG_LOCATION, i + 67, j + 13, this.imageWidth, 0, 66, 66);
+            guiGraphics.blitSprite(MAP_SPRITE, i + 67, j + 13, 66, 66);
             this.renderMap(guiGraphics, mapId, mapData, i + 71, j + 17, 0.45F);
             guiGraphics.pose().pushPose();
             guiGraphics.pose().translate(0.0F, 0.0F, 1.0F);
-            guiGraphics.blit(BG_LOCATION, i + 66, j + 12, 0, this.imageHeight, 66, 66);
+            guiGraphics.blitSprite(LOCKED_SPRITE, i + 118, j + 60, 10, 14);
             guiGraphics.pose().popPose();
         } else {
-            guiGraphics.blit(BG_LOCATION, i + 67, j + 13, this.imageWidth, 0, 66, 66);
+            guiGraphics.blitSprite(MAP_SPRITE, i + 67, j + 13, 66, 66);
             this.renderMap(guiGraphics, mapId, mapData, i + 71, j + 17, 0.45F);
         }
     }

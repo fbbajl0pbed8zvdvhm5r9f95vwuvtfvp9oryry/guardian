@@ -15,6 +15,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.AttributeModifierTemplate;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
@@ -23,7 +24,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 
 public class PotionUtils {
-    public static final String TAG_CUSTOM_POTION_EFFECTS = "CustomPotionEffects";
+    public static final String TAG_CUSTOM_POTION_EFFECTS = "custom_potion_effects";
     public static final String TAG_CUSTOM_POTION_COLOR = "CustomPotionColor";
     public static final String TAG_POTION = "Potion";
     private static final int EMPTY_COLOR = 16253176;
@@ -90,8 +91,8 @@ public class PotionUtils {
      * @param effectList the predefined List holding {@code MobEffectInstance}
      */
     public static void getCustomEffects(@Nullable CompoundTag compoundTag, List<MobEffectInstance> effectList) {
-        if (compoundTag != null && compoundTag.contains("CustomPotionEffects", 9)) {
-            ListTag listTag = compoundTag.getList("CustomPotionEffects", 10);
+        if (compoundTag != null && compoundTag.contains("custom_potion_effects", 9)) {
+            ListTag listTag = compoundTag.getList("custom_potion_effects", 10);
 
             for (int i = 0; i < listTag.size(); i++) {
                 CompoundTag compoundTag2 = listTag.getCompound(i);
@@ -212,13 +213,13 @@ public class PotionUtils {
         }
 
         CompoundTag compoundTag = stack.getOrCreateTag();
-        ListTag listTag = compoundTag.getList("CustomPotionEffects", 9);
+        ListTag listTag = compoundTag.getList("custom_potion_effects", 9);
 
         for (MobEffectInstance mobEffectInstance : effects) {
             listTag.add(mobEffectInstance.save(new CompoundTag()));
         }
 
-        compoundTag.put("CustomPotionEffects", listTag);
+        compoundTag.put("custom_potion_effects", listTag);
         return stack;
     }
 
@@ -241,16 +242,10 @@ public class PotionUtils {
             for (MobEffectInstance mobEffectInstance : effects) {
                 MutableComponent mutableComponent = Component.translatable(mobEffectInstance.getDescriptionId());
                 MobEffect mobEffect = mobEffectInstance.getEffect();
-                Map<Attribute, AttributeModifier> map = mobEffect.getAttributeModifiers();
+                Map<Attribute, AttributeModifierTemplate> map = mobEffect.getAttributeModifiers();
                 if (!map.isEmpty()) {
-                    for (Entry<Attribute, AttributeModifier> entry : map.entrySet()) {
-                        AttributeModifier attributeModifier = entry.getValue();
-                        AttributeModifier attributeModifier2 = new AttributeModifier(
-                            attributeModifier.getName(),
-                            mobEffect.getAttributeModifierValue(mobEffectInstance.getAmplifier(), attributeModifier),
-                            attributeModifier.getOperation()
-                        );
-                        list.add(new Pair<>(entry.getKey(), attributeModifier2));
+                    for (Entry<Attribute, AttributeModifierTemplate> entry : map.entrySet()) {
+                        list.add(new Pair<>(entry.getKey(), entry.getValue().create(mobEffectInstance.getAmplifier())));
                     }
                 }
 
@@ -275,20 +270,20 @@ public class PotionUtils {
             tooltips.add(Component.translatable("potion.whenDrank").withStyle(ChatFormatting.DARK_PURPLE));
 
             for (Pair<Attribute, AttributeModifier> pair : list) {
-                AttributeModifier attributeModifier3 = pair.getSecond();
-                double d = attributeModifier3.getAmount();
+                AttributeModifier attributeModifier = pair.getSecond();
+                double d = attributeModifier.getAmount();
                 double f;
-                if (attributeModifier3.getOperation() != AttributeModifier.Operation.MULTIPLY_BASE
-                    && attributeModifier3.getOperation() != AttributeModifier.Operation.MULTIPLY_TOTAL) {
-                    f = attributeModifier3.getAmount();
+                if (attributeModifier.getOperation() != AttributeModifier.Operation.MULTIPLY_BASE
+                    && attributeModifier.getOperation() != AttributeModifier.Operation.MULTIPLY_TOTAL) {
+                    f = attributeModifier.getAmount();
                 } else {
-                    f = attributeModifier3.getAmount() * 100.0;
+                    f = attributeModifier.getAmount() * 100.0;
                 }
 
                 if (d > 0.0) {
                     tooltips.add(
                         Component.translatable(
-                                "attribute.modifier.plus." + attributeModifier3.getOperation().toValue(),
+                                "attribute.modifier.plus." + attributeModifier.getOperation().toValue(),
                                 ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(f),
                                 Component.translatable(pair.getFirst().getDescriptionId())
                             )
@@ -298,7 +293,7 @@ public class PotionUtils {
                     f *= -1.0;
                     tooltips.add(
                         Component.translatable(
-                                "attribute.modifier.take." + attributeModifier3.getOperation().toValue(),
+                                "attribute.modifier.take." + attributeModifier.getOperation().toValue(),
                                 ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(f),
                                 Component.translatable(pair.getFirst().getDescriptionId())
                             )

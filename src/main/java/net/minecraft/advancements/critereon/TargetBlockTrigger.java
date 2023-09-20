@@ -1,24 +1,21 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
+import java.util.Optional;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.phys.Vec3;
 
 public class TargetBlockTrigger extends SimpleCriterionTrigger<TargetBlockTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("target_hit");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
-    public TargetBlockTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
+    public TargetBlockTrigger.TriggerInstance createInstance(
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
+    ) {
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(json.get("signal_strength"));
-        ContextAwarePredicate contextAwarePredicate = EntityPredicate.fromJson(json, "projectile", deserializationContext);
-        return new TargetBlockTrigger.TriggerInstance(predicate, ints, contextAwarePredicate);
+        Optional<ContextAwarePredicate> optional = EntityPredicate.fromJson(json, "projectile", deserializationContext);
+        return new TargetBlockTrigger.TriggerInstance(player, ints, optional);
     }
 
     public void trigger(ServerPlayer player, Entity projectile, Vec3 vector, int signalStrength) {
@@ -28,28 +25,28 @@ public class TargetBlockTrigger extends SimpleCriterionTrigger<TargetBlockTrigge
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final MinMaxBounds.Ints signalStrength;
-        private final ContextAwarePredicate projectile;
+        private final Optional<ContextAwarePredicate> projectile;
 
-        public TriggerInstance(ContextAwarePredicate player, MinMaxBounds.Ints signalStrength, ContextAwarePredicate projectile) {
-            super(TargetBlockTrigger.ID, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player, MinMaxBounds.Ints signalStrength, Optional<ContextAwarePredicate> projectile) {
+            super(player);
             this.signalStrength = signalStrength;
             this.projectile = projectile;
         }
 
-        public static TargetBlockTrigger.TriggerInstance targetHit(MinMaxBounds.Ints signalStrength, ContextAwarePredicate projectile) {
-            return new TargetBlockTrigger.TriggerInstance(ContextAwarePredicate.ANY, signalStrength, projectile);
+        public static Criterion<TargetBlockTrigger.TriggerInstance> targetHit(MinMaxBounds.Ints signalStrength, Optional<ContextAwarePredicate> projectile) {
+            return CriteriaTriggers.TARGET_BLOCK_HIT.createCriterion(new TargetBlockTrigger.TriggerInstance(Optional.empty(), signalStrength, projectile));
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
             jsonObject.add("signal_strength", this.signalStrength.serializeToJson());
-            jsonObject.add("projectile", this.projectile.toJson(conditions));
+            this.projectile.ifPresent(contextAwarePredicate -> jsonObject.add("projectile", contextAwarePredicate.toJson()));
             return jsonObject;
         }
 
         public boolean matches(LootContext context, Vec3 vector, int signalStrength) {
-            return !this.signalStrength.matches(signalStrength) ? false : this.projectile.matches(context);
+            return !this.signalStrength.matches(signalStrength) ? false : !this.projectile.isPresent() || this.projectile.get().matches(context);
         }
     }
 }

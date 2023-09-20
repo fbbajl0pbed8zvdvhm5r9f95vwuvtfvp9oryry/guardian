@@ -90,7 +90,7 @@ public class ItemProperties {
             } else {
                 return level == null
                     ? 0.0F
-                    : ArmorTrim.getTrim(level.registryAccess(), stack)
+                    : ArmorTrim.getTrim(level.registryAccess(), stack, true)
                         .map(ArmorTrim::material)
                         .map(Holder::value)
                         .map(TrimMaterial::itemModelIndex)
@@ -150,12 +150,12 @@ public class ItemProperties {
                 return (float)d;
             }
 
-            private double wobble(Level level, double d) {
+            private double wobble(Level level, double rotation) {
                 if (level.getGameTime() != this.lastUpdateTick) {
                     this.lastUpdateTick = level.getGameTime();
-                    double e = d - this.rotation;
-                    e = Mth.positiveModulo(e + 0.5, 1.0) - 0.5;
-                    this.rota += e * 0.1;
+                    double d = rotation - this.rotation;
+                    d = Mth.positiveModulo(d + 0.5, 1.0) - 0.5;
+                    this.rota += d * 0.1;
                     this.rota *= 0.9;
                     this.rotation = Mth.positiveModulo(this.rotation + this.rota, 1.0);
                 }

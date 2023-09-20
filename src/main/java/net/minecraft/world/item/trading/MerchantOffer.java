@@ -76,6 +76,19 @@ public class MerchantOffer {
         this.demand = demand;
     }
 
+    private MerchantOffer(MerchantOffer other) {
+        this.baseCostA = other.baseCostA.copy();
+        this.costB = other.costB.copy();
+        this.result = other.result.copy();
+        this.uses = other.uses;
+        this.maxUses = other.maxUses;
+        this.rewardExp = other.rewardExp;
+        this.specialPriceDiff = other.specialPriceDiff;
+        this.demand = other.demand;
+        this.priceMultiplier = other.priceMultiplier;
+        this.xp = other.xp;
+    }
+
     public ItemStack getBaseCostA() {
         return this.baseCostA;
     }
@@ -215,6 +228,10 @@ public class MerchantOffer {
         }
 
         return true;
+    }
+
+    public MerchantOffer copy() {
+        return new MerchantOffer(this);
     }
 }
 

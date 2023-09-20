@@ -1,14 +1,11 @@
 package net.minecraft.world.item.crafting;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 public class SmeltingRecipe extends AbstractCookingRecipe {
-    public SmeltingRecipe(
-        ResourceLocation id, String group, CookingBookCategory category, Ingredient ingredient, ItemStack result, float experience, int cookingTime
-    ) {
-        super(RecipeType.SMELTING, id, group, category, ingredient, result, experience, cookingTime);
+    public SmeltingRecipe(String group, CookingBookCategory category, Ingredient ingredient, ItemStack result, float experience, int cookingTime) {
+        super(RecipeType.SMELTING, group, category, ingredient, result, experience, cookingTime);
     }
 
     @Override

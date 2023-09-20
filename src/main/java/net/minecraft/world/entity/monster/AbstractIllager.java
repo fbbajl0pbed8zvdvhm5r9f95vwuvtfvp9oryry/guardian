@@ -1,5 +1,7 @@
 package net.minecraft.world.entity.monster;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobType;
@@ -7,6 +9,7 @@ import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.level.Level;
+import org.joml.Vector3f;
 
 public abstract class AbstractIllager extends Raider {
     protected AbstractIllager(EntityType<? extends AbstractIllager> entityType, Level level) {
@@ -30,6 +33,16 @@ public abstract class AbstractIllager extends Raider {
     @Override
     public boolean canAttack(LivingEntity target) {
         return target instanceof AbstractVillager && target.isBaby() ? false : super.canAttack(target);
+    }
+
+    @Override
+    protected float ridingOffset(Entity entity) {
+        return -0.6F;
+    }
+
+    @Override
+    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float scale) {
+        return new Vector3f(0.0F, dimensions.height + 0.05F * scale, 0.0F);
     }
 
     public enum IllagerArmPose {

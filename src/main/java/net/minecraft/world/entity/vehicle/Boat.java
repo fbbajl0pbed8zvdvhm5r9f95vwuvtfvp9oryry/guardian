@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPaddleBoatPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -49,6 +50,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.joml.Vector3f;
 
 public class Boat extends Entity implements VariantHolder<Boat.Type> {
     private static final EntityDataAccessor<Integer> DATA_ID_HURT = SynchedEntityData.defineId(Boat.class, EntityDataSerializers.INT);
@@ -150,12 +152,23 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
         return LivingEntity.resetForwardDirectionOfRelativePortalPosition(super.getRelativePortalPosition(axis, portal));
     }
 
-    /**
-     * Returns the Y offset from the entity's position for any entity riding this one.
-     */
     @Override
-    public double getPassengersRidingOffset() {
-        return this.getVariant() == Boat.Type.BAMBOO ? 0.25 : -0.1;
+    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float scale) {
+        float f = this.getSinglePassengerXOffset();
+        if (this.getPassengers().size() > 1) {
+            int i = this.getPassengers().indexOf(entity);
+            if (i == 0) {
+                f = 0.2F;
+            } else {
+                f = -0.6F;
+            }
+
+            if (entity instanceof Animal) {
+                f += 0.2F;
+            }
+        }
+
+        return new Vector3f(0.0F, this.getVariant() == Boat.Type.BAMBOO ? dimensions.height * 0.8888889F : dimensions.height / 3.0F, f);
     }
 
     /**
@@ -256,17 +269,39 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
         return !this.isRemoved();
     }
 
-    /**
-     * Sets a target for the client to interpolate towards over the next few ticks
-     */
     @Override
-    public void lerpTo(double x, double y, double z, float yaw, float pitch, int posRotationIncrements, boolean teleport) {
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
         this.lerpX = x;
         this.lerpY = y;
         this.lerpZ = z;
-        this.lerpYRot = yaw;
-        this.lerpXRot = pitch;
+        this.lerpYRot = yRot;
+        this.lerpXRot = xRot;
         this.lerpSteps = 10;
+    }
+
+    @Override
+    public double lerpTargetX() {
+        return this.lerpSteps > 0 ? this.lerpX : this.getX();
+    }
+
+    @Override
+    public double lerpTargetY() {
+        return this.lerpSteps > 0 ? this.lerpY : this.getY();
+    }
+
+    @Override
+    public double lerpTargetZ() {
+        return this.lerpSteps > 0 ? this.lerpZ : this.getZ();
+    }
+
+    @Override
+    public float lerpTargetXRot() {
+        return this.lerpSteps > 0 ? (float)this.lerpXRot : this.getXRot();
+    }
+
+    @Override
+    public float lerpTargetYRot() {
+        return this.lerpSteps > 0 ? (float)this.lerpYRot : this.getYRot();
     }
 
     /**
@@ -357,8 +392,7 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
         if (!list.isEmpty()) {
             boolean bl = !this.level().isClientSide && !(this.getControllingPassenger() instanceof Player);
 
-            for (int j = 0; j < list.size(); j++) {
-                Entity entity = list.get(j);
+            for (Entity entity : list) {
                 if (!entity.hasPassenger(this)) {
                     if (bl
                         && this.getPassengers().size() < this.getMaxPassengers()
@@ -435,15 +469,8 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
         }
 
         if (this.lerpSteps > 0) {
-            double d = this.getX() + (this.lerpX - this.getX()) / this.lerpSteps;
-            double e = this.getY() + (this.lerpY - this.getY()) / this.lerpSteps;
-            double f = this.getZ() + (this.lerpZ - this.getZ()) / this.lerpSteps;
-            double g = Mth.wrapDegrees(this.lerpYRot - this.getYRot());
-            this.setYRot(this.getYRot() + (float)g / this.lerpSteps);
-            this.setXRot(this.getXRot() + (float)(this.lerpXRot - this.getXRot()) / this.lerpSteps);
+            this.lerpPositionAndRotationStep(this.lerpSteps, this.lerpX, this.lerpY, this.lerpZ, this.lerpYRot, this.lerpXRot);
             this.lerpSteps--;
-            this.setPos(d, e, f);
-            this.setRot(this.getYRot(), this.getXRot());
         }
     }
 
@@ -701,32 +728,14 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
 
     @Override
     protected void positionRider(Entity passenger, Entity.MoveFunction callback) {
-        if (this.hasPassenger(passenger)) {
-            float f = this.getSinglePassengerXOffset();
-            float g = (float)((this.isRemoved() ? 0.01F : this.getPassengersRidingOffset()) + passenger.getMyRidingOffset());
-            if (this.getPassengers().size() > 1) {
-                int i = this.getPassengers().indexOf(passenger);
-                if (i == 0) {
-                    f = 0.2F;
-                } else {
-                    f = -0.6F;
-                }
-
-                if (passenger instanceof Animal) {
-                    f += 0.2F;
-                }
-            }
-
-            Vec3 vec3 = new Vec3(f, 0.0, 0.0).yRot(-this.getYRot() * (float) (Math.PI / 180.0) - (float) (Math.PI / 2));
-            callback.accept(passenger, this.getX() + vec3.x, this.getY() + g, this.getZ() + vec3.z);
-            passenger.setYRot(passenger.getYRot() + this.deltaRotation);
-            passenger.setYHeadRot(passenger.getYHeadRot() + this.deltaRotation);
-            this.clampRotation(passenger);
-            if (passenger instanceof Animal && this.getPassengers().size() == this.getMaxPassengers()) {
-                int j = passenger.getId() % 2 == 0 ? 90 : 270;
-                passenger.setYBodyRot(((Animal)passenger).yBodyRot + j);
-                passenger.setYHeadRot(passenger.getYHeadRot() + j);
-            }
+        super.positionRider(passenger, callback);
+        passenger.setYRot(passenger.getYRot() + this.deltaRotation);
+        passenger.setYHeadRot(passenger.getYHeadRot() + this.deltaRotation);
+        this.clampRotation(passenger);
+        if (passenger instanceof Animal && this.getPassengers().size() == this.getMaxPassengers()) {
+            int i = passenger.getId() % 2 == 0 ? 90 : 270;
+            passenger.setYBodyRot(((Animal)passenger).yBodyRot + i);
+            passenger.setYHeadRot(passenger.getYHeadRot() + i);
         }
     }
 
@@ -925,7 +934,7 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
     @Nullable
     @Override
     public LivingEntity getControllingPassenger() {
-        return this.getFirstPassenger() instanceof LivingEntity livingEntity ? livingEntity : null;
+        return this.getFirstPassenger() instanceof LivingEntity livingEntity ? livingEntity : super.getControllingPassenger();
     }
 
     public void setInput(boolean inputLeft, boolean inputRight, boolean inputUp, boolean inputDown) {
@@ -933,6 +942,11 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
         this.inputRight = inputRight;
         this.inputUp = inputUp;
         this.inputDown = inputDown;
+    }
+
+    @Override
+    protected Component getTypeName() {
+        return Component.translatable(this.getDropItem().getDescriptionId());
     }
 
     @Override

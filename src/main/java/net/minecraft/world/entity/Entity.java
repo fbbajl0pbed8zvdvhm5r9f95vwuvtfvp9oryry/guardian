@@ -13,6 +13,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -118,6 +119,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Team;
+import org.joml.Vector3f;
 import org.slf4j.Logger;
 
 public abstract class Entity implements Nameable, EntityAccess, CommandSource {
@@ -1023,6 +1025,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
             for (int i = blockPos.getX(); i <= blockPos2.getX(); i++) {
                 for (int j = blockPos.getY(); j <= blockPos2.getY(); j++) {
                     for (int k = blockPos.getZ(); k <= blockPos2.getZ(); k++) {
+                        if (!this.isAlive()) {
+                            return;
+                        }
+
                         mutableBlockPos.set(i, j, k);
                         BlockState blockState = this.level().getBlockState(mutableBlockPos);
 
@@ -1060,7 +1066,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     protected void waterSwimSound() {
-        Entity entity = this.isVehicle() && this.getControllingPassenger() != null ? this.getControllingPassenger() : this;
+        Entity entity = Objects.requireNonNullElse(this.getControllingPassenger(), this);
         float f = entity == this ? 0.35F : 0.4F;
         Vec3 vec3 = entity.getDeltaMovement();
         float g = Math.min(1.0F, (float)Math.sqrt(vec3.x * vec3.x * 0.2F + vec3.y * vec3.y + vec3.z * vec3.z * 0.2F) * f);
@@ -1223,6 +1229,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return this.isInWater() || this.isInBubbleColumn();
     }
 
+    public boolean isInLiquid() {
+        return this.isInWaterOrBubble() || this.isInLava();
+    }
+
     public boolean isUnderWater() {
         return this.wasEyeInWater && this.isInWater();
     }
@@ -1279,7 +1289,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
      * Plays the {@link #getSplashSound() splash sound}, and the {@link ParticleType#WATER_BUBBLE} and {@link ParticleType#WATER_SPLASH} particles.
      */
     protected void doWaterSplashEffect() {
-        Entity entity = this.isVehicle() && this.getControllingPassenger() != null ? this.getControllingPassenger() : this;
+        Entity entity = Objects.requireNonNullElse(this.getControllingPassenger(), this);
         float f = entity == this ? 0.2F : 0.9F;
         Vec3 vec3 = entity.getDeltaMovement();
         float g = Math.min(1.0F, (float)Math.sqrt(vec3.x * vec3.x * 0.2F + vec3.y * vec3.y + vec3.z * vec3.z * 0.2F) * f);
@@ -1986,14 +1996,14 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public final void positionRider(Entity passenger) {
-        this.positionRider(passenger, Entity::setPos);
+        if (this.hasPassenger(passenger)) {
+            this.positionRider(passenger, Entity::setPos);
+        }
     }
 
     protected void positionRider(Entity passenger, Entity.MoveFunction callback) {
-        if (this.hasPassenger(passenger)) {
-            double d = this.getY() + this.getPassengersRidingOffset() + passenger.getMyRidingOffset();
-            callback.accept(passenger, this.getX(), d, this.getZ());
-        }
+        Vec3 vec3 = this.getPassengerRidingPosition(passenger);
+        callback.accept(passenger, vec3.x, vec3.y + passenger.getMyRidingOffset(this), vec3.z);
     }
 
     /**
@@ -2002,18 +2012,20 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     public void onPassengerTurned(Entity entityToUpdate) {
     }
 
-    /**
-     * Returns the Y Offset of this entity.
-     */
-    public double getMyRidingOffset() {
-        return 0.0;
+    public float getMyRidingOffset(Entity entity) {
+        return this.ridingOffset(entity);
     }
 
-    /**
-     * Returns the Y offset from the entity's position for any entity riding this one.
-     */
-    public double getPassengersRidingOffset() {
-        return this.dimensions.height * 0.75;
+    protected float ridingOffset(Entity entity) {
+        return 0.0F;
+    }
+
+    public Vec3 getPassengerRidingPosition(Entity entity) {
+        return new Vec3(this.getPassengerAttachmentPoint(entity, this.dimensions, 1.0F).rotateY(-this.yRot * (float) (Math.PI / 180.0))).add(this.position());
+    }
+
+    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float scale) {
+        return new Vector3f(0.0F, dimensions.height, 0.0F);
     }
 
     public boolean startRiding(Entity vehicle) {
@@ -2058,10 +2070,6 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     protected boolean canRide(Entity vehicle) {
         return !this.isShiftKeyDown() && this.boardingCooldown <= 0;
-    }
-
-    protected boolean canEnterPose(Pose pose) {
-        return this.level().noCollision(this, this.getBoundingBoxForPose(pose).deflate(1.0E-7));
     }
 
     /**
@@ -2132,12 +2140,29 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return true;
     }
 
-    /**
-     * Sets a target for the client to interpolate towards over the next few ticks
-     */
-    public void lerpTo(double x, double y, double z, float yRot, float xRot, int lerpSteps, boolean teleport) {
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
         this.setPos(x, y, z);
         this.setRot(yRot, xRot);
+    }
+
+    public double lerpTargetX() {
+        return this.getX();
+    }
+
+    public double lerpTargetY() {
+        return this.getY();
+    }
+
+    public double lerpTargetZ() {
+        return this.getZ();
+    }
+
+    public float lerpTargetXRot() {
+        return this.getXRot();
+    }
+
+    public float lerpTargetYRot() {
+        return this.getYRot();
     }
 
     public void lerpHeadTo(float yaw, int pitch) {
@@ -2288,6 +2313,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     public boolean dismountsUnderwater() {
         return this.getType().is(EntityTypeTags.DISMOUNTS_UNDERWATER);
+    }
+
+    public boolean canControlVehicle() {
+        return !this.getType().is(EntityTypeTags.NON_CONTROLLING_RIDER);
     }
 
     public void setShiftKeyDown(boolean keyDown) {
@@ -3026,14 +3055,6 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return this.getBoundingBox();
     }
 
-    protected AABB getBoundingBoxForPose(Pose pose) {
-        EntityDimensions entityDimensions = this.getDimensions(pose);
-        float f = entityDimensions.width / 2.0F;
-        Vec3 vec3 = new Vec3(this.getX() - f, this.getY(), this.getZ() - f);
-        Vec3 vec32 = new Vec3(this.getX() + f, this.getY() + entityDimensions.height, this.getZ() + f);
-        return new AABB(vec3, vec32);
-    }
-
     public final void setBoundingBox(AABB bb) {
         this.bb = bb;
     }
@@ -3681,6 +3702,17 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     public DamageSources damageSources() {
         return this.level().damageSources();
+    }
+
+    protected void lerpPositionAndRotationStep(int steps, double targetX, double targetY, double targetZ, double targetYRot, double targetXRot) {
+        double d = 1.0 / steps;
+        double e = Mth.lerp(d, this.getX(), targetX);
+        double f = Mth.lerp(d, this.getY(), targetY);
+        double g = Mth.lerp(d, this.getZ(), targetZ);
+        float h = (float)Mth.rotLerp(d, this.getYRot(), targetYRot);
+        float i = (float)Mth.lerp(d, this.getXRot(), targetXRot);
+        this.setPos(e, f, g);
+        this.setRot(h, i);
     }
 
     @FunctionalInterface

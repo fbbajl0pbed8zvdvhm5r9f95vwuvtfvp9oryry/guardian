@@ -6,7 +6,7 @@ import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.inventory.RecipeBookType;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class RecipeBook {
     protected final Set<ResourceLocation> known = Sets.newHashSet();
@@ -21,9 +21,9 @@ public class RecipeBook {
         this.highlight.addAll(other.highlight);
     }
 
-    public void add(Recipe<?> recipe) {
-        if (!recipe.isSpecial()) {
-            this.add(recipe.getId());
+    public void add(RecipeHolder<?> recipe) {
+        if (!recipe.value().isSpecial()) {
+            this.add(recipe.id());
         }
     }
 
@@ -31,16 +31,16 @@ public class RecipeBook {
         this.known.add(recipeId);
     }
 
-    public boolean contains(@Nullable Recipe<?> recipe) {
-        return recipe == null ? false : this.known.contains(recipe.getId());
+    public boolean contains(@Nullable RecipeHolder<?> recipe) {
+        return recipe == null ? false : this.known.contains(recipe.id());
     }
 
     public boolean contains(ResourceLocation recipeId) {
         return this.known.contains(recipeId);
     }
 
-    public void remove(Recipe<?> recipe) {
-        this.remove(recipe.getId());
+    public void remove(RecipeHolder<?> recipe) {
+        this.remove(recipe.id());
     }
 
     protected void remove(ResourceLocation recipeId) {
@@ -48,16 +48,16 @@ public class RecipeBook {
         this.highlight.remove(recipeId);
     }
 
-    public boolean willHighlight(Recipe<?> recipe) {
-        return this.highlight.contains(recipe.getId());
+    public boolean willHighlight(RecipeHolder<?> recipe) {
+        return this.highlight.contains(recipe.id());
     }
 
-    public void removeHighlight(Recipe<?> recipe) {
-        this.highlight.remove(recipe.getId());
+    public void removeHighlight(RecipeHolder<?> recipe) {
+        this.highlight.remove(recipe.id());
     }
 
-    public void addHighlight(Recipe<?> recipe) {
-        this.addHighlight(recipe.getId());
+    public void addHighlight(RecipeHolder<?> recipe) {
+        this.addHighlight(recipe.id());
     }
 
     protected void addHighlight(ResourceLocation recipeId) {

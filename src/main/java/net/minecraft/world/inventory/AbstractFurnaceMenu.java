@@ -1,5 +1,6 @@
 package net.minecraft.world.inventory;
 
+import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -8,6 +9,7 @@ import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
@@ -82,8 +84,8 @@ public abstract class AbstractFurnaceMenu extends RecipeBookMenu<Container> {
     }
 
     @Override
-    public boolean recipeMatches(Recipe<? super Container> recipe) {
-        return recipe.matches(this.container, this.level);
+    public boolean recipeMatches(RecipeHolder<? extends Recipe<Container>> recipe) {
+        return recipe.value().matches(this.container, this.level);
     }
 
     @Override
@@ -174,19 +176,19 @@ public abstract class AbstractFurnaceMenu extends RecipeBookMenu<Container> {
         return AbstractFurnaceBlockEntity.isFuel(stack);
     }
 
-    public int getBurnProgress() {
+    public float getBurnProgress() {
         int i = this.data.get(2);
         int j = this.data.get(3);
-        return j != 0 && i != 0 ? i * 24 / j : 0;
+        return j != 0 && i != 0 ? Mth.clamp((float)i / j, 0.0F, 1.0F) : 0.0F;
     }
 
-    public int getLitProgress() {
+    public float getLitProgress() {
         int i = this.data.get(1);
         if (i == 0) {
             i = 200;
         }
 
-        return this.data.get(0) * 13 / i;
+        return Mth.clamp((float)this.data.get(0) / i, 0.0F, 1.0F);
     }
 
     public boolean isLit() {

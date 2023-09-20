@@ -47,15 +47,13 @@ public class RealmsClientOutdatedScreen extends RealmsScreen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, row(3), 16711680);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, row(3), -65536);
         Component[] components = this.getMessages();
 
         for (int i = 0; i < components.length; i++) {
-            guiGraphics.drawCenteredString(this.font, components[i], this.width / 2, row(5) + i * 12, 16777215);
+            guiGraphics.drawCenteredString(this.font, components[i], this.width / 2, row(5) + i * 12, -1);
         }
-
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     private Component[] getMessages() {

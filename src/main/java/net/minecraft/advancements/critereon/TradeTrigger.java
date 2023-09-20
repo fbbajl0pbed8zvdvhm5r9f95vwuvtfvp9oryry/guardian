@@ -1,24 +1,19 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
+import java.util.Optional;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class TradeTrigger extends SimpleCriterionTrigger<TradeTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("villager_trade");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
-    public TradeTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
-        ContextAwarePredicate contextAwarePredicate = EntityPredicate.fromJson(json, "villager", deserializationContext);
-        ItemPredicate itemPredicate = ItemPredicate.fromJson(json.get("item"));
-        return new TradeTrigger.TriggerInstance(predicate, contextAwarePredicate, itemPredicate);
+    public TradeTrigger.TriggerInstance createInstance(JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext) {
+        Optional<ContextAwarePredicate> optional = EntityPredicate.fromJson(json, "villager", deserializationContext);
+        Optional<ItemPredicate> optional2 = ItemPredicate.fromJson(json.get("item"));
+        return new TradeTrigger.TriggerInstance(player, optional, optional2);
     }
 
     public void trigger(ServerPlayer player, AbstractVillager villager, ItemStack stack) {
@@ -27,32 +22,33 @@ public class TradeTrigger extends SimpleCriterionTrigger<TradeTrigger.TriggerIns
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final ContextAwarePredicate villager;
-        private final ItemPredicate item;
+        private final Optional<ContextAwarePredicate> villager;
+        private final Optional<ItemPredicate> item;
 
-        public TriggerInstance(ContextAwarePredicate player, ContextAwarePredicate villager, ItemPredicate item) {
-            super(TradeTrigger.ID, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ContextAwarePredicate> villager, Optional<ItemPredicate> item) {
+            super(player);
             this.villager = villager;
             this.item = item;
         }
 
-        public static TradeTrigger.TriggerInstance tradedWithVillager() {
-            return new TradeTrigger.TriggerInstance(ContextAwarePredicate.ANY, ContextAwarePredicate.ANY, ItemPredicate.ANY);
+        public static Criterion<TradeTrigger.TriggerInstance> tradedWithVillager() {
+            return CriteriaTriggers.TRADE.createCriterion(new TradeTrigger.TriggerInstance(Optional.empty(), Optional.empty(), Optional.empty()));
         }
 
-        public static TradeTrigger.TriggerInstance tradedWithVillager(EntityPredicate.Builder villager) {
-            return new TradeTrigger.TriggerInstance(EntityPredicate.wrap(villager.build()), ContextAwarePredicate.ANY, ItemPredicate.ANY);
+        public static Criterion<TradeTrigger.TriggerInstance> tradedWithVillager(EntityPredicate.Builder villager) {
+            return CriteriaTriggers.TRADE
+                .createCriterion(new TradeTrigger.TriggerInstance(Optional.of(EntityPredicate.wrap(villager)), Optional.empty(), Optional.empty()));
         }
 
         public boolean matches(LootContext context, ItemStack stack) {
-            return !this.villager.matches(context) ? false : this.item.matches(stack);
+            return this.villager.isPresent() && !this.villager.get().matches(context) ? false : !this.item.isPresent() || this.item.get().matches(stack);
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
-            jsonObject.add("item", this.item.serializeToJson());
-            jsonObject.add("villager", this.villager.toJson(conditions));
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
+            this.item.ifPresent(itemPredicate -> jsonObject.add("item", itemPredicate.serializeToJson()));
+            this.villager.ifPresent(contextAwarePredicate -> jsonObject.add("villager", contextAwarePredicate.toJson()));
             return jsonObject;
         }
     }

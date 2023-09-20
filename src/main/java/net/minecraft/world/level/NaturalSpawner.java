@@ -358,7 +358,7 @@ public final class NaturalSpawner {
 
             while (random.nextFloat() < mobSpawnSettings.getCreatureProbability()) {
                 Optional<MobSpawnSettings.SpawnerData> optional = weightedRandomList.getRandom(random);
-                if (optional.isPresent()) {
+                if (!optional.isEmpty()) {
                     MobSpawnSettings.SpawnerData spawnerData = optional.get();
                     int k = spawnerData.minCount + random.nextInt(1 + spawnerData.maxCount - spawnerData.minCount);
                     SpawnGroupData spawnGroupData = null;

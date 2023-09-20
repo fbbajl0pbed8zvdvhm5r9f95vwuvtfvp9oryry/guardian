@@ -40,6 +40,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     private static final float DEFAULT_RADIUS = 3.0F;
     public static final float DEFAULT_WIDTH = 6.0F;
     public static final float HEIGHT = 0.5F;
+    private static final String TAG_EFFECTS = "effects";
     private Potion potion = Potions.EMPTY;
     private final List<MobEffectInstance> effects = Lists.newArrayList();
     private final Map<Entity, Integer> victims = Maps.newHashMap();
@@ -375,8 +376,8 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
             this.setPotion(PotionUtils.getPotion(compound));
         }
 
-        if (compound.contains("Effects", 9)) {
-            ListTag listTag = compound.getList("Effects", 10);
+        if (compound.contains("effects", 9)) {
+            ListTag listTag = compound.getList("effects", 10);
             this.effects.clear();
 
             for (int i = 0; i < listTag.size(); i++) {
@@ -418,7 +419,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
                 listTag.add(mobEffectInstance.save(new CompoundTag()));
             }
 
-            compound.put("Effects", listTag);
+            compound.put("effects", listTag);
         }
     }
 

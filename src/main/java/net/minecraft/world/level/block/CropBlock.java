@@ -154,7 +154,11 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
 
     @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-        return (level.getRawBrightness(pos, 0) >= 8 || level.canSeeSky(pos)) && super.canSurvive(state, level, pos);
+        return hasSufficientLight(level, pos) && super.canSurvive(state, level, pos);
+    }
+
+    protected static boolean hasSufficientLight(LevelReader level, BlockPos pos) {
+        return level.getRawBrightness(pos, 0) >= 8;
     }
 
     @Override
@@ -175,11 +179,8 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
         return new ItemStack(this.getBaseSeedId());
     }
 
-    /**
-     * @return whether bonemeal can be used on this block
-     */
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return !this.isMaxAge(state);
     }
 

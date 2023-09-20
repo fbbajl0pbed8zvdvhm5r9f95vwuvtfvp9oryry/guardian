@@ -5,16 +5,17 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
-import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.advancements.RequirementsStrategy;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -31,7 +32,7 @@ public class ShapedRecipeBuilder extends CraftingRecipeBuilder implements Recipe
     private final int count;
     private final List<String> rows = Lists.newArrayList();
     private final Map<Character, Ingredient> key = Maps.newLinkedHashMap();
-    private final Advancement.Builder advancement = Advancement.Builder.recipeAdvancement();
+    private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
     @Nullable
     private String group;
     private boolean showNotification = true;
@@ -98,8 +99,8 @@ public class ShapedRecipeBuilder extends CraftingRecipeBuilder implements Recipe
         return this;
     }
 
-    public ShapedRecipeBuilder unlockedBy(String criterionName, CriterionTriggerInstance criterionTrigger) {
-        this.advancement.addCriterion(criterionName, criterionTrigger);
+    public ShapedRecipeBuilder unlockedBy(String name, Criterion<?> criterion) {
+        this.criteria.put(name, criterion);
         return this;
     }
 
@@ -119,24 +120,23 @@ public class ShapedRecipeBuilder extends CraftingRecipeBuilder implements Recipe
     }
 
     @Override
-    public void save(Consumer<FinishedRecipe> finishedRecipeConsumer, ResourceLocation recipeId) {
-        this.ensureValid(recipeId);
-        this.advancement
-            .parent(ROOT_RECIPE_ADVANCEMENT)
-            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
-            .rewards(AdvancementRewards.Builder.recipe(recipeId))
-            .requirements(RequirementsStrategy.OR);
-        finishedRecipeConsumer.accept(
+    public void save(RecipeOutput recipeOutput, ResourceLocation id) {
+        this.ensureValid(id);
+        Advancement.Builder builder = recipeOutput.advancement()
+            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
+            .rewards(AdvancementRewards.Builder.recipe(id))
+            .requirements(AdvancementRequirements.Strategy.OR);
+        this.criteria.forEach(builder::addCriterion);
+        recipeOutput.accept(
             new ShapedRecipeBuilder.Result(
-                recipeId,
+                id,
                 this.result,
                 this.count,
                 this.group == null ? "" : this.group,
                 determineBookCategory(this.category),
                 this.rows,
                 this.key,
-                this.advancement,
-                recipeId.withPrefix("recipes/" + this.category.getFolderName() + "/"),
+                builder.build(id.withPrefix("recipes/" + this.category.getFolderName() + "/")),
                 this.showNotification
             )
         );
@@ -172,7 +172,7 @@ public class ShapedRecipeBuilder extends CraftingRecipeBuilder implements Recipe
             throw new IllegalStateException("Shaped recipe " + id + " only takes in a single item - should it be a shapeless recipe instead?");
         }
 
-        if (this.advancement.getCriteria().isEmpty()) {
+        if (this.criteria.isEmpty()) {
             throw new IllegalStateException("No way of obtaining recipe " + id);
         }
     }
@@ -184,8 +184,7 @@ public class ShapedRecipeBuilder extends CraftingRecipeBuilder implements Recipe
         private final String group;
         private final List<String> pattern;
         private final Map<Character, Ingredient> key;
-        private final Advancement.Builder advancement;
-        private final ResourceLocation advancementId;
+        private final AdvancementHolder advancement;
         private final boolean showNotification;
 
         public Result(
@@ -196,8 +195,7 @@ public class ShapedRecipeBuilder extends CraftingRecipeBuilder implements Recipe
             CraftingBookCategory category,
             List<String> pattern,
             Map<Character, Ingredient> key,
-            Advancement.Builder advancement,
-            ResourceLocation advancementId,
+            AdvancementHolder advancement,
             boolean showNotification
         ) {
             super(category);
@@ -208,7 +206,6 @@ public class ShapedRecipeBuilder extends CraftingRecipeBuilder implements Recipe
             this.pattern = pattern;
             this.key = key;
             this.advancement = advancement;
-            this.advancementId = advancementId;
             this.showNotification = showNotification;
         }
 
@@ -229,7 +226,7 @@ public class ShapedRecipeBuilder extends CraftingRecipeBuilder implements Recipe
             JsonObject jsonObject = new JsonObject();
 
             for (Entry<Character, Ingredient> entry : this.key.entrySet()) {
-                jsonObject.add(String.valueOf(entry.getKey()), entry.getValue().toJson());
+                jsonObject.add(String.valueOf(entry.getKey()), entry.getValue().toJson(false));
             }
 
             json.add("key", jsonObject);
@@ -244,34 +241,18 @@ public class ShapedRecipeBuilder extends CraftingRecipeBuilder implements Recipe
         }
 
         @Override
-        public RecipeSerializer<?> getType() {
+        public RecipeSerializer<?> type() {
             return RecipeSerializer.SHAPED_RECIPE;
         }
 
-        /**
-         * Gets the ID for the recipe.
-         */
         @Override
-        public ResourceLocation getId() {
+        public ResourceLocation id() {
             return this.id;
         }
 
-        /**
-         * Gets the JSON for the advancement that unlocks this recipe. Null if there is no advancement.
-         */
-        @Nullable
         @Override
-        public JsonObject serializeAdvancement() {
-            return this.advancement.serializeToJson();
-        }
-
-        /**
-         * Gets the ID for the advancement associated with this recipe. Should not be null if {@link #getAdvancementJson} is non-null.
-         */
-        @Nullable
-        @Override
-        public ResourceLocation getAdvancementId() {
-            return this.advancementId;
+        public AdvancementHolder advancement() {
+            return this.advancement;
         }
     }
 }

@@ -1,8 +1,18 @@
 package net.minecraft.world.level.storage.loot.predicates;
 
+import com.mojang.serialization.Codec;
+import java.util.List;
+
 public class AllOfCondition extends CompositeLootItemCondition {
-    AllOfCondition(LootItemCondition[] conditions) {
+    public static final Codec<AllOfCondition> CODEC = createCodec(AllOfCondition::new);
+    public static final Codec<AllOfCondition> INLINE_CODEC = createInlineCodec(AllOfCondition::new);
+
+    AllOfCondition(List<LootItemCondition> conditions) {
         super(conditions, LootItemConditions.andConditions(conditions));
+    }
+
+    public static AllOfCondition allOf(List<LootItemCondition> conditions) {
+        return new AllOfCondition(List.copyOf(conditions));
     }
 
     @Override
@@ -26,14 +36,8 @@ public class AllOfCondition extends CompositeLootItemCondition {
         }
 
         @Override
-        protected LootItemCondition create(LootItemCondition[] conditions) {
+        protected LootItemCondition create(List<LootItemCondition> conditions) {
             return new AllOfCondition(conditions);
-        }
-    }
-
-    public static class Serializer extends CompositeLootItemCondition.Serializer<AllOfCondition> {
-        protected AllOfCondition create(LootItemCondition[] lootItemConditions) {
-            return new AllOfCondition(lootItemConditions);
         }
     }
 }

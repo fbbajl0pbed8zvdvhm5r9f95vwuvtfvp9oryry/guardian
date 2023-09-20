@@ -1,135 +1,98 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
 import javax.annotation.Nullable;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.item.Items;
 
-public class EntityEquipmentPredicate {
-    public static final EntityEquipmentPredicate ANY = new EntityEquipmentPredicate(
-        ItemPredicate.ANY, ItemPredicate.ANY, ItemPredicate.ANY, ItemPredicate.ANY, ItemPredicate.ANY, ItemPredicate.ANY
+public record EntityEquipmentPredicate(
+    Optional<ItemPredicate> head,
+    Optional<ItemPredicate> chest,
+    Optional<ItemPredicate> legs,
+    Optional<ItemPredicate> feet,
+    Optional<ItemPredicate> mainhand,
+    Optional<ItemPredicate> offhand
+) {
+    public static final Codec<EntityEquipmentPredicate> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+                ExtraCodecs.strictOptionalField(ItemPredicate.CODEC, "head").forGetter(EntityEquipmentPredicate::head),
+                ExtraCodecs.strictOptionalField(ItemPredicate.CODEC, "chest").forGetter(EntityEquipmentPredicate::chest),
+                ExtraCodecs.strictOptionalField(ItemPredicate.CODEC, "legs").forGetter(EntityEquipmentPredicate::legs),
+                ExtraCodecs.strictOptionalField(ItemPredicate.CODEC, "feet").forGetter(EntityEquipmentPredicate::feet),
+                ExtraCodecs.strictOptionalField(ItemPredicate.CODEC, "mainhand").forGetter(EntityEquipmentPredicate::mainhand),
+                ExtraCodecs.strictOptionalField(ItemPredicate.CODEC, "offhand").forGetter(EntityEquipmentPredicate::offhand)
+            )
+            .apply(instance, EntityEquipmentPredicate::new)
     );
-    public static final EntityEquipmentPredicate CAPTAIN = new EntityEquipmentPredicate(
-        ItemPredicate.Builder.item().of(Items.WHITE_BANNER).hasNbt(Raid.getLeaderBannerInstance().getTag()).build(),
-        ItemPredicate.ANY,
-        ItemPredicate.ANY,
-        ItemPredicate.ANY,
-        ItemPredicate.ANY,
-        ItemPredicate.ANY
-    );
-    private final ItemPredicate head;
-    private final ItemPredicate chest;
-    private final ItemPredicate legs;
-    private final ItemPredicate feet;
-    private final ItemPredicate mainhand;
-    private final ItemPredicate offhand;
-
-    public EntityEquipmentPredicate(
-        ItemPredicate head, ItemPredicate chest, ItemPredicate legs, ItemPredicate feet, ItemPredicate mainhand, ItemPredicate offhand
-    ) {
-        this.head = head;
-        this.chest = chest;
-        this.legs = legs;
-        this.feet = feet;
-        this.mainhand = mainhand;
-        this.offhand = offhand;
-    }
+    public static final EntityEquipmentPredicate CAPTAIN = EntityEquipmentPredicate.Builder.equipment()
+        .head(ItemPredicate.Builder.item().of(Items.WHITE_BANNER).hasNbt(Raid.getLeaderBannerInstance().getTag()))
+        .build();
 
     public boolean matches(@Nullable Entity entity) {
-        if (this == ANY) {
-            return true;
-        } else if (!(entity instanceof LivingEntity livingEntity)) {
-            return false;
-        } else if (!this.head.matches(livingEntity.getItemBySlot(EquipmentSlot.HEAD))) {
-            return false;
-        } else if (!this.chest.matches(livingEntity.getItemBySlot(EquipmentSlot.CHEST))) {
-            return false;
-        } else if (!this.legs.matches(livingEntity.getItemBySlot(EquipmentSlot.LEGS))) {
-            return false;
-        } else if (!this.feet.matches(livingEntity.getItemBySlot(EquipmentSlot.FEET))) {
-            return false;
+        if (entity instanceof LivingEntity livingEntity) {
+            if (this.head.isPresent() && !this.head.get().matches(livingEntity.getItemBySlot(EquipmentSlot.HEAD))) {
+                return false;
+            } else if (this.chest.isPresent() && !this.chest.get().matches(livingEntity.getItemBySlot(EquipmentSlot.CHEST))) {
+                return false;
+            } else if (this.legs.isPresent() && !this.legs.get().matches(livingEntity.getItemBySlot(EquipmentSlot.LEGS))) {
+                return false;
+            } else if (this.feet.isPresent() && !this.feet.get().matches(livingEntity.getItemBySlot(EquipmentSlot.FEET))) {
+                return false;
+            } else {
+                return this.mainhand.isPresent() && !this.mainhand.get().matches(livingEntity.getItemBySlot(EquipmentSlot.MAINHAND))
+                    ? false
+                    : !this.offhand.isPresent() || this.offhand.get().matches(livingEntity.getItemBySlot(EquipmentSlot.OFFHAND));
+            }
         } else {
-            return !this.mainhand.matches(livingEntity.getItemBySlot(EquipmentSlot.MAINHAND))
-                ? false
-                : this.offhand.matches(livingEntity.getItemBySlot(EquipmentSlot.OFFHAND));
+            return false;
         }
-    }
-
-    public static EntityEquipmentPredicate fromJson(@Nullable JsonElement json) {
-        if (json != null && !json.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "equipment");
-            ItemPredicate itemPredicate = ItemPredicate.fromJson(jsonObject.get("head"));
-            ItemPredicate itemPredicate2 = ItemPredicate.fromJson(jsonObject.get("chest"));
-            ItemPredicate itemPredicate3 = ItemPredicate.fromJson(jsonObject.get("legs"));
-            ItemPredicate itemPredicate4 = ItemPredicate.fromJson(jsonObject.get("feet"));
-            ItemPredicate itemPredicate5 = ItemPredicate.fromJson(jsonObject.get("mainhand"));
-            ItemPredicate itemPredicate6 = ItemPredicate.fromJson(jsonObject.get("offhand"));
-            return new EntityEquipmentPredicate(itemPredicate, itemPredicate2, itemPredicate3, itemPredicate4, itemPredicate5, itemPredicate6);
-        } else {
-            return ANY;
-        }
-    }
-
-    public JsonElement serializeToJson() {
-        if (this == ANY) {
-            return JsonNull.INSTANCE;
-        }
-
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.add("head", this.head.serializeToJson());
-        jsonObject.add("chest", this.chest.serializeToJson());
-        jsonObject.add("legs", this.legs.serializeToJson());
-        jsonObject.add("feet", this.feet.serializeToJson());
-        jsonObject.add("mainhand", this.mainhand.serializeToJson());
-        jsonObject.add("offhand", this.offhand.serializeToJson());
-        return jsonObject;
     }
 
     public static class Builder {
-        private ItemPredicate head = ItemPredicate.ANY;
-        private ItemPredicate chest = ItemPredicate.ANY;
-        private ItemPredicate legs = ItemPredicate.ANY;
-        private ItemPredicate feet = ItemPredicate.ANY;
-        private ItemPredicate mainhand = ItemPredicate.ANY;
-        private ItemPredicate offhand = ItemPredicate.ANY;
+        private Optional<ItemPredicate> head = Optional.empty();
+        private Optional<ItemPredicate> chest = Optional.empty();
+        private Optional<ItemPredicate> legs = Optional.empty();
+        private Optional<ItemPredicate> feet = Optional.empty();
+        private Optional<ItemPredicate> mainhand = Optional.empty();
+        private Optional<ItemPredicate> offhand = Optional.empty();
 
         public static EntityEquipmentPredicate.Builder equipment() {
             return new EntityEquipmentPredicate.Builder();
         }
 
-        public EntityEquipmentPredicate.Builder head(ItemPredicate head) {
-            this.head = head;
+        public EntityEquipmentPredicate.Builder head(ItemPredicate.Builder head) {
+            this.head = Optional.of(head.build());
             return this;
         }
 
-        public EntityEquipmentPredicate.Builder chest(ItemPredicate chest) {
-            this.chest = chest;
+        public EntityEquipmentPredicate.Builder chest(ItemPredicate.Builder chest) {
+            this.chest = Optional.of(chest.build());
             return this;
         }
 
-        public EntityEquipmentPredicate.Builder legs(ItemPredicate legs) {
-            this.legs = legs;
+        public EntityEquipmentPredicate.Builder legs(ItemPredicate.Builder legs) {
+            this.legs = Optional.of(legs.build());
             return this;
         }
 
-        public EntityEquipmentPredicate.Builder feet(ItemPredicate feet) {
-            this.feet = feet;
+        public EntityEquipmentPredicate.Builder feet(ItemPredicate.Builder feet) {
+            this.feet = Optional.of(feet.build());
             return this;
         }
 
-        public EntityEquipmentPredicate.Builder mainhand(ItemPredicate mainhand) {
-            this.mainhand = mainhand;
+        public EntityEquipmentPredicate.Builder mainhand(ItemPredicate.Builder mainhand) {
+            this.mainhand = Optional.of(mainhand.build());
             return this;
         }
 
-        public EntityEquipmentPredicate.Builder offhand(ItemPredicate offhand) {
-            this.offhand = offhand;
+        public EntityEquipmentPredicate.Builder offhand(ItemPredicate.Builder offhand) {
+            this.offhand = Optional.of(offhand.build());
             return this;
         }
 

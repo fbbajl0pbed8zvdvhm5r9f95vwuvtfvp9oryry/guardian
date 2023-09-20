@@ -7,11 +7,11 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import java.util.Arrays;
 import java.util.Collection;
-import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.storage.loot.LootDataManager;
 import net.minecraft.world.level.storage.loot.LootDataType;
@@ -37,20 +37,20 @@ public class ResourceLocationArgument implements ArgumentType<ResourceLocation> 
         return new ResourceLocationArgument();
     }
 
-    public static Advancement getAdvancement(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
+    public static AdvancementHolder getAdvancement(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
         ResourceLocation resourceLocation = getId(context, name);
-        Advancement advancement = context.getSource().getServer().getAdvancements().getAdvancement(resourceLocation);
-        if (advancement == null) {
+        AdvancementHolder advancementHolder = context.getSource().getServer().getAdvancements().get(resourceLocation);
+        if (advancementHolder == null) {
             throw ERROR_UNKNOWN_ADVANCEMENT.create(resourceLocation);
         } else {
-            return advancement;
+            return advancementHolder;
         }
     }
 
-    public static Recipe<?> getRecipe(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
+    public static RecipeHolder<?> getRecipe(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
         RecipeManager recipeManager = context.getSource().getServer().getRecipeManager();
         ResourceLocation resourceLocation = getId(context, name);
-        return (Recipe<?>)recipeManager.byKey(resourceLocation).orElseThrow(() -> ERROR_UNKNOWN_RECIPE.create(resourceLocation));
+        return recipeManager.byKey(resourceLocation).orElseThrow(() -> ERROR_UNKNOWN_RECIPE.create(resourceLocation));
     }
 
     public static LootItemCondition getPredicate(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {

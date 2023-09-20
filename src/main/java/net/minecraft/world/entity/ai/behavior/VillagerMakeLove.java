@@ -66,7 +66,7 @@ public class VillagerMakeLove extends Behavior<Villager> {
 
     private void tryToGiveBirth(ServerLevel level, Villager parent, Villager partner) {
         Optional<BlockPos> optional = this.takeVacantBed(level, parent);
-        if (!optional.isPresent()) {
+        if (optional.isEmpty()) {
             level.broadcastEntityEvent(partner, (byte)13);
             level.broadcastEntityEvent(parent, (byte)13);
         } else {
@@ -87,7 +87,7 @@ public class VillagerMakeLove extends Behavior<Villager> {
     private boolean isBreedingPossible(Villager villager) {
         Brain<Villager> brain = villager.getBrain();
         Optional<AgeableMob> optional = brain.getMemory(MemoryModuleType.BREED_TARGET).filter(entity -> entity.getType() == EntityType.VILLAGER);
-        return !optional.isPresent()
+        return optional.isEmpty()
             ? false
             : BehaviorUtils.targetIsValid(brain, MemoryModuleType.BREED_TARGET, EntityType.VILLAGER) && villager.canBreed() && optional.get().canBreed();
     }

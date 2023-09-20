@@ -115,11 +115,8 @@ public class MangrovePropaguleBlock extends SaplingBlock implements SimpleWaterl
         }
     }
 
-    /**
-     * @return whether bonemeal can be used on this block
-     */
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return !isHanging(state) || !isFullyGrown(state);
     }
 

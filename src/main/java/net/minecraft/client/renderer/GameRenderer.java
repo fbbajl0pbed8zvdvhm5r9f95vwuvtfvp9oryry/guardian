@@ -896,8 +896,7 @@ public class GameRenderer implements AutoCloseable {
      */
     private void tickFov() {
         float f = 1.0F;
-        if (this.minecraft.getCameraEntity() instanceof AbstractClientPlayer) {
-            AbstractClientPlayer abstractClientPlayer = (AbstractClientPlayer)this.minecraft.getCameraEntity();
+        if (this.minecraft.getCameraEntity() instanceof AbstractClientPlayer abstractClientPlayer) {
             f = abstractClientPlayer.getFieldOfViewModifier();
         }
 
@@ -937,8 +936,7 @@ public class GameRenderer implements AutoCloseable {
     }
 
     private void bobHurt(PoseStack poseStack, float partialTicks) {
-        if (this.minecraft.getCameraEntity() instanceof LivingEntity) {
-            LivingEntity livingEntity = (LivingEntity)this.minecraft.getCameraEntity();
+        if (this.minecraft.getCameraEntity() instanceof LivingEntity livingEntity) {
             float f = livingEntity.hurtTime - partialTicks;
             if (livingEntity.isDeadOrDying()) {
                 float g = Math.min(livingEntity.deathTime + partialTicks, 20.0F);
@@ -1067,10 +1065,11 @@ public class GameRenderer implements AutoCloseable {
         }
 
         if (!this.minecraft.noRender) {
+            boolean bl = this.minecraft.isGameLoadFinished();
             int i = (int)(this.minecraft.mouseHandler.xpos() * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth());
             int j = (int)(this.minecraft.mouseHandler.ypos() * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight());
             RenderSystem.viewport(0, 0, this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight());
-            if (renderLevel && this.minecraft.level != null) {
+            if (bl && renderLevel && this.minecraft.level != null) {
                 this.minecraft.getProfiler().push("level");
                 this.renderLevel(partialTicks, nanoTime, new PoseStack());
                 this.tryTakeScreenshotIfNeeded();
@@ -1097,7 +1096,7 @@ public class GameRenderer implements AutoCloseable {
             RenderSystem.applyModelViewMatrix();
             Lighting.setupFor3DItems();
             GuiGraphics guiGraphics = new GuiGraphics(this.minecraft, this.renderBuffers.bufferSource());
-            if (renderLevel && this.minecraft.level != null) {
+            if (bl && renderLevel && this.minecraft.level != null) {
                 this.minecraft.getProfiler().popPush("gui");
                 if (this.minecraft.player != null) {
                     float f = Mth.lerp(partialTicks, this.minecraft.player.oSpinningEffectIntensity, this.minecraft.player.spinningEffectIntensity);
@@ -1127,7 +1126,7 @@ public class GameRenderer implements AutoCloseable {
                     crashReportCategory.setDetail("Overlay name", () -> this.minecraft.getOverlay().getClass().getCanonicalName());
                     throw new ReportedException(crashReport);
                 }
-            } else if (this.minecraft.screen != null) {
+            } else if (bl && this.minecraft.screen != null) {
                 try {
                     this.minecraft.screen.renderWithTooltip(guiGraphics, i, j, this.minecraft.getDeltaFrameTime());
                 } catch (Throwable throwable2) {
@@ -1167,9 +1166,12 @@ public class GameRenderer implements AutoCloseable {
                 }
             }
 
-            this.minecraft.getProfiler().push("toasts");
-            this.minecraft.getToasts().render(guiGraphics);
-            this.minecraft.getProfiler().pop();
+            if (bl) {
+                this.minecraft.getProfiler().push("toasts");
+                this.minecraft.getToasts().render(guiGraphics);
+                this.minecraft.getProfiler().pop();
+            }
+
             guiGraphics.flush();
             poseStack.popPose();
             RenderSystem.applyModelViewMatrix();
@@ -1196,7 +1198,7 @@ public class GameRenderer implements AutoCloseable {
     }
 
     private void takeAutoScreenshot(Path path) {
-        if (this.minecraft.levelRenderer.countRenderedChunks() > 10 && this.minecraft.levelRenderer.hasRenderedAllChunks()) {
+        if (this.minecraft.levelRenderer.countRenderedSections() > 10 && this.minecraft.levelRenderer.hasRenderedAllSections()) {
             NativeImage nativeImage = Screenshot.takeScreenshot(this.minecraft.getMainRenderTarget());
             Util.ioPool().execute(() -> {
                 int i = nativeImage.getWidth();

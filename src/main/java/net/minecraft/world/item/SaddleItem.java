@@ -18,20 +18,17 @@ public class SaddleItem extends Item {
      */
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
-        if (target instanceof Saddleable && target.isAlive()) {
-            Saddleable saddleable = (Saddleable)target;
-            if (!saddleable.isSaddled() && saddleable.isSaddleable()) {
-                if (!player.level().isClientSide) {
-                    saddleable.equipSaddle(SoundSource.NEUTRAL);
-                    target.level().gameEvent(target, GameEvent.EQUIP, target.position());
-                    stack.shrink(1);
-                }
-
-                return InteractionResult.sidedSuccess(player.level().isClientSide);
+        if (target instanceof Saddleable saddleable && target.isAlive() && !saddleable.isSaddled() && saddleable.isSaddleable()) {
+            if (!player.level().isClientSide) {
+                saddleable.equipSaddle(SoundSource.NEUTRAL);
+                target.level().gameEvent(target, GameEvent.EQUIP, target.position());
+                stack.shrink(1);
             }
-        }
 
-        return InteractionResult.PASS;
+            return InteractionResult.sidedSuccess(player.level().isClientSide);
+        } else {
+            return InteractionResult.PASS;
+        }
     }
 }
 

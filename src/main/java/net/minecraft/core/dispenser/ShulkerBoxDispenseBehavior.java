@@ -2,7 +2,6 @@ package net.minecraft.core.dispenser;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.BlockSource;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -14,28 +13,25 @@ import org.slf4j.Logger;
 public class ShulkerBoxDispenseBehavior extends OptionalDispenseItemBehavior {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    /**
-     * Dispense the specified stack, play the dispense sound, and spawn particles.
-     */
     @Override
-    protected ItemStack execute(BlockSource source, ItemStack stack) {
+    protected ItemStack execute(BlockSource blockSource, ItemStack item) {
         this.setSuccess(false);
-        Item item = stack.getItem();
-        if (item instanceof BlockItem) {
-            Direction direction = source.getBlockState().getValue(DispenserBlock.FACING);
-            BlockPos blockPos = source.getPos().relative(direction);
-            Direction direction2 = source.getLevel().isEmptyBlock(blockPos.below()) ? direction : Direction.UP;
+        Item item2 = item.getItem();
+        if (item2 instanceof BlockItem) {
+            Direction direction = blockSource.state().getValue(DispenserBlock.FACING);
+            BlockPos blockPos = blockSource.pos().relative(direction);
+            Direction direction2 = blockSource.level().isEmptyBlock(blockPos.below()) ? direction : Direction.UP;
 
             try {
                 this.setSuccess(
-                    ((BlockItem)item).place(new DirectionalPlaceContext(source.getLevel(), blockPos, direction, stack, direction2)).consumesAction()
+                    ((BlockItem)item2).place(new DirectionalPlaceContext(blockSource.level(), blockPos, direction, item, direction2)).consumesAction()
                 );
             } catch (Exception exception) {
                 LOGGER.error("Error trying to place shulker box at {}", blockPos, exception);
             }
         }
 
-        return stack;
+        return item;
     }
 }
 

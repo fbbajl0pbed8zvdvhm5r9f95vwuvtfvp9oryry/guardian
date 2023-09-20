@@ -1,10 +1,7 @@
 package net.minecraft.world.level.storage.loot;
 
 import com.google.common.collect.Sets;
-import com.google.gson.TypeAdapter;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonWriter;
-import java.io.IOException;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
@@ -12,6 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
@@ -134,18 +132,12 @@ public class LootContext {
             return this.params.getLevel();
         }
 
-        public LootContext create(@Nullable ResourceLocation location) {
+        public LootContext create(Optional<ResourceLocation> sequence) {
             ServerLevel serverLevel = this.getLevel();
             MinecraftServer minecraftServer = serverLevel.getServer();
-            RandomSource randomSource;
-            if (this.random != null) {
-                randomSource = this.random;
-            } else if (location != null) {
-                randomSource = serverLevel.getRandomSequence(location);
-            } else {
-                randomSource = serverLevel.getRandom();
-            }
-
+            RandomSource randomSource = Optional.ofNullable(this.random)
+                .or(() -> sequence.map(serverLevel::getRandomSequence))
+                .orElseGet(serverLevel::getRandom);
             return new LootContext(this.params, randomSource, minecraftServer.getLootData());
         }
     }
@@ -153,7 +145,7 @@ public class LootContext {
     /**
      * Represents a type of entity that can be looked up in a {@link LootContext} using a {@link LootContextParam}.
      */
-    public enum EntityTarget {
+    public enum EntityTarget implements StringRepresentable {
         /**
          * Looks up {@link LootContextParams#THIS_ENTITY}.
          */
@@ -171,7 +163,8 @@ public class LootContext {
          */
         KILLER_PLAYER("killer_player", LootContextParams.LAST_DAMAGE_PLAYER);
 
-        final String name;
+        public static final StringRepresentable.EnumCodec<LootContext.EntityTarget> CODEC = StringRepresentable.fromEnum(LootContext.EntityTarget::values);
+        private final String name;
         private final LootContextParam<? extends Entity> param;
 
         EntityTarget(String name, LootContextParam<? extends Entity> param) {
@@ -184,23 +177,17 @@ public class LootContext {
         }
 
         public static LootContext.EntityTarget getByName(String name) {
-            for (LootContext.EntityTarget entityTarget : values()) {
-                if (entityTarget.name.equals(name)) {
-                    return entityTarget;
-                }
+            LootContext.EntityTarget entityTarget = CODEC.byName(name);
+            if (entityTarget != null) {
+                return entityTarget;
+            } else {
+                throw new IllegalArgumentException("Invalid entity target " + name);
             }
-
-            throw new IllegalArgumentException("Invalid entity target " + name);
         }
 
-        public static class Serializer extends TypeAdapter<LootContext.EntityTarget> {
-            public void write(JsonWriter writer, LootContext.EntityTarget entityTarget) throws IOException {
-                writer.value(entityTarget.name);
-            }
-
-            public LootContext.EntityTarget read(JsonReader reader) throws IOException {
-                return LootContext.EntityTarget.getByName(reader.nextString());
-            }
+        @Override
+        public String getSerializedName() {
+            return this.name;
         }
     }
 

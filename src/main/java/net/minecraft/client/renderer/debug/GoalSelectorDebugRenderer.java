@@ -1,29 +1,30 @@
 package net.minecraft.client.renderer.debug;
 
-import com.google.common.collect.Maps;
 import com.mojang.blaze3d.vertex.PoseStack;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.List;
-import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.common.custom.GoalDebugPayload;
 
 @Environment(EnvType.CLIENT)
 public class GoalSelectorDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final int MAX_RENDER_DIST = 160;
     private final Minecraft minecraft;
-    private final Map<Integer, List<GoalSelectorDebugRenderer.DebugGoal>> goalSelectors = Maps.newHashMap();
+    private final Int2ObjectMap<GoalSelectorDebugRenderer.EntityGoalInfo> goalSelectors = new Int2ObjectOpenHashMap<>();
 
     @Override
     public void clear() {
         this.goalSelectors.clear();
     }
 
-    public void addGoalSelector(int mobId, List<GoalSelectorDebugRenderer.DebugGoal> goals) {
-        this.goalSelectors.put(mobId, goals);
+    public void addGoalSelector(int mobId, BlockPos entityPos, List<GoalDebugPayload.DebugGoal> goals) {
+        this.goalSelectors.put(mobId, new GoalSelectorDebugRenderer.EntityGoalInfo(entityPos, goals));
     }
 
     public void removeGoalSelector(int mobId) {
@@ -38,33 +39,24 @@ public class GoalSelectorDebugRenderer implements DebugRenderer.SimpleDebugRende
     public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
         Camera camera = this.minecraft.gameRenderer.getMainCamera();
         BlockPos blockPos = BlockPos.containing(camera.getPosition().x, 0.0, camera.getPosition().z);
-        this.goalSelectors.forEach((integer, list) -> {
-            for (int i = 0; i < list.size(); i++) {
-                GoalSelectorDebugRenderer.DebugGoal debugGoal = list.get(i);
-                if (blockPos.closerThan(debugGoal.pos, 160.0)) {
-                    double d = debugGoal.pos.getX() + 0.5;
-                    double e = debugGoal.pos.getY() + 2.0 + i * 0.25;
-                    double f = debugGoal.pos.getZ() + 0.5;
-                    int j = debugGoal.isRunning ? -16711936 : -3355444;
-                    DebugRenderer.renderFloatingText(poseStack, buffer, debugGoal.name, d, e, f, j);
+
+        for (GoalSelectorDebugRenderer.EntityGoalInfo entityGoalInfo : this.goalSelectors.values()) {
+            BlockPos blockPos2 = entityGoalInfo.entityPos;
+            if (blockPos.closerThan(blockPos2, 160.0)) {
+                for (int i = 0; i < entityGoalInfo.goals.size(); i++) {
+                    GoalDebugPayload.DebugGoal debugGoal = entityGoalInfo.goals.get(i);
+                    double d = blockPos2.getX() + 0.5;
+                    double e = blockPos2.getY() + 2.0 + i * 0.25;
+                    double f = blockPos2.getZ() + 0.5;
+                    int j = debugGoal.isRunning() ? -16711936 : -3355444;
+                    DebugRenderer.renderFloatingText(poseStack, buffer, debugGoal.name(), d, e, f, j);
                 }
             }
-        });
+        }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class DebugGoal {
-        public final BlockPos pos;
-        public final int priority;
-        public final String name;
-        public final boolean isRunning;
-
-        public DebugGoal(BlockPos pos, int priority, String name, boolean isRunning) {
-            this.pos = pos;
-            this.priority = priority;
-            this.name = name;
-            this.isRunning = isRunning;
-        }
+    record EntityGoalInfo(BlockPos entityPos, List<GoalDebugPayload.DebugGoal> goals) {
     }
 }
 

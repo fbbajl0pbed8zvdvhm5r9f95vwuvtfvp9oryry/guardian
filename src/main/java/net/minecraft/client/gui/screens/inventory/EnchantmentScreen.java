@@ -26,6 +26,19 @@ import net.minecraft.world.item.enchantment.Enchantment;
 
 @Environment(EnvType.CLIENT)
 public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> {
+    private static final ResourceLocation[] ENABLED_LEVEL_SPRITES = new ResourceLocation[]{
+        new ResourceLocation("container/enchanting_table/level_1"),
+        new ResourceLocation("container/enchanting_table/level_2"),
+        new ResourceLocation("container/enchanting_table/level_3")
+    };
+    private static final ResourceLocation[] DISABLED_LEVEL_SPRITES = new ResourceLocation[]{
+        new ResourceLocation("container/enchanting_table/level_1_disabled"),
+        new ResourceLocation("container/enchanting_table/level_2_disabled"),
+        new ResourceLocation("container/enchanting_table/level_3_disabled")
+    };
+    private static final ResourceLocation ENCHANTMENT_SLOT_DISABLED_SPRITE = new ResourceLocation("container/enchanting_table/enchantment_slot_disabled");
+    private static final ResourceLocation ENCHANTMENT_SLOT_HIGHLIGHTED_SPRITE = new ResourceLocation("container/enchanting_table/enchantment_slot_highlighted");
+    private static final ResourceLocation ENCHANTMENT_SLOT_SPRITE = new ResourceLocation("container/enchanting_table/enchantment_slot");
     /**
      * The ResourceLocation containing the Enchantment GUI texture location
      */
@@ -104,28 +117,28 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
             int n = m + 20;
             int o = this.menu.costs[l];
             if (o == 0) {
-                guiGraphics.blit(ENCHANTING_TABLE_LOCATION, m, j + 14 + 19 * l, 0, 185, 108, 19);
+                guiGraphics.blitSprite(ENCHANTMENT_SLOT_DISABLED_SPRITE, m, j + 14 + 19 * l, 108, 19);
             } else {
                 String string = o + "";
                 int p = 86 - this.font.width(string);
                 FormattedText formattedText = EnchantmentNames.getInstance().getRandomName(this.font, p);
                 int q = 6839882;
                 if ((k < l + 1 || this.minecraft.player.experienceLevel < o) && !this.minecraft.player.getAbilities().instabuild) {
-                    guiGraphics.blit(ENCHANTING_TABLE_LOCATION, m, j + 14 + 19 * l, 0, 185, 108, 19);
-                    guiGraphics.blit(ENCHANTING_TABLE_LOCATION, m + 1, j + 15 + 19 * l, 16 * l, 239, 16, 16);
+                    guiGraphics.blitSprite(ENCHANTMENT_SLOT_DISABLED_SPRITE, m, j + 14 + 19 * l, 108, 19);
+                    guiGraphics.blitSprite(DISABLED_LEVEL_SPRITES[l], m + 1, j + 15 + 19 * l, 16, 16);
                     guiGraphics.drawWordWrap(this.font, formattedText, n, j + 16 + 19 * l, p, (q & 16711422) >> 1);
                     q = 4226832;
                 } else {
                     int r = mouseX - (i + 60);
                     int s = mouseY - (j + 14 + 19 * l);
                     if (r >= 0 && s >= 0 && r < 108 && s < 19) {
-                        guiGraphics.blit(ENCHANTING_TABLE_LOCATION, m, j + 14 + 19 * l, 0, 204, 108, 19);
+                        guiGraphics.blitSprite(ENCHANTMENT_SLOT_HIGHLIGHTED_SPRITE, m, j + 14 + 19 * l, 108, 19);
                         q = 16777088;
                     } else {
-                        guiGraphics.blit(ENCHANTING_TABLE_LOCATION, m, j + 14 + 19 * l, 0, 166, 108, 19);
+                        guiGraphics.blitSprite(ENCHANTMENT_SLOT_SPRITE, m, j + 14 + 19 * l, 108, 19);
                     }
 
-                    guiGraphics.blit(ENCHANTING_TABLE_LOCATION, m + 1, j + 15 + 19 * l, 16 * l, 223, 16, 16);
+                    guiGraphics.blitSprite(ENABLED_LEVEL_SPRITES[l], m + 1, j + 15 + 19 * l, 16, 16);
                     guiGraphics.drawWordWrap(this.font, formattedText, n, j + 16 + 19 * l, p, q);
                     q = 8453920;
                 }
@@ -169,7 +182,6 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         partialTick = this.minecraft.getFrameTime();
-        this.renderBackground(guiGraphics);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.renderTooltip(guiGraphics, mouseX, mouseY);
         boolean bl = this.minecraft.player.getAbilities().instabuild;

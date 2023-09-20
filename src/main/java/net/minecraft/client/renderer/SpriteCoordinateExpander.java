@@ -27,7 +27,7 @@ public class SpriteCoordinateExpander implements VertexConsumer {
 
     @Override
     public VertexConsumer uv(float u, float v) {
-        return this.delegate.uv(this.sprite.getU(u * 16.0F), this.sprite.getV(v * 16.0F));
+        return this.delegate.uv(this.sprite.getU(u), this.sprite.getV(v));
     }
 
     @Override
@@ -78,22 +78,7 @@ public class SpriteCoordinateExpander implements VertexConsumer {
         float normalZ
     ) {
         this.delegate
-            .vertex(
-                x,
-                y,
-                z,
-                red,
-                green,
-                blue,
-                alpha,
-                this.sprite.getU(texU * 16.0F),
-                this.sprite.getV(texV * 16.0F),
-                overlayUV,
-                lightmapUV,
-                normalX,
-                normalY,
-                normalZ
-            );
+            .vertex(x, y, z, red, green, blue, alpha, this.sprite.getU(texU), this.sprite.getV(texV), overlayUV, lightmapUV, normalX, normalY, normalZ);
     }
 }
 

@@ -1,41 +1,55 @@
 package net.minecraft.world.level.storage.loot.functions;
 
-import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Iterables;
-import com.google.common.collect.Maps;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonPrimitive;
-import com.google.gson.JsonSerializationContext;
-import com.google.gson.JsonSyntaxException;
-import java.util.Map;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import java.util.List;
 import java.util.Set;
-import java.util.Map.Entry;
+import net.minecraft.Util;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
-import net.minecraft.util.RandomSource;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SuspiciousStewItem;
+import net.minecraft.world.level.block.SuspiciousEffectHolder;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
 
 /**
  * LootItemFunction that adds an effect to any suspicious stew items. A random effect is chosen from the given map every time.
  */
 public class SetStewEffectFunction extends LootItemConditionalFunction {
-    final Map<MobEffect, NumberProvider> effectDurationMap;
+    private static final Codec<List<SetStewEffectFunction.EffectEntry>> EFFECTS_LIST = ExtraCodecs.validate(
+        SetStewEffectFunction.EffectEntry.CODEC.listOf(), list -> {
+            Set<Holder<MobEffect>> set = new ObjectOpenHashSet<>();
 
-    SetStewEffectFunction(LootItemCondition[] conditions, Map<MobEffect, NumberProvider> effectDurationMap) {
+            for (SetStewEffectFunction.EffectEntry effectEntry : list) {
+                if (!set.add(effectEntry.effect())) {
+                    return DataResult.error(() -> "Encountered duplicate mob effect: '" + effectEntry.effect() + "'");
+                }
+            }
+
+            return DataResult.success(list);
+        }
+    );
+    public static final Codec<SetStewEffectFunction> CODEC = RecordCodecBuilder.create(
+        instance -> commonFields(instance)
+            .and(ExtraCodecs.strictOptionalField(EFFECTS_LIST, "effects", List.of()).forGetter(setStewEffectFunction -> setStewEffectFunction.effects))
+            .apply(instance, SetStewEffectFunction::new)
+    );
+    private final List<SetStewEffectFunction.EffectEntry> effects;
+
+    SetStewEffectFunction(List<LootItemCondition> conditions, List<SetStewEffectFunction.EffectEntry> effects) {
         super(conditions);
-        this.effectDurationMap = ImmutableMap.copyOf(effectDurationMap);
+        this.effects = effects;
     }
 
     @Override
@@ -48,10 +62,9 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
      */
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
-        return this.effectDurationMap
-            .values()
+        return this.effects
             .stream()
-            .flatMap(numProvider -> numProvider.getReferencedContextParams().stream())
+            .flatMap(effectEntry -> effectEntry.duration().getReferencedContextParams().stream())
             .collect(ImmutableSet.toImmutableSet());
     }
 
@@ -60,17 +73,15 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
      */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
-        if (stack.is(Items.SUSPICIOUS_STEW) && !this.effectDurationMap.isEmpty()) {
-            RandomSource randomSource = context.getRandom();
-            int i = randomSource.nextInt(this.effectDurationMap.size());
-            Entry<MobEffect, NumberProvider> entry = Iterables.get(this.effectDurationMap.entrySet(), i);
-            MobEffect mobEffect = entry.getKey();
-            int j = entry.getValue().getInt(context);
+        if (stack.is(Items.SUSPICIOUS_STEW) && !this.effects.isEmpty()) {
+            SetStewEffectFunction.EffectEntry effectEntry = Util.getRandom(this.effects, context.getRandom());
+            MobEffect mobEffect = effectEntry.effect().value();
+            int i = effectEntry.duration().getInt(context);
             if (!mobEffect.isInstantenous()) {
-                j *= 20;
+                i *= 20;
             }
 
-            SuspiciousStewItem.saveMobEffect(stack, mobEffect, j);
+            SuspiciousStewItem.appendMobEffects(stack, List.of(new SuspiciousEffectHolder.EffectEntry(mobEffect, i)));
             return stack;
         } else {
             return stack;
@@ -82,65 +93,31 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<SetStewEffectFunction.Builder> {
-        private final Map<MobEffect, NumberProvider> effectDurationMap = Maps.newLinkedHashMap();
+        private final ImmutableList.Builder<SetStewEffectFunction.EffectEntry> effects = ImmutableList.builder();
 
         protected SetStewEffectFunction.Builder getThis() {
             return this;
         }
 
         public SetStewEffectFunction.Builder withEffect(MobEffect effect, NumberProvider durationValue) {
-            this.effectDurationMap.put(effect, durationValue);
+            this.effects.add(new SetStewEffectFunction.EffectEntry(effect.builtInRegistryHolder(), durationValue));
             return this;
         }
 
         @Override
         public LootItemFunction build() {
-            return new SetStewEffectFunction(this.getConditions(), this.effectDurationMap);
+            return new SetStewEffectFunction(this.getConditions(), this.effects.build());
         }
     }
 
-    public static class Serializer extends LootItemConditionalFunction.Serializer<SetStewEffectFunction> {
-        /**
-         * Serialize the {@link SetStewEffectFunction} by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, SetStewEffectFunction setStewEffectFunction, JsonSerializationContext serializationContext) {
-            super.serialize(json, setStewEffectFunction, serializationContext);
-            if (!setStewEffectFunction.effectDurationMap.isEmpty()) {
-                JsonArray jsonArray = new JsonArray();
-
-                for (MobEffect mobEffect : setStewEffectFunction.effectDurationMap.keySet()) {
-                    JsonObject jsonObject = new JsonObject();
-                    ResourceLocation resourceLocation = BuiltInRegistries.MOB_EFFECT.getKey(mobEffect);
-                    if (resourceLocation == null) {
-                        throw new IllegalArgumentException("Don't know how to serialize mob effect " + mobEffect);
-                    }
-
-                    jsonObject.add("type", new JsonPrimitive(resourceLocation.toString()));
-                    jsonObject.add("duration", serializationContext.serialize(setStewEffectFunction.effectDurationMap.get(mobEffect)));
-                    jsonArray.add(jsonObject);
-                }
-
-                json.add("effects", jsonArray);
-            }
-        }
-
-        public SetStewEffectFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
-            Map<MobEffect, NumberProvider> map = Maps.newLinkedHashMap();
-            if (object.has("effects")) {
-                for (JsonElement jsonElement : GsonHelper.getAsJsonArray(object, "effects")) {
-                    String string = GsonHelper.getAsString(jsonElement.getAsJsonObject(), "type");
-                    MobEffect mobEffect = BuiltInRegistries.MOB_EFFECT
-                        .getOptional(new ResourceLocation(string))
-                        .orElseThrow(() -> new JsonSyntaxException("Unknown mob effect '" + string + "'"));
-                    NumberProvider numberProvider = GsonHelper.getAsObject(
-                        jsonElement.getAsJsonObject(), "duration", deserializationContext, NumberProvider.class
-                    );
-                    map.put(mobEffect, numberProvider);
-                }
-            }
-
-            return new SetStewEffectFunction(conditions, map);
-        }
+    record EffectEntry(Holder<MobEffect> effect, NumberProvider duration) {
+        public static final Codec<SetStewEffectFunction.EffectEntry> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    BuiltInRegistries.MOB_EFFECT.holderByNameCodec().fieldOf("type").forGetter(SetStewEffectFunction.EffectEntry::effect),
+                    NumberProviders.CODEC.fieldOf("duration").forGetter(SetStewEffectFunction.EffectEntry::duration)
+                )
+                .apply(instance, SetStewEffectFunction.EffectEntry::new)
+        );
     }
 }
 

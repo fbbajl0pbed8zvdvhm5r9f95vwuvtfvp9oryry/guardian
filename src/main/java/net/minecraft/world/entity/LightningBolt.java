@@ -218,7 +218,7 @@ public class LightningBolt extends Entity {
 
         for (int i = 0; i < steps; i++) {
             Optional<BlockPos> optional = randomStepCleaningCopper(level, mutable);
-            if (!optional.isPresent()) {
+            if (optional.isEmpty()) {
                 break;
             }
 

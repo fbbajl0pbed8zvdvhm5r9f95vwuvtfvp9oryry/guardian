@@ -4,9 +4,10 @@ import com.mojang.logging.LogUtils;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.MessageToByteEncoder;
+import io.netty.util.Attribute;
+import io.netty.util.AttributeKey;
 import java.io.IOException;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
 import org.slf4j.Logger;
 
@@ -15,27 +16,22 @@ import org.slf4j.Logger;
  */
 public class PacketEncoder extends MessageToByteEncoder<Packet<?>> {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final PacketFlow flow;
+    private final AttributeKey<ConnectionProtocol.CodecData<?>> codecKey;
 
-    public PacketEncoder(PacketFlow flow) {
-        this.flow = flow;
+    public PacketEncoder(AttributeKey<ConnectionProtocol.CodecData<?>> codecKey) {
+        this.codecKey = codecKey;
     }
 
     protected void encode(ChannelHandlerContext channelHandlerContext, Packet<?> packet, ByteBuf byteBuf) throws Exception {
-        ConnectionProtocol connectionProtocol = channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get();
-        if (connectionProtocol == null) {
+        Attribute<ConnectionProtocol.CodecData<?>> attribute = channelHandlerContext.channel().attr(this.codecKey);
+        ConnectionProtocol.CodecData<?> codecData = attribute.get();
+        if (codecData == null) {
             throw new RuntimeException("ConnectionProtocol unknown: " + packet);
         }
 
-        int i = connectionProtocol.getPacketId(this.flow, packet);
+        int i = codecData.packetId(packet);
         if (LOGGER.isDebugEnabled()) {
-            LOGGER.debug(
-                Connection.PACKET_SENT_MARKER,
-                "OUT: [{}:{}] {}",
-                channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get(),
-                i,
-                packet.getClass().getName()
-            );
+            LOGGER.debug(Connection.PACKET_SENT_MARKER, "OUT: [{}:{}] {}", codecData.protocol().id(), i, packet.getClass().getName());
         }
 
         if (i == -1) {
@@ -53,15 +49,16 @@ public class PacketEncoder extends MessageToByteEncoder<Packet<?>> {
                 throw new IllegalArgumentException("Packet too big (is " + k + ", should be less than 8388608): " + packet);
             }
 
-            int l = channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get().getId();
-            JvmProfiler.INSTANCE.onPacketSent(l, i, channelHandlerContext.channel().remoteAddress(), k);
+            JvmProfiler.INSTANCE.onPacketSent(codecData.protocol(), i, channelHandlerContext.channel().remoteAddress(), k);
         } catch (Throwable throwable) {
             LOGGER.error("Error receiving packet {}", i, throwable);
             if (packet.isSkippable()) {
                 throw new SkipPacketException(throwable);
-            } else {
-                throw throwable;
             }
+
+            throw throwable;
+        } finally {
+            ProtocolSwapHandler.swapProtocolIfNeeded(attribute, packet);
         }
     }
 }

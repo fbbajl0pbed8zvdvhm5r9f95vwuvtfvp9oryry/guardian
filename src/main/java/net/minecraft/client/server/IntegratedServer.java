@@ -54,7 +54,7 @@ public class IntegratedServer extends MinecraftServer {
         ChunkProgressListenerFactory progressListenerFactory
     ) {
         super(serverThread, storageSource, packRepository, worldStem, minecraft.getProxy(), minecraft.getFixerUpper(), services, progressListenerFactory);
-        this.setSingleplayerProfile(minecraft.getUser().getGameProfile());
+        this.setSingleplayerProfile(minecraft.getGameProfile());
         this.setDemo(minecraft.isDemo());
         this.setPlayerList(new IntegratedPlayerList(this, this.registries(), this.playerDataStorage));
         this.minecraft = minecraft;
@@ -114,6 +114,11 @@ public class IntegratedServer extends MinecraftServer {
                 this.previousSimulationDistance = j;
             }
         }
+    }
+
+    @Override
+    public void logTickTime(long tickTime) {
+        this.minecraft.getDebugOverlay().logTickDuration(tickTime);
     }
 
     private void tickPaused() {

@@ -2,6 +2,7 @@ package net.minecraft.server.network;
 
 import com.google.common.collect.Lists;
 import com.google.common.primitives.Floats;
+import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.StringReader;
@@ -10,7 +11,6 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.net.SocketAddress;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -29,12 +29,9 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
-import net.minecraft.CrashReport;
-import net.minecraft.CrashReportCategory;
-import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
-import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.commands.CommandSigningContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -46,7 +43,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.Connection;
-import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.TickablePacketListener;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
@@ -61,18 +57,18 @@ import net.minecraft.network.chat.SignedMessageBody;
 import net.minecraft.network.chat.SignedMessageChain;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketUtils;
+import net.minecraft.network.protocol.common.ServerboundClientInformationPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockChangedAckPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundCommandSuggestionsPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
-import net.minecraft.network.protocol.game.ClientboundDisconnectPacket;
 import net.minecraft.network.protocol.game.ClientboundDisguisedChatPacket;
-import net.minecraft.network.protocol.game.ClientboundKeepAlivePacket;
 import net.minecraft.network.protocol.game.ClientboundMoveVehiclePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerChatPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
+import net.minecraft.network.protocol.game.ClientboundStartConfigurationPacket;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.network.protocol.game.ClientboundTagQueryPacket;
 import net.minecraft.network.protocol.game.ServerGamePacketListener;
@@ -83,18 +79,17 @@ import net.minecraft.network.protocol.game.ServerboundChatAckPacket;
 import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundChatPacket;
 import net.minecraft.network.protocol.game.ServerboundChatSessionUpdatePacket;
+import net.minecraft.network.protocol.game.ServerboundChunkBatchReceivedPacket;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
-import net.minecraft.network.protocol.game.ServerboundClientInformationPacket;
 import net.minecraft.network.protocol.game.ServerboundCommandSuggestionPacket;
+import net.minecraft.network.protocol.game.ServerboundConfigurationAcknowledgedPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
-import net.minecraft.network.protocol.game.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ServerboundEditBookPacket;
 import net.minecraft.network.protocol.game.ServerboundEntityTagQuery;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.network.protocol.game.ServerboundJigsawGeneratePacket;
-import net.minecraft.network.protocol.game.ServerboundKeepAlivePacket;
 import net.minecraft.network.protocol.game.ServerboundLockDifficultyPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
@@ -105,11 +100,9 @@ import net.minecraft.network.protocol.game.ServerboundPlayerAbilitiesPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
-import net.minecraft.network.protocol.game.ServerboundPongPacket;
 import net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket;
 import net.minecraft.network.protocol.game.ServerboundRecipeBookSeenRecipePacket;
 import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
-import net.minecraft.network.protocol.game.ServerboundResourcePackPacket;
 import net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket;
 import net.minecraft.network.protocol.game.ServerboundSelectTradePacket;
 import net.minecraft.network.protocol.game.ServerboundSetBeaconPacket;
@@ -124,6 +117,8 @@ import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.network.protocol.game.ServerboundTeleportToEntityPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
+import net.minecraft.network.protocol.status.ClientboundPongResponsePacket;
+import net.minecraft.network.protocol.status.ServerboundPingRequestPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -159,7 +154,7 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.BaseCommandBlock;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -182,21 +177,20 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.slf4j.Logger;
 
-public class ServerGamePacketListenerImpl implements ServerPlayerConnection, TickablePacketListener, ServerGamePacketListener {
+public class ServerGamePacketListenerImpl
+    extends ServerCommonPacketListenerImpl
+    implements ServerGamePacketListener,
+    ServerPlayerConnection,
+    TickablePacketListener {
     static final Logger LOGGER = LogUtils.getLogger();
-    private static final int LATENCY_CHECK_INTERVAL = 15000;
     public static final double MAX_INTERACTION_DISTANCE = Mth.square(6.0);
     private static final int NO_BLOCK_UPDATES_TO_ACK = -1;
     private static final int TRACKED_MESSAGE_DISCONNECT_THRESHOLD = 4096;
     private static final Component CHAT_VALIDATION_FAILED = Component.translatable("multiplayer.disconnect.chat_validation_failed");
-    private final Connection connection;
-    private final MinecraftServer server;
     public ServerPlayer player;
+    public final PlayerChunkSender chunkSender;
     private int tickCount;
     private int ackBlockChangesUpTo = -1;
-    private long keepAliveTime;
-    private boolean keepAlivePending;
-    private long keepAliveChallenge;
     /**
      * Incremented by 20 each time a user sends a chat message, decreased by one every tick. Non-ops kicked when over 200
      */
@@ -236,14 +230,14 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
     private final LastSeenMessagesValidator lastSeenMessages = new LastSeenMessagesValidator(20);
     private final MessageSignatureCache messageSignatureCache = MessageSignatureCache.createDefault();
     private final FutureChain chatMessageChain;
+    private boolean waitingForSwitchToConfig;
 
-    public ServerGamePacketListenerImpl(MinecraftServer server, Connection connection, ServerPlayer player) {
-        this.server = server;
-        this.connection = connection;
+    public ServerGamePacketListenerImpl(MinecraftServer server, Connection connection, ServerPlayer player, CommonListenerCookie cookie) {
+        super(server, connection, cookie);
+        this.chunkSender = new PlayerChunkSender(connection.isMemoryConnection());
         connection.setListener(this);
         this.player = player;
         player.connection = this;
-        this.keepAliveTime = Util.getMillis();
         player.getTextFilter().join();
         this.signedMessageDecoder = server.enforceSecureProfile()
             ? SignedMessageChain.Decoder.REJECT_ALL
@@ -301,20 +295,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
             this.aboveGroundVehicleTickCount = 0;
         }
 
-        this.server.getProfiler().push("keepAlive");
-        long l = Util.getMillis();
-        if (l - this.keepAliveTime >= 15000L) {
-            if (this.keepAlivePending) {
-                this.disconnect(Component.translatable("disconnect.timeout"));
-            } else {
-                this.keepAlivePending = true;
-                this.keepAliveTime = l;
-                this.keepAliveChallenge = l;
-                this.send(new ClientboundKeepAlivePacket(this.keepAliveChallenge));
-            }
-        }
-
-        this.server.getProfiler().pop();
+        this.keepConnectionAlive();
         if (this.chatSpamTickCount > 0) {
             this.chatSpamTickCount--;
         }
@@ -341,20 +322,19 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
 
     @Override
     public boolean isAcceptingMessages() {
-        return this.connection.isConnected();
+        return this.connection.isConnected() && !this.waitingForSwitchToConfig;
     }
 
-    private boolean isSingleplayerOwner() {
-        return this.server.isSingleplayerOwner(this.player.getGameProfile());
+    @Override
+    public boolean shouldHandleMessage(Packet<?> packet) {
+        return super.shouldHandleMessage(packet)
+            ? true
+            : this.waitingForSwitchToConfig && this.connection.isConnected() && packet instanceof ServerboundConfigurationAcknowledgedPacket;
     }
 
-    /**
-     * Disconnect the player with a specified reason
-     */
-    public void disconnect(Component textComponent) {
-        this.connection.send(new ClientboundDisconnectPacket(textComponent), PacketSendListener.thenRun(() -> this.connection.disconnect(textComponent)));
-        this.connection.setReadOnly();
-        this.server.executeBlocking(this.connection::handleDisconnection);
+    @Override
+    protected GameProfile playerProfile() {
+        return this.player.getGameProfile();
     }
 
     private <T, R> CompletableFuture<R> filterTextPacket(T message, BiFunction<TextFilter, T, CompletableFuture<R>> processor) {
@@ -421,7 +401,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
                 double p = l * l + m * m + n * n;
                 if (p - o > 100.0 && !this.isSingleplayerOwner()) {
                     LOGGER.warn("{} (vehicle of {}) moved too quickly! {},{},{}", entity.getName().getString(), this.player.getName().getString(), l, m, n);
-                    this.connection.send(new ClientboundMoveVehiclePacket(entity));
+                    this.send(new ClientboundMoveVehiclePacket(entity));
                     return;
                 }
 
@@ -454,7 +434,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
                 boolean bl4 = serverLevel.noCollision(entity, entity.getBoundingBox().deflate(0.0625));
                 if (bl && (bl3 || !bl4)) {
                     entity.absMoveTo(d, e, f, j, k);
-                    this.connection.send(new ClientboundMoveVehiclePacket(entity));
+                    this.send(new ClientboundMoveVehiclePacket(entity));
                     return;
                 }
 
@@ -518,10 +498,10 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
     public void handleSeenAdvancements(ServerboundSeenAdvancementsPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.serverLevel());
         if (packet.getAction() == ServerboundSeenAdvancementsPacket.Action.OPENED_TAB) {
-            ResourceLocation resourceLocation = packet.getTab();
-            Advancement advancement = this.server.getAdvancements().getAdvancement(resourceLocation);
-            if (advancement != null) {
-                this.player.getAdvancements().setSelectedTab(advancement);
+            ResourceLocation resourceLocation = Objects.requireNonNull(packet.getTab());
+            AdvancementHolder advancementHolder = this.server.getAdvancements().get(resourceLocation);
+            if (advancementHolder != null) {
+                this.player.getAdvancements().setSelectedTab(advancementHolder);
             }
         }
     }
@@ -542,7 +522,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
             .getCommands()
             .getDispatcher()
             .getCompletionSuggestions(parseResults)
-            .thenAccept(suggestions -> this.connection.send(new ClientboundCommandSuggestionsPacket(packet.getId(), suggestions)));
+            .thenAccept(suggestions -> this.send(new ClientboundCommandSuggestionsPacket(packet.getId(), suggestions)));
     }
 
     @Override
@@ -1168,15 +1148,6 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
     }
 
     @Override
-    public void handleResourcePackResponse(ServerboundResourcePackPacket packet) {
-        PacketUtils.ensureRunningOnSameThread(packet, this, this.player.serverLevel());
-        if (packet.getAction() == ServerboundResourcePackPacket.Action.DECLINED && this.server.isResourcePackRequired()) {
-            LOGGER.info("Disconnecting {} due to resource pack rejection", this.player.getName());
-            this.disconnect(Component.translatable("multiplayer.requiredTexturePrompt.disconnect"));
-        }
-    }
-
-    @Override
     public void handlePaddleBoat(ServerboundPaddleBoatPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.serverLevel());
         if (this.player.getControlledVehicle() instanceof Boat boat) {
@@ -1184,17 +1155,18 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         }
     }
 
-    @Override
-    public void handlePong(ServerboundPongPacket packet) {
-    }
-
     /**
      * Invoked when disconnecting, the parameter is a ChatComponent describing the reason for termination
      */
     @Override
     public void onDisconnect(Component reason) {
-        this.chatMessageChain.close();
         LOGGER.info("{} lost connection: {}", this.player.getName().getString(), reason.getString());
+        this.removePlayerFromWorld();
+        super.onDisconnect(reason);
+    }
+
+    private void removePlayerFromWorld() {
+        this.chatMessageChain.close();
         this.server.invalidateStatus();
         this.server
             .getPlayerList()
@@ -1202,10 +1174,6 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         this.player.disconnect();
         this.server.getPlayerList().remove(this.player);
         this.player.getTextFilter().leave();
-        if (this.isSingleplayerOwner()) {
-            LOGGER.info("Stopping singleplayer server as player logged out");
-            this.server.halt(false);
-        }
     }
 
     public void ackBlockChangesUpTo(int sequence) {
@@ -1214,22 +1182,6 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         }
 
         this.ackBlockChangesUpTo = Math.max(sequence, this.ackBlockChangesUpTo);
-    }
-
-    @Override
-    public void send(Packet<?> packet) {
-        this.send(packet, null);
-    }
-
-    public void send(Packet<?> packet, @Nullable PacketSendListener listener) {
-        try {
-            this.connection.send(packet, listener);
-        } catch (Throwable throwable) {
-            CrashReport crashReport = CrashReport.forThrowable(throwable, "Sending packet");
-            CrashReportCategory crashReportCategory = crashReport.addCategory("Packet being sent");
-            crashReportCategory.setDetail("Packet class", () -> packet.getClass().getCanonicalName());
-            throw new ReportedException(crashReport);
-        }
     }
 
     /**
@@ -1260,35 +1212,22 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         } else {
             Optional<LastSeenMessages> optional = this.tryHandleChat(packet.message(), packet.timeStamp(), packet.lastSeenMessages());
             if (optional.isPresent()) {
-                this.server
-                    .submit(
-                        () -> {
-                            PlayerChatMessage playerChatMessage;
-                            try {
-                                playerChatMessage = this.getSignedMessage(packet, optional.get());
-                            } catch (SignedMessageChain.DecodeException decodeException) {
-                                this.handleMessageDecodeFailure(decodeException);
-                                return;
-                            }
+                this.server.submit(() -> {
+                    PlayerChatMessage playerChatMessage;
+                    try {
+                        playerChatMessage = this.getSignedMessage(packet, optional.get());
+                    } catch (SignedMessageChain.DecodeException decodeException) {
+                        this.handleMessageDecodeFailure(decodeException);
+                        return;
+                    }
 
-                            CompletableFuture<FilteredText> completableFuture = this.filterTextPacket(playerChatMessage.signedContent());
-                            CompletableFuture<Component> completableFuture2 = this.server
-                                .getChatDecorator()
-                                .decorate(this.player, playerChatMessage.decoratedContent());
-                            this.chatMessageChain
-                                .append(
-                                    executor -> CompletableFuture.allOf(completableFuture, completableFuture2)
-                                        .thenAcceptAsync(
-                                            void_ -> {
-                                                PlayerChatMessage playerChatMessage2x = playerChatMessage.withUnsignedContent(completableFuture2.join())
-                                                    .filter(completableFuture.join().mask());
-                                                this.broadcastChatMessage(playerChatMessage2x);
-                                            },
-                                            executor
-                                        )
-                                );
-                        }
-                    );
+                    CompletableFuture<FilteredText> completableFuture = this.filterTextPacket(playerChatMessage.signedContent());
+                    Component component = this.server.getChatDecorator().decorate(this.player, playerChatMessage.decoratedContent());
+                    this.chatMessageChain.append(executor -> completableFuture.thenAcceptAsync(filteredText -> {
+                        PlayerChatMessage playerChatMessage2x = playerChatMessage.withUnsignedContent(component).filter(filteredText.mask());
+                        this.broadcastChatMessage(playerChatMessage2x);
+                    }, executor));
+                });
             }
         }
     }
@@ -1320,7 +1259,9 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         }
 
         CommandSigningContext commandSigningContext = new CommandSigningContext.SignedArguments(map);
-        parseResults = Commands.mapSource(parseResults, commandSourceStack -> commandSourceStack.withSigningContext(commandSigningContext));
+        parseResults = Commands.mapSource(
+            parseResults, commandSourceStack -> commandSourceStack.withSigningContext(commandSigningContext, this.chatMessageChain)
+        );
         this.server.getCommands().performCommand(parseResults, packet.command());
     }
 
@@ -1529,6 +1470,17 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         return this.connection.getRemoteAddress();
     }
 
+    public void switchToConfig() {
+        this.waitingForSwitchToConfig = true;
+        this.removePlayerFromWorld();
+        this.send(new ClientboundStartConfigurationPacket());
+    }
+
+    @Override
+    public void handlePingRequest(ServerboundPingRequestPacket packet) {
+        this.connection.send(new ClientboundPongResponsePacket(packet.getTime()));
+    }
+
     /**
      * Processes left and right clicks on entities
      */
@@ -1688,7 +1640,10 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
                 this.server
                     .getRecipeManager()
                     .byKey(packet.getRecipe())
-                    .ifPresent(recipe -> ((RecipeBookMenu)this.player.containerMenu).handlePlacement(packet.isShiftDown(), (Recipe<?>)recipe, this.player));
+                    .ifPresent(
+                        recipeHolder -> ((RecipeBookMenu)this.player.containerMenu)
+                            .handlePlacement(packet.isShiftDown(), (RecipeHolder<?>)recipeHolder, this.player)
+                    );
             }
         }
     }
@@ -1768,20 +1723,6 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
     }
 
     /**
-     * Updates a players' ping statistics
-     */
-    @Override
-    public void handleKeepAlive(ServerboundKeepAlivePacket packet) {
-        if (this.keepAlivePending && packet.getId() == this.keepAliveChallenge) {
-            int i = (int)(Util.getMillis() - this.keepAliveTime);
-            this.player.latency = (this.player.latency * 3 + i) / 4;
-            this.keepAlivePending = false;
-        } else if (!this.isSingleplayerOwner()) {
-            this.disconnect(Component.translatable("disconnect.timeout"));
-        }
-    }
-
-    /**
      * Processes a player starting/stopping flying
      */
     @Override
@@ -1790,20 +1731,10 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         this.player.getAbilities().flying = packet.isFlying() && this.player.getAbilities().mayfly;
     }
 
-    /**
-     * Updates serverside copy of client settings: language, render distance, chat visibility, chat colours, difficulty, and whether to show the cape
-     */
     @Override
     public void handleClientInformation(ServerboundClientInformationPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.serverLevel());
-        this.player.updateOptions(packet);
-    }
-
-    /**
-     * Synchronizes serverside and clientside book contents and signing
-     */
-    @Override
-    public void handleCustomPayload(ServerboundCustomPayloadPacket packet) {
+        this.player.updateOptions(packet.information());
     }
 
     @Override
@@ -1839,13 +1770,29 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
                         return;
                     }
 
-                    this.resetPlayerChatState(data.validate(this.player.getGameProfile(), signatureValidator, Duration.ZERO));
+                    this.resetPlayerChatState(data.validate(this.player.getGameProfile(), signatureValidator));
                 } catch (ProfilePublicKey.ValidationException validationException) {
                     LOGGER.error("Failed to validate profile key: {}", validationException.getMessage());
                     this.disconnect(validationException.getComponent());
                 }
             }
         }
+    }
+
+    @Override
+    public void handleConfigurationAcknowledged(ServerboundConfigurationAcknowledgedPacket packet) {
+        if (!this.waitingForSwitchToConfig) {
+            throw new IllegalStateException("Client acknowledged config, but none was requested");
+        }
+
+        this.connection
+            .setListener(new ServerConfigurationPacketListenerImpl(this.server, this.connection, this.createCookie(this.player.clientInformation())));
+    }
+
+    @Override
+    public void handleChunkBatchReceived(ServerboundChunkBatchReceivedPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.player.serverLevel());
+        this.chunkSender.onChunkBatchReceivedByClient(packet.desiredChunksPerTick());
     }
 
     private void resetPlayerChatState(RemoteChatSession chatSession) {

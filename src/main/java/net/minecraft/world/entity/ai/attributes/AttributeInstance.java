@@ -97,7 +97,7 @@ public class AttributeInstance {
         this.onDirty.accept(this);
     }
 
-    public void removeModifier(AttributeModifier modifier) {
+    private void removeModifier(AttributeModifier modifier) {
         this.getModifiers(modifier.getOperation()).remove(modifier);
         this.modifierById.remove(modifier.getId());
         this.permanentModifiers.remove(modifier);

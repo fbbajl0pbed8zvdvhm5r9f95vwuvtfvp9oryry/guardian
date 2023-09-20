@@ -8,8 +8,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.ints.Int2IntFunction;
 import java.util.Optional;
 import javax.annotation.Nullable;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,6 +20,14 @@ import org.slf4j.Logger;
 public class MobEffectInstance implements Comparable<MobEffectInstance> {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final int INFINITE_DURATION = -1;
+    private static final String TAG_ID = "id";
+    private static final String TAG_AMBIENT = "ambient";
+    private static final String TAG_HIDDEN_EFFECT = "hidden_effect";
+    private static final String TAG_AMPLIFIER = "amplifier";
+    private static final String TAG_DURATION = "duration";
+    private static final String TAG_SHOW_PARTICLES = "show_particles";
+    private static final String TAG_SHOW_ICON = "show_icon";
+    private static final String TAG_FACTOR_CALCULATION_DATA = "factor_calculation_data";
     private final MobEffect effect;
     private int duration;
     private int amplifier;
@@ -94,7 +104,6 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
             LOGGER.warn("This method should only be called for matching effects!");
         }
 
-        int i = this.duration;
         boolean bl = false;
         if (other.amplifier > this.amplifier) {
             if (other.isShorterDurationThan(this)) {
@@ -184,8 +193,8 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
     public boolean tick(LivingEntity entity, Runnable onExpirationRunnable) {
         if (this.hasRemainingDuration()) {
             int i = this.isInfiniteDuration() ? entity.tickCount : this.duration;
-            if (this.effect.isDurationEffectTick(i, this.amplifier)) {
-                this.applyEffect(entity);
+            if (this.effect.shouldApplyEffectTickThisTick(i, this.amplifier)) {
+                this.effect.applyEffectTick(entity, this.amplifier);
             }
 
             this.tickDownDuration();
@@ -212,10 +221,8 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
         return this.duration = this.mapDuration(i -> i - 1);
     }
 
-    public void applyEffect(LivingEntity entity) {
-        if (this.hasRemainingDuration()) {
-            this.effect.applyEffectTick(entity, this.amplifier);
-        }
+    public void onEffectStarted(LivingEntity entity) {
+        this.effect.onEffectStarted(entity, this.amplifier);
     }
 
     public String getDescriptionId() {
@@ -272,21 +279,22 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
      * Write a custom potion effect to a potion item's NBT data.
      */
     public CompoundTag save(CompoundTag nbt) {
-        nbt.putInt("Id", MobEffect.getId(this.getEffect()));
+        ResourceLocation resourceLocation = BuiltInRegistries.MOB_EFFECT.getKey(this.effect);
+        nbt.putString("id", resourceLocation.toString());
         this.writeDetailsTo(nbt);
         return nbt;
     }
 
     private void writeDetailsTo(CompoundTag nbt) {
-        nbt.putByte("Amplifier", (byte)this.getAmplifier());
-        nbt.putInt("Duration", this.getDuration());
-        nbt.putBoolean("Ambient", this.isAmbient());
-        nbt.putBoolean("ShowParticles", this.isVisible());
-        nbt.putBoolean("ShowIcon", this.showIcon());
+        nbt.putByte("amplifier", (byte)this.getAmplifier());
+        nbt.putInt("duration", this.getDuration());
+        nbt.putBoolean("ambient", this.isAmbient());
+        nbt.putBoolean("show_particles", this.isVisible());
+        nbt.putBoolean("show_icon", this.showIcon());
         if (this.hiddenEffect != null) {
             CompoundTag compoundTag = new CompoundTag();
             this.hiddenEffect.save(compoundTag);
-            nbt.put("HiddenEffect", compoundTag);
+            nbt.put("hidden_effect", compoundTag);
         }
 
         this.factorData
@@ -294,7 +302,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
                 factorData -> MobEffectInstance.FactorData.CODEC
                     .encodeStart(NbtOps.INSTANCE, factorData)
                     .resultOrPartial(LOGGER::error)
-                    .ifPresent(tag -> nbt.put("FactorCalculationData", tag))
+                    .ifPresent(tag -> nbt.put("factor_calculation_data", tag))
             );
     }
 
@@ -303,34 +311,34 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
      */
     @Nullable
     public static MobEffectInstance load(CompoundTag nbt) {
-        int i = nbt.getInt("Id");
-        MobEffect mobEffect = MobEffect.byId(i);
+        String string = nbt.getString("id");
+        MobEffect mobEffect = BuiltInRegistries.MOB_EFFECT.get(ResourceLocation.tryParse(string));
         return mobEffect == null ? null : loadSpecifiedEffect(mobEffect, nbt);
     }
 
     private static MobEffectInstance loadSpecifiedEffect(MobEffect effect, CompoundTag nbt) {
-        int i = nbt.getByte("Amplifier");
-        int j = nbt.getInt("Duration");
-        boolean bl = nbt.getBoolean("Ambient");
+        int i = nbt.getByte("amplifier");
+        int j = nbt.getInt("duration");
+        boolean bl = nbt.getBoolean("ambient");
         boolean bl2 = true;
-        if (nbt.contains("ShowParticles", 1)) {
-            bl2 = nbt.getBoolean("ShowParticles");
+        if (nbt.contains("show_particles", 1)) {
+            bl2 = nbt.getBoolean("show_particles");
         }
 
         boolean bl3 = bl2;
-        if (nbt.contains("ShowIcon", 1)) {
-            bl3 = nbt.getBoolean("ShowIcon");
+        if (nbt.contains("show_icon", 1)) {
+            bl3 = nbt.getBoolean("show_icon");
         }
 
         MobEffectInstance mobEffectInstance = null;
-        if (nbt.contains("HiddenEffect", 10)) {
-            mobEffectInstance = loadSpecifiedEffect(effect, nbt.getCompound("HiddenEffect"));
+        if (nbt.contains("hidden_effect", 10)) {
+            mobEffectInstance = loadSpecifiedEffect(effect, nbt.getCompound("hidden_effect"));
         }
 
         Optional<MobEffectInstance.FactorData> optional;
-        if (nbt.contains("FactorCalculationData", 10)) {
+        if (nbt.contains("factor_calculation_data", 10)) {
             optional = MobEffectInstance.FactorData.CODEC
-                .parse(new Dynamic<>(NbtOps.INSTANCE, nbt.getCompound("FactorCalculationData")))
+                .parse(new Dynamic<>(NbtOps.INSTANCE, nbt.getCompound("factor_calculation_data")))
                 .resultOrPartial(LOGGER::error);
         } else {
             optional = Optional.empty();

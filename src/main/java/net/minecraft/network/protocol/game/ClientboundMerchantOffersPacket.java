@@ -14,7 +14,7 @@ public class ClientboundMerchantOffersPacket implements Packet<ClientGamePacketL
 
     public ClientboundMerchantOffersPacket(int containerId, MerchantOffers offers, int villagerLevel, int villagerXp, boolean showProgress, boolean canRestock) {
         this.containerId = containerId;
-        this.offers = offers;
+        this.offers = offers.copy();
         this.villagerLevel = villagerLevel;
         this.villagerXp = villagerXp;
         this.showProgress = showProgress;

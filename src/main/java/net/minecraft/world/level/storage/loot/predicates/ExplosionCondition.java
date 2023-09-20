@@ -1,9 +1,7 @@
 package net.minecraft.world.level.storage.loot.predicates;
 
 import com.google.common.collect.ImmutableSet;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import com.mojang.serialization.Codec;
 import java.util.Set;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -15,7 +13,8 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
  * This condition checks the {@linkplain LootContextParams#EXPLOSION_RADIUS explosion radius loot parameter}.
  */
 public class ExplosionCondition implements LootItemCondition {
-    static final ExplosionCondition INSTANCE = new ExplosionCondition();
+    private static final ExplosionCondition INSTANCE = new ExplosionCondition();
+    public static final Codec<ExplosionCondition> CODEC = Codec.unit(INSTANCE);
 
     private ExplosionCondition() {
     }
@@ -46,15 +45,6 @@ public class ExplosionCondition implements LootItemCondition {
 
     public static LootItemCondition.Builder survivesExplosion() {
         return () -> INSTANCE;
-    }
-
-    public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<ExplosionCondition> {
-        public void serialize(JsonObject jsonObject, ExplosionCondition explosionCondition, JsonSerializationContext jsonSerializationContext) {
-        }
-
-        public ExplosionCondition deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-            return ExplosionCondition.INSTANCE;
-        }
     }
 }
 

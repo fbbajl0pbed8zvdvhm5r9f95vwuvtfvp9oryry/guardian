@@ -48,7 +48,7 @@ public class WorkAtPoi extends Behavior<Villager> {
 
     protected boolean canStillUse(ServerLevel level, Villager entity, long gameTime) {
         Optional<GlobalPos> optional = entity.getBrain().getMemory(MemoryModuleType.JOB_SITE);
-        if (!optional.isPresent()) {
+        if (optional.isEmpty()) {
             return false;
         }
 

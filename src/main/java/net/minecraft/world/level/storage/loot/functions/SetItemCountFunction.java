@@ -1,27 +1,37 @@
 package net.minecraft.world.level.storage.loot.functions;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.Set;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
+import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
 
 /**
  * LootItemFunction that sets the stack's count based on a {@link NumberProvider}, optionally adding to any existing count.
  */
 public class SetItemCountFunction extends LootItemConditionalFunction {
-    final NumberProvider value;
-    final boolean add;
+    public static final Codec<SetItemCountFunction> CODEC = RecordCodecBuilder.create(
+        instance -> commonFields(instance)
+            .and(
+                instance.group(
+                    NumberProviders.CODEC.fieldOf("count").forGetter(setItemCountFunction -> setItemCountFunction.value),
+                    Codec.BOOL.fieldOf("add").orElse(false).forGetter(setItemCountFunction -> setItemCountFunction.add)
+                )
+            )
+            .apply(instance, SetItemCountFunction::new)
+    );
+    private final NumberProvider value;
+    private final boolean add;
 
-    SetItemCountFunction(LootItemCondition[] conditions, NumberProvider countValue, boolean add) {
+    private SetItemCountFunction(List<LootItemCondition> conditions, NumberProvider value, boolean add) {
         super(conditions);
-        this.value = countValue;
+        this.value = value;
         this.add = add;
     }
 
@@ -49,28 +59,11 @@ public class SetItemCountFunction extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> setCount(NumberProvider countValue) {
-        return simpleBuilder(conditions -> new SetItemCountFunction(conditions, countValue, false));
+        return simpleBuilder(list -> new SetItemCountFunction(list, countValue, false));
     }
 
     public static LootItemConditionalFunction.Builder<?> setCount(NumberProvider countValue, boolean add) {
-        return simpleBuilder(conditions -> new SetItemCountFunction(conditions, countValue, add));
-    }
-
-    public static class Serializer extends LootItemConditionalFunction.Serializer<SetItemCountFunction> {
-        /**
-         * Serialize the {@link SetItemCountFunction} by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, SetItemCountFunction setItemCountFunction, JsonSerializationContext serializationContext) {
-            super.serialize(json, setItemCountFunction, serializationContext);
-            json.add("count", serializationContext.serialize(setItemCountFunction.value));
-            json.addProperty("add", setItemCountFunction.add);
-        }
-
-        public SetItemCountFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
-            NumberProvider numberProvider = GsonHelper.getAsObject(object, "count", deserializationContext, NumberProvider.class);
-            boolean bl = GsonHelper.getAsBoolean(object, "add", false);
-            return new SetItemCountFunction(conditions, numberProvider, bl);
-        }
+        return simpleBuilder(list -> new SetItemCountFunction(list, countValue, add));
     }
 }
 

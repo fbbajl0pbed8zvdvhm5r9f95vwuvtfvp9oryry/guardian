@@ -14,6 +14,7 @@ import net.minecraft.commands.CommandSigningContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
+import net.minecraft.network.chat.ChatDecorator;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.PlayerChatMessage;
@@ -49,18 +50,17 @@ public class MessageArgument implements SignedArgument<MessageArgument.Message> 
     private static void resolveSignedMessage(Consumer<PlayerChatMessage> callback, CommandSourceStack source, PlayerChatMessage message) {
         MinecraftServer minecraftServer = source.getServer();
         CompletableFuture<FilteredText> completableFuture = filterPlainText(source, message);
-        CompletableFuture<Component> completableFuture2 = minecraftServer.getChatDecorator().decorate(source.getPlayer(), message.decoratedContent());
-        source.getChatMessageChainer().append(executor -> CompletableFuture.allOf(completableFuture, completableFuture2).thenAcceptAsync(ignored -> {
-            PlayerChatMessage playerChatMessage2 = message.withUnsignedContent(completableFuture2.join()).filter(completableFuture.join().mask());
+        Component component = minecraftServer.getChatDecorator().decorate(source.getPlayer(), message.decoratedContent());
+        source.getChatMessageChainer().append(executor -> completableFuture.thenAcceptAsync(filteredText -> {
+            PlayerChatMessage playerChatMessage2 = message.withUnsignedContent(component).filter(filteredText.mask());
             callback.accept(playerChatMessage2);
         }, executor));
     }
 
     private static void resolveDisguisedMessage(Consumer<PlayerChatMessage> callback, CommandSourceStack source, PlayerChatMessage message) {
-        MinecraftServer minecraftServer = source.getServer();
-        CompletableFuture<Component> completableFuture = minecraftServer.getChatDecorator().decorate(source.getPlayer(), message.decoratedContent());
-        source.getChatMessageChainer()
-            .append(executor -> completableFuture.thenAcceptAsync(component -> callback.accept(message.withUnsignedContent(component)), executor));
+        ChatDecorator chatDecorator = source.getServer().getChatDecorator();
+        Component component = chatDecorator.decorate(source.getPlayer(), message.decoratedContent());
+        callback.accept(message.withUnsignedContent(component));
     }
 
     private static CompletableFuture<FilteredText> filterPlainText(CommandSourceStack source, PlayerChatMessage message) {

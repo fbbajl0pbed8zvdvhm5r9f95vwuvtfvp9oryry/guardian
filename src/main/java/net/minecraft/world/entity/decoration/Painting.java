@@ -174,11 +174,8 @@ public class Painting extends HangingEntity implements VariantHolder<Holder<Pain
         this.setPos(x, y, z);
     }
 
-    /**
-     * Sets a target for the client to interpolate towards over the next few ticks
-     */
     @Override
-    public void lerpTo(double x, double y, double z, float yaw, float pitch, int posRotationIncrements, boolean teleport) {
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
         this.setPos(x, y, z);
     }
 

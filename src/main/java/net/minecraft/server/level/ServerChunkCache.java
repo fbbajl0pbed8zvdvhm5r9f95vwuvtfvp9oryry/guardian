@@ -514,7 +514,7 @@ public class ServerChunkCache extends ChunkSource {
     }
 
     public void setViewDistance(int viewDistance) {
-        this.chunkMap.setViewDistance(viewDistance);
+        this.chunkMap.setServerViewDistance(viewDistance);
     }
 
     public void setSimulationDistance(int simulationDistance) {

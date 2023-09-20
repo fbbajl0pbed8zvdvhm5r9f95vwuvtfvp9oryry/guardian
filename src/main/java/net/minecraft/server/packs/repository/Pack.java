@@ -6,13 +6,16 @@ import java.util.List;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
+import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.packs.FeatureFlagsMetadataSection;
+import net.minecraft.server.packs.OverlayMetadataSection;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
+import net.minecraft.util.InclusiveRange;
 import net.minecraft.world.flag.FeatureFlagSet;
 import org.slf4j.Logger;
 
@@ -21,9 +24,7 @@ public class Pack {
     private final String id;
     private final Pack.ResourcesSupplier resources;
     private final Component title;
-    private final Component description;
-    private final PackCompatibility compatibility;
-    private final FeatureFlagSet requestedFeatures;
+    private final Pack.Info info;
     private final Pack.Position defaultPosition;
     private final boolean required;
     private final boolean fixedPosition;
@@ -33,8 +34,9 @@ public class Pack {
     public static Pack readMetaAndCreate(
         String id, Component title, boolean required, Pack.ResourcesSupplier resources, PackType packType, Pack.Position defaultPosition, PackSource packSource
     ) {
-        Pack.Info info = readPackInfo(id, resources);
-        return info != null ? create(id, title, required, resources, info, packType, defaultPosition, false, packSource) : null;
+        int i = SharedConstants.getCurrentVersion().getPackVersion(packType);
+        Pack.Info info = readPackInfo(id, resources, i);
+        return info != null ? create(id, title, required, resources, info, defaultPosition, false, packSource) : null;
     }
 
     public static Pack create(
@@ -43,12 +45,11 @@ public class Pack {
         boolean required,
         Pack.ResourcesSupplier resources,
         Pack.Info info,
-        PackType packType,
         Pack.Position defaultPosition,
         boolean fixedPosition,
         PackSource packSource
     ) {
-        return new Pack(id, required, resources, title, info, info.compatibility(packType), defaultPosition, fixedPosition, packSource);
+        return new Pack(id, required, resources, title, info, defaultPosition, fixedPosition, packSource);
     }
 
     private Pack(
@@ -57,7 +58,6 @@ public class Pack {
         Pack.ResourcesSupplier resources,
         Component title,
         Pack.Info info,
-        PackCompatibility compatibility,
         Pack.Position defaultPosition,
         boolean fixedPosition,
         PackSource packSource
@@ -65,9 +65,7 @@ public class Pack {
         this.id = id;
         this.resources = resources;
         this.title = title;
-        this.description = info.description();
-        this.compatibility = compatibility;
-        this.requestedFeatures = info.requestedFeatures();
+        this.info = info;
         this.required = required;
         this.defaultPosition = defaultPosition;
         this.fixedPosition = fixedPosition;
@@ -75,8 +73,8 @@ public class Pack {
     }
 
     @Nullable
-    public static Pack.Info readPackInfo(String id, Pack.ResourcesSupplier resources) {
-        try (PackResources packResources = resources.open(id)) {
+    public static Pack.Info readPackInfo(String id, Pack.ResourcesSupplier resources, int packVersion) {
+        try (PackResources packResources = resources.openPrimary(id)) {
             PackMetadataSection packMetadataSection = packResources.getMetadataSection(PackMetadataSection.TYPE);
             if (packMetadataSection == null) {
                 LOGGER.warn("Missing metadata in pack {}", id);
@@ -84,11 +82,30 @@ public class Pack {
             } else {
                 FeatureFlagsMetadataSection featureFlagsMetadataSection = packResources.getMetadataSection(FeatureFlagsMetadataSection.TYPE);
                 FeatureFlagSet featureFlagSet = featureFlagsMetadataSection != null ? featureFlagsMetadataSection.flags() : FeatureFlagSet.of();
-                return new Pack.Info(packMetadataSection.getDescription(), packMetadataSection.getPackFormat(), featureFlagSet);
+                InclusiveRange<Integer> inclusiveRange = getDeclaredPackVersions(id, packMetadataSection);
+                PackCompatibility packCompatibility = PackCompatibility.forVersion(inclusiveRange, packVersion);
+                OverlayMetadataSection overlayMetadataSection = packResources.getMetadataSection(OverlayMetadataSection.TYPE);
+                List<String> list = overlayMetadataSection != null ? overlayMetadataSection.overlaysForVersion(packVersion) : List.of();
+                return new Pack.Info(packMetadataSection.description(), packCompatibility, featureFlagSet, list);
             }
         } catch (Exception exception) {
-            LOGGER.warn("Failed to read pack metadata", exception);
+            LOGGER.warn("Failed to read pack {} metadata", id, exception);
             return null;
+        }
+    }
+
+    private static InclusiveRange<Integer> getDeclaredPackVersions(String id, PackMetadataSection metadata) {
+        int i = metadata.packFormat();
+        if (metadata.supportedFormats().isEmpty()) {
+            return new InclusiveRange<>(i);
+        } else {
+            InclusiveRange<Integer> inclusiveRange = metadata.supportedFormats().get();
+            if (!inclusiveRange.isValueInRange(i)) {
+                LOGGER.warn("Pack {} declared support for versions {} but declared main format is {}, defaulting to {}", id, inclusiveRange, i, i);
+                return new InclusiveRange<>(i);
+            } else {
+                return inclusiveRange;
+            }
         }
     }
 
@@ -97,7 +114,7 @@ public class Pack {
     }
 
     public Component getDescription() {
-        return this.description;
+        return this.info.description();
     }
 
     /**
@@ -108,20 +125,22 @@ public class Pack {
             .withStyle(
                 styke -> styke.withColor(green ? ChatFormatting.GREEN : ChatFormatting.RED)
                     .withInsertion(StringArgumentType.escapeIfRequired(this.id))
-                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.empty().append(this.title).append("\n").append(this.description)))
+                    .withHoverEvent(
+                        new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.empty().append(this.title).append("\n").append(this.info.description))
+                    )
             );
     }
 
     public PackCompatibility getCompatibility() {
-        return this.compatibility;
+        return this.info.compatibility();
     }
 
     public FeatureFlagSet getRequestedFeatures() {
-        return this.requestedFeatures;
+        return this.info.requestedFeatures();
     }
 
     public PackResources open() {
-        return this.resources.open(this.id);
+        return this.resources.openFull(this.id, this.info);
     }
 
     public String getId() {
@@ -158,10 +177,7 @@ public class Pack {
         return this.id.hashCode();
     }
 
-    public record Info(Component description, int format, FeatureFlagSet requestedFeatures) {
-        public PackCompatibility compatibility(PackType packType) {
-            return PackCompatibility.forFormat(this.format, packType);
-        }
+    public record Info(Component description, PackCompatibility compatibility, FeatureFlagSet requestedFeatures, List<String> overlays) {
     }
 
     public enum Position {
@@ -200,9 +216,10 @@ public class Pack {
         }
     }
 
-    @FunctionalInterface
     public interface ResourcesSupplier {
-        PackResources open(String id);
+        PackResources openPrimary(String id);
+
+        PackResources openFull(String id, Pack.Info info);
     }
 }
 

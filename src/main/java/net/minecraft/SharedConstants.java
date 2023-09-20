@@ -37,7 +37,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getWorldVersion()} instead.
      */
     @Deprecated
-    public static final int WORLD_VERSION = 3465;
+    public static final int WORLD_VERSION = 3578;
     @Deprecated
     public static final String SERIES = "main";
     /**
@@ -47,7 +47,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getName()} instead.
      */
     @Deprecated
-    public static final String VERSION_STRING = "1.20.1";
+    public static final String VERSION_STRING = "1.20.2";
     /**
      * The numeric format number for the networking protocol used by the release target of this game version.
      * 
@@ -57,7 +57,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getProtocolVersion()} instead.
      */
     @Deprecated
-    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 763;
+    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 764;
     /**
      * The numeric format number for the networking protocol used by the snapshot of this game version.
      * 
@@ -69,8 +69,8 @@ public class SharedConstants {
      * @deprecated Use {@link #getProtocolVersion()} instead.
      */
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 142;
-    public static final int SNBT_NAG_VERSION = 3437;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 153;
+    public static final int SNBT_NAG_VERSION = 3563;
     /**
      * The bit in the networking protocol version for denoting {@linkplain #SNAPSHOT snapshot versions}.
      * 
@@ -85,7 +85,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()}, {@link com.mojang.bridge.game.GameVersion#com.mojang.bridge.game.GameVersion#getPackVersion(com.mojang.bridge.game.PackType)}, and com.mojang.bridge.game.PackType#RESOURCE instead.
      */
     @Deprecated
-    public static final int RESOURCE_PACK_FORMAT = 15;
+    public static final int RESOURCE_PACK_FORMAT = 18;
     /**
      * The format of the data packs used by this game version. Data packs contain server-side data such as recipes, loot tables, and tags.
      * 
@@ -93,7 +93,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()}, {@link com.mojang.bridge.game.GameVersion#com.mojang.bridge.game.GameVersion#getPackVersion(com.mojang.bridge.game.PackType)}, and com.mojang.bridge.game.PackType#DATA instead.
      */
     @Deprecated
-    public static final int DATA_PACK_FORMAT = 15;
+    public static final int DATA_PACK_FORMAT = 18;
     @Deprecated
     public static final int LANGUAGE_FORMAT = 1;
     public static final int REPORT_FORMAT_VERSION = 1;
@@ -154,6 +154,7 @@ public class SharedConstants {
     public static final boolean DEBUG_BYPASS_REALMS_VERSION_CHECK = false;
     public static final boolean DEBUG_SOCIAL_INTERACTIONS = false;
     public static final boolean DEBUG_VALIDATE_RESOURCE_PATH_CASE = false;
+    public static final boolean DEBUG_UNLOCK_ALL_TRADES = false;
     public static final boolean DEBUG_IGNORE_LOCAL_MOB_CAP = false;
     public static final boolean DEBUG_SMALL_SPAWN = false;
     public static final boolean DEBUG_DISABLE_LIQUID_SPREADING = false;
@@ -222,6 +223,7 @@ public class SharedConstants {
      * <p>This is not guaranteed by a running server to be an accurate measurement of real-life seconds. Heavy load on the server may cause the actual tick-to-second ratio to go below this defined ratio.</p>
      */
     public static final int TICKS_PER_SECOND = 20;
+    public static final int MILLIS_PER_TICK = 50;
     /**
      * The amount of game ticks within a real-life minute. This is equal to {@code TICKS_PER_SECOND * 60}, and falls under the same guarantees and restrictions as {@link #TICKS_PER_SECOND}.
      * 
@@ -313,7 +315,7 @@ public class SharedConstants {
      * <p>For releases, this will be equivalent to {@link #RELEASE_NETWORK_PROTOCOL_VERSION}. For snapshot versions, this will be the combination (bitwise OR) of {@link #SNAPSHOT_NETWORK_PROTOCOL_VERSION} and the bit marked by {@link #SNAPSHOT_PROTOCOL_BIT}.</p>
      */
     public static int getProtocolVersion() {
-        return 763;
+        return 764;
     }
 
     public static boolean debugVoidTerrain(ChunkPos chunkPos) {

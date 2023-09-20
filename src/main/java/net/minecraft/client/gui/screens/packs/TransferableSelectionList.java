@@ -18,7 +18,14 @@ import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
 public class TransferableSelectionList extends ObjectSelectionList<TransferableSelectionList.PackEntry> {
-    static final ResourceLocation ICON_OVERLAY_LOCATION = new ResourceLocation("textures/gui/resource_packs.png");
+    static final ResourceLocation SELECT_HIGHLIGHTED_SPRITE = new ResourceLocation("transferable_list/select_highlighted");
+    static final ResourceLocation SELECT_SPRITE = new ResourceLocation("transferable_list/select");
+    static final ResourceLocation UNSELECT_HIGHLIGHTED_SPRITE = new ResourceLocation("transferable_list/unselect_highlighted");
+    static final ResourceLocation UNSELECT_SPRITE = new ResourceLocation("transferable_list/unselect");
+    static final ResourceLocation MOVE_UP_HIGHLIGHTED_SPRITE = new ResourceLocation("transferable_list/move_up_highlighted");
+    static final ResourceLocation MOVE_UP_SPRITE = new ResourceLocation("transferable_list/move_up");
+    static final ResourceLocation MOVE_DOWN_HIGHLIGHTED_SPRITE = new ResourceLocation("transferable_list/move_down_highlighted");
+    static final ResourceLocation MOVE_DOWN_SPRITE = new ResourceLocation("transferable_list/move_down");
     static final Component INCOMPATIBLE_TITLE = Component.translatable("pack.incompatible");
     static final Component INCOMPATIBLE_CONFIRM_TITLE = Component.translatable("pack.incompatible.confirm.title");
     private final Component title;
@@ -86,12 +93,6 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
 
     @Environment(EnvType.CLIENT)
     public static class PackEntry extends ObjectSelectionList.Entry<TransferableSelectionList.PackEntry> {
-        private static final int ICON_OVERLAY_X_MOVE_RIGHT = 0;
-        private static final int ICON_OVERLAY_X_MOVE_LEFT = 32;
-        private static final int ICON_OVERLAY_X_MOVE_DOWN = 64;
-        private static final int ICON_OVERLAY_X_MOVE_UP = 96;
-        private static final int ICON_OVERLAY_Y_UNSELECTED = 0;
-        private static final int ICON_OVERLAY_Y_SELECTED = 32;
         private static final int MAX_DESCRIPTION_WIDTH_PIXELS = 157;
         private static final int MAX_NAME_WIDTH_PIXELS = 157;
         private static final String TOO_LONG_NAME_SUFFIX = "...";
@@ -140,7 +141,7 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
         ) {
             PackCompatibility packCompatibility = this.pack.getCompatibility();
             if (!packCompatibility.isCompatible()) {
-                guiGraphics.fill(left - 1, top - 1, left + width - 9, top + height + 1, -8978432);
+                guiGraphics.fill(left - 1, top - 1, left + width - 3, top + height + 1, -8978432);
             }
 
             guiGraphics.blit(this.pack.getIconTexture(), left, top, 0.0F, 0.0F, 32, 32, 32, 32);
@@ -158,39 +159,39 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
 
                 if (this.pack.canSelect()) {
                     if (i < 32) {
-                        guiGraphics.blit(TransferableSelectionList.ICON_OVERLAY_LOCATION, left, top, 0.0F, 32.0F, 32, 32, 256, 256);
+                        guiGraphics.blitSprite(TransferableSelectionList.SELECT_HIGHLIGHTED_SPRITE, left, top, 32, 32);
                     } else {
-                        guiGraphics.blit(TransferableSelectionList.ICON_OVERLAY_LOCATION, left, top, 0.0F, 0.0F, 32, 32, 256, 256);
+                        guiGraphics.blitSprite(TransferableSelectionList.SELECT_SPRITE, left, top, 32, 32);
                     }
                 } else {
                     if (this.pack.canUnselect()) {
                         if (i < 16) {
-                            guiGraphics.blit(TransferableSelectionList.ICON_OVERLAY_LOCATION, left, top, 32.0F, 32.0F, 32, 32, 256, 256);
+                            guiGraphics.blitSprite(TransferableSelectionList.UNSELECT_HIGHLIGHTED_SPRITE, left, top, 32, 32);
                         } else {
-                            guiGraphics.blit(TransferableSelectionList.ICON_OVERLAY_LOCATION, left, top, 32.0F, 0.0F, 32, 32, 256, 256);
+                            guiGraphics.blitSprite(TransferableSelectionList.UNSELECT_SPRITE, left, top, 32, 32);
                         }
                     }
 
                     if (this.pack.canMoveUp()) {
                         if (i < 32 && i > 16 && j < 16) {
-                            guiGraphics.blit(TransferableSelectionList.ICON_OVERLAY_LOCATION, left, top, 96.0F, 32.0F, 32, 32, 256, 256);
+                            guiGraphics.blitSprite(TransferableSelectionList.MOVE_UP_HIGHLIGHTED_SPRITE, left, top, 32, 32);
                         } else {
-                            guiGraphics.blit(TransferableSelectionList.ICON_OVERLAY_LOCATION, left, top, 96.0F, 0.0F, 32, 32, 256, 256);
+                            guiGraphics.blitSprite(TransferableSelectionList.MOVE_UP_SPRITE, left, top, 32, 32);
                         }
                     }
 
                     if (this.pack.canMoveDown()) {
                         if (i < 32 && i > 16 && j > 16) {
-                            guiGraphics.blit(TransferableSelectionList.ICON_OVERLAY_LOCATION, left, top, 64.0F, 32.0F, 32, 32, 256, 256);
+                            guiGraphics.blitSprite(TransferableSelectionList.MOVE_DOWN_HIGHLIGHTED_SPRITE, left, top, 32, 32);
                         } else {
-                            guiGraphics.blit(TransferableSelectionList.ICON_OVERLAY_LOCATION, left, top, 64.0F, 0.0F, 32, 32, 256, 256);
+                            guiGraphics.blitSprite(TransferableSelectionList.MOVE_DOWN_SPRITE, left, top, 32, 32);
                         }
                     }
                 }
             }
 
             guiGraphics.drawString(this.minecraft.font, formattedCharSequence, left + 32 + 2, top + 1, 16777215);
-            multiLineLabel.renderLeftAligned(guiGraphics, left + 32 + 2, top + 12, 10, 8421504);
+            multiLineLabel.renderLeftAligned(guiGraphics, left + 32 + 2, top + 12, 10, -8355712);
         }
 
         public String getPackId() {
@@ -249,10 +250,6 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
          */
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            if (button != 0) {
-                return false;
-            }
-
             double d = mouseX - this.parent.getRowLeft();
             double e = mouseY - this.parent.getRowTop(this.parent.children().indexOf(this));
             if (this.showHoverOverlay() && d <= 32.0) {

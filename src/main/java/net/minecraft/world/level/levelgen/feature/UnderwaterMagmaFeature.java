@@ -34,7 +34,7 @@ public class UnderwaterMagmaFeature extends Feature<UnderwaterMagmaConfiguration
         UnderwaterMagmaConfiguration underwaterMagmaConfiguration = context.config();
         RandomSource randomSource = context.random();
         OptionalInt optionalInt = getFloorY(worldGenLevel, blockPos, underwaterMagmaConfiguration);
-        if (!optionalInt.isPresent()) {
+        if (optionalInt.isEmpty()) {
             return false;
         }
 

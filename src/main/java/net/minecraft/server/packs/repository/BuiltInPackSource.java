@@ -15,6 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.VanillaPackResources;
+import net.minecraft.world.level.validation.DirectoryValidator;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 
@@ -24,11 +25,13 @@ public abstract class BuiltInPackSource implements RepositorySource {
     private final PackType packType;
     private final VanillaPackResources vanillaPack;
     private final ResourceLocation packDir;
+    private final DirectoryValidator validator;
 
-    public BuiltInPackSource(PackType packType, VanillaPackResources vanillaType, ResourceLocation packDir) {
+    public BuiltInPackSource(PackType packType, VanillaPackResources vanillaPack, ResourceLocation packDir, DirectoryValidator validator) {
         this.packType = packType;
-        this.vanillaPack = vanillaType;
+        this.vanillaPack = vanillaPack;
         this.packDir = packDir;
+        this.validator = validator;
     }
 
     @Override
@@ -61,8 +64,8 @@ public abstract class BuiltInPackSource implements RepositorySource {
         });
     }
 
-    protected void populatePackList(BiConsumer<String, Function<String, Pack>> biConsumer) {
-        this.vanillaPack.listRawPaths(this.packType, this.packDir, path -> this.discoverPacksInPath(path, biConsumer));
+    protected void populatePackList(BiConsumer<String, Function<String, Pack>> populator) {
+        this.vanillaPack.listRawPaths(this.packType, this.packDir, path -> this.discoverPacksInPath(path, populator));
     }
 
     protected void discoverPacksInPath(@Nullable Path directoryPath, BiConsumer<String, Function<String, Pack>> biConsumer) {
@@ -70,6 +73,7 @@ public abstract class BuiltInPackSource implements RepositorySource {
             try {
                 FolderRepositorySource.discoverPacks(
                     directoryPath,
+                    this.validator,
                     true,
                     (path, resourcesSupplier) -> biConsumer.accept(
                         pathToId(path), string -> this.createBuiltinPack(string, resourcesSupplier, this.getPackTitle(string))
@@ -87,5 +91,19 @@ public abstract class BuiltInPackSource implements RepositorySource {
 
     @Nullable
     protected abstract Pack createBuiltinPack(String id, Pack.ResourcesSupplier resources, Component title);
+
+    protected static Pack.ResourcesSupplier fixedResources(final PackResources resources) {
+        return new Pack.ResourcesSupplier() {
+            @Override
+            public PackResources openPrimary(String id) {
+                return resources;
+            }
+
+            @Override
+            public PackResources openFull(String id, Pack.Info info) {
+                return resources;
+            }
+        };
+    }
 }
 

@@ -749,7 +749,7 @@ public class ExecuteCommand {
             .withParameter(LootContextParams.ORIGIN, source.getPosition())
             .withOptionalParameter(LootContextParams.THIS_ENTITY, source.getEntity())
             .create(LootContextParamSets.COMMAND);
-        LootContext lootContext = new LootContext.Builder(lootParams).create(null);
+        LootContext lootContext = new LootContext.Builder(lootParams).create(Optional.empty());
         lootContext.pushVisitedElement(LootContext.createVisitedEntry(predicate));
         return predicate.test(lootContext);
     }

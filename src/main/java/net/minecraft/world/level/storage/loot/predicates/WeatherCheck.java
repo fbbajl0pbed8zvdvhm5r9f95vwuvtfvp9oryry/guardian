@@ -1,27 +1,24 @@
 package net.minecraft.world.level.storage.loot.predicates;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
-import javax.annotation.Nullable;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 /**
  * A LootItemCondition that checks whether it currently raining or thundering.
  * Both checks are optional.
  */
-public class WeatherCheck implements LootItemCondition {
-    @Nullable
-    final Boolean isRaining;
-    @Nullable
-    final Boolean isThundering;
-
-    WeatherCheck(@Nullable Boolean isRaining, @Nullable Boolean isThundering) {
-        this.isRaining = isRaining;
-        this.isThundering = isThundering;
-    }
+public record WeatherCheck(Optional<Boolean> isRaining, Optional<Boolean> isThundering) implements LootItemCondition {
+    public static final Codec<WeatherCheck> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+                ExtraCodecs.strictOptionalField(Codec.BOOL, "raining").forGetter(WeatherCheck::isRaining),
+                ExtraCodecs.strictOptionalField(Codec.BOOL, "thundering").forGetter(WeatherCheck::isThundering)
+            )
+            .apply(instance, WeatherCheck::new)
+    );
 
     @Override
     public LootItemConditionType getType() {
@@ -30,9 +27,9 @@ public class WeatherCheck implements LootItemCondition {
 
     public boolean test(LootContext context) {
         ServerLevel serverLevel = context.getLevel();
-        return this.isRaining != null && this.isRaining != serverLevel.isRaining()
+        return this.isRaining.isPresent() && this.isRaining.get() != serverLevel.isRaining()
             ? false
-            : this.isThundering == null || this.isThundering == serverLevel.isThundering();
+            : !this.isThundering.isPresent() || this.isThundering.get() == serverLevel.isThundering();
     }
 
     public static WeatherCheck.Builder weather() {
@@ -40,36 +37,21 @@ public class WeatherCheck implements LootItemCondition {
     }
 
     public static class Builder implements LootItemCondition.Builder {
-        @Nullable
-        private Boolean isRaining;
-        @Nullable
-        private Boolean isThundering;
+        private Optional<Boolean> isRaining = Optional.empty();
+        private Optional<Boolean> isThundering = Optional.empty();
 
-        public WeatherCheck.Builder setRaining(@Nullable Boolean isRaining) {
-            this.isRaining = isRaining;
+        public WeatherCheck.Builder setRaining(boolean isRaining) {
+            this.isRaining = Optional.of(isRaining);
             return this;
         }
 
-        public WeatherCheck.Builder setThundering(@Nullable Boolean isThundering) {
-            this.isThundering = isThundering;
+        public WeatherCheck.Builder setThundering(boolean isThundering) {
+            this.isThundering = Optional.of(isThundering);
             return this;
         }
 
         public WeatherCheck build() {
             return new WeatherCheck(this.isRaining, this.isThundering);
-        }
-    }
-
-    public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<WeatherCheck> {
-        public void serialize(JsonObject jsonObject, WeatherCheck weatherCheck, JsonSerializationContext jsonSerializationContext) {
-            jsonObject.addProperty("raining", weatherCheck.isRaining);
-            jsonObject.addProperty("thundering", weatherCheck.isThundering);
-        }
-
-        public WeatherCheck deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-            Boolean boolean_ = jsonObject.has("raining") ? GsonHelper.getAsBoolean(jsonObject, "raining") : null;
-            Boolean boolean_2 = jsonObject.has("thundering") ? GsonHelper.getAsBoolean(jsonObject, "thundering") : null;
-            return new WeatherCheck(boolean_, boolean_2);
         }
     }
 }

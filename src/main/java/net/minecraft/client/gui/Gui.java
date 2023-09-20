@@ -27,7 +27,6 @@ import net.minecraft.client.gui.components.DebugScreenOverlay;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.gui.components.SubtitleOverlay;
 import net.minecraft.client.gui.components.spectator.SpectatorGui;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderType;
@@ -63,6 +62,7 @@ import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Score;
@@ -70,12 +70,41 @@ import net.minecraft.world.scores.Scoreboard;
 
 @Environment(EnvType.CLIENT)
 public class Gui {
+    private static final ResourceLocation CROSSHAIR_SPRITE = new ResourceLocation("hud/crosshair");
+    private static final ResourceLocation CROSSHAIR_ATTACK_INDICATOR_FULL_SPRITE = new ResourceLocation("hud/crosshair_attack_indicator_full");
+    private static final ResourceLocation CROSSHAIR_ATTACK_INDICATOR_BACKGROUND_SPRITE = new ResourceLocation("hud/crosshair_attack_indicator_background");
+    private static final ResourceLocation CROSSHAIR_ATTACK_INDICATOR_PROGRESS_SPRITE = new ResourceLocation("hud/crosshair_attack_indicator_progress");
+    private static final ResourceLocation EFFECT_BACKGROUND_AMBIENT_SPRITE = new ResourceLocation("hud/effect_background_ambient");
+    private static final ResourceLocation EFFECT_BACKGROUND_SPRITE = new ResourceLocation("hud/effect_background");
+    private static final ResourceLocation HOTBAR_SPRITE = new ResourceLocation("hud/hotbar");
+    private static final ResourceLocation HOTBAR_SELECTION_SPRITE = new ResourceLocation("hud/hotbar_selection");
+    private static final ResourceLocation HOTBAR_OFFHAND_LEFT_SPRITE = new ResourceLocation("hud/hotbar_offhand_left");
+    private static final ResourceLocation HOTBAR_OFFHAND_RIGHT_SPRITE = new ResourceLocation("hud/hotbar_offhand_right");
+    private static final ResourceLocation HOTBAR_ATTACK_INDICATOR_BACKGROUND_SPRITE = new ResourceLocation("hud/hotbar_attack_indicator_background");
+    private static final ResourceLocation HOTBAR_ATTACK_INDICATOR_PROGRESS_SPRITE = new ResourceLocation("hud/hotbar_attack_indicator_progress");
+    private static final ResourceLocation JUMP_BAR_BACKGROUND_SPRITE = new ResourceLocation("hud/jump_bar_background");
+    private static final ResourceLocation JUMP_BAR_COOLDOWN_SPRITE = new ResourceLocation("hud/jump_bar_cooldown");
+    private static final ResourceLocation JUMP_BAR_PROGRESS_SPRITE = new ResourceLocation("hud/jump_bar_progress");
+    private static final ResourceLocation EXPERIENCE_BAR_BACKGROUND_SPRITE = new ResourceLocation("hud/experience_bar_background");
+    private static final ResourceLocation EXPERIENCE_BAR_PROGRESS_SPRITE = new ResourceLocation("hud/experience_bar_progress");
+    private static final ResourceLocation ARMOR_EMPTY_SPRITE = new ResourceLocation("hud/armor_empty");
+    private static final ResourceLocation ARMOR_HALF_SPRITE = new ResourceLocation("hud/armor_half");
+    private static final ResourceLocation ARMOR_FULL_SPRITE = new ResourceLocation("hud/armor_full");
+    private static final ResourceLocation FOOD_EMPTY_HUNGER_SPRITE = new ResourceLocation("hud/food_empty_hunger");
+    private static final ResourceLocation FOOD_HALF_HUNGER_SPRITE = new ResourceLocation("hud/food_half_hunger");
+    private static final ResourceLocation FOOD_FULL_HUNGER_SPRITE = new ResourceLocation("hud/food_full_hunger");
+    private static final ResourceLocation FOOD_EMPTY_SPRITE = new ResourceLocation("hud/food_empty");
+    private static final ResourceLocation FOOD_HALF_SPRITE = new ResourceLocation("hud/food_half");
+    private static final ResourceLocation FOOD_FULL_SPRITE = new ResourceLocation("hud/food_full");
+    private static final ResourceLocation AIR_SPRITE = new ResourceLocation("hud/air");
+    private static final ResourceLocation AIR_BURSTING_SPRITE = new ResourceLocation("hud/air_bursting");
+    private static final ResourceLocation HEART_VEHICLE_CONTAINER_SPRITE = new ResourceLocation("hud/heart/vehicle_container");
+    private static final ResourceLocation HEART_VEHICLE_FULL_SPRITE = new ResourceLocation("hud/heart/vehicle_full");
+    private static final ResourceLocation HEART_VEHICLE_HALF_SPRITE = new ResourceLocation("hud/heart/vehicle_half");
     private static final ResourceLocation VIGNETTE_LOCATION = new ResourceLocation("textures/misc/vignette.png");
-    private static final ResourceLocation WIDGETS_LOCATION = new ResourceLocation("textures/gui/widgets.png");
     private static final ResourceLocation PUMPKIN_BLUR_LOCATION = new ResourceLocation("textures/misc/pumpkinblur.png");
     private static final ResourceLocation SPYGLASS_SCOPE_LOCATION = new ResourceLocation("textures/misc/spyglass_scope.png");
     private static final ResourceLocation POWDER_SNOW_OUTLINE_LOCATION = new ResourceLocation("textures/misc/powder_snow_outline.png");
-    private static final ResourceLocation GUI_ICONS_LOCATION = new ResourceLocation("textures/gui/icons.png");
     private static final Component DEMO_EXPIRED_TEXT = Component.translatable("demo.demoExpired");
     private static final Component SAVING_TEXT = Component.translatable("menu.savingLevel");
     private static final int COLOR_WHITE = 16777215;
@@ -100,7 +129,7 @@ public class Gui {
     public float vignetteBrightness = 1.0F;
     private int toolHighlightTimer;
     private ItemStack lastToolHighlight = ItemStack.EMPTY;
-    private final DebugScreenOverlay debugScreen;
+    private final DebugScreenOverlay debugOverlay;
     private final SubtitleOverlay subtitleOverlay;
     /**
      * The spectator GUI for this in-game GUI instance
@@ -153,7 +182,7 @@ public class Gui {
     public Gui(Minecraft minecraft, ItemRenderer itemRenderer) {
         this.minecraft = minecraft;
         this.itemRenderer = itemRenderer;
-        this.debugScreen = new DebugScreenOverlay(minecraft);
+        this.debugOverlay = new DebugScreenOverlay(minecraft);
         this.spectatorGui = new SpectatorGui(minecraft);
         this.chat = new ChatComponent(minecraft);
         this.tabList = new PlayerTabOverlay(minecraft, this);
@@ -263,8 +292,8 @@ public class Gui {
         }
 
         this.renderEffects(guiGraphics);
-        if (this.minecraft.options.renderDebug) {
-            this.debugScreen.render(guiGraphics);
+        if (this.debugOverlay.showDebugScreen()) {
+            this.debugOverlay.render(guiGraphics);
         }
 
         if (!this.minecraft.options.hideGui) {
@@ -340,24 +369,24 @@ public class Gui {
             Objective objective = null;
             PlayerTeam playerTeam = scoreboard.getPlayersTeam(this.minecraft.player.getScoreboardName());
             if (playerTeam != null) {
-                int w = playerTeam.getColor().getId();
-                if (w >= 0) {
-                    objective = scoreboard.getDisplayObjective(3 + w);
+                DisplaySlot displaySlot = DisplaySlot.teamColorToSlot(playerTeam.getColor());
+                if (displaySlot != null) {
+                    objective = scoreboard.getDisplayObjective(displaySlot);
                 }
             }
 
-            Objective objective2 = objective != null ? objective : scoreboard.getDisplayObjective(1);
+            Objective objective2 = objective != null ? objective : scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);
             if (objective2 != null) {
                 this.displayScoreboardSidebar(guiGraphics, objective2);
             }
 
             RenderSystem.enableBlend();
-            int x = Mth.floor(this.minecraft.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth());
-            int y = Mth.floor(this.minecraft.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
+            int w = Mth.floor(this.minecraft.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth());
+            int x = Mth.floor(this.minecraft.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
             this.minecraft.getProfiler().push("chat");
-            this.chat.render(guiGraphics, this.tickCount, x, y);
+            this.chat.render(guiGraphics, this.tickCount, w, x);
             this.minecraft.getProfiler().pop();
-            objective2 = scoreboard.getDisplayObjective(0);
+            objective2 = scoreboard.getDisplayObjective(DisplaySlot.LIST);
             if (!this.minecraft.options.keyPlayerList.isDown()
                 || this.minecraft.isLocalServer() && this.minecraft.player.connection.getListedOnlinePlayers().size() <= 1 && objective2 == null) {
                 this.tabList.setVisible(false);
@@ -396,7 +425,7 @@ public class Gui {
         Options options = this.minecraft.options;
         if (options.getCameraType().isFirstPerson()) {
             if (this.minecraft.gameMode.getPlayerMode() != GameType.SPECTATOR || this.canRenderCrosshairForSpectator(this.minecraft.hitResult)) {
-                if (options.renderDebug && !options.hideGui && !this.minecraft.player.isReducedDebugInfo() && !options.reducedDebugInfo().get()) {
+                if (this.debugOverlay.showDebugScreen() && !this.minecraft.player.isReducedDebugInfo() && !options.reducedDebugInfo().get()) {
                     Camera camera = this.minecraft.gameRenderer.getMainCamera();
                     PoseStack poseStack = RenderSystem.getModelViewStack();
                     poseStack.pushPose();
@@ -417,7 +446,7 @@ public class Gui {
                         GlStateManager.DestFactor.ZERO
                     );
                     int i = 15;
-                    guiGraphics.blit(GUI_ICONS_LOCATION, (this.screenWidth - 15) / 2, (this.screenHeight - 15) / 2, 0, 0, 15, 15);
+                    guiGraphics.blitSprite(CROSSHAIR_SPRITE, (this.screenWidth - 15) / 2, (this.screenHeight - 15) / 2, 15, 15);
                     if (this.minecraft.options.attackIndicator().get() == AttackIndicatorStatus.CROSSHAIR) {
                         float f = this.minecraft.player.getAttackStrengthScale(0.0F);
                         boolean bl = false;
@@ -429,11 +458,11 @@ public class Gui {
                         int j = this.screenHeight / 2 - 7 + 16;
                         int k = this.screenWidth / 2 - 8;
                         if (bl) {
-                            guiGraphics.blit(GUI_ICONS_LOCATION, k, j, 68, 94, 16, 16);
+                            guiGraphics.blitSprite(CROSSHAIR_ATTACK_INDICATOR_FULL_SPRITE, k, j, 16, 16);
                         } else if (f < 1.0F) {
                             int l = (int)(f * 17.0F);
-                            guiGraphics.blit(GUI_ICONS_LOCATION, k, j, 36, 94, 16, 4);
-                            guiGraphics.blit(GUI_ICONS_LOCATION, k, j, 52, 94, l, 4);
+                            guiGraphics.blitSprite(CROSSHAIR_ATTACK_INDICATOR_BACKGROUND_SPRITE, k, j, 16, 4);
+                            guiGraphics.blitSprite(CROSSHAIR_ATTACK_INDICATOR_PROGRESS_SPRITE, 16, 4, 0, 0, k, j, l, 4);
                         }
                     }
 
@@ -502,9 +531,9 @@ public class Gui {
 
                     float f = 1.0F;
                     if (mobEffectInstance.isAmbient()) {
-                        guiGraphics.blit(AbstractContainerScreen.INVENTORY_LOCATION, k, l, 165, 166, 24, 24);
+                        guiGraphics.blitSprite(EFFECT_BACKGROUND_AMBIENT_SPRITE, k, l, 24, 24);
                     } else {
-                        guiGraphics.blit(AbstractContainerScreen.INVENTORY_LOCATION, k, l, 141, 166, 24, 24);
+                        guiGraphics.blitSprite(EFFECT_BACKGROUND_SPRITE, k, l, 24, 24);
                         if (mobEffectInstance.endsWithin(200)) {
                             int m = mobEffectInstance.getDuration();
                             int n = 10 - m / 20;
@@ -545,13 +574,13 @@ public class Gui {
             int k = 91;
             guiGraphics.pose().pushPose();
             guiGraphics.pose().translate(0.0F, 0.0F, -90.0F);
-            guiGraphics.blit(WIDGETS_LOCATION, i - 91, this.screenHeight - 22, 0, 0, 182, 22);
-            guiGraphics.blit(WIDGETS_LOCATION, i - 91 - 1 + player.getInventory().selected * 20, this.screenHeight - 22 - 1, 0, 22, 24, 22);
+            guiGraphics.blitSprite(HOTBAR_SPRITE, i - 91, this.screenHeight - 22, 182, 22);
+            guiGraphics.blitSprite(HOTBAR_SELECTION_SPRITE, i - 91 - 1 + player.getInventory().selected * 20, this.screenHeight - 22 - 1, 24, 23);
             if (!itemStack.isEmpty()) {
                 if (humanoidArm == HumanoidArm.LEFT) {
-                    guiGraphics.blit(WIDGETS_LOCATION, i - 91 - 29, this.screenHeight - 23, 24, 22, 29, 24);
+                    guiGraphics.blitSprite(HOTBAR_OFFHAND_LEFT_SPRITE, i - 91 - 29, this.screenHeight - 23, 29, 24);
                 } else {
-                    guiGraphics.blit(WIDGETS_LOCATION, i + 91, this.screenHeight - 23, 53, 22, 29, 24);
+                    guiGraphics.blitSprite(HOTBAR_OFFHAND_RIGHT_SPRITE, i + 91, this.screenHeight - 23, 29, 24);
                 }
             }
 
@@ -584,8 +613,8 @@ public class Gui {
                     }
 
                     int s = (int)(f * 19.0F);
-                    guiGraphics.blit(GUI_ICONS_LOCATION, r, q, 0, 94, 18, 18);
-                    guiGraphics.blit(GUI_ICONS_LOCATION, r, q + 18 - s, 18, 112 - s, 18, s);
+                    guiGraphics.blitSprite(HOTBAR_ATTACK_INDICATOR_BACKGROUND_SPRITE, r, q, 18, 18);
+                    guiGraphics.blitSprite(HOTBAR_ATTACK_INDICATOR_PROGRESS_SPRITE, 18, 18, 0, 18 - s, r, q + 18 - s, 18, s);
                 }
             }
 
@@ -606,11 +635,11 @@ public class Gui {
         int i = 182;
         int j = (int)(f * 183.0F);
         int k = this.screenHeight - 32 + 3;
-        guiGraphics.blit(GUI_ICONS_LOCATION, x, k, 0, 84, 182, 5);
+        guiGraphics.blitSprite(JUMP_BAR_BACKGROUND_SPRITE, x, k, 182, 5);
         if (rideable.getJumpCooldown() > 0) {
-            guiGraphics.blit(GUI_ICONS_LOCATION, x, k, 0, 74, 182, 5);
+            guiGraphics.blitSprite(JUMP_BAR_COOLDOWN_SPRITE, x, k, 182, 5);
         } else if (j > 0) {
-            guiGraphics.blit(GUI_ICONS_LOCATION, x, k, 0, 89, j, 5);
+            guiGraphics.blitSprite(JUMP_BAR_PROGRESS_SPRITE, 182, 5, 0, 0, x, k, j, 5);
         }
 
         this.minecraft.getProfiler().pop();
@@ -629,9 +658,9 @@ public class Gui {
             int j = 182;
             int k = (int)(this.minecraft.player.experienceProgress * 183.0F);
             int l = this.screenHeight - 32 + 3;
-            guiGraphics.blit(GUI_ICONS_LOCATION, x, l, 0, 64, 182, 5);
+            guiGraphics.blitSprite(EXPERIENCE_BAR_BACKGROUND_SPRITE, x, l, 182, 5);
             if (k > 0) {
-                guiGraphics.blit(GUI_ICONS_LOCATION, x, l, 0, 69, k, 5);
+                guiGraphics.blitSprite(EXPERIENCE_BAR_PROGRESS_SPRITE, 182, 5, 0, 0, x, l, k, 5);
             }
         }
 
@@ -874,15 +903,15 @@ public class Gui {
                 if (u > 0) {
                     int x = m + w * 8;
                     if (w * 2 + 1 < u) {
-                        guiGraphics.blit(GUI_ICONS_LOCATION, x, s, 34, 9, 9, 9);
+                        guiGraphics.blitSprite(ARMOR_FULL_SPRITE, x, s, 9, 9);
                     }
 
                     if (w * 2 + 1 == u) {
-                        guiGraphics.blit(GUI_ICONS_LOCATION, x, s, 25, 9, 9, 9);
+                        guiGraphics.blitSprite(ARMOR_HALF_SPRITE, x, s, 9, 9);
                     }
 
                     if (w * 2 + 1 > u) {
-                        guiGraphics.blit(GUI_ICONS_LOCATION, x, s, 16, 9, 9, 9);
+                        guiGraphics.blitSprite(ARMOR_EMPTY_SPRITE, x, s, 9, 9);
                     }
                 }
             }
@@ -896,25 +925,31 @@ public class Gui {
 
                 for (int z = 0; z < 10; z++) {
                     int ab = o;
-                    int bb = 16;
-                    int cb = 0;
+                    ResourceLocation resourceLocation;
+                    ResourceLocation resourceLocation2;
+                    ResourceLocation resourceLocation3;
                     if (player.hasEffect(MobEffects.HUNGER)) {
-                        bb += 36;
-                        cb = 13;
+                        resourceLocation = FOOD_EMPTY_HUNGER_SPRITE;
+                        resourceLocation2 = FOOD_HALF_HUNGER_SPRITE;
+                        resourceLocation3 = FOOD_FULL_HUNGER_SPRITE;
+                    } else {
+                        resourceLocation = FOOD_EMPTY_SPRITE;
+                        resourceLocation2 = FOOD_HALF_SPRITE;
+                        resourceLocation3 = FOOD_FULL_SPRITE;
                     }
 
                     if (player.getFoodData().getSaturationLevel() <= 0.0F && this.tickCount % (k * 3 + 1) == 0) {
                         ab += this.random.nextInt(3) - 1;
                     }
 
-                    int db = n - z * 8 - 9;
-                    guiGraphics.blit(GUI_ICONS_LOCATION, db, ab, 16 + cb * 9, 27, 9, 9);
+                    int bb = n - z * 8 - 9;
+                    guiGraphics.blitSprite(resourceLocation, bb, ab, 9, 9);
                     if (z * 2 + 1 < k) {
-                        guiGraphics.blit(GUI_ICONS_LOCATION, db, ab, bb + 36, 27, 9, 9);
+                        guiGraphics.blitSprite(resourceLocation3, bb, ab, 9, 9);
                     }
 
                     if (z * 2 + 1 == k) {
-                        guiGraphics.blit(GUI_ICONS_LOCATION, db, ab, bb + 45, 27, 9, 9);
+                        guiGraphics.blitSprite(resourceLocation2, bb, ab, 9, 9);
                     }
                 }
 
@@ -922,19 +957,19 @@ public class Gui {
             }
 
             this.minecraft.getProfiler().popPush("air");
-            int eb = player.getMaxAirSupply();
-            int fb = Math.min(player.getAirSupply(), eb);
-            if (player.isEyeInFluid(FluidTags.WATER) || fb < eb) {
-                int gb = this.getVisibleVehicleHeartRows(y) - 1;
-                t -= gb * 10;
-                int hb = Mth.ceil((fb - 2) * 10.0 / eb);
-                int ib = Mth.ceil(fb * 10.0 / eb) - hb;
+            int cb = player.getMaxAirSupply();
+            int db = Math.min(player.getAirSupply(), cb);
+            if (player.isEyeInFluid(FluidTags.WATER) || db < cb) {
+                int eb = this.getVisibleVehicleHeartRows(y) - 1;
+                t -= eb * 10;
+                int fb = Mth.ceil((db - 2) * 10.0 / cb);
+                int gb = Mth.ceil(db * 10.0 / cb) - fb;
 
-                for (int jb = 0; jb < hb + ib; jb++) {
-                    if (jb < hb) {
-                        guiGraphics.blit(GUI_ICONS_LOCATION, n - jb * 8 - 9, t, 16, 18, 9, 9);
+                for (int hb = 0; hb < fb + gb; hb++) {
+                    if (hb < fb) {
+                        guiGraphics.blitSprite(AIR_SPRITE, n - hb * 8 - 9, t, 9, 9);
                     } else {
-                        guiGraphics.blit(GUI_ICONS_LOCATION, n - jb * 8 - 9, t, 25, 18, 9, 9);
+                        guiGraphics.blitSprite(AIR_BURSTING_SPRITE, n - hb * 8 - 9, t, 9, 9);
                     }
                 }
             }
@@ -972,60 +1007,49 @@ public class Gui {
         boolean renderHighlight
     ) {
         Gui.HeartType heartType = Gui.HeartType.forPlayer(player);
-        int i = 9 * (player.level().getLevelData().isHardcore() ? 5 : 0);
-        int j = Mth.ceil(maxHealth / 2.0);
-        int k = Mth.ceil(absorptionAmount / 2.0);
-        int l = j * 2;
+        boolean bl = player.level().getLevelData().isHardcore();
+        int i = Mth.ceil(maxHealth / 2.0);
+        int j = Mth.ceil(absorptionAmount / 2.0);
+        int k = i * 2;
 
-        for (int m = j + k - 1; m >= 0; m--) {
-            int n = m / 10;
-            int o = m % 10;
-            int p = x + o * 8;
-            int q = y - n * height;
+        for (int l = i + j - 1; l >= 0; l--) {
+            int m = l / 10;
+            int n = l % 10;
+            int o = x + n * 8;
+            int p = y - m * height;
             if (currentHealth + absorptionAmount <= 4) {
-                q += this.random.nextInt(2);
+                p += this.random.nextInt(2);
             }
 
-            if (m < j && m == offsetHeartIndex) {
-                q -= 2;
+            if (l < i && l == offsetHeartIndex) {
+                p -= 2;
             }
 
-            this.renderHeart(guiGraphics, Gui.HeartType.CONTAINER, p, q, i, renderHighlight, false);
-            int r = m * 2;
-            boolean bl = m >= j;
-            if (bl) {
-                int s = r - l;
-                if (s < absorptionAmount) {
-                    boolean bl2 = s + 1 == absorptionAmount;
-                    this.renderHeart(guiGraphics, heartType == Gui.HeartType.WITHERED ? heartType : Gui.HeartType.ABSORBING, p, q, i, false, bl2);
+            this.renderHeart(guiGraphics, Gui.HeartType.CONTAINER, o, p, bl, renderHighlight, false);
+            int q = l * 2;
+            boolean bl2 = l >= i;
+            if (bl2) {
+                int r = q - k;
+                if (r < absorptionAmount) {
+                    boolean bl3 = r + 1 == absorptionAmount;
+                    this.renderHeart(guiGraphics, heartType == Gui.HeartType.WITHERED ? heartType : Gui.HeartType.ABSORBING, o, p, bl, false, bl3);
                 }
             }
 
-            if (renderHighlight && r < displayHealth) {
-                boolean bl3 = r + 1 == displayHealth;
-                this.renderHeart(guiGraphics, heartType, p, q, i, true, bl3);
+            if (renderHighlight && q < displayHealth) {
+                boolean bl4 = q + 1 == displayHealth;
+                this.renderHeart(guiGraphics, heartType, o, p, bl, true, bl4);
             }
 
-            if (r < currentHealth) {
-                boolean bl4 = r + 1 == currentHealth;
-                this.renderHeart(guiGraphics, heartType, p, q, i, false, bl4);
+            if (q < currentHealth) {
+                boolean bl5 = q + 1 == currentHealth;
+                this.renderHeart(guiGraphics, heartType, o, p, bl, false, bl5);
             }
         }
     }
 
-    /**
-     * Renders a single heart icon on the screen.
-     * 
-     * @param guiGraphics the graphics object used for rendering.
-     * @param heartType the type of heart icon to render.
-     * @param x the x-coordinate of the heart's position.
-     * @param y the y-coordinate of the heart's position.
-     * @param yOffset the y-offset of the heart.
-     * @param renderHighlight determines whether to render the heart as highlighted.
-     * @param halfHeart determines whether to render the heart as a half-heart.
-     */
-    private void renderHeart(GuiGraphics guiGraphics, Gui.HeartType heartType, int x, int y, int yOffset, boolean renderHighlight, boolean halfHeart) {
-        guiGraphics.blit(GUI_ICONS_LOCATION, x, y, heartType.getX(halfHeart, renderHighlight), yOffset, 9, 9);
+    private void renderHeart(GuiGraphics guiGraphics, Gui.HeartType heartType, int x, int y, boolean hardcore, boolean halfHeart, boolean blinking) {
+        guiGraphics.blitSprite(heartType.getSprite(hardcore, blinking, halfHeart), x, y, 9, 9);
     }
 
     /**
@@ -1043,29 +1067,24 @@ public class Gui {
                 int k = this.screenHeight - 39;
                 int l = this.screenWidth / 2 + 91;
                 int m = k;
-                int n = 0;
-                boolean bl = false;
 
-                while (i > 0) {
+                for (int n = 0; i > 0; n += 20) {
                     int o = Math.min(i, 10);
                     i -= o;
 
                     for (int p = 0; p < o; p++) {
-                        int q = 52;
-                        int r = 0;
-                        int s = l - p * 8 - 9;
-                        guiGraphics.blit(GUI_ICONS_LOCATION, s, m, 52 + r * 9, 9, 9, 9);
+                        int q = l - p * 8 - 9;
+                        guiGraphics.blitSprite(HEART_VEHICLE_CONTAINER_SPRITE, q, m, 9, 9);
                         if (p * 2 + 1 + n < j) {
-                            guiGraphics.blit(GUI_ICONS_LOCATION, s, m, 88, 9, 9, 9);
+                            guiGraphics.blitSprite(HEART_VEHICLE_FULL_SPRITE, q, m, 9, 9);
                         }
 
                         if (p * 2 + 1 + n == j) {
-                            guiGraphics.blit(GUI_ICONS_LOCATION, s, m, 97, 9, 9, 9);
+                            guiGraphics.blitSprite(HEART_VEHICLE_HALF_SPRITE, q, m, 9, 9);
                         }
                     }
 
                     m -= 10;
-                    n += 20;
                 }
             }
         }
@@ -1414,7 +1433,7 @@ public class Gui {
         this.tabList.reset();
         this.bossOverlay.reset();
         this.minecraft.getToasts().clear();
-        this.minecraft.options.renderDebug = false;
+        this.debugOverlay.reset();
         this.chat.clearMessages(true);
     }
 
@@ -1425,11 +1444,15 @@ public class Gui {
         return this.bossOverlay;
     }
 
+    public DebugScreenOverlay getDebugOverlay() {
+        return this.debugOverlay;
+    }
+
     /**
      * Clears the chunk cache in the debug screen.
      */
     public void clearCache() {
-        this.debugScreen.clearChunkCache();
+        this.debugOverlay.clearChunkCache();
     }
 
     /**
@@ -1453,40 +1476,108 @@ public class Gui {
 
     @Environment(EnvType.CLIENT)
     enum HeartType {
-        CONTAINER(0, false),
-        NORMAL(2, true),
-        POISIONED(4, true),
-        WITHERED(6, true),
-        ABSORBING(8, false),
-        FROZEN(9, false);
+        CONTAINER(
+            new ResourceLocation("hud/heart/container"),
+            new ResourceLocation("hud/heart/container_blinking"),
+            new ResourceLocation("hud/heart/container"),
+            new ResourceLocation("hud/heart/container_blinking"),
+            new ResourceLocation("hud/heart/container_hardcore"),
+            new ResourceLocation("hud/heart/container_hardcore_blinking"),
+            new ResourceLocation("hud/heart/container_hardcore"),
+            new ResourceLocation("hud/heart/container_hardcore_blinking")
+        ),
+        NORMAL(
+            new ResourceLocation("hud/heart/full"),
+            new ResourceLocation("hud/heart/full_blinking"),
+            new ResourceLocation("hud/heart/half"),
+            new ResourceLocation("hud/heart/half_blinking"),
+            new ResourceLocation("hud/heart/hardcore_full"),
+            new ResourceLocation("hud/heart/hardcore_full_blinking"),
+            new ResourceLocation("hud/heart/hardcore_half"),
+            new ResourceLocation("hud/heart/hardcore_half_blinking")
+        ),
+        POISIONED(
+            new ResourceLocation("hud/heart/poisoned_full"),
+            new ResourceLocation("hud/heart/poisoned_full_blinking"),
+            new ResourceLocation("hud/heart/poisoned_half"),
+            new ResourceLocation("hud/heart/poisoned_half_blinking"),
+            new ResourceLocation("hud/heart/poisoned_hardcore_full"),
+            new ResourceLocation("hud/heart/poisoned_hardcore_full_blinking"),
+            new ResourceLocation("hud/heart/poisoned_hardcore_half"),
+            new ResourceLocation("hud/heart/poisoned_hardcore_half_blinking")
+        ),
+        WITHERED(
+            new ResourceLocation("hud/heart/withered_full"),
+            new ResourceLocation("hud/heart/withered_full_blinking"),
+            new ResourceLocation("hud/heart/withered_half"),
+            new ResourceLocation("hud/heart/withered_half_blinking"),
+            new ResourceLocation("hud/heart/withered_hardcore_full"),
+            new ResourceLocation("hud/heart/withered_hardcore_full_blinking"),
+            new ResourceLocation("hud/heart/withered_hardcore_half"),
+            new ResourceLocation("hud/heart/withered_hardcore_half_blinking")
+        ),
+        ABSORBING(
+            new ResourceLocation("hud/heart/absorbing_full"),
+            new ResourceLocation("hud/heart/absorbing_full_blinking"),
+            new ResourceLocation("hud/heart/absorbing_half"),
+            new ResourceLocation("hud/heart/absorbing_half_blinking"),
+            new ResourceLocation("hud/heart/absorbing_hardcore_full"),
+            new ResourceLocation("hud/heart/absorbing_hardcore_full_blinking"),
+            new ResourceLocation("hud/heart/absorbing_hardcore_half"),
+            new ResourceLocation("hud/heart/absorbing_hardcore_half_blinking")
+        ),
+        FROZEN(
+            new ResourceLocation("hud/heart/frozen_full"),
+            new ResourceLocation("hud/heart/frozen_full_blinking"),
+            new ResourceLocation("hud/heart/frozen_half"),
+            new ResourceLocation("hud/heart/frozen_half_blinking"),
+            new ResourceLocation("hud/heart/frozen_hardcore_full"),
+            new ResourceLocation("hud/heart/frozen_hardcore_full_blinking"),
+            new ResourceLocation("hud/heart/frozen_hardcore_half"),
+            new ResourceLocation("hud/heart/frozen_hardcore_half_blinking")
+        );
 
-        private final int index;
-        private final boolean canBlink;
+        private final ResourceLocation full;
+        private final ResourceLocation fullBlinking;
+        private final ResourceLocation half;
+        private final ResourceLocation halfBlinking;
+        private final ResourceLocation hardcoreFull;
+        private final ResourceLocation hardcoreFullBlinking;
+        private final ResourceLocation hardcoreHalf;
+        private final ResourceLocation hardcoreHalfBlinking;
 
-        HeartType(int index, boolean canBlink) {
-            this.index = index;
-            this.canBlink = canBlink;
+        HeartType(
+            ResourceLocation full,
+            ResourceLocation fullBlinking,
+            ResourceLocation half,
+            ResourceLocation halfBlinking,
+            ResourceLocation hardcoreFull,
+            ResourceLocation hardcoreBlinking,
+            ResourceLocation hardcoreHalf,
+            ResourceLocation hardcoreHalfBlinking
+        ) {
+            this.full = full;
+            this.fullBlinking = fullBlinking;
+            this.half = half;
+            this.halfBlinking = halfBlinking;
+            this.hardcoreFull = hardcoreFull;
+            this.hardcoreFullBlinking = hardcoreBlinking;
+            this.hardcoreHalf = hardcoreHalf;
+            this.hardcoreHalfBlinking = hardcoreHalfBlinking;
         }
 
-        /**
-         * Returns the x-coordinate for rendering a heart icon.
-         * <p>
-         * @return the x-coordinate for rendering the heart icon.
-         * 
-         * @param halfHeart specifies whether it's a half-heart or a full-heart.
-         * @param renderHighlight specifies whether to render the heart with a highlight.
-         */
-        public int getX(boolean halfHeart, boolean renderHighlight) {
-            int i;
-            if (this == CONTAINER) {
-                i = renderHighlight ? 1 : 0;
+        public ResourceLocation getSprite(boolean hardcore, boolean halfHeart, boolean blinking) {
+            if (!hardcore) {
+                if (halfHeart) {
+                    return blinking ? this.halfBlinking : this.half;
+                } else {
+                    return blinking ? this.fullBlinking : this.full;
+                }
+            } else if (halfHeart) {
+                return blinking ? this.hardcoreHalfBlinking : this.hardcoreHalf;
             } else {
-                int j = halfHeart ? 1 : 0;
-                int k = this.canBlink && renderHighlight ? 2 : 0;
-                i = j + k;
+                return blinking ? this.hardcoreFullBlinking : this.hardcoreFull;
             }
-
-            return 16 + (this.index * 2 + i) * 9;
         }
 
         /**

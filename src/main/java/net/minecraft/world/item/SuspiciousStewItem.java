@@ -5,54 +5,43 @@ import java.util.List;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.SuspiciousEffectHolder;
 
 public class SuspiciousStewItem extends Item {
-    public static final String EFFECTS_TAG = "Effects";
-    public static final String EFFECT_ID_TAG = "EffectId";
-    public static final String EFFECT_DURATION_TAG = "EffectDuration";
+    public static final String EFFECTS_TAG = "effects";
     public static final int DEFAULT_DURATION = 160;
 
     public SuspiciousStewItem(Item.Properties properties) {
         super(properties);
     }
 
-    public static void saveMobEffect(ItemStack bowlStack, MobEffect effect, int effectDuration) {
-        CompoundTag compoundTag = bowlStack.getOrCreateTag();
-        ListTag listTag = compoundTag.getList("Effects", 9);
-        CompoundTag compoundTag2 = new CompoundTag();
-        compoundTag2.putInt("EffectId", MobEffect.getId(effect));
-        compoundTag2.putInt("EffectDuration", effectDuration);
-        listTag.add(compoundTag2);
-        compoundTag.put("Effects", listTag);
+    public static void saveMobEffects(ItemStack stack, List<SuspiciousEffectHolder.EffectEntry> effects) {
+        CompoundTag compoundTag = stack.getOrCreateTag();
+        SuspiciousEffectHolder.EffectEntry.LIST_CODEC.encodeStart(NbtOps.INSTANCE, effects).result().ifPresent(tag -> compoundTag.put("effects", tag));
     }
 
-    private static void listPotionEffects(ItemStack stack, Consumer<MobEffectInstance> output) {
+    public static void appendMobEffects(ItemStack stack, List<SuspiciousEffectHolder.EffectEntry> effects) {
+        CompoundTag compoundTag = stack.getOrCreateTag();
+        List<SuspiciousEffectHolder.EffectEntry> list = new ArrayList<>();
+        listPotionEffects(stack, list::add);
+        list.addAll(effects);
+        SuspiciousEffectHolder.EffectEntry.LIST_CODEC.encodeStart(NbtOps.INSTANCE, list).result().ifPresent(tag -> compoundTag.put("effects", tag));
+    }
+
+    private static void listPotionEffects(ItemStack stack, Consumer<SuspiciousEffectHolder.EffectEntry> output) {
         CompoundTag compoundTag = stack.getTag();
-        if (compoundTag != null && compoundTag.contains("Effects", 9)) {
-            ListTag listTag = compoundTag.getList("Effects", 10);
-
-            for (int i = 0; i < listTag.size(); i++) {
-                CompoundTag compoundTag2 = listTag.getCompound(i);
-                int j;
-                if (compoundTag2.contains("EffectDuration", 99)) {
-                    j = compoundTag2.getInt("EffectDuration");
-                } else {
-                    j = 160;
-                }
-
-                MobEffect mobEffect = MobEffect.byId(compoundTag2.getInt("EffectId"));
-                if (mobEffect != null) {
-                    output.accept(new MobEffectInstance(mobEffect, j));
-                }
-            }
+        if (compoundTag != null && compoundTag.contains("effects", 9)) {
+            SuspiciousEffectHolder.EffectEntry.LIST_CODEC
+                .parse(NbtOps.INSTANCE, compoundTag.getList("effects", 10))
+                .result()
+                .ifPresent(list -> list.forEach(output));
         }
     }
 
@@ -64,7 +53,7 @@ public class SuspiciousStewItem extends Item {
         super.appendHoverText(stack, level, tooltipComponents, isAdvanced);
         if (isAdvanced.isCreative()) {
             List<MobEffectInstance> list = new ArrayList<>();
-            listPotionEffects(stack, list::add);
+            listPotionEffects(stack, effectEntry -> list.add(effectEntry.createEffectInstance()));
             PotionUtils.addPotionTooltip(list, tooltipComponents, 1.0F);
         }
     }
@@ -75,7 +64,7 @@ public class SuspiciousStewItem extends Item {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entityLiving) {
         ItemStack itemStack = super.finishUsingItem(stack, level, entityLiving);
-        listPotionEffects(itemStack, entityLiving::addEffect);
+        listPotionEffects(itemStack, effectEntry -> entityLiving.addEffect(effectEntry.createEffectInstance()));
         return entityLiving instanceof Player && ((Player)entityLiving).getAbilities().instabuild ? itemStack : new ItemStack(Items.BOWL);
     }
 }

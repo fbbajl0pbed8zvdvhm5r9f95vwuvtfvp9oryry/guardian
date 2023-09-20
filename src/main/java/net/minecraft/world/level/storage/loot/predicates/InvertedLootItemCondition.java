@@ -1,10 +1,8 @@
 package net.minecraft.world.level.storage.loot.predicates;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
@@ -12,19 +10,18 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 /**
  * A LootItemCondition that inverts the output of another one.
  */
-public class InvertedLootItemCondition implements LootItemCondition {
-    final LootItemCondition term;
-
-    InvertedLootItemCondition(LootItemCondition term) {
-        this.term = term;
-    }
+public record InvertedLootItemCondition(LootItemCondition term) implements LootItemCondition {
+    public static final Codec<InvertedLootItemCondition> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(LootItemConditions.CODEC.fieldOf("term").forGetter(InvertedLootItemCondition::term))
+            .apply(instance, InvertedLootItemCondition::new)
+    );
 
     @Override
     public LootItemConditionType getType() {
         return LootItemConditions.INVERTED;
     }
 
-    public final boolean test(LootContext context) {
+    public boolean test(LootContext context) {
         return !this.term.test(context);
     }
 
@@ -48,17 +45,6 @@ public class InvertedLootItemCondition implements LootItemCondition {
     public static LootItemCondition.Builder invert(LootItemCondition.Builder toInvert) {
         InvertedLootItemCondition invertedLootItemCondition = new InvertedLootItemCondition(toInvert.build());
         return () -> invertedLootItemCondition;
-    }
-
-    public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<InvertedLootItemCondition> {
-        public void serialize(JsonObject jsonObject, InvertedLootItemCondition invertedLootItemCondition, JsonSerializationContext jsonSerializationContext) {
-            jsonObject.add("term", jsonSerializationContext.serialize(invertedLootItemCondition.term));
-        }
-
-        public InvertedLootItemCondition deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-            LootItemCondition lootItemCondition = GsonHelper.getAsObject(jsonObject, "term", jsonDeserializationContext, LootItemCondition.class);
-            return new InvertedLootItemCondition(lootItemCondition);
-        }
     }
 }
 

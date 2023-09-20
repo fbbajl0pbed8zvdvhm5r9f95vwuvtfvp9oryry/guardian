@@ -1,9 +1,8 @@
 package net.minecraft.server.packs.repository;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.packs.PackType;
+import net.minecraft.util.InclusiveRange;
 
 public enum PackCompatibility {
     TOO_OLD("old"),
@@ -22,12 +21,11 @@ public enum PackCompatibility {
         return this == COMPATIBLE;
     }
 
-    public static PackCompatibility forFormat(int version, PackType type) {
-        int i = SharedConstants.getCurrentVersion().getPackVersion(type);
-        if (version < i) {
+    public static PackCompatibility forVersion(InclusiveRange<Integer> range, int version) {
+        if (range.maxInclusive() < version) {
             return TOO_OLD;
         } else {
-            return version > i ? TOO_NEW : COMPATIBLE;
+            return version < range.minInclusive() ? TOO_NEW : COMPATIBLE;
         }
     }
 

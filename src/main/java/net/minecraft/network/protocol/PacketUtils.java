@@ -1,6 +1,7 @@
 package net.minecraft.network.protocol;
 
 import com.mojang.logging.LogUtils;
+import net.minecraft.ReportedException;
 import net.minecraft.network.PacketListener;
 import net.minecraft.server.RunningOnDifferentThreadException;
 import net.minecraft.server.level.ServerLevel;
@@ -26,21 +27,24 @@ public class PacketUtils {
      */
     public static <T extends PacketListener> void ensureRunningOnSameThread(Packet<T> packet, T processor, BlockableEventLoop<?> executor) throws RunningOnDifferentThreadException {
         if (!executor.isSameThread()) {
-            executor.executeIfPossible(() -> {
-                if (processor.isAcceptingMessages()) {
-                    try {
-                        packet.handle(processor);
-                    } catch (Exception exception) {
-                        if (processor.shouldPropagateHandlingExceptions()) {
-                            throw exception;
-                        }
+            executor.executeIfPossible(
+                () -> {
+                    if (processor.shouldHandleMessage(packet)) {
+                        try {
+                            packet.handle(processor);
+                        } catch (Exception exception) {
+                            if (exception instanceof ReportedException reportedException && reportedException.getCause() instanceof OutOfMemoryError
+                                || processor.shouldPropagateHandlingExceptions()) {
+                                throw exception;
+                            }
 
-                        LOGGER.error("Failed to handle packet {}, suppressing error", packet, exception);
+                            LOGGER.error("Failed to handle packet {}, suppressing error", packet, exception);
+                        }
+                    } else {
+                        LOGGER.debug("Ignoring packet due to disconnection: {}", packet);
                     }
-                } else {
-                    LOGGER.debug("Ignoring packet due to disconnection: {}", packet);
                 }
-            });
+            );
             throw RunningOnDifferentThreadException.RUNNING_ON_DIFFERENT_THREAD;
         }
     }

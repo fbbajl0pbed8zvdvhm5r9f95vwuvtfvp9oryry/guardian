@@ -46,10 +46,9 @@ public class OutOfMemoryScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, this.height / 4 - 60 + 20, 16777215);
         this.message.renderLeftAligned(guiGraphics, this.width / 2 - 145, this.height / 4, 9, 10526880);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 }
 

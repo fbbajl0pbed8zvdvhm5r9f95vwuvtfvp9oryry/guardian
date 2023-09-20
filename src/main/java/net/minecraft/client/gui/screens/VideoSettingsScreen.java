@@ -90,11 +90,23 @@ public class VideoSettingsScreen extends OptionsSubScreen {
             (component, integer) -> {
                 if (monitor == null) {
                     return Component.translatable("options.fullscreen.unavailable");
-                } else {
-                    return integer == -1
-                        ? Options.genericValueLabel(component, Component.translatable("options.fullscreen.current"))
-                        : Options.genericValueLabel(component, Component.literal(monitor.getMode(integer).toString()));
                 }
+
+                if (integer == -1) {
+                    return Options.genericValueLabel(component, Component.translatable("options.fullscreen.current"));
+                }
+
+                VideoMode videoMode = monitor.getMode(integer);
+                return Options.genericValueLabel(
+                    component,
+                    Component.translatable(
+                        "options.fullscreen.entry",
+                        videoMode.getWidth(),
+                        videoMode.getHeight(),
+                        videoMode.getRefreshRate(),
+                        videoMode.getRedBits() + videoMode.getGreenBits() + videoMode.getBlueBits()
+                    )
+                );
             },
             new OptionInstance.IntRange(-1, monitor != null ? monitor.getModeCount() - 1 : -1),
             j,
@@ -179,20 +191,11 @@ public class VideoSettingsScreen extends OptionsSubScreen {
         }
     }
 
-    /**
-     * Called when the mouse wheel is scrolled within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param delta the scrolling delta.
-     */
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (Screen.hasControlDown()) {
             OptionInstance<Integer> optionInstance = this.options.guiScale();
-            int i = optionInstance.get() + (int)Math.signum(delta);
+            int i = optionInstance.get() + (int)Math.signum(scrollY);
             if (i != 0) {
                 optionInstance.set(i);
                 if (optionInstance.get() == i) {
@@ -203,7 +206,7 @@ public class VideoSettingsScreen extends OptionsSubScreen {
 
             return false;
         } else {
-            return super.mouseScrolled(mouseX, mouseY, delta);
+            return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
         }
     }
 
@@ -218,6 +221,11 @@ public class VideoSettingsScreen extends OptionsSubScreen {
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.basicListRender(guiGraphics, this.list, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderDirtBackground(guiGraphics);
     }
 }
 

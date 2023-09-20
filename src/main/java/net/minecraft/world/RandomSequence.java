@@ -2,6 +2,7 @@ package net.minecraft.world;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.RandomSupport;
@@ -19,11 +20,20 @@ public class RandomSequence {
     }
 
     public RandomSequence(long seed, ResourceLocation location) {
+        this(createSequence(seed, Optional.of(location)));
+    }
+
+    public RandomSequence(long seed, Optional<ResourceLocation> location) {
         this(createSequence(seed, location));
     }
 
-    private static XoroshiroRandomSource createSequence(long seed, ResourceLocation location) {
-        return new XoroshiroRandomSource(RandomSupport.upgradeSeedTo128bitUnmixed(seed).xor(seedForKey(location)).mixed());
+    private static XoroshiroRandomSource createSequence(long seed, Optional<ResourceLocation> location) {
+        RandomSupport.Seed128bit seed128bit = RandomSupport.upgradeSeedTo128bitUnmixed(seed);
+        if (location.isPresent()) {
+            seed128bit = seed128bit.xor(seedForKey(location.get()));
+        }
+
+        return new XoroshiroRandomSource(seed128bit.mixed());
     }
 
     public static RandomSupport.Seed128bit seedForKey(ResourceLocation key) {

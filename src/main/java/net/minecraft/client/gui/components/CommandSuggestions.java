@@ -75,6 +75,7 @@ public class CommandSuggestions {
     private CommandSuggestions.SuggestionsList suggestions;
     private boolean allowSuggestions;
     boolean keepSuggestions;
+    private boolean allowHiding = true;
 
     public CommandSuggestions(
         Minecraft minecraft,
@@ -108,15 +109,22 @@ public class CommandSuggestions {
         }
     }
 
+    public void setAllowHiding(boolean allowHiding) {
+        this.allowHiding = allowHiding;
+    }
+
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (this.suggestions != null && this.suggestions.keyPressed(keyCode, scanCode, modifiers)) {
+        boolean bl = this.suggestions != null;
+        if (bl && this.suggestions.keyPressed(keyCode, scanCode, modifiers)) {
             return true;
-        } else if (this.screen.getFocused() == this.input && keyCode == 258) {
-            this.showSuggestions(true);
-            return true;
-        } else {
+        }
+
+        if (this.screen.getFocused() != this.input || keyCode != 258 || this.allowHiding && !bl) {
             return false;
         }
+
+        this.showSuggestions(true);
+        return true;
     }
 
     public boolean mouseScrolled(double delta) {
@@ -141,6 +149,22 @@ public class CommandSuggestions {
                 int k = this.anchorToBottom ? this.screen.height - 12 : 72;
                 this.suggestions = new CommandSuggestions.SuggestionsList(j, k, i, this.sortSuggestions(suggestions), narrateFirstSuggestion);
             }
+        }
+    }
+
+    public boolean isVisible() {
+        return this.suggestions != null;
+    }
+
+    public Component getUsageNarration() {
+        if (this.suggestions != null && this.suggestions.tabCycles) {
+            return this.allowHiding
+                ? Component.translatable("narration.suggestion.usage.cycle.hidable")
+                : Component.translatable("narration.suggestion.usage.cycle.fixed");
+        } else {
+            return this.allowHiding
+                ? Component.translatable("narration.suggestion.usage.fill.hidable")
+                : Component.translatable("narration.suggestion.usage.fill.fixed");
         }
     }
 
@@ -384,14 +408,14 @@ public class CommandSuggestions {
         private int offset;
         private int current;
         private Vec2 lastMouse = Vec2.ZERO;
-        private boolean tabCycles;
+        boolean tabCycles;
         private int lastNarratedEntry;
 
         SuggestionsList(int xPos, int yPos, int width, List<Suggestion> suggestionList, boolean narrateFirstSuggestion) {
-            int i = xPos - 1;
+            int i = xPos - (CommandSuggestions.this.input.isBordered() ? 0 : 1);
             int j = CommandSuggestions.this.anchorToBottom
                 ? yPos - 3 - Math.min(suggestionList.size(), CommandSuggestions.this.suggestionLineLimit) * 12
-                : yPos;
+                : yPos - (CommandSuggestions.this.input.isBordered() ? 1 : 0);
             this.rect = new Rect2i(i, j, width + 1, Math.min(suggestionList.size(), CommandSuggestions.this.suggestionLineLimit) * 12);
             this.originalContents = CommandSuggestions.this.input.getValue();
             this.lastNarratedEntry = narrateFirstSuggestion ? -1 : 0;

@@ -213,6 +213,10 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
         }
     }
 
+    public CompletableFuture<?> waitForPendingTasks(int x, int z) {
+        return CompletableFuture.runAsync(() -> {}, runnable -> this.addTask(x, z, ThreadedLevelLightEngine.TaskType.POST_UPDATE, runnable));
+    }
+
     enum TaskType {
         PRE_UPDATE,
         POST_UPDATE;

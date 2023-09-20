@@ -71,17 +71,14 @@ public class TextureAtlasSprite {
         } : null;
     }
 
-    /**
-     * @return the specified {@code u} coordinate relative to this sprite
-     */
-    public float getU(double u) {
+    public float getU(float u) {
         float f = this.u1 - this.u0;
-        return this.u0 + f * (float)u / 16.0F;
+        return this.u0 + f * u;
     }
 
     public float getUOffset(float offset) {
         float f = this.u1 - this.u0;
-        return (offset - this.u0) / f * 16.0F;
+        return (offset - this.u0) / f;
     }
 
     /**
@@ -98,17 +95,14 @@ public class TextureAtlasSprite {
         return this.v1;
     }
 
-    /**
-     * @return the specified {@code v} coordinate relative to this sprite
-     */
-    public float getV(double v) {
+    public float getV(float v) {
         float f = this.v1 - this.v0;
-        return this.v0 + f * (float)v / 16.0F;
+        return this.v0 + f * v;
     }
 
     public float getVOffset(float offset) {
         float f = this.v1 - this.v0;
-        return (offset - this.v0) / f * 16.0F;
+        return (offset - this.v0) / f;
     }
 
     public ResourceLocation atlasLocation() {

@@ -58,14 +58,11 @@ public class ClientChunkCache extends ChunkSource {
         return chunkPos.x == x && chunkPos.z == z;
     }
 
-    /**
-     * Unload chunk from ChunkProviderClient's hashmap. Called in response to a Packet50PreChunk with its mode field set to false
-     */
-    public void drop(int x, int z) {
-        if (this.storage.inRange(x, z)) {
-            int i = this.storage.getIndex(x, z);
+    public void drop(ChunkPos chunkPos) {
+        if (this.storage.inRange(chunkPos.x, chunkPos.z)) {
+            int i = this.storage.getIndex(chunkPos.x, chunkPos.z);
             LevelChunk levelChunk = this.storage.getChunk(i);
-            if (isValidChunk(levelChunk, x, z)) {
+            if (isValidChunk(levelChunk, chunkPos.x, chunkPos.z)) {
                 this.storage.replace(i, levelChunk, null);
             }
         }

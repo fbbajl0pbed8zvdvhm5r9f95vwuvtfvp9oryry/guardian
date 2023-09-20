@@ -44,8 +44,8 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class PresetFlatWorldScreen extends Screen {
+    static final ResourceLocation SLOT_SPRITE = new ResourceLocation("container/slot");
     static final Logger LOGGER = LogUtils.getLogger();
-    private static final int SLOT_TEX_SIZE = 128;
     private static final int SLOT_BG_SIZE = 18;
     private static final int SLOT_STAT_HEIGHT = 20;
     private static final int SLOT_BG_X = 1;
@@ -218,18 +218,9 @@ public class PresetFlatWorldScreen extends Screen {
         this.updateButtonValidity(this.list.getSelected() != null);
     }
 
-    /**
-     * Called when the mouse wheel is scrolled within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param delta the scrolling delta.
-     */
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        return this.list.mouseScrolled(mouseX, mouseY, delta);
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        return this.list.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
@@ -254,22 +245,15 @@ public class PresetFlatWorldScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.list.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(0.0F, 0.0F, 400.0F);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
-        guiGraphics.drawString(this.font, this.shareText, 50, 30, 10526880);
-        guiGraphics.drawString(this.font, this.listText, 50, 70, 10526880);
+        guiGraphics.drawString(this.font, this.shareText, 51, 30, 10526880);
+        guiGraphics.drawString(this.font, this.listText, 51, 70, 10526880);
         guiGraphics.pose().popPose();
         this.export.render(guiGraphics, mouseX, mouseY, partialTick);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-    }
-
-    @Override
-    public void tick() {
-        this.export.tick();
-        super.tick();
     }
 
     public void updateButtonValidity(boolean valid) {
@@ -369,18 +353,15 @@ public class PresetFlatWorldScreen extends Screen {
              */
             @Override
             public boolean mouseClicked(double mouseX, double mouseY, int button) {
-                if (button == 0) {
-                    this.select();
-                }
-
-                return false;
+                this.select();
+                return true;
             }
 
             void select() {
                 PresetsList.this.setSelected(this);
                 PresetFlatWorldScreen.this.settings = this.preset.settings();
                 PresetFlatWorldScreen.this.export.setValue(PresetFlatWorldScreen.save(PresetFlatWorldScreen.this.settings));
-                PresetFlatWorldScreen.this.export.moveCursorToStart();
+                PresetFlatWorldScreen.this.export.moveCursorToStart(false);
             }
 
             private void blitSlot(GuiGraphics guiGraphics, int x, int y, Item item) {
@@ -389,7 +370,7 @@ public class PresetFlatWorldScreen extends Screen {
             }
 
             private void blitSlotBg(GuiGraphics guiGraphics, int x, int y) {
-                guiGraphics.blit(STATS_ICON_LOCATION, x, y, 0, 0.0F, 0.0F, 18, 18, 128, 128);
+                guiGraphics.blitSprite(PresetFlatWorldScreen.SLOT_SPRITE, x, y, 0, 18, 18);
             }
 
             @Override

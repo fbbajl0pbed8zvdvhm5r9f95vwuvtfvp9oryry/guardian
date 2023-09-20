@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Display;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -52,7 +53,7 @@ public abstract class DisplayRenderer<T extends Display, S> extends EntityRender
                 int j = i != -1 ? i : packedLight;
                 super.render(entity, entityYaw, partialTick, poseStack, buffer, j);
                 poseStack.pushPose();
-                poseStack.mulPose(this.calculateOrientation(renderState, entity));
+                poseStack.mulPose(this.calculateOrientation(renderState, entity, partialTick, new Quaternionf()));
                 Transformation transformation = renderState.transformation().get(f);
                 poseStack.mulPoseMatrix(transformation.getMatrix());
                 poseStack.last().normal().rotate(transformation.getLeftRotation()).rotate(transformation.getRightRotation());
@@ -62,18 +63,37 @@ public abstract class DisplayRenderer<T extends Display, S> extends EntityRender
         }
     }
 
-    private Quaternionf calculateOrientation(Display.RenderState renderState, T display) {
+    private Quaternionf calculateOrientation(Display.RenderState renderState, T entity, float partialTick, Quaternionf quaternion) {
         Camera camera = this.entityRenderDispatcher.camera;
 
         return switch (renderState.billboardConstraints()) {
-            case FIXED -> display.orientation();
-            case HORIZONTAL -> new Quaternionf()
-                .rotationYXZ((float) (-Math.PI / 180.0) * display.getYRot(), (float) (-Math.PI / 180.0) * camera.getXRot(), 0.0F);
-            case VERTICAL -> new Quaternionf()
-                .rotationYXZ((float) Math.PI - (float) (Math.PI / 180.0) * camera.getYRot(), (float) (Math.PI / 180.0) * display.getXRot(), 0.0F);
-            case CENTER -> new Quaternionf()
-                .rotationYXZ((float) Math.PI - (float) (Math.PI / 180.0) * camera.getYRot(), (float) (-Math.PI / 180.0) * camera.getXRot(), 0.0F);
+            case FIXED -> quaternion.rotationYXZ(
+                (float) (-Math.PI / 180.0) * entityYRot(entity, partialTick), (float) (Math.PI / 180.0) * entityXRot(entity, partialTick), 0.0F
+            );
+            case HORIZONTAL -> quaternion.rotationYXZ(
+                (float) (-Math.PI / 180.0) * entityYRot(entity, partialTick), (float) (Math.PI / 180.0) * cameraXRot(camera), 0.0F
+            );
+            case VERTICAL -> quaternion.rotationYXZ(
+                (float) (-Math.PI / 180.0) * cameraYrot(camera), (float) (Math.PI / 180.0) * entityXRot(entity, partialTick), 0.0F
+            );
+            case CENTER -> quaternion.rotationYXZ((float) (-Math.PI / 180.0) * cameraYrot(camera), (float) (Math.PI / 180.0) * cameraXRot(camera), 0.0F);
         };
+    }
+
+    private static float cameraYrot(Camera camera) {
+        return camera.getYRot() - 180.0F;
+    }
+
+    private static float cameraXRot(Camera camera) {
+        return -camera.getXRot();
+    }
+
+    private static <T extends Display> float entityYRot(T entity, float partialTick) {
+        return Mth.rotLerp(partialTick, entity.yRotO, entity.getYRot());
+    }
+
+    private static <T extends Display> float entityXRot(T entity, float partialTick) {
+        return Mth.lerp(partialTick, entity.xRotO, entity.getXRot());
     }
 
     @Nullable

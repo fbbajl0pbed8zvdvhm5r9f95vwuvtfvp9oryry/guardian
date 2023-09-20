@@ -1,14 +1,11 @@
 package net.minecraft.world.item.crafting;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 public class SmokingRecipe extends AbstractCookingRecipe {
-    public SmokingRecipe(
-        ResourceLocation id, String group, CookingBookCategory category, Ingredient ingredient, ItemStack result, float experience, int cookingTime
-    ) {
-        super(RecipeType.SMOKING, id, group, category, ingredient, result, experience, cookingTime);
+    public SmokingRecipe(String group, CookingBookCategory category, Ingredient ingredient, ItemStack result, float experience, int cookingTime) {
+        super(RecipeType.SMOKING, group, category, ingredient, result, experience, cookingTime);
     }
 
     @Override

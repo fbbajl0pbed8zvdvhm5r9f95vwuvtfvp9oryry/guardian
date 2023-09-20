@@ -1,12 +1,13 @@
 package net.minecraft.data.recipes;
 
 import com.google.gson.JsonObject;
-import java.util.function.Consumer;
-import javax.annotation.Nullable;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.advancements.RequirementsStrategy;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -17,7 +18,7 @@ public class SmithingTrimRecipeBuilder {
     private final Ingredient template;
     private final Ingredient base;
     private final Ingredient addition;
-    private final Advancement.Builder advancement = Advancement.Builder.recipeAdvancement();
+    private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
     private final RecipeSerializer<?> type;
 
     public SmithingTrimRecipeBuilder(RecipeSerializer<?> type, RecipeCategory category, Ingredient template, Ingredient base, Ingredient addition) {
@@ -32,73 +33,44 @@ public class SmithingTrimRecipeBuilder {
         return new SmithingTrimRecipeBuilder(RecipeSerializer.SMITHING_TRIM, category, template, base, addition);
     }
 
-    public SmithingTrimRecipeBuilder unlocks(String key, CriterionTriggerInstance criterion) {
-        this.advancement.addCriterion(key, criterion);
+    public SmithingTrimRecipeBuilder unlocks(String key, Criterion<?> criterion) {
+        this.criteria.put(key, criterion);
         return this;
     }
 
-    public void save(Consumer<FinishedRecipe> recipeConsumer, ResourceLocation location) {
-        this.ensureValid(location);
-        this.advancement
-            .parent(RecipeBuilder.ROOT_RECIPE_ADVANCEMENT)
-            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(location))
-            .rewards(AdvancementRewards.Builder.recipe(location))
-            .requirements(RequirementsStrategy.OR);
-        recipeConsumer.accept(
+    public void save(RecipeOutput recipeOutput, ResourceLocation recipeId) {
+        this.ensureValid(recipeId);
+        Advancement.Builder builder = recipeOutput.advancement()
+            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
+            .rewards(AdvancementRewards.Builder.recipe(recipeId))
+            .requirements(AdvancementRequirements.Strategy.OR);
+        this.criteria.forEach(builder::addCriterion);
+        recipeOutput.accept(
             new SmithingTrimRecipeBuilder.Result(
-                location,
+                recipeId,
                 this.type,
                 this.template,
                 this.base,
                 this.addition,
-                this.advancement,
-                location.withPrefix("recipes/" + this.category.getFolderName() + "/")
+                builder.build(recipeId.withPrefix("recipes/" + this.category.getFolderName() + "/"))
             )
         );
     }
 
     private void ensureValid(ResourceLocation location) {
-        if (this.advancement.getCriteria().isEmpty()) {
+        if (this.criteria.isEmpty()) {
             throw new IllegalStateException("No way of obtaining recipe " + location);
         }
     }
 
     public record Result(
-        ResourceLocation id,
-        RecipeSerializer<?> type,
-        Ingredient template,
-        Ingredient base,
-        Ingredient addition,
-        Advancement.Builder advancement,
-        ResourceLocation advancementId
+        ResourceLocation id, RecipeSerializer<?> type, Ingredient template, Ingredient base, Ingredient addition, AdvancementHolder advancement
     ) implements FinishedRecipe {
         @Override
         public void serializeRecipeData(JsonObject json) {
-            json.add("template", this.template.toJson());
-            json.add("base", this.base.toJson());
-            json.add("addition", this.addition.toJson());
-        }
-
-        @Override
-        public ResourceLocation getId() {
-            return this.id;
-        }
-
-        @Override
-        public RecipeSerializer<?> getType() {
-            return this.type;
-        }
-
-        @Nullable
-        @Override
-        public JsonObject serializeAdvancement() {
-            return this.advancement.serializeToJson();
-        }
-
-        @Nullable
-        @Override
-        public ResourceLocation getAdvancementId() {
-            return this.advancementId;
+            json.add("template", this.template.toJson(true));
+            json.add("base", this.base.toJson(true));
+            json.add("addition", this.addition.toJson(true));
         }
     }
 }

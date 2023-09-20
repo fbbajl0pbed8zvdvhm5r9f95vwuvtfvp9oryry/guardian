@@ -1,7 +1,6 @@
 package net.minecraft.network.chat;
 
 import com.google.common.collect.Lists;
-import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.Message;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.DataFixUtils;
@@ -72,14 +71,6 @@ public class ComponentUtils {
         }
 
         return style;
-    }
-
-    public static Component getDisplayName(GameProfile profile) {
-        if (profile.getName() != null) {
-            return Component.literal(profile.getName());
-        } else {
-            return profile.getId() != null ? Component.literal(profile.getId().toString()) : Component.literal("(unknown)");
-        }
     }
 
     public static Component formatList(Collection<String> elements) {

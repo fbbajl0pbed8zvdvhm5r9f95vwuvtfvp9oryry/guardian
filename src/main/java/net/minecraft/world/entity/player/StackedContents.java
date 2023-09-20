@@ -16,6 +16,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class StackedContents {
     private static final int EMPTY = 0;
@@ -69,12 +70,12 @@ public class StackedContents {
         return new StackedContents.RecipePicker(recipe).tryPick(amount, stackingIndexList);
     }
 
-    public int getBiggestCraftableStack(Recipe<?> recipe, @Nullable IntList stackingIndexList) {
+    public int getBiggestCraftableStack(RecipeHolder<?> recipe, @Nullable IntList stackingIndexList) {
         return this.getBiggestCraftableStack(recipe, Integer.MAX_VALUE, stackingIndexList);
     }
 
-    public int getBiggestCraftableStack(Recipe<?> recipe, int amount, @Nullable IntList stackingIndexList) {
-        return new StackedContents.RecipePicker(recipe).tryPickAll(amount, stackingIndexList);
+    public int getBiggestCraftableStack(RecipeHolder<?> recipe, int amount, @Nullable IntList stackingIndexList) {
+        return new StackedContents.RecipePicker(recipe.value()).tryPickAll(amount, stackingIndexList);
     }
 
     public static ItemStack fromStackingIndex(int stackingIndex) {
@@ -141,18 +142,17 @@ public class StackedContents {
 
             this.data.clear(0, this.ingredientCount + this.itemCount + this.ingredientCount);
             int l = 0;
-            List<Ingredient> list = this.recipe.getIngredients();
 
-            for (int m = 0; m < list.size(); m++) {
-                if (bl2 && list.get(m).isEmpty()) {
+            for (Ingredient ingredient : this.recipe.getIngredients()) {
+                if (bl2 && ingredient.isEmpty()) {
                     stackingIndexList.add(0);
                 } else {
-                    for (int n = 0; n < this.itemCount; n++) {
-                        if (this.hasResidual(false, l, n)) {
-                            this.toggleResidual(true, n, l);
-                            StackedContents.this.put(this.items[n], amount);
+                    for (int m = 0; m < this.itemCount; m++) {
+                        if (this.hasResidual(false, l, m)) {
+                            this.toggleResidual(true, m, l);
+                            StackedContents.this.put(this.items[m], amount);
                             if (bl2) {
-                                stackingIndexList.add(this.items[n]);
+                                stackingIndexList.add(this.items[m]);
                             }
                         }
                     }

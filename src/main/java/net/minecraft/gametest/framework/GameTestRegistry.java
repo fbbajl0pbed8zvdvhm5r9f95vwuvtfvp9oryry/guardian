@@ -92,7 +92,7 @@ public class GameTestRegistry {
 
     public static TestFunction getTestFunction(String testName) {
         Optional<TestFunction> optional = findTestFunction(testName);
-        if (!optional.isPresent()) {
+        if (optional.isEmpty()) {
             throw new IllegalArgumentException("Can't find the test function for " + testName);
         } else {
             return optional.get();

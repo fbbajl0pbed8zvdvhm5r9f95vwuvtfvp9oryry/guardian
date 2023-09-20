@@ -37,8 +37,6 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.OutgoingChatMessage;
 import net.minecraft.network.chat.RemoteChatSession;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundAddPlayerPacket;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
@@ -48,7 +46,6 @@ import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetDataPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
-import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.protocol.game.ClientboundHorseScreenOpenPacket;
 import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
@@ -63,7 +60,6 @@ import net.minecraft.network.protocol.game.ClientboundPlayerCombatEnterPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerCombatKillPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerLookAtPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveMobEffectPacket;
-import net.minecraft.network.protocol.game.ClientboundResourcePackPacket;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
 import net.minecraft.network.protocol.game.ClientboundServerDataPacket;
 import net.minecraft.network.protocol.game.ClientboundSetCameraPacket;
@@ -72,7 +68,7 @@ import net.minecraft.network.protocol.game.ClientboundSetHealthPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
-import net.minecraft.network.protocol.game.ServerboundClientInformationPacket;
+import net.minecraft.network.protocol.game.CommonPlayerSpawnInfo;
 import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -124,7 +120,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ServerItemCooldowns;
 import net.minecraft.world.item.WrittenBookItem;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
@@ -188,6 +184,8 @@ public class ServerPlayer extends Player {
     private Vec3 levitationStartPos;
     private int levitationStartTime;
     private boolean disconnected;
+    private int requestedViewDistance = 2;
+    private String language = "en_us";
     @Nullable
     private Vec3 startingToFallPosition;
     @Nullable
@@ -198,6 +196,7 @@ public class ServerPlayer extends Player {
      * Player section position as last updated by TicketManager, used by ChunkManager
      */
     private SectionPos lastSectionPos = SectionPos.of(0, 0, 0);
+    private ChunkTrackingView chunkTrackingView = ChunkTrackingView.EMPTY;
     private ResourceKey<Level> respawnDimension = Level.OVERWORLD;
     @Nullable
     private BlockPos respawnPosition;
@@ -255,10 +254,9 @@ public class ServerPlayer extends Player {
     @Nullable
     private RemoteChatSession chatSession;
     private int containerCounter;
-    public int latency;
     public boolean wonGame;
 
-    public ServerPlayer(MinecraftServer server, ServerLevel level, GameProfile gameProfile) {
+    public ServerPlayer(MinecraftServer server, ServerLevel level, GameProfile gameProfile, ClientInformation clientInformation) {
         super(level, level.getSharedSpawnPos(), level.getSharedSpawnAngle(), gameProfile);
         this.textFilter = server.createTextFilterForPlayer(this);
         this.gameMode = server.createGameModeForPlayer(this);
@@ -267,6 +265,7 @@ public class ServerPlayer extends Player {
         this.advancements = server.getPlayerList().getPlayerAdvancements(this);
         this.setMaxUpStep(1.0F);
         this.fudgeSpawnLocation(level);
+        this.updateOptions(clientInformation);
     }
 
     private void fudgeSpawnLocation(ServerLevel level) {
@@ -777,21 +776,7 @@ public class ServerPlayer extends Player {
             return this;
         } else {
             LevelData levelData = server.getLevelData();
-            this.connection
-                .send(
-                    new ClientboundRespawnPacket(
-                        server.dimensionTypeId(),
-                        server.dimension(),
-                        BiomeManager.obfuscateSeed(server.getSeed()),
-                        this.gameMode.getGameModeForPlayer(),
-                        this.gameMode.getPreviousGameModeForPlayer(),
-                        server.isDebug(),
-                        server.isFlat(),
-                        (byte)3,
-                        this.getLastDeathLocation(),
-                        this.getPortalCooldown()
-                    )
-                );
+            this.connection.send(new ClientboundRespawnPacket(this.createCommonSpawnInfo(server), (byte)3));
             this.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
             PlayerList playerList = this.server.getPlayerList();
             playerList.sendPlayerPermissionLevel(this);
@@ -857,7 +842,7 @@ public class ServerPlayer extends Player {
 
         Direction.Axis axis = this.level().getBlockState(this.portalEntrancePos).getOptionalValue(NetherPortalBlock.AXIS).orElse(Direction.Axis.X);
         Optional<BlockUtil.FoundRectangle> optional2 = destination.getPortalForcer().createPortal(findFrom, axis);
-        if (!optional2.isPresent()) {
+        if (optional2.isEmpty()) {
             LOGGER.error("Unable to create a portal, likely target out of worldborder");
         }
 
@@ -1133,18 +1118,18 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    public int awardRecipes(Collection<Recipe<?>> recipes) {
+    public int awardRecipes(Collection<RecipeHolder<?>> recipes) {
         return this.recipeBook.addRecipes(recipes, this);
     }
 
     @Override
-    public void triggerRecipeCrafted(Recipe<?> recipe, List<ItemStack> items) {
-        CriteriaTriggers.RECIPE_CRAFTED.trigger(this, recipe.getId(), items);
+    public void triggerRecipeCrafted(RecipeHolder<?> recipe, List<ItemStack> items) {
+        CriteriaTriggers.RECIPE_CRAFTED.trigger(this, recipe.id(), items);
     }
 
     @Override
     public void awardRecipesByKey(ResourceLocation[] recipesKeys) {
-        List<Recipe<?>> list = Lists.newArrayList();
+        List<RecipeHolder<?>> list = Lists.newArrayList();
 
         for (ResourceLocation resourceLocation : recipesKeys) {
             this.server.getRecipeManager().byKey(resourceLocation).ifPresent(list::add);
@@ -1154,7 +1139,7 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    public int resetRecipes(Collection<Recipe<?>> recipes) {
+    public int resetRecipes(Collection<RecipeHolder<?>> recipes) {
         return this.recipeBook.removeRecipes(recipes, this);
     }
 
@@ -1213,7 +1198,6 @@ public class ServerPlayer extends Player {
 
     public void restoreFrom(ServerPlayer that, boolean keepEverything) {
         this.wardenSpawnTracker = that.wardenSpawnTracker;
-        this.textFilteringEnabled = that.textFilteringEnabled;
         this.chatSession = that.chatSession;
         this.gameMode.setGameModeForPlayer(that.gameMode.getGameModeForPlayer(), that.gameMode.getPreviousGameModeForPlayer());
         this.onUpdateAbilities();
@@ -1243,6 +1227,7 @@ public class ServerPlayer extends Player {
         this.recipeBook.copyOverData(that.recipeBook);
         this.seenCredits = that.seenCredits;
         this.enteredNetherPosition = that.enteredNetherPosition;
+        this.chunkTrackingView = that.chunkTrackingView;
         this.setShoulderEntityLeft(that.getShoulderEntityLeft());
         this.setShoulderEntityRight(that.getShoulderEntityRight());
         this.setLastDeathLocation(that.getLastDeathLocation());
@@ -1418,13 +1403,23 @@ public class ServerPlayer extends Player {
             : "<unknown>";
     }
 
-    public void updateOptions(ServerboundClientInformationPacket packet) {
-        this.chatVisibility = packet.chatVisibility();
-        this.canChatColor = packet.chatColors();
-        this.textFilteringEnabled = packet.textFilteringEnabled();
-        this.allowsListing = packet.allowsListing();
-        this.getEntityData().set(DATA_PLAYER_MODE_CUSTOMISATION, (byte)packet.modelCustomisation());
-        this.getEntityData().set(DATA_PLAYER_MAIN_HAND, (byte)(packet.mainHand() == HumanoidArm.LEFT ? 0 : 1));
+    public void updateOptions(ClientInformation clientInformation) {
+        this.language = clientInformation.language();
+        this.requestedViewDistance = clientInformation.viewDistance();
+        this.chatVisibility = clientInformation.chatVisibility();
+        this.canChatColor = clientInformation.chatColors();
+        this.textFilteringEnabled = clientInformation.textFilteringEnabled();
+        this.allowsListing = clientInformation.allowsListing();
+        this.getEntityData().set(DATA_PLAYER_MODE_CUSTOMISATION, (byte)clientInformation.modelCustomisation());
+        this.getEntityData().set(DATA_PLAYER_MAIN_HAND, (byte)clientInformation.mainHand().getId());
+    }
+
+    public ClientInformation clientInformation() {
+        int i = this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION);
+        HumanoidArm humanoidArm = HumanoidArm.BY_ID.apply(this.getEntityData().get(DATA_PLAYER_MAIN_HAND));
+        return new ClientInformation(
+            this.language, this.requestedViewDistance, this.chatVisibility, this.canChatColor, i, humanoidArm, this.textFilteringEnabled, this.allowsListing
+        );
     }
 
     public boolean canChatInColor() {
@@ -1443,8 +1438,8 @@ public class ServerPlayer extends Player {
         return this.chatVisibility == ChatVisiblity.FULL;
     }
 
-    public void sendTexturePack(String url, String hash, boolean required, @Nullable Component prompt) {
-        this.connection.send(new ClientboundResourcePackPacket(url, hash, required, prompt));
+    public int requestedViewDistance() {
+        return this.requestedViewDistance;
     }
 
     public void sendServerStatus(ServerStatus serverStatus) {
@@ -1567,21 +1562,7 @@ public class ServerPlayer extends Player {
         } else {
             ServerLevel serverLevel = this.serverLevel();
             LevelData levelData = newLevel.getLevelData();
-            this.connection
-                .send(
-                    new ClientboundRespawnPacket(
-                        newLevel.dimensionTypeId(),
-                        newLevel.dimension(),
-                        BiomeManager.obfuscateSeed(newLevel.getSeed()),
-                        this.gameMode.getGameModeForPlayer(),
-                        this.gameMode.getPreviousGameModeForPlayer(),
-                        newLevel.isDebug(),
-                        newLevel.isFlat(),
-                        (byte)3,
-                        this.getLastDeathLocation(),
-                        this.getPortalCooldown()
-                    )
-                );
+            this.connection.send(new ClientboundRespawnPacket(this.createCommonSpawnInfo(newLevel), (byte)3));
             this.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
             this.server.getPlayerList().sendPlayerPermissionLevel(this);
             serverLevel.removePlayerImmediately(this, Entity.RemovalReason.CHANGED_DIMENSION);
@@ -1632,22 +1613,20 @@ public class ServerPlayer extends Player {
         }
     }
 
-    public void trackChunk(ChunkPos chunkPos, Packet<?> packet) {
-        this.connection.send(packet);
-    }
-
-    public void untrackChunk(ChunkPos chunkPos) {
-        if (this.isAlive()) {
-            this.connection.send(new ClientboundForgetLevelChunkPacket(chunkPos.x, chunkPos.z));
-        }
-    }
-
     public SectionPos getLastSectionPos() {
         return this.lastSectionPos;
     }
 
     public void setLastSectionPos(SectionPos sectionPos) {
         this.lastSectionPos = sectionPos;
+    }
+
+    public ChunkTrackingView getChunkTrackingView() {
+        return this.chunkTrackingView;
+    }
+
+    public void setChunkTrackingView(ChunkTrackingView chunkTrackingView) {
+        this.chunkTrackingView = chunkTrackingView;
     }
 
     @Override
@@ -1658,11 +1637,6 @@ public class ServerPlayer extends Player {
                     BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), source, this.getX(), this.getY(), this.getZ(), volume, pitch, this.random.nextLong()
                 )
             );
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return new ClientboundAddPlayerPacket(this);
     }
 
     /**
@@ -1816,6 +1790,20 @@ public class ServerPlayer extends Player {
                 this.connection.send(new ClientboundRemoveMobEffectPacket(entity.getId(), mobEffectInstance.getEffect()));
             }
         }
+    }
+
+    public CommonPlayerSpawnInfo createCommonSpawnInfo(ServerLevel level) {
+        return new CommonPlayerSpawnInfo(
+            level.dimensionTypeId(),
+            level.dimension(),
+            BiomeManager.obfuscateSeed(level.getSeed()),
+            this.gameMode.getGameModeForPlayer(),
+            this.gameMode.getPreviousGameModeForPlayer(),
+            level.isDebug(),
+            level.isFlat(),
+            this.getLastDeathLocation(),
+            this.getPortalCooldown()
+        );
     }
 }
 

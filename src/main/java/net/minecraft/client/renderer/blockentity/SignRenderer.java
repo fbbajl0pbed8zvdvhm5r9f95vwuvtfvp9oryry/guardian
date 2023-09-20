@@ -206,7 +206,7 @@ public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
         return entity != null && entity.distanceToSqr(Vec3.atCenterOf(pos)) < OUTLINE_RENDER_DISTANCE;
     }
 
-    static int getDarkColor(SignText signText) {
+    public static int getDarkColor(SignText signText) {
         int i = signText.getColor().getTextColor();
         if (i == DyeColor.BLACK.getTextColor() && signText.hasGlowingText()) {
             return -988212;

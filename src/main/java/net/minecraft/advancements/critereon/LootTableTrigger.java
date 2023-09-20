@@ -1,21 +1,19 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+import java.util.Optional;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.GsonHelper;
 
 public class LootTableTrigger extends SimpleCriterionTrigger<LootTableTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("player_generates_container_loot");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
-    protected LootTableTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
+    protected LootTableTrigger.TriggerInstance createInstance(
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
+    ) {
         ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(json, "loot_table"));
-        return new LootTableTrigger.TriggerInstance(predicate, resourceLocation);
+        return new LootTableTrigger.TriggerInstance(player, resourceLocation);
     }
 
     public void trigger(ServerPlayer player, ResourceLocation lootTable) {
@@ -25,13 +23,13 @@ public class LootTableTrigger extends SimpleCriterionTrigger<LootTableTrigger.Tr
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final ResourceLocation lootTable;
 
-        public TriggerInstance(ContextAwarePredicate player, ResourceLocation lootTable) {
-            super(LootTableTrigger.ID, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player, ResourceLocation lootTable) {
+            super(player);
             this.lootTable = lootTable;
         }
 
-        public static LootTableTrigger.TriggerInstance lootTableUsed(ResourceLocation lootTable) {
-            return new LootTableTrigger.TriggerInstance(ContextAwarePredicate.ANY, lootTable);
+        public static Criterion<LootTableTrigger.TriggerInstance> lootTableUsed(ResourceLocation lootTable) {
+            return CriteriaTriggers.GENERATE_LOOT.createCriterion(new LootTableTrigger.TriggerInstance(Optional.empty(), lootTable));
         }
 
         public boolean matches(ResourceLocation lootTable) {
@@ -39,8 +37,8 @@ public class LootTableTrigger extends SimpleCriterionTrigger<LootTableTrigger.Tr
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
             jsonObject.addProperty("loot_table", this.lootTable.toString());
             return jsonObject;
         }

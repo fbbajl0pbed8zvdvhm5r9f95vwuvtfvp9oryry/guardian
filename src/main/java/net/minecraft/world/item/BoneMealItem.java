@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 public class BoneMealItem extends Item {
     public static final int GRASS_SPREAD_WIDTH = 3;
@@ -40,6 +41,7 @@ public class BoneMealItem extends Item {
         BlockPos blockPos2 = blockPos.relative(context.getClickedFace());
         if (growCrop(context.getItemInHand(), level, blockPos)) {
             if (!level.isClientSide) {
+                context.getPlayer().gameEvent(GameEvent.ITEM_INTERACT_FINISH);
                 level.levelEvent(1505, blockPos, 0);
             }
 
@@ -49,6 +51,7 @@ public class BoneMealItem extends Item {
             boolean bl = blockState.isFaceSturdy(level, blockPos, context.getClickedFace());
             if (bl && growWaterPlant(context.getItemInHand(), level, blockPos2, context.getClickedFace())) {
                 if (!level.isClientSide) {
+                    context.getPlayer().gameEvent(GameEvent.ITEM_INTERACT_FINISH);
                     level.levelEvent(1505, blockPos2, 0);
                 }
 
@@ -61,22 +64,19 @@ public class BoneMealItem extends Item {
 
     public static boolean growCrop(ItemStack stack, Level level, BlockPos pos) {
         BlockState blockState = level.getBlockState(pos);
-        if (blockState.getBlock() instanceof BonemealableBlock) {
-            BonemealableBlock bonemealableBlock = (BonemealableBlock)blockState.getBlock();
-            if (bonemealableBlock.isValidBonemealTarget(level, pos, blockState, level.isClientSide)) {
-                if (level instanceof ServerLevel) {
-                    if (bonemealableBlock.isBonemealSuccess(level, level.random, pos, blockState)) {
-                        bonemealableBlock.performBonemeal((ServerLevel)level, level.random, pos, blockState);
-                    }
-
-                    stack.shrink(1);
+        if (blockState.getBlock() instanceof BonemealableBlock bonemealableBlock && bonemealableBlock.isValidBonemealTarget(level, pos, blockState)) {
+            if (level instanceof ServerLevel) {
+                if (bonemealableBlock.isBonemealSuccess(level, level.random, pos, blockState)) {
+                    bonemealableBlock.performBonemeal((ServerLevel)level, level.random, pos, blockState);
                 }
 
-                return true;
+                stack.shrink(1);
             }
-        }
 
-        return false;
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public static boolean growWaterPlant(ItemStack stack, Level level, BlockPos pos, @Nullable Direction clickedSide) {

@@ -50,9 +50,7 @@ public class MeleeAttackGoal extends Goal {
         }
 
         this.path = this.mob.getNavigation().createPath(livingEntity, 0);
-        return this.path != null
-            ? true
-            : this.getAttackReachSqr(livingEntity) >= this.mob.distanceToSqr(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ());
+        return this.path != null ? true : this.mob.isWithinMeleeAttackRange(livingEntity);
     }
 
     /**
@@ -112,7 +110,6 @@ public class MeleeAttackGoal extends Goal {
         LivingEntity livingEntity = this.mob.getTarget();
         if (livingEntity != null) {
             this.mob.getLookControl().setLookAt(livingEntity, 30.0F, 30.0F);
-            double d = this.mob.getPerceivedTargetDistanceSquareForMeleeAttack(livingEntity);
             this.ticksUntilNextPathRecalculation = Math.max(this.ticksUntilNextPathRecalculation - 1, 0);
             if ((this.followingTargetEvenIfNotSeen || this.mob.getSensing().hasLineOfSight(livingEntity))
                 && this.ticksUntilNextPathRecalculation <= 0
@@ -125,6 +122,7 @@ public class MeleeAttackGoal extends Goal {
                 this.pathedTargetY = livingEntity.getY();
                 this.pathedTargetZ = livingEntity.getZ();
                 this.ticksUntilNextPathRecalculation = 4 + this.mob.getRandom().nextInt(7);
+                double d = this.mob.distanceToSqr(livingEntity);
                 if (d > 1024.0) {
                     this.ticksUntilNextPathRecalculation += 10;
                 } else if (d > 256.0) {
@@ -139,16 +137,15 @@ public class MeleeAttackGoal extends Goal {
             }
 
             this.ticksUntilNextAttack = Math.max(this.ticksUntilNextAttack - 1, 0);
-            this.checkAndPerformAttack(livingEntity, d);
+            this.checkAndPerformAttack(livingEntity);
         }
     }
 
-    protected void checkAndPerformAttack(LivingEntity enemy, double distToEnemySqr) {
-        double d = this.getAttackReachSqr(enemy);
-        if (distToEnemySqr <= d && this.ticksUntilNextAttack <= 0) {
+    protected void checkAndPerformAttack(LivingEntity target) {
+        if (this.canPerformAttack(target)) {
             this.resetAttackCooldown();
             this.mob.swing(InteractionHand.MAIN_HAND);
-            this.mob.doHurtTarget(enemy);
+            this.mob.doHurtTarget(target);
         }
     }
 
@@ -160,16 +157,16 @@ public class MeleeAttackGoal extends Goal {
         return this.ticksUntilNextAttack <= 0;
     }
 
+    protected boolean canPerformAttack(LivingEntity entity) {
+        return this.isTimeToAttack() && this.mob.isWithinMeleeAttackRange(entity) && this.mob.getSensing().hasLineOfSight(entity);
+    }
+
     protected int getTicksUntilNextAttack() {
         return this.ticksUntilNextAttack;
     }
 
     protected int getAttackInterval() {
         return this.adjustedTickDelay(20);
-    }
-
-    protected double getAttackReachSqr(LivingEntity attackTarget) {
-        return this.mob.getBbWidth() * 2.0F * (this.mob.getBbWidth() * 2.0F) + attackTarget.getBbWidth();
     }
 }
 

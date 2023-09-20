@@ -12,12 +12,12 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 @Environment(EnvType.CLIENT)
 public class GhostRecipe {
     @Nullable
-    private Recipe<?> recipe;
+    private RecipeHolder<?> recipe;
     private final List<GhostRecipe.GhostIngredient> ingredients = Lists.newArrayList();
     float time;
 
@@ -40,15 +40,15 @@ public class GhostRecipe {
     }
 
     @Nullable
-    public Recipe<?> getRecipe() {
+    public RecipeHolder<?> getRecipe() {
         return this.recipe;
     }
 
-    public void setRecipe(Recipe<?> recipe) {
+    public void setRecipe(RecipeHolder<?> recipe) {
         this.recipe = recipe;
     }
 
-    public void render(GuiGraphics guiGraphics, Minecraft minecraft, int leftPos, int topPos, boolean bl, float partialTick) {
+    public void render(GuiGraphics guiGraphics, Minecraft minecraft, int leftPos, int topPos, boolean offset, float partialTick) {
         if (!Screen.hasControlDown()) {
             this.time += partialTick;
         }
@@ -57,7 +57,7 @@ public class GhostRecipe {
             GhostRecipe.GhostIngredient ghostIngredient = this.ingredients.get(i);
             int j = ghostIngredient.getX() + leftPos;
             int k = ghostIngredient.getY() + topPos;
-            if (i == 0 && bl) {
+            if (i == 0 && offset) {
                 guiGraphics.fill(j - 4, k - 4, j + 20, k + 20, 822018048);
             } else {
                 guiGraphics.fill(j, k, j + 16, k + 16, 822018048);

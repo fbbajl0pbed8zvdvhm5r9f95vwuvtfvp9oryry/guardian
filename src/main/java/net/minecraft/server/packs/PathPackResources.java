@@ -8,7 +8,9 @@ import java.io.InputStream;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
+import java.nio.file.NotDirectoryException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -17,6 +19,7 @@ import javax.annotation.Nullable;
 import net.minecraft.FileUtil;
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.resources.IoSupplier;
 import org.slf4j.Logger;
 
@@ -85,7 +88,7 @@ public class PathPackResources extends AbstractPackResources {
                     resourceOutput.accept(resourceLocation, IoSupplier.create(path2));
                 }
             });
-        } catch (NoSuchFileException var10) {
+        } catch (NoSuchFileException | NotDirectoryException var10) {
         } catch (IOException iOException) {
             LOGGER.error("Failed to list path {}", path, iOException);
         }
@@ -99,13 +102,13 @@ public class PathPackResources extends AbstractPackResources {
         try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(path)) {
             for (Path path2 : directoryStream) {
                 String string = path2.getFileName().toString();
-                if (string.equals(string.toLowerCase(Locale.ROOT))) {
+                if (ResourceLocation.isValidNamespace(string)) {
                     set.add(string);
                 } else {
-                    LOGGER.warn("Ignored non-lowercase namespace: {} in {}", string, this.root);
+                    LOGGER.warn("Non [a-z0-9_.-] character in namespace {} in pack {}, ignoring", string, this.root);
                 }
             }
-        } catch (NoSuchFileException var10) {
+        } catch (NoSuchFileException | NotDirectoryException var10) {
         } catch (IOException iOException) {
             LOGGER.error("Failed to list path {}", path, iOException);
         }
@@ -115,6 +118,39 @@ public class PathPackResources extends AbstractPackResources {
 
     @Override
     public void close() {
+    }
+
+    public static class PathResourcesSupplier implements Pack.ResourcesSupplier {
+        private final Path content;
+        private final boolean isBuiltin;
+
+        public PathResourcesSupplier(Path content, boolean isBuiltin) {
+            this.content = content;
+            this.isBuiltin = isBuiltin;
+        }
+
+        @Override
+        public PackResources openPrimary(String id) {
+            return new PathPackResources(id, this.content, this.isBuiltin);
+        }
+
+        @Override
+        public PackResources openFull(String id, Pack.Info info) {
+            PackResources packResources = this.openPrimary(id);
+            List<String> list = info.overlays();
+            if (list.isEmpty()) {
+                return packResources;
+            }
+
+            List<PackResources> list2 = new ArrayList<>(list.size());
+
+            for (String string : list) {
+                Path path = this.content.resolve(string);
+                list2.add(new PathPackResources(id, path, this.isBuiltin));
+            }
+
+            return new CompositePackResources(packResources, list2);
+        }
     }
 }
 

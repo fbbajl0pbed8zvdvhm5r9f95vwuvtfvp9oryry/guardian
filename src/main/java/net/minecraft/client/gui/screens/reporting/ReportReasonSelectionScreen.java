@@ -20,7 +20,7 @@ import net.minecraft.network.chat.Component;
 public class ReportReasonSelectionScreen extends Screen {
     private static final Component REASON_TITLE = Component.translatable("gui.abuseReport.reason.title");
     private static final Component REASON_DESCRIPTION = Component.translatable("gui.abuseReport.reason.description");
-    private static final Component READ_INFO_LABEL = Component.translatable("gui.chatReport.read_info");
+    private static final Component READ_INFO_LABEL = Component.translatable("gui.abuseReport.read_info");
     private static final int FOOTER_HEIGHT = 95;
     private static final int BUTTON_WIDTH = 150;
     private static final int BUTTON_HEIGHT = 20;
@@ -44,7 +44,6 @@ public class ReportReasonSelectionScreen extends Screen {
     @Override
     protected void init() {
         this.reasonSelectionList = new ReportReasonSelectionScreen.ReasonSelectionList(this.minecraft);
-        this.reasonSelectionList.setRenderBackground(false);
         this.addWidget(this.reasonSelectionList);
         ReportReasonSelectionScreen.ReasonSelectionList.Entry entry = Optionull.map(this.currentlySelectedReason, this.reasonSelectionList::findEntry);
         this.reasonSelectionList.setSelected(entry);
@@ -78,10 +77,9 @@ public class ReportReasonSelectionScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.reasonSelectionList.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 16, 16777215);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.fill(this.contentLeft(), this.descriptionTop(), this.contentRight(), this.descriptionBottom(), 2130706432);
         guiGraphics.drawString(this.font, REASON_DESCRIPTION, this.contentLeft() + 4, this.descriptionTop() + 4, -8421505);
         ReportReasonSelectionScreen.ReasonSelectionList.Entry entry = this.reasonSelectionList.getSelected();
@@ -95,6 +93,11 @@ public class ReportReasonSelectionScreen extends Screen {
             int o = this.font.wordWrapHeight(entry.reason.description(), m);
             guiGraphics.drawWordWrap(this.font, entry.reason.description(), i, k + (n - o) / 2, m, -1);
         }
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderDirtBackground(guiGraphics);
     }
 
     private int buttonTop() {
@@ -192,12 +195,8 @@ public class ReportReasonSelectionScreen extends Screen {
              */
             @Override
             public boolean mouseClicked(double mouseX, double mouseY, int button) {
-                if (button == 0) {
-                    ReasonSelectionList.this.setSelected(this);
-                    return true;
-                } else {
-                    return false;
-                }
+                ReasonSelectionList.this.setSelected(this);
+                return true;
             }
 
             public ReportReason getReason() {

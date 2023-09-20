@@ -48,7 +48,7 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
         this.effectAmplifier = buffer.readByte();
         this.effectDurationTicks = buffer.readVarInt();
         this.flags = buffer.readByte();
-        this.factorData = buffer.readNullable(friendlyByteBuf -> friendlyByteBuf.readWithCodec(NbtOps.INSTANCE, MobEffectInstance.FactorData.CODEC));
+        this.factorData = buffer.readNullable(friendlyByteBuf -> friendlyByteBuf.readWithCodecTrusted(NbtOps.INSTANCE, MobEffectInstance.FactorData.CODEC));
     }
 
     /**

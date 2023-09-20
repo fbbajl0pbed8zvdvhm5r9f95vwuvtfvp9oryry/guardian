@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class WorldCreationTask extends LongRunningTask {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Component TITLE = Component.translatable("mco.create.world.wait");
     private final String name;
     private final String motd;
     private final long worldId;
@@ -26,19 +27,23 @@ public class WorldCreationTask extends LongRunningTask {
 
     @Override
     public void run() {
-        this.setTitle(Component.translatable("mco.create.world.wait"));
         RealmsClient realmsClient = RealmsClient.create();
 
         try {
             realmsClient.initializeWorld(this.worldId, this.name, this.motd);
             setScreen(this.lastScreen);
         } catch (RealmsServiceException realmsServiceException) {
-            LOGGER.error("Couldn't create world");
-            this.error(realmsServiceException.toString());
+            LOGGER.error("Couldn't create world", realmsServiceException);
+            this.error(realmsServiceException);
         } catch (Exception exception) {
-            LOGGER.error("Could not create world");
-            this.error(exception.getLocalizedMessage());
+            LOGGER.error("Could not create world", exception);
+            this.error(exception);
         }
+    }
+
+    @Override
+    public Component getTitle() {
+        return TITLE;
     }
 }
 

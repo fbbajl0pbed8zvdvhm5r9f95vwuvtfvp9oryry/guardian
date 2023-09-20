@@ -29,6 +29,7 @@ import jdk.jfr.RecordingState;
 import net.minecraft.FileUtil;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
+import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.profiling.jfr.callback.ProfiledDuration;
 import net.minecraft.util.profiling.jfr.event.ChunkGenerationEvent;
@@ -177,9 +178,9 @@ public class JfrProfiler implements JvmProfiler {
     }
 
     @Override
-    public void onPacketReceived(int protocolId, int packetId, SocketAddress remoteAddress, int bytes) {
+    public void onPacketReceived(ConnectionProtocol protocol, int packetId, SocketAddress remoteAddress, int bytes) {
         if (PacketReceivedEvent.TYPE.isEnabled()) {
-            new PacketReceivedEvent(protocolId, packetId, remoteAddress, bytes).commit();
+            new PacketReceivedEvent(protocol.id(), packetId, remoteAddress, bytes).commit();
         }
 
         if (NetworkSummaryEvent.TYPE.isEnabled()) {
@@ -188,9 +189,9 @@ public class JfrProfiler implements JvmProfiler {
     }
 
     @Override
-    public void onPacketSent(int protocolId, int packetId, SocketAddress remoteAddress, int bytes) {
+    public void onPacketSent(ConnectionProtocol protocol, int packetId, SocketAddress remoteAddress, int bytes) {
         if (PacketSentEvent.TYPE.isEnabled()) {
-            new PacketSentEvent(protocolId, packetId, remoteAddress, bytes).commit();
+            new PacketSentEvent(protocol.id(), packetId, remoteAddress, bytes).commit();
         }
 
         if (NetworkSummaryEvent.TYPE.isEnabled()) {

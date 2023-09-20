@@ -29,10 +29,9 @@ public class OptionsSubScreen extends Screen {
     }
 
     protected void basicListRender(GuiGraphics guiGraphics, OptionsList optionsList, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         optionsList.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 }
 

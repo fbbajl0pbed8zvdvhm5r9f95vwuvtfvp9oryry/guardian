@@ -82,7 +82,7 @@ public class LootTableProvider implements DataProvider {
                 ResourceLocation resourceLocationx = entry.getKey();
                 LootTable lootTable = entry.getValue();
                 Path path = this.pathProvider.json(resourceLocationx);
-                return DataProvider.saveStable(output, LootDataType.TABLE.parser().toJsonTree(lootTable), path);
+                return DataProvider.saveStable(output, LootTable.CODEC, lootTable, path);
             }).toArray(CompletableFuture[]::new));
         }
     }

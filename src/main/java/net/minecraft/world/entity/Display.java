@@ -17,9 +17,6 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -43,10 +40,15 @@ import org.slf4j.Logger;
 public abstract class Display extends Entity {
     static final Logger LOGGER = LogUtils.getLogger();
     public static final int NO_BRIGHTNESS_OVERRIDE = -1;
-    private static final EntityDataAccessor<Integer> DATA_INTERPOLATION_START_DELTA_TICKS_ID = SynchedEntityData.defineId(
+    private static final EntityDataAccessor<Integer> DATA_TRANSFORMATION_INTERPOLATION_START_DELTA_TICKS_ID = SynchedEntityData.defineId(
         Display.class, EntityDataSerializers.INT
     );
-    private static final EntityDataAccessor<Integer> DATA_INTERPOLATION_DURATION_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_TRANSFORMATION_INTERPOLATION_DURATION_ID = SynchedEntityData.defineId(
+        Display.class, EntityDataSerializers.INT
+    );
+    private static final EntityDataAccessor<Integer> DATA_POS_ROT_INTERPOLATION_DURATION_ID = SynchedEntityData.defineId(
+        Display.class, EntityDataSerializers.INT
+    );
     private static final EntityDataAccessor<Vector3f> DATA_TRANSLATION_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Vector3f> DATA_SCALE_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Quaternionf> DATA_LEFT_ROTATION_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.QUATERNION);
@@ -72,8 +74,9 @@ public abstract class Display extends Entity {
     private static final float INITIAL_SHADOW_RADIUS = 0.0F;
     private static final float INITIAL_SHADOW_STRENGTH = 1.0F;
     private static final int NO_GLOW_COLOR_OVERRIDE = -1;
-    public static final String TAG_INTERPOLATION_DURATION = "interpolation_duration";
-    public static final String TAG_START_INTERPOLATION = "start_interpolation";
+    public static final String TAG_POS_ROT_INTERPOLATION_DURATION = "teleport_duration";
+    public static final String TAG_TRANSFORMATION_INTERPOLATION_DURATION = "interpolation_duration";
+    public static final String TAG_TRANSFORMATION_START_INTERPOLATION = "start_interpolation";
     public static final String TAG_TRANSFORMATION = "transformation";
     public static final String TAG_BILLBOARD = "billboard";
     public static final String TAG_BRIGHTNESS = "brightness";
@@ -83,7 +86,6 @@ public abstract class Display extends Entity {
     public static final String TAG_WIDTH = "width";
     public static final String TAG_HEIGHT = "height";
     public static final String TAG_GLOW_COLOR_OVERRIDE = "glow_color_override";
-    private final Quaternionf orientation = new Quaternionf();
     private long interpolationStartClientTick = -2147483648L;
     private int interpolationDuration;
     private float lastProgress;
@@ -93,6 +95,8 @@ public abstract class Display extends Entity {
     private boolean updateInterpolationDuration;
     @Nullable
     private Display.RenderState renderState;
+    @Nullable
+    private Display.PosRotInterpolationTarget posRotInterpolationTarget;
 
     public Display(EntityType<?> entityType, Level level) {
         super(entityType, level);
@@ -108,11 +112,11 @@ public abstract class Display extends Entity {
             this.updateCulling();
         }
 
-        if (DATA_INTERPOLATION_START_DELTA_TICKS_ID.equals(key)) {
+        if (DATA_TRANSFORMATION_INTERPOLATION_START_DELTA_TICKS_ID.equals(key)) {
             this.updateStartTick = true;
         }
 
-        if (DATA_INTERPOLATION_DURATION_ID.equals(key)) {
+        if (DATA_TRANSFORMATION_INTERPOLATION_DURATION_ID.equals(key)) {
             this.updateInterpolationDuration = true;
         }
 
@@ -142,13 +146,13 @@ public abstract class Display extends Entity {
         if (this.level().isClientSide) {
             if (this.updateStartTick) {
                 this.updateStartTick = false;
-                int i = this.getInterpolationDelay();
+                int i = this.getTransformationInterpolationDelay();
                 this.interpolationStartClientTick = this.tickCount + i;
             }
 
             if (this.updateInterpolationDuration) {
                 this.updateInterpolationDuration = false;
-                this.interpolationDuration = this.getInterpolationDuration();
+                this.interpolationDuration = this.getTransformationInterpolationDuration();
             }
 
             if (this.updateRenderState) {
@@ -162,6 +166,20 @@ public abstract class Display extends Entity {
 
                 this.updateRenderSubState(bl, this.lastProgress);
             }
+
+            if (this.posRotInterpolationTarget != null) {
+                if (this.posRotInterpolationTarget.steps == 0) {
+                    this.posRotInterpolationTarget.applyTargetPosAndRot(this);
+                    this.setOldPosAndRot();
+                    this.posRotInterpolationTarget = null;
+                } else {
+                    this.posRotInterpolationTarget.applyLerpStep(this);
+                    this.posRotInterpolationTarget.steps--;
+                    if (this.posRotInterpolationTarget.steps == 0) {
+                        this.posRotInterpolationTarget = null;
+                    }
+                }
+            }
         }
     }
 
@@ -169,8 +187,9 @@ public abstract class Display extends Entity {
 
     @Override
     protected void defineSynchedData() {
-        this.entityData.define(DATA_INTERPOLATION_START_DELTA_TICKS_ID, 0);
-        this.entityData.define(DATA_INTERPOLATION_DURATION_ID, 0);
+        this.entityData.define(DATA_POS_ROT_INTERPOLATION_DURATION_ID, 0);
+        this.entityData.define(DATA_TRANSFORMATION_INTERPOLATION_START_DELTA_TICKS_ID, 0);
+        this.entityData.define(DATA_TRANSFORMATION_INTERPOLATION_DURATION_ID, 0);
         this.entityData.define(DATA_TRANSLATION_ID, new Vector3f());
         this.entityData.define(DATA_SCALE_ID, new Vector3f(1.0F, 1.0F, 1.0F));
         this.entityData.define(DATA_RIGHT_ROTATION_ID, new Quaternionf());
@@ -199,12 +218,17 @@ public abstract class Display extends Entity {
 
         if (compound.contains("interpolation_duration", 99)) {
             int i = compound.getInt("interpolation_duration");
-            this.setInterpolationDuration(i);
+            this.setTransformationInterpolationDuration(i);
         }
 
         if (compound.contains("start_interpolation", 99)) {
             int j = compound.getInt("start_interpolation");
-            this.setInterpolationDelay(j);
+            this.setTransformationInterpolationDelay(j);
+        }
+
+        if (compound.contains("teleport_duration", 99)) {
+            int k = compound.getInt("teleport_duration");
+            this.setPosRotInterpolationDuration(Mth.clamp(k, 0, 59));
         }
 
         if (compound.contains("billboard", 8)) {
@@ -265,7 +289,8 @@ public abstract class Display extends Entity {
             .encodeStart(NbtOps.INSTANCE, this.getBillboardConstraints())
             .result()
             .ifPresent(tag -> compound.put("billboard", tag));
-        compound.putInt("interpolation_duration", this.getInterpolationDuration());
+        compound.putInt("interpolation_duration", this.getTransformationInterpolationDuration());
+        compound.putInt("teleport_duration", this.getPosRotInterpolationDuration());
         compound.putFloat("view_range", this.getViewRange());
         compound.putFloat("shadow_radius", this.getShadowRadius());
         compound.putFloat("shadow_strength", this.getShadowStrength());
@@ -279,8 +304,34 @@ public abstract class Display extends Entity {
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this);
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+        int i = this.getPosRotInterpolationDuration();
+        this.posRotInterpolationTarget = new Display.PosRotInterpolationTarget(i, x, y, z, yRot, xRot);
+    }
+
+    @Override
+    public double lerpTargetX() {
+        return this.posRotInterpolationTarget != null ? this.posRotInterpolationTarget.targetX : this.getX();
+    }
+
+    @Override
+    public double lerpTargetY() {
+        return this.posRotInterpolationTarget != null ? this.posRotInterpolationTarget.targetY : this.getY();
+    }
+
+    @Override
+    public double lerpTargetZ() {
+        return this.posRotInterpolationTarget != null ? this.posRotInterpolationTarget.targetZ : this.getZ();
+    }
+
+    @Override
+    public float lerpTargetXRot() {
+        return this.posRotInterpolationTarget != null ? (float)this.posRotInterpolationTarget.targetXRot : this.getXRot();
+    }
+
+    @Override
+    public float lerpTargetYRot() {
+        return this.posRotInterpolationTarget != null ? (float)this.posRotInterpolationTarget.targetYRot : this.getYRot();
     }
 
     /**
@@ -304,29 +355,33 @@ public abstract class Display extends Entity {
         return true;
     }
 
-    public Quaternionf orientation() {
-        return this.orientation;
-    }
-
     @Nullable
     public Display.RenderState renderState() {
         return this.renderState;
     }
 
-    private void setInterpolationDuration(int interpolationDuration) {
-        this.entityData.set(DATA_INTERPOLATION_DURATION_ID, interpolationDuration);
+    private void setTransformationInterpolationDuration(int transformationInterpolationDuration) {
+        this.entityData.set(DATA_TRANSFORMATION_INTERPOLATION_DURATION_ID, transformationInterpolationDuration);
     }
 
-    private int getInterpolationDuration() {
-        return this.entityData.get(DATA_INTERPOLATION_DURATION_ID);
+    private int getTransformationInterpolationDuration() {
+        return this.entityData.get(DATA_TRANSFORMATION_INTERPOLATION_DURATION_ID);
     }
 
-    private void setInterpolationDelay(int interpolationDelay) {
-        this.entityData.set(DATA_INTERPOLATION_START_DELTA_TICKS_ID, interpolationDelay, true);
+    private void setTransformationInterpolationDelay(int transformationInterpolationDelay) {
+        this.entityData.set(DATA_TRANSFORMATION_INTERPOLATION_START_DELTA_TICKS_ID, transformationInterpolationDelay, true);
     }
 
-    private int getInterpolationDelay() {
-        return this.entityData.get(DATA_INTERPOLATION_START_DELTA_TICKS_ID);
+    private int getTransformationInterpolationDelay() {
+        return this.entityData.get(DATA_TRANSFORMATION_INTERPOLATION_START_DELTA_TICKS_ID);
+    }
+
+    private void setPosRotInterpolationDuration(int posRotInterpolationDuration) {
+        this.entityData.set(DATA_POS_ROT_INTERPOLATION_DURATION_ID, posRotInterpolationDuration);
+    }
+
+    private int getPosRotInterpolationDuration() {
+        return this.entityData.get(DATA_POS_ROT_INTERPOLATION_DURATION_ID);
     }
 
     private void setBillboardConstraints(Display.BillboardConstraints billboardConstraints) {
@@ -434,22 +489,6 @@ public abstract class Display extends Entity {
         } else {
             this.noCulling = true;
         }
-    }
-
-    @Override
-    public void setXRot(float xRot) {
-        super.setXRot(xRot);
-        this.updateOrientation();
-    }
-
-    @Override
-    public void setYRot(float yRot) {
-        super.setYRot(yRot);
-        this.updateOrientation();
-    }
-
-    private void updateOrientation() {
-        this.orientation.rotationYXZ((float) (-Math.PI / 180.0) * this.getYRot(), (float) (Math.PI / 180.0) * this.getXRot(), 0.0F);
     }
 
     /**
@@ -725,6 +764,33 @@ public abstract class Display extends Entity {
         @Override
         public int get(float partialTick) {
             return Mth.lerpInt(partialTick, this.previous, this.current);
+        }
+    }
+
+    static class PosRotInterpolationTarget {
+        int steps;
+        final double targetX;
+        final double targetY;
+        final double targetZ;
+        final double targetYRot;
+        final double targetXRot;
+
+        PosRotInterpolationTarget(int steps, double targetX, double targetY, double targetZ, double targetYRot, double targetXRot) {
+            this.steps = steps;
+            this.targetX = targetX;
+            this.targetY = targetY;
+            this.targetZ = targetZ;
+            this.targetYRot = targetYRot;
+            this.targetXRot = targetXRot;
+        }
+
+        void applyTargetPosAndRot(Entity entity) {
+            entity.setPos(this.targetX, this.targetY, this.targetZ);
+            entity.setRot((float)this.targetYRot, (float)this.targetXRot);
+        }
+
+        void applyLerpStep(Entity entity) {
+            entity.lerpPositionAndRotationStep(this.steps, this.targetX, this.targetY, this.targetZ, this.targetYRot, this.targetXRot);
         }
     }
 

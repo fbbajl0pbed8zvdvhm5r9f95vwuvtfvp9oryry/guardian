@@ -34,6 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 public class Chicken extends Animal {
     private static final Ingredient FOOD_ITEMS = Ingredient.of(
@@ -178,14 +179,14 @@ public class Chicken extends Animal {
     @Override
     protected void positionRider(Entity passenger, Entity.MoveFunction callback) {
         super.positionRider(passenger, callback);
-        float f = Mth.sin(this.yBodyRot * (float) (Math.PI / 180.0));
-        float g = Mth.cos(this.yBodyRot * (float) (Math.PI / 180.0));
-        float h = 0.1F;
-        float i = 0.0F;
-        callback.accept(passenger, this.getX() + 0.1F * f, this.getY(0.5) + passenger.getMyRidingOffset() + 0.0, this.getZ() - 0.1F * g);
         if (passenger instanceof LivingEntity) {
             ((LivingEntity)passenger).yBodyRot = this.yBodyRot;
         }
+    }
+
+    @Override
+    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float scale) {
+        return new Vector3f(0.0F, dimensions.height, -0.1F * scale);
     }
 
     /**

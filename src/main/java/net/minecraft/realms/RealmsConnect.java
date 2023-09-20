@@ -3,8 +3,6 @@ package net.minecraft.realms;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.dto.RealmsServer;
 import java.net.InetSocketAddress;
-import java.util.Optional;
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,10 +13,8 @@ import net.minecraft.client.multiplayer.chat.report.ReportEnvironment;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.quickplay.QuickPlayLog;
 import net.minecraft.network.Connection;
-import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 import org.slf4j.Logger;
 
@@ -36,7 +32,6 @@ public class RealmsConnect {
 
     public void connect(final RealmsServer server, ServerAddress address) {
         final Minecraft minecraft = Minecraft.getInstance();
-        minecraft.setConnectedToRealms(true);
         minecraft.prepareForMultiplayer();
         minecraft.getNarrator().sayNow(Component.translatable("mco.connect.success"));
         final String string = address.getHost();
@@ -52,7 +47,9 @@ public class RealmsConnect {
                             return;
                         }
 
-                        RealmsConnect.this.connection = Connection.connectToServer(inetSocketAddress, minecraft.options.useNativeTransport());
+                        RealmsConnect.this.connection = Connection.connectToServer(
+                            inetSocketAddress, minecraft.options.useNativeTransport(), minecraft.getDebugOverlay().getBandwidthLogger()
+                        );
                         if (RealmsConnect.this.aborted) {
                             return;
                         }
@@ -70,19 +67,16 @@ public class RealmsConnect {
                             clientHandshakePacketListenerImpl.setMinigameName(server.minigameName);
                         }
 
-                        RealmsConnect.this.connection.setListener(clientHandshakePacketListenerImpl);
                         if (RealmsConnect.this.aborted) {
                             return;
                         }
 
-                        RealmsConnect.this.connection.send(new ClientIntentionPacket(string, i, ConnectionProtocol.LOGIN));
+                        RealmsConnect.this.connection.initiateServerboundPlayConnection(string, i, clientHandshakePacketListenerImpl);
                         if (RealmsConnect.this.aborted) {
                             return;
                         }
 
-                        String stringx = minecraft.getUser().getName();
-                        UUID uUID = minecraft.getUser().getProfileId();
-                        RealmsConnect.this.connection.send(new ServerboundHelloPacket(stringx, Optional.ofNullable(uUID)));
+                        RealmsConnect.this.connection.send(new ServerboundHelloPacket(minecraft.getUser().getName(), minecraft.getUser().getProfileId()));
                         minecraft.updateReportEnvironment(ReportEnvironment.realm(server));
                         minecraft.quickPlayLog().setWorldData(QuickPlayLog.Type.REALMS, String.valueOf(server.id), server.name);
                     } catch (Exception exception) {
@@ -92,14 +86,14 @@ public class RealmsConnect {
                         }
 
                         RealmsConnect.LOGGER.error("Couldn't connect to world", exception);
-                        String string2 = exception.toString();
+                        String stringx = exception.toString();
                         if (inetSocketAddress != null) {
-                            String string3 = inetSocketAddress + ":" + i;
-                            string2 = string2.replaceAll(string3, "");
+                            String string2 = inetSocketAddress + ":" + i;
+                            stringx = stringx.replaceAll(string2, "");
                         }
 
                         DisconnectedRealmsScreen disconnectedRealmsScreen = new DisconnectedRealmsScreen(
-                            RealmsConnect.this.onlineScreen, CommonComponents.CONNECT_FAILED, Component.translatable("disconnect.genericReason", string2)
+                            RealmsConnect.this.onlineScreen, CommonComponents.CONNECT_FAILED, Component.translatable("disconnect.genericReason", stringx)
                         );
                         minecraft.execute(() -> minecraft.setScreen(disconnectedRealmsScreen));
                     }

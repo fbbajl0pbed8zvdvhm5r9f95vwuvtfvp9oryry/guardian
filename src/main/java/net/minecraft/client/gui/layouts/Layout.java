@@ -7,7 +7,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 
 @Environment(EnvType.CLIENT)
 public interface Layout extends LayoutElement {
-    void visitChildren(Consumer<LayoutElement> consumer);
+    void visitChildren(Consumer<LayoutElement> visitor);
 
     @Override
     default void visitWidgets(Consumer<AbstractWidget> consumer) {

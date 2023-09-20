@@ -80,6 +80,7 @@ public class ChunkHolder {
     private final ChunkHolder.PlayerProvider playerProvider;
     private boolean wasAccessibleSinceLastSave;
     private CompletableFuture<Void> pendingFullStateConfirmation = CompletableFuture.completedFuture(null);
+    private CompletableFuture<?> sendSync = CompletableFuture.completedFuture(null);
 
     public ChunkHolder(
         ChunkPos pos,
@@ -127,6 +128,15 @@ public class ChunkHolder {
         CompletableFuture<Either<LevelChunk, ChunkHolder.ChunkLoadingFailure>> completableFuture = this.getTickingChunkFuture();
         Either<LevelChunk, ChunkHolder.ChunkLoadingFailure> either = completableFuture.getNow(null);
         return either == null ? null : either.left().orElse(null);
+    }
+
+    public CompletableFuture<?> getChunkSendSyncFuture() {
+        return this.sendSync;
+    }
+
+    @Nullable
+    public LevelChunk getChunkToSend() {
+        return !this.sendSync.isDone() ? null : this.getTickingChunk();
     }
 
     @Nullable
@@ -315,6 +325,14 @@ public class ChunkHolder {
 
         this.chunkToSave = this.chunkToSave
             .thenCombine(feature, (chunkAccess, either) -> either.map(chunkAccessx -> chunkAccessx, chunkLoadingFailure -> (ChunkAccess)chunkAccess));
+    }
+
+    public void addSendDependency(CompletableFuture<?> dependency) {
+        if (this.sendSync.isDone()) {
+            this.sendSync = dependency;
+        } else {
+            this.sendSync = this.sendSync.thenCombine((CompletionStage<? extends Object>)dependency, (object, object2) -> null);
+        }
     }
 
     public FullChunkStatus getFullStatus() {

@@ -3,26 +3,20 @@ package net.minecraft.advancements.critereon;
 import com.google.gson.JsonObject;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class ChanneledLightningTrigger extends SimpleCriterionTrigger<ChanneledLightningTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("channeled_lightning");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public ChanneledLightningTrigger.TriggerInstance createInstance(
-        JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
     ) {
-        ContextAwarePredicate[] contextAwarePredicates = EntityPredicate.fromJsonArray(json, "victims", deserializationContext);
-        return new ChanneledLightningTrigger.TriggerInstance(predicate, contextAwarePredicates);
+        List<ContextAwarePredicate> list = EntityPredicate.fromJsonArray(json, "victims", deserializationContext);
+        return new ChanneledLightningTrigger.TriggerInstance(player, list);
     }
 
     public void trigger(ServerPlayer player, Collection<? extends Entity> entityTriggered) {
@@ -31,17 +25,16 @@ public class ChanneledLightningTrigger extends SimpleCriterionTrigger<ChanneledL
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final ContextAwarePredicate[] victims;
+        private final List<ContextAwarePredicate> victims;
 
-        public TriggerInstance(ContextAwarePredicate player, ContextAwarePredicate[] victims) {
-            super(ChanneledLightningTrigger.ID, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player, List<ContextAwarePredicate> victims) {
+            super(player);
             this.victims = victims;
         }
 
-        public static ChanneledLightningTrigger.TriggerInstance channeledLightning(EntityPredicate... victims) {
-            return new ChanneledLightningTrigger.TriggerInstance(
-                ContextAwarePredicate.ANY, Stream.of(victims).map(EntityPredicate::wrap).toArray(ContextAwarePredicate[]::new)
-            );
+        public static Criterion<ChanneledLightningTrigger.TriggerInstance> channeledLightning(EntityPredicate.Builder... victims) {
+            return CriteriaTriggers.CHANNELED_LIGHTNING
+                .createCriterion(new ChanneledLightningTrigger.TriggerInstance(Optional.empty(), EntityPredicate.wrap(victims)));
         }
 
         public boolean matches(Collection<? extends LootContext> victims) {
@@ -64,9 +57,9 @@ public class ChanneledLightningTrigger extends SimpleCriterionTrigger<ChanneledL
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
-            jsonObject.add("victims", ContextAwarePredicate.toJson(this.victims, conditions));
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
+            jsonObject.add("victims", ContextAwarePredicate.toJson(this.victims));
             return jsonObject;
         }
     }

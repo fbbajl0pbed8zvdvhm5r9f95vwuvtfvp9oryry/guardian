@@ -1,8 +1,7 @@
 package net.minecraft.data.recipes;
 
-import com.google.gson.JsonObject;
-import java.util.function.Consumer;
 import javax.annotation.Nullable;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -19,30 +18,26 @@ public class SpecialRecipeBuilder extends CraftingRecipeBuilder {
         return new SpecialRecipeBuilder(serializer);
     }
 
-    /**
-     * Builds this recipe into an {@link IFinishedRecipe}.
-     */
-    public void save(Consumer<FinishedRecipe> finishedRecipeConsumer, final String id) {
-        finishedRecipeConsumer.accept(new CraftingRecipeBuilder.CraftingResult(CraftingBookCategory.MISC) {
+    public void save(RecipeOutput recipeOutput, String recipeId) {
+        this.save(recipeOutput, new ResourceLocation(recipeId));
+    }
+
+    public void save(RecipeOutput recipeOutput, final ResourceLocation recipeId) {
+        recipeOutput.accept(new CraftingRecipeBuilder.CraftingResult(CraftingBookCategory.MISC) {
             @Override
-            public RecipeSerializer<?> getType() {
+            public RecipeSerializer<?> type() {
                 return SpecialRecipeBuilder.this.serializer;
             }
 
             @Override
-            public ResourceLocation getId() {
-                return new ResourceLocation(id);
+            public ResourceLocation id() {
+                return recipeId;
             }
 
             @Nullable
             @Override
-            public JsonObject serializeAdvancement() {
+            public AdvancementHolder advancement() {
                 return null;
-            }
-
-            @Override
-            public ResourceLocation getAdvancementId() {
-                return new ResourceLocation("");
             }
         });
     }

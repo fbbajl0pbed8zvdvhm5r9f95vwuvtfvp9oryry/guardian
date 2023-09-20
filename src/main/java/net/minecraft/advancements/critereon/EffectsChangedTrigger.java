@@ -1,24 +1,21 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+import java.util.Optional;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class EffectsChangedTrigger extends SimpleCriterionTrigger<EffectsChangedTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("effects_changed");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
-    public EffectsChangedTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
-        MobEffectsPredicate mobEffectsPredicate = MobEffectsPredicate.fromJson(json.get("effects"));
-        ContextAwarePredicate contextAwarePredicate = EntityPredicate.fromJson(json, "source", deserializationContext);
-        return new EffectsChangedTrigger.TriggerInstance(predicate, mobEffectsPredicate, contextAwarePredicate);
+    public EffectsChangedTrigger.TriggerInstance createInstance(
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
+    ) {
+        Optional<MobEffectsPredicate> optional = MobEffectsPredicate.fromJson(json.get("effects"));
+        Optional<ContextAwarePredicate> optional2 = EntityPredicate.fromJson(json, "source", deserializationContext);
+        return new EffectsChangedTrigger.TriggerInstance(player, optional, optional2);
     }
 
     public void trigger(ServerPlayer player, @Nullable Entity source) {
@@ -27,32 +24,38 @@ public class EffectsChangedTrigger extends SimpleCriterionTrigger<EffectsChanged
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final MobEffectsPredicate effects;
-        private final ContextAwarePredicate source;
+        private final Optional<MobEffectsPredicate> effects;
+        private final Optional<ContextAwarePredicate> source;
 
-        public TriggerInstance(ContextAwarePredicate player, MobEffectsPredicate effects, ContextAwarePredicate source) {
-            super(EffectsChangedTrigger.ID, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player, Optional<MobEffectsPredicate> effects, Optional<ContextAwarePredicate> source) {
+            super(player);
             this.effects = effects;
             this.source = source;
         }
 
-        public static EffectsChangedTrigger.TriggerInstance hasEffects(MobEffectsPredicate effects) {
-            return new EffectsChangedTrigger.TriggerInstance(ContextAwarePredicate.ANY, effects, ContextAwarePredicate.ANY);
+        public static Criterion<EffectsChangedTrigger.TriggerInstance> hasEffects(MobEffectsPredicate.Builder effects) {
+            return CriteriaTriggers.EFFECTS_CHANGED
+                .createCriterion(new EffectsChangedTrigger.TriggerInstance(Optional.empty(), effects.build(), Optional.empty()));
         }
 
-        public static EffectsChangedTrigger.TriggerInstance gotEffectsFrom(EntityPredicate source) {
-            return new EffectsChangedTrigger.TriggerInstance(ContextAwarePredicate.ANY, MobEffectsPredicate.ANY, EntityPredicate.wrap(source));
+        public static Criterion<EffectsChangedTrigger.TriggerInstance> gotEffectsFrom(EntityPredicate.Builder source) {
+            return CriteriaTriggers.EFFECTS_CHANGED
+                .createCriterion(
+                    new EffectsChangedTrigger.TriggerInstance(Optional.empty(), Optional.empty(), Optional.of(EntityPredicate.wrap(source.build())))
+                );
         }
 
         public boolean matches(ServerPlayer player, @Nullable LootContext lootContext) {
-            return !this.effects.matches(player) ? false : this.source == ContextAwarePredicate.ANY || lootContext != null && this.source.matches(lootContext);
+            return this.effects.isPresent() && !this.effects.get().matches(player)
+                ? false
+                : !this.source.isPresent() || lootContext != null && this.source.get().matches(lootContext);
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
-            jsonObject.add("effects", this.effects.serializeToJson());
-            jsonObject.add("source", this.source.toJson(conditions));
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
+            this.effects.ifPresent(mobEffectsPredicate -> jsonObject.add("effects", mobEffectsPredicate.serializeToJson()));
+            this.source.ifPresent(contextAwarePredicate -> jsonObject.add("source", contextAwarePredicate.toJson()));
             return jsonObject;
         }
     }

@@ -1,6 +1,5 @@
 package net.minecraft.core.dispenser;
 
-import net.minecraft.core.BlockSource;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -10,22 +9,19 @@ import net.minecraft.world.level.block.DispenserBlock;
 
 public class DefaultDispenseItemBehavior implements DispenseItemBehavior {
     @Override
-    public final ItemStack dispense(BlockSource source, ItemStack stack) {
-        ItemStack itemStack = this.execute(source, stack);
-        this.playSound(source);
-        this.playAnimation(source, source.getBlockState().getValue(DispenserBlock.FACING));
+    public final ItemStack dispense(BlockSource blockSource, ItemStack item) {
+        ItemStack itemStack = this.execute(blockSource, item);
+        this.playSound(blockSource);
+        this.playAnimation(blockSource, blockSource.state().getValue(DispenserBlock.FACING));
         return itemStack;
     }
 
-    /**
-     * Dispense the specified stack, play the dispense sound, and spawn particles.
-     */
-    protected ItemStack execute(BlockSource source, ItemStack stack) {
-        Direction direction = source.getBlockState().getValue(DispenserBlock.FACING);
-        Position position = DispenserBlock.getDispensePosition(source);
-        ItemStack itemStack = stack.split(1);
-        spawnItem(source.getLevel(), itemStack, 6, direction, position);
-        return stack;
+    protected ItemStack execute(BlockSource blockSource, ItemStack item) {
+        Direction direction = blockSource.state().getValue(DispenserBlock.FACING);
+        Position position = DispenserBlock.getDispensePosition(blockSource);
+        ItemStack itemStack = item.split(1);
+        spawnItem(blockSource.level(), itemStack, 6, direction, position);
+        return item;
     }
 
     public static void spawnItem(Level level, ItemStack stack, int speed, Direction facing, Position position) {
@@ -48,18 +44,12 @@ public class DefaultDispenseItemBehavior implements DispenseItemBehavior {
         level.addFreshEntity(itemEntity);
     }
 
-    /**
-     * Play the dispense sound from the specified block.
-     */
-    protected void playSound(BlockSource source) {
-        source.getLevel().levelEvent(1000, source.getPos(), 0);
+    protected void playSound(BlockSource blockSource) {
+        blockSource.level().levelEvent(1000, blockSource.pos(), 0);
     }
 
-    /**
-     * Order clients to display dispense particles from the specified block and facing.
-     */
-    protected void playAnimation(BlockSource source, Direction facing) {
-        source.getLevel().levelEvent(2000, source.getPos(), facing.get3DDataValue());
+    protected void playAnimation(BlockSource blockSource, Direction direction) {
+        blockSource.level().levelEvent(2000, blockSource.pos(), direction.get3DDataValue());
     }
 }
 

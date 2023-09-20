@@ -116,6 +116,10 @@ public class Mth {
         return Math.min(Math.max(value, min), max);
     }
 
+    public static long clamp(long value, long min, long max) {
+        return Math.min(Math.max(value, min), max);
+    }
+
     /**
      * {@return the given value if between the lower and the upper bound. If the value is less than the lower bound, returns the lower bound} If the value is greater than the upper bound, returns the upper bound.
      * 
@@ -601,6 +605,11 @@ public class Mth {
         return start + floor(delta * (end - start));
     }
 
+    public static int lerpDiscrete(float delta, int start, int end) {
+        int i = end - start;
+        return start + floor(delta * (i - 1)) + (delta > 0.0F ? 1 : 0);
+    }
+
     /**
      * Method for linear interpolation of floats
      * 
@@ -680,6 +689,10 @@ public class Mth {
      * @param delta A value between 0 and 1 that indicates the percentage of the lerp. (0 will give the start value and 1 will give the end value)
      */
     public static float rotLerp(float delta, float start, float end) {
+        return start + delta * wrapDegrees(end - start);
+    }
+
+    public static double rotLerp(double delta, double start, double end) {
         return start + delta * wrapDegrees(end - start);
     }
 

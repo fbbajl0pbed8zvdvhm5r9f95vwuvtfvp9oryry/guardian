@@ -30,8 +30,12 @@ import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.debugchart.BandwidthDebugChart;
+import net.minecraft.client.gui.components.debugchart.FpsDebugChart;
+import net.minecraft.client.gui.components.debugchart.PingDebugChart;
+import net.minecraft.client.gui.components.debugchart.TpsDebugChart;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.PostChain;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -41,8 +45,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.Connection;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.FrameTimer;
 import net.minecraft.util.Mth;
+import net.minecraft.util.SampleLogger;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MobCategory;
@@ -89,14 +93,27 @@ public class DebugScreenOverlay {
     private LevelChunk clientChunk;
     @Nullable
     private CompletableFuture<LevelChunk> serverChunk;
-    private static final int RED = -65536;
-    private static final int YELLOW = -256;
-    private static final int GREEN = -16711936;
+    private boolean renderDebug;
+    private boolean renderProfilerChart;
+    private boolean renderFpsCharts;
+    private boolean renderNetworkCharts;
+    private final SampleLogger frameTimeLogger = new SampleLogger();
+    private final SampleLogger tickTimeLogger = new SampleLogger();
+    private final SampleLogger pingLogger = new SampleLogger();
+    private final SampleLogger bandwidthLogger = new SampleLogger();
+    private final FpsDebugChart fpsChart;
+    private final TpsDebugChart tpsChart;
+    private final PingDebugChart pingChart;
+    private final BandwidthDebugChart bandwidthChart;
 
     public DebugScreenOverlay(Minecraft minecraft) {
         this.minecraft = minecraft;
         this.allocationRateCalculator = new DebugScreenOverlay.AllocationRateCalculator();
         this.font = minecraft.font;
+        this.fpsChart = new FpsDebugChart(this.font, this.frameTimeLogger);
+        this.tpsChart = new TpsDebugChart(this.font, this.tickTimeLogger);
+        this.pingChart = new PingDebugChart(this.font, this.pingLogger);
+        this.bandwidthChart = new BandwidthDebugChart(this.font, this.bandwidthLogger);
     }
 
     public void clearChunkCache() {
@@ -112,13 +129,25 @@ public class DebugScreenOverlay {
         guiGraphics.drawManaged(() -> {
             this.drawGameInformation(guiGraphics);
             this.drawSystemInformation(guiGraphics);
-            if (this.minecraft.options.renderFpsChart) {
+            if (this.renderFpsCharts) {
                 int i = guiGraphics.guiWidth();
-                this.drawChart(guiGraphics, this.minecraft.getFrameTimer(), 0, i / 2, true);
-                IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
-                if (integratedServer != null) {
-                    this.drawChart(guiGraphics, integratedServer.getFrameTimer(), i - Math.min(i / 2, 240), i / 2, false);
+                int j = i / 2;
+                this.fpsChart.drawChart(guiGraphics, 0, this.fpsChart.getWidth(j));
+                if (this.minecraft.getSingleplayerServer() != null) {
+                    int k = this.tpsChart.getWidth(j);
+                    this.tpsChart.drawChart(guiGraphics, i - k, k);
                 }
+            }
+
+            if (this.renderNetworkCharts) {
+                int l = guiGraphics.guiWidth();
+                int m = l / 2;
+                if (!this.minecraft.isLocalServer()) {
+                    this.bandwidthChart.drawChart(guiGraphics, 0, this.bandwidthChart.getWidth(m));
+                }
+
+                int n = this.pingChart.getWidth(m);
+                this.pingChart.drawChart(guiGraphics, l - n, n);
             }
         });
         this.minecraft.getProfiler().pop();
@@ -129,11 +158,14 @@ public class DebugScreenOverlay {
         list.add("");
         boolean bl = this.minecraft.getSingleplayerServer() != null;
         list.add(
-            "Debug: Pie [shift]: "
-                + (this.minecraft.options.renderDebugCharts ? "visible" : "hidden")
-                + (bl ? " FPS + TPS" : " FPS")
-                + " [alt]: "
-                + (this.minecraft.options.renderFpsChart ? "visible" : "hidden")
+            "Debug charts: [F3+1] Profiler "
+                + (this.renderProfilerChart ? "visible" : "hidden")
+                + "; [F3+2] "
+                + (bl ? "FPS + TPS " : "FPS ")
+                + (this.renderFpsCharts ? "visible" : "hidden")
+                + "; [F3+3] "
+                + (!this.minecraft.isLocalServer() ? "Bandwidth + Ping" : "Ping")
+                + (this.renderNetworkCharts ? " visible" : " hidden")
         );
         list.add("For help: press F3 + Q");
         this.renderLines(guiGraphics, list, true);
@@ -170,14 +202,15 @@ public class DebugScreenOverlay {
 
     protected List<String> getGameInformation() {
         IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
-        Connection connection = this.minecraft.getConnection().getConnection();
+        ClientPacketListener clientPacketListener = this.minecraft.getConnection();
+        Connection connection = clientPacketListener.getConnection();
         float f = connection.getAverageSentPackets();
         float g = connection.getAverageReceivedPackets();
         String string;
         if (integratedServer != null) {
             string = String.format(Locale.ROOT, "Integrated server @ %.0f ms ticks, %.0f tx, %.0f rx", integratedServer.getAverageTickTime(), f, g);
         } else {
-            string = String.format(Locale.ROOT, "\"%s\" server, %.0f tx, %.0f rx", this.minecraft.player.getServerBrand(), f, g);
+            string = String.format(Locale.ROOT, "\"%s\" server, %.0f tx, %.0f rx", clientPacketListener.serverBrand(), f, g);
         }
 
         BlockPos blockPos = this.minecraft.getCameraEntity().blockPosition();
@@ -192,7 +225,7 @@ public class DebugScreenOverlay {
                     + ")",
                 this.minecraft.fpsString,
                 string,
-                this.minecraft.levelRenderer.getChunkStatistics(),
+                this.minecraft.levelRenderer.getSectionStatistics(),
                 this.minecraft.levelRenderer.getEntityStatistics(),
                 "P: " + this.minecraft.particleEngine.countParticles() + ". T: " + this.minecraft.level.getEntityCount(),
                 this.minecraft.level.gatherChunkSourceStats(),
@@ -230,7 +263,7 @@ public class DebugScreenOverlay {
                 + ")",
             this.minecraft.fpsString,
             string,
-            this.minecraft.levelRenderer.getChunkStatistics(),
+            this.minecraft.levelRenderer.getSectionStatistics(),
             this.minecraft.levelRenderer.getEntityStatistics(),
             "P: " + this.minecraft.particleEngine.countParticles() + ". T: " + this.minecraft.level.getEntityCount(),
             this.minecraft.level.gatherChunkSourceStats()
@@ -319,23 +352,22 @@ public class DebugScreenOverlay {
             list.add(stringBuilder.toString());
             if (blockPos.getY() >= this.minecraft.level.getMinBuildHeight() && blockPos.getY() < this.minecraft.level.getMaxBuildHeight()) {
                 list.add("Biome: " + printBiome(this.minecraft.level.getBiome(blockPos)));
-                long l = 0L;
-                float h = 0.0F;
                 if (levelChunk2 != null) {
-                    h = level.getMoonBrightness();
-                    l = levelChunk2.getInhabitedTime();
+                    float h = level.getMoonBrightness();
+                    long l = levelChunk2.getInhabitedTime();
+                    DifficultyInstance difficultyInstance = new DifficultyInstance(level.getDifficulty(), level.getDayTime(), l, h);
+                    list.add(
+                        String.format(
+                            Locale.ROOT,
+                            "Local Difficulty: %.2f // %.2f (Day %d)",
+                            difficultyInstance.getEffectiveDifficulty(),
+                            difficultyInstance.getSpecialMultiplier(),
+                            this.minecraft.level.getDayTime() / 24000L
+                        )
+                    );
+                } else {
+                    list.add("Local Difficulty: ??");
                 }
-
-                DifficultyInstance difficultyInstance = new DifficultyInstance(level.getDifficulty(), level.getDayTime(), l, h);
-                list.add(
-                    String.format(
-                        Locale.ROOT,
-                        "Local Difficulty: %.2f // %.2f (Day %d)",
-                        difficultyInstance.getEffectiveDifficulty(),
-                        difficultyInstance.getSpecialMultiplier(),
-                        this.minecraft.level.getDayTime() / 24000L
-                    )
-                );
             }
 
             if (levelChunk2 != null && levelChunk2.isOldNoiseGeneration()) {
@@ -409,15 +441,13 @@ public class DebugScreenOverlay {
     private LevelChunk getServerChunk() {
         if (this.serverChunk == null) {
             ServerLevel serverLevel = this.getServerLevel();
-            if (serverLevel != null) {
-                this.serverChunk = serverLevel.getChunkSource()
-                    .getChunkFuture(this.lastPos.x, this.lastPos.z, ChunkStatus.FULL, false)
-                    .thenApply(either -> either.map(chunkAccess -> (LevelChunk)chunkAccess, chunkLoadingFailure -> null));
+            if (serverLevel == null) {
+                return null;
             }
 
-            if (this.serverChunk == null) {
-                this.serverChunk = CompletableFuture.completedFuture(this.getClientChunk());
-            }
+            this.serverChunk = serverLevel.getChunkSource()
+                .getChunkFuture(this.lastPos.x, this.lastPos.z, ChunkStatus.FULL, false)
+                .thenApply(either -> either.map(chunkAccess -> (LevelChunk)chunkAccess, chunkLoadingFailure -> null));
         }
 
         return this.serverChunk.getNow(null);
@@ -509,91 +539,70 @@ public class DebugScreenOverlay {
         return property.getName() + ": " + string;
     }
 
-    private void drawChart(GuiGraphics guiGraphics, FrameTimer drawTimer, int x, int i, boolean drawForFps) {
-        int j = drawTimer.getLogStart();
-        int k = drawTimer.getLogEnd();
-        long[] ls = drawTimer.getLog();
-        int l = j;
-        int m = x;
-        int n = Math.max(0, ls.length - i);
-        int o = ls.length - n;
-        l = drawTimer.wrapIndex(l + n);
-        long p = 0L;
-        int q = Integer.MAX_VALUE;
-        int r = Integer.MIN_VALUE;
-
-        for (int s = 0; s < o; s++) {
-            int t = (int)(ls[drawTimer.wrapIndex(l + s)] / 1000000L);
-            q = Math.min(q, t);
-            r = Math.max(r, t);
-            p += t;
-        }
-
-        int u = guiGraphics.guiHeight();
-        guiGraphics.fill(RenderType.guiOverlay(), x, u - 60, x + o, u, -1873784752);
-
-        while (l != k) {
-            int v = drawTimer.scaleSampleTo(ls[l], drawForFps ? 30 : 60, drawForFps ? 60 : 20);
-            int w = drawForFps ? 100 : 60;
-            int y = this.getSampleColor(Mth.clamp(v, 0, w), 0, w / 2, w);
-            guiGraphics.fill(RenderType.guiOverlay(), m, u - v, m + 1, u, y);
-            m++;
-            l = drawTimer.wrapIndex(l + 1);
-        }
-
-        if (drawForFps) {
-            guiGraphics.fill(RenderType.guiOverlay(), x + 1, u - 30 + 1, x + 14, u - 30 + 10, -1873784752);
-            guiGraphics.drawString(this.font, "60 FPS", x + 2, u - 30 + 2, 14737632, false);
-            guiGraphics.hLine(RenderType.guiOverlay(), x, x + o - 1, u - 30, -1);
-            guiGraphics.fill(RenderType.guiOverlay(), x + 1, u - 60 + 1, x + 14, u - 60 + 10, -1873784752);
-            guiGraphics.drawString(this.font, "30 FPS", x + 2, u - 60 + 2, 14737632, false);
-            guiGraphics.hLine(RenderType.guiOverlay(), x, x + o - 1, u - 60, -1);
-        } else {
-            guiGraphics.fill(RenderType.guiOverlay(), x + 1, u - 60 + 1, x + 14, u - 60 + 10, -1873784752);
-            guiGraphics.drawString(this.font, "20 TPS", x + 2, u - 60 + 2, 14737632, false);
-            guiGraphics.hLine(RenderType.guiOverlay(), x, x + o - 1, u - 60, -1);
-        }
-
-        guiGraphics.hLine(RenderType.guiOverlay(), x, x + o - 1, u - 1, -1);
-        guiGraphics.vLine(RenderType.guiOverlay(), x, u - 60, u, -1);
-        guiGraphics.vLine(RenderType.guiOverlay(), x + o - 1, u - 60, u, -1);
-        int z = this.minecraft.options.framerateLimit().get();
-        if (drawForFps && z > 0 && z <= 250) {
-            guiGraphics.hLine(RenderType.guiOverlay(), x, x + o - 1, u - 1 - (int)(1800.0 / z), -16711681);
-        }
-
-        String string = q + " ms min";
-        String string2 = p / o + " ms avg";
-        String string3 = r + " ms max";
-        guiGraphics.drawString(this.font, string, x + 2, u - 60 - 9, 14737632);
-        guiGraphics.drawCenteredString(this.font, string2, x + o / 2, u - 60 - 9, 14737632);
-        guiGraphics.drawString(this.font, string3, x + o - this.font.width(string3), u - 60 - 9, 14737632);
-    }
-
-    private int getSampleColor(int height, int heightMin, int heightMid, int heightMax) {
-        return height < heightMid
-            ? this.colorLerp(-16711936, -256, (float)height / heightMid)
-            : this.colorLerp(-256, -65536, (float)(height - heightMid) / (heightMax - heightMid));
-    }
-
-    private int colorLerp(int col1, int col2, float factor) {
-        int i = col1 >> 24 & 0xFF;
-        int j = col1 >> 16 & 0xFF;
-        int k = col1 >> 8 & 0xFF;
-        int l = col1 & 0xFF;
-        int m = col2 >> 24 & 0xFF;
-        int n = col2 >> 16 & 0xFF;
-        int o = col2 >> 8 & 0xFF;
-        int p = col2 & 0xFF;
-        int q = Mth.clamp((int)Mth.lerp(factor, i, m), 0, 255);
-        int r = Mth.clamp((int)Mth.lerp(factor, j, n), 0, 255);
-        int s = Mth.clamp((int)Mth.lerp(factor, k, o), 0, 255);
-        int t = Mth.clamp((int)Mth.lerp(factor, l, p), 0, 255);
-        return q << 24 | r << 16 | s << 8 | t;
-    }
-
     private static long bytesToMegabytes(long bytes) {
         return bytes / 1024L / 1024L;
+    }
+
+    public boolean showDebugScreen() {
+        return this.renderDebug && !this.minecraft.options.hideGui;
+    }
+
+    public boolean showProfilerChart() {
+        return this.showDebugScreen() && this.renderProfilerChart;
+    }
+
+    public boolean showNetworkCharts() {
+        return this.showDebugScreen() && this.renderNetworkCharts;
+    }
+
+    public void toggleOverlay() {
+        this.renderDebug = !this.renderDebug;
+    }
+
+    public void toggleNetworkCharts() {
+        this.renderNetworkCharts = !this.renderDebug || !this.renderNetworkCharts;
+        if (this.renderNetworkCharts) {
+            this.renderDebug = true;
+            this.renderFpsCharts = false;
+        }
+    }
+
+    public void toggleFpsCharts() {
+        this.renderFpsCharts = !this.renderDebug || !this.renderFpsCharts;
+        if (this.renderFpsCharts) {
+            this.renderDebug = true;
+            this.renderNetworkCharts = false;
+        }
+    }
+
+    public void toggleProfilerChart() {
+        this.renderProfilerChart = !this.renderDebug || !this.renderProfilerChart;
+        if (this.renderProfilerChart) {
+            this.renderDebug = true;
+        }
+    }
+
+    public void logFrameDuration(long frameDuration) {
+        this.frameTimeLogger.logSample(frameDuration);
+    }
+
+    public void logTickDuration(long tickDuration) {
+        this.tickTimeLogger.logSample(tickDuration);
+    }
+
+    public SampleLogger getPingLogger() {
+        return this.pingLogger;
+    }
+
+    public SampleLogger getBandwidthLogger() {
+        return this.bandwidthLogger;
+    }
+
+    public void reset() {
+        this.renderDebug = false;
+        this.tickTimeLogger.reset();
+        this.pingLogger.reset();
+        this.bandwidthLogger.reset();
     }
 
     @Environment(EnvType.CLIENT)

@@ -1,6 +1,7 @@
 package net.minecraft.gametest.framework;
 
 import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -15,12 +16,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.Connection;
+import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -224,8 +229,12 @@ public class GameTestHelper {
         };
     }
 
+    @Deprecated(forRemoval = true)
     public ServerPlayer makeMockServerPlayerInLevel() {
-        ServerPlayer serverPlayer = new ServerPlayer(this.getLevel().getServer(), this.getLevel(), new GameProfile(UUID.randomUUID(), "test-mock-player")) {
+        CommonListenerCookie commonListenerCookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-mock-player"));
+        ServerPlayer serverPlayer = new ServerPlayer(
+            this.getLevel().getServer(), this.getLevel(), commonListenerCookie.gameProfile(), commonListenerCookie.clientInformation()
+        ) {
             @Override
             public boolean isSpectator() {
                 return false;
@@ -236,7 +245,10 @@ public class GameTestHelper {
                 return true;
             }
         };
-        this.getLevel().getServer().getPlayerList().placeNewPlayer(new Connection(PacketFlow.SERVERBOUND), serverPlayer);
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        EmbeddedChannel embeddedChannel = new EmbeddedChannel(connection);
+        embeddedChannel.attr(Connection.ATTRIBUTE_SERVERBOUND_PROTOCOL).set(ConnectionProtocol.PLAY.codec(PacketFlow.SERVERBOUND));
+        this.getLevel().getServer().getPlayerList().placeNewPlayer(connection, serverPlayer, commonListenerCookie);
         return serverPlayer;
     }
 
@@ -620,6 +632,14 @@ public class GameTestHelper {
         T object = entityPropertyGetter.apply(entity);
         if (!object.equals(testEntityProperty)) {
             throw new GameTestAssertException("Entity " + entity + " value " + valueName + "=" + object + " is not equal to expected " + testEntityProperty);
+        }
+    }
+
+    public void assertLivingEntityHasMobEffect(LivingEntity entity, MobEffect effect, int amplifier) {
+        MobEffectInstance mobEffectInstance = entity.getEffect(effect);
+        if (mobEffectInstance == null || mobEffectInstance.getAmplifier() != amplifier) {
+            int i = amplifier + 1;
+            throw new GameTestAssertException("Entity " + entity + " failed has " + effect.getDescriptionId() + " x " + i + " test");
         }
     }
 

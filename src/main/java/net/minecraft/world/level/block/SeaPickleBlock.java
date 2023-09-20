@@ -115,11 +115,8 @@ public class SeaPickleBlock extends BushBlock implements BonemealableBlock, Simp
         builder.add(PICKLES, WATERLOGGED);
     }
 
-    /**
-     * @return whether bonemeal can be used on this block
-     */
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return true;
     }
 

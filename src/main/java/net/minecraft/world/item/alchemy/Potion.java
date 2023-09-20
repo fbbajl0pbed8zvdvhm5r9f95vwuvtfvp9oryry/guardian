@@ -3,6 +3,7 @@ package net.minecraft.world.item.alchemy;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -17,6 +18,7 @@ public class Potion {
     @Nullable
     private final String name;
     private final ImmutableList<MobEffectInstance> effects;
+    private final Holder.Reference<Potion> builtInRegistryHolder = BuiltInRegistries.POTION.createIntrusiveHolder(this);
 
     /**
      * Attempts to find a {@code Potion} using a name. The name will be parsed as a namespaced identifier which will be used to look up the potion in the potion registry.
@@ -69,6 +71,11 @@ public class Potion {
         }
 
         return false;
+    }
+
+    @Deprecated
+    public Holder.Reference<Potion> builtInRegistryHolder() {
+        return this.builtInRegistryHolder;
     }
 }
 

@@ -11,10 +11,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.stats.Stats;
-import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -208,7 +206,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
         CompoundTag compoundTag = BlockItem.getBlockEntityData(stack);
         if (compoundTag != null) {
             if (compoundTag.contains("LootTable", 8)) {
-                tooltip.add(Component.literal("???????"));
+                tooltip.add(Component.translatable("container.shulkerBox.unknownContents"));
             }
 
             if (compoundTag.contains("Items", 9)) {
@@ -222,9 +220,9 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
                         j++;
                         if (i <= 4) {
                             i++;
-                            MutableComponent mutableComponent = itemStack.getHoverName().copy();
-                            mutableComponent.append(" x").append(String.valueOf(itemStack.getCount()));
-                            tooltip.add(mutableComponent);
+                            tooltip.add(
+                                Component.translatable("container.shulkerBox.itemCount", itemStack.getHoverName(), String.valueOf(itemStack.getCount()))
+                            );
                         }
                     }
                 }
@@ -264,7 +262,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
      */
     @Override
     public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
-        return AbstractContainerMenu.getRedstoneSignalFromContainer((Container)level.getBlockEntity(pos));
+        return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(pos));
     }
 
     @Override

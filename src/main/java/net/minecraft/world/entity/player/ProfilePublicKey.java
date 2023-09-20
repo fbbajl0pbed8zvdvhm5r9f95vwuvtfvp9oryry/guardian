@@ -22,15 +22,11 @@ public record ProfilePublicKey(ProfilePublicKey.Data data) {
     public static final Duration EXPIRY_GRACE_PERIOD = Duration.ofHours(8L);
     public static final Codec<ProfilePublicKey> TRUSTED_CODEC = ProfilePublicKey.Data.CODEC.xmap(ProfilePublicKey::new, ProfilePublicKey::data);
 
-    public static ProfilePublicKey createValidated(
-        SignatureValidator signatureValidator, UUID profileId, ProfilePublicKey.Data profilePublicKeyData, Duration gracePeriod
-    ) throws ProfilePublicKey.ValidationException {
-        if (profilePublicKeyData.hasExpired(gracePeriod)) {
-            throw new ProfilePublicKey.ValidationException(EXPIRED_PROFILE_PUBLIC_KEY);
-        } else if (!profilePublicKeyData.validateSignature(signatureValidator, profileId)) {
+    public static ProfilePublicKey createValidated(SignatureValidator signatureValidator, UUID profileId, ProfilePublicKey.Data data) throws ProfilePublicKey.ValidationException {
+        if (!data.validateSignature(signatureValidator, profileId)) {
             throw new ProfilePublicKey.ValidationException(INVALID_SIGNATURE);
         } else {
-            return new ProfilePublicKey(profilePublicKeyData);
+            return new ProfilePublicKey(data);
         }
     }
 

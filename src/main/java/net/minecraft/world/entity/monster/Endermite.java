@@ -27,6 +27,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Vector3f;
 
 public class Endermite extends Monster {
     private static final int MAX_LIFE = 2400;
@@ -117,14 +118,6 @@ public class Endermite extends Monster {
     }
 
     /**
-     * Returns the Y Offset of this entity.
-     */
-    @Override
-    public double getMyRidingOffset() {
-        return 0.1;
-    }
-
-    /**
      * Called frequently, so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
@@ -168,6 +161,11 @@ public class Endermite extends Monster {
     @Override
     public MobType getMobType() {
         return MobType.ARTHROPOD;
+    }
+
+    @Override
+    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float scale) {
+        return new Vector3f(0.0F, dimensions.height - 0.0625F * scale, 0.0F);
     }
 }
 

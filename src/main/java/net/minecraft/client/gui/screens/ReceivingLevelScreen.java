@@ -31,9 +31,13 @@ public class ReceivingLevelScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderDirtBackground(guiGraphics);
-        guiGraphics.drawCenteredString(this.font, DOWNLOADING_TERRAIN_TEXT, this.width / 2, this.height / 2 - 50, 16777215);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawCenteredString(this.font, DOWNLOADING_TERRAIN_TEXT, this.width / 2, this.height / 2 - 50, 16777215);
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderDirtBackground(guiGraphics);
     }
 
     @Override
@@ -48,7 +52,7 @@ public class ReceivingLevelScreen extends Screen {
 
                 BlockPos blockPos = this.minecraft.player.blockPosition();
                 boolean bl = this.minecraft.level != null && this.minecraft.level.isOutsideBuildHeight(blockPos.getY());
-                if (bl || this.minecraft.levelRenderer.isChunkCompiled(blockPos) || this.minecraft.player.isSpectator() || !this.minecraft.player.isAlive()) {
+                if (bl || this.minecraft.levelRenderer.isSectionCompiled(blockPos) || this.minecraft.player.isSpectator() || !this.minecraft.player.isAlive()) {
                     this.onClose();
                 }
             } else {

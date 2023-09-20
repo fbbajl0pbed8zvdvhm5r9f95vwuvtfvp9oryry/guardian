@@ -6,15 +6,16 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.nio.file.PathMatcher;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
 
 public class DirectoryValidator {
-    private final PathAllowList symlinkTargetAllowList;
+    private final PathMatcher symlinkTargetAllowList;
 
-    public DirectoryValidator(PathAllowList symlinkTargetAllowList) {
+    public DirectoryValidator(PathMatcher symlinkTargetAllowList) {
         this.symlinkTargetAllowList = symlinkTargetAllowList;
     }
 
@@ -25,47 +26,57 @@ public class DirectoryValidator {
         }
     }
 
-    public List<ForbiddenSymlinkInfo> validateSave(Path path, boolean forceAllowSymlink) throws IOException {
-        final List<ForbiddenSymlinkInfo> list = new ArrayList<>();
+    public List<ForbiddenSymlinkInfo> validateSymlink(Path directory) throws IOException {
+        List<ForbiddenSymlinkInfo> list = new ArrayList<>();
+        this.validateSymlink(directory, list);
+        return list;
+    }
+
+    public List<ForbiddenSymlinkInfo> validateDirectory(Path directory, boolean bl) throws IOException {
+        List<ForbiddenSymlinkInfo> list = new ArrayList<>();
 
         BasicFileAttributes basicFileAttributes;
         try {
-            basicFileAttributes = Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+            basicFileAttributes = Files.readAttributes(directory, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
         } catch (NoSuchFileException noSuchFileException) {
             return list;
         }
 
-        if (!basicFileAttributes.isRegularFile() && !basicFileAttributes.isOther()) {
-            if (basicFileAttributes.isSymbolicLink()) {
-                if (!forceAllowSymlink) {
-                    this.validateSymlink(path, list);
-                    return list;
-                }
+        if (basicFileAttributes.isRegularFile()) {
+            throw new IOException("Path " + directory + " is not a directory");
+        }
 
-                path = Files.readSymbolicLink(path);
+        if (basicFileAttributes.isSymbolicLink()) {
+            if (!bl) {
+                this.validateSymlink(directory, list);
+                return list;
             }
 
-            Files.walkFileTree(path, new SimpleFileVisitor<Path>() {
-                private void validateSymlink(Path path, BasicFileAttributes attributes) throws IOException {
-                    if (attributes.isSymbolicLink()) {
-                        DirectoryValidator.this.validateSymlink(path, list);
-                    }
-                }
-
-                public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attributes) throws IOException {
-                    this.validateSymlink(dir, attributes);
-                    return super.preVisitDirectory(dir, attributes);
-                }
-
-                public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) throws IOException {
-                    this.validateSymlink(file, attributes);
-                    return super.visitFile(file, attributes);
-                }
-            });
-            return list;
-        } else {
-            throw new IOException("Path " + path + " is not a directory");
+            directory = Files.readSymbolicLink(directory);
         }
+
+        this.validateKnownDirectory(directory, list);
+        return list;
+    }
+
+    public void validateKnownDirectory(Path directory, final List<ForbiddenSymlinkInfo> forbiddenSymlinkInfos) throws IOException {
+        Files.walkFileTree(directory, new SimpleFileVisitor<Path>() {
+            private void validateSymlink(Path path, BasicFileAttributes attributes) throws IOException {
+                if (attributes.isSymbolicLink()) {
+                    DirectoryValidator.this.validateSymlink(path, forbiddenSymlinkInfos);
+                }
+            }
+
+            public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attributes) throws IOException {
+                this.validateSymlink(dir, attributes);
+                return super.preVisitDirectory(dir, attributes);
+            }
+
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) throws IOException {
+                this.validateSymlink(file, attributes);
+                return super.visitFile(file, attributes);
+            }
+        });
     }
 }
 

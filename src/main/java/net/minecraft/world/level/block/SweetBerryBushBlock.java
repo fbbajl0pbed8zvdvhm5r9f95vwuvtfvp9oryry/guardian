@@ -112,11 +112,8 @@ public class SweetBerryBushBlock extends BushBlock implements BonemealableBlock 
         builder.add(AGE);
     }
 
-    /**
-     * @return whether bonemeal can be used on this block
-     */
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return state.getValue(AGE) < 3;
     }
 

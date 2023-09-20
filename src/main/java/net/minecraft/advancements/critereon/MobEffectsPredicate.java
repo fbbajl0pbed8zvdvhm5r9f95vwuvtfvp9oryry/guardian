@@ -1,63 +1,41 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.common.collect.Maps;
+import com.google.common.collect.ImmutableMap;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSyntaxException;
-import java.util.Collections;
+import com.google.gson.JsonParseException;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
-public class MobEffectsPredicate {
-    public static final MobEffectsPredicate ANY = new MobEffectsPredicate(Collections.emptyMap());
-    private final Map<MobEffect, MobEffectsPredicate.MobEffectInstancePredicate> effects;
-
-    public MobEffectsPredicate(Map<MobEffect, MobEffectsPredicate.MobEffectInstancePredicate> effects) {
-        this.effects = effects;
-    }
-
-    public static MobEffectsPredicate effects() {
-        return new MobEffectsPredicate(Maps.newLinkedHashMap());
-    }
-
-    public MobEffectsPredicate and(MobEffect effect) {
-        this.effects.put(effect, new MobEffectsPredicate.MobEffectInstancePredicate());
-        return this;
-    }
-
-    public MobEffectsPredicate and(MobEffect effect, MobEffectsPredicate.MobEffectInstancePredicate predicate) {
-        this.effects.put(effect, predicate);
-        return this;
-    }
+public record MobEffectsPredicate(Map<Holder<MobEffect>, MobEffectsPredicate.MobEffectInstancePredicate> effectMap) {
+    public static final Codec<MobEffectsPredicate> CODEC = Codec.unboundedMap(
+            BuiltInRegistries.MOB_EFFECT.holderByNameCodec(), MobEffectsPredicate.MobEffectInstancePredicate.CODEC
+        )
+        .xmap(MobEffectsPredicate::new, MobEffectsPredicate::effectMap);
 
     public boolean matches(Entity entity) {
-        if (this == ANY) {
-            return true;
-        } else {
-            return entity instanceof LivingEntity ? this.matches(((LivingEntity)entity).getActiveEffectsMap()) : false;
-        }
+        return entity instanceof LivingEntity livingEntity && this.matches(livingEntity.getActiveEffectsMap());
     }
 
     public boolean matches(LivingEntity entity) {
-        return this == ANY ? true : this.matches(entity.getActiveEffectsMap());
+        return this.matches(entity.getActiveEffectsMap());
     }
 
     public boolean matches(Map<MobEffect, MobEffectInstance> effects) {
-        if (this == ANY) {
-            return true;
-        }
-
-        for (Entry<MobEffect, MobEffectsPredicate.MobEffectInstancePredicate> entry : this.effects.entrySet()) {
-            MobEffectInstance mobEffectInstance = effects.get(entry.getKey());
+        for (Entry<Holder<MobEffect>, MobEffectsPredicate.MobEffectInstancePredicate> entry : this.effectMap.entrySet()) {
+            MobEffectInstance mobEffectInstance = effects.get(entry.getKey().value());
             if (!entry.getValue().matches(mobEffectInstance)) {
                 return false;
             }
@@ -66,59 +44,53 @@ public class MobEffectsPredicate {
         return true;
     }
 
-    public static MobEffectsPredicate fromJson(@Nullable JsonElement json) {
-        if (json != null && !json.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "effects");
-            Map<MobEffect, MobEffectsPredicate.MobEffectInstancePredicate> map = Maps.newLinkedHashMap();
-
-            for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
-                ResourceLocation resourceLocation = new ResourceLocation(entry.getKey());
-                MobEffect mobEffect = BuiltInRegistries.MOB_EFFECT
-                    .getOptional(resourceLocation)
-                    .orElseThrow(() -> new JsonSyntaxException("Unknown effect '" + resourceLocation + "'"));
-                MobEffectsPredicate.MobEffectInstancePredicate mobEffectInstancePredicate = MobEffectsPredicate.MobEffectInstancePredicate.fromJson(
-                    GsonHelper.convertToJsonObject(entry.getValue(), entry.getKey())
-                );
-                map.put(mobEffect, mobEffectInstancePredicate);
-            }
-
-            return new MobEffectsPredicate(map);
-        } else {
-            return ANY;
-        }
+    public static Optional<MobEffectsPredicate> fromJson(@Nullable JsonElement json) {
+        return json != null && !json.isJsonNull()
+            ? Optional.of(Util.getOrThrow(CODEC.parse(JsonOps.INSTANCE, json), JsonParseException::new))
+            : Optional.empty();
     }
 
     public JsonElement serializeToJson() {
-        if (this == ANY) {
-            return JsonNull.INSTANCE;
-        }
-
-        JsonObject jsonObject = new JsonObject();
-
-        for (Entry<MobEffect, MobEffectsPredicate.MobEffectInstancePredicate> entry : this.effects.entrySet()) {
-            jsonObject.add(BuiltInRegistries.MOB_EFFECT.getKey(entry.getKey()).toString(), entry.getValue().serializeToJson());
-        }
-
-        return jsonObject;
+        return Util.getOrThrow(CODEC.encodeStart(JsonOps.INSTANCE, this), IllegalStateException::new);
     }
 
-    public static class MobEffectInstancePredicate {
-        private final MinMaxBounds.Ints amplifier;
-        private final MinMaxBounds.Ints duration;
-        @Nullable
-        private final Boolean ambient;
-        @Nullable
-        private final Boolean visible;
+    public static class Builder {
+        private final ImmutableMap.Builder<Holder<MobEffect>, MobEffectsPredicate.MobEffectInstancePredicate> effectMap = ImmutableMap.builder();
 
-        public MobEffectInstancePredicate(MinMaxBounds.Ints amplifier, MinMaxBounds.Ints duration, @Nullable Boolean ambient, @Nullable Boolean visible) {
-            this.amplifier = amplifier;
-            this.duration = duration;
-            this.ambient = ambient;
-            this.visible = visible;
+        public static MobEffectsPredicate.Builder effects() {
+            return new MobEffectsPredicate.Builder();
         }
 
+        public MobEffectsPredicate.Builder and(MobEffect effect) {
+            this.effectMap.put(effect.builtInRegistryHolder(), new MobEffectsPredicate.MobEffectInstancePredicate());
+            return this;
+        }
+
+        public MobEffectsPredicate.Builder and(MobEffect effect, MobEffectsPredicate.MobEffectInstancePredicate predicate) {
+            this.effectMap.put(effect.builtInRegistryHolder(), predicate);
+            return this;
+        }
+
+        public Optional<MobEffectsPredicate> build() {
+            return Optional.of(new MobEffectsPredicate(this.effectMap.build()));
+        }
+    }
+
+    public record MobEffectInstancePredicate(MinMaxBounds.Ints amplifier, MinMaxBounds.Ints duration, Optional<Boolean> ambient, Optional<Boolean> visible) {
+        public static final Codec<MobEffectsPredicate.MobEffectInstancePredicate> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    ExtraCodecs.strictOptionalField(MinMaxBounds.Ints.CODEC, "amplifier", MinMaxBounds.Ints.ANY)
+                        .forGetter(MobEffectsPredicate.MobEffectInstancePredicate::amplifier),
+                    ExtraCodecs.strictOptionalField(MinMaxBounds.Ints.CODEC, "duration", MinMaxBounds.Ints.ANY)
+                        .forGetter(MobEffectsPredicate.MobEffectInstancePredicate::duration),
+                    ExtraCodecs.strictOptionalField(Codec.BOOL, "ambient").forGetter(MobEffectsPredicate.MobEffectInstancePredicate::ambient),
+                    ExtraCodecs.strictOptionalField(Codec.BOOL, "visible").forGetter(MobEffectsPredicate.MobEffectInstancePredicate::visible)
+                )
+                .apply(instance, MobEffectsPredicate.MobEffectInstancePredicate::new)
+        );
+
         public MobEffectInstancePredicate() {
-            this(MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, null, null);
+            this(MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, Optional.empty(), Optional.empty());
         }
 
         public boolean matches(@Nullable MobEffectInstance effect) {
@@ -129,25 +101,10 @@ public class MobEffectsPredicate {
             } else if (!this.duration.matches(effect.getDuration())) {
                 return false;
             } else {
-                return this.ambient != null && this.ambient != effect.isAmbient() ? false : this.visible == null || this.visible == effect.isVisible();
+                return this.ambient.isPresent() && this.ambient.get() != effect.isAmbient()
+                    ? false
+                    : !this.visible.isPresent() || this.visible.get() == effect.isVisible();
             }
-        }
-
-        public JsonElement serializeToJson() {
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.add("amplifier", this.amplifier.serializeToJson());
-            jsonObject.add("duration", this.duration.serializeToJson());
-            jsonObject.addProperty("ambient", this.ambient);
-            jsonObject.addProperty("visible", this.visible);
-            return jsonObject;
-        }
-
-        public static MobEffectsPredicate.MobEffectInstancePredicate fromJson(JsonObject json) {
-            MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(json.get("amplifier"));
-            MinMaxBounds.Ints ints2 = MinMaxBounds.Ints.fromJson(json.get("duration"));
-            Boolean boolean_ = json.has("ambient") ? GsonHelper.getAsBoolean(json, "ambient") : null;
-            Boolean boolean_2 = json.has("visible") ? GsonHelper.getAsBoolean(json, "visible") : null;
-            return new MobEffectsPredicate.MobEffectInstancePredicate(ints, ints2, boolean_, boolean_2);
         }
     }
 }

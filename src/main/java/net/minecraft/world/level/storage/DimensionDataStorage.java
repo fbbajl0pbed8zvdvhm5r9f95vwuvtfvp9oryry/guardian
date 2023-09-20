@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.io.PushbackInputStream;
 import java.util.Map;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
@@ -35,22 +34,22 @@ public class DimensionDataStorage {
         return new File(this.dataFolder, name + ".dat");
     }
 
-    public <T extends SavedData> T computeIfAbsent(Function<CompoundTag, T> loadFunction, Supplier<T> createFunction, String name) {
-        T savedData = this.get(loadFunction, name);
+    public <T extends SavedData> T computeIfAbsent(SavedData.Factory<T> factory, String name) {
+        T savedData = this.get(factory, name);
         if (savedData != null) {
             return savedData;
         }
 
-        T savedData2 = (T)createFunction.get();
+        T savedData2 = (T)factory.constructor().get();
         this.set(name, savedData2);
         return savedData2;
     }
 
     @Nullable
-    public <T extends SavedData> T get(Function<CompoundTag, T> loadFunction, String name) {
+    public <T extends SavedData> T get(SavedData.Factory factory, String name) {
         SavedData savedData = this.cache.get(name);
         if (savedData == null && !this.cache.containsKey(name)) {
-            savedData = this.readSavedData(loadFunction, name);
+            savedData = this.readSavedData(factory.deserializer(), factory.type(), name);
             this.cache.put(name, savedData);
         }
 
@@ -58,12 +57,12 @@ public class DimensionDataStorage {
     }
 
     @Nullable
-    private <T extends SavedData> T readSavedData(Function<CompoundTag, T> loadFunction, String name) {
+    private <T extends SavedData> T readSavedData(Function<CompoundTag, T> deserializer, DataFixTypes dataFixType, String name) {
         try {
             File file = this.getDataFile(name);
             if (file.exists()) {
-                CompoundTag compoundTag = this.readTagFromDisk(name, SharedConstants.getCurrentVersion().getDataVersion().getVersion());
-                return loadFunction.apply(compoundTag.getCompound("data"));
+                CompoundTag compoundTag = this.readTagFromDisk(name, dataFixType, SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+                return deserializer.apply(compoundTag.getCompound("data"));
             }
         } catch (Exception exception) {
             LOGGER.error("Error loading saved data: {}", name, exception);
@@ -76,8 +75,8 @@ public class DimensionDataStorage {
         this.cache.put(name, savedData);
     }
 
-    public CompoundTag readTagFromDisk(String name, int levelVersion) throws IOException {
-        File file = this.getDataFile(name);
+    public CompoundTag readTagFromDisk(String filename, DataFixTypes dataFixType, int version) throws IOException {
+        File file = this.getDataFile(filename);
 
         try (
             FileInputStream fileInputStream = new FileInputStream(file);
@@ -93,7 +92,7 @@ public class DimensionDataStorage {
             }
 
             int i = NbtUtils.getDataVersion(compoundTag, 1343);
-            return DataFixTypes.SAVED_DATA.update(this.fixerUpper, compoundTag, i, levelVersion);
+            return dataFixType.update(this.fixerUpper, compoundTag, i, version);
         }
     }
 

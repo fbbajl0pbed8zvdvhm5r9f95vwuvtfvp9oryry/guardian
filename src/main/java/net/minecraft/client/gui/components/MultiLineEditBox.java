@@ -4,6 +4,7 @@ import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarratedElementType;
@@ -19,10 +20,11 @@ public class MultiLineEditBox extends AbstractScrollWidget {
     private static final String CURSOR_APPEND_CHARACTER = "_";
     private static final int TEXT_COLOR = -2039584;
     private static final int PLACEHOLDER_TEXT_COLOR = -857677600;
+    private static final int CURSOR_BLINK_INTERVAL_MS = 300;
     private final Font font;
     private final Component placeholder;
     private final MultilineTextField textField;
-    private int frame;
+    private long focusedTime = Util.getMillis();
 
     public MultiLineEditBox(Font font, int x, int y, int width, int height, Component placeholder, Component message) {
         super(x, y, width, height, message);
@@ -48,10 +50,6 @@ public class MultiLineEditBox extends AbstractScrollWidget {
         return this.textField.value();
     }
 
-    public void tick() {
-        this.frame++;
-    }
-
     @Override
     public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
         narrationElementOutput.add(NarratedElementType.TITLE, Component.translatable("gui.narrate.editBox", this.getMessage(), this.getValue()));
@@ -59,14 +57,12 @@ public class MultiLineEditBox extends AbstractScrollWidget {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (super.mouseClicked(mouseX, mouseY, button)) {
-            return true;
-        } else if (this.withinContentAreaPoint(mouseX, mouseY) && button == 0) {
+        if (this.withinContentAreaPoint(mouseX, mouseY) && button == 0) {
             this.textField.setSelecting(Screen.hasShiftDown());
             this.seekCursorScreen(mouseX, mouseY);
             return true;
         } else {
-            return false;
+            return super.mouseClicked(mouseX, mouseY, button);
         }
     }
 
@@ -130,7 +126,7 @@ public class MultiLineEditBox extends AbstractScrollWidget {
             );
         } else {
             int i = this.textField.cursor();
-            boolean bl = this.isFocused() && this.frame / 6 % 2 == 0;
+            boolean bl = this.isFocused() && (Util.getMillis() - this.focusedTime) / 300L % 2L == 0L;
             boolean bl2 = i < string.length();
             int j = 0;
             int k = 0;
@@ -246,6 +242,19 @@ public class MultiLineEditBox extends AbstractScrollWidget {
         double d = mouseX - this.getX() - this.innerPadding();
         double e = mouseY - this.getY() - this.innerPadding() + this.scrollAmount();
         this.textField.seekCursorToPoint(d, e);
+    }
+
+    /**
+     * Sets the focus state of the GUI element.
+     * 
+     * @param focused {@code true} to apply focus, {@code false} to remove focus
+     */
+    @Override
+    public void setFocused(boolean focused) {
+        super.setFocused(focused);
+        if (focused) {
+            this.focusedTime = Util.getMillis();
+        }
     }
 }
 

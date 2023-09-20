@@ -2,27 +2,22 @@ package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class LightningStrikeTrigger extends SimpleCriterionTrigger<LightningStrikeTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("lightning_strike");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public LightningStrikeTrigger.TriggerInstance createInstance(
-        JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
     ) {
-        ContextAwarePredicate contextAwarePredicate = EntityPredicate.fromJson(json, "lightning", deserializationContext);
-        ContextAwarePredicate contextAwarePredicate2 = EntityPredicate.fromJson(json, "bystander", deserializationContext);
-        return new LightningStrikeTrigger.TriggerInstance(predicate, contextAwarePredicate, contextAwarePredicate2);
+        Optional<ContextAwarePredicate> optional = EntityPredicate.fromJson(json, "lightning", deserializationContext);
+        Optional<ContextAwarePredicate> optional2 = EntityPredicate.fromJson(json, "bystander", deserializationContext);
+        return new LightningStrikeTrigger.TriggerInstance(player, optional, optional2);
     }
 
     public void trigger(ServerPlayer player, LightningBolt lightning, List<Entity> nearbyEntities) {
@@ -32,30 +27,33 @@ public class LightningStrikeTrigger extends SimpleCriterionTrigger<LightningStri
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final ContextAwarePredicate lightning;
-        private final ContextAwarePredicate bystander;
+        private final Optional<ContextAwarePredicate> lightning;
+        private final Optional<ContextAwarePredicate> bystander;
 
-        public TriggerInstance(ContextAwarePredicate player, ContextAwarePredicate lightning, ContextAwarePredicate bystander) {
-            super(LightningStrikeTrigger.ID, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ContextAwarePredicate> lightning, Optional<ContextAwarePredicate> bystander) {
+            super(player);
             this.lightning = lightning;
             this.bystander = bystander;
         }
 
-        public static LightningStrikeTrigger.TriggerInstance lighthingStrike(EntityPredicate lightning, EntityPredicate bystander) {
-            return new LightningStrikeTrigger.TriggerInstance(ContextAwarePredicate.ANY, EntityPredicate.wrap(lightning), EntityPredicate.wrap(bystander));
+        public static Criterion<LightningStrikeTrigger.TriggerInstance> lightningStrike(
+            Optional<EntityPredicate> lightning, Optional<EntityPredicate> bystander
+        ) {
+            return CriteriaTriggers.LIGHTNING_STRIKE
+                .createCriterion(new LightningStrikeTrigger.TriggerInstance(Optional.empty(), EntityPredicate.wrap(lightning), EntityPredicate.wrap(bystander)));
         }
 
         public boolean matches(LootContext playerContext, List<LootContext> entityContexts) {
-            return !this.lightning.matches(playerContext)
+            return this.lightning.isPresent() && !this.lightning.get().matches(playerContext)
                 ? false
-                : this.bystander == ContextAwarePredicate.ANY || !entityContexts.stream().noneMatch(this.bystander::matches);
+                : !this.bystander.isPresent() || !entityContexts.stream().noneMatch(this.bystander.get()::matches);
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
-            jsonObject.add("lightning", this.lightning.toJson(conditions));
-            jsonObject.add("bystander", this.bystander.toJson(conditions));
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
+            this.lightning.ifPresent(contextAwarePredicate -> jsonObject.add("lightning", contextAwarePredicate.toJson()));
+            this.bystander.ifPresent(contextAwarePredicate -> jsonObject.add("bystander", contextAwarePredicate.toJson()));
             return jsonObject;
         }
     }

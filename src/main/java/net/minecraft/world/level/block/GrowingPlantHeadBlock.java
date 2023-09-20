@@ -97,11 +97,8 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
         builder.add(AGE);
     }
 
-    /**
-     * @return whether bonemeal can be used on this block
-     */
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return this.canGrowInto(level.getBlockState(pos.relative(this.growthDirection)));
     }
 

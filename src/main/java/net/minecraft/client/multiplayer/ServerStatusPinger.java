@@ -1,24 +1,16 @@
 package net.minecraft.client.multiplayer;
 
-import com.google.common.base.Splitter;
-import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import io.netty.bootstrap.Bootstrap;
-import io.netty.buffer.ByteBuf;
-import io.netty.buffer.Unpooled;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelException;
-import io.netty.channel.ChannelFutureListener;
-import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
-import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.channel.socket.nio.NioSocketChannel;
 import java.net.InetSocketAddress;
 import java.net.UnknownHostException;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -34,22 +26,18 @@ import net.minecraft.client.multiplayer.resolver.ResolvedServerAddress;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.multiplayer.resolver.ServerNameResolver;
 import net.minecraft.network.Connection;
-import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
 import net.minecraft.network.protocol.status.ClientStatusPacketListener;
 import net.minecraft.network.protocol.status.ClientboundPongResponsePacket;
 import net.minecraft.network.protocol.status.ClientboundStatusResponsePacket;
 import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.network.protocol.status.ServerboundPingRequestPacket;
 import net.minecraft.network.protocol.status.ServerboundStatusRequestPacket;
-import net.minecraft.util.Mth;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ServerStatusPinger {
-    static final Splitter SPLITTER = Splitter.on('\u0000').limit(6);
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Component CANT_CONNECT_MESSAGE = Component.translatable("multiplayer.status.cannot_connect")
         .withStyle(style -> style.withColor(-65536));
@@ -59,18 +47,18 @@ public class ServerStatusPinger {
     private final List<Connection> connections = Collections.synchronizedList(Lists.newArrayList());
 
     public void pingServer(final ServerData server, final Runnable serverListUpdater) throws UnknownHostException {
-        ServerAddress serverAddress = ServerAddress.parseString(server.ip);
+        final ServerAddress serverAddress = ServerAddress.parseString(server.ip);
         Optional<InetSocketAddress> optional = ServerNameResolver.DEFAULT.resolveAddress(serverAddress).map(ResolvedServerAddress::asInetSocketAddress);
-        if (!optional.isPresent()) {
+        if (optional.isEmpty()) {
             this.onPingFailed(ConnectScreen.UNKNOWN_HOST_MESSAGE, server);
         } else {
             final InetSocketAddress inetSocketAddress = optional.get();
-            final Connection connection = Connection.connectToServer(inetSocketAddress, false);
+            final Connection connection = Connection.connectToServer(inetSocketAddress, false, null);
             this.connections.add(connection);
             server.motd = Component.translatable("multiplayer.status.pinging");
             server.ping = -1L;
             server.playerList = Collections.emptyList();
-            connection.setListener(new ClientStatusPacketListener() {
+            ClientStatusPacketListener clientStatusPacketListener = new ClientStatusPacketListener() {
                 private boolean success;
                 private boolean receivedPing;
                 private long pingStart;
@@ -111,7 +99,7 @@ public class ServerStatusPinger {
                         }, () -> server.status = Component.translatable("multiplayer.status.unknown").withStyle(ChatFormatting.DARK_GRAY));
                         serverStatus.favicon().ifPresent(favicon -> {
                             if (!Arrays.equals(favicon.iconBytes(), server.getIconBytes())) {
-                                server.setIconBytes(favicon.iconBytes());
+                                server.setIconBytes(ServerData.validateIcon(favicon.iconBytes()));
                                 serverListUpdater.run();
                             }
                         });
@@ -133,7 +121,7 @@ public class ServerStatusPinger {
                 public void onDisconnect(Component reason) {
                     if (!this.success) {
                         ServerStatusPinger.this.onPingFailed(reason, server);
-                        ServerStatusPinger.this.pingLegacyServer(inetSocketAddress, server);
+                        ServerStatusPinger.this.pingLegacyServer(inetSocketAddress, serverAddress, server);
                     }
                 }
 
@@ -141,10 +129,10 @@ public class ServerStatusPinger {
                 public boolean isAcceptingMessages() {
                     return connection.isConnected();
                 }
-            });
+            };
 
             try {
-                connection.send(new ClientIntentionPacket(serverAddress.getHost(), serverAddress.getPort(), ConnectionProtocol.STATUS));
+                connection.initiateServerboundStatusConnection(serverAddress.getHost(), serverAddress.getPort(), clientStatusPacketListener);
                 connection.send(new ServerboundStatusRequestPacket());
             } catch (Throwable throwable) {
                 LOGGER.error("Failed to ping server {}", serverAddress, throwable);
@@ -158,7 +146,7 @@ public class ServerStatusPinger {
         serverData.status = CommonComponents.EMPTY;
     }
 
-    void pingLegacyServer(final InetSocketAddress ip, final ServerData serverData) {
+    void pingLegacyServer(InetSocketAddress resolvedServerAddress, final ServerAddress serverAddress, final ServerData serverData) {
         new Bootstrap().group(Connection.NETWORK_WORKER_GROUP.get()).handler(new ChannelInitializer<Channel>() {
             @Override
             protected void initChannel(Channel channel) {
@@ -167,75 +155,21 @@ public class ServerStatusPinger {
                 } catch (ChannelException var3) {
                 }
 
-                channel.pipeline().addLast(new SimpleChannelInboundHandler<ByteBuf>() {
-                    @Override
-                    public void channelActive(ChannelHandlerContext context) throws Exception {
-                        super.channelActive(context);
-                        ByteBuf byteBuf = Unpooled.buffer();
-
-                        try {
-                            byteBuf.writeByte(254);
-                            byteBuf.writeByte(1);
-                            byteBuf.writeByte(250);
-                            char[] cs = "MC|PingHost".toCharArray();
-                            byteBuf.writeShort(cs.length);
-
-                            for (char c : cs) {
-                                byteBuf.writeChar(c);
-                            }
-
-                            byteBuf.writeShort(7 + 2 * ip.getHostName().length());
-                            byteBuf.writeByte(127);
-                            cs = ip.getHostName().toCharArray();
-                            byteBuf.writeShort(cs.length);
-
-                            for (char d : cs) {
-                                byteBuf.writeChar(d);
-                            }
-
-                            byteBuf.writeInt(ip.getPort());
-                            context.channel().writeAndFlush(byteBuf).addListener(ChannelFutureListener.CLOSE_ON_FAILURE);
-                        } finally {
-                            byteBuf.release();
-                        }
-                    }
-
-                    protected void channelRead0(ChannelHandlerContext context, ByteBuf buffer) {
-                        short s = buffer.readUnsignedByte();
-                        if (s == 255) {
-                            String string = new String(buffer.readBytes(buffer.readShort() * 2).array(), StandardCharsets.UTF_16BE);
-                            String[] strings = Iterables.toArray(ServerStatusPinger.SPLITTER.split(string), String.class);
-                            if ("§1".equals(strings[0])) {
-                                int i = Mth.getInt(strings[1], 0);
-                                String string2 = strings[2];
-                                String string3 = strings[3];
-                                int j = Mth.getInt(strings[4], -1);
-                                int k = Mth.getInt(strings[5], -1);
-                                serverData.protocol = -1;
-                                serverData.version = Component.literal(string2);
-                                serverData.motd = Component.literal(string3);
-                                serverData.status = ServerStatusPinger.formatPlayerCount(j, k);
-                                serverData.players = new ServerStatus.Players(k, j, List.of());
-                            }
-                        }
-
-                        context.close();
-                    }
-
-                    @Override
-                    public void exceptionCaught(ChannelHandlerContext context, Throwable exception) {
-                        context.close();
-                    }
-                });
+                channel.pipeline().addLast(new LegacyServerPinger(serverAddress, (i, version, motd, players, capacity) -> {
+                    serverData.protocol = -1;
+                    serverData.version = Component.literal(version);
+                    serverData.motd = Component.literal(motd);
+                    serverData.status = ServerStatusPinger.formatPlayerCount(players, capacity);
+                    serverData.players = new ServerStatus.Players(capacity, players, List.of());
+                }));
             }
-        }).channel(NioSocketChannel.class).connect(ip.getAddress(), ip.getPort());
+        }).channel(NioSocketChannel.class).connect(resolvedServerAddress.getAddress(), resolvedServerAddress.getPort());
     }
 
-    static Component formatPlayerCount(int players, int capacity) {
-        return Component.literal(Integer.toString(players))
-            .append(Component.literal("/").withStyle(ChatFormatting.DARK_GRAY))
-            .append(Integer.toString(capacity))
-            .withStyle(ChatFormatting.GRAY);
+    public static Component formatPlayerCount(int players, int capacity) {
+        Component component = Component.literal(Integer.toString(players)).withStyle(ChatFormatting.GRAY);
+        Component component2 = Component.literal(Integer.toString(capacity)).withStyle(ChatFormatting.GRAY);
+        return Component.translatable("multiplayer.status.player_count", component, component2).withStyle(ChatFormatting.DARK_GRAY);
     }
 
     public void tick() {

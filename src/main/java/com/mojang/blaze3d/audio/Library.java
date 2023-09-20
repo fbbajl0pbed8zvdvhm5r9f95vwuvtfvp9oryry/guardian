@@ -90,7 +90,12 @@ public class Library {
         }
 
         this.setHrtf(aLCCapabilities.ALC_SOFT_HRTF && enableHrtf);
-        this.context = ALC10.alcCreateContext(this.currentDevice, (IntBuffer)null);
+
+        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
+            IntBuffer intBuffer = memoryStack.callocInt(3).put(6554).put(1).put(0).flip();
+            this.context = ALC10.alcCreateContext(this.currentDevice, intBuffer);
+        }
+
         ALC10.alcMakeContextCurrent(this.context);
         int i = this.getChannelCount();
         int j = Mth.clamp((int)Mth.sqrt(i), 2, 8);

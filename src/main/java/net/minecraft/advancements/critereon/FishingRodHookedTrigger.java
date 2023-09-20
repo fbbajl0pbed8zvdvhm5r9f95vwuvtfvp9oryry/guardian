@@ -2,7 +2,9 @@ package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
 import java.util.Collection;
-import net.minecraft.resources.ResourceLocation;
+import java.util.Optional;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -12,20 +14,13 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public class FishingRodHookedTrigger extends SimpleCriterionTrigger<FishingRodHookedTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("fishing_rod_hooked");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public FishingRodHookedTrigger.TriggerInstance createInstance(
-        JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
     ) {
-        ItemPredicate itemPredicate = ItemPredicate.fromJson(json.get("rod"));
-        ContextAwarePredicate contextAwarePredicate = EntityPredicate.fromJson(json, "entity", deserializationContext);
-        ItemPredicate itemPredicate2 = ItemPredicate.fromJson(json.get("item"));
-        return new FishingRodHookedTrigger.TriggerInstance(predicate, itemPredicate, contextAwarePredicate, itemPredicate2);
+        Optional<ItemPredicate> optional = ItemPredicate.fromJson(json.get("rod"));
+        Optional<ContextAwarePredicate> optional2 = EntityPredicate.fromJson(json, "entity", deserializationContext);
+        Optional<ItemPredicate> optional3 = ItemPredicate.fromJson(json.get("item"));
+        return new FishingRodHookedTrigger.TriggerInstance(player, optional, optional2, optional3);
     }
 
     public void trigger(ServerPlayer player, ItemStack rod, FishingHook entity, Collection<ItemStack> stacks) {
@@ -34,39 +29,44 @@ public class FishingRodHookedTrigger extends SimpleCriterionTrigger<FishingRodHo
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final ItemPredicate rod;
-        private final ContextAwarePredicate entity;
-        private final ItemPredicate item;
+        private final Optional<ItemPredicate> rod;
+        private final Optional<ContextAwarePredicate> entity;
+        private final Optional<ItemPredicate> item;
 
-        public TriggerInstance(ContextAwarePredicate player, ItemPredicate rod, ContextAwarePredicate entity, ItemPredicate item) {
-            super(FishingRodHookedTrigger.ID, player);
+        public TriggerInstance(
+            Optional<ContextAwarePredicate> player, Optional<ItemPredicate> rod, Optional<ContextAwarePredicate> entity, Optional<ItemPredicate> item
+        ) {
+            super(player);
             this.rod = rod;
             this.entity = entity;
             this.item = item;
         }
 
-        public static FishingRodHookedTrigger.TriggerInstance fishedItem(ItemPredicate rod, EntityPredicate bobber, ItemPredicate item) {
-            return new FishingRodHookedTrigger.TriggerInstance(ContextAwarePredicate.ANY, rod, EntityPredicate.wrap(bobber), item);
+        public static Criterion<FishingRodHookedTrigger.TriggerInstance> fishedItem(
+            Optional<ItemPredicate> rod, Optional<EntityPredicate> entity, Optional<ItemPredicate> item
+        ) {
+            return CriteriaTriggers.FISHING_ROD_HOOKED
+                .createCriterion(new FishingRodHookedTrigger.TriggerInstance(Optional.empty(), rod, EntityPredicate.wrap(entity), item));
         }
 
         public boolean matches(ItemStack rod, LootContext context, Collection<ItemStack> stacks) {
-            if (!this.rod.matches(rod)) {
+            if (this.rod.isPresent() && !this.rod.get().matches(rod)) {
                 return false;
             }
 
-            if (!this.entity.matches(context)) {
+            if (this.entity.isPresent() && !this.entity.get().matches(context)) {
                 return false;
             }
 
-            if (this.item != ItemPredicate.ANY) {
+            if (this.item.isPresent()) {
                 boolean bl = false;
                 Entity entity = context.getParamOrNull(LootContextParams.THIS_ENTITY);
-                if (entity instanceof ItemEntity itemEntity && this.item.matches(itemEntity.getItem())) {
+                if (entity instanceof ItemEntity itemEntity && this.item.get().matches(itemEntity.getItem())) {
                     bl = true;
                 }
 
                 for (ItemStack itemStack : stacks) {
-                    if (this.item.matches(itemStack)) {
+                    if (this.item.get().matches(itemStack)) {
                         bl = true;
                         break;
                     }
@@ -81,11 +81,11 @@ public class FishingRodHookedTrigger extends SimpleCriterionTrigger<FishingRodHo
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
-            jsonObject.add("rod", this.rod.serializeToJson());
-            jsonObject.add("entity", this.entity.toJson(conditions));
-            jsonObject.add("item", this.item.serializeToJson());
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
+            this.rod.ifPresent(itemPredicate -> jsonObject.add("rod", itemPredicate.serializeToJson()));
+            this.entity.ifPresent(contextAwarePredicate -> jsonObject.add("entity", contextAwarePredicate.toJson()));
+            this.item.ifPresent(itemPredicate -> jsonObject.add("item", itemPredicate.serializeToJson()));
             return jsonObject;
         }
     }

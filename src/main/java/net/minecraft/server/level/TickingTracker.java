@@ -95,7 +95,7 @@ public class TickingTracker extends ChunkTracker {
 
     @Override
     protected void setLevel(long chunkPos, int level) {
-        if (level > 33) {
+        if (level >= 33) {
             this.chunks.remove(chunkPos);
         } else {
             this.chunks.put(chunkPos, (byte)level);

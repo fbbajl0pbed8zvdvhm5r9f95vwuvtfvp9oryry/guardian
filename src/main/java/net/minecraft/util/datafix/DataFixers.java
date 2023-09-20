@@ -66,6 +66,7 @@ import net.minecraft.util.datafix.fixes.ChunkToProtochunkFix;
 import net.minecraft.util.datafix.fixes.ColorlessShulkerEntityFix;
 import net.minecraft.util.datafix.fixes.CriteriaRenameFix;
 import net.minecraft.util.datafix.fixes.DecoratedPotFieldRenameFix;
+import net.minecraft.util.datafix.fixes.DropInvalidSignDataFix;
 import net.minecraft.util.datafix.fixes.DyeItemRenameFix;
 import net.minecraft.util.datafix.fixes.EffectDurationFix;
 import net.minecraft.util.datafix.fixes.EntityArmorStandSilentFix;
@@ -138,6 +139,7 @@ import net.minecraft.util.datafix.fixes.LevelUUIDFix;
 import net.minecraft.util.datafix.fixes.MapIdFix;
 import net.minecraft.util.datafix.fixes.MemoryExpiryDataFix;
 import net.minecraft.util.datafix.fixes.MissingDimensionFix;
+import net.minecraft.util.datafix.fixes.MobEffectIdFix;
 import net.minecraft.util.datafix.fixes.MobSpawnerEntityIdentifiersFix;
 import net.minecraft.util.datafix.fixes.NamedEntityFix;
 import net.minecraft.util.datafix.fixes.NamespacedTypeRenameFix;
@@ -159,6 +161,7 @@ import net.minecraft.util.datafix.fixes.OverreachingTickFix;
 import net.minecraft.util.datafix.fixes.PlayerUUIDFix;
 import net.minecraft.util.datafix.fixes.PoiTypeRemoveFix;
 import net.minecraft.util.datafix.fixes.PoiTypeRenameFix;
+import net.minecraft.util.datafix.fixes.RandomSequenceSettingsFix;
 import net.minecraft.util.datafix.fixes.RecipesFix;
 import net.minecraft.util.datafix.fixes.RecipesRenameningFix;
 import net.minecraft.util.datafix.fixes.RedstoneWireConnectionsFix;
@@ -170,6 +173,7 @@ import net.minecraft.util.datafix.fixes.RenamedCoralFix;
 import net.minecraft.util.datafix.fixes.ReorganizePoi;
 import net.minecraft.util.datafix.fixes.SavedDataFeaturePoolElementFix;
 import net.minecraft.util.datafix.fixes.SavedDataUUIDFix;
+import net.minecraft.util.datafix.fixes.ScoreboardDisplaySlotFix;
 import net.minecraft.util.datafix.fixes.SpawnerDataFix;
 import net.minecraft.util.datafix.fixes.StatsCounterFix;
 import net.minecraft.util.datafix.fixes.StatsRenameFix;
@@ -426,7 +430,6 @@ public class DataFixers {
         builder.addFixer(new LevelFlatGeneratorInfoFix(schema42, false));
         Schema schema43 = builder.addSchema(1451, 6, V1451_6::new);
         builder.addFixer(new StatsCounterFix(schema43, true));
-        builder.addFixer(new WriteAndReadFix(schema43, "Rewrite objectives", References.OBJECTIVE));
         builder.addFixer(new BlockEntityJukeboxFix(schema43, false));
         Schema schema44 = builder.addSchema(1451, 7, SAME_NAMESPACED);
         builder.addFixer(new VillagerTradeFix(schema44, false));
@@ -439,6 +442,7 @@ public class DataFixers {
         Schema schema47 = builder.addSchema(1460, V1460::new);
         builder.addFixer(new EntityPaintingMotiveFix(schema47, false));
         Schema schema48 = builder.addSchema(1466, V1466::new);
+        builder.addFixer(new AddNewChoices(schema48, "Add DUMMY block entity", References.BLOCK_ENTITY));
         builder.addFixer(new ChunkToProtochunkFix(schema48, true));
         Schema schema49 = builder.addSchema(1470, V1470::new);
         builder.addFixer(new AddNewChoices(schema49, "Add 1.13 entities fix", References.ENTITY));
@@ -1190,6 +1194,15 @@ public class DataFixers {
         builder.addFixer(new ChunkDeleteLightFix(schema187));
         Schema schema188 = builder.addSchema(3459, SAME_NAMESPACED);
         builder.addFixer(new LegacyDragonFightFix(schema188));
+        Schema schema189 = builder.addSchema(3564, SAME_NAMESPACED);
+        builder.addFixer(new DropInvalidSignDataFix(schema189, "Drop invalid sign datafix data", "minecraft:sign"));
+        builder.addFixer(new DropInvalidSignDataFix(schema189, "Drop invalid hanging sign datafix data", "minecraft:hanging_sign"));
+        Schema schema190 = builder.addSchema(3565, SAME_NAMESPACED);
+        builder.addFixer(new RandomSequenceSettingsFix(schema190));
+        Schema schema191 = builder.addSchema(3566, SAME_NAMESPACED);
+        builder.addFixer(new ScoreboardDisplaySlotFix(schema191));
+        Schema schema192 = builder.addSchema(3568, SAME_NAMESPACED);
+        builder.addFixer(new MobEffectIdFix(schema192));
     }
 
     private static UnaryOperator<String> createRenamer(Map<String, String> renameMap) {

@@ -325,13 +325,12 @@ public class PolarBear extends Animal implements NeutralMob {
         }
 
         @Override
-        protected void checkAndPerformAttack(LivingEntity enemy, double distToEnemySqr) {
-            double d = this.getAttackReachSqr(enemy);
-            if (distToEnemySqr <= d && this.isTimeToAttack()) {
+        protected void checkAndPerformAttack(LivingEntity target) {
+            if (this.canPerformAttack(target)) {
                 this.resetAttackCooldown();
-                this.mob.doHurtTarget(enemy);
+                this.mob.doHurtTarget(target);
                 PolarBear.this.setStanding(false);
-            } else if (distToEnemySqr <= d * 2.0) {
+            } else if (this.mob.distanceToSqr(target) < (target.getBbWidth() + 3.0F) * (target.getBbWidth() + 3.0F)) {
                 if (this.isTimeToAttack()) {
                     PolarBear.this.setStanding(false);
                     this.resetAttackCooldown();
@@ -354,11 +353,6 @@ public class PolarBear extends Animal implements NeutralMob {
         public void stop() {
             PolarBear.this.setStanding(false);
             super.stop();
-        }
-
-        @Override
-        protected double getAttackReachSqr(LivingEntity attackTarget) {
-            return 4.0F + attackTarget.getBbWidth();
         }
     }
 

@@ -13,8 +13,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractScrollWidget;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
-import net.minecraft.client.gui.layouts.GridLayout;
-import net.minecraft.client.gui.layouts.LayoutSettings;
+import net.minecraft.client.gui.layouts.Layout;
+import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.layouts.SpacerElement;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -121,24 +121,20 @@ public class TelemetryEventWidget extends AbstractScrollWidget {
     }
 
     @Environment(EnvType.CLIENT)
-    record Content(GridLayout container, Component narration) {
+    record Content(Layout container, Component narration) {
     }
 
     @Environment(EnvType.CLIENT)
     static class ContentBuilder {
         private final int width;
-        private final GridLayout grid;
-        private final GridLayout.RowHelper helper;
-        private final LayoutSettings alignHeader;
+        private final LinearLayout layout;
         private final MutableComponent narration = Component.empty();
 
         public ContentBuilder(int width) {
             this.width = width;
-            this.grid = new GridLayout();
-            this.grid.defaultCellSetting().alignHorizontallyLeft();
-            this.helper = this.grid.createRowHelper(1);
-            this.helper.addChild(SpacerElement.width(width));
-            this.alignHeader = this.helper.newCellSettings().alignHorizontallyCenter().paddingHorizontal(32);
+            this.layout = LinearLayout.vertical();
+            this.layout.defaultCellSetting().alignHorizontallyLeft();
+            this.layout.addChild(SpacerElement.width(width));
         }
 
         public void addLine(Font font, Component message) {
@@ -146,22 +142,26 @@ public class TelemetryEventWidget extends AbstractScrollWidget {
         }
 
         public void addLine(Font font, Component message, int padding) {
-            this.helper.addChild(new MultiLineTextWidget(message, font).setMaxWidth(this.width), this.helper.newCellSettings().paddingBottom(padding));
+            this.layout.addChild(new MultiLineTextWidget(message, font).setMaxWidth(this.width), layoutSettings -> layoutSettings.paddingBottom(padding));
             this.narration.append(message).append("\n");
         }
 
         public void addHeader(Font font, Component message) {
-            this.helper.addChild(new MultiLineTextWidget(message, font).setMaxWidth(this.width - 64).setCentered(true), this.alignHeader);
+            this.layout
+                .addChild(
+                    new MultiLineTextWidget(message, font).setMaxWidth(this.width - 64).setCentered(true),
+                    layoutSettings -> layoutSettings.alignHorizontallyCenter().paddingHorizontal(32)
+                );
             this.narration.append(message).append("\n");
         }
 
         public void addSpacer(int height) {
-            this.helper.addChild(SpacerElement.height(height));
+            this.layout.addChild(SpacerElement.height(height));
         }
 
         public TelemetryEventWidget.Content build() {
-            this.grid.arrangeElements();
-            return new TelemetryEventWidget.Content(this.grid, this.narration);
+            this.layout.arrangeElements();
+            return new TelemetryEventWidget.Content(this.layout, this.narration);
         }
     }
 }

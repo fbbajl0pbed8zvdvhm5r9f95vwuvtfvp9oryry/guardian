@@ -143,6 +143,8 @@ public class JukeboxBlockEntity extends BlockEntity implements Clearable, Contai
             this.items.set(slot, stack);
             this.setHasRecordBlockState(null, true);
             this.startPlaying();
+        } else if (stack.isEmpty()) {
+            this.removeItem(slot, 1);
         }
     }
 

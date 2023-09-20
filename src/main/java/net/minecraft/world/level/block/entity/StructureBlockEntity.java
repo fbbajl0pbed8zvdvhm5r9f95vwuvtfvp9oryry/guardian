@@ -381,7 +381,7 @@ public class StructureBlockEntity extends BlockEntity {
                 return false;
             }
 
-            return !optional.isPresent() ? false : this.loadStructure(level, dontPlaceOnSizeMismatch, optional.get());
+            return optional.isEmpty() ? false : this.loadStructure(level, dontPlaceOnSizeMismatch, optional.get());
         } else {
             return false;
         }

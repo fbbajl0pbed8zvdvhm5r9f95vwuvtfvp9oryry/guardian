@@ -15,6 +15,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -41,6 +42,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 public class Spider extends Monster {
     private static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(Spider.class, EntityDataSerializers.BYTE);
@@ -63,12 +65,9 @@ public class Spider extends Monster {
         this.targetSelector.addGoal(3, new Spider.SpiderTargetGoal<>(this, IronGolem.class));
     }
 
-    /**
-     * Returns the Y offset from the entity's position for any entity riding this one.
-     */
     @Override
-    public double getPassengersRidingOffset() {
-        return this.getBbHeight() * 0.5F;
+    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float scale) {
+        return new Vector3f(0.0F, dimensions.height * 0.85F, 0.0F);
     }
 
     @Override
@@ -201,6 +200,11 @@ public class Spider extends Monster {
         return 0.65F;
     }
 
+    @Override
+    protected float ridingOffset(Entity entity) {
+        return entity.getBbWidth() <= this.getBbWidth() ? -0.3125F : 0.0F;
+    }
+
     static class SpiderAttackGoal extends MeleeAttackGoal {
         public SpiderAttackGoal(Spider spider) {
             super(spider, 1.0, true);
@@ -226,11 +230,6 @@ public class Spider extends Monster {
             } else {
                 return super.canContinueToUse();
             }
-        }
-
-        @Override
-        protected double getAttackReachSqr(LivingEntity attackTarget) {
-            return 4.0F + attackTarget.getBbWidth();
         }
     }
 

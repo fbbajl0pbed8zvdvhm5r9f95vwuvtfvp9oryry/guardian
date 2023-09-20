@@ -4,82 +4,93 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
+import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelHeightAccessor;
 
 @Environment(EnvType.CLIENT)
 public class ViewArea {
     protected final LevelRenderer levelRenderer;
     protected final Level level;
-    protected int chunkGridSizeY;
-    protected int chunkGridSizeX;
-    protected int chunkGridSizeZ;
-    public ChunkRenderDispatcher.RenderChunk[] chunks;
+    protected int sectionGridSizeY;
+    protected int sectionGridSizeX;
+    protected int sectionGridSizeZ;
+    private int viewDistance;
+    public SectionRenderDispatcher.RenderSection[] sections;
 
-    public ViewArea(ChunkRenderDispatcher chunkRenderDispatcher, Level level, int viewDistance, LevelRenderer levelRenderer) {
+    public ViewArea(SectionRenderDispatcher sectionRenderDispatcher, Level level, int viewDistance, LevelRenderer levelRenderer) {
         this.levelRenderer = levelRenderer;
         this.level = level;
         this.setViewDistance(viewDistance);
-        this.createChunks(chunkRenderDispatcher);
+        this.createSections(sectionRenderDispatcher);
     }
 
-    protected void createChunks(ChunkRenderDispatcher renderChunkFactory) {
+    protected void createSections(SectionRenderDispatcher sectionRenderDispatcher) {
         if (!Minecraft.getInstance().isSameThread()) {
-            throw new IllegalStateException("createChunks called from wrong thread: " + Thread.currentThread().getName());
+            throw new IllegalStateException("createSections called from wrong thread: " + Thread.currentThread().getName());
         }
 
-        int i = this.chunkGridSizeX * this.chunkGridSizeY * this.chunkGridSizeZ;
-        this.chunks = new ChunkRenderDispatcher.RenderChunk[i];
+        int i = this.sectionGridSizeX * this.sectionGridSizeY * this.sectionGridSizeZ;
+        this.sections = new SectionRenderDispatcher.RenderSection[i];
 
-        for (int j = 0; j < this.chunkGridSizeX; j++) {
-            for (int k = 0; k < this.chunkGridSizeY; k++) {
-                for (int l = 0; l < this.chunkGridSizeZ; l++) {
-                    int m = this.getChunkIndex(j, k, l);
-                    this.chunks[m] = renderChunkFactory.new RenderChunk(m, j * 16, k * 16, l * 16);
+        for (int j = 0; j < this.sectionGridSizeX; j++) {
+            for (int k = 0; k < this.sectionGridSizeY; k++) {
+                for (int l = 0; l < this.sectionGridSizeZ; l++) {
+                    int m = this.getSectionIndex(j, k, l);
+                    this.sections[m] = sectionRenderDispatcher.new RenderSection(m, j * 16, this.level.getMinBuildHeight() + k * 16, l * 16);
                 }
             }
         }
     }
 
     public void releaseAllBuffers() {
-        for (ChunkRenderDispatcher.RenderChunk renderChunk : this.chunks) {
-            renderChunk.releaseBuffers();
+        for (SectionRenderDispatcher.RenderSection renderSection : this.sections) {
+            renderSection.releaseBuffers();
         }
     }
 
-    private int getChunkIndex(int x, int y, int z) {
-        return (z * this.chunkGridSizeY + y) * this.chunkGridSizeX + x;
+    private int getSectionIndex(int x, int y, int z) {
+        return (z * this.sectionGridSizeY + y) * this.sectionGridSizeX + x;
     }
 
     protected void setViewDistance(int renderDistanceChunks) {
         int i = renderDistanceChunks * 2 + 1;
-        this.chunkGridSizeX = i;
-        this.chunkGridSizeY = this.level.getSectionsCount();
-        this.chunkGridSizeZ = i;
+        this.sectionGridSizeX = i;
+        this.sectionGridSizeY = this.level.getSectionsCount();
+        this.sectionGridSizeZ = i;
+        this.viewDistance = renderDistanceChunks;
+    }
+
+    public int getViewDistance() {
+        return this.viewDistance;
+    }
+
+    public LevelHeightAccessor getLevelHeightAccessor() {
+        return this.level;
     }
 
     public void repositionCamera(double viewEntityX, double viewEntityZ) {
         int i = Mth.ceil(viewEntityX);
         int j = Mth.ceil(viewEntityZ);
 
-        for (int k = 0; k < this.chunkGridSizeX; k++) {
-            int l = this.chunkGridSizeX * 16;
+        for (int k = 0; k < this.sectionGridSizeX; k++) {
+            int l = this.sectionGridSizeX * 16;
             int m = i - 8 - l / 2;
             int n = m + Math.floorMod(k * 16 - m, l);
 
-            for (int o = 0; o < this.chunkGridSizeZ; o++) {
-                int p = this.chunkGridSizeZ * 16;
+            for (int o = 0; o < this.sectionGridSizeZ; o++) {
+                int p = this.sectionGridSizeZ * 16;
                 int q = j - 8 - p / 2;
                 int r = q + Math.floorMod(o * 16 - q, p);
 
-                for (int s = 0; s < this.chunkGridSizeY; s++) {
+                for (int s = 0; s < this.sectionGridSizeY; s++) {
                     int t = this.level.getMinBuildHeight() + s * 16;
-                    ChunkRenderDispatcher.RenderChunk renderChunk = this.chunks[this.getChunkIndex(k, s, o)];
-                    BlockPos blockPos = renderChunk.getOrigin();
+                    SectionRenderDispatcher.RenderSection renderSection = this.sections[this.getSectionIndex(k, s, o)];
+                    BlockPos blockPos = renderSection.getOrigin();
                     if (n != blockPos.getX() || t != blockPos.getY() || r != blockPos.getZ()) {
-                        renderChunk.setOrigin(n, t, r);
+                        renderSection.setOrigin(n, t, r);
                     }
                 }
             }
@@ -87,22 +98,20 @@ public class ViewArea {
     }
 
     public void setDirty(int sectionX, int sectionY, int sectionZ, boolean reRenderOnMainThread) {
-        int i = Math.floorMod(sectionX, this.chunkGridSizeX);
-        int j = Math.floorMod(sectionY - this.level.getMinSection(), this.chunkGridSizeY);
-        int k = Math.floorMod(sectionZ, this.chunkGridSizeZ);
-        ChunkRenderDispatcher.RenderChunk renderChunk = this.chunks[this.getChunkIndex(i, j, k)];
-        renderChunk.setDirty(reRenderOnMainThread);
+        int i = Math.floorMod(sectionX, this.sectionGridSizeX);
+        int j = Math.floorMod(sectionY - this.level.getMinSection(), this.sectionGridSizeY);
+        int k = Math.floorMod(sectionZ, this.sectionGridSizeZ);
+        SectionRenderDispatcher.RenderSection renderSection = this.sections[this.getSectionIndex(i, j, k)];
+        renderSection.setDirty(reRenderOnMainThread);
     }
 
     @Nullable
-    protected ChunkRenderDispatcher.RenderChunk getRenderChunkAt(BlockPos pos) {
-        int i = Mth.floorDiv(pos.getX(), 16);
-        int j = Mth.floorDiv(pos.getY() - this.level.getMinBuildHeight(), 16);
-        int k = Mth.floorDiv(pos.getZ(), 16);
-        if (j >= 0 && j < this.chunkGridSizeY) {
-            i = Mth.positiveModulo(i, this.chunkGridSizeX);
-            k = Mth.positiveModulo(k, this.chunkGridSizeZ);
-            return this.chunks[this.getChunkIndex(i, j, k)];
+    protected SectionRenderDispatcher.RenderSection getRenderSectionAt(BlockPos pos) {
+        int i = Mth.floorDiv(pos.getY() - this.level.getMinBuildHeight(), 16);
+        if (i >= 0 && i < this.sectionGridSizeY) {
+            int j = Mth.positiveModulo(Mth.floorDiv(pos.getX(), 16), this.sectionGridSizeX);
+            int k = Mth.positiveModulo(Mth.floorDiv(pos.getZ(), 16), this.sectionGridSizeZ);
+            return this.sections[this.getSectionIndex(j, i, k)];
         } else {
             return null;
         }

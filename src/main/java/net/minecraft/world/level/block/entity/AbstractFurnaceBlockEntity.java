@@ -29,13 +29,13 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.inventory.RecipeHolder;
+import net.minecraft.world.inventory.RecipeCraftingHolder;
 import net.minecraft.world.inventory.StackedContentsCompatible;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
@@ -45,7 +45,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, RecipeHolder, StackedContentsCompatible {
+public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, RecipeCraftingHolder, StackedContentsCompatible {
     protected static final int SLOT_INPUT = 0;
     protected static final int SLOT_FUEL = 1;
     protected static final int SLOT_RESULT = 2;
@@ -245,15 +245,15 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         boolean bl3 = !blockEntity.items.get(0).isEmpty();
         boolean bl4 = !itemStack.isEmpty();
         if (blockEntity.isLit() || bl4 && bl3) {
-            Recipe<?> recipe;
+            RecipeHolder<?> recipeHolder;
             if (bl3) {
-                recipe = (Recipe<?>)blockEntity.quickCheck.getRecipeFor(blockEntity, level).orElse(null);
+                recipeHolder = blockEntity.quickCheck.getRecipeFor(blockEntity, level).orElse(null);
             } else {
-                recipe = null;
+                recipeHolder = null;
             }
 
             int i = blockEntity.getMaxStackSize();
-            if (!blockEntity.isLit() && canBurn(level.registryAccess(), recipe, blockEntity.items, i)) {
+            if (!blockEntity.isLit() && canBurn(level.registryAccess(), recipeHolder, blockEntity.items, i)) {
                 blockEntity.litTime = blockEntity.getBurnDuration(itemStack);
                 blockEntity.litDuration = blockEntity.litTime;
                 if (blockEntity.isLit()) {
@@ -269,13 +269,13 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
                 }
             }
 
-            if (blockEntity.isLit() && canBurn(level.registryAccess(), recipe, blockEntity.items, i)) {
+            if (blockEntity.isLit() && canBurn(level.registryAccess(), recipeHolder, blockEntity.items, i)) {
                 blockEntity.cookingProgress++;
                 if (blockEntity.cookingProgress == blockEntity.cookingTotalTime) {
                     blockEntity.cookingProgress = 0;
                     blockEntity.cookingTotalTime = getTotalCookTime(level, blockEntity);
-                    if (burn(level.registryAccess(), recipe, blockEntity.items, i)) {
-                        blockEntity.setRecipeUsed(recipe);
+                    if (burn(level.registryAccess(), recipeHolder, blockEntity.items, i)) {
+                        blockEntity.setRecipeUsed(recipeHolder);
                     }
 
                     bl2 = true;
@@ -298,9 +298,9 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         }
     }
 
-    private static boolean canBurn(RegistryAccess registryAccess, @Nullable Recipe<?> recipe, NonNullList<ItemStack> inventory, int maxStackSize) {
+    private static boolean canBurn(RegistryAccess registryAccess, @Nullable RecipeHolder<?> recipe, NonNullList<ItemStack> inventory, int maxStackSize) {
         if (!inventory.get(0).isEmpty() && recipe != null) {
-            ItemStack itemStack = recipe.getResultItem(registryAccess);
+            ItemStack itemStack = recipe.value().getResultItem(registryAccess);
             if (itemStack.isEmpty()) {
                 return false;
             } else {
@@ -320,10 +320,10 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         }
     }
 
-    private static boolean burn(RegistryAccess registryAccess, @Nullable Recipe<?> recipe, NonNullList<ItemStack> inventory, int maxStackSize) {
+    private static boolean burn(RegistryAccess registryAccess, @Nullable RecipeHolder<?> recipe, NonNullList<ItemStack> inventory, int maxStackSize) {
         if (recipe != null && canBurn(registryAccess, recipe, inventory, maxStackSize)) {
             ItemStack itemStack = inventory.get(0);
-            ItemStack itemStack2 = recipe.getResultItem(registryAccess);
+            ItemStack itemStack2 = recipe.value().getResultItem(registryAccess);
             ItemStack itemStack3 = inventory.get(2);
             if (itemStack3.isEmpty()) {
                 inventory.set(2, itemStack2.copy());
@@ -352,7 +352,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     }
 
     private static int getTotalCookTime(Level level, AbstractFurnaceBlockEntity blockEntity) {
-        return blockEntity.quickCheck.getRecipeFor(blockEntity, level).map(AbstractCookingRecipe::getCookingTime).orElse(200);
+        return blockEntity.quickCheck.getRecipeFor(blockEntity, level).map(recipeHolder -> recipeHolder.value().getCookingTime()).orElse(200);
     }
 
     public static boolean isFuel(ItemStack stack) {
@@ -477,16 +477,16 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     }
 
     @Override
-    public void setRecipeUsed(@Nullable Recipe<?> recipe) {
+    public void setRecipeUsed(@Nullable RecipeHolder<?> recipe) {
         if (recipe != null) {
-            ResourceLocation resourceLocation = recipe.getId();
+            ResourceLocation resourceLocation = recipe.id();
             this.recipesUsed.addTo(resourceLocation, 1);
         }
     }
 
     @Nullable
     @Override
-    public Recipe<?> getRecipeUsed() {
+    public RecipeHolder<?> getRecipeUsed() {
         return null;
     }
 
@@ -495,25 +495,25 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     }
 
     public void awardUsedRecipesAndPopExperience(ServerPlayer player) {
-        List<Recipe<?>> list = this.getRecipesToAwardAndPopExperience(player.serverLevel(), player.position());
+        List<RecipeHolder<?>> list = this.getRecipesToAwardAndPopExperience(player.serverLevel(), player.position());
         player.awardRecipes(list);
 
-        for (Recipe<?> recipe : list) {
-            if (recipe != null) {
-                player.triggerRecipeCrafted(recipe, this.items);
+        for (RecipeHolder<?> recipeHolder : list) {
+            if (recipeHolder != null) {
+                player.triggerRecipeCrafted(recipeHolder, this.items);
             }
         }
 
         this.recipesUsed.clear();
     }
 
-    public List<Recipe<?>> getRecipesToAwardAndPopExperience(ServerLevel level, Vec3 popVec) {
-        List<Recipe<?>> list = Lists.newArrayList();
+    public List<RecipeHolder<?>> getRecipesToAwardAndPopExperience(ServerLevel level, Vec3 popVec) {
+        List<RecipeHolder<?>> list = Lists.newArrayList();
 
         for (Entry<ResourceLocation> entry : this.recipesUsed.object2IntEntrySet()) {
-            level.getRecipeManager().byKey(entry.getKey()).ifPresent(recipe -> {
-                list.add((Recipe<?>)recipe);
-                createExperience(level, popVec, entry.getIntValue(), ((AbstractCookingRecipe)recipe).getExperience());
+            level.getRecipeManager().byKey(entry.getKey()).ifPresent(recipeHolder -> {
+                list.add((RecipeHolder<?>)recipeHolder);
+                createExperience(level, popVec, entry.getIntValue(), ((AbstractCookingRecipe)recipeHolder.value()).getExperience());
             });
         }
 

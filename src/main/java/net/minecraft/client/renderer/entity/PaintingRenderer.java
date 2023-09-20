@@ -77,15 +77,15 @@ public class PaintingRenderer extends EntityRenderer<Painting> {
         float m = backSprite.getU0();
         float n = backSprite.getU1();
         float o = backSprite.getV0();
-        float p = backSprite.getV(1.0);
+        float p = backSprite.getV(0.0625F);
         float q = backSprite.getU0();
-        float r = backSprite.getU(1.0);
+        float r = backSprite.getU(0.0625F);
         float s = backSprite.getV0();
         float t = backSprite.getV1();
         int u = width / 16;
         int v = height / 16;
-        double d = 16.0 / u;
-        double e = 16.0 / v;
+        double d = 1.0 / u;
+        double e = 1.0 / v;
 
         for (int w = 0; w < u; w++) {
             for (int x = 0; x < v; x++) {
@@ -114,10 +114,10 @@ public class PaintingRenderer extends EntityRenderer<Painting> {
                 }
 
                 int fb = LevelRenderer.getLightColor(painting.level(), new BlockPos(cb, db, eb));
-                float gb = paintingSprite.getU(d * (u - w));
-                float hb = paintingSprite.getU(d * (u - (w + 1)));
-                float ib = paintingSprite.getV(e * (v - x));
-                float jb = paintingSprite.getV(e * (v - (x + 1)));
+                float gb = paintingSprite.getU((float)(d * (u - w)));
+                float hb = paintingSprite.getU((float)(d * (u - (w + 1))));
+                float ib = paintingSprite.getV((float)(e * (v - x)));
+                float jb = paintingSprite.getV((float)(e * (v - (x + 1))));
                 this.vertex(matrix4f, matrix3f, consumer, y, bb, hb, ib, -0.5F, 0, 0, -1, fb);
                 this.vertex(matrix4f, matrix3f, consumer, z, bb, gb, ib, -0.5F, 0, 0, -1, fb);
                 this.vertex(matrix4f, matrix3f, consumer, z, ab, gb, jb, -0.5F, 0, 0, -1, fb);

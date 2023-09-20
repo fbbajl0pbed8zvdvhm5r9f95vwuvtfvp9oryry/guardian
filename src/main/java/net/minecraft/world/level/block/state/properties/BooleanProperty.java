@@ -36,11 +36,8 @@ public class BooleanProperty extends Property<Boolean> {
     public boolean equals(Object other) {
         if (this == other) {
             return true;
-        } else if (other instanceof BooleanProperty && super.equals(other)) {
-            BooleanProperty booleanProperty = (BooleanProperty)other;
-            return this.values.equals(booleanProperty.values);
         } else {
-            return false;
+            return other instanceof BooleanProperty booleanProperty && super.equals(other) ? this.values.equals(booleanProperty.values) : false;
         }
     }
 

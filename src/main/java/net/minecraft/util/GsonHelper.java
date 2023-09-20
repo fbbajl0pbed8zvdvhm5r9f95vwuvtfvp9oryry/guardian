@@ -24,7 +24,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import org.apache.commons.lang3.StringUtils;
@@ -128,18 +131,18 @@ public class GsonHelper {
         return json.has(memberName) ? convertToString(json.get(memberName), memberName) : fallback;
     }
 
-    public static Item convertToItem(JsonElement json, String memberName) {
+    public static Holder<Item> convertToItem(JsonElement json, String memberName) {
         if (json.isJsonPrimitive()) {
             String string = json.getAsString();
             return BuiltInRegistries.ITEM
-                .getOptional(new ResourceLocation(string))
+                .getHolder(ResourceKey.create(Registries.ITEM, new ResourceLocation(string)))
                 .orElseThrow(() -> new JsonSyntaxException("Expected " + memberName + " to be an item, was unknown string '" + string + "'"));
         } else {
             throw new JsonSyntaxException("Expected " + memberName + " to be an item, was " + getType(json));
         }
     }
 
-    public static Item getAsItem(JsonObject json, String memberName) {
+    public static Holder<Item> getAsItem(JsonObject json, String memberName) {
         if (json.has(memberName)) {
             return convertToItem(json.get(memberName), memberName);
         } else {
@@ -149,7 +152,7 @@ public class GsonHelper {
 
     @Nullable
     @Contract("_,_,!null->!null;_,_,null->_")
-    public static Item getAsItem(JsonObject json, String memberName, @Nullable Item fallback) {
+    public static Holder<Item> getAsItem(JsonObject json, String memberName, @Nullable Holder<Item> fallback) {
         return json.has(memberName) ? convertToItem(json.get(memberName), memberName) : fallback;
     }
 

@@ -11,7 +11,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 
 public class GolemSensor extends Sensor<LivingEntity> {
     private static final int GOLEM_SCAN_RATE = 200;
-    private static final int MEMORY_TIME_TO_LIVE = 600;
+    private static final int MEMORY_TIME_TO_LIVE = 599;
 
     public GolemSensor() {
         this(200);
@@ -33,7 +33,7 @@ public class GolemSensor extends Sensor<LivingEntity> {
 
     public static void checkForNearbyGolem(LivingEntity livingEntity) {
         Optional<List<LivingEntity>> optional = livingEntity.getBrain().getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES);
-        if (optional.isPresent()) {
+        if (!optional.isEmpty()) {
             boolean bl = optional.get().stream().anyMatch(entity -> entity.getType().equals(EntityType.IRON_GOLEM));
             if (bl) {
                 golemDetected(livingEntity);
@@ -42,7 +42,7 @@ public class GolemSensor extends Sensor<LivingEntity> {
     }
 
     public static void golemDetected(LivingEntity livingEntity) {
-        livingEntity.getBrain().setMemoryWithExpiry(MemoryModuleType.GOLEM_DETECTED_RECENTLY, true, 600L);
+        livingEntity.getBrain().setMemoryWithExpiry(MemoryModuleType.GOLEM_DETECTED_RECENTLY, true, 599L);
     }
 }
 

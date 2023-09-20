@@ -21,6 +21,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerBossEvent;
@@ -76,10 +77,8 @@ public class Raid {
     public static final int DEFAULT_MAX_BAD_OMEN_LEVEL = 5;
     private static final int LOW_MOB_THRESHOLD = 2;
     private static final Component RAID_NAME_COMPONENT = Component.translatable("event.minecraft.raid");
-    private static final Component VICTORY = Component.translatable("event.minecraft.raid.victory");
-    private static final Component DEFEAT = Component.translatable("event.minecraft.raid.defeat");
-    private static final Component RAID_BAR_VICTORY_COMPONENT = RAID_NAME_COMPONENT.copy().append(" - ").append(VICTORY);
-    private static final Component RAID_BAR_DEFEAT_COMPONENT = RAID_NAME_COMPONENT.copy().append(" - ").append(DEFEAT);
+    private static final Component RAID_BAR_VICTORY_COMPONENT = Component.translatable("event.minecraft.raid.victory.full");
+    private static final Component RAID_BAR_DEFEAT_COMPONENT = Component.translatable("event.minecraft.raid.defeat.full");
     private static final int HERO_OF_THE_VILLAGE_DURATION = 48000;
     public static final int VALID_RAID_RADIUS_SQR = 9216;
     public static final int RAID_REMOVAL_THRESHOLD_SQR = 12544;
@@ -131,10 +130,8 @@ public class Raid {
         this.status = Raid.RaidStatus.getByName(compound.getString("Status"));
         this.heroesOfTheVillage.clear();
         if (compound.contains("HeroesOfTheVillage", 9)) {
-            ListTag listTag = compound.getList("HeroesOfTheVillage", 11);
-
-            for (int i = 0; i < listTag.size(); i++) {
-                this.heroesOfTheVillage.add(NbtUtils.loadUUID(listTag.get(i)));
+            for (Tag tag : compound.getList("HeroesOfTheVillage", 11)) {
+                this.heroesOfTheVillage.add(NbtUtils.loadUUID(tag));
             }
         }
     }
@@ -356,8 +353,7 @@ public class Raid {
 
                         for (UUID uUID : this.heroesOfTheVillage) {
                             Entity entity = this.level.getEntity(uUID);
-                            if (entity instanceof LivingEntity && !entity.isSpectator()) {
-                                LivingEntity livingEntity = (LivingEntity)entity;
+                            if (entity instanceof LivingEntity livingEntity && !entity.isSpectator()) {
                                 livingEntity.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 48000, this.badOmenLevel - 1, false, false, true));
                                 if (livingEntity instanceof ServerPlayer serverPlayer) {
                                     serverPlayer.awardStat(Stats.RAID_WIN);

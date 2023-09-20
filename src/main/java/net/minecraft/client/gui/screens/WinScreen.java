@@ -241,29 +241,6 @@ public class WinScreen extends Screen {
         this.lines.add(creditsLine.getVisualOrderText());
     }
 
-    private void renderBg(GuiGraphics guiGraphics) {
-        int i = this.width;
-        float f = this.scroll * 0.5F;
-        int j = 64;
-        float g = this.scroll / this.unmodifiedScrollSpeed;
-        float h = g * 0.02F;
-        float k = (this.totalScrollLength + this.height + this.height + 24) / this.unmodifiedScrollSpeed;
-        float l = (k - 20.0F - g) * 0.005F;
-        if (l < h) {
-            h = l;
-        }
-
-        if (h > 1.0F) {
-            h = 1.0F;
-        }
-
-        h *= h;
-        h = h * 96.0F / 255.0F;
-        guiGraphics.setColor(h, h, h, 1.0F);
-        guiGraphics.blit(BACKGROUND_LOCATION, 0, 0, 0, 0.0F, f, i, this.height, 64, 64);
-        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-    }
-
     /**
      * Renders the graphical user interface (GUI) element.
      * 
@@ -275,7 +252,7 @@ public class WinScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.scroll = Math.max(0.0F, this.scroll + partialTick * this.scrollSpeed);
-        this.renderBg(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         int i = this.width / 2 - 128;
         int j = this.height + 50;
         float f = -this.scroll;
@@ -310,7 +287,30 @@ public class WinScreen extends Screen {
         guiGraphics.blit(VIGNETTE_LOCATION, 0, 0, 0, 0.0F, 0.0F, this.width, this.height, this.width, this.height);
         RenderSystem.disableBlend();
         RenderSystem.defaultBlendFunc();
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        int i = this.width;
+        float f = this.scroll * 0.5F;
+        int j = 64;
+        float g = this.scroll / this.unmodifiedScrollSpeed;
+        float h = g * 0.02F;
+        float k = (this.totalScrollLength + this.height + this.height + 24) / this.unmodifiedScrollSpeed;
+        float l = (k - 20.0F - g) * 0.005F;
+        if (l < h) {
+            h = l;
+        }
+
+        if (h > 1.0F) {
+            h = 1.0F;
+        }
+
+        h *= h;
+        h = h * 96.0F / 255.0F;
+        guiGraphics.setColor(h, h, h, 1.0F);
+        guiGraphics.blit(BACKGROUND_LOCATION, 0, 0, 0, 0.0F, f, i, this.height, 64, 64);
+        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     @Override

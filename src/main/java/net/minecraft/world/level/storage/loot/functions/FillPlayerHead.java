@@ -1,15 +1,13 @@
 package net.minecraft.world.level.storage.loot.functions;
 
 import com.google.common.collect.ImmutableSet;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
 import com.mojang.authlib.GameProfile;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.util.GsonHelper;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -22,9 +20,14 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * If the given target does not resolve to a player, nothing happens.
  */
 public class FillPlayerHead extends LootItemConditionalFunction {
-    final LootContext.EntityTarget entityTarget;
+    public static final Codec<FillPlayerHead> CODEC = RecordCodecBuilder.create(
+        instance -> commonFields(instance)
+            .and(LootContext.EntityTarget.CODEC.fieldOf("entity").forGetter(fillPlayerHead -> fillPlayerHead.entityTarget))
+            .apply(instance, FillPlayerHead::new)
+    );
+    private final LootContext.EntityTarget entityTarget;
 
-    public FillPlayerHead(LootItemCondition[] conditions, LootContext.EntityTarget entityTarget) {
+    public FillPlayerHead(List<LootItemCondition> conditions, LootContext.EntityTarget entityTarget) {
         super(conditions);
         this.entityTarget = entityTarget;
     }
@@ -47,34 +50,16 @@ public class FillPlayerHead extends LootItemConditionalFunction {
      */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
-        if (stack.is(Items.PLAYER_HEAD)) {
-            Entity entity = context.getParamOrNull(this.entityTarget.getParam());
-            if (entity instanceof Player) {
-                GameProfile gameProfile = ((Player)entity).getGameProfile();
-                stack.getOrCreateTag().put("SkullOwner", NbtUtils.writeGameProfile(new CompoundTag(), gameProfile));
-            }
+        if (stack.is(Items.PLAYER_HEAD) && context.getParamOrNull(this.entityTarget.getParam()) instanceof Player player) {
+            GameProfile gameProfile = player.getGameProfile();
+            stack.getOrCreateTag().put("SkullOwner", NbtUtils.writeGameProfile(new CompoundTag(), gameProfile));
         }
 
         return stack;
     }
 
     public static LootItemConditionalFunction.Builder<?> fillPlayerHead(LootContext.EntityTarget entityTarget) {
-        return simpleBuilder(conditions -> new FillPlayerHead(conditions, entityTarget));
-    }
-
-    public static class Serializer extends LootItemConditionalFunction.Serializer<FillPlayerHead> {
-        /**
-         * Serialize the {@link FillPlayerHead} by putting its data into the JsonObject.
-         */
-        public void serialize(JsonObject json, FillPlayerHead fillPlayerHead, JsonSerializationContext serializationContext) {
-            super.serialize(json, fillPlayerHead, serializationContext);
-            json.add("entity", serializationContext.serialize(fillPlayerHead.entityTarget));
-        }
-
-        public FillPlayerHead deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
-            LootContext.EntityTarget entityTarget = GsonHelper.getAsObject(object, "entity", deserializationContext, LootContext.EntityTarget.class);
-            return new FillPlayerHead(conditions, entityTarget);
-        }
+        return simpleBuilder(list -> new FillPlayerHead(list, entityTarget));
     }
 }
 

@@ -7,7 +7,6 @@ import com.mojang.realmsclient.dto.RealmsServerList;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.gui.screens.RealmsLongRunningMcoTaskScreen;
 import com.mojang.realmsclient.util.task.GetServerDetailsTask;
-import java.util.concurrent.locks.ReentrantLock;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -25,7 +24,6 @@ import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.packs.resources.ReloadInstance;
 
 @Environment(EnvType.CLIENT)
 public class QuickPlay {
@@ -37,19 +35,17 @@ public class QuickPlay {
     private static final Component TO_WORLD_LIST = Component.translatable("gui.toWorld");
     private static final Component TO_REALMS_LIST = Component.translatable("gui.toRealms");
 
-    public static void connect(Minecraft minecraft, GameConfig.QuickPlayData quickPlayData, ReloadInstance reloadInstance, RealmsClient realmsClient) {
+    public static void connect(Minecraft minecraft, GameConfig.QuickPlayData quickPlayData, RealmsClient realmsClient) {
         String string = quickPlayData.singleplayer();
         String string2 = quickPlayData.multiplayer();
         String string3 = quickPlayData.realms();
-        reloadInstance.done().thenRunAsync(() -> {
-            if (!Util.isBlank(string)) {
-                joinSingleplayerWorld(minecraft, string);
-            } else if (!Util.isBlank(string2)) {
-                joinMultiplayerWorld(minecraft, string2);
-            } else if (!Util.isBlank(string3)) {
-                joinRealmsWorld(minecraft, realmsClient, string3);
-            }
-        }, minecraft);
+        if (!Util.isBlank(string)) {
+            joinSingleplayerWorld(minecraft, string);
+        } else if (!Util.isBlank(string2)) {
+            joinMultiplayerWorld(minecraft, string2);
+        } else if (!Util.isBlank(string3)) {
+            joinRealmsWorld(minecraft, realmsClient, string3);
+        }
     }
 
     private static void joinSingleplayerWorld(Minecraft minecraft, String levelName) {
@@ -67,7 +63,7 @@ public class QuickPlay {
         serverList.load();
         ServerData serverData = serverList.get(ip);
         if (serverData == null) {
-            serverData = new ServerData(I18n.get("selectServer.defaultName"), ip, false);
+            serverData = new ServerData(I18n.get("selectServer.defaultName"), ip, ServerData.Type.OTHER);
             serverList.add(serverData, true);
             serverList.save();
         }
@@ -98,9 +94,7 @@ public class QuickPlay {
             minecraft.setScreen(new DisconnectedScreen(screen3, ERROR_TITLE, REALM_PERMISSION, TO_REALMS_LIST));
         } else {
             TitleScreen titleScreen = new TitleScreen();
-            GetServerDetailsTask getServerDetailsTask = new GetServerDetailsTask(
-                new RealmsMainScreen(titleScreen), titleScreen, realmsServer, new ReentrantLock()
-            );
+            GetServerDetailsTask getServerDetailsTask = new GetServerDetailsTask(titleScreen, realmsServer);
             minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(titleScreen, getServerDetailsTask));
         }
     }

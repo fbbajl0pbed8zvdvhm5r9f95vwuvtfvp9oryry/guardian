@@ -6,6 +6,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -23,8 +24,9 @@ import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.chat.ChatTrustLevel;
 import net.minecraft.client.multiplayer.chat.LoggedChatMessage;
-import net.minecraft.client.multiplayer.chat.report.ChatReportBuilder;
+import net.minecraft.client.multiplayer.chat.report.ChatReport;
 import net.minecraft.client.multiplayer.chat.report.ReportingContext;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -35,6 +37,7 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class ChatSelectionScreen extends Screen {
+    static final ResourceLocation CHECKMARK_SPRITE = new ResourceLocation("icon/checkmark");
     private static final Component TITLE = Component.translatable("gui.chatSelection.title");
     private static final Component CONTEXT_INFO = Component.translatable("gui.chatSelection.context").withStyle(ChatFormatting.GRAY);
     @Nullable
@@ -44,11 +47,13 @@ public class ChatSelectionScreen extends Screen {
     private MultiLineLabel contextInfoLabel;
     @Nullable
     private ChatSelectionScreen.ChatSelectionList chatSelectionList;
-    final ChatReportBuilder report;
-    private final Consumer<ChatReportBuilder> onSelected;
+    final ChatReport.Builder report;
+    private final Consumer<ChatReport.Builder> onSelected;
     private ChatSelectionLogFiller chatLogFiller;
 
-    public ChatSelectionScreen(@Nullable Screen lastScreen, ReportingContext reportingContext, ChatReportBuilder report, Consumer<ChatReportBuilder> onSelected) {
+    public ChatSelectionScreen(
+        @Nullable Screen lastScreen, ReportingContext reportingContext, ChatReport.Builder report, Consumer<ChatReport.Builder> onSelected
+    ) {
         super(TITLE);
         this.lastScreen = lastScreen;
         this.reportingContext = reportingContext;
@@ -61,7 +66,6 @@ public class ChatSelectionScreen extends Screen {
         this.chatLogFiller = new ChatSelectionLogFiller(this.reportingContext, this::canReport);
         this.contextInfoLabel = MultiLineLabel.create(this.font, CONTEXT_INFO, this.width - 16);
         this.chatSelectionList = new ChatSelectionScreen.ChatSelectionList(this.minecraft, (this.contextInfoLabel.getLineCount() + 1) * 9);
-        this.chatSelectionList.setRenderBackground(false);
         this.addWidget(this.chatSelectionList);
         this.addRenderableWidget(
             Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).bounds(this.width / 2 - 155, this.height - 32, 150, 20).build()
@@ -102,7 +106,7 @@ public class ChatSelectionScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.chatSelectionList.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 16, 16777215);
         AbuseReportLimits abuseReportLimits = this.reportingContext.sender().reportLimits();
@@ -111,7 +115,11 @@ public class ChatSelectionScreen extends Screen {
         Component component = Component.translatable("gui.chatSelection.selected", i, j);
         guiGraphics.drawCenteredString(this.font, component, this.width / 2, 16 + 9 * 3 / 2, 10526880);
         this.contextInfoLabel.renderCentered(guiGraphics, this.width / 2, this.chatSelectionList.getFooterTop());
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderDirtBackground(guiGraphics);
     }
 
     @Override
@@ -129,8 +137,8 @@ public class ChatSelectionScreen extends Screen {
         @Nullable
         private ChatSelectionScreen.ChatSelectionList.Heading previousHeading;
 
-        public ChatSelectionList(Minecraft minecraft, int i) {
-            super(minecraft, ChatSelectionScreen.this.width, ChatSelectionScreen.this.height, 40, ChatSelectionScreen.this.height - 40 - i, 16);
+        public ChatSelectionList(Minecraft minecraft, int height) {
+            super(minecraft, ChatSelectionScreen.this.width, ChatSelectionScreen.this.height, 40, ChatSelectionScreen.this.height - 40 - height, 16);
         }
 
         @Override
@@ -302,7 +310,6 @@ public class ChatSelectionScreen extends Screen {
 
         @Environment(EnvType.CLIENT)
         public class MessageEntry extends ChatSelectionScreen.ChatSelectionList.Entry {
-            private static final ResourceLocation CHECKMARK_TEXTURE = new ResourceLocation("minecraft", "textures/gui/checkmark.png");
             private static final int CHECKMARK_WIDTH = 9;
             private static final int CHECKMARK_HEIGHT = 8;
             private static final int INDENT_AMOUNT = 11;
@@ -373,7 +380,7 @@ public class ChatSelectionScreen extends Screen {
                 int i = left;
                 int j = top + (height - 8) / 2;
                 RenderSystem.enableBlend();
-                guiGraphics.blit(CHECKMARK_TEXTURE, i, j, 0.0F, 0.0F, 9, 8, 9, 8);
+                guiGraphics.blitSprite(ChatSelectionScreen.CHECKMARK_SPRITE, i, j, 9, 8);
                 RenderSystem.disableBlend();
             }
 
@@ -402,12 +409,8 @@ public class ChatSelectionScreen extends Screen {
              */
             @Override
             public boolean mouseClicked(double mouseX, double mouseY, int button) {
-                if (button == 0) {
-                    ChatSelectionList.this.setSelected((ChatSelectionScreen.ChatSelectionList.Entry)null);
-                    return this.toggleReport();
-                } else {
-                    return false;
-                }
+                ChatSelectionList.this.setSelected((ChatSelectionScreen.ChatSelectionList.Entry)null);
+                return this.toggleReport();
             }
 
             /**
@@ -454,13 +457,13 @@ public class ChatSelectionScreen extends Screen {
         public class MessageHeadingEntry extends ChatSelectionScreen.ChatSelectionList.Entry {
             private static final int FACE_SIZE = 12;
             private final Component heading;
-            private final ResourceLocation skin;
+            private final Supplier<PlayerSkin> skin;
             private final boolean canReport;
 
             public MessageHeadingEntry(GameProfile profile, Component heading, boolean canReport) {
                 this.heading = heading;
                 this.canReport = canReport;
-                this.skin = ChatSelectionList.this.minecraft.getSkinManager().getInsecureSkinLocation(profile);
+                this.skin = ChatSelectionList.this.minecraft.getSkinManager().lookupInsecure(profile);
             }
 
             @Override
@@ -469,7 +472,7 @@ public class ChatSelectionScreen extends Screen {
             ) {
                 int i = left - 12 - 4;
                 int j = top + (height - 12) / 2;
-                PlayerFaceRenderer.draw(guiGraphics, this.skin, i, j, 12);
+                PlayerFaceRenderer.draw(guiGraphics, this.skin.get(), i, j, 12);
                 int k = top + 1 + (height - 9) / 2;
                 guiGraphics.drawString(ChatSelectionScreen.this.font, this.heading, left, k, this.canReport ? -1 : -1593835521);
             }

@@ -2,7 +2,11 @@ package net.minecraft.util.datafix;
 
 import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.DSL.TypeReference;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.DynamicOps;
 import java.util.Set;
 import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
@@ -17,7 +21,14 @@ public enum DataFixTypes {
     OPTIONS(References.OPTIONS),
     STRUCTURE(References.STRUCTURE),
     STATS(References.STATS),
-    SAVED_DATA(References.SAVED_DATA),
+    SAVED_DATA_COMMAND_STORAGE(References.SAVED_DATA_COMMAND_STORAGE),
+    SAVED_DATA_FORCED_CHUNKS(References.SAVED_DATA_FORCED_CHUNKS),
+    SAVED_DATA_MAP_DATA(References.SAVED_DATA_MAP_DATA),
+    SAVED_DATA_MAP_INDEX(References.SAVED_DATA_MAP_INDEX),
+    SAVED_DATA_RAIDS(References.SAVED_DATA_RAIDS),
+    SAVED_DATA_RANDOM_SEQUENCES(References.SAVED_DATA_RANDOM_SEQUENCES),
+    SAVED_DATA_SCOREBOARD(References.SAVED_DATA_SCOREBOARD),
+    SAVED_DATA_STRUCTURE_FEATURE_INDICES(References.SAVED_DATA_STRUCTURE_FEATURE_INDICES),
     ADVANCEMENTS(References.ADVANCEMENTS),
     POI_CHUNK(References.POI_CHUNK),
     WORLD_GEN_SETTINGS(References.WORLD_GEN_SETTINGS),
@@ -30,8 +41,26 @@ public enum DataFixTypes {
         this.type = type;
     }
 
-    private static int currentVersion() {
+    static int currentVersion() {
         return SharedConstants.getCurrentVersion().getDataVersion().getVersion();
+    }
+
+    public <A> Codec<A> wrapCodec(final Codec<A> codec, final DataFixer dataFixer, final int dataVersion) {
+        return new Codec<A>() {
+            @Override
+            public <T> DataResult<T> encode(A input, DynamicOps<T> ops, T value) {
+                return codec.encode(input, ops, value)
+                    .flatMap(object -> ops.mergeToMap((T)object, ops.createString("DataVersion"), ops.createInt(DataFixTypes.currentVersion())));
+            }
+
+            @Override
+            public <T> DataResult<Pair<A, T>> decode(DynamicOps<T> ops, T value) {
+                int i = ops.get(value, "DataVersion").flatMap(ops::getNumberValue).map(Number::intValue).result().orElse(dataVersion);
+                Dynamic<T> dynamic = new Dynamic<>(ops, ops.remove(value, "DataVersion"));
+                Dynamic<T> dynamic2 = DataFixTypes.this.updateToCurrentVersion(dataFixer, dynamic, i);
+                return codec.decode(dynamic2);
+            }
+        };
     }
 
     public <T> Dynamic<T> update(DataFixer fixer, Dynamic<T> input, int version, int newVersion) {

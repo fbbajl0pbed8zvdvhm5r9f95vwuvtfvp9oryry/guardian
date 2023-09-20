@@ -1,127 +1,73 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonObject;
-import javax.annotation.Nullable;
-import net.minecraft.util.GsonHelper;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
-public class EntityFlagsPredicate {
-    public static final EntityFlagsPredicate ANY = new EntityFlagsPredicate.Builder().build();
-    @Nullable
-    private final Boolean isOnFire;
-    @Nullable
-    private final Boolean isCrouching;
-    @Nullable
-    private final Boolean isSprinting;
-    @Nullable
-    private final Boolean isSwimming;
-    @Nullable
-    private final Boolean isBaby;
-
-    public EntityFlagsPredicate(
-        @Nullable Boolean isOnFire, @Nullable Boolean isCouching, @Nullable Boolean isSprinting, @Nullable Boolean isSwimming, @Nullable Boolean isBaby
-    ) {
-        this.isOnFire = isOnFire;
-        this.isCrouching = isCouching;
-        this.isSprinting = isSprinting;
-        this.isSwimming = isSwimming;
-        this.isBaby = isBaby;
-    }
+public record EntityFlagsPredicate(
+    Optional<Boolean> isOnFire, Optional<Boolean> isCrouching, Optional<Boolean> isSprinting, Optional<Boolean> isSwimming, Optional<Boolean> isBaby
+) {
+    public static final Codec<EntityFlagsPredicate> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+                ExtraCodecs.strictOptionalField(Codec.BOOL, "is_on_fire").forGetter(EntityFlagsPredicate::isOnFire),
+                ExtraCodecs.strictOptionalField(Codec.BOOL, "is_sneaking").forGetter(EntityFlagsPredicate::isCrouching),
+                ExtraCodecs.strictOptionalField(Codec.BOOL, "is_sprinting").forGetter(EntityFlagsPredicate::isSprinting),
+                ExtraCodecs.strictOptionalField(Codec.BOOL, "is_swimming").forGetter(EntityFlagsPredicate::isSwimming),
+                ExtraCodecs.strictOptionalField(Codec.BOOL, "is_baby").forGetter(EntityFlagsPredicate::isBaby)
+            )
+            .apply(instance, EntityFlagsPredicate::new)
+    );
 
     public boolean matches(Entity entity) {
-        if (this.isOnFire != null && entity.isOnFire() != this.isOnFire) {
+        if (this.isOnFire.isPresent() && entity.isOnFire() != this.isOnFire.get()) {
             return false;
-        } else if (this.isCrouching != null && entity.isCrouching() != this.isCrouching) {
+        } else if (this.isCrouching.isPresent() && entity.isCrouching() != this.isCrouching.get()) {
             return false;
-        } else if (this.isSprinting != null && entity.isSprinting() != this.isSprinting) {
+        } else if (this.isSprinting.isPresent() && entity.isSprinting() != this.isSprinting.get()) {
             return false;
         } else {
-            return this.isSwimming != null && entity.isSwimming() != this.isSwimming
+            return this.isSwimming.isPresent() && entity.isSwimming() != this.isSwimming.get()
                 ? false
-                : this.isBaby == null || !(entity instanceof LivingEntity) || ((LivingEntity)entity).isBaby() == this.isBaby;
+                : !(this.isBaby.isPresent() && entity instanceof LivingEntity livingEntity) || livingEntity.isBaby() == this.isBaby.get();
         }
-    }
-
-    @Nullable
-    private static Boolean getOptionalBoolean(JsonObject json, String name) {
-        return json.has(name) ? GsonHelper.getAsBoolean(json, name) : null;
-    }
-
-    public static EntityFlagsPredicate fromJson(@Nullable JsonElement json) {
-        if (json != null && !json.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "entity flags");
-            Boolean boolean_ = getOptionalBoolean(jsonObject, "is_on_fire");
-            Boolean boolean_2 = getOptionalBoolean(jsonObject, "is_sneaking");
-            Boolean boolean_3 = getOptionalBoolean(jsonObject, "is_sprinting");
-            Boolean boolean_4 = getOptionalBoolean(jsonObject, "is_swimming");
-            Boolean boolean_5 = getOptionalBoolean(jsonObject, "is_baby");
-            return new EntityFlagsPredicate(boolean_, boolean_2, boolean_3, boolean_4, boolean_5);
-        } else {
-            return ANY;
-        }
-    }
-
-    private void addOptionalBoolean(JsonObject json, String name, @Nullable Boolean value) {
-        if (value != null) {
-            json.addProperty(name, value);
-        }
-    }
-
-    public JsonElement serializeToJson() {
-        if (this == ANY) {
-            return JsonNull.INSTANCE;
-        }
-
-        JsonObject jsonObject = new JsonObject();
-        this.addOptionalBoolean(jsonObject, "is_on_fire", this.isOnFire);
-        this.addOptionalBoolean(jsonObject, "is_sneaking", this.isCrouching);
-        this.addOptionalBoolean(jsonObject, "is_sprinting", this.isSprinting);
-        this.addOptionalBoolean(jsonObject, "is_swimming", this.isSwimming);
-        this.addOptionalBoolean(jsonObject, "is_baby", this.isBaby);
-        return jsonObject;
     }
 
     public static class Builder {
-        @Nullable
-        private Boolean isOnFire;
-        @Nullable
-        private Boolean isCrouching;
-        @Nullable
-        private Boolean isSprinting;
-        @Nullable
-        private Boolean isSwimming;
-        @Nullable
-        private Boolean isBaby;
+        private Optional<Boolean> isOnFire = Optional.empty();
+        private Optional<Boolean> isCrouching = Optional.empty();
+        private Optional<Boolean> isSprinting = Optional.empty();
+        private Optional<Boolean> isSwimming = Optional.empty();
+        private Optional<Boolean> isBaby = Optional.empty();
 
         public static EntityFlagsPredicate.Builder flags() {
             return new EntityFlagsPredicate.Builder();
         }
 
-        public EntityFlagsPredicate.Builder setOnFire(@Nullable Boolean onFire) {
-            this.isOnFire = onFire;
+        public EntityFlagsPredicate.Builder setOnFire(Boolean onFire) {
+            this.isOnFire = Optional.of(onFire);
             return this;
         }
 
-        public EntityFlagsPredicate.Builder setCrouching(@Nullable Boolean isCrouching) {
-            this.isCrouching = isCrouching;
+        public EntityFlagsPredicate.Builder setCrouching(Boolean isCrouching) {
+            this.isCrouching = Optional.of(isCrouching);
             return this;
         }
 
-        public EntityFlagsPredicate.Builder setSprinting(@Nullable Boolean isSprinting) {
-            this.isSprinting = isSprinting;
+        public EntityFlagsPredicate.Builder setSprinting(Boolean isSprinting) {
+            this.isSprinting = Optional.of(isSprinting);
             return this;
         }
 
-        public EntityFlagsPredicate.Builder setSwimming(@Nullable Boolean isSwimming) {
-            this.isSwimming = isSwimming;
+        public EntityFlagsPredicate.Builder setSwimming(Boolean isSwimming) {
+            this.isSwimming = Optional.of(isSwimming);
             return this;
         }
 
-        public EntityFlagsPredicate.Builder setIsBaby(@Nullable Boolean isBaby) {
-            this.isBaby = isBaby;
+        public EntityFlagsPredicate.Builder setIsBaby(Boolean isBaby) {
+            this.isBaby = Optional.of(isBaby);
             return this;
         }
 

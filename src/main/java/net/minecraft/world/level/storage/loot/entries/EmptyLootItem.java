@@ -1,7 +1,8 @@
 package net.minecraft.world.level.storage.loot.entries;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -12,7 +13,9 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * A loot pool entry that does not generate any items.
  */
 public class EmptyLootItem extends LootPoolSingletonContainer {
-    EmptyLootItem(int weight, int quality, LootItemCondition[] conditions, LootItemFunction[] functions) {
+    public static final Codec<EmptyLootItem> CODEC = RecordCodecBuilder.create(instance -> singletonFields(instance).apply(instance, EmptyLootItem::new));
+
+    private EmptyLootItem(int weight, int quality, List<LootItemCondition> conditions, List<LootItemFunction> functions) {
         super(weight, quality, conditions, functions);
     }
 
@@ -31,14 +34,6 @@ public class EmptyLootItem extends LootPoolSingletonContainer {
 
     public static LootPoolSingletonContainer.Builder<?> emptyItem() {
         return simpleBuilder(EmptyLootItem::new);
-    }
-
-    public static class Serializer extends LootPoolSingletonContainer.Serializer<EmptyLootItem> {
-        public EmptyLootItem deserialize(
-            JsonObject object, JsonDeserializationContext context, int weight, int quality, LootItemCondition[] conditions, LootItemFunction[] functions
-        ) {
-            return new EmptyLootItem(weight, quality, conditions, functions);
-        }
     }
 }
 

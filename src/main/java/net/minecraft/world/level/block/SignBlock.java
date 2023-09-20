@@ -90,7 +90,7 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
                 boolean bl3 = signBlockEntity.executeClickCommandsIfPresent(player, level, pos, bl2);
                 if (signBlockEntity.isWaxed()) {
                     level.playSound(null, signBlockEntity.getBlockPos(), SoundEvents.WAXED_SIGN_INTERACT_FAIL, SoundSource.BLOCKS);
-                    return InteractionResult.PASS;
+                    return this.getInteractionResult(bl);
                 }
 
                 if (bl
@@ -108,7 +108,7 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
                     return InteractionResult.SUCCESS;
                 } else if (!this.otherPlayerIsEditingSign(player, signBlockEntity) && player.mayBuild() && this.hasEditableText(player, signBlockEntity, bl2)) {
                     this.openTextEdit(player, signBlockEntity, bl2);
-                    return InteractionResult.SUCCESS;
+                    return this.getInteractionResult(bl);
                 } else {
                     return InteractionResult.PASS;
                 }
@@ -118,6 +118,10 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
         } else {
             return InteractionResult.PASS;
         }
+    }
+
+    private InteractionResult getInteractionResult(boolean canBuild) {
+        return canBuild ? InteractionResult.PASS : InteractionResult.SUCCESS;
     }
 
     private boolean hasEditableText(Player player, SignBlockEntity signEntity, boolean isFrontText) {

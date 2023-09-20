@@ -2,8 +2,9 @@ package net.minecraft.network.protocol.status;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ServerPingPacketListener;
 
-public class ServerboundPingRequestPacket implements Packet<ServerStatusPacketListener> {
+public class ServerboundPingRequestPacket implements Packet<ServerPingPacketListener> {
     private final long time;
 
     public ServerboundPingRequestPacket(long time) {
@@ -23,9 +24,9 @@ public class ServerboundPingRequestPacket implements Packet<ServerStatusPacketLi
     }
 
     /**
-     * Passes this Packet on to the NetHandler for processing.
+     * Passes this Packet on to the PacketListener for processing.
      */
-    public void handle(ServerStatusPacketListener handler) {
+    public void handle(ServerPingPacketListener handler) {
         handler.handlePingRequest(this);
     }
 

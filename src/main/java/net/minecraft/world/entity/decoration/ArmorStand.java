@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.decoration;
 
-import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -301,10 +300,7 @@ public class ArmorStand extends LivingEntity {
 
     @Override
     protected void pushEntities() {
-        List<Entity> list = this.level().getEntities(this, this.getBoundingBox(), RIDABLE_MINECARTS);
-
-        for (int i = 0; i < list.size(); i++) {
-            Entity entity = list.get(i);
+        for (Entity entity : this.level().getEntities(this, this.getBoundingBox(), RIDABLE_MINECARTS)) {
             if (this.distanceToSqr(entity) <= 0.2) {
                 entity.push(this);
             }
@@ -442,10 +438,9 @@ public class ArmorStand extends LivingEntity {
             this.causeDamage(source, 4.0F);
             return false;
         } else {
-            boolean bl = source.getDirectEntity() instanceof AbstractArrow;
-            boolean bl2 = bl && ((AbstractArrow)source.getDirectEntity()).getPierceLevel() > 0;
-            boolean bl3 = "player".equals(source.getMsgId());
-            if (!bl3 && !bl) {
+            boolean bl = "player".equals(source.getMsgId());
+            boolean bl2 = source.is(DamageTypeTags.ALWAYS_KILLS_ARMOR_STANDS);
+            if (!bl && !bl2) {
                 return false;
             } else if (source.getEntity() instanceof Player player && !player.getAbilities().mayBuild) {
                 return false;
@@ -454,11 +449,11 @@ public class ArmorStand extends LivingEntity {
                     this.playBrokenSound();
                     this.showBreakingParticles();
                     this.kill();
-                    return bl2;
+                    return source.getDirectEntity() instanceof AbstractArrow abstractArrow && abstractArrow.getPierceLevel() > 0;
                 }
 
                 long l = this.level().getGameTime();
-                if (l - this.lastHit > 5L && !bl) {
+                if (l - this.lastHit > 5L && !bl2) {
                     this.level().broadcastEntityEvent(this, (byte)32);
                     this.gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity());
                     this.lastHit = l;
@@ -576,14 +571,6 @@ public class ArmorStand extends LivingEntity {
     @Override
     protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
         return size.height * (this.isBaby() ? 0.5F : 0.9F);
-    }
-
-    /**
-     * Returns the Y Offset of this entity.
-     */
-    @Override
-    public double getMyRidingOffset() {
-        return this.isMarker() ? 0.0 : 0.1F;
     }
 
     @Override

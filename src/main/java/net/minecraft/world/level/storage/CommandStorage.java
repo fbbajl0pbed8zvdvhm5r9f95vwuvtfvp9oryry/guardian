@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 
 public class CommandStorage {
@@ -22,21 +23,25 @@ public class CommandStorage {
         return container;
     }
 
+    private SavedData.Factory<CommandStorage.Container> factory(String namespace) {
+        return new SavedData.Factory<>(
+            () -> this.newStorage(namespace), compoundTag -> this.newStorage(namespace).load(compoundTag), DataFixTypes.SAVED_DATA_COMMAND_STORAGE
+        );
+    }
+
     public CompoundTag get(ResourceLocation id) {
         String string = id.getNamespace();
-        CommandStorage.Container container = this.storage.get(compoundTag -> this.newStorage(string).load(compoundTag), createId(string));
+        CommandStorage.Container container = this.storage.get(this.factory(string), createId(string));
         return container != null ? container.get(id.getPath()) : new CompoundTag();
     }
 
     public void set(ResourceLocation id, CompoundTag nbt) {
         String string = id.getNamespace();
-        this.storage
-            .computeIfAbsent(compoundTag -> this.newStorage(string).load(compoundTag), () -> this.newStorage(string), createId(string))
-            .put(id.getPath(), nbt);
+        this.storage.computeIfAbsent(this.factory(string), createId(string)).put(id.getPath(), nbt);
     }
 
     public Stream<ResourceLocation> keys() {
-        return this.namespaces.entrySet().stream().flatMap(namespaceEntry -> namespaceEntry.getValue().getKeys(namespaceEntry.getKey()));
+        return this.namespaces.entrySet().stream().flatMap(entry -> entry.getValue().getKeys(entry.getKey()));
     }
 
     private static String createId(String namespace) {

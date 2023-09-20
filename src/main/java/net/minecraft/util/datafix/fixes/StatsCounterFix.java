@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
@@ -14,9 +15,55 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
+import net.minecraft.util.datafix.schemas.V1451_6;
 import org.apache.commons.lang3.StringUtils;
 
 public class StatsCounterFix extends DataFix {
+    private static final Set<String> SPECIAL_OBJECTIVE_CRITERIA = Set.of(
+        "dummy",
+        "trigger",
+        "deathCount",
+        "playerKillCount",
+        "totalKillCount",
+        "health",
+        "food",
+        "air",
+        "armor",
+        "xp",
+        "level",
+        "killedByTeam.aqua",
+        "killedByTeam.black",
+        "killedByTeam.blue",
+        "killedByTeam.dark_aqua",
+        "killedByTeam.dark_blue",
+        "killedByTeam.dark_gray",
+        "killedByTeam.dark_green",
+        "killedByTeam.dark_purple",
+        "killedByTeam.dark_red",
+        "killedByTeam.gold",
+        "killedByTeam.gray",
+        "killedByTeam.green",
+        "killedByTeam.light_purple",
+        "killedByTeam.red",
+        "killedByTeam.white",
+        "killedByTeam.yellow",
+        "teamkill.aqua",
+        "teamkill.black",
+        "teamkill.blue",
+        "teamkill.dark_aqua",
+        "teamkill.dark_blue",
+        "teamkill.dark_gray",
+        "teamkill.dark_green",
+        "teamkill.dark_purple",
+        "teamkill.dark_red",
+        "teamkill.gold",
+        "teamkill.gray",
+        "teamkill.green",
+        "teamkill.light_purple",
+        "teamkill.red",
+        "teamkill.white",
+        "teamkill.yellow"
+    );
     private static final Set<String> SKIP = ImmutableSet.<String>builder()
         .add("stat.craftItem.minecraft.spawn_egg")
         .add("stat.useItem.minecraft.spawn_egg")
@@ -140,13 +187,58 @@ public class StatsCounterFix extends DataFix {
         super(outputSchema, changesType);
     }
 
+    @Nullable
+    private static StatsCounterFix.StatType unpackLegacyKey(String key) {
+        if (SKIP.contains(key)) {
+            return null;
+        } else {
+            String string = CUSTOM_MAP.get(key);
+            if (string != null) {
+                return new StatsCounterFix.StatType("minecraft:custom", string);
+            } else {
+                int i = StringUtils.ordinalIndexOf(key, ".", 2);
+                if (i < 0) {
+                    return null;
+                } else {
+                    String string2 = key.substring(0, i);
+                    if ("stat.mineBlock".equals(string2)) {
+                        String string3 = upgradeBlock(key.substring(i + 1).replace('.', ':'));
+                        return new StatsCounterFix.StatType("minecraft:mined", string3);
+                    } else {
+                        String string4 = ITEM_KEYS.get(string2);
+                        if (string4 != null) {
+                            String string5 = key.substring(i + 1).replace('.', ':');
+                            String string6 = upgradeItem(string5);
+                            String string7 = string6 == null ? string5 : string6;
+                            return new StatsCounterFix.StatType(string4, string7);
+                        } else {
+                            String string8 = ENTITY_KEYS.get(string2);
+                            if (string8 != null) {
+                                String string9 = key.substring(i + 1).replace('.', ':');
+                                String string10 = ENTITIES.getOrDefault(string9, string9);
+                                return new StatsCounterFix.StatType(string8, string10);
+                            } else {
+                                return null;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getOutputSchema().getType(References.STATS);
+        return TypeRewriteRule.seq(this.makeStatFixer(), this.makeObjectiveFixer());
+    }
+
+    private TypeRewriteRule makeStatFixer() {
+        Type<?> type = this.getInputSchema().getType(References.STATS);
+        Type<?> type2 = this.getOutputSchema().getType(References.STATS);
         return this.fixTypeEverywhereTyped(
             "StatsCounterFix",
-            this.getInputSchema().getType(References.STATS),
             type,
+            type2,
             typed -> {
                 Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
                 Map<Dynamic<?>, Dynamic<?>> map = Maps.newHashMap();
@@ -155,47 +247,17 @@ public class StatsCounterFix extends DataFix {
                     for (Entry<? extends Dynamic<?>, ? extends Dynamic<?>> entry : optional.get().entrySet()) {
                         if (entry.getValue().asNumber().result().isPresent()) {
                             String string = entry.getKey().asString("");
-                            if (!SKIP.contains(string)) {
-                                String string2;
-                                String string3;
-                                if (CUSTOM_MAP.containsKey(string)) {
-                                    string2 = "minecraft:custom";
-                                    string3 = CUSTOM_MAP.get(string);
-                                } else {
-                                    int i = StringUtils.ordinalIndexOf(string, ".", 2);
-                                    if (i < 0) {
-                                        continue;
-                                    }
-
-                                    String string4 = string.substring(0, i);
-                                    if ("stat.mineBlock".equals(string4)) {
-                                        string2 = "minecraft:mined";
-                                        string3 = this.upgradeBlock(string.substring(i + 1).replace('.', ':'));
-                                    } else if (ITEM_KEYS.containsKey(string4)) {
-                                        string2 = ITEM_KEYS.get(string4);
-                                        String string8 = string.substring(i + 1).replace('.', ':');
-                                        String string9 = this.upgradeItem(string8);
-                                        string3 = string9 == null ? string8 : string9;
-                                    } else {
-                                        if (!ENTITY_KEYS.containsKey(string4)) {
-                                            continue;
-                                        }
-
-                                        string2 = ENTITY_KEYS.get(string4);
-                                        String string12 = string.substring(i + 1).replace('.', ':');
-                                        string3 = ENTITIES.getOrDefault(string12, string12);
-                                    }
-                                }
-
-                                Dynamic<?> dynamic2 = dynamic.createString(string2);
+                            StatsCounterFix.StatType statType = unpackLegacyKey(string);
+                            if (statType != null) {
+                                Dynamic<?> dynamic2 = dynamic.createString(statType.type());
                                 Dynamic<?> dynamic3 = map.computeIfAbsent(dynamic2, dynamic2x -> dynamic.emptyMap());
-                                map.put(dynamic2, dynamic3.set(string3, (Dynamic<?>)entry.getValue()));
+                                map.put(dynamic2, dynamic3.set(statType.typeKey(), (Dynamic<?>)entry.getValue()));
                             }
                         }
                     }
                 }
 
-                return type.readTyped(dynamic.emptyMap().set("stats", dynamic.createMap(map)))
+                return type2.readTyped(dynamic.emptyMap().set("stats", dynamic.createMap(map)))
                     .result()
                     .orElseThrow(() -> new IllegalStateException("Could not parse new stats object."))
                     .getFirst();
@@ -203,13 +265,33 @@ public class StatsCounterFix extends DataFix {
         );
     }
 
-    @Nullable
-    protected String upgradeItem(String item) {
-        return ItemStackTheFlatteningFix.updateItem(item, 0);
+    private TypeRewriteRule makeObjectiveFixer() {
+        Type<?> type = this.getInputSchema().getType(References.OBJECTIVE);
+        Type<?> type2 = this.getOutputSchema().getType(References.OBJECTIVE);
+        return this.fixTypeEverywhereTyped("ObjectiveStatFix", type, type2, typed -> {
+            Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
+            Dynamic<?> dynamic2 = dynamic.update("CriteriaName", dynamicx -> DataFixUtils.orElse(dynamicx.asString().result().map(string -> {
+                if (SPECIAL_OBJECTIVE_CRITERIA.contains(string)) {
+                    return (String)string;
+                }
+
+                StatsCounterFix.StatType statType = unpackLegacyKey(string);
+                return statType == null ? "dummy" : V1451_6.packNamespacedWithDot(statType.type) + ":" + V1451_6.packNamespacedWithDot(statType.typeKey);
+            }).map(dynamicx::createString), dynamicx));
+            return type2.readTyped(dynamic2).result().orElseThrow(() -> new IllegalStateException("Could not parse new objective object.")).getFirst();
+        });
     }
 
-    protected String upgradeBlock(String block) {
-        return BlockStateData.upgradeBlock(block);
+    @Nullable
+    private static String upgradeItem(String id) {
+        return ItemStackTheFlatteningFix.updateItem(id, 0);
+    }
+
+    private static String upgradeBlock(String id) {
+        return BlockStateData.upgradeBlock(id);
+    }
+
+    record StatType(String type, String typeKey) {
     }
 }
 

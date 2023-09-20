@@ -22,6 +22,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
@@ -31,7 +32,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.StringUtil;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -64,15 +64,8 @@ public final class NbtUtils {
 
     @Nullable
     public static GameProfile readGameProfile(CompoundTag tag) {
-        String string = null;
-        UUID uUID = null;
-        if (tag.contains("Name", 8)) {
-            string = tag.getString("Name");
-        }
-
-        if (tag.hasUUID("Id")) {
-            uUID = tag.getUUID("Id");
-        }
+        UUID uUID = tag.hasUUID("Id") ? tag.getUUID("Id") : Util.NIL_UUID;
+        String string = tag.getString("Name");
 
         try {
             GameProfile gameProfile = new GameProfile(uUID, string);
@@ -105,11 +98,11 @@ public final class NbtUtils {
      * Writes a {@code profile} to the given {@code tag}.
      */
     public static CompoundTag writeGameProfile(CompoundTag tag, GameProfile profile) {
-        if (!StringUtil.isNullOrEmpty(profile.getName())) {
+        if (!profile.getName().isEmpty()) {
             tag.putString("Name", profile.getName());
         }
 
-        if (profile.getId() != null) {
+        if (!profile.getId().equals(Util.NIL_UUID)) {
             tag.putUUID("Id", profile.getId());
         }
 
@@ -121,9 +114,10 @@ public final class NbtUtils {
 
                 for (com.mojang.authlib.properties.Property property : profile.getProperties().get(string)) {
                     CompoundTag compoundTag2 = new CompoundTag();
-                    compoundTag2.putString("Value", property.getValue());
-                    if (property.hasSignature()) {
-                        compoundTag2.putString("Signature", property.getSignature());
+                    compoundTag2.putString("Value", property.value());
+                    String string2 = property.signature();
+                    if (string2 != null) {
+                        compoundTag2.putString("Signature", string2);
                     }
 
                     listTag.add(compoundTag2);
@@ -167,19 +161,17 @@ public final class NbtUtils {
             }
 
             return true;
-        } else if (tag instanceof ListTag && compareListTag) {
-            ListTag listTag = (ListTag)tag;
+        } else if (tag instanceof ListTag listTag && compareListTag) {
             ListTag listTag2 = (ListTag)other;
             if (listTag.isEmpty()) {
                 return listTag2.isEmpty();
             }
 
-            for (int i = 0; i < listTag.size(); i++) {
-                Tag tag3 = listTag.get(i);
+            for (Tag tag3 : listTag) {
                 boolean bl = false;
 
-                for (int j = 0; j < listTag2.size(); j++) {
-                    if (compareNbt(tag3, listTag2.get(j), compareListTag)) {
+                for (Tag tag4 : listTag2) {
+                    if (compareNbt(tag3, tag4, compareListTag)) {
                         bl = true;
                         break;
                     }
@@ -261,9 +253,7 @@ public final class NbtUtils {
             return stateHolder.setValue(property, optional.get());
         }
 
-        LOGGER.warn(
-            "Unable to read property: {} with value: {} for blockstate: {}", propertyName, propertiesTag.getString(propertyName), blockStateTag.toString()
-        );
+        LOGGER.warn("Unable to read property: {} with value: {} for blockstate: {}", propertyName, propertiesTag.getString(propertyName), blockStateTag);
         return stateHolder;
     }
 

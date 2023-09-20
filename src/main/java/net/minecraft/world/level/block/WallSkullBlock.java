@@ -31,7 +31,7 @@ public class WallSkullBlock extends AbstractSkullBlock {
 
     protected WallSkullBlock(SkullBlock.Type type, BlockBehaviour.Properties properties) {
         super(type, properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+        this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.NORTH));
     }
 
     /**
@@ -49,7 +49,7 @@ public class WallSkullBlock extends AbstractSkullBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        BlockState blockState = this.defaultBlockState();
+        BlockState blockState = super.getStateForPlacement(context);
         BlockGetter blockGetter = context.getLevel();
         BlockPos blockPos = context.getClickedPos();
         Direction[] directions = context.getNearestLookingDirections();
@@ -87,6 +87,7 @@ public class WallSkullBlock extends AbstractSkullBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(FACING);
     }
 }

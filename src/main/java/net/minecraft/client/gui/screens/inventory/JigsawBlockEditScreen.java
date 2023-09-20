@@ -44,14 +44,6 @@ public class JigsawBlockEditScreen extends Screen {
         this.jigsawEntity = jigsawEntity;
     }
 
-    @Override
-    public void tick() {
-        this.nameEdit.tick();
-        this.targetEdit.tick();
-        this.poolEdit.tick();
-        this.finalStateEdit.tick();
-    }
-
     private void onDone() {
         this.sendToServer();
         this.minecraft.setScreen(null);
@@ -87,22 +79,22 @@ public class JigsawBlockEditScreen extends Screen {
 
     @Override
     protected void init() {
-        this.poolEdit = new EditBox(this.font, this.width / 2 - 152, 20, 300, 20, Component.translatable("jigsaw_block.pool"));
+        this.poolEdit = new EditBox(this.font, this.width / 2 - 153, 20, 300, 20, Component.translatable("jigsaw_block.pool"));
         this.poolEdit.setMaxLength(128);
         this.poolEdit.setValue(this.jigsawEntity.getPool().location().toString());
         this.poolEdit.setResponder(string -> this.updateValidity());
         this.addWidget(this.poolEdit);
-        this.nameEdit = new EditBox(this.font, this.width / 2 - 152, 55, 300, 20, Component.translatable("jigsaw_block.name"));
+        this.nameEdit = new EditBox(this.font, this.width / 2 - 153, 55, 300, 20, Component.translatable("jigsaw_block.name"));
         this.nameEdit.setMaxLength(128);
         this.nameEdit.setValue(this.jigsawEntity.getName().toString());
         this.nameEdit.setResponder(string -> this.updateValidity());
         this.addWidget(this.nameEdit);
-        this.targetEdit = new EditBox(this.font, this.width / 2 - 152, 90, 300, 20, Component.translatable("jigsaw_block.target"));
+        this.targetEdit = new EditBox(this.font, this.width / 2 - 153, 90, 300, 20, Component.translatable("jigsaw_block.target"));
         this.targetEdit.setMaxLength(128);
         this.targetEdit.setValue(this.jigsawEntity.getTarget().toString());
         this.targetEdit.setResponder(string -> this.updateValidity());
         this.addWidget(this.targetEdit);
-        this.finalStateEdit = new EditBox(this.font, this.width / 2 - 152, 125, 300, 20, Component.translatable("jigsaw_block.final_state"));
+        this.finalStateEdit = new EditBox(this.font, this.width / 2 - 153, 125, 300, 20, Component.translatable("jigsaw_block.final_state"));
         this.finalStateEdit.setMaxLength(256);
         this.finalStateEdit.setValue(this.jigsawEntity.getFinalState());
         this.addWidget(this.finalStateEdit);
@@ -215,7 +207,7 @@ public class JigsawBlockEditScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawString(this.font, POOL_LABEL, this.width / 2 - 153, 10, 10526880);
         this.poolEdit.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawString(this.font, NAME_LABEL, this.width / 2 - 153, 45, 10526880);
@@ -227,8 +219,6 @@ public class JigsawBlockEditScreen extends Screen {
         if (JigsawBlock.getFrontFacing(this.jigsawEntity.getBlockState()).getAxis().isVertical()) {
             guiGraphics.drawString(this.font, JOINT_LABEL, this.width / 2 - 153, 156, 16777215);
         }
-
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 }
 

@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -28,16 +29,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.RiderShieldingMount;
 import net.minecraft.world.entity.Saddleable;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
+import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.ai.control.MoveControl;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
@@ -47,13 +46,15 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
-public class Camel extends AbstractHorse implements PlayerRideableJumping, RiderShieldingMount, Saddleable {
+public class Camel extends AbstractHorse implements PlayerRideableJumping, Saddleable {
     public static final Ingredient TEMPTATION_ITEM = Ingredient.of(Items.CACTUS);
+    public static final float BABY_SCALE = 0.45F;
     public static final int DASH_COOLDOWN_TICKS = 55;
     public static final int MAX_HEAD_Y_ROT = 30;
     private static final float RUNNING_SPEED_BONUS = 0.1F;
@@ -79,6 +80,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
         super(entityType, level);
         this.setMaxUpStep(1.5F);
         this.moveControl = new Camel.CamelMoveControl();
+        this.lookControl = new Camel.CamelLookControl();
         GroundPathNavigation groundPathNavigation = (GroundPathNavigation)this.getNavigation();
         groundPathNavigation.setCanFloat(true);
         groundPathNavigation.setCanWalkOverFences(true);
@@ -145,12 +147,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
 
     @Override
     protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
-        return size.height - 0.1F;
-    }
-
-    @Override
-    public double getRiderShieldingHeight() {
-        return 0.5;
+        return size.height - 0.1F * this.getScale();
     }
 
     @Override
@@ -171,7 +168,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
     @Override
     public void tick() {
         super.tick();
-        if (this.isDashing() && this.dashCooldown < 50 && (this.onGround() || this.isInWater() || this.isPassenger())) {
+        if (this.isDashing() && this.dashCooldown < 50 && (this.onGround() || this.isInLiquid() || this.isPassenger())) {
             this.setDashing(false);
         }
 
@@ -311,13 +308,10 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
         this.entityData.set(DASH, dashing);
     }
 
-    public boolean isPanicking() {
-        return this.getBrain().checkMemory(MemoryModuleType.IS_PANICKING, MemoryStatus.VALUE_PRESENT);
-    }
-
     @Override
     public void handleStartJump(int jumpPower) {
-        this.playSound(SoundEvents.CAMEL_DASH, 1.0F, 1.0F);
+        this.playSound(SoundEvents.CAMEL_DASH, 1.0F, this.getVoicePitch());
+        this.gameEvent(GameEvent.ENTITY_ACTION);
         this.setDashing(true);
     }
 
@@ -347,7 +341,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState block) {
-        if (block.getSoundType() == SoundType.SAND) {
+        if (block.is(BlockTags.CAMEL_SAND_STEP_SOUND_BLOCKS)) {
             this.playSound(SoundEvents.CAMEL_STEP_SAND, 1.0F, 1.0F);
         } else {
             this.playSound(SoundEvents.CAMEL_STEP, 1.0F, 1.0F);
@@ -388,9 +382,13 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
 
     @Override
     protected void onLeashDistance(float distance) {
-        if (distance > 6.0F && this.isCamelSitting() && !this.isInPoseTransition()) {
+        if (distance > 6.0F && this.isCamelSitting() && !this.isInPoseTransition() && this.canCamelChangePose()) {
             this.standUp();
         }
+    }
+
+    public boolean canCamelChangePose() {
+        return this.wouldNotSuffocateAtTargetPose(this.isCamelSitting() ? Pose.STANDING : Pose.SITTING);
     }
 
     @Override
@@ -438,6 +436,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
             }
         }
 
+        this.gameEvent(GameEvent.EAT);
         return true;
     }
 
@@ -475,32 +474,33 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
     }
 
     @Override
-    protected void positionRider(Entity passenger, Entity.MoveFunction callback) {
-        int i = this.getPassengers().indexOf(passenger);
-        if (i >= 0) {
-            boolean bl = i == 0;
-            float f = 0.5F;
-            float g = (float)(this.isRemoved() ? 0.01F : this.getBodyAnchorAnimationYOffset(bl, 0.0F) + passenger.getMyRidingOffset());
-            if (this.getPassengers().size() > 1) {
-                if (!bl) {
-                    f = -0.7F;
-                }
-
-                if (passenger instanceof Animal) {
-                    f += 0.2F;
-                }
+    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float scale) {
+        int i = Math.max(this.getPassengers().indexOf(entity), 0);
+        boolean bl = i == 0;
+        float f = 0.5F;
+        float g = (float)(this.isRemoved() ? 0.01F : this.getBodyAnchorAnimationYOffset(bl, 0.0F, dimensions, scale));
+        if (this.getPassengers().size() > 1) {
+            if (!bl) {
+                f = -0.7F;
             }
 
-            Vec3 vec3 = new Vec3(0.0, 0.0, f).yRot(-this.yBodyRot * (float) (Math.PI / 180.0));
-            callback.accept(passenger, this.getX() + vec3.x, this.getY() + g, this.getZ() + vec3.z);
-            this.clampRotation(passenger);
+            if (entity instanceof Animal) {
+                f += 0.2F;
+            }
         }
+
+        return new Vector3f(0.0F, g, f * scale);
     }
 
-    private double getBodyAnchorAnimationYOffset(boolean sitting, float partialTick) {
-        double d = this.getPassengersRidingOffset();
-        float f = this.getScale() * 1.43F;
-        float g = f - this.getScale() * 0.2F;
+    @Override
+    public float getScale() {
+        return this.isBaby() ? 0.45F : 1.0F;
+    }
+
+    private double getBodyAnchorAnimationYOffset(boolean firstPassenger, float partialTick, EntityDimensions dimensions, float scale) {
+        double d = dimensions.height - 0.375F * scale;
+        float f = scale * 1.43F;
+        float g = f - scale * 0.2F;
         float h = f - g;
         boolean bl = this.isInPoseTransition();
         boolean bl2 = this.isCamelSitting();
@@ -510,10 +510,10 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
             float k;
             if (bl2) {
                 j = 28;
-                k = sitting ? 0.5F : 0.1F;
+                k = firstPassenger ? 0.5F : 0.1F;
             } else {
-                j = sitting ? 24 : 32;
-                k = sitting ? 0.6F : 0.35F;
+                j = firstPassenger ? 24 : 32;
+                k = firstPassenger ? 0.6F : 0.35F;
             }
 
             float n = Mth.clamp((float)this.getPoseTime() + partialTick, 0.0F, i);
@@ -532,44 +532,17 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
 
     @Override
     public Vec3 getLeashOffset(float partialTick) {
-        return new Vec3(0.0, this.getBodyAnchorAnimationYOffset(true, partialTick) - 0.2F * this.getScale(), this.getBbWidth() * 0.56F);
+        EntityDimensions entityDimensions = this.getDimensions(this.getPose());
+        float f = this.getScale();
+        return new Vec3(0.0, this.getBodyAnchorAnimationYOffset(true, partialTick, entityDimensions, f) - 0.2F * f, entityDimensions.width * 0.56F);
     }
 
-    /**
-     * Returns the Y offset from the entity's position for any entity riding this one.
-     */
-    @Override
-    public double getPassengersRidingOffset() {
-        return this.getDimensions(this.isCamelSitting() ? Pose.SITTING : Pose.STANDING).height - (this.isBaby() ? 0.35F : 0.6F);
-    }
-
-    /**
-     * Applies this entity's orientation to another entity. Used to update passenger orientation.
-     */
-    @Override
-    public void onPassengerTurned(Entity entityToUpdate) {
-        if (this.getControllingPassenger() != entityToUpdate) {
-            this.clampRotation(entityToUpdate);
-        }
-    }
-
-    private void clampRotation(Entity entity) {
-        entity.setYBodyRot(this.getYRot());
-        float f = entity.getYRot();
-        float g = Mth.wrapDegrees(f - this.getYRot());
-        float h = Mth.clamp(g, -160.0F, 160.0F);
-        entity.yRotO += h - g;
-        float i = f + h - g;
-        entity.setYRot(i);
+    private void clampHeadRotationToBody(Entity entity, float maxYRot) {
+        float f = entity.getYHeadRot();
+        float g = Mth.wrapDegrees(this.yBodyRot - f);
+        float h = Mth.clamp(Mth.wrapDegrees(this.yBodyRot - f), -maxYRot, maxYRot);
+        float i = f + g - h;
         entity.setYHeadRot(i);
-    }
-
-    private void clampHeadRotationToBody(Entity entity, float f) {
-        float g = entity.getYHeadRot();
-        float h = Mth.wrapDegrees(this.yBodyRot - g);
-        float i = Mth.clamp(Mth.wrapDegrees(this.yBodyRot - g), -f, f);
-        float j = g + h - i;
-        entity.setYHeadRot(j);
     }
 
     @Override
@@ -580,22 +553,6 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
     @Override
     protected boolean canAddPassenger(Entity passenger) {
         return this.getPassengers().size() <= 2;
-    }
-
-    /**
-     * For vehicles, the first passenger is generally considered the controller and "drives" the vehicle. For example, Pigs, Horses, and Boats are generally "steered" by the controlling passenger.
-     */
-    @Nullable
-    @Override
-    public LivingEntity getControllingPassenger() {
-        if (!this.getPassengers().isEmpty() && this.isSaddled()) {
-            Entity entity = this.getPassengers().get(0);
-            if (entity instanceof LivingEntity livingEntity) {
-                return livingEntity;
-            }
-        }
-
-        return null;
     }
 
     @Override
@@ -623,22 +580,25 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
 
     public void sitDown() {
         if (!this.isCamelSitting()) {
-            this.playSound(SoundEvents.CAMEL_SIT, 1.0F, 1.0F);
+            this.playSound(SoundEvents.CAMEL_SIT, 1.0F, this.getVoicePitch());
             this.setPose(Pose.SITTING);
+            this.gameEvent(GameEvent.ENTITY_ACTION);
             this.resetLastPoseChangeTick(-this.level().getGameTime());
         }
     }
 
     public void standUp() {
         if (this.isCamelSitting()) {
-            this.playSound(SoundEvents.CAMEL_STAND, 1.0F, 1.0F);
+            this.playSound(SoundEvents.CAMEL_STAND, 1.0F, this.getVoicePitch());
             this.setPose(Pose.STANDING);
+            this.gameEvent(GameEvent.ENTITY_ACTION);
             this.resetLastPoseChangeTick(this.level().getGameTime());
         }
     }
 
     public void standUpInstantly() {
         this.setPose(Pose.STANDING);
+        this.gameEvent(GameEvent.ENTITY_ACTION);
         this.resetLastPoseChangeTickToFullStand(this.level().getGameTime());
     }
 
@@ -670,11 +630,6 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
     }
 
     @Override
-    protected BodyRotationControl createBodyControl() {
-        return new Camel.CamelBodyRotationControl(this);
-    }
-
-    @Override
     public boolean isTamed() {
         return true;
     }
@@ -684,6 +639,11 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
         if (!this.level().isClientSide) {
             player.openHorseInventory(this, this.inventory);
         }
+    }
+
+    @Override
+    protected BodyRotationControl createBodyControl() {
+        return new Camel.CamelBodyRotationControl(this);
     }
 
     class CamelBodyRotationControl extends BodyRotationControl {
@@ -702,6 +662,19 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
         }
     }
 
+    class CamelLookControl extends LookControl {
+        CamelLookControl() {
+            super(Camel.this);
+        }
+
+        @Override
+        public void tick() {
+            if (!Camel.this.hasControllingPassenger()) {
+                super.tick();
+            }
+        }
+    }
+
     class CamelMoveControl extends MoveControl {
         public CamelMoveControl() {
             super(Camel.this);
@@ -709,7 +682,11 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
 
         @Override
         public void tick() {
-            if (this.operation == MoveControl.Operation.MOVE_TO && !Camel.this.isLeashed() && Camel.this.isCamelSitting() && !Camel.this.isInPoseTransition()) {
+            if (this.operation == MoveControl.Operation.MOVE_TO
+                && !Camel.this.isLeashed()
+                && Camel.this.isCamelSitting()
+                && !Camel.this.isInPoseTransition()
+                && Camel.this.canCamelChangePose()) {
                 Camel.this.standUp();
             }
 

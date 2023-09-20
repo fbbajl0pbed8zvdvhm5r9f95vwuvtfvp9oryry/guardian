@@ -13,9 +13,9 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.scores.Scoreboard;
+import net.minecraft.world.scores.DisplaySlot;
 
-public class ScoreboardSlotArgument implements ArgumentType<Integer> {
+public class ScoreboardSlotArgument implements ArgumentType<DisplaySlot> {
     private static final Collection<String> EXAMPLES = Arrays.asList("sidebar", "foo.bar");
     public static final DynamicCommandExceptionType ERROR_INVALID_VALUE = new DynamicCommandExceptionType(
         displaySlot -> Component.translatable("argument.scoreboardDisplaySlot.invalid", displaySlot)
@@ -28,23 +28,23 @@ public class ScoreboardSlotArgument implements ArgumentType<Integer> {
         return new ScoreboardSlotArgument();
     }
 
-    public static int getDisplaySlot(CommandContext<CommandSourceStack> context, String name) {
-        return context.getArgument(name, Integer.class);
+    public static DisplaySlot getDisplaySlot(CommandContext<CommandSourceStack> context, String slot) {
+        return context.getArgument(slot, DisplaySlot.class);
     }
 
-    public Integer parse(StringReader reader) throws CommandSyntaxException {
+    public DisplaySlot parse(StringReader reader) throws CommandSyntaxException {
         String string = reader.readUnquotedString();
-        int i = Scoreboard.getDisplaySlotByName(string);
-        if (i == -1) {
+        DisplaySlot displaySlot = DisplaySlot.CODEC.byName(string);
+        if (displaySlot == null) {
             throw ERROR_INVALID_VALUE.create(string);
         } else {
-            return i;
+            return displaySlot;
         }
     }
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(Scoreboard.getDisplaySlotNames(), builder);
+        return SharedSuggestionProvider.suggest(Arrays.stream(DisplaySlot.values()).map(DisplaySlot::getSerializedName), builder);
     }
 
     @Override

@@ -3,29 +3,31 @@ package net.minecraft.client.gui.components.toasts;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.advancements.FrameType;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementToast implements Toast {
+    private static final ResourceLocation BACKGROUND_SPRITE = new ResourceLocation("toast/advancement");
     public static final int DISPLAY_TIME = 5000;
-    private final Advancement advancement;
+    private final AdvancementHolder advancement;
     private boolean playedSound;
 
-    public AdvancementToast(Advancement advancement) {
+    public AdvancementToast(AdvancementHolder advancement) {
         this.advancement = advancement;
     }
 
     @Override
     public Toast.Visibility render(GuiGraphics guiGraphics, ToastComponent toastComponent, long timeSinceLastVisible) {
-        DisplayInfo displayInfo = this.advancement.getDisplay();
-        guiGraphics.blit(TEXTURE, 0, 0, 0, 0, this.width(), this.height());
+        DisplayInfo displayInfo = this.advancement.value().display().orElse(null);
+        guiGraphics.blitSprite(BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
         if (displayInfo != null) {
             List<FormattedCharSequence> list = toastComponent.getMinecraft().font.split(displayInfo.getTitle(), 125);
             int i = displayInfo.getFrame() == FrameType.CHALLENGE ? 16746751 : 16776960;

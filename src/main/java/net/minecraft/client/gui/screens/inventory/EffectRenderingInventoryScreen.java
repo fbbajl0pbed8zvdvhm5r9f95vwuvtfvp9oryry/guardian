@@ -12,6 +12,7 @@ import net.minecraft.client.resources.MobEffectTextureManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
@@ -20,6 +21,9 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 
 @Environment(EnvType.CLIENT)
 public abstract class EffectRenderingInventoryScreen<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
+    private static final ResourceLocation EFFECT_BACKGROUND_LARGE_SPRITE = new ResourceLocation("container/inventory/effect_background_large");
+    private static final ResourceLocation EFFECT_BACKGROUND_SMALL_SPRITE = new ResourceLocation("container/inventory/effect_background_small");
+
     public EffectRenderingInventoryScreen(T menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
     }
@@ -85,9 +89,9 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
 
         for (MobEffectInstance mobEffectInstance : effects) {
             if (isSmall) {
-                guiGraphics.blit(INVENTORY_LOCATION, renderX, i, 0, 166, 120, 32);
+                guiGraphics.blitSprite(EFFECT_BACKGROUND_LARGE_SPRITE, renderX, i, 120, 32);
             } else {
-                guiGraphics.blit(INVENTORY_LOCATION, renderX, i, 0, 198, 32, 32);
+                guiGraphics.blitSprite(EFFECT_BACKGROUND_SMALL_SPRITE, renderX, i, 32, 32);
             }
 
             i += yOffset;

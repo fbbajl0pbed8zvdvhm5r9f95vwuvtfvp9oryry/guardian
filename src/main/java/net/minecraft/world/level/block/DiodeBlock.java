@@ -35,7 +35,12 @@ public abstract class DiodeBlock extends HorizontalDirectionalBlock {
 
     @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-        return canSupportRigidBlock(level, pos.below());
+        BlockPos blockPos = pos.below();
+        return this.canSurviveOn(level, blockPos, level.getBlockState(blockPos));
+    }
+
+    protected boolean canSurviveOn(LevelReader level, BlockPos pos, BlockState state) {
+        return state.isFaceSturdy(level, pos, Direction.UP, SupportType.RIGID);
     }
 
     @Override

@@ -2,21 +2,23 @@ package net.minecraft.server.advancements;
 
 import it.unimi.dsi.fastutil.Stack;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementNode;
 import net.minecraft.advancements.DisplayInfo;
 
 public class AdvancementVisibilityEvaluator {
     private static final int VISIBILITY_DEPTH = 2;
 
     private static AdvancementVisibilityEvaluator.VisibilityRule evaluateVisibilityRule(Advancement advancement, boolean alwaysShow) {
-        DisplayInfo displayInfo = advancement.getDisplay();
-        if (displayInfo == null) {
+        Optional<DisplayInfo> optional = advancement.display();
+        if (optional.isEmpty()) {
             return AdvancementVisibilityEvaluator.VisibilityRule.HIDE;
         } else if (alwaysShow) {
             return AdvancementVisibilityEvaluator.VisibilityRule.SHOW;
         } else {
-            return displayInfo.isHidden() ? AdvancementVisibilityEvaluator.VisibilityRule.HIDE : AdvancementVisibilityEvaluator.VisibilityRule.NO_CHANGE;
+            return optional.get().isHidden() ? AdvancementVisibilityEvaluator.VisibilityRule.HIDE : AdvancementVisibilityEvaluator.VisibilityRule.NO_CHANGE;
         }
     }
 
@@ -36,18 +38,18 @@ public class AdvancementVisibilityEvaluator {
     }
 
     private static boolean evaluateVisibility(
-        Advancement advancement,
+        AdvancementNode advancement,
         Stack<AdvancementVisibilityEvaluator.VisibilityRule> visibilityRules,
-        Predicate<Advancement> predicate,
+        Predicate<AdvancementNode> predicate,
         AdvancementVisibilityEvaluator.Output output
     ) {
         boolean bl = predicate.test(advancement);
-        AdvancementVisibilityEvaluator.VisibilityRule visibilityRule = evaluateVisibilityRule(advancement, bl);
+        AdvancementVisibilityEvaluator.VisibilityRule visibilityRule = evaluateVisibilityRule(advancement.advancement(), bl);
         boolean bl2 = bl;
         visibilityRules.push(visibilityRule);
 
-        for (Advancement advancement2 : advancement.getChildren()) {
-            bl2 |= evaluateVisibility(advancement2, visibilityRules, predicate, output);
+        for (AdvancementNode advancementNode : advancement.children()) {
+            bl2 |= evaluateVisibility(advancementNode, visibilityRules, predicate, output);
         }
 
         boolean bl3 = bl2 || evaluateVisiblityForUnfinishedNode(visibilityRules);
@@ -56,20 +58,20 @@ public class AdvancementVisibilityEvaluator {
         return bl2;
     }
 
-    public static void evaluateVisibility(Advancement advancement, Predicate<Advancement> predicate, AdvancementVisibilityEvaluator.Output output) {
-        Advancement advancement2 = advancement.getRoot();
+    public static void evaluateVisibility(AdvancementNode advancement, Predicate<AdvancementNode> predicate, AdvancementVisibilityEvaluator.Output output) {
+        AdvancementNode advancementNode = advancement.root();
         Stack<AdvancementVisibilityEvaluator.VisibilityRule> stack = new ObjectArrayList<>();
 
         for (int i = 0; i <= 2; i++) {
             stack.push(AdvancementVisibilityEvaluator.VisibilityRule.NO_CHANGE);
         }
 
-        evaluateVisibility(advancement2, stack, predicate, output);
+        evaluateVisibility(advancementNode, stack, predicate, output);
     }
 
     @FunctionalInterface
     public interface Output {
-        void accept(Advancement advancement, boolean visible);
+        void accept(AdvancementNode advancement, boolean visible);
     }
 
     enum VisibilityRule {

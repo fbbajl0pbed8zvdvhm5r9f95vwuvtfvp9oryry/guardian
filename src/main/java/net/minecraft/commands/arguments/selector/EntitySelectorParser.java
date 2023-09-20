@@ -125,8 +125,8 @@ public class EntitySelectorParser {
     public EntitySelector getSelector() {
         AABB aABB2;
         if (this.deltaX == null && this.deltaY == null && this.deltaZ == null) {
-            if (this.distance.getMax() != null) {
-                double d = (Double)this.distance.getMax();
+            if (this.distance.max().isPresent()) {
+                double d = this.distance.max().get();
                 aABB2 = new AABB(-d, -d, -d, d + 1.0, d + 1.0, d + 1.0);
             } else {
                 aABB2 = null;
@@ -188,8 +188,8 @@ public class EntitySelectorParser {
     }
 
     private Predicate<Entity> createRotationPredicate(WrappedMinMaxBounds angleBounds, ToDoubleFunction<Entity> angleFunction) {
-        double d = Mth.wrapDegrees(angleBounds.getMin() == null ? 0.0F : angleBounds.getMin());
-        double e = Mth.wrapDegrees(angleBounds.getMax() == null ? 359.0F : angleBounds.getMax());
+        double d = Mth.wrapDegrees(angleBounds.min() == null ? 0.0F : angleBounds.min());
+        double e = Mth.wrapDegrees(angleBounds.max() == null ? 359.0F : angleBounds.max());
         return entity -> {
             double f = Mth.wrapDegrees(angleFunction.applyAsDouble(entity));
             return d > e ? f >= d || f <= e : f >= d && f <= e;

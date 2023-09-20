@@ -132,9 +132,8 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         int i = this.leftPos;
         int j = this.topPos;
-        this.renderBg(guiGraphics, partialTick, mouseX, mouseY);
-        RenderSystem.disableDepthTest();
         super.render(guiGraphics, mouseX, mouseY, partialTick);
+        RenderSystem.disableDepthTest();
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(i, j, 0.0F);
         this.hoveredSlot = null;
@@ -189,6 +188,12 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
 
         guiGraphics.pose().popPose();
         RenderSystem.enableDepthTest();
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        this.renderBg(guiGraphics, partialTick, mouseX, mouseY);
     }
 
     public static void renderSlotHighlight(GuiGraphics guiGraphics, int x, int y, int blitOffset) {

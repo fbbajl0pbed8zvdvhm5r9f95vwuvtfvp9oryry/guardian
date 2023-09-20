@@ -1,6 +1,8 @@
 package net.minecraft.server.packs.repository;
 
+import com.google.common.annotations.VisibleForTesting;
 import java.nio.file.Path;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
@@ -15,10 +17,11 @@ import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.world.level.validation.DirectoryValidator;
 
 public class ServerPacksSource extends BuiltInPackSource {
     private static final PackMetadataSection VERSION_METADATA_SECTION = new PackMetadataSection(
-        Component.translatable("dataPack.vanilla.description"), SharedConstants.getCurrentVersion().getPackVersion(PackType.SERVER_DATA)
+        Component.translatable("dataPack.vanilla.description"), SharedConstants.getCurrentVersion().getPackVersion(PackType.SERVER_DATA), Optional.empty()
     );
     private static final FeatureFlagsMetadataSection FEATURE_FLAGS_METADATA_SECTION = new FeatureFlagsMetadataSection(FeatureFlags.DEFAULT_FLAGS);
     private static final BuiltInMetadata BUILT_IN_METADATA = BuiltInMetadata.of(
@@ -27,11 +30,12 @@ public class ServerPacksSource extends BuiltInPackSource {
     private static final Component VANILLA_NAME = Component.translatable("dataPack.vanilla.name");
     private static final ResourceLocation PACKS_DIR = new ResourceLocation("minecraft", "datapacks");
 
-    public ServerPacksSource() {
-        super(PackType.SERVER_DATA, createVanillaPackSource(), PACKS_DIR);
+    public ServerPacksSource(DirectoryValidator validator) {
+        super(PackType.SERVER_DATA, createVanillaPackSource(), PACKS_DIR, validator);
     }
 
-    private static VanillaPackResources createVanillaPackSource() {
+    @VisibleForTesting
+    public static VanillaPackResources createVanillaPackSource() {
         return new VanillaPackResourcesBuilder()
             .setMetadata(BUILT_IN_METADATA)
             .exposeNamespace("minecraft")
@@ -48,7 +52,9 @@ public class ServerPacksSource extends BuiltInPackSource {
     @Nullable
     @Override
     protected Pack createVanillaPack(PackResources resources) {
-        return Pack.readMetaAndCreate("vanilla", VANILLA_NAME, false, string -> resources, PackType.SERVER_DATA, Pack.Position.BOTTOM, PackSource.BUILT_IN);
+        return Pack.readMetaAndCreate(
+            "vanilla", VANILLA_NAME, false, fixedResources(resources), PackType.SERVER_DATA, Pack.Position.BOTTOM, PackSource.BUILT_IN
+        );
     }
 
     @Nullable
@@ -57,12 +63,16 @@ public class ServerPacksSource extends BuiltInPackSource {
         return Pack.readMetaAndCreate(id, title, false, resources, PackType.SERVER_DATA, Pack.Position.TOP, PackSource.FEATURE);
     }
 
-    public static PackRepository createPackRepository(Path path) {
-        return new PackRepository(new ServerPacksSource(), new FolderRepositorySource(path, PackType.SERVER_DATA, PackSource.WORLD));
+    public static PackRepository createPackRepository(Path folder, DirectoryValidator validator) {
+        return new PackRepository(new ServerPacksSource(validator), new FolderRepositorySource(folder, PackType.SERVER_DATA, PackSource.WORLD, validator));
+    }
+
+    public static PackRepository createVanillaTrustedRepository() {
+        return new PackRepository(new ServerPacksSource(new DirectoryValidator(path -> true)));
     }
 
     public static PackRepository createPackRepository(LevelStorageSource.LevelStorageAccess level) {
-        return createPackRepository(level.getLevelPath(LevelResource.DATAPACK_DIR));
+        return createPackRepository(level.getLevelPath(LevelResource.DATAPACK_DIR), level.parent().getWorldDirValidator());
     }
 }
 

@@ -126,8 +126,8 @@ public class MapRenderer implements AutoCloseable {
             for (MapDecoration mapDecoration : this.data.getDecorations()) {
                 if (!active || mapDecoration.renderOnFrame()) {
                     poseStack.pushPose();
-                    poseStack.translate(0.0F + mapDecoration.getX() / 2.0F + 64.0F, 0.0F + mapDecoration.getY() / 2.0F + 64.0F, -0.02F);
-                    poseStack.mulPose(Axis.ZP.rotationDegrees(mapDecoration.getRot() * 360 / 16.0F));
+                    poseStack.translate(0.0F + mapDecoration.x() / 2.0F + 64.0F, 0.0F + mapDecoration.y() / 2.0F + 64.0F, -0.02F);
+                    poseStack.mulPose(Axis.ZP.rotationDegrees(mapDecoration.rot() * 360 / 16.0F));
                     poseStack.scale(4.0F, 4.0F, 3.0F);
                     poseStack.translate(-0.125F, 0.125F, 0.0F);
                     byte b = mapDecoration.getImage();
@@ -143,15 +143,13 @@ public class MapRenderer implements AutoCloseable {
                     vertexConsumer2.vertex(matrix4f2, 1.0F, -1.0F, k * -0.001F).color(255, 255, 255, 255).uv(l, m).uv2(packedLight).endVertex();
                     vertexConsumer2.vertex(matrix4f2, -1.0F, -1.0F, k * -0.001F).color(255, 255, 255, 255).uv(g, m).uv2(packedLight).endVertex();
                     poseStack.popPose();
-                    if (mapDecoration.getName() != null) {
+                    if (mapDecoration.name() != null) {
                         Font font = Minecraft.getInstance().font;
-                        Component component = mapDecoration.getName();
+                        Component component = mapDecoration.name();
                         float o = font.width(component);
                         float p = Mth.clamp(25.0F / o, 0.0F, 6.0F / 9.0F);
                         poseStack.pushPose();
-                        poseStack.translate(
-                            0.0F + mapDecoration.getX() / 2.0F + 64.0F - o * p / 2.0F, 0.0F + mapDecoration.getY() / 2.0F + 64.0F + 4.0F, -0.025F
-                        );
+                        poseStack.translate(0.0F + mapDecoration.x() / 2.0F + 64.0F - o * p / 2.0F, 0.0F + mapDecoration.y() / 2.0F + 64.0F + 4.0F, -0.025F);
                         poseStack.scale(p, p, 1.0F);
                         poseStack.translate(0.0F, 0.0F, -0.1F);
                         font.drawInBatch(

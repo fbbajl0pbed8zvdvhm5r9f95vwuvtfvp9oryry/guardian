@@ -1,28 +1,18 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
+import java.util.Optional;
 import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class KilledTrigger extends SimpleCriterionTrigger<KilledTrigger.TriggerInstance> {
-    final ResourceLocation id;
-
-    public KilledTrigger(ResourceLocation id) {
-        this.id = id;
-    }
-
-    @Override
-    public ResourceLocation getId() {
-        return this.id;
-    }
-
-    public KilledTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
+    public KilledTrigger.TriggerInstance createInstance(JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext) {
         return new KilledTrigger.TriggerInstance(
-            this.id, predicate, EntityPredicate.fromJson(json, "entity", deserializationContext), DamageSourcePredicate.fromJson(json.get("killing_blow"))
+            player, EntityPredicate.fromJson(json, "entity", deserializationContext), DamageSourcePredicate.fromJson(json.get("killing_blow"))
         );
     }
 
@@ -32,132 +22,123 @@ public class KilledTrigger extends SimpleCriterionTrigger<KilledTrigger.TriggerI
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final ContextAwarePredicate entityPredicate;
-        private final DamageSourcePredicate killingBlow;
+        private final Optional<ContextAwarePredicate> entityPredicate;
+        private final Optional<DamageSourcePredicate> killingBlow;
 
         public TriggerInstance(
-            ResourceLocation criterion, ContextAwarePredicate player, ContextAwarePredicate entityPredicate, DamageSourcePredicate killingBlow
+            Optional<ContextAwarePredicate> player, Optional<ContextAwarePredicate> entityPredicate, Optional<DamageSourcePredicate> killingBlow
         ) {
-            super(criterion, player);
+            super(player);
             this.entityPredicate = entityPredicate;
             this.killingBlow = killingBlow;
         }
 
-        public static KilledTrigger.TriggerInstance playerKilledEntity(EntityPredicate entityPredicate) {
-            return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.PLAYER_KILLED_ENTITY.id, ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicate), DamageSourcePredicate.ANY
-            );
+        public static Criterion<KilledTrigger.TriggerInstance> playerKilledEntity(Optional<EntityPredicate> entityPredicate) {
+            return CriteriaTriggers.PLAYER_KILLED_ENTITY
+                .createCriterion(new KilledTrigger.TriggerInstance(Optional.empty(), EntityPredicate.wrap(entityPredicate), Optional.empty()));
         }
 
-        public static KilledTrigger.TriggerInstance playerKilledEntity(EntityPredicate.Builder entityPredicateBuilder) {
-            return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.PLAYER_KILLED_ENTITY.id,
-                ContextAwarePredicate.ANY,
-                EntityPredicate.wrap(entityPredicateBuilder.build()),
-                DamageSourcePredicate.ANY
-            );
+        public static Criterion<KilledTrigger.TriggerInstance> playerKilledEntity(EntityPredicate.Builder entityPredicate) {
+            return CriteriaTriggers.PLAYER_KILLED_ENTITY
+                .createCriterion(new KilledTrigger.TriggerInstance(Optional.empty(), Optional.of(EntityPredicate.wrap(entityPredicate)), Optional.empty()));
         }
 
-        public static KilledTrigger.TriggerInstance playerKilledEntity() {
-            return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.PLAYER_KILLED_ENTITY.id, ContextAwarePredicate.ANY, ContextAwarePredicate.ANY, DamageSourcePredicate.ANY
-            );
+        public static Criterion<KilledTrigger.TriggerInstance> playerKilledEntity() {
+            return CriteriaTriggers.PLAYER_KILLED_ENTITY
+                .createCriterion(new KilledTrigger.TriggerInstance(Optional.empty(), Optional.empty(), Optional.empty()));
         }
 
-        public static KilledTrigger.TriggerInstance playerKilledEntity(EntityPredicate entityPredicate, DamageSourcePredicate killingBlow) {
-            return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.PLAYER_KILLED_ENTITY.id, ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicate), killingBlow
-            );
-        }
-
-        public static KilledTrigger.TriggerInstance playerKilledEntity(EntityPredicate.Builder entityPredicateBuilder, DamageSourcePredicate killingBlow) {
-            return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.PLAYER_KILLED_ENTITY.id, ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicateBuilder.build()), killingBlow
-            );
-        }
-
-        public static KilledTrigger.TriggerInstance playerKilledEntity(EntityPredicate entityPredicate, DamageSourcePredicate.Builder killingBlowBuilder) {
-            return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.PLAYER_KILLED_ENTITY.id, ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicate), killingBlowBuilder.build()
-            );
-        }
-
-        public static KilledTrigger.TriggerInstance playerKilledEntity(
-            EntityPredicate.Builder entityPredicateBuilder, DamageSourcePredicate.Builder killingBlowBuilder
+        public static Criterion<KilledTrigger.TriggerInstance> playerKilledEntity(
+            Optional<EntityPredicate> entityPredicate, Optional<DamageSourcePredicate> killingBlow
         ) {
-            return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.PLAYER_KILLED_ENTITY.id,
-                ContextAwarePredicate.ANY,
-                EntityPredicate.wrap(entityPredicateBuilder.build()),
-                killingBlowBuilder.build()
-            );
+            return CriteriaTriggers.PLAYER_KILLED_ENTITY
+                .createCriterion(new KilledTrigger.TriggerInstance(Optional.empty(), EntityPredicate.wrap(entityPredicate), killingBlow));
         }
 
-        public static KilledTrigger.TriggerInstance playerKilledEntityNearSculkCatalyst() {
-            return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.KILL_MOB_NEAR_SCULK_CATALYST.id, ContextAwarePredicate.ANY, ContextAwarePredicate.ANY, DamageSourcePredicate.ANY
-            );
-        }
-
-        public static KilledTrigger.TriggerInstance entityKilledPlayer(EntityPredicate entityPredicate) {
-            return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.ENTITY_KILLED_PLAYER.id, ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicate), DamageSourcePredicate.ANY
-            );
-        }
-
-        public static KilledTrigger.TriggerInstance entityKilledPlayer(EntityPredicate.Builder entityPredicateBuilder) {
-            return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.ENTITY_KILLED_PLAYER.id,
-                ContextAwarePredicate.ANY,
-                EntityPredicate.wrap(entityPredicateBuilder.build()),
-                DamageSourcePredicate.ANY
-            );
-        }
-
-        public static KilledTrigger.TriggerInstance entityKilledPlayer() {
-            return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.ENTITY_KILLED_PLAYER.id, ContextAwarePredicate.ANY, ContextAwarePredicate.ANY, DamageSourcePredicate.ANY
-            );
-        }
-
-        public static KilledTrigger.TriggerInstance entityKilledPlayer(EntityPredicate entityPredicate, DamageSourcePredicate killingBlow) {
-            return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.ENTITY_KILLED_PLAYER.id, ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicate), killingBlow
-            );
-        }
-
-        public static KilledTrigger.TriggerInstance entityKilledPlayer(EntityPredicate.Builder entityPredicateBuilder, DamageSourcePredicate killingBlow) {
-            return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.ENTITY_KILLED_PLAYER.id, ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicateBuilder.build()), killingBlow
-            );
-        }
-
-        public static KilledTrigger.TriggerInstance entityKilledPlayer(EntityPredicate entityPredicate, DamageSourcePredicate.Builder killingBlowBuilder) {
-            return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.ENTITY_KILLED_PLAYER.id, ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicate), killingBlowBuilder.build()
-            );
-        }
-
-        public static KilledTrigger.TriggerInstance entityKilledPlayer(
-            EntityPredicate.Builder entityPredicateBuilder, DamageSourcePredicate.Builder killingBlowBuilder
+        public static Criterion<KilledTrigger.TriggerInstance> playerKilledEntity(
+            EntityPredicate.Builder entityPredicate, Optional<DamageSourcePredicate> killingBlow
         ) {
-            return new KilledTrigger.TriggerInstance(
-                CriteriaTriggers.ENTITY_KILLED_PLAYER.id,
-                ContextAwarePredicate.ANY,
-                EntityPredicate.wrap(entityPredicateBuilder.build()),
-                killingBlowBuilder.build()
-            );
+            return CriteriaTriggers.PLAYER_KILLED_ENTITY
+                .createCriterion(new KilledTrigger.TriggerInstance(Optional.empty(), Optional.of(EntityPredicate.wrap(entityPredicate)), killingBlow));
+        }
+
+        public static Criterion<KilledTrigger.TriggerInstance> playerKilledEntity(
+            Optional<EntityPredicate> entityPredicate, DamageSourcePredicate.Builder killingBlow
+        ) {
+            return CriteriaTriggers.PLAYER_KILLED_ENTITY
+                .createCriterion(new KilledTrigger.TriggerInstance(Optional.empty(), EntityPredicate.wrap(entityPredicate), Optional.of(killingBlow.build())));
+        }
+
+        public static Criterion<KilledTrigger.TriggerInstance> playerKilledEntity(
+            EntityPredicate.Builder entityPredicate, DamageSourcePredicate.Builder killingBlow
+        ) {
+            return CriteriaTriggers.PLAYER_KILLED_ENTITY
+                .createCriterion(
+                    new KilledTrigger.TriggerInstance(Optional.empty(), Optional.of(EntityPredicate.wrap(entityPredicate)), Optional.of(killingBlow.build()))
+                );
+        }
+
+        public static Criterion<KilledTrigger.TriggerInstance> playerKilledEntityNearSculkCatalyst() {
+            return CriteriaTriggers.KILL_MOB_NEAR_SCULK_CATALYST
+                .createCriterion(new KilledTrigger.TriggerInstance(Optional.empty(), Optional.empty(), Optional.empty()));
+        }
+
+        public static Criterion<KilledTrigger.TriggerInstance> entityKilledPlayer(Optional<EntityPredicate> entityPredicate) {
+            return CriteriaTriggers.ENTITY_KILLED_PLAYER
+                .createCriterion(new KilledTrigger.TriggerInstance(Optional.empty(), EntityPredicate.wrap(entityPredicate), Optional.empty()));
+        }
+
+        public static Criterion<KilledTrigger.TriggerInstance> entityKilledPlayer(EntityPredicate.Builder entityPredicate) {
+            return CriteriaTriggers.ENTITY_KILLED_PLAYER
+                .createCriterion(new KilledTrigger.TriggerInstance(Optional.empty(), Optional.of(EntityPredicate.wrap(entityPredicate)), Optional.empty()));
+        }
+
+        public static Criterion<KilledTrigger.TriggerInstance> entityKilledPlayer() {
+            return CriteriaTriggers.ENTITY_KILLED_PLAYER
+                .createCriterion(new KilledTrigger.TriggerInstance(Optional.empty(), Optional.empty(), Optional.empty()));
+        }
+
+        public static Criterion<KilledTrigger.TriggerInstance> entityKilledPlayer(
+            Optional<EntityPredicate> entityPredicate, Optional<DamageSourcePredicate> killingBlow
+        ) {
+            return CriteriaTriggers.ENTITY_KILLED_PLAYER
+                .createCriterion(new KilledTrigger.TriggerInstance(Optional.empty(), EntityPredicate.wrap(entityPredicate), killingBlow));
+        }
+
+        public static Criterion<KilledTrigger.TriggerInstance> entityKilledPlayer(
+            EntityPredicate.Builder entityPredicate, Optional<DamageSourcePredicate> killingBlow
+        ) {
+            return CriteriaTriggers.ENTITY_KILLED_PLAYER
+                .createCriterion(new KilledTrigger.TriggerInstance(Optional.empty(), Optional.of(EntityPredicate.wrap(entityPredicate)), killingBlow));
+        }
+
+        public static Criterion<KilledTrigger.TriggerInstance> entityKilledPlayer(
+            Optional<EntityPredicate> entityPredicate, DamageSourcePredicate.Builder killingBlow
+        ) {
+            return CriteriaTriggers.ENTITY_KILLED_PLAYER
+                .createCriterion(new KilledTrigger.TriggerInstance(Optional.empty(), EntityPredicate.wrap(entityPredicate), Optional.of(killingBlow.build())));
+        }
+
+        public static Criterion<KilledTrigger.TriggerInstance> entityKilledPlayer(
+            EntityPredicate.Builder entityPredicate, DamageSourcePredicate.Builder killingBlow
+        ) {
+            return CriteriaTriggers.ENTITY_KILLED_PLAYER
+                .createCriterion(
+                    new KilledTrigger.TriggerInstance(Optional.empty(), Optional.of(EntityPredicate.wrap(entityPredicate)), Optional.of(killingBlow.build()))
+                );
         }
 
         public boolean matches(ServerPlayer player, LootContext context, DamageSource source) {
-            return !this.killingBlow.matches(player, source) ? false : this.entityPredicate.matches(context);
+            return this.killingBlow.isPresent() && !this.killingBlow.get().matches(player, source)
+                ? false
+                : this.entityPredicate.isEmpty() || this.entityPredicate.get().matches(context);
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
-            jsonObject.add("entity", this.entityPredicate.toJson(conditions));
-            jsonObject.add("killing_blow", this.killingBlow.serializeToJson());
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
+            this.entityPredicate.ifPresent(contextAwarePredicate -> jsonObject.add("entity", contextAwarePredicate.toJson()));
+            this.killingBlow.ifPresent(damageSourcePredicate -> jsonObject.add("killing_blow", damageSourcePredicate.serializeToJson()));
             return jsonObject;
         }
     }

@@ -67,6 +67,10 @@ public class Attributes {
      * Handles luck when a player generates loot from a loot table. This can impact the quality of loot and influence bonus rolls.
      */
     public static final Attribute LUCK = register("generic.luck", new RangedAttribute("attribute.name.generic.luck", 0.0, -1024.0, 1024.0).setSyncable(true));
+    public static final Attribute MAX_ABSORPTION = register(
+            "generic.max_absorption", new RangedAttribute("attribute.name.generic.max_absorption", 0.0, 0.0, 2048.0)
+        )
+        .setSyncable(true);
     /**
      * Handles the chance for a zombie to summon reinforcements when attacked.
      */

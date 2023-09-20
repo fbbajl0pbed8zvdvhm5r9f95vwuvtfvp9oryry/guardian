@@ -4,28 +4,22 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
 public enum FrameType {
-    TASK("task", 0, ChatFormatting.GREEN),
-    CHALLENGE("challenge", 26, ChatFormatting.DARK_PURPLE),
-    GOAL("goal", 52, ChatFormatting.GREEN);
+    TASK("task", ChatFormatting.GREEN),
+    CHALLENGE("challenge", ChatFormatting.DARK_PURPLE),
+    GOAL("goal", ChatFormatting.GREEN);
 
     private final String name;
-    private final int texture;
     private final ChatFormatting chatColor;
     private final Component displayName;
 
-    FrameType(String name, int texture, ChatFormatting chatColor) {
+    FrameType(String name, ChatFormatting chatColor) {
         this.name = name;
-        this.texture = texture;
         this.chatColor = chatColor;
         this.displayName = Component.translatable("advancements.toast." + name);
     }
 
     public String getName() {
         return this.name;
-    }
-
-    public int getTexture() {
-        return this.texture;
     }
 
     public static FrameType byName(String name) {

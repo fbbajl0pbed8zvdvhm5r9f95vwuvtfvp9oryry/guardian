@@ -1,21 +1,18 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
+import java.util.Optional;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 public class FilledBucketTrigger extends SimpleCriterionTrigger<FilledBucketTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("filled_bucket");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
-    public FilledBucketTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
-        ItemPredicate itemPredicate = ItemPredicate.fromJson(json.get("item"));
-        return new FilledBucketTrigger.TriggerInstance(predicate, itemPredicate);
+    public FilledBucketTrigger.TriggerInstance createInstance(
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
+    ) {
+        Optional<ItemPredicate> optional = ItemPredicate.fromJson(json.get("item"));
+        return new FilledBucketTrigger.TriggerInstance(player, optional);
     }
 
     public void trigger(ServerPlayer player, ItemStack stack) {
@@ -23,25 +20,25 @@ public class FilledBucketTrigger extends SimpleCriterionTrigger<FilledBucketTrig
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final ItemPredicate item;
+        private final Optional<ItemPredicate> item;
 
-        public TriggerInstance(ContextAwarePredicate player, ItemPredicate item) {
-            super(FilledBucketTrigger.ID, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ItemPredicate> item) {
+            super(player);
             this.item = item;
         }
 
-        public static FilledBucketTrigger.TriggerInstance filledBucket(ItemPredicate item) {
-            return new FilledBucketTrigger.TriggerInstance(ContextAwarePredicate.ANY, item);
+        public static Criterion<FilledBucketTrigger.TriggerInstance> filledBucket(ItemPredicate.Builder item) {
+            return CriteriaTriggers.FILLED_BUCKET.createCriterion(new FilledBucketTrigger.TriggerInstance(Optional.empty(), Optional.of(item.build())));
         }
 
         public boolean matches(ItemStack stack) {
-            return this.item.matches(stack);
+            return !this.item.isPresent() || this.item.get().matches(stack);
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
-            jsonObject.add("item", this.item.serializeToJson());
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
+            this.item.ifPresent(itemPredicate -> jsonObject.add("item", itemPredicate.serializeToJson()));
             return jsonObject;
         }
     }

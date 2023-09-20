@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.components;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -25,14 +24,11 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractWidget implements Renderable, GuiEventListener, LayoutElement, NarratableEntry {
-    public static final ResourceLocation WIDGETS_LOCATION = new ResourceLocation("textures/gui/widgets.png");
-    public static final ResourceLocation ACCESSIBILITY_TEXTURE = new ResourceLocation("textures/gui/accessibility.png");
     private static final double PERIOD_PER_SCROLLED_PIXEL = 0.5;
     private static final double MIN_SCROLL_PERIOD = 3.0;
     protected int width;
@@ -132,20 +128,25 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     protected abstract void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick);
 
     protected static void renderScrollingString(GuiGraphics guiGraphics, Font font, Component text, int minX, int minY, int maxX, int maxY, int color) {
-        int i = font.width(text);
-        int j = (minY + maxY - 9) / 2 + 1;
-        int k = maxX - minX;
-        if (i > k) {
-            int l = i - k;
+        renderScrollingString(guiGraphics, font, text, (minX + maxX) / 2, minX, minY, maxX, maxY, color);
+    }
+
+    protected static void renderScrollingString(GuiGraphics guiGraphics, Font font, Component text, int i, int minX, int minY, int maxX, int maxY, int color) {
+        int j = font.width(text);
+        int k = (minY + maxY - 9) / 2 + 1;
+        int l = maxX - minX;
+        if (j > l) {
+            int m = j - l;
             double d = Util.getMillis() / 1000.0;
-            double e = Math.max(l * 0.5, 3.0);
+            double e = Math.max(m * 0.5, 3.0);
             double f = Math.sin((Math.PI / 2) * Math.cos((Math.PI * 2) * d / e)) / 2.0 + 0.5;
-            double g = Mth.lerp(f, 0.0, l);
+            double g = Mth.lerp(f, 0.0, m);
             guiGraphics.enableScissor(minX, minY, maxX, maxY);
-            guiGraphics.drawString(font, text, minX - (int)g, j, color);
+            guiGraphics.drawString(font, text, minX - (int)g, k, color);
             guiGraphics.disableScissor();
         } else {
-            guiGraphics.drawCenteredString(font, text, (minX + maxX) / 2, j, color);
+            int n = Mth.clamp(i, minX + j / 2, maxX - j / 2);
+            guiGraphics.drawCenteredString(font, text, n, k, color);
         }
     }
 
@@ -153,30 +154,6 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         int i = this.getX() + width;
         int j = this.getX() + this.getWidth() - width;
         renderScrollingString(guiGraphics, font, this.getMessage(), i, this.getY(), j, this.getY() + this.getHeight(), color);
-    }
-
-    public void renderTexture(
-        GuiGraphics guiGraphics,
-        ResourceLocation texture,
-        int x,
-        int y,
-        int uOffset,
-        int vOffset,
-        int textureDifference,
-        int width,
-        int height,
-        int textureWidth,
-        int textureHeight
-    ) {
-        int i = vOffset;
-        if (!this.isActive()) {
-            i += textureDifference * 2;
-        } else if (this.isHoveredOrFocused()) {
-            i += textureDifference;
-        }
-
-        RenderSystem.enableDepthTest();
-        guiGraphics.blit(texture, x, y, uOffset, i, width, height, textureWidth, textureHeight);
     }
 
     public void onClick(double mouseX, double mouseY) {
@@ -314,6 +291,10 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
 
     public void setWidth(int width) {
         this.width = width;
+    }
+
+    public void setHeight(int height) {
+        this.height = height;
     }
 
     public void setAlpha(float alpha) {

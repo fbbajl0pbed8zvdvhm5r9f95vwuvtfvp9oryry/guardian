@@ -140,11 +140,6 @@ public interface Registry<T> extends Keyable, IdMap<T> {
         return registerForHolder(registry, ResourceKey.create(registry.key(), name), value);
     }
 
-    static <V, T extends V> T registerMapping(Registry<V> registry, int id, String name, T value) {
-        ((WritableRegistry)registry).registerMapping(id, ResourceKey.create(registry.key(), new ResourceLocation(name)), (V)value, Lifecycle.stable());
-        return value;
-    }
-
     Registry<T> freeze();
 
     Holder.Reference<T> createIntrusiveHolder(T value);

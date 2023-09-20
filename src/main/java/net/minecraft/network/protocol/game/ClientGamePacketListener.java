@@ -1,11 +1,18 @@
 package net.minecraft.network.protocol.game;
 
-import net.minecraft.network.PacketListener;
+import net.minecraft.network.ClientPongPacketListener;
+import net.minecraft.network.ConnectionProtocol;
+import net.minecraft.network.protocol.common.ClientCommonPacketListener;
 
 /**
  * PacketListener for the client side of the PLAY protocol.
  */
-public interface ClientGamePacketListener extends PacketListener {
+public interface ClientGamePacketListener extends ClientPongPacketListener, ClientCommonPacketListener {
+    @Override
+    default ConnectionProtocol protocol() {
+        return ConnectionProtocol.PLAY;
+    }
+
     /**
      * Spawns an instance of the objecttype indicated by the packet and sets its position and momentum
      */
@@ -20,11 +27,6 @@ public interface ClientGamePacketListener extends PacketListener {
      * May create a scoreboard objective, remove an objective from the scoreboard or update an objectives' displayname
      */
     void handleAddObjective(ClientboundSetObjectivePacket packet);
-
-    /**
-     * Handles the creation of a nearby player entity, sets the position and held item
-     */
-    void handleAddPlayer(ClientboundAddPlayerPacket packet);
 
     /**
      * Renders a specified animation: Waking up a player, a living entity swinging its currently held item, being hurt or receiving a critical hit by normal or magical means
@@ -106,16 +108,6 @@ public interface ClientGamePacketListener extends PacketListener {
     void handleContainerSetSlot(ClientboundContainerSetSlotPacket packet);
 
     /**
-     * Handles packets that have room for a channel specification. Vanilla implemented channels are "MC|TrList" to acquire a MerchantRecipeList trades for a villager merchant, "MC|Brand" which sets the server brand? on the player instance and finally "MC|RPack" which the server uses to communicate the identifier of the default server resourcepack for the client to load.
-     */
-    void handleCustomPayload(ClientboundCustomPayloadPacket packet);
-
-    /**
-     * Closes the network channel
-     */
-    void handleDisconnect(ClientboundDisconnectPacket packet);
-
-    /**
      * Invokes the entities' handleUpdateHealth method which is implemented in LivingBase (hurt/death), MinecartMobSpawner (spawn delay), FireworkRocket & MinecartTNT (explosion), IronGolem (throwing,...), Witch (spawn particles), Zombie (villager transformation), Animal (breeding mode particles), Horse (breeding/smoke particles), Sheep (...), Tameable (...), Villager (particles for breeding mode, angry and happy), Wolf (...)
      */
     void handleEntityEvent(ClientboundEntityEventPacket packet);
@@ -130,8 +122,6 @@ public interface ClientGamePacketListener extends PacketListener {
     void handleExplosion(ClientboundExplodePacket packet);
 
     void handleGameEvent(ClientboundGameEventPacket packet);
-
-    void handleKeepAlive(ClientboundKeepAlivePacket packet);
 
     void handleLevelChunkWithLight(ClientboundLevelChunkWithLightPacket packet);
 
@@ -157,8 +147,6 @@ public interface ClientGamePacketListener extends PacketListener {
      * Spawns a specified number of particles at the specified location with a randomized displacement according to specified bounds
      */
     void handleParticleEvent(ClientboundLevelParticlesPacket packet);
-
-    void handlePing(ClientboundPingPacket packet);
 
     void handlePlayerAbilities(ClientboundPlayerAbilitiesPacket packet);
 
@@ -235,8 +223,6 @@ public interface ClientGamePacketListener extends PacketListener {
 
     void handleUpdateMobEffect(ClientboundUpdateMobEffectPacket packet);
 
-    void handleUpdateTags(ClientboundUpdateTagsPacket packet);
-
     void handlePlayerCombatEnd(ClientboundPlayerCombatEndPacket packet);
 
     void handlePlayerCombatEnter(ClientboundPlayerCombatEnterPacket packet);
@@ -260,8 +246,6 @@ public interface ClientGamePacketListener extends PacketListener {
     void handleSetBorderCenter(ClientboundSetBorderCenterPacket packet);
 
     void handleTabListCustomisation(ClientboundTabListPacket packet);
-
-    void handleResourcePack(ClientboundResourcePackPacket packet);
 
     void handleBossUpdate(ClientboundBossEventPacket packet);
 
@@ -320,10 +304,14 @@ public interface ClientGamePacketListener extends PacketListener {
 
     void handleCustomChatCompletions(ClientboundCustomChatCompletionsPacket packet);
 
-    void handleEnabledFeatures(ClientboundUpdateEnabledFeaturesPacket packet);
-
     void handleBundlePacket(ClientboundBundlePacket packet);
 
     void handleDamageEvent(ClientboundDamageEventPacket packet);
+
+    void handleConfigurationStart(ClientboundStartConfigurationPacket packet);
+
+    void handleChunkBatchStart(ClientboundChunkBatchStartPacket packet);
+
+    void handleChunkBatchFinished(ClientboundChunkBatchFinishedPacket packet);
 }
 

@@ -4,6 +4,7 @@ import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import javax.annotation.Nullable;
@@ -21,11 +22,14 @@ import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.repository.BuiltInPackSource;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
+import net.minecraft.world.level.validation.DirectoryValidator;
 
 @Environment(EnvType.CLIENT)
 public class ClientPackSource extends BuiltInPackSource {
     private static final PackMetadataSection VERSION_METADATA_SECTION = new PackMetadataSection(
-        Component.translatable("resourcePack.vanilla.description"), SharedConstants.getCurrentVersion().getPackVersion(PackType.CLIENT_RESOURCES)
+        Component.translatable("resourcePack.vanilla.description"),
+        SharedConstants.getCurrentVersion().getPackVersion(PackType.CLIENT_RESOURCES),
+        Optional.empty()
     );
     private static final BuiltInMetadata BUILT_IN_METADATA = BuiltInMetadata.of(PackMetadataSection.TYPE, VERSION_METADATA_SECTION);
     private static final Component VANILLA_NAME = Component.translatable("resourcePack.vanilla.name");
@@ -40,9 +44,9 @@ public class ClientPackSource extends BuiltInPackSource {
     @Nullable
     private final Path externalAssetDir;
 
-    public ClientPackSource(Path assetIndex) {
-        super(PackType.CLIENT_RESOURCES, createVanillaPackSource(assetIndex), PACKS_DIR);
-        this.externalAssetDir = this.findExplodedAssetPacks(assetIndex);
+    public ClientPackSource(Path path, DirectoryValidator directoryValidator) {
+        super(PackType.CLIENT_RESOURCES, createVanillaPackSource(path), PACKS_DIR, directoryValidator);
+        this.externalAssetDir = this.findExplodedAssetPacks(path);
     }
 
     @Nullable
@@ -73,7 +77,9 @@ public class ClientPackSource extends BuiltInPackSource {
     @Nullable
     @Override
     protected Pack createVanillaPack(PackResources resources) {
-        return Pack.readMetaAndCreate("vanilla", VANILLA_NAME, true, string -> resources, PackType.CLIENT_RESOURCES, Pack.Position.BOTTOM, PackSource.BUILT_IN);
+        return Pack.readMetaAndCreate(
+            "vanilla", VANILLA_NAME, true, fixedResources(resources), PackType.CLIENT_RESOURCES, Pack.Position.BOTTOM, PackSource.BUILT_IN
+        );
     }
 
     @Nullable
@@ -83,10 +89,10 @@ public class ClientPackSource extends BuiltInPackSource {
     }
 
     @Override
-    protected void populatePackList(BiConsumer<String, Function<String, Pack>> biConsumer) {
-        super.populatePackList(biConsumer);
+    protected void populatePackList(BiConsumer<String, Function<String, Pack>> populator) {
+        super.populatePackList(populator);
         if (this.externalAssetDir != null) {
-            this.discoverPacksInPath(this.externalAssetDir, biConsumer);
+            this.discoverPacksInPath(this.externalAssetDir, populator);
         }
     }
 }

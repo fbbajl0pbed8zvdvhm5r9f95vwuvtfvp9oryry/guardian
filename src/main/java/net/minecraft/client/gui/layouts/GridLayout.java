@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
@@ -99,11 +100,15 @@ public class GridLayout extends AbstractLayout {
         return this.addChild(child, row, column, 1, 1, layoutSettings);
     }
 
+    public <T extends LayoutElement> T addChild(T child, int row, int column, Consumer<LayoutSettings> layoutSettingsFactory) {
+        return this.addChild(child, row, column, 1, 1, Util.make(this.newCellSettings(), layoutSettingsFactory));
+    }
+
     public <T extends LayoutElement> T addChild(T child, int row, int column, int occupiedRows, int occupiedColumns) {
         return this.addChild(child, row, column, occupiedRows, occupiedColumns, this.newCellSettings());
     }
 
-    public <T extends LayoutElement> T addChild(T child, int row, int column, int occupiedRows, int occupiedColumns, LayoutSettings layourSettings) {
+    public <T extends LayoutElement> T addChild(T child, int row, int column, int occupiedRows, int occupiedColumns, LayoutSettings layoutSettings) {
         if (occupiedRows < 1) {
             throw new IllegalArgumentException("Occupied rows must be at least 1");
         }
@@ -112,9 +117,15 @@ public class GridLayout extends AbstractLayout {
             throw new IllegalArgumentException("Occupied columns must be at least 1");
         }
 
-        this.cellInhabitants.add(new GridLayout.CellInhabitant(child, row, column, occupiedRows, occupiedColumns, layourSettings));
+        this.cellInhabitants.add(new GridLayout.CellInhabitant(child, row, column, occupiedRows, occupiedColumns, layoutSettings));
         this.children.add(child);
         return child;
+    }
+
+    public <T extends LayoutElement> T addChild(
+        T child, int row, int column, int occupiedRows, int occupiedColumns, Consumer<LayoutSettings> layoutSettingsFactory
+    ) {
+        return this.addChild(child, row, column, occupiedRows, occupiedColumns, Util.make(this.newCellSettings(), layoutSettingsFactory));
     }
 
     public GridLayout columnSpacing(int columnSpacing) {
@@ -132,8 +143,8 @@ public class GridLayout extends AbstractLayout {
     }
 
     @Override
-    public void visitChildren(Consumer<LayoutElement> consumer) {
-        this.children.forEach(consumer);
+    public void visitChildren(Consumer<LayoutElement> visitor) {
+        this.children.forEach(visitor);
     }
 
     public LayoutSettings newCellSettings() {

@@ -386,13 +386,6 @@ public abstract class PathNavigation {
     protected abstract boolean canUpdatePath();
 
     /**
-     * Returns {@code true} if the entity is in water or lava, {@code false} otherwise.
-     */
-    protected boolean isInLiquid() {
-        return this.mob.isInWaterOrBubble() || this.mob.isInLava();
-    }
-
-    /**
      * Trims path data from the end to the first sun covered block
      */
     protected void trimPath() {

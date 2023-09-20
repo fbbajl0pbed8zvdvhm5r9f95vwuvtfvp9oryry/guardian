@@ -33,7 +33,6 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
 
     @Override
     public void tick() {
-        this.commandEdit.tick();
         if (!this.getCommandBlock().isValid()) {
             this.onClose();
         }
@@ -81,6 +80,11 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
         this.commandSuggestions.setAllowSuggestions(true);
         this.commandSuggestions.updateCommandInfo();
         this.updatePreviousOutput(bl);
+    }
+
+    @Override
+    protected Component getUsageNarration() {
+        return this.commandSuggestions.isVisible() ? this.commandSuggestions.getUsageNarration() : super.getUsageNarration();
     }
 
     @Override
@@ -138,18 +142,9 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
         return true;
     }
 
-    /**
-     * Called when the mouse wheel is scrolled within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param delta the scrolling delta.
-     */
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        return this.commandSuggestions.mouseScrolled(delta) ? true : super.mouseScrolled(mouseX, mouseY, delta);
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        return this.commandSuggestions.mouseScrolled(scrollY) ? true : super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     /**
@@ -176,18 +171,17 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, SET_COMMAND_LABEL, this.width / 2, 20, 16777215);
-        guiGraphics.drawString(this.font, COMMAND_LABEL, this.width / 2 - 150, 40, 10526880);
+        guiGraphics.drawString(this.font, COMMAND_LABEL, this.width / 2 - 150 + 1, 40, 10526880);
         this.commandEdit.render(guiGraphics, mouseX, mouseY, partialTick);
         int i = 75;
         if (!this.previousEdit.getValue().isEmpty()) {
             i += 5 * 9 + 1 + this.getPreviousY() - 135;
-            guiGraphics.drawString(this.font, PREVIOUS_OUTPUT_LABEL, this.width / 2 - 150, i + 4, 10526880);
+            guiGraphics.drawString(this.font, PREVIOUS_OUTPUT_LABEL, this.width / 2 - 150 + 1, i + 4, 10526880);
             this.previousEdit.render(guiGraphics, mouseX, mouseY, partialTick);
         }
 
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.commandSuggestions.render(guiGraphics, mouseX, mouseY);
     }
 }

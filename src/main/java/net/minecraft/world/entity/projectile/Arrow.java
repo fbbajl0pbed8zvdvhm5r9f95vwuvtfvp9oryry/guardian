@@ -152,7 +152,7 @@ public class Arrow extends AbstractArrow {
                 listTag.add(mobEffectInstance.save(new CompoundTag()));
             }
 
-            compound.put("CustomPotionEffects", listTag);
+            compound.put("custom_potion_effects", listTag);
         }
     }
 

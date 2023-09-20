@@ -2,26 +2,26 @@ package net.minecraft.network.protocol.login;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.login.custom.CustomQueryPayload;
+import net.minecraft.network.protocol.login.custom.DiscardedQueryPayload;
 import net.minecraft.resources.ResourceLocation;
 
-public class ClientboundCustomQueryPacket implements Packet<ClientLoginPacketListener> {
+public record ClientboundCustomQueryPacket(int transactionId, CustomQueryPayload payload) implements Packet<ClientLoginPacketListener> {
     private static final int MAX_PAYLOAD_SIZE = 1048576;
-    private final int transactionId;
-    private final ResourceLocation identifier;
-    private final FriendlyByteBuf data;
-
-    public ClientboundCustomQueryPacket(int transactionId, ResourceLocation identifier, FriendlyByteBuf data) {
-        this.transactionId = transactionId;
-        this.identifier = identifier;
-        this.data = data;
-    }
 
     public ClientboundCustomQueryPacket(FriendlyByteBuf buffer) {
-        this.transactionId = buffer.readVarInt();
-        this.identifier = buffer.readResourceLocation();
+        this(buffer.readVarInt(), readPayload(buffer.readResourceLocation(), buffer));
+    }
+
+    private static CustomQueryPayload readPayload(ResourceLocation id, FriendlyByteBuf buffer) {
+        return readUnknownPayload(id, buffer);
+    }
+
+    private static DiscardedQueryPayload readUnknownPayload(ResourceLocation id, FriendlyByteBuf buffer) {
         int i = buffer.readableBytes();
         if (i >= 0 && i <= 1048576) {
-            this.data = new FriendlyByteBuf(buffer.readBytes(i));
+            buffer.skipBytes(i);
+            return new DiscardedQueryPayload(id);
         } else {
             throw new IllegalArgumentException("Payload may not be larger than 1048576 bytes");
         }
@@ -33,8 +33,8 @@ public class ClientboundCustomQueryPacket implements Packet<ClientLoginPacketLis
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.transactionId);
-        buffer.writeResourceLocation(this.identifier);
-        buffer.writeBytes(this.data.copy());
+        buffer.writeResourceLocation(this.payload.id());
+        this.payload.write(buffer);
     }
 
     /**
@@ -42,18 +42,6 @@ public class ClientboundCustomQueryPacket implements Packet<ClientLoginPacketLis
      */
     public void handle(ClientLoginPacketListener handler) {
         handler.handleCustomQuery(this);
-    }
-
-    public int getTransactionId() {
-        return this.transactionId;
-    }
-
-    public ResourceLocation getIdentifier() {
-        return this.identifier;
-    }
-
-    public FriendlyByteBuf getData() {
-        return this.data;
     }
 }
 

@@ -78,10 +78,10 @@ public class EditGameRulesScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.tooltip = null;
         this.rules.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     private void updateDoneButton() {
@@ -207,7 +207,7 @@ public class EditGameRulesScreen extends Screen {
 
         public IntegerRuleEntry(Component label, List<FormattedCharSequence> tooltip, String string, GameRules.IntegerValue value) {
             super(tooltip, label);
-            this.input = new EditBox(EditGameRulesScreen.this.minecraft.font, 10, 5, 42, 20, label.copy().append("\n").append(string).append("\n"));
+            this.input = new EditBox(EditGameRulesScreen.this.minecraft.font, 10, 5, 44, 20, label.copy().append("\n").append(string).append("\n"));
             this.input.setValue(Integer.toString(value.get()));
             this.input.setResponder(stringx -> {
                 if (value.tryDeserialize(stringx)) {
@@ -226,7 +226,7 @@ public class EditGameRulesScreen extends Screen {
             GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
             this.renderLabel(guiGraphics, top, left);
-            this.input.setX(left + width - 44);
+            this.input.setX(left + width - 45);
             this.input.setY(top);
             this.input.render(guiGraphics, mouseX, mouseY, partialTick);
         }

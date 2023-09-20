@@ -2,7 +2,10 @@ package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
+import java.util.Optional;
 import javax.annotation.Nullable;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,20 +15,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<BeeNestDestroyedTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("bee_nest_destroyed");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
     public BeeNestDestroyedTrigger.TriggerInstance createInstance(
-        JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
     ) {
         Block block = deserializeBlock(json);
-        ItemPredicate itemPredicate = ItemPredicate.fromJson(json.get("item"));
+        Optional<ItemPredicate> optional = ItemPredicate.fromJson(json.get("item"));
         MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(json.get("num_bees_inside"));
-        return new BeeNestDestroyedTrigger.TriggerInstance(predicate, block, itemPredicate, ints);
+        return new BeeNestDestroyedTrigger.TriggerInstance(player, block, optional, ints);
     }
 
     @Nullable
@@ -47,38 +43,37 @@ public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<BeeNestDestr
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         @Nullable
         private final Block block;
-        private final ItemPredicate item;
+        private final Optional<ItemPredicate> item;
         private final MinMaxBounds.Ints numBees;
 
-        public TriggerInstance(ContextAwarePredicate player, @Nullable Block block, ItemPredicate item, MinMaxBounds.Ints numBees) {
-            super(BeeNestDestroyedTrigger.ID, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player, @Nullable Block block, Optional<ItemPredicate> item, MinMaxBounds.Ints numBees) {
+            super(player);
             this.block = block;
             this.item = item;
             this.numBees = numBees;
         }
 
-        public static BeeNestDestroyedTrigger.TriggerInstance destroyedBeeNest(
-            Block block, ItemPredicate.Builder itemPredicateBuilder, MinMaxBounds.Ints beesContained
-        ) {
-            return new BeeNestDestroyedTrigger.TriggerInstance(ContextAwarePredicate.ANY, block, itemPredicateBuilder.build(), beesContained);
+        public static Criterion<BeeNestDestroyedTrigger.TriggerInstance> destroyedBeeNest(Block block, ItemPredicate.Builder item, MinMaxBounds.Ints numBees) {
+            return CriteriaTriggers.BEE_NEST_DESTROYED
+                .createCriterion(new BeeNestDestroyedTrigger.TriggerInstance(Optional.empty(), block, Optional.of(item.build()), numBees));
         }
 
         public boolean matches(BlockState state, ItemStack stack, int numBees) {
             if (this.block != null && !state.is(this.block)) {
                 return false;
             } else {
-                return !this.item.matches(stack) ? false : this.numBees.matches(numBees);
+                return this.item.isPresent() && !this.item.get().matches(stack) ? false : this.numBees.matches(numBees);
             }
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
             if (this.block != null) {
                 jsonObject.addProperty("block", BuiltInRegistries.BLOCK.getKey(this.block).toString());
             }
 
-            jsonObject.add("item", this.item.serializeToJson());
+            this.item.ifPresent(itemPredicate -> jsonObject.add("item", itemPredicate.serializeToJson()));
             jsonObject.add("num_bees_inside", this.numBees.serializeToJson());
             return jsonObject;
         }

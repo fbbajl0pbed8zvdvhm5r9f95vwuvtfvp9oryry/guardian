@@ -8,12 +8,13 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 
 public class ClientboundUpdateRecipesPacket implements Packet<ClientGamePacketListener> {
-    private final List<Recipe<?>> recipes;
+    private final List<RecipeHolder<?>> recipes;
 
-    public ClientboundUpdateRecipesPacket(Collection<Recipe<?>> recipes) {
+    public ClientboundUpdateRecipesPacket(Collection<RecipeHolder<?>> recipes) {
         this.recipes = Lists.newArrayList(recipes);
     }
 
@@ -36,23 +37,24 @@ public class ClientboundUpdateRecipesPacket implements Packet<ClientGamePacketLi
         handler.handleUpdateRecipes(this);
     }
 
-    public List<Recipe<?>> getRecipes() {
+    public List<RecipeHolder<?>> getRecipes() {
         return this.recipes;
     }
 
-    public static Recipe<?> fromNetwork(FriendlyByteBuf buffer) {
+    private static RecipeHolder<?> fromNetwork(FriendlyByteBuf buffer) {
         ResourceLocation resourceLocation = buffer.readResourceLocation();
         ResourceLocation resourceLocation2 = buffer.readResourceLocation();
-        return BuiltInRegistries.RECIPE_SERIALIZER
+        Recipe<?> recipe = BuiltInRegistries.RECIPE_SERIALIZER
             .getOptional(resourceLocation)
             .orElseThrow(() -> new IllegalArgumentException("Unknown recipe serializer " + resourceLocation))
-            .fromNetwork(resourceLocation2, buffer);
+            .fromNetwork(buffer);
+        return new RecipeHolder<>(resourceLocation2, recipe);
     }
 
-    public static <T extends Recipe<?>> void toNetwork(FriendlyByteBuf buffer, T recipe) {
-        buffer.writeResourceLocation(BuiltInRegistries.RECIPE_SERIALIZER.getKey(recipe.getSerializer()));
-        buffer.writeResourceLocation(recipe.getId());
-        ((RecipeSerializer<T>)recipe.getSerializer()).toNetwork(buffer, recipe);
+    public static <T extends Recipe<?>> void toNetwork(FriendlyByteBuf buffer, RecipeHolder<?> recipe) {
+        buffer.writeResourceLocation(BuiltInRegistries.RECIPE_SERIALIZER.getKey(recipe.value().getSerializer()));
+        buffer.writeResourceLocation(recipe.id());
+        ((RecipeSerializer<Recipe<?>>)recipe.value().getSerializer()).toNetwork(buffer, recipe.value());
     }
 }
 

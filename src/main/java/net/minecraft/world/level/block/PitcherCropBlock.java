@@ -42,32 +42,17 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
         super(properties);
     }
 
-    private boolean isMaxAge(BlockState state) {
-        return state.getValue(AGE) >= 4;
-    }
-
-    /**
-     * @return whether this block needs random ticking.
-     */
-    @Override
-    public boolean isRandomlyTicking(BlockState state) {
-        return state.getValue(HALF) == DoubleBlockHalf.LOWER && !this.isMaxAge(state);
-    }
-
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return this.defaultBlockState();
     }
 
-    /**
-     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
-     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific direction passed in.
-     */
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        return !state.canSurvive(level, currentPos) ? Blocks.AIR.defaultBlockState() : state;
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return state.getValue(HALF) == DoubleBlockHalf.UPPER
+            ? UPPER_SHAPE_BY_AGE[Math.min(Math.abs(4 - (state.getValue(AGE) + 1)), UPPER_SHAPE_BY_AGE.length - 1)]
+            : LOWER_SHAPE_BY_AGE[state.getValue(AGE)];
     }
 
     @Override
@@ -79,13 +64,23 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
         }
     }
 
+    /**
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
+     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
+     * Note that this method should ideally consider only the specific direction passed in.
+     */
+    @Override
+    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+        if (isDouble(state.getValue(AGE))) {
+            return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+        } else {
+            return state.canSurvive(level, currentPos) ? state : Blocks.AIR.defaultBlockState();
+        }
+    }
+
     @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-        return !isLower(state)
-            ? super.canSurvive(state, level, pos)
-            : this.mayPlaceOn(level.getBlockState(pos.below()), level, pos.below())
-                && sufficientLight(level, pos)
-                && (state.getValue(AGE) < 3 || isUpper(level.getBlockState(pos.above())));
+        return isLower(state) && !sufficientLight(level, pos) ? false : super.canSurvive(state, level, pos);
     }
 
     @Override
@@ -97,13 +92,6 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AGE);
         super.createBlockStateDefinition(builder);
-    }
-
-    @Override
-    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return state.getValue(HALF) == DoubleBlockHalf.UPPER
-            ? UPPER_SHAPE_BY_AGE[Math.min(Math.abs(4 - (state.getValue(AGE) + 1)), UPPER_SHAPE_BY_AGE.length - 1)]
-            : LOWER_SHAPE_BY_AGE[state.getValue(AGE)];
     }
 
     @Override
@@ -128,6 +116,14 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
     }
 
     /**
+     * @return whether this block needs random ticking.
+     */
+    @Override
+    public boolean isRandomlyTicking(BlockState state) {
+        return state.getValue(HALF) == DoubleBlockHalf.LOWER && !this.isMaxAge(state);
+    }
+
+    /**
      * Performs a random tick on a block.
      */
     @Override
@@ -142,10 +138,10 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
     private void grow(ServerLevel level, BlockState state, BlockPos pos, int ageIncrement) {
         int i = Math.min(state.getValue(AGE) + ageIncrement, 4);
         if (this.canGrow(level, pos, state, i)) {
-            level.setBlock(pos, state.setValue(AGE, i), 2);
-            if (i >= 3) {
-                BlockPos blockPos = pos.above();
-                level.setBlock(blockPos, copyWaterloggedFrom(level, pos, this.defaultBlockState().setValue(AGE, i).setValue(HALF, DoubleBlockHalf.UPPER)), 3);
+            BlockState blockState = state.setValue(AGE, i);
+            level.setBlock(pos, blockState, 2);
+            if (isDouble(i)) {
+                level.setBlock(pos.above(), blockState.setValue(HALF, DoubleBlockHalf.UPPER), 3);
             }
         }
     }
@@ -156,19 +152,23 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
     }
 
     private static boolean sufficientLight(LevelReader level, BlockPos pos) {
-        return level.getRawBrightness(pos, 0) >= 8 || level.canSeeSky(pos);
+        return CropBlock.hasSufficientLight(level, pos);
     }
 
     private static boolean isLower(BlockState state) {
         return state.is(Blocks.PITCHER_CROP) && state.getValue(HALF) == DoubleBlockHalf.LOWER;
     }
 
-    private static boolean isUpper(BlockState state) {
-        return state.is(Blocks.PITCHER_CROP) && state.getValue(HALF) == DoubleBlockHalf.UPPER;
+    private static boolean isDouble(int age) {
+        return age >= 3;
     }
 
     private boolean canGrow(LevelReader reader, BlockPos pos, BlockState state, int age) {
-        return !this.isMaxAge(state) && sufficientLight(reader, pos) && (age < 3 || canGrowInto(reader, pos.above()));
+        return !this.isMaxAge(state) && sufficientLight(reader, pos) && (!isDouble(age) || canGrowInto(reader, pos.above()));
+    }
+
+    private boolean isMaxAge(BlockState state) {
+        return state.getValue(AGE) >= 4;
     }
 
     @Nullable
@@ -182,11 +182,8 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
         return isLower(blockState) ? new PitcherCropBlock.PosAndState(blockPos, blockState) : null;
     }
 
-    /**
-     * @return whether bonemeal can be used on this block
-     */
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         PitcherCropBlock.PosAndState posAndState = this.getLowerHalf(level, pos, state);
         return posAndState == null ? false : this.canGrow(level, posAndState.pos, posAndState.state, posAndState.state.getValue(AGE) + 1);
     }

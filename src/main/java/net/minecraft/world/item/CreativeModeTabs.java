@@ -1279,9 +1279,9 @@ public class CreativeModeTabs {
                         output.accept(Items.MUSIC_DISC_11);
                         output.accept(Items.MUSIC_DISC_WAIT);
                         output.accept(Items.MUSIC_DISC_OTHERSIDE);
+                        output.accept(Items.MUSIC_DISC_RELIC);
                         output.accept(Items.MUSIC_DISC_5);
                         output.accept(Items.MUSIC_DISC_PIGSTEP);
-                        output.accept(Items.MUSIC_DISC_RELIC);
                     }
                 )
                 .build()
@@ -1772,7 +1772,7 @@ public class CreativeModeTabs {
 
         for (SuspiciousEffectHolder suspiciousEffectHolder : list) {
             ItemStack itemStack = new ItemStack(Items.SUSPICIOUS_STEW);
-            SuspiciousStewItem.saveMobEffect(itemStack, suspiciousEffectHolder.getSuspiciousEffect(), suspiciousEffectHolder.getEffectDuration());
+            SuspiciousStewItem.saveMobEffects(itemStack, suspiciousEffectHolder.getSuspiciousEffects());
             set.add(itemStack);
         }
 

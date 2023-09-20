@@ -26,7 +26,7 @@ public class ItemWrittenBookPagesStrictJsonFix extends DataFix {
                     .map(
                         stream -> stream.map(
                             dynamic -> {
-                                if (!dynamic.asString().result().isPresent()) {
+                                if (dynamic.asString().result().isEmpty()) {
                                     return dynamic;
                                 }
 

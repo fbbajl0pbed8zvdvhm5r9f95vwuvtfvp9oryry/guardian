@@ -1,47 +1,21 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonObject;
-import javax.annotation.Nullable;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 
-public class LightPredicate {
-    public static final LightPredicate ANY = new LightPredicate(MinMaxBounds.Ints.ANY);
-    private final MinMaxBounds.Ints composite;
-
-    LightPredicate(MinMaxBounds.Ints composite) {
-        this.composite = composite;
-    }
+public record LightPredicate(MinMaxBounds.Ints composite) {
+    public static final Codec<LightPredicate> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+                ExtraCodecs.strictOptionalField(MinMaxBounds.Ints.CODEC, "light", MinMaxBounds.Ints.ANY).forGetter(LightPredicate::composite)
+            )
+            .apply(instance, LightPredicate::new)
+    );
 
     public boolean matches(ServerLevel level, BlockPos pos) {
-        if (this == ANY) {
-            return true;
-        } else {
-            return !level.isLoaded(pos) ? false : this.composite.matches(level.getMaxLocalRawBrightness(pos));
-        }
-    }
-
-    public JsonElement serializeToJson() {
-        if (this == ANY) {
-            return JsonNull.INSTANCE;
-        }
-
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.add("light", this.composite.serializeToJson());
-        return jsonObject;
-    }
-
-    public static LightPredicate fromJson(@Nullable JsonElement json) {
-        if (json != null && !json.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "light");
-            MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(jsonObject.get("light"));
-            return new LightPredicate(ints);
-        } else {
-            return ANY;
-        }
+        return !level.isLoaded(pos) ? false : this.composite.matches(level.getMaxLocalRawBrightness(pos));
     }
 
     public static class Builder {

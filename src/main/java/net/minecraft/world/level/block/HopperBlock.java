@@ -125,7 +125,7 @@ public class HopperBlock extends BaseEntityBlock {
     @Override
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
         if (!oldState.is(state.getBlock())) {
-            this.checkPoweredState(level, pos, state, 2);
+            this.checkPoweredState(level, pos, state);
         }
     }
 
@@ -146,13 +146,13 @@ public class HopperBlock extends BaseEntityBlock {
 
     @Override
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
-        this.checkPoweredState(level, pos, state, 4);
+        this.checkPoweredState(level, pos, state);
     }
 
-    private void checkPoweredState(Level level, BlockPos pos, BlockState state, int flags) {
+    private void checkPoweredState(Level level, BlockPos pos, BlockState state) {
         boolean bl = !level.hasNeighborSignal(pos);
         if (bl != state.getValue(ENABLED)) {
-            level.setBlock(pos, state.setValue(ENABLED, bl), flags);
+            level.setBlock(pos, state.setValue(ENABLED, bl), 2);
         }
     }
 

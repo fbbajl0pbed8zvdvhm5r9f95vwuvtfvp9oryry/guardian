@@ -17,7 +17,7 @@ public abstract class BanListEntry<T> extends StoredUserEntry<T> {
     protected final Date expires;
     protected final String reason;
 
-    public BanListEntry(T user, @Nullable Date created, @Nullable String source, @Nullable Date expires, @Nullable String reason) {
+    public BanListEntry(@Nullable T user, @Nullable Date created, @Nullable String source, @Nullable Date expires, @Nullable String reason) {
         super(user);
         this.created = created == null ? new Date() : created;
         this.source = source == null ? "(Unknown)" : source;
@@ -25,7 +25,7 @@ public abstract class BanListEntry<T> extends StoredUserEntry<T> {
         this.reason = reason == null ? "Banned by an operator." : reason;
     }
 
-    protected BanListEntry(T user, JsonObject entryData) {
+    protected BanListEntry(@Nullable T user, JsonObject entryData) {
         super(user);
 
         Date date;

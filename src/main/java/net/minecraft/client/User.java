@@ -1,7 +1,6 @@
 package net.minecraft.client;
 
-import com.mojang.authlib.GameProfile;
-import com.mojang.util.UUIDTypeAdapter;
+import com.mojang.util.UndashedUuid;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
@@ -16,13 +15,13 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public class User {
     private final String name;
-    private final String uuid;
+    private final UUID uuid;
     private final String accessToken;
     private final Optional<String> xuid;
     private final Optional<String> clientId;
     private final User.Type type;
 
-    public User(String name, String uuid, String accessToken, Optional<String> xuid, Optional<String> clientId, User.Type type) {
+    public User(String name, UUID uuid, String accessToken, Optional<String> xuid, Optional<String> clientId, User.Type type) {
         this.name = name;
         this.uuid = uuid;
         this.accessToken = accessToken;
@@ -32,10 +31,10 @@ public class User {
     }
 
     public String getSessionId() {
-        return "token:" + this.accessToken + ":" + this.uuid;
+        return "token:" + this.accessToken + ":" + UndashedUuid.toString(this.uuid);
     }
 
-    public String getUuid() {
+    public UUID getProfileId() {
         return this.uuid;
     }
 
@@ -53,19 +52,6 @@ public class User {
 
     public Optional<String> getXuid() {
         return this.xuid;
-    }
-
-    @Nullable
-    public UUID getProfileId() {
-        try {
-            return UUIDTypeAdapter.fromString(this.getUuid());
-        } catch (IllegalArgumentException illegalArgumentException) {
-            return null;
-        }
-    }
-
-    public GameProfile getGameProfile() {
-        return new GameProfile(this.getProfileId(), this.getName());
     }
 
     public User.Type getType() {

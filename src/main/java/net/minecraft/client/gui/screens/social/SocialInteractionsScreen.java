@@ -26,7 +26,8 @@ import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
 public class SocialInteractionsScreen extends Screen {
-    protected static final ResourceLocation SOCIAL_INTERACTIONS_LOCATION = new ResourceLocation("textures/gui/social_interactions.png");
+    private static final ResourceLocation BACKGROUND_SPRITE = new ResourceLocation("social_interactions/background");
+    private static final ResourceLocation SEARCH_SPRITE = new ResourceLocation("icon/search");
     private static final Component TAB_ALL = Component.translatable("gui.socialInteractions.tab_all");
     private static final Component TAB_HIDDEN = Component.translatable("gui.socialInteractions.tab_hidden");
     private static final Component TAB_BLOCKED = Component.translatable("gui.socialInteractions.tab_blocked");
@@ -85,12 +86,6 @@ public class SocialInteractionsScreen extends Screen {
     }
 
     @Override
-    public void tick() {
-        super.tick();
-        this.searchBox.tick();
-    }
-
-    @Override
     protected void init() {
         if (this.initialized) {
             this.socialInteractionsPlayerList.updateSize(this.width, this.height, 88, this.listEnd());
@@ -114,7 +109,7 @@ public class SocialInteractionsScreen extends Screen {
             Button.builder(TAB_BLOCKED, button -> this.showPage(SocialInteractionsScreen.Page.BLOCKED)).bounds(k - i + 1, 45, i, 20).build()
         );
         String string = this.searchBox != null ? this.searchBox.getValue() : "";
-        this.searchBox = new EditBox(this.font, this.marginX() + 29, 75, 198, 13, SEARCH_HINT) {
+        this.searchBox = new EditBox(this.font, this.marginX() + 28, 74, 200, 15, SEARCH_HINT) {
             @Override
             protected MutableComponent createNarrationMessage() {
                 return !SocialInteractionsScreen.this.searchBox.getValue().isEmpty() && SocialInteractionsScreen.this.socialInteractionsPlayerList.isEmpty()
@@ -188,11 +183,11 @@ public class SocialInteractionsScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics) {
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         int i = this.marginX() + 3;
-        super.renderBackground(guiGraphics);
-        guiGraphics.blitNineSliced(SOCIAL_INTERACTIONS_LOCATION, i, 64, 236, this.windowHeight() + 16, 8, 236, 34, 1, 1);
-        guiGraphics.blit(SOCIAL_INTERACTIONS_LOCATION, i + 10, 76, 243, 1, 12, 12);
+        super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.blitSprite(BACKGROUND_SPRITE, i, 64, 236, this.windowHeight() + 16);
+        guiGraphics.blitSprite(SEARCH_SPRITE, i + 10, 76, 12, 12);
     }
 
     /**
@@ -205,8 +200,8 @@ public class SocialInteractionsScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.updateServerLabel(this.minecraft);
-        this.renderBackground(guiGraphics);
         if (this.serverLabel != null) {
             guiGraphics.drawString(this.minecraft.font, this.serverLabel, this.marginX() + 8, 35, -1);
         }
@@ -223,7 +218,6 @@ public class SocialInteractionsScreen extends Screen {
 
         this.searchBox.render(guiGraphics, mouseX, mouseY, partialTick);
         this.blockingHintButton.visible = this.page == SocialInteractionsScreen.Page.BLOCKED;
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     /**

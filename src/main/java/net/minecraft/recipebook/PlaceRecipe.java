@@ -2,14 +2,14 @@ package net.minecraft.recipebook;
 
 import java.util.Iterator;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 
 public interface PlaceRecipe<T> {
-    default void placeRecipe(int width, int height, int outputSlot, Recipe<?> recipe, Iterator<T> ingredients, int maxAmount) {
+    default void placeRecipe(int width, int height, int outputSlot, RecipeHolder<?> recipe, Iterator<T> ingredients, int maxAmount) {
         int i = width;
         int j = height;
-        if (recipe instanceof ShapedRecipe shapedRecipe) {
+        if (recipe.value() instanceof ShapedRecipe shapedRecipe) {
             i = shapedRecipe.getWidth();
             j = shapedRecipe.getHeight();
         }

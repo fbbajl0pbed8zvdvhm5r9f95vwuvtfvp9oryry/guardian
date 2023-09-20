@@ -1,22 +1,19 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
+import java.util.Optional;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class SummonedEntityTrigger extends SimpleCriterionTrigger<SummonedEntityTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("summoned_entity");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
-    public SummonedEntityTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
-        ContextAwarePredicate contextAwarePredicate = EntityPredicate.fromJson(json, "entity", deserializationContext);
-        return new SummonedEntityTrigger.TriggerInstance(predicate, contextAwarePredicate);
+    public SummonedEntityTrigger.TriggerInstance createInstance(
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
+    ) {
+        Optional<ContextAwarePredicate> optional = EntityPredicate.fromJson(json, "entity", deserializationContext);
+        return new SummonedEntityTrigger.TriggerInstance(player, optional);
     }
 
     public void trigger(ServerPlayer player, Entity entity) {
@@ -25,25 +22,26 @@ public class SummonedEntityTrigger extends SimpleCriterionTrigger<SummonedEntity
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final ContextAwarePredicate entity;
+        private final Optional<ContextAwarePredicate> entity;
 
-        public TriggerInstance(ContextAwarePredicate player, ContextAwarePredicate entity) {
-            super(SummonedEntityTrigger.ID, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ContextAwarePredicate> entity) {
+            super(player);
             this.entity = entity;
         }
 
-        public static SummonedEntityTrigger.TriggerInstance summonedEntity(EntityPredicate.Builder entityPredicateBuilder) {
-            return new SummonedEntityTrigger.TriggerInstance(ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicateBuilder.build()));
+        public static Criterion<SummonedEntityTrigger.TriggerInstance> summonedEntity(EntityPredicate.Builder entity) {
+            return CriteriaTriggers.SUMMONED_ENTITY
+                .createCriterion(new SummonedEntityTrigger.TriggerInstance(Optional.empty(), Optional.of(EntityPredicate.wrap(entity))));
         }
 
         public boolean matches(LootContext lootContext) {
-            return this.entity.matches(lootContext);
+            return this.entity.isEmpty() || this.entity.get().matches(lootContext);
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
-            jsonObject.add("entity", this.entity.toJson(conditions));
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
+            this.entity.ifPresent(contextAwarePredicate -> jsonObject.add("entity", contextAwarePredicate.toJson()));
             return jsonObject;
         }
     }

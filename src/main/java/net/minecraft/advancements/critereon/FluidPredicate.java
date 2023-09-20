@@ -1,94 +1,47 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonObject;
-import javax.annotation.Nullable;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 
-public class FluidPredicate {
-    public static final FluidPredicate ANY = new FluidPredicate(null, null, StatePropertiesPredicate.ANY);
-    @Nullable
-    private final TagKey<Fluid> tag;
-    @Nullable
-    private final Fluid fluid;
-    private final StatePropertiesPredicate properties;
-
-    public FluidPredicate(@Nullable TagKey<Fluid> tag, @Nullable Fluid fluid, StatePropertiesPredicate properties) {
-        this.tag = tag;
-        this.fluid = fluid;
-        this.properties = properties;
-    }
+public record FluidPredicate(Optional<TagKey<Fluid>> tag, Optional<Holder<Fluid>> fluid, Optional<StatePropertiesPredicate> properties) {
+    public static final Codec<FluidPredicate> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+                ExtraCodecs.strictOptionalField(TagKey.codec(Registries.FLUID), "tag").forGetter(FluidPredicate::tag),
+                ExtraCodecs.strictOptionalField(BuiltInRegistries.FLUID.holderByNameCodec(), "fluid").forGetter(FluidPredicate::fluid),
+                ExtraCodecs.strictOptionalField(StatePropertiesPredicate.CODEC, "state").forGetter(FluidPredicate::properties)
+            )
+            .apply(instance, FluidPredicate::new)
+    );
 
     public boolean matches(ServerLevel level, BlockPos pos) {
-        if (this == ANY) {
-            return true;
-        } else if (!level.isLoaded(pos)) {
+        if (!level.isLoaded(pos)) {
             return false;
         } else {
             FluidState fluidState = level.getFluidState(pos);
-            if (this.tag != null && !fluidState.is(this.tag)) {
+            if (this.tag.isPresent() && !fluidState.is(this.tag.get())) {
                 return false;
             } else {
-                return this.fluid != null && !fluidState.is(this.fluid) ? false : this.properties.matches(fluidState);
+                return this.fluid.isPresent() && !fluidState.is(this.fluid.get().value())
+                    ? false
+                    : !this.properties.isPresent() || this.properties.get().matches(fluidState);
             }
         }
-    }
-
-    public static FluidPredicate fromJson(@Nullable JsonElement json) {
-        if (json != null && !json.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "fluid");
-            Fluid fluid = null;
-            if (jsonObject.has("fluid")) {
-                ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "fluid"));
-                fluid = BuiltInRegistries.FLUID.get(resourceLocation);
-            }
-
-            TagKey<Fluid> tagKey = null;
-            if (jsonObject.has("tag")) {
-                ResourceLocation resourceLocation2 = new ResourceLocation(GsonHelper.getAsString(jsonObject, "tag"));
-                tagKey = TagKey.create(Registries.FLUID, resourceLocation2);
-            }
-
-            StatePropertiesPredicate statePropertiesPredicate = StatePropertiesPredicate.fromJson(jsonObject.get("state"));
-            return new FluidPredicate(tagKey, fluid, statePropertiesPredicate);
-        } else {
-            return ANY;
-        }
-    }
-
-    public JsonElement serializeToJson() {
-        if (this == ANY) {
-            return JsonNull.INSTANCE;
-        }
-
-        JsonObject jsonObject = new JsonObject();
-        if (this.fluid != null) {
-            jsonObject.addProperty("fluid", BuiltInRegistries.FLUID.getKey(this.fluid).toString());
-        }
-
-        if (this.tag != null) {
-            jsonObject.addProperty("tag", this.tag.location().toString());
-        }
-
-        jsonObject.add("state", this.properties.serializeToJson());
-        return jsonObject;
     }
 
     public static class Builder {
-        @Nullable
-        private Fluid fluid;
-        @Nullable
-        private TagKey<Fluid> fluids;
-        private StatePropertiesPredicate properties = StatePropertiesPredicate.ANY;
+        private Optional<Holder<Fluid>> fluid = Optional.empty();
+        private Optional<TagKey<Fluid>> fluids = Optional.empty();
+        private Optional<StatePropertiesPredicate> properties = Optional.empty();
 
         private Builder() {
         }
@@ -98,17 +51,17 @@ public class FluidPredicate {
         }
 
         public FluidPredicate.Builder of(Fluid fluid) {
-            this.fluid = fluid;
+            this.fluid = Optional.of(fluid.builtInRegistryHolder());
             return this;
         }
 
         public FluidPredicate.Builder of(TagKey<Fluid> fluids) {
-            this.fluids = fluids;
+            this.fluids = Optional.of(fluids);
             return this;
         }
 
         public FluidPredicate.Builder setProperties(StatePropertiesPredicate properties) {
-            this.properties = properties;
+            this.properties = Optional.of(properties);
             return this;
         }
 

@@ -12,6 +12,9 @@ import net.minecraft.network.protocol.game.ClientboundSetObjectivePacket;
 import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
 import net.minecraft.network.protocol.game.ClientboundSetScorePacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Score;
@@ -56,16 +59,13 @@ public class ServerScoreboard extends Scoreboard {
         this.setDirty();
     }
 
-    /**
-     * 0 is tab menu, 1 is sidebar, 2 is below name
-     */
     @Override
-    public void setDisplayObjective(int objectiveSlot, @Nullable Objective objective) {
-        Objective objective2 = this.getDisplayObjective(objectiveSlot);
-        super.setDisplayObjective(objectiveSlot, objective);
+    public void setDisplayObjective(DisplaySlot slot, @Nullable Objective objective) {
+        Objective objective2 = this.getDisplayObjective(slot);
+        super.setDisplayObjective(slot, objective);
         if (objective2 != objective && objective2 != null) {
             if (this.getObjectiveDisplaySlotCount(objective2) > 0) {
-                this.server.getPlayerList().broadcastAll(new ClientboundSetDisplayObjectivePacket(objectiveSlot, objective));
+                this.server.getPlayerList().broadcastAll(new ClientboundSetDisplayObjectivePacket(slot, objective));
             } else {
                 this.stopTrackingObjective(objective2);
             }
@@ -73,7 +73,7 @@ public class ServerScoreboard extends Scoreboard {
 
         if (objective != null) {
             if (this.trackedObjectives.contains(objective)) {
-                this.server.getPlayerList().broadcastAll(new ClientboundSetDisplayObjectivePacket(objectiveSlot, objective));
+                this.server.getPlayerList().broadcastAll(new ClientboundSetDisplayObjectivePacket(slot, objective));
             } else {
                 this.startTrackingObjective(objective);
             }
@@ -168,9 +168,9 @@ public class ServerScoreboard extends Scoreboard {
         List<Packet<?>> list = Lists.newArrayList();
         list.add(new ClientboundSetObjectivePacket(objective, 0));
 
-        for (int i = 0; i < 19; i++) {
-            if (this.getDisplayObjective(i) == objective) {
-                list.add(new ClientboundSetDisplayObjectivePacket(i, objective));
+        for (DisplaySlot displaySlot : DisplaySlot.values()) {
+            if (this.getDisplayObjective(displaySlot) == objective) {
+                list.add(new ClientboundSetDisplayObjectivePacket(displaySlot, objective));
             }
         }
 
@@ -197,9 +197,9 @@ public class ServerScoreboard extends Scoreboard {
         List<Packet<?>> list = Lists.newArrayList();
         list.add(new ClientboundSetObjectivePacket(objective, 1));
 
-        for (int i = 0; i < 19; i++) {
-            if (this.getDisplayObjective(i) == objective) {
-                list.add(new ClientboundSetDisplayObjectivePacket(i, objective));
+        for (DisplaySlot displaySlot : DisplaySlot.values()) {
+            if (this.getDisplayObjective(displaySlot) == objective) {
+                list.add(new ClientboundSetDisplayObjectivePacket(displaySlot, objective));
             }
         }
 
@@ -221,8 +221,8 @@ public class ServerScoreboard extends Scoreboard {
     public int getObjectiveDisplaySlotCount(Objective objective) {
         int i = 0;
 
-        for (int j = 0; j < 19; j++) {
-            if (this.getDisplayObjective(j) == objective) {
+        for (DisplaySlot displaySlot : DisplaySlot.values()) {
+            if (this.getDisplayObjective(displaySlot) == objective) {
                 i++;
             }
         }
@@ -230,13 +230,17 @@ public class ServerScoreboard extends Scoreboard {
         return i;
     }
 
-    public ScoreboardSaveData createData() {
+    public SavedData.Factory<ScoreboardSaveData> dataFactory() {
+        return new SavedData.Factory<>(this::createData, this::createData, DataFixTypes.SAVED_DATA_SCOREBOARD);
+    }
+
+    private ScoreboardSaveData createData() {
         ScoreboardSaveData scoreboardSaveData = new ScoreboardSaveData(this);
         this.addDirtyListener(scoreboardSaveData::setDirty);
         return scoreboardSaveData;
     }
 
-    public ScoreboardSaveData createData(CompoundTag tag) {
+    private ScoreboardSaveData createData(CompoundTag tag) {
         return this.createData().load(tag);
     }
 

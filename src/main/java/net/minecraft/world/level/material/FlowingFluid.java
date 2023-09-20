@@ -388,8 +388,8 @@ public abstract class FlowingFluid extends Fluid {
 
     private boolean canHoldFluid(BlockGetter level, BlockPos pos, BlockState state, Fluid fluid) {
         Block block = state.getBlock();
-        if (block instanceof LiquidBlockContainer) {
-            return ((LiquidBlockContainer)block).canPlaceLiquid(level, pos, state, fluid);
+        if (block instanceof LiquidBlockContainer liquidBlockContainer) {
+            return liquidBlockContainer.canPlaceLiquid(null, level, pos, state, fluid);
         } else if (block instanceof DoorBlock
             || state.is(BlockTags.SIGNS)
             || state.is(Blocks.LADDER)

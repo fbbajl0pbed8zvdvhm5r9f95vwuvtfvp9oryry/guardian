@@ -101,13 +101,10 @@ public class BigDripleafStemBlock extends HorizontalDirectionalBlock implements 
         }
     }
 
-    /**
-     * @return whether bonemeal can be used on this block
-     */
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         Optional<BlockPos> optional = BlockUtil.getTopConnectedBlock(level, pos, state.getBlock(), Direction.UP, Blocks.BIG_DRIPLEAF);
-        if (!optional.isPresent()) {
+        if (optional.isEmpty()) {
             return false;
         }
 
@@ -124,7 +121,7 @@ public class BigDripleafStemBlock extends HorizontalDirectionalBlock implements 
     @Override
     public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
         Optional<BlockPos> optional = BlockUtil.getTopConnectedBlock(level, pos, state.getBlock(), Direction.UP, Blocks.BIG_DRIPLEAF);
-        if (optional.isPresent()) {
+        if (!optional.isEmpty()) {
             BlockPos blockPos = optional.get();
             BlockPos blockPos2 = blockPos.above();
             Direction direction = state.getValue(FACING);

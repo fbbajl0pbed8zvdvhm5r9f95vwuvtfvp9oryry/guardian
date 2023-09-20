@@ -27,6 +27,7 @@ import com.mojang.realmsclient.exception.RealmsHttpException;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.exception.RetryCallException;
 import com.mojang.realmsclient.util.WorldGenerationInfo;
+import com.mojang.util.UndashedUuid;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -37,13 +38,14 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.language.I18n;
 import org.slf4j.Logger;
 
 @net.fabricmc.api.Environment(EnvType.CLIENT)
 public class RealmsClient {
-    public static RealmsClient.Environment currentEnvironment = RealmsClient.Environment.PRODUCTION;
-    private static boolean initialized;
+    public static final RealmsClient.Environment ENVIRONMENT = Optional.ofNullable(System.getenv("realms.environment"))
+        .or(() -> Optional.ofNullable(System.getProperty("realms.environment")))
+        .flatMap(RealmsClient.Environment::byName)
+        .orElse(RealmsClient.Environment.PRODUCTION);
     private static final Logger LOGGER = LogUtils.getLogger();
     private final String sessionId;
     private final String username;
@@ -88,7 +90,6 @@ public class RealmsClient {
     private static final String PATH_NEWS = "/v1/news";
     private static final String PATH_MARK_NOTIFICATIONS_SEEN = "/seen";
     private static final String PATH_DISMISS_NOTIFICATIONS = "/dismiss";
-    private static final String PATH_STAGE_AVAILABLE = "/stageAvailable";
     private static final GuardedSerializer GSON = new GuardedSerializer();
 
     public static RealmsClient create() {
@@ -99,26 +100,7 @@ public class RealmsClient {
     public static RealmsClient create(Minecraft minecraft) {
         String string = minecraft.getUser().getName();
         String string2 = minecraft.getUser().getSessionId();
-        if (!initialized) {
-            initialized = true;
-            Optional<String> optional = Optional.ofNullable(System.getenv("realms.environment"))
-                .or(() -> Optional.ofNullable(System.getProperty("realms.environment")));
-            optional.flatMap(RealmsClient.Environment::byName).ifPresent(currentEnvironment -> RealmsClient.currentEnvironment = currentEnvironment);
-        }
-
         return new RealmsClient(string2, string, minecraft);
-    }
-
-    public static void switchToStage() {
-        currentEnvironment = RealmsClient.Environment.STAGE;
-    }
-
-    public static void switchToProd() {
-        currentEnvironment = RealmsClient.Environment.PRODUCTION;
-    }
-
-    public static void switchToLocal() {
-        currentEnvironment = RealmsClient.Environment.LOCAL;
     }
 
     public RealmsClient(String sessionId, String username, Minecraft minecraft) {
@@ -194,16 +176,10 @@ public class RealmsClient {
         this.execute(Request.post(string, string2, 5000, 10000));
     }
 
-    public Boolean mcoEnabled() throws RealmsServiceException {
+    public boolean hasParentalConsent() throws RealmsServiceException {
         String string = this.url("mco/available");
         String string2 = this.execute(Request.get(string));
-        return Boolean.valueOf(string2);
-    }
-
-    public Boolean stageAvailable() throws RealmsServiceException {
-        String string = this.url("mco/stageAvailable");
-        String string2 = this.execute(Request.get(string));
-        return Boolean.valueOf(string2);
+        return Boolean.parseBoolean(string2);
     }
 
     public RealmsClient.CompatibleVersionResponse clientCompatible() throws RealmsServiceException {
@@ -213,12 +189,14 @@ public class RealmsClient {
         try {
             return RealmsClient.CompatibleVersionResponse.valueOf(string2);
         } catch (IllegalArgumentException illegalArgumentException) {
-            throw new RealmsServiceException(500, "Could not check compatible version, got response: " + string2);
+            throw new RealmsServiceException(RealmsError.CustomError.unknownCompatibilityResponse(string2));
         }
     }
 
-    public void uninvite(long worldId, String uuid) throws RealmsServiceException {
-        String string = this.url("invites" + "/$WORLD_ID/invite/$UUID".replace("$WORLD_ID", String.valueOf(worldId)).replace("$UUID", uuid));
+    public void uninvite(long worldId, UUID playerUuid) throws RealmsServiceException {
+        String string = this.url(
+            "invites" + "/$WORLD_ID/invite/$UUID".replace("$WORLD_ID", String.valueOf(worldId)).replace("$UUID", UndashedUuid.toString(playerUuid))
+        );
         this.execute(Request.delete(string));
     }
 
@@ -282,14 +260,14 @@ public class RealmsClient {
         return Boolean.valueOf(this.execute(Request.put(string2, "")));
     }
 
-    public Ops op(long worldId, String profileUuid) throws RealmsServiceException {
-        String string = "/$WORLD_ID/$PROFILE_UUID".replace("$WORLD_ID", String.valueOf(worldId)).replace("$PROFILE_UUID", profileUuid);
+    public Ops op(long worldId, UUID profileUuid) throws RealmsServiceException {
+        String string = "/$WORLD_ID/$PROFILE_UUID".replace("$WORLD_ID", String.valueOf(worldId)).replace("$PROFILE_UUID", UndashedUuid.toString(profileUuid));
         String string2 = this.url("ops" + string);
         return Ops.parse(this.execute(Request.post(string2, "")));
     }
 
-    public Ops deop(long worldId, String profileUuid) throws RealmsServiceException {
-        String string = "/$WORLD_ID/$PROFILE_UUID".replace("$WORLD_ID", String.valueOf(worldId)).replace("$PROFILE_UUID", profileUuid);
+    public Ops deop(long worldId, UUID profileUuid) throws RealmsServiceException {
+        String string = "/$WORLD_ID/$PROFILE_UUID".replace("$WORLD_ID", String.valueOf(worldId)).replace("$PROFILE_UUID", UndashedUuid.toString(profileUuid));
         String string2 = this.url("ops" + string);
         return Ops.parse(this.execute(Request.delete(string2)));
     }
@@ -341,12 +319,7 @@ public class RealmsClient {
     }
 
     private boolean isBlocked(PendingInvite pendingInvite) {
-        try {
-            UUID uUID = UUID.fromString(pendingInvite.worldOwnerUuid);
-            return this.minecraft.getPlayerSocialManager().isBlocked(uUID);
-        } catch (IllegalArgumentException illegalArgumentException) {
-            return false;
-        }
+        return this.minecraft.getPlayerSocialManager().isBlocked(pendingInvite.worldOwnerUuid);
     }
 
     public void acceptInvitation(String inviteId) throws RealmsServiceException {
@@ -406,7 +379,7 @@ public class RealmsClient {
 
     private String url(String path, @Nullable String query) {
         try {
-            return new URI(currentEnvironment.protocol, currentEnvironment.baseUrl, "/" + path, query, null).toASCIIString();
+            return new URI(ENVIRONMENT.protocol, ENVIRONMENT.baseUrl, "/" + path, query, null).toASCIIString();
         } catch (URISyntaxException uRISyntaxException) {
             throw new IllegalArgumentException(path, uRISyntaxException);
         }
@@ -426,38 +399,18 @@ public class RealmsClient {
                 } else if (i == 401) {
                     String string2 = request.getHeader("WWW-Authenticate");
                     LOGGER.info("Could not authorize you against Realms server: {}", string2);
-                    throw new RealmsServiceException(i, string2);
+                    throw new RealmsServiceException(new RealmsError.AuthenticationError(string2));
                 } else {
-                    RealmsError realmsError = RealmsError.parse(string);
-                    if (realmsError != null) {
-                        LOGGER.error(
-                            "Realms http code: {} -  error code: {} -  message: {} - raw body: {}",
-                            i,
-                            realmsError.getErrorCode(),
-                            realmsError.getErrorMessage(),
-                            string
-                        );
-                        throw new RealmsServiceException(i, string, realmsError);
-                    } else {
-                        LOGGER.error("Realms http code: {} - raw body (message failed to parse): {}", i, string);
-                        String string3 = getHttpCodeDescription(i);
-                        throw new RealmsServiceException(i, string3);
-                    }
+                    RealmsError realmsError = RealmsError.parse(i, string);
+                    throw new RealmsServiceException(realmsError);
                 }
             } else {
                 int j = request.getRetryAfterHeader();
                 throw new RetryCallException(j, i);
             }
         } catch (RealmsHttpException realmsHttpException) {
-            throw new RealmsServiceException(500, "Could not connect to Realms: " + realmsHttpException.getMessage());
+            throw new RealmsServiceException(RealmsError.CustomError.connectivityError(realmsHttpException));
         }
-    }
-
-    private static String getHttpCodeDescription(int httpCode) {
-        return switch (httpCode) {
-            case 429 -> I18n.get("mco.errorMessage.serviceBusy");
-            default -> "Unknown error";
-        };
     }
 
     @net.fabricmc.api.Environment(EnvType.CLIENT)
@@ -473,8 +426,8 @@ public class RealmsClient {
         STAGE("pc-stage.realms.minecraft.net", "https"),
         LOCAL("localhost:8080", "http");
 
-        public String baseUrl;
-        public String protocol;
+        public final String baseUrl;
+        public final String protocol;
 
         Environment(String baseUrl, String protocol) {
             this.baseUrl = baseUrl;
@@ -485,7 +438,7 @@ public class RealmsClient {
             return switch (name.toLowerCase(Locale.ROOT)) {
                 case "production" -> Optional.of(PRODUCTION);
                 case "local" -> Optional.of(LOCAL);
-                case "stage" -> Optional.of(STAGE);
+                case "stage", "staging" -> Optional.of(STAGE);
                 default -> Optional.empty();
             };
         }

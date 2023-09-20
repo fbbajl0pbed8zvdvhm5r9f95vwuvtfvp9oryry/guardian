@@ -8,10 +8,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 
 public interface BonemealableBlock {
-    /**
-     * @return whether bonemeal can be used on this block
-     */
-    boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient);
+    boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state);
 
     boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state);
 

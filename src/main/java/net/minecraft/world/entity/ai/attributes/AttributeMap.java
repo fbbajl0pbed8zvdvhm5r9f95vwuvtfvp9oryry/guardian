@@ -89,29 +89,29 @@ public class AttributeMap {
     }
 
     public void removeAttributeModifiers(Multimap<Attribute, AttributeModifier> map) {
-        map.asMap().forEach((attribute, modifiers) -> {
+        map.asMap().forEach((attribute, collection) -> {
             AttributeInstance attributeInstance = this.attributes.get(attribute);
             if (attributeInstance != null) {
-                modifiers.forEach(attributeInstance::removeModifier);
+                collection.forEach(attributeModifier -> attributeInstance.removeModifier(attributeModifier.getId()));
             }
         });
     }
 
     public void addTransientAttributeModifiers(Multimap<Attribute, AttributeModifier> map) {
-        map.forEach((attribute, modifier) -> {
+        map.forEach((attribute, attributeModifier) -> {
             AttributeInstance attributeInstance = this.getInstance(attribute);
             if (attributeInstance != null) {
-                attributeInstance.removeModifier(modifier);
-                attributeInstance.addTransientModifier(modifier);
+                attributeInstance.removeModifier(attributeModifier.getId());
+                attributeInstance.addTransientModifier(attributeModifier);
             }
         });
     }
 
     public void assignValues(AttributeMap manager) {
-        manager.attributes.values().forEach(instance -> {
-            AttributeInstance attributeInstance = this.getInstance(instance.getAttribute());
-            if (attributeInstance != null) {
-                attributeInstance.replaceFrom(instance);
+        manager.attributes.values().forEach(attributeInstance -> {
+            AttributeInstance attributeInstance2 = this.getInstance(attributeInstance.getAttribute());
+            if (attributeInstance2 != null) {
+                attributeInstance2.replaceFrom(attributeInstance);
             }
         });
     }

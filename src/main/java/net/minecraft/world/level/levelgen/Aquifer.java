@@ -428,7 +428,7 @@ public interface Aquifer {
             return new Aquifer.FluidStatus(p, this.computeFluidType(x, y, z, fluidStatus, p));
         }
 
-        private int computeSurfaceLevel(int x, int y, int z, Aquifer.FluidStatus fluidStatus, int maxSurfaceLevel, boolean bl) {
+        private int computeSurfaceLevel(int x, int y, int z, Aquifer.FluidStatus fluidStatus, int maxSurfaceLevel, boolean fluidPresent) {
             DensityFunction.SinglePointContext singlePointContext = new DensityFunction.SinglePointContext(x, y, z);
             double d;
             double e;
@@ -438,7 +438,7 @@ public interface Aquifer {
             } else {
                 int i = maxSurfaceLevel + 8 - y;
                 int j = 64;
-                double f = bl ? Mth.clampedMap(i, 0.0, 64.0, 1.0, 0.0) : 0.0;
+                double f = fluidPresent ? Mth.clampedMap(i, 0.0, 64.0, 1.0, 0.0) : 0.0;
                 double g = Mth.clamp(this.fluidLevelFloodednessNoise.compute(singlePointContext), -1.0, 1.0);
                 double h = Mth.map(f, 1.0, 0.0, -0.3, 0.8);
                 double k = Mth.map(f, 1.0, 0.0, -0.8, 0.4);

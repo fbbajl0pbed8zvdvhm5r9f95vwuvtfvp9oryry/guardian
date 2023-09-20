@@ -1,22 +1,18 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.common.collect.ImmutableSet;
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
+import java.util.Optional;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
 public class ConsumeItemTrigger extends SimpleCriterionTrigger<ConsumeItemTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("consume_item");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
-    public ConsumeItemTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
-        return new ConsumeItemTrigger.TriggerInstance(predicate, ItemPredicate.fromJson(json.get("item")));
+    public ConsumeItemTrigger.TriggerInstance createInstance(
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
+    ) {
+        return new ConsumeItemTrigger.TriggerInstance(player, ItemPredicate.fromJson(json.get("item")));
     }
 
     public void trigger(ServerPlayer player, ItemStack item) {
@@ -24,45 +20,33 @@ public class ConsumeItemTrigger extends SimpleCriterionTrigger<ConsumeItemTrigge
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final ItemPredicate item;
+        private final Optional<ItemPredicate> item;
 
-        public TriggerInstance(ContextAwarePredicate player, ItemPredicate item) {
-            super(ConsumeItemTrigger.ID, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ItemPredicate> item) {
+            super(player);
             this.item = item;
         }
 
-        public static ConsumeItemTrigger.TriggerInstance usedItem() {
-            return new ConsumeItemTrigger.TriggerInstance(ContextAwarePredicate.ANY, ItemPredicate.ANY);
+        public static Criterion<ConsumeItemTrigger.TriggerInstance> usedItem() {
+            return CriteriaTriggers.CONSUME_ITEM.createCriterion(new ConsumeItemTrigger.TriggerInstance(Optional.empty(), Optional.empty()));
         }
 
-        public static ConsumeItemTrigger.TriggerInstance usedItem(ItemPredicate item) {
-            return new ConsumeItemTrigger.TriggerInstance(ContextAwarePredicate.ANY, item);
+        public static Criterion<ConsumeItemTrigger.TriggerInstance> usedItem(ItemLike item) {
+            return usedItem(ItemPredicate.Builder.item().of(item.asItem()));
         }
 
-        public static ConsumeItemTrigger.TriggerInstance usedItem(ItemLike item) {
-            return new ConsumeItemTrigger.TriggerInstance(
-                ContextAwarePredicate.ANY,
-                new ItemPredicate(
-                    null,
-                    ImmutableSet.of(item.asItem()),
-                    MinMaxBounds.Ints.ANY,
-                    MinMaxBounds.Ints.ANY,
-                    EnchantmentPredicate.NONE,
-                    EnchantmentPredicate.NONE,
-                    null,
-                    NbtPredicate.ANY
-                )
-            );
+        public static Criterion<ConsumeItemTrigger.TriggerInstance> usedItem(ItemPredicate.Builder item) {
+            return CriteriaTriggers.CONSUME_ITEM.createCriterion(new ConsumeItemTrigger.TriggerInstance(Optional.empty(), Optional.of(item.build())));
         }
 
         public boolean matches(ItemStack item) {
-            return this.item.matches(item);
+            return this.item.isEmpty() || this.item.get().matches(item);
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
-            jsonObject.add("item", this.item.serializeToJson());
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
+            this.item.ifPresent(itemPredicate -> jsonObject.add("item", itemPredicate.serializeToJson()));
             return jsonObject;
         }
     }

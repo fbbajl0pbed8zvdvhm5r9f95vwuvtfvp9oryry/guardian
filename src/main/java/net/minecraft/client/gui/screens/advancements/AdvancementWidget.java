@@ -6,7 +6,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementNode;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.Minecraft;
@@ -23,7 +23,7 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementWidget {
-    private static final ResourceLocation WIDGETS_LOCATION = new ResourceLocation("textures/gui/advancements/widgets.png");
+    private static final ResourceLocation TITLE_BOX_SPRITE = new ResourceLocation("advancements/title_box");
     private static final int HEIGHT = 26;
     private static final int BOX_X = 0;
     private static final int BOX_WIDTH = 200;
@@ -38,7 +38,7 @@ public class AdvancementWidget {
     private static final int TITLE_MAX_WIDTH = 163;
     private static final int[] TEST_SPLIT_OFFSETS = new int[]{0, 10, -10, 25, -25};
     private final AdvancementTab tab;
-    private final Advancement advancement;
+    private final AdvancementNode advancementNode;
     private final DisplayInfo display;
     private final FormattedCharSequence title;
     private final int width;
@@ -52,15 +52,15 @@ public class AdvancementWidget {
     private final int x;
     private final int y;
 
-    public AdvancementWidget(AdvancementTab tab, Minecraft minecraft, Advancement advancement, DisplayInfo display) {
+    public AdvancementWidget(AdvancementTab tab, Minecraft minecraft, AdvancementNode advancementNode, DisplayInfo display) {
         this.tab = tab;
-        this.advancement = advancement;
+        this.advancementNode = advancementNode;
         this.display = display;
         this.minecraft = minecraft;
         this.title = Language.getInstance().getVisualOrder(minecraft.font.substrByWidth(display.getTitle(), 163));
         this.x = Mth.floor(display.getX() * 28.0F);
         this.y = Mth.floor(display.getY() * 27.0F);
-        int i = advancement.getMaxCriteraRequired();
+        int i = advancementNode.advancement().requirements().size();
         int j = String.valueOf(i).length();
         int k = i > 1 ? minecraft.font.width("  ") + minecraft.font.width("0") * j * 2 + minecraft.font.width("/") : 0;
         int l = 29 + minecraft.font.width(this.title) + k;
@@ -102,12 +102,12 @@ public class AdvancementWidget {
     }
 
     @Nullable
-    private AdvancementWidget getFirstVisibleParent(Advancement advancement) {
+    private AdvancementWidget getFirstVisibleParent(AdvancementNode advancement) {
         do {
-            advancement = advancement.getParent();
-        } while (advancement != null && advancement.getDisplay() == null);
+            advancement = advancement.parent();
+        } while (advancement != null && advancement.advancement().display().isEmpty());
 
-        return advancement != null && advancement.getDisplay() != null ? this.tab.getWidget(advancement) : null;
+        return advancement != null && !advancement.advancement().display().isEmpty() ? this.tab.getWidget(advancement.holder()) : null;
     }
 
     public void drawConnectivity(GuiGraphics guiGraphics, int x, int y, boolean dropShadow) {
@@ -149,9 +149,7 @@ public class AdvancementWidget {
                 advancementWidgetType = AdvancementWidgetType.UNOBTAINED;
             }
 
-            guiGraphics.blit(
-                WIDGETS_LOCATION, x + this.x + 3, y + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType.getIndex() * 26, 26, 26
-            );
+            guiGraphics.blitSprite(advancementWidgetType.frameSprite(this.display.getFrame()), x + this.x + 3, y + this.y, 26, 26);
             guiGraphics.renderFakeItem(this.display.getIcon(), x + this.x + 8, y + this.y + 5);
         }
 
@@ -174,8 +172,8 @@ public class AdvancementWidget {
 
     public void drawHover(GuiGraphics guiGraphics, int x, int y, float fade, int width, int height) {
         boolean bl = width + x + this.x + this.width + 26 >= this.tab.getScreen().width;
-        String string = this.progress == null ? null : this.progress.getProgressText();
-        int i = string == null ? 0 : this.minecraft.font.width(string);
+        Component component = this.progress == null ? null : this.progress.getProgressText();
+        int i = component == null ? 0 : this.minecraft.font.width(component);
         boolean bl2 = 113 - y - this.y - 26 <= 6 + this.description.size() * 9;
         float f = this.progress == null ? 0.0F : this.progress.getPercent();
         int j = Mth.floor(f * this.width);
@@ -216,26 +214,24 @@ public class AdvancementWidget {
         int o = 32 + this.description.size() * 9;
         if (!this.description.isEmpty()) {
             if (bl2) {
-                guiGraphics.blitNineSliced(WIDGETS_LOCATION, m, l + 26 - o, this.width, o, 10, 200, 26, 0, 52);
+                guiGraphics.blitSprite(TITLE_BOX_SPRITE, m, l + 26 - o, this.width, o);
             } else {
-                guiGraphics.blitNineSliced(WIDGETS_LOCATION, m, l, this.width, o, 10, 200, 26, 0, 52);
+                guiGraphics.blitSprite(TITLE_BOX_SPRITE, m, l, this.width, o);
             }
         }
 
-        guiGraphics.blit(WIDGETS_LOCATION, m, l, 0, advancementWidgetType.getIndex() * 26, j, 26);
-        guiGraphics.blit(WIDGETS_LOCATION, m + j, l, 200 - k, advancementWidgetType2.getIndex() * 26, k, 26);
-        guiGraphics.blit(
-            WIDGETS_LOCATION, x + this.x + 3, y + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType3.getIndex() * 26, 26, 26
-        );
+        guiGraphics.blitSprite(advancementWidgetType.boxSprite(), 200, 26, 0, 0, m, l, j, 26);
+        guiGraphics.blitSprite(advancementWidgetType2.boxSprite(), 200, 26, 200 - k, 0, m + j, l, k, 26);
+        guiGraphics.blitSprite(advancementWidgetType3.frameSprite(this.display.getFrame()), x + this.x + 3, y + this.y, 26, 26);
         if (bl) {
             guiGraphics.drawString(this.minecraft.font, this.title, m + 5, y + this.y + 9, -1);
-            if (string != null) {
-                guiGraphics.drawString(this.minecraft.font, string, x + this.x - i, y + this.y + 9, -1);
+            if (component != null) {
+                guiGraphics.drawString(this.minecraft.font, component, x + this.x - i, y + this.y + 9, -1);
             }
         } else {
             guiGraphics.drawString(this.minecraft.font, this.title, x + this.x + 32, y + this.y + 9, -1);
-            if (string != null) {
-                guiGraphics.drawString(this.minecraft.font, string, x + this.x + this.width - i - 5, y + this.y + 9, -1);
+            if (component != null) {
+                guiGraphics.drawString(this.minecraft.font, component, x + this.x + this.width - i - 5, y + this.y + 9, -1);
             }
         }
 
@@ -265,8 +261,8 @@ public class AdvancementWidget {
     }
 
     public void attachToParent() {
-        if (this.parent == null && this.advancement.getParent() != null) {
-            this.parent = this.getFirstVisibleParent(this.advancement);
+        if (this.parent == null && this.advancementNode.parent() != null) {
+            this.parent = this.getFirstVisibleParent(this.advancementNode);
             if (this.parent != null) {
                 this.parent.addChild(this);
             }

@@ -228,6 +228,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         ItemStack itemStack2 = addItem(null, container, itemStack, null);
         if (itemStack2.isEmpty()) {
             bl = true;
+            item.setItem(ItemStack.EMPTY);
             item.discard();
         } else {
             item.setItem(itemStack2);
@@ -419,11 +420,12 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     public static void entityInside(Level level, BlockPos pos, BlockState state, Entity entity, HopperBlockEntity blockEntity) {
-        if (entity instanceof ItemEntity
+        if (entity instanceof ItemEntity itemEntity
+            && !itemEntity.getItem().isEmpty()
             && Shapes.joinIsNotEmpty(
                 Shapes.create(entity.getBoundingBox().move(-pos.getX(), -pos.getY(), -pos.getZ())), blockEntity.getSuckShape(), BooleanOp.AND
             )) {
-            tryMoveItems(level, pos, state, blockEntity, () -> addItem(blockEntity, (ItemEntity)entity));
+            tryMoveItems(level, pos, state, blockEntity, () -> addItem(blockEntity, itemEntity));
         }
     }
 

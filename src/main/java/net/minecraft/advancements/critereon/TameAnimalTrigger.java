@@ -1,22 +1,19 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
+import java.util.Optional;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class TameAnimalTrigger extends SimpleCriterionTrigger<TameAnimalTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("tame_animal");
-
-    @Override
-    public ResourceLocation getId() {
-        return ID;
-    }
-
-    public TameAnimalTrigger.TriggerInstance createInstance(JsonObject json, ContextAwarePredicate predicate, DeserializationContext deserializationContext) {
-        ContextAwarePredicate contextAwarePredicate = EntityPredicate.fromJson(json, "entity", deserializationContext);
-        return new TameAnimalTrigger.TriggerInstance(predicate, contextAwarePredicate);
+    public TameAnimalTrigger.TriggerInstance createInstance(
+        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
+    ) {
+        Optional<ContextAwarePredicate> optional = EntityPredicate.fromJson(json, "entity", deserializationContext);
+        return new TameAnimalTrigger.TriggerInstance(player, optional);
     }
 
     public void trigger(ServerPlayer player, Animal entity) {
@@ -25,29 +22,30 @@ public class TameAnimalTrigger extends SimpleCriterionTrigger<TameAnimalTrigger.
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final ContextAwarePredicate entity;
+        private final Optional<ContextAwarePredicate> entity;
 
-        public TriggerInstance(ContextAwarePredicate player, ContextAwarePredicate entity) {
-            super(TameAnimalTrigger.ID, player);
+        public TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ContextAwarePredicate> entity) {
+            super(player);
             this.entity = entity;
         }
 
-        public static TameAnimalTrigger.TriggerInstance tamedAnimal() {
-            return new TameAnimalTrigger.TriggerInstance(ContextAwarePredicate.ANY, ContextAwarePredicate.ANY);
+        public static Criterion<TameAnimalTrigger.TriggerInstance> tamedAnimal() {
+            return CriteriaTriggers.TAME_ANIMAL.createCriterion(new TameAnimalTrigger.TriggerInstance(Optional.empty(), Optional.empty()));
         }
 
-        public static TameAnimalTrigger.TriggerInstance tamedAnimal(EntityPredicate entityPredicate) {
-            return new TameAnimalTrigger.TriggerInstance(ContextAwarePredicate.ANY, EntityPredicate.wrap(entityPredicate));
+        public static Criterion<TameAnimalTrigger.TriggerInstance> tamedAnimal(EntityPredicate.Builder entity) {
+            return CriteriaTriggers.TAME_ANIMAL
+                .createCriterion(new TameAnimalTrigger.TriggerInstance(Optional.empty(), Optional.of(EntityPredicate.wrap(entity))));
         }
 
         public boolean matches(LootContext lootContext) {
-            return this.entity.matches(lootContext);
+            return this.entity.isEmpty() || this.entity.get().matches(lootContext);
         }
 
         @Override
-        public JsonObject serializeToJson(SerializationContext conditions) {
-            JsonObject jsonObject = super.serializeToJson(conditions);
-            jsonObject.add("entity", this.entity.toJson(conditions));
+        public JsonObject serializeToJson() {
+            JsonObject jsonObject = super.serializeToJson();
+            this.entity.ifPresent(contextAwarePredicate -> jsonObject.add("entity", contextAwarePredicate.toJson()));
             return jsonObject;
         }
     }

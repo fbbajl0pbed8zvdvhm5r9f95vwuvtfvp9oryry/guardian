@@ -14,8 +14,5 @@ public interface Tab {
     void visitChildren(Consumer<AbstractWidget> consumer);
 
     void doLayout(ScreenRectangle rectangle);
-
-    default void tick() {
-    }
 }
 

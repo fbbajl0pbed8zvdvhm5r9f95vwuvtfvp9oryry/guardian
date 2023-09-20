@@ -85,7 +85,7 @@ public class DaylightDetectorBlock extends BaseEntityBlock {
             }
 
             BlockState blockState = state.cycle(INVERTED);
-            level.setBlock(pos, blockState, 4);
+            level.setBlock(pos, blockState, 2);
             level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, blockState));
             updateSignalStrength(blockState, level, pos);
             return InteractionResult.CONSUME;

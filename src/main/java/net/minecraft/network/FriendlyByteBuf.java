@@ -1,6 +1,5 @@
 package net.minecraft.network;
 
-import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.gson.Gson;
@@ -31,7 +30,6 @@ import java.nio.channels.FileChannel;
 import java.nio.channels.GatheringByteChannel;
 import java.nio.channels.ScatteringByteChannel;
 import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
 import java.security.PublicKey;
 import java.time.Instant;
 import java.util.Arrays;
@@ -47,6 +45,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.IntFunction;
+import java.util.function.ToIntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -59,6 +58,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.EndTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
@@ -79,8 +79,6 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public class FriendlyByteBuf extends ByteBuf {
-    private static final int MAX_VARINT_SIZE = 5;
-    private static final int MAX_VARLONG_SIZE = 10;
     public static final int DEFAULT_NBT_QUOTA = 2097152;
     private final ByteBuf source;
     public static final short MAX_STRING_LENGTH = 32767;
@@ -94,42 +92,22 @@ public class FriendlyByteBuf extends ByteBuf {
         this.source = source;
     }
 
-    /**
-     * Calculates the number of bytes ({@code [1-5]}) required to fit the supplied int if it were to be read/written using readVarInt/writeVarInt
-     */
-    public static int getVarIntSize(int input) {
-        for (int i = 1; i < 5; i++) {
-            if ((input & -1 << i * 7) == 0) {
-                return i;
-            }
-        }
-
-        return 5;
-    }
-
-    /**
-     * Calculates the number of bytes ({@code [1-10]} required to fit the supplied long if it were to be read/written using readVarLong / writeVarLong
-     */
-    public static int getVarLongSize(long input) {
-        for (int i = 1; i < 10; i++) {
-            if ((input & -1L << i * 7) == 0L) {
-                return i;
-            }
-        }
-
-        return 10;
+    @Deprecated
+    public <T> T readWithCodecTrusted(DynamicOps<Tag> ops, Codec<T> codec) {
+        return this.readWithCodec(ops, codec, NbtAccounter.unlimitedHeap());
     }
 
     @Deprecated
-    public <T> T readWithCodec(DynamicOps<Tag> ops, Codec<T> codec) {
-        CompoundTag compoundTag = this.readAnySizeNbt();
-        return Util.getOrThrow(codec.parse(ops, compoundTag), string -> new DecoderException("Failed to decode: " + string + " " + compoundTag));
+    public <T> T readWithCodec(DynamicOps<Tag> ops, Codec<T> codec, NbtAccounter nbtAccounter) {
+        Tag tag = this.readNbt(nbtAccounter);
+        return Util.getOrThrow(codec.parse(ops, tag), string -> new DecoderException("Failed to decode: " + string + " " + tag));
     }
 
     @Deprecated
-    public <T> void writeWithCodec(DynamicOps<Tag> ops, Codec<T> codec, T value) {
+    public <T> FriendlyByteBuf writeWithCodec(DynamicOps<Tag> ops, Codec<T> codec, T value) {
         Tag tag = Util.getOrThrow(codec.encodeStart(ops, value), string -> new EncoderException("Failed to encode: " + string + " " + value));
-        this.writeNbt((CompoundTag)tag);
+        this.writeNbt(tag);
+        return this;
     }
 
     public <T> T readJsonWithCodec(Codec<T> codec) {
@@ -500,14 +478,6 @@ public class FriendlyByteBuf extends ByteBuf {
         return array;
     }
 
-    @VisibleForTesting
-    public byte[] accessByteBufWithCorrectSize() {
-        int i = this.writerIndex();
-        byte[] bs = new byte[i];
-        this.getBytes(0, bs);
-        return bs;
-    }
-
     /**
      * Reads a BlockPos encoded as a long from the buffer.
      * 
@@ -597,6 +567,16 @@ public class FriendlyByteBuf extends ByteBuf {
         this.writeFloat(quaternion.w);
     }
 
+    public Vec3 readVec3() {
+        return new Vec3(this.readDouble(), this.readDouble(), this.readDouble());
+    }
+
+    public void writeVec3(Vec3 vec3) {
+        this.writeDouble(vec3.x());
+        this.writeDouble(vec3.y());
+        this.writeDouble(vec3.z());
+    }
+
     /**
      * Reads a Component encoded as a JSON string from the buffer.
      * 
@@ -638,25 +618,23 @@ public class FriendlyByteBuf extends ByteBuf {
         return this.writeVarInt(value.ordinal());
     }
 
+    public <T> T readById(IntFunction<T> idLookuo) {
+        int i = this.readVarInt();
+        return idLookuo.apply(i);
+    }
+
+    public <T> FriendlyByteBuf writeById(ToIntFunction<T> idGetter, T value) {
+        int i = idGetter.applyAsInt(value);
+        return this.writeVarInt(i);
+    }
+
     /**
      * Reads a compressed int from the buffer. To do so it maximally reads 5 byte-sized chunks whose most significant bit dictates whether another byte should be read.
      * 
      * @see #writeVarInt
      */
     public int readVarInt() {
-        int i = 0;
-        int j = 0;
-
-        byte b;
-        do {
-            b = this.readByte();
-            i |= (b & 127) << j++ * 7;
-            if (j > 5) {
-                throw new RuntimeException("VarInt too big");
-            }
-        } while ((b & 128) == 128);
-
-        return i;
+        return VarInt.read(this.source);
     }
 
     /**
@@ -665,19 +643,7 @@ public class FriendlyByteBuf extends ByteBuf {
      * @see #writeVarLong
      */
     public long readVarLong() {
-        long l = 0L;
-        int i = 0;
-
-        byte b;
-        do {
-            b = this.readByte();
-            l |= (long)(b & 127) << i++ * 7;
-            if (i > 10) {
-                throw new RuntimeException("VarLong too big");
-            }
-        } while ((b & 128) == 128);
-
-        return l;
+        return VarLong.read(this.source);
     }
 
     /**
@@ -704,12 +670,7 @@ public class FriendlyByteBuf extends ByteBuf {
      * Writes a compressed int to the buffer. The smallest number of bytes to fit the passed int will be written. Of each such byte only 7 bits will be used to describe the actual value since its most significant bit dictates whether the next byte is part of that same int. Micro-optimization for int values that are usually small.
      */
     public FriendlyByteBuf writeVarInt(int input) {
-        while ((input & -128) != 0) {
-            this.writeByte(input & 127 | 128);
-            input >>>= 7;
-        }
-
-        this.writeByte(input);
+        VarInt.write(this.source, input);
         return this;
     }
 
@@ -717,35 +678,21 @@ public class FriendlyByteBuf extends ByteBuf {
      * Writes a compressed long to the buffer. The smallest number of bytes to fit the passed long will be written. Of each such byte only 7 bits will be used to describe the actual value since its most significant bit dictates whether the next byte is part of that same long. Micro-optimization for long values that are usually small.
      */
     public FriendlyByteBuf writeVarLong(long value) {
-        while ((value & -128L) != 0L) {
-            this.writeByte((int)(value & 127L) | 128);
-            value >>>= 7;
-        }
-
-        this.writeByte((int)value);
+        VarLong.write(this.source, value);
         return this;
     }
 
-    /**
-     * Writes the given NBT CompoundTag to this buffer.
-     * {@code null} is a valid value and can be encoded by this method.
-     * 
-     * @see #readNbt()
-     * @see #readAnySizeNbt
-     * @see #readNbt(NbtAccounter)
-     */
-    public FriendlyByteBuf writeNbt(@Nullable CompoundTag nbt) {
-        if (nbt == null) {
-            this.writeByte(0);
-        } else {
-            try {
-                NbtIo.write(nbt, new ByteBufOutputStream(this));
-            } catch (IOException iOException) {
-                throw new EncoderException(iOException);
-            }
+    public FriendlyByteBuf writeNbt(@Nullable Tag tag) {
+        if (tag == null) {
+            tag = EndTag.INSTANCE;
         }
 
-        return this;
+        try {
+            NbtIo.writeAnyTag(tag, new ByteBufOutputStream(this));
+            return this;
+        } catch (IOException iOException) {
+            throw new EncoderException(iOException);
+        }
     }
 
     /**
@@ -760,46 +707,19 @@ public class FriendlyByteBuf extends ByteBuf {
      */
     @Nullable
     public CompoundTag readNbt() {
-        return this.readNbt(new NbtAccounter(2097152L));
-    }
-
-    /**
-     * Reads a NBT CompoundTag from this buffer.
-     * {@code null} is a valid value and may be returned.
-     * 
-     * This method has no size limit on the NBT data.
-     * 
-     * @see #writeNbt
-     * @see #readNbt()
-     * @see #readNbt(NbtAccounter)
-     */
-    @Nullable
-    public CompoundTag readAnySizeNbt() {
-        return this.readNbt(NbtAccounter.UNLIMITED);
-    }
-
-    /**
-     * Reads a NBT CompoundTag from this buffer.
-     * {@code null} is a valid value and may be returned.
-     * 
-     * This method limits the size of the data using the given {@code NbtAccounter}.
-     * 
-     * @see #writeNbt
-     * @see #readNbt()
-     * @see #readAnySizeNbt
-     */
-    @Nullable
-    public CompoundTag readNbt(NbtAccounter nbtAccounter) {
-        int i = this.readerIndex();
-        byte b = this.readByte();
-        if (b == 0) {
-            return null;
+        Tag tag = this.readNbt(NbtAccounter.create(2097152L));
+        if (tag != null && !(tag instanceof CompoundTag)) {
+            throw new DecoderException("Not a compound tag: " + tag);
+        } else {
+            return (CompoundTag)tag;
         }
+    }
 
-        this.readerIndex(i);
-
+    @Nullable
+    public Tag readNbt(NbtAccounter nbtAccounter) {
         try {
-            return NbtIo.read(new ByteBufInputStream(this), nbtAccounter);
+            Tag tag = NbtIo.readAnyTag(new ByteBufInputStream(this), nbtAccounter);
+            return tag.getId() == 0 ? null : tag;
         } catch (IOException iOException) {
             throw new EncoderException(iOException);
         }
@@ -862,21 +782,7 @@ public class FriendlyByteBuf extends ByteBuf {
      * @see #writeUtf
      */
     public String readUtf(int maxLength) {
-        int i = getMaxEncodedUtfLength(maxLength);
-        int j = this.readVarInt();
-        if (j > i) {
-            throw new DecoderException("The received encoded string buffer length is longer than maximum allowed (" + j + " > " + i + ")");
-        } else if (j < 0) {
-            throw new DecoderException("The received encoded string buffer length is less than zero! Weird string!");
-        } else {
-            String string = this.toString(this.readerIndex(), j, StandardCharsets.UTF_8);
-            this.readerIndex(this.readerIndex() + j);
-            if (string.length() > maxLength) {
-                throw new DecoderException("The received string length is longer than maximum allowed (" + string.length() + " > " + maxLength + ")");
-            } else {
-                return string;
-            }
-        }
+        return Utf8String.read(this.source, maxLength);
     }
 
     /**
@@ -894,23 +800,8 @@ public class FriendlyByteBuf extends ByteBuf {
      * @see #readUtf
      */
     public FriendlyByteBuf writeUtf(String string, int maxLength) {
-        if (string.length() > maxLength) {
-            throw new EncoderException("String too big (was " + string.length() + " characters, max " + maxLength + ")");
-        }
-
-        byte[] bs = string.getBytes(StandardCharsets.UTF_8);
-        int i = getMaxEncodedUtfLength(maxLength);
-        if (bs.length > i) {
-            throw new EncoderException("String too big (was " + bs.length + " bytes encoded, max " + i + ")");
-        }
-
-        this.writeVarInt(bs.length);
-        this.writeBytes(bs);
+        Utf8String.write(this.source, string, maxLength);
         return this;
-    }
-
-    private static int getMaxEncodedUtfLength(int maxLength) {
-        return maxLength * 3;
     }
 
     /**
@@ -939,6 +830,11 @@ public class FriendlyByteBuf extends ByteBuf {
 
     public void writeResourceKey(ResourceKey<?> resourceKey) {
         this.writeResourceLocation(resourceKey.location());
+    }
+
+    public <T> ResourceKey<? extends Registry<T>> readRegistryKey() {
+        ResourceLocation resourceLocation = this.readResourceLocation();
+        return ResourceKey.createRegistryKey(resourceLocation);
     }
 
     /**
@@ -1063,7 +959,7 @@ public class FriendlyByteBuf extends ByteBuf {
         PropertyMap propertyMap = new PropertyMap();
         this.readWithCount(friendlyByteBuf -> {
             Property property = this.readProperty();
-            propertyMap.put(property.getName(), property);
+            propertyMap.put(property.name(), property);
         });
         return propertyMap;
     }
@@ -1075,23 +971,24 @@ public class FriendlyByteBuf extends ByteBuf {
     public Property readProperty() {
         String string = this.readUtf();
         String string2 = this.readUtf();
-        if (this.readBoolean()) {
-            String string3 = this.readUtf();
-            return new Property(string, string2, string3);
-        } else {
-            return new Property(string, string2);
-        }
+        String string3 = this.readNullable(FriendlyByteBuf::readUtf);
+        return new Property(string, string2, string3);
     }
 
     public void writeProperty(Property property) {
-        this.writeUtf(property.getName());
-        this.writeUtf(property.getValue());
-        if (property.hasSignature()) {
-            this.writeBoolean(true);
-            this.writeUtf(property.getSignature());
-        } else {
-            this.writeBoolean(false);
-        }
+        this.writeUtf(property.name());
+        this.writeUtf(property.value());
+        this.writeNullable(property.signature(), FriendlyByteBuf::writeUtf);
+    }
+
+    @Override
+    public boolean isContiguous() {
+        return this.source.isContiguous();
+    }
+
+    @Override
+    public int maxFastWritableBytes() {
+        return this.source.maxFastWritableBytes();
     }
 
     @Override
@@ -1099,9 +996,9 @@ public class FriendlyByteBuf extends ByteBuf {
         return this.source.capacity();
     }
 
-    @Override
-    public ByteBuf capacity(int newCapacity) {
-        return this.source.capacity(newCapacity);
+    public FriendlyByteBuf capacity(int newCapacity) {
+        this.source.capacity(newCapacity);
+        return this;
     }
 
     @Override
@@ -1126,7 +1023,7 @@ public class FriendlyByteBuf extends ByteBuf {
 
     @Override
     public ByteBuf unwrap() {
-        return this.source.unwrap();
+        return this.source;
     }
 
     @Override
@@ -1149,9 +1046,9 @@ public class FriendlyByteBuf extends ByteBuf {
         return this.source.readerIndex();
     }
 
-    @Override
-    public ByteBuf readerIndex(int readerIndex) {
-        return this.source.readerIndex(readerIndex);
+    public FriendlyByteBuf readerIndex(int readerIndex) {
+        this.source.readerIndex(readerIndex);
+        return this;
     }
 
     @Override
@@ -1159,14 +1056,14 @@ public class FriendlyByteBuf extends ByteBuf {
         return this.source.writerIndex();
     }
 
-    @Override
-    public ByteBuf writerIndex(int writerIndex) {
-        return this.source.writerIndex(writerIndex);
+    public FriendlyByteBuf writerIndex(int writerIndex) {
+        this.source.writerIndex(writerIndex);
+        return this;
     }
 
-    @Override
-    public ByteBuf setIndex(int readerIndex, int writerIndex) {
-        return this.source.setIndex(readerIndex, writerIndex);
+    public FriendlyByteBuf setIndex(int readerIndex, int writerIndex) {
+        this.source.setIndex(readerIndex, writerIndex);
+        return this;
     }
 
     @Override
@@ -1204,44 +1101,44 @@ public class FriendlyByteBuf extends ByteBuf {
         return this.source.isWritable(size);
     }
 
-    @Override
-    public ByteBuf clear() {
-        return this.source.clear();
+    public FriendlyByteBuf clear() {
+        this.source.clear();
+        return this;
     }
 
-    @Override
-    public ByteBuf markReaderIndex() {
-        return this.source.markReaderIndex();
+    public FriendlyByteBuf markReaderIndex() {
+        this.source.markReaderIndex();
+        return this;
     }
 
-    @Override
-    public ByteBuf resetReaderIndex() {
-        return this.source.resetReaderIndex();
+    public FriendlyByteBuf resetReaderIndex() {
+        this.source.resetReaderIndex();
+        return this;
     }
 
-    @Override
-    public ByteBuf markWriterIndex() {
-        return this.source.markWriterIndex();
+    public FriendlyByteBuf markWriterIndex() {
+        this.source.markWriterIndex();
+        return this;
     }
 
-    @Override
-    public ByteBuf resetWriterIndex() {
-        return this.source.resetWriterIndex();
+    public FriendlyByteBuf resetWriterIndex() {
+        this.source.resetWriterIndex();
+        return this;
     }
 
-    @Override
-    public ByteBuf discardReadBytes() {
-        return this.source.discardReadBytes();
+    public FriendlyByteBuf discardReadBytes() {
+        this.source.discardReadBytes();
+        return this;
     }
 
-    @Override
-    public ByteBuf discardSomeReadBytes() {
-        return this.source.discardSomeReadBytes();
+    public FriendlyByteBuf discardSomeReadBytes() {
+        this.source.discardSomeReadBytes();
+        return this;
     }
 
-    @Override
-    public ByteBuf ensureWritable(int size) {
-        return this.source.ensureWritable(size);
+    public FriendlyByteBuf ensureWritable(int size) {
+        this.source.ensureWritable(size);
+        return this;
     }
 
     @Override
@@ -1349,39 +1246,39 @@ public class FriendlyByteBuf extends ByteBuf {
         return this.source.getDouble(index);
     }
 
-    @Override
-    public ByteBuf getBytes(int index, ByteBuf destination) {
-        return this.source.getBytes(index, destination);
+    public FriendlyByteBuf getBytes(int index, ByteBuf destination) {
+        this.source.getBytes(index, destination);
+        return this;
     }
 
-    @Override
-    public ByteBuf getBytes(int index, ByteBuf destination, int length) {
-        return this.source.getBytes(index, destination, length);
+    public FriendlyByteBuf getBytes(int index, ByteBuf destination, int length) {
+        this.source.getBytes(index, destination, length);
+        return this;
     }
 
-    @Override
-    public ByteBuf getBytes(int index, ByteBuf destination, int destinationIndex, int length) {
-        return this.source.getBytes(index, destination, destinationIndex, length);
+    public FriendlyByteBuf getBytes(int index, ByteBuf destination, int destinationIndex, int length) {
+        this.source.getBytes(index, destination, destinationIndex, length);
+        return this;
     }
 
-    @Override
-    public ByteBuf getBytes(int index, byte[] destination) {
-        return this.source.getBytes(index, destination);
+    public FriendlyByteBuf getBytes(int index, byte[] destination) {
+        this.source.getBytes(index, destination);
+        return this;
     }
 
-    @Override
-    public ByteBuf getBytes(int index, byte[] destination, int destinationIndex, int length) {
-        return this.source.getBytes(index, destination, destinationIndex, length);
+    public FriendlyByteBuf getBytes(int index, byte[] destination, int destinationIndex, int length) {
+        this.source.getBytes(index, destination, destinationIndex, length);
+        return this;
     }
 
-    @Override
-    public ByteBuf getBytes(int index, ByteBuffer destination) {
-        return this.source.getBytes(index, destination);
+    public FriendlyByteBuf getBytes(int index, ByteBuffer destination) {
+        this.source.getBytes(index, destination);
+        return this;
     }
 
-    @Override
-    public ByteBuf getBytes(int index, OutputStream out, int length) throws IOException {
-        return this.source.getBytes(index, out, length);
+    public FriendlyByteBuf getBytes(int index, OutputStream out, int length) throws IOException {
+        this.source.getBytes(index, out, length);
+        return this;
     }
 
     @Override
@@ -1399,99 +1296,99 @@ public class FriendlyByteBuf extends ByteBuf {
         return this.source.getCharSequence(index, length, charset);
     }
 
-    @Override
-    public ByteBuf setBoolean(int index, boolean value) {
-        return this.source.setBoolean(index, value);
+    public FriendlyByteBuf setBoolean(int index, boolean value) {
+        this.source.setBoolean(index, value);
+        return this;
     }
 
-    @Override
-    public ByteBuf setByte(int index, int value) {
-        return this.source.setByte(index, value);
+    public FriendlyByteBuf setByte(int index, int value) {
+        this.source.setByte(index, value);
+        return this;
     }
 
-    @Override
-    public ByteBuf setShort(int index, int value) {
-        return this.source.setShort(index, value);
+    public FriendlyByteBuf setShort(int index, int value) {
+        this.source.setShort(index, value);
+        return this;
     }
 
-    @Override
-    public ByteBuf setShortLE(int index, int value) {
-        return this.source.setShortLE(index, value);
+    public FriendlyByteBuf setShortLE(int index, int value) {
+        this.source.setShortLE(index, value);
+        return this;
     }
 
-    @Override
-    public ByteBuf setMedium(int index, int value) {
-        return this.source.setMedium(index, value);
+    public FriendlyByteBuf setMedium(int index, int value) {
+        this.source.setMedium(index, value);
+        return this;
     }
 
-    @Override
-    public ByteBuf setMediumLE(int index, int value) {
-        return this.source.setMediumLE(index, value);
+    public FriendlyByteBuf setMediumLE(int index, int value) {
+        this.source.setMediumLE(index, value);
+        return this;
     }
 
-    @Override
-    public ByteBuf setInt(int index, int value) {
-        return this.source.setInt(index, value);
+    public FriendlyByteBuf setInt(int index, int value) {
+        this.source.setInt(index, value);
+        return this;
     }
 
-    @Override
-    public ByteBuf setIntLE(int index, int value) {
-        return this.source.setIntLE(index, value);
+    public FriendlyByteBuf setIntLE(int index, int value) {
+        this.source.setIntLE(index, value);
+        return this;
     }
 
-    @Override
-    public ByteBuf setLong(int index, long value) {
-        return this.source.setLong(index, value);
+    public FriendlyByteBuf setLong(int index, long value) {
+        this.source.setLong(index, value);
+        return this;
     }
 
-    @Override
-    public ByteBuf setLongLE(int index, long value) {
-        return this.source.setLongLE(index, value);
+    public FriendlyByteBuf setLongLE(int index, long value) {
+        this.source.setLongLE(index, value);
+        return this;
     }
 
-    @Override
-    public ByteBuf setChar(int index, int value) {
-        return this.source.setChar(index, value);
+    public FriendlyByteBuf setChar(int index, int value) {
+        this.source.setChar(index, value);
+        return this;
     }
 
-    @Override
-    public ByteBuf setFloat(int index, float value) {
-        return this.source.setFloat(index, value);
+    public FriendlyByteBuf setFloat(int index, float value) {
+        this.source.setFloat(index, value);
+        return this;
     }
 
-    @Override
-    public ByteBuf setDouble(int index, double value) {
-        return this.source.setDouble(index, value);
+    public FriendlyByteBuf setDouble(int index, double value) {
+        this.source.setDouble(index, value);
+        return this;
     }
 
-    @Override
-    public ByteBuf setBytes(int index, ByteBuf source) {
-        return this.source.setBytes(index, source);
+    public FriendlyByteBuf setBytes(int index, ByteBuf source) {
+        this.source.setBytes(index, source);
+        return this;
     }
 
-    @Override
-    public ByteBuf setBytes(int index, ByteBuf source, int length) {
-        return this.source.setBytes(index, source, length);
+    public FriendlyByteBuf setBytes(int index, ByteBuf source, int length) {
+        this.source.setBytes(index, source, length);
+        return this;
     }
 
-    @Override
-    public ByteBuf setBytes(int index, ByteBuf source, int sourceIndex, int length) {
-        return this.source.setBytes(index, source, sourceIndex, length);
+    public FriendlyByteBuf setBytes(int index, ByteBuf source, int sourceIndex, int length) {
+        this.source.setBytes(index, source, sourceIndex, length);
+        return this;
     }
 
-    @Override
-    public ByteBuf setBytes(int index, byte[] source) {
-        return this.source.setBytes(index, source);
+    public FriendlyByteBuf setBytes(int index, byte[] source) {
+        this.source.setBytes(index, source);
+        return this;
     }
 
-    @Override
-    public ByteBuf setBytes(int index, byte[] source, int sourceIndex, int length) {
-        return this.source.setBytes(index, source, sourceIndex, length);
+    public FriendlyByteBuf setBytes(int index, byte[] source, int sourceIndex, int length) {
+        this.source.setBytes(index, source, sourceIndex, length);
+        return this;
     }
 
-    @Override
-    public ByteBuf setBytes(int index, ByteBuffer source) {
-        return this.source.setBytes(index, source);
+    public FriendlyByteBuf setBytes(int index, ByteBuffer source) {
+        this.source.setBytes(index, source);
+        return this;
     }
 
     @Override
@@ -1509,9 +1406,9 @@ public class FriendlyByteBuf extends ByteBuf {
         return this.source.setBytes(index, in, position, length);
     }
 
-    @Override
-    public ByteBuf setZero(int index, int length) {
-        return this.source.setZero(index, length);
+    public FriendlyByteBuf setZero(int index, int length) {
+        this.source.setZero(index, length);
+        return this;
     }
 
     @Override
@@ -1634,39 +1531,39 @@ public class FriendlyByteBuf extends ByteBuf {
         return this.source.readRetainedSlice(length);
     }
 
-    @Override
-    public ByteBuf readBytes(ByteBuf destination) {
-        return this.source.readBytes(destination);
+    public FriendlyByteBuf readBytes(ByteBuf destination) {
+        this.source.readBytes(destination);
+        return this;
     }
 
-    @Override
-    public ByteBuf readBytes(ByteBuf destination, int length) {
-        return this.source.readBytes(destination, length);
+    public FriendlyByteBuf readBytes(ByteBuf destination, int length) {
+        this.source.readBytes(destination, length);
+        return this;
     }
 
-    @Override
-    public ByteBuf readBytes(ByteBuf destination, int destinationIndex, int length) {
-        return this.source.readBytes(destination, destinationIndex, length);
+    public FriendlyByteBuf readBytes(ByteBuf destination, int destinationIndex, int length) {
+        this.source.readBytes(destination, destinationIndex, length);
+        return this;
     }
 
-    @Override
-    public ByteBuf readBytes(byte[] destination) {
-        return this.source.readBytes(destination);
+    public FriendlyByteBuf readBytes(byte[] destination) {
+        this.source.readBytes(destination);
+        return this;
     }
 
-    @Override
-    public ByteBuf readBytes(byte[] destination, int destinationIndex, int length) {
-        return this.source.readBytes(destination, destinationIndex, length);
+    public FriendlyByteBuf readBytes(byte[] destination, int destinationIndex, int length) {
+        this.source.readBytes(destination, destinationIndex, length);
+        return this;
     }
 
-    @Override
-    public ByteBuf readBytes(ByteBuffer destination) {
-        return this.source.readBytes(destination);
+    public FriendlyByteBuf readBytes(ByteBuffer destination) {
+        this.source.readBytes(destination);
+        return this;
     }
 
-    @Override
-    public ByteBuf readBytes(OutputStream out, int length) throws IOException {
-        return this.source.readBytes(out, length);
+    public FriendlyByteBuf readBytes(OutputStream out, int length) throws IOException {
+        this.source.readBytes(out, length);
+        return this;
     }
 
     @Override
@@ -1684,104 +1581,104 @@ public class FriendlyByteBuf extends ByteBuf {
         return this.source.readBytes(out, position, length);
     }
 
-    @Override
-    public ByteBuf skipBytes(int length) {
-        return this.source.skipBytes(length);
+    public FriendlyByteBuf skipBytes(int length) {
+        this.source.skipBytes(length);
+        return this;
     }
 
-    @Override
-    public ByteBuf writeBoolean(boolean value) {
-        return this.source.writeBoolean(value);
+    public FriendlyByteBuf writeBoolean(boolean value) {
+        this.source.writeBoolean(value);
+        return this;
     }
 
-    @Override
-    public ByteBuf writeByte(int value) {
-        return this.source.writeByte(value);
+    public FriendlyByteBuf writeByte(int value) {
+        this.source.writeByte(value);
+        return this;
     }
 
-    @Override
-    public ByteBuf writeShort(int value) {
-        return this.source.writeShort(value);
+    public FriendlyByteBuf writeShort(int value) {
+        this.source.writeShort(value);
+        return this;
     }
 
-    @Override
-    public ByteBuf writeShortLE(int value) {
-        return this.source.writeShortLE(value);
+    public FriendlyByteBuf writeShortLE(int value) {
+        this.source.writeShortLE(value);
+        return this;
     }
 
-    @Override
-    public ByteBuf writeMedium(int value) {
-        return this.source.writeMedium(value);
+    public FriendlyByteBuf writeMedium(int value) {
+        this.source.writeMedium(value);
+        return this;
     }
 
-    @Override
-    public ByteBuf writeMediumLE(int value) {
-        return this.source.writeMediumLE(value);
+    public FriendlyByteBuf writeMediumLE(int value) {
+        this.source.writeMediumLE(value);
+        return this;
     }
 
-    @Override
-    public ByteBuf writeInt(int value) {
-        return this.source.writeInt(value);
+    public FriendlyByteBuf writeInt(int value) {
+        this.source.writeInt(value);
+        return this;
     }
 
-    @Override
-    public ByteBuf writeIntLE(int value) {
-        return this.source.writeIntLE(value);
+    public FriendlyByteBuf writeIntLE(int value) {
+        this.source.writeIntLE(value);
+        return this;
     }
 
-    @Override
-    public ByteBuf writeLong(long value) {
-        return this.source.writeLong(value);
+    public FriendlyByteBuf writeLong(long value) {
+        this.source.writeLong(value);
+        return this;
     }
 
-    @Override
-    public ByteBuf writeLongLE(long value) {
-        return this.source.writeLongLE(value);
+    public FriendlyByteBuf writeLongLE(long value) {
+        this.source.writeLongLE(value);
+        return this;
     }
 
-    @Override
-    public ByteBuf writeChar(int value) {
-        return this.source.writeChar(value);
+    public FriendlyByteBuf writeChar(int value) {
+        this.source.writeChar(value);
+        return this;
     }
 
-    @Override
-    public ByteBuf writeFloat(float value) {
-        return this.source.writeFloat(value);
+    public FriendlyByteBuf writeFloat(float value) {
+        this.source.writeFloat(value);
+        return this;
     }
 
-    @Override
-    public ByteBuf writeDouble(double value) {
-        return this.source.writeDouble(value);
+    public FriendlyByteBuf writeDouble(double value) {
+        this.source.writeDouble(value);
+        return this;
     }
 
-    @Override
-    public ByteBuf writeBytes(ByteBuf source) {
-        return this.source.writeBytes(source);
+    public FriendlyByteBuf writeBytes(ByteBuf source) {
+        this.source.writeBytes(source);
+        return this;
     }
 
-    @Override
-    public ByteBuf writeBytes(ByteBuf source, int length) {
-        return this.source.writeBytes(source, length);
+    public FriendlyByteBuf writeBytes(ByteBuf source, int length) {
+        this.source.writeBytes(source, length);
+        return this;
     }
 
-    @Override
-    public ByteBuf writeBytes(ByteBuf source, int sourceIndex, int length) {
-        return this.source.writeBytes(source, sourceIndex, length);
+    public FriendlyByteBuf writeBytes(ByteBuf source, int sourceIndex, int length) {
+        this.source.writeBytes(source, sourceIndex, length);
+        return this;
     }
 
-    @Override
-    public ByteBuf writeBytes(byte[] source) {
-        return this.source.writeBytes(source);
+    public FriendlyByteBuf writeBytes(byte[] source) {
+        this.source.writeBytes(source);
+        return this;
     }
 
-    @Override
-    public ByteBuf writeBytes(byte[] source, int sourceIndex, int length) {
-        return this.source.writeBytes(source, sourceIndex, length);
+    public FriendlyByteBuf writeBytes(byte[] source, int sourceIndex, int length) {
+        this.source.writeBytes(source, sourceIndex, length);
+        return this;
     }
 
-    @Override
-    public ByteBuf writeBytes(ByteBuffer source) {
-        return this.source.writeBytes(source);
+    public FriendlyByteBuf writeBytes(ByteBuffer source) {
+        this.source.writeBytes(source);
+        return this;
     }
 
     @Override
@@ -1799,9 +1696,9 @@ public class FriendlyByteBuf extends ByteBuf {
         return this.source.writeBytes(in, position, length);
     }
 
-    @Override
-    public ByteBuf writeZero(int length) {
-        return this.source.writeZero(length);
+    public FriendlyByteBuf writeZero(int length) {
+        this.source.writeZero(length);
+        return this;
     }
 
     @Override
@@ -1974,24 +1871,24 @@ public class FriendlyByteBuf extends ByteBuf {
         return this.source.toString();
     }
 
-    @Override
-    public ByteBuf retain(int increment) {
-        return this.source.retain(increment);
+    public FriendlyByteBuf retain(int increment) {
+        this.source.retain(increment);
+        return this;
     }
 
-    @Override
-    public ByteBuf retain() {
-        return this.source.retain();
+    public FriendlyByteBuf retain() {
+        this.source.retain();
+        return this;
     }
 
-    @Override
-    public ByteBuf touch() {
-        return this.source.touch();
+    public FriendlyByteBuf touch() {
+        this.source.touch();
+        return this;
     }
 
-    @Override
-    public ByteBuf touch(Object hint) {
-        return this.source.touch(hint);
+    public FriendlyByteBuf touch(Object hint) {
+        this.source.touch(hint);
+        return this;
     }
 
     @Override

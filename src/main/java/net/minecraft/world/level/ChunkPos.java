@@ -42,12 +42,12 @@ public class ChunkPos {
         this.z = (int)(packedPos >> 32);
     }
 
-    public static ChunkPos minFromRegion(int i, int j) {
-        return new ChunkPos(i << 5, j << 5);
+    public static ChunkPos minFromRegion(int chunkX, int chunkZ) {
+        return new ChunkPos(chunkX << 5, chunkZ << 5);
     }
 
-    public static ChunkPos maxFromRegion(int i, int j) {
-        return new ChunkPos((i << 5) + 31, (j << 5) + 31);
+    public static ChunkPos maxFromRegion(int chunkX, int chunkZ) {
+        return new ChunkPos((chunkX << 5) + 31, (chunkZ << 5) + 31);
     }
 
     public long toLong() {
@@ -184,6 +184,20 @@ public class ChunkPos {
 
     public int getChessboardDistance(ChunkPos chunkPos) {
         return Math.max(Math.abs(this.x - chunkPos.x), Math.abs(this.z - chunkPos.z));
+    }
+
+    public int distanceSquared(ChunkPos chunkPos) {
+        return this.distanceSquared(chunkPos.x, chunkPos.z);
+    }
+
+    public int distanceSquared(long packedPos) {
+        return this.distanceSquared(getX(packedPos), getZ(packedPos));
+    }
+
+    private int distanceSquared(int x, int z) {
+        int i = x - this.x;
+        int j = z - this.z;
+        return i * i + j * j;
     }
 
     public static Stream<ChunkPos> rangeClosed(ChunkPos center, int radius) {

@@ -10,20 +10,24 @@ import net.minecraft.Util;
 public class StringTag implements Tag {
     private static final int SELF_SIZE_IN_BYTES = 36;
     public static final TagType<StringTag> TYPE = new TagType.VariableSize<StringTag>() {
-        public StringTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
+        public StringTag load(DataInput input, NbtAccounter accounter) throws IOException {
+            return StringTag.valueOf(readAccounted(input, accounter));
+        }
+
+        @Override
+        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor, NbtAccounter accounter) throws IOException {
+            return visitor.visit(readAccounted(input, accounter));
+        }
+
+        private static String readAccounted(DataInput input, NbtAccounter nbtAccounter) throws IOException {
             nbtAccounter.accountBytes(36L);
-            String string = dataInput.readUTF();
-            nbtAccounter.accountBytes(2 * string.length());
-            return StringTag.valueOf(string);
+            String string = input.readUTF();
+            nbtAccounter.accountBytes(2L, string.length());
+            return string;
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor) throws IOException {
-            return visitor.visit(input.readUTF());
-        }
-
-        @Override
-        public void skip(DataInput input) throws IOException {
+        public void skip(DataInput input, NbtAccounter accounter) throws IOException {
             StringTag.skipString(input);
         }
 

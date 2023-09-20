@@ -32,10 +32,10 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsBrokenWorldScreen extends RealmsScreen {
+    private static final ResourceLocation SLOT_FRAME_SPRITE = new ResourceLocation("widget/slot_frame");
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int DEFAULT_BUTTON_WIDTH = 80;
     private final Screen lastScreen;
-    private final RealmsMainScreen mainScreen;
     @Nullable
     private RealmsServer serverData;
     private final long serverId;
@@ -43,23 +43,20 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
         Component.translatable("mco.brokenworld.message.line1"), Component.translatable("mco.brokenworld.message.line2")
     };
     private int leftX;
-    private int rightX;
     private final List<Integer> slotsThatHasBeenDownloaded = Lists.newArrayList();
     private int animTick;
 
-    public RealmsBrokenWorldScreen(Screen lastScreen, RealmsMainScreen mainScreen, long serverId, boolean isMinigame) {
+    public RealmsBrokenWorldScreen(Screen lastScreen, long serverId, boolean isMinigame) {
         super(isMinigame ? Component.translatable("mco.brokenworld.minigame.title") : Component.translatable("mco.brokenworld.title"));
         this.lastScreen = lastScreen;
-        this.mainScreen = mainScreen;
         this.serverId = serverId;
     }
 
     @Override
     public void init() {
         this.leftX = this.width / 2 - 150;
-        this.rightX = this.width / 2 + 190;
         this.addRenderableWidget(
-            Button.builder(CommonComponents.GUI_BACK, button -> this.backButtonClicked()).bounds(this.rightX - 80 + 8, row(13) - 5, 70, 20).build()
+            Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).bounds((this.width - 150) / 2, row(13) - 5, 150, 20).build()
         );
         if (this.serverData == null) {
             this.fetchServerData(this.serverId);
@@ -81,34 +78,12 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
             if (bl) {
                 button = Button.builder(
                         Component.translatable("mco.brokenworld.play"),
-                        buttonx -> {
-                            if (this.serverData.slots.get(i).empty) {
-                                RealmsResetWorldScreen realmsResetWorldScreen = new RealmsResetWorldScreen(
-                                    this,
-                                    this.serverData,
-                                    Component.translatable("mco.configure.world.switch.slot"),
-                                    Component.translatable("mco.configure.world.switch.slot.subtitle"),
-                                    10526880,
-                                    CommonComponents.GUI_CANCEL,
-                                    this::doSwitchOrReset,
-                                    () -> {
-                                        this.minecraft.setScreen(this);
-                                        this.doSwitchOrReset();
-                                    }
-                                );
-                                realmsResetWorldScreen.setSlot(i);
-                                realmsResetWorldScreen.setResetTitle(Component.translatable("mco.create.world.reset.title"));
-                                this.minecraft.setScreen(realmsResetWorldScreen);
-                            } else {
-                                this.minecraft
-                                    .setScreen(
-                                        new RealmsLongRunningMcoTaskScreen(this.lastScreen, new SwitchSlotTask(this.serverData.id, i, this::doSwitchOrReset))
-                                    );
-                            }
-                        }
+                        buttonx -> this.minecraft
+                            .setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new SwitchSlotTask(this.serverData.id, i, this::doSwitchOrReset)))
                     )
                     .bounds(this.getFramePositionX(i), row(8), 80, 20)
                     .build();
+                button.active = !this.serverData.slots.get(i).empty;
             } else {
                 button = Button.builder(Component.translatable("mco.brokenworld.download"), buttonx -> {
                     Component component = Component.translatable("mco.configure.world.restore.download.question.line1");
@@ -129,17 +104,6 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
             }
 
             this.addRenderableWidget(button);
-            this.addRenderableWidget(Button.builder(Component.translatable("mco.brokenworld.reset"), buttonx -> {
-                RealmsResetWorldScreen realmsResetWorldScreen = new RealmsResetWorldScreen(this, this.serverData, this::doSwitchOrReset, () -> {
-                    this.minecraft.setScreen(this);
-                    this.doSwitchOrReset();
-                });
-                if (i != this.serverData.activeSlot || this.serverData.worldType == RealmsServer.WorldType.MINIGAME) {
-                    realmsResetWorldScreen.setSlot(i);
-                }
-
-                this.minecraft.setScreen(realmsResetWorldScreen);
-            }).bounds(this.getFramePositionX(i), row(10), 80, 20).build());
         }
     }
 
@@ -158,12 +122,11 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 17, 16777215);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 17, -1);
 
         for (int i = 0; i < this.message.length; i++) {
-            guiGraphics.drawCenteredString(this.font, this.message[i], this.width / 2, row(-1) + 3 + i * 12, 10526880);
+            guiGraphics.drawCenteredString(this.font, this.message[i], this.width / 2, row(-1) + 3 + i * 12, -6250336);
         }
 
         if (this.serverData != null) {
@@ -205,20 +168,6 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
         return this.leftX + (index - 1) * 110;
     }
 
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 256) {
-            this.backButtonClicked();
-            return true;
-        } else {
-            return super.keyPressed(keyCode, scanCode, modifiers);
-        }
-    }
-
-    private void backButtonClicked() {
-        this.minecraft.setScreen(this.lastScreen);
-    }
-
     private void fetchServerData(long serverId) {
         new Thread(() -> {
             RealmsClient realmsClient = RealmsClient.create();
@@ -227,8 +176,8 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                 this.serverData = realmsClient.getOwnWorld(serverId);
                 this.addButtons();
             } catch (RealmsServiceException realmsServiceException) {
-                LOGGER.error("Couldn't get own world");
-                this.minecraft.setScreen(new RealmsGenericErrorScreen(Component.nullToEmpty(realmsServiceException.getMessage()), this.lastScreen));
+                LOGGER.error("Couldn't get own world", realmsServiceException);
+                this.minecraft.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.lastScreen));
             }
         }).start();
     }
@@ -241,18 +190,14 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                         this.minecraft
                             .execute(
                                 () -> this.minecraft
-                                    .setScreen(
-                                        new RealmsLongRunningMcoTaskScreen(
-                                            this, new OpenServerTask(this.serverData, this, this.mainScreen, true, this.minecraft)
-                                        )
-                                    )
+                                    .setScreen(new RealmsLongRunningMcoTaskScreen(this, new OpenServerTask(this.serverData, this, true, this.minecraft)))
                             );
                     } else {
                         try {
                             RealmsServer realmsServer = realmsClient.getOwnWorld(this.serverId);
-                            this.minecraft.execute(() -> this.mainScreen.newScreen().play(realmsServer, this));
+                            this.minecraft.execute(() -> RealmsMainScreen.play(realmsServer, this));
                         } catch (RealmsServiceException realmsServiceException) {
-                            LOGGER.error("Couldn't get own world");
+                            LOGGER.error("Couldn't get own world", realmsServiceException);
                             this.minecraft.execute(() -> this.minecraft.setScreen(this.lastScreen));
                         }
                     }
@@ -279,9 +224,14 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
             );
             this.minecraft.setScreen(realmsDownloadLatestWorldScreen);
         } catch (RealmsServiceException realmsServiceException) {
-            LOGGER.error("Couldn't download world data");
+            LOGGER.error("Couldn't download world data", realmsServiceException);
             this.minecraft.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this));
         }
+    }
+
+    @Override
+    public void onClose() {
+        this.minecraft.setScreen(this.lastScreen);
     }
 
     private boolean isMinigame() {
@@ -330,8 +280,8 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
             guiGraphics.setColor(0.56F, 0.56F, 0.56F, 1.0F);
         }
 
-        guiGraphics.blit(RealmsWorldSlotButton.SLOT_FRAME_LOCATION, x, y, 0.0F, 0.0F, 80, 80, 80, 80);
-        guiGraphics.drawCenteredString(this.font, text, x + 40, y + 66, 16777215);
+        guiGraphics.blitSprite(SLOT_FRAME_SPRITE, x, y, 80, 80);
+        guiGraphics.drawCenteredString(this.font, text, x + 40, y + 66, -1);
         guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 }

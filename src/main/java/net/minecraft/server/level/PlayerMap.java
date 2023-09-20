@@ -7,15 +7,15 @@ import java.util.Set;
 public final class PlayerMap {
     private final Object2BooleanMap<ServerPlayer> players = new Object2BooleanOpenHashMap<>();
 
-    public Set<ServerPlayer> getPlayers(long chunkPos) {
+    public Set<ServerPlayer> getAllPlayers() {
         return this.players.keySet();
     }
 
-    public void addPlayer(long chunkPos, ServerPlayer player, boolean canGenerateChunks) {
-        this.players.put(player, canGenerateChunks);
+    public void addPlayer(ServerPlayer player, boolean skipPlayer) {
+        this.players.put(player, skipPlayer);
     }
 
-    public void removePlayer(long chunkPos, ServerPlayer player) {
+    public void removePlayer(ServerPlayer player) {
         this.players.removeBoolean(player);
     }
 
@@ -33,9 +33,6 @@ public final class PlayerMap {
 
     public boolean ignored(ServerPlayer player) {
         return this.players.getBoolean(player);
-    }
-
-    public void updatePlayer(long oldChunkPos, long newChunkPos, ServerPlayer player) {
     }
 }
 

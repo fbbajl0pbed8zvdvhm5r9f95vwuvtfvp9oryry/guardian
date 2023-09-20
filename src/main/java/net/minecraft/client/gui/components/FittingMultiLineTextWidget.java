@@ -16,7 +16,7 @@ public class FittingMultiLineTextWidget extends AbstractScrollWidget {
     public FittingMultiLineTextWidget(int x, int y, int width, int height, Component message, Font font) {
         super(x, y, width, height, message);
         this.font = font;
-        this.multilineWidget = new MultiLineTextWidget(0, 0, message, font).setMaxWidth(this.getWidth() - this.totalInnerPadding());
+        this.multilineWidget = new MultiLineTextWidget(message, font).setMaxWidth(this.getWidth() - this.totalInnerPadding());
     }
 
     public FittingMultiLineTextWidget setColor(int color) {
@@ -68,6 +68,10 @@ public class FittingMultiLineTextWidget extends AbstractScrollWidget {
                 super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
             }
         }
+    }
+
+    public boolean showingScrollBar() {
+        return super.scrollbarVisible();
     }
 
     @Override

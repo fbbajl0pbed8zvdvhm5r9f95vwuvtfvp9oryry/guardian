@@ -1,12 +1,13 @@
 package net.minecraft.world.item.crafting;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
@@ -15,13 +16,11 @@ public abstract class SingleItemRecipe implements Recipe<Container> {
     protected final ItemStack result;
     private final RecipeType<?> type;
     private final RecipeSerializer<?> serializer;
-    protected final ResourceLocation id;
     protected final String group;
 
-    public SingleItemRecipe(RecipeType<?> type, RecipeSerializer<?> serializer, ResourceLocation id, String group, Ingredient ingredient, ItemStack result) {
+    public SingleItemRecipe(RecipeType<?> type, RecipeSerializer<?> serializer, String group, Ingredient ingredient, ItemStack result) {
         this.type = type;
         this.serializer = serializer;
-        this.id = id;
         this.group = group;
         this.ingredient = ingredient;
         this.result = result;
@@ -35,11 +34,6 @@ public abstract class SingleItemRecipe implements Recipe<Container> {
     @Override
     public RecipeSerializer<?> getSerializer() {
         return this.serializer;
-    }
-
-    @Override
-    public ResourceLocation getId() {
-        return this.id;
     }
 
     /**
@@ -76,32 +70,38 @@ public abstract class SingleItemRecipe implements Recipe<Container> {
     }
 
     public static class Serializer<T extends SingleItemRecipe> implements RecipeSerializer<T> {
+        private static final MapCodec<ItemStack> RESULT_CODEC = RecordCodecBuilder.mapCodec(
+            instance -> instance.group(
+                    BuiltInRegistries.ITEM.byNameCodec().fieldOf("result").forGetter(ItemStack::getItem),
+                    Codec.INT.fieldOf("count").forGetter(ItemStack::getCount)
+                )
+                .apply(instance, ItemStack::new)
+        );
         final SingleItemRecipe.Serializer.SingleItemMaker<T> factory;
+        private final Codec<T> codec;
 
         protected Serializer(SingleItemRecipe.Serializer.SingleItemMaker<T> factory) {
             this.factory = factory;
+            this.codec = RecordCodecBuilder.create(
+                instance -> instance.group(
+                        ExtraCodecs.strictOptionalField(Codec.STRING, "group", "").forGetter(singleItemRecipe -> singleItemRecipe.group),
+                        Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(singleItemRecipe -> singleItemRecipe.ingredient),
+                        RESULT_CODEC.forGetter(singleItemRecipe -> singleItemRecipe.result)
+                    )
+                    .apply(instance, factory::create)
+            );
         }
 
-        public T fromJson(ResourceLocation recipeId, JsonObject json) {
-            String string = GsonHelper.getAsString(json, "group", "");
-            Ingredient ingredient;
-            if (GsonHelper.isArrayNode(json, "ingredient")) {
-                ingredient = Ingredient.fromJson(GsonHelper.getAsJsonArray(json, "ingredient"), false);
-            } else {
-                ingredient = Ingredient.fromJson(GsonHelper.getAsJsonObject(json, "ingredient"), false);
-            }
-
-            String string2 = GsonHelper.getAsString(json, "result");
-            int i = GsonHelper.getAsInt(json, "count");
-            ItemStack itemStack = new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation(string2)), i);
-            return this.factory.create(recipeId, string, ingredient, itemStack);
+        @Override
+        public Codec<T> codec() {
+            return this.codec;
         }
 
-        public T fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
+        public T fromNetwork(FriendlyByteBuf buffer) {
             String string = buffer.readUtf();
             Ingredient ingredient = Ingredient.fromNetwork(buffer);
             ItemStack itemStack = buffer.readItem();
-            return this.factory.create(recipeId, string, ingredient, itemStack);
+            return this.factory.create(string, ingredient, itemStack);
         }
 
         public void toNetwork(FriendlyByteBuf buffer, T recipe) {
@@ -111,7 +111,7 @@ public abstract class SingleItemRecipe implements Recipe<Container> {
         }
 
         interface SingleItemMaker<T extends SingleItemRecipe> {
-            T create(ResourceLocation id, String group, Ingredient ingredient, ItemStack result);
+            T create(String group, Ingredient ingredient, ItemStack result);
         }
     }
 }

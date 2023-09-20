@@ -6,19 +6,21 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 @Environment(EnvType.CLIENT)
 public class RecipeToast implements Toast {
+    private static final ResourceLocation BACKGROUND_SPRITE = new ResourceLocation("toast/recipe");
     private static final long DISPLAY_TIME = 5000L;
     private static final Component TITLE_TEXT = Component.translatable("recipe.toast.title");
     private static final Component DESCRIPTION_TEXT = Component.translatable("recipe.toast.description");
-    private final List<Recipe<?>> recipes = Lists.newArrayList();
+    private final List<RecipeHolder<?>> recipes = Lists.newArrayList();
     private long lastChanged;
     private boolean changed;
 
-    public RecipeToast(Recipe<?> recipe) {
+    public RecipeToast(RecipeHolder<?> recipe) {
         this.recipes.add(recipe);
     }
 
@@ -33,10 +35,10 @@ public class RecipeToast implements Toast {
             return Toast.Visibility.HIDE;
         }
 
-        guiGraphics.blit(TEXTURE, 0, 0, 0, 32, this.width(), this.height());
+        guiGraphics.blitSprite(BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
         guiGraphics.drawString(toastComponent.getMinecraft().font, TITLE_TEXT, 30, 7, -11534256, false);
         guiGraphics.drawString(toastComponent.getMinecraft().font, DESCRIPTION_TEXT, 30, 18, -16777216, false);
-        Recipe<?> recipe = this.recipes
+        RecipeHolder<?> recipeHolder = this.recipes
             .get(
                 (int)(
                     timeSinceLastVisible
@@ -44,26 +46,26 @@ public class RecipeToast implements Toast {
                         % this.recipes.size()
                 )
             );
-        ItemStack itemStack = recipe.getToastSymbol();
+        ItemStack itemStack = recipeHolder.value().getToastSymbol();
         guiGraphics.pose().pushPose();
         guiGraphics.pose().scale(0.6F, 0.6F, 1.0F);
         guiGraphics.renderFakeItem(itemStack, 3, 3);
         guiGraphics.pose().popPose();
-        guiGraphics.renderFakeItem(recipe.getResultItem(toastComponent.getMinecraft().level.registryAccess()), 8, 8);
+        guiGraphics.renderFakeItem(recipeHolder.value().getResultItem(toastComponent.getMinecraft().level.registryAccess()), 8, 8);
         return timeSinceLastVisible - this.lastChanged >= 5000.0 * toastComponent.getNotificationDisplayTimeMultiplier()
             ? Toast.Visibility.HIDE
             : Toast.Visibility.SHOW;
     }
 
-    private void addItem(Recipe<?> recipe) {
+    private void addItem(RecipeHolder<?> recipe) {
         this.recipes.add(recipe);
         this.changed = true;
     }
 
-    public static void addOrUpdate(ToastComponent toastGui, Recipe<?> recipe) {
-        RecipeToast recipeToast = toastGui.getToast(RecipeToast.class, NO_TOKEN);
+    public static void addOrUpdate(ToastComponent toastComponent, RecipeHolder<?> recipe) {
+        RecipeToast recipeToast = toastComponent.getToast(RecipeToast.class, NO_TOKEN);
         if (recipeToast == null) {
-            toastGui.addToast(new RecipeToast(recipe));
+            toastComponent.addToast(new RecipeToast(recipe));
         } else {
             recipeToast.addItem(recipe);
         }

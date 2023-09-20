@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -237,12 +238,9 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
         return 1.74F;
     }
 
-    /**
-     * Returns the Y Offset of this entity.
-     */
     @Override
-    public double getMyRidingOffset() {
-        return -0.6;
+    protected float ridingOffset(Entity entity) {
+        return -0.7F;
     }
 
     public boolean isShaking() {

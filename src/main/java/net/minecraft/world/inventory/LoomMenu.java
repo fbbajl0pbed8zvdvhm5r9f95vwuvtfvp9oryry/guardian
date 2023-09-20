@@ -79,7 +79,10 @@ public class LoomMenu extends AbstractContainerMenu {
                 return stack.getItem() instanceof BannerPatternItem;
             }
         });
-        this.resultSlot = this.addSlot(new Slot(this.outputContainer, 0, 143, 58) {
+        this.resultSlot = this.addSlot(new Slot(this.outputContainer, 0, 143, 57) {
+            /**
+             * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
+             */
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
@@ -93,10 +96,10 @@ public class LoomMenu extends AbstractContainerMenu {
                     LoomMenu.this.selectedBannerPatternIndex.set(-1);
                 }
 
-                access.execute((level, blockPos) -> {
+                access.execute((level, pos) -> {
                     long l = level.getGameTime();
                     if (LoomMenu.this.lastSoundTime != l) {
-                        level.playSound((Player)null, blockPos, SoundEvents.UI_LOOM_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
+                        level.playSound((Player)null, pos, SoundEvents.UI_LOOM_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
                         LoomMenu.this.lastSoundTime = l;
                     }
                 });

@@ -102,12 +102,11 @@ public class ResourceOrTagArgument<T> implements ArgumentType<ResourceOrTagArgum
 
     public static class Info<T> implements ArgumentTypeInfo<ResourceOrTagArgument<T>, ResourceOrTagArgument.Info<T>.Template> {
         public void serializeToNetwork(ResourceOrTagArgument.Info<T>.Template template, FriendlyByteBuf buffer) {
-            buffer.writeResourceLocation(template.registryKey.location());
+            buffer.writeResourceKey(template.registryKey);
         }
 
         public ResourceOrTagArgument.Info<T>.Template deserializeFromNetwork(FriendlyByteBuf buffer) {
-            ResourceLocation resourceLocation = buffer.readResourceLocation();
-            return new ResourceOrTagArgument.Info.Template(ResourceKey.createRegistryKey(resourceLocation));
+            return new ResourceOrTagArgument.Info.Template(buffer.readRegistryKey());
         }
 
         public void serializeToJson(ResourceOrTagArgument.Info<T>.Template template, JsonObject json) {

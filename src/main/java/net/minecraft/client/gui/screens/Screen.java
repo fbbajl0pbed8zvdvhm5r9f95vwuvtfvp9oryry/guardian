@@ -120,6 +120,8 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+
         for (Renderable renderable : this.renderables) {
             renderable.render(guiGraphics, mouseX, mouseY, partialTick);
         }
@@ -350,12 +352,16 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     public void added() {
     }
 
-    public void renderBackground(GuiGraphics guiGraphics) {
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (this.minecraft.level != null) {
-            guiGraphics.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680);
+            this.renderTransparentBackground(guiGraphics);
         } else {
             this.renderDirtBackground(guiGraphics);
         }
+    }
+
+    public void renderTransparentBackground(GuiGraphics guiGraphics) {
+        guiGraphics.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680);
     }
 
     public void renderDirtBackground(GuiGraphics guiGraphics) {
@@ -543,12 +549,16 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
                     NarratedElementType.POSITION, Component.translatable("narrator.position.screen", narratableSearchResult.index + 1, list.size())
                 );
                 if (narratableSearchResult.priority == NarratableEntry.NarrationPriority.FOCUSED) {
-                    narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.component_list.usage"));
+                    narrationElementOutput.add(NarratedElementType.USAGE, this.getUsageNarration());
                 }
             }
 
             narratableSearchResult.entry.updateNarration(narrationElementOutput.nest());
         }
+    }
+
+    protected Component getUsageNarration() {
+        return Component.translatable("narration.component_list.usage");
     }
 
     @Nullable

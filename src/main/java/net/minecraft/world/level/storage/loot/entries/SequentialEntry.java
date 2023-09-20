@@ -1,6 +1,7 @@
 package net.minecraft.world.level.storage.loot.entries;
 
-import com.google.common.collect.Lists;
+import com.google.common.collect.ImmutableList;
+import com.mojang.serialization.Codec;
 import java.util.List;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
@@ -9,7 +10,9 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * This container succeeds if all children succeed.
  */
 public class SequentialEntry extends CompositeEntryBase {
-    SequentialEntry(LootPoolEntryContainer[] children, LootItemCondition[] conditions) {
+    public static final Codec<SequentialEntry> CODEC = createCodec(SequentialEntry::new);
+
+    SequentialEntry(List<LootPoolEntryContainer> children, List<LootItemCondition> conditions) {
         super(children, conditions);
     }
 
@@ -18,29 +21,22 @@ public class SequentialEntry extends CompositeEntryBase {
         return LootPoolEntries.SEQUENCE;
     }
 
-    /**
-     * Compose the given children into one container.
-     */
     @Override
-    protected ComposableEntryContainer compose(ComposableEntryContainer[] entries) {
-        switch (entries.length) {
-            case 0:
-                return ALWAYS_TRUE;
-            case 1:
-                return entries[0];
-            case 2:
-                return entries[0].and(entries[1]);
-            default:
-                return (lootContext, consumer) -> {
-                    for (ComposableEntryContainer composableEntryContainer : entries) {
-                        if (!composableEntryContainer.expand(lootContext, consumer)) {
-                            return false;
-                        }
+    protected ComposableEntryContainer compose(List<? extends ComposableEntryContainer> children) {
+        return switch (children.size()) {
+            case 0 -> ALWAYS_TRUE;
+            case 1 -> (ComposableEntryContainer)children.get(0);
+            case 2 -> children.get(0).and(children.get(1));
+            default -> (lootContext, consumer) -> {
+                for (ComposableEntryContainer composableEntryContainer : children) {
+                    if (!composableEntryContainer.expand(lootContext, consumer)) {
+                        return false;
                     }
+                }
 
-                    return true;
-                };
-        }
+                return true;
+            };
+        };
     }
 
     public static SequentialEntry.Builder sequential(LootPoolEntryContainer.Builder<?>... children) {
@@ -48,7 +44,7 @@ public class SequentialEntry extends CompositeEntryBase {
     }
 
     public static class Builder extends LootPoolEntryContainer.Builder<SequentialEntry.Builder> {
-        private final List<LootPoolEntryContainer> entries = Lists.newArrayList();
+        private final ImmutableList.Builder<LootPoolEntryContainer> entries = ImmutableList.builder();
 
         public Builder(LootPoolEntryContainer.Builder<?>... children) {
             for (LootPoolEntryContainer.Builder<?> builder : children) {
@@ -68,7 +64,7 @@ public class SequentialEntry extends CompositeEntryBase {
 
         @Override
         public LootPoolEntryContainer build() {
-            return new SequentialEntry(this.entries.toArray(new LootPoolEntryContainer[0]), this.getConditions());
+            return new SequentialEntry(this.entries.build(), this.getConditions());
         }
     }
 }

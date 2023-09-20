@@ -17,10 +17,7 @@ import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
 public class LanguageSelectScreen extends OptionsSubScreen {
-    private static final Component WARNING_LABEL = Component.literal("(")
-        .append(Component.translatable("options.languageWarning"))
-        .append(")")
-        .withStyle(ChatFormatting.GRAY);
+    private static final Component WARNING_LABEL = Component.translatable("options.languageAccuracyWarning").withStyle(ChatFormatting.GRAY);
     /**
      * The List GuiSlot object reference.
      */
@@ -31,7 +28,7 @@ public class LanguageSelectScreen extends OptionsSubScreen {
     final LanguageManager languageManager;
 
     public LanguageSelectScreen(Screen lastScreen, Options options, LanguageManager languageManager) {
-        super(lastScreen, options, Component.translatable("options.language"));
+        super(lastScreen, options, Component.translatable("options.language.title"));
         this.languageManager = languageManager;
     }
 
@@ -82,10 +79,15 @@ public class LanguageSelectScreen extends OptionsSubScreen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.packSelectionList.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 16, 16777215);
-        guiGraphics.drawCenteredString(this.font, WARNING_LABEL, this.width / 2, this.height - 56, 8421504);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawCenteredString(this.font, WARNING_LABEL, this.width / 2, this.height - 56, -8355712);
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderDirtBackground(guiGraphics);
     }
 
     @Environment(EnvType.CLIENT)
@@ -113,11 +115,6 @@ public class LanguageSelectScreen extends OptionsSubScreen {
         @Override
         public int getRowWidth() {
             return super.getRowWidth() + 50;
-        }
-
-        @Override
-        protected void renderBackground(GuiGraphics guiGraphics) {
-            LanguageSelectScreen.this.renderBackground(guiGraphics);
         }
 
         @Environment(EnvType.CLIENT)
@@ -149,18 +146,13 @@ public class LanguageSelectScreen extends OptionsSubScreen {
              */
             @Override
             public boolean mouseClicked(double mouseX, double mouseY, int button) {
-                if (button == 0) {
-                    this.select();
-                    if (Util.getMillis() - this.lastClickTime < 250L) {
-                        LanguageSelectScreen.this.onDone();
-                    }
-
-                    this.lastClickTime = Util.getMillis();
-                    return true;
-                } else {
-                    this.lastClickTime = Util.getMillis();
-                    return false;
+                this.select();
+                if (Util.getMillis() - this.lastClickTime < 250L) {
+                    LanguageSelectScreen.this.onDone();
                 }
+
+                this.lastClickTime = Util.getMillis();
+                return true;
             }
 
             void select() {
