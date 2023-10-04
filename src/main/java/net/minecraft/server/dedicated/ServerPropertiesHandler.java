@@ -139,7 +139,7 @@ public class ServerPropertiesHandler extends AbstractPropertiesHandler<ServerPro
     private static Text parseResourcePackPrompt(String prompt) {
         if (!Strings.isNullOrEmpty(prompt)) {
             try {
-                return Text.Serializer.fromJson(prompt);
+                return Text.Serialization.fromJson(prompt);
             } catch (Exception exception) {
                 LOGGER.warn("Failed to parse resource pack prompt '{}'", prompt, exception);
             }

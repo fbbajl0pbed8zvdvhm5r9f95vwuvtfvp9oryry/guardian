@@ -181,7 +181,7 @@ public class NetherPortal {
         BlockPos blockPos = portalRect.lowerLeft;
         double g;
         if (d > 0.0) {
-            float f = blockPos.getComponentAlongAxis(portalAxis) + entityDimensions.width / 2.0F;
+            double f = blockPos.getComponentAlongAxis(portalAxis) + entityDimensions.width / 2.0;
             g = MathHelper.clamp(MathHelper.getLerpProgress(entityPos.getComponentAlongAxis(portalAxis) - f, 0.0, d), 0.0, 1.0);
         } else {
             g = 0.5;

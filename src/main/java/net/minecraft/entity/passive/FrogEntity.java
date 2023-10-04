@@ -177,11 +177,6 @@ public class FrogEntity extends AnimalEntity implements VariantHolder<FrogVarian
     }
 
     @Override
-    public boolean canBreatheInWater() {
-        return true;
-    }
-
-    @Override
     protected void mobTick() {
         this.method_48926().getProfiler().push("frogBrain");
         this.getBrain().tick((ServerWorld)this.method_48926(), this);

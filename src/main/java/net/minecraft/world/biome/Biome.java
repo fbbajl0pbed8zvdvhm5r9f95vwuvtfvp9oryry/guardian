@@ -334,10 +334,22 @@ public final class Biome {
         }
     }
 
-    public enum Precipitation {
-        NONE,
-        RAIN,
-        SNOW;
+    public enum Precipitation implements StringIdentifiable {
+        NONE("none"),
+        RAIN("rain"),
+        SNOW("snow");
+
+        public static final Codec<Biome.Precipitation> CODEC = StringIdentifiable.createCodec(Biome.Precipitation::values);
+        private final String name;
+
+        Precipitation(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String asString() {
+            return this.name;
+        }
     }
 
     public enum TemperatureModifier implements StringIdentifiable {

@@ -21,7 +21,7 @@ public class GameModeArgumentType implements ArgumentType<GameMode> {
     private static final Collection<String> EXAMPLES = Stream.of(GameMode.SURVIVAL, GameMode.CREATIVE).map(GameMode::getName).collect(Collectors.toList());
     private static final GameMode[] VALUES = GameMode.values();
     private static final DynamicCommandExceptionType INVALID_GAME_MODE_EXCEPTION = new DynamicCommandExceptionType(
-        gameMode -> Text.translatable("argument.gamemode.invalid", gameMode)
+        gameMode -> Text.stringifiedTranslatable("argument.gamemode.invalid", gameMode)
     );
 
     public GameMode parse(StringReader stringReader) throws CommandSyntaxException {

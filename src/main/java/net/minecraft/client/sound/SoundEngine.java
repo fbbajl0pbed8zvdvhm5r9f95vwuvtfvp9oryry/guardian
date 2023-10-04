@@ -72,7 +72,7 @@ public class SoundEngine {
 
     public void init(@Nullable String deviceSpecifier, boolean directionalAudio) {
         this.devicePointer = openDeviceOrFallback(deviceSpecifier);
-        this.disconnectExtensionPresent = ALC10.alcIsExtensionPresent(this.devicePointer, "ALC_EXT_disconnect");
+        this.disconnectExtensionPresent = false;
         ALCCapabilities aLCCapabilities = ALC.createCapabilities(this.devicePointer);
         if (AlUtil.checkAlcErrors(this.devicePointer, "Get capabilities")) {
             throw new IllegalStateException("Failed to get OpenAL capabilities");
@@ -87,6 +87,10 @@ public class SoundEngine {
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             IntBuffer intBuffer = memoryStack.callocInt(3).put(6554).put(1).put(0).flip();
             this.contextPointer = ALC10.alcCreateContext(this.devicePointer, intBuffer);
+        }
+
+        if (AlUtil.checkAlcErrors(this.devicePointer, "Create context")) {
+            throw new IllegalStateException("Unable to create OpenAL context");
         }
 
         ALC10.alcMakeContextCurrent(this.contextPointer);
@@ -108,6 +112,7 @@ public class SoundEngine {
 
         AlUtil.checkErrors("Enable per-source distance models");
         LOGGER.info("OpenAL initialized on device {}", this.getCurrentDeviceName());
+        this.disconnectExtensionPresent = ALC10.alcIsExtensionPresent(this.devicePointer, "ALC_EXT_disconnect");
     }
 
     private void setDirectionalAudio(boolean enabled) {

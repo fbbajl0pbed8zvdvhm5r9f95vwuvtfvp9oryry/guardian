@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.entity.ai.pathing.NavigationType;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
@@ -7,7 +8,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 
-public class RodBlock extends FacingBlock {
+public abstract class RodBlock extends FacingBlock {
     protected static final float field_31233 = 6.0F;
     protected static final float field_31234 = 10.0F;
     protected static final VoxelShape Y_SHAPE = Block.createCuboidShape(6.0, 0.0, 6.0, 10.0, 16.0, 10.0);
@@ -17,6 +18,9 @@ public class RodBlock extends FacingBlock {
     protected RodBlock(AbstractBlock.Settings settings) {
         super(settings);
     }
+
+    @Override
+    protected abstract MapCodec<? extends RodBlock> getCodec();
 
     @Override
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {

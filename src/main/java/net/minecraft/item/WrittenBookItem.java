@@ -158,13 +158,13 @@ public class WrittenBookItem extends Item {
     private static String textToJson(@Nullable ServerCommandSource commandSource, @Nullable PlayerEntity player, String text) {
         Text text3;
         try {
-            text3 = Text.Serializer.fromLenientJson(text);
+            text3 = Text.Serialization.fromLenientJson(text);
             text3 = Texts.parse(commandSource, text3, player, 0);
         } catch (Exception exception) {
             text3 = Text.literal(text);
         }
 
-        return Text.Serializer.toJson(text3);
+        return Text.Serialization.toJsonString(text3);
     }
 
     @Override

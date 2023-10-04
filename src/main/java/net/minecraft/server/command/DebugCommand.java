@@ -109,7 +109,9 @@ public class DebugCommand {
 
         int j = i;
         if (functions.size() == 1) {
-            source.sendFeedback(() -> Text.translatable("commands.debug.function.success.single", j, functions.iterator().next().getId(), string), true);
+            source.sendFeedback(
+                () -> Text.translatable("commands.debug.function.success.single", j, Text.of(functions.iterator().next().getId()), string), true
+            );
         } else {
             source.sendFeedback(() -> Text.translatable("commands.debug.function.success.multiple", j, functions.size(), string), true);
         }
