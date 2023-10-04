@@ -26,7 +26,7 @@ import net.minecraft.world.level.timers.TimerQueue;
 public class ScheduleCommand {
     private static final SimpleCommandExceptionType ERROR_SAME_TICK = new SimpleCommandExceptionType(Component.translatable("commands.schedule.same_tick"));
     private static final DynamicCommandExceptionType ERROR_CANT_REMOVE = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.schedule.cleared.failure", object)
+        object -> Component.translatableEscape("commands.schedule.cleared.failure", object)
     );
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_SCHEDULE = (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
         commandContext.getSource().getServer().getWorldData().overworldData().getScheduledEvents().getEventsIds(), suggestionsBuilder
@@ -97,23 +97,33 @@ public class ScheduleCommand {
         long l = commandSourceStack.getLevel().getGameTime() + i;
         ResourceLocation resourceLocation = pair.getFirst();
         TimerQueue<MinecraftServer> timerQueue = commandSourceStack.getServer().getWorldData().overworldData().getScheduledEvents();
-        pair.getSecond().ifLeft(commandFunction -> {
-            String string = resourceLocation.toString();
-            if (bl) {
-                timerQueue.remove(string);
-            }
+        pair.getSecond()
+            .ifLeft(
+                commandFunction -> {
+                    String string = resourceLocation.toString();
+                    if (bl) {
+                        timerQueue.remove(string);
+                    }
 
-            timerQueue.schedule(string, l, new FunctionCallback(resourceLocation));
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.schedule.created.function", resourceLocation, i, l), true);
-        }).ifRight(collection -> {
-            String string = "#" + resourceLocation;
-            if (bl) {
-                timerQueue.remove(string);
-            }
+                    timerQueue.schedule(string, l, new FunctionCallback(resourceLocation));
+                    commandSourceStack.sendSuccess(
+                        () -> Component.translatable("commands.schedule.created.function", Component.translationArg(resourceLocation), i, l), true
+                    );
+                }
+            )
+            .ifRight(
+                collection -> {
+                    String string = "#" + resourceLocation;
+                    if (bl) {
+                        timerQueue.remove(string);
+                    }
 
-            timerQueue.schedule(string, l, new FunctionTagCallback(resourceLocation));
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.schedule.created.tag", resourceLocation, i, l), true);
-        });
+                    timerQueue.schedule(string, l, new FunctionTagCallback(resourceLocation));
+                    commandSourceStack.sendSuccess(
+                        () -> Component.translatable("commands.schedule.created.tag", Component.translationArg(resourceLocation), i, l), true
+                    );
+                }
+            );
         return Math.floorMod(l, Integer.MAX_VALUE);
     }
 

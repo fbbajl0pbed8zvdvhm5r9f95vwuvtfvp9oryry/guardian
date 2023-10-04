@@ -72,7 +72,7 @@ public class Library {
 
     public void init(@Nullable String string, boolean bl) {
         this.currentDevice = openDeviceOrFallback(string);
-        this.supportsDisconnections = ALC10.alcIsExtensionPresent(this.currentDevice, "ALC_EXT_disconnect");
+        this.supportsDisconnections = false;
         ALCCapabilities aLCCapabilities = ALC.createCapabilities(this.currentDevice);
         if (OpenAlUtil.checkALCError(this.currentDevice, "Get capabilities")) {
             throw new IllegalStateException("Failed to get OpenAL capabilities");
@@ -87,6 +87,10 @@ public class Library {
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             IntBuffer intBuffer = memoryStack.callocInt(3).put(6554).put(1).put(0).flip();
             this.context = ALC10.alcCreateContext(this.currentDevice, intBuffer);
+        }
+
+        if (OpenAlUtil.checkALCError(this.currentDevice, "Create context")) {
+            throw new IllegalStateException("Unable to create OpenAL context");
         }
 
         ALC10.alcMakeContextCurrent(this.context);
@@ -108,6 +112,7 @@ public class Library {
 
         OpenAlUtil.checkALError("Enable per-source distance models");
         LOGGER.info("OpenAL initialized on device {}", this.getCurrentDeviceName());
+        this.supportsDisconnections = ALC10.alcIsExtensionPresent(this.currentDevice, "ALC_EXT_disconnect");
     }
 
     private void setHrtf(boolean bl) {

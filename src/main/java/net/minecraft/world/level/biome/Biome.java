@@ -360,10 +360,22 @@ public final class Biome {
         );
     }
 
-    public enum Precipitation {
-        NONE,
-        RAIN,
-        SNOW;
+    public enum Precipitation implements StringRepresentable {
+        NONE("none"),
+        RAIN("rain"),
+        SNOW("snow");
+
+        public static final Codec<Biome.Precipitation> CODEC = StringRepresentable.fromEnum(Biome.Precipitation::values);
+        private final String name;
+
+        Precipitation(String string) {
+            this.name = string;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.name;
+        }
     }
 
     public enum TemperatureModifier implements StringRepresentable {
