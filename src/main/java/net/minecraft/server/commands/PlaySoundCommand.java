@@ -160,10 +160,15 @@ public class PlaySoundCommand {
 
         if (collection.size() == 1) {
             commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.playsound.success.single", resourceLocation, collection.iterator().next().getDisplayName()), true
+                () -> Component.translatable(
+                    "commands.playsound.success.single", Component.translationArg(resourceLocation), collection.iterator().next().getDisplayName()
+                ),
+                true
             );
         } else {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.playsound.success.multiple", resourceLocation, collection.size()), true);
+            commandSourceStack.sendSuccess(
+                () -> Component.translatable("commands.playsound.success.multiple", Component.translationArg(resourceLocation), collection.size()), true
+            );
         }
 
         return i;

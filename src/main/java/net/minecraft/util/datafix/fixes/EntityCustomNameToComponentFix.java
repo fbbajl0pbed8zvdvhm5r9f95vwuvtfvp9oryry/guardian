@@ -8,7 +8,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 import java.util.Objects;
 import java.util.Optional;
-import net.minecraft.network.chat.Component;
+import net.minecraft.util.datafix.ComponentDataFixUtils;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class EntityCustomNameToComponentFix extends DataFix {
@@ -31,7 +31,7 @@ public class EntityCustomNameToComponentFix extends DataFix {
         String string = dynamic.get("CustomName").asString("");
         return string.isEmpty()
             ? dynamic.remove("CustomName")
-            : dynamic.set("CustomName", dynamic.createString(Component.Serializer.toJson(Component.literal(string))));
+            : dynamic.set("CustomName", ComponentDataFixUtils.createPlainTextComponent(dynamic.getOps(), string));
     }
 }
 

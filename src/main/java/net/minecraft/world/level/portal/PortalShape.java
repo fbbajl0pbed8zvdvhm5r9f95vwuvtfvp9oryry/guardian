@@ -179,7 +179,7 @@ public class PortalShape {
         BlockPos blockPos = foundRectangle.minCorner;
         double g;
         if (d > 0.0) {
-            float f = blockPos.get(axis) + entityDimensions.width / 2.0F;
+            double f = blockPos.get(axis) + entityDimensions.width / 2.0;
             g = Mth.clamp(Mth.inverseLerp(vec3.get(axis) - f, 0.0, d), 0.0, 1.0);
         } else {
             g = 0.5;
