@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import java.util.Iterator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
@@ -15,8 +16,14 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
 public class SculkBlock extends DropExperienceBlock implements SculkBehaviour {
+    public static final MapCodec<SculkBlock> CODEC = simpleCodec(SculkBlock::new);
+
+    public MapCodec<SculkBlock> codec() {
+        return CODEC;
+    }
+
     public SculkBlock(BlockBehaviour.Properties properties) {
-        super(properties, ConstantInt.of(1));
+        super(ConstantInt.of(1), properties);
     }
 
     public int attemptUseCharge(SculkSpreader.ChargeCursor chargeCursor, LevelAccessor levelAccessor, BlockPos blockPos, RandomSource randomSource, SculkSpreader sculkSpreader, boolean bl) {

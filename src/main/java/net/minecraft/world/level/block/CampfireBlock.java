@@ -1,5 +1,9 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.datafixers.util.Function3;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -48,6 +52,13 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
+    public static final MapCodec<CampfireBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(Codec.BOOL.fieldOf("spawn_particles").forGetter((campfireBlock) -> {
+            return campfireBlock.spawnParticles;
+        }), Codec.intRange(0, 1000).fieldOf("fire_damage").forGetter((campfireBlock) -> {
+            return campfireBlock.fireDamage;
+        }), propertiesCodec()).apply(instance, (Function3)(CampfireBlock::new));
+    });
     protected static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 7.0, 16.0);
     public static final BooleanProperty LIT;
     public static final BooleanProperty SIGNAL_FIRE;
@@ -57,6 +68,10 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
     private static final int SMOKE_DISTANCE = 5;
     private final boolean spawnParticles;
     private final int fireDamage;
+
+    public MapCodec<CampfireBlock> codec() {
+        return CODEC;
+    }
 
     public CampfireBlock(boolean bl, int i, BlockBehaviour.Properties properties) {
         super(properties);

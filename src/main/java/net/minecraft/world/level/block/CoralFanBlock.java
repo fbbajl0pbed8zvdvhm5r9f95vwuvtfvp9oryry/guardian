@@ -1,5 +1,8 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -12,7 +15,16 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
 public class CoralFanBlock extends BaseCoralFanBlock {
+    public static final MapCodec<CoralFanBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(CoralBlock.DEAD_CORAL_FIELD.forGetter((coralFanBlock) -> {
+            return coralFanBlock.deadBlock;
+        }), propertiesCodec()).apply(instance, (BiFunction)(CoralFanBlock::new));
+    });
     private final Block deadBlock;
+
+    public MapCodec<CoralFanBlock> codec() {
+        return CODEC;
+    }
 
     protected CoralFanBlock(Block block, BlockBehaviour.Properties properties) {
         super(properties);

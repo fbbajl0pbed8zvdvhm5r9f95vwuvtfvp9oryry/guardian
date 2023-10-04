@@ -181,14 +181,14 @@ public class PortalShape {
         double e = (double)foundRectangle.axis2Size - (double)entityDimensions.height;
         BlockPos blockPos = foundRectangle.minCorner;
         double h;
+        double j;
         if (d > 0.0) {
-            float f = (float)blockPos.get(axis) + entityDimensions.width / 2.0F;
-            h = Mth.clamp(Mth.inverseLerp(vec3.get(axis) - (double)f, 0.0, d), 0.0, 1.0);
+            j = (double)blockPos.get(axis) + (double)entityDimensions.width / 2.0;
+            h = Mth.clamp(Mth.inverseLerp(vec3.get(axis) - j, 0.0, d), 0.0, 1.0);
         } else {
             h = 0.5;
         }
 
-        double j;
         Direction.Axis axis3;
         if (e > 0.0) {
             axis3 = Direction.Axis.Y;

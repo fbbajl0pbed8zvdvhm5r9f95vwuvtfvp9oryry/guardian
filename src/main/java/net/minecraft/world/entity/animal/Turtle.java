@@ -197,10 +197,6 @@ public class Turtle extends Animal {
         return false;
     }
 
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
-
     public MobType getMobType() {
         return MobType.WATER;
     }

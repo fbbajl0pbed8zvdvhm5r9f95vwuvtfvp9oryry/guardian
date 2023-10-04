@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import java.util.Iterator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -22,11 +23,16 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class CactusBlock extends Block {
+    public static final MapCodec<CactusBlock> CODEC = simpleCodec(CactusBlock::new);
     public static final IntegerProperty AGE;
     public static final int MAX_AGE = 15;
     protected static final int AABB_OFFSET = 1;
     protected static final VoxelShape COLLISION_SHAPE;
     protected static final VoxelShape OUTLINE_SHAPE;
+
+    public MapCodec<CactusBlock> codec() {
+        return CODEC;
+    }
 
     protected CactusBlock(BlockBehaviour.Properties properties) {
         super(properties);

@@ -3,6 +3,7 @@ package net.minecraft.network.chat;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Lifecycle;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -21,12 +22,12 @@ public final class TextColor {
     private final String name;
 
     private TextColor(int i, String string) {
-        this.value = i;
+        this.value = i & 16777215;
         this.name = string;
     }
 
     private TextColor(int i) {
-        this.value = i;
+        this.value = i & 16777215;
         this.name = null;
     }
 
@@ -58,7 +59,7 @@ public final class TextColor {
     }
 
     public String toString() {
-        return this.name != null ? this.name : this.formatValue();
+        return this.serialize();
     }
 
     @Nullable
@@ -70,27 +71,28 @@ public final class TextColor {
         return new TextColor(i);
     }
 
-    @Nullable
-    public static TextColor parseColor(String string) {
+    public static DataResult<TextColor> parseColor(String string) {
         if (string.startsWith("#")) {
             try {
                 int i = Integer.parseInt(string.substring(1), 16);
-                return fromRgb(i);
+                return i >= 0 && i <= 16777215 ? DataResult.success(fromRgb(i), Lifecycle.stable()) : DataResult.error(() -> {
+                    return "Color value out of range: " + string;
+                });
             } catch (NumberFormatException var2) {
-                return null;
+                return DataResult.error(() -> {
+                    return "Invalid color value: " + string;
+                });
             }
         } else {
-            return (TextColor)NAMED_COLORS.get(string);
+            TextColor textColor = (TextColor)NAMED_COLORS.get(string);
+            return textColor == null ? DataResult.error(() -> {
+                return "Invalid color name: " + string;
+            }) : DataResult.success(textColor, Lifecycle.stable());
         }
     }
 
     static {
-        CODEC = Codec.STRING.comapFlatMap((string) -> {
-            TextColor textColor = parseColor(string);
-            return textColor != null ? DataResult.success(textColor) : DataResult.error(() -> {
-                return "String is not a valid color name or hex color code";
-            });
-        }, TextColor::serialize);
+        CODEC = Codec.STRING.comapFlatMap(TextColor::parseColor, TextColor::serialize);
         LEGACY_FORMAT_TO_COLOR = (Map)Stream.of(ChatFormatting.values()).filter(ChatFormatting::isColor).collect(ImmutableMap.toImmutableMap(Function.identity(), (chatFormatting) -> {
             return new TextColor(chatFormatting.getColor(), chatFormatting.getName());
         }));

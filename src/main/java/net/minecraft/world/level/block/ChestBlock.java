@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.floats.Float2FloatFunction;
 import java.util.Iterator;
 import java.util.List;
@@ -57,6 +58,11 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements SimpleWaterloggedBlock {
+    public static final MapCodec<ChestBlock> CODEC = simpleCodec((properties) -> {
+        return new ChestBlock(properties, () -> {
+            return BlockEntityType.CHEST;
+        });
+    });
     public static final DirectionProperty FACING;
     public static final EnumProperty<ChestType> TYPE;
     public static final BooleanProperty WATERLOGGED;
@@ -70,6 +76,10 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     protected static final VoxelShape AABB;
     private static final DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<Container>> CHEST_COMBINER;
     private static final DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<MenuProvider>> MENU_PROVIDER_COMBINER;
+
+    public MapCodec<? extends ChestBlock> codec() {
+        return CODEC;
+    }
 
     protected ChestBlock(BlockBehaviour.Properties properties, Supplier<BlockEntityType<? extends ChestBlockEntity>> supplier) {
         super(properties, supplier);

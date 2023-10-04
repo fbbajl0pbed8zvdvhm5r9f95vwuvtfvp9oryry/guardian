@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
+import com.mojang.serialization.MapCodec;
 import java.util.Iterator;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -28,6 +29,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WallBlock extends Block implements SimpleWaterloggedBlock {
+    public static final MapCodec<WallBlock> CODEC = simpleCodec(WallBlock::new);
     public static final BooleanProperty UP;
     public static final EnumProperty<WallSide> EAST_WALL;
     public static final EnumProperty<WallSide> NORTH_WALL;
@@ -47,6 +49,10 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
     private static final VoxelShape SOUTH_TEST;
     private static final VoxelShape WEST_TEST;
     private static final VoxelShape EAST_TEST;
+
+    public MapCodec<WallBlock> codec() {
+        return CODEC;
+    }
 
     public WallBlock(BlockBehaviour.Properties properties) {
         super(properties);

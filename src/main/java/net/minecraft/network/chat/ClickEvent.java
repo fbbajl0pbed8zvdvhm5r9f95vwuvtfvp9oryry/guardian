@@ -1,10 +1,22 @@
 package net.minecraft.network.chat;
 
-import java.util.Arrays;
-import java.util.Map;
-import java.util.stream.Collectors;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Lifecycle;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.function.BiFunction;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.StringRepresentable;
 
 public class ClickEvent {
+    public static final Codec<ClickEvent> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(ClickEvent.Action.CODEC.forGetter((clickEvent) -> {
+            return clickEvent.action;
+        }), Codec.STRING.fieldOf("value").forGetter((clickEvent) -> {
+            return clickEvent.value;
+        })).apply(instance, (BiFunction)(ClickEvent::new));
+    });
     private final Action action;
     private final String value;
 
@@ -26,19 +38,7 @@ public class ClickEvent {
             return true;
         } else if (object != null && this.getClass() == object.getClass()) {
             ClickEvent clickEvent = (ClickEvent)object;
-            if (this.action != clickEvent.action) {
-                return false;
-            } else {
-                if (this.value != null) {
-                    if (!this.value.equals(clickEvent.value)) {
-                        return false;
-                    }
-                } else if (clickEvent.value != null) {
-                    return false;
-                }
-
-                return true;
-            }
+            return this.action == clickEvent.action && this.value.equals(clickEvent.value);
         } else {
             return false;
         }
@@ -50,11 +50,11 @@ public class ClickEvent {
 
     public int hashCode() {
         int i = this.action.hashCode();
-        i = 31 * i + (this.value != null ? this.value.hashCode() : 0);
+        i = 31 * i + this.value.hashCode();
         return i;
     }
 
-    public static enum Action {
+    public static enum Action implements StringRepresentable {
         OPEN_URL("open_url", true),
         OPEN_FILE("open_file", false),
         RUN_COMMAND("run_command", true),
@@ -62,9 +62,8 @@ public class ClickEvent {
         CHANGE_PAGE("change_page", true),
         COPY_TO_CLIPBOARD("copy_to_clipboard", true);
 
-        private static final Map<String, Action> LOOKUP = (Map)Arrays.stream(values()).collect(Collectors.toMap(Action::getName, (action) -> {
-            return action;
-        }));
+        public static final MapCodec<Action> UNSAFE_CODEC = StringRepresentable.fromEnum(Action::values).fieldOf("action");
+        public static final MapCodec<Action> CODEC = ExtraCodecs.validate(UNSAFE_CODEC, Action::filterForSerialization);
         private final boolean allowFromServer;
         private final String name;
 
@@ -77,12 +76,14 @@ public class ClickEvent {
             return this.allowFromServer;
         }
 
-        public String getName() {
+        public String getSerializedName() {
             return this.name;
         }
 
-        public static Action getByName(String string) {
-            return (Action)LOOKUP.get(string);
+        public static DataResult<Action> filterForSerialization(Action action) {
+            return !action.isAllowedFromServer() ? DataResult.error(() -> {
+                return "Action not allowed: " + action;
+            }) : DataResult.success(action, Lifecycle.stable());
         }
     }
 }

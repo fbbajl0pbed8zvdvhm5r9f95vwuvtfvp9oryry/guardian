@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,6 +21,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class LadderBlock extends Block implements SimpleWaterloggedBlock {
+    public static final MapCodec<LadderBlock> CODEC = simpleCodec(LadderBlock::new);
     public static final DirectionProperty FACING;
     public static final BooleanProperty WATERLOGGED;
     protected static final float AABB_OFFSET = 3.0F;
@@ -27,6 +29,10 @@ public class LadderBlock extends Block implements SimpleWaterloggedBlock {
     protected static final VoxelShape WEST_AABB;
     protected static final VoxelShape SOUTH_AABB;
     protected static final VoxelShape NORTH_AABB;
+
+    public MapCodec<LadderBlock> codec() {
+        return CODEC;
+    }
 
     protected LadderBlock(BlockBehaviour.Properties properties) {
         super(properties);

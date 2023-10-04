@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,10 +22,15 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class LanternBlock extends Block implements SimpleWaterloggedBlock {
+    public static final MapCodec<LanternBlock> CODEC = simpleCodec(LanternBlock::new);
     public static final BooleanProperty HANGING;
     public static final BooleanProperty WATERLOGGED;
     protected static final VoxelShape AABB;
     protected static final VoxelShape HANGING_AABB;
+
+    public MapCodec<LanternBlock> codec() {
+        return CODEC;
+    }
 
     public LanternBlock(BlockBehaviour.Properties properties) {
         super(properties);

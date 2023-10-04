@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.mojang.serialization.MapCodec;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
@@ -43,6 +44,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class PointedDripstoneBlock extends Block implements Fallable, SimpleWaterloggedBlock {
+    public static final MapCodec<PointedDripstoneBlock> CODEC = simpleCodec(PointedDripstoneBlock::new);
     public static final DirectionProperty TIP_DIRECTION;
     public static final EnumProperty<DripstoneThickness> THICKNESS;
     public static final BooleanProperty WATERLOGGED;
@@ -72,6 +74,10 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
     private static final VoxelShape BASE_SHAPE;
     private static final float MAX_HORIZONTAL_OFFSET = 0.125F;
     private static final VoxelShape REQUIRED_SPACE_TO_DRIP_THROUGH_NON_SOLID_BLOCK;
+
+    public MapCodec<PointedDripstoneBlock> codec() {
+        return CODEC;
+    }
 
     public PointedDripstoneBlock(BlockBehaviour.Properties properties) {
         super(properties);

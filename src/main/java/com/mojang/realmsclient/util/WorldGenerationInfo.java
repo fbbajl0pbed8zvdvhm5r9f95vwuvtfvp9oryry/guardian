@@ -4,26 +4,22 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class WorldGenerationInfo {
-    private final String seed;
-    private final LevelType levelType;
-    private final boolean generateStructures;
-
+public record WorldGenerationInfo(String seed, LevelType levelType, boolean generateStructures) {
     public WorldGenerationInfo(String string, LevelType levelType, boolean bl) {
         this.seed = string;
         this.levelType = levelType;
         this.generateStructures = bl;
     }
 
-    public String getSeed() {
+    public String seed() {
         return this.seed;
     }
 
-    public LevelType getLevelType() {
+    public LevelType levelType() {
         return this.levelType;
     }
 
-    public boolean shouldGenerateStructures() {
+    public boolean generateStructures() {
         return this.generateStructures;
     }
 }

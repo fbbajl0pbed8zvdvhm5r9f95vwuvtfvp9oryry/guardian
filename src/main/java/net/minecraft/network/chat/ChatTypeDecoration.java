@@ -11,7 +11,7 @@ import net.minecraft.util.StringRepresentable;
 
 public record ChatTypeDecoration(String translationKey, List<Parameter> parameters, Style style) {
     public static final Codec<ChatTypeDecoration> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Codec.STRING.fieldOf("translation_key").forGetter(ChatTypeDecoration::translationKey), ChatTypeDecoration.Parameter.CODEC.listOf().fieldOf("parameters").forGetter(ChatTypeDecoration::parameters), Style.FORMATTING_CODEC.optionalFieldOf("style", Style.EMPTY).forGetter(ChatTypeDecoration::style)).apply(instance, (Function3)(ChatTypeDecoration::new));
+        return instance.group(Codec.STRING.fieldOf("translation_key").forGetter(ChatTypeDecoration::translationKey), ChatTypeDecoration.Parameter.CODEC.listOf().fieldOf("parameters").forGetter(ChatTypeDecoration::parameters), Style.Serializer.CODEC.optionalFieldOf("style", Style.EMPTY).forGetter(ChatTypeDecoration::style)).apply(instance, (Function3)(ChatTypeDecoration::new));
     });
 
     public ChatTypeDecoration(String string, List<Parameter> list, Style style) {

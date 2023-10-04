@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -17,7 +18,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 
-public class PumpkinBlock extends StemGrownBlock {
+public class PumpkinBlock extends Block {
+    public static final MapCodec<PumpkinBlock> CODEC = simpleCodec(PumpkinBlock::new);
+
+    public MapCodec<PumpkinBlock> codec() {
+        return CODEC;
+    }
+
     protected PumpkinBlock(BlockBehaviour.Properties properties) {
         super(properties);
     }
@@ -44,14 +51,6 @@ public class PumpkinBlock extends StemGrownBlock {
         } else {
             return super.use(blockState, level, blockPos, player, interactionHand, blockHitResult);
         }
-    }
-
-    public StemBlock getStem() {
-        return (StemBlock)Blocks.PUMPKIN_STEM;
-    }
-
-    public AttachedStemBlock getAttachedStem() {
-        return (AttachedStemBlock)Blocks.ATTACHED_PUMPKIN_STEM;
     }
 }
 

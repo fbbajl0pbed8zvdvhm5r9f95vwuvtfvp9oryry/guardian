@@ -28,7 +28,7 @@ import net.minecraft.world.level.timers.TimerQueue;
 public class ScheduleCommand {
     private static final SimpleCommandExceptionType ERROR_SAME_TICK = new SimpleCommandExceptionType(Component.translatable("commands.schedule.same_tick"));
     private static final DynamicCommandExceptionType ERROR_CANT_REMOVE = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("commands.schedule.cleared.failure", object);
+        return Component.translatableEscape("commands.schedule.cleared.failure", object);
     });
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_SCHEDULE = (commandContext, suggestionsBuilder) -> {
         return SharedSuggestionProvider.suggest((Iterable)((CommandSourceStack)commandContext.getSource()).getServer().getWorldData().overworldData().getScheduledEvents().getEventsIds(), suggestionsBuilder);
@@ -63,7 +63,7 @@ public class ScheduleCommand {
 
                 timerQueue.schedule(string, l, new FunctionCallback(resourceLocation));
                 commandSourceStack.sendSuccess(() -> {
-                    return Component.translatable("commands.schedule.created.function", resourceLocation, i, l);
+                    return Component.translatable("commands.schedule.created.function", Component.translationArg(resourceLocation), i, l);
                 }, true);
             }).ifRight((collection) -> {
                 String string = "#" + resourceLocation;
@@ -73,7 +73,7 @@ public class ScheduleCommand {
 
                 timerQueue.schedule(string, l, new FunctionTagCallback(resourceLocation));
                 commandSourceStack.sendSuccess(() -> {
-                    return Component.translatable("commands.schedule.created.tag", resourceLocation, i, l);
+                    return Component.translatable("commands.schedule.created.tag", Component.translationArg(resourceLocation), i, l);
                 }, true);
             });
             return Math.floorMod(l, Integer.MAX_VALUE);

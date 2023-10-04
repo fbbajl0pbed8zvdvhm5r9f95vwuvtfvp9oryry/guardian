@@ -3,6 +3,8 @@ package net.minecraft.server.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
 import java.util.Iterator;
 import net.minecraft.commands.CommandSourceStack;
@@ -13,6 +15,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 public class KickCommand {
+    private static final SimpleCommandExceptionType ERROR_KICKING_OWNER = new SimpleCommandExceptionType(Component.translatable("commands.kick.owner.failed"));
+
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("kick").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(3);
@@ -23,18 +27,26 @@ public class KickCommand {
         }))));
     }
 
-    private static int kickPlayers(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, Component component) {
-        Iterator var3 = collection.iterator();
+    private static int kickPlayers(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, Component component) throws CommandSyntaxException {
+        int i = 0;
+        Iterator var4 = collection.iterator();
 
-        while(var3.hasNext()) {
-            ServerPlayer serverPlayer = (ServerPlayer)var3.next();
-            serverPlayer.connection.disconnect(component);
-            commandSourceStack.sendSuccess(() -> {
-                return Component.translatable("commands.kick.success", serverPlayer.getDisplayName(), component);
-            }, true);
+        while(var4.hasNext()) {
+            ServerPlayer serverPlayer = (ServerPlayer)var4.next();
+            if (!commandSourceStack.getServer().isSingleplayerOwner(serverPlayer.getGameProfile())) {
+                serverPlayer.connection.disconnect(component);
+                commandSourceStack.sendSuccess(() -> {
+                    return Component.translatable("commands.kick.success", serverPlayer.getDisplayName(), component);
+                }, true);
+                ++i;
+            }
         }
 
-        return collection.size();
+        if (i == 0) {
+            throw ERROR_KICKING_OWNER.create();
+        } else {
+            return i;
+        }
     }
 }
 

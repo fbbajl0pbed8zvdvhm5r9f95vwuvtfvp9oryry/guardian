@@ -22,7 +22,7 @@ public class ClientboundOpenScreenPacket implements Packet<ClientGamePacketListe
     public ClientboundOpenScreenPacket(FriendlyByteBuf friendlyByteBuf) {
         this.containerId = friendlyByteBuf.readVarInt();
         this.type = (MenuType)friendlyByteBuf.readById((IdMap)BuiltInRegistries.MENU);
-        this.title = friendlyByteBuf.readComponent();
+        this.title = friendlyByteBuf.readComponentTrusted();
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {

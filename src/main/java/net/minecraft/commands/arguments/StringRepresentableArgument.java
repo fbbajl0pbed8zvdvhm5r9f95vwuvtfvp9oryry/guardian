@@ -21,7 +21,7 @@ import net.minecraft.util.StringRepresentable;
 
 public class StringRepresentableArgument<T extends Enum<T> & StringRepresentable> implements ArgumentType<T> {
     private static final DynamicCommandExceptionType ERROR_INVALID_VALUE = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("argument.enum.invalid", object);
+        return Component.translatableEscape("argument.enum.invalid", object);
     });
     private final Codec<T> codec;
     private final Supplier<T[]> values;

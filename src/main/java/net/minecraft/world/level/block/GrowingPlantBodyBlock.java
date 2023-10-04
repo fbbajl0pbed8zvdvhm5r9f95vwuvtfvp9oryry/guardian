@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import java.util.Optional;
 import net.minecraft.BlockUtil;
 import net.minecraft.core.BlockPos;
@@ -23,6 +24,8 @@ public abstract class GrowingPlantBodyBlock extends GrowingPlantBlock implements
         super(properties, direction, voxelShape, bl);
     }
 
+    protected abstract MapCodec<? extends GrowingPlantBodyBlock> codec();
+
     protected BlockState updateHeadAfterConvertedFromBody(BlockState blockState, BlockState blockState2) {
         return blockState2;
     }
@@ -44,7 +47,7 @@ public abstract class GrowingPlantBodyBlock extends GrowingPlantBlock implements
         }
     }
 
-    public ItemStack getCloneItemStack(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
+    public ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(this.getHeadBlock());
     }
 

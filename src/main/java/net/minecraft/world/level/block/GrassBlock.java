@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -18,6 +19,12 @@ import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConf
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 public class GrassBlock extends SpreadingSnowyDirtBlock implements BonemealableBlock {
+    public static final MapCodec<GrassBlock> CODEC = simpleCodec(GrassBlock::new);
+
+    public MapCodec<GrassBlock> codec() {
+        return CODEC;
+    }
+
     public GrassBlock(BlockBehaviour.Properties properties) {
         super(properties);
     }

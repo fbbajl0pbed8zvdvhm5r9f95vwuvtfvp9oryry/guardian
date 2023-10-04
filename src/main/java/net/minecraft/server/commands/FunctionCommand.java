@@ -27,7 +27,7 @@ import org.apache.commons.lang3.mutable.MutableObject;
 
 public class FunctionCommand {
     private static final DynamicCommandExceptionType ERROR_ARGUMENT_NOT_COMPOUND = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("commands.function.error.argument_not_compound", object);
+        return Component.translatableEscape("commands.function.error.argument_not_compound", object);
     });
     public static final SuggestionProvider<CommandSourceStack> SUGGEST_FUNCTION = (commandContext, suggestionsBuilder) -> {
         ServerFunctionManager serverFunctionManager = ((CommandSourceStack)commandContext.getSource()).getServer().getFunctions();
@@ -91,11 +91,11 @@ public class FunctionCommand {
             if (collection.size() == 1) {
                 if (bl) {
                     commandSourceStack.sendSuccess(() -> {
-                        return Component.translatable("commands.function.success.single.result", i, ((CommandFunction)collection.iterator().next()).getId());
+                        return Component.translatable("commands.function.success.single.result", i, Component.translationArg(((CommandFunction)collection.iterator().next()).getId()));
                     }, true);
                 } else {
                     commandSourceStack.sendSuccess(() -> {
-                        return Component.translatable("commands.function.success.single", i, ((CommandFunction)collection.iterator().next()).getId());
+                        return Component.translatable("commands.function.success.single", i, Component.translationArg(((CommandFunction)collection.iterator().next()).getId()));
                     }, true);
                 }
             } else if (bl) {

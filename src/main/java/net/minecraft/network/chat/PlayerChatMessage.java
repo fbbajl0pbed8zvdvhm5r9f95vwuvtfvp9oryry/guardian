@@ -12,7 +12,6 @@ import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.SignatureUpdater;
 import net.minecraft.util.SignatureValidator;
 
@@ -20,7 +19,7 @@ public record PlayerChatMessage(SignedMessageLink link, @Nullable MessageSignatu
     public static final MapCodec<PlayerChatMessage> MAP_CODEC = RecordCodecBuilder.mapCodec((instance) -> {
         return instance.group(SignedMessageLink.CODEC.fieldOf("link").forGetter(PlayerChatMessage::link), MessageSignature.CODEC.optionalFieldOf("signature").forGetter((playerChatMessage) -> {
             return Optional.ofNullable(playerChatMessage.signature);
-        }), SignedMessageBody.MAP_CODEC.forGetter(PlayerChatMessage::signedBody), ExtraCodecs.COMPONENT.optionalFieldOf("unsigned_content").forGetter((playerChatMessage) -> {
+        }), SignedMessageBody.MAP_CODEC.forGetter(PlayerChatMessage::signedBody), ComponentSerialization.CODEC.optionalFieldOf("unsigned_content").forGetter((playerChatMessage) -> {
             return Optional.ofNullable(playerChatMessage.unsignedContent);
         }), FilterMask.CODEC.optionalFieldOf("filter_mask", FilterMask.PASS_THROUGH).forGetter(PlayerChatMessage::filterMask)).apply(instance, (Function5)((signedMessageLink, optional, signedMessageBody, optional2, filterMask) -> {
             return new PlayerChatMessage(signedMessageLink, (MessageSignature)optional.orElse((Object)null), signedMessageBody, (Component)optional2.orElse((Object)null), filterMask);

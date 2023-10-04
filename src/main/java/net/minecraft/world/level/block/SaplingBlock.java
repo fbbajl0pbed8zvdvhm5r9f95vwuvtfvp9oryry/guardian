@@ -1,12 +1,15 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.grower.AbstractTreeGrower;
+import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -16,14 +19,23 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class SaplingBlock extends BushBlock implements BonemealableBlock {
+    public static final MapCodec<SaplingBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(TreeGrower.CODEC.fieldOf("tree").forGetter((saplingBlock) -> {
+            return saplingBlock.treeGrower;
+        }), propertiesCodec()).apply(instance, (BiFunction)(SaplingBlock::new));
+    });
     public static final IntegerProperty STAGE;
     protected static final float AABB_OFFSET = 6.0F;
     protected static final VoxelShape SHAPE;
-    private final AbstractTreeGrower treeGrower;
+    protected final TreeGrower treeGrower;
 
-    protected SaplingBlock(AbstractTreeGrower abstractTreeGrower, BlockBehaviour.Properties properties) {
+    public MapCodec<? extends SaplingBlock> codec() {
+        return CODEC;
+    }
+
+    protected SaplingBlock(TreeGrower treeGrower, BlockBehaviour.Properties properties) {
         super(properties);
-        this.treeGrower = abstractTreeGrower;
+        this.treeGrower = treeGrower;
         this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(STAGE, 0));
     }
 

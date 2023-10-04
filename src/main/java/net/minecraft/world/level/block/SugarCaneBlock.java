@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import java.util.Iterator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,9 +21,14 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class SugarCaneBlock extends Block {
+    public static final MapCodec<SugarCaneBlock> CODEC = simpleCodec(SugarCaneBlock::new);
     public static final IntegerProperty AGE;
     protected static final float AABB_OFFSET = 6.0F;
     protected static final VoxelShape SHAPE;
+
+    public MapCodec<SugarCaneBlock> codec() {
+        return CODEC;
+    }
 
     protected SugarCaneBlock(BlockBehaviour.Properties properties) {
         super(properties);

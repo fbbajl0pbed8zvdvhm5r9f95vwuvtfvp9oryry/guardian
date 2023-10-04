@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import java.util.Collection;
 import java.util.Iterator;
 import net.minecraft.core.BlockPos;
@@ -25,9 +26,14 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
 public class SculkVeinBlock extends MultifaceBlock implements SculkBehaviour, SimpleWaterloggedBlock {
+    public static final MapCodec<SculkVeinBlock> CODEC = simpleCodec(SculkVeinBlock::new);
     private static final BooleanProperty WATERLOGGED;
     private final MultifaceSpreader veinSpreader;
     private final MultifaceSpreader sameSpaceSpreader;
+
+    public MapCodec<SculkVeinBlock> codec() {
+        return CODEC;
+    }
 
     public SculkVeinBlock(BlockBehaviour.Properties properties) {
         super(properties);

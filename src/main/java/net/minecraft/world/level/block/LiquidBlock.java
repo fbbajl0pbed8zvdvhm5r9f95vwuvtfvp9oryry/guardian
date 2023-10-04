@@ -3,12 +3,18 @@ package net.minecraft.world.level.block;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.UnmodifiableIterator;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.FluidTags;
@@ -32,11 +38,17 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class LiquidBlock extends Block implements BucketPickup {
+    private static final Codec<FlowingFluid> FLOWING_FLUID;
+    public static final MapCodec<LiquidBlock> CODEC;
     public static final IntegerProperty LEVEL;
     protected final FlowingFluid fluid;
     private final List<FluidState> stateCache;
     public static final VoxelShape STABLE_SHAPE;
     public static final ImmutableList<Direction> POSSIBLE_FLOW_DIRECTIONS;
+
+    public MapCodec<LiquidBlock> codec() {
+        return CODEC;
+    }
 
     protected LiquidBlock(FlowingFluid flowingFluid, BlockBehaviour.Properties properties) {
         super(properties);
@@ -163,6 +175,25 @@ public class LiquidBlock extends Block implements BucketPickup {
     }
 
     static {
+        FLOWING_FLUID = BuiltInRegistries.FLUID.byNameCodec().comapFlatMap((fluid) -> {
+            DataResult var10000;
+            if (fluid instanceof FlowingFluid flowingFluid) {
+                var10000 = DataResult.success(flowingFluid);
+            } else {
+                var10000 = DataResult.error(() -> {
+                    return "Not a flowing fluid: " + fluid;
+                });
+            }
+
+            return var10000;
+        }, (flowingFluid) -> {
+            return flowingFluid;
+        });
+        CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+            return instance.group(FLOWING_FLUID.fieldOf("fluid").forGetter((liquidBlock) -> {
+                return liquidBlock.fluid;
+            }), propertiesCodec()).apply(instance, (BiFunction)(LiquidBlock::new));
+        });
         LEVEL = BlockStateProperties.LEVEL;
         STABLE_SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
         POSSIBLE_FLOW_DIRECTIONS = ImmutableList.of(Direction.DOWN, Direction.SOUTH, Direction.NORTH, Direction.EAST, Direction.WEST);

@@ -2,8 +2,11 @@ package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,14 +41,21 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class CeilingHangingSignBlock extends SignBlock {
+    public static final MapCodec<CeilingHangingSignBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(WoodType.CODEC.fieldOf("wood_type").forGetter(SignBlock::type), propertiesCodec()).apply(instance, (BiFunction)(CeilingHangingSignBlock::new));
+    });
     public static final IntegerProperty ROTATION;
     public static final BooleanProperty ATTACHED;
     protected static final float AABB_OFFSET = 5.0F;
     protected static final VoxelShape SHAPE;
     private static final Map<Integer, VoxelShape> AABBS;
 
-    public CeilingHangingSignBlock(BlockBehaviour.Properties properties, WoodType woodType) {
-        super(properties.sound(woodType.hangingSignSoundType()), woodType);
+    public MapCodec<CeilingHangingSignBlock> codec() {
+        return CODEC;
+    }
+
+    public CeilingHangingSignBlock(WoodType woodType, BlockBehaviour.Properties properties) {
+        super(woodType, properties.sound(woodType.hangingSignSoundType()));
         this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(ROTATION, 0)).setValue(ATTACHED, false)).setValue(WATERLOGGED, false));
     }
 

@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.common.collect.UnmodifiableIterator;
+import com.mojang.serialization.MapCodec;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
@@ -37,6 +38,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class RedStoneWireBlock extends Block {
+    public static final MapCodec<RedStoneWireBlock> CODEC = simpleCodec(RedStoneWireBlock::new);
     public static final EnumProperty<RedstoneSide> NORTH;
     public static final EnumProperty<RedstoneSide> EAST;
     public static final EnumProperty<RedstoneSide> SOUTH;
@@ -56,6 +58,10 @@ public class RedStoneWireBlock extends Block {
     private static final float PARTICLE_DENSITY = 0.2F;
     private final BlockState crossState;
     private boolean shouldSignal = true;
+
+    public MapCodec<RedStoneWireBlock> codec() {
+        return CODEC;
+    }
 
     public RedStoneWireBlock(BlockBehaviour.Properties properties) {
         super(properties);

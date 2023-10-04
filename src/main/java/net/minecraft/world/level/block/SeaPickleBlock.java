@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,6 +26,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class SeaPickleBlock extends BushBlock implements BonemealableBlock, SimpleWaterloggedBlock {
+    public static final MapCodec<SeaPickleBlock> CODEC = simpleCodec(SeaPickleBlock::new);
     public static final int MAX_PICKLES = 4;
     public static final IntegerProperty PICKLES;
     public static final BooleanProperty WATERLOGGED;
@@ -32,6 +34,10 @@ public class SeaPickleBlock extends BushBlock implements BonemealableBlock, Simp
     protected static final VoxelShape TWO_AABB;
     protected static final VoxelShape THREE_AABB;
     protected static final VoxelShape FOUR_AABB;
+
+    public MapCodec<SeaPickleBlock> codec() {
+        return CODEC;
+    }
 
     protected SeaPickleBlock(BlockBehaviour.Properties properties) {
         super(properties);

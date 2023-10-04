@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,9 +22,14 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class TallSeagrassBlock extends DoublePlantBlock implements LiquidBlockContainer {
+    public static final MapCodec<TallSeagrassBlock> CODEC = simpleCodec(TallSeagrassBlock::new);
     public static final EnumProperty<DoubleBlockHalf> HALF;
     protected static final float AABB_OFFSET = 6.0F;
     protected static final VoxelShape SHAPE;
+
+    public MapCodec<TallSeagrassBlock> codec() {
+        return CODEC;
+    }
 
     public TallSeagrassBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -37,7 +43,7 @@ public class TallSeagrassBlock extends DoublePlantBlock implements LiquidBlockCo
         return blockState.isFaceSturdy(blockGetter, blockPos, Direction.UP) && !blockState.is(Blocks.MAGMA_BLOCK);
     }
 
-    public ItemStack getCloneItemStack(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
+    public ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(Blocks.SEAGRASS);
     }
 

@@ -3,7 +3,11 @@ package net.minecraft.network.chat.contents;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.util.Function4;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -13,6 +17,7 @@ import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentContents;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.Entity;
@@ -20,6 +25,10 @@ import org.slf4j.Logger;
 
 public class NbtContents implements ComponentContents {
     private static final Logger LOGGER = LogUtils.getLogger();
+    public static final MapCodec<NbtContents> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(Codec.STRING.fieldOf("nbt").forGetter(NbtContents::getNbtPath), Codec.BOOL.optionalFieldOf("interpret", false).forGetter(NbtContents::isInterpreting), ComponentSerialization.CODEC.optionalFieldOf("separator").forGetter(NbtContents::getSeparator), DataSource.CODEC.forGetter(NbtContents::getDataSource)).apply(instance, (Function4)(NbtContents::new));
+    });
+    public static final ComponentContents.Type<NbtContents> TYPE;
     private final boolean interpreting;
     private final Optional<Component> separator;
     private final String nbtPathPattern;
@@ -128,6 +137,14 @@ public class NbtContents implements ComponentContents {
         } else {
             return Component.empty();
         }
+    }
+
+    public ComponentContents.Type<?> type() {
+        return TYPE;
+    }
+
+    static {
+        TYPE = new ComponentContents.Type(CODEC, "nbt");
     }
 }
 

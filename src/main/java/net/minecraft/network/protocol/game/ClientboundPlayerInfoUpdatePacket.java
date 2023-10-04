@@ -163,7 +163,7 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
             friendlyByteBuf.writeVarInt(entry.latency());
         }),
         UPDATE_DISPLAY_NAME((entryBuilder, friendlyByteBuf) -> {
-            entryBuilder.displayName = (Component)friendlyByteBuf.readNullable(FriendlyByteBuf::readComponent);
+            entryBuilder.displayName = (Component)friendlyByteBuf.readNullable(FriendlyByteBuf::readComponentTrusted);
         }, (friendlyByteBuf, entry) -> {
             friendlyByteBuf.writeNullable(entry.displayName(), FriendlyByteBuf::writeComponent);
         });

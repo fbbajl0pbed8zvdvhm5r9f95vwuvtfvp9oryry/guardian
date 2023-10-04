@@ -1154,7 +1154,9 @@ public abstract class Display extends Entity {
         }
 
         protected void updateRenderSubState(boolean bl, float f) {
-            this.itemRenderState = new ItemRenderState(this.getItemStack(), this.getItemTransform());
+            ItemStack itemStack = this.getItemStack();
+            itemStack.setEntityRepresentation(this);
+            this.itemRenderState = new ItemRenderState(itemStack, this.getItemTransform());
         }
 
         static {

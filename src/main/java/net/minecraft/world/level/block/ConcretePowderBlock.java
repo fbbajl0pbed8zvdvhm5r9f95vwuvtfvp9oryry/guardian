@@ -1,7 +1,11 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -12,16 +16,25 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class ConcretePowderBlock extends FallingBlock {
-    private final BlockState concrete;
+    public static final MapCodec<ConcretePowderBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(BuiltInRegistries.BLOCK.byNameCodec().fieldOf("concrete").forGetter((concretePowderBlock) -> {
+            return concretePowderBlock.concrete;
+        }), propertiesCodec()).apply(instance, (BiFunction)(ConcretePowderBlock::new));
+    });
+    private final Block concrete;
+
+    public MapCodec<ConcretePowderBlock> codec() {
+        return CODEC;
+    }
 
     public ConcretePowderBlock(Block block, BlockBehaviour.Properties properties) {
         super(properties);
-        this.concrete = block.defaultBlockState();
+        this.concrete = block;
     }
 
     public void onLand(Level level, BlockPos blockPos, BlockState blockState, BlockState blockState2, FallingBlockEntity fallingBlockEntity) {
         if (shouldSolidify(level, blockPos, blockState2)) {
-            level.setBlock(blockPos, this.concrete, 3);
+            level.setBlock(blockPos, this.concrete.defaultBlockState(), 3);
         }
 
     }
@@ -30,7 +43,7 @@ public class ConcretePowderBlock extends FallingBlock {
         BlockGetter blockGetter = blockPlaceContext.getLevel();
         BlockPos blockPos = blockPlaceContext.getClickedPos();
         BlockState blockState = blockGetter.getBlockState(blockPos);
-        return shouldSolidify(blockGetter, blockPos, blockState) ? this.concrete : super.getStateForPlacement(blockPlaceContext);
+        return shouldSolidify(blockGetter, blockPos, blockState) ? this.concrete.defaultBlockState() : super.getStateForPlacement(blockPlaceContext);
     }
 
     private static boolean shouldSolidify(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
@@ -64,7 +77,7 @@ public class ConcretePowderBlock extends FallingBlock {
     }
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
-        return touchesLiquid(levelAccessor, blockPos) ? this.concrete : super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
+        return touchesLiquid(levelAccessor, blockPos) ? this.concrete.defaultBlockState() : super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
     }
 
     public int getDustColor(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {

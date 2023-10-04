@@ -54,7 +54,7 @@ public class StopSoundCommand {
         if (soundSource != null) {
             if (resourceLocation != null) {
                 commandSourceStack.sendSuccess(() -> {
-                    return Component.translatable("commands.stopsound.success.source.sound", resourceLocation, soundSource.getName());
+                    return Component.translatable("commands.stopsound.success.source.sound", Component.translationArg(resourceLocation), soundSource.getName());
                 }, true);
             } else {
                 commandSourceStack.sendSuccess(() -> {
@@ -63,7 +63,7 @@ public class StopSoundCommand {
             }
         } else if (resourceLocation != null) {
             commandSourceStack.sendSuccess(() -> {
-                return Component.translatable("commands.stopsound.success.sourceless.sound", resourceLocation);
+                return Component.translatable("commands.stopsound.success.sourceless.sound", Component.translationArg(resourceLocation));
             }, true);
         } else {
             commandSourceStack.sendSuccess(() -> {

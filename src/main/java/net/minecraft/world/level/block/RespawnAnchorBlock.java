@@ -2,6 +2,7 @@ package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.UnmodifiableIterator;
+import com.mojang.serialization.MapCodec;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -41,11 +42,16 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class RespawnAnchorBlock extends Block {
+    public static final MapCodec<RespawnAnchorBlock> CODEC = simpleCodec(RespawnAnchorBlock::new);
     public static final int MIN_CHARGES = 0;
     public static final int MAX_CHARGES = 4;
     public static final IntegerProperty CHARGE;
     private static final ImmutableList<Vec3i> RESPAWN_HORIZONTAL_OFFSETS;
     private static final ImmutableList<Vec3i> RESPAWN_OFFSETS;
+
+    public MapCodec<RespawnAnchorBlock> codec() {
+        return CODEC;
+    }
 
     public RespawnAnchorBlock(BlockBehaviour.Properties properties) {
         super(properties);

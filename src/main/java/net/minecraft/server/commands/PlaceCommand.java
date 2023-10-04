@@ -47,7 +47,7 @@ public class PlaceCommand {
     private static final SimpleCommandExceptionType ERROR_JIGSAW_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.place.jigsaw.failed"));
     private static final SimpleCommandExceptionType ERROR_STRUCTURE_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.place.structure.failed"));
     private static final DynamicCommandExceptionType ERROR_TEMPLATE_INVALID = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("commands.place.template.invalid", object);
+        return Component.translatableEscape("commands.place.template.invalid", object);
     });
     private static final SimpleCommandExceptionType ERROR_TEMPLATE_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.place.template.failed"));
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_TEMPLATES = (commandContext, suggestionsBuilder) -> {
@@ -164,7 +164,7 @@ public class PlaceCommand {
                 throw ERROR_TEMPLATE_FAILED.create();
             } else {
                 commandSourceStack.sendSuccess(() -> {
-                    return Component.translatable("commands.place.template.success", resourceLocation, blockPos.getX(), blockPos.getY(), blockPos.getZ());
+                    return Component.translatable("commands.place.template.success", Component.translationArg(resourceLocation), blockPos.getX(), blockPos.getY(), blockPos.getZ());
                 }, true);
                 return 1;
             }

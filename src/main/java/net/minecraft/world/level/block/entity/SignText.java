@@ -12,8 +12,8 @@ import net.minecraft.Util;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.Style;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
@@ -131,7 +131,7 @@ public class SignText {
     }
 
     static {
-        LINES_CODEC = ExtraCodecs.FLAT_COMPONENT.listOf().comapFlatMap((list) -> {
+        LINES_CODEC = ComponentSerialization.FLAT_CODEC.listOf().comapFlatMap((list) -> {
             return Util.fixedSize((List)list, 4).map((listx) -> {
                 return new Component[]{(Component)listx.get(0), (Component)listx.get(1), (Component)listx.get(2), (Component)listx.get(3)};
             });

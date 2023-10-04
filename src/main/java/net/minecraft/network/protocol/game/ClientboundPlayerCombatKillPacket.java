@@ -15,7 +15,7 @@ public class ClientboundPlayerCombatKillPacket implements Packet<ClientGamePacke
 
     public ClientboundPlayerCombatKillPacket(FriendlyByteBuf friendlyByteBuf) {
         this.playerId = friendlyByteBuf.readVarInt();
-        this.message = friendlyByteBuf.readComponent();
+        this.message = friendlyByteBuf.readComponentTrusted();
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {

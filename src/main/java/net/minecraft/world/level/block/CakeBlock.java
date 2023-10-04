@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -28,12 +29,17 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class CakeBlock extends Block {
+    public static final MapCodec<CakeBlock> CODEC = simpleCodec(CakeBlock::new);
     public static final int MAX_BITES = 6;
     public static final IntegerProperty BITES;
     public static final int FULL_CAKE_SIGNAL;
     protected static final float AABB_OFFSET = 1.0F;
     protected static final float AABB_SIZE_PER_BITE = 2.0F;
     protected static final VoxelShape[] SHAPE_BY_BITE;
+
+    public MapCodec<CakeBlock> codec() {
+        return CODEC;
+    }
 
     protected CakeBlock(BlockBehaviour.Properties properties) {
         super(properties);

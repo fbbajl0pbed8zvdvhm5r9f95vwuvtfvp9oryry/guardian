@@ -1,7 +1,10 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -42,6 +45,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.apache.commons.lang3.ArrayUtils;
 
 public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock {
+    public static final MapCodec<BedBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(DyeColor.CODEC.fieldOf("color").forGetter(BedBlock::getColor), propertiesCodec()).apply(instance, (BiFunction)(BedBlock::new));
+    });
     public static final EnumProperty<BedPart> PART;
     public static final BooleanProperty OCCUPIED;
     protected static final int HEIGHT = 9;
@@ -56,6 +62,10 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     protected static final VoxelShape WEST_SHAPE;
     protected static final VoxelShape EAST_SHAPE;
     private final DyeColor color;
+
+    public MapCodec<BedBlock> codec() {
+        return CODEC;
+    }
 
     public BedBlock(DyeColor dyeColor, BlockBehaviour.Properties properties) {
         super(properties);
@@ -157,7 +167,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return bedPart == BedPart.FOOT ? direction : direction.getOpposite();
     }
 
-    public void playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
+    public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
         if (!level.isClientSide && player.isCreative()) {
             BedPart bedPart = (BedPart)blockState.getValue(PART);
             if (bedPart == BedPart.FOOT) {
@@ -170,7 +180,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
             }
         }
 
-        super.playerWillDestroy(level, blockPos, blockState, player);
+        return super.playerWillDestroy(level, blockPos, blockState, player);
     }
 
     @Nullable

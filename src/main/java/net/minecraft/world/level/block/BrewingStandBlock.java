@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -31,8 +32,13 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class BrewingStandBlock extends BaseEntityBlock {
+    public static final MapCodec<BrewingStandBlock> CODEC = simpleCodec(BrewingStandBlock::new);
     public static final BooleanProperty[] HAS_BOTTLE;
     protected static final VoxelShape SHAPE;
+
+    public MapCodec<BrewingStandBlock> codec() {
+        return CODEC;
+    }
 
     public BrewingStandBlock(BlockBehaviour.Properties properties) {
         super(properties);

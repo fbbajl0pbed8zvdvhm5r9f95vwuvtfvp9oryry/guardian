@@ -2,7 +2,10 @@ package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
+import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
@@ -18,8 +21,15 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WallBannerBlock extends AbstractBannerBlock {
+    public static final MapCodec<WallBannerBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(DyeColor.CODEC.fieldOf("color").forGetter(AbstractBannerBlock::getColor), propertiesCodec()).apply(instance, (BiFunction)(WallBannerBlock::new));
+    });
     public static final DirectionProperty FACING;
     private static final Map<Direction, VoxelShape> SHAPES;
+
+    public MapCodec<WallBannerBlock> codec() {
+        return CODEC;
+    }
 
     public WallBannerBlock(DyeColor dyeColor, BlockBehaviour.Properties properties) {
         super(dyeColor, properties);

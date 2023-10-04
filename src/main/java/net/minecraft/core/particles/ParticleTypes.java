@@ -117,7 +117,7 @@ public class ParticleTypes {
 
     static {
         BLOCK = register("block", false, BlockParticleOption.DESERIALIZER, BlockParticleOption::codec);
-        BLOCK_MARKER = register("block_marker", false, BlockParticleOption.DESERIALIZER, BlockParticleOption::codec);
+        BLOCK_MARKER = register("block_marker", true, BlockParticleOption.DESERIALIZER, BlockParticleOption::codec);
         BUBBLE = register("bubble", false);
         CLOUD = register("cloud", false);
         CRIT = register("crit", false);

@@ -30,10 +30,10 @@ import net.minecraft.world.entity.player.Player;
 
 public class BossBarCommands {
     private static final DynamicCommandExceptionType ERROR_ALREADY_EXISTS = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("commands.bossbar.create.failed", object);
+        return Component.translatableEscape("commands.bossbar.create.failed", object);
     });
     private static final DynamicCommandExceptionType ERROR_DOESNT_EXIST = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("commands.bossbar.unknown", object);
+        return Component.translatableEscape("commands.bossbar.unknown", object);
     });
     private static final SimpleCommandExceptionType ERROR_NO_PLAYER_CHANGE = new SimpleCommandExceptionType(Component.translatable("commands.bossbar.set.players.unchanged"));
     private static final SimpleCommandExceptionType ERROR_NO_NAME_CHANGE = new SimpleCommandExceptionType(Component.translatable("commands.bossbar.set.name.unchanged"));

@@ -1,7 +1,10 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.collect.Maps;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
+import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
@@ -19,9 +22,16 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class BannerBlock extends AbstractBannerBlock {
+    public static final MapCodec<BannerBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(DyeColor.CODEC.fieldOf("color").forGetter(AbstractBannerBlock::getColor), propertiesCodec()).apply(instance, (BiFunction)(BannerBlock::new));
+    });
     public static final IntegerProperty ROTATION;
     private static final Map<DyeColor, Block> BY_COLOR;
     private static final VoxelShape SHAPE;
+
+    public MapCodec<BannerBlock> codec() {
+        return CODEC;
+    }
 
     public BannerBlock(DyeColor dyeColor, BlockBehaviour.Properties properties) {
         super(dyeColor, properties);

@@ -26,16 +26,16 @@ import net.minecraft.world.flag.FeatureFlags;
 
 public class DataPackCommand {
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_PACK = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("commands.datapack.unknown", object);
+        return Component.translatableEscape("commands.datapack.unknown", object);
     });
     private static final DynamicCommandExceptionType ERROR_PACK_ALREADY_ENABLED = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("commands.datapack.enable.failed", object);
+        return Component.translatableEscape("commands.datapack.enable.failed", object);
     });
     private static final DynamicCommandExceptionType ERROR_PACK_ALREADY_DISABLED = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("commands.datapack.disable.failed", object);
+        return Component.translatableEscape("commands.datapack.disable.failed", object);
     });
     private static final Dynamic2CommandExceptionType ERROR_PACK_FEATURES_NOT_ENABLED = new Dynamic2CommandExceptionType((object, object2) -> {
-        return Component.translatable("commands.datapack.enable.failed.no_flags", object, object2);
+        return Component.translatableEscape("commands.datapack.enable.failed.no_flags", object, object2);
     });
     private static final SuggestionProvider<CommandSourceStack> SELECTED_PACKS = (commandContext, suggestionsBuilder) -> {
         return SharedSuggestionProvider.suggest(((CommandSourceStack)commandContext.getSource()).getServer().getPackRepository().getSelectedIds().stream().map(StringArgumentType::escapeIfRequired), suggestionsBuilder);

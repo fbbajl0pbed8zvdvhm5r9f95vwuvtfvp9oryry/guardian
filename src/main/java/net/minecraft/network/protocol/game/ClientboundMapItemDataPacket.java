@@ -37,7 +37,7 @@ public class ClientboundMapItemDataPacket implements Packet<ClientGamePacketList
                 byte b = friendlyByteBuf.readByte();
                 byte c = friendlyByteBuf.readByte();
                 byte d = (byte)(friendlyByteBuf.readByte() & 15);
-                Component component = (Component)friendlyByteBuf.readNullable(FriendlyByteBuf::readComponent);
+                Component component = (Component)friendlyByteBuf.readNullable(FriendlyByteBuf::readComponentTrusted);
                 return new MapDecoration(type, b, c, d, component);
             });
         });

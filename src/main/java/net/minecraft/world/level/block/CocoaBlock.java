@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,6 +22,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class CocoaBlock extends HorizontalDirectionalBlock implements BonemealableBlock {
+    public static final MapCodec<CocoaBlock> CODEC = simpleCodec(CocoaBlock::new);
     public static final int MAX_AGE = 2;
     public static final IntegerProperty AGE;
     protected static final int AGE_0_WIDTH = 4;
@@ -36,6 +38,10 @@ public class CocoaBlock extends HorizontalDirectionalBlock implements Bonemealab
     protected static final VoxelShape[] WEST_AABB;
     protected static final VoxelShape[] NORTH_AABB;
     protected static final VoxelShape[] SOUTH_AABB;
+
+    public MapCodec<CocoaBlock> codec() {
+        return CODEC;
+    }
 
     public CocoaBlock(BlockBehaviour.Properties properties) {
         super(properties);

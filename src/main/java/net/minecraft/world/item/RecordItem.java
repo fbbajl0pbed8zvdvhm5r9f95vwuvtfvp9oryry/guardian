@@ -46,7 +46,7 @@ public class RecordItem extends Item {
                 BlockEntity var8 = level.getBlockEntity(blockPos);
                 if (var8 instanceof JukeboxBlockEntity) {
                     JukeboxBlockEntity jukeboxBlockEntity = (JukeboxBlockEntity)var8;
-                    jukeboxBlockEntity.setFirstItem(itemStack.copy());
+                    jukeboxBlockEntity.setTheItem(itemStack.copy());
                     level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, blockState));
                 }
 

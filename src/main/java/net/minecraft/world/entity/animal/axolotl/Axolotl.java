@@ -193,10 +193,6 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Varia
         return levelReader.isUnobstructed(this);
     }
 
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
-
     public boolean isPushedByFluid() {
         return false;
     }

@@ -16,7 +16,7 @@ import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.FormattedText;
 
 @Environment(EnvType.CLIENT)
-public class PopupScreen extends Screen {
+public class UnsupportedGraphicsWarningScreen extends Screen {
     private static final int BUTTON_PADDING = 20;
     private static final int BUTTON_MARGIN = 5;
     private static final int BUTTON_HEIGHT = 20;
@@ -27,7 +27,7 @@ public class PopupScreen extends Screen {
     private int contentTop;
     private int buttonWidth;
 
-    protected PopupScreen(Component component, List<Component> list, ImmutableList<ButtonOption> immutableList) {
+    protected UnsupportedGraphicsWarningScreen(Component component, List<Component> list, ImmutableList<ButtonOption> immutableList) {
         super(component);
         this.messageLines = MultiLineLabel.EMPTY;
         this.message = FormattedText.composite(list);

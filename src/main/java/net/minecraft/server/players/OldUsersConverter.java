@@ -64,9 +64,7 @@ public class OldUsersConverter {
 
             for(int var6 = 0; var6 < var5; ++var6) {
                 String string = var4[var6];
-                UUID uUID = UUIDUtil.createOfflinePlayerUUID(string);
-                GameProfile gameProfile = new GameProfile(uUID, string);
-                profileLookupCallback.onProfileLookupSucceeded(gameProfile);
+                profileLookupCallback.onProfileLookupSucceeded(UUIDUtil.createOfflineProfile(string));
             }
         }
 

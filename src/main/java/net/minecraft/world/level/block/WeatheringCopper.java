@@ -3,8 +3,10 @@ package net.minecraft.world.level.block;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.ImmutableBiMap;
+import com.mojang.serialization.Codec;
 import java.util.Optional;
 import java.util.function.Supplier;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.state.BlockState;
 
 public interface WeatheringCopper extends ChangeOverTimeBlock<WeatherState> {
@@ -53,11 +55,22 @@ public interface WeatheringCopper extends ChangeOverTimeBlock<WeatherState> {
         return this.getAge() == WeatheringCopper.WeatherState.UNAFFECTED ? 0.75F : 1.0F;
     }
 
-    public static enum WeatherState {
-        UNAFFECTED,
-        EXPOSED,
-        WEATHERED,
-        OXIDIZED;
+    public static enum WeatherState implements StringRepresentable {
+        UNAFFECTED("unaffected"),
+        EXPOSED("exposed"),
+        WEATHERED("weathered"),
+        OXIDIZED("oxidized");
+
+        public static final Codec<WeatherState> CODEC = StringRepresentable.fromEnum(WeatherState::values);
+        private final String name;
+
+        private WeatherState(String string) {
+            this.name = string;
+        }
+
+        public String getSerializedName() {
+            return this.name;
+        }
     }
 }
 

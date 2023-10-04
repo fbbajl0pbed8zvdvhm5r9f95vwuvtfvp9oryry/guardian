@@ -1,8 +1,12 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
@@ -14,11 +18,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 
 public class CoralBlock extends Block {
+    public static final MapCodec<Block> DEAD_CORAL_FIELD;
+    public static final MapCodec<CoralBlock> CODEC;
     private final Block deadBlock;
 
     public CoralBlock(Block block, BlockBehaviour.Properties properties) {
         super(properties);
         this.deadBlock = block;
+    }
+
+    public MapCodec<CoralBlock> codec() {
+        return CODEC;
     }
 
     public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
@@ -58,6 +68,15 @@ public class CoralBlock extends Block {
         }
 
         return this.defaultBlockState();
+    }
+
+    static {
+        DEAD_CORAL_FIELD = BuiltInRegistries.BLOCK.byNameCodec().fieldOf("dead");
+        CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+            return instance.group(DEAD_CORAL_FIELD.forGetter((coralBlock) -> {
+                return coralBlock.deadBlock;
+            }), propertiesCodec()).apply(instance, (BiFunction)(CoralBlock::new));
+        });
     }
 }
 

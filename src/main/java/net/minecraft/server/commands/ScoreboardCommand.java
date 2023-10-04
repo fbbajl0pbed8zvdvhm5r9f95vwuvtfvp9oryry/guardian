@@ -40,7 +40,7 @@ public class ScoreboardCommand {
     private static final SimpleCommandExceptionType ERROR_TRIGGER_ALREADY_ENABLED = new SimpleCommandExceptionType(Component.translatable("commands.scoreboard.players.enable.failed"));
     private static final SimpleCommandExceptionType ERROR_NOT_TRIGGER = new SimpleCommandExceptionType(Component.translatable("commands.scoreboard.players.enable.invalid"));
     private static final Dynamic2CommandExceptionType ERROR_NO_VALUE = new Dynamic2CommandExceptionType((object, object2) -> {
-        return Component.translatable("commands.scoreboard.players.get.null", object, object2);
+        return Component.translatableEscape("commands.scoreboard.players.get.null", object, object2);
     });
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

@@ -1,5 +1,9 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.datafixers.util.Function3;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,6 +32,13 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
+    public static final MapCodec<ButtonBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(BlockSetType.CODEC.fieldOf("block_set_type").forGetter((buttonBlock) -> {
+            return buttonBlock.type;
+        }), Codec.intRange(1, 1024).fieldOf("ticks_to_stay_pressed").forGetter((buttonBlock) -> {
+            return buttonBlock.ticksToStayPressed;
+        }), propertiesCodec()).apply(instance, (Function3)(ButtonBlock::new));
+    });
     public static final BooleanProperty POWERED;
     private static final int PRESSED_DEPTH = 1;
     private static final int UNPRESSED_DEPTH = 2;
@@ -51,14 +62,16 @@ public class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
     protected static final VoxelShape PRESSED_EAST_AABB;
     private final BlockSetType type;
     private final int ticksToStayPressed;
-    private final boolean arrowsCanPress;
 
-    protected ButtonBlock(BlockBehaviour.Properties properties, BlockSetType blockSetType, int i, boolean bl) {
+    public MapCodec<ButtonBlock> codec() {
+        return CODEC;
+    }
+
+    protected ButtonBlock(BlockSetType blockSetType, int i, BlockBehaviour.Properties properties) {
         super(properties.sound(blockSetType.soundType()));
         this.type = blockSetType;
         this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(POWERED, false)).setValue(FACE, AttachFace.WALL));
         this.ticksToStayPressed = i;
-        this.arrowsCanPress = bl;
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
@@ -157,13 +170,13 @@ public class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
     }
 
     public void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity) {
-        if (!level.isClientSide && this.arrowsCanPress && !(Boolean)blockState.getValue(POWERED)) {
+        if (!level.isClientSide && this.type.canButtonBeActivatedByArrows() && !(Boolean)blockState.getValue(POWERED)) {
             this.checkPressed(blockState, level, blockPos);
         }
     }
 
     protected void checkPressed(BlockState blockState, Level level, BlockPos blockPos) {
-        AbstractArrow abstractArrow = this.arrowsCanPress ? (AbstractArrow)level.getEntitiesOfClass(AbstractArrow.class, blockState.getShape(level, blockPos).bounds().move(blockPos)).stream().findFirst().orElse((Object)null) : null;
+        AbstractArrow abstractArrow = this.type.canButtonBeActivatedByArrows() ? (AbstractArrow)level.getEntitiesOfClass(AbstractArrow.class, blockState.getShape(level, blockPos).bounds().move(blockPos)).stream().findFirst().orElse((Object)null) : null;
         boolean bl = abstractArrow != null;
         boolean bl2 = (Boolean)blockState.getValue(POWERED);
         if (bl != bl2) {

@@ -2,7 +2,10 @@ package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
+import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,6 +39,9 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WallHangingSignBlock extends SignBlock {
+    public static final MapCodec<WallHangingSignBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(WoodType.CODEC.fieldOf("wood_type").forGetter(SignBlock::type), propertiesCodec()).apply(instance, (BiFunction)(WallHangingSignBlock::new));
+    });
     public static final DirectionProperty FACING;
     public static final VoxelShape PLANK_NORTHSOUTH;
     public static final VoxelShape PLANK_EASTWEST;
@@ -43,8 +49,12 @@ public class WallHangingSignBlock extends SignBlock {
     public static final VoxelShape SHAPE_EASTWEST;
     private static final Map<Direction, VoxelShape> AABBS;
 
-    public WallHangingSignBlock(BlockBehaviour.Properties properties, WoodType woodType) {
-        super(properties.sound(woodType.hangingSignSoundType()), woodType);
+    public MapCodec<WallHangingSignBlock> codec() {
+        return CODEC;
+    }
+
+    public WallHangingSignBlock(WoodType woodType, BlockBehaviour.Properties properties) {
+        super(woodType, properties.sound(woodType.hangingSignSoundType()));
         this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(WATERLOGGED, false));
     }
 

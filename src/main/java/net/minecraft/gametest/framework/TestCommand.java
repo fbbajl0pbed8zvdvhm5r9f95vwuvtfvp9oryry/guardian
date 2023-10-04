@@ -64,10 +64,12 @@ public class TestCommand {
     private static final int DEFAULT_Z_SIZE = 5;
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("test").then(Commands.literal("runthis").executes((commandContext) -> {
-            return runNearbyTest((CommandSourceStack)commandContext.getSource());
-        }))).then(Commands.literal("runthese").executes((commandContext) -> {
-            return runAllNearbyTests((CommandSourceStack)commandContext.getSource());
+        commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("test").then(((LiteralArgumentBuilder)Commands.literal("runthis").executes((commandContext) -> {
+            return runNearbyTest((CommandSourceStack)commandContext.getSource(), false);
+        })).then(Commands.literal("untilFailed").executes((commandContext) -> {
+            return runNearbyTest((CommandSourceStack)commandContext.getSource(), true);
+        })))).then(Commands.literal("runthese").executes((commandContext) -> {
+            return runAllNearbyTests((CommandSourceStack)commandContext.getSource(), false);
         }))).then(((LiteralArgumentBuilder)Commands.literal("runfailed").executes((commandContext) -> {
             return runLastFailedTests((CommandSourceStack)commandContext.getSource(), false, 0, 8);
         })).then(((RequiredArgumentBuilder)Commands.argument("onlyRequiredTests", BoolArgumentType.bool()).executes((commandContext) -> {
@@ -167,7 +169,7 @@ public class TestCommand {
         }
     }
 
-    private static int runNearbyTest(CommandSourceStack commandSourceStack) {
+    private static int runNearbyTest(CommandSourceStack commandSourceStack, boolean bl) {
         BlockPos blockPos = BlockPos.containing(commandSourceStack.getPosition());
         ServerLevel serverLevel = commandSourceStack.getLevel();
         BlockPos blockPos2 = StructureUtils.findNearestStructureBlock(blockPos, 15, serverLevel);
@@ -176,12 +178,12 @@ public class TestCommand {
             return 0;
         } else {
             GameTestRunner.clearMarkers(serverLevel);
-            runTest(serverLevel, blockPos2, (MultipleTestTracker)null);
+            runTest(serverLevel, blockPos2, (MultipleTestTracker)null, bl);
             return 1;
         }
     }
 
-    private static int runAllNearbyTests(CommandSourceStack commandSourceStack) {
+    private static int runAllNearbyTests(CommandSourceStack commandSourceStack, boolean bl) {
         BlockPos blockPos = BlockPos.containing(commandSourceStack.getPosition());
         ServerLevel serverLevel = commandSourceStack.getLevel();
         Collection<BlockPos> collection = StructureUtils.findStructureBlocks(blockPos, 200, serverLevel);
@@ -193,17 +195,18 @@ public class TestCommand {
             say(commandSourceStack, "Running " + collection.size() + " tests...");
             MultipleTestTracker multipleTestTracker = new MultipleTestTracker();
             collection.forEach((blockPosx) -> {
-                runTest(serverLevel, blockPosx, multipleTestTracker);
+                runTest(serverLevel, blockPosx, multipleTestTracker, bl);
             });
             return 1;
         }
     }
 
-    private static void runTest(ServerLevel serverLevel, BlockPos blockPos, @Nullable MultipleTestTracker multipleTestTracker) {
+    private static void runTest(ServerLevel serverLevel, BlockPos blockPos, @Nullable MultipleTestTracker multipleTestTracker, boolean bl) {
         StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(blockPos);
         String string = structureBlockEntity.getStructurePath();
         TestFunction testFunction = GameTestRegistry.getTestFunction(string);
         GameTestInfo gameTestInfo = new GameTestInfo(testFunction, structureBlockEntity.getRotation(), serverLevel);
+        gameTestInfo.setRerunUntilFailed(bl);
         if (multipleTestTracker != null) {
             multipleTestTracker.addTestToTrack(gameTestInfo);
             gameTestInfo.addListener(new TestSummaryDisplayer(serverLevel, multipleTestTracker));

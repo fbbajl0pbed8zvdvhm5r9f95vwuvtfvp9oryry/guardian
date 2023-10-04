@@ -2,7 +2,10 @@ package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
+import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -22,14 +25,21 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WallSignBlock extends SignBlock {
+    public static final MapCodec<WallSignBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(WoodType.CODEC.fieldOf("wood_type").forGetter(SignBlock::type), propertiesCodec()).apply(instance, (BiFunction)(WallSignBlock::new));
+    });
     public static final DirectionProperty FACING;
     protected static final float AABB_THICKNESS = 2.0F;
     protected static final float AABB_BOTTOM = 4.5F;
     protected static final float AABB_TOP = 12.5F;
     private static final Map<Direction, VoxelShape> AABBS;
 
-    public WallSignBlock(BlockBehaviour.Properties properties, WoodType woodType) {
-        super(properties.sound(woodType.soundType()), woodType);
+    public MapCodec<WallSignBlock> codec() {
+        return CODEC;
+    }
+
+    public WallSignBlock(WoodType woodType, BlockBehaviour.Properties properties) {
+        super(woodType, properties.sound(woodType.soundType()));
         this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(WATERLOGGED, false));
     }
 

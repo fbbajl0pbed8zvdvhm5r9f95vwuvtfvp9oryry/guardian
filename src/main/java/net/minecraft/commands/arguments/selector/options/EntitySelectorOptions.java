@@ -53,22 +53,22 @@ import net.minecraft.world.scores.Team;
 public class EntitySelectorOptions {
     private static final Map<String, Option> OPTIONS = Maps.newHashMap();
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_OPTION = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("argument.entity.options.unknown", object);
+        return Component.translatableEscape("argument.entity.options.unknown", object);
     });
     public static final DynamicCommandExceptionType ERROR_INAPPLICABLE_OPTION = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("argument.entity.options.inapplicable", object);
+        return Component.translatableEscape("argument.entity.options.inapplicable", object);
     });
     public static final SimpleCommandExceptionType ERROR_RANGE_NEGATIVE = new SimpleCommandExceptionType(Component.translatable("argument.entity.options.distance.negative"));
     public static final SimpleCommandExceptionType ERROR_LEVEL_NEGATIVE = new SimpleCommandExceptionType(Component.translatable("argument.entity.options.level.negative"));
     public static final SimpleCommandExceptionType ERROR_LIMIT_TOO_SMALL = new SimpleCommandExceptionType(Component.translatable("argument.entity.options.limit.toosmall"));
     public static final DynamicCommandExceptionType ERROR_SORT_UNKNOWN = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("argument.entity.options.sort.irreversible", object);
+        return Component.translatableEscape("argument.entity.options.sort.irreversible", object);
     });
     public static final DynamicCommandExceptionType ERROR_GAME_MODE_INVALID = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("argument.entity.options.mode.invalid", object);
+        return Component.translatableEscape("argument.entity.options.mode.invalid", object);
     });
     public static final DynamicCommandExceptionType ERROR_ENTITY_TYPE_INVALID = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("argument.entity.options.type.invalid", object);
+        return Component.translatableEscape("argument.entity.options.type.invalid", object);
     });
 
     private static void register(String string, Modifier modifier, Predicate<EntitySelectorParser> predicate, Component component) {

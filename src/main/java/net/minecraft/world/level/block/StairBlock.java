@@ -1,18 +1,13 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.function.BiFunction;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Explosion;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,12 +22,16 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class StairBlock extends Block implements SimpleWaterloggedBlock {
+    public static final MapCodec<StairBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(BlockState.CODEC.fieldOf("base_state").forGetter((stairBlock) -> {
+            return stairBlock.baseState;
+        }), propertiesCodec()).apply(instance, (BiFunction)(StairBlock::new));
+    });
     public static final DirectionProperty FACING;
     public static final EnumProperty<Half> HALF;
     public static final EnumProperty<StairsShape> SHAPE;
@@ -51,7 +50,11 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
     protected static final VoxelShape[] BOTTOM_SHAPES;
     private static final int[] SHAPE_BY_STATE;
     private final Block base;
-    private final BlockState baseState;
+    protected final BlockState baseState;
+
+    public MapCodec<? extends StairBlock> codec() {
+        return CODEC;
+    }
 
     private static VoxelShape[] makeShapes(VoxelShape voxelShape, VoxelShape voxelShape2, VoxelShape voxelShape3, VoxelShape voxelShape4, VoxelShape voxelShape5) {
         return (VoxelShape[])IntStream.range(0, 16).mapToObj((i) -> {
@@ -101,57 +104,8 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
         return ((StairsShape)blockState.getValue(SHAPE)).ordinal() * 4 + ((Direction)blockState.getValue(FACING)).get2DDataValue();
     }
 
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        this.base.animateTick(blockState, level, blockPos, randomSource);
-    }
-
-    public void attack(BlockState blockState, Level level, BlockPos blockPos, Player player) {
-        this.baseState.attack(level, blockPos, player);
-    }
-
-    public void destroy(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
-        this.base.destroy(levelAccessor, blockPos, blockState);
-    }
-
     public float getExplosionResistance() {
         return this.base.getExplosionResistance();
-    }
-
-    public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!blockState.is(blockState.getBlock())) {
-            level.neighborChanged(this.baseState, blockPos, Blocks.AIR, blockPos, false);
-            this.base.onPlace(this.baseState, level, blockPos, blockState2, false);
-        }
-    }
-
-    public void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!blockState.is(blockState2.getBlock())) {
-            this.baseState.onRemove(level, blockPos, blockState2, bl);
-        }
-    }
-
-    public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
-        this.base.stepOn(level, blockPos, blockState, entity);
-    }
-
-    public boolean isRandomlyTicking(BlockState blockState) {
-        return this.base.isRandomlyTicking(blockState);
-    }
-
-    public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        this.base.randomTick(blockState, serverLevel, blockPos, randomSource);
-    }
-
-    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        this.base.tick(blockState, serverLevel, blockPos, randomSource);
-    }
-
-    public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
-        return this.baseState.use(level, player, interactionHand, blockHitResult);
-    }
-
-    public void wasExploded(Level level, BlockPos blockPos, Explosion explosion) {
-        this.base.wasExploded(level, blockPos, explosion);
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {

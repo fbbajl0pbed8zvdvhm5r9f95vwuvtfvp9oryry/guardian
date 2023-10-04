@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
+import com.mojang.serialization.MapCodec;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.function.Function;
@@ -25,6 +26,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class VineBlock extends Block {
+    public static final MapCodec<VineBlock> CODEC = simpleCodec(VineBlock::new);
     public static final BooleanProperty UP;
     public static final BooleanProperty NORTH;
     public static final BooleanProperty EAST;
@@ -38,6 +40,10 @@ public class VineBlock extends Block {
     private static final VoxelShape NORTH_AABB;
     private static final VoxelShape SOUTH_AABB;
     private final Map<BlockState, VoxelShape> shapesCache;
+
+    public MapCodec<VineBlock> codec() {
+        return CODEC;
+    }
 
     public VineBlock(BlockBehaviour.Properties properties) {
         super(properties);

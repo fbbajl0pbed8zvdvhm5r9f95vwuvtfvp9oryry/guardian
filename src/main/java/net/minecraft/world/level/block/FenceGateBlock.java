@@ -1,5 +1,8 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
@@ -26,6 +29,11 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class FenceGateBlock extends HorizontalDirectionalBlock {
+    public static final MapCodec<FenceGateBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(WoodType.CODEC.fieldOf("wood_type").forGetter((fenceGateBlock) -> {
+            return fenceGateBlock.type;
+        }), propertiesCodec()).apply(instance, (BiFunction)(FenceGateBlock::new));
+    });
     public static final BooleanProperty OPEN;
     public static final BooleanProperty POWERED;
     public static final BooleanProperty IN_WALL;
@@ -43,7 +51,11 @@ public class FenceGateBlock extends HorizontalDirectionalBlock {
     protected static final VoxelShape X_OCCLUSION_SHAPE_LOW;
     private final WoodType type;
 
-    public FenceGateBlock(BlockBehaviour.Properties properties, WoodType woodType) {
+    public MapCodec<FenceGateBlock> codec() {
+        return CODEC;
+    }
+
+    public FenceGateBlock(WoodType woodType, BlockBehaviour.Properties properties) {
         super(properties.sound(woodType.soundType()));
         this.type = woodType;
         this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(OPEN, false)).setValue(POWERED, false)).setValue(IN_WALL, false));

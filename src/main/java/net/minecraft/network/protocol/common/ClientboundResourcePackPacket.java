@@ -28,7 +28,7 @@ public class ClientboundResourcePackPacket implements Packet<ClientCommonPacketL
         this.url = friendlyByteBuf.readUtf();
         this.hash = friendlyByteBuf.readUtf(40);
         this.required = friendlyByteBuf.readBoolean();
-        this.prompt = (Component)friendlyByteBuf.readNullable(FriendlyByteBuf::readComponent);
+        this.prompt = (Component)friendlyByteBuf.readNullable(FriendlyByteBuf::readComponentTrusted);
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {

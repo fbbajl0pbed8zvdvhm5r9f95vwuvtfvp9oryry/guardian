@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -27,6 +28,8 @@ public abstract class AbstractSkullBlock extends BaseEntityBlock implements Equi
         this.type = type;
         this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(POWERED, false));
     }
+
+    protected abstract MapCodec<? extends AbstractSkullBlock> codec();
 
     public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
         return new SkullBlockEntity(blockPos, blockState);

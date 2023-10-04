@@ -27,10 +27,10 @@ import net.minecraft.world.item.Item;
 public class ItemParser {
     private static final SimpleCommandExceptionType ERROR_NO_TAGS_ALLOWED = new SimpleCommandExceptionType(Component.translatable("argument.item.tag.disallowed"));
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_ITEM = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("argument.item.id.invalid", object);
+        return Component.translatableEscape("argument.item.id.invalid", object);
     });
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_TAG = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("arguments.item.tag.unknown", object);
+        return Component.translatableEscape("arguments.item.tag.unknown", object);
     });
     private static final char SYNTAX_START_NBT = '{';
     private static final char SYNTAX_TAG = '#';

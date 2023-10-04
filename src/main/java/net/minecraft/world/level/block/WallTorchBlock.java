@@ -2,12 +2,15 @@ package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
+import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -22,12 +25,21 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WallTorchBlock extends TorchBlock {
+    public static final MapCodec<WallTorchBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(PARTICLE_OPTIONS_FIELD.forGetter((wallTorchBlock) -> {
+            return wallTorchBlock.flameParticle;
+        }), propertiesCodec()).apply(instance, (BiFunction)(WallTorchBlock::new));
+    });
     public static final DirectionProperty FACING;
     protected static final float AABB_OFFSET = 2.5F;
     private static final Map<Direction, VoxelShape> AABBS;
 
-    protected WallTorchBlock(BlockBehaviour.Properties properties, ParticleOptions particleOptions) {
-        super(properties, particleOptions);
+    public MapCodec<WallTorchBlock> codec() {
+        return CODEC;
+    }
+
+    protected WallTorchBlock(SimpleParticleType simpleParticleType, BlockBehaviour.Properties properties) {
+        super(simpleParticleType, properties);
         this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH));
     }
 

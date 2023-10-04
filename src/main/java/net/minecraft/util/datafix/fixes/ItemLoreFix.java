@@ -11,7 +11,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import java.util.Objects;
 import java.util.stream.Stream;
-import net.minecraft.network.chat.Component;
+import net.minecraft.util.datafix.ComponentDataFixUtils;
 
 public class ItemLoreFix extends DataFix {
     public ItemLoreFix(Schema schema, boolean bl) {
@@ -37,15 +37,7 @@ public class ItemLoreFix extends DataFix {
     }
 
     private static <T> Stream<Dynamic<T>> fixLoreList(Stream<Dynamic<T>> stream) {
-        return stream.map((dynamic) -> {
-            DataResult var10000 = dynamic.asString().map(ItemLoreFix::fixLoreEntry);
-            Objects.requireNonNull(dynamic);
-            return (Dynamic)DataFixUtils.orElse(var10000.map(dynamic::createString).result(), dynamic);
-        });
-    }
-
-    private static String fixLoreEntry(String string) {
-        return Component.Serializer.toJson(Component.literal(string));
+        return stream.map(ComponentDataFixUtils::wrapLiteralStringAsComponent);
     }
 }
 

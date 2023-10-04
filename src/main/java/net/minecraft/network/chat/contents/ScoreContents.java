@@ -2,7 +2,11 @@ package net.minecraft.network.chat.contents;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -19,6 +23,11 @@ import net.minecraft.world.scores.Scoreboard;
 
 public class ScoreContents implements ComponentContents {
     private static final String SCORER_PLACEHOLDER = "*";
+    public static final MapCodec<ScoreContents> INNER_CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(Codec.STRING.fieldOf("name").forGetter(ScoreContents::getName), Codec.STRING.fieldOf("objective").forGetter(ScoreContents::getObjective)).apply(instance, (BiFunction)(ScoreContents::new));
+    });
+    public static final MapCodec<ScoreContents> CODEC;
+    public static final ComponentContents.Type<ScoreContents> TYPE;
     private final String name;
     @Nullable
     private final EntitySelector selector;
@@ -37,6 +46,10 @@ public class ScoreContents implements ComponentContents {
         this.name = string;
         this.selector = parseSelector(string);
         this.objective = string2;
+    }
+
+    public ComponentContents.Type<?> type() {
+        return TYPE;
     }
 
     public String getName() {
@@ -117,6 +130,11 @@ public class ScoreContents implements ComponentContents {
 
     public String toString() {
         return "score{name='" + this.name + "', objective='" + this.objective + "'}";
+    }
+
+    static {
+        CODEC = INNER_CODEC.fieldOf("score");
+        TYPE = new ComponentContents.Type(CODEC, "score");
     }
 }
 

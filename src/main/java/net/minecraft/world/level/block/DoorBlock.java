@@ -1,5 +1,8 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,6 +37,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class DoorBlock extends Block {
+    public static final MapCodec<DoorBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(BlockSetType.CODEC.fieldOf("block_set_type").forGetter(DoorBlock::type), propertiesCodec()).apply(instance, (BiFunction)(DoorBlock::new));
+    });
     public static final DirectionProperty FACING;
     public static final BooleanProperty OPEN;
     public static final EnumProperty<DoorHingeSide> HINGE;
@@ -46,7 +52,11 @@ public class DoorBlock extends Block {
     protected static final VoxelShape EAST_AABB;
     private final BlockSetType type;
 
-    protected DoorBlock(BlockBehaviour.Properties properties, BlockSetType blockSetType) {
+    public MapCodec<DoorBlock> codec() {
+        return CODEC;
+    }
+
+    protected DoorBlock(BlockSetType blockSetType, BlockBehaviour.Properties properties) {
         super(properties.sound(blockSetType.soundType()));
         this.type = blockSetType;
         this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(OPEN, false)).setValue(HINGE, DoorHingeSide.LEFT)).setValue(POWERED, false)).setValue(HALF, DoubleBlockHalf.LOWER));
@@ -82,12 +92,12 @@ public class DoorBlock extends Block {
         }
     }
 
-    public void playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
+    public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
         if (!level.isClientSide && player.isCreative()) {
             DoublePlantBlock.preventCreativeDropFromBottomPart(level, blockPos, blockState, player);
         }
 
-        super.playerWillDestroy(level, blockPos, blockState, player);
+        return super.playerWillDestroy(level, blockPos, blockState, player);
     }
 
     public boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {

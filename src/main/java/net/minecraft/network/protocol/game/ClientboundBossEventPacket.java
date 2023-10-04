@@ -137,7 +137,7 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
         }
 
         private AddOperation(FriendlyByteBuf friendlyByteBuf) {
-            this.name = friendlyByteBuf.readComponent();
+            this.name = friendlyByteBuf.readComponentTrusted();
             this.progress = friendlyByteBuf.readFloat();
             this.color = (BossEvent.BossBarColor)friendlyByteBuf.readEnum(BossEvent.BossBarColor.class);
             this.overlay = (BossEvent.BossBarOverlay)friendlyByteBuf.readEnum(BossEvent.BossBarOverlay.class);
@@ -196,7 +196,7 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
         }
 
         private UpdateNameOperation(FriendlyByteBuf friendlyByteBuf) {
-            this.name = friendlyByteBuf.readComponent();
+            this.name = friendlyByteBuf.readComponentTrusted();
         }
 
         public OperationType getType() {

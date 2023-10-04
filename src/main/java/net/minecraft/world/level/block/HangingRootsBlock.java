@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,8 +20,13 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class HangingRootsBlock extends Block implements SimpleWaterloggedBlock {
+    public static final MapCodec<HangingRootsBlock> CODEC = simpleCodec(HangingRootsBlock::new);
     private static final BooleanProperty WATERLOGGED;
     protected static final VoxelShape SHAPE;
+
+    public MapCodec<HangingRootsBlock> codec() {
+        return CODEC;
+    }
 
     protected HangingRootsBlock(BlockBehaviour.Properties properties) {
         super(properties);

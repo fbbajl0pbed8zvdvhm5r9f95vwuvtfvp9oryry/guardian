@@ -8,12 +8,10 @@ import com.mojang.serialization.Dynamic;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
+import net.minecraft.util.datafix.ComponentDataFixUtils;
 
 public class DropInvalidSignDataFix extends NamedEntityFix {
-    private static final String EMPTY_COMPONENT;
-    private static final String[] FIELDS_TO_DROP;
+    private static final String[] FIELDS_TO_DROP = new String[]{"Text1", "Text2", "Text3", "Text4", "FilteredText1", "FilteredText2", "FilteredText3", "FilteredText4", "Color", "GlowingText"};
 
     public DropInvalidSignDataFix(Schema schema, String string, String string2) {
         super(schema, false, string, References.BLOCK_ENTITY, string2);
@@ -42,7 +40,7 @@ public class DropInvalidSignDataFix extends NamedEntityFix {
             if (optional.isEmpty()) {
                 return dynamic;
             } else {
-                Dynamic<T> dynamic2 = dynamic.createString(EMPTY_COMPONENT);
+                Dynamic<T> dynamic2 = ComponentDataFixUtils.createEmptyComponent(dynamic.getOps());
                 List<Dynamic<T>> list = ((Stream)dynamic.get("messages").asStreamOpt().result().orElse(Stream.of())).toList();
                 List<Dynamic<T>> list2 = Streams.mapWithIndex((Stream)optional.get(), (dynamic2x, l) -> {
                     Dynamic<T> dynamic3 = l < (long)list.size() ? (Dynamic)list.get((int)l) : dynamic2;
@@ -57,11 +55,6 @@ public class DropInvalidSignDataFix extends NamedEntityFix {
 
     protected Typed<?> fix(Typed<?> typed) {
         return typed.update(DSL.remainderFinder(), DropInvalidSignDataFix::fix);
-    }
-
-    static {
-        EMPTY_COMPONENT = Component.Serializer.toJson(CommonComponents.EMPTY);
-        FIELDS_TO_DROP = new String[]{"Text1", "Text2", "Text3", "Text4", "FilteredText1", "FilteredText2", "FilteredText3", "FilteredText4", "Color", "GlowingText"};
     }
 }
 

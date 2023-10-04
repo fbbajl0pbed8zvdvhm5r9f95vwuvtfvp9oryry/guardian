@@ -2,9 +2,13 @@ package net.minecraft.world.level.block.piston;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -38,6 +42,11 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class PistonBaseBlock extends DirectionalBlock {
+    public static final MapCodec<PistonBaseBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(Codec.BOOL.fieldOf("sticky").forGetter((pistonBaseBlock) -> {
+            return pistonBaseBlock.isSticky;
+        }), propertiesCodec()).apply(instance, (BiFunction)(PistonBaseBlock::new));
+    });
     public static final BooleanProperty EXTENDED;
     public static final int TRIGGER_EXTEND = 0;
     public static final int TRIGGER_CONTRACT = 1;
@@ -50,6 +59,10 @@ public class PistonBaseBlock extends DirectionalBlock {
     protected static final VoxelShape UP_AABB;
     protected static final VoxelShape DOWN_AABB;
     private final boolean isSticky;
+
+    public MapCodec<PistonBaseBlock> codec() {
+        return CODEC;
+    }
 
     public PistonBaseBlock(boolean bl, BlockBehaviour.Properties properties) {
         super(properties);

@@ -75,11 +75,11 @@ public class PlaySoundCommand {
 
                     if (collection.size() == 1) {
                         commandSourceStack.sendSuccess(() -> {
-                            return Component.translatable("commands.playsound.success.single", resourceLocation, ((ServerPlayer)collection.iterator().next()).getDisplayName());
+                            return Component.translatable("commands.playsound.success.single", Component.translationArg(resourceLocation), ((ServerPlayer)collection.iterator().next()).getDisplayName());
                         }, true);
                     } else {
                         commandSourceStack.sendSuccess(() -> {
-                            return Component.translatable("commands.playsound.success.multiple", resourceLocation, collection.size());
+                            return Component.translatable("commands.playsound.success.multiple", Component.translationArg(resourceLocation), collection.size());
                         }, true);
                     }
 

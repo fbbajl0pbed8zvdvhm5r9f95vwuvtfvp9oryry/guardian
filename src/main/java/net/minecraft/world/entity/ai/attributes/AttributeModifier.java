@@ -1,11 +1,13 @@
 package net.minecraft.world.entity.ai.attributes;
 
+import com.mojang.datafixers.util.Function4;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.function.Supplier;
 import javax.annotation.Nullable;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -14,36 +16,29 @@ import org.slf4j.Logger;
 
 public class AttributeModifier {
     private static final Logger LOGGER = LogUtils.getLogger();
+    public static final Codec<AttributeModifier> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(UUIDUtil.CODEC.fieldOf("UUID").forGetter(AttributeModifier::getId), Codec.STRING.fieldOf("Name").forGetter((attributeModifier) -> {
+            return attributeModifier.name;
+        }), Codec.DOUBLE.fieldOf("Amount").forGetter(AttributeModifier::getAmount), AttributeModifier.Operation.CODEC.fieldOf("Operation").forGetter(AttributeModifier::getOperation)).apply(instance, (Function4)(AttributeModifier::new));
+    });
     private final double amount;
     private final Operation operation;
-    private final Supplier<String> nameGetter;
+    private final String name;
     private final UUID id;
 
     public AttributeModifier(String string, double d, Operation operation) {
-        this(Mth.createInsecureUUID(RandomSource.createNewThreadLocalInstance()), () -> {
-            return string;
-        }, d, operation);
+        this(Mth.createInsecureUUID(RandomSource.createNewThreadLocalInstance()), string, d, operation);
     }
 
     public AttributeModifier(UUID uUID, String string, double d, Operation operation) {
-        this(uUID, () -> {
-            return string;
-        }, d, operation);
-    }
-
-    public AttributeModifier(UUID uUID, Supplier<String> supplier, double d, Operation operation) {
         this.id = uUID;
-        this.nameGetter = supplier;
+        this.name = string;
         this.amount = d;
         this.operation = operation;
     }
 
     public UUID getId() {
         return this.id;
-    }
-
-    public String getName() {
-        return (String)this.nameGetter.get();
     }
 
     public Operation getOperation() {
@@ -70,13 +65,12 @@ public class AttributeModifier {
     }
 
     public String toString() {
-        double var10000 = this.amount;
-        return "AttributeModifier{amount=" + var10000 + ", operation=" + this.operation + ", name='" + (String)this.nameGetter.get() + "', id=" + this.id + "}";
+        return "AttributeModifier{amount=" + this.amount + ", operation=" + this.operation + ", name='" + this.name + "', id=" + this.id + "}";
     }
 
     public CompoundTag save() {
         CompoundTag compoundTag = new CompoundTag();
-        compoundTag.putString("Name", this.getName());
+        compoundTag.putString("Name", this.name);
         compoundTag.putDouble("Amount", this.amount);
         compoundTag.putInt("Operation", this.operation.toValue());
         compoundTag.putUUID("UUID", this.id);

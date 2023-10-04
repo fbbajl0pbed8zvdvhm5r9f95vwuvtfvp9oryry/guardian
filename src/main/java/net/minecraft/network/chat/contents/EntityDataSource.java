@@ -2,7 +2,11 @@ package net.minecraft.network.chat.contents;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.critereon.NbtPredicate;
@@ -13,6 +17,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 
 public record EntityDataSource(String selectorPattern, @Nullable EntitySelector compiledSelector) implements DataSource {
+    public static final MapCodec<EntityDataSource> SUB_CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(Codec.STRING.fieldOf("entity").forGetter(EntityDataSource::selectorPattern)).apply(instance, (Function)(EntityDataSource::new));
+    });
+    public static final DataSource.Type<EntityDataSource> TYPE;
+
     public EntityDataSource(String string) {
         this(string, compileSelector(string));
     }
@@ -39,6 +48,10 @@ public record EntityDataSource(String selectorPattern, @Nullable EntitySelector 
         } else {
             return Stream.empty();
         }
+    }
+
+    public DataSource.Type<?> type() {
+        return TYPE;
     }
 
     public String toString() {
@@ -74,6 +87,10 @@ public record EntityDataSource(String selectorPattern, @Nullable EntitySelector 
     @Nullable
     public EntitySelector compiledSelector() {
         return this.compiledSelector;
+    }
+
+    static {
+        TYPE = new DataSource.Type(SUB_CODEC, "entity");
     }
 }
 

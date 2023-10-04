@@ -125,7 +125,7 @@ public class DebugCommand {
 
         if (collection.size() == 1) {
             commandSourceStack.sendSuccess(() -> {
-                return Component.translatable("commands.debug.function.success.single", i, ((CommandFunction)collection.iterator().next()).getId(), string);
+                return Component.translatable("commands.debug.function.success.single", i, Component.translationArg(((CommandFunction)collection.iterator().next()).getId()), string);
             }, true);
         } else {
             commandSourceStack.sendSuccess(() -> {

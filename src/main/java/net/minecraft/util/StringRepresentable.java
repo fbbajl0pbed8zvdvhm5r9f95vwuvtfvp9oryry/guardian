@@ -10,9 +10,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 
 public interface StringRepresentable {
     int PRE_BUILT_MAP_THRESHOLD = 16;
@@ -27,29 +29,43 @@ public interface StringRepresentable {
 
     static <E extends Enum<E> & StringRepresentable> EnumCodec<E> fromEnumWithMapping(Supplier<E[]> supplier, Function<String, String> function) {
         E[] enums = (Enum[])supplier.get();
-        if (enums.length > 16) {
-            Map<String, E> map = (Map)Arrays.stream(enums).collect(Collectors.toMap((enum_) -> {
-                return (String)function.apply(((StringRepresentable)enum_).getSerializedName());
-            }, (enum_) -> {
-                return enum_;
+        Function<String, E> function2 = createNameLookup(enums, function);
+        return new EnumCodec(enums, function2);
+    }
+
+    static <T extends StringRepresentable> Codec<T> fromValues(Supplier<T[]> supplier) {
+        T[] stringRepresentables = (StringRepresentable[])supplier.get();
+        Function<String, T> function = createNameLookup(stringRepresentables, (string) -> {
+            return string;
+        });
+        ToIntFunction<T> toIntFunction = Util.createIndexLookup(Arrays.asList(stringRepresentables));
+        return new StringRepresentableCodec(stringRepresentables, function, toIntFunction);
+    }
+
+    static <T extends StringRepresentable> Function<String, T> createNameLookup(T[] stringRepresentables, Function<String, String> function) {
+        if (stringRepresentables.length > 16) {
+            Map<String, T> map = (Map)Arrays.stream(stringRepresentables).collect(Collectors.toMap((stringRepresentable) -> {
+                return (String)function.apply(stringRepresentable.getSerializedName());
+            }, (stringRepresentable) -> {
+                return stringRepresentable;
             }));
-            return new EnumCodec(enums, (string) -> {
-                return string == null ? null : (Enum)map.get(string);
-            });
+            return (string) -> {
+                return string == null ? null : (StringRepresentable)map.get(string);
+            };
         } else {
-            return new EnumCodec(enums, (string) -> {
-                Enum[] var3 = enums;
-                int var4 = enums.length;
+            return (string) -> {
+                StringRepresentable[] var3 = stringRepresentables;
+                int var4 = stringRepresentables.length;
 
                 for(int var5 = 0; var5 < var4; ++var5) {
-                    E enum_ = var3[var5];
-                    if (((String)function.apply(((StringRepresentable)enum_).getSerializedName())).equals(string)) {
-                        return enum_;
+                    T stringRepresentable = var3[var5];
+                    if (((String)function.apply(stringRepresentable.getSerializedName())).equals(string)) {
+                        return stringRepresentable;
                     }
                 }
 
                 return null;
-            });
+            };
         }
     }
 
@@ -65,27 +81,14 @@ public interface StringRepresentable {
 
     /** @deprecated */
     @Deprecated
-    public static class EnumCodec<E extends Enum<E> & StringRepresentable> implements Codec<E> {
-        private final Codec<E> codec;
+    public static class EnumCodec<E extends Enum<E> & StringRepresentable> extends StringRepresentableCodec<E> {
         private final Function<String, E> resolver;
 
         public EnumCodec(E[] enums, Function<String, E> function) {
-            this.codec = ExtraCodecs.orCompressed(ExtraCodecs.stringResolverCodec((object) -> {
-                return ((StringRepresentable)object).getSerializedName();
-            }, function), ExtraCodecs.idResolverCodec((object) -> {
+            super(enums, function, (object) -> {
                 return ((Enum)object).ordinal();
-            }, (i) -> {
-                return i >= 0 && i < enums.length ? enums[i] : null;
-            }, -1));
+            });
             this.resolver = function;
-        }
-
-        public <T> DataResult<Pair<E, T>> decode(DynamicOps<T> dynamicOps, T object) {
-            return this.codec.decode(dynamicOps, object);
-        }
-
-        public <T> DataResult<T> encode(E enum_, DynamicOps<T> dynamicOps, T object) {
-            return this.codec.encode(enum_, dynamicOps, object);
         }
 
         @Nullable
@@ -95,6 +98,24 @@ public interface StringRepresentable {
 
         public E byName(@Nullable String string, E enum_) {
             return (Enum)Objects.requireNonNullElse(this.byName(string), enum_);
+        }
+    }
+
+    public static class StringRepresentableCodec<S extends StringRepresentable> implements Codec<S> {
+        private final Codec<S> codec;
+
+        public StringRepresentableCodec(S[] stringRepresentables, Function<String, S> function, ToIntFunction<S> toIntFunction) {
+            this.codec = ExtraCodecs.orCompressed(ExtraCodecs.stringResolverCodec(StringRepresentable::getSerializedName, function), ExtraCodecs.idResolverCodec(toIntFunction, (i) -> {
+                return i >= 0 && i < stringRepresentables.length ? stringRepresentables[i] : null;
+            }, -1));
+        }
+
+        public <T> DataResult<Pair<S, T>> decode(DynamicOps<T> dynamicOps, T object) {
+            return this.codec.decode(dynamicOps, object);
+        }
+
+        public <T> DataResult<T> encode(S stringRepresentable, DynamicOps<T> dynamicOps, T object) {
+            return this.codec.encode(stringRepresentable, dynamicOps, object);
         }
     }
 }

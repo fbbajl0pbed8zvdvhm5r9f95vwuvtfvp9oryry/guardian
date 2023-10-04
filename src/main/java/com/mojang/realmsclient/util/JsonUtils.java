@@ -25,6 +25,20 @@ public class JsonUtils {
         }
     }
 
+    @Nullable
+    public static <T> T getOptional(String string, JsonObject jsonObject, Function<JsonObject, T> function) {
+        JsonElement jsonElement = jsonObject.get(string);
+        if (jsonElement != null && !jsonElement.isJsonNull()) {
+            if (!jsonElement.isJsonObject()) {
+                throw new IllegalStateException("Required property " + string + " was not a JsonObject as espected");
+            } else {
+                return function.apply(jsonElement.getAsJsonObject());
+            }
+        } else {
+            return null;
+        }
+    }
+
     public static String getRequiredString(String string, JsonObject jsonObject) {
         String string2 = getStringOr(string, jsonObject, (String)null);
         if (string2 == null) {

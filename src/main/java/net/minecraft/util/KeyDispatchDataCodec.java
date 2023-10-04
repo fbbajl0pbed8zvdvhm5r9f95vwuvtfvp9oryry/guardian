@@ -8,6 +8,8 @@ public record KeyDispatchDataCodec<A>(Codec<A> codec) {
         this.codec = codec;
     }
 
+    /** @deprecated */
+    @Deprecated
     public static <A> KeyDispatchDataCodec<A> of(Codec<A> codec) {
         return new KeyDispatchDataCodec(codec);
     }

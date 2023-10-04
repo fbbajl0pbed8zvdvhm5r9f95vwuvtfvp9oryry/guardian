@@ -84,10 +84,6 @@ public class Dolphin extends WaterAnimal {
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
     }
 
-    public boolean canBreatheUnderwater() {
-        return false;
-    }
-
     protected void handleAirSupply(int i) {
     }
 

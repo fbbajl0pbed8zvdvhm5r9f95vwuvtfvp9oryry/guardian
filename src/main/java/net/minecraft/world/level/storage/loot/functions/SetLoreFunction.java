@@ -15,6 +15,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -25,7 +26,7 @@ public class SetLoreFunction extends LootItemConditionalFunction {
     public static final Codec<SetLoreFunction> CODEC = RecordCodecBuilder.create((instance) -> {
         return commonFields(instance).and(instance.group(Codec.BOOL.fieldOf("replace").orElse(false).forGetter((setLoreFunction) -> {
             return setLoreFunction.replace;
-        }), ExtraCodecs.COMPONENT.listOf().fieldOf("lore").forGetter((setLoreFunction) -> {
+        }), ComponentSerialization.CODEC.listOf().fieldOf("lore").forGetter((setLoreFunction) -> {
             return setLoreFunction.lore;
         }), ExtraCodecs.strictOptionalField(LootContext.EntityTarget.CODEC, "entity").forGetter((setLoreFunction) -> {
             return setLoreFunction.resolutionContext;

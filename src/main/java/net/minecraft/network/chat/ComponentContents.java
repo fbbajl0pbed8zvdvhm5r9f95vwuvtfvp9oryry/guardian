@@ -1,18 +1,14 @@
 package net.minecraft.network.chat;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.serialization.MapCodec;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Entity;
 
 public interface ComponentContents {
-    ComponentContents EMPTY = new ComponentContents() {
-        public String toString() {
-            return "empty";
-        }
-    };
-
     default <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
         return Optional.empty();
     }
@@ -23,6 +19,27 @@ public interface ComponentContents {
 
     default MutableComponent resolve(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity, int i) throws CommandSyntaxException {
         return MutableComponent.create(this);
+    }
+
+    Type<?> type();
+
+    public static record Type<T extends ComponentContents>(MapCodec<T> codec, String id) implements StringRepresentable {
+        public Type(MapCodec<T> mapCodec, String string) {
+            this.codec = mapCodec;
+            this.id = string;
+        }
+
+        public String getSerializedName() {
+            return this.id;
+        }
+
+        public MapCodec<T> codec() {
+            return this.codec;
+        }
+
+        public String id() {
+            return this.id;
+        }
     }
 }
 

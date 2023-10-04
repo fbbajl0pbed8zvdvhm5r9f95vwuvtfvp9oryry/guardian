@@ -268,6 +268,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private static final CompletableFuture<Unit> RESOURCE_RELOAD_INITIAL_TASK;
     private static final Component SOCIAL_INTERACTIONS_NOT_AVAILABLE;
     public static final String UPDATE_DRIVERS_ADVICE = "Please make sure you have up-to-date drivers (see aka.ms/mcdriver for instructions).";
+    private final long canary = Double.doubleToLongBits(Math.PI);
     private final Path resourcePackDirectory;
     private final CompletableFuture<ProfileResult> profileFuture;
     private final TextureManager textureManager;
@@ -363,6 +364,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     public Screen screen;
     @Nullable
     private Overlay overlay;
+    private boolean clientLevelTeardownInProgress;
     private Thread gameThread;
     private volatile boolean running;
     @Nullable
@@ -398,6 +400,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final CommandHistory commandHistory;
     private final DirectoryValidator directoryValidator;
     private boolean gameLoadFinished;
+    private final long clientStartTimeMs;
+    private long clientTickCount;
     private String debugPath;
 
     public Minecraft(GameConfig gameConfig) {
@@ -416,6 +420,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.reloadStateTracker = new ResourceLoadStateTracker();
         this.debugPath = "root";
         instance = this;
+        this.clientStartTimeMs = System.currentTimeMillis();
         this.gameDirectory = gameConfig.location.gameDirectory;
         File file = gameConfig.location.assetDirectory;
         this.resourcePackDirectory = gameConfig.location.resourcePackDirectory.toPath();
@@ -576,6 +581,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.chatListener.setMessageDelay((Double)this.options.chatDelay().get());
         this.reportingContext = ReportingContext.create(ReportEnvironment.local(), this.userApiService);
         LoadingOverlay.registerTextures(this);
+        this.setScreen(new GenericDirtMessageScreen(Component.translatable("gui.loadingMinecraft")));
         List<PackResources> list = this.resourcePackRepository.openAllSelected();
         this.reloadStateTracker.startReload(ResourceLoadStateTracker.ReloadReason.INITIAL, list);
         ReloadInstance reloadInstance = this.resourceManager.createReload(Util.backgroundExecutor(), this, RESOURCE_RELOAD_INITIAL_TASK, list);
@@ -1056,33 +1062,37 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.screen.removed();
         }
 
-        if (screen == null && this.level == null) {
-            screen = new TitleScreen();
-        } else if (screen == null && this.player.isDeadOrDying()) {
-            if (this.player.shouldShowDeathScreen()) {
-                screen = new DeathScreen((Component)null, this.level.getLevelData().isHardcore());
-            } else {
-                this.player.respawn();
-            }
-        }
-
-        this.screen = (Screen)screen;
-        if (this.screen != null) {
-            this.screen.added();
-        }
-
-        BufferUploader.reset();
-        if (screen != null) {
-            this.mouseHandler.releaseMouse();
-            KeyMapping.releaseAll();
-            ((Screen)screen).init(this, this.window.getGuiScaledWidth(), this.window.getGuiScaledHeight());
-            this.noRender = false;
+        if (screen == null && this.clientLevelTeardownInProgress) {
+            throw new IllegalStateException("Trying to return to in-game GUI during disconnection");
         } else {
-            this.soundManager.resume();
-            this.mouseHandler.grabMouse();
-        }
+            if (screen == null && this.level == null) {
+                screen = new TitleScreen();
+            } else if (screen == null && this.player.isDeadOrDying()) {
+                if (this.player.shouldShowDeathScreen()) {
+                    screen = new DeathScreen((Component)null, this.level.getLevelData().isHardcore());
+                } else {
+                    this.player.respawn();
+                }
+            }
 
-        this.updateTitle();
+            this.screen = (Screen)screen;
+            if (this.screen != null) {
+                this.screen.added();
+            }
+
+            BufferUploader.reset();
+            if (screen != null) {
+                this.mouseHandler.releaseMouse();
+                KeyMapping.releaseAll();
+                ((Screen)screen).init(this, this.window.getGuiScaledWidth(), this.window.getGuiScaledHeight());
+                this.noRender = false;
+            } else {
+                this.soundManager.resume();
+                this.mouseHandler.grabMouse();
+            }
+
+            this.updateTitle();
+        }
     }
 
     public void setOverlay(@Nullable Overlay overlay) {
@@ -1836,6 +1846,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     public void tick() {
+        ++this.clientTickCount;
         if (this.rightClickDelay > 0) {
             --this.rightClickDelay;
         }
@@ -2201,30 +2212,42 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.gameRenderer.resetData();
         this.gameMode = null;
         this.narrator.clear();
-        this.updateScreenAndTick(screen);
-        if (this.level != null) {
-            if (integratedServer != null) {
-                this.profiler.push("waitForServer");
+        this.clientLevelTeardownInProgress = true;
 
-                while(!integratedServer.isShutdown()) {
-                    this.runTick(false);
+        try {
+            this.updateScreenAndTick(screen);
+            if (this.level != null) {
+                if (integratedServer != null) {
+                    this.profiler.push("waitForServer");
+
+                    while(!integratedServer.isShutdown()) {
+                        this.runTick(false);
+                    }
+
+                    this.profiler.pop();
                 }
 
-                this.profiler.pop();
+                this.downloadedPackSource.clearServerPack();
+                this.gui.onDisconnected();
+                this.isLocalServer = false;
             }
 
-            this.downloadedPackSource.clearServerPack();
-            this.gui.onDisconnected();
-            this.isLocalServer = false;
+            this.level = null;
+            this.updateLevelInEngines((ClientLevel)null);
+            this.player = null;
+        } finally {
+            this.clientLevelTeardownInProgress = false;
         }
 
-        this.level = null;
-        this.updateLevelInEngines((ClientLevel)null);
-        this.player = null;
         SkullBlockEntity.clear();
     }
 
     public void clearClientLevel(Screen screen) {
+        ClientPacketListener clientPacketListener = this.getConnection();
+        if (clientPacketListener != null) {
+            clientPacketListener.clearLevel();
+        }
+
         if (this.metricsRecorder.isRecording()) {
             this.debugClientMetricsCancel();
         }
@@ -2232,12 +2255,19 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.gameRenderer.resetData();
         this.gameMode = null;
         this.narrator.clear();
-        this.updateScreenAndTick(screen);
-        this.gui.onDisconnected();
-        this.downloadedPackSource.clearServerPack();
-        this.level = null;
-        this.updateLevelInEngines((ClientLevel)null);
-        this.player = null;
+        this.clientLevelTeardownInProgress = true;
+
+        try {
+            this.updateScreenAndTick(screen);
+            this.gui.onDisconnected();
+            this.downloadedPackSource.clearServerPack();
+            this.level = null;
+            this.updateLevelInEngines((ClientLevel)null);
+            this.player = null;
+        } finally {
+            this.clientLevelTeardownInProgress = false;
+        }
+
         SkullBlockEntity.clear();
     }
 
@@ -2428,6 +2458,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     public CrashReport fillReport(CrashReport crashReport) {
         SystemReport systemReport = crashReport.getSystemReport();
         fillSystemReport(systemReport, this, this.languageManager, this.launchedVersion, this.options);
+        this.fillUptime(crashReport.addCategory("Uptime"));
         if (this.level != null) {
             this.level.fillReportDetails(crashReport);
         }
@@ -2445,10 +2476,26 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         fillSystemReport(systemReport, minecraft, languageManager, string, options);
     }
 
-    private static SystemReport fillSystemReport(SystemReport systemReport, @Nullable Minecraft minecraft, @Nullable LanguageManager languageManager, String string, Options options) {
-        systemReport.setDetail("JVM uptime in seconds", () -> {
-            return String.valueOf((double)ManagementFactory.getRuntimeMXBean().getUptime() / 1000.0);
+    private static String formatSeconds(double d) {
+        return String.format(Locale.ROOT, "%.3fs", d);
+    }
+
+    private void fillUptime(CrashReportCategory crashReportCategory) {
+        crashReportCategory.setDetail("JVM uptime", () -> {
+            return formatSeconds((double)ManagementFactory.getRuntimeMXBean().getUptime() / 1000.0);
         });
+        crashReportCategory.setDetail("Wall uptime", () -> {
+            return formatSeconds((double)(System.currentTimeMillis() - this.clientStartTimeMs) / 1000.0);
+        });
+        crashReportCategory.setDetail("High-res time", () -> {
+            return formatSeconds((double)Util.getMillis() / 1000.0);
+        });
+        crashReportCategory.setDetail("Client ticks", () -> {
+            return String.format(Locale.ROOT, "%d ticks / %.3fs", this.clientTickCount, (double)this.clientTickCount / 20.0);
+        });
+    }
+
+    private static SystemReport fillSystemReport(SystemReport systemReport, @Nullable Minecraft minecraft, @Nullable LanguageManager languageManager, String string, Options options) {
         systemReport.setDetail("Launched Version", () -> {
             return string;
         });
@@ -2466,6 +2513,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         });
         systemReport.setDetail("Is Modded", () -> {
             return checkModStatus().fullDescription();
+        });
+        systemReport.setDetail("Universe", () -> {
+            return Long.toHexString(minecraft.canary);
         });
         systemReport.setDetail("Type", "Client (map_client.txt)");
         if (options != null) {

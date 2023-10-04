@@ -21,7 +21,7 @@ import net.minecraft.world.level.GameType;
 public class PublishCommand {
     private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.publish.failed"));
     private static final DynamicCommandExceptionType ERROR_ALREADY_PUBLISHED = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("commands.publish.alreadyPublished", object);
+        return Component.translatableEscape("commands.publish.alreadyPublished", object);
     });
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {

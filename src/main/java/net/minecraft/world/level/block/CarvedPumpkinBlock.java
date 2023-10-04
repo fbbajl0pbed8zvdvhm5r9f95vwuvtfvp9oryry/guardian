@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import java.util.Iterator;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.block.state.predicate.BlockStatePredicate;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 
 public class CarvedPumpkinBlock extends HorizontalDirectionalBlock {
+    public static final MapCodec<CarvedPumpkinBlock> CODEC = simpleCodec(CarvedPumpkinBlock::new);
     public static final DirectionProperty FACING;
     @Nullable
     private BlockPattern snowGolemBase;
@@ -34,6 +36,10 @@ public class CarvedPumpkinBlock extends HorizontalDirectionalBlock {
     @Nullable
     private BlockPattern ironGolemFull;
     private static final Predicate<BlockState> PUMPKINS_PREDICATE;
+
+    public MapCodec<? extends CarvedPumpkinBlock> codec() {
+        return CODEC;
+    }
 
     protected CarvedPumpkinBlock(BlockBehaviour.Properties properties) {
         super(properties);

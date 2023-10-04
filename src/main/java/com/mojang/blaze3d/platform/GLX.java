@@ -25,6 +25,7 @@ import org.lwjgl.glfw.GLFWErrorCallbackI;
 import org.lwjgl.glfw.GLFWNativeGLX;
 import org.lwjgl.glfw.GLFWVidMode;
 import org.lwjgl.opengl.GL;
+import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 import oshi.SystemInfo;
 import oshi.hardware.CentralProcessor;
@@ -69,7 +70,8 @@ public class GLX {
         });
         List<String> list = Lists.newArrayList();
         GLFWErrorCallback gLFWErrorCallback = GLFW.glfwSetErrorCallback((i, l) -> {
-            list.add(String.format(Locale.ROOT, "GLFW error during init: [0x%X]%s", i, l));
+            String string = l == 0L ? "" : MemoryUtil.memUTF8(l);
+            list.add(String.format(Locale.ROOT, "GLFW error during init: [0x%X]%s", i, string));
         });
         if (!GLFW.glfwInit()) {
             throw new IllegalStateException("Failed to initialize GLFW, errors: " + Joiner.on(",").join((Iterable)list));

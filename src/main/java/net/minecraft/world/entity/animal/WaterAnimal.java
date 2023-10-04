@@ -20,10 +20,6 @@ public abstract class WaterAnimal extends PathfinderMob {
         this.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
     }
 
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
-
     public MobType getMobType() {
         return MobType.WATER;
     }

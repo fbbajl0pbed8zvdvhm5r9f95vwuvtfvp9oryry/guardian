@@ -25,6 +25,7 @@ import com.mojang.realmsclient.util.RealmsPersistence;
 import com.mojang.realmsclient.util.RealmsUtil;
 import com.mojang.realmsclient.util.task.GetServerDetailsTask;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -49,6 +50,7 @@ import net.minecraft.client.gui.components.ImageWidget;
 import net.minecraft.client.gui.components.LoadingDotsWidget;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.components.PopupScreen;
 import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
@@ -352,6 +354,20 @@ public class RealmsMainScreen extends RealmsScreen {
         callRealmsClient(RealmsClient::getNotifications, (list) -> {
             this.notifications.clear();
             this.notifications.addAll(list);
+            Iterator var2 = list.iterator();
+
+            while(var2.hasNext()) {
+                RealmsNotification realmsNotification = (RealmsNotification)var2.next();
+                if (realmsNotification instanceof RealmsNotification.InfoPopup infoPopup) {
+                    PopupScreen popupScreen = infoPopup.buildScreen(this, this::dismissNotification);
+                    if (popupScreen != null) {
+                        this.minecraft.setScreen(popupScreen);
+                        this.markNotificationsAsSeen(List.of(realmsNotification));
+                        break;
+                    }
+                }
+            }
+
             if (!this.notifications.isEmpty() && this.activeLayoutState != RealmsMainScreen.LayoutState.LOADING) {
                 this.updateLayout(RealmsMainScreen.LayoutState.LIST);
                 this.refreshRealmsSelectionList();
@@ -377,6 +393,28 @@ public class RealmsMainScreen extends RealmsScreen {
         return subscription;
     }
 
+    private void markNotificationsAsSeen(Collection<RealmsNotification> collection) {
+        List<UUID> list = new ArrayList(collection.size());
+        Iterator var3 = collection.iterator();
+
+        while(var3.hasNext()) {
+            RealmsNotification realmsNotification = (RealmsNotification)var3.next();
+            if (!realmsNotification.seen() && !this.handledSeenNotifications.contains(realmsNotification.uuid())) {
+                list.add(realmsNotification.uuid());
+            }
+        }
+
+        if (!list.isEmpty()) {
+            callRealmsClient((realmsClient) -> {
+                realmsClient.notificationsSeen(list);
+                return null;
+            }, (object) -> {
+                this.handledSeenNotifications.addAll(list);
+            });
+        }
+
+    }
+
     private static <T> void callRealmsClient(RealmsCall<T> realmsCall, Consumer<T> consumer) {
         Minecraft minecraft = Minecraft.getInstance();
         CompletableFuture.supplyAsync(() -> {
@@ -394,30 +432,20 @@ public class RealmsMainScreen extends RealmsScreen {
     private void refreshRealmsSelectionList() {
         RealmsServer realmsServer = this.getSelectedServer();
         this.realmSelectionList.clear();
-        List<UUID> list = new ArrayList();
-        Iterator var3 = this.notifications.iterator();
+        Iterator var2 = this.notifications.iterator();
 
-        while(var3.hasNext()) {
-            RealmsNotification realmsNotification = (RealmsNotification)var3.next();
-            this.addEntriesForNotification(this.realmSelectionList, realmsNotification);
-            if (!realmsNotification.seen() && !this.handledSeenNotifications.contains(realmsNotification.uuid())) {
-                list.add(realmsNotification.uuid());
+        while(var2.hasNext()) {
+            RealmsNotification realmsNotification = (RealmsNotification)var2.next();
+            if (this.addListEntriesForNotification(realmsNotification)) {
+                this.markNotificationsAsSeen(List.of(realmsNotification));
+                break;
             }
         }
 
-        if (!list.isEmpty()) {
-            callRealmsClient((realmsClient) -> {
-                realmsClient.notificationsSeen(list);
-                return null;
-            }, (object) -> {
-                this.handledSeenNotifications.addAll(list);
-            });
-        }
+        var2 = this.serverList.iterator();
 
-        var3 = this.serverList.iterator();
-
-        while(var3.hasNext()) {
-            RealmsServer realmsServer2 = (RealmsServer)var3.next();
+        while(var2.hasNext()) {
+            RealmsServer realmsServer2 = (RealmsServer)var2.next();
             ServerEntry serverEntry = new ServerEntry(realmsServer2);
             this.realmSelectionList.addEntry(serverEntry);
             if (realmsServer != null && realmsServer.id == realmsServer2.id) {
@@ -428,20 +456,22 @@ public class RealmsMainScreen extends RealmsScreen {
         this.updateButtonStates();
     }
 
-    private void addEntriesForNotification(RealmSelectionList realmSelectionList, RealmsNotification realmsNotification) {
-        if (realmsNotification instanceof RealmsNotification.VisitUrl visitUrl) {
+    private boolean addListEntriesForNotification(RealmsNotification realmsNotification) {
+        if (!(realmsNotification instanceof RealmsNotification.VisitUrl visitUrl)) {
+            return false;
+        } else {
             Component component = visitUrl.getMessage();
             int i = this.font.wordWrapHeight((FormattedText)component, 216);
             int j = Mth.positiveCeilDiv(i + 7, 36) - 1;
-            realmSelectionList.addEntry(new NotificationMessageEntry(component, j + 2, visitUrl));
+            this.realmSelectionList.addEntry(new NotificationMessageEntry(component, j + 2, visitUrl));
 
             for(int k = 0; k < j; ++k) {
-                realmSelectionList.addEntry(new EmptyEntry());
+                this.realmSelectionList.addEntry(new EmptyEntry());
             }
 
-            realmSelectionList.addEntry(new ButtonEntry(visitUrl.buildOpenLinkButton(this)));
+            this.realmSelectionList.addEntry(new ButtonEntry(visitUrl.buildOpenLinkButton(this)));
+            return true;
         }
-
     }
 
     private void pingRegions() {

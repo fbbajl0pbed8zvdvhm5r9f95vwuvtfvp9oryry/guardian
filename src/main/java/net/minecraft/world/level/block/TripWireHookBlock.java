@@ -1,6 +1,8 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.base.MoreObjects;
+import com.mojang.serialization.MapCodec;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,6 +30,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class TripWireHookBlock extends Block {
+    public static final MapCodec<TripWireHookBlock> CODEC = simpleCodec(TripWireHookBlock::new);
     public static final DirectionProperty FACING;
     public static final BooleanProperty POWERED;
     public static final BooleanProperty ATTACHED;
@@ -39,6 +42,10 @@ public class TripWireHookBlock extends Block {
     protected static final VoxelShape SOUTH_AABB;
     protected static final VoxelShape WEST_AABB;
     protected static final VoxelShape EAST_AABB;
+
+    public MapCodec<TripWireHookBlock> codec() {
+        return CODEC;
+    }
 
     public TripWireHookBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -94,86 +101,90 @@ public class TripWireHookBlock extends Block {
     }
 
     public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
-        this.calculateState(level, blockPos, blockState, false, false, -1, (BlockState)null);
+        calculateState(level, blockPos, blockState, false, false, -1, (BlockState)null);
     }
 
-    public void calculateState(Level level, BlockPos blockPos, BlockState blockState, boolean bl, boolean bl2, int i, @Nullable BlockState blockState2) {
-        Direction direction = (Direction)blockState.getValue(FACING);
-        boolean bl3 = (Boolean)blockState.getValue(ATTACHED);
-        boolean bl4 = (Boolean)blockState.getValue(POWERED);
-        boolean bl5 = !bl;
-        boolean bl6 = false;
-        int j = 0;
-        BlockState[] blockStates = new BlockState[42];
+    public static void calculateState(Level level, BlockPos blockPos, BlockState blockState, boolean bl, boolean bl2, int i, @Nullable BlockState blockState2) {
+        Optional<Direction> optional = blockState.getOptionalValue(FACING);
+        if (optional.isPresent()) {
+            Direction direction = (Direction)optional.get();
+            boolean bl3 = (Boolean)blockState.getOptionalValue(ATTACHED).orElse(false);
+            boolean bl4 = (Boolean)blockState.getOptionalValue(POWERED).orElse(false);
+            Block block = blockState.getBlock();
+            boolean bl5 = !bl;
+            boolean bl6 = false;
+            int j = 0;
+            BlockState[] blockStates = new BlockState[42];
 
-        BlockPos blockPos3;
-        for(int k = 1; k < 42; ++k) {
-            blockPos3 = blockPos.relative(direction, k);
-            BlockState blockState3 = level.getBlockState(blockPos3);
-            if (blockState3.is(Blocks.TRIPWIRE_HOOK)) {
-                if (blockState3.getValue(FACING) == direction.getOpposite()) {
-                    j = k;
-                }
-                break;
-            }
-
-            if (!blockState3.is(Blocks.TRIPWIRE) && k != i) {
-                blockStates[k] = null;
-                bl5 = false;
-            } else {
-                if (k == i) {
-                    blockState3 = (BlockState)MoreObjects.firstNonNull(blockState2, blockState3);
+            BlockPos blockPos3;
+            for(int k = 1; k < 42; ++k) {
+                blockPos3 = blockPos.relative(direction, k);
+                BlockState blockState3 = level.getBlockState(blockPos3);
+                if (blockState3.is(Blocks.TRIPWIRE_HOOK)) {
+                    if (blockState3.getValue(FACING) == direction.getOpposite()) {
+                        j = k;
+                    }
+                    break;
                 }
 
-                boolean bl7 = !(Boolean)blockState3.getValue(TripWireBlock.DISARMED);
-                boolean bl8 = (Boolean)blockState3.getValue(TripWireBlock.POWERED);
-                bl6 |= bl7 && bl8;
-                blockStates[k] = blockState3;
-                if (k == i) {
-                    level.scheduleTick(blockPos, this, 10);
-                    bl5 &= bl7;
-                }
-            }
-        }
+                if (!blockState3.is(Blocks.TRIPWIRE) && k != i) {
+                    blockStates[k] = null;
+                    bl5 = false;
+                } else {
+                    if (k == i) {
+                        blockState3 = (BlockState)MoreObjects.firstNonNull(blockState2, blockState3);
+                    }
 
-        bl5 &= j > 1;
-        bl6 &= bl5;
-        BlockState blockState4 = (BlockState)((BlockState)this.defaultBlockState().setValue(ATTACHED, bl5)).setValue(POWERED, bl6);
-        if (j > 0) {
-            blockPos3 = blockPos.relative(direction, j);
-            Direction direction2 = direction.getOpposite();
-            level.setBlock(blockPos3, (BlockState)blockState4.setValue(FACING, direction2), 3);
-            this.notifyNeighbors(level, blockPos3, direction2);
-            this.emitState(level, blockPos3, bl5, bl6, bl3, bl4);
-        }
-
-        this.emitState(level, blockPos, bl5, bl6, bl3, bl4);
-        if (!bl) {
-            level.setBlock(blockPos, (BlockState)blockState4.setValue(FACING, direction), 3);
-            if (bl2) {
-                this.notifyNeighbors(level, blockPos, direction);
-            }
-        }
-
-        if (bl3 != bl5) {
-            for(int l = 1; l < j; ++l) {
-                BlockPos blockPos4 = blockPos.relative(direction, l);
-                BlockState blockState5 = blockStates[l];
-                if (blockState5 != null) {
-                    level.setBlock(blockPos4, (BlockState)blockState5.setValue(ATTACHED, bl5), 3);
-                    if (!level.getBlockState(blockPos4).isAir()) {
+                    boolean bl7 = !(Boolean)blockState3.getValue(TripWireBlock.DISARMED);
+                    boolean bl8 = (Boolean)blockState3.getValue(TripWireBlock.POWERED);
+                    bl6 |= bl7 && bl8;
+                    blockStates[k] = blockState3;
+                    if (k == i) {
+                        level.scheduleTick(blockPos, block, 10);
+                        bl5 &= bl7;
                     }
                 }
             }
-        }
 
+            bl5 &= j > 1;
+            bl6 &= bl5;
+            BlockState blockState4 = (BlockState)((BlockState)block.defaultBlockState().trySetValue(ATTACHED, bl5)).trySetValue(POWERED, bl6);
+            if (j > 0) {
+                blockPos3 = blockPos.relative(direction, j);
+                Direction direction2 = direction.getOpposite();
+                level.setBlock(blockPos3, (BlockState)blockState4.setValue(FACING, direction2), 3);
+                notifyNeighbors(block, level, blockPos3, direction2);
+                emitState(level, blockPos3, bl5, bl6, bl3, bl4);
+            }
+
+            emitState(level, blockPos, bl5, bl6, bl3, bl4);
+            if (!bl) {
+                level.setBlock(blockPos, (BlockState)blockState4.setValue(FACING, direction), 3);
+                if (bl2) {
+                    notifyNeighbors(block, level, blockPos, direction);
+                }
+            }
+
+            if (bl3 != bl5) {
+                for(int l = 1; l < j; ++l) {
+                    BlockPos blockPos4 = blockPos.relative(direction, l);
+                    BlockState blockState5 = blockStates[l];
+                    if (blockState5 != null) {
+                        level.setBlock(blockPos4, (BlockState)blockState5.trySetValue(ATTACHED, bl5), 3);
+                        if (!level.getBlockState(blockPos4).isAir()) {
+                        }
+                    }
+                }
+            }
+
+        }
     }
 
     public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        this.calculateState(serverLevel, blockPos, blockState, false, true, -1, (BlockState)null);
+        calculateState(serverLevel, blockPos, blockState, false, true, -1, (BlockState)null);
     }
 
-    private void emitState(Level level, BlockPos blockPos, boolean bl, boolean bl2, boolean bl3, boolean bl4) {
+    private static void emitState(Level level, BlockPos blockPos, boolean bl, boolean bl2, boolean bl3, boolean bl4) {
         if (bl2 && !bl4) {
             level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.TRIPWIRE_CLICK_ON, SoundSource.BLOCKS, 0.4F, 0.6F);
             level.gameEvent((Entity)null, GameEvent.BLOCK_ACTIVATE, blockPos);
@@ -190,9 +201,9 @@ public class TripWireHookBlock extends Block {
 
     }
 
-    private void notifyNeighbors(Level level, BlockPos blockPos, Direction direction) {
-        level.updateNeighborsAt(blockPos, this);
-        level.updateNeighborsAt(blockPos.relative(direction.getOpposite()), this);
+    private static void notifyNeighbors(Block block, Level level, BlockPos blockPos, Direction direction) {
+        level.updateNeighborsAt(blockPos, block);
+        level.updateNeighborsAt(blockPos.relative(direction.getOpposite()), block);
     }
 
     public void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
@@ -200,7 +211,7 @@ public class TripWireHookBlock extends Block {
             boolean bl2 = (Boolean)blockState.getValue(ATTACHED);
             boolean bl3 = (Boolean)blockState.getValue(POWERED);
             if (bl2 || bl3) {
-                this.calculateState(level, blockPos, blockState, true, false, -1, (BlockState)null);
+                calculateState(level, blockPos, blockState, true, false, -1, (BlockState)null);
             }
 
             if (bl3) {

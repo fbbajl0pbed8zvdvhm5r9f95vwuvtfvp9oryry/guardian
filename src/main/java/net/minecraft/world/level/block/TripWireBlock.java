@@ -1,10 +1,14 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -25,6 +29,11 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class TripWireBlock extends Block {
+    public static final MapCodec<TripWireBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(BuiltInRegistries.BLOCK.byNameCodec().fieldOf("hook").forGetter((tripWireBlock) -> {
+            return tripWireBlock.hook;
+        }), propertiesCodec()).apply(instance, (BiFunction)(TripWireBlock::new));
+    });
     public static final BooleanProperty POWERED;
     public static final BooleanProperty ATTACHED;
     public static final BooleanProperty DISARMED;
@@ -36,12 +45,16 @@ public class TripWireBlock extends Block {
     protected static final VoxelShape AABB;
     protected static final VoxelShape NOT_ATTACHED_AABB;
     private static final int RECHECK_PERIOD = 10;
-    private final TripWireHookBlock hook;
+    private final Block hook;
 
-    public TripWireBlock(TripWireHookBlock tripWireHookBlock, BlockBehaviour.Properties properties) {
+    public MapCodec<TripWireBlock> codec() {
+        return CODEC;
+    }
+
+    public TripWireBlock(Block block, BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(POWERED, false)).setValue(ATTACHED, false)).setValue(DISARMED, false)).setValue(NORTH, false)).setValue(EAST, false)).setValue(SOUTH, false)).setValue(WEST, false));
-        this.hook = tripWireHookBlock;
+        this.hook = block;
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
@@ -70,13 +83,13 @@ public class TripWireBlock extends Block {
         }
     }
 
-    public void playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
+    public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
         if (!level.isClientSide && !player.getMainHandItem().isEmpty() && player.getMainHandItem().is(Items.SHEARS)) {
             level.setBlock(blockPos, (BlockState)blockState.setValue(DISARMED, true), 4);
             level.gameEvent(player, GameEvent.SHEAR, blockPos);
         }
 
-        super.playerWillDestroy(level, blockPos, blockState, player);
+        return super.playerWillDestroy(level, blockPos, blockState, player);
     }
 
     private void updateSource(Level level, BlockPos blockPos, BlockState blockState) {
@@ -91,7 +104,7 @@ public class TripWireBlock extends Block {
                 BlockState blockState2 = level.getBlockState(blockPos2);
                 if (blockState2.is(this.hook)) {
                     if (blockState2.getValue(TripWireHookBlock.FACING) == direction.getOpposite()) {
-                        this.hook.calculateState(level, blockPos2, blockState2, false, true, i, blockState);
+                        TripWireHookBlock.calculateState(level, blockPos2, blockState2, false, true, i, blockState);
                     }
                     break;
                 }

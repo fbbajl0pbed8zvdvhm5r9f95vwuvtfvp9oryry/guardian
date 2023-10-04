@@ -3,7 +3,6 @@ package net.minecraft.client.renderer.entity;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -140,7 +139,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
             poseStack.translate(j, k, l);
             entityRenderer.render(entity, g, h, poseStack, multiBufferSource, i);
             if (entity.displayFireAnimation()) {
-                this.renderFlame(poseStack, multiBufferSource, entity);
+                this.renderFlame(poseStack, multiBufferSource, entity, Mth.rotationAroundAxis(Mth.Y_AXIS, this.cameraOrientation, new Quaternionf()));
             }
 
             poseStack.translate(-vec3.x(), -vec3.y(), -vec3.z());
@@ -212,7 +211,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         vertexConsumer.vertex(matrix4f, (float)(vec32.x * 2.0), (float)((double)entity.getEyeHeight() + vec32.y * 2.0), (float)(vec32.z * 2.0)).color(0, 0, 255, 255).normal(matrix3f, (float)vec32.x, (float)vec32.y, (float)vec32.z).endVertex();
     }
 
-    private void renderFlame(PoseStack poseStack, MultiBufferSource multiBufferSource, Entity entity) {
+    private void renderFlame(PoseStack poseStack, MultiBufferSource multiBufferSource, Entity entity, Quaternionf quaternionf) {
         TextureAtlasSprite textureAtlasSprite = ModelBakery.FIRE_0.sprite();
         TextureAtlasSprite textureAtlasSprite2 = ModelBakery.FIRE_1.sprite();
         poseStack.pushPose();
@@ -222,7 +221,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         float h = 0.0F;
         float i = entity.getBbHeight() / f;
         float j = 0.0F;
-        poseStack.mulPose(Axis.YP.rotationDegrees(-this.camera.getYRot()));
+        poseStack.mulPose(quaternionf);
         poseStack.translate(0.0F, 0.0F, -0.3F + (float)((int)i) * 0.02F);
         float k = 0.0F;
         int l = 0;

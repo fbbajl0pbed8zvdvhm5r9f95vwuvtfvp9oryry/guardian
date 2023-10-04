@@ -1,5 +1,8 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -29,6 +32,11 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class TrapDoorBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
+    public static final MapCodec<TrapDoorBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(BlockSetType.CODEC.fieldOf("block_set_type").forGetter((trapDoorBlock) -> {
+            return trapDoorBlock.type;
+        }), propertiesCodec()).apply(instance, (BiFunction)(TrapDoorBlock::new));
+    });
     public static final BooleanProperty OPEN;
     public static final EnumProperty<Half> HALF;
     public static final BooleanProperty POWERED;
@@ -42,7 +50,11 @@ public class TrapDoorBlock extends HorizontalDirectionalBlock implements SimpleW
     protected static final VoxelShape TOP_AABB;
     private final BlockSetType type;
 
-    protected TrapDoorBlock(BlockBehaviour.Properties properties, BlockSetType blockSetType) {
+    public MapCodec<TrapDoorBlock> codec() {
+        return CODEC;
+    }
+
+    protected TrapDoorBlock(BlockSetType blockSetType, BlockBehaviour.Properties properties) {
         super(properties.sound(blockSetType.soundType()));
         this.type = blockSetType;
         this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(OPEN, false)).setValue(HALF, Half.BOTTOM)).setValue(POWERED, false)).setValue(WATERLOGGED, false));

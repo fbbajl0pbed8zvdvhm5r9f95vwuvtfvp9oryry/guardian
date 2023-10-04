@@ -15,6 +15,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.util.ExtraCodecs;
 
@@ -106,7 +107,7 @@ public interface LoggedChatMessage extends LoggedChatEvent {
     @Environment(EnvType.CLIENT)
     public static record System(Component message, Instant timeStamp) implements LoggedChatMessage {
         public static final Codec<System> CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(ExtraCodecs.COMPONENT.fieldOf("message").forGetter(System::message), ExtraCodecs.INSTANT_ISO8601.fieldOf("time_stamp").forGetter(System::timeStamp)).apply(instance, (BiFunction)(System::new));
+            return instance.group(ComponentSerialization.CODEC.fieldOf("message").forGetter(System::message), ExtraCodecs.INSTANT_ISO8601.fieldOf("time_stamp").forGetter(System::timeStamp)).apply(instance, (BiFunction)(System::new));
         });
 
         public System(Component component, Instant instant) {

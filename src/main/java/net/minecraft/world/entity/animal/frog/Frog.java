@@ -153,10 +153,6 @@ public class Frog extends Animal implements VariantHolder<FrogVariant> {
 
     }
 
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
-
     protected void customServerAiStep() {
         this.level().getProfiler().push("frogBrain");
         this.getBrain().tick((ServerLevel)this.level(), this);

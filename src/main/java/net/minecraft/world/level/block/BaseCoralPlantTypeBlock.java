@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,7 +20,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class BaseCoralPlantTypeBlock extends Block implements SimpleWaterloggedBlock {
+public abstract class BaseCoralPlantTypeBlock extends Block implements SimpleWaterloggedBlock {
     public static final BooleanProperty WATERLOGGED;
     private static final VoxelShape AABB;
 
@@ -27,6 +28,8 @@ public class BaseCoralPlantTypeBlock extends Block implements SimpleWaterloggedB
         super(properties);
         this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(WATERLOGGED, true));
     }
+
+    protected abstract MapCodec<? extends BaseCoralPlantTypeBlock> codec();
 
     protected void tryScheduleDieTick(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos) {
         if (!scanForWater(blockState, levelAccessor, blockPos)) {

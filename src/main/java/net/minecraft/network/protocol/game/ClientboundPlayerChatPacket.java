@@ -12,7 +12,7 @@ import net.minecraft.network.protocol.Packet;
 
 public record ClientboundPlayerChatPacket(UUID sender, int index, @Nullable MessageSignature signature, SignedMessageBody.Packed body, @Nullable Component unsignedContent, FilterMask filterMask, ChatType.BoundNetwork chatType) implements Packet<ClientGamePacketListener> {
     public ClientboundPlayerChatPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readUUID(), friendlyByteBuf.readVarInt(), (MessageSignature)friendlyByteBuf.readNullable(MessageSignature::read), new SignedMessageBody.Packed(friendlyByteBuf), (Component)friendlyByteBuf.readNullable(FriendlyByteBuf::readComponent), FilterMask.read(friendlyByteBuf), new ChatType.BoundNetwork(friendlyByteBuf));
+        this(friendlyByteBuf.readUUID(), friendlyByteBuf.readVarInt(), (MessageSignature)friendlyByteBuf.readNullable(MessageSignature::read), new SignedMessageBody.Packed(friendlyByteBuf), (Component)friendlyByteBuf.readNullable(FriendlyByteBuf::readComponentTrusted), FilterMask.read(friendlyByteBuf), new ChatType.BoundNetwork(friendlyByteBuf));
     }
 
     public ClientboundPlayerChatPacket(UUID uUID, int i, @Nullable MessageSignature messageSignature, SignedMessageBody.Packed packed, @Nullable Component component, FilterMask filterMask, ChatType.BoundNetwork boundNetwork) {

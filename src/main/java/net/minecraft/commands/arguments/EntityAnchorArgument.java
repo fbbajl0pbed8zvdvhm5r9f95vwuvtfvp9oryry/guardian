@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 public class EntityAnchorArgument implements ArgumentType<Anchor> {
     private static final Collection<String> EXAMPLES = Arrays.asList("eyes", "feet");
     private static final DynamicCommandExceptionType ERROR_INVALID = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("argument.anchor.invalid", object);
+        return Component.translatableEscape("argument.anchor.invalid", object);
     });
 
     public static Anchor getAnchor(CommandContext<CommandSourceStack> commandContext, String string) {

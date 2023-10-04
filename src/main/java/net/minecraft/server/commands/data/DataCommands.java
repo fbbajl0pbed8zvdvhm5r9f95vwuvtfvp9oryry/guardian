@@ -36,20 +36,20 @@ import net.minecraft.util.Mth;
 public class DataCommands {
     private static final SimpleCommandExceptionType ERROR_MERGE_UNCHANGED = new SimpleCommandExceptionType(Component.translatable("commands.data.merge.failed"));
     private static final DynamicCommandExceptionType ERROR_GET_NOT_NUMBER = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("commands.data.get.invalid", object);
+        return Component.translatableEscape("commands.data.get.invalid", object);
     });
     private static final DynamicCommandExceptionType ERROR_GET_NON_EXISTENT = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("commands.data.get.unknown", object);
+        return Component.translatableEscape("commands.data.get.unknown", object);
     });
     private static final SimpleCommandExceptionType ERROR_MULTIPLE_TAGS = new SimpleCommandExceptionType(Component.translatable("commands.data.get.multiple"));
     private static final DynamicCommandExceptionType ERROR_EXPECTED_OBJECT = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("commands.data.modify.expected_object", object);
+        return Component.translatableEscape("commands.data.modify.expected_object", object);
     });
     private static final DynamicCommandExceptionType ERROR_EXPECTED_VALUE = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("commands.data.modify.expected_value", object);
+        return Component.translatableEscape("commands.data.modify.expected_value", object);
     });
     private static final Dynamic2CommandExceptionType ERROR_INVALID_SUBSTRING = new Dynamic2CommandExceptionType((object, object2) -> {
-        return Component.translatable("commands.data.modify.invalid_substring", object, object2);
+        return Component.translatableEscape("commands.data.modify.invalid_substring", object, object2);
     });
     public static final List<Function<String, DataProvider>> ALL_PROVIDERS;
     public static final List<DataProvider> TARGET_PROVIDERS;

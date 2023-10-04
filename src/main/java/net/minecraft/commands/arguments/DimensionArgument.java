@@ -56,7 +56,7 @@ public class DimensionArgument implements ArgumentType<ResourceLocation> {
             return resourceKey.location().toString();
         }).collect(Collectors.toList());
         ERROR_INVALID_VALUE = new DynamicCommandExceptionType((object) -> {
-            return Component.translatable("argument.dimension.invalid", object);
+            return Component.translatableEscape("argument.dimension.invalid", object);
         });
     }
 }

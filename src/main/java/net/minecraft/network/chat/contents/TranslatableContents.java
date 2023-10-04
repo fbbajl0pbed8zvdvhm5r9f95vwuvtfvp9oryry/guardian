@@ -2,6 +2,12 @@ package net.minecraft.network.chat.contents;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.datafixers.util.Either;
+import com.mojang.datafixers.util.Function3;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
@@ -15,16 +21,22 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentContents;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.Entity;
 
 public class TranslatableContents implements ComponentContents {
     public static final Object[] NO_ARGS = new Object[0];
-    private static final FormattedText TEXT_PERCENT = FormattedText.of("%");
-    private static final FormattedText TEXT_NULL = FormattedText.of("null");
+    private static final Codec<Object> PRIMITIVE_ARG_CODEC;
+    private static final Codec<Object> ARG_CODEC;
+    public static final MapCodec<TranslatableContents> CODEC;
+    public static final ComponentContents.Type<TranslatableContents> TYPE;
+    private static final FormattedText TEXT_PERCENT;
+    private static final FormattedText TEXT_NULL;
     private final String key;
     @Nullable
     private final String fallback;
@@ -32,12 +44,40 @@ public class TranslatableContents implements ComponentContents {
     @Nullable
     private Language decomposedWith;
     private List<FormattedText> decomposedParts = ImmutableList.of();
-    private static final Pattern FORMAT_PATTERN = Pattern.compile("%(?:(\\d+)\\$)?([A-Za-z%]|$)");
+    private static final Pattern FORMAT_PATTERN;
+
+    private static DataResult<Object> filterAllowedArguments(@Nullable Object object) {
+        return !isAllowedPrimitiveArgument(object) ? DataResult.error(() -> {
+            return "This value needs to be parsed as component";
+        }) : DataResult.success(object);
+    }
+
+    public static boolean isAllowedPrimitiveArgument(@Nullable Object object) {
+        return object instanceof Number || object instanceof Boolean || object instanceof String;
+    }
+
+    private static Optional<List<Object>> adjustArgs(Object[] objects) {
+        return objects.length == 0 ? Optional.empty() : Optional.of(Arrays.asList(objects));
+    }
+
+    private static Object[] adjustArgs(Optional<List<Object>> optional) {
+        return (Object[])optional.map((list) -> {
+            return list.isEmpty() ? NO_ARGS : list.toArray();
+        }).orElse(NO_ARGS);
+    }
+
+    private static TranslatableContents create(String string, Optional<String> optional, Optional<List<Object>> optional2) {
+        return new TranslatableContents(string, (String)optional.orElse((Object)null), adjustArgs(optional2));
+    }
 
     public TranslatableContents(String string, @Nullable String string2, Object[] objects) {
         this.key = string;
         this.fallback = string2;
         this.args = objects;
+    }
+
+    public ComponentContents.Type<?> type() {
+        return TYPE;
     }
 
     private void decompose() {
@@ -112,7 +152,8 @@ public class TranslatableContents implements ComponentContents {
         if (i >= 0 && i < this.args.length) {
             Object object = this.args[i];
             if (object instanceof Component) {
-                return (Component)object;
+                Component component = (Component)object;
+                return component;
             } else {
                 return object == null ? TEXT_NULL : FormattedText.of(object.toString());
             }
@@ -160,8 +201,8 @@ public class TranslatableContents implements ComponentContents {
 
         for(int j = 0; j < objects.length; ++j) {
             Object object = this.args[j];
-            if (object instanceof Component) {
-                objects[j] = ComponentUtils.updateForEntity(commandSourceStack, (Component)object, entity, i);
+            if (object instanceof Component component) {
+                objects[j] = ComponentUtils.updateForEntity(commandSourceStack, component, entity, i);
             } else {
                 objects[j] = object;
             }
@@ -211,6 +252,39 @@ public class TranslatableContents implements ComponentContents {
 
     public Object[] getArgs() {
         return this.args;
+    }
+
+    static {
+        PRIMITIVE_ARG_CODEC = ExtraCodecs.validate(ExtraCodecs.JAVA, TranslatableContents::filterAllowedArguments);
+        ARG_CODEC = Codec.either(PRIMITIVE_ARG_CODEC, ComponentSerialization.CODEC).xmap((either) -> {
+            return either.map((object) -> {
+                return object;
+            }, (component) -> {
+                return Objects.requireNonNullElse(component.tryCollapseToString(), component);
+            });
+        }, (object) -> {
+            Either var10000;
+            if (object instanceof Component component) {
+                var10000 = Either.right(component);
+            } else {
+                var10000 = Either.left(object);
+            }
+
+            return var10000;
+        });
+        CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+            return instance.group(Codec.STRING.fieldOf("translate").forGetter((translatableContents) -> {
+                return translatableContents.key;
+            }), Codec.STRING.optionalFieldOf("fallback").forGetter((translatableContents) -> {
+                return Optional.ofNullable(translatableContents.fallback);
+            }), ExtraCodecs.strictOptionalField(ARG_CODEC.listOf(), "with").forGetter((translatableContents) -> {
+                return adjustArgs(translatableContents.args);
+            })).apply(instance, (Function3)(TranslatableContents::create));
+        });
+        TYPE = new ComponentContents.Type(CODEC, "translatable");
+        TEXT_PERCENT = FormattedText.of("%");
+        TEXT_NULL = FormattedText.of("null");
+        FORMAT_PATTERN = Pattern.compile("%(?:(\\d+)\\$)?([A-Za-z%]|$)");
     }
 }
 

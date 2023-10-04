@@ -100,10 +100,6 @@ public class Guardian extends Monster {
         this.entityData.define(DATA_ID_ATTACK_TARGET, 0);
     }
 
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
-
     public MobType getMobType() {
         return MobType.WATER;
     }

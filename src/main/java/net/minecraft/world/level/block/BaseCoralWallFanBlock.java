@@ -2,6 +2,7 @@ package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
+import com.mojang.serialization.MapCodec;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -20,8 +21,13 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class BaseCoralWallFanBlock extends BaseCoralFanBlock {
+    public static final MapCodec<BaseCoralWallFanBlock> CODEC = simpleCodec(BaseCoralWallFanBlock::new);
     public static final DirectionProperty FACING;
     private static final Map<Direction, VoxelShape> SHAPES;
+
+    public MapCodec<? extends BaseCoralWallFanBlock> codec() {
+        return CODEC;
+    }
 
     protected BaseCoralWallFanBlock(BlockBehaviour.Properties properties) {
         super(properties);

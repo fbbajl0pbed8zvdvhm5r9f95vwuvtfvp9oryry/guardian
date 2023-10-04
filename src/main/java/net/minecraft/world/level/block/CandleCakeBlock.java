@@ -2,9 +2,13 @@ package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
+import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -27,6 +31,11 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class CandleCakeBlock extends AbstractCandleBlock {
+    public static final MapCodec<CandleCakeBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(BuiltInRegistries.BLOCK.byNameCodec().fieldOf("candle").forGetter((candleCakeBlock) -> {
+            return candleCakeBlock.candleBlock;
+        }), propertiesCodec()).apply(instance, (BiFunction)(CandleCakeBlock::new));
+    });
     public static final BooleanProperty LIT;
     protected static final float AABB_OFFSET = 1.0F;
     protected static final VoxelShape CAKE_SHAPE;
@@ -34,11 +43,17 @@ public class CandleCakeBlock extends AbstractCandleBlock {
     protected static final VoxelShape SHAPE;
     private static final Map<Block, CandleCakeBlock> BY_CANDLE;
     private static final Iterable<Vec3> PARTICLE_OFFSETS;
+    private final Block candleBlock;
+
+    public MapCodec<CandleCakeBlock> codec() {
+        return CODEC;
+    }
 
     protected CandleCakeBlock(Block block, BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(LIT, false));
         BY_CANDLE.put(block, this);
+        this.candleBlock = block;
     }
 
     protected Iterable<Vec3> getParticleOffsets(BlockState blockState) {
@@ -76,7 +91,7 @@ public class CandleCakeBlock extends AbstractCandleBlock {
         builder.add(LIT);
     }
 
-    public ItemStack getCloneItemStack(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
+    public ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(Blocks.CAKE);
     }
 

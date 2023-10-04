@@ -504,6 +504,39 @@ public class GameTestHelper {
         throw new GameTestAssertPosException("Did not expect " + item.getDescription().getString() + " item", blockPos2, blockPos, this.testInfo.getTick());
     }
 
+    public void assertItemEntityPresent(Item item) {
+        List<? extends Entity> list = this.getLevel().getEntities(EntityType.ITEM, this.getBounds(), Entity::isAlive);
+        Iterator var3 = list.iterator();
+
+        ItemEntity itemEntity;
+        do {
+            if (!var3.hasNext()) {
+                throw new GameTestAssertException("Expected " + item.getDescription().getString() + " item");
+            }
+
+            Entity entity = (Entity)var3.next();
+            itemEntity = (ItemEntity)entity;
+        } while(!itemEntity.getItem().getItem().equals(item));
+
+    }
+
+    public void assertItemEntityNotPresent(Item item) {
+        List<? extends Entity> list = this.getLevel().getEntities(EntityType.ITEM, this.getBounds(), Entity::isAlive);
+        Iterator var3 = list.iterator();
+
+        ItemEntity itemEntity;
+        do {
+            if (!var3.hasNext()) {
+                return;
+            }
+
+            Entity entity = (Entity)var3.next();
+            itemEntity = (ItemEntity)entity;
+        } while(!itemEntity.getItem().getItem().equals(item));
+
+        throw new GameTestAssertException("Did not expect " + item.getDescription().getString() + " item");
+    }
+
     public void assertEntityNotPresent(EntityType<?> entityType) {
         List<? extends Entity> list = this.getLevel().getEntities(entityType, this.getBounds(), Entity::isAlive);
         if (!list.isEmpty()) {
@@ -822,7 +855,7 @@ public class GameTestHelper {
         return this.testInfo.getTick();
     }
 
-    private AABB getBounds() {
+    public AABB getBounds() {
         return this.testInfo.getStructureBounds();
     }
 

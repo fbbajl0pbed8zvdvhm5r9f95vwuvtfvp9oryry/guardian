@@ -43,8 +43,13 @@ class ReportGameListener implements GameTestListener {
 
     public void testPassed(GameTestInfo gameTestInfo) {
         ++this.successes;
-        if (!gameTestInfo.isFlaky()) {
-            String var10001 = gameTestInfo.getTestName();
+        String var10001;
+        if (gameTestInfo.rerunUntilFailed()) {
+            var10001 = gameTestInfo.getTestName();
+            reportPassed(gameTestInfo, var10001 + " passed! (" + gameTestInfo.getRunTime() + "ms). Rerunning until failed.");
+            this.rerunTest();
+        } else if (!gameTestInfo.isFlaky()) {
+            var10001 = gameTestInfo.getTestName();
             reportPassed(gameTestInfo, var10001 + " passed! (" + gameTestInfo.getRunTime() + "ms)");
         } else {
             if (this.successes >= gameTestInfo.requiredSuccesses()) {
@@ -111,6 +116,7 @@ class ReportGameListener implements GameTestListener {
     private void rerunTest() {
         this.originalTestInfo.clearStructure();
         GameTestInfo gameTestInfo = new GameTestInfo(this.originalTestInfo.getTestFunction(), this.originalTestInfo.getRotation(), this.originalTestInfo.getLevel());
+        gameTestInfo.setRerunUntilFailed(this.originalTestInfo.rerunUntilFailed());
         gameTestInfo.startExecution();
         this.testTicker.add(gameTestInfo);
         gameTestInfo.addListener(this);

@@ -305,7 +305,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
 
     protected void dropPottedContents(Block block) {
         this.add(block, (blockx) -> {
-            return this.createPotFlowerItemTable(((FlowerPotBlock)blockx).getContent());
+            return this.createPotFlowerItemTable(((FlowerPotBlock)blockx).getPotted());
         });
     }
 

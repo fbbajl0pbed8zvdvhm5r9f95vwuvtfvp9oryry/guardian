@@ -23,10 +23,10 @@ import net.minecraft.world.level.Level;
 public class ForceLoadCommand {
     private static final int MAX_CHUNK_LIMIT = 256;
     private static final Dynamic2CommandExceptionType ERROR_TOO_MANY_CHUNKS = new Dynamic2CommandExceptionType((object, object2) -> {
-        return Component.translatable("commands.forceload.toobig", object, object2);
+        return Component.translatableEscape("commands.forceload.toobig", object, object2);
     });
     private static final Dynamic2CommandExceptionType ERROR_NOT_TICKING = new Dynamic2CommandExceptionType((object, object2) -> {
-        return Component.translatable("commands.forceload.query.failure", object, object2);
+        return Component.translatableEscape("commands.forceload.query.failure", object, object2);
     });
     private static final SimpleCommandExceptionType ERROR_ALL_ADDED = new SimpleCommandExceptionType(Component.translatable("commands.forceload.added.failure"));
     private static final SimpleCommandExceptionType ERROR_NONE_REMOVED = new SimpleCommandExceptionType(Component.translatable("commands.forceload.removed.failure"));
@@ -58,7 +58,7 @@ public class ForceLoadCommand {
         boolean bl = serverLevel.getForcedChunks().contains(chunkPos.toLong());
         if (bl) {
             commandSourceStack.sendSuccess(() -> {
-                return Component.translatable("commands.forceload.query.success", chunkPos, resourceKey.location());
+                return Component.translatable("commands.forceload.query.success", Component.translationArg(chunkPos), Component.translationArg(resourceKey.location()));
             }, false);
             return 1;
         } else {
@@ -75,15 +75,15 @@ public class ForceLoadCommand {
             String string = Joiner.on(", ").join(longSet.stream().sorted().map(ChunkPos::new).map(ChunkPos::toString).iterator());
             if (i == 1) {
                 commandSourceStack.sendSuccess(() -> {
-                    return Component.translatable("commands.forceload.list.single", resourceKey.location(), string);
+                    return Component.translatable("commands.forceload.list.single", Component.translationArg(resourceKey.location()), string);
                 }, false);
             } else {
                 commandSourceStack.sendSuccess(() -> {
-                    return Component.translatable("commands.forceload.list.multiple", i, resourceKey.location(), string);
+                    return Component.translatable("commands.forceload.list.multiple", i, Component.translationArg(resourceKey.location()), string);
                 }, false);
             }
         } else {
-            commandSourceStack.sendFailure(Component.translatable("commands.forceload.added.none", resourceKey.location()));
+            commandSourceStack.sendFailure(Component.translatable("commands.forceload.added.none", Component.translationArg(resourceKey.location())));
         }
 
         return i;
@@ -97,7 +97,7 @@ public class ForceLoadCommand {
             serverLevel.setChunkForced(ChunkPos.getX(l), ChunkPos.getZ(l), false);
         });
         commandSourceStack.sendSuccess(() -> {
-            return Component.translatable("commands.forceload.removed.all", resourceKey.location());
+            return Component.translatable("commands.forceload.removed.all", Component.translationArg(resourceKey.location()));
         }, true);
         return 0;
     }
@@ -138,13 +138,13 @@ public class ForceLoadCommand {
                 } else {
                     if (r == 1) {
                         commandSourceStack.sendSuccess(() -> {
-                            return Component.translatable("commands.forceload." + (bl ? "added" : "removed") + ".single", chunkPos, resourceKey.location());
+                            return Component.translatable("commands.forceload." + (bl ? "added" : "removed") + ".single", Component.translationArg(chunkPos), Component.translationArg(resourceKey.location()));
                         }, true);
                     } else {
                         ChunkPos chunkPos3 = new ChunkPos(m, n);
                         ChunkPos chunkPos4 = new ChunkPos(o, p);
                         commandSourceStack.sendSuccess(() -> {
-                            return Component.translatable("commands.forceload." + (bl ? "added" : "removed") + ".multiple", chunkPos, resourceKey.location(), chunkPos3, chunkPos4);
+                            return Component.translatable("commands.forceload." + (bl ? "added" : "removed") + ".multiple", Component.translationArg(chunkPos), Component.translationArg(resourceKey.location()), Component.translationArg(chunkPos3), Component.translationArg(chunkPos4));
                         }, true);
                     }
 

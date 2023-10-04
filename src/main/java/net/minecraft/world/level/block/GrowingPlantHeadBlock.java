@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -26,6 +27,8 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
         this.growPerTickProbability = d;
         this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(AGE, 0));
     }
+
+    protected abstract MapCodec<? extends GrowingPlantHeadBlock> codec();
 
     public BlockState getStateForPlacement(LevelAccessor levelAccessor) {
         return (BlockState)this.defaultBlockState().setValue(AGE, levelAccessor.getRandom().nextInt(25));

@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,6 +38,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class LecternBlock extends BaseEntityBlock {
+    public static final MapCodec<LecternBlock> CODEC = simpleCodec(LecternBlock::new);
     public static final DirectionProperty FACING;
     public static final BooleanProperty POWERED;
     public static final BooleanProperty HAS_BOOK;
@@ -50,6 +52,10 @@ public class LecternBlock extends BaseEntityBlock {
     public static final VoxelShape SHAPE_EAST;
     public static final VoxelShape SHAPE_SOUTH;
     private static final int PAGE_CHANGE_IMPULSE_TICKS = 2;
+
+    public MapCodec<LecternBlock> codec() {
+        return CODEC;
+    }
 
     protected LecternBlock(BlockBehaviour.Properties properties) {
         super(properties);

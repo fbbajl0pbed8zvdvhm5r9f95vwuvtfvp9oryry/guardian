@@ -21,7 +21,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 public class SlotArgument implements ArgumentType<Integer> {
     private static final Collection<String> EXAMPLES = Arrays.asList("container.5", "12", "weapon");
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_SLOT = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("slot.unknown", object);
+        return Component.translatableEscape("slot.unknown", object);
     });
     private static final Map<String, Integer> SLOTS = (Map)Util.make(Maps.newHashMap(), (hashMap) -> {
         int n;

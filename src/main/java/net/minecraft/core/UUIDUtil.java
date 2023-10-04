@@ -1,5 +1,6 @@
 package net.minecraft.core;
 
+import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -18,6 +19,7 @@ public final class UUIDUtil {
     public static final Codec<UUID> CODEC;
     public static final Codec<UUID> STRING_CODEC;
     public static Codec<UUID> AUTHLIB_CODEC;
+    public static Codec<UUID> LENIENT_CODEC;
     public static final int UUID_BYTES = 16;
     private static final String UUID_PREFIX_OFFLINE_PLAYER = "OfflinePlayer:";
 
@@ -57,6 +59,11 @@ public final class UUIDUtil {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + string).getBytes(StandardCharsets.UTF_8));
     }
 
+    public static GameProfile createOfflineProfile(String string) {
+        UUID uUID = createOfflinePlayerUUID(string);
+        return new GameProfile(uUID, string);
+    }
+
     static {
         CODEC = Codec.INT_STREAM.comapFlatMap((intStream) -> {
             return Util.fixedSize((IntStream)intStream, 4).map(UUIDUtil::uuidFromIntArray);
@@ -87,6 +94,13 @@ public final class UUIDUtil {
                 return uUID;
             });
         }, Either::right);
+        LENIENT_CODEC = Codec.either(CODEC, STRING_CODEC).xmap((either) -> {
+            return (UUID)either.map((uUID) -> {
+                return uUID;
+            }, (uUID) -> {
+                return uUID;
+            });
+        }, Either::left);
     }
 }
 

@@ -15,6 +15,10 @@ public class GenericDirtMessageScreen extends Screen {
         return false;
     }
 
+    protected boolean shouldNarrateNavigation() {
+        return false;
+    }
+
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
         guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 70, 16777215);

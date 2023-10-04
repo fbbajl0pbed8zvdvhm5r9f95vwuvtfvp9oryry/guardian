@@ -116,7 +116,7 @@ public record ChatType(ChatTypeDecoration chat, ChatTypeDecoration narration) {
 
     public static record BoundNetwork(int chatType, Component name, @Nullable Component targetName) {
         public BoundNetwork(FriendlyByteBuf friendlyByteBuf) {
-            this(friendlyByteBuf.readVarInt(), friendlyByteBuf.readComponent(), (Component)friendlyByteBuf.readNullable(FriendlyByteBuf::readComponent));
+            this(friendlyByteBuf.readVarInt(), friendlyByteBuf.readComponentTrusted(), (Component)friendlyByteBuf.readNullable(FriendlyByteBuf::readComponentTrusted));
         }
 
         public BoundNetwork(int i, Component component, @Nullable Component component2) {

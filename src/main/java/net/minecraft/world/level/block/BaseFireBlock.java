@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,6 +29,8 @@ public abstract class BaseFireBlock extends Block {
         super(properties);
         this.fireDamage = f;
     }
+
+    protected abstract MapCodec<? extends BaseFireBlock> codec();
 
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
         return getState(blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos());
@@ -148,12 +151,12 @@ public abstract class BaseFireBlock extends Block {
     protected void spawnDestroyParticles(Level level, Player player, BlockPos blockPos, BlockState blockState) {
     }
 
-    public void playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
+    public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
         if (!level.isClientSide()) {
             level.levelEvent((Player)null, 1009, blockPos, 0);
         }
 
-        super.playerWillDestroy(level, blockPos, blockState, player);
+        return super.playerWillDestroy(level, blockPos, blockState, player);
     }
 
     public static boolean canBePlacedAt(Level level, BlockPos blockPos, Direction direction) {

@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -35,6 +36,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class HopperBlock extends BaseEntityBlock {
+    public static final MapCodec<HopperBlock> CODEC = simpleCodec(HopperBlock::new);
     public static final DirectionProperty FACING;
     public static final BooleanProperty ENABLED;
     private static final VoxelShape TOP;
@@ -51,6 +53,10 @@ public class HopperBlock extends BaseEntityBlock {
     private static final VoxelShape NORTH_INTERACTION_SHAPE;
     private static final VoxelShape SOUTH_INTERACTION_SHAPE;
     private static final VoxelShape WEST_INTERACTION_SHAPE;
+
+    public MapCodec<HopperBlock> codec() {
+        return CODEC;
+    }
 
     public HopperBlock(BlockBehaviour.Properties properties) {
         super(properties);

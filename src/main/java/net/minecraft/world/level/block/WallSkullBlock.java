@@ -2,7 +2,10 @@ package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
+import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -15,8 +18,15 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WallSkullBlock extends AbstractSkullBlock {
+    public static final MapCodec<WallSkullBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(SkullBlock.Type.CODEC.fieldOf("kind").forGetter(AbstractSkullBlock::getType), propertiesCodec()).apply(instance, (BiFunction)(WallSkullBlock::new));
+    });
     public static final DirectionProperty FACING;
     private static final Map<Direction, VoxelShape> AABBS;
+
+    public MapCodec<? extends WallSkullBlock> codec() {
+        return CODEC;
+    }
 
     protected WallSkullBlock(SkullBlock.Type type, BlockBehaviour.Properties properties) {
         super(type, properties);

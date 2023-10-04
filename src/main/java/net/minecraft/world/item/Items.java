@@ -2261,8 +2261,8 @@ public class Items {
         SHEARS = registerItem((String)"shears", new ShearsItem((new Item.Properties()).durability(238)));
         MELON_SLICE = registerItem("melon_slice", new Item((new Item.Properties()).food(Foods.MELON_SLICE)));
         DRIED_KELP = registerItem("dried_kelp", new Item((new Item.Properties()).food(Foods.DRIED_KELP)));
-        PUMPKIN_SEEDS = registerItem((String)"pumpkin_seeds", new ItemNameBlockItem(Blocks.PUMPKIN_STEM, new Item.Properties()));
-        MELON_SEEDS = registerItem((String)"melon_seeds", new ItemNameBlockItem(Blocks.MELON_STEM, new Item.Properties()));
+        PUMPKIN_SEEDS = registerItem((ResourceKey)net.minecraft.references.Items.PUMPKIN_SEEDS, new ItemNameBlockItem(Blocks.PUMPKIN_STEM, new Item.Properties()));
+        MELON_SEEDS = registerItem((ResourceKey)net.minecraft.references.Items.MELON_SEEDS, new ItemNameBlockItem(Blocks.MELON_STEM, new Item.Properties()));
         BEEF = registerItem("beef", new Item((new Item.Properties()).food(Foods.BEEF)));
         COOKED_BEEF = registerItem("cooked_beef", new Item((new Item.Properties()).food(Foods.COOKED_BEEF)));
         CHICKEN = registerItem("chicken", new Item((new Item.Properties()).food(Foods.CHICKEN)));

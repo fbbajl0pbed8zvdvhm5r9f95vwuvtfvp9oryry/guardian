@@ -1,14 +1,19 @@
 package net.minecraft.world.level.block.state.properties;
 
-import it.unimi.dsi.fastutil.objects.ObjectArraySet;
-import java.util.Set;
+import com.mojang.serialization.Codec;
+import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.block.SoundType;
 
 public record WoodType(String name, BlockSetType setType, SoundType soundType, SoundType hangingSignSoundType, SoundEvent fenceGateClose, SoundEvent fenceGateOpen) {
-    private static final Set<WoodType> VALUES = new ObjectArraySet();
+    private static final Map<String, WoodType> TYPES = new Object2ObjectArrayMap();
+    public static final Codec<WoodType> CODEC;
     public static final WoodType OAK;
     public static final WoodType SPRUCE;
     public static final WoodType BIRCH;
@@ -35,12 +40,12 @@ public record WoodType(String name, BlockSetType setType, SoundType soundType, S
     }
 
     private static WoodType register(WoodType woodType) {
-        VALUES.add(woodType);
+        TYPES.put(woodType.name(), woodType);
         return woodType;
     }
 
     public static Stream<WoodType> values() {
-        return VALUES.stream();
+        return TYPES.values().stream();
     }
 
     public String name() {
@@ -68,6 +73,10 @@ public record WoodType(String name, BlockSetType setType, SoundType soundType, S
     }
 
     static {
+        Function var10000 = WoodType::name;
+        Map var10001 = TYPES;
+        Objects.requireNonNull(var10001);
+        CODEC = ExtraCodecs.stringResolverCodec(var10000, var10001::get);
         OAK = register(new WoodType("oak", BlockSetType.OAK));
         SPRUCE = register(new WoodType("spruce", BlockSetType.SPRUCE));
         BIRCH = register(new WoodType("birch", BlockSetType.BIRCH));

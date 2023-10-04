@@ -52,7 +52,7 @@ public class GameModeArgument implements ArgumentType<GameType> {
         EXAMPLES = (Collection)Stream.of(GameType.SURVIVAL, GameType.CREATIVE).map(GameType::getName).collect(Collectors.toList());
         VALUES = GameType.values();
         ERROR_INVALID = new DynamicCommandExceptionType((object) -> {
-            return Component.translatable("argument.gamemode.invalid", object);
+            return Component.translatableEscape("argument.gamemode.invalid", object);
         });
     }
 }
