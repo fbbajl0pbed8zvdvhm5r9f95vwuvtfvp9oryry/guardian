@@ -153,7 +153,7 @@ public class UpgradeData {
             int k = chunkPos.getMinBlockX() + (bl5 && (bl4 || bl3) ? 1 : (bl2 ? 0 : 15));
             int l = chunkPos.getMinBlockX() + (bl5 && (bl4 || bl3) ? 14 : (bl2 ? 0 : 15));
             int m = chunkPos.getMinBlockZ() + (!bl5 || !bl && !bl2 ? (bl4 ? 0 : 15) : 1);
-            int n = chunkPos.getMinBlockZ() + (bl5 && (bl || bl2) ? 14 : (bl4 ? 0 : 15));
+            int n = chunkPos.getMinBlockZ() + (!bl5 || !bl && !bl2 ? (bl4 ? 0 : 15) : 14);
             Direction[] directions = Direction.values();
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
             Iterator var18 = BlockPos.betweenClosed(k, level.getMinBuildHeight(), m, l, level.getMaxBuildHeight() - 1, n).iterator();

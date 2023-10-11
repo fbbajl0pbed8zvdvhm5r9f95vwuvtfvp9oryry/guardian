@@ -10,7 +10,7 @@ import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.Arrays;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.commands.CommandFunction;
+import net.minecraft.commands.CacheableFunction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,9 +29,9 @@ public class AdvancementRewards {
     private final int experience;
     private final ResourceLocation[] loot;
     private final ResourceLocation[] recipes;
-    private final CommandFunction.CacheableFunction function;
+    private final CacheableFunction function;
 
-    public AdvancementRewards(int i, ResourceLocation[] resourceLocations, ResourceLocation[] resourceLocations2, CommandFunction.CacheableFunction cacheableFunction) {
+    public AdvancementRewards(int i, ResourceLocation[] resourceLocations, ResourceLocation[] resourceLocations2, CacheableFunction cacheableFunction) {
         this.experience = i;
         this.loot = resourceLocations;
         this.recipes = resourceLocations2;
@@ -151,18 +151,18 @@ public class AdvancementRewards {
             resourceLocations2[k] = new ResourceLocation(GsonHelper.convertToString(jsonArray2.get(k), "recipes[" + k + "]"));
         }
 
-        CommandFunction.CacheableFunction cacheableFunction2;
+        CacheableFunction cacheableFunction2;
         if (jsonObject.has("function")) {
-            cacheableFunction2 = new CommandFunction.CacheableFunction(new ResourceLocation(GsonHelper.getAsString(jsonObject, "function")));
+            cacheableFunction2 = new CacheableFunction(new ResourceLocation(GsonHelper.getAsString(jsonObject, "function")));
         } else {
-            cacheableFunction2 = CommandFunction.CacheableFunction.NONE;
+            cacheableFunction2 = CacheableFunction.NONE;
         }
 
         return new AdvancementRewards(i, resourceLocations, resourceLocations2, cacheableFunction2);
     }
 
     static {
-        EMPTY = new AdvancementRewards(0, new ResourceLocation[0], new ResourceLocation[0], CommandFunction.CacheableFunction.NONE);
+        EMPTY = new AdvancementRewards(0, new ResourceLocation[0], new ResourceLocation[0], CacheableFunction.NONE);
     }
 
     public static class Builder {
@@ -209,7 +209,7 @@ public class AdvancementRewards {
         }
 
         public AdvancementRewards build() {
-            return new AdvancementRewards(this.experience, (ResourceLocation[])this.loot.toArray(new ResourceLocation[0]), (ResourceLocation[])this.recipes.toArray(new ResourceLocation[0]), this.function == null ? CommandFunction.CacheableFunction.NONE : new CommandFunction.CacheableFunction(this.function));
+            return new AdvancementRewards(this.experience, (ResourceLocation[])this.loot.toArray(new ResourceLocation[0]), (ResourceLocation[])this.recipes.toArray(new ResourceLocation[0]), this.function == null ? CacheableFunction.NONE : new CacheableFunction(this.function));
         }
     }
 }

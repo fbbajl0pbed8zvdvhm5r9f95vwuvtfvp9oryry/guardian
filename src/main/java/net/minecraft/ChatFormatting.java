@@ -70,7 +70,7 @@ public enum ChatFormatting implements StringRepresentable {
         this.isFormat = bl;
         this.id = i;
         this.color = integer;
-        this.toString = "§" + c;
+        this.toString = "§" + String.valueOf(c);
     }
 
     public char getChar() {
@@ -133,7 +133,7 @@ public enum ChatFormatting implements StringRepresentable {
 
     @Nullable
     public static ChatFormatting getByCode(char c) {
-        char d = Character.toString(c).toLowerCase(Locale.ROOT).charAt(0);
+        char d = Character.toLowerCase(c);
         ChatFormatting[] var2 = values();
         int var3 = var2.length;
 

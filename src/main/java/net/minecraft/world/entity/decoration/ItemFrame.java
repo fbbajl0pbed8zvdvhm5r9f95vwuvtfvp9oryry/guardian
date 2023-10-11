@@ -143,10 +143,6 @@ public class ItemFrame extends HangingEntity {
 
     }
 
-    public float getPickRadius() {
-        return 0.0F;
-    }
-
     public void kill() {
         this.removeFramedMap(this.getItem());
         super.kill();

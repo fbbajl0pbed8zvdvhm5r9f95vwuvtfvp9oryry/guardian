@@ -2,7 +2,8 @@ package net.minecraft.world.level.timers;
 
 import java.util.Collection;
 import java.util.Iterator;
-import net.minecraft.commands.CommandFunction;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -17,11 +18,11 @@ public class FunctionTagCallback implements TimerCallback<MinecraftServer> {
 
     public void handle(MinecraftServer minecraftServer, TimerQueue<MinecraftServer> timerQueue, long l) {
         ServerFunctionManager serverFunctionManager = minecraftServer.getFunctions();
-        Collection<CommandFunction> collection = serverFunctionManager.getTag(this.tagId);
+        Collection<CommandFunction<CommandSourceStack>> collection = serverFunctionManager.getTag(this.tagId);
         Iterator var7 = collection.iterator();
 
         while(var7.hasNext()) {
-            CommandFunction commandFunction = (CommandFunction)var7.next();
+            CommandFunction<CommandSourceStack> commandFunction = (CommandFunction)var7.next();
             serverFunctionManager.execute(commandFunction, serverFunctionManager.getGameLoopSender());
         }
 

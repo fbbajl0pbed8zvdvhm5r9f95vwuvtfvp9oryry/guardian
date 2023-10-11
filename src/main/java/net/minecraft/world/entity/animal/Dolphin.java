@@ -524,7 +524,7 @@ public class Dolphin extends WaterAnimal {
                 double d = Dolphin.this.getEyeY() - 0.30000001192092896;
                 ItemEntity itemEntity = new ItemEntity(Dolphin.this.level(), Dolphin.this.getX(), d, Dolphin.this.getZ(), itemStack);
                 itemEntity.setPickUpDelay(40);
-                itemEntity.setThrower(Dolphin.this.getUUID());
+                itemEntity.setThrower(Dolphin.this);
                 float f = 0.3F;
                 float g = Dolphin.this.random.nextFloat() * 6.2831855F;
                 float h = 0.02F * Dolphin.this.random.nextFloat();

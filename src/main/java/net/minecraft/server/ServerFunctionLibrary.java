@@ -16,9 +16,9 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
-import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
@@ -36,21 +36,21 @@ import org.slf4j.Logger;
 public class ServerFunctionLibrary implements PreparableReloadListener {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final FileToIdConverter LISTER = new FileToIdConverter("functions", ".mcfunction");
-    private volatile Map<ResourceLocation, CommandFunction> functions = ImmutableMap.of();
-    private final TagLoader<CommandFunction> tagsLoader = new TagLoader(this::getFunction, "tags/functions");
-    private volatile Map<ResourceLocation, Collection<CommandFunction>> tags = Map.of();
+    private volatile Map<ResourceLocation, CommandFunction<CommandSourceStack>> functions = ImmutableMap.of();
+    private final TagLoader<CommandFunction<CommandSourceStack>> tagsLoader = new TagLoader(this::getFunction, "tags/functions");
+    private volatile Map<ResourceLocation, Collection<CommandFunction<CommandSourceStack>>> tags = Map.of();
     private final int functionCompilationLevel;
     private final CommandDispatcher<CommandSourceStack> dispatcher;
 
-    public Optional<CommandFunction> getFunction(ResourceLocation resourceLocation) {
+    public Optional<CommandFunction<CommandSourceStack>> getFunction(ResourceLocation resourceLocation) {
         return Optional.ofNullable((CommandFunction)this.functions.get(resourceLocation));
     }
 
-    public Map<ResourceLocation, CommandFunction> getFunctions() {
+    public Map<ResourceLocation, CommandFunction<CommandSourceStack>> getFunctions() {
         return this.functions;
     }
 
-    public Collection<CommandFunction> getTag(ResourceLocation resourceLocation) {
+    public Collection<CommandFunction<CommandSourceStack>> getTag(ResourceLocation resourceLocation) {
         return (Collection)this.tags.getOrDefault(resourceLocation, List.of());
     }
 
@@ -67,10 +67,10 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
         CompletableFuture<Map<ResourceLocation, List<TagLoader.EntryWithSource>>> completableFuture = CompletableFuture.supplyAsync(() -> {
             return this.tagsLoader.load(resourceManager);
         }, executor);
-        CompletableFuture<Map<ResourceLocation, CompletableFuture<CommandFunction>>> completableFuture2 = CompletableFuture.supplyAsync(() -> {
+        CompletableFuture<Map<ResourceLocation, CompletableFuture<CommandFunction<CommandSourceStack>>>> completableFuture2 = CompletableFuture.supplyAsync(() -> {
             return LISTER.listMatchingResources(resourceManager);
         }, executor).thenCompose((map) -> {
-            Map<ResourceLocation, CompletableFuture<CommandFunction>> map2 = Maps.newHashMap();
+            Map<ResourceLocation, CompletableFuture<CommandFunction<CommandSourceStack>>> map2 = Maps.newHashMap();
             CommandSourceStack commandSourceStack = new CommandSourceStack(CommandSource.NULL, Vec3.ZERO, Vec2.ZERO, (ServerLevel)null, this.functionCompilationLevel, "", CommonComponents.EMPTY, (MinecraftServer)null, (Entity)null);
             Iterator var5 = map.entrySet().iterator();
 
@@ -92,8 +92,8 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
         CompletableFuture var10000 = completableFuture.thenCombine(completableFuture2, Pair::of);
         Objects.requireNonNull(preparationBarrier);
         return var10000.thenCompose(preparationBarrier::wait).thenAcceptAsync((pair) -> {
-            Map<ResourceLocation, CompletableFuture<CommandFunction>> map = (Map)pair.getSecond();
-            ImmutableMap.Builder<ResourceLocation, CommandFunction> builder = ImmutableMap.builder();
+            Map<ResourceLocation, CompletableFuture<CommandFunction<CommandSourceStack>>> map = (Map)pair.getSecond();
+            ImmutableMap.Builder<ResourceLocation, CommandFunction<CommandSourceStack>> builder = ImmutableMap.builder();
             map.forEach((resourceLocation, completableFuture) -> {
                 completableFuture.handle((commandFunction, throwable) -> {
                     if (throwable != null) {

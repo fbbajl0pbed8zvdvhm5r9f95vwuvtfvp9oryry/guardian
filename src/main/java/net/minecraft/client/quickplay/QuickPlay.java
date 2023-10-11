@@ -7,6 +7,7 @@ import com.mojang.realmsclient.dto.RealmsServerList;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.gui.screens.RealmsLongRunningMcoTaskScreen;
 import com.mojang.realmsclient.util.task.GetServerDetailsTask;
+import com.mojang.realmsclient.util.task.LongRunningTask;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -100,7 +101,7 @@ public class QuickPlay {
         } else {
             titleScreen = new TitleScreen();
             GetServerDetailsTask getServerDetailsTask = new GetServerDetailsTask(titleScreen, realmsServer);
-            minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(titleScreen, getServerDetailsTask));
+            minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(titleScreen, new LongRunningTask[]{getServerDetailsTask}));
         }
     }
 }

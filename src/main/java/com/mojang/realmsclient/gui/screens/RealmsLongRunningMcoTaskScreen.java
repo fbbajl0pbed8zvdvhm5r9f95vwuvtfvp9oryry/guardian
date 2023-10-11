@@ -4,6 +4,8 @@ import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.exception.RealmsDefaultUncaughtExceptionHandler;
 import com.mojang.realmsclient.util.task.LongRunningTask;
 import java.time.Duration;
+import java.util.Iterator;
+import java.util.List;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -25,28 +27,48 @@ import org.slf4j.Logger;
 public class RealmsLongRunningMcoTaskScreen extends RealmsScreen {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final RepeatedNarrator REPEATED_NARRATOR = new RepeatedNarrator(Duration.ofSeconds(5L));
-    private LongRunningTask task;
+    private final List<LongRunningTask> queuedTasks;
     private final Screen lastScreen;
+    private final LinearLayout layout = LinearLayout.vertical();
     private volatile Component title;
-    private final LinearLayout layout;
     @Nullable
     private LoadingDotsWidget loadingDotsWidget;
 
-    public RealmsLongRunningMcoTaskScreen(Screen screen, LongRunningTask longRunningTask) {
+    public RealmsLongRunningMcoTaskScreen(Screen screen, LongRunningTask... longRunningTasks) {
         super(GameNarrator.NO_TITLE);
-        this.title = CommonComponents.EMPTY;
-        this.layout = LinearLayout.vertical();
         this.lastScreen = screen;
-        this.task = longRunningTask;
-        this.setTitle(longRunningTask.getTitle());
-        Thread thread = new Thread(longRunningTask, "Realms-long-running-task");
-        thread.setUncaughtExceptionHandler(new RealmsDefaultUncaughtExceptionHandler(LOGGER));
-        thread.start();
+        this.queuedTasks = List.of(longRunningTasks);
+        if (this.queuedTasks.isEmpty()) {
+            throw new IllegalArgumentException("No tasks added");
+        } else {
+            this.title = ((LongRunningTask)this.queuedTasks.get(0)).getTitle();
+            Runnable runnable = () -> {
+                LongRunningTask[] var2 = longRunningTasks;
+                int var3 = longRunningTasks.length;
+
+                for(int var4 = 0; var4 < var3; ++var4) {
+                    LongRunningTask longRunningTask = var2[var4];
+                    this.setTitle(longRunningTask.getTitle());
+                    if (longRunningTask.aborted()) {
+                        break;
+                    }
+
+                    longRunningTask.run();
+                }
+
+            };
+            Thread thread = new Thread(runnable, "Realms-long-running-task");
+            thread.setUncaughtExceptionHandler(new RealmsDefaultUncaughtExceptionHandler(LOGGER));
+            thread.start();
+        }
     }
 
     public void tick() {
         super.tick();
-        REPEATED_NARRATOR.narrate(this.minecraft.getNarrator(), this.loadingDotsWidget.getMessage());
+        if (this.loadingDotsWidget != null) {
+            REPEATED_NARRATOR.narrate(this.minecraft.getNarrator(), this.loadingDotsWidget.getMessage());
+        }
+
     }
 
     public boolean keyPressed(int i, int j, int k) {
@@ -79,7 +101,13 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen {
     }
 
     protected void cancel() {
-        this.task.abortTask();
+        Iterator var1 = this.queuedTasks.iterator();
+
+        while(var1.hasNext()) {
+            LongRunningTask longRunningTask = (LongRunningTask)var1.next();
+            longRunningTask.abortTask();
+        }
+
         this.minecraft.setScreen(this.lastScreen);
     }
 

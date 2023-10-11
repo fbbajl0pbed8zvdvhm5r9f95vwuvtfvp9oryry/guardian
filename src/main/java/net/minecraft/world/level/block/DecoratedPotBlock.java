@@ -7,12 +7,23 @@ import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -32,12 +43,14 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -71,6 +84,43 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
         return (BlockState)((BlockState)((BlockState)this.defaultBlockState().setValue(HORIZONTAL_FACING, blockPlaceContext.getHorizontalDirection())).setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER)).setValue(CRACKED, false);
     }
 
+    public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+        BlockEntity var8 = level.getBlockEntity(blockPos);
+        if (!(var8 instanceof DecoratedPotBlockEntity decoratedPotBlockEntity2)) {
+            return InteractionResult.PASS;
+        } else {
+            ItemStack itemStack = player.getItemInHand(interactionHand);
+            ItemStack itemStack2 = decoratedPotBlockEntity2.getTheItem();
+            if (!itemStack.isEmpty() && (itemStack2.isEmpty() || ItemStack.isSameItemSameTags(itemStack2, itemStack) && itemStack2.getCount() < itemStack2.getMaxStackSize())) {
+                decoratedPotBlockEntity2.wobble(DecoratedPotBlockEntity.WobbleStyle.POSITIVE);
+                player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
+                ItemStack itemStack3 = player.isCreative() ? itemStack.copyWithCount(1) : itemStack.split(1);
+                float g;
+                if (decoratedPotBlockEntity2.isEmpty()) {
+                    decoratedPotBlockEntity2.setTheItem(itemStack3);
+                    g = (float)itemStack3.getCount() / (float)itemStack3.getMaxStackSize();
+                } else {
+                    itemStack2.grow(1);
+                    g = (float)itemStack2.getCount() / (float)itemStack2.getMaxStackSize();
+                }
+
+                level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.DECORATED_POT_INSERT, SoundSource.BLOCKS, 1.0F, 0.7F + 0.5F * g);
+                if (level instanceof ServerLevel) {
+                    ServerLevel serverLevel = (ServerLevel)level;
+                    serverLevel.sendParticles(ParticleTypes.DUST_PLUME, (double)blockPos.getX() + 0.5, (double)blockPos.getY() + 1.2, (double)blockPos.getZ() + 0.5, 7, 0.0, 0.0, 0.0, 0.0);
+                }
+
+                level.updateNeighbourForOutputSignal(blockPos, this);
+            } else {
+                level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.DECORATED_POT_INSERT_FAIL, SoundSource.BLOCKS, 1.0F, 1.0F);
+                decoratedPotBlockEntity2.wobble(DecoratedPotBlockEntity.WobbleStyle.NEGATIVE);
+            }
+
+            level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
+            return InteractionResult.SUCCESS;
+        }
+    }
+
     public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
         if (level.isClientSide) {
             level.getBlockEntity(blockPos, BlockEntityType.DECORATED_POT).ifPresent((decoratedPotBlockEntity) -> {
@@ -95,6 +145,11 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
     @Nullable
     public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
         return new DecoratedPotBlockEntity(blockPos, blockState);
+    }
+
+    public void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
+        Containers.dropContentsOnDestroy(blockState, blockState2, level, blockPos);
+        super.onRemove(blockState, level, blockPos, blockState2, bl);
     }
 
     public List<ItemStack> getDrops(BlockState blockState, LootParams.Builder builder) {
@@ -138,13 +193,30 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
         }
     }
 
+    public void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Projectile projectile) {
+        BlockPos blockPos = blockHitResult.getBlockPos();
+        if (!level.isClientSide && projectile.mayInteract(level, blockPos) && projectile.getType().is(EntityTypeTags.IMPACT_PROJECTILES)) {
+            level.setBlock(blockPos, (BlockState)blockState.setValue(CRACKED, true), 4);
+            level.destroyBlock(blockPos, true, projectile);
+        }
+
+    }
+
     public ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
         BlockEntity var5 = levelReader.getBlockEntity(blockPos);
         if (var5 instanceof DecoratedPotBlockEntity decoratedPotBlockEntity) {
-            return decoratedPotBlockEntity.getItem();
+            return decoratedPotBlockEntity.getPotAsItem();
         } else {
             return super.getCloneItemStack(levelReader, blockPos, blockState);
         }
+    }
+
+    public boolean hasAnalogOutputSignal(BlockState blockState) {
+        return true;
+    }
+
+    public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
+        return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(blockPos));
     }
 
     static {

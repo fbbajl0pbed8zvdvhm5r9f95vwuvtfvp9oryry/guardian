@@ -2272,12 +2272,12 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     @Nullable
-    public Team getTeam() {
+    public PlayerTeam getTeam() {
         return this.level().getScoreboard().getPlayersTeam(this.getScoreboardName());
     }
 
     public boolean isAlliedTo(Entity entity) {
-        return this.isAlliedTo(entity.getTeam());
+        return this.isAlliedTo((Team)entity.getTeam());
     }
 
     public boolean isAlliedTo(Team team) {

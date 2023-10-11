@@ -1,7 +1,7 @@
 package net.minecraft.commands;
 
 import com.google.common.collect.Lists;
-import com.mojang.brigadier.ResultConsumer;
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -41,9 +41,11 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
-public class CommandSourceStack implements SharedSuggestionProvider {
+public class CommandSourceStack implements ExecutionCommandSource<CommandSourceStack>, SharedSuggestionProvider {
     public static final SimpleCommandExceptionType ERROR_NOT_PLAYER = new SimpleCommandExceptionType(Component.translatable("permissions.requires.player"));
     public static final SimpleCommandExceptionType ERROR_NOT_ENTITY = new SimpleCommandExceptionType(Component.translatable("permissions.requires.entity"));
+    private static final CommandResultConsumer<CommandSourceStack> EMPTY_CALLBACK = (commandSourceStack, bl, i) -> {
+    };
     private final CommandSource source;
     private final Vec3 worldPosition;
     private final ServerLevel level;
@@ -54,8 +56,7 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     private final boolean silent;
     @Nullable
     private final Entity entity;
-    @Nullable
-    private final ResultConsumer<CommandSourceStack> consumer;
+    private final CommandResultConsumer<CommandSourceStack> consumer;
     private final EntityAnchorArgument.Anchor anchor;
     private final Vec2 rotation;
     private final CommandSigningContext signingContext;
@@ -63,12 +64,11 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     private final IntConsumer returnValueConsumer;
 
     public CommandSourceStack(CommandSource commandSource, Vec3 vec3, Vec2 vec2, ServerLevel serverLevel, int i, String string, Component component, MinecraftServer minecraftServer, @Nullable Entity entity) {
-        this(commandSource, vec3, vec2, serverLevel, i, string, component, minecraftServer, entity, false, (commandContext, bl, ix) -> {
-        }, EntityAnchorArgument.Anchor.FEET, CommandSigningContext.ANONYMOUS, TaskChainer.immediate(minecraftServer), (ix) -> {
+        this(commandSource, vec3, vec2, serverLevel, i, string, component, minecraftServer, entity, false, EMPTY_CALLBACK, EntityAnchorArgument.Anchor.FEET, CommandSigningContext.ANONYMOUS, TaskChainer.immediate(minecraftServer), (ix) -> {
         });
     }
 
-    protected CommandSourceStack(CommandSource commandSource, Vec3 vec3, Vec2 vec2, ServerLevel serverLevel, int i, String string, Component component, MinecraftServer minecraftServer, @Nullable Entity entity, boolean bl, @Nullable ResultConsumer<CommandSourceStack> resultConsumer, EntityAnchorArgument.Anchor anchor, CommandSigningContext commandSigningContext, TaskChainer taskChainer, IntConsumer intConsumer) {
+    protected CommandSourceStack(CommandSource commandSource, Vec3 vec3, Vec2 vec2, ServerLevel serverLevel, int i, String string, Component component, MinecraftServer minecraftServer, @Nullable Entity entity, boolean bl, CommandResultConsumer<CommandSourceStack> commandResultConsumer, EntityAnchorArgument.Anchor anchor, CommandSigningContext commandSigningContext, TaskChainer taskChainer, IntConsumer intConsumer) {
         this.source = commandSource;
         this.worldPosition = vec3;
         this.level = serverLevel;
@@ -78,7 +78,7 @@ public class CommandSourceStack implements SharedSuggestionProvider {
         this.textName = string;
         this.displayName = component;
         this.server = minecraftServer;
-        this.consumer = resultConsumer;
+        this.consumer = commandResultConsumer;
         this.anchor = anchor;
         this.rotation = vec2;
         this.signingContext = commandSigningContext;
@@ -102,13 +102,17 @@ public class CommandSourceStack implements SharedSuggestionProvider {
         return this.rotation.equals(vec2) ? this : new CommandSourceStack(this.source, this.worldPosition, vec2, this.level, this.permissionLevel, this.textName, this.displayName, this.server, this.entity, this.silent, this.consumer, this.anchor, this.signingContext, this.chatMessageChainer, this.returnValueConsumer);
     }
 
-    public CommandSourceStack withCallback(ResultConsumer<CommandSourceStack> resultConsumer) {
-        return Objects.equals(this.consumer, resultConsumer) ? this : new CommandSourceStack(this.source, this.worldPosition, this.rotation, this.level, this.permissionLevel, this.textName, this.displayName, this.server, this.entity, this.silent, resultConsumer, this.anchor, this.signingContext, this.chatMessageChainer, this.returnValueConsumer);
+    public CommandSourceStack withCallback(CommandResultConsumer<CommandSourceStack> commandResultConsumer) {
+        return Objects.equals(this.consumer, commandResultConsumer) ? this : new CommandSourceStack(this.source, this.worldPosition, this.rotation, this.level, this.permissionLevel, this.textName, this.displayName, this.server, this.entity, this.silent, commandResultConsumer, this.anchor, this.signingContext, this.chatMessageChainer, this.returnValueConsumer);
     }
 
-    public CommandSourceStack withCallback(ResultConsumer<CommandSourceStack> resultConsumer, BinaryOperator<ResultConsumer<CommandSourceStack>> binaryOperator) {
-        ResultConsumer<CommandSourceStack> resultConsumer2 = (ResultConsumer)binaryOperator.apply(this.consumer, resultConsumer);
-        return this.withCallback(resultConsumer2);
+    public CommandSourceStack clearCallbacks() {
+        return this.withCallback(EMPTY_CALLBACK);
+    }
+
+    public CommandSourceStack withCallback(CommandResultConsumer<CommandSourceStack> commandResultConsumer, BinaryOperator<CommandResultConsumer<CommandSourceStack>> binaryOperator) {
+        CommandResultConsumer<CommandSourceStack> commandResultConsumer2 = (CommandResultConsumer)binaryOperator.apply(this.consumer, commandResultConsumer);
+        return this.withCallback(commandResultConsumer2);
     }
 
     public CommandSourceStack withSuppressedOutput() {
@@ -239,10 +243,6 @@ public class CommandSourceStack implements SharedSuggestionProvider {
         return this.chatMessageChainer;
     }
 
-    public IntConsumer getReturnValueConsumer() {
-        return this.returnValueConsumer;
-    }
-
     public boolean shouldFilterMessageTo(ServerPlayer serverPlayer) {
         ServerPlayer serverPlayer2 = this.getPlayer();
         if (serverPlayer == serverPlayer2) {
@@ -318,11 +318,12 @@ public class CommandSourceStack implements SharedSuggestionProvider {
 
     }
 
-    public void onCommandComplete(CommandContext<CommandSourceStack> commandContext, boolean bl, int i) {
-        if (this.consumer != null) {
-            this.consumer.onCommandComplete(commandContext, bl, i);
-        }
+    public void storeResults(boolean bl, int i) {
+        this.consumer.storeResult(this, bl, i);
+    }
 
+    public void storeReturnValue(int i) {
+        this.returnValueConsumer.accept(i);
     }
 
     public Collection<String> getOnlinePlayerNames() {
@@ -362,6 +363,10 @@ public class CommandSourceStack implements SharedSuggestionProvider {
 
     public FeatureFlagSet enabledFeatures() {
         return this.level.enabledFeatures();
+    }
+
+    public CommandDispatcher<CommandSourceStack> dispatcher() {
+        return this.getServer().getFunctions().getDispatcher();
     }
 }
 

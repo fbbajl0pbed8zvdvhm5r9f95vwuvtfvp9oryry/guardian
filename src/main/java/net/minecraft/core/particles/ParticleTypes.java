@@ -101,6 +101,7 @@ public class ParticleTypes {
     public static final SimpleParticleType SCRAPE;
     public static final ParticleType<ShriekParticleOption> SHRIEK;
     public static final SimpleParticleType EGG_CRACK;
+    public static final SimpleParticleType DUST_PLUME;
     public static final Codec<ParticleOptions> CODEC;
 
     private static SimpleParticleType register(String string, boolean bl) {
@@ -219,6 +220,7 @@ public class ParticleTypes {
             return ShriekParticleOption.CODEC;
         });
         EGG_CRACK = register("egg_crack", false);
+        DUST_PLUME = register("dust_plume", false);
         CODEC = BuiltInRegistries.PARTICLE_TYPE.byNameCodec().dispatch("type", ParticleOptions::getType, ParticleType::codec);
     }
 }

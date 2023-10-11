@@ -17,24 +17,42 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.ticks.ContainerSingleItem;
 
-public class DecoratedPotBlockEntity extends BlockEntity {
+public class DecoratedPotBlockEntity extends BlockEntity implements ContainerSingleItem {
     public static final String TAG_SHERDS = "sherds";
+    public static final String TAG_ITEM = "item";
+    public static final int EVENT_POT_WOBBLES = 1;
+    public long wobbleStartedAtTick;
+    @Nullable
+    public WobbleStyle lastWobbleStyle;
     private Decorations decorations;
+    private ItemStack item;
 
     public DecoratedPotBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(BlockEntityType.DECORATED_POT, blockPos, blockState);
+        this.item = ItemStack.EMPTY;
         this.decorations = DecoratedPotBlockEntity.Decorations.EMPTY;
     }
 
     protected void saveAdditional(CompoundTag compoundTag) {
         super.saveAdditional(compoundTag);
         this.decorations.save(compoundTag);
+        if (!this.item.isEmpty()) {
+            compoundTag.put("item", this.item.save(new CompoundTag()));
+        }
+
     }
 
     public void load(CompoundTag compoundTag) {
         super.load(compoundTag);
         this.decorations = DecoratedPotBlockEntity.Decorations.load(compoundTag);
+        if (compoundTag.contains("item", 10)) {
+            this.item = ItemStack.of(compoundTag.getCompound("item"));
+        } else {
+            this.item = ItemStack.EMPTY;
+        }
+
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -57,7 +75,7 @@ public class DecoratedPotBlockEntity extends BlockEntity {
         this.decorations = DecoratedPotBlockEntity.Decorations.load(BlockItem.getBlockEntityData(itemStack));
     }
 
-    public ItemStack getItem() {
+    public ItemStack getPotAsItem() {
         return createDecoratedPotItem(this.decorations);
     }
 
@@ -66,6 +84,43 @@ public class DecoratedPotBlockEntity extends BlockEntity {
         CompoundTag compoundTag = decorations.save(new CompoundTag());
         BlockItem.setBlockEntityData(itemStack, BlockEntityType.DECORATED_POT, compoundTag);
         return itemStack;
+    }
+
+    public ItemStack getTheItem() {
+        return this.item;
+    }
+
+    public ItemStack splitTheItem(int i) {
+        ItemStack itemStack = this.item.split(i);
+        if (this.item.isEmpty()) {
+            this.item = ItemStack.EMPTY;
+        }
+
+        return itemStack;
+    }
+
+    public void setTheItem(ItemStack itemStack) {
+        this.item = itemStack;
+    }
+
+    public BlockEntity getContainerBlockEntity() {
+        return this;
+    }
+
+    public void wobble(WobbleStyle wobbleStyle) {
+        if (this.level != null && !this.level.isClientSide()) {
+            this.level.blockEvent(this.getBlockPos(), this.getBlockState().getBlock(), 1, wobbleStyle.ordinal());
+        }
+    }
+
+    public boolean triggerEvent(int i, int j) {
+        if (this.level != null && i == 1 && j >= 0 && j < DecoratedPotBlockEntity.WobbleStyle.values().length) {
+            this.wobbleStartedAtTick = this.level.getGameTime();
+            this.lastWobbleStyle = DecoratedPotBlockEntity.WobbleStyle.values()[j];
+            return true;
+        } else {
+            return super.triggerEvent(i, j);
+        }
     }
 
     public static record Decorations(Item back, Item left, Item right, Item front) {
@@ -131,6 +186,17 @@ public class DecoratedPotBlockEntity extends BlockEntity {
 
         static {
             EMPTY = new Decorations(Items.BRICK, Items.BRICK, Items.BRICK, Items.BRICK);
+        }
+    }
+
+    public static enum WobbleStyle {
+        POSITIVE(7),
+        NEGATIVE(10);
+
+        public final int duration;
+
+        private WobbleStyle(int i) {
+            this.duration = i;
         }
     }
 }

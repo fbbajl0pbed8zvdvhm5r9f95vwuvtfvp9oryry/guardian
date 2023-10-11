@@ -66,7 +66,7 @@ public class BrushableBlockEntity extends BlockEntity {
                 this.brushingCompleted(player);
                 return true;
             } else {
-                this.level.scheduleTick(this.getBlockPos(), this.getBlockState().getBlock(), 40);
+                this.level.scheduleTick(this.getBlockPos(), this.getBlockState().getBlock(), 2);
                 int j = this.getCompletionState();
                 if (i != j) {
                     BlockState blockState = this.getBlockState();
@@ -169,7 +169,7 @@ public class BrushableBlockEntity extends BlockEntity {
                 this.brushCountResetsAtTick = 0L;
                 this.coolDownEndsAtTick = 0L;
             } else {
-                this.level.scheduleTick(this.getBlockPos(), this.getBlockState().getBlock(), (int)(this.brushCountResetsAtTick - this.level.getGameTime()));
+                this.level.scheduleTick(this.getBlockPos(), this.getBlockState().getBlock(), 2);
             }
 
         }

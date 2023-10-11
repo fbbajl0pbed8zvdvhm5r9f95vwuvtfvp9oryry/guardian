@@ -37,7 +37,8 @@ public class ChestBoat extends Boat implements HasCustomInventoryScreen, Contain
     }
 
     public ChestBoat(Level level, double d, double e, double f) {
-        this(EntityType.CHEST_BOAT, level);
+        super(EntityType.CHEST_BOAT, level);
+        this.itemStacks = NonNullList.withSize(27, ItemStack.EMPTY);
         this.setPos(d, e, f);
         this.xo = d;
         this.yo = e;
@@ -63,7 +64,7 @@ public class ChestBoat extends Boat implements HasCustomInventoryScreen, Contain
     }
 
     public void destroy(DamageSource damageSource) {
-        super.destroy(damageSource);
+        this.destroy(this.getDropItem());
         this.chestVehicleDestroyed(damageSource, this.level(), this);
     }
 

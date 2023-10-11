@@ -18,7 +18,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.apache.commons.lang3.mutable.MutableInt;
 
 public class GameTestRunner {
-    private static final int MAX_TESTS_PER_BATCH = 100;
+    private static final int MAX_TESTS_PER_BATCH = 50;
     public static final int PADDING_AROUND_EACH_STRUCTURE = 2;
     public static final int SPACE_BETWEEN_COLUMNS = 5;
     public static final int SPACE_BETWEEN_ROWS = 6;
@@ -49,7 +49,7 @@ public class GameTestRunner {
             Consumer<ServerLevel> consumer2 = GameTestRegistry.getAfterBatchFunction(string);
             MutableInt mutableInt = new MutableInt();
             Collection<TestFunction> collection = (Collection)entry.getValue();
-            return Streams.stream(Iterables.partition(collection, 100)).map((list) -> {
+            return Streams.stream(Iterables.partition(collection, 50)).map((list) -> {
                 return new GameTestBatch(string + ":" + mutableInt.incrementAndGet(), ImmutableList.copyOf((Collection)list), consumer, consumer2);
             });
         }).collect(ImmutableList.toImmutableList());

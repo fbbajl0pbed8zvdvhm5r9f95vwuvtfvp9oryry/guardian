@@ -194,6 +194,7 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.SCRAPE, (SpriteParticleRegistration)(GlowParticle.ScrapeProvider::new));
         this.register(ParticleTypes.SHRIEK, ShriekParticle.Provider::new);
         this.register(ParticleTypes.EGG_CRACK, (SpriteParticleRegistration)(SuspendedTownParticle.EggCrackProvider::new));
+        this.register(ParticleTypes.DUST_PLUME, (SpriteParticleRegistration)(DustPlumeParticle.Provider::new));
     }
 
     private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleProvider<T> particleProvider) {

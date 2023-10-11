@@ -4,12 +4,12 @@ import com.google.common.collect.Lists;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.RedirectModifier;
-import com.mojang.brigadier.ResultConsumer;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.context.ContextChain;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
@@ -17,6 +17,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
@@ -28,11 +29,16 @@ import java.util.function.BiPredicate;
 import java.util.function.BinaryOperator;
 import java.util.function.Function;
 import java.util.function.IntFunction;
+import java.util.function.IntPredicate;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandResultConsumer;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.ExecutionCommandSource;
+import net.minecraft.commands.FunctionInstantiationException;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -50,6 +56,13 @@ import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.RotationArgument;
 import net.minecraft.commands.arguments.coordinates.SwizzleArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
+import net.minecraft.commands.arguments.item.FunctionArgument;
+import net.minecraft.commands.execution.CustomModifierExecutor;
+import net.minecraft.commands.execution.ExecutionControl;
+import net.minecraft.commands.execution.tasks.BuildContexts;
+import net.minecraft.commands.execution.tasks.CallFunction;
+import net.minecraft.commands.functions.CommandFunction;
+import net.minecraft.commands.functions.InstantiatedFunction;
 import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -95,6 +108,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Scoreboard;
+import org.apache.commons.lang3.mutable.MutableBoolean;
 
 public class ExecuteCommand {
     private static final int MAX_TEST_AREA = 32768;
@@ -105,10 +119,13 @@ public class ExecuteCommand {
     private static final DynamicCommandExceptionType ERROR_CONDITIONAL_FAILED_COUNT = new DynamicCommandExceptionType((object) -> {
         return Component.translatableEscape("commands.execute.conditional.fail_count", object);
     });
-    private static final BinaryOperator<ResultConsumer<CommandSourceStack>> CALLBACK_CHAINER = (resultConsumer, resultConsumer2) -> {
-        return (commandContext, bl, i) -> {
-            resultConsumer.onCommandComplete(commandContext, bl, i);
-            resultConsumer2.onCommandComplete(commandContext, bl, i);
+    private static final Dynamic2CommandExceptionType ERROR_FUNCTION_CONDITION_INSTANTATION_FAILURE = new Dynamic2CommandExceptionType((object, object2) -> {
+        return Component.translatableEscape("commands.execute.function.instantiationFailure", object, object2);
+    });
+    private static final BinaryOperator<CommandResultConsumer<CommandSourceStack>> CALLBACK_CHAINER = (commandResultConsumer, commandResultConsumer2) -> {
+        return (commandSourceStack, bl, i) -> {
+            commandResultConsumer.storeResult(commandSourceStack, bl, i);
+            commandResultConsumer2.storeResult(commandSourceStack, bl, i);
         };
     };
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_PREDICATE = (commandContext, suggestionsBuilder) -> {
@@ -248,7 +265,7 @@ public class ExecuteCommand {
 
     private static CommandSourceStack storeValue(CommandSourceStack commandSourceStack, Collection<String> collection, Objective objective, boolean bl) {
         Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
-        return commandSourceStack.withCallback((commandContext, bl2, i) -> {
+        return commandSourceStack.withCallback((commandSourceStackx, bl2, i) -> {
             Iterator var7 = collection.iterator();
 
             while(var7.hasNext()) {
@@ -262,7 +279,7 @@ public class ExecuteCommand {
     }
 
     private static CommandSourceStack storeValue(CommandSourceStack commandSourceStack, CustomBossEvent customBossEvent, boolean bl, boolean bl2) {
-        return commandSourceStack.withCallback((commandContext, bl3, i) -> {
+        return commandSourceStack.withCallback((commandSourceStackx, bl3, i) -> {
             int j = bl2 ? i : (bl3 ? 1 : 0);
             if (bl) {
                 customBossEvent.setValue(j);
@@ -274,7 +291,7 @@ public class ExecuteCommand {
     }
 
     private static CommandSourceStack storeData(CommandSourceStack commandSourceStack, DataAccessor dataAccessor, NbtPathArgument.NbtPath nbtPath, IntFunction<Tag> intFunction, boolean bl) {
-        return commandSourceStack.withCallback((commandContext, bl2, i) -> {
+        return commandSourceStack.withCallback((commandSourceStackx, bl2, i) -> {
             try {
                 CompoundTag compoundTag = dataAccessor.getData();
                 int j = bl ? i : (bl2 ? 1 : 0);
@@ -297,7 +314,7 @@ public class ExecuteCommand {
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> addConditionals(CommandNode<CommandSourceStack> commandNode, LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder, boolean bl, CommandBuildContext commandBuildContext) {
-        ((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)literalArgumentBuilder.then(Commands.literal("block").then(Commands.argument("pos", BlockPosArgument.blockPos()).then(addConditional(commandNode, Commands.argument("block", BlockPredicateArgument.blockPredicate(commandBuildContext)), bl, (commandContext) -> {
+        ((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)literalArgumentBuilder.then(Commands.literal("block").then(Commands.argument("pos", BlockPosArgument.blockPos()).then(addConditional(commandNode, Commands.argument("block", BlockPredicateArgument.blockPredicate(commandBuildContext)), bl, (commandContext) -> {
             return BlockPredicateArgument.getBlockPredicate(commandContext, "block").test(new BlockInWorld(((CommandSourceStack)commandContext.getSource()).getLevel(), BlockPosArgument.getLoadedBlockPos(commandContext, "pos"), true));
         }))))).then(Commands.literal("biome").then(Commands.argument("pos", BlockPosArgument.blockPos()).then(addConditional(commandNode, Commands.argument("biome", ResourceOrTagArgument.resourceOrTag(commandBuildContext, Registries.BIOME)), bl, (commandContext) -> {
             return ResourceOrTagArgument.getResourceOrTag(commandContext, "biome", Registries.BIOME).test(((CommandSourceStack)commandContext.getSource()).getLevel().getBiome(BlockPosArgument.getLoadedBlockPos(commandContext, "pos")));
@@ -331,7 +348,7 @@ public class ExecuteCommand {
             return EntityArgument.getOptionalEntities(commandContext, "entities").size();
         }))))).then(Commands.literal("predicate").then(addConditional(commandNode, Commands.argument("predicate", ResourceLocationArgument.id()).suggests(SUGGEST_PREDICATE), bl, (commandContext) -> {
             return checkCustomPredicate((CommandSourceStack)commandContext.getSource(), ResourceLocationArgument.getPredicate(commandContext, "predicate"));
-        })));
+        })))).then(Commands.literal("function").then(Commands.argument("name", FunctionArgument.functions()).suggests(FunctionCommand.SUGGEST_FUNCTION).fork(commandNode, new ExecuteIfFunctionCustomModifier(bl))));
         Iterator var4 = DataCommands.SOURCE_PROVIDERS.iterator();
 
         while(var4.hasNext()) {
@@ -600,6 +617,64 @@ public class ExecuteCommand {
         return commandSourceStack.withEntity(entity);
     }
 
+    public static <T extends ExecutionCommandSource<T>> void scheduleFunctionConditionsAndTest(List<T> list, Function<T, T> function, IntPredicate intPredicate, ContextChain<T> contextChain, @Nullable CompoundTag compoundTag, ExecutionControl<T> executionControl, CommandGetter<T, Collection<CommandFunction<T>>> commandGetter, boolean bl) throws CommandSyntaxException {
+        List<T> list2 = new ArrayList(list.size());
+        CommandContext<T> commandContext = contextChain.getTopContext();
+        Iterator var10 = list.iterator();
+
+        while(true) {
+            ExecutionCommandSource executionCommandSource;
+            Collection collection;
+            int i;
+            do {
+                if (!var10.hasNext()) {
+                    ContextChain<T> contextChain2 = contextChain.nextStage();
+                    String string = commandContext.getInput();
+                    executionControl.queueNext(new BuildContexts.Continuation(string, contextChain2, bl, list2));
+                    return;
+                }
+
+                executionCommandSource = (ExecutionCommandSource)var10.next();
+                collection = (Collection)commandGetter.get(commandContext.copyFor(executionCommandSource));
+                i = collection.size();
+            } while(i == 0);
+
+            T executionCommandSource2 = prepareCallback(function, intPredicate, list2, executionCommandSource, i == 1);
+
+            InstantiatedFunction instantiatedFunction2;
+            for(Iterator var15 = collection.iterator(); var15.hasNext(); executionControl.queueNext((new CallFunction(instantiatedFunction2)).bind(executionCommandSource2))) {
+                CommandFunction<T> commandFunction = (CommandFunction)var15.next();
+
+                try {
+                    instantiatedFunction2 = commandFunction.instantiate(compoundTag, executionCommandSource2.dispatcher(), executionCommandSource2);
+                } catch (FunctionInstantiationException var19) {
+                    throw ERROR_FUNCTION_CONDITION_INSTANTATION_FAILURE.create(commandFunction.id(), var19.messageComponent());
+                }
+            }
+        }
+    }
+
+    private static <T extends ExecutionCommandSource<T>> T prepareCallback(Function<T, T> function, IntPredicate intPredicate, List<T> list, T executionCommandSource, boolean bl) {
+        T executionCommandSource2 = ((ExecutionCommandSource)function.apply(executionCommandSource)).clearCallbacks();
+        if (bl) {
+            return executionCommandSource2.withReturnValueConsumer((i) -> {
+                if (intPredicate.test(i)) {
+                    list.add(executionCommandSource);
+                }
+
+            });
+        } else {
+            MutableBoolean mutableBoolean = new MutableBoolean();
+            return executionCommandSource2.withReturnValueConsumer((i) -> {
+                if (mutableBoolean.isFalse() && intPredicate.test(i)) {
+                    list.add(executionCommandSource);
+                    mutableBoolean.setTrue();
+                }
+
+            });
+        }
+    }
+
     @FunctionalInterface
     interface CommandPredicate {
         boolean test(CommandContext<CommandSourceStack> var1) throws CommandSyntaxException;
@@ -608,6 +683,29 @@ public class ExecuteCommand {
     @FunctionalInterface
     interface CommandNumericPredicate {
         int test(CommandContext<CommandSourceStack> var1) throws CommandSyntaxException;
+    }
+
+    static class ExecuteIfFunctionCustomModifier implements CustomModifierExecutor.ModifierAdapter<CommandSourceStack> {
+        private final IntPredicate check;
+
+        ExecuteIfFunctionCustomModifier(boolean bl) {
+            this.check = bl ? (i) -> {
+                return i != 0;
+            } : (i) -> {
+                return i == 0;
+            };
+        }
+
+        public void apply(List<CommandSourceStack> list, ContextChain<CommandSourceStack> contextChain, boolean bl, ExecutionControl<CommandSourceStack> executionControl) throws CommandSyntaxException {
+            ExecuteCommand.scheduleFunctionConditionsAndTest(list, FunctionCommand::modifySenderForExecution, this.check, contextChain, (CompoundTag)null, executionControl, (commandContext) -> {
+                return FunctionArgument.getFunctions(commandContext, "name");
+            }, bl);
+        }
+    }
+
+    @FunctionalInterface
+    public interface CommandGetter<T, R> {
+        R get(CommandContext<T> var1) throws CommandSyntaxException;
     }
 }
 

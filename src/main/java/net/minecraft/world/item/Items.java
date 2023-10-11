@@ -1582,7 +1582,7 @@ public class Items {
         BRICKS = registerBlock(Blocks.BRICKS);
         BOOKSHELF = registerBlock(Blocks.BOOKSHELF);
         CHISELED_BOOKSHELF = registerBlock(Blocks.CHISELED_BOOKSHELF);
-        DECORATED_POT = registerBlock(new BlockItem(Blocks.DECORATED_POT, (new Item.Properties()).stacksTo(1)));
+        DECORATED_POT = registerBlock(Blocks.DECORATED_POT);
         MOSSY_COBBLESTONE = registerBlock(Blocks.MOSSY_COBBLESTONE);
         OBSIDIAN = registerBlock(Blocks.OBSIDIAN);
         TORCH = registerBlock((BlockItem)(new StandingAndWallBlockItem(Blocks.TORCH, Blocks.WALL_TORCH, new Item.Properties(), Direction.DOWN)));

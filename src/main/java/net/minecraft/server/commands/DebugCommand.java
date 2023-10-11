@@ -2,6 +2,8 @@ package net.minecraft.server.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.context.ContextChain;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.logging.LogUtils;
@@ -16,25 +18,33 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.Locale;
 import net.minecraft.Util;
-import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.FunctionInstantiationException;
 import net.minecraft.commands.arguments.item.FunctionArgument;
+import net.minecraft.commands.execution.CustomCommandExecutor;
+import net.minecraft.commands.execution.ExecutionContext;
+import net.minecraft.commands.execution.ExecutionControl;
+import net.minecraft.commands.execution.TraceCallbacks;
+import net.minecraft.commands.execution.tasks.CallFunction;
+import net.minecraft.commands.functions.CommandFunction;
+import net.minecraft.commands.functions.InstantiatedFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.ServerFunctionManager;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.profiling.ProfileResults;
+import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 
 public class DebugCommand {
-    private static final Logger LOGGER = LogUtils.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     private static final SimpleCommandExceptionType ERROR_NOT_RUNNING = new SimpleCommandExceptionType(Component.translatable("commands.debug.notRunning"));
     private static final SimpleCommandExceptionType ERROR_ALREADY_RUNNING = new SimpleCommandExceptionType(Component.translatable("commands.debug.alreadyRunning"));
+    static final SimpleCommandExceptionType NO_RECURSIVE_TRACES = new SimpleCommandExceptionType(Component.translatable("commands.debug.function.noRecursion"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("debug").requires((commandSourceStack) -> {
@@ -45,9 +55,7 @@ public class DebugCommand {
             return stop((CommandSourceStack)commandContext.getSource());
         }))).then(((LiteralArgumentBuilder)Commands.literal("function").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(3);
-        })).then(Commands.argument("name", FunctionArgument.functions()).suggests(FunctionCommand.SUGGEST_FUNCTION).executes((commandContext) -> {
-            return traceFunction((CommandSourceStack)commandContext.getSource(), FunctionArgument.getFunctions(commandContext, "name"));
-        }))));
+        })).then(Commands.argument("name", FunctionArgument.functions()).suggests(FunctionCommand.SUGGEST_FUNCTION).executes(new TraceCustomExecutor()))));
     }
 
     private static int start(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
@@ -78,65 +86,75 @@ public class DebugCommand {
         }
     }
 
-    private static int traceFunction(CommandSourceStack commandSourceStack, Collection<CommandFunction> collection) {
-        int i = 0;
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
-        String string = "debug-trace-" + Util.getFilenameFormattedDateTime() + ".txt";
+    private static class TraceCustomExecutor extends CustomCommandExecutor.WithErrorHandling<CommandSourceStack> implements CustomCommandExecutor.CommandAdapter<CommandSourceStack> {
+        TraceCustomExecutor() {
+        }
 
-        try {
-            Path path = minecraftServer.getFile("debug").toPath();
-            Files.createDirectories(path);
-            Writer writer = Files.newBufferedWriter(path.resolve(string), StandardCharsets.UTF_8);
+        public void runGuarded(CommandSourceStack commandSourceStack, ContextChain<CommandSourceStack> contextChain, boolean bl, ExecutionControl<CommandSourceStack> executionControl) throws CommandSyntaxException {
+            if (executionControl.tracer() != null) {
+                throw DebugCommand.NO_RECURSIVE_TRACES.create();
+            } else {
+                CommandContext<CommandSourceStack> commandContext = contextChain.getTopContext();
+                Collection<CommandFunction<CommandSourceStack>> collection = FunctionArgument.getFunctions(commandContext, "name");
+                MinecraftServer minecraftServer = commandSourceStack.getServer();
+                String string = "debug-trace-" + Util.getFilenameFormattedDateTime() + ".txt";
+                CommandDispatcher<CommandSourceStack> commandDispatcher = commandSourceStack.getServer().getFunctions().getDispatcher();
+                int i = 0;
 
-            try {
-                PrintWriter printWriter = new PrintWriter(writer);
-                Iterator var8 = collection.iterator();
-
-                while(var8.hasNext()) {
-                    CommandFunction commandFunction = (CommandFunction)var8.next();
-                    printWriter.println(commandFunction.getId());
+                try {
+                    Path path = minecraftServer.getFile("debug").toPath();
+                    Files.createDirectories(path);
+                    final PrintWriter printWriter = new PrintWriter(Files.newBufferedWriter(path.resolve(string), StandardCharsets.UTF_8));
                     Tracer tracer = new Tracer(printWriter);
+                    executionControl.tracer(tracer);
+                    Iterator var14 = collection.iterator();
 
-                    try {
-                        i += commandSourceStack.getServer().getFunctions().execute(commandFunction, commandSourceStack.withSource(tracer).withMaximumPermission(2), tracer, (CompoundTag)null);
-                    } catch (FunctionInstantiationException var13) {
-                        commandSourceStack.sendFailure(var13.messageComponent());
+                    while(var14.hasNext()) {
+                        final CommandFunction<CommandSourceStack> commandFunction = (CommandFunction)var14.next();
+
+                        try {
+                            CommandSourceStack commandSourceStack2 = commandSourceStack.withSource(tracer).withMaximumPermission(2);
+                            InstantiatedFunction<CommandSourceStack> instantiatedFunction = commandFunction.instantiate((CompoundTag)null, commandDispatcher, commandSourceStack2);
+                            executionControl.queueNext((new CallFunction<CommandSourceStack>(instantiatedFunction) {
+                                public void execute(CommandSourceStack commandSourceStack, ExecutionContext<CommandSourceStack> executionContext, int i) {
+                                    printWriter.println(commandFunction.id());
+                                    super.execute(commandSourceStack, executionContext, i);
+                                }
+                            }).bind(commandSourceStack2));
+                            i += instantiatedFunction.entries().size();
+                        } catch (FunctionInstantiationException var18) {
+                            commandSourceStack.sendFailure(var18.messageComponent());
+                        }
                     }
+                } catch (IOException | UncheckedIOException var19) {
+                    DebugCommand.LOGGER.warn((String)"Tracing failed", (Throwable)var19);
+                    commandSourceStack.sendFailure(Component.translatable("commands.debug.function.traceFailed"));
                 }
-            } catch (Throwable var14) {
-                if (writer != null) {
-                    try {
-                        writer.close();
-                    } catch (Throwable var12) {
-                        var14.addSuppressed(var12);
+
+                executionControl.queueNext((executionContext, j) -> {
+                    if (collection.size() == 1) {
+                        commandSourceStack.sendSuccess(() -> {
+                            return Component.translatable("commands.debug.function.success.single", i, Component.translationArg(((CommandFunction)collection.iterator().next()).id()), string);
+                        }, true);
+                    } else {
+                        commandSourceStack.sendSuccess(() -> {
+                            return Component.translatable("commands.debug.function.success.multiple", i, collection.size(), string);
+                        }, true);
                     }
-                }
 
-                throw var14;
+                });
             }
-
-            if (writer != null) {
-                writer.close();
-            }
-        } catch (IOException | UncheckedIOException var15) {
-            LOGGER.warn((String)"Tracing failed", (Throwable)var15);
-            commandSourceStack.sendFailure(Component.translatable("commands.debug.function.traceFailed"));
         }
 
-        if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(() -> {
-                return Component.translatable("commands.debug.function.success.single", i, Component.translationArg(((CommandFunction)collection.iterator().next()).getId()), string);
-            }, true);
-        } else {
-            commandSourceStack.sendSuccess(() -> {
-                return Component.translatable("commands.debug.function.success.multiple", i, collection.size(), string);
-            }, true);
-        }
+        protected void onError(CommandSyntaxException commandSyntaxException, CommandSourceStack commandSourceStack, boolean bl) {
+            if (!bl) {
+                commandSourceStack.sendFailure(ComponentUtils.fromMessage(commandSyntaxException.getRawMessage()));
+            }
 
-        return i;
+        }
     }
 
-    private static class Tracer implements ServerFunctionManager.TraceCallbacks, CommandSource {
+    private static class Tracer implements CommandSource, TraceCallbacks {
         public static final int INDENT_OFFSET = 1;
         private final PrintWriter output;
         private int lastIndent;
@@ -226,6 +244,10 @@ public class DebugCommand {
 
         public boolean alwaysAccepts() {
             return true;
+        }
+
+        public void close() {
+            IOUtils.closeQuietly((Writer)this.output);
         }
     }
 }

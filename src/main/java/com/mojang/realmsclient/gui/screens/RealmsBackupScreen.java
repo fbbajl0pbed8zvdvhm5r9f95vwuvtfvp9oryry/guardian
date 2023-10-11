@@ -8,6 +8,7 @@ import com.mojang.realmsclient.dto.RealmsWorldOptions;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.util.RealmsUtil;
 import com.mojang.realmsclient.util.task.DownloadTask;
+import com.mojang.realmsclient.util.task.LongRunningTask;
 import com.mojang.realmsclient.util.task.RestoreTask;
 import java.text.DateFormat;
 import java.util.ArrayList;
@@ -170,14 +171,16 @@ public class RealmsBackupScreen extends RealmsScreen {
     private void downloadWorldData() {
         Minecraft var10000 = this.minecraft;
         RealmsConfigureWorldScreen var10003 = this.lastScreen.getNewScreen();
-        String var10008 = this.serverData.name;
-        var10000.setScreen(new RealmsLongRunningMcoTaskScreen(var10003, new DownloadTask(this.serverData.id, this.slotId, var10008 + " (" + ((RealmsWorldOptions)this.serverData.slots.get(this.serverData.activeSlot)).getSlotName(this.serverData.activeSlot) + ")", this)));
+        LongRunningTask[] var10004 = new LongRunningTask[1];
+        String var10011 = this.serverData.name;
+        var10004[0] = new DownloadTask(this.serverData.id, this.slotId, var10011 + " (" + ((RealmsWorldOptions)this.serverData.slots.get(this.serverData.activeSlot)).getSlotName(this.serverData.activeSlot) + ")", this);
+        var10000.setScreen(new RealmsLongRunningMcoTaskScreen(var10003, var10004));
     }
 
     private void restore() {
         Backup backup = (Backup)this.backups.get(this.selectedBackup);
         this.selectedBackup = -1;
-        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen.getNewScreen(), new RestoreTask(backup, this.serverData.id, this.lastScreen)));
+        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen.getNewScreen(), new LongRunningTask[]{new RestoreTask(backup, this.serverData.id, this.lastScreen)}));
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {

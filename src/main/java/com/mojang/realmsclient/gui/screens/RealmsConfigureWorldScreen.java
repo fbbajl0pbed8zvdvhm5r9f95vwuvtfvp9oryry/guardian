@@ -10,6 +10,7 @@ import com.mojang.realmsclient.dto.WorldTemplate;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.gui.RealmsWorldSlotButton;
 import com.mojang.realmsclient.util.task.CloseServerTask;
+import com.mojang.realmsclient.util.task.LongRunningTask;
 import com.mojang.realmsclient.util.task.OpenServerTask;
 import com.mojang.realmsclient.util.task.SwitchMinigameTask;
 import com.mojang.realmsclient.util.task.SwitchSlotTask;
@@ -285,11 +286,11 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         Component component2 = Component.translatable("mco.configure.world.slot.switch.question.line2");
         this.minecraft.setScreen(new RealmsLongConfirmationScreen((bl) -> {
             if (bl) {
-                this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new SwitchSlotTask(realmsServer.id, i, () -> {
+                this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new LongRunningTask[]{new SwitchSlotTask(realmsServer.id, i, () -> {
                     this.minecraft.execute(() -> {
                         this.minecraft.setScreen(this.getNewScreen());
                     });
-                })));
+                })}));
             } else {
                 this.minecraft.setScreen(this);
             }
@@ -408,11 +409,11 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     public void openTheWorld(boolean bl, Screen screen) {
-        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(screen, new OpenServerTask(this.serverData, this, bl, this.minecraft)));
+        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(screen, new LongRunningTask[]{new OpenServerTask(this.serverData, this, bl, this.minecraft)}));
     }
 
     public void closeTheWorld(Screen screen) {
-        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(screen, new CloseServerTask(this.serverData, this)));
+        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(screen, new LongRunningTask[]{new CloseServerTask(this.serverData, this)}));
     }
 
     public void stateChanged() {
@@ -421,7 +422,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
 
     private void templateSelectionCallback(@Nullable WorldTemplate worldTemplate) {
         if (worldTemplate != null && WorldTemplate.WorldTemplateType.MINIGAME == worldTemplate.type) {
-            this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new SwitchMinigameTask(this.serverData.id, worldTemplate, this.getNewScreen())));
+            this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new LongRunningTask[]{new SwitchMinigameTask(this.serverData.id, worldTemplate, this.getNewScreen())}));
         } else {
             this.minecraft.setScreen(this);
         }

@@ -71,7 +71,7 @@ public class RealmsGenericErrorScreen extends RealmsScreen {
         MultiLineLabel var10000 = this.line2Split;
         int var10002 = this.width / 2;
         Objects.requireNonNull(this.minecraft.font);
-        var10000.renderCentered(guiGraphics, var10002, 100, 9, -65536);
+        var10000.renderCentered(guiGraphics, var10002, 100, 9, -2142128);
     }
 
     @Environment(EnvType.CLIENT)

@@ -26,7 +26,11 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
         boolean bl = true;
 
         try {
-            if (byteBuf.readUnsignedByte() == 254) {
+            try {
+                if (byteBuf.readUnsignedByte() != 254) {
+                    return;
+                }
+
                 SocketAddress socketAddress = channelHandlerContext.channel().remoteAddress();
                 int i = byteBuf.readableBytes();
                 String string2;
@@ -55,10 +59,9 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
 
                 byteBuf.release();
                 bl = false;
-                return;
+            } catch (RuntimeException var11) {
             }
-        } catch (RuntimeException var11) {
-            return;
+
         } finally {
             if (bl) {
                 byteBuf.resetReaderIndex();
@@ -67,7 +70,6 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
             }
 
         }
-
     }
 
     private static boolean readCustomPayloadPacket(ByteBuf byteBuf) {

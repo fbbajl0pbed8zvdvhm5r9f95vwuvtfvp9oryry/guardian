@@ -10,6 +10,7 @@ import com.mojang.realmsclient.dto.WorldDownload;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.gui.RealmsWorldSlotButton;
 import com.mojang.realmsclient.util.RealmsTextureManager;
+import com.mojang.realmsclient.util.task.LongRunningTask;
 import com.mojang.realmsclient.util.task.OpenServerTask;
 import com.mojang.realmsclient.util.task.SwitchSlotTask;
 import java.util.Collection;
@@ -77,7 +78,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
             boolean bl = i != this.serverData.activeSlot || this.serverData.worldType == RealmsServer.WorldType.MINIGAME;
             if (bl) {
                 button2 = Button.builder(Component.translatable("mco.brokenworld.play"), (button) -> {
-                    this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new SwitchSlotTask(this.serverData.id, i, this::doSwitchOrReset)));
+                    this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new LongRunningTask[]{new SwitchSlotTask(this.serverData.id, i, this::doSwitchOrReset)}));
                 }).bounds(this.getFramePositionX(i), row(8), 80, 20).build();
                 button2.active = !((RealmsWorldOptions)this.serverData.slots.get(i)).empty;
             } else {
@@ -157,7 +158,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
             RealmsClient realmsClient = RealmsClient.create();
             if (this.serverData.state == RealmsServer.State.CLOSED) {
                 this.minecraft.execute(() -> {
-                    this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this, new OpenServerTask(this.serverData, this, true, this.minecraft)));
+                    this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this, new LongRunningTask[]{new OpenServerTask(this.serverData, this, true, this.minecraft)}));
                 });
             } else {
                 try {

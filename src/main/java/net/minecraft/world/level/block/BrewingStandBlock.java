@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -94,14 +93,8 @@ public class BrewingStandBlock extends BaseEntityBlock {
     }
 
     public void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!blockState.is(blockState2.getBlock())) {
-            BlockEntity blockEntity = level.getBlockEntity(blockPos);
-            if (blockEntity instanceof BrewingStandBlockEntity) {
-                Containers.dropContents(level, (BlockPos)blockPos, (Container)((BrewingStandBlockEntity)blockEntity));
-            }
-
-            super.onRemove(blockState, level, blockPos, blockState2, bl);
-        }
+        Containers.dropContentsOnDestroy(blockState, blockState2, level, blockPos);
+        super.onRemove(blockState, level, blockPos, blockState2, bl);
     }
 
     public boolean hasAnalogOutputSignal(BlockState blockState) {

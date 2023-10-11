@@ -5,6 +5,7 @@ import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.util.task.GetServerDetailsTask;
+import com.mojang.realmsclient.util.task.LongRunningTask;
 import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -59,7 +60,7 @@ public class RealmsTermsScreen extends RealmsScreen {
 
         try {
             realmsClient.agreeToTos();
-            this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new GetServerDetailsTask(this.lastScreen, this.realmsServer)));
+            this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new LongRunningTask[]{new GetServerDetailsTask(this.lastScreen, this.realmsServer)}));
         } catch (RealmsServiceException var3) {
             LOGGER.error((String)"Couldn't agree to TOS", (Throwable)var3);
         }

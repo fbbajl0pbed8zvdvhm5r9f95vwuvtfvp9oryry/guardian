@@ -29,7 +29,7 @@ public class TeamMsgCommand {
         LiteralCommandNode<CommandSourceStack> literalCommandNode = commandDispatcher.register((LiteralArgumentBuilder)Commands.literal("teammsg").then(Commands.argument("message", MessageArgument.message()).executes((commandContext) -> {
             CommandSourceStack commandSourceStack = (CommandSourceStack)commandContext.getSource();
             Entity entity = commandSourceStack.getEntityOrException();
-            PlayerTeam playerTeam = (PlayerTeam)entity.getTeam();
+            PlayerTeam playerTeam = entity.getTeam();
             if (playerTeam == null) {
                 throw ERROR_NOT_ON_TEAM.create();
             } else {

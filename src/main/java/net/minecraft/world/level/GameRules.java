@@ -55,6 +55,7 @@ public class GameRules {
     public static final Key<BooleanValue> RULE_WEATHER_CYCLE;
     public static final Key<BooleanValue> RULE_LIMITED_CRAFTING;
     public static final Key<IntegerValue> RULE_MAX_COMMAND_CHAIN_LENGTH;
+    public static final Key<IntegerValue> RULE_MAX_COMMAND_FORK_COUNT;
     public static final Key<IntegerValue> RULE_COMMAND_MODIFICATION_BLOCK_LIMIT;
     public static final Key<BooleanValue> RULE_ANNOUNCE_ADVANCEMENTS;
     public static final Key<BooleanValue> RULE_DISABLE_RAIDS;
@@ -202,6 +203,7 @@ public class GameRules {
 
         }));
         RULE_MAX_COMMAND_CHAIN_LENGTH = register("maxCommandChainLength", GameRules.Category.MISC, GameRules.IntegerValue.create(65536));
+        RULE_MAX_COMMAND_FORK_COUNT = register("maxCommandForkCount", GameRules.Category.MISC, GameRules.IntegerValue.create(65536));
         RULE_COMMAND_MODIFICATION_BLOCK_LIMIT = register("commandModificationBlockLimit", GameRules.Category.MISC, GameRules.IntegerValue.create(32768));
         RULE_ANNOUNCE_ADVANCEMENTS = register("announceAdvancements", GameRules.Category.CHAT, GameRules.BooleanValue.create(true));
         RULE_DISABLE_RAIDS = register("disableRaids", GameRules.Category.MOBS, GameRules.BooleanValue.create(false));
