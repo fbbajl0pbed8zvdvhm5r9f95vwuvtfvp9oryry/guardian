@@ -1,5 +1,7 @@
 package net.minecraft.world.level.timers;
 
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -15,7 +17,11 @@ public class FunctionCallback implements TimerCallback<MinecraftServer> {
     public void handle(MinecraftServer minecraftServer, TimerQueue<MinecraftServer> timerQueue, long l) {
         ServerFunctionManager serverFunctionManager = minecraftServer.getFunctions();
         serverFunctionManager.get(this.functionId)
-            .ifPresent(commandFunction -> serverFunctionManager.execute(commandFunction, serverFunctionManager.getGameLoopSender()));
+            .ifPresent(
+                commandFunction -> serverFunctionManager.execute(
+                    (CommandFunction<CommandSourceStack>)commandFunction, serverFunctionManager.getGameLoopSender()
+                )
+            );
     }
 
     public static class Serializer extends TimerCallback.Serializer<MinecraftServer, FunctionCallback> {
