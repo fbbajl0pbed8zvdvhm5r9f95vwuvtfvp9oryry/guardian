@@ -74,6 +74,18 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
                     .dimensions(this.width / 2 - 100, row(10), 200, 20)
                     .build()
             );
+        } else if (RealmsMainScreen.isSnapshotRealmsEligible() && this.serverData.parentWorldName != null) {
+            this.addDrawableChild(
+                new ScrollableTextWidget(
+                        this.width / 2 - 100,
+                        row(8),
+                        200,
+                        46,
+                        Text.translatable("mco.snapshot.subscription.info", this.serverData.parentWorldName),
+                        this.textRenderer
+                    )
+                    .textColor(-6250336)
+            );
         } else {
             this.addDrawableChild(new ScrollableTextWidget(this.width / 2 - 100, row(8), 200, 46, RECURRING_INFO_TEXT, this.textRenderer).textColor(-6250336));
         }

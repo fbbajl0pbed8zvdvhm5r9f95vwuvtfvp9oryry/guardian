@@ -2,6 +2,8 @@ package net.minecraft.world.timer;
 
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.function.CommandFunction;
 import net.minecraft.server.function.CommandFunctionManager;
 import net.minecraft.util.Identifier;
 
@@ -15,7 +17,9 @@ public class FunctionTimerCallback implements TimerCallback<MinecraftServer> {
     public void call(MinecraftServer minecraftServer, Timer<MinecraftServer> timer, long l) {
         CommandFunctionManager commandFunctionManager = minecraftServer.getCommandFunctionManager();
         commandFunctionManager.getFunction(this.name)
-            .ifPresent(function -> commandFunctionManager.execute(function, commandFunctionManager.getScheduledCommandSource()));
+            .ifPresent(
+                function -> commandFunctionManager.execute((CommandFunction<ServerCommandSource>)function, commandFunctionManager.getScheduledCommandSource())
+            );
     }
 
     public static class Serializer extends TimerCallback.Serializer<MinecraftServer, FunctionTimerCallback> {

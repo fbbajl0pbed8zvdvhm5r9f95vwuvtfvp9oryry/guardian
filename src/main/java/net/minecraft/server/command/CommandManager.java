@@ -9,6 +9,7 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContextBuilder;
+import com.mojang.brigadier.context.ContextChain;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
@@ -16,12 +17,14 @@ import com.mojang.logging.LogUtils;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.command.CommandException;
+import net.minecraft.command.CommandExecutionContext;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.ArgumentHelper;
@@ -35,6 +38,7 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.screen.ScreenTexts;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.command.BanCommand;
 import net.minecraft.server.dedicated.command.BanIpCommand;
 import net.minecraft.server.dedicated.command.BanListCommand;
@@ -58,6 +62,7 @@ import net.minecraft.text.Texts;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Util;
 import net.minecraft.util.profiling.jfr.FlightProfiler;
+import net.minecraft.world.GameRules;
 import org.slf4j.Logger;
 
 public class CommandManager {
@@ -163,7 +168,7 @@ public class CommandManager {
             PublishCommand.register(this.dispatcher);
         }
 
-        this.dispatcher.setConsumer((context, success, result) -> context.getSource().onCommandComplete(context, success, result));
+        this.dispatcher.setConsumer(AbstractServerCommandSource.asResultConsumer());
     }
 
     /**
@@ -180,9 +185,9 @@ public class CommandManager {
      * Executes {@code command}. Unlike {@link #execute} the command can be prefixed
      * with a slash.
      */
-    public int executeWithPrefix(ServerCommandSource source, String command) {
+    public void executeWithPrefix(ServerCommandSource source, String command) {
         command = command.startsWith("/") ? command.substring(1) : command;
-        return this.execute(this.dispatcher.parse(command, source), command);
+        this.execute(this.dispatcher.parse(command, source), command);
     }
 
     /**
@@ -190,15 +195,17 @@ public class CommandManager {
      * 
      * @see #executeWithPrefix(ServerCommandSource, String)
      */
-    public int execute(ParseResults<ServerCommandSource> parseResults, String command) {
+    public void execute(ParseResults<ServerCommandSource> parseResults, String command) {
         ServerCommandSource serverCommandSource = parseResults.getContext().getSource();
         serverCommandSource.getServer().getProfiler().push(() -> "/" + command);
 
         try {
-            return this.dispatcher.execute(parseResults);
+            throwException(parseResults);
+            ContextChain<ServerCommandSource> contextChain = ContextChain.tryFlatten(parseResults.getContext().build(command))
+                .orElseThrow(() -> CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().createWithContext(parseResults.getReader()));
+            callWithContext(serverCommandSource, context -> CommandExecutionContext.enqueueCommand(context, command, contextChain, serverCommandSource));
         } catch (CommandException commandException) {
             serverCommandSource.sendError(commandException.getTextMessage());
-            return 0;
         } catch (CommandSyntaxException commandSyntaxException) {
             serverCommandSource.sendError(Texts.toText(commandSyntaxException.getRawMessage()));
             if (commandSyntaxException.getInput() != null && commandSyntaxException.getCursor() >= 0) {
@@ -219,8 +226,6 @@ public class CommandManager {
                 mutableText.append(Text.translatable("command.context.here").formatted(Formatting.RED, Formatting.ITALIC));
                 serverCommandSource.sendError(mutableText);
             }
-
-            return 0;
         } catch (Exception exception) {
             MutableText mutableText2 = Text.literal(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage());
             if (LOGGER.isDebugEnabled()) {
@@ -244,10 +249,19 @@ public class CommandManager {
                 serverCommandSource.sendError(Text.literal(Util.getInnermostMessage(exception)));
                 LOGGER.error("'/{}' threw an exception", command, exception);
             }
-
-            return 0;
         } finally {
             serverCommandSource.getServer().getProfiler().pop();
+        }
+    }
+
+    public static void callWithContext(ServerCommandSource commandSource, Consumer<CommandExecutionContext<ServerCommandSource>> callback) throws CommandSyntaxException {
+        MinecraftServer minecraftServer = commandSource.getServer();
+        int i = minecraftServer.getGameRules().getInt(GameRules.MAX_COMMAND_CHAIN_LENGTH);
+        int j = minecraftServer.getGameRules().getInt(GameRules.MAX_COMMAND_FORK_COUNT);
+
+        try (CommandExecutionContext<ServerCommandSource> commandExecutionContext = new CommandExecutionContext<>(i, j, minecraftServer.getProfiler())) {
+            callback.accept(commandExecutionContext);
+            commandExecutionContext.run();
         }
     }
 
@@ -313,6 +327,13 @@ public class CommandManager {
 
     public CommandDispatcher<ServerCommandSource> getDispatcher() {
         return this.dispatcher;
+    }
+
+    public static <S> void throwException(ParseResults<S> parse) throws CommandSyntaxException {
+        CommandSyntaxException commandSyntaxException = getException(parse);
+        if (commandSyntaxException != null) {
+            throw commandSyntaxException;
+        }
     }
 
     @Nullable

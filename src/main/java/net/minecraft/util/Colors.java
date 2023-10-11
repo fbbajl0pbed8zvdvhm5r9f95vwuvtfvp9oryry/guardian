@@ -24,5 +24,9 @@ public class Colors {
      * Represents the color red, {@code 0xFFFF0000}.
      */
     public static final int RED = -65536;
+    /**
+     * Represents the color light red, {@code 0xFFDF5050}.
+     */
+    public static final int LIGHT_RED = -2142128;
 }
 
