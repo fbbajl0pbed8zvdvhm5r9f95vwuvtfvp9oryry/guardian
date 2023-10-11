@@ -498,7 +498,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
                 this.level(), this.getX() + this.getLookAngle().x, this.getY() + 1.0, this.getZ() + this.getLookAngle().z, itemStack
             );
             itemEntity.setPickUpDelay(40);
-            itemEntity.setThrower(this.getUUID());
+            itemEntity.setThrower(this);
             this.playSound(SoundEvents.FOX_SPIT, 1.0F, 1.0F);
             this.level().addFreshEntity(itemEntity);
         }
