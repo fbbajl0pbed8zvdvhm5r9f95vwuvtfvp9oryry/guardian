@@ -20,6 +20,8 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.WorldStem;
+import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.worldupdate.WorldUpgrader;
 import net.minecraft.world.level.Level;
@@ -45,13 +47,18 @@ public class OptimizeWorldScreen extends Screen {
     public static OptimizeWorldScreen create(
         Minecraft minecraft, BooleanConsumer booleanConsumer, DataFixer dataFixer, LevelStorageSource.LevelStorageAccess levelStorageAccess, boolean bl
     ) {
-        try (WorldStem worldStem = minecraft.createWorldOpenFlows().loadWorldStem(levelStorageAccess, false)) {
-            WorldData worldData = worldStem.worldData();
-            RegistryAccess.Frozen frozen = worldStem.registries().compositeAccess();
-            levelStorageAccess.saveDataTag(frozen, worldData);
-            return new OptimizeWorldScreen(
-                booleanConsumer, dataFixer, levelStorageAccess, worldData.getLevelSettings(), bl, frozen.registryOrThrow(Registries.LEVEL_STEM)
-            );
+        try {
+            WorldOpenFlows worldOpenFlows = minecraft.createWorldOpenFlows();
+            PackRepository packRepository = ServerPacksSource.createPackRepository(levelStorageAccess);
+
+            try (WorldStem worldStem = worldOpenFlows.loadWorldStem(levelStorageAccess.getDataTag(), false, packRepository)) {
+                WorldData worldData = worldStem.worldData();
+                RegistryAccess.Frozen frozen = worldStem.registries().compositeAccess();
+                levelStorageAccess.saveDataTag(frozen, worldData);
+                return new OptimizeWorldScreen(
+                    booleanConsumer, dataFixer, levelStorageAccess, worldData.getLevelSettings(), bl, frozen.registryOrThrow(Registries.LEVEL_STEM)
+                );
+            }
         } catch (Exception exception) {
             LOGGER.warn("Failed to load datapacks, can't optimize world", exception);
             return null;

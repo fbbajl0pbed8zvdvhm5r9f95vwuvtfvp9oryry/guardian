@@ -128,6 +128,7 @@ import net.minecraft.world.level.GameRules;
 import org.slf4j.Logger;
 
 public class Commands {
+    private static final ThreadLocal<ExecutionContext<CommandSourceStack>> CURRENT_EXECUTION_CONTEXT = new ThreadLocal<>();
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final int LEVEL_ALL = 0;
     public static final int LEVEL_MODERATORS = 1;
@@ -247,17 +248,54 @@ public class Commands {
     public void performCommand(ParseResults<CommandSourceStack> parseResults, String string) {
         CommandSourceStack commandSourceStack = parseResults.getContext().getSource();
         commandSourceStack.getServer().getProfiler().push(() -> "/" + string);
+        ContextChain<CommandSourceStack> contextChain = finishParsing(parseResults, string, commandSourceStack);
 
         try {
-            validateParseResults(parseResults);
-            ContextChain<CommandSourceStack> contextChain = ContextChain.tryFlatten(parseResults.getContext().build(string))
-                .orElseThrow(() -> CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().createWithContext(parseResults.getReader()));
-            executeCommandInContext(
-                commandSourceStack,
-                executionContext -> ExecutionContext.queueInitialCommandExecution(executionContext, string, contextChain, commandSourceStack)
-            );
+            if (contextChain != null) {
+                executeCommandInContext(
+                    commandSourceStack,
+                    executionContext -> ExecutionContext.queueInitialCommandExecution(executionContext, string, contextChain, commandSourceStack)
+                );
+            }
         } catch (CommandRuntimeException commandRuntimeException) {
             commandSourceStack.sendFailure(commandRuntimeException.getComponent());
+        } catch (Exception exception) {
+            MutableComponent mutableComponent = Component.literal(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage());
+            if (LOGGER.isDebugEnabled()) {
+                LOGGER.error("Command exception: /{}", string, exception);
+                StackTraceElement[] stackTraceElements = exception.getStackTrace();
+
+                for (int i = 0; i < Math.min(stackTraceElements.length, 3); i++) {
+                    mutableComponent.append("\n\n")
+                        .append(stackTraceElements[i].getMethodName())
+                        .append("\n ")
+                        .append(stackTraceElements[i].getFileName())
+                        .append(":")
+                        .append(String.valueOf(stackTraceElements[i].getLineNumber()));
+                }
+            }
+
+            commandSourceStack.sendFailure(
+                Component.translatable("command.failed")
+                    .withStyle(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, mutableComponent)))
+            );
+            if (SharedConstants.IS_RUNNING_IN_IDE) {
+                commandSourceStack.sendFailure(Component.literal(Util.describeError(exception)));
+                LOGGER.error("'/{}' threw an exception", string, exception);
+            }
+        } finally {
+            commandSourceStack.getServer().getProfiler().pop();
+        }
+    }
+
+    @Nullable
+    private static ContextChain<CommandSourceStack> finishParsing(
+        ParseResults<CommandSourceStack> parseResults, String string, CommandSourceStack commandSourceStack
+    ) {
+        try {
+            validateParseResults(parseResults);
+            return ContextChain.tryFlatten(parseResults.getContext().build(string))
+                .orElseThrow(() -> CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().createWithContext(parseResults.getReader()));
         } catch (CommandSyntaxException commandSyntaxException) {
             commandSourceStack.sendFailure(ComponentUtils.fromMessage(commandSyntaxException.getRawMessage()));
             if (commandSyntaxException.getInput() != null && commandSyntaxException.getCursor() >= 0) {
@@ -279,43 +317,28 @@ public class Commands {
                 mutableComponent.append(Component.translatable("command.context.here").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));
                 commandSourceStack.sendFailure(mutableComponent);
             }
-        } catch (Exception exception) {
-            MutableComponent mutableComponent2 = Component.literal(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage());
-            if (LOGGER.isDebugEnabled()) {
-                LOGGER.error("Command exception: /{}", string, exception);
-                StackTraceElement[] stackTraceElements = exception.getStackTrace();
 
-                for (int j = 0; j < Math.min(stackTraceElements.length, 3); j++) {
-                    mutableComponent2.append("\n\n")
-                        .append(stackTraceElements[j].getMethodName())
-                        .append("\n ")
-                        .append(stackTraceElements[j].getFileName())
-                        .append(":")
-                        .append(String.valueOf(stackTraceElements[j].getLineNumber()));
-                }
-            }
-
-            commandSourceStack.sendFailure(
-                Component.translatable("command.failed")
-                    .withStyle(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, mutableComponent2)))
-            );
-            if (SharedConstants.IS_RUNNING_IN_IDE) {
-                commandSourceStack.sendFailure(Component.literal(Util.describeError(exception)));
-                LOGGER.error("'/{}' threw an exception", string, exception);
-            }
-        } finally {
-            commandSourceStack.getServer().getProfiler().pop();
+            return null;
         }
     }
 
-    public static void executeCommandInContext(CommandSourceStack commandSourceStack, Consumer<ExecutionContext<CommandSourceStack>> consumer) throws CommandSyntaxException {
+    public static void executeCommandInContext(CommandSourceStack commandSourceStack, Consumer<ExecutionContext<CommandSourceStack>> consumer) {
         MinecraftServer minecraftServer = commandSourceStack.getServer();
-        int i = minecraftServer.getGameRules().getInt(GameRules.RULE_MAX_COMMAND_CHAIN_LENGTH);
-        int j = minecraftServer.getGameRules().getInt(GameRules.RULE_MAX_COMMAND_FORK_COUNT);
+        ExecutionContext<CommandSourceStack> executionContext = CURRENT_EXECUTION_CONTEXT.get();
+        boolean bl = executionContext == null;
+        if (bl) {
+            int i = Math.max(1, minecraftServer.getGameRules().getInt(GameRules.RULE_MAX_COMMAND_CHAIN_LENGTH));
+            int j = minecraftServer.getGameRules().getInt(GameRules.RULE_MAX_COMMAND_FORK_COUNT);
 
-        try (ExecutionContext<CommandSourceStack> executionContext = new ExecutionContext<>(i, j, minecraftServer.getProfiler())) {
+            try (ExecutionContext<CommandSourceStack> executionContext2 = new ExecutionContext<>(i, j, minecraftServer.getProfiler())) {
+                CURRENT_EXECUTION_CONTEXT.set(executionContext2);
+                consumer.accept(executionContext2);
+                executionContext2.runCommandQueue();
+            } finally {
+                CURRENT_EXECUTION_CONTEXT.set(null);
+            }
+        } else {
             consumer.accept(executionContext);
-            executionContext.runCommandQueue();
         }
     }
 

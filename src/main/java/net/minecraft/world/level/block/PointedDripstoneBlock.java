@@ -134,6 +134,7 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         BlockPos blockPos = blockHitResult.getBlockPos();
         if (!level.isClientSide
             && projectile.mayInteract(level, blockPos)
+            && projectile.mayBreak(level)
             && projectile instanceof ThrownTrident
             && projectile.getDeltaMovement().length() > 0.6) {
             level.destroyBlock(blockPos, true);
