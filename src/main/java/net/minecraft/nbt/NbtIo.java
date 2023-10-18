@@ -1,6 +1,7 @@
 package net.minecraft.nbt;
 
 import java.io.BufferedOutputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.DataInput;
 import java.io.DataInputStream;
 import java.io.DataOutput;
@@ -16,30 +17,29 @@ import java.util.zip.GZIPOutputStream;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
-import net.minecraft.ReportedException;
 import net.minecraft.util.FastBufferedInputStream;
 
 public class NbtIo {
-    public static CompoundTag readCompressed(File file) throws IOException {
-        CompoundTag var2;
+    public static CompoundTag readCompressed(File file, NbtAccounter nbtAccounter) throws IOException {
+        CompoundTag var3;
         try (InputStream inputStream = new FileInputStream(file)) {
-            var2 = readCompressed(inputStream);
+            var3 = readCompressed(inputStream, nbtAccounter);
         }
 
-        return var2;
+        return var3;
     }
 
     private static DataInputStream createDecompressorStream(InputStream inputStream) throws IOException {
         return new DataInputStream(new FastBufferedInputStream(new GZIPInputStream(inputStream)));
     }
 
-    public static CompoundTag readCompressed(InputStream inputStream) throws IOException {
-        CompoundTag var2;
+    public static CompoundTag readCompressed(InputStream inputStream, NbtAccounter nbtAccounter) throws IOException {
+        CompoundTag var3;
         try (DataInputStream dataInputStream = createDecompressorStream(inputStream)) {
-            var2 = read(dataInputStream, NbtAccounter.unlimitedHeap());
+            var3 = read(dataInputStream, nbtAccounter);
         }
 
-        return var2;
+        return var3;
     }
 
     public static void parseCompressed(File file, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
@@ -52,6 +52,26 @@ public class NbtIo {
         try (DataInputStream dataInputStream = createDecompressorStream(inputStream)) {
             parse(dataInputStream, streamTagVisitor, nbtAccounter);
         }
+    }
+
+    public static byte[] writeToByteArrayCompressed(CompoundTag compoundTag) throws IOException {
+        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+
+        try (DataOutputStream dataOutputStream = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(byteArrayOutputStream)))) {
+            write(compoundTag, dataOutputStream);
+        }
+
+        return byteArrayOutputStream.toByteArray();
+    }
+
+    public static byte[] writeToByteArray(CompoundTag compoundTag) throws IOException {
+        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+
+        try (DataOutputStream dataOutputStream = new DataOutputStream(byteArrayOutputStream)) {
+            write(compoundTag, dataOutputStream);
+        }
+
+        return byteArrayOutputStream.toByteArray();
     }
 
     public static void writeCompressed(CompoundTag compoundTag, File file) throws IOException {
@@ -168,7 +188,7 @@ public class NbtIo {
             CrashReport crashReport = CrashReport.forThrowable(iOException, "Loading NBT data");
             CrashReportCategory crashReportCategory = crashReport.addCategory("NBT Tag");
             crashReportCategory.setDetail("Tag type", b);
-            throw new ReportedException(crashReport);
+            throw new ReportedNbtException(crashReport);
         }
     }
 }

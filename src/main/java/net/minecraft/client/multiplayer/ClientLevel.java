@@ -463,6 +463,7 @@ public class ClientLevel extends Level {
         crashReportCategory.setDetail(
             "Server type", () -> this.minecraft.getSingleplayerServer() == null ? "Non-integrated multiplayer server" : "Integrated singleplayer server"
         );
+        crashReportCategory.setDetail("Tracked entity count", () -> String.valueOf(this.getEntityCount()));
         return crashReportCategory;
     }
 

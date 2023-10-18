@@ -4,10 +4,11 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.context.ContextChain;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import javax.annotation.Nullable;
 import net.minecraft.commands.ExecutionCommandSource;
 
 public interface CustomCommandExecutor<T> {
-    void run(T object, ContextChain<T> contextChain, boolean bl, ExecutionControl<T> executionControl) throws CommandSyntaxException;
+    void run(T object, ContextChain<T> contextChain, boolean bl, ExecutionControl<T> executionControl);
 
     interface CommandAdapter<T> extends Command<T>, CustomCommandExecutor<T> {
         @Override
@@ -17,17 +18,17 @@ public interface CustomCommandExecutor<T> {
     }
 
     abstract class WithErrorHandling<T extends ExecutionCommandSource<T>> implements CustomCommandExecutor<T> {
-        public final void run(T executionCommandSource, ContextChain<T> contextChain, boolean bl, ExecutionControl<T> executionControl) throws CommandSyntaxException {
+        public final void run(T executionCommandSource, ContextChain<T> contextChain, boolean bl, ExecutionControl<T> executionControl) {
             try {
                 this.runGuarded(executionCommandSource, contextChain, bl, executionControl);
             } catch (CommandSyntaxException commandSyntaxException) {
-                this.onError(commandSyntaxException, executionCommandSource, bl);
+                this.onError(commandSyntaxException, executionCommandSource, bl, executionControl.tracer());
                 executionCommandSource.storeResults(false, 0);
-                throw commandSyntaxException;
             }
         }
 
-        protected void onError(CommandSyntaxException commandSyntaxException, T executionCommandSource, boolean bl) {
+        protected void onError(CommandSyntaxException commandSyntaxException, T executionCommandSource, boolean bl, @Nullable TraceCallbacks traceCallbacks) {
+            executionCommandSource.handleError(commandSyntaxException, bl, traceCallbacks);
         }
 
         protected abstract void runGuarded(T executionCommandSource, ContextChain<T> contextChain, boolean bl, ExecutionControl<T> executionControl) throws CommandSyntaxException;

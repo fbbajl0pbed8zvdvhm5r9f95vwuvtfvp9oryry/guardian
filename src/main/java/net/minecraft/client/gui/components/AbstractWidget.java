@@ -171,7 +171,7 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     }
 
     protected boolean clicked(double d, double e) {
-        return this.active && this.visible && d >= this.getX() && e >= this.getY() && d < this.getX() + this.width && e < this.getY() + this.height;
+        return this.active && this.visible && d >= this.getX() && e >= this.getY() && d < this.getX() + this.getWidth() && e < this.getY() + this.getHeight();
     }
 
     @Nullable
