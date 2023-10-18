@@ -2,9 +2,8 @@ package net.minecraft.server;
 
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.datafixers.DataFixer;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.Lifecycle;
 import java.awt.GraphicsEnvironment;
 import java.io.File;
@@ -17,6 +16,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import javax.annotation.Nullable;
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 import joptsimple.OptionSpec;
@@ -27,15 +27,13 @@ import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.commands.Commands;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.NbtException;
+import net.minecraft.nbt.ReportedNbtException;
 import net.minecraft.network.chat.Component;
 import net.minecraft.obfuscate.DontObfuscate;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.dedicated.DedicatedServerProperties;
 import net.minecraft.server.dedicated.DedicatedServerSettings;
@@ -55,6 +53,7 @@ import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.storage.LevelDataAndDimensions;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
 import net.minecraft.world.level.storage.PrimaryLevelData;
@@ -125,19 +124,43 @@ public class Main {
             String string = (String)Optional.ofNullable((String)optionSet.valueOf((OptionSpec)optionSpec10)).orElse(dedicatedServerSettings.getProperties().levelName);
             LevelStorageSource levelStorageSource = LevelStorageSource.createDefault(file.toPath());
             LevelStorageSource.LevelStorageAccess levelStorageAccess = levelStorageSource.validateAndCreateAccess(string);
-            LevelSummary levelSummary = levelStorageAccess.getSummary();
-            if (levelSummary != null) {
-                if (levelSummary.requiresManualConversion()) {
+            Dynamic dynamic2;
+            if (levelStorageAccess.hasWorldData()) {
+                LevelSummary levelSummary3;
+                try {
+                    dynamic2 = levelStorageAccess.getDataTag();
+                    levelSummary3 = levelStorageAccess.getSummary(dynamic2);
+                } catch (NbtException | ReportedNbtException | IOException var39) {
+                    LevelStorageSource.LevelDirectory levelDirectory = levelStorageAccess.getLevelDirectory();
+                    LOGGER.warn((String)"Failed to load world data from {}", (Object)levelDirectory.dataFile(), (Object)var39);
+                    LOGGER.info("Attempting to use fallback");
+
+                    try {
+                        dynamic2 = levelStorageAccess.getDataTagFallback();
+                        levelSummary3 = levelStorageAccess.getSummary(dynamic2);
+                    } catch (NbtException | ReportedNbtException | IOException var38) {
+                        LOGGER.error((String)"Failed to load world data from {}", (Object)levelDirectory.oldDataFile(), (Object)var38);
+                        LOGGER.error((String)"Failed to load world data from {} and {}. World files may be corrupted. Shutting down.", (Object)levelDirectory.dataFile(), (Object)levelDirectory.oldDataFile());
+                        return;
+                    }
+
+                    levelStorageAccess.restoreLevelDataFromOld();
+                }
+
+                if (levelSummary3.requiresManualConversion()) {
                     LOGGER.info("This world must be opened in an older version (like 1.6.4) to be safely converted");
                     return;
                 }
 
-                if (!levelSummary.isCompatible()) {
+                if (!levelSummary3.isCompatible()) {
                     LOGGER.info("This world was created by an incompatible version.");
                     return;
                 }
+            } else {
+                dynamic2 = null;
             }
 
+            Dynamic<?> dynamic5 = dynamic2;
             boolean bl = optionSet.has((OptionSpec)optionSpec7);
             if (bl) {
                 LOGGER.warn("Safe mode active, only vanilla datapack will be loaded");
@@ -147,15 +170,15 @@ public class Main {
 
             WorldStem worldStem2;
             try {
-                WorldLoader.InitConfig initConfig = loadOrCreateConfig(dedicatedServerSettings.getProperties(), levelStorageAccess, bl, packRepository);
+                WorldLoader.InitConfig initConfig = loadOrCreateConfig(dedicatedServerSettings.getProperties(), dynamic5, bl, packRepository);
                 worldStem2 = (WorldStem)Util.blockUntilDone((executor) -> {
                     return WorldLoader.load(initConfig, (dataLoadContext) -> {
                         Registry<LevelStem> registry = dataLoadContext.datapackDimensions().registryOrThrow(Registries.LEVEL_STEM);
-                        DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, (HolderLookup.Provider)dataLoadContext.datapackWorldgen());
-                        Pair<WorldData, WorldDimensions.Complete> pair = levelStorageAccess.getDataTag(dynamicOps, dataLoadContext.dataConfiguration(), registry, dataLoadContext.datapackWorldgen().allRegistriesLifecycle());
-                        if (pair != null) {
-                            return new WorldLoader.DataLoadOutput((WorldData)pair.getFirst(), ((WorldDimensions.Complete)pair.getSecond()).dimensionsRegistryAccess());
+                        if (dynamic5 != null) {
+                            LevelDataAndDimensions levelDataAndDimensions = LevelStorageSource.getLevelDataAndDimensions(dynamic5, dataLoadContext.dataConfiguration(), registry, dataLoadContext.datapackWorldgen());
+                            return new WorldLoader.DataLoadOutput(levelDataAndDimensions.worldData(), levelDataAndDimensions.dimensions().dimensionsRegistryAccess());
                         } else {
+                            LOGGER.info("No existing world data, creating new world");
                             LevelSettings levelSettings2;
                             WorldOptions worldOptions2;
                             WorldDimensions worldDimensions2;
@@ -176,8 +199,8 @@ public class Main {
                         }
                     }, WorldStem::new, Util.backgroundExecutor(), executor);
                 }).get();
-            } catch (Exception var36) {
-                LOGGER.warn((String)"Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode", (Throwable)var36);
+            } catch (Exception var37) {
+                LOGGER.warn((String)"Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode", (Throwable)var37);
                 return;
             }
 
@@ -209,8 +232,8 @@ public class Main {
             };
             thread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
             Runtime.getRuntime().addShutdownHook(thread);
-        } catch (Exception var37) {
-            LOGGER.error((Marker)LogUtils.FATAL_MARKER, (String)"Failed to start the minecraft server", (Throwable)var37);
+        } catch (Exception var40) {
+            LOGGER.error((Marker)LogUtils.FATAL_MARKER, (String)"Failed to start the minecraft server", (Throwable)var40);
         }
 
     }
@@ -224,11 +247,11 @@ public class Main {
         }
     }
 
-    private static WorldLoader.InitConfig loadOrCreateConfig(DedicatedServerProperties dedicatedServerProperties, LevelStorageSource.LevelStorageAccess levelStorageAccess, boolean bl, PackRepository packRepository) {
-        WorldDataConfiguration worldDataConfiguration = levelStorageAccess.getDataConfiguration();
-        WorldDataConfiguration worldDataConfiguration3;
+    private static WorldLoader.InitConfig loadOrCreateConfig(DedicatedServerProperties dedicatedServerProperties, @Nullable Dynamic<?> dynamic, boolean bl, PackRepository packRepository) {
         boolean bl3;
-        if (worldDataConfiguration != null) {
+        WorldDataConfiguration worldDataConfiguration3;
+        if (dynamic != null) {
+            WorldDataConfiguration worldDataConfiguration = LevelStorageSource.readDataConfig(dynamic);
             bl3 = false;
             worldDataConfiguration3 = worldDataConfiguration;
         } else {

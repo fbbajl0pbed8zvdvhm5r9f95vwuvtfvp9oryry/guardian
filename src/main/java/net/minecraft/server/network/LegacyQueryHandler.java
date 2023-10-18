@@ -26,42 +26,39 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
         boolean bl = true;
 
         try {
-            try {
-                if (byteBuf.readUnsignedByte() != 254) {
+            if (byteBuf.readUnsignedByte() != 254) {
+                return;
+            }
+
+            SocketAddress socketAddress = channelHandlerContext.channel().remoteAddress();
+            int i = byteBuf.readableBytes();
+            String string2;
+            if (i == 0) {
+                LOGGER.debug((String)"Ping: (<1.3.x) from {}", (Object)socketAddress);
+                string2 = createVersion0Response(this.server);
+                sendFlushAndClose(channelHandlerContext, createLegacyDisconnectPacket(channelHandlerContext.alloc(), string2));
+            } else {
+                if (byteBuf.readUnsignedByte() != 1) {
                     return;
                 }
 
-                SocketAddress socketAddress = channelHandlerContext.channel().remoteAddress();
-                int i = byteBuf.readableBytes();
-                String string2;
-                if (i == 0) {
-                    LOGGER.debug((String)"Ping: (<1.3.x) from {}", (Object)socketAddress);
-                    string2 = createVersion0Response(this.server);
-                    sendFlushAndClose(channelHandlerContext, createLegacyDisconnectPacket(channelHandlerContext.alloc(), string2));
-                } else {
-                    if (byteBuf.readUnsignedByte() != 1) {
+                if (byteBuf.isReadable()) {
+                    if (!readCustomPayloadPacket(byteBuf)) {
                         return;
                     }
 
-                    if (byteBuf.isReadable()) {
-                        if (!readCustomPayloadPacket(byteBuf)) {
-                            return;
-                        }
-
-                        LOGGER.debug((String)"Ping: (1.6) from {}", (Object)socketAddress);
-                    } else {
-                        LOGGER.debug((String)"Ping: (1.4-1.5.x) from {}", (Object)socketAddress);
-                    }
-
-                    string2 = createVersion1Response(this.server);
-                    sendFlushAndClose(channelHandlerContext, createLegacyDisconnectPacket(channelHandlerContext.alloc(), string2));
+                    LOGGER.debug((String)"Ping: (1.6) from {}", (Object)socketAddress);
+                } else {
+                    LOGGER.debug((String)"Ping: (1.4-1.5.x) from {}", (Object)socketAddress);
                 }
 
-                byteBuf.release();
-                bl = false;
-            } catch (RuntimeException var11) {
+                string2 = createVersion1Response(this.server);
+                sendFlushAndClose(channelHandlerContext, createLegacyDisconnectPacket(channelHandlerContext.alloc(), string2));
             }
 
+            byteBuf.release();
+            bl = false;
+        } catch (RuntimeException var11) {
         } finally {
             if (bl) {
                 byteBuf.resetReaderIndex();
@@ -70,6 +67,7 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
             }
 
         }
+
     }
 
     private static boolean readCustomPayloadPacket(ByteBuf byteBuf) {

@@ -13,6 +13,7 @@ public class Button extends AbstractButton {
     public static final int SMALL_WIDTH = 120;
     public static final int DEFAULT_WIDTH = 150;
     public static final int DEFAULT_HEIGHT = 20;
+    public static final int DEFAULT_SPACING = 8;
     protected static final CreateNarration DEFAULT_NARRATION = (supplier) -> {
         return (MutableComponent)supplier.get();
     };

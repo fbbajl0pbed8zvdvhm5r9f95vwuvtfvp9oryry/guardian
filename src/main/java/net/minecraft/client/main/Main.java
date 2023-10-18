@@ -98,7 +98,7 @@ public class Main {
         OptionSet optionSet = optionParser.parse(strings);
         List<String> list = optionSet.valuesOf((OptionSpec)optionSpec28);
         if (!list.isEmpty()) {
-            LOGGER.info("Completely ignored arguments: " + list);
+            LOGGER.info((String)"Completely ignored arguments: {}", (Object)list);
         }
 
         String string = (String)parseArgument(optionSet, optionSpec9);
@@ -106,7 +106,7 @@ public class Main {
         if (string != null) {
             try {
                 proxy = new Proxy(Type.SOCKS, new InetSocketAddress(string, (Integer)parseArgument(optionSet, optionSpec10)));
-            } catch (Exception var83) {
+            } catch (Exception var85) {
             }
         }
 
@@ -149,10 +149,20 @@ public class Main {
         }
 
         CrashReport.preload();
-        Bootstrap.bootStrap();
-        GameLoadTimesEvent.INSTANCE.setBootstrapTime(Bootstrap.bootstrapDuration.get());
-        Bootstrap.validate();
-        Util.startTimerHackThread();
+
+        try {
+            Bootstrap.bootStrap();
+            GameLoadTimesEvent.INSTANCE.setBootstrapTime(Bootstrap.bootstrapDuration.get());
+            Bootstrap.validate();
+        } catch (Throwable var84) {
+            CrashReport crashReport = CrashReport.forThrowable(var84, "Bootstrap");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Initialization");
+            NativeModuleLister.addCrashSection(crashReportCategory);
+            Minecraft.fillReport((Minecraft)null, (LanguageManager)null, string4, (Options)null, crashReport);
+            Minecraft.crash((Minecraft)null, file, crashReport);
+            return;
+        }
+
         String string13 = (String)optionSpec26.value(optionSet);
         User.Type type = User.Type.byName(string13);
         if (type == null) {
@@ -161,6 +171,7 @@ public class Main {
 
         User user = new User((String)optionSpec13.value(optionSet), uUID, (String)optionSpec17.value(optionSet), emptyStringToEmptyOptional(string7), emptyStringToEmptyOptional(string8), type);
         GameConfig gameConfig = new GameConfig(new GameConfig.UserData(user, propertyMap, propertyMap2, proxy), new DisplayData(i, j, optionalInt, optionalInt2, bl), new GameConfig.FolderData(file, file3, file2, string6), new GameConfig.GameData(bl2, string4, string5, bl3, bl4), new GameConfig.QuickPlayData(string9, string10, string11, string12));
+        Util.startTimerHackThread();
         Thread thread = new Thread("Client Shutdown Thread") {
             public void run() {
                 Minecraft minecraft = Minecraft.getInstance();
@@ -175,33 +186,35 @@ public class Main {
         };
         thread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
         Runtime.getRuntime().addShutdownHook(thread);
+        final Minecraft minecraft = null;
 
-        final Minecraft minecraft2;
         try {
             Thread.currentThread().setName("Render thread");
             RenderSystem.initRenderThread();
             RenderSystem.beginInitialization();
-            minecraft2 = new Minecraft(gameConfig);
+            minecraft = new Minecraft(gameConfig);
             RenderSystem.finishInitialization();
-        } catch (SilentInitException var81) {
-            LOGGER.warn((String)"Failed to create window: ", (Throwable)var81);
+        } catch (SilentInitException var82) {
+            Util.shutdownExecutors();
+            LOGGER.warn((String)"Failed to create window: ", (Throwable)var82);
             return;
-        } catch (Throwable var82) {
-            CrashReport crashReport = CrashReport.forThrowable(var82, "Initializing game");
-            CrashReportCategory crashReportCategory = crashReport.addCategory("Initialization");
-            NativeModuleLister.addCrashSection(crashReportCategory);
-            Minecraft.fillReport((Minecraft)null, (LanguageManager)null, gameConfig.game.launchVersion, (Options)null, crashReport);
-            Minecraft.crash(crashReport);
+        } catch (Throwable var83) {
+            CrashReport crashReport2 = CrashReport.forThrowable(var83, "Initializing game");
+            CrashReportCategory crashReportCategory2 = crashReport2.addCategory("Initialization");
+            NativeModuleLister.addCrashSection(crashReportCategory2);
+            Minecraft.fillReport(minecraft, (LanguageManager)null, gameConfig.game.launchVersion, (Options)null, crashReport2);
+            Minecraft.crash(minecraft, gameConfig.location.gameDirectory, crashReport2);
             return;
         }
 
+        Minecraft minecraft2 = minecraft;
         Thread thread3;
-        if (minecraft2.renderOnThread()) {
+        if (minecraft.renderOnThread()) {
             thread3 = new Thread("Game thread") {
                 public void run() {
                     try {
                         RenderSystem.initGameThread(true);
-                        minecraft2.run();
+                        minecraft.run();
                     } catch (Throwable var2) {
                         Main.LOGGER.error("Exception in client thread", var2);
                     }
@@ -221,8 +234,8 @@ public class Main {
             try {
                 RenderSystem.initGameThread(false);
                 minecraft2.run();
-            } catch (Throwable var80) {
-                LOGGER.error("Unhandled game exception", var80);
+            } catch (Throwable var81) {
+                LOGGER.error("Unhandled game exception", var81);
             }
         }
 
@@ -233,8 +246,8 @@ public class Main {
             if (thread3 != null) {
                 thread3.join();
             }
-        } catch (InterruptedException var78) {
-            LOGGER.error((String)"Exception during client thread shutdown", (Throwable)var78);
+        } catch (InterruptedException var79) {
+            LOGGER.error((String)"Exception during client thread shutdown", (Throwable)var79);
         } finally {
             minecraft2.destroy();
         }

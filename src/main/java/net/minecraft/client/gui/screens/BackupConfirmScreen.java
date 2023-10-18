@@ -12,19 +12,19 @@ import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
 public class BackupConfirmScreen extends Screen {
-    private final Screen lastScreen;
-    protected final Listener listener;
+    private final Runnable onCancel;
+    protected final Listener onProceed;
     private final Component description;
     private final boolean promptForCacheErase;
     private MultiLineLabel message;
     protected int id;
     private Checkbox eraseCache;
 
-    public BackupConfirmScreen(Screen screen, Listener listener, Component component, Component component2, boolean bl) {
+    public BackupConfirmScreen(Runnable runnable, Listener listener, Component component, Component component2, boolean bl) {
         super(component);
         this.message = MultiLineLabel.EMPTY;
-        this.lastScreen = screen;
-        this.listener = listener;
+        this.onCancel = runnable;
+        this.onProceed = listener;
         this.description = component2;
         this.promptForCacheErase = bl;
     }
@@ -36,13 +36,13 @@ public class BackupConfirmScreen extends Screen {
         Objects.requireNonNull(this.font);
         int i = var10000 * 9;
         this.addRenderableWidget(Button.builder(Component.translatable("selectWorld.backupJoinConfirmButton"), (button) -> {
-            this.listener.proceed(true, this.eraseCache.selected());
+            this.onProceed.proceed(true, this.eraseCache.selected());
         }).bounds(this.width / 2 - 155, 100 + i, 150, 20).build());
         this.addRenderableWidget(Button.builder(Component.translatable("selectWorld.backupJoinSkipButton"), (button) -> {
-            this.listener.proceed(false, this.eraseCache.selected());
+            this.onProceed.proceed(false, this.eraseCache.selected());
         }).bounds(this.width / 2 - 155 + 160, 100 + i, 150, 20).build());
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, (button) -> {
-            this.minecraft.setScreen(this.lastScreen);
+            this.onCancel.run();
         }).bounds(this.width / 2 - 155 + 80, 124 + i, 150, 20).build());
         this.eraseCache = new Checkbox(this.width / 2 - 155 + 80, 76 + i, 150, 20, Component.translatable("selectWorld.backupEraseCache"), false);
         if (this.promptForCacheErase) {
@@ -63,7 +63,7 @@ public class BackupConfirmScreen extends Screen {
 
     public boolean keyPressed(int i, int j, int k) {
         if (i == 256) {
-            this.minecraft.setScreen(this.lastScreen);
+            this.onCancel.run();
             return true;
         } else {
             return super.keyPressed(i, j, k);

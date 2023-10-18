@@ -137,7 +137,7 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
                 case "uploaded":
                     var10000 = UPLOADED;
                     break;
-                case "enabled_pack":
+                case "enabled_packs":
                     var10000 = ENABLED_PACK;
                     break;
                 case "description":

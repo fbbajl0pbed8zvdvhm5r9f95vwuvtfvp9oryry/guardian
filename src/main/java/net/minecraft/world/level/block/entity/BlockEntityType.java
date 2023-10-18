@@ -62,6 +62,7 @@ public class BlockEntityType<T extends BlockEntity> {
     public static final BlockEntityType<ChiseledBookShelfBlockEntity> CHISELED_BOOKSHELF;
     public static final BlockEntityType<BrushableBlockEntity> BRUSHABLE_BLOCK;
     public static final BlockEntityType<DecoratedPotBlockEntity> DECORATED_POT;
+    public static final BlockEntityType<CrafterBlockEntity> CRAFTER;
     private final BlockEntitySupplier<? extends T> factory;
     private final Set<Block> validBlocks;
     private final Type<?> dataType;
@@ -150,6 +151,7 @@ public class BlockEntityType<T extends BlockEntity> {
         CHISELED_BOOKSHELF = register("chiseled_bookshelf", BlockEntityType.Builder.of(ChiseledBookShelfBlockEntity::new, Blocks.CHISELED_BOOKSHELF));
         BRUSHABLE_BLOCK = register("brushable_block", BlockEntityType.Builder.of(BrushableBlockEntity::new, Blocks.SUSPICIOUS_SAND, Blocks.SUSPICIOUS_GRAVEL));
         DECORATED_POT = register("decorated_pot", BlockEntityType.Builder.of(DecoratedPotBlockEntity::new, Blocks.DECORATED_POT));
+        CRAFTER = register("crafter", BlockEntityType.Builder.of(CrafterBlockEntity::new, Blocks.CRAFTER));
     }
 
     public static final class Builder<T extends BlockEntity> {

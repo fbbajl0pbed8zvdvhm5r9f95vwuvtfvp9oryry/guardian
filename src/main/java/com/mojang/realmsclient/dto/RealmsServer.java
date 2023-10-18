@@ -248,7 +248,7 @@ public class RealmsServer extends ValueObject {
         }
     }
 
-    private static Compatibility getCompatibility(@Nullable String string) {
+    public static Compatibility getCompatibility(@Nullable String string) {
         try {
             return RealmsServer.Compatibility.valueOf(string);
         } catch (Exception var2) {
@@ -257,15 +257,15 @@ public class RealmsServer extends ValueObject {
     }
 
     public boolean isCompatible() {
-        return this.compatibility == RealmsServer.Compatibility.COMPATIBLE;
+        return this.compatibility.isCompatible();
     }
 
     public boolean needsUpgrade() {
-        return this.compatibility == RealmsServer.Compatibility.NEEDS_UPGRADE;
+        return this.compatibility.needsUpgrade();
     }
 
     public boolean needsDowngrade() {
-        return this.compatibility == RealmsServer.Compatibility.NEEDS_DOWNGRADE;
+        return this.compatibility.needsDowngrade();
     }
 
     public int hashCode() {
@@ -345,6 +345,18 @@ public class RealmsServer extends ValueObject {
         NEEDS_DOWNGRADE,
         NEEDS_UPGRADE,
         COMPATIBLE;
+
+        public boolean isCompatible() {
+            return this == COMPATIBLE;
+        }
+
+        public boolean needsUpgrade() {
+            return this == NEEDS_UPGRADE;
+        }
+
+        public boolean needsDowngrade() {
+            return this == NEEDS_DOWNGRADE;
+        }
     }
 
     @Environment(EnvType.CLIENT)

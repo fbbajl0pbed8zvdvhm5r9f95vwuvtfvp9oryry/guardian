@@ -34,21 +34,22 @@ public class VertexBuffer implements AutoCloseable {
     }
 
     public void upload(BufferBuilder.RenderedBuffer renderedBuffer) {
-        if (!this.isInvalid()) {
-            RenderSystem.assertOnRenderThread();
-
-            try {
-                BufferBuilder.DrawState drawState = renderedBuffer.drawState();
-                this.format = this.uploadVertexBuffer(drawState, renderedBuffer.vertexBuffer());
-                this.sequentialIndices = this.uploadIndexBuffer(drawState, renderedBuffer.indexBuffer());
-                this.indexCount = drawState.indexCount();
-                this.indexType = drawState.indexType();
-                this.mode = drawState.mode();
-            } finally {
-                renderedBuffer.release();
+        try {
+            if (this.isInvalid()) {
+                return;
             }
 
+            RenderSystem.assertOnRenderThread();
+            BufferBuilder.DrawState drawState = renderedBuffer.drawState();
+            this.format = this.uploadVertexBuffer(drawState, renderedBuffer.vertexBuffer());
+            this.sequentialIndices = this.uploadIndexBuffer(drawState, renderedBuffer.indexBuffer());
+            this.indexCount = drawState.indexCount();
+            this.indexType = drawState.indexType();
+            this.mode = drawState.mode();
+        } finally {
+            renderedBuffer.release();
         }
+
     }
 
     private VertexFormat uploadVertexBuffer(BufferBuilder.DrawState drawState, ByteBuffer byteBuffer) {

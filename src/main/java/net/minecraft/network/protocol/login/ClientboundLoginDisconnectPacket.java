@@ -16,7 +16,7 @@ public class ClientboundLoginDisconnectPacket implements Packet<ClientLoginPacke
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeComponent(this.reason);
+        friendlyByteBuf.writeUtf(Component.Serializer.toJson(this.reason));
     }
 
     public void handle(ClientLoginPacketListener clientLoginPacketListener) {

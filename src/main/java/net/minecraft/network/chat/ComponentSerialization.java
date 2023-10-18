@@ -39,29 +39,23 @@ public class ComponentSerialization {
         return mutableComponent;
     }
 
-    public static <T extends StringRepresentable, E> MapCodec<E> createLegacyComponentMatcher(T[] stringRepresentables, Function<T, MapCodec<? extends E>> function, Function<E, T> function2) {
+    public static <T extends StringRepresentable, E> MapCodec<E> createLegacyComponentMatcher(T[] stringRepresentables, Function<T, MapCodec<? extends E>> function, Function<E, T> function2, String string) {
         MapCodec<E> mapCodec = new FuzzyCodec(Stream.of(stringRepresentables).map(function).toList(), (object) -> {
             return (MapEncoder)function.apply((StringRepresentable)function2.apply(object));
         });
         Codec<T> codec = StringRepresentable.fromValues(() -> {
             return stringRepresentables;
         });
-        MapCodec<E> mapCodec2 = codec.dispatchMap(function2, (stringRepresentable) -> {
+        MapCodec<E> mapCodec2 = codec.dispatchMap(string, function2, (stringRepresentable) -> {
             return ((MapCodec)function.apply(stringRepresentable)).codec();
         });
-        MapCodec<E> mapCodec3 = Codec.mapEither(mapCodec2, mapCodec).xmap((either) -> {
-            return either.map((object) -> {
-                return object;
-            }, (object) -> {
-                return object;
-            });
-        }, Either::right);
-        return ExtraCodecs.orCompressed(mapCodec3, mapCodec2);
+        MapCodec<E> mapCodec3 = new StrictEither(string, mapCodec2, mapCodec);
+        return ExtraCodecs.orCompressed((MapCodec)mapCodec3, (MapCodec)mapCodec2);
     }
 
     private static Codec<Component> createCodec(Codec<Component> codec) {
         ComponentContents.Type<?>[] types = new ComponentContents.Type[]{PlainTextContents.TYPE, TranslatableContents.TYPE, KeybindContents.TYPE, ScoreContents.TYPE, SelectorContents.TYPE, NbtContents.TYPE};
-        MapCodec<ComponentContents> mapCodec = createLegacyComponentMatcher(types, ComponentContents.Type::codec, ComponentContents::type);
+        MapCodec<ComponentContents> mapCodec = createLegacyComponentMatcher(types, ComponentContents.Type::codec, ComponentContents::type, "type");
         Codec<Component> codec2 = RecordCodecBuilder.create((instance) -> {
             return instance.group(mapCodec.forGetter(Component::getContents), ExtraCodecs.strictOptionalField(ExtraCodecs.nonEmptyList(codec.listOf()), "extra", List.of()).forGetter(Component::getSiblings), Style.Serializer.MAP_CODEC.forGetter(Component::getStyle)).apply(instance, (Function3)(MutableComponent::new));
         });
@@ -125,6 +119,30 @@ public class ComponentSerialization {
 
         public String toString() {
             return "FuzzyCodec[" + this.codecs + "]";
+        }
+    }
+
+    static class StrictEither<T> extends MapCodec<T> {
+        private final String typeFieldName;
+        private final MapCodec<T> typed;
+        private final MapCodec<T> fuzzy;
+
+        public StrictEither(String string, MapCodec<T> mapCodec, MapCodec<T> mapCodec2) {
+            this.typeFieldName = string;
+            this.typed = mapCodec;
+            this.fuzzy = mapCodec2;
+        }
+
+        public <O> DataResult<T> decode(DynamicOps<O> dynamicOps, MapLike<O> mapLike) {
+            return mapLike.get(this.typeFieldName) != null ? this.typed.decode(dynamicOps, mapLike) : this.fuzzy.decode(dynamicOps, mapLike);
+        }
+
+        public <O> RecordBuilder<O> encode(T object, DynamicOps<O> dynamicOps, RecordBuilder<O> recordBuilder) {
+            return this.fuzzy.encode(object, dynamicOps, recordBuilder);
+        }
+
+        public <T1> Stream<T1> keys(DynamicOps<T1> dynamicOps) {
+            return Stream.concat(this.typed.keys(dynamicOps), this.fuzzy.keys(dynamicOps)).distinct();
         }
     }
 }

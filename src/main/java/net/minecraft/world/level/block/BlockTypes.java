@@ -70,6 +70,7 @@ public class BlockTypes {
         Registry.register(registry, (String)"coral_fan", CoralFanBlock.CODEC);
         Registry.register(registry, (String)"coral_plant", CoralPlantBlock.CODEC);
         Registry.register(registry, (String)"coral_wall_fan", CoralWallFanBlock.CODEC);
+        Registry.register(registry, (String)"crafter", CrafterBlock.CODEC);
         Registry.register(registry, (String)"crafting_table", CraftingTableBlock.CODEC);
         Registry.register(registry, (String)"crop", CropBlock.CODEC);
         Registry.register(registry, (String)"crying_obsidian", CryingObsidianBlock.CODEC);

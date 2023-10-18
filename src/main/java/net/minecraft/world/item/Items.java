@@ -959,6 +959,7 @@ public class Items {
     public static final Item RED_BED;
     public static final Item BLACK_BED;
     public static final Item COOKIE;
+    public static final Item CRAFTER;
     public static final Item FILLED_MAP;
     public static final Item SHEARS;
     public static final Item MELON_SLICE;
@@ -2257,6 +2258,7 @@ public class Items {
         RED_BED = registerBlock((BlockItem)(new BedItem(Blocks.RED_BED, (new Item.Properties()).stacksTo(1))));
         BLACK_BED = registerBlock((BlockItem)(new BedItem(Blocks.BLACK_BED, (new Item.Properties()).stacksTo(1))));
         COOKIE = registerItem("cookie", new Item((new Item.Properties()).food(Foods.COOKIE)));
+        CRAFTER = registerBlock(new BlockItem(Blocks.CRAFTER, new Item.Properties()));
         FILLED_MAP = registerItem((String)"filled_map", new MapItem(new Item.Properties()));
         SHEARS = registerItem((String)"shears", new ShearsItem((new Item.Properties()).durability(238)));
         MELON_SLICE = registerItem("melon_slice", new Item((new Item.Properties()).food(Foods.MELON_SLICE)));

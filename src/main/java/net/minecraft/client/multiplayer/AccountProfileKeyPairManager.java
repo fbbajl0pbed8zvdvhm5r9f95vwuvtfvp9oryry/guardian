@@ -164,7 +164,7 @@ public class AccountProfileKeyPairManager implements ProfileKeyPairManager {
                 throw new CryptException(var5);
             }
         } else {
-            throw new CryptException(new InsecurePublicKeyException.MissingException());
+            throw new CryptException(new InsecurePublicKeyException.MissingException("Missing public key"));
         }
     }
 }

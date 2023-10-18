@@ -45,7 +45,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelStorageSource;
-import net.minecraft.world.level.storage.LevelSummary;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -190,9 +189,11 @@ public class TitleScreen extends Screen {
         boolean bl = this.checkDemoWorldPresence();
         this.addRenderableWidget(Button.builder(Component.translatable("menu.playdemo"), (button) -> {
             if (bl) {
-                this.minecraft.createWorldOpenFlows().loadLevel(this, "Demo_World");
+                this.minecraft.createWorldOpenFlows().checkForBackupAndLoad("Demo_World", () -> {
+                    this.minecraft.setScreen(this);
+                });
             } else {
-                this.minecraft.createWorldOpenFlows().createFreshLevel("Demo_World", MinecraftServer.DEMO_SETTINGS, WorldOptions.DEMO_OPTIONS, WorldPresets::createNormalWorldDimensions);
+                this.minecraft.createWorldOpenFlows().createFreshLevel("Demo_World", MinecraftServer.DEMO_SETTINGS, WorldOptions.DEMO_OPTIONS, WorldPresets::createNormalWorldDimensions, this);
             }
 
         }).bounds(this.width / 2 - 100, i, 200, 20).build());
@@ -203,9 +204,8 @@ public class TitleScreen extends Screen {
                 LevelStorageSource.LevelStorageAccess levelStorageAccess = levelStorageSource.createAccess("Demo_World");
 
                 try {
-                    LevelSummary levelSummary = levelStorageAccess.getSummary();
-                    if (levelSummary != null) {
-                        this.minecraft.setScreen(new ConfirmScreen(this::confirmDemo, Component.translatable("selectWorld.deleteQuestion"), Component.translatable("selectWorld.deleteWarning", levelSummary.getLevelName()), Component.translatable("selectWorld.deleteButton"), CommonComponents.GUI_CANCEL));
+                    if (levelStorageAccess.hasWorldData()) {
+                        this.minecraft.setScreen(new ConfirmScreen(this::confirmDemo, Component.translatable("selectWorld.deleteQuestion"), Component.translatable("selectWorld.deleteWarning", MinecraftServer.DEMO_SETTINGS.levelName()), Component.translatable("selectWorld.deleteButton"), CommonComponents.GUI_CANCEL));
                     }
                 } catch (Throwable var7) {
                     if (levelStorageAccess != null) {
@@ -237,7 +237,7 @@ public class TitleScreen extends Screen {
 
             boolean var2;
             try {
-                var2 = levelStorageAccess.getSummary() != null;
+                var2 = levelStorageAccess.hasWorldData();
             } catch (Throwable var5) {
                 if (levelStorageAccess != null) {
                     try {
@@ -285,7 +285,7 @@ public class TitleScreen extends Screen {
                 this.warningLabel.render(guiGraphics, k);
             }
 
-            if (this.splash != null) {
+            if (this.splash != null && !(Boolean)this.minecraft.options.hideSplashTexts().get()) {
                 this.splash.render(guiGraphics, this.width, this.font, k);
             }
 

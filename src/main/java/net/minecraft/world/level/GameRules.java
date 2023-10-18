@@ -38,6 +38,7 @@ public class GameRules {
     public static final Key<BooleanValue> RULE_KEEPINVENTORY;
     public static final Key<BooleanValue> RULE_DOMOBSPAWNING;
     public static final Key<BooleanValue> RULE_DOMOBLOOT;
+    public static final Key<BooleanValue> RULE_PROJECTILESCANBREAKBLOCKS;
     public static final Key<BooleanValue> RULE_DOBLOCKDROPS;
     public static final Key<BooleanValue> RULE_DOENTITYDROPS;
     public static final Key<BooleanValue> RULE_COMMANDBLOCKOUTPUT;
@@ -61,6 +62,8 @@ public class GameRules {
     public static final Key<BooleanValue> RULE_DISABLE_RAIDS;
     public static final Key<BooleanValue> RULE_DOINSOMNIA;
     public static final Key<BooleanValue> RULE_DO_IMMEDIATE_RESPAWN;
+    public static final Key<IntegerValue> RULE_PLAYERS_NETHER_PORTAL_DEFAULT_DELAY;
+    public static final Key<IntegerValue> RULE_PLAYERS_NETHER_PORTAL_CREATIVE_DELAY;
     public static final Key<BooleanValue> RULE_DROWNING_DAMAGE;
     public static final Key<BooleanValue> RULE_FALL_DAMAGE;
     public static final Key<BooleanValue> RULE_FIRE_DAMAGE;
@@ -169,6 +172,7 @@ public class GameRules {
         RULE_KEEPINVENTORY = register("keepInventory", GameRules.Category.PLAYER, GameRules.BooleanValue.create(false));
         RULE_DOMOBSPAWNING = register("doMobSpawning", GameRules.Category.SPAWNING, GameRules.BooleanValue.create(true));
         RULE_DOMOBLOOT = register("doMobLoot", GameRules.Category.DROPS, GameRules.BooleanValue.create(true));
+        RULE_PROJECTILESCANBREAKBLOCKS = register("projectilesCanBreakBlocks", GameRules.Category.DROPS, GameRules.BooleanValue.create(true));
         RULE_DOBLOCKDROPS = register("doTileDrops", GameRules.Category.DROPS, GameRules.BooleanValue.create(true));
         RULE_DOENTITYDROPS = register("doEntityDrops", GameRules.Category.DROPS, GameRules.BooleanValue.create(true));
         RULE_COMMANDBLOCKOUTPUT = register("commandBlockOutput", GameRules.Category.CHAT, GameRules.BooleanValue.create(true));
@@ -217,6 +221,8 @@ public class GameRules {
             }
 
         }));
+        RULE_PLAYERS_NETHER_PORTAL_DEFAULT_DELAY = register("playersNetherPortalDefaultDelay", GameRules.Category.PLAYER, GameRules.IntegerValue.create(80));
+        RULE_PLAYERS_NETHER_PORTAL_CREATIVE_DELAY = register("playersNetherPortalCreativeDelay", GameRules.Category.PLAYER, GameRules.IntegerValue.create(1));
         RULE_DROWNING_DAMAGE = register("drowningDamage", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));
         RULE_FALL_DAMAGE = register("fallDamage", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));
         RULE_FIRE_DAMAGE = register("fireDamage", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));

@@ -13,11 +13,11 @@ import java.util.TimeZone;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.FittingMultiLineTextWidget;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -56,9 +56,7 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
     public void init() {
         this.getSubscription(this.serverData.id);
         this.addRenderableWidget(Button.builder(Component.translatable("mco.configure.world.subscription.extend"), (button) -> {
-            String string = CommonLinks.extendRealms(this.serverData.remoteSubscriptionId, this.minecraft.getUser().getProfileId());
-            this.minecraft.keyboardHandler.setClipboard(string);
-            Util.getPlatform().openUri(string);
+            ConfirmLinkScreen.confirmLinkNow(this, CommonLinks.extendRealms(this.serverData.remoteSubscriptionId, this.minecraft.getUser().getProfileId()));
         }).bounds(this.width / 2 - 100, row(6), 200, 20).build());
         if (this.serverData.expired) {
             this.addRenderableWidget(Button.builder(Component.translatable("mco.configure.world.delete.button"), (button) -> {
@@ -73,7 +71,7 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
         }
 
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, (button) -> {
-            this.minecraft.setScreen(this.lastScreen);
+            this.onClose();
         }).bounds(this.width / 2 - 100, row(12), 200, 20).build());
     }
 
@@ -123,13 +121,8 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
         return Component.literal(DateFormat.getDateTimeInstance().format(calendar.getTime()));
     }
 
-    public boolean keyPressed(int i, int j, int k) {
-        if (i == 256) {
-            this.minecraft.setScreen(this.lastScreen);
-            return true;
-        } else {
-            return super.keyPressed(i, j, k);
-        }
+    public void onClose() {
+        this.minecraft.setScreen(this.lastScreen);
     }
 
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {

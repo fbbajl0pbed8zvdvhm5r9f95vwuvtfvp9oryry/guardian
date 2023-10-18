@@ -160,8 +160,6 @@ public class GameRenderer implements AutoCloseable {
     @Nullable
     private static ShaderInstance rendertypeTranslucentMovingBlockShader;
     @Nullable
-    private static ShaderInstance rendertypeTranslucentNoCrumblingShader;
-    @Nullable
     private static ShaderInstance rendertypeArmorCutoutNoCullShader;
     @Nullable
     private static ShaderInstance rendertypeEntitySolidShader;
@@ -500,9 +498,6 @@ public class GameRenderer implements AutoCloseable {
             }));
             list2.add(Pair.of(new ShaderInstance(resourceProvider, "rendertype_translucent_moving_block", DefaultVertexFormat.BLOCK), (shaderInstance) -> {
                 rendertypeTranslucentMovingBlockShader = shaderInstance;
-            }));
-            list2.add(Pair.of(new ShaderInstance(resourceProvider, "rendertype_translucent_no_crumbling", DefaultVertexFormat.BLOCK), (shaderInstance) -> {
-                rendertypeTranslucentNoCrumblingShader = shaderInstance;
             }));
             list2.add(Pair.of(new ShaderInstance(resourceProvider, "rendertype_armor_cutout_no_cull", DefaultVertexFormat.NEW_ENTITY), (shaderInstance) -> {
                 rendertypeArmorCutoutNoCullShader = shaderInstance;
@@ -1310,11 +1305,6 @@ public class GameRenderer implements AutoCloseable {
     @Nullable
     public static ShaderInstance getRendertypeTranslucentMovingBlockShader() {
         return rendertypeTranslucentMovingBlockShader;
-    }
-
-    @Nullable
-    public static ShaderInstance getRendertypeTranslucentNoCrumblingShader() {
-        return rendertypeTranslucentNoCrumblingShader;
     }
 
     @Nullable

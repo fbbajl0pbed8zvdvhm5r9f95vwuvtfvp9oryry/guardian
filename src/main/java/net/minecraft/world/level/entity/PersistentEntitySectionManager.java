@@ -355,6 +355,11 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         return "" + var10000 + "," + this.visibleEntityStorage.count() + "," + this.sectionStorage.count() + "," + this.chunkLoadStatuses.size() + "," + this.chunkVisibility.size() + "," + this.loadingInbox.size() + "," + this.chunksToUnload.size();
     }
 
+    @VisibleForDebug
+    public int count() {
+        return this.visibleEntityStorage.count();
+    }
+
     private static enum ChunkLoadStatus {
         FRESH,
         PENDING,

@@ -19,6 +19,7 @@ import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.biome.Biome;
@@ -1053,6 +1054,7 @@ public class Blocks {
     public static final Block FROGSPAWN;
     public static final Block REINFORCED_DEEPSLATE;
     public static final Block DECORATED_POT;
+    public static final Block CRAFTER;
 
     private static ToIntFunction<BlockState> litBlockEmission(int i) {
         return (blockState) -> {
@@ -2248,6 +2250,7 @@ public class Blocks {
         FROGSPAWN = register((String)"frogspawn", new FrogspawnBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WATER).instabreak().noOcclusion().noCollission().sound(SoundType.FROGSPAWN).pushReaction(PushReaction.DESTROY)));
         REINFORCED_DEEPSLATE = register("reinforced_deepslate", new Block(BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).instrument(NoteBlockInstrument.BASEDRUM).sound(SoundType.DEEPSLATE).strength(55.0F, 1200.0F)));
         DECORATED_POT = register((String)"decorated_pot", new DecoratedPotBlock(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).strength(0.0F, 0.0F).pushReaction(PushReaction.DESTROY).noOcclusion()));
+        CRAFTER = register((String)"crafter", new CrafterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.5F, 3.5F).requiredFeatures(FeatureFlags.UPDATE_1_21)));
         Iterator var0 = BuiltInRegistries.BLOCK.iterator();
 
         while(var0.hasNext()) {

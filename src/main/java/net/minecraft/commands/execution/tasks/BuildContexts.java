@@ -1,5 +1,6 @@
 package net.minecraft.commands.execution.tasks;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.RedirectModifier;
 import com.mojang.brigadier.context.CommandContext;
@@ -24,7 +25,8 @@ import net.minecraft.commands.execution.UnboundEntryAction;
 import net.minecraft.network.chat.Component;
 
 public class BuildContexts<T extends ExecutionCommandSource<T>> {
-    private static final DynamicCommandExceptionType ERROR_FORK_LIMIT_REACHED = new DynamicCommandExceptionType((object) -> {
+    @VisibleForTesting
+    public static final DynamicCommandExceptionType ERROR_FORK_LIMIT_REACHED = new DynamicCommandExceptionType((object) -> {
         return Component.translatableEscape("command.forkLimit", object);
     });
     private final String commandInput;
@@ -35,7 +37,7 @@ public class BuildContexts<T extends ExecutionCommandSource<T>> {
         this.command = contextChain;
     }
 
-    protected void execute(List<T> list, ExecutionContext<T> executionContext, int i, boolean bl) throws CommandSyntaxException {
+    protected void execute(List<T> list, ExecutionContext<T> executionContext, int i, boolean bl) {
         ContextChain<T> contextChain = this.command;
         boolean bl2 = bl;
         List<T> list2 = list;
@@ -64,10 +66,24 @@ public class BuildContexts<T extends ExecutionCommandSource<T>> {
 
                         while(var12.hasNext()) {
                             executionCommandSource = (ExecutionCommandSource)var12.next();
-                            Collection<T> collection = ContextChain.runModifier(commandContext, executionCommandSource, ExecutionCommandSource.resultConsumer(), bl2);
-                            list3.addAll(collection);
-                            if (list3.size() >= j) {
-                                throw ERROR_FORK_LIMIT_REACHED.create(j);
+
+                            try {
+                                Collection<T> collection = ContextChain.runModifier(commandContext, executionCommandSource, ExecutionCommandSource.resultConsumer(), bl2);
+                                Iterator var15 = collection.iterator();
+
+                                while(var15.hasNext()) {
+                                    T executionCommandSource2 = (ExecutionCommandSource)var15.next();
+                                    list3.add(executionCommandSource2);
+                                    if (list3.size() >= j) {
+                                        executionCommandSource2.handleError(ERROR_FORK_LIMIT_REACHED.create(j), bl2, executionContext.tracer());
+                                        return;
+                                    }
+                                }
+                            } catch (CommandSyntaxException var20) {
+                                executionCommandSource.handleError(var20, bl2, executionContext.tracer());
+                                if (!bl2) {
+                                    return;
+                                }
                             }
                         }
 
@@ -139,7 +155,7 @@ public class BuildContexts<T extends ExecutionCommandSource<T>> {
             this.source = executionCommandSource;
         }
 
-        public void execute(ExecutionContext<T> executionContext, int i) throws CommandSyntaxException {
+        public void execute(ExecutionContext<T> executionContext, int i) {
             this.traceCommandStart(executionContext, i);
             this.execute(List.of(this.source), executionContext, i, false);
         }
@@ -155,7 +171,7 @@ public class BuildContexts<T extends ExecutionCommandSource<T>> {
             this.sources = list;
         }
 
-        public void execute(ExecutionContext<T> executionContext, int i) throws CommandSyntaxException {
+        public void execute(ExecutionContext<T> executionContext, int i) {
             this.execute(this.sources, executionContext, i, this.startForked);
         }
     }
@@ -165,7 +181,7 @@ public class BuildContexts<T extends ExecutionCommandSource<T>> {
             super(string, contextChain);
         }
 
-        public void execute(T executionCommandSource, ExecutionContext<T> executionContext, int i) throws CommandSyntaxException {
+        public void execute(T executionCommandSource, ExecutionContext<T> executionContext, int i) {
             this.traceCommandStart(executionContext, i);
             this.execute(List.of(executionCommandSource), executionContext, i, false);
         }

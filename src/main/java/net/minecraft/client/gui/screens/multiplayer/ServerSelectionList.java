@@ -149,12 +149,8 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
         THREAD_POOL = new ScheduledThreadPoolExecutor(5, (new ThreadFactoryBuilder()).setNameFormat("Server Pinger #%d").setDaemon(true).setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER)).build());
         ICON_MISSING = new ResourceLocation("textures/misc/unknown_server.png");
         SCANNING_LABEL = Component.translatable("lanServer.scanning");
-        CANT_RESOLVE_TEXT = Component.translatable("multiplayer.status.cannot_resolve").withStyle((style) -> {
-            return style.withColor(-65536);
-        });
-        CANT_CONNECT_TEXT = Component.translatable("multiplayer.status.cannot_connect").withStyle((style) -> {
-            return style.withColor(-65536);
-        });
+        CANT_RESOLVE_TEXT = Component.translatable("multiplayer.status.cannot_resolve").withColor(-65536);
+        CANT_CONNECT_TEXT = Component.translatable("multiplayer.status.cannot_connect").withColor(-65536);
         INCOMPATIBLE_STATUS = Component.translatable("multiplayer.status.incompatible");
         NO_CONNECTION_STATUS = Component.translatable("multiplayer.status.no_connection");
         PINGING_STATUS = Component.translatable("multiplayer.status.pinging");

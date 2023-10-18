@@ -15,6 +15,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -88,7 +89,7 @@ public class DimensionDataStorage {
             try {
                 CompoundTag compoundTag2;
                 if (this.isGzip(pushbackInputStream)) {
-                    compoundTag2 = NbtIo.readCompressed((InputStream)pushbackInputStream);
+                    compoundTag2 = NbtIo.readCompressed((InputStream)pushbackInputStream, NbtAccounter.unlimitedHeap());
                 } else {
                     DataInputStream dataInputStream = new DataInputStream(pushbackInputStream);
 

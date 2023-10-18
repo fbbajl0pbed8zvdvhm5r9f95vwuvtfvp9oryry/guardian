@@ -323,7 +323,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
             return this.width / 2 + 140;
         }
 
-        protected void clickedHeader(int i, int j) {
+        protected boolean clickedHeader(int i, int j) {
             this.headerPressed = -1;
 
             for(int k = 0; k < this.iconSprites.length; ++k) {
@@ -337,8 +337,10 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
             if (this.headerPressed >= 0) {
                 this.sortByColumn(this.getColumn(this.headerPressed));
                 this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI((Holder)SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                return true;
+            } else {
+                return super.clickedHeader(i, j);
             }
-
         }
 
         private StatType<?> getColumn(int i) {

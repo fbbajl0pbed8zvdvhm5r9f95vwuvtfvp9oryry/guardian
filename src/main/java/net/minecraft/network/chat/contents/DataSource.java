@@ -9,7 +9,7 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.util.StringRepresentable;
 
 public interface DataSource {
-    MapCodec<DataSource> CODEC = ComponentSerialization.createLegacyComponentMatcher(new Type[]{EntityDataSource.TYPE, BlockDataSource.TYPE, StorageDataSource.TYPE}, Type::codec, DataSource::type);
+    MapCodec<DataSource> CODEC = ComponentSerialization.createLegacyComponentMatcher(new Type[]{EntityDataSource.TYPE, BlockDataSource.TYPE, StorageDataSource.TYPE}, Type::codec, DataSource::type, "source");
 
     Stream<CompoundTag> getData(CommandSourceStack var1) throws CommandSyntaxException;
 

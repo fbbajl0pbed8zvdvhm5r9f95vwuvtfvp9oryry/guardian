@@ -1,5 +1,6 @@
 package net.minecraft.server.commands;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
@@ -119,7 +120,8 @@ public class ExecuteCommand {
     private static final DynamicCommandExceptionType ERROR_CONDITIONAL_FAILED_COUNT = new DynamicCommandExceptionType((object) -> {
         return Component.translatableEscape("commands.execute.conditional.fail_count", object);
     });
-    private static final Dynamic2CommandExceptionType ERROR_FUNCTION_CONDITION_INSTANTATION_FAILURE = new Dynamic2CommandExceptionType((object, object2) -> {
+    @VisibleForTesting
+    public static final Dynamic2CommandExceptionType ERROR_FUNCTION_CONDITION_INSTANTATION_FAILURE = new Dynamic2CommandExceptionType((object, object2) -> {
         return Component.translatableEscape("commands.execute.function.instantiationFailure", object, object2);
     });
     private static final BinaryOperator<CommandResultConsumer<CommandSourceStack>> CALLBACK_CHAINER = (commandResultConsumer, commandResultConsumer2) -> {
@@ -617,41 +619,39 @@ public class ExecuteCommand {
         return commandSourceStack.withEntity(entity);
     }
 
-    public static <T extends ExecutionCommandSource<T>> void scheduleFunctionConditionsAndTest(List<T> list, Function<T, T> function, IntPredicate intPredicate, ContextChain<T> contextChain, @Nullable CompoundTag compoundTag, ExecutionControl<T> executionControl, CommandGetter<T, Collection<CommandFunction<T>>> commandGetter, boolean bl) throws CommandSyntaxException {
+    public static <T extends ExecutionCommandSource<T>> void scheduleFunctionConditionsAndTest(List<T> list, Function<T, T> function, IntPredicate intPredicate, ContextChain<T> contextChain, @Nullable CompoundTag compoundTag, ExecutionControl<T> executionControl, CommandGetter<T, Collection<CommandFunction<T>>> commandGetter, boolean bl) {
         List<T> list2 = new ArrayList(list.size());
         CommandContext<T> commandContext = contextChain.getTopContext();
         Iterator var10 = list.iterator();
 
-        while(true) {
-            ExecutionCommandSource executionCommandSource;
-            Collection collection;
-            int i;
-            do {
-                if (!var10.hasNext()) {
-                    ContextChain<T> contextChain2 = contextChain.nextStage();
-                    String string = commandContext.getInput();
-                    executionControl.queueNext(new BuildContexts.Continuation(string, contextChain2, bl, list2));
-                    return;
+        while(var10.hasNext()) {
+            T executionCommandSource = (ExecutionCommandSource)var10.next();
+
+            try {
+                Collection<CommandFunction<T>> collection = (Collection)commandGetter.get(commandContext.copyFor(executionCommandSource));
+                int i = collection.size();
+                if (i != 0) {
+                    T executionCommandSource2 = prepareCallback(function, intPredicate, list2, executionCommandSource, i == 1);
+
+                    InstantiatedFunction instantiatedFunction2;
+                    for(Iterator var15 = collection.iterator(); var15.hasNext(); executionControl.queueNext((new CallFunction(instantiatedFunction2)).bind(executionCommandSource2))) {
+                        CommandFunction<T> commandFunction = (CommandFunction)var15.next();
+
+                        try {
+                            instantiatedFunction2 = commandFunction.instantiate(compoundTag, executionCommandSource2.dispatcher(), executionCommandSource2);
+                        } catch (FunctionInstantiationException var19) {
+                            throw ERROR_FUNCTION_CONDITION_INSTANTATION_FAILURE.create(commandFunction.id(), var19.messageComponent());
+                        }
+                    }
                 }
-
-                executionCommandSource = (ExecutionCommandSource)var10.next();
-                collection = (Collection)commandGetter.get(commandContext.copyFor(executionCommandSource));
-                i = collection.size();
-            } while(i == 0);
-
-            T executionCommandSource2 = prepareCallback(function, intPredicate, list2, executionCommandSource, i == 1);
-
-            InstantiatedFunction instantiatedFunction2;
-            for(Iterator var15 = collection.iterator(); var15.hasNext(); executionControl.queueNext((new CallFunction(instantiatedFunction2)).bind(executionCommandSource2))) {
-                CommandFunction<T> commandFunction = (CommandFunction)var15.next();
-
-                try {
-                    instantiatedFunction2 = commandFunction.instantiate(compoundTag, executionCommandSource2.dispatcher(), executionCommandSource2);
-                } catch (FunctionInstantiationException var19) {
-                    throw ERROR_FUNCTION_CONDITION_INSTANTATION_FAILURE.create(commandFunction.id(), var19.messageComponent());
-                }
+            } catch (CommandSyntaxException var20) {
+                executionCommandSource.handleError(var20, bl, executionControl.tracer());
             }
         }
+
+        ContextChain<T> contextChain2 = contextChain.nextStage();
+        String string = commandContext.getInput();
+        executionControl.queueNext(new BuildContexts.Continuation(string, contextChain2, bl, list2));
     }
 
     private static <T extends ExecutionCommandSource<T>> T prepareCallback(Function<T, T> function, IntPredicate intPredicate, List<T> list, T executionCommandSource, boolean bl) {
@@ -696,7 +696,7 @@ public class ExecuteCommand {
             };
         }
 
-        public void apply(List<CommandSourceStack> list, ContextChain<CommandSourceStack> contextChain, boolean bl, ExecutionControl<CommandSourceStack> executionControl) throws CommandSyntaxException {
+        public void apply(List<CommandSourceStack> list, ContextChain<CommandSourceStack> contextChain, boolean bl, ExecutionControl<CommandSourceStack> executionControl) {
             ExecuteCommand.scheduleFunctionConditionsAndTest(list, FunctionCommand::modifySenderForExecution, this.check, contextChain, (CompoundTag)null, executionControl, (commandContext) -> {
                 return FunctionArgument.getFunctions(commandContext, "name");
             }, bl);

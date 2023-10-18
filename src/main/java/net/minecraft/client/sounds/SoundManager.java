@@ -202,6 +202,10 @@ public class SoundManager extends SimplePreparableReloadListener<Preparations> {
         this.soundEngine.destroy();
     }
 
+    public void emergencyShutdown() {
+        this.soundEngine.emergencyShutdown();
+    }
+
     public void tick(boolean bl) {
         this.soundEngine.tick(bl);
     }

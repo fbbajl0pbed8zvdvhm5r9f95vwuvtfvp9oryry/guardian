@@ -318,7 +318,7 @@ public class MapItem extends ComplexItem {
         return mapItemSavedData != null ? mapItemSavedData.getUpdatePacket(integer, player) : null;
     }
 
-    public void onCraftedBy(ItemStack itemStack, Level level, Player player) {
+    public void onCraftedPostProcess(ItemStack itemStack, Level level) {
         CompoundTag compoundTag = itemStack.getTag();
         if (compoundTag != null && compoundTag.contains("map_scale_direction", 99)) {
             scaleMap(itemStack, level, compoundTag.getInt("map_scale_direction"));

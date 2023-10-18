@@ -88,6 +88,8 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElementType;
+import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasBinding;
+import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasBindings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.PosRuleTestType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTestType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
@@ -175,6 +177,7 @@ public class BuiltInRegistries {
     public static final Registry<MapCodec<? extends Block>> BLOCK_TYPE;
     public static final Registry<StructureProcessorType<?>> STRUCTURE_PROCESSOR;
     public static final Registry<StructurePoolElementType<?>> STRUCTURE_POOL_ELEMENT;
+    public static final Registry<Codec<? extends PoolAliasBinding>> POOL_ALIAS_BINDING_TYPE;
     public static final Registry<CatVariant> CAT_VARIANT;
     public static final Registry<FrogVariant> FROG_VARIANT;
     public static final Registry<BannerPattern> BANNER_PATTERN;
@@ -428,6 +431,7 @@ public class BuiltInRegistries {
         STRUCTURE_POOL_ELEMENT = registerSimple(Registries.STRUCTURE_POOL_ELEMENT, (registry) -> {
             return StructurePoolElementType.EMPTY;
         });
+        POOL_ALIAS_BINDING_TYPE = registerSimple(Registries.POOL_ALIAS_BINDING, PoolAliasBindings::bootstrap);
         CAT_VARIANT = registerSimple(Registries.CAT_VARIANT, CatVariant::bootstrap);
         FROG_VARIANT = registerSimple(Registries.FROG_VARIANT, (registry) -> {
             return FrogVariant.TEMPERATE;

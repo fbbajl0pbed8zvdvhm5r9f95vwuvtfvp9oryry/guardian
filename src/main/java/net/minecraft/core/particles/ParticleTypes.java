@@ -58,6 +58,7 @@ public class ParticleTypes {
     public static final SimpleParticleType PORTAL;
     public static final SimpleParticleType RAIN;
     public static final SimpleParticleType SMOKE;
+    public static final SimpleParticleType WHITE_SMOKE;
     public static final SimpleParticleType SNEEZE;
     public static final SimpleParticleType SPIT;
     public static final SimpleParticleType SQUID_INK;
@@ -175,6 +176,7 @@ public class ParticleTypes {
         PORTAL = register("portal", false);
         RAIN = register("rain", false);
         SMOKE = register("smoke", false);
+        WHITE_SMOKE = register("white_smoke", false);
         SNEEZE = register("sneeze", false);
         SPIT = register("spit", true);
         SQUID_INK = register("squid_ink", true);

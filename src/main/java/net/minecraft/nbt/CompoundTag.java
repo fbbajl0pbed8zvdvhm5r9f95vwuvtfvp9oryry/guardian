@@ -377,7 +377,7 @@ public class CompoundTag implements Tag {
             CrashReportCategory crashReportCategory = crashReport.addCategory("NBT Tag");
             crashReportCategory.setDetail("Tag name", (Object)string);
             crashReportCategory.setDetail("Tag type", (Object)tagType.getName());
-            throw new ReportedException(crashReport);
+            throw new ReportedNbtException(crashReport);
         }
     }
 
@@ -452,9 +452,13 @@ public class CompoundTag implements Tag {
     static {
         CODEC = Codec.PASSTHROUGH.comapFlatMap((dynamic) -> {
             Tag tag = (Tag)dynamic.convert(NbtOps.INSTANCE).getValue();
-            return tag instanceof CompoundTag ? DataResult.success((CompoundTag)tag) : DataResult.error(() -> {
-                return "Not a compound tag: " + tag;
-            });
+            if (tag instanceof CompoundTag compoundTag) {
+                return DataResult.success(compoundTag);
+            } else {
+                return DataResult.error(() -> {
+                    return "Not a compound tag: " + tag;
+                });
+            }
         }, (compoundTag) -> {
             return new Dynamic(NbtOps.INSTANCE, compoundTag);
         });

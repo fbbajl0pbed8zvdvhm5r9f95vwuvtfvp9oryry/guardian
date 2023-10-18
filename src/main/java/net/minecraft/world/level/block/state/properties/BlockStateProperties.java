@@ -132,6 +132,7 @@ public class BlockStateProperties {
     public static final BooleanProperty CHISELED_BOOKSHELF_SLOT_5_OCCUPIED;
     public static final IntegerProperty DUSTED;
     public static final BooleanProperty CRACKED;
+    public static final BooleanProperty CRAFTING;
 
     static {
         HORIZONTAL_AXIS = EnumProperty.create("axis", Direction.Axis.class, (Enum[])(Direction.Axis.X, Direction.Axis.Z));
@@ -215,6 +216,7 @@ public class BlockStateProperties {
         CHISELED_BOOKSHELF_SLOT_5_OCCUPIED = BooleanProperty.create("slot_5_occupied");
         DUSTED = IntegerProperty.create("dusted", 0, 3);
         CRACKED = BooleanProperty.create("cracked");
+        CRAFTING = BooleanProperty.create("crafting");
     }
 }
 

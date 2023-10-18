@@ -3,19 +3,20 @@ package net.minecraft.client.resources;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
-import com.google.common.collect.Iterables;
 import com.google.common.hash.Hashing;
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.minecraft.InsecurePublicKeyException;
+import com.mojang.authlib.SignatureState;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
+import com.mojang.authlib.minecraft.MinecraftProfileTextures;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
 import com.mojang.authlib.properties.Property;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Map;
-import java.util.Objects;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Supplier;
@@ -28,34 +29,38 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.HttpTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class SkinManager {
-    private static final String PROPERTY_TEXTURES = "textures";
+    static final Logger LOGGER = LogUtils.getLogger();
+    private final MinecraftSessionService sessionService;
     private final LoadingCache<CacheKey, CompletableFuture<PlayerSkin>> skinCache;
     private final TextureCache skinTextures;
     private final TextureCache capeTextures;
     private final TextureCache elytraTextures;
 
     public SkinManager(TextureManager textureManager, Path path, final MinecraftSessionService minecraftSessionService, final Executor executor) {
+        this.sessionService = minecraftSessionService;
         this.skinTextures = new TextureCache(textureManager, path, Type.SKIN);
         this.capeTextures = new TextureCache(textureManager, path, Type.CAPE);
         this.elytraTextures = new TextureCache(textureManager, path, Type.ELYTRA);
         this.skinCache = CacheBuilder.newBuilder().expireAfterAccess(Duration.ofSeconds(15L)).build(new CacheLoader<CacheKey, CompletableFuture<PlayerSkin>>() {
             public CompletableFuture<PlayerSkin> load(CacheKey cacheKey) {
-                GameProfile gameProfile = cacheKey.profile();
                 return CompletableFuture.supplyAsync(() -> {
-                    try {
-                        try {
-                            return SkinManager.TextureInfo.unpack(minecraftSessionService.getTextures(gameProfile, true), true);
-                        } catch (InsecurePublicKeyException var3) {
-                            return SkinManager.TextureInfo.unpack(minecraftSessionService.getTextures(gameProfile, false), false);
+                    Property property = cacheKey.packedTextures();
+                    if (property == null) {
+                        return MinecraftProfileTextures.EMPTY;
+                    } else {
+                        MinecraftProfileTextures minecraftProfileTextures = minecraftSessionService.unpackTextures(property);
+                        if (minecraftProfileTextures.signatureState() == SignatureState.INVALID) {
+                            SkinManager.LOGGER.warn((String)"Profile contained invalid signature for textures property (profile id: {})", (Object)cacheKey.profileId());
                         }
-                    } catch (Throwable var4) {
-                        return SkinManager.TextureInfo.EMPTY;
+
+                        return minecraftProfileTextures;
                     }
-                }, Util.backgroundExecutor()).thenComposeAsync((textureInfo) -> {
-                    return SkinManager.this.registerTextures(gameProfile, textureInfo);
+                }, Util.backgroundExecutor()).thenComposeAsync((minecraftProfileTextures) -> {
+                    return SkinManager.this.registerTextures(cacheKey.profileId(), minecraftProfileTextures);
                 }, executor);
             }
         });
@@ -75,35 +80,31 @@ public class SkinManager {
     }
 
     public CompletableFuture<PlayerSkin> getOrLoad(GameProfile gameProfile) {
-        return (CompletableFuture)this.skinCache.getUnchecked(new CacheKey(gameProfile));
+        Property property = this.sessionService.getPackedTextures(gameProfile);
+        return (CompletableFuture)this.skinCache.getUnchecked(new CacheKey(gameProfile.getId(), property));
     }
 
-    CompletableFuture<PlayerSkin> registerTextures(GameProfile gameProfile, TextureInfo textureInfo) {
-        MinecraftProfileTexture minecraftProfileTexture = textureInfo.skin();
+    CompletableFuture<PlayerSkin> registerTextures(UUID uUID, MinecraftProfileTextures minecraftProfileTextures) {
+        MinecraftProfileTexture minecraftProfileTexture = minecraftProfileTextures.skin();
         CompletableFuture completableFuture2;
         PlayerSkin.Model model2;
         if (minecraftProfileTexture != null) {
             completableFuture2 = this.skinTextures.getOrLoad(minecraftProfileTexture);
             model2 = PlayerSkin.Model.byName(minecraftProfileTexture.getMetadata("model"));
         } else {
-            PlayerSkin playerSkin = DefaultPlayerSkin.get(gameProfile);
+            PlayerSkin playerSkin = DefaultPlayerSkin.get(uUID);
             completableFuture2 = CompletableFuture.completedFuture(playerSkin.texture());
             model2 = playerSkin.model();
         }
 
         String string = (String)Optionull.map(minecraftProfileTexture, MinecraftProfileTexture::getUrl);
-        MinecraftProfileTexture minecraftProfileTexture2 = textureInfo.cape();
+        MinecraftProfileTexture minecraftProfileTexture2 = minecraftProfileTextures.cape();
         CompletableFuture<ResourceLocation> completableFuture3 = minecraftProfileTexture2 != null ? this.capeTextures.getOrLoad(minecraftProfileTexture2) : CompletableFuture.completedFuture((Object)null);
-        MinecraftProfileTexture minecraftProfileTexture3 = textureInfo.elytra();
+        MinecraftProfileTexture minecraftProfileTexture3 = minecraftProfileTextures.elytra();
         CompletableFuture<ResourceLocation> completableFuture4 = minecraftProfileTexture3 != null ? this.elytraTextures.getOrLoad(minecraftProfileTexture3) : CompletableFuture.completedFuture((Object)null);
         return CompletableFuture.allOf(completableFuture2, completableFuture3, completableFuture4).thenApply((void_) -> {
-            return new PlayerSkin((ResourceLocation)completableFuture2.join(), string, (ResourceLocation)completableFuture3.join(), (ResourceLocation)completableFuture4.join(), model2, textureInfo.secure());
+            return new PlayerSkin((ResourceLocation)completableFuture2.join(), string, (ResourceLocation)completableFuture3.join(), (ResourceLocation)completableFuture4.join(), model2, minecraftProfileTextures.signatureState() == SignatureState.SIGNED);
         });
-    }
-
-    @Nullable
-    static Property getTextureProperty(GameProfile gameProfile) {
-        return (Property)Iterables.getFirst(gameProfile.getProperties().get("textures"), (Object)null);
     }
 
     @Environment(EnvType.CLIENT)
@@ -164,66 +165,19 @@ public class SkinManager {
     }
 
     @Environment(EnvType.CLIENT)
-    private static record CacheKey(GameProfile profile) {
-        CacheKey(GameProfile gameProfile) {
-            this.profile = gameProfile;
+    private static record CacheKey(UUID profileId, @Nullable Property packedTextures) {
+        CacheKey(UUID uUID, @Nullable Property property) {
+            this.profileId = uUID;
+            this.packedTextures = property;
         }
 
-        public boolean equals(Object object) {
-            if (!(object instanceof CacheKey cacheKey)) {
-                return false;
-            } else {
-                return this.profile.getId().equals(cacheKey.profile.getId()) && Objects.equals(this.texturesData(), cacheKey.texturesData());
-            }
-        }
-
-        public int hashCode() {
-            return this.profile.getId().hashCode() + Objects.hashCode(this.texturesData()) * 31;
+        public UUID profileId() {
+            return this.profileId;
         }
 
         @Nullable
-        private String texturesData() {
-            Property property = SkinManager.getTextureProperty(this.profile);
-            return property != null ? property.value() : null;
-        }
-
-        public GameProfile profile() {
-            return this.profile;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    private static record TextureInfo(@Nullable MinecraftProfileTexture skin, @Nullable MinecraftProfileTexture cape, @Nullable MinecraftProfileTexture elytra, boolean secure) {
-        public static final TextureInfo EMPTY = new TextureInfo((MinecraftProfileTexture)null, (MinecraftProfileTexture)null, (MinecraftProfileTexture)null, true);
-
-        private TextureInfo(@Nullable MinecraftProfileTexture minecraftProfileTexture, @Nullable MinecraftProfileTexture minecraftProfileTexture2, @Nullable MinecraftProfileTexture minecraftProfileTexture3, boolean bl) {
-            this.skin = minecraftProfileTexture;
-            this.cape = minecraftProfileTexture2;
-            this.elytra = minecraftProfileTexture3;
-            this.secure = bl;
-        }
-
-        public static TextureInfo unpack(Map<MinecraftProfileTexture.Type, MinecraftProfileTexture> map, boolean bl) {
-            return map.isEmpty() ? EMPTY : new TextureInfo((MinecraftProfileTexture)map.get(Type.SKIN), (MinecraftProfileTexture)map.get(Type.CAPE), (MinecraftProfileTexture)map.get(Type.ELYTRA), bl);
-        }
-
-        @Nullable
-        public MinecraftProfileTexture skin() {
-            return this.skin;
-        }
-
-        @Nullable
-        public MinecraftProfileTexture cape() {
-            return this.cape;
-        }
-
-        @Nullable
-        public MinecraftProfileTexture elytra() {
-            return this.elytra;
-        }
-
-        public boolean secure() {
-            return this.secure;
+        public Property packedTextures() {
+            return this.packedTextures;
         }
     }
 }

@@ -96,6 +96,8 @@ public class Options {
     private final OptionInstance<Boolean> darkMojangStudiosBackground;
     private static final Component ACCESSIBILITY_TOOLTIP_HIDE_LIGHTNING_FLASHES = Component.translatable("options.hideLightningFlashes.tooltip");
     private final OptionInstance<Boolean> hideLightningFlash;
+    private static final Component ACCESSIBILITY_TOOLTIP_HIDE_SPLASH_TEXTS = Component.translatable("options.hideSplashTexts.tooltip");
+    private final OptionInstance<Boolean> hideSplashTexts;
     private final OptionInstance<Double> sensitivity;
     private final OptionInstance<Integer> renderDistance;
     private final OptionInstance<Integer> simulationDistance;
@@ -249,6 +251,10 @@ public class Options {
 
     public OptionInstance<Boolean> hideLightningFlash() {
         return this.hideLightningFlash;
+    }
+
+    public OptionInstance<Boolean> hideSplashTexts() {
+        return this.hideSplashTexts;
     }
 
     public OptionInstance<Double> sensitivity() {
@@ -566,6 +572,7 @@ public class Options {
     public Options(Minecraft minecraft, File file) {
         this.darkMojangStudiosBackground = OptionInstance.createBoolean("options.darkMojangStudiosBackgroundColor", OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_DARK_MOJANG_BACKGROUND), false);
         this.hideLightningFlash = OptionInstance.createBoolean("options.hideLightningFlashes", OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_HIDE_LIGHTNING_FLASHES), false);
+        this.hideSplashTexts = OptionInstance.createBoolean("options.hideSplashTexts", OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_HIDE_SPLASH_TEXTS), false);
         this.sensitivity = new OptionInstance("options.sensitivity", OptionInstance.noTooltip(), (component, double_) -> {
             if (double_ == 0.0) {
                 return genericValueLabel(component, Component.translatable("options.sensitivity.min"));
@@ -1013,6 +1020,7 @@ public class Options {
         fieldAccess.process("toggleSprint", this.toggleSprint);
         fieldAccess.process("darkMojangStudiosBackground", this.darkMojangStudiosBackground);
         fieldAccess.process("hideLightningFlashes", this.hideLightningFlash);
+        fieldAccess.process("hideSplashTexts", this.hideSplashTexts);
         fieldAccess.process("mouseSensitivity", this.sensitivity);
         fieldAccess.process("fov", this.fov);
         fieldAccess.process("screenEffectScale", this.screenEffectScale);

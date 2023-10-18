@@ -14,6 +14,7 @@ import net.minecraft.world.level.LevelSettings;
 import org.apache.commons.lang3.StringUtils;
 
 public class LevelSummary implements Comparable<LevelSummary> {
+    public static final Component PLAY_WORLD = Component.translatable("selectWorld.select");
     private final LevelSettings settings;
     private final LevelVersion levelVersion;
     private final String levelId;
@@ -90,12 +91,12 @@ public class LevelSummary implements Comparable<LevelSummary> {
         return this.levelVersion;
     }
 
-    public boolean markVersionInList() {
-        return this.askToOpenWorld() || !SharedConstants.getCurrentVersion().isStable() && !this.levelVersion.snapshot() || this.backupStatus().shouldBackup();
+    public boolean shouldBackup() {
+        return this.backupStatus().shouldBackup();
     }
 
-    public boolean askToOpenWorld() {
-        return this.levelVersion.minecraftVersion().getVersion() > SharedConstants.getCurrentVersion().getDataVersion().getVersion();
+    public boolean isDowngrade() {
+        return this.backupStatus() == LevelSummary.BackupStatus.DOWNGRADE;
     }
 
     public BackupStatus backupStatus() {
@@ -139,11 +140,9 @@ public class LevelSummary implements Comparable<LevelSummary> {
         } else if (this.requiresManualConversion()) {
             return Component.translatable("selectWorld.conversion").withStyle(ChatFormatting.RED);
         } else if (!this.isCompatible()) {
-            return Component.translatable("selectWorld.incompatible_series").withStyle(ChatFormatting.RED);
+            return Component.translatable("selectWorld.incompatible.info", this.getWorldVersionName()).withStyle(ChatFormatting.RED);
         } else {
-            MutableComponent mutableComponent = this.isHardcore() ? Component.empty().append((Component)Component.translatable("gameMode.hardcore").withStyle((style) -> {
-                return style.withColor(-65536);
-            })) : Component.translatable("gameMode." + this.getGameMode().getName());
+            MutableComponent mutableComponent = this.isHardcore() ? Component.empty().append((Component)Component.translatable("gameMode.hardcore").withColor(-65536)) : Component.translatable("gameMode." + this.getGameMode().getName());
             if (this.hasCheats()) {
                 mutableComponent.append(", ").append((Component)Component.translatable("selectWorld.cheats"));
             }
@@ -154,8 +153,8 @@ public class LevelSummary implements Comparable<LevelSummary> {
 
             MutableComponent mutableComponent2 = this.getWorldVersionName();
             MutableComponent mutableComponent3 = Component.literal(", ").append((Component)Component.translatable("selectWorld.version")).append(CommonComponents.SPACE);
-            if (this.markVersionInList()) {
-                mutableComponent3.append((Component)mutableComponent2.withStyle(this.askToOpenWorld() ? ChatFormatting.RED : ChatFormatting.ITALIC));
+            if (this.shouldBackup()) {
+                mutableComponent3.append((Component)mutableComponent2.withStyle(this.isDowngrade() ? ChatFormatting.RED : ChatFormatting.ITALIC));
             } else {
                 mutableComponent3.append((Component)mutableComponent2);
             }
@@ -163,6 +162,26 @@ public class LevelSummary implements Comparable<LevelSummary> {
             mutableComponent.append((Component)mutableComponent3);
             return mutableComponent;
         }
+    }
+
+    public Component primaryActionMessage() {
+        return PLAY_WORLD;
+    }
+
+    public boolean primaryActionActive() {
+        return !this.isDisabled();
+    }
+
+    public boolean canEdit() {
+        return !this.isDisabled();
+    }
+
+    public boolean canRecreate() {
+        return !this.isDisabled();
+    }
+
+    public boolean canDelete() {
+        return true;
     }
 
     public static enum BackupStatus {
@@ -193,7 +212,55 @@ public class LevelSummary implements Comparable<LevelSummary> {
         }
     }
 
+    public static class CorruptedLevelSummary extends LevelSummary {
+        private static final Component INFO = Component.translatable("recover_world.warning").withStyle((style) -> {
+            return style.withColor(-65536);
+        });
+        private static final Component RECOVER = Component.translatable("recover_world.button");
+        private final long lastPlayed;
+
+        public CorruptedLevelSummary(String string, Path path, long l) {
+            super((LevelSettings)null, (LevelVersion)null, string, false, false, false, path);
+            this.lastPlayed = l;
+        }
+
+        public String getLevelName() {
+            return this.getLevelId();
+        }
+
+        public Component getInfo() {
+            return INFO;
+        }
+
+        public long getLastPlayed() {
+            return this.lastPlayed;
+        }
+
+        public boolean isDisabled() {
+            return false;
+        }
+
+        public Component primaryActionMessage() {
+            return RECOVER;
+        }
+
+        public boolean primaryActionActive() {
+            return true;
+        }
+
+        public boolean canEdit() {
+            return false;
+        }
+
+        public boolean canRecreate() {
+            return false;
+        }
+    }
+
     public static class SymlinkLevelSummary extends LevelSummary {
+        private static final Component MORE_INFO_BUTTON = Component.translatable("symlink_warning.more_info");
+        private static final Component INFO = Component.translatable("symlink_warning.title").withColor(-65536);
+
         public SymlinkLevelSummary(String string, Path path) {
             super((LevelSettings)null, (LevelVersion)null, string, false, false, false, path);
         }
@@ -203,9 +270,7 @@ public class LevelSummary implements Comparable<LevelSummary> {
         }
 
         public Component getInfo() {
-            return Component.translatable("symlink_warning.title").withStyle((style) -> {
-                return style.withColor(-65536);
-            });
+            return INFO;
         }
 
         public long getLastPlayed() {
@@ -213,6 +278,22 @@ public class LevelSummary implements Comparable<LevelSummary> {
         }
 
         public boolean isDisabled() {
+            return false;
+        }
+
+        public Component primaryActionMessage() {
+            return MORE_INFO_BUTTON;
+        }
+
+        public boolean primaryActionActive() {
+            return true;
+        }
+
+        public boolean canEdit() {
+            return false;
+        }
+
+        public boolean canRecreate() {
             return false;
         }
     }

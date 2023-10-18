@@ -1061,6 +1061,7 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.HONEY_BLOCK);
             output.accept((ItemLike)Items.DISPENSER);
             output.accept((ItemLike)Items.DROPPER);
+            output.accept((ItemLike)Items.CRAFTER);
             output.accept((ItemLike)Items.HOPPER);
             output.accept((ItemLike)Items.CHEST);
             output.accept((ItemLike)Items.BARREL);
@@ -1068,6 +1069,7 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.FURNACE);
             output.accept((ItemLike)Items.TRAPPED_CHEST);
             output.accept((ItemLike)Items.JUKEBOX);
+            output.accept((ItemLike)Items.DECORATED_POT);
             output.accept((ItemLike)Items.OBSERVER);
             output.accept((ItemLike)Items.NOTE_BLOCK);
             output.accept((ItemLike)Items.COMPOSTER);
