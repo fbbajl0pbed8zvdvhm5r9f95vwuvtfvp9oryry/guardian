@@ -14,7 +14,8 @@ public interface NbtDataSource {
     MapCodec<NbtDataSource> CODEC = TextCodecs.dispatchingCodec(
         new NbtDataSource.Type[]{EntityNbtDataSource.TYPE, BlockNbtDataSource.TYPE, StorageNbtDataSource.TYPE},
         NbtDataSource.Type::codec,
-        NbtDataSource::getType
+        NbtDataSource::getType,
+        "source"
     );
 
     Stream<NbtCompound> get(ServerCommandSource source) throws CommandSyntaxException;

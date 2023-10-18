@@ -179,7 +179,7 @@ public class ProfileKeysImpl implements ProfileKeys {
                 throw new NetworkEncryptionException(runtimeException);
             }
         } else {
-            throw new NetworkEncryptionException(new MissingException());
+            throw new NetworkEncryptionException(new MissingException("Missing public key"));
         }
     }
 }

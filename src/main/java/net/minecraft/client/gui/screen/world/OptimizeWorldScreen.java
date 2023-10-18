@@ -16,8 +16,11 @@ import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.resource.ResourcePackManager;
+import net.minecraft.resource.VanillaDataPackProvider;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.SaveLoader;
+import net.minecraft.server.integrated.IntegratedServerLoader;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
@@ -45,13 +48,18 @@ public class OptimizeWorldScreen extends Screen {
     public static OptimizeWorldScreen create(
         MinecraftClient client, BooleanConsumer callback, DataFixer dataFixer, LevelStorage.Session storageSession, boolean eraseCache
     ) {
-        try (SaveLoader saveLoader = client.createIntegratedServerLoader().createSaveLoader(storageSession, false)) {
-            SaveProperties saveProperties = saveLoader.saveProperties();
-            DynamicRegistryManager.Immutable immutable = saveLoader.combinedDynamicRegistries().getCombinedRegistryManager();
-            storageSession.backupLevelDataFile(immutable, saveProperties);
-            return new OptimizeWorldScreen(
-                callback, dataFixer, storageSession, saveProperties.getLevelInfo(), eraseCache, immutable.get(RegistryKeys.DIMENSION)
-            );
+        try {
+            IntegratedServerLoader integratedServerLoader = client.createIntegratedServerLoader();
+            ResourcePackManager resourcePackManager = VanillaDataPackProvider.createManager(storageSession);
+
+            try (SaveLoader saveLoader = integratedServerLoader.load(storageSession.readLevelProperties(), false, resourcePackManager)) {
+                SaveProperties saveProperties = saveLoader.saveProperties();
+                DynamicRegistryManager.Immutable immutable = saveLoader.combinedDynamicRegistries().getCombinedRegistryManager();
+                storageSession.backupLevelDataFile(immutable, saveProperties);
+                return new OptimizeWorldScreen(
+                    callback, dataFixer, storageSession, saveProperties.getLevelInfo(), eraseCache, immutable.get(RegistryKeys.DIMENSION)
+                );
+            }
         } catch (Exception exception) {
             LOGGER.warn("Failed to load datapacks, can't optimize world", exception);
             return null;

@@ -5,6 +5,7 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
+import java.util.function.Consumer;
 import net.minecraft.util.thread.FutureQueue;
 import org.slf4j.Logger;
 
@@ -18,16 +19,16 @@ public class MessageChainTaskQueue implements FutureQueue, AutoCloseable {
     private volatile boolean closed;
 
     public MessageChainTaskQueue(Executor executor) {
-        this.executor = runnable -> {
-            if (!this.closed) {
-                executor.execute(runnable);
-            }
-        };
+        this.executor = executor;
     }
 
     @Override
-    public void append(FutureQueue.FutureSupplier future) {
-        this.current = this.current.thenComposeAsync(object -> future.submit(this.executor), this.executor).exceptionally(throwable -> {
+    public <T> void append(CompletableFuture<T> future, Consumer<T> callback) {
+        this.current = this.current.<T, Object>thenCombine(future, (a, b) -> b).thenAcceptAsync(object -> {
+            if (!this.closed) {
+                callback.accept((T)object);
+            }
+        }, this.executor).exceptionally(throwable -> {
             if (throwable instanceof CompletionException completionException) {
                 throwable = completionException.getCause();
             }

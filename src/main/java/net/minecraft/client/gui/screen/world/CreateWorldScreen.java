@@ -255,7 +255,7 @@ public class CreateWorldScreen extends Screen {
             SaveProperties saveProperties = new LevelProperties(levelInfo, generatorOptionsHolder.generatorOptions(), specialProperty, lifecycle);
             this.client
                 .createIntegratedServerLoader()
-                .start(optional.get(), generatorOptionsHolder.dataPackContents(), combinedDynamicRegistries, saveProperties);
+                .startNewWorld(optional.get(), generatorOptionsHolder.dataPackContents(), combinedDynamicRegistries, saveProperties);
         }
     }
 

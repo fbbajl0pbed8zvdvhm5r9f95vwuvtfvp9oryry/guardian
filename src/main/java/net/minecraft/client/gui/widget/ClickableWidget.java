@@ -183,8 +183,8 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
             && this.visible
             && mouseX >= this.getX()
             && mouseY >= this.getY()
-            && mouseX < this.getX() + this.width
-            && mouseY < this.getY() + this.height;
+            && mouseX < this.getX() + this.getWidth()
+            && mouseY < this.getY() + this.getHeight();
     }
 
     @Nullable

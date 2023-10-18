@@ -11,7 +11,6 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.nio.file.Path;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -23,9 +22,8 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.realms.dto.WorldDownload;
 import net.minecraft.client.realms.exception.RealmsDefaultUncaughtExceptionHandler;
 import net.minecraft.client.realms.gui.screen.RealmsDownloadLatestWorldScreen;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtIo;
-import net.minecraft.util.WorldSavePath;
+import net.minecraft.nbt.NbtCrashException;
+import net.minecraft.nbt.NbtException;
 import net.minecraft.util.path.SymlinkValidationException;
 import net.minecraft.world.level.storage.LevelStorage;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
@@ -308,8 +306,8 @@ public class FileDownload {
                     }
                 }
             }
-        } catch (Exception exception2) {
-            LOGGER.error("Error extracting world", exception2);
+        } catch (Exception exception3) {
+            LOGGER.error("Error extracting world", exception3);
             this.error = true;
         } finally {
             if (tarArchiveInputStream != null) {
@@ -321,29 +319,14 @@ public class FileDownload {
             }
 
             try (LevelStorage.Session session3 = storage.createSession(string3)) {
-                session3.save(string3.trim());
-                Path path3 = session3.getDirectory(WorldSavePath.LEVEL_DAT);
-                readNbtFile(path3.toFile());
-            } catch (IOException iOException3) {
-                LOGGER.error("Failed to rename unpacked realms level {}", string3, iOException3);
+                session3.removePlayerAndSave(string3);
+            } catch (IOException | NbtException | NbtCrashException exception5) {
+                LOGGER.error("Failed to modify unpacked realms level {}", string3, exception5);
             } catch (SymlinkValidationException symlinkValidationException3) {
                 LOGGER.warn("{}", symlinkValidationException3.getMessage());
             }
 
             this.resourcePackPath = new File(file, string3 + File.separator + "resources.zip");
-        }
-    }
-
-    private static void readNbtFile(File file) {
-        if (file.exists()) {
-            try {
-                NbtCompound nbtCompound = NbtIo.readCompressed(file);
-                NbtCompound nbtCompound2 = nbtCompound.getCompound("Data");
-                nbtCompound2.remove("Player");
-                NbtIo.writeCompressed(nbtCompound, file);
-            } catch (Exception exception) {
-                LOGGER.info("Exception while removing player tag", exception);
-            }
         }
     }
 

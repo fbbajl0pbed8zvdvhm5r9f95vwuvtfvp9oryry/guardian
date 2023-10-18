@@ -454,6 +454,7 @@ public class ClientWorld extends World {
         CrashReportSection crashReportSection = super.addDetailsToCrashReport(report);
         crashReportSection.add("Server brand", () -> this.client.player.networkHandler.getBrand());
         crashReportSection.add("Server type", () -> this.client.getServer() == null ? "Non-integrated multiplayer server" : "Integrated singleplayer server");
+        crashReportSection.add("Tracked entity count", () -> String.valueOf(this.getRegularEntityCount()));
         return crashReportSection;
     }
 

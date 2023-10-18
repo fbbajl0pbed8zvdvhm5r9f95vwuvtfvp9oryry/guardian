@@ -1,6 +1,7 @@
 package net.minecraft.nbt;
 
 import java.io.BufferedOutputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.DataInput;
 import java.io.DataInputStream;
 import java.io.DataOutput;
@@ -16,7 +17,6 @@ import java.util.zip.GZIPOutputStream;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.util.FixedBufferInputStream;
-import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 
@@ -33,11 +33,11 @@ public class NbtIo {
      * @throws IOException if the IO operation fails or if the root NBT element is
      * not a compound
      * @throws NbtSizeValidationException if the NBT is too deep
-     * @see #readCompressed(InputStream)
+     * @see #readCompressed(InputStream, NbtTagSizeTracker)
      */
-    public static NbtCompound readCompressed(File file) throws IOException {
+    public static NbtCompound readCompressed(File file, NbtTagSizeTracker tagSizeTracker) throws IOException {
         try (InputStream inputStream = new FileInputStream(file)) {
-            return readCompressed(inputStream);
+            return readCompressed(inputStream, tagSizeTracker);
         }
     }
 
@@ -55,11 +55,11 @@ public class NbtIo {
      * @throws IOException if the IO operation fails or if the root NBT element is
      * not a compound
      * @throws NbtSizeValidationException if the NBT is too deep
-     * @see #readCompressed(File)
+     * @see #readCompressed(File, NbtTagSizeTracker)
      */
-    public static NbtCompound readCompressed(InputStream stream) throws IOException {
+    public static NbtCompound readCompressed(InputStream stream, NbtTagSizeTracker tagSizeTracker) throws IOException {
         try (DataInputStream dataInputStream = decompress(stream)) {
-            return readCompound(dataInputStream, NbtTagSizeTracker.ofUnlimitedBytes());
+            return readCompound(dataInputStream, tagSizeTracker);
         }
     }
 
@@ -95,6 +95,32 @@ public class NbtIo {
         try (DataInputStream dataInputStream = decompress(stream)) {
             scan(dataInputStream, scanner, tracker);
         }
+    }
+
+    /**
+     * {@return the compressed byte array serialization of {@code nbt}}
+     */
+    public static byte[] toCompressedBytes(NbtCompound nbt) throws IOException {
+        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+
+        try (DataOutputStream dataOutputStream = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(byteArrayOutputStream)))) {
+            writeCompound(nbt, dataOutputStream);
+        }
+
+        return byteArrayOutputStream.toByteArray();
+    }
+
+    /**
+     * {@return the byte array serialization of {@code nbt}}
+     */
+    public static byte[] toBytes(NbtCompound nbt) throws IOException {
+        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+
+        try (DataOutputStream dataOutputStream = new DataOutputStream(byteArrayOutputStream)) {
+            writeCompound(nbt, dataOutputStream);
+        }
+
+        return byteArrayOutputStream.toByteArray();
     }
 
     /**
@@ -293,7 +319,7 @@ public class NbtIo {
             CrashReport crashReport = CrashReport.create(iOException, "Loading NBT data");
             CrashReportSection crashReportSection = crashReport.addElement("NBT Tag");
             crashReportSection.add("Tag type", typeId);
-            throw new CrashException(crashReport);
+            throw new NbtCrashException(crashReport);
         }
     }
 }

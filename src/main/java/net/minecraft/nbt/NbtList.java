@@ -46,7 +46,7 @@ public class NbtList extends AbstractNbtList<NbtElement> {
             byte b = input.readByte();
             int i = input.readInt();
             if (b == 0 && i > 0) {
-                throw new RuntimeException("Missing type on ListTag");
+                throw new InvalidNbtException("Missing type on ListTag");
             }
 
             tracker.add(4L, i);
