@@ -29,10 +29,6 @@ public class AABB {
         this(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1);
     }
 
-    public AABB(BlockPos blockPos, BlockPos blockPos2) {
-        this(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
-    }
-
     public AABB(Vec3 vec3, Vec3 vec32) {
         this(vec3.x, vec3.y, vec3.z, vec32.x, vec32.y, vec32.z);
     }
@@ -43,6 +39,17 @@ public class AABB {
 
     public static AABB unitCubeFromLowerCorner(Vec3 vec3) {
         return new AABB(vec3.x, vec3.y, vec3.z, vec3.x + 1.0, vec3.y + 1.0, vec3.z + 1.0);
+    }
+
+    public static AABB encapsulatingFullBlocks(BlockPos blockPos, BlockPos blockPos2) {
+        return new AABB(
+            Math.min(blockPos.getX(), blockPos2.getX()),
+            Math.min(blockPos.getY(), blockPos2.getY()),
+            Math.min(blockPos.getZ(), blockPos2.getZ()),
+            Math.max(blockPos.getX(), blockPos2.getX()) + 1,
+            Math.max(blockPos.getY(), blockPos2.getY()) + 1,
+            Math.max(blockPos.getZ(), blockPos2.getZ()) + 1
+        );
     }
 
     public AABB setMinX(double d) {
