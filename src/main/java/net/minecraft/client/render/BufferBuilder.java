@@ -451,13 +451,23 @@ public class BufferBuilder extends FixedColorVertexConsumer implements BufferVer
             this.parameters = parameters;
         }
 
+        @Nullable
         public ByteBuffer getVertexBuffer() {
+            if (this.parameters.indexOnly()) {
+                return null;
+            }
+
             int i = this.batchOffset + this.parameters.getVertexBufferStart();
             int j = this.batchOffset + this.parameters.getVertexBufferEnd();
             return BufferBuilder.this.slice(i, j);
         }
 
+        @Nullable
         public ByteBuffer getIndexBuffer() {
+            if (this.parameters.sequentialIndex()) {
+                return null;
+            }
+
             int i = this.batchOffset + this.parameters.getIndexBufferStart();
             int j = this.batchOffset + this.parameters.getIndexBufferEnd();
             return BufferBuilder.this.slice(i, j);

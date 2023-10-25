@@ -526,38 +526,41 @@ public class LevelStorage {
                 exception = exception2;
             }
 
-            File file5 = this.directory.getLevelDatPath().toFile();
+            Path path = this.directory.getLevelDatPath();
+            if (Files.exists(path)) {
+                File file5 = path.toFile();
 
-            try {
-                NbtIo.readCompressed(file5, NbtTagSizeTracker.of(104857600L));
-            } catch (Exception exception3) {
-                if (LevelStorage.this.handlingError) {
-                    LevelStorage.LOGGER.error("Failed to save level {}. Skipping further handling, reported errors earlier already.", file, exception3);
-                } else {
-                    LevelStorage.this.handlingError = true;
-                    CrashReport crashReport = new CrashReport(
-                        "Won the zlib-lottery?", new IllegalStateException("Failed to read back written world data", exception)
-                    );
-                    CrashReportSection crashReportSection = crashReport.addElement("level.dat");
-                    crashReportSection.add("World folder", this.directory.getRootPath());
-                    crashReportSection.add(
-                        "Reading Exception", (exception3 instanceof CrashException crashException ? crashException.getCause() : exception3).toString()
-                    );
-                    crashReportSection.add("Uncompressed", () -> Base64.getEncoder().encodeToString(NbtIo.toBytes(nbt)));
-                    crashReportSection.add("Compressed saved", () -> Base64.getEncoder().encodeToString(Files.readAllBytes(file5.toPath())));
-                    crashReportSection.add("Compressed array", () -> Base64.getEncoder().encodeToString(NbtIo.toCompressedBytes(nbt)));
-                    LocalDateTime localDateTime = LocalDateTime.now();
-                    crashReportSection.add("Corrupted file", () -> {
-                        Path path = this.directory.getCorruptedLevelDatPath(localDateTime);
-                        Files.move(file5.toPath(), path);
-                        return path.getFileName().toString();
-                    });
-                    crashReportSection.add("Raw file", () -> {
-                        Path path = this.directory.getRawLevelDatPath(localDateTime);
-                        Files.write(path, NbtIo.toBytes(nbt));
-                        return path.getFileName().toString();
-                    });
-                    throw new CrashException(crashReport);
+                try {
+                    NbtIo.readCompressed(file5, NbtTagSizeTracker.of(104857600L));
+                } catch (Exception exception3) {
+                    if (LevelStorage.this.handlingError) {
+                        LevelStorage.LOGGER.error("Failed to save level {}. Skipping further handling, reported errors earlier already.", file, exception3);
+                    } else {
+                        LevelStorage.this.handlingError = true;
+                        CrashReport crashReport = new CrashReport(
+                            "Won the zlib-lottery?", new IllegalStateException("Failed to read back written world data", exception)
+                        );
+                        CrashReportSection crashReportSection = crashReport.addElement("level.dat");
+                        crashReportSection.add("World folder", this.directory.getRootPath());
+                        crashReportSection.add(
+                            "Reading Exception", (exception3 instanceof CrashException crashException ? crashException.getCause() : exception3).toString()
+                        );
+                        crashReportSection.add("Uncompressed", () -> Base64.getEncoder().encodeToString(NbtIo.toBytes(nbt)));
+                        crashReportSection.add("Compressed saved", () -> Base64.getEncoder().encodeToString(Files.readAllBytes(file5.toPath())));
+                        crashReportSection.add("Compressed array", () -> Base64.getEncoder().encodeToString(NbtIo.toCompressedBytes(nbt)));
+                        LocalDateTime localDateTime = LocalDateTime.now();
+                        crashReportSection.add("Corrupted file", () -> {
+                            Path pathx = this.directory.getCorruptedLevelDatPath(localDateTime);
+                            Files.move(file5.toPath(), pathx);
+                            return pathx.getFileName().toString();
+                        });
+                        crashReportSection.add("Raw file", () -> {
+                            Path pathx = this.directory.getRawLevelDatPath(localDateTime);
+                            Files.write(pathx, NbtIo.toBytes(nbt));
+                            return pathx.getFileName().toString();
+                        });
+                        throw new CrashException(crashReport);
+                    }
                 }
             }
         }

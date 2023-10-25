@@ -1,12 +1,11 @@
 package net.minecraft.structure.pool;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Queues;
 import com.mojang.logging.LogUtils;
-import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import net.minecraft.class_8917;
 import net.minecraft.block.JigsawBlock;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.DynamicRegistryManager;
@@ -187,11 +186,10 @@ public class StructurePoolBasedGenerator {
         StructurePoolBasedGenerator.StructurePoolGenerator structurePoolGenerator = new StructurePoolBasedGenerator.StructurePoolGenerator(
             structurePoolRegistry, maxSize, chunkGenerator, structureTemplateManager, pieces, random
         );
-        structurePoolGenerator.structurePieces
-            .addLast(new StructurePoolBasedGenerator.ShapedPoolStructurePiece(firstPiece, new MutableObject<>(pieceShape), 0));
+        structurePoolGenerator.generatePiece(firstPiece, new MutableObject<>(pieceShape), 0, modifyBoundingBox, heightLimitView, noiseConfig, aliasLookup);
 
-        while (!structurePoolGenerator.structurePieces.isEmpty()) {
-            StructurePoolBasedGenerator.ShapedPoolStructurePiece shapedPoolStructurePiece = structurePoolGenerator.structurePieces.removeFirst();
+        while (structurePoolGenerator.structurePieces.hasNext()) {
+            StructurePoolBasedGenerator.ShapedPoolStructurePiece shapedPoolStructurePiece = structurePoolGenerator.structurePieces.next();
             structurePoolGenerator.generatePiece(
                 shapedPoolStructurePiece.piece,
                 shapedPoolStructurePiece.pieceShape,
@@ -238,16 +236,7 @@ public class StructurePoolBasedGenerator {
         }
     }
 
-    static final class ShapedPoolStructurePiece {
-        final PoolStructurePiece piece;
-        final MutableObject<VoxelShape> pieceShape;
-        final int currentSize;
-
-        ShapedPoolStructurePiece(PoolStructurePiece piece, MutableObject<VoxelShape> pieceShape, int currentSize) {
-            this.piece = piece;
-            this.pieceShape = pieceShape;
-            this.currentSize = currentSize;
-        }
+    record ShapedPoolStructurePiece(PoolStructurePiece piece, MutableObject<VoxelShape> pieceShape, int currentSize) {
     }
 
     static final class StructurePoolGenerator {
@@ -257,7 +246,7 @@ public class StructurePoolBasedGenerator {
         private final StructureTemplateManager structureTemplateManager;
         private final List<? super PoolStructurePiece> children;
         private final Random random;
-        final Deque<StructurePoolBasedGenerator.ShapedPoolStructurePiece> structurePieces = Queues.newArrayDeque();
+        final class_8917<StructurePoolBasedGenerator.ShapedPoolStructurePiece> structurePieces = new class_8917<>();
 
         StructurePoolGenerator(
             Registry<StructurePool> registry,
@@ -293,7 +282,7 @@ public class StructurePoolBasedGenerator {
             BlockBox blockBox = piece.getBoundingBox();
             int i = blockBox.getMinY();
 
-            label129:
+            label134:
             for (StructureTemplate.StructureBlockInfo structureBlockInfo : structurePoolElement.getStructureBlockInfos(
                 this.structureTemplateManager, blockPos, blockRotation, this.random
             )) {
@@ -336,6 +325,7 @@ public class StructurePoolBasedGenerator {
                             }
 
                             list.addAll(registryEntry2.value().getElementIndicesInRandomOrder(this.random));
+                            int l = structureBlockInfo.nbt() != null ? structureBlockInfo.nbt().getInt("placement_priority") : 0;
 
                             for (StructurePoolElement structurePoolElement2 : list) {
                                 if (structurePoolElement2 == EmptyPoolElement.INSTANCE) {
@@ -347,9 +337,9 @@ public class StructurePoolBasedGenerator {
                                         this.structureTemplateManager, BlockPos.ORIGIN, blockRotation2, this.random
                                     );
                                     BlockBox blockBox2 = structurePoolElement2.getBoundingBox(this.structureTemplateManager, BlockPos.ORIGIN, blockRotation2);
-                                    int m;
+                                    int n;
                                     if (modifyBoundingBox && blockBox2.getBlockCountY() <= 16) {
-                                        m = list2.stream().mapToInt(structureBlockInfox -> {
+                                        n = list2.stream().mapToInt(structureBlockInfox -> {
                                             if (!blockBox2.contains(structureBlockInfox.pos().offset(JigsawBlock.getFacing(structureBlockInfox.state())))) {
                                                 return 0;
                                             }
@@ -362,7 +352,7 @@ public class StructurePoolBasedGenerator {
                                             return Math.max(ix, jx);
                                         }).max().orElse(0);
                                     } else {
-                                        m = 0;
+                                        n = 0;
                                     }
 
                                     for (StructureTemplate.StructureBlockInfo structureBlockInfo2 : list2) {
@@ -370,14 +360,14 @@ public class StructurePoolBasedGenerator {
                                             BlockPos blockPos4 = structureBlockInfo2.pos();
                                             BlockPos blockPos5 = blockPos3.subtract(blockPos4);
                                             BlockBox blockBox3 = structurePoolElement2.getBoundingBox(this.structureTemplateManager, blockPos5, blockRotation2);
-                                            int n = blockBox3.getMinY();
+                                            int o = blockBox3.getMinY();
                                             StructurePool.Projection projection2 = structurePoolElement2.getProjection();
                                             boolean bl3 = projection2 == StructurePool.Projection.RIGID;
-                                            int o = blockPos4.getY();
-                                            int p = j - o + JigsawBlock.getFacing(structureBlockInfo.state()).getOffsetY();
-                                            int q;
+                                            int p = blockPos4.getY();
+                                            int q = j - p + JigsawBlock.getFacing(structureBlockInfo.state()).getOffsetY();
+                                            int r;
                                             if (bl && bl3) {
-                                                q = i + p;
+                                                r = i + q;
                                             } else {
                                                 if (k == -1) {
                                                     k = this.chunkGenerator
@@ -386,15 +376,15 @@ public class StructurePoolBasedGenerator {
                                                         );
                                                 }
 
-                                                q = k - o;
+                                                r = k - p;
                                             }
 
-                                            int s = q - n;
-                                            BlockBox blockBox4 = blockBox3.offset(0, s, 0);
-                                            BlockPos blockPos6 = blockPos5.add(0, s, 0);
-                                            if (m > 0) {
-                                                int t = Math.max(m + 1, blockBox4.getMaxY() - blockBox4.getMinY());
-                                                blockBox4.encompass(new BlockPos(blockBox4.getMinX(), blockBox4.getMinY() + t, blockBox4.getMinZ()));
+                                            int t = r - o;
+                                            BlockBox blockBox4 = blockBox3.offset(0, t, 0);
+                                            BlockPos blockPos6 = blockPos5.add(0, t, 0);
+                                            if (n > 0) {
+                                                int u = Math.max(n + 1, blockBox4.getMaxY() - blockBox4.getMinY());
+                                                blockBox4.encompass(new BlockPos(blockBox4.getMinX(), blockBox4.getMinY() + u, blockBox4.getMinZ()));
                                             }
 
                                             if (!VoxelShapes.matchesAnywhere(
@@ -407,22 +397,22 @@ public class StructurePoolBasedGenerator {
                                                         mutableObject2.getValue(), VoxelShapes.cuboid(Box.from(blockBox4)), BooleanBiFunction.ONLY_FIRST
                                                     )
                                                 );
-                                                int u = piece.getGroundLevelDelta();
-                                                int v;
+                                                int v = piece.getGroundLevelDelta();
+                                                int w;
                                                 if (bl3) {
-                                                    v = u - p;
+                                                    w = v - q;
                                                 } else {
-                                                    v = structurePoolElement2.getGroundLevelDelta();
+                                                    w = structurePoolElement2.getGroundLevelDelta();
                                                 }
 
                                                 PoolStructurePiece poolStructurePiece = new PoolStructurePiece(
-                                                    this.structureTemplateManager, structurePoolElement2, blockPos6, v, blockRotation2, blockBox4
+                                                    this.structureTemplateManager, structurePoolElement2, blockPos6, w, blockRotation2, blockBox4
                                                 );
-                                                int x;
+                                                int y;
                                                 if (bl) {
-                                                    x = i + j;
+                                                    y = i + j;
                                                 } else if (bl3) {
-                                                    x = q + o;
+                                                    y = r + p;
                                                 } else {
                                                     if (k == -1) {
                                                         k = this.chunkGenerator
@@ -431,23 +421,21 @@ public class StructurePoolBasedGenerator {
                                                             );
                                                     }
 
-                                                    x = k + p / 2;
+                                                    y = k + q / 2;
                                                 }
 
-                                                piece.addJunction(new JigsawJunction(blockPos3.getX(), x - j + u, blockPos3.getZ(), p, projection2));
+                                                piece.addJunction(new JigsawJunction(blockPos3.getX(), y - j + v, blockPos3.getZ(), q, projection2));
                                                 poolStructurePiece.addJunction(
-                                                    new JigsawJunction(blockPos2.getX(), x - o + v, blockPos2.getZ(), -p, projection)
+                                                    new JigsawJunction(blockPos2.getX(), y - p + w, blockPos2.getZ(), -q, projection)
                                                 );
                                                 this.children.add(poolStructurePiece);
                                                 if (minY + 1 <= this.maxSize) {
-                                                    this.structurePieces
-                                                        .addLast(
-                                                            new StructurePoolBasedGenerator.ShapedPoolStructurePiece(
-                                                                poolStructurePiece, mutableObject2, minY + 1
-                                                            )
-                                                        );
+                                                    StructurePoolBasedGenerator.ShapedPoolStructurePiece shapedPoolStructurePiece = new StructurePoolBasedGenerator.ShapedPoolStructurePiece(
+                                                        poolStructurePiece, mutableObject2, minY + 1
+                                                    );
+                                                    this.structurePieces.method_54726(shapedPoolStructurePiece, l);
                                                 }
-                                                continue label129;
+                                                continue label134;
                                             }
                                         }
                                     }

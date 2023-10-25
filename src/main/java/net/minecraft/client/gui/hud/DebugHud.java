@@ -41,6 +41,7 @@ import net.minecraft.fluid.FluidState;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.ServerTickManager;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.server.world.ServerWorld;
@@ -67,6 +68,7 @@ import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.noise.NoiseConfig;
+import net.minecraft.world.tick.TickManager;
 
 @Environment(EnvType.CLIENT)
 public class DebugHud {
@@ -111,7 +113,7 @@ public class DebugHud {
         this.allocationRateCalculator = new DebugHud.AllocationRateCalculator();
         this.textRenderer = client.textRenderer;
         this.renderingChart = new RenderingChart(this.textRenderer, this.frameNanosLog);
-        this.tickChart = new TickChart(this.textRenderer, this.tickNanosLog);
+        this.tickChart = new TickChart(this.textRenderer, this.tickNanosLog, () -> client.world.getTickManager().getMillisPerTick());
         this.pingChart = new PingChart(this.textRenderer, this.pingLog);
         this.packetSizeChart = new PacketSizeChart(this.textRenderer, this.packetSizeLog);
     }
@@ -206,11 +208,30 @@ public class DebugHud {
         ClientConnection clientConnection = clientPlayNetworkHandler.getConnection();
         float f = clientConnection.getAveragePacketsSent();
         float g = clientConnection.getAveragePacketsReceived();
+        TickManager tickManager = this.getWorld().getTickManager();
         String string;
-        if (integratedServer != null) {
-            string = String.format(Locale.ROOT, "Integrated server @ %.0f ms ticks, %.0f tx, %.0f rx", integratedServer.getTickTime(), f, g);
+        if (tickManager.isStepping()) {
+            string = " (frozen - stepping)";
+        } else if (tickManager.isFrozen()) {
+            string = " (frozen)";
         } else {
-            string = String.format(Locale.ROOT, "\"%s\" server, %.0f tx, %.0f rx", clientPlayNetworkHandler.getBrand(), f, g);
+            string = "";
+        }
+
+        String string5;
+        if (integratedServer != null) {
+            ServerTickManager serverTickManager = integratedServer.getTickManager();
+            boolean bl = serverTickManager.isSprinting();
+            if (bl) {
+                string = " (sprinting)";
+            }
+
+            String string4 = bl ? "-" : String.format(Locale.ROOT, "%.1f", tickManager.getMillisPerTick());
+            string5 = String.format(
+                Locale.ROOT, "Integrated server @ %.1f/%s ms%s, %.0f tx, %.0f rx", integratedServer.getAverageTickTime(), string4, string, f, g
+            );
+        } else {
+            string5 = String.format(Locale.ROOT, "\"%s\" server%s, %.0f tx, %.0f rx", clientPlayNetworkHandler.getBrand(), string, f, g);
         }
 
         BlockPos blockPos = this.client.getCameraEntity().getBlockPos();
@@ -224,7 +245,7 @@ public class DebugHud {
                     + ClientBrandRetriever.getClientModName()
                     + ")",
                 this.client.fpsDebugString,
-                string,
+                string5,
                 this.client.worldRenderer.getChunksDebugString(),
                 this.client.worldRenderer.getEntitiesDebugString(),
                 "P: " + this.client.particleManager.getDebugString() + ". T: " + this.client.world.getRegularEntityCount(),
@@ -237,7 +258,7 @@ public class DebugHud {
         Entity entity = this.client.getCameraEntity();
         Direction direction = entity.getHorizontalFacing();
 
-        String string7 = switch (direction) {
+        String string11 = switch (direction) {
             case NORTH -> "Towards negative Z";
             case SOUTH -> "Towards positive Z";
             case WEST -> "Towards negative X";
@@ -262,15 +283,15 @@ public class DebugHud {
                 + ("release".equalsIgnoreCase(this.client.getVersionType()) ? "" : "/" + this.client.getVersionType())
                 + ")",
             this.client.fpsDebugString,
-            string,
+            string5,
             this.client.worldRenderer.getChunksDebugString(),
             this.client.worldRenderer.getEntitiesDebugString(),
             "P: " + this.client.particleManager.getDebugString() + ". T: " + this.client.world.getRegularEntityCount(),
             this.client.world.asString()
         );
-        String string8 = this.getServerWorldDebugString();
-        if (string8 != null) {
-            list.add(string8);
+        String string12 = this.getServerWorldDebugString();
+        if (string12 != null) {
+            list.add(string12);
         }
 
         list.add(this.client.world.getRegistryKey().getValue() + " FC: " + longSet.size());
@@ -314,7 +335,7 @@ public class DebugHud {
                 Locale.ROOT,
                 "Facing: %s (%s) (%.1f / %.1f)",
                 direction,
-                string7,
+                string11,
                 MathHelper.wrapDegrees(entity.getYaw()),
                 MathHelper.wrapDegrees(entity.getPitch())
             )
