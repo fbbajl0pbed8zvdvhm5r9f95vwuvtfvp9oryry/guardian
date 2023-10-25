@@ -426,13 +426,23 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
             this.drawState = drawState;
         }
 
+        @Nullable
         public ByteBuffer vertexBuffer() {
+            if (this.drawState.indexOnly()) {
+                return null;
+            }
+
             int i = this.pointer + this.drawState.vertexBufferStart();
             int j = this.pointer + this.drawState.vertexBufferEnd();
             return BufferBuilder.this.bufferSlice(i, j);
         }
 
+        @Nullable
         public ByteBuffer indexBuffer() {
+            if (this.drawState.sequentialIndex()) {
+                return null;
+            }
+
             int i = this.pointer + this.drawState.indexBufferStart();
             int j = this.pointer + this.drawState.indexBufferEnd();
             return BufferBuilder.this.bufferSlice(i, j);

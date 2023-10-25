@@ -96,7 +96,7 @@ public class GameRenderer implements AutoCloseable {
     public final ItemInHandRenderer itemInHandRenderer;
     private final MapRenderer mapRenderer;
     private final RenderBuffers renderBuffers;
-    private int tick;
+    private int confusionAnimationTick;
     private float fov;
     private float oldFov;
     private float darkenWorldAmount;
@@ -830,23 +830,25 @@ public class GameRenderer implements AutoCloseable {
         }
 
         this.mainCamera.tick();
-        this.tick++;
         this.itemInHandRenderer.tick();
-        this.minecraft.levelRenderer.tickRain(this.mainCamera);
-        this.darkenWorldAmountO = this.darkenWorldAmount;
-        if (this.minecraft.gui.getBossOverlay().shouldDarkenScreen()) {
-            this.darkenWorldAmount += 0.05F;
-            if (this.darkenWorldAmount > 1.0F) {
-                this.darkenWorldAmount = 1.0F;
+        this.confusionAnimationTick++;
+        if (this.minecraft.level.tickRateManager().runsNormally()) {
+            this.minecraft.levelRenderer.tickRain(this.mainCamera);
+            this.darkenWorldAmountO = this.darkenWorldAmount;
+            if (this.minecraft.gui.getBossOverlay().shouldDarkenScreen()) {
+                this.darkenWorldAmount += 0.05F;
+                if (this.darkenWorldAmount > 1.0F) {
+                    this.darkenWorldAmount = 1.0F;
+                }
+            } else if (this.darkenWorldAmount > 0.0F) {
+                this.darkenWorldAmount -= 0.0125F;
             }
-        } else if (this.darkenWorldAmount > 0.0F) {
-            this.darkenWorldAmount -= 0.0125F;
-        }
 
-        if (this.itemActivationTicks > 0) {
-            this.itemActivationTicks--;
-            if (this.itemActivationTicks == 0) {
-                this.itemActivationItem = null;
+            if (this.itemActivationTicks > 0) {
+                this.itemActivationTicks--;
+                if (this.itemActivationTicks == 0) {
+                    this.itemActivationItem = null;
+                }
             }
         }
     }
@@ -1072,6 +1074,7 @@ public class GameRenderer implements AutoCloseable {
         }
 
         if (!this.minecraft.noRender) {
+            float g = this.minecraft.level != null && this.minecraft.level.tickRateManager().runsNormally() ? f : 1.0F;
             boolean bl2 = this.minecraft.isGameLoadFinished();
             int i = (int)(this.minecraft.mouseHandler.xpos() * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth());
             int j = (int)(this.minecraft.mouseHandler.ypos() * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight());
@@ -1085,7 +1088,7 @@ public class GameRenderer implements AutoCloseable {
                     RenderSystem.disableBlend();
                     RenderSystem.disableDepthTest();
                     RenderSystem.resetTextureMatrix();
-                    this.postEffect.process(f);
+                    this.postEffect.process(g);
                 }
 
                 this.minecraft.getMainRenderTarget().bindWrite(true);
@@ -1106,16 +1109,16 @@ public class GameRenderer implements AutoCloseable {
             if (bl2 && bl && this.minecraft.level != null) {
                 this.minecraft.getProfiler().popPush("gui");
                 if (this.minecraft.player != null) {
-                    float g = Mth.lerp(f, this.minecraft.player.oSpinningEffectIntensity, this.minecraft.player.spinningEffectIntensity);
-                    float h = this.minecraft.options.screenEffectScale().get().floatValue();
-                    if (g > 0.0F && this.minecraft.player.hasEffect(MobEffects.CONFUSION) && h < 1.0F) {
-                        this.renderConfusionOverlay(guiGraphics, g * (1.0F - h));
+                    float h = Mth.lerp(g, this.minecraft.player.oSpinningEffectIntensity, this.minecraft.player.spinningEffectIntensity);
+                    float k = this.minecraft.options.screenEffectScale().get().floatValue();
+                    if (h > 0.0F && this.minecraft.player.hasEffect(MobEffects.CONFUSION) && k < 1.0F) {
+                        this.renderConfusionOverlay(guiGraphics, h * (1.0F - k));
                     }
                 }
 
                 if (!this.minecraft.options.hideGui || this.minecraft.screen != null) {
-                    this.renderItemActivationAnimation(this.minecraft.getWindow().getGuiScaledWidth(), this.minecraft.getWindow().getGuiScaledHeight(), f);
-                    this.minecraft.gui.render(guiGraphics, f);
+                    this.renderItemActivationAnimation(this.minecraft.getWindow().getGuiScaledWidth(), this.minecraft.getWindow().getGuiScaledHeight(), g);
+                    this.minecraft.gui.render(guiGraphics, g);
                     RenderSystem.clear(256, Minecraft.ON_OSX);
                 }
 
@@ -1287,20 +1290,21 @@ public class GameRenderer implements AutoCloseable {
             float j = 5.0F / (h * h + 5.0F) - h * 0.04F;
             j *= j;
             Axis axis = Axis.of(new Vector3f(0.0F, Mth.SQRT_OF_TWO / 2.0F, Mth.SQRT_OF_TWO / 2.0F));
-            poseStack2.mulPose(axis.rotationDegrees((this.tick + f) * i));
+            poseStack2.mulPose(axis.rotationDegrees((this.confusionAnimationTick + f) * i));
             poseStack2.scale(1.0F / j, 1.0F, 1.0F);
-            float k = -(this.tick + f) * i;
+            float k = -(this.confusionAnimationTick + f) * i;
             poseStack2.mulPose(axis.rotationDegrees(k));
         }
 
         Matrix4f matrix4f = poseStack2.last().pose();
         this.resetProjectionMatrix(matrix4f);
+        Entity entity = this.minecraft.getCameraEntity() == null ? this.minecraft.player : this.minecraft.getCameraEntity();
         camera.setup(
             this.minecraft.level,
-            this.minecraft.getCameraEntity() == null ? this.minecraft.player : this.minecraft.getCameraEntity(),
+            entity,
             !this.minecraft.options.getCameraType().isFirstPerson(),
             this.minecraft.options.getCameraType().isMirrored(),
-            f
+            this.minecraft.level.tickRateManager().isEntityFrozen(entity) ? 1.0F : f
         );
         poseStack.mulPose(Axis.XP.rotationDegrees(camera.getXRot()));
         poseStack.mulPose(Axis.YP.rotationDegrees(camera.getYRot() + 180.0F));
