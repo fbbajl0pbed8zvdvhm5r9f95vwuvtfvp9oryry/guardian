@@ -93,7 +93,7 @@ public class LeverBlock extends WallMountedBlock {
         } else {
             BlockState blockState2 = this.togglePower(state, world, pos);
             float f = blockState2.get(POWERED) ? 0.6F : 0.5F;
-            world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_LEVER_CLICK, SoundCategory.BLOCKS, 0.3F, f);
+            world.method_8396(null, pos, SoundEvents.BLOCK_LEVER_CLICK, SoundCategory.BLOCKS, 0.3F, f);
             world.emitGameEvent(player, blockState2.get(POWERED) ? GameEvent.BLOCK_ACTIVATE : GameEvent.BLOCK_DEACTIVATE, pos);
             return ActionResult.CONSUME;
         }

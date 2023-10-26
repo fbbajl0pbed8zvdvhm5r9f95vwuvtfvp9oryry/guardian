@@ -32,7 +32,6 @@ import net.minecraft.entity.TntEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.passive.AbstractDonkeyEntity;
 import net.minecraft.entity.passive.AbstractHorseEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.FireworkRocketEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
@@ -665,7 +664,7 @@ public interface DispenserBehavior {
                         }
                     }
 
-                    serverWorld.playSound((PlayerEntity)null, blockPos, SoundEvents.ITEM_BOTTLE_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                    serverWorld.method_8396(null, blockPos, SoundEvents.ITEM_BOTTLE_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
                     serverWorld.emitGameEvent(null, GameEvent.FLUID_PLACE, blockPos);
                     serverWorld.setBlockState(blockPos2, Blocks.MUD.getDefaultState());
                     return new ItemStack(Items.GLASS_BOTTLE);

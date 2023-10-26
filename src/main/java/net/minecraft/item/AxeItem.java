@@ -77,19 +77,19 @@ public class AxeItem extends MiningToolItem {
     private Optional<BlockState> tryStrip(World world, BlockPos pos, @Nullable PlayerEntity player, BlockState state) {
         Optional<BlockState> optional = this.getStrippedState(state);
         if (optional.isPresent()) {
-            world.playSound(player, pos, SoundEvents.ITEM_AXE_STRIP, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.method_8396(player, pos, SoundEvents.ITEM_AXE_STRIP, SoundCategory.BLOCKS, 1.0F, 1.0F);
             return optional;
         } else {
             Optional<BlockState> optional2 = Oxidizable.getDecreasedOxidationState(state);
             if (optional2.isPresent()) {
-                world.playSound(player, pos, SoundEvents.ITEM_AXE_SCRAPE, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                world.method_8396(player, pos, SoundEvents.ITEM_AXE_SCRAPE, SoundCategory.BLOCKS, 1.0F, 1.0F);
                 world.syncWorldEvent(player, WorldEvents.BLOCK_SCRAPED, pos, 0);
                 return optional2;
             } else {
                 Optional<BlockState> optional3 = Optional.ofNullable(HoneycombItem.WAXED_TO_UNWAXED_BLOCKS.get().get(state.getBlock()))
                     .map(block -> block.getStateWithProperties(state));
                 if (optional3.isPresent()) {
-                    world.playSound(player, pos, SoundEvents.ITEM_AXE_WAX_OFF, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                    world.method_8396(player, pos, SoundEvents.ITEM_AXE_WAX_OFF, SoundCategory.BLOCKS, 1.0F, 1.0F);
                     world.syncWorldEvent(player, WorldEvents.WAX_REMOVED, pos, 0);
                     return optional3;
                 } else {

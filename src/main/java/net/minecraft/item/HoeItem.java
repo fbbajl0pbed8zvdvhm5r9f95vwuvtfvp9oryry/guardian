@@ -58,7 +58,7 @@ public class HoeItem extends MiningToolItem {
         Consumer<ItemUsageContext> consumer = pair.getSecond();
         if (predicate.test(context)) {
             PlayerEntity playerEntity = context.getPlayer();
-            world.playSound(playerEntity, blockPos, SoundEvents.ITEM_HOE_TILL, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.method_8396(playerEntity, blockPos, SoundEvents.ITEM_HOE_TILL, SoundCategory.BLOCKS, 1.0F, 1.0F);
             if (!world.isClient) {
                 consumer.accept(context);
                 if (playerEntity != null) {

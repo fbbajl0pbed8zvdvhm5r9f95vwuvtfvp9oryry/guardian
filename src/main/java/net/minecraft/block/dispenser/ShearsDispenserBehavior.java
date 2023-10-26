@@ -6,7 +6,6 @@ import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.entity.BeehiveBlockEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Shearable;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.tag.BlockTags;
@@ -38,7 +37,7 @@ public class ShearsDispenserBehavior extends FallibleItemDispenserBehavior {
         if (blockState.isIn(BlockTags.BEEHIVES, state -> state.contains(BeehiveBlock.HONEY_LEVEL) && state.getBlock() instanceof BeehiveBlock)) {
             int i = blockState.get(BeehiveBlock.HONEY_LEVEL);
             if (i >= 5) {
-                world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_BEEHIVE_SHEAR, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                world.method_8396(null, pos, SoundEvents.BLOCK_BEEHIVE_SHEAR, SoundCategory.BLOCKS, 1.0F, 1.0F);
                 BeehiveBlock.dropHoneycomb(world, pos);
                 ((BeehiveBlock)blockState.getBlock()).takeHoney(world, blockState, pos, null, BeehiveBlockEntity.BeeState.BEE_RELEASED);
                 world.emitGameEvent(null, GameEvent.SHEAR, pos);

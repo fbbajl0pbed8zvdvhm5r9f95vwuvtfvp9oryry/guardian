@@ -153,58 +153,48 @@ public class EnchantmentScreenHandler extends ScreenHandler {
                 return false;
             }
 
-            this.context
-                .run(
-                    (world, pos) -> {
-                        ItemStack itemStack3 = itemStack;
-                        List<EnchantmentLevelEntry> list = this.generateEnchantments(itemStack3, id, this.enchantmentPower[id]);
-                        if (!list.isEmpty()) {
-                            player.applyEnchantmentCosts(itemStack3, i);
-                            boolean bl = itemStack3.isOf(Items.BOOK);
-                            if (bl) {
-                                itemStack3 = new ItemStack(Items.ENCHANTED_BOOK);
-                                NbtCompound nbtCompound = itemStack.getNbt();
-                                if (nbtCompound != null) {
-                                    itemStack3.setNbt(nbtCompound.copy());
-                                }
+            this.context.run((world, pos) -> {
+                ItemStack itemStack3 = itemStack;
+                List<EnchantmentLevelEntry> list = this.generateEnchantments(itemStack3, id, this.enchantmentPower[id]);
+                if (!list.isEmpty()) {
+                    player.applyEnchantmentCosts(itemStack3, i);
+                    boolean bl = itemStack3.isOf(Items.BOOK);
+                    if (bl) {
+                        itemStack3 = new ItemStack(Items.ENCHANTED_BOOK);
+                        NbtCompound nbtCompound = itemStack.getNbt();
+                        if (nbtCompound != null) {
+                            itemStack3.setNbt(nbtCompound.copy());
+                        }
 
-                                this.inventory.setStack(0, itemStack3);
-                            }
+                        this.inventory.setStack(0, itemStack3);
+                    }
 
-                            for (EnchantmentLevelEntry enchantmentLevelEntry : list) {
-                                if (bl) {
-                                    EnchantedBookItem.addEnchantment(itemStack3, enchantmentLevelEntry);
-                                } else {
-                                    itemStack3.addEnchantment(enchantmentLevelEntry.enchantment, enchantmentLevelEntry.level);
-                                }
-                            }
-
-                            if (!player.getAbilities().creativeMode) {
-                                itemStack2.decrement(i);
-                                if (itemStack2.isEmpty()) {
-                                    this.inventory.setStack(1, ItemStack.EMPTY);
-                                }
-                            }
-
-                            player.incrementStat(Stats.ENCHANT_ITEM);
-                            if (player instanceof ServerPlayerEntity) {
-                                Criteria.ENCHANTED_ITEM.trigger((ServerPlayerEntity)player, itemStack3, i);
-                            }
-
-                            this.inventory.markDirty();
-                            this.seed.set(player.getEnchantmentTableSeed());
-                            this.onContentChanged(this.inventory);
-                            world.playSound(
-                                (PlayerEntity)null,
-                                pos,
-                                SoundEvents.BLOCK_ENCHANTMENT_TABLE_USE,
-                                SoundCategory.BLOCKS,
-                                1.0F,
-                                world.random.nextFloat() * 0.1F + 0.9F
-                            );
+                    for (EnchantmentLevelEntry enchantmentLevelEntry : list) {
+                        if (bl) {
+                            EnchantedBookItem.addEnchantment(itemStack3, enchantmentLevelEntry);
+                        } else {
+                            itemStack3.addEnchantment(enchantmentLevelEntry.enchantment, enchantmentLevelEntry.level);
                         }
                     }
-                );
+
+                    if (!player.getAbilities().creativeMode) {
+                        itemStack2.decrement(i);
+                        if (itemStack2.isEmpty()) {
+                            this.inventory.setStack(1, ItemStack.EMPTY);
+                        }
+                    }
+
+                    player.incrementStat(Stats.ENCHANT_ITEM);
+                    if (player instanceof ServerPlayerEntity) {
+                        Criteria.ENCHANTED_ITEM.trigger((ServerPlayerEntity)player, itemStack3, i);
+                    }
+
+                    this.inventory.markDirty();
+                    this.seed.set(player.getEnchantmentTableSeed());
+                    this.onContentChanged(this.inventory);
+                    world.method_8396(null, pos, SoundEvents.BLOCK_ENCHANTMENT_TABLE_USE, SoundCategory.BLOCKS, 1.0F, world.random.nextFloat() * 0.1F + 0.9F);
+                }
+            });
             return true;
         } else {
             Util.error(player.getName() + " pressed invalid button id: " + id);

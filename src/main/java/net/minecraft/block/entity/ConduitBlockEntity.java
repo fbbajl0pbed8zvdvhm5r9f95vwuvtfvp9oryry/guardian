@@ -100,7 +100,7 @@ public class ConduitBlockEntity extends BlockEntity {
             boolean bl = updateActivatingBlocks(world, pos, list);
             if (bl != blockEntity.active) {
                 SoundEvent soundEvent = bl ? SoundEvents.BLOCK_CONDUIT_ACTIVATE : SoundEvents.BLOCK_CONDUIT_DEACTIVATE;
-                world.playSound((PlayerEntity)null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                world.method_8396(null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
             }
 
             blockEntity.active = bl;
@@ -113,12 +113,12 @@ public class ConduitBlockEntity extends BlockEntity {
 
         if (blockEntity.isActive()) {
             if (l % 80L == 0L) {
-                world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_CONDUIT_AMBIENT, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                world.method_8396(null, pos, SoundEvents.BLOCK_CONDUIT_AMBIENT, SoundCategory.BLOCKS, 1.0F, 1.0F);
             }
 
             if (l > blockEntity.nextAmbientSoundTime) {
                 blockEntity.nextAmbientSoundTime = l + 60L + world.getRandom().nextInt(40);
-                world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_CONDUIT_AMBIENT_SHORT, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                world.method_8396(null, pos, SoundEvents.BLOCK_CONDUIT_AMBIENT_SHORT, SoundCategory.BLOCKS, 1.0F, 1.0F);
             }
         }
     }

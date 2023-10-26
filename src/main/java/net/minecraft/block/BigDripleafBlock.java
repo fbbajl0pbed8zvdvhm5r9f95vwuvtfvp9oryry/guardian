@@ -8,7 +8,6 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.block.enums.Tilt;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
@@ -215,7 +214,7 @@ public class BigDripleafBlock extends HorizontalFacingBlock implements Fertiliza
 
     private static void playTiltSound(World world, BlockPos pos, SoundEvent soundEvent) {
         float f = MathHelper.nextBetween(world.random, 0.8F, 1.2F);
-        world.playSound((PlayerEntity)null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, f);
+        world.method_8396(null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, f);
     }
 
     private static boolean isEntityAbove(BlockPos pos, Entity entity) {

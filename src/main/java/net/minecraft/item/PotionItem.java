@@ -87,7 +87,7 @@ public class PotionItem extends Item {
         ItemStack itemStack = context.getStack();
         BlockState blockState = world.getBlockState(blockPos);
         if (context.getSide() != Direction.DOWN && blockState.isIn(BlockTags.CONVERTABLE_TO_MUD) && PotionUtil.getPotion(itemStack) == Potions.WATER) {
-            world.playSound((PlayerEntity)null, blockPos, SoundEvents.ENTITY_GENERIC_SPLASH, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.method_8396(null, blockPos, SoundEvents.ENTITY_GENERIC_SPLASH, SoundCategory.BLOCKS, 1.0F, 1.0F);
             playerEntity.setStackInHand(context.getHand(), ItemUsage.exchangeStack(itemStack, playerEntity, new ItemStack(Items.GLASS_BOTTLE)));
             playerEntity.incrementStat(Stats.USED.getOrCreateStat(itemStack.getItem()));
             if (!world.isClient) {
@@ -108,7 +108,7 @@ public class PotionItem extends Item {
                 }
             }
 
-            world.playSound((PlayerEntity)null, blockPos, SoundEvents.ITEM_BOTTLE_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.method_8396(null, blockPos, SoundEvents.ITEM_BOTTLE_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
             world.emitGameEvent((Entity)null, GameEvent.FLUID_PLACE, blockPos);
             world.setBlockState(blockPos, Blocks.MUD.getDefaultState());
             return ActionResult.success(world.isClient);

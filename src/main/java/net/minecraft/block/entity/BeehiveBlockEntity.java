@@ -240,7 +240,7 @@ public class BeehiveBlockEntity extends BlockEntity {
                 entity.refreshPositionAndAngles(e, g, h, entity.getYaw(), entity.getPitch());
             }
 
-            world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_BEEHIVE_EXIT, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.method_8396(null, pos, SoundEvents.BLOCK_BEEHIVE_EXIT, SoundCategory.BLOCKS, 1.0F, 1.0F);
             world.emitGameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Emitter.of(entity, world.getBlockState(pos)));
             return world.spawnEntity(entity);
         } else {

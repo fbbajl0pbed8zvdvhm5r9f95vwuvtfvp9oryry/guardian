@@ -51,7 +51,7 @@ public class PowderSnowBucketItem extends BlockItem implements FluidModification
             }
 
             world.emitGameEvent(player, GameEvent.FLUID_PLACE, pos);
-            world.playSound(player, pos, this.placeSound, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.method_8396(player, pos, this.placeSound, SoundCategory.BLOCKS, 1.0F, 1.0F);
             return true;
         } else {
             return false;

@@ -5,7 +5,6 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.TadpoleEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.server.world.ServerWorld;
@@ -92,7 +91,7 @@ public class FrogspawnBlock extends Block {
 
     private void hatch(ServerWorld world, BlockPos pos, Random random) {
         this.breakWithoutDrop(world, pos);
-        world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_FROGSPAWN_HATCH, SoundCategory.BLOCKS, 1.0F, 1.0F);
+        world.method_8396(null, pos, SoundEvents.BLOCK_FROGSPAWN_HATCH, SoundCategory.BLOCKS, 1.0F, 1.0F);
         this.spawnTadpoles(world, pos, random);
     }
 

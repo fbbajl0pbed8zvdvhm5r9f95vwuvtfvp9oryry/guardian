@@ -11,7 +11,6 @@ import net.minecraft.block.enums.SculkSensorPhase;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.pathing.NavigationType;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
@@ -83,13 +82,8 @@ public class SculkSensorBlock extends BlockWithEntity implements Waterloggable {
             if (getPhase(state) == SculkSensorPhase.COOLDOWN) {
                 world.setBlockState(pos, state.with(SCULK_SENSOR_PHASE, SculkSensorPhase.INACTIVE), Block.NOTIFY_ALL);
                 if (!state.get(WATERLOGGED)) {
-                    world.playSound(
-                        (PlayerEntity)null,
-                        pos,
-                        SoundEvents.BLOCK_SCULK_SENSOR_CLICKING_STOP,
-                        SoundCategory.BLOCKS,
-                        1.0F,
-                        world.random.nextFloat() * 0.2F + 0.8F
+                    world.method_8396(
+                        null, pos, SoundEvents.BLOCK_SCULK_SENSOR_CLICKING_STOP, SoundCategory.BLOCKS, 1.0F, world.random.nextFloat() * 0.2F + 0.8F
                     );
                 }
             }
@@ -238,7 +232,7 @@ public class SculkSensorBlock extends BlockWithEntity implements Waterloggable {
             if (blockState.isIn(BlockTags.VIBRATION_RESONATORS)) {
                 world.emitGameEvent(Vibrations.getResonation(frequency), blockPos, GameEvent.Emitter.of(sourceEntity, blockState));
                 float f = RESONATION_NOTE_PITCHES[frequency];
-                world.playSound((PlayerEntity)null, blockPos, SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.BLOCKS, 1.0F, f);
+                world.method_8396(null, blockPos, SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.BLOCKS, 1.0F, f);
             }
         }
     }
