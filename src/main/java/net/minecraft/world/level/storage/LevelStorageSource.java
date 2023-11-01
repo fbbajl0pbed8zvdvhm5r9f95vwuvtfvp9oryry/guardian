@@ -7,7 +7,6 @@ import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.Lifecycle;
 import java.io.BufferedOutputStream;
 import java.io.BufferedReader;
-import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.FileVisitResult;
@@ -230,7 +229,7 @@ public class LevelStorageSource {
     }
 
     static CompoundTag readLevelDataTagRaw(Path path) throws IOException {
-        return NbtIo.readCompressed(path.toFile(), NbtAccounter.create(104857600L));
+        return NbtIo.readCompressed(path, NbtAccounter.create(104857600L));
     }
 
     static Dynamic<?> readLevelDataTagFixed(Path path, DataFixer dataFixer) throws IOException {
@@ -321,7 +320,7 @@ public class LevelStorageSource {
         SkipFields skipFields = new SkipFields(
             new FieldSelector("Data", CompoundTag.TYPE, "Player"), new FieldSelector("Data", CompoundTag.TYPE, "WorldGenSettings")
         );
-        NbtIo.parseCompressed(path.toFile(), skipFields, NbtAccounter.create(104857600L));
+        NbtIo.parseCompressed(path, skipFields, NbtAccounter.create(104857600L));
         return skipFields.getResult();
     }
 
@@ -503,30 +502,28 @@ public class LevelStorageSource {
         }
 
         private void saveLevelData(CompoundTag compoundTag) {
-            File file = this.levelDirectory.path().toFile();
+            Path path = this.levelDirectory.path();
             Exception exception = null;
 
             try {
-                File file2 = File.createTempFile("level", ".dat", file);
-                NbtIo.writeCompressed(compoundTag, file2);
-                File file3 = this.levelDirectory.oldDataFile().toFile();
-                File file4 = this.levelDirectory.dataFile().toFile();
-                Util.safeReplaceFile(file4, file2, file3);
+                Path path2 = Files.createTempFile(path, "level", ".dat");
+                NbtIo.writeCompressed(compoundTag, path2);
+                Path path3 = this.levelDirectory.oldDataFile();
+                Path path4 = this.levelDirectory.dataFile();
+                Util.safeReplaceFile(path4, path2, path3);
             } catch (Exception exception2) {
-                LevelStorageSource.LOGGER.error("Failed to save level {}", file, exception2);
+                LevelStorageSource.LOGGER.error("Failed to save level {}", path, exception2);
                 exception = exception2;
             }
 
-            Path path = this.levelDirectory.dataFile();
-            if (Files.exists(path)) {
-                File file5 = path.toFile();
-
+            Path path5 = this.levelDirectory.dataFile();
+            if (Files.exists(path5)) {
                 try {
-                    NbtIo.readCompressed(file5, NbtAccounter.create(104857600L));
+                    NbtIo.readCompressed(path5, NbtAccounter.create(104857600L));
                 } catch (Exception exception3) {
                     if (LevelStorageSource.this.crashedWhileSaving) {
                         LevelStorageSource.LOGGER
-                            .error("Failed to save level {}. Skipping further handling, reported errors earlier already.", file, exception3);
+                            .error("Failed to save level {}. Skipping further handling, reported errors earlier already.", path, exception3);
                     } else {
                         LevelStorageSource.this.crashedWhileSaving = true;
                         CrashReport crashReport = new CrashReport(
@@ -539,15 +536,15 @@ public class LevelStorageSource {
                             (exception3 instanceof ReportedException reportedException ? reportedException.getCause() : exception3).toString()
                         );
                         crashReportCategory.setDetail("Uncompressed", () -> Base64.getEncoder().encodeToString(NbtIo.writeToByteArray(compoundTag)));
-                        crashReportCategory.setDetail("Compressed saved", () -> Base64.getEncoder().encodeToString(Files.readAllBytes(file5.toPath())));
+                        crashReportCategory.setDetail("Compressed saved", () -> Base64.getEncoder().encodeToString(Files.readAllBytes(path5)));
                         crashReportCategory.setDetail(
                             "Compressed array", () -> Base64.getEncoder().encodeToString(NbtIo.writeToByteArrayCompressed(compoundTag))
                         );
                         LocalDateTime localDateTime = LocalDateTime.now();
                         crashReportCategory.setDetail("Corrupted file", () -> {
-                            Path pathx = this.levelDirectory.corruptedDataFile(localDateTime);
-                            Files.move(file5.toPath(), pathx);
-                            return pathx.getFileName().toString();
+                            Path path2 = this.levelDirectory.corruptedDataFile(localDateTime);
+                            Files.move(path5, path2);
+                            return path2.getFileName().toString();
                         });
                         crashReportCategory.setDetail("Raw file", () -> {
                             Path pathx = this.levelDirectory.rawDataFile(localDateTime);

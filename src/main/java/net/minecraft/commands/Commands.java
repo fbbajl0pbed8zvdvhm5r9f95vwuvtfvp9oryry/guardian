@@ -266,7 +266,9 @@ public class Commands {
             if (contextChain != null) {
                 executeCommandInContext(
                     commandSourceStack,
-                    executionContext -> ExecutionContext.queueInitialCommandExecution(executionContext, string, contextChain, commandSourceStack)
+                    executionContext -> ExecutionContext.queueInitialCommandExecution(
+                        executionContext, string, contextChain, commandSourceStack, CommandResultCallback.EMPTY
+                    )
                 );
             }
         } catch (CommandRuntimeException commandRuntimeException) {
