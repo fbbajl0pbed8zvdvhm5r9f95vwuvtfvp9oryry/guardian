@@ -6,12 +6,12 @@ import java.io.DataInput;
 import java.io.DataInputStream;
 import java.io.DataOutput;
 import java.io.DataOutputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 import javax.annotation.Nullable;
@@ -20,9 +20,9 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.util.FastBufferedInputStream;
 
 public class NbtIo {
-    public static CompoundTag readCompressed(File file, NbtAccounter nbtAccounter) throws IOException {
+    public static CompoundTag readCompressed(Path path, NbtAccounter nbtAccounter) throws IOException {
         CompoundTag var3;
-        try (InputStream inputStream = new FileInputStream(file)) {
+        try (InputStream inputStream = Files.newInputStream(path)) {
             var3 = readCompressed(inputStream, nbtAccounter);
         }
 
@@ -31,6 +31,10 @@ public class NbtIo {
 
     private static DataInputStream createDecompressorStream(InputStream inputStream) throws IOException {
         return new DataInputStream(new FastBufferedInputStream(new GZIPInputStream(inputStream)));
+    }
+
+    private static DataOutputStream createCompressorStream(OutputStream outputStream) throws IOException {
+        return new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(outputStream)));
     }
 
     public static CompoundTag readCompressed(InputStream inputStream, NbtAccounter nbtAccounter) throws IOException {
@@ -42,8 +46,8 @@ public class NbtIo {
         return var3;
     }
 
-    public static void parseCompressed(File file, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
-        try (InputStream inputStream = new FileInputStream(file)) {
+    public static void parseCompressed(Path path, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
+        try (InputStream inputStream = Files.newInputStream(path)) {
             parseCompressed(inputStream, streamTagVisitor, nbtAccounter);
         }
     }
@@ -57,7 +61,7 @@ public class NbtIo {
     public static byte[] writeToByteArrayCompressed(CompoundTag compoundTag) throws IOException {
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
 
-        try (DataOutputStream dataOutputStream = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(byteArrayOutputStream)))) {
+        try (DataOutputStream dataOutputStream = createCompressorStream(byteArrayOutputStream)) {
             write(compoundTag, dataOutputStream);
         }
 
@@ -74,37 +78,41 @@ public class NbtIo {
         return byteArrayOutputStream.toByteArray();
     }
 
-    public static void writeCompressed(CompoundTag compoundTag, File file) throws IOException {
-        try (OutputStream outputStream = new FileOutputStream(file)) {
-            writeCompressed(compoundTag, outputStream);
+    public static void writeCompressed(CompoundTag compoundTag, Path path) throws IOException {
+        try (
+            OutputStream outputStream = Files.newOutputStream(path, StandardOpenOption.SYNC);
+            OutputStream outputStream2 = new BufferedOutputStream(outputStream);
+        ) {
+            writeCompressed(compoundTag, outputStream2);
         }
     }
 
     public static void writeCompressed(CompoundTag compoundTag, OutputStream outputStream) throws IOException {
-        try (DataOutputStream dataOutputStream = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(outputStream)))) {
+        try (DataOutputStream dataOutputStream = createCompressorStream(outputStream)) {
             write(compoundTag, dataOutputStream);
         }
     }
 
-    public static void write(CompoundTag compoundTag, File file) throws IOException {
+    public static void write(CompoundTag compoundTag, Path path) throws IOException {
         try (
-            FileOutputStream fileOutputStream = new FileOutputStream(file);
-            DataOutputStream dataOutputStream = new DataOutputStream(fileOutputStream);
+            OutputStream outputStream = Files.newOutputStream(path, StandardOpenOption.SYNC);
+            OutputStream outputStream2 = new BufferedOutputStream(outputStream);
+            DataOutputStream dataOutputStream = new DataOutputStream(outputStream2);
         ) {
             write(compoundTag, dataOutputStream);
         }
     }
 
     @Nullable
-    public static CompoundTag read(File file) throws IOException {
-        if (!file.exists()) {
+    public static CompoundTag read(Path path) throws IOException {
+        if (Files.exists(path)) {
             return null;
         }
 
         CompoundTag var3;
         try (
-            FileInputStream fileInputStream = new FileInputStream(file);
-            DataInputStream dataInputStream = new DataInputStream(fileInputStream);
+            InputStream inputStream = Files.newInputStream(path);
+            DataInputStream dataInputStream = new DataInputStream(inputStream);
         ) {
             var3 = read(dataInputStream, NbtAccounter.unlimitedHeap());
         }
