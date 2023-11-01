@@ -169,7 +169,7 @@ public class CamelEntity extends AbstractHorseEntity implements JumpingMount, Sa
         if (this.dashCooldown > 0) {
             this.dashCooldown--;
             if (this.dashCooldown == 0) {
-                this.method_48926().method_8396(null, this.getBlockPos(), SoundEvents.ENTITY_CAMEL_DASH_READY, SoundCategory.NEUTRAL, 1.0F, 1.0F);
+                this.method_48926().playSound((PlayerEntity)null, this.getBlockPos(), SoundEvents.ENTITY_CAMEL_DASH_READY, SoundCategory.NEUTRAL, 1.0F, 1.0F);
             }
         }
 

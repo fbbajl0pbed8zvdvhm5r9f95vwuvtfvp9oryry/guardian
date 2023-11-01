@@ -32,6 +32,7 @@ import net.minecraft.entity.TntEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.passive.AbstractDonkeyEntity;
 import net.minecraft.entity.passive.AbstractHorseEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.FireworkRocketEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
@@ -216,9 +217,7 @@ public interface DispenserBehavior {
                     Direction direction = pointer.state().get(DispenserBlock.FACING);
                     BlockPos blockPos = pointer.pos().offset(direction);
                     ServerWorld serverWorld = pointer.world();
-                    Consumer<ArmorStandEntity> consumer = EntityType.copier(
-                        armorStandEntityx -> armorStandEntityx.setYaw(direction.asRotation()), serverWorld, stack, null
-                    );
+                    Consumer<ArmorStandEntity> consumer = EntityType.copier(entity -> entity.setYaw(direction.asRotation()), serverWorld, stack, null);
                     ArmorStandEntity armorStandEntity = EntityType.ARMOR_STAND
                         .spawn(serverWorld, stack.getNbt(), consumer, blockPos, SpawnReason.DISPENSER, false, false);
                     if (armorStandEntity != null) {
@@ -664,7 +663,7 @@ public interface DispenserBehavior {
                         }
                     }
 
-                    serverWorld.method_8396(null, blockPos, SoundEvents.ITEM_BOTTLE_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                    serverWorld.playSound((PlayerEntity)null, blockPos, SoundEvents.ITEM_BOTTLE_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
                     serverWorld.emitGameEvent(null, GameEvent.FLUID_PLACE, blockPos);
                     serverWorld.setBlockState(blockPos2, Blocks.MUD.getDefaultState());
                     return new ItemStack(Items.GLASS_BOTTLE);

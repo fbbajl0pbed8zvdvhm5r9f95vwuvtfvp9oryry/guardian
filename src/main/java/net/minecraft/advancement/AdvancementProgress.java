@@ -32,7 +32,7 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
             map -> map.entrySet()
                 .stream()
                 .filter(entry -> entry.getValue().isObtained())
-                .collect(Collectors.toMap(Entry::getKey, entry -> Objects.requireNonNull(entry.getValue().getObtainedDate())))
+                .collect(Collectors.toMap(Entry::getKey, entry -> Objects.requireNonNull(entry.getValue().getObtainedTime())))
         );
     public static final Codec<AdvancementProgress> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
@@ -179,7 +179,7 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
         return this.criteriaProgresses
             .values()
             .stream()
-            .map(CriterionProgress::getObtainedDate)
+            .map(CriterionProgress::getObtainedTime)
             .filter(Objects::nonNull)
             .min(Comparator.naturalOrder())
             .orElse(null);

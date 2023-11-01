@@ -36,7 +36,7 @@ public abstract class PersistentState {
             NbtHelper.putDataVersion(nbtCompound);
 
             try {
-                NbtIo.writeCompressed(nbtCompound, file);
+                NbtIo.writeCompressed(nbtCompound, file.toPath());
             } catch (IOException iOException) {
                 LOGGER.error("Could not save data {}", this, iOException);
             }

@@ -13,7 +13,7 @@ public class DoubleBlockProperties {
     public static <S extends BlockEntity> DoubleBlockProperties.PropertySource<S> toPropertySource(
         BlockEntityType<S> blockEntityType,
         Function<BlockState, DoubleBlockProperties.Type> typeMapper,
-        Function<BlockState, Direction> function,
+        Function<BlockState, Direction> directionMapper,
         DirectionProperty directionProperty,
         BlockState state,
         WorldAccess world,
@@ -36,7 +36,7 @@ public class DoubleBlockProperties {
             return new DoubleBlockProperties.PropertySource.Single<>(blockEntity);
         }
 
-        BlockPos blockPos = pos.offset(function.apply(state));
+        BlockPos blockPos = pos.offset(directionMapper.apply(state));
         BlockState blockState = world.getBlockState(blockPos);
         if (blockState.isOf(state.getBlock())) {
             DoubleBlockProperties.Type type2 = typeMapper.apply(blockState);

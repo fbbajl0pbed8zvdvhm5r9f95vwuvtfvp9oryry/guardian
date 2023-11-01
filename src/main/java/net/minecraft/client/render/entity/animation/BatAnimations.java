@@ -10,8 +10,15 @@ public class BatAnimations {
         .addBoneAnimation(
             "head",
             new Transformation(
+                Transformation.Targets.ROTATE,
+                new Keyframe(0.0F, AnimationHelper.createRotationalVector(180.0F, 0.0F, 0.0F), Transformation.Interpolations.LINEAR)
+            )
+        )
+        .addBoneAnimation(
+            "head",
+            new Transformation(
                 Transformation.Targets.TRANSLATE,
-                new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, -2.5F, 0.0F), Transformation.Interpolations.LINEAR)
+                new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.5F, 0.0F), Transformation.Interpolations.LINEAR)
             )
         )
         .addBoneAnimation(
@@ -25,7 +32,7 @@ public class BatAnimations {
             "body",
             new Transformation(
                 Transformation.Targets.TRANSLATE,
-                new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, -2.5F, 0.0F), Transformation.Interpolations.LINEAR)
+                new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.5F, 0.0F), Transformation.Interpolations.LINEAR)
             )
         )
         .addBoneAnimation(

@@ -14,7 +14,7 @@ public class InkSacItem extends Item implements SignChangingItem {
     @Override
     public boolean useOnSign(World world, SignBlockEntity signBlockEntity, boolean front, PlayerEntity player) {
         if (signBlockEntity.changeText(text -> text.withGlowing(false), front)) {
-            world.method_8396(null, signBlockEntity.getPos(), SoundEvents.ITEM_INK_SAC_USE, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound((PlayerEntity)null, signBlockEntity.getPos(), SoundEvents.ITEM_INK_SAC_USE, SoundCategory.BLOCKS, 1.0F, 1.0F);
             return true;
         } else {
             return false;

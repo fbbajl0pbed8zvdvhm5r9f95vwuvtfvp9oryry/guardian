@@ -94,7 +94,7 @@ public class BlockItem extends Item {
         }
 
         BlockSoundGroup blockSoundGroup = blockState2.getSoundGroup();
-        world.method_8396(
+        world.playSound(
             playerEntity,
             blockPos,
             this.getPlaceSound(blockState2),

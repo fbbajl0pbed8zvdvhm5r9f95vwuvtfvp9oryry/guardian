@@ -254,7 +254,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
     }
 
     public static void playSound(World world, BlockPos pos, SoundEvent sound) {
-        world.method_8396(null, pos, sound, SoundCategory.BLOCKS, 1.0F, 1.0F);
+        world.playSound((PlayerEntity)null, pos, sound, SoundCategory.BLOCKS, 1.0F, 1.0F);
     }
 
     public List<BeaconBlockEntity.BeamSegment> getBeamSegments() {

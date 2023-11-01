@@ -171,7 +171,7 @@ public class LecternBlock extends BlockWithEntity {
         if (world.getBlockEntity(pos) instanceof LecternBlockEntity lecternBlockEntity) {
             lecternBlockEntity.setBook(stack.split(1));
             setHasBook(user, world, pos, state, true);
-            world.method_8396(null, pos, SoundEvents.ITEM_BOOK_PUT, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound((PlayerEntity)null, pos, SoundEvents.ITEM_BOOK_PUT, SoundCategory.BLOCKS, 1.0F, 1.0F);
         }
     }
 

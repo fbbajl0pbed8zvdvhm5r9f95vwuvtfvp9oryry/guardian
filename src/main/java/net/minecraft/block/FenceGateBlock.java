@@ -159,7 +159,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
         }
 
         boolean bl = state.get(OPEN);
-        world.method_8396(
+        world.playSound(
             player, pos, bl ? this.type.fenceGateOpen() : this.type.fenceGateClose(), SoundCategory.BLOCKS, 1.0F, world.getRandom().nextFloat() * 0.1F + 0.9F
         );
         world.emitGameEvent(player, bl ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
@@ -173,8 +173,8 @@ public class FenceGateBlock extends HorizontalFacingBlock {
             if (state.get(POWERED) != bl) {
                 world.setBlockState(pos, state.with(POWERED, bl).with(OPEN, bl), Block.NOTIFY_LISTENERS);
                 if (state.get(OPEN) != bl) {
-                    world.method_8396(
-                        null,
+                    world.playSound(
+                        (PlayerEntity)null,
                         pos,
                         bl ? this.type.fenceGateOpen() : this.type.fenceGateClose(),
                         SoundCategory.BLOCKS,

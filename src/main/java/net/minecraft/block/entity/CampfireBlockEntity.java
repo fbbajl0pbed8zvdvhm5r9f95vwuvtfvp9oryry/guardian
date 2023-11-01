@@ -52,7 +52,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
                     Inventory inventory = new SimpleInventory(itemStack);
                     ItemStack itemStack2 = campfire.matchGetter
                         .getFirstMatch(inventory, world)
-                        .map(recipeEntry -> recipeEntry.value().craft(inventory, world.getRegistryManager()))
+                        .map(recipe -> recipe.value().craft(inventory, world.getRegistryManager()))
                         .orElse(itemStack);
                     if (itemStack2.isItemEnabled(world.getEnabledFeatures())) {
                         ItemScatterer.spawn(world, pos.getX(), pos.getY(), pos.getZ(), itemStack2);

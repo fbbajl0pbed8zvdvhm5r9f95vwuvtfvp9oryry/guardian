@@ -202,7 +202,7 @@ public class AdvancementPositioner {
     }
 
     private void apply() {
-        this.advancement.getAdvancement().display().ifPresent(advancementDisplay -> advancementDisplay.setPos(this.depth, this.row));
+        this.advancement.getAdvancement().display().ifPresent(display -> display.setPos(this.depth, this.row));
         if (!this.children.isEmpty()) {
             for (AdvancementPositioner advancementPositioner : this.children) {
                 advancementPositioner.apply();

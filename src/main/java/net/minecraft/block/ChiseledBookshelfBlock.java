@@ -136,7 +136,7 @@ public class ChiseledBookshelfBlock extends BlockWithEntity {
                 ? SoundEvents.BLOCK_CHISELED_BOOKSHELF_INSERT_ENCHANTED
                 : SoundEvents.BLOCK_CHISELED_BOOKSHELF_INSERT;
             blockEntity.setStack(slot, stack.split(1));
-            world.method_8396(null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound((PlayerEntity)null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
             if (player.isCreative()) {
                 stack.increment(1);
             }
@@ -149,7 +149,7 @@ public class ChiseledBookshelfBlock extends BlockWithEntity {
             SoundEvent soundEvent = itemStack.isOf(Items.ENCHANTED_BOOK)
                 ? SoundEvents.BLOCK_CHISELED_BOOKSHELF_PICKUP_ENCHANTED
                 : SoundEvents.BLOCK_CHISELED_BOOKSHELF_PICKUP;
-            world.method_8396(null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound((PlayerEntity)null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
             if (!player.getInventory().insertStack(itemStack)) {
                 player.dropItem(itemStack, false);
             }

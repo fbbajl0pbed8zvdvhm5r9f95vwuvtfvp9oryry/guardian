@@ -67,7 +67,7 @@ public class CakeBlock extends Block {
                     itemStack.decrement(1);
                 }
 
-                world.method_8396(null, pos, SoundEvents.BLOCK_CAKE_ADD_CANDLE, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_CAKE_ADD_CANDLE, SoundCategory.BLOCKS, 1.0F, 1.0F);
                 world.setBlockState(pos, CandleCakeBlock.getCandleCakeFromCandle(block));
                 world.emitGameEvent(player, GameEvent.BLOCK_CHANGE, pos);
                 player.incrementStat(Stats.USED.getOrCreateStat(item));

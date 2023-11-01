@@ -119,7 +119,7 @@ public class BucketItem extends Item implements FluidModificationItem {
                 int i = pos.getX();
                 int j = pos.getY();
                 int k = pos.getZ();
-                world.method_8396(
+                world.playSound(
                     player,
                     pos,
                     SoundEvents.BLOCK_FIRE_EXTINGUISH,

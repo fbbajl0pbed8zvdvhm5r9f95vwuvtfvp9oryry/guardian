@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.sound.SoundCategory;
@@ -12,9 +13,9 @@ import net.minecraft.world.World;
 
 public class SpongeBlock extends Block {
     public static final MapCodec<SpongeBlock> CODEC = createCodec(SpongeBlock::new);
-    public static final int field_31250 = 6;
-    public static final int field_31251 = 64;
-    private static final Direction[] field_43257 = Direction.values();
+    public static final int ABSORB_RADIUS = 6;
+    public static final int ABSORB_LIMIT = 64;
+    private static final Direction[] DIRECTIONS = Direction.values();
 
     @Override
     public MapCodec<SpongeBlock> getCodec() {
@@ -41,7 +42,7 @@ public class SpongeBlock extends Block {
     protected void update(World world, BlockPos pos) {
         if (this.absorbWater(world, pos)) {
             world.setBlockState(pos, Blocks.WET_SPONGE.getDefaultState(), Block.NOTIFY_LISTENERS);
-            world.method_8396(null, pos, SoundEvents.BLOCK_SPONGE_ABSORB, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_SPONGE_ABSORB, SoundCategory.BLOCKS, 1.0F, 1.0F);
         }
     }
 
@@ -51,7 +52,7 @@ public class SpongeBlock extends Block {
                 6,
                 65,
                 (currentPos, queuer) -> {
-                    for (Direction direction : field_43257) {
+                    for (Direction direction : DIRECTIONS) {
                         queuer.accept(currentPos.offset(direction));
                     }
                 },

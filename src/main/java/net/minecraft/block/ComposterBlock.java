@@ -275,7 +275,7 @@ public class ComposterBlock extends Block implements InventoryProvider {
         }
 
         BlockState blockState = emptyComposter(user, state, world, pos);
-        world.method_8396(null, pos, SoundEvents.BLOCK_COMPOSTER_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
+        world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_COMPOSTER_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
         return blockState;
     }
 
@@ -308,7 +308,7 @@ public class ComposterBlock extends Block implements InventoryProvider {
     public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
         if (state.get(LEVEL) == 7) {
             world.setBlockState(pos, state.cycle(LEVEL), Block.NOTIFY_ALL);
-            world.method_8396(null, pos, SoundEvents.BLOCK_COMPOSTER_READY, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_COMPOSTER_READY, SoundCategory.BLOCKS, 1.0F, 1.0F);
         }
     }
 

@@ -47,7 +47,7 @@ public class ShovelItem extends MiningToolItem {
         BlockState blockState2 = PATH_STATES.get(blockState.getBlock());
         BlockState blockState3 = null;
         if (blockState2 != null && world.getBlockState(blockPos.up()).isAir()) {
-            world.method_8396(playerEntity, blockPos, SoundEvents.ITEM_SHOVEL_FLATTEN, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound(playerEntity, blockPos, SoundEvents.ITEM_SHOVEL_FLATTEN, SoundCategory.BLOCKS, 1.0F, 1.0F);
             blockState3 = blockState2;
         } else if (blockState.getBlock() instanceof CampfireBlock && blockState.get(CampfireBlock.LIT)) {
             if (!world.isClient()) {

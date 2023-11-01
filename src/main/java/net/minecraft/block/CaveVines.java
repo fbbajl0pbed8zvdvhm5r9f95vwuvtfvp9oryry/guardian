@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.function.ToIntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.sound.SoundCategory;
@@ -24,7 +25,7 @@ public interface CaveVines {
         if (state.get(BERRIES)) {
             Block.dropStack(world, pos, new ItemStack(Items.GLOW_BERRIES, 1));
             float f = MathHelper.nextBetween(world.random, 0.8F, 1.2F);
-            world.method_8396(null, pos, SoundEvents.BLOCK_CAVE_VINES_PICK_BERRIES, SoundCategory.BLOCKS, 1.0F, f);
+            world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_CAVE_VINES_PICK_BERRIES, SoundCategory.BLOCKS, 1.0F, f);
             BlockState blockState = state.with(BERRIES, false);
             world.setBlockState(pos, blockState, Block.NOTIFY_LISTENERS);
             world.emitGameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Emitter.of(picker, blockState));

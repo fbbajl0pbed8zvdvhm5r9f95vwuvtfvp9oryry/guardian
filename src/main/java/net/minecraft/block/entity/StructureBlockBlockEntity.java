@@ -36,6 +36,7 @@ public class StructureBlockBlockEntity extends BlockEntity {
     public static final int field_31364 = 48;
     public static final int field_31365 = 48;
     public static final String AUTHOR_KEY = "author";
+    @Nullable
     private Identifier templateName;
     private String author = "";
     private String metadata = "";
@@ -315,32 +316,53 @@ public class StructureBlockBlockEntity extends BlockEntity {
     }
 
     public boolean saveStructure() {
-        return this.saveStructure(true);
+        return this.mode != StructureBlockMode.SAVE ? false : this.saveStructure(true);
     }
 
     public boolean saveStructure(boolean interactive) {
-        if (this.mode == StructureBlockMode.SAVE && !this.world.isClient && this.templateName != null) {
-            BlockPos blockPos = this.getPos().add(this.offset);
-            ServerWorld serverWorld = (ServerWorld)this.world;
-            StructureTemplateManager structureTemplateManager = serverWorld.getStructureTemplateManager();
+        if (this.templateName == null) {
+            return false;
+        }
 
-            StructureTemplate structureTemplate;
+        BlockPos blockPos = this.getPos().add(this.offset);
+        ServerWorld serverWorld = (ServerWorld)this.world;
+        StructureTemplateManager structureTemplateManager = serverWorld.getStructureTemplateManager();
+
+        StructureTemplate structureTemplate;
+        try {
+            structureTemplate = structureTemplateManager.getTemplateOrBlank(this.templateName);
+        } catch (InvalidIdentifierException invalidIdentifierException) {
+            return false;
+        }
+
+        structureTemplate.saveFromWorld(this.world, blockPos, this.size, !this.ignoreEntities, Blocks.STRUCTURE_VOID);
+        structureTemplate.setAuthor(this.author);
+        if (interactive) {
             try {
-                structureTemplate = structureTemplateManager.getTemplateOrBlank(this.templateName);
-            } catch (InvalidIdentifierException invalidIdentifierException) {
+                return structureTemplateManager.saveTemplate(this.templateName);
+            } catch (InvalidIdentifierException invalidIdentifierException2) {
                 return false;
             }
+        } else {
+            return true;
+        }
+    }
 
-            structureTemplate.saveFromWorld(this.world, blockPos, this.size, !this.ignoreEntities, Blocks.STRUCTURE_VOID);
-            structureTemplate.setAuthor(this.author);
-            if (interactive) {
-                try {
-                    return structureTemplateManager.saveTemplate(this.templateName);
-                } catch (InvalidIdentifierException invalidIdentifierException2) {
-                    return false;
-                }
-            } else {
+    public static Random createRandom(long seed) {
+        return seed == 0L ? Random.create(Util.getMeasuringTimeMs()) : Random.create(seed);
+    }
+
+    public boolean loadAndTryPlaceStructure(ServerWorld world) {
+        if (this.mode == StructureBlockMode.LOAD && this.templateName != null) {
+            StructureTemplate structureTemplate = world.getStructureTemplateManager().getTemplate(this.templateName).orElse(null);
+            if (structureTemplate == null) {
+                return false;
+            } else if (structureTemplate.getSize().equals(this.size)) {
+                this.loadAndPlaceStructure(world, structureTemplate);
                 return true;
+            } else {
+                this.loadStructure(structureTemplate);
+                return false;
             }
         } else {
             return false;
@@ -348,49 +370,35 @@ public class StructureBlockBlockEntity extends BlockEntity {
     }
 
     public boolean loadStructure(ServerWorld world) {
-        return this.loadStructure(world, true);
-    }
-
-    public static Random createRandom(long seed) {
-        return seed == 0L ? Random.create(Util.getMeasuringTimeMs()) : Random.create(seed);
-    }
-
-    public boolean loadStructure(ServerWorld world, boolean interactive) {
-        if (this.mode == StructureBlockMode.LOAD && this.templateName != null) {
-            StructureTemplateManager structureTemplateManager = world.getStructureTemplateManager();
-
-            Optional<StructureTemplate> optional;
-            try {
-                optional = structureTemplateManager.getTemplate(this.templateName);
-            } catch (InvalidIdentifierException invalidIdentifierException) {
-                return false;
-            }
-
-            return optional.isEmpty() ? false : this.place(world, interactive, optional.get());
-        } else {
-            return false;
-        }
-    }
-
-    public boolean place(ServerWorld world, boolean interactive, StructureTemplate template) {
-        BlockPos blockPos = this.getPos();
-        if (!StringHelper.isEmpty(template.getAuthor())) {
-            this.author = template.getAuthor();
-        }
-
-        Vec3i vec3i = template.getSize();
-        boolean bl = this.size.equals(vec3i);
-        if (!bl) {
-            this.size = vec3i;
-            this.markDirty();
-            BlockState blockState = world.getBlockState(blockPos);
-            world.updateListeners(blockPos, blockState, blockState, Block.NOTIFY_ALL);
-        }
-
-        if (interactive && !bl) {
+        StructureTemplate structureTemplate = this.getStructureTemplate(world);
+        if (structureTemplate == null) {
             return false;
         }
 
+        this.loadStructure(structureTemplate);
+        return true;
+    }
+
+    private void loadStructure(StructureTemplate template) {
+        this.author = !StringHelper.isEmpty(template.getAuthor()) ? template.getAuthor() : "";
+        this.size = template.getSize();
+        this.markDirty();
+    }
+
+    public void loadAndPlaceStructure(ServerWorld world) {
+        StructureTemplate structureTemplate = this.getStructureTemplate(world);
+        if (structureTemplate != null) {
+            this.loadAndPlaceStructure(world, structureTemplate);
+        }
+    }
+
+    @Nullable
+    private StructureTemplate getStructureTemplate(ServerWorld world) {
+        return this.templateName == null ? null : world.getStructureTemplateManager().getTemplate(this.templateName).orElse(null);
+    }
+
+    private void loadAndPlaceStructure(ServerWorld world, StructureTemplate template) {
+        this.loadStructure(template);
         StructurePlacementData structurePlacementData = new StructurePlacementData()
             .setMirror(this.mirror)
             .setRotation(this.rotation)
@@ -401,9 +409,8 @@ public class StructureBlockBlockEntity extends BlockEntity {
                 .setRandom(createRandom(this.seed));
         }
 
-        BlockPos blockPos2 = blockPos.add(this.offset);
-        template.place(world, blockPos2, blockPos2, structurePlacementData, createRandom(this.seed), 2);
-        return true;
+        BlockPos blockPos = this.getPos().add(this.offset);
+        template.place(world, blockPos, blockPos, structurePlacementData, createRandom(this.seed), 2);
     }
 
     public void unloadStructure() {

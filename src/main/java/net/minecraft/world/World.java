@@ -423,15 +423,12 @@ public abstract class World implements WorldAccess, AutoCloseable {
     }
 
     public void playSound(@Nullable Entity source, BlockPos pos, SoundEvent sound, SoundCategory category, float volume, float pitch) {
-        this.method_8396(source instanceof PlayerEntity playerEntity ? playerEntity : null, pos, sound, category, volume, pitch);
+        this.playSound(source instanceof PlayerEntity playerEntity ? playerEntity : null, pos, sound, category, volume, pitch);
     }
 
-    /**
-     * the player that caused the sound and therefore plays the sound directly in
-     * the client, or {@code null}
-     */
-    public void method_8396(@Nullable PlayerEntity playerEntity, BlockPos blockPos, SoundEvent soundEvent, SoundCategory soundCategory, float f, float g) {
-        this.playSound(playerEntity, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, soundEvent, soundCategory, f, g);
+    @Override
+    public void playSound(@Nullable PlayerEntity source, BlockPos pos, SoundEvent sound, SoundCategory category, float volume, float pitch) {
+        this.playSound(source, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, sound, category, volume, pitch);
     }
 
     /**

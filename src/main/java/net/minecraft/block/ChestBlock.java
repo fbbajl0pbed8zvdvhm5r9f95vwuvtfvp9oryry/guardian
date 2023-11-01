@@ -87,8 +87,8 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
                 @Override
                 public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
                     if (chestBlockEntity.checkUnlocked(player) && chestBlockEntity2.checkUnlocked(player)) {
-                        chestBlockEntity.checkLootInteraction(playerInventory.player);
-                        chestBlockEntity2.checkLootInteraction(playerInventory.player);
+                        chestBlockEntity.generateLoot(playerInventory.player);
+                        chestBlockEntity2.generateLoot(playerInventory.player);
                         return GenericContainerScreenHandler.createGeneric9x6(syncId, playerInventory, inventory);
                     } else {
                         return null;

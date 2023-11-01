@@ -127,7 +127,7 @@ public class ComparatorBlock extends AbstractRedstoneGateBlock implements BlockE
 
         state = state.cycle(MODE);
         float f = state.get(MODE) == ComparatorMode.SUBTRACT ? 0.55F : 0.5F;
-        world.method_8396(player, pos, SoundEvents.BLOCK_COMPARATOR_CLICK, SoundCategory.BLOCKS, 0.3F, f);
+        world.playSound(player, pos, SoundEvents.BLOCK_COMPARATOR_CLICK, SoundCategory.BLOCKS, 0.3F, f);
         world.setBlockState(pos, state, Block.NOTIFY_LISTENERS);
         this.update(world, pos, state);
         return ActionResult.success(world.isClient);

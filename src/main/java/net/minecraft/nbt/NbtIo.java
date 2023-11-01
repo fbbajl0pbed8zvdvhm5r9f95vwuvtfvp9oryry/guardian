@@ -6,12 +6,12 @@ import java.io.DataInput;
 import java.io.DataInputStream;
 import java.io.DataOutput;
 import java.io.DataOutputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 import javax.annotation.Nullable;
@@ -27,7 +27,7 @@ import net.minecraft.util.crash.CrashReportSection;
  */
 public class NbtIo {
     /**
-     * Reads an NBT compound from Gzip-compressed {@code file}.
+     * Reads an NBT compound from Gzip-compressed file at {@code path}.
      * 
      * @return the NBT compound from the file
      * @throws IOException if the IO operation fails or if the root NBT element is
@@ -35,8 +35,8 @@ public class NbtIo {
      * @throws NbtSizeValidationException if the NBT is too deep
      * @see #readCompressed(InputStream, NbtTagSizeTracker)
      */
-    public static NbtCompound readCompressed(File file, NbtTagSizeTracker tagSizeTracker) throws IOException {
-        try (InputStream inputStream = new FileInputStream(file)) {
+    public static NbtCompound readCompressed(Path path, NbtTagSizeTracker tagSizeTracker) throws IOException {
+        try (InputStream inputStream = Files.newInputStream(path)) {
             return readCompressed(inputStream, tagSizeTracker);
         }
     }
@@ -49,13 +49,20 @@ public class NbtIo {
     }
 
     /**
+     * {@return a new output stream that compresses the input {@code stream}}
+     */
+    private static DataOutputStream compress(OutputStream stream) throws IOException {
+        return new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(stream)));
+    }
+
+    /**
      * Reads an NBT compound from Gzip-compressed {@code stream}.
      * 
      * @return the NBT compound from the stream
      * @throws IOException if the IO operation fails or if the root NBT element is
      * not a compound
      * @throws NbtSizeValidationException if the NBT is too deep
-     * @see #readCompressed(File, NbtTagSizeTracker)
+     * @see #readCompressed(Path, NbtTagSizeTracker)
      */
     public static NbtCompound readCompressed(InputStream stream, NbtTagSizeTracker tagSizeTracker) throws IOException {
         try (DataInputStream dataInputStream = decompress(stream)) {
@@ -74,8 +81,8 @@ public class NbtIo {
      * @throws NbtSizeValidationException if the {@code tracker}'s validation fails
      * @see #scanCompressed(InputStream, NbtScanner, NbtTagSizeTracker)
      */
-    public static void scanCompressed(File file, NbtScanner scanner, NbtTagSizeTracker tracker) throws IOException {
-        try (InputStream inputStream = new FileInputStream(file)) {
+    public static void scanCompressed(Path path, NbtScanner scanner, NbtTagSizeTracker tracker) throws IOException {
+        try (InputStream inputStream = Files.newInputStream(path)) {
             scanCompressed(inputStream, scanner, tracker);
         }
     }
@@ -89,7 +96,7 @@ public class NbtIo {
      * 
      * @throws IOException if the IO operation fails
      * @throws NbtSizeValidationException if the {@code tracker}'s validation fails
-     * @see #scanCompressed(File, NbtScanner, NbtTagSizeTracker)
+     * @see #scanCompressed(Path, NbtScanner, NbtTagSizeTracker)
      */
     public static void scanCompressed(InputStream stream, NbtScanner scanner, NbtTagSizeTracker tracker) throws IOException {
         try (DataInputStream dataInputStream = decompress(stream)) {
@@ -103,7 +110,7 @@ public class NbtIo {
     public static byte[] toCompressedBytes(NbtCompound nbt) throws IOException {
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
 
-        try (DataOutputStream dataOutputStream = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(byteArrayOutputStream)))) {
+        try (DataOutputStream dataOutputStream = compress(byteArrayOutputStream)) {
             writeCompound(nbt, dataOutputStream);
         }
 
@@ -124,14 +131,17 @@ public class NbtIo {
     }
 
     /**
-     * Writes the Gzip-compressed {@code nbt} to {@code file}.
+     * Writes the Gzip-compressed {@code nbt} to the file at {@code path}.
      * 
      * @throws IOException if the IO operation fails
      * @see #writeCompressed(NbtCompound, OutputStream)
      */
-    public static void writeCompressed(NbtCompound nbt, File file) throws IOException {
-        try (OutputStream outputStream = new FileOutputStream(file)) {
-            writeCompressed(nbt, outputStream);
+    public static void writeCompressed(NbtCompound nbt, Path path) throws IOException {
+        try (
+            OutputStream outputStream = Files.newOutputStream(path, StandardOpenOption.SYNC);
+            OutputStream outputStream2 = new BufferedOutputStream(outputStream);
+        ) {
+            writeCompressed(nbt, outputStream2);
         }
     }
 
@@ -139,31 +149,32 @@ public class NbtIo {
      * Writes the Gzip-compressed {@code nbt} to {@code stream}.
      * 
      * @throws IOException if the IO operation fails
-     * @see #writeCompressed(NbtCompound, File)
+     * @see #writeCompressed(NbtCompound, Path)
      */
     public static void writeCompressed(NbtCompound nbt, OutputStream stream) throws IOException {
-        try (DataOutputStream dataOutputStream = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(stream)))) {
+        try (DataOutputStream dataOutputStream = compress(stream)) {
             writeCompound(nbt, dataOutputStream);
         }
     }
 
     /**
-     * Writes the {@code nbt} to {@code file}.
+     * Writes the {@code nbt} to the file at {@code path}.
      * 
      * @throws IOException if the IO operation fails
      * @see #write(NbtCompound, DataOutput)
      */
-    public static void write(NbtCompound nbt, File file) throws IOException {
+    public static void write(NbtCompound nbt, Path path) throws IOException {
         try (
-            FileOutputStream fileOutputStream = new FileOutputStream(file);
-            DataOutputStream dataOutputStream = new DataOutputStream(fileOutputStream);
+            OutputStream outputStream = Files.newOutputStream(path, StandardOpenOption.SYNC);
+            OutputStream outputStream2 = new BufferedOutputStream(outputStream);
+            DataOutputStream dataOutputStream = new DataOutputStream(outputStream2);
         ) {
             writeCompound(nbt, dataOutputStream);
         }
     }
 
     /**
-     * Reads an NBT compound from {@code file}.
+     * Reads an NBT compound from the file at{@code path}.
      * 
      * @return the NBT compound from the file, or {@code null} if the file does not exist
      * @throws IOException if the IO operation fails or if the root NBT element is
@@ -171,14 +182,14 @@ public class NbtIo {
      * @throws NbtSizeValidationException if the NBT is too deep
      */
     @Nullable
-    public static NbtCompound read(File file) throws IOException {
-        if (!file.exists()) {
+    public static NbtCompound read(Path path) throws IOException {
+        if (Files.exists(path)) {
             return null;
         }
 
         try (
-            FileInputStream fileInputStream = new FileInputStream(file);
-            DataInputStream dataInputStream = new DataInputStream(fileInputStream);
+            InputStream inputStream = Files.newInputStream(path);
+            DataInputStream dataInputStream = new DataInputStream(inputStream);
         ) {
             return readCompound(dataInputStream, NbtTagSizeTracker.ofUnlimitedBytes());
         }
@@ -217,7 +228,7 @@ public class NbtIo {
      * Writes the {@code nbt} to {@code output}.
      * 
      * @throws IOException if the IO operation fails
-     * @see #write(NbtCompound, File)
+     * @see #write(NbtCompound, Path)
      */
     public static void writeCompound(NbtCompound nbt, DataOutput output) throws IOException {
         write(nbt, output);
