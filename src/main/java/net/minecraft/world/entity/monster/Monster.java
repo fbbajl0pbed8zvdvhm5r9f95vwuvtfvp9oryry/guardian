@@ -111,7 +111,7 @@ public abstract class Monster extends PathfinderMob implements Enemy {
         RandomSource randomSource
     ) {
         return serverLevelAccessor.getDifficulty() != Difficulty.PEACEFUL
-            && isDarkEnoughToSpawn(serverLevelAccessor, blockPos, randomSource)
+            && (MobSpawnType.ignoresLightRequirements(mobSpawnType) || isDarkEnoughToSpawn(serverLevelAccessor, blockPos, randomSource))
             && checkMobSpawnRules(entityType, serverLevelAccessor, mobSpawnType, blockPos, randomSource);
     }
 

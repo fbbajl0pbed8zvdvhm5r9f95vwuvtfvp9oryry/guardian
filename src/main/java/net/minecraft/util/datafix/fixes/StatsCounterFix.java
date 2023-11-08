@@ -15,6 +15,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.util.datafix.schemas.V1451_6;
 import org.apache.commons.lang3.StringUtils;
 
@@ -235,34 +236,26 @@ public class StatsCounterFix extends DataFix {
     private TypeRewriteRule makeStatFixer() {
         Type<?> type = this.getInputSchema().getType(References.STATS);
         Type<?> type2 = this.getOutputSchema().getType(References.STATS);
-        return this.fixTypeEverywhereTyped(
-            "StatsCounterFix",
-            type,
-            type2,
-            typed -> {
-                Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
-                Map<Dynamic<?>, Dynamic<?>> map = Maps.newHashMap();
-                Optional<? extends Map<? extends Dynamic<?>, ? extends Dynamic<?>>> optional = dynamic.getMapValues().result();
-                if (optional.isPresent()) {
-                    for (Entry<? extends Dynamic<?>, ? extends Dynamic<?>> entry : optional.get().entrySet()) {
-                        if (entry.getValue().asNumber().result().isPresent()) {
-                            String string = entry.getKey().asString("");
-                            StatsCounterFix.StatType statType = unpackLegacyKey(string);
-                            if (statType != null) {
-                                Dynamic<?> dynamic2 = dynamic.createString(statType.type());
-                                Dynamic<?> dynamic3 = map.computeIfAbsent(dynamic2, dynamic2x -> dynamic.emptyMap());
-                                map.put(dynamic2, dynamic3.set(statType.typeKey(), (Dynamic<?>)entry.getValue()));
-                            }
+        return this.fixTypeEverywhereTyped("StatsCounterFix", type, type2, typed -> {
+            Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
+            Map<Dynamic<?>, Dynamic<?>> map = Maps.newHashMap();
+            Optional<? extends Map<? extends Dynamic<?>, ? extends Dynamic<?>>> optional = dynamic.getMapValues().result();
+            if (optional.isPresent()) {
+                for (Entry<? extends Dynamic<?>, ? extends Dynamic<?>> entry : optional.get().entrySet()) {
+                    if (entry.getValue().asNumber().result().isPresent()) {
+                        String string = entry.getKey().asString("");
+                        StatsCounterFix.StatType statType = unpackLegacyKey(string);
+                        if (statType != null) {
+                            Dynamic<?> dynamic2 = dynamic.createString(statType.type());
+                            Dynamic<?> dynamic3 = map.computeIfAbsent(dynamic2, dynamic2x -> dynamic.emptyMap());
+                            map.put(dynamic2, dynamic3.set(statType.typeKey(), (Dynamic<?>)entry.getValue()));
                         }
                     }
                 }
-
-                return type2.readTyped(dynamic.emptyMap().set("stats", dynamic.createMap(map)))
-                    .result()
-                    .orElseThrow(() -> new IllegalStateException("Could not parse new stats object."))
-                    .getFirst();
             }
-        );
+
+            return Util.readTypedOrThrow(type2, dynamic.emptyMap().set("stats", dynamic.createMap(map)));
+        });
     }
 
     private TypeRewriteRule makeObjectiveFixer() {
@@ -278,7 +271,7 @@ public class StatsCounterFix extends DataFix {
                 StatsCounterFix.StatType statType = unpackLegacyKey(string);
                 return statType == null ? "dummy" : V1451_6.packNamespacedWithDot(statType.type) + ":" + V1451_6.packNamespacedWithDot(statType.typeKey);
             }).map(dynamicx::createString), dynamicx));
-            return type2.readTyped(dynamic2).result().orElseThrow(() -> new IllegalStateException("Could not parse new objective object.")).getFirst();
+            return Util.readTypedOrThrow(type2, dynamic2);
         });
     }
 

@@ -10,6 +10,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
+import com.google.gson.internal.Streams;
 import com.google.gson.stream.JsonReader;
 import com.mojang.brigadier.Message;
 import com.mojang.serialization.JsonOps;
@@ -275,21 +276,24 @@ public interface Component extends Message, FormattedText {
             return jsonElement == null ? null : deserialize(jsonElement);
         }
 
+        @Nullable
         public static MutableComponent fromJson(com.mojang.brigadier.StringReader stringReader) {
+            JsonReader jsonReader = new JsonReader(new StringReader(stringReader.getRemaining()));
+            jsonReader.setLenient(false);
+
             try {
-                JsonReader jsonReader = new JsonReader(new StringReader(stringReader.getRemaining()));
-                jsonReader.setLenient(false);
-                JsonElement jsonElement = JsonParser.parseReader(jsonReader);
-                stringReader.setCursor(stringReader.getCursor() + getPos(jsonReader));
-                return deserialize(jsonElement);
+                JsonElement jsonElement = Streams.parse(jsonReader);
+                return jsonElement != null ? deserialize(jsonElement) : null;
             } catch (StackOverflowError stackOverflowError) {
                 throw new JsonParseException(stackOverflowError);
+            } finally {
+                stringReader.setCursor(stringReader.getCursor() + getPos(jsonReader));
             }
         }
 
         private static int getPos(JsonReader jsonReader) {
             try {
-                return JSON_READER_POS.getInt(jsonReader) - JSON_READER_LINESTART.getInt(jsonReader) + 1;
+                return JSON_READER_POS.getInt(jsonReader) - JSON_READER_LINESTART.getInt(jsonReader);
             } catch (IllegalAccessException illegalAccessException) {
                 throw new IllegalStateException("Couldn't read position of JsonReader", illegalAccessException);
             }
