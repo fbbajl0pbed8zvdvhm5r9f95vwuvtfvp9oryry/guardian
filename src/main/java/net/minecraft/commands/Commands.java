@@ -271,8 +271,6 @@ public class Commands {
                     )
                 );
             }
-        } catch (CommandRuntimeException commandRuntimeException) {
-            commandSourceStack.sendFailure(commandRuntimeException.getComponent());
         } catch (Exception exception) {
             MutableComponent mutableComponent = Component.literal(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage());
             if (LOGGER.isDebugEnabled()) {
