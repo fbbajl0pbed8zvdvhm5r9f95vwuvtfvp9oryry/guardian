@@ -106,7 +106,7 @@ public class TestRunner {
         for (GameTestState gameTestState : gameTests) {
             BlockPos blockPos = new BlockPos(this.reusablePos);
             StructureBlockBlockEntity structureBlockBlockEntity = StructureTestUtil.initStructure(
-                gameTestState.getTemplateName(), blockPos, gameTestState.getRotation(), this.world
+                gameTestState, blockPos, gameTestState.getRotation(), this.world
             );
             Box box = StructureTestUtil.getStructureBoundingBox(structureBlockBlockEntity);
             gameTestState.setPos(structureBlockBlockEntity.getPos());

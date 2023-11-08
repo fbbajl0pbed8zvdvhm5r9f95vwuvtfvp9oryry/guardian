@@ -96,7 +96,7 @@ public class TntBlock extends Block {
         }
 
         primeTnt(world, pos, player);
-        world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL | Block.REDRAW_ON_MAIN_THREAD);
+        world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL_AND_REDRAW);
         Item item = itemStack.getItem();
         if (!player.isCreative()) {
             if (itemStack.isOf(Items.FLINT_AND_STEEL)) {

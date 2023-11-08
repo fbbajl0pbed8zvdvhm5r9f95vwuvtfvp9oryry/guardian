@@ -23,7 +23,6 @@ import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
-import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandExecutionContext;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.CommandSource;
@@ -215,8 +214,6 @@ public class CommandManager {
                     context -> CommandExecutionContext.enqueueCommand(context, command, contextChain, serverCommandSource, ReturnValueConsumer.EMPTY)
                 );
             }
-        } catch (CommandException commandException) {
-            serverCommandSource.sendError(commandException.getTextMessage());
         } catch (Exception exception) {
             MutableText mutableText = Text.literal(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage());
             if (LOGGER.isDebugEnabled()) {

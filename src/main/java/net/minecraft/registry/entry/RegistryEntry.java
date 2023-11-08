@@ -208,7 +208,7 @@ public interface RegistryEntry<T> {
         @Nullable
         private T value;
 
-        private Reference(RegistryEntry.Reference.Type referenceType, RegistryEntryOwner<T> owner, @Nullable RegistryKey<T> registryKey, @Nullable T value) {
+        protected Reference(RegistryEntry.Reference.Type referenceType, RegistryEntryOwner<T> owner, @Nullable RegistryKey<T> registryKey, @Nullable T value) {
             this.owner = owner;
             this.referenceType = referenceType;
             this.registryKey = registryKey;
@@ -319,7 +319,7 @@ public interface RegistryEntry<T> {
             this.registryKey = registryKey;
         }
 
-        void setValue(T value) {
+        protected void setValue(T value) {
             if (this.referenceType == RegistryEntry.Reference.Type.INTRUSIVE && this.value != value) {
                 throw new IllegalStateException("Can't change holder " + this.registryKey + " value: existing=" + this.value + ", new=" + value);
             }
@@ -346,7 +346,7 @@ public interface RegistryEntry<T> {
          * 
          * @see RegistryEntry.Reference
          */
-        enum Type {
+        protected enum Type {
             STAND_ALONE,
             INTRUSIVE;
         }

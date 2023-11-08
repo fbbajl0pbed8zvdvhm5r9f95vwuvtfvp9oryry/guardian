@@ -11,6 +11,7 @@ import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.OptionalDynamic;
 import java.util.stream.Stream;
 import net.minecraft.datafixer.TypeReferences;
+import net.minecraft.util.Util;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 
 public class WorldGenSettingsHeightAndBiomeFix extends DataFix {
@@ -39,11 +40,10 @@ public class WorldGenSettingsHeightAndBiomeFix extends DataFix {
                     .updateTyped(
                         opticFinder,
                         type3,
-                        typedx -> {
-                            Dynamic<?> dynamic = (Dynamic<?>)typedx.write()
-                                .result()
-                                .orElseThrow(() -> new IllegalStateException("Malformed WorldGenSettings.dimensions"));
-                            dynamic = dynamic.update(
+                        typedx -> Util.apply(
+                            typedx,
+                            type3,
+                            dynamic -> dynamic.update(
                                 "minecraft:overworld",
                                 dynamicx -> dynamicx.update(
                                     "generator",
@@ -92,12 +92,8 @@ public class WorldGenSettingsHeightAndBiomeFix extends DataFix {
                                         }
                                     }
                                 )
-                            );
-                            return type3.readTyped(dynamic)
-                                .result()
-                                .orElseThrow(() -> new IllegalStateException("WorldGenSettingsHeightAndBiomeFix failed."))
-                                .getFirst();
-                        }
+                            )
+                        )
                     );
             }
         );

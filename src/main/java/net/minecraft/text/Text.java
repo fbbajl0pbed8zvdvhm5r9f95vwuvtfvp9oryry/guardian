@@ -10,6 +10,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
+import com.google.gson.internal.Streams;
 import com.google.gson.stream.JsonReader;
 import com.mojang.brigadier.Message;
 import com.mojang.serialization.JsonOps;
@@ -360,21 +361,24 @@ public interface Text extends Message, StringVisitable {
             return jsonElement == null ? null : fromJson(jsonElement);
         }
 
+        @Nullable
         public static MutableText fromJson(com.mojang.brigadier.StringReader reader) {
+            JsonReader jsonReader = new JsonReader(new StringReader(reader.getRemaining()));
+            jsonReader.setLenient(false);
+
             try {
-                JsonReader jsonReader = new JsonReader(new StringReader(reader.getRemaining()));
-                jsonReader.setLenient(false);
-                JsonElement jsonElement = JsonParser.parseReader(jsonReader);
-                reader.setCursor(reader.getCursor() + getPosition(jsonReader));
-                return fromJson(jsonElement);
+                JsonElement jsonElement = Streams.parse(jsonReader);
+                return jsonElement != null ? fromJson(jsonElement) : null;
             } catch (StackOverflowError stackOverflowError) {
                 throw new JsonParseException(stackOverflowError);
+            } finally {
+                reader.setCursor(reader.getCursor() + getPosition(jsonReader));
             }
         }
 
         private static int getPosition(JsonReader reader) {
             try {
-                return JSON_READER_POS.getInt(reader) - JSON_READER_LINE_START.getInt(reader) + 1;
+                return JSON_READER_POS.getInt(reader) - JSON_READER_LINE_START.getInt(reader);
             } catch (IllegalAccessException illegalAccessException) {
                 throw new IllegalStateException("Couldn't read position of JsonReader", illegalAccessException);
             }

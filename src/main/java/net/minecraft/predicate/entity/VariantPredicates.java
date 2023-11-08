@@ -42,7 +42,7 @@ public class VariantPredicates<V> {
     public record Predicate<V>(TypeSpecificPredicate.Type type, Function<Entity, Optional<V>> getter, V variant) implements TypeSpecificPredicate {
         @Override
         public boolean test(Entity entity, ServerWorld world, @Nullable Vec3d pos) {
-            return this.getter.apply(entity).filter(object -> object.equals(this.variant)).isPresent();
+            return this.getter.apply(entity).filter(variant -> variant.equals(this.variant)).isPresent();
         }
     }
 }

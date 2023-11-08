@@ -795,7 +795,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
 
         if (spawnReason == SpawnReason.COMMAND
             || spawnReason == SpawnReason.SPAWN_EGG
-            || spawnReason == SpawnReason.SPAWNER
+            || SpawnReason.isAnySpawner(spawnReason)
             || spawnReason == SpawnReason.DISPENSER) {
             this.setVillagerData(this.getVillagerData().withType(VillagerType.forBiome(world.getBiome(this.getBlockPos()))));
         }

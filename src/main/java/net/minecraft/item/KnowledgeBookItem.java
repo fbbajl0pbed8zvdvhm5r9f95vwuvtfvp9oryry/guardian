@@ -2,6 +2,7 @@ package net.minecraft.item;
 
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.entity.player.PlayerEntity;
@@ -50,7 +51,7 @@ public class KnowledgeBookItem extends Item {
                     list.add(optional.get());
                 }
 
-                user.unlockRecipes(list);
+                user.unlockRecipes((Collection<RecipeEntry<?>>)list);
                 user.incrementStat(Stats.USED.getOrCreateStat(this));
             }
 

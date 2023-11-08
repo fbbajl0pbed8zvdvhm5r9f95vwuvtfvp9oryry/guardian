@@ -281,6 +281,10 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     public static boolean canSpawn(EntityType<SlimeEntity> type, WorldAccess world, SpawnReason spawnReason, BlockPos pos, Random random) {
+        if (SpawnReason.isAnySpawner(spawnReason)) {
+            return canMobSpawn(type, world, spawnReason, pos, random);
+        }
+
         if (world.getDifficulty() != Difficulty.PEACEFUL) {
             if (spawnReason == SpawnReason.SPAWNER) {
                 return canMobSpawn(type, world, spawnReason, pos, random);

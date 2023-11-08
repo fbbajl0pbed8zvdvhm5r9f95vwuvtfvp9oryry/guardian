@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -478,7 +479,7 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
 
     public void dropExperienceForRecipesUsed(ServerPlayerEntity player) {
         List<RecipeEntry<?>> list = this.getRecipesUsedAndDropExperience(player.getServerWorld(), player.getPos());
-        player.unlockRecipes(list);
+        player.unlockRecipes((Collection<RecipeEntry<?>>)list);
 
         for (RecipeEntry<?> recipeEntry : list) {
             if (recipeEntry != null) {
