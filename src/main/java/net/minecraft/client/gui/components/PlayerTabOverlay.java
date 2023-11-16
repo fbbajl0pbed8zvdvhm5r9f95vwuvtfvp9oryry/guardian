@@ -3,6 +3,7 @@ package net.minecraft.client.gui.components;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +23,8 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.numbers.NumberFormat;
+import net.minecraft.network.chat.numbers.StyledFormat;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
@@ -30,6 +33,8 @@ import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.ReadOnlyScoreInfo;
+import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
@@ -96,16 +101,33 @@ public class PlayerTabOverlay {
 
     public void render(GuiGraphics guiGraphics, int i, Scoreboard scoreboard, @Nullable Objective objective) {
         List<PlayerInfo> list = this.getPlayerInfos();
-        int j = 0;
+        List<PlayerTabOverlay.ScoreDisplayEntry> list2 = new ArrayList<>(list.size());
+        int j = this.minecraft.font.width(" ");
         int k = 0;
+        int l = 0;
 
         for (PlayerInfo playerInfo : list) {
-            int l = this.minecraft.font.width(this.getNameForDisplay(playerInfo));
-            j = Math.max(j, l);
-            if (objective != null && objective.getRenderType() != ObjectiveCriteria.RenderType.HEARTS) {
-                l = this.minecraft.font.width(" " + scoreboard.getOrCreatePlayerScore(playerInfo.getProfile().getName(), objective).getScore());
-                k = Math.max(k, l);
+            Component component = this.getNameForDisplay(playerInfo);
+            k = Math.max(k, this.minecraft.font.width(component));
+            int m = 0;
+            Component component2 = null;
+            int n = 0;
+            if (objective != null) {
+                ScoreHolder scoreHolder = ScoreHolder.fromGameProfile(playerInfo.getProfile());
+                ReadOnlyScoreInfo readOnlyScoreInfo = scoreboard.getPlayerScoreInfo(scoreHolder, objective);
+                if (readOnlyScoreInfo != null) {
+                    m = readOnlyScoreInfo.value();
+                }
+
+                if (objective.getRenderType() != ObjectiveCriteria.RenderType.HEARTS) {
+                    NumberFormat numberFormat = objective.numberFormatOrDefault(StyledFormat.PLAYER_LIST_DEFAULT);
+                    component2 = ReadOnlyScoreInfo.safeFormatValue(readOnlyScoreInfo, numberFormat);
+                    n = this.minecraft.font.width(component2);
+                    l = Math.max(l, n > 0 ? j + n : 0);
+                }
             }
+
+            list2.add(new PlayerTabOverlay.ScoreDisplayEntry(component, m, component2, n));
         }
 
         if (!this.healthStates.isEmpty()) {
@@ -113,104 +135,103 @@ public class PlayerTabOverlay {
             this.healthStates.keySet().removeIf(uUID -> !set.contains(uUID));
         }
 
-        int m = list.size();
-        int n = m;
+        int o = list.size();
+        int p = o;
 
-        int o;
-        for (o = 1; n > 20; n = (m + o - 1) / o) {
-            o++;
+        int q;
+        for (q = 1; p > 20; p = (o + q - 1) / q) {
+            q++;
         }
 
         boolean bl = this.minecraft.isLocalServer() || this.minecraft.getConnection().getConnection().isEncrypted();
-        int p;
+        int r;
         if (objective != null) {
             if (objective.getRenderType() == ObjectiveCriteria.RenderType.HEARTS) {
-                p = 90;
+                r = 90;
             } else {
-                p = k;
+                r = l;
             }
         } else {
-            p = 0;
+            r = 0;
         }
 
-        int s = Math.min(o * ((bl ? 9 : 0) + j + p + 13), i - 50) / o;
-        int t = i / 2 - (s * o + (o - 1) * 5) / 2;
-        int u = 10;
-        int v = s * o + (o - 1) * 5;
-        List<FormattedCharSequence> list2 = null;
-        if (this.header != null) {
-            list2 = this.minecraft.font.split(this.header, i - 50);
-
-            for (FormattedCharSequence formattedCharSequence : list2) {
-                v = Math.max(v, this.minecraft.font.width(formattedCharSequence));
-            }
-        }
-
+        int u = Math.min(q * ((bl ? 9 : 0) + k + r + 13), i - 50) / q;
+        int v = i / 2 - (u * q + (q - 1) * 5) / 2;
+        int w = 10;
+        int x = u * q + (q - 1) * 5;
         List<FormattedCharSequence> list3 = null;
+        if (this.header != null) {
+            list3 = this.minecraft.font.split(this.header, i - 50);
+
+            for (FormattedCharSequence formattedCharSequence : list3) {
+                x = Math.max(x, this.minecraft.font.width(formattedCharSequence));
+            }
+        }
+
+        List<FormattedCharSequence> list4 = null;
         if (this.footer != null) {
-            list3 = this.minecraft.font.split(this.footer, i - 50);
+            list4 = this.minecraft.font.split(this.footer, i - 50);
 
-            for (FormattedCharSequence formattedCharSequence2 : list3) {
-                v = Math.max(v, this.minecraft.font.width(formattedCharSequence2));
+            for (FormattedCharSequence formattedCharSequence2 : list4) {
+                x = Math.max(x, this.minecraft.font.width(formattedCharSequence2));
             }
         }
 
-        if (list2 != null) {
-            guiGraphics.fill(i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list2.size() * 9, Integer.MIN_VALUE);
+        if (list3 != null) {
+            guiGraphics.fill(i / 2 - x / 2 - 1, w - 1, i / 2 + x / 2 + 1, w + list3.size() * 9, Integer.MIN_VALUE);
 
-            for (FormattedCharSequence formattedCharSequence3 : list2) {
-                int w = this.minecraft.font.width(formattedCharSequence3);
-                guiGraphics.drawString(this.minecraft.font, formattedCharSequence3, i / 2 - w / 2, u, -1);
-                u += 9;
+            for (FormattedCharSequence formattedCharSequence3 : list3) {
+                int y = this.minecraft.font.width(formattedCharSequence3);
+                guiGraphics.drawString(this.minecraft.font, formattedCharSequence3, i / 2 - y / 2, w, -1);
+                w += 9;
             }
 
-            u++;
+            w++;
         }
 
-        guiGraphics.fill(i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + n * 9, Integer.MIN_VALUE);
-        int x = this.minecraft.options.getBackgroundColor(553648127);
+        guiGraphics.fill(i / 2 - x / 2 - 1, w - 1, i / 2 + x / 2 + 1, w + p * 9, Integer.MIN_VALUE);
+        int z = this.minecraft.options.getBackgroundColor(553648127);
 
-        for (int y = 0; y < m; y++) {
-            int z = y / n;
-            int ab = y % n;
-            int bb = t + z * s + z * 5;
-            int cb = u + ab * 9;
-            guiGraphics.fill(bb, cb, bb + s, cb + 8, x);
+        for (int ab = 0; ab < o; ab++) {
+            int bb = ab / p;
+            int cb = ab % p;
+            int db = v + bb * u + bb * 5;
+            int eb = w + cb * 9;
+            guiGraphics.fill(db, eb, db + u, eb + 8, z);
             RenderSystem.enableBlend();
-            if (y < list.size()) {
-                PlayerInfo playerInfo2 = list.get(y);
+            if (ab < list.size()) {
+                PlayerInfo playerInfo2 = list.get(ab);
+                PlayerTabOverlay.ScoreDisplayEntry scoreDisplayEntry = list2.get(ab);
                 GameProfile gameProfile = playerInfo2.getProfile();
                 if (bl) {
                     Player player = this.minecraft.level.getPlayerByUUID(gameProfile.getId());
                     boolean bl2 = player != null && LivingEntityRenderer.isEntityUpsideDown(player);
                     boolean bl3 = player != null && player.isModelPartShown(PlayerModelPart.HAT);
-                    PlayerFaceRenderer.draw(guiGraphics, playerInfo2.getSkin().texture(), bb, cb, 8, bl3, bl2);
-                    bb += 9;
+                    PlayerFaceRenderer.draw(guiGraphics, playerInfo2.getSkin().texture(), db, eb, 8, bl3, bl2);
+                    db += 9;
                 }
 
-                guiGraphics.drawString(
-                    this.minecraft.font, this.getNameForDisplay(playerInfo2), bb, cb, playerInfo2.getGameMode() == GameType.SPECTATOR ? -1862270977 : -1
-                );
+                guiGraphics.drawString(this.minecraft.font, scoreDisplayEntry.name, db, eb, playerInfo2.getGameMode() == GameType.SPECTATOR ? -1862270977 : -1);
                 if (objective != null && playerInfo2.getGameMode() != GameType.SPECTATOR) {
-                    int db = bb + j + 1;
-                    int eb = db + p;
-                    if (eb - db > 5) {
-                        this.renderTablistScore(objective, cb, gameProfile.getName(), db, eb, gameProfile.getId(), guiGraphics);
+                    int fb = db + k + 1;
+                    int gb = fb + r;
+                    if (gb - fb > 5) {
+                        this.renderTablistScore(objective, eb, scoreDisplayEntry, fb, gb, gameProfile.getId(), guiGraphics);
                     }
                 }
 
-                this.renderPingIcon(guiGraphics, s, bb - (bl ? 9 : 0), cb, playerInfo2);
+                this.renderPingIcon(guiGraphics, u, db - (bl ? 9 : 0), eb, playerInfo2);
             }
         }
 
-        if (list3 != null) {
-            u += n * 9 + 1;
-            guiGraphics.fill(i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list3.size() * 9, Integer.MIN_VALUE);
+        if (list4 != null) {
+            w += p * 9 + 1;
+            guiGraphics.fill(i / 2 - x / 2 - 1, w - 1, i / 2 + x / 2 + 1, w + list4.size() * 9, Integer.MIN_VALUE);
 
-            for (FormattedCharSequence formattedCharSequence4 : list3) {
-                int fb = this.minecraft.font.width(formattedCharSequence4);
-                guiGraphics.drawString(this.minecraft.font, formattedCharSequence4, i / 2 - fb / 2, u, -1);
-                u += 9;
+            for (FormattedCharSequence formattedCharSequence4 : list4) {
+                int hb = this.minecraft.font.width(formattedCharSequence4);
+                guiGraphics.drawString(this.minecraft.font, formattedCharSequence4, i / 2 - hb / 2, w, -1);
+                w += 9;
             }
         }
     }
@@ -237,13 +258,13 @@ public class PlayerTabOverlay {
         guiGraphics.pose().popPose();
     }
 
-    private void renderTablistScore(Objective objective, int i, String string, int j, int k, UUID uUID, GuiGraphics guiGraphics) {
-        int l = objective.getScoreboard().getOrCreatePlayerScore(string, objective).getScore();
+    private void renderTablistScore(
+        Objective objective, int i, PlayerTabOverlay.ScoreDisplayEntry scoreDisplayEntry, int j, int k, UUID uUID, GuiGraphics guiGraphics
+    ) {
         if (objective.getRenderType() == ObjectiveCriteria.RenderType.HEARTS) {
-            this.renderTablistHearts(i, j, k, uUID, guiGraphics, l);
-        } else {
-            String string2 = "" + ChatFormatting.YELLOW + l;
-            guiGraphics.drawString(this.minecraft.font, string2, k - this.minecraft.font.width(string2), i, 16777215);
+            this.renderTablistHearts(i, j, k, uUID, guiGraphics, scoreDisplayEntry.score);
+        } else if (scoreDisplayEntry.formattedScore != null) {
+            guiGraphics.drawString(this.minecraft.font, scoreDisplayEntry.formattedScore, k - scoreDisplayEntry.scoreWidth, i, 16777215);
         }
     }
 
@@ -264,7 +285,7 @@ public class PlayerTabOverlay {
                 if (k - this.minecraft.font.width(component) >= j) {
                     component2 = component;
                 } else {
-                    component2 = Component.literal(g + "");
+                    component2 = Component.literal(Float.toString(g));
                 }
 
                 guiGraphics.drawString(this.minecraft.font, component2, (k + j - this.minecraft.font.width(component2)) / 2, i, p);
@@ -347,6 +368,10 @@ public class PlayerTabOverlay {
         public boolean isBlinking(long l) {
             return this.blinkUntilTick > l && (this.blinkUntilTick - l) % 6L >= 3L;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    record ScoreDisplayEntry(Component name, int score, @Nullable Component formattedScore, int scoreWidth) {
     }
 }
 

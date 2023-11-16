@@ -10,12 +10,10 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
-import com.google.gson.internal.Streams;
 import com.google.gson.stream.JsonReader;
 import com.mojang.brigadier.Message;
 import com.mojang.serialization.JsonOps;
 import java.io.StringReader;
-import java.lang.reflect.Field;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -217,26 +215,6 @@ public interface Component extends Message, FormattedText {
 
     class Serializer {
         private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
-        private static final Field JSON_READER_POS = Util.make(() -> {
-            try {
-                new JsonReader(new StringReader(""));
-                Field field = JsonReader.class.getDeclaredField("pos");
-                field.setAccessible(true);
-                return field;
-            } catch (NoSuchFieldException noSuchFieldException) {
-                throw new IllegalStateException("Couldn't get field 'pos' for JsonReader", noSuchFieldException);
-            }
-        });
-        private static final Field JSON_READER_LINESTART = Util.make(() -> {
-            try {
-                new JsonReader(new StringReader(""));
-                Field field = JsonReader.class.getDeclaredField("lineStart");
-                field.setAccessible(true);
-                return field;
-            } catch (NoSuchFieldException noSuchFieldException) {
-                throw new IllegalStateException("Couldn't get field 'lineStart' for JsonReader", noSuchFieldException);
-            }
-        });
 
         private Serializer() {
         }
@@ -274,29 +252,6 @@ public interface Component extends Message, FormattedText {
             jsonReader.setLenient(true);
             JsonElement jsonElement = JsonParser.parseReader(jsonReader);
             return jsonElement == null ? null : deserialize(jsonElement);
-        }
-
-        @Nullable
-        public static MutableComponent fromJson(com.mojang.brigadier.StringReader stringReader) {
-            JsonReader jsonReader = new JsonReader(new StringReader(stringReader.getRemaining()));
-            jsonReader.setLenient(false);
-
-            try {
-                JsonElement jsonElement = Streams.parse(jsonReader);
-                return jsonElement != null ? deserialize(jsonElement) : null;
-            } catch (StackOverflowError stackOverflowError) {
-                throw new JsonParseException(stackOverflowError);
-            } finally {
-                stringReader.setCursor(stringReader.getCursor() + getPos(jsonReader));
-            }
-        }
-
-        private static int getPos(JsonReader jsonReader) {
-            try {
-                return JSON_READER_POS.getInt(jsonReader) - JSON_READER_LINESTART.getInt(jsonReader);
-            } catch (IllegalAccessException illegalAccessException) {
-                throw new IllegalStateException("Couldn't read position of JsonReader", illegalAccessException);
-            }
         }
     }
 
