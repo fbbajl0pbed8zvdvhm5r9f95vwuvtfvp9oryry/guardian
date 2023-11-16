@@ -13,6 +13,9 @@ import net.minecraft.server.level.ServerPlayer;
 
 public class KickCommand {
     private static final SimpleCommandExceptionType ERROR_KICKING_OWNER = new SimpleCommandExceptionType(Component.translatable("commands.kick.owner.failed"));
+    private static final SimpleCommandExceptionType ERROR_SINGLEPLAYER = new SimpleCommandExceptionType(
+        Component.translatable("commands.kick.singleplayer.failed")
+    );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
@@ -42,6 +45,10 @@ public class KickCommand {
     }
 
     private static int kickPlayers(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, Component component) throws CommandSyntaxException {
+        if (!commandSourceStack.getServer().isPublished()) {
+            throw ERROR_SINGLEPLAYER.create();
+        }
+
         int i = 0;
 
         for (ServerPlayer serverPlayer : collection) {
