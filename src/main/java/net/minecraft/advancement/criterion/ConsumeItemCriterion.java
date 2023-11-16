@@ -26,7 +26,7 @@ public class ConsumeItemCriterion extends AbstractCriterion<ConsumeItemCriterion
         public static final Codec<ConsumeItemCriterion.Conditions> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codecs.createStrictOptionalFieldCodec(EntityPredicate.LOOT_CONTEXT_PREDICATE_CODEC, "player")
-                        .forGetter(ConsumeItemCriterion.Conditions::getPlayerPredicate),
+                        .forGetter(ConsumeItemCriterion.Conditions::player),
                     Codecs.createStrictOptionalFieldCodec(ItemPredicate.CODEC, "item").forGetter(ConsumeItemCriterion.Conditions::item)
                 )
                 .apply(instance, ConsumeItemCriterion.Conditions::new)
@@ -46,11 +46,6 @@ public class ConsumeItemCriterion extends AbstractCriterion<ConsumeItemCriterion
 
         public boolean matches(ItemStack stack) {
             return this.item.isEmpty() || this.item.get().test(stack);
-        }
-
-        @Override
-        public Optional<LootContextPredicate> getPlayerPredicate() {
-            return this.player;
         }
     }
 }

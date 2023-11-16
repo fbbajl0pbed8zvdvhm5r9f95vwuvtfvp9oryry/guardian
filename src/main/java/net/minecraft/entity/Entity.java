@@ -66,6 +66,7 @@ import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.scoreboard.AbstractTeam;
+import net.minecraft.scoreboard.ScoreHolder;
 import net.minecraft.scoreboard.Team;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.CommandOutput;
@@ -210,7 +211,7 @@ import org.slf4j.Logger;
  * Entities can be discarded (despawned) by calling {@link #discard}. This does not drop loot.
  * To kill entities and drop loot, call {@link #kill} or {@link damage} (with large enough damage amount).
  */
-public abstract class Entity implements Nameable, EntityLike, CommandOutput {
+public abstract class Entity implements Nameable, EntityLike, CommandOutput, ScoreHolder {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String ID_KEY = "id";
     public static final String PASSENGERS_KEY = "Passengers";
@@ -3274,7 +3275,7 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput {
      */
     @Nullable
     public Team getScoreboardTeam() {
-        return this.getWorld().getScoreboard().getPlayerTeam(this.getEntityName());
+        return this.getWorld().getScoreboard().getScoreHolderTeam(this.method_5820());
     }
 
     /**
@@ -4053,7 +4054,7 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput {
      * @see #getName
      * @see #getUuidAsString
      */
-    public String getEntityName() {
+    public String method_5820() {
         return this.uuidString;
     }
 

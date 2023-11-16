@@ -27,7 +27,7 @@ public class ChangedDimensionCriterion extends AbstractCriterion<ChangedDimensio
         public static final Codec<ChangedDimensionCriterion.Conditions> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codecs.createStrictOptionalFieldCodec(EntityPredicate.LOOT_CONTEXT_PREDICATE_CODEC, "player")
-                        .forGetter(ChangedDimensionCriterion.Conditions::getPlayerPredicate),
+                        .forGetter(ChangedDimensionCriterion.Conditions::player),
                     Codecs.createStrictOptionalFieldCodec(RegistryKey.createCodec(RegistryKeys.WORLD), "from")
                         .forGetter(ChangedDimensionCriterion.Conditions::from),
                     Codecs.createStrictOptionalFieldCodec(RegistryKey.createCodec(RegistryKeys.WORLD), "to")
@@ -54,11 +54,6 @@ public class ChangedDimensionCriterion extends AbstractCriterion<ChangedDimensio
 
         public boolean matches(RegistryKey<World> from, RegistryKey<World> to) {
             return this.from.isPresent() && this.from.get() != from ? false : !this.to.isPresent() || this.to.get() == to;
-        }
-
-        @Override
-        public Optional<LootContextPredicate> getPlayerPredicate() {
-            return this.player;
         }
     }
 }

@@ -26,7 +26,7 @@ public class UsedTotemCriterion extends AbstractCriterion<UsedTotemCriterion.Con
         public static final Codec<UsedTotemCriterion.Conditions> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codecs.createStrictOptionalFieldCodec(EntityPredicate.LOOT_CONTEXT_PREDICATE_CODEC, "player")
-                        .forGetter(UsedTotemCriterion.Conditions::getPlayerPredicate),
+                        .forGetter(UsedTotemCriterion.Conditions::player),
                     Codecs.createStrictOptionalFieldCodec(ItemPredicate.CODEC, "item").forGetter(UsedTotemCriterion.Conditions::item)
                 )
                 .apply(instance, UsedTotemCriterion.Conditions::new)
@@ -43,11 +43,6 @@ public class UsedTotemCriterion extends AbstractCriterion<UsedTotemCriterion.Con
 
         public boolean matches(ItemStack stack) {
             return this.item.isEmpty() || this.item.get().test(stack);
-        }
-
-        @Override
-        public Optional<LootContextPredicate> getPlayerPredicate() {
-            return this.player;
         }
     }
 }

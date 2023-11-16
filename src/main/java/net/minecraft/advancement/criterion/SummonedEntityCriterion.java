@@ -27,7 +27,7 @@ public class SummonedEntityCriterion extends AbstractCriterion<SummonedEntityCri
         public static final Codec<SummonedEntityCriterion.Conditions> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codecs.createStrictOptionalFieldCodec(EntityPredicate.LOOT_CONTEXT_PREDICATE_CODEC, "player")
-                        .forGetter(SummonedEntityCriterion.Conditions::getPlayerPredicate),
+                        .forGetter(SummonedEntityCriterion.Conditions::player),
                     Codecs.createStrictOptionalFieldCodec(EntityPredicate.LOOT_CONTEXT_PREDICATE_CODEC, "entity")
                         .forGetter(SummonedEntityCriterion.Conditions::entity)
                 )
@@ -51,11 +51,6 @@ public class SummonedEntityCriterion extends AbstractCriterion<SummonedEntityCri
         public void validate(LootContextPredicateValidator validator) {
             AbstractCriterion.Conditions.super.validate(validator);
             validator.validateEntityPredicate(this.entity, ".entity");
-        }
-
-        @Override
-        public Optional<LootContextPredicate> getPlayerPredicate() {
-            return this.player;
         }
     }
 }

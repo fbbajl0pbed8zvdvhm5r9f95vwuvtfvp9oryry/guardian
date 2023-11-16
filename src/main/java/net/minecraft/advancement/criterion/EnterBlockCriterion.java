@@ -31,7 +31,7 @@ public class EnterBlockCriterion extends AbstractCriterion<EnterBlockCriterion.C
             RecordCodecBuilder.create(
                 instance -> instance.group(
                         Codecs.createStrictOptionalFieldCodec(EntityPredicate.LOOT_CONTEXT_PREDICATE_CODEC, "player")
-                            .forGetter(EnterBlockCriterion.Conditions::getPlayerPredicate),
+                            .forGetter(EnterBlockCriterion.Conditions::player),
                         Codecs.createStrictOptionalFieldCodec(Registries.BLOCK.createEntryCodec(), "block").forGetter(EnterBlockCriterion.Conditions::block),
                         Codecs.createStrictOptionalFieldCodec(StatePredicate.CODEC, "state").forGetter(EnterBlockCriterion.Conditions::state)
                     )
@@ -56,11 +56,6 @@ public class EnterBlockCriterion extends AbstractCriterion<EnterBlockCriterion.C
 
         public boolean matches(BlockState state) {
             return this.block.isPresent() && !state.isOf(this.block.get()) ? false : !this.state.isPresent() || this.state.get().test(state);
-        }
-
-        @Override
-        public Optional<LootContextPredicate> getPlayerPredicate() {
-            return this.player;
         }
     }
 }

@@ -26,7 +26,7 @@ public class ShotCrossbowCriterion extends AbstractCriterion<ShotCrossbowCriteri
         public static final Codec<ShotCrossbowCriterion.Conditions> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codecs.createStrictOptionalFieldCodec(EntityPredicate.LOOT_CONTEXT_PREDICATE_CODEC, "player")
-                        .forGetter(ShotCrossbowCriterion.Conditions::getPlayerPredicate),
+                        .forGetter(ShotCrossbowCriterion.Conditions::player),
                     Codecs.createStrictOptionalFieldCodec(ItemPredicate.CODEC, "item").forGetter(ShotCrossbowCriterion.Conditions::item)
                 )
                 .apply(instance, ShotCrossbowCriterion.Conditions::new)
@@ -43,11 +43,6 @@ public class ShotCrossbowCriterion extends AbstractCriterion<ShotCrossbowCriteri
 
         public boolean matches(ItemStack stack) {
             return this.item.isEmpty() || this.item.get().test(stack);
-        }
-
-        @Override
-        public Optional<LootContextPredicate> getPlayerPredicate() {
-            return this.player;
         }
     }
 }

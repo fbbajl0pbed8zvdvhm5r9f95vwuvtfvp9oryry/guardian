@@ -25,7 +25,7 @@ public class FilledBucketCriterion extends AbstractCriterion<FilledBucketCriteri
         public static final Codec<FilledBucketCriterion.Conditions> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codecs.createStrictOptionalFieldCodec(EntityPredicate.LOOT_CONTEXT_PREDICATE_CODEC, "player")
-                        .forGetter(FilledBucketCriterion.Conditions::getPlayerPredicate),
+                        .forGetter(FilledBucketCriterion.Conditions::player),
                     Codecs.createStrictOptionalFieldCodec(ItemPredicate.CODEC, "item").forGetter(FilledBucketCriterion.Conditions::item)
                 )
                 .apply(instance, FilledBucketCriterion.Conditions::new)
@@ -37,11 +37,6 @@ public class FilledBucketCriterion extends AbstractCriterion<FilledBucketCriteri
 
         public boolean matches(ItemStack stack) {
             return !this.item.isPresent() || this.item.get().test(stack);
-        }
-
-        @Override
-        public Optional<LootContextPredicate> getPlayerPredicate() {
-            return this.player;
         }
     }
 }

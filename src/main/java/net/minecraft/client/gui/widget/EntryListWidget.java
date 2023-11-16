@@ -11,35 +11,27 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.AbstractParentElement;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.Drawable;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.ParentElement;
-import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.gui.Selectable;
 import net.minecraft.client.gui.navigation.NavigationDirection;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extends AbstractParentElement implements Drawable, Selectable {
+public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extends ContainerWidget {
     protected static final int field_45909 = 6;
     private static final Identifier SCROLLER_TEXTURE = new Identifier("widget/scroller");
     protected final MinecraftClient client;
     protected final int itemHeight;
     private final List<E> children = new EntryListWidget.Entries();
-    protected int width;
-    protected int height;
-    protected int top;
-    protected int bottom;
-    protected int right;
-    protected int left;
     protected boolean centerListVertically = true;
     private double scrollAmount;
     private boolean renderHeader;
@@ -51,15 +43,10 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     @Nullable
     private E hoveredEntry;
 
-    public EntryListWidget(MinecraftClient client, int width, int height, int top, int bottom, int itemHeight) {
+    public EntryListWidget(MinecraftClient client, int width, int height, int y, int itemHeight) {
+        super(0, y, width, height, ScreenTexts.EMPTY);
         this.client = client;
-        this.width = width;
-        this.height = height;
-        this.top = top;
-        this.bottom = bottom;
         this.itemHeight = itemHeight;
-        this.left = 0;
-        this.right = width;
     }
 
     protected void setRenderHeader(boolean renderHeader, int headerHeight) {
@@ -147,26 +134,12 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     @Nullable
     protected final E getEntryAtPosition(double x, double y) {
         int i = this.getRowWidth() / 2;
-        int j = this.left + this.width / 2;
+        int j = this.getX() + this.width / 2;
         int k = j - i;
         int l = j + i;
-        int m = MathHelper.floor(y - this.top) - this.headerHeight + (int)this.getScrollAmount() - 4;
+        int m = MathHelper.floor(y - this.getY()) - this.headerHeight + (int)this.getScrollAmount() - 4;
         int n = m / this.itemHeight;
         return x < this.getScrollbarPositionX() && x >= k && x <= l && n >= 0 && m >= 0 && n < this.getEntryCount() ? this.children().get(n) : null;
-    }
-
-    public void updateSize(int width, int height, int top, int bottom) {
-        this.width = width;
-        this.height = height;
-        this.top = top;
-        this.bottom = bottom;
-        this.left = 0;
-        this.right = width;
-    }
-
-    public void setLeftPos(int left) {
-        this.left = left;
-        this.right = left + this.width;
     }
 
     protected int getMaxPosition() {
@@ -189,19 +162,19 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderButton(DrawContext context, int mouseX, int mouseY, float delta) {
         this.hoveredEntry = this.isMouseOver(mouseX, mouseY) ? this.getEntryAtPosition(mouseX, mouseY) : null;
         if (this.renderBackground) {
             context.setShaderColor(0.125F, 0.125F, 0.125F, 1.0F);
             int i = 32;
             context.drawTexture(
                 Screen.OPTIONS_BACKGROUND_TEXTURE,
-                this.left,
-                this.top,
-                this.right,
-                this.bottom + (int)this.getScrollAmount(),
-                this.right - this.left,
-                this.bottom - this.top,
+                this.getX(),
+                this.getY(),
+                this.getRight(),
+                this.getBottom() + (int)this.getScrollAmount(),
+                this.width,
+                this.height,
                 32,
                 32
             );
@@ -211,7 +184,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         this.enableScissor(context);
         if (this.renderHeader) {
             int j = this.getRowLeft();
-            int k = this.top + 4 - (int)this.getScrollAmount();
+            int k = this.getY() + 4 - (int)this.getScrollAmount();
             this.renderHeader(context, j, k);
         }
 
@@ -219,21 +192,21 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         context.disableScissor();
         if (this.renderBackground) {
             int l = 4;
-            context.fillGradient(RenderLayer.getGuiOverlay(), this.left, this.top, this.right, this.top + 4, -16777216, 0, 0);
-            context.fillGradient(RenderLayer.getGuiOverlay(), this.left, this.bottom - 4, this.right, this.bottom, 0, -16777216, 0);
+            context.fillGradient(RenderLayer.getGuiOverlay(), this.getX(), this.getY(), this.getRight(), this.getY() + 4, -16777216, 0, 0);
+            context.fillGradient(RenderLayer.getGuiOverlay(), this.getX(), this.getBottom() - 4, this.getRight(), this.getBottom(), 0, -16777216, 0);
         }
 
         int m = this.getMaxScroll();
         if (m > 0) {
             int n = this.getScrollbarPositionX();
-            int o = (int)((float)((this.bottom - this.top) * (this.bottom - this.top)) / this.getMaxPosition());
-            o = MathHelper.clamp(o, 32, this.bottom - this.top - 8);
-            int p = (int)this.getScrollAmount() * (this.bottom - this.top - o) / m + this.top;
-            if (p < this.top) {
-                p = this.top;
+            int o = (int)((float)(this.height * this.height) / this.getMaxPosition());
+            o = MathHelper.clamp(o, 32, this.height - 8);
+            int p = (int)this.getScrollAmount() * (this.height - o) / m + this.getY();
+            if (p < this.getY()) {
+                p = this.getY();
             }
 
-            context.fill(n, this.top, n + 6, this.bottom, -16777216);
+            context.fill(n, this.getY(), n + 6, this.getBottom(), -16777216);
             context.drawGuiTexture(SCROLLER_TEXTURE, n, p, 6, o);
         }
 
@@ -242,21 +215,21 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     protected void enableScissor(DrawContext context) {
-        context.enableScissor(this.left, this.top, this.right, this.bottom);
+        context.enableScissor(this.getX(), this.getY(), this.getRight(), this.getBottom());
     }
 
     protected void centerScrollOn(E entry) {
-        this.setScrollAmount(this.children().indexOf(entry) * this.itemHeight + this.itemHeight / 2 - (this.bottom - this.top) / 2);
+        this.setScrollAmount(this.children().indexOf(entry) * this.itemHeight + this.itemHeight / 2 - this.height / 2);
     }
 
     protected void ensureVisible(E entry) {
         int i = this.getRowTop(this.children().indexOf(entry));
-        int j = i - this.top - 4 - this.itemHeight;
+        int j = i - this.getY() - 4 - this.itemHeight;
         if (j < 0) {
             this.scroll(j);
         }
 
-        int k = this.bottom - i - this.itemHeight - this.itemHeight;
+        int k = this.getBottom() - i - this.itemHeight - this.itemHeight;
         if (k < 0) {
             this.scroll(-k);
         }
@@ -275,11 +248,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     public int getMaxScroll() {
-        return Math.max(0, this.getMaxPosition() - (this.bottom - this.top - 4));
-    }
-
-    public int method_35721() {
-        return (int)this.getScrollAmount() - this.height - this.headerHeight;
+        return Math.max(0, this.getMaxPosition() - (this.height - 4));
     }
 
     protected void updateScrollingState(double mouseX, double mouseY, int button) {
@@ -318,7 +287,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
                 return true;
             }
         } else if (this.clickedHeader(
-            (int)(mouseX - (this.left + this.width / 2 - this.getRowWidth() / 2)), (int)(mouseY - this.top) + (int)this.getScrollAmount() - 4
+            (int)(mouseX - (this.getX() + this.width / 2 - this.getRowWidth() / 2)), (int)(mouseY - this.getY()) + (int)this.getScrollAmount() - 4
         )) {
             return true;
         }
@@ -342,13 +311,13 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         }
 
         if (button == 0 && this.scrolling) {
-            if (mouseY < this.top) {
+            if (mouseY < this.getY()) {
                 this.setScrollAmount(0.0);
-            } else if (mouseY > this.bottom) {
+            } else if (mouseY > this.getBottom()) {
                 this.setScrollAmount(this.getMaxScroll());
             } else {
                 double d = Math.max(1, this.getMaxScroll());
-                int i = this.bottom - this.top;
+                int i = this.height;
                 int j = MathHelper.clamp((int)((float)(i * i) / this.getMaxPosition()), 32, i - 8);
                 double e = Math.max(1.0, d / (i - j));
                 this.setScrollAmount(this.getScrollAmount() + deltaY * e);
@@ -417,7 +386,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
 
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
-        return mouseY >= this.top && mouseY <= this.bottom && mouseX >= this.left && mouseX <= this.right;
+        return mouseY >= this.getY() && mouseY <= this.getBottom() && mouseX >= this.getX() && mouseX <= this.getRight();
     }
 
     protected void renderList(DrawContext context, int mouseX, int mouseY, float delta) {
@@ -429,7 +398,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         for (int m = 0; m < l; m++) {
             int n = this.getRowTop(m);
             int o = this.getRowBottom(m);
-            if (o >= this.top && n <= this.bottom) {
+            if (o >= this.getY() && n <= this.getBottom()) {
                 this.renderEntry(context, mouseX, mouseY, delta, m, i, n, j, k);
             }
         }
@@ -447,14 +416,14 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     protected void drawSelectionHighlight(DrawContext context, int y, int entryWidth, int entryHeight, int borderColor, int fillColor) {
-        int i = this.left + (this.width - entryWidth) / 2;
-        int j = this.left + (this.width + entryWidth) / 2;
+        int i = this.getX() + (this.width - entryWidth) / 2;
+        int j = this.getX() + (this.width + entryWidth) / 2;
         context.fill(i, y - 2, j, y + entryHeight + 2, borderColor);
         context.fill(i + 1, y - 1, j - 1, y + entryHeight + 1, fillColor);
     }
 
     public int getRowLeft() {
-        return this.left + this.width / 2 - this.getRowWidth() / 2 + 2;
+        return this.getX() + this.width / 2 - this.getRowWidth() / 2 + 2;
     }
 
     public int getRowRight() {
@@ -462,7 +431,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     protected int getRowTop(int index) {
-        return this.top + 4 - (int)this.getScrollAmount() + index * this.itemHeight + this.headerHeight;
+        return this.getY() + 4 - (int)this.getScrollAmount() + index * this.itemHeight + this.headerHeight;
     }
 
     protected int getRowBottom(int index) {
@@ -510,11 +479,6 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
                 builder.put(NarrationPart.POSITION, Text.translatable("narrator.position.list", i + 1, list.size()));
             }
         }
-    }
-
-    @Override
-    public ScreenRect getNavigationFocus() {
-        return new ScreenRect(this.left, this.top, this.right - this.left, this.bottom - this.top);
     }
 
     @Environment(EnvType.CLIENT)

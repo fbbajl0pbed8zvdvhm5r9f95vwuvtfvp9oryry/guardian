@@ -13,6 +13,9 @@ public class KickCommand {
     private static final SimpleCommandExceptionType CANNOT_KICK_OWNER_EXCEPTION = new SimpleCommandExceptionType(
         Text.translatable("commands.kick.owner.failed")
     );
+    private static final SimpleCommandExceptionType CANNOT_KICK_SINGLEPLAYER_EXCEPTION = new SimpleCommandExceptionType(
+        Text.translatable("commands.kick.singleplayer.failed")
+    );
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
@@ -40,6 +43,10 @@ public class KickCommand {
     }
 
     private static int execute(ServerCommandSource source, Collection<ServerPlayerEntity> targets, Text reason) throws CommandSyntaxException {
+        if (!source.getServer().isRemote()) {
+            throw CANNOT_KICK_SINGLEPLAYER_EXCEPTION.create();
+        }
+
         int i = 0;
 
         for (ServerPlayerEntity serverPlayerEntity : targets) {

@@ -37,7 +37,7 @@ public class FishingRodHookedCriterion extends AbstractCriterion<FishingRodHooke
         public static final Codec<FishingRodHookedCriterion.Conditions> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codecs.createStrictOptionalFieldCodec(EntityPredicate.LOOT_CONTEXT_PREDICATE_CODEC, "player")
-                        .forGetter(FishingRodHookedCriterion.Conditions::getPlayerPredicate),
+                        .forGetter(FishingRodHookedCriterion.Conditions::player),
                     Codecs.createStrictOptionalFieldCodec(ItemPredicate.CODEC, "rod").forGetter(FishingRodHookedCriterion.Conditions::rod),
                     Codecs.createStrictOptionalFieldCodec(EntityPredicate.LOOT_CONTEXT_PREDICATE_CODEC, "entity")
                         .forGetter(FishingRodHookedCriterion.Conditions::entity),
@@ -92,11 +92,6 @@ public class FishingRodHookedCriterion extends AbstractCriterion<FishingRodHooke
         public void validate(LootContextPredicateValidator validator) {
             AbstractCriterion.Conditions.super.validate(validator);
             validator.validateEntityPredicate(this.entity, ".entity");
-        }
-
-        @Override
-        public Optional<LootContextPredicate> getPlayerPredicate() {
-            return this.player;
         }
     }
 }
