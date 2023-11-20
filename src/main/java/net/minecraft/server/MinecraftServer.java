@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -2038,7 +2039,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         }
     }
 
-    public record ServerResourcePackProperties(String url, String hash, boolean isRequired, @Nullable Text prompt) {
+    public record ServerResourcePackProperties(UUID id, String url, String hash, boolean isRequired, @Nullable Text prompt) {
     }
 }
 

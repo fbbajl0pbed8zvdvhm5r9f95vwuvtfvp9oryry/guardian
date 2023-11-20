@@ -358,7 +358,7 @@ public abstract class BlockLootTableGenerator implements LootTableGenerator {
         );
     }
 
-    protected LootTable.Builder grassDrops(Block dropWithShears) {
+    protected LootTable.Builder shortPlantDrops(Block dropWithShears) {
         return dropsWithShears(
             dropWithShears,
             (LootPoolEntry.Builder<?>)this.applyExplosionDecay(
@@ -496,12 +496,12 @@ public abstract class BlockLootTableGenerator implements LootTableGenerator {
             );
     }
 
-    protected LootTable.Builder tallGrassDrops(Block tallGrass, Block grass) {
-        LootPoolEntry.Builder<?> builder = ItemEntry.builder(grass)
+    protected LootTable.Builder tallPlantDrops(Block tallPlant, Block shortPlant) {
+        LootPoolEntry.Builder<?> builder = ItemEntry.builder(shortPlant)
             .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(2.0F)))
             .conditionally(WITH_SHEARS)
             .alternatively(
-                ((LeafEntry.Builder)this.addSurvivesExplosionCondition(tallGrass, ItemEntry.builder(Items.WHEAT_SEEDS)))
+                ((LeafEntry.Builder)this.addSurvivesExplosionCondition(tallPlant, ItemEntry.builder(Items.WHEAT_SEEDS)))
                     .conditionally(RandomChanceLootCondition.builder(0.125F))
             );
         return LootTable.builder()
@@ -509,7 +509,7 @@ public abstract class BlockLootTableGenerator implements LootTableGenerator {
                 LootPool.builder()
                     .with(builder)
                     .conditionally(
-                        BlockStatePropertyLootCondition.builder(tallGrass)
+                        BlockStatePropertyLootCondition.builder(tallPlant)
                             .properties(StatePredicate.Builder.create().exactMatch(TallPlantBlock.HALF, DoubleBlockHalf.LOWER))
                     )
                     .conditionally(
@@ -517,7 +517,7 @@ public abstract class BlockLootTableGenerator implements LootTableGenerator {
                             LocationPredicate.Builder.create()
                                 .block(
                                     BlockPredicate.Builder.create()
-                                        .blocks(tallGrass)
+                                        .blocks(tallPlant)
                                         .state(StatePredicate.Builder.create().exactMatch(TallPlantBlock.HALF, DoubleBlockHalf.UPPER))
                                 ),
                             new BlockPos(0, 1, 0)
@@ -528,7 +528,7 @@ public abstract class BlockLootTableGenerator implements LootTableGenerator {
                 LootPool.builder()
                     .with(builder)
                     .conditionally(
-                        BlockStatePropertyLootCondition.builder(tallGrass)
+                        BlockStatePropertyLootCondition.builder(tallPlant)
                             .properties(StatePredicate.Builder.create().exactMatch(TallPlantBlock.HALF, DoubleBlockHalf.UPPER))
                     )
                     .conditionally(
@@ -536,7 +536,7 @@ public abstract class BlockLootTableGenerator implements LootTableGenerator {
                             LocationPredicate.Builder.create()
                                 .block(
                                     BlockPredicate.Builder.create()
-                                        .blocks(tallGrass)
+                                        .blocks(tallPlant)
                                         .state(StatePredicate.Builder.create().exactMatch(TallPlantBlock.HALF, DoubleBlockHalf.LOWER))
                                 ),
                             new BlockPos(0, -1, 0)

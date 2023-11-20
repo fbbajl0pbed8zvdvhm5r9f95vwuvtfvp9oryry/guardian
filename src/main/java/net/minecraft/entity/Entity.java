@@ -3275,7 +3275,7 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput, Sco
      */
     @Nullable
     public Team getScoreboardTeam() {
-        return this.getWorld().getScoreboard().getScoreHolderTeam(this.method_5820());
+        return this.getWorld().getScoreboard().getScoreHolderTeam(this.getNameForScoreboard());
     }
 
     /**
@@ -4043,18 +4043,8 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput, Sco
         return this.uuidString;
     }
 
-    /**
-     * {@return the name uniquely identifying the entity}
-     * 
-     * <p>Unlike {@link #getName}, this is guaranteed to be unique. This is the UUID
-     * for all entities except players (which use the player's username).
-     * This is mostly used when passing the player name to {@code
-     * net.minecraft.scoreboard.Scoreboard} methods.
-     * 
-     * @see #getName
-     * @see #getUuidAsString
-     */
-    public String method_5820() {
+    @Override
+    public String getNameForScoreboard() {
         return this.uuidString;
     }
 

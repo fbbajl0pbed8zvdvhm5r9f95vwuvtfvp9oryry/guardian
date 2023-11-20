@@ -120,7 +120,7 @@ public class FlatLevelGeneratorPresets {
             );
             this.createAndRegister(
                 FlatLevelGeneratorPresets.OVERWORLD,
-                Blocks.GRASS,
+                Blocks.SHORT_GRASS,
                 BiomeKeys.PLAINS,
                 ImmutableSet.of(
                     StructureSetKeys.VILLAGES,

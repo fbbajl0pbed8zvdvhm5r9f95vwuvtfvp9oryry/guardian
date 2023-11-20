@@ -1954,7 +1954,7 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public String method_5820() {
+    public String getNameForScoreboard() {
         return this.getGameProfile().getName();
     }
 

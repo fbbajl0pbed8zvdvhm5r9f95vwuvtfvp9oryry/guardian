@@ -336,7 +336,7 @@ public class InGameHud {
             this.subtitlesHud.render(context);
             Scoreboard scoreboard = this.client.world.getScoreboard();
             ScoreboardObjective scoreboardObjective = null;
-            Team team = scoreboard.getScoreHolderTeam(this.client.player.method_5820());
+            Team team = scoreboard.getScoreHolderTeam(this.client.player.getNameForScoreboard());
             if (team != null) {
                 ScoreboardDisplaySlot scoreboardDisplaySlot = ScoreboardDisplaySlot.fromFormatting(team.getColor());
                 if (scoreboardDisplaySlot != null) {

@@ -197,7 +197,7 @@ public class Scoreboard {
     public void removeScore(ScoreHolder scoreHolder, ScoreboardObjective objective) {
         Scores scores = this.scores.get(scoreHolder.getNameForScoreboard());
         if (scores != null) {
-            boolean bl = scores.hasScore(objective);
+            boolean bl = scores.remove(objective);
             if (!scores.hasScores()) {
                 Scores scores2 = this.scores.remove(scoreHolder.getNameForScoreboard());
                 if (scores2 != null) {
@@ -229,7 +229,7 @@ public class Scoreboard {
         }
 
         for (Scores scores : this.scores.values()) {
-            scores.hasScore(objective);
+            scores.remove(objective);
         }
 
         this.updateRemovedObjective(objective);
@@ -346,7 +346,7 @@ public class Scoreboard {
     public void clearDeadEntity(Entity entity) {
         if (!(entity instanceof PlayerEntity) && !entity.isAlive()) {
             this.removeScores(entity);
-            this.clearTeam(entity.method_5820());
+            this.clearTeam(entity.getNameForScoreboard());
         }
     }
 
