@@ -44,6 +44,13 @@ public class FunctionArgument implements ArgumentType<FunctionArgument.Result> {
                 ) throws CommandSyntaxException {
                     return Pair.of(resourceLocation, Either.right(FunctionArgument.getFunctionTag(commandContext, resourceLocation)));
                 }
+
+                @Override
+                public Pair<ResourceLocation, Collection<CommandFunction<CommandSourceStack>>> unwrapToCollection(
+                    CommandContext<CommandSourceStack> commandContext
+                ) throws CommandSyntaxException {
+                    return Pair.of(resourceLocation, FunctionArgument.getFunctionTag(commandContext, resourceLocation));
+                }
             };
         } else {
             final ResourceLocation resourceLocation2 = ResourceLocation.read(stringReader);
@@ -58,6 +65,13 @@ public class FunctionArgument implements ArgumentType<FunctionArgument.Result> {
                     CommandContext<CommandSourceStack> commandContext
                 ) throws CommandSyntaxException {
                     return Pair.of(resourceLocation2, Either.left(FunctionArgument.getFunction(commandContext, resourceLocation2)));
+                }
+
+                @Override
+                public Pair<ResourceLocation, Collection<CommandFunction<CommandSourceStack>>> unwrapToCollection(
+                    CommandContext<CommandSourceStack> commandContext
+                ) throws CommandSyntaxException {
+                    return Pair.of(resourceLocation2, Collections.singleton(FunctionArgument.getFunction(commandContext, resourceLocation2)));
                 }
             };
         }
@@ -90,6 +104,12 @@ public class FunctionArgument implements ArgumentType<FunctionArgument.Result> {
         return commandContext.getArgument(string, FunctionArgument.Result.class).unwrap(commandContext);
     }
 
+    public static Pair<ResourceLocation, Collection<CommandFunction<CommandSourceStack>>> getFunctionCollection(
+        CommandContext<CommandSourceStack> commandContext, String string
+    ) throws CommandSyntaxException {
+        return commandContext.getArgument(string, FunctionArgument.Result.class).unwrapToCollection(commandContext);
+    }
+
     @Override
     public Collection<String> getExamples() {
         return EXAMPLES;
@@ -101,6 +121,8 @@ public class FunctionArgument implements ArgumentType<FunctionArgument.Result> {
         Pair<ResourceLocation, Either<CommandFunction<CommandSourceStack>, Collection<CommandFunction<CommandSourceStack>>>> unwrap(
             CommandContext<CommandSourceStack> commandContext
         ) throws CommandSyntaxException;
+
+        Pair<ResourceLocation, Collection<CommandFunction<CommandSourceStack>>> unwrapToCollection(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException;
     }
 }
 

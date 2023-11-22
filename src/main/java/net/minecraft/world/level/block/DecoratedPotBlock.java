@@ -94,16 +94,18 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
     public InteractionResult use(
         BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
-        if (!(level.getBlockEntity(blockPos) instanceof DecoratedPotBlockEntity decoratedPotBlockEntity)) {
-            return InteractionResult.PASS;
-        } else {
-            ItemStack var13 = player.getItemInHand(interactionHand);
+        if (level.getBlockEntity(blockPos) instanceof DecoratedPotBlockEntity decoratedPotBlockEntity) {
+            if (level.isClientSide) {
+                return InteractionResult.CONSUME;
+            }
+
+            ItemStack itemStack = player.getItemInHand(interactionHand);
             ItemStack itemStack2 = decoratedPotBlockEntity.getTheItem();
-            if (!var13.isEmpty()
-                && (itemStack2.isEmpty() || ItemStack.isSameItemSameTags(itemStack2, var13) && itemStack2.getCount() < itemStack2.getMaxStackSize())) {
+            if (!itemStack.isEmpty()
+                && (itemStack2.isEmpty() || ItemStack.isSameItemSameTags(itemStack2, itemStack) && itemStack2.getCount() < itemStack2.getMaxStackSize())) {
                 decoratedPotBlockEntity.wobble(DecoratedPotBlockEntity.WobbleStyle.POSITIVE);
-                player.awardStat(Stats.ITEM_USED.get(var13.getItem()));
-                ItemStack itemStack3 = player.isCreative() ? var13.copyWithCount(1) : var13.split(1);
+                player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
+                ItemStack itemStack3 = player.isCreative() ? itemStack.copyWithCount(1) : itemStack.split(1);
                 float f;
                 if (decoratedPotBlockEntity.isEmpty()) {
                     decoratedPotBlockEntity.setTheItem(itemStack3);
@@ -128,6 +130,8 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
 
             level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
             return InteractionResult.SUCCESS;
+        } else {
+            return InteractionResult.PASS;
         }
     }
 

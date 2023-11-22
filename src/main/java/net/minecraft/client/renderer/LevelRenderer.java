@@ -315,33 +315,36 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                                     bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
                                 }
 
-                                int x = this.ticks + p * p * 3121 + p * 45238971 + o * o * 418711 + o * 13761 & 31;
-                                float y = -(x + f) / 32.0F * (3.0F + randomSource.nextFloat());
-                                double z = p + 0.5 - d;
-                                double ab = o + 0.5 - g;
-                                float bb = (float)Math.sqrt(z * z + ab * ab) / l;
-                                float cb = ((1.0F - bb * bb) * 0.5F + 0.5F) * h;
+                                int x = this.ticks & 131071;
+                                int y = p * p * 3121 + p * 45238971 + o * o * 418711 + o * 13761 & 0xFF;
+                                float z = 3.0F + randomSource.nextFloat();
+                                float ab = -(x + y + f) / 32.0F * z;
+                                float bb = ab % 32.0F;
+                                double cb = p + 0.5 - d;
+                                double db = o + 0.5 - g;
+                                float eb = (float)Math.sqrt(cb * cb + db * db) / l;
+                                float fb = ((1.0F - eb * eb) * 0.5F + 0.5F) * h;
                                 mutableBlockPos.set(p, w, o);
-                                int db = getLightColor(level, mutableBlockPos);
+                                int gb = getLightColor(level, mutableBlockPos);
                                 bufferBuilder.vertex(p - d - r + 0.5, v - e, o - g - s + 0.5)
-                                    .uv(0.0F, u * 0.25F + y)
-                                    .color(1.0F, 1.0F, 1.0F, cb)
-                                    .uv2(db)
+                                    .uv(0.0F, u * 0.25F + bb)
+                                    .color(1.0F, 1.0F, 1.0F, fb)
+                                    .uv2(gb)
                                     .endVertex();
                                 bufferBuilder.vertex(p - d + r + 0.5, v - e, o - g + s + 0.5)
-                                    .uv(1.0F, u * 0.25F + y)
-                                    .color(1.0F, 1.0F, 1.0F, cb)
-                                    .uv2(db)
+                                    .uv(1.0F, u * 0.25F + bb)
+                                    .color(1.0F, 1.0F, 1.0F, fb)
+                                    .uv2(gb)
                                     .endVertex();
                                 bufferBuilder.vertex(p - d + r + 0.5, u - e, o - g + s + 0.5)
-                                    .uv(1.0F, v * 0.25F + y)
-                                    .color(1.0F, 1.0F, 1.0F, cb)
-                                    .uv2(db)
+                                    .uv(1.0F, v * 0.25F + bb)
+                                    .color(1.0F, 1.0F, 1.0F, fb)
+                                    .uv2(gb)
                                     .endVertex();
                                 bufferBuilder.vertex(p - d - r + 0.5, u - e, o - g - s + 0.5)
-                                    .uv(0.0F, v * 0.25F + y)
-                                    .color(1.0F, 1.0F, 1.0F, cb)
-                                    .uv2(db)
+                                    .uv(0.0F, v * 0.25F + bb)
+                                    .color(1.0F, 1.0F, 1.0F, fb)
+                                    .uv2(gb)
                                     .endVertex();
                             } else if (precipitation == Biome.Precipitation.SNOW) {
                                 if (m != 1) {
@@ -354,38 +357,38 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                                     bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
                                 }
 
-                                float eb = -((this.ticks & 511) + f) / 512.0F;
-                                float fb = (float)(randomSource.nextDouble() + n * 0.01 * (float)randomSource.nextGaussian());
-                                float gb = (float)(randomSource.nextDouble() + n * (float)randomSource.nextGaussian() * 0.001);
-                                double hb = p + 0.5 - d;
-                                double ib = o + 0.5 - g;
-                                float jb = (float)Math.sqrt(hb * hb + ib * ib) / l;
-                                float kb = ((1.0F - jb * jb) * 0.3F + 0.5F) * h;
+                                float hb = -((this.ticks & 511) + f) / 512.0F;
+                                float ib = (float)(randomSource.nextDouble() + n * 0.01 * (float)randomSource.nextGaussian());
+                                float jb = (float)(randomSource.nextDouble() + n * (float)randomSource.nextGaussian() * 0.001);
+                                double kb = p + 0.5 - d;
+                                double lb = o + 0.5 - g;
+                                float mb = (float)Math.sqrt(kb * kb + lb * lb) / l;
+                                float nb = ((1.0F - mb * mb) * 0.3F + 0.5F) * h;
                                 mutableBlockPos.set(p, w, o);
-                                int lb = getLightColor(level, mutableBlockPos);
-                                int mb = lb >> 16 & 65535;
-                                int nb = lb & 65535;
-                                int ob = (mb * 3 + 240) / 4;
-                                int pb = (nb * 3 + 240) / 4;
+                                int ob = getLightColor(level, mutableBlockPos);
+                                int pb = ob >> 16 & 65535;
+                                int qb = ob & 65535;
+                                int rb = (pb * 3 + 240) / 4;
+                                int sb = (qb * 3 + 240) / 4;
                                 bufferBuilder.vertex(p - d - r + 0.5, v - e, o - g - s + 0.5)
-                                    .uv(0.0F + fb, u * 0.25F + eb + gb)
-                                    .color(1.0F, 1.0F, 1.0F, kb)
-                                    .uv2(pb, ob)
+                                    .uv(0.0F + ib, u * 0.25F + hb + jb)
+                                    .color(1.0F, 1.0F, 1.0F, nb)
+                                    .uv2(sb, rb)
                                     .endVertex();
                                 bufferBuilder.vertex(p - d + r + 0.5, v - e, o - g + s + 0.5)
-                                    .uv(1.0F + fb, u * 0.25F + eb + gb)
-                                    .color(1.0F, 1.0F, 1.0F, kb)
-                                    .uv2(pb, ob)
+                                    .uv(1.0F + ib, u * 0.25F + hb + jb)
+                                    .color(1.0F, 1.0F, 1.0F, nb)
+                                    .uv2(sb, rb)
                                     .endVertex();
                                 bufferBuilder.vertex(p - d + r + 0.5, u - e, o - g + s + 0.5)
-                                    .uv(1.0F + fb, v * 0.25F + eb + gb)
-                                    .color(1.0F, 1.0F, 1.0F, kb)
-                                    .uv2(pb, ob)
+                                    .uv(1.0F + ib, v * 0.25F + hb + jb)
+                                    .color(1.0F, 1.0F, 1.0F, nb)
+                                    .uv2(sb, rb)
                                     .endVertex();
                                 bufferBuilder.vertex(p - d - r + 0.5, u - e, o - g - s + 0.5)
-                                    .uv(0.0F + fb, v * 0.25F + eb + gb)
-                                    .color(1.0F, 1.0F, 1.0F, kb)
-                                    .uv2(pb, ob)
+                                    .uv(0.0F + ib, v * 0.25F + hb + jb)
+                                    .color(1.0F, 1.0F, 1.0F, nb)
+                                    .uv2(sb, rb)
                                     .endVertex();
                             }
                         }

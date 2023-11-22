@@ -1,7 +1,6 @@
 package net.minecraft.nbt;
 
 import java.io.BufferedOutputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.DataInput;
 import java.io.DataInputStream;
 import java.io.DataOutput;
@@ -64,26 +63,6 @@ public class NbtIo {
         try (DataInputStream dataInputStream = createDecompressorStream(inputStream)) {
             parse(dataInputStream, streamTagVisitor, nbtAccounter);
         }
-    }
-
-    public static byte[] writeToByteArrayCompressed(CompoundTag compoundTag) throws IOException {
-        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-
-        try (DataOutputStream dataOutputStream = createCompressorStream(byteArrayOutputStream)) {
-            write(compoundTag, dataOutputStream);
-        }
-
-        return byteArrayOutputStream.toByteArray();
-    }
-
-    public static byte[] writeToByteArray(CompoundTag compoundTag) throws IOException {
-        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-
-        try (DataOutputStream dataOutputStream = new DataOutputStream(byteArrayOutputStream)) {
-            write(compoundTag, dataOutputStream);
-        }
-
-        return byteArrayOutputStream.toByteArray();
     }
 
     public static void writeCompressed(CompoundTag compoundTag, Path path) throws IOException {

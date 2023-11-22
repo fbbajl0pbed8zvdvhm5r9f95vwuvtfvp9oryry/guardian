@@ -414,43 +414,47 @@ public class KeyboardHandler {
                 }
             }
 
-            if (this.minecraft.screen == null || this.minecraft.screen instanceof PauseScreen pauseScreen && !pauseScreen.showsPauseMenu()) {
-                InputConstants.Key key = InputConstants.getKey(i, j);
-                if (k == 0) {
-                    KeyMapping.set(key, false);
-                    if (i == 292) {
-                        if (this.handledDebugKey) {
-                            this.handledDebugKey = false;
-                        } else {
-                            this.minecraft.getDebugOverlay().toggleOverlay();
-                        }
+            InputConstants.Key key = InputConstants.getKey(i, j);
+            boolean bl4 = this.minecraft.screen == null;
+            boolean bl5 = bl4 || this.minecraft.screen instanceof PauseScreen pauseScreen && !pauseScreen.showsPauseMenu();
+            if (k == 0) {
+                KeyMapping.set(key, false);
+                if (bl5 && i == 292) {
+                    if (this.handledDebugKey) {
+                        this.handledDebugKey = false;
+                    } else {
+                        this.minecraft.getDebugOverlay().toggleOverlay();
                     }
-                } else {
+                }
+            } else {
+                boolean bl6 = false;
+                if (bl5) {
                     if (i == 293 && this.minecraft.gameRenderer != null) {
                         this.minecraft.gameRenderer.togglePostEffect();
                     }
 
-                    boolean bl4 = false;
                     if (i == 256) {
                         this.minecraft.pauseGame(bl);
-                        bl4 |= bl;
+                        bl6 |= bl;
                     }
 
-                    bl4 |= bl && this.handleDebugKeys(i);
-                    this.handledDebugKey |= bl4;
+                    bl6 |= bl && this.handleDebugKeys(i);
+                    this.handledDebugKey |= bl6;
                     if (i == 290) {
                         this.minecraft.options.hideGui = !this.minecraft.options.hideGui;
                     }
 
-                    if (bl4) {
+                    if (this.minecraft.getDebugOverlay().showProfilerChart() && !bl && i >= 48 && i <= 57) {
+                        this.minecraft.debugFpsMeterKeyPress(i - 48);
+                    }
+                }
+
+                if (bl4) {
+                    if (bl6) {
                         KeyMapping.set(key, false);
                     } else {
                         KeyMapping.set(key, true);
                         KeyMapping.click(key);
-                    }
-
-                    if (this.minecraft.getDebugOverlay().showProfilerChart() && !bl && i >= 48 && i <= 57) {
-                        this.minecraft.debugFpsMeterKeyPress(i - 48);
                     }
                 }
             }

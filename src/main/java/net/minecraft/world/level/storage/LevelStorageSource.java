@@ -24,7 +24,6 @@ import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.SignStyle;
 import java.time.temporal.ChronoField;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -102,7 +101,6 @@ public class LevelStorageSource {
     private final Path backupDir;
     final DataFixer fixerUpper;
     private final DirectoryValidator worldDirValidator;
-    boolean crashedWhileSaving;
 
     public LevelStorageSource(Path path, Path path2, DirectoryValidator directoryValidator, DataFixer dataFixer) {
         this.fixerUpper = dataFixer;
@@ -508,7 +506,6 @@ public class LevelStorageSource {
 
         private void saveLevelData(CompoundTag compoundTag) {
             Path path = this.levelDirectory.path();
-            Exception exception = null;
 
             try {
                 Path path2 = Files.createTempFile(path, "level", ".dat");
@@ -516,49 +513,8 @@ public class LevelStorageSource {
                 Path path3 = this.levelDirectory.oldDataFile();
                 Path path4 = this.levelDirectory.dataFile();
                 Util.safeReplaceFile(path4, path2, path3);
-            } catch (Exception exception2) {
-                LevelStorageSource.LOGGER.error("Failed to save level {}", path, exception2);
-                exception = exception2;
-            }
-
-            Path path5 = this.levelDirectory.dataFile();
-            if (Files.exists(path5)) {
-                try {
-                    NbtIo.readCompressed(path5, NbtAccounter.create(104857600L));
-                } catch (Exception exception3) {
-                    if (LevelStorageSource.this.crashedWhileSaving) {
-                        LevelStorageSource.LOGGER
-                            .error("Failed to save level {}. Skipping further handling, reported errors earlier already.", path, exception3);
-                    } else {
-                        LevelStorageSource.this.crashedWhileSaving = true;
-                        CrashReport crashReport = new CrashReport(
-                            "Won the zlib-lottery?", new IllegalStateException("Failed to read back written world data", exception)
-                        );
-                        CrashReportCategory crashReportCategory = crashReport.addCategory("level.dat");
-                        crashReportCategory.setDetail("World folder", this.levelDirectory.directoryName());
-                        crashReportCategory.setDetail(
-                            "Reading Exception",
-                            (exception3 instanceof ReportedException reportedException ? reportedException.getCause() : exception3).toString()
-                        );
-                        crashReportCategory.setDetail("Uncompressed", () -> Base64.getEncoder().encodeToString(NbtIo.writeToByteArray(compoundTag)));
-                        crashReportCategory.setDetail("Compressed saved", () -> Base64.getEncoder().encodeToString(Files.readAllBytes(path5)));
-                        crashReportCategory.setDetail(
-                            "Compressed array", () -> Base64.getEncoder().encodeToString(NbtIo.writeToByteArrayCompressed(compoundTag))
-                        );
-                        LocalDateTime localDateTime = LocalDateTime.now();
-                        crashReportCategory.setDetail("Corrupted file", () -> {
-                            Path path2 = this.levelDirectory.corruptedDataFile(localDateTime);
-                            Files.move(path5, path2);
-                            return path2.getFileName().toString();
-                        });
-                        crashReportCategory.setDetail("Raw file", () -> {
-                            Path pathx = this.levelDirectory.rawDataFile(localDateTime);
-                            Files.write(pathx, NbtIo.writeToByteArray(compoundTag));
-                            return pathx.getFileName().toString();
-                        });
-                        throw new ReportedException(crashReport);
-                    }
-                }
+            } catch (Exception exception) {
+                LevelStorageSource.LOGGER.error("Failed to save level {}", path, exception);
             }
         }
 
