@@ -312,33 +312,36 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                                     bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR_LIGHT);
                                 }
 
-                                int u = this.ticks + o * o * 3121 + o * 45238971 + n * n * 418711 + n * 13761 & 31;
-                                float h = -(u + tickDelta) / 32.0F * (3.0F + random.nextFloat());
-                                double v = o + 0.5 - cameraX;
-                                double w = n + 0.5 - cameraZ;
-                                float x = (float)Math.sqrt(v * v + w * w) / l;
-                                float y = ((1.0F - x * x) * 0.5F + 0.5F) * f;
+                                int u = this.ticks & 131071;
+                                int v = o * o * 3121 + o * 45238971 + n * n * 418711 + n * 13761 & 0xFF;
+                                float h = 3.0F + random.nextFloat();
+                                float w = -(u + v + tickDelta) / 32.0F * h;
+                                float x = w % 32.0F;
+                                double y = o + 0.5 - cameraX;
+                                double z = n + 0.5 - cameraZ;
+                                float ab = (float)Math.sqrt(y * y + z * z) / l;
+                                float bb = ((1.0F - ab * ab) * 0.5F + 0.5F) * f;
                                 mutable.set(o, t, n);
-                                int z = getLightmapCoordinates(world, mutable);
+                                int cb = getLightmapCoordinates(world, mutable);
                                 bufferBuilder.vertex(o - cameraX - d + 0.5, s - cameraY, n - cameraZ - e + 0.5)
-                                    .texture(0.0F, r * 0.25F + h)
-                                    .color(1.0F, 1.0F, 1.0F, y)
-                                    .light(z)
+                                    .texture(0.0F, r * 0.25F + x)
+                                    .color(1.0F, 1.0F, 1.0F, bb)
+                                    .light(cb)
                                     .next();
                                 bufferBuilder.vertex(o - cameraX + d + 0.5, s - cameraY, n - cameraZ + e + 0.5)
-                                    .texture(1.0F, r * 0.25F + h)
-                                    .color(1.0F, 1.0F, 1.0F, y)
-                                    .light(z)
+                                    .texture(1.0F, r * 0.25F + x)
+                                    .color(1.0F, 1.0F, 1.0F, bb)
+                                    .light(cb)
                                     .next();
                                 bufferBuilder.vertex(o - cameraX + d + 0.5, r - cameraY, n - cameraZ + e + 0.5)
-                                    .texture(1.0F, s * 0.25F + h)
-                                    .color(1.0F, 1.0F, 1.0F, y)
-                                    .light(z)
+                                    .texture(1.0F, s * 0.25F + x)
+                                    .color(1.0F, 1.0F, 1.0F, bb)
+                                    .light(cb)
                                     .next();
                                 bufferBuilder.vertex(o - cameraX - d + 0.5, r - cameraY, n - cameraZ - e + 0.5)
-                                    .texture(0.0F, s * 0.25F + h)
-                                    .color(1.0F, 1.0F, 1.0F, y)
-                                    .light(z)
+                                    .texture(0.0F, s * 0.25F + x)
+                                    .color(1.0F, 1.0F, 1.0F, bb)
+                                    .light(cb)
                                     .next();
                             } else if (precipitation == Biome.Precipitation.SNOW) {
                                 if (m != 1) {
@@ -351,38 +354,38 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                                     bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR_LIGHT);
                                 }
 
-                                float ab = -((this.ticks & 511) + tickDelta) / 512.0F;
-                                float bb = (float)(random.nextDouble() + g * 0.01 * (float)random.nextGaussian());
-                                float cb = (float)(random.nextDouble() + g * (float)random.nextGaussian() * 0.001);
-                                double db = o + 0.5 - cameraX;
-                                double eb = n + 0.5 - cameraZ;
-                                float fb = (float)Math.sqrt(db * db + eb * eb) / l;
-                                float gb = ((1.0F - fb * fb) * 0.3F + 0.5F) * f;
+                                float db = -((this.ticks & 511) + tickDelta) / 512.0F;
+                                float eb = (float)(random.nextDouble() + g * 0.01 * (float)random.nextGaussian());
+                                float fb = (float)(random.nextDouble() + g * (float)random.nextGaussian() * 0.001);
+                                double gb = o + 0.5 - cameraX;
+                                double hb = n + 0.5 - cameraZ;
+                                float ib = (float)Math.sqrt(gb * gb + hb * hb) / l;
+                                float jb = ((1.0F - ib * ib) * 0.3F + 0.5F) * f;
                                 mutable.set(o, t, n);
-                                int hb = getLightmapCoordinates(world, mutable);
-                                int ib = hb >> 16 & 65535;
-                                int jb = hb & 65535;
-                                int kb = (ib * 3 + 240) / 4;
-                                int lb = (jb * 3 + 240) / 4;
+                                int kb = getLightmapCoordinates(world, mutable);
+                                int lb = kb >> 16 & (LightmapTextureManager.MAX_BLOCK_LIGHT_COORDINATE | 65295);
+                                int mb = kb & (LightmapTextureManager.MAX_BLOCK_LIGHT_COORDINATE | 65295);
+                                int nb = (lb * 3 + LightmapTextureManager.MAX_BLOCK_LIGHT_COORDINATE) / 4;
+                                int ob = (mb * 3 + LightmapTextureManager.MAX_BLOCK_LIGHT_COORDINATE) / 4;
                                 bufferBuilder.vertex(o - cameraX - d + 0.5, s - cameraY, n - cameraZ - e + 0.5)
-                                    .texture(0.0F + bb, r * 0.25F + ab + cb)
-                                    .color(1.0F, 1.0F, 1.0F, gb)
-                                    .light(lb, kb)
+                                    .texture(0.0F + eb, r * 0.25F + db + fb)
+                                    .color(1.0F, 1.0F, 1.0F, jb)
+                                    .light(ob, nb)
                                     .next();
                                 bufferBuilder.vertex(o - cameraX + d + 0.5, s - cameraY, n - cameraZ + e + 0.5)
-                                    .texture(1.0F + bb, r * 0.25F + ab + cb)
-                                    .color(1.0F, 1.0F, 1.0F, gb)
-                                    .light(lb, kb)
+                                    .texture(1.0F + eb, r * 0.25F + db + fb)
+                                    .color(1.0F, 1.0F, 1.0F, jb)
+                                    .light(ob, nb)
                                     .next();
                                 bufferBuilder.vertex(o - cameraX + d + 0.5, r - cameraY, n - cameraZ + e + 0.5)
-                                    .texture(1.0F + bb, s * 0.25F + ab + cb)
-                                    .color(1.0F, 1.0F, 1.0F, gb)
-                                    .light(lb, kb)
+                                    .texture(1.0F + eb, s * 0.25F + db + fb)
+                                    .color(1.0F, 1.0F, 1.0F, jb)
+                                    .light(ob, nb)
                                     .next();
                                 bufferBuilder.vertex(o - cameraX - d + 0.5, r - cameraY, n - cameraZ - e + 0.5)
-                                    .texture(0.0F + bb, s * 0.25F + ab + cb)
-                                    .color(1.0F, 1.0F, 1.0F, gb)
-                                    .light(lb, kb)
+                                    .texture(0.0F + eb, s * 0.25F + db + fb)
+                                    .color(1.0F, 1.0F, 1.0F, jb)
+                                    .light(ob, nb)
                                     .next();
                             }
                         }

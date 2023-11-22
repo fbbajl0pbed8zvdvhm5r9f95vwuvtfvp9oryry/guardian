@@ -32,6 +32,7 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Nullables;
@@ -227,7 +228,7 @@ public class PlayerListHud {
                 }
 
                 context.drawTextWithShadow(
-                    this.client.textRenderer, scoreDisplayEntry.name, cb, db, playerListEntry2.getGameMode() == GameMode.SPECTATOR ? -1862270977 : -1
+                    this.client.textRenderer, scoreDisplayEntry.name, cb, db, playerListEntry2.getGameMode() == GameMode.SPECTATOR ? -1862270977 : Colors.WHITE
                 );
                 if (objective != null && playerListEntry2.getGameMode() != GameMode.SPECTATOR) {
                     int eb = cb + j + 1;

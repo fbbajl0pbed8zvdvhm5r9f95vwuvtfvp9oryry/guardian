@@ -28,7 +28,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import org.joml.Vector3f;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
@@ -344,23 +343,18 @@ public class SoundSystem {
                             } else {
                                 Vec3d vec3d = new Vec3d(sound.getX(), sound.getY(), sound.getZ());
                                 if (!this.listeners.isEmpty()) {
-                                    boolean bl2 = bl
-                                        || attenuationType == SoundInstance.AttenuationType.NONE
-                                        || this.listener.getPos().squaredDistanceTo(vec3d) < g * g;
-                                    if (bl2) {
-                                        for (SoundInstanceListener soundInstanceListener : this.listeners) {
-                                            soundInstanceListener.onSoundPlayed(sound, weightedSoundSet);
-                                        }
-                                    } else {
-                                        LOGGER.debug(MARKER, "Did not notify listeners of soundEvent: {}, it is too far away to hear", identifier);
+                                    float j = !bl && attenuationType != SoundInstance.AttenuationType.NONE ? g : Float.POSITIVE_INFINITY;
+
+                                    for (SoundInstanceListener soundInstanceListener : this.listeners) {
+                                        soundInstanceListener.onSoundPlayed(sound, weightedSoundSet, j);
                                     }
                                 }
 
                                 if (this.listener.getVolume() <= 0.0F) {
                                     LOGGER.debug(MARKER, "Skipped playing soundEvent: {}, master volume was zero", identifier);
                                 } else {
-                                    boolean bl3 = shouldRepeatInstantly(sound);
-                                    boolean bl4 = sound2.isStreamed();
+                                    boolean bl2 = shouldRepeatInstantly(sound);
+                                    boolean bl3 = sound2.isStreamed();
                                     CompletableFuture<Channel.SourceManager> completableFuture = this.channel
                                         .createSource(sound2.isStreamed() ? SoundEngine.RunMode.STREAMING : SoundEngine.RunMode.STATIC);
                                     Channel.SourceManager sourceManager = completableFuture.join();
@@ -382,17 +376,17 @@ public class SoundSystem {
                                                 source.disableAttenuation();
                                             }
 
-                                            source.setLooping(bl3 && !bl4);
+                                            source.setLooping(bl2 && !bl3);
                                             source.setPosition(vec3d);
                                             source.setRelative(bl);
                                         });
-                                        if (!bl4) {
+                                        if (!bl3) {
                                             this.soundLoader.loadStatic(sound2.getLocation()).thenAccept(soundx -> sourceManager.run(source -> {
                                                 source.setBuffer(soundx);
                                                 source.play();
                                             }));
                                         } else {
-                                            this.soundLoader.loadStreamed(sound2.getLocation(), bl3).thenAccept(stream -> sourceManager.run(source -> {
+                                            this.soundLoader.loadStreamed(sound2.getLocation(), bl2).thenAccept(stream -> sourceManager.run(source -> {
                                                 source.setStream(stream);
                                                 source.play();
                                             }));
@@ -449,13 +443,10 @@ public class SoundSystem {
 
     public void updateListenerPosition(Camera camera) {
         if (this.started && camera.isReady()) {
-            Vec3d vec3d = camera.getPos();
-            Vector3f vector3f = camera.getHorizontalPlane();
-            Vector3f vector3f2 = camera.getVerticalPlane();
-            this.taskQueue.execute(() -> {
-                this.listener.setPosition(vec3d);
-                this.listener.setOrientation(vector3f, vector3f2);
-            });
+            SoundListenerTransform soundListenerTransform = new SoundListenerTransform(
+                camera.getPos(), new Vec3d(camera.getHorizontalPlane()), new Vec3d(camera.getVerticalPlane())
+            );
+            this.taskQueue.execute(() -> this.listener.setTransform(soundListenerTransform));
         }
     }
 
@@ -483,6 +474,10 @@ public class SoundSystem {
 
     public List<String> getSoundDevices() {
         return this.soundEngine.getSoundDevices();
+    }
+
+    public SoundListenerTransform getListenerTransform() {
+        return this.listener.getTransform();
     }
 
     @Environment(EnvType.CLIENT)

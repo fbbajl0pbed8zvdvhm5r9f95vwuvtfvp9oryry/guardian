@@ -415,43 +415,47 @@ public class Keyboard {
                 }
             }
 
-            if (this.client.currentScreen == null || this.client.currentScreen instanceof GameMenuScreen gameMenuScreen && !gameMenuScreen.shouldShowMenu()) {
-                InputUtil.Key key2 = InputUtil.fromKeyCode(key, scancode);
-                if (action == 0) {
-                    KeyBinding.setKeyPressed(key2, false);
-                    if (key == GLFW.GLFW_KEY_F3) {
-                        if (this.switchF3State) {
-                            this.switchF3State = false;
-                        } else {
-                            this.client.getDebugHud().toggleDebugHud();
-                        }
+            InputUtil.Key key2 = InputUtil.fromKeyCode(key, scancode);
+            boolean bl4 = this.client.currentScreen == null;
+            boolean bl5 = bl4 || this.client.currentScreen instanceof GameMenuScreen gameMenuScreen && !gameMenuScreen.shouldShowMenu();
+            if (action == 0) {
+                KeyBinding.setKeyPressed(key2, false);
+                if (bl5 && key == GLFW.GLFW_KEY_F3) {
+                    if (this.switchF3State) {
+                        this.switchF3State = false;
+                    } else {
+                        this.client.getDebugHud().toggleDebugHud();
                     }
-                } else {
+                }
+            } else {
+                boolean bl6 = false;
+                if (bl5) {
                     if (key == GLFW.GLFW_KEY_F4 && this.client.gameRenderer != null) {
                         this.client.gameRenderer.togglePostProcessorEnabled();
                     }
 
-                    boolean bl4 = false;
                     if (key == GLFW.GLFW_KEY_ESCAPE) {
                         this.client.openGameMenu(bl);
-                        bl4 |= bl;
+                        bl6 |= bl;
                     }
 
-                    bl4 |= bl && this.processF3(key);
-                    this.switchF3State |= bl4;
+                    bl6 |= bl && this.processF3(key);
+                    this.switchF3State |= bl6;
                     if (key == GLFW.GLFW_KEY_F1) {
                         this.client.options.hudHidden = !this.client.options.hudHidden;
                     }
 
-                    if (bl4) {
+                    if (this.client.getDebugHud().shouldShowRenderingChart() && !bl && key >= GLFW.GLFW_KEY_0 && key <= GLFW.GLFW_KEY_9) {
+                        this.client.handleProfilerKeyPress(key - GLFW.GLFW_KEY_0);
+                    }
+                }
+
+                if (bl4) {
+                    if (bl6) {
                         KeyBinding.setKeyPressed(key2, false);
                     } else {
                         KeyBinding.setKeyPressed(key2, true);
                         KeyBinding.onKeyPressed(key2);
-                    }
-
-                    if (this.client.getDebugHud().shouldShowRenderingChart() && !bl && key >= GLFW.GLFW_KEY_0 && key <= GLFW.GLFW_KEY_9) {
-                        this.client.handleProfilerKeyPress(key - GLFW.GLFW_KEY_0);
                     }
                 }
             }

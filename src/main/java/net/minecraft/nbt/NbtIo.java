@@ -1,7 +1,6 @@
 package net.minecraft.nbt;
 
 import java.io.BufferedOutputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.DataInput;
 import java.io.DataInputStream;
 import java.io.DataOutput;
@@ -114,32 +113,6 @@ public class NbtIo {
         try (DataInputStream dataInputStream = decompress(stream)) {
             scan(dataInputStream, scanner, tracker);
         }
-    }
-
-    /**
-     * {@return the compressed byte array serialization of {@code nbt}}
-     */
-    public static byte[] toCompressedBytes(NbtCompound nbt) throws IOException {
-        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-
-        try (DataOutputStream dataOutputStream = compress(byteArrayOutputStream)) {
-            writeCompound(nbt, dataOutputStream);
-        }
-
-        return byteArrayOutputStream.toByteArray();
-    }
-
-    /**
-     * {@return the byte array serialization of {@code nbt}}
-     */
-    public static byte[] toBytes(NbtCompound nbt) throws IOException {
-        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-
-        try (DataOutputStream dataOutputStream = new DataOutputStream(byteArrayOutputStream)) {
-            writeCompound(nbt, dataOutputStream);
-        }
-
-        return byteArrayOutputStream.toByteArray();
     }
 
     /**

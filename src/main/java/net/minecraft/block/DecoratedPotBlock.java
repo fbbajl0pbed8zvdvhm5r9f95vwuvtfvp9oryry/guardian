@@ -90,9 +90,11 @@ public class DecoratedPotBlock extends BlockWithEntity implements Waterloggable 
 
     @Override
     public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (!(world.getBlockEntity(pos) instanceof DecoratedPotBlockEntity decoratedPotBlockEntity)) {
-            return ActionResult.PASS;
-        } else {
+        if (world.getBlockEntity(pos) instanceof DecoratedPotBlockEntity decoratedPotBlockEntity) {
+            if (world.isClient) {
+                return ActionResult.CONSUME;
+            }
+
             ItemStack itemStack = player.getStackInHand(hand);
             ItemStack itemStack2 = decoratedPotBlockEntity.getStack();
             if (!itemStack.isEmpty()
@@ -122,6 +124,8 @@ public class DecoratedPotBlock extends BlockWithEntity implements Waterloggable 
 
             world.emitGameEvent(player, GameEvent.BLOCK_CHANGE, pos);
             return ActionResult.SUCCESS;
+        } else {
+            return ActionResult.PASS;
         }
     }
 

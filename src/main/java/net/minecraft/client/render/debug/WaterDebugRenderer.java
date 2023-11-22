@@ -7,6 +7,7 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.registry.tag.FluidTags;
+import net.minecraft.util.Colors;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.WorldView;
@@ -51,7 +52,7 @@ public class WaterDebugRenderer implements DebugRenderer.Renderer {
                     blockPos3.getX() + 0.5,
                     blockPos3.getY() + fluidState2.getHeight(worldView, blockPos3),
                     blockPos3.getZ() + 0.5,
-                    -16777216
+                    Colors.BLACK
                 );
             }
         }

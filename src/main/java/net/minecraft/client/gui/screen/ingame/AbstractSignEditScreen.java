@@ -20,6 +20,7 @@ import net.minecraft.client.util.SelectionManager;
 import net.minecraft.network.packet.c2s.play.UpdateSignC2SPacket;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
 
@@ -182,7 +183,7 @@ public abstract class AbstractSignEditScreen extends Screen {
                 int s = this.textRenderer.getWidth(string2.substring(0, Math.max(Math.min(j, string2.length()), 0)));
                 int t = s - this.textRenderer.getWidth(string2) / 2;
                 if (bl && j < string2.length()) {
-                    context.fill(t, m - 1, t + 1, m + this.blockEntity.getTextLineHeight(), 0xFF000000 | i);
+                    context.fill(t, m - 1, t + 1, m + this.blockEntity.getTextLineHeight(), Colors.BLACK | i);
                 }
 
                 if (k != j) {
