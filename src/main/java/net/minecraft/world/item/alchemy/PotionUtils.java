@@ -152,11 +152,11 @@ public class PotionUtils {
         return itemStack;
     }
 
-    public static void addPotionTooltip(ItemStack itemStack, List<Component> list, float f) {
-        addPotionTooltip(getMobEffects(itemStack), list, f);
+    public static void addPotionTooltip(ItemStack itemStack, List<Component> list, float f, float g) {
+        addPotionTooltip(getMobEffects(itemStack), list, f, g);
     }
 
-    public static void addPotionTooltip(List<MobEffectInstance> list, List<Component> list2, float f) {
+    public static void addPotionTooltip(List<MobEffectInstance> list, List<Component> list2, float f, float g) {
         List<Pair<Attribute, AttributeModifier>> list3 = Lists.newArrayList();
         if (list.isEmpty()) {
             list2.add(NO_EFFECT);
@@ -178,7 +178,7 @@ public class PotionUtils {
                 }
 
                 if (!mobEffectInstance.endsWithin(20)) {
-                    mutableComponent = Component.translatable("potion.withDuration", mutableComponent, MobEffectUtil.formatDuration(mobEffectInstance, f));
+                    mutableComponent = Component.translatable("potion.withDuration", mutableComponent, MobEffectUtil.formatDuration(mobEffectInstance, f, g));
                 }
 
                 list2.add(mutableComponent.withStyle(mobEffect.getCategory().getTooltipFormatting()));
@@ -192,29 +192,29 @@ public class PotionUtils {
             for (Pair<Attribute, AttributeModifier> pair : list3) {
                 AttributeModifier attributeModifier = pair.getSecond();
                 double d = attributeModifier.getAmount();
-                double g;
+                double h;
                 if (attributeModifier.getOperation() != AttributeModifier.Operation.MULTIPLY_BASE
                     && attributeModifier.getOperation() != AttributeModifier.Operation.MULTIPLY_TOTAL) {
-                    g = attributeModifier.getAmount();
+                    h = attributeModifier.getAmount();
                 } else {
-                    g = attributeModifier.getAmount() * 100.0;
+                    h = attributeModifier.getAmount() * 100.0;
                 }
 
                 if (d > 0.0) {
                     list2.add(
                         Component.translatable(
                                 "attribute.modifier.plus." + attributeModifier.getOperation().toValue(),
-                                ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(g),
+                                ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(h),
                                 Component.translatable(pair.getFirst().getDescriptionId())
                             )
                             .withStyle(ChatFormatting.BLUE)
                     );
                 } else if (d < 0.0) {
-                    g *= -1.0;
+                    h *= -1.0;
                     list2.add(
                         Component.translatable(
                                 "attribute.modifier.take." + attributeModifier.getOperation().toValue(),
-                                ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(g),
+                                ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(h),
                                 Component.translatable(pair.getFirst().getDescriptionId())
                             )
                             .withStyle(ChatFormatting.RED)

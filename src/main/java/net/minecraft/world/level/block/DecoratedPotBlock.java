@@ -94,9 +94,11 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
     public InteractionResult use(
         BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult
     ) {
-        if (!(level.getBlockEntity(blockPos) instanceof DecoratedPotBlockEntity decoratedPotBlockEntity)) {
-            return InteractionResult.PASS;
-        } else {
+        if (level.getBlockEntity(blockPos) instanceof DecoratedPotBlockEntity decoratedPotBlockEntity) {
+            if (level.isClientSide) {
+                return InteractionResult.CONSUME;
+            }
+
             ItemStack itemStack = player.getItemInHand(interactionHand);
             ItemStack itemStack2 = decoratedPotBlockEntity.getTheItem();
             if (!itemStack.isEmpty()
@@ -128,6 +130,8 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
 
             level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
             return InteractionResult.SUCCESS;
+        } else {
+            return InteractionResult.PASS;
         }
     }
 
