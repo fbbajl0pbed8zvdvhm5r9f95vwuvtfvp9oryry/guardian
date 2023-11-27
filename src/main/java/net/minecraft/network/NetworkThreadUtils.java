@@ -5,6 +5,7 @@ import net.minecraft.network.listener.PacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.thread.ThreadExecutor;
 import org.slf4j.Logger;
 
@@ -25,7 +26,14 @@ public class NetworkThreadUtils {
                         } catch (Exception exception) {
                             if (exception instanceof CrashException crashException && crashException.getCause() instanceof OutOfMemoryError
                                 || listener.shouldCrashOnException()) {
-                                throw exception;
+                                if (exception instanceof CrashException crashException2) {
+                                    listener.fillCrashReport(crashException2.getReport());
+                                    throw exception;
+                                }
+
+                                CrashReport crashReport = CrashReport.create(exception, "Main thread packet handler");
+                                listener.fillCrashReport(crashReport);
+                                throw new CrashException(crashReport);
                             }
 
                             LOGGER.error("Failed to handle packet {}, suppressing error", packet, exception);

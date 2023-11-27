@@ -862,6 +862,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         Optional<MessageBody> optional = packet.body().toBody(this.signatureStorage);
         Optional<MessageType.Parameters> optional2 = packet.serializedParameters().toParameters(this.combinedDynamicRegistries);
         if (!optional.isEmpty() && !optional2.isEmpty()) {
+            this.signatureStorage.add(optional.get(), packet.signature());
             UUID uUID = packet.sender();
             PlayerListEntry playerListEntry = this.getPlayerListEntry(uUID);
             if (playerListEntry == null) {
@@ -877,11 +878,11 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                 }
 
                 SignedMessage signedMessage = new SignedMessage(messageLink, packet.signature(), optional.get(), packet.unsignedContent(), packet.filterMask());
-                if (!playerListEntry.getMessageVerifier().isVerified(signedMessage)) {
-                    this.client.getMessageHandler().onUnverifiedMessage(uUID, optional2.get());
-                } else {
+                signedMessage = playerListEntry.getMessageVerifier().ensureVerified(signedMessage);
+                if (signedMessage != null) {
                     this.client.getMessageHandler().onChatMessage(signedMessage, playerListEntry.getProfile(), optional2.get());
-                    this.signatureStorage.add(signedMessage);
+                } else {
+                    this.client.getMessageHandler().onUnverifiedMessage(uUID, optional2.get());
                 }
             }
         } else {
@@ -1690,7 +1691,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             packet.getFavicon().map(ServerInfo::validateFavicon).ifPresent(this.serverInfo::setFavicon);
             this.serverInfo.setSecureChatEnforced(packet.isSecureChatEnforced());
             ServerList.updateServerListEntry(this.serverInfo);
-            if (!this.displayedUnsecureChatWarning && !packet.isSecureChatEnforced()) {
+            if (!this.displayedUnsecureChatWarning && !this.isSecureChatEnforced()) {
                 SystemToast systemToast = SystemToast.create(
                     this.client, SystemToast.Type.UNSECURE_SERVER_WARNING, UNSECURE_SERVER_TOAST_TITLE, UNSECURE_SERVER_TOAST_TEXT
                 );
@@ -1773,7 +1774,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         for (PlayerListS2CPacket.Entry entry2 : packet.getEntries()) {
             PlayerListEntry playerListEntry2 = this.playerListEntries.get(entry2.profileId());
             if (playerListEntry2 == null) {
-                LOGGER.warn("Ignoring player info update for unknown player {}", entry2.profileId());
+                LOGGER.warn("Ignoring player info update for unknown player {} ({})", entry2.profileId(), packet.getActions());
             } else {
                 for (PlayerListS2CPacket.Action action : packet.getActions()) {
                     this.handlePlayerListAction(action, entry2, playerListEntry2);
@@ -1834,7 +1835,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     }
 
     private boolean isSecureChatEnforced() {
-        return this.serverInfo != null && this.serverInfo.isSecureChatEnforced();
+        return !this.client.providesProfileKeys() ? false : this.serverInfo != null && this.serverInfo.isSecureChatEnforced();
     }
 
     @Override
