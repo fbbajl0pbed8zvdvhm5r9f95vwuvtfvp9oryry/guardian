@@ -18,6 +18,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.FileTime;
+import java.time.Instant;
 import java.util.Map;
 import java.util.OptionalLong;
 import javax.annotation.Nullable;
@@ -51,7 +53,8 @@ public class HttpUtil {
             try {
                 if (checkExistingFile(path2, hashFunction, hashCode)) {
                     LOGGER.info("Returning cached file since actual hash matches requested");
-                    downloadProgressListener.requestFinished();
+                    downloadProgressListener.requestFinished(true);
+                    updateModificationTime(path2);
                     return path2;
                 }
             } catch (IOException iOException) {
@@ -62,7 +65,7 @@ public class HttpUtil {
                 LOGGER.warn("Existing file {} not found or had mismatched hash", path2);
                 Files.deleteIfExists(path2);
             } catch (IOException iOException2) {
-                downloadProgressListener.requestFinished();
+                downloadProgressListener.requestFinished(false);
                 throw new UncheckedIOException("Failed to remove existing file " + path2, iOException2);
             }
         } else {
@@ -86,9 +89,10 @@ public class HttpUtil {
                 HashCode hashCode2 = downloadAndHash(hashFunction, i, downloadProgressListener, inputStream, path2);
                 if (!hashCode2.equals(hashCode)) {
                     throw new IOException("Hash of downloaded file (" + hashCode2 + ") did not match requested (" + hashCode + ")");
-                } else {
-                    return path2;
                 }
+
+                downloadProgressListener.requestFinished(true);
+                return path2;
             } else {
                 Path path4 = Files.createTempFile(path, "download", ".tmp");
 
@@ -97,8 +101,11 @@ public class HttpUtil {
                     Path path5 = cachedFilePath(path, hashCode3);
                     if (!checkExistingFile(path5, hashFunction, hashCode3)) {
                         Files.move(path4, path5, StandardCopyOption.REPLACE_EXISTING);
+                    } else {
+                        updateModificationTime(path5);
                     }
 
+                    downloadProgressListener.requestFinished(true);
                     return path5;
                 } finally {
                     Files.deleteIfExists(path4);
@@ -116,10 +123,18 @@ public class HttpUtil {
                 }
             }
 
+            downloadProgressListener.requestFinished(false);
             throw new IllegalStateException("Failed to download file " + uRL, throwable);
         } finally {
-            downloadProgressListener.requestFinished();
             IOUtils.closeQuietly(inputStream);
+        }
+    }
+
+    private static void updateModificationTime(Path path) {
+        try {
+            Files.setLastModifiedTime(path, FileTime.from(Instant.now()));
+        } catch (IOException iOException) {
+            LOGGER.warn("Failed to update modification time of {}", path, iOException);
         }
     }
 
@@ -209,7 +224,7 @@ public class HttpUtil {
 
         void downloadedBytes(long l);
 
-        void requestFinished();
+        void requestFinished(boolean bl);
     }
 }
 
