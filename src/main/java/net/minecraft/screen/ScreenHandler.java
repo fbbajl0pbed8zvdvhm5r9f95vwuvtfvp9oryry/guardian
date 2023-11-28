@@ -694,9 +694,9 @@ public abstract class ScreenHandler {
 
                 slot4.markDirty();
             }
-        } else if (actionType == SlotActionType.SWAP) {
-            Slot slot5 = this.slots.get(slotIndex);
+        } else if (actionType == SlotActionType.SWAP && (button >= 0 && button < 9 || button == 40)) {
             ItemStack itemStack7 = playerInventory.getStack(button);
+            Slot slot5 = this.slots.get(slotIndex);
             ItemStack itemStack8 = slot5.getStack();
             if (!itemStack7.isEmpty() || !itemStack8.isEmpty()) {
                 if (itemStack7.isEmpty()) {
