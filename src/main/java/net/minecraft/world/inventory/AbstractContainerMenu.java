@@ -435,9 +435,9 @@ public abstract class AbstractContainerMenu {
 
                 slot4.setChanged();
             }
-        } else if (clickType == ClickType.SWAP) {
-            Slot slot5 = this.slots.get(i);
+        } else if (clickType == ClickType.SWAP && (j >= 0 && j < 9 || j == 40)) {
             ItemStack itemStack7 = inventory.getItem(j);
+            Slot slot5 = this.slots.get(i);
             ItemStack itemStack8 = slot5.getItem();
             if (!itemStack7.isEmpty() || !itemStack8.isEmpty()) {
                 if (itemStack7.isEmpty()) {
