@@ -10,12 +10,6 @@ import net.minecraft.client.resources.sounds.SoundInstance;
  */
 @Environment(EnvType.CLIENT)
 public interface SoundEventListener {
-    /**
-     * Called when a sound is played.
-     * 
-     * @param sound the sound instance being played
-     * @param accessor the accessor for weighed sound events associated with the sound
-     */
-    void onPlaySound(SoundInstance sound, WeighedSoundEvents accessor);
+    void onPlaySound(SoundInstance sound, WeighedSoundEvents accessor, float range);
 }
 

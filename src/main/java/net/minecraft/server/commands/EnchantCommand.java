@@ -23,16 +23,16 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 public class EnchantCommand {
     private static final DynamicCommandExceptionType ERROR_NOT_LIVING_ENTITY = new DynamicCommandExceptionType(
-        entity -> Component.translatable("commands.enchant.failed.entity", entity)
+        entity -> Component.translatableEscape("commands.enchant.failed.entity", entity)
     );
     private static final DynamicCommandExceptionType ERROR_NO_ITEM = new DynamicCommandExceptionType(
-        entity -> Component.translatable("commands.enchant.failed.itemless", entity)
+        entity -> Component.translatableEscape("commands.enchant.failed.itemless", entity)
     );
     private static final DynamicCommandExceptionType ERROR_INCOMPATIBLE = new DynamicCommandExceptionType(
-        item -> Component.translatable("commands.enchant.failed.incompatible", item)
+        item -> Component.translatableEscape("commands.enchant.failed.incompatible", item)
     );
     private static final Dynamic2CommandExceptionType ERROR_LEVEL_TOO_HIGH = new Dynamic2CommandExceptionType(
-        (requestedLevel, maxLevel) -> Component.translatable("commands.enchant.failed.level", requestedLevel, maxLevel)
+        (requestedLevel, maxLevel) -> Component.translatableEscape("commands.enchant.failed.level", requestedLevel, maxLevel)
     );
     private static final SimpleCommandExceptionType ERROR_NOTHING_HAPPENED = new SimpleCommandExceptionType(Component.translatable("commands.enchant.failed"));
 

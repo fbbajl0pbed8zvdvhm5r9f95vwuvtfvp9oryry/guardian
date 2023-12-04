@@ -157,13 +157,13 @@ public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketLi
         }
 
         public Parameters(FriendlyByteBuf buffer) {
-            this.displayName = buffer.readComponent();
+            this.displayName = buffer.readComponentTrusted();
             this.options = buffer.readByte();
             this.nametagVisibility = buffer.readUtf(40);
             this.collisionRule = buffer.readUtf(40);
             this.color = buffer.readEnum(ChatFormatting.class);
-            this.playerPrefix = buffer.readComponent();
-            this.playerSuffix = buffer.readComponent();
+            this.playerPrefix = buffer.readComponentTrusted();
+            this.playerSuffix = buffer.readComponentTrusted();
         }
 
         public Component getDisplayName() {

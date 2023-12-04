@@ -34,23 +34,23 @@ public class VertexBuffer implements AutoCloseable {
     }
 
     public void upload(BufferBuilder.RenderedBuffer buffer) {
-        if (!this.isInvalid()) {
-            RenderSystem.assertOnRenderThread();
-
-            try {
+        try {
+            if (!this.isInvalid()) {
+                RenderSystem.assertOnRenderThread();
                 BufferBuilder.DrawState drawState = buffer.drawState();
                 this.format = this.uploadVertexBuffer(drawState, buffer.vertexBuffer());
                 this.sequentialIndices = this.uploadIndexBuffer(drawState, buffer.indexBuffer());
                 this.indexCount = drawState.indexCount();
                 this.indexType = drawState.indexType();
                 this.mode = drawState.mode();
-            } finally {
-                buffer.release();
+                return;
             }
+        } finally {
+            buffer.release();
         }
     }
 
-    private VertexFormat uploadVertexBuffer(BufferBuilder.DrawState drawState, ByteBuffer buffer) {
+    private VertexFormat uploadVertexBuffer(BufferBuilder.DrawState drawState, @Nullable ByteBuffer buffer) {
         boolean bl = false;
         if (!drawState.format().equals(this.format)) {
             if (this.format != null) {
@@ -62,7 +62,7 @@ public class VertexBuffer implements AutoCloseable {
             bl = true;
         }
 
-        if (!drawState.indexOnly()) {
+        if (buffer != null) {
             if (!bl) {
                 GlStateManager._glBindBuffer(34962, this.vertexBufferId);
             }
@@ -74,8 +74,8 @@ public class VertexBuffer implements AutoCloseable {
     }
 
     @Nullable
-    private RenderSystem.AutoStorageIndexBuffer uploadIndexBuffer(BufferBuilder.DrawState drawState, ByteBuffer buffer) {
-        if (!drawState.sequentialIndex()) {
+    private RenderSystem.AutoStorageIndexBuffer uploadIndexBuffer(BufferBuilder.DrawState drawState, @Nullable ByteBuffer buffer) {
+        if (buffer != null) {
             GlStateManager._glBindBuffer(34963, this.indexBufferId);
             RenderSystem.glBufferData(34963, buffer, this.usage.id);
             return null;

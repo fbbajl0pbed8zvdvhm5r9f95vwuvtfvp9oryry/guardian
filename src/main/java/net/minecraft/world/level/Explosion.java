@@ -4,6 +4,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -11,8 +12,9 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -28,13 +30,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.ProtectionEnchantment;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -54,39 +52,80 @@ public class Explosion {
     private final float radius;
     private final DamageSource damageSource;
     private final ExplosionDamageCalculator damageCalculator;
+    private final ParticleOptions smallExplosionParticles;
+    private final ParticleOptions largeExplosionParticles;
+    private final SoundEvent explosionSound;
     private final ObjectArrayList<BlockPos> toBlow = new ObjectArrayList<>();
     private final Map<Player, Vec3> hitPlayers = Maps.newHashMap();
 
-    public Explosion(Level level, @Nullable Entity source, double toBlowX, double toBlowY, double toBlowZ, float radius, List<BlockPos> positions) {
-        this(level, source, toBlowX, toBlowY, toBlowZ, radius, false, Explosion.BlockInteraction.DESTROY_WITH_DECAY, positions);
+    public static DamageSource getDefaultDamageSource(Level level, @Nullable Entity source) {
+        return level.damageSources().explosion(source, getIndirectSourceEntityInternal(source));
     }
 
     public Explosion(
         Level level,
         @Nullable Entity source,
-        double toBlowX,
-        double toBlowY,
-        double toBlowZ,
+        double x,
+        double y,
+        double z,
         float radius,
-        boolean fire,
+        List<BlockPos> positions,
         Explosion.BlockInteraction blockInteraction,
-        List<BlockPos> positions
+        ParticleOptions smallExplosionParticles,
+        ParticleOptions largeExplosionParticles,
+        SoundEvent explosionSound
     ) {
-        this(level, source, toBlowX, toBlowY, toBlowZ, radius, fire, blockInteraction);
+        this(
+            level,
+            source,
+            getDefaultDamageSource(level, source),
+            null,
+            x,
+            y,
+            z,
+            radius,
+            false,
+            blockInteraction,
+            smallExplosionParticles,
+            largeExplosionParticles,
+            explosionSound
+        );
         this.toBlow.addAll(positions);
     }
 
     public Explosion(
         Level level,
         @Nullable Entity source,
-        double toBlowX,
-        double toBlowY,
-        double toBlowZ,
+        double x,
+        double y,
+        double z,
         float radius,
         boolean fire,
-        Explosion.BlockInteraction blockInteraction
+        Explosion.BlockInteraction blockInteraction,
+        List<BlockPos> positions
     ) {
-        this(level, source, null, null, toBlowX, toBlowY, toBlowZ, radius, fire, blockInteraction);
+        this(level, source, x, y, z, radius, fire, blockInteraction);
+        this.toBlow.addAll(positions);
+    }
+
+    public Explosion(
+        Level level, @Nullable Entity source, double x, double y, double z, float radius, boolean fire, Explosion.BlockInteraction blockInteraction
+    ) {
+        this(
+            level,
+            source,
+            getDefaultDamageSource(level, source),
+            null,
+            x,
+            y,
+            z,
+            radius,
+            fire,
+            blockInteraction,
+            ParticleTypes.EXPLOSION,
+            ParticleTypes.EXPLOSION_EMITTER,
+            SoundEvents.GENERIC_EXPLODE
+        );
     }
 
     public Explosion(
@@ -94,23 +133,29 @@ public class Explosion {
         @Nullable Entity source,
         @Nullable DamageSource damageSource,
         @Nullable ExplosionDamageCalculator damageCalculator,
-        double toBlowX,
-        double toBlowY,
-        double toBlowZ,
+        double x,
+        double y,
+        double z,
         float radius,
         boolean fire,
-        Explosion.BlockInteraction blockInteraction
+        Explosion.BlockInteraction blockInteraction,
+        ParticleOptions smallExplosionParticles,
+        ParticleOptions largeExplosionParticles,
+        SoundEvent explosionSound
     ) {
         this.level = level;
         this.source = source;
         this.radius = radius;
-        this.x = toBlowX;
-        this.y = toBlowY;
-        this.z = toBlowZ;
+        this.x = x;
+        this.y = y;
+        this.z = z;
         this.fire = fire;
         this.blockInteraction = blockInteraction;
         this.damageSource = damageSource == null ? level.damageSources().explosion(this) : damageSource;
         this.damageCalculator = damageCalculator == null ? this.makeDamageCalculator(source) : damageCalculator;
+        this.smallExplosionParticles = smallExplosionParticles;
+        this.largeExplosionParticles = largeExplosionParticles;
+        this.explosionSound = explosionSound;
     }
 
     private ExplosionDamageCalculator makeDamageCalculator(@Nullable Entity entity) {
@@ -149,6 +194,14 @@ public class Explosion {
         } else {
             return 0.0F;
         }
+    }
+
+    public float radius() {
+        return this.radius;
+    }
+
+    public Vec3 center() {
+        return new Vec3(this.x, this.y, this.z);
     }
 
     /**
@@ -215,7 +268,7 @@ public class Explosion {
         Vec3 vec3 = new Vec3(this.x, this.y, this.z);
 
         for (Entity entity : list) {
-            if (!entity.ignoreExplosion()) {
+            if (!entity.ignoreExplosion(this)) {
                 double x = Math.sqrt(entity.distanceToSqr(vec3)) / q;
                 if (x <= 1.0) {
                     double y = entity.getX() - this.x;
@@ -226,19 +279,21 @@ public class Explosion {
                         y /= bb;
                         z /= bb;
                         ab /= bb;
-                        double cb = getSeenPercent(vec3, entity);
-                        double db = (1.0 - x) * cb;
-                        entity.hurt(this.getDamageSource(), (int)((db * db + db) / 2.0 * 7.0 * q + 1.0));
-                        double eb;
-                        if (entity instanceof LivingEntity livingEntity) {
-                            eb = ProtectionEnchantment.getExplosionKnockbackAfterDampener(livingEntity, db);
-                        } else {
-                            eb = db;
+                        if (this.damageCalculator.shouldDamageEntity(this, entity)) {
+                            entity.hurt(this.damageSource, this.damageCalculator.getEntityDamageAmount(this, entity));
                         }
 
-                        y *= eb;
-                        z *= eb;
-                        ab *= eb;
+                        double cb = (1.0 - x) * getSeenPercent(vec3, entity);
+                        double db;
+                        if (entity instanceof LivingEntity livingEntity) {
+                            db = ProtectionEnchantment.getExplosionKnockbackAfterDampener(livingEntity, cb);
+                        } else {
+                            db = cb;
+                        }
+
+                        y *= db;
+                        z *= db;
+                        ab *= db;
                         Vec3 vec32 = new Vec3(y, z, ab);
                         entity.setDeltaMovement(entity.getDeltaMovement().add(vec32));
                         if (entity instanceof Player player && !player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {
@@ -260,7 +315,7 @@ public class Explosion {
                     this.x,
                     this.y,
                     this.z,
-                    SoundEvents.GENERIC_EXPLODE,
+                    this.explosionSound,
                     SoundSource.BLOCKS,
                     4.0F,
                     (1.0F + (this.level.random.nextFloat() - this.level.random.nextFloat()) * 0.2F) * 0.7F,
@@ -270,85 +325,62 @@ public class Explosion {
 
         boolean bl = this.interactsWithBlocks();
         if (spawnParticles) {
+            ParticleOptions particleOptions2;
             if (!(this.radius < 2.0F) && bl) {
-                this.level.addParticle(ParticleTypes.EXPLOSION_EMITTER, this.x, this.y, this.z, 1.0, 0.0, 0.0);
+                particleOptions2 = this.largeExplosionParticles;
             } else {
-                this.level.addParticle(ParticleTypes.EXPLOSION, this.x, this.y, this.z, 1.0, 0.0, 0.0);
+                particleOptions2 = this.smallExplosionParticles;
             }
+
+            this.level.addParticle(particleOptions2, this.x, this.y, this.z, 1.0, 0.0, 0.0);
         }
 
         if (bl) {
-            ObjectArrayList<Pair<ItemStack, BlockPos>> objectArrayList = new ObjectArrayList<>();
-            boolean bl2 = this.getIndirectSourceEntity() instanceof Player;
+            this.level.getProfiler().push("explosion_blocks");
+            List<Pair<ItemStack, BlockPos>> list = new ArrayList<>();
             Util.shuffle(this.toBlow, this.level.random);
 
             for (BlockPos blockPos : this.toBlow) {
-                BlockState blockState = this.level.getBlockState(blockPos);
-                Block block = blockState.getBlock();
-                if (!blockState.isAir()) {
-                    BlockPos blockPos2 = blockPos.immutable();
-                    this.level.getProfiler().push("explosion_blocks");
-                    if (block.dropFromExplosion(this) && this.level instanceof ServerLevel serverLevel) {
-                        BlockEntity blockEntity = blockState.hasBlockEntity() ? this.level.getBlockEntity(blockPos) : null;
-                        LootParams.Builder builder = new LootParams.Builder(serverLevel)
-                            .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(blockPos))
-                            .withParameter(LootContextParams.TOOL, ItemStack.EMPTY)
-                            .withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity)
-                            .withOptionalParameter(LootContextParams.THIS_ENTITY, this.source);
-                        if (this.blockInteraction == Explosion.BlockInteraction.DESTROY_WITH_DECAY) {
-                            builder.withParameter(LootContextParams.EXPLOSION_RADIUS, this.radius);
-                        }
-
-                        blockState.spawnAfterBreak(serverLevel, blockPos, ItemStack.EMPTY, bl2);
-                        blockState.getDrops(builder).forEach(stack -> addBlockDrops(objectArrayList, stack, blockPos2));
-                    }
-
-                    this.level.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 3);
-                    block.wasExploded(this.level, blockPos, this);
-                    this.level.getProfiler().pop();
-                }
+                this.level
+                    .getBlockState(blockPos)
+                    .onExplosionHit(this.level, blockPos, this, (itemStack, blockPosx) -> addOrAppendStack(list, itemStack, blockPosx));
             }
 
-            for (Pair<ItemStack, BlockPos> pair : objectArrayList) {
+            for (Pair<ItemStack, BlockPos> pair : list) {
                 Block.popResource(this.level, pair.getSecond(), pair.getFirst());
             }
+
+            this.level.getProfiler().pop();
         }
 
         if (this.fire) {
-            for (BlockPos blockPos3 : this.toBlow) {
+            for (BlockPos blockPos2 : this.toBlow) {
                 if (this.random.nextInt(3) == 0
-                    && this.level.getBlockState(blockPos3).isAir()
-                    && this.level.getBlockState(blockPos3.below()).isSolidRender(this.level, blockPos3.below())) {
-                    this.level.setBlockAndUpdate(blockPos3, BaseFireBlock.getState(this.level, blockPos3));
+                    && this.level.getBlockState(blockPos2).isAir()
+                    && this.level.getBlockState(blockPos2.below()).isSolidRender(this.level, blockPos2.below())) {
+                    this.level.setBlockAndUpdate(blockPos2, BaseFireBlock.getState(this.level, blockPos2));
                 }
             }
         }
     }
 
-    public boolean interactsWithBlocks() {
-        return this.blockInteraction != Explosion.BlockInteraction.KEEP;
-    }
-
-    private static void addBlockDrops(ObjectArrayList<Pair<ItemStack, BlockPos>> dropPositionArray, ItemStack stack, BlockPos pos) {
-        int i = dropPositionArray.size();
-
-        for (int j = 0; j < i; j++) {
-            Pair<ItemStack, BlockPos> pair = dropPositionArray.get(j);
+    private static void addOrAppendStack(List<Pair<ItemStack, BlockPos>> drops, ItemStack stack, BlockPos pos) {
+        for (int i = 0; i < drops.size(); i++) {
+            Pair<ItemStack, BlockPos> pair = drops.get(i);
             ItemStack itemStack = pair.getFirst();
             if (ItemEntity.areMergable(itemStack, stack)) {
-                ItemStack itemStack2 = ItemEntity.merge(itemStack, stack, 16);
-                dropPositionArray.set(j, Pair.of(itemStack2, pair.getSecond()));
+                drops.set(i, Pair.of(ItemEntity.merge(itemStack, stack, 16), pair.getSecond()));
                 if (stack.isEmpty()) {
                     return;
                 }
             }
         }
 
-        dropPositionArray.add(Pair.of(stack, pos));
+        drops.add(Pair.of(stack, pos));
     }
 
-    public DamageSource getDamageSource() {
-        return this.damageSource;
+    public boolean interactsWithBlocks() {
+        return this.blockInteraction != Explosion.BlockInteraction.KEEP;
     }
 
     public Map<Player, Vec3> getHitPlayers() {
@@ -356,16 +388,21 @@ public class Explosion {
     }
 
     @Nullable
-    public LivingEntity getIndirectSourceEntity() {
-        if (this.source == null) {
+    private static LivingEntity getIndirectSourceEntityInternal(@Nullable Entity source) {
+        if (source == null) {
             return null;
-        } else if (this.source instanceof PrimedTnt primedTnt) {
+        } else if (source instanceof PrimedTnt primedTnt) {
             return primedTnt.getOwner();
-        } else if (this.source instanceof LivingEntity livingEntity) {
+        } else if (source instanceof LivingEntity livingEntity) {
             return livingEntity;
         } else {
-            return this.source instanceof Projectile projectile && projectile.getOwner() instanceof LivingEntity livingEntity2 ? livingEntity2 : null;
+            return source instanceof Projectile projectile && projectile.getOwner() instanceof LivingEntity livingEntity2 ? livingEntity2 : null;
         }
+    }
+
+    @Nullable
+    public LivingEntity getIndirectSourceEntity() {
+        return getIndirectSourceEntityInternal(this.source);
     }
 
     /**
@@ -384,10 +421,27 @@ public class Explosion {
         return this.toBlow;
     }
 
+    public Explosion.BlockInteraction getBlockInteraction() {
+        return this.blockInteraction;
+    }
+
+    public ParticleOptions getSmallExplosionParticles() {
+        return this.smallExplosionParticles;
+    }
+
+    public ParticleOptions getLargeExplosionParticles() {
+        return this.largeExplosionParticles;
+    }
+
+    public SoundEvent getExplosionSound() {
+        return this.explosionSound;
+    }
+
     public enum BlockInteraction {
         KEEP,
         DESTROY,
-        DESTROY_WITH_DECAY;
+        DESTROY_WITH_DECAY,
+        TRIGGER_BLOCK;
     }
 }
 

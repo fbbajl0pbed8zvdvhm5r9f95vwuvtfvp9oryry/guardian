@@ -28,7 +28,7 @@ public class Stray extends AbstractSkeleton {
             blockPos = blockPos.above();
         } while (level.getBlockState(blockPos).is(Blocks.POWDER_SNOW));
 
-        return checkMonsterSpawnRules(stray, level, spawnType, pos, random) && (spawnType == MobSpawnType.SPAWNER || level.canSeeSky(blockPos.below()));
+        return checkMonsterSpawnRules(stray, level, spawnType, pos, random) && (MobSpawnType.isSpawner(spawnType) || level.canSeeSky(blockPos.below()));
     }
 
     @Override

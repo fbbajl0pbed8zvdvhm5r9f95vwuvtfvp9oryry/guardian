@@ -1,13 +1,8 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParseException;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -94,16 +89,6 @@ public record LocationPredicate(
         } else {
             return false;
         }
-    }
-
-    public JsonElement serializeToJson() {
-        return Util.getOrThrow(CODEC.encodeStart(JsonOps.INSTANCE, this), IllegalStateException::new);
-    }
-
-    public static Optional<LocationPredicate> fromJson(@Nullable JsonElement json) {
-        return json != null && !json.isJsonNull()
-            ? Optional.of(Util.getOrThrow(CODEC.parse(JsonOps.INSTANCE, json), JsonParseException::new))
-            : Optional.empty();
     }
 
     public static class Builder {

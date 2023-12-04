@@ -13,9 +13,18 @@ public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketL
     private final ResourceLocation pool;
     private final String finalState;
     private final JigsawBlockEntity.JointType joint;
+    private final int selectionPriority;
+    private final int placementPriority;
 
     public ServerboundSetJigsawBlockPacket(
-        BlockPos pos, ResourceLocation name, ResourceLocation target, ResourceLocation pool, String finalState, JigsawBlockEntity.JointType joint
+        BlockPos pos,
+        ResourceLocation name,
+        ResourceLocation target,
+        ResourceLocation pool,
+        String finalState,
+        JigsawBlockEntity.JointType joint,
+        int selectionPriority,
+        int placementPriority
     ) {
         this.pos = pos;
         this.name = name;
@@ -23,6 +32,8 @@ public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketL
         this.pool = pool;
         this.finalState = finalState;
         this.joint = joint;
+        this.selectionPriority = selectionPriority;
+        this.placementPriority = placementPriority;
     }
 
     public ServerboundSetJigsawBlockPacket(FriendlyByteBuf buffer) {
@@ -32,6 +43,8 @@ public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketL
         this.pool = buffer.readResourceLocation();
         this.finalState = buffer.readUtf();
         this.joint = JigsawBlockEntity.JointType.byName(buffer.readUtf()).orElse(JigsawBlockEntity.JointType.ALIGNED);
+        this.selectionPriority = buffer.readVarInt();
+        this.placementPriority = buffer.readVarInt();
     }
 
     /**
@@ -45,6 +58,8 @@ public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketL
         buffer.writeResourceLocation(this.pool);
         buffer.writeUtf(this.finalState);
         buffer.writeUtf(this.joint.getSerializedName());
+        buffer.writeVarInt(this.selectionPriority);
+        buffer.writeVarInt(this.placementPriority);
     }
 
     /**
@@ -76,6 +91,14 @@ public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketL
 
     public JigsawBlockEntity.JointType getJoint() {
         return this.joint;
+    }
+
+    public int getSelectionPriority() {
+        return this.selectionPriority;
+    }
+
+    public int getPlacementPriority() {
+        return this.placementPriority;
     }
 }
 

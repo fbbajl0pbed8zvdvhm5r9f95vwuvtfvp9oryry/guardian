@@ -20,7 +20,7 @@ public class ClientboundLoginDisconnectPacket implements Packet<ClientLoginPacke
      */
     @Override
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeComponent(this.reason);
+        buffer.writeUtf(Component.Serializer.toJson(this.reason));
     }
 
     /**

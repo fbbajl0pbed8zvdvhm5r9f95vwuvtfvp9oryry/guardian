@@ -14,7 +14,6 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.nio.file.Path;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -23,9 +22,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtIo;
-import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.nbt.NbtException;
+import net.minecraft.nbt.ReportedNbtException;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.validation.ContentValidationException;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
@@ -314,8 +312,8 @@ public class FileDownload {
                     }
                 }
             }
-        } catch (Exception exception2) {
-            LOGGER.error("Error extracting world", exception2);
+        } catch (Exception exception3) {
+            LOGGER.error("Error extracting world", exception3);
             this.error = true;
         } finally {
             if (tarArchiveInputStream != null) {
@@ -327,29 +325,14 @@ public class FileDownload {
             }
 
             try (LevelStorageSource.LevelStorageAccess levelStorageAccess3 = levelStorageSource.validateAndCreateAccess(string3)) {
-                levelStorageAccess3.renameLevel(string3.trim());
-                Path path3 = levelStorageAccess3.getLevelPath(LevelResource.LEVEL_DATA_FILE);
-                deletePlayerTag(path3.toFile());
-            } catch (IOException iOException3) {
-                LOGGER.error("Failed to rename unpacked realms level {}", string3, iOException3);
+                levelStorageAccess3.renameAndDropPlayer(string3);
+            } catch (IOException | NbtException | ReportedNbtException exception5) {
+                LOGGER.error("Failed to modify unpacked realms level {}", string3, exception5);
             } catch (ContentValidationException contentValidationException3) {
                 LOGGER.warn("{}", contentValidationException3.getMessage());
             }
 
             this.resourcePackPath = new File(file, string3 + File.separator + "resources.zip");
-        }
-    }
-
-    private static void deletePlayerTag(File playerDataFile) {
-        if (playerDataFile.exists()) {
-            try {
-                CompoundTag compoundTag = NbtIo.readCompressed(playerDataFile);
-                CompoundTag compoundTag2 = compoundTag.getCompound("Data");
-                compoundTag2.remove("Player");
-                NbtIo.writeCompressed(compoundTag, playerDataFile);
-            } catch (Exception exception) {
-                LOGGER.info("Exception while removing player tag", exception);
-            }
         }
     }
 

@@ -2,7 +2,6 @@ package net.minecraft.nbt;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
@@ -250,7 +249,10 @@ public class NbtOps implements DynamicOps<Tag> {
     }
 
     public Tag createByteList(ByteBuffer data) {
-        return new ByteArrayTag(DataFixUtils.toArray(data));
+        ByteBuffer byteBuffer = data.duplicate().clear();
+        byte[] bs = new byte[data.capacity()];
+        byteBuffer.get(0, bs, 0, bs.length);
+        return new ByteArrayTag(bs);
     }
 
     public DataResult<IntStream> getIntStream(Tag tag) {

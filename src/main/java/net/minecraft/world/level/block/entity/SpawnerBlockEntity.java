@@ -10,10 +10,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.SpawnData;
+import net.minecraft.world.level.Spawner;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class SpawnerBlockEntity extends BlockEntity {
+public class SpawnerBlockEntity extends BlockEntity implements Spawner {
     private final BaseSpawner spawner = new BaseSpawner() {
         @Override
         public void broadcastEvent(Level level, BlockPos pos, int eventId) {
@@ -75,8 +76,10 @@ public class SpawnerBlockEntity extends BlockEntity {
         return true;
     }
 
+    @Override
     public void setEntityId(EntityType<?> type, RandomSource random) {
         this.spawner.setEntityId(type, this.level, random, this.worldPosition);
+        this.setChanged();
     }
 
     public BaseSpawner getSpawner() {

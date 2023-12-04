@@ -1,6 +1,6 @@
 package net.minecraft.world.level.block;
 
-import java.util.Map;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.server.level.ServerLevel;
@@ -9,7 +9,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -36,9 +35,12 @@ public abstract class AbstractCauldronBlock extends Block {
         Shapes.or(box(0.0, 0.0, 4.0, 16.0, 3.0, 12.0), box(4.0, 0.0, 0.0, 12.0, 3.0, 16.0), box(2.0, 0.0, 2.0, 14.0, 3.0, 14.0), INSIDE),
         BooleanOp.ONLY_FIRST
     );
-    private final Map<Item, CauldronInteraction> interactions;
+    protected final CauldronInteraction.InteractionMap interactions;
 
-    public AbstractCauldronBlock(BlockBehaviour.Properties properties, Map<Item, CauldronInteraction> interactions) {
+    @Override
+    protected abstract MapCodec<? extends AbstractCauldronBlock> codec();
+
+    public AbstractCauldronBlock(BlockBehaviour.Properties properties, CauldronInteraction.InteractionMap interactions) {
         super(properties);
         this.interactions = interactions;
     }
@@ -54,7 +56,7 @@ public abstract class AbstractCauldronBlock extends Block {
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         ItemStack itemStack = player.getItemInHand(hand);
-        CauldronInteraction cauldronInteraction = this.interactions.get(itemStack.getItem());
+        CauldronInteraction cauldronInteraction = this.interactions.map().get(itemStack.getItem());
         return cauldronInteraction.interact(state, level, pos, player, hand, itemStack);
     }
 

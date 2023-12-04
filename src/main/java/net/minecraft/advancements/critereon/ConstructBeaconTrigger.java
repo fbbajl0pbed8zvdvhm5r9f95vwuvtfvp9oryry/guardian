@@ -1,30 +1,32 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ExtraCodecs;
 
 public class ConstructBeaconTrigger extends SimpleCriterionTrigger<ConstructBeaconTrigger.TriggerInstance> {
-    public ConstructBeaconTrigger.TriggerInstance createInstance(
-        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
-    ) {
-        MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromJson(json.get("level"));
-        return new ConstructBeaconTrigger.TriggerInstance(player, ints);
+    @Override
+    public Codec<ConstructBeaconTrigger.TriggerInstance> codec() {
+        return ConstructBeaconTrigger.TriggerInstance.CODEC;
     }
 
     public void trigger(ServerPlayer player, int level) {
         this.trigger(player, instance -> instance.matches(level));
     }
 
-    public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final MinMaxBounds.Ints level;
-
-        public TriggerInstance(Optional<ContextAwarePredicate> player, MinMaxBounds.Ints level) {
-            super(player);
-            this.level = level;
-        }
+    public record TriggerInstance(Optional<ContextAwarePredicate> player, MinMaxBounds.Ints level) implements SimpleCriterionTrigger.SimpleInstance {
+        public static final Codec<ConstructBeaconTrigger.TriggerInstance> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "player").forGetter(ConstructBeaconTrigger.TriggerInstance::player),
+                    ExtraCodecs.strictOptionalField(MinMaxBounds.Ints.CODEC, "level", MinMaxBounds.Ints.ANY)
+                        .forGetter(ConstructBeaconTrigger.TriggerInstance::level)
+                )
+                .apply(instance, ConstructBeaconTrigger.TriggerInstance::new)
+        );
 
         public static Criterion<ConstructBeaconTrigger.TriggerInstance> constructedBeacon() {
             return CriteriaTriggers.CONSTRUCT_BEACON.createCriterion(new ConstructBeaconTrigger.TriggerInstance(Optional.empty(), MinMaxBounds.Ints.ANY));
@@ -36,13 +38,6 @@ public class ConstructBeaconTrigger extends SimpleCriterionTrigger<ConstructBeac
 
         public boolean matches(int level) {
             return this.level.matches(level);
-        }
-
-        @Override
-        public JsonObject serializeToJson() {
-            JsonObject jsonObject = super.serializeToJson();
-            jsonObject.add("level", this.level.serializeToJson());
-            return jsonObject;
         }
     }
 }

@@ -66,8 +66,8 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
     );
     private static final ResourceLocation ICON_MISSING = new ResourceLocation("textures/misc/unknown_server.png");
     static final Component SCANNING_LABEL = Component.translatable("lanServer.scanning");
-    static final Component CANT_RESOLVE_TEXT = Component.translatable("multiplayer.status.cannot_resolve").withStyle(style -> style.withColor(-65536));
-    static final Component CANT_CONNECT_TEXT = Component.translatable("multiplayer.status.cannot_connect").withStyle(style -> style.withColor(-65536));
+    static final Component CANT_RESOLVE_TEXT = Component.translatable("multiplayer.status.cannot_resolve").withColor(-65536);
+    static final Component CANT_CONNECT_TEXT = Component.translatable("multiplayer.status.cannot_connect").withColor(-65536);
     static final Component INCOMPATIBLE_STATUS = Component.translatable("multiplayer.status.incompatible");
     static final Component NO_CONNECTION_STATUS = Component.translatable("multiplayer.status.no_connection");
     static final Component PINGING_STATUS = Component.translatable("multiplayer.status.pinging");
@@ -77,8 +77,8 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
     private final ServerSelectionList.Entry lanHeader = new ServerSelectionList.LANHeader();
     private final List<ServerSelectionList.NetworkServerEntry> networkServers = Lists.newArrayList();
 
-    public ServerSelectionList(JoinMultiplayerScreen screen, Minecraft minecraft, int width, int height, int y0, int y1, int itemHeight) {
-        super(minecraft, width, height, y0, y1, itemHeight);
+    public ServerSelectionList(JoinMultiplayerScreen screen, Minecraft minecraft, int width, int height, int y, int itemHeight) {
+        super(minecraft, width, height, y, itemHeight);
         this.screen = screen;
     }
 
@@ -134,7 +134,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             int k = j - this.networkServers.size() + this.children().size();
             int l = this.getRowTop(k);
             int m = this.getRowBottom(k);
-            if (m >= this.y0 && l <= this.y1) {
+            if (m >= this.getY() && l <= this.getBottom()) {
                 this.minecraft.getNarrator().say(Component.translatable("multiplayer.lan.server_found", networkServerEntry.getServerNarration()));
             }
         }

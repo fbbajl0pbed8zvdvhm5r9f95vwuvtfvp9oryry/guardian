@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -26,17 +27,16 @@ import net.minecraft.world.phys.Vec3;
 public class ThrownTrident extends AbstractArrow {
     private static final EntityDataAccessor<Byte> ID_LOYALTY = SynchedEntityData.defineId(ThrownTrident.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> ID_FOIL = SynchedEntityData.defineId(ThrownTrident.class, EntityDataSerializers.BOOLEAN);
-    private ItemStack tridentItem = new ItemStack(Items.TRIDENT);
+    private static final ItemStack DEFAULT_ARROW_STACK = new ItemStack(Items.TRIDENT);
     private boolean dealtDamage;
     public int clientSideReturnTridentTickCount;
 
     public ThrownTrident(EntityType<? extends ThrownTrident> entityType, Level level) {
-        super(entityType, level);
+        super(entityType, level, DEFAULT_ARROW_STACK);
     }
 
     public ThrownTrident(Level level, LivingEntity shooter, ItemStack stack) {
-        super(EntityType.TRIDENT, shooter, level);
-        this.tridentItem = stack.copy();
+        super(EntityType.TRIDENT, shooter, level, stack);
         this.entityData.set(ID_LOYALTY, (byte)EnchantmentHelper.getLoyalty(stack));
         this.entityData.set(ID_FOIL, stack.hasFoil());
     }
@@ -92,11 +92,6 @@ public class ThrownTrident extends AbstractArrow {
         return entity == null || !entity.isAlive() ? false : !(entity instanceof ServerPlayer) || !entity.isSpectator();
     }
 
-    @Override
-    protected ItemStack getPickupItem() {
-        return this.tridentItem.copy();
-    }
-
     public boolean isFoil() {
         return this.entityData.get(ID_FOIL);
     }
@@ -118,7 +113,7 @@ public class ThrownTrident extends AbstractArrow {
         Entity entity = result.getEntity();
         float f = 8.0F;
         if (entity instanceof LivingEntity livingEntity) {
-            f += EnchantmentHelper.getDamageBonus(this.tridentItem, livingEntity.getMobType());
+            f += EnchantmentHelper.getDamageBonus(this.getPickupItemStackOrigin(), livingEntity.getMobType());
         }
 
         Entity entity2 = this.getOwner();
@@ -138,6 +133,9 @@ public class ThrownTrident extends AbstractArrow {
 
                 this.doPostHurtEffects(livingEntity2);
             }
+        } else if (entity.getType().is(EntityTypeTags.DEFLECTS_TRIDENTS)) {
+            this.deflect();
+            return;
         }
 
         this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01, -0.1, -0.01));
@@ -160,7 +158,7 @@ public class ThrownTrident extends AbstractArrow {
     }
 
     public boolean isChanneling() {
-        return EnchantmentHelper.hasChanneling(this.tridentItem);
+        return EnchantmentHelper.hasChanneling(this.getPickupItemStackOrigin());
     }
 
     @Override
@@ -192,18 +190,13 @@ public class ThrownTrident extends AbstractArrow {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.contains("Trident", 10)) {
-            this.tridentItem = ItemStack.of(compound.getCompound("Trident"));
-        }
-
         this.dealtDamage = compound.getBoolean("DealtDamage");
-        this.entityData.set(ID_LOYALTY, (byte)EnchantmentHelper.getLoyalty(this.tridentItem));
+        this.entityData.set(ID_LOYALTY, (byte)EnchantmentHelper.getLoyalty(this.getPickupItemStackOrigin()));
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        compound.put("Trident", this.tridentItem.save(new CompoundTag()));
         compound.putBoolean("DealtDamage", this.dealtDamage);
     }
 

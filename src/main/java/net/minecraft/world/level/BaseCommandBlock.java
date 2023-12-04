@@ -146,8 +146,8 @@ public abstract class BaseCommandBlock implements CommandSource {
         if (minecraftServer.isCommandBlockEnabled() && !StringUtil.isNullOrEmpty(this.command)) {
             try {
                 this.lastOutput = null;
-                CommandSourceStack commandSourceStack = this.createCommandSourceStack().withCallback((context, success, result) -> {
-                    if (success) {
+                CommandSourceStack commandSourceStack = this.createCommandSourceStack().withCallback((bl, i) -> {
+                    if (bl) {
                         this.successCount++;
                     }
                 });

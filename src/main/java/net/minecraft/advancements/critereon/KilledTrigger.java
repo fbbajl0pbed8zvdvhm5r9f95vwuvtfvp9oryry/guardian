@@ -1,19 +1,20 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class KilledTrigger extends SimpleCriterionTrigger<KilledTrigger.TriggerInstance> {
-    public KilledTrigger.TriggerInstance createInstance(JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext) {
-        return new KilledTrigger.TriggerInstance(
-            player, EntityPredicate.fromJson(json, "entity", deserializationContext), DamageSourcePredicate.fromJson(json.get("killing_blow"))
-        );
+    @Override
+    public Codec<KilledTrigger.TriggerInstance> codec() {
+        return KilledTrigger.TriggerInstance.CODEC;
     }
 
     public void trigger(ServerPlayer player, Entity entity, DamageSource source) {
@@ -21,17 +22,17 @@ public class KilledTrigger extends SimpleCriterionTrigger<KilledTrigger.TriggerI
         this.trigger(player, instance -> instance.matches(player, lootContext, source));
     }
 
-    public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final Optional<ContextAwarePredicate> entityPredicate;
-        private final Optional<DamageSourcePredicate> killingBlow;
-
-        public TriggerInstance(
-            Optional<ContextAwarePredicate> player, Optional<ContextAwarePredicate> entityPredicate, Optional<DamageSourcePredicate> killingBlow
-        ) {
-            super(player);
-            this.entityPredicate = entityPredicate;
-            this.killingBlow = killingBlow;
-        }
+    public record TriggerInstance(
+        Optional<ContextAwarePredicate> player, Optional<ContextAwarePredicate> entityPredicate, Optional<DamageSourcePredicate> killingBlow
+    ) implements SimpleCriterionTrigger.SimpleInstance {
+        public static final Codec<KilledTrigger.TriggerInstance> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "player").forGetter(KilledTrigger.TriggerInstance::player),
+                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "entity").forGetter(KilledTrigger.TriggerInstance::entityPredicate),
+                    ExtraCodecs.strictOptionalField(DamageSourcePredicate.CODEC, "killing_blow").forGetter(KilledTrigger.TriggerInstance::killingBlow)
+                )
+                .apply(instance, KilledTrigger.TriggerInstance::new)
+        );
 
         public static Criterion<KilledTrigger.TriggerInstance> playerKilledEntity(Optional<EntityPredicate> entityPredicate) {
             return CriteriaTriggers.PLAYER_KILLED_ENTITY
@@ -135,11 +136,9 @@ public class KilledTrigger extends SimpleCriterionTrigger<KilledTrigger.TriggerI
         }
 
         @Override
-        public JsonObject serializeToJson() {
-            JsonObject jsonObject = super.serializeToJson();
-            this.entityPredicate.ifPresent(contextAwarePredicate -> jsonObject.add("entity", contextAwarePredicate.toJson()));
-            this.killingBlow.ifPresent(damageSourcePredicate -> jsonObject.add("killing_blow", damageSourcePredicate.serializeToJson()));
-            return jsonObject;
+        public void validate(CriterionValidator validator) {
+            SimpleCriterionTrigger.SimpleInstance.super.validate(validator);
+            validator.validateEntity(this.entityPredicate, ".entity");
         }
     }
 }

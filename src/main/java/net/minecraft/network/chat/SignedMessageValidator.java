@@ -9,20 +9,14 @@ import org.slf4j.Logger;
 @FunctionalInterface
 public interface SignedMessageValidator {
     Logger LOGGER = LogUtils.getLogger();
-    SignedMessageValidator ACCEPT_UNSIGNED = message -> {
-        if (message.hasSignature()) {
-            LOGGER.error("Received chat message with signature from {}, but they have no chat session initialized", message.sender());
-            return false;
-        } else {
-            return true;
-        }
-    };
-    SignedMessageValidator REJECT_ALL = message -> {
-        LOGGER.error("Received chat message from {}, but they have no chat session initialized and secure chat is enforced", message.sender());
-        return false;
+    SignedMessageValidator ACCEPT_UNSIGNED = PlayerChatMessage::removeSignature;
+    SignedMessageValidator REJECT_ALL = playerChatMessage -> {
+        LOGGER.error("Received chat message from {}, but they have no chat session initialized and secure chat is enforced", playerChatMessage.sender());
+        return null;
     };
 
-    boolean updateAndValidate(PlayerChatMessage message);
+    @Nullable
+    PlayerChatMessage updateAndValidate(PlayerChatMessage message);
 
     class KeyBased implements SignedMessageValidator {
         private final SignatureValidator validator;
@@ -66,15 +60,16 @@ public interface SignedMessageValidator {
             }
         }
 
+        @Nullable
         @Override
-        public boolean updateAndValidate(PlayerChatMessage message) {
+        public PlayerChatMessage updateAndValidate(PlayerChatMessage message) {
             this.isChainValid = this.isChainValid && this.validate(message);
             if (!this.isChainValid) {
-                return false;
+                return null;
             }
 
             this.lastMessage = message;
-            return true;
+            return message;
         }
     }
 }

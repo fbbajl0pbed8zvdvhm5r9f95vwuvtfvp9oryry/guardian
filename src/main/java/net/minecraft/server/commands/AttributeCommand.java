@@ -26,16 +26,18 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 public class AttributeCommand {
     private static final DynamicCommandExceptionType ERROR_NOT_LIVING_ENTITY = new DynamicCommandExceptionType(
-        entityName -> Component.translatable("commands.attribute.failed.entity", entityName)
+        entityName -> Component.translatableEscape("commands.attribute.failed.entity", entityName)
     );
     private static final Dynamic2CommandExceptionType ERROR_NO_SUCH_ATTRIBUTE = new Dynamic2CommandExceptionType(
-        (entityName, attributeName) -> Component.translatable("commands.attribute.failed.no_attribute", entityName, attributeName)
+        (entityName, attributeName) -> Component.translatableEscape("commands.attribute.failed.no_attribute", entityName, attributeName)
     );
     private static final Dynamic3CommandExceptionType ERROR_NO_SUCH_MODIFIER = new Dynamic3CommandExceptionType(
-        (entityName, attributeName, attributeUuid) -> Component.translatable("commands.attribute.failed.no_modifier", attributeName, entityName, attributeUuid)
+        (entityName, attributeName, attributeUuid) -> Component.translatableEscape(
+            "commands.attribute.failed.no_modifier", attributeName, entityName, attributeUuid
+        )
     );
     private static final Dynamic3CommandExceptionType ERROR_MODIFIER_ALREADY_PRESENT = new Dynamic3CommandExceptionType(
-        (entityName, attributeName, attributeUuid) -> Component.translatable(
+        (entityName, attributeName, attributeUuid) -> Component.translatableEscape(
             "commands.attribute.failed.modifier_already_present", attributeUuid, attributeName, entityName
         )
     );
@@ -266,7 +268,10 @@ public class AttributeCommand {
 
         double d = attributeMap.getModifierValue(attribute, uuid);
         source.sendSuccess(
-            () -> Component.translatable("commands.attribute.modifier.value.get.success", uuid, getAttributeDescription(attribute), entity.getName(), d), false
+            () -> Component.translatable(
+                "commands.attribute.modifier.value.get.success", Component.translationArg(uuid), getAttributeDescription(attribute), entity.getName(), d
+            ),
+            false
         );
         return (int)(d * scale);
     }
@@ -290,7 +295,10 @@ public class AttributeCommand {
 
         attributeInstance.addPermanentModifier(attributeModifier);
         source.sendSuccess(
-            () -> Component.translatable("commands.attribute.modifier.add.success", uuid, getAttributeDescription(attribute), entity.getName()), false
+            () -> Component.translatable(
+                "commands.attribute.modifier.add.success", Component.translationArg(uuid), getAttributeDescription(attribute), entity.getName()
+            ),
+            false
         );
         return 1;
     }
@@ -299,7 +307,10 @@ public class AttributeCommand {
         AttributeInstance attributeInstance = getAttributeInstance(entity, attribute);
         if (attributeInstance.removePermanentModifier(uuid)) {
             source.sendSuccess(
-                () -> Component.translatable("commands.attribute.modifier.remove.success", uuid, getAttributeDescription(attribute), entity.getName()), false
+                () -> Component.translatable(
+                    "commands.attribute.modifier.remove.success", Component.translationArg(uuid), getAttributeDescription(attribute), entity.getName()
+                ),
+                false
             );
             return 1;
         } else {

@@ -8,31 +8,31 @@ import net.minecraft.network.chat.Component;
 
 public class BrigadierExceptions implements BuiltInExceptionProvider {
     private static final Dynamic2CommandExceptionType DOUBLE_TOO_SMALL = new Dynamic2CommandExceptionType(
-        (value, min) -> Component.translatable("argument.double.low", min, value)
+        (value, min) -> Component.translatableEscape("argument.double.low", min, value)
     );
     private static final Dynamic2CommandExceptionType DOUBLE_TOO_BIG = new Dynamic2CommandExceptionType(
-        (value, max) -> Component.translatable("argument.double.big", max, value)
+        (value, max) -> Component.translatableEscape("argument.double.big", max, value)
     );
     private static final Dynamic2CommandExceptionType FLOAT_TOO_SMALL = new Dynamic2CommandExceptionType(
-        (value, min) -> Component.translatable("argument.float.low", min, value)
+        (value, min) -> Component.translatableEscape("argument.float.low", min, value)
     );
     private static final Dynamic2CommandExceptionType FLOAT_TOO_BIG = new Dynamic2CommandExceptionType(
-        (value, max) -> Component.translatable("argument.float.big", max, value)
+        (value, max) -> Component.translatableEscape("argument.float.big", max, value)
     );
     private static final Dynamic2CommandExceptionType INTEGER_TOO_SMALL = new Dynamic2CommandExceptionType(
-        (value, min) -> Component.translatable("argument.integer.low", min, value)
+        (value, min) -> Component.translatableEscape("argument.integer.low", min, value)
     );
     private static final Dynamic2CommandExceptionType INTEGER_TOO_BIG = new Dynamic2CommandExceptionType(
-        (value, max) -> Component.translatable("argument.integer.big", max, value)
+        (value, max) -> Component.translatableEscape("argument.integer.big", max, value)
     );
     private static final Dynamic2CommandExceptionType LONG_TOO_SMALL = new Dynamic2CommandExceptionType(
-        (value, min) -> Component.translatable("argument.long.low", min, value)
+        (value, min) -> Component.translatableEscape("argument.long.low", min, value)
     );
     private static final Dynamic2CommandExceptionType LONG_TOO_BIG = new Dynamic2CommandExceptionType(
-        (value, max) -> Component.translatable("argument.long.big", max, value)
+        (value, max) -> Component.translatableEscape("argument.long.big", max, value)
     );
     private static final DynamicCommandExceptionType LITERAL_INCORRECT = new DynamicCommandExceptionType(
-        literal -> Component.translatable("argument.literal.incorrect", literal)
+        literal -> Component.translatableEscape("argument.literal.incorrect", literal)
     );
     private static final SimpleCommandExceptionType READER_EXPECTED_START_OF_QUOTE = new SimpleCommandExceptionType(
         Component.translatable("parsing.quote.expected.start")
@@ -41,30 +41,30 @@ public class BrigadierExceptions implements BuiltInExceptionProvider {
         Component.translatable("parsing.quote.expected.end")
     );
     private static final DynamicCommandExceptionType READER_INVALID_ESCAPE = new DynamicCommandExceptionType(
-        sequence -> Component.translatable("parsing.quote.escape", sequence)
+        sequence -> Component.translatableEscape("parsing.quote.escape", sequence)
     );
     private static final DynamicCommandExceptionType READER_INVALID_BOOL = new DynamicCommandExceptionType(
-        value -> Component.translatable("parsing.bool.invalid", value)
+        value -> Component.translatableEscape("parsing.bool.invalid", value)
     );
     private static final DynamicCommandExceptionType READER_INVALID_INT = new DynamicCommandExceptionType(
-        value -> Component.translatable("parsing.int.invalid", value)
+        value -> Component.translatableEscape("parsing.int.invalid", value)
     );
     private static final SimpleCommandExceptionType READER_EXPECTED_INT = new SimpleCommandExceptionType(Component.translatable("parsing.int.expected"));
     private static final DynamicCommandExceptionType READER_INVALID_LONG = new DynamicCommandExceptionType(
-        value -> Component.translatable("parsing.long.invalid", value)
+        value -> Component.translatableEscape("parsing.long.invalid", value)
     );
     private static final SimpleCommandExceptionType READER_EXPECTED_LONG = new SimpleCommandExceptionType(Component.translatable("parsing.long.expected"));
     private static final DynamicCommandExceptionType READER_INVALID_DOUBLE = new DynamicCommandExceptionType(
-        value -> Component.translatable("parsing.double.invalid", value)
+        value -> Component.translatableEscape("parsing.double.invalid", value)
     );
     private static final SimpleCommandExceptionType READER_EXPECTED_DOUBLE = new SimpleCommandExceptionType(Component.translatable("parsing.double.expected"));
     private static final DynamicCommandExceptionType READER_INVALID_FLOAT = new DynamicCommandExceptionType(
-        value -> Component.translatable("parsing.float.invalid", value)
+        value -> Component.translatableEscape("parsing.float.invalid", value)
     );
     private static final SimpleCommandExceptionType READER_EXPECTED_FLOAT = new SimpleCommandExceptionType(Component.translatable("parsing.float.expected"));
     private static final SimpleCommandExceptionType READER_EXPECTED_BOOL = new SimpleCommandExceptionType(Component.translatable("parsing.bool.expected"));
     private static final DynamicCommandExceptionType READER_EXPECTED_SYMBOL = new DynamicCommandExceptionType(
-        symbol -> Component.translatable("parsing.expected", symbol)
+        symbol -> Component.translatableEscape("parsing.expected", symbol)
     );
     private static final SimpleCommandExceptionType DISPATCHER_UNKNOWN_COMMAND = new SimpleCommandExceptionType(
         Component.translatable("command.unknown.command")
@@ -76,7 +76,7 @@ public class BrigadierExceptions implements BuiltInExceptionProvider {
         Component.translatable("command.expected.separator")
     );
     private static final DynamicCommandExceptionType DISPATCHER_PARSE_EXCEPTION = new DynamicCommandExceptionType(
-        command -> Component.translatable("command.exception", command)
+        command -> Component.translatableEscape("command.exception", command)
     );
 
     @Override

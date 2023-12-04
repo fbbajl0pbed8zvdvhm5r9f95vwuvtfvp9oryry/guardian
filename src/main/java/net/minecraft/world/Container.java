@@ -66,7 +66,7 @@ public interface Container extends Clearable {
     /**
      * Returns {@code true} if automation is allowed to insert the given stack (ignoring stack size) into the given slot. For guis use Slot.isItemValid
      */
-    default boolean canPlaceItem(int index, ItemStack stack) {
+    default boolean canPlaceItem(int slot, ItemStack stack) {
         return true;
     }
 
@@ -74,10 +74,10 @@ public interface Container extends Clearable {
      * {@return {@code true} if the given stack can be extracted into the target inventory}
      * 
      * @param target the container into which the item should be extracted
-     * @param index the slot from which to extract the item
+     * @param slot the slot from which to extract the item
      * @param stack the item to extract
      */
-    default boolean canTakeItem(Container target, int index, ItemStack stack) {
+    default boolean canTakeItem(Container target, int slot, ItemStack stack) {
         return true;
     }
 

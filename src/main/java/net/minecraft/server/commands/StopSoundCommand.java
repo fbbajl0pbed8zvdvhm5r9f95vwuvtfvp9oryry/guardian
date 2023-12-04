@@ -64,12 +64,14 @@ public class StopSoundCommand {
 
         if (category != null) {
             if (sound != null) {
-                source.sendSuccess(() -> Component.translatable("commands.stopsound.success.source.sound", sound, category.getName()), true);
+                source.sendSuccess(
+                    () -> Component.translatable("commands.stopsound.success.source.sound", Component.translationArg(sound), category.getName()), true
+                );
             } else {
                 source.sendSuccess(() -> Component.translatable("commands.stopsound.success.source.any", category.getName()), true);
             }
         } else if (sound != null) {
-            source.sendSuccess(() -> Component.translatable("commands.stopsound.success.sourceless.sound", sound), true);
+            source.sendSuccess(() -> Component.translatable("commands.stopsound.success.sourceless.sound", Component.translationArg(sound)), true);
         } else {
             source.sendSuccess(() -> Component.translatable("commands.stopsound.success.sourceless.any"), true);
         }

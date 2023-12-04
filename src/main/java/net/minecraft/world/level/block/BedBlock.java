@@ -1,5 +1,7 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
@@ -41,6 +43,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.apache.commons.lang3.ArrayUtils;
 
 public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock {
+    public static final MapCodec<BedBlock> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(DyeColor.CODEC.fieldOf("color").forGetter(BedBlock::getColor), propertiesCodec()).apply(instance, BedBlock::new)
+    );
     public static final EnumProperty<BedPart> PART = BlockStateProperties.BED_PART;
     public static final BooleanProperty OCCUPIED = BlockStateProperties.OCCUPIED;
     protected static final int HEIGHT = 9;
@@ -55,6 +60,11 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     protected static final VoxelShape WEST_SHAPE = Shapes.or(BASE, LEG_NORTH_WEST, LEG_SOUTH_WEST);
     protected static final VoxelShape EAST_SHAPE = Shapes.or(BASE, LEG_NORTH_EAST, LEG_SOUTH_EAST);
     private final DyeColor color;
+
+    @Override
+    public MapCodec<BedBlock> codec() {
+        return CODEC;
+    }
 
     public BedBlock(DyeColor color, BlockBehaviour.Properties properties) {
         super(properties);
@@ -99,9 +109,9 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
 
             return InteractionResult.SUCCESS;
         } else {
-            player.startSleepInBed(pos).ifLeft(problem -> {
-                if (problem.getMessage() != null) {
-                    player.displayClientMessage(problem.getMessage(), true);
+            player.startSleepInBed(pos).ifLeft(bedSleepingProblem -> {
+                if (bedSleepingProblem.getMessage() != null) {
+                    player.displayClientMessage(bedSleepingProblem.getMessage(), true);
                 }
             });
             return InteractionResult.SUCCESS;
@@ -171,12 +181,8 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return part == BedPart.FOOT ? direction : direction.getOpposite();
     }
 
-    /**
-     * Called before this block is destroyed by a player (regardless of whether the correct tool is used or not).
-     * This method is called before the block has been removed.
-     */
     @Override
-    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide && player.isCreative()) {
             BedPart bedPart = state.getValue(PART);
             if (bedPart == BedPart.FOOT) {
@@ -189,7 +195,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
             }
         }
 
-        super.playerWillDestroy(level, pos, state, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     @Nullable

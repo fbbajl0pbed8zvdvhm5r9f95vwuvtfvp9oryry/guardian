@@ -20,6 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -65,20 +66,25 @@ public abstract class AbstractArrow extends Projectile {
     private IntOpenHashSet piercingIgnoreEntityIds;
     @Nullable
     private List<Entity> piercedAndKilledEntities;
+    private ItemStack pickupItemStack;
 
-    protected AbstractArrow(EntityType<? extends AbstractArrow> entityType, Level level) {
+    protected AbstractArrow(EntityType<? extends AbstractArrow> entityType, Level level, ItemStack pickupItemStack) {
         super(entityType, level);
+        this.pickupItemStack = pickupItemStack.copy();
+        if (pickupItemStack.hasCustomHoverName()) {
+            this.setCustomName(pickupItemStack.getHoverName());
+        }
     }
 
-    protected AbstractArrow(EntityType<? extends AbstractArrow> entityType, double x, double y, double z, Level level) {
-        this(entityType, level);
+    protected AbstractArrow(EntityType<? extends AbstractArrow> entityType, double x, double y, double z, Level level, ItemStack pickupItemStack) {
+        this(entityType, level, pickupItemStack);
         this.setPos(x, y, z);
     }
 
-    protected AbstractArrow(EntityType<? extends AbstractArrow> entityType, LivingEntity shooter, Level level) {
-        this(entityType, shooter.getX(), shooter.getEyeY() - 0.1F, shooter.getZ(), level);
-        this.setOwner(shooter);
-        if (shooter instanceof Player) {
+    protected AbstractArrow(EntityType<? extends AbstractArrow> entityType, LivingEntity owner, Level level, ItemStack pickupItemStack) {
+        this(entityType, owner.getX(), owner.getEyeY() - 0.1F, owner.getZ(), level, pickupItemStack);
+        this.setOwner(owner);
+        if (owner instanceof Player) {
             this.pickup = AbstractArrow.Pickup.ALLOWED;
         }
     }
@@ -341,7 +347,8 @@ public abstract class AbstractArrow extends Projectile {
 
         boolean bl = entity.getType() == EntityType.ENDERMAN;
         int j = entity.getRemainingFireTicks();
-        if (this.isOnFire() && !bl) {
+        boolean bl2 = entity.getType().is(EntityTypeTags.DEFLECTS_ARROWS);
+        if (this.isOnFire() && !bl && !bl2) {
             entity.setSecondsOnFire(5);
         }
 
@@ -390,6 +397,8 @@ public abstract class AbstractArrow extends Projectile {
             if (this.getPierceLevel() <= 0) {
                 this.discard();
             }
+        } else if (bl2) {
+            this.deflect();
         } else {
             entity.setRemainingFireTicks(j);
             this.setDeltaMovement(this.getDeltaMovement().scale(-0.1));
@@ -403,6 +412,13 @@ public abstract class AbstractArrow extends Projectile {
                 this.discard();
             }
         }
+    }
+
+    public void deflect() {
+        float f = this.random.nextFloat() * 360.0F;
+        this.setDeltaMovement(this.getDeltaMovement().yRot(f * (float) (Math.PI / 180.0)).scale(0.5));
+        this.setYRot(this.getYRot() + f);
+        this.yRotO += f;
     }
 
     @Override
@@ -468,6 +484,7 @@ public abstract class AbstractArrow extends Projectile {
         compound.putByte("PierceLevel", this.getPierceLevel());
         compound.putString("SoundEvent", BuiltInRegistries.SOUND_EVENT.getKey(this.soundEvent).toString());
         compound.putBoolean("ShotFromCrossbow", this.shotFromCrossbow());
+        compound.put("item", this.pickupItemStack.save(new CompoundTag()));
     }
 
     /**
@@ -497,6 +514,9 @@ public abstract class AbstractArrow extends Projectile {
         }
 
         this.setShotFromCrossbow(compound.getBoolean("ShotFromCrossbow"));
+        if (compound.contains("item", 10)) {
+            this.pickupItemStack = ItemStack.of(compound.getCompound("item"));
+        }
     }
 
     @Override
@@ -531,11 +551,17 @@ public abstract class AbstractArrow extends Projectile {
         }
     }
 
-    protected abstract ItemStack getPickupItem();
+    protected ItemStack getPickupItem() {
+        return this.pickupItemStack.copy();
+    }
 
     @Override
     protected Entity.MovementEmission getMovementEmission() {
         return Entity.MovementEmission.NONE;
+    }
+
+    public ItemStack getPickupItemStackOrigin() {
+        return this.pickupItemStack;
     }
 
     public void setBaseDamage(double baseDamage) {

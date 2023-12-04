@@ -6,7 +6,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
@@ -154,13 +153,7 @@ public class PauseScreen extends Screen {
     }
 
     private Button openLinkButton(Component message, String linkUri) {
-        return this.openScreenButton(message, () -> new ConfirmLinkScreen(bl -> {
-            if (bl) {
-                Util.getPlatform().openUri(linkUri);
-            }
-
-            this.minecraft.setScreen(this);
-        }, linkUri, true));
+        return Button.builder(message, ConfirmLinkScreen.confirmLink(this, linkUri)).width(98).build();
     }
 }
 

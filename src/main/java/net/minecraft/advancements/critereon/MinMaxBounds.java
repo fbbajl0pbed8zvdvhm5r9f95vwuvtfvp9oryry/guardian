@@ -1,21 +1,15 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonParseException;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ExtraCodecs;
 
@@ -177,14 +171,6 @@ public interface MinMaxBounds<T extends Number> {
             return this.minSq.isPresent() && this.minSq.get() > value ? false : this.maxSq.isEmpty() || !(this.maxSq.get() < value);
         }
 
-        public static MinMaxBounds.Doubles fromJson(@Nullable JsonElement json) {
-            return json != null && !json.isJsonNull() ? Util.getOrThrow(CODEC.parse(JsonOps.INSTANCE, json), JsonParseException::new) : ANY;
-        }
-
-        public JsonElement serializeToJson() {
-            return this.isAny() ? JsonNull.INSTANCE : Util.getOrThrow(CODEC.encodeStart(JsonOps.INSTANCE, this), IllegalStateException::new);
-        }
-
         public static MinMaxBounds.Doubles fromReader(StringReader reader) throws CommandSyntaxException {
             return fromReader(reader, double_ -> double_);
         }
@@ -238,14 +224,6 @@ public interface MinMaxBounds<T extends Number> {
 
         public boolean matchesSqr(long value) {
             return this.minSq.isPresent() && this.minSq.get() > value ? false : this.maxSq.isEmpty() || this.maxSq.get() >= value;
-        }
-
-        public static MinMaxBounds.Ints fromJson(@Nullable JsonElement json) {
-            return json != null && !json.isJsonNull() ? Util.getOrThrow(CODEC.parse(JsonOps.INSTANCE, json), JsonParseException::new) : ANY;
-        }
-
-        public JsonElement serializeToJson() {
-            return this.isAny() ? JsonNull.INSTANCE : Util.getOrThrow(CODEC.encodeStart(JsonOps.INSTANCE, this), IllegalStateException::new);
         }
 
         public static MinMaxBounds.Ints fromReader(StringReader reader) throws CommandSyntaxException {

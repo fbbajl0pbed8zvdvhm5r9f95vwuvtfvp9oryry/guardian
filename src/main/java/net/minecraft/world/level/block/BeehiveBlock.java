@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
@@ -54,10 +55,16 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class BeehiveBlock extends BaseEntityBlock {
+    public static final MapCodec<BeehiveBlock> CODEC = simpleCodec(BeehiveBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final IntegerProperty HONEY_LEVEL = BlockStateProperties.LEVEL_HONEY;
     public static final int MAX_HONEY_LEVELS = 5;
     private static final int SHEARED_HONEYCOMB_COUNT = 3;
+
+    @Override
+    public MapCodec<BeehiveBlock> codec() {
+        return CODEC;
+    }
 
     public BeehiveBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -273,11 +280,8 @@ public class BeehiveBlock extends BaseEntityBlock {
         return level.isClientSide ? null : createTickerHelper(blockEntityType, BlockEntityType.BEEHIVE, BeehiveBlockEntity::serverTick);
     }
 
-    /**
-     * Called before the Block is set to air in the world. Called regardless of if the player's tool can actually collect this block
-     */
     @Override
-    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide
             && player.isCreative()
             && level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)
@@ -301,7 +305,7 @@ public class BeehiveBlock extends BaseEntityBlock {
             }
         }
 
-        super.playerWillDestroy(level, pos, state, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override
@@ -335,6 +339,24 @@ public class BeehiveBlock extends BaseEntityBlock {
         }
 
         return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+    }
+
+    /**
+     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    /**
+     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public BlockState mirror(BlockState state, Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 }
 

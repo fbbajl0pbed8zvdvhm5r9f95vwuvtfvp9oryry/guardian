@@ -1,23 +1,22 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class LightningStrikeTrigger extends SimpleCriterionTrigger<LightningStrikeTrigger.TriggerInstance> {
-    public LightningStrikeTrigger.TriggerInstance createInstance(
-        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
-    ) {
-        Optional<ContextAwarePredicate> optional = EntityPredicate.fromJson(json, "lightning", deserializationContext);
-        Optional<ContextAwarePredicate> optional2 = EntityPredicate.fromJson(json, "bystander", deserializationContext);
-        return new LightningStrikeTrigger.TriggerInstance(player, optional, optional2);
+    @Override
+    public Codec<LightningStrikeTrigger.TriggerInstance> codec() {
+        return LightningStrikeTrigger.TriggerInstance.CODEC;
     }
 
     public void trigger(ServerPlayer player, LightningBolt lightning, List<Entity> nearbyEntities) {
@@ -26,15 +25,18 @@ public class LightningStrikeTrigger extends SimpleCriterionTrigger<LightningStri
         this.trigger(player, instance -> instance.matches(lootContext, list));
     }
 
-    public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final Optional<ContextAwarePredicate> lightning;
-        private final Optional<ContextAwarePredicate> bystander;
-
-        public TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ContextAwarePredicate> lightning, Optional<ContextAwarePredicate> bystander) {
-            super(player);
-            this.lightning = lightning;
-            this.bystander = bystander;
-        }
+    public record TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ContextAwarePredicate> lightning, Optional<ContextAwarePredicate> bystander)
+        implements SimpleCriterionTrigger.SimpleInstance {
+        public static final Codec<LightningStrikeTrigger.TriggerInstance> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "player").forGetter(LightningStrikeTrigger.TriggerInstance::player),
+                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "lightning")
+                        .forGetter(LightningStrikeTrigger.TriggerInstance::lightning),
+                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "bystander")
+                        .forGetter(LightningStrikeTrigger.TriggerInstance::bystander)
+                )
+                .apply(instance, LightningStrikeTrigger.TriggerInstance::new)
+        );
 
         public static Criterion<LightningStrikeTrigger.TriggerInstance> lightningStrike(
             Optional<EntityPredicate> lightning, Optional<EntityPredicate> bystander
@@ -50,11 +52,10 @@ public class LightningStrikeTrigger extends SimpleCriterionTrigger<LightningStri
         }
 
         @Override
-        public JsonObject serializeToJson() {
-            JsonObject jsonObject = super.serializeToJson();
-            this.lightning.ifPresent(contextAwarePredicate -> jsonObject.add("lightning", contextAwarePredicate.toJson()));
-            this.bystander.ifPresent(contextAwarePredicate -> jsonObject.add("bystander", contextAwarePredicate.toJson()));
-            return jsonObject;
+        public void validate(CriterionValidator validator) {
+            SimpleCriterionTrigger.SimpleInstance.super.validate(validator);
+            validator.validateEntity(this.lightning, ".lightning");
+            validator.validateEntity(this.bystander, ".bystander");
         }
     }
 }

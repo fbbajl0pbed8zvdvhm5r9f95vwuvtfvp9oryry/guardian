@@ -473,7 +473,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
 
     public InteractionResult fedFood(Player player, ItemStack stack) {
         boolean bl = this.handleEating(player, stack);
-        if (!player.getAbilities().instabuild) {
+        if (bl & !player.getAbilities().instabuild) {
             stack.shrink(1);
         }
 
@@ -531,16 +531,13 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
             this.level().addParticle(ParticleTypes.HAPPY_VILLAGER, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), 0.0, 0.0, 0.0);
             if (!this.level().isClientSide) {
                 this.ageUp(i);
+                bl = true;
             }
-
-            bl = true;
         }
 
-        if (j > 0 && (bl || !this.isTamed()) && this.getTemper() < this.getMaxTemper()) {
+        if (j > 0 && (bl || !this.isTamed()) && this.getTemper() < this.getMaxTemper() && !this.level().isClientSide) {
+            this.modifyTemper(j);
             bl = true;
-            if (!this.level().isClientSide) {
-                this.modifyTemper(j);
-            }
         }
 
         if (bl) {
@@ -1208,8 +1205,8 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         return new Vector3f(0.0F, this.getPassengersRidingOffsetY(dimensions, scale) + 0.15F * this.standAnimO * scale, -0.7F * this.standAnimO * scale);
     }
 
-    protected float getPassengersRidingOffsetY(EntityDimensions entityDimensions, float f) {
-        return entityDimensions.height + (this.isBaby() ? 0.125F : -0.15625F) * f;
+    protected float getPassengersRidingOffsetY(EntityDimensions dimensions, float scale) {
+        return dimensions.height + (this.isBaby() ? 0.125F : -0.15625F) * scale;
     }
 }
 

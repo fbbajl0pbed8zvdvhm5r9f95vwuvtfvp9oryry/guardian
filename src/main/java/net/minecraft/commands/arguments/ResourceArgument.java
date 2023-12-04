@@ -35,13 +35,13 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 public class ResourceArgument<T> implements ArgumentType<Holder.Reference<T>> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "012");
     private static final DynamicCommandExceptionType ERROR_NOT_SUMMONABLE_ENTITY = new DynamicCommandExceptionType(
-        entityType -> Component.translatable("entity.not_summonable", entityType)
+        entityType -> Component.translatableEscape("entity.not_summonable", entityType)
     );
     public static final Dynamic2CommandExceptionType ERROR_UNKNOWN_RESOURCE = new Dynamic2CommandExceptionType(
-        (resourceName, resourceType) -> Component.translatable("argument.resource.not_found", resourceName, resourceType)
+        (resourceName, resourceType) -> Component.translatableEscape("argument.resource.not_found", resourceName, resourceType)
     );
     public static final Dynamic3CommandExceptionType ERROR_INVALID_RESOURCE_TYPE = new Dynamic3CommandExceptionType(
-        (resourceName, actualResourceType, expectedResourceType) -> Component.translatable(
+        (resourceName, actualResourceType, expectedResourceType) -> Component.translatableEscape(
             "argument.resource.invalid_type", resourceName, actualResourceType, expectedResourceType
         )
     );

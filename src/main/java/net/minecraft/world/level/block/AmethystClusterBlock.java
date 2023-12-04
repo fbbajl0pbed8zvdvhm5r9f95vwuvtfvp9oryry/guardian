@@ -1,5 +1,8 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,8 +22,18 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class AmethystClusterBlock extends AmethystBlock implements SimpleWaterloggedBlock {
+    public static final MapCodec<AmethystClusterBlock> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(
+                Codec.FLOAT.fieldOf("height").forGetter(amethystClusterBlock -> amethystClusterBlock.height),
+                Codec.FLOAT.fieldOf("aabb_offset").forGetter(amethystClusterBlock -> amethystClusterBlock.aabbOffset),
+                propertiesCodec()
+            )
+            .apply(instance, AmethystClusterBlock::new)
+    );
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    private final float height;
+    private final float aabbOffset;
     protected final VoxelShape northAabb;
     protected final VoxelShape southAabb;
     protected final VoxelShape eastAabb;
@@ -28,15 +41,22 @@ public class AmethystClusterBlock extends AmethystBlock implements SimpleWaterlo
     protected final VoxelShape upAabb;
     protected final VoxelShape downAabb;
 
-    public AmethystClusterBlock(int size, int offset, BlockBehaviour.Properties properties) {
+    @Override
+    public MapCodec<AmethystClusterBlock> codec() {
+        return CODEC;
+    }
+
+    public AmethystClusterBlock(float height, float aabbOffset, BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, false).setValue(FACING, Direction.UP));
-        this.upAabb = Block.box(offset, 0.0, offset, 16 - offset, size, 16 - offset);
-        this.downAabb = Block.box(offset, 16 - size, offset, 16 - offset, 16.0, 16 - offset);
-        this.northAabb = Block.box(offset, offset, 16 - size, 16 - offset, 16 - offset, 16.0);
-        this.southAabb = Block.box(offset, offset, 0.0, 16 - offset, 16 - offset, size);
-        this.eastAabb = Block.box(0.0, offset, offset, size, 16 - offset, 16 - offset);
-        this.westAabb = Block.box(16 - size, offset, offset, 16.0, 16 - offset, 16 - offset);
+        this.upAabb = Block.box(aabbOffset, 0.0, aabbOffset, 16.0F - aabbOffset, height, 16.0F - aabbOffset);
+        this.downAabb = Block.box(aabbOffset, 16.0F - height, aabbOffset, 16.0F - aabbOffset, 16.0, 16.0F - aabbOffset);
+        this.northAabb = Block.box(aabbOffset, aabbOffset, 16.0F - height, 16.0F - aabbOffset, 16.0F - aabbOffset, 16.0);
+        this.southAabb = Block.box(aabbOffset, aabbOffset, 0.0, 16.0F - aabbOffset, 16.0F - aabbOffset, height);
+        this.eastAabb = Block.box(0.0, aabbOffset, aabbOffset, height, 16.0F - aabbOffset, 16.0F - aabbOffset);
+        this.westAabb = Block.box(16.0F - height, aabbOffset, aabbOffset, 16.0, 16.0F - aabbOffset, 16.0F - aabbOffset);
+        this.height = height;
+        this.aabbOffset = aabbOffset;
     }
 
     @Override

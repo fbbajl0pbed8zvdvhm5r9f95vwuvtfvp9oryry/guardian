@@ -1,20 +1,19 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class RecipeUnlockedTrigger extends SimpleCriterionTrigger<RecipeUnlockedTrigger.TriggerInstance> {
-    public RecipeUnlockedTrigger.TriggerInstance createInstance(
-        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
-    ) {
-        ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(json, "recipe"));
-        return new RecipeUnlockedTrigger.TriggerInstance(player, resourceLocation);
+    @Override
+    public Codec<RecipeUnlockedTrigger.TriggerInstance> codec() {
+        return RecipeUnlockedTrigger.TriggerInstance.CODEC;
     }
 
     public void trigger(ServerPlayer player, RecipeHolder<?> recipe) {
@@ -25,20 +24,14 @@ public class RecipeUnlockedTrigger extends SimpleCriterionTrigger<RecipeUnlocked
         return CriteriaTriggers.RECIPE_UNLOCKED.createCriterion(new RecipeUnlockedTrigger.TriggerInstance(Optional.empty(), recipeId));
     }
 
-    public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final ResourceLocation recipe;
-
-        public TriggerInstance(Optional<ContextAwarePredicate> player, ResourceLocation recipe) {
-            super(player);
-            this.recipe = recipe;
-        }
-
-        @Override
-        public JsonObject serializeToJson() {
-            JsonObject jsonObject = super.serializeToJson();
-            jsonObject.addProperty("recipe", this.recipe.toString());
-            return jsonObject;
-        }
+    public record TriggerInstance(Optional<ContextAwarePredicate> player, ResourceLocation recipe) implements SimpleCriterionTrigger.SimpleInstance {
+        public static final Codec<RecipeUnlockedTrigger.TriggerInstance> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "player").forGetter(RecipeUnlockedTrigger.TriggerInstance::player),
+                    ResourceLocation.CODEC.fieldOf("recipe").forGetter(RecipeUnlockedTrigger.TriggerInstance::recipe)
+                )
+                .apply(instance, RecipeUnlockedTrigger.TriggerInstance::new)
+        );
 
         public boolean matches(RecipeHolder<?> recipe) {
             return this.recipe.equals(recipe.id());

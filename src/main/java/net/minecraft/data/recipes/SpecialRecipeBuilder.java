@@ -1,45 +1,27 @@
 package net.minecraft.data.recipes;
 
-import javax.annotation.Nullable;
-import net.minecraft.advancements.AdvancementHolder;
+import java.util.function.Function;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
-import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.Recipe;
 
-public class SpecialRecipeBuilder extends CraftingRecipeBuilder {
-    final RecipeSerializer<?> serializer;
+public class SpecialRecipeBuilder {
+    private final Function<CraftingBookCategory, Recipe<?>> factory;
 
-    public SpecialRecipeBuilder(RecipeSerializer<?> serializer) {
-        this.serializer = serializer;
+    public SpecialRecipeBuilder(Function<CraftingBookCategory, Recipe<?>> function) {
+        this.factory = function;
     }
 
-    public static SpecialRecipeBuilder special(RecipeSerializer<? extends CraftingRecipe> serializer) {
-        return new SpecialRecipeBuilder(serializer);
+    public static SpecialRecipeBuilder special(Function<CraftingBookCategory, Recipe<?>> function) {
+        return new SpecialRecipeBuilder(function);
     }
 
     public void save(RecipeOutput recipeOutput, String recipeId) {
         this.save(recipeOutput, new ResourceLocation(recipeId));
     }
 
-    public void save(RecipeOutput recipeOutput, final ResourceLocation recipeId) {
-        recipeOutput.accept(new CraftingRecipeBuilder.CraftingResult(CraftingBookCategory.MISC) {
-            @Override
-            public RecipeSerializer<?> type() {
-                return SpecialRecipeBuilder.this.serializer;
-            }
-
-            @Override
-            public ResourceLocation id() {
-                return recipeId;
-            }
-
-            @Nullable
-            @Override
-            public AdvancementHolder advancement() {
-                return null;
-            }
-        });
+    public void save(RecipeOutput recipeOutput, ResourceLocation recipeId) {
+        recipeOutput.accept(recipeId, this.factory.apply(CraftingBookCategory.MISC), null);
     }
 }
 

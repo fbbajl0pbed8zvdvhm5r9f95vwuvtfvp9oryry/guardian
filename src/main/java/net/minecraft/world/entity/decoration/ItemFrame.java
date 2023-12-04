@@ -162,11 +162,6 @@ public class ItemFrame extends HangingEntity {
         }
     }
 
-    @Override
-    public float getPickRadius() {
-        return 0.0F;
-    }
-
     /**
      * Called by the /kill command.
      */

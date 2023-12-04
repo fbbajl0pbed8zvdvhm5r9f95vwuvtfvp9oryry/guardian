@@ -18,6 +18,7 @@ import net.minecraft.commands.arguments.TeamArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.Team;
 
@@ -107,7 +108,7 @@ public class TeamCommand {
                                     context -> joinTeam(
                                         context.getSource(),
                                         TeamArgument.getTeam(context, "team"),
-                                        Collections.singleton(context.getSource().getEntityOrException().getScoreboardName())
+                                        Collections.singleton(context.getSource().getEntityOrException())
                                     )
                                 )
                                 .then(
@@ -321,18 +322,22 @@ public class TeamCommand {
         );
     }
 
+    private static Component getFirstMemberName(Collection<ScoreHolder> scores) {
+        return scores.iterator().next().getFeedbackDisplayName();
+    }
+
     /**
      * Removes the listed players from their teams.
      */
-    private static int leaveTeam(CommandSourceStack source, Collection<String> players) {
+    private static int leaveTeam(CommandSourceStack source, Collection<ScoreHolder> players) {
         Scoreboard scoreboard = source.getServer().getScoreboard();
 
-        for (String string : players) {
-            scoreboard.removePlayerFromTeam(string);
+        for (ScoreHolder scoreHolder : players) {
+            scoreboard.removePlayerFromTeam(scoreHolder.getScoreboardName());
         }
 
         if (players.size() == 1) {
-            source.sendSuccess(() -> Component.translatable("commands.team.leave.success.single", players.iterator().next()), true);
+            source.sendSuccess(() -> Component.translatable("commands.team.leave.success.single", getFirstMemberName(players)), true);
         } else {
             source.sendSuccess(() -> Component.translatable("commands.team.leave.success.multiple", players.size()), true);
         }
@@ -340,16 +345,16 @@ public class TeamCommand {
         return players.size();
     }
 
-    private static int joinTeam(CommandSourceStack source, PlayerTeam team, Collection<String> players) {
+    private static int joinTeam(CommandSourceStack source, PlayerTeam team, Collection<ScoreHolder> players) {
         Scoreboard scoreboard = source.getServer().getScoreboard();
 
-        for (String string : players) {
-            scoreboard.addPlayerToTeam(string, team);
+        for (ScoreHolder scoreHolder : players) {
+            scoreboard.addPlayerToTeam(scoreHolder.getScoreboardName(), team);
         }
 
         if (players.size() == 1) {
             source.sendSuccess(
-                () -> Component.translatable("commands.team.join.success.single", players.iterator().next(), team.getFormattedDisplayName()), true
+                () -> Component.translatable("commands.team.join.success.single", getFirstMemberName(players), team.getFormattedDisplayName()), true
             );
         } else {
             source.sendSuccess(() -> Component.translatable("commands.team.join.success.multiple", players.size(), team.getFormattedDisplayName()), true);

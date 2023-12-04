@@ -34,13 +34,13 @@ import net.minecraft.world.scores.Team;
 public class SpreadPlayersCommand {
     private static final int MAX_ITERATION_COUNT = 10000;
     private static final Dynamic4CommandExceptionType ERROR_FAILED_TO_SPREAD_TEAMS = new Dynamic4CommandExceptionType(
-        (teamCount, x, z, suggestedSpread) -> Component.translatable("commands.spreadplayers.failed.teams", teamCount, x, z, suggestedSpread)
+        (teamCount, x, z, suggestedSpread) -> Component.translatableEscape("commands.spreadplayers.failed.teams", teamCount, x, z, suggestedSpread)
     );
     private static final Dynamic4CommandExceptionType ERROR_FAILED_TO_SPREAD_ENTITIES = new Dynamic4CommandExceptionType(
-        (entityCount, x, z, suggestedSpread) -> Component.translatable("commands.spreadplayers.failed.entities", entityCount, x, z, suggestedSpread)
+        (entityCount, x, z, suggestedSpread) -> Component.translatableEscape("commands.spreadplayers.failed.entities", entityCount, x, z, suggestedSpread)
     );
     private static final Dynamic2CommandExceptionType ERROR_INVALID_MAX_HEIGHT = new Dynamic2CommandExceptionType(
-        (maxHeight, worldMin) -> Component.translatable("commands.spreadplayers.failed.invalid.height", maxHeight, worldMin)
+        (maxHeight, worldMin) -> Component.translatableEscape("commands.spreadplayers.failed.invalid.height", maxHeight, worldMin)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {

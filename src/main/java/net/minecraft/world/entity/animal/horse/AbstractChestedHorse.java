@@ -58,8 +58,8 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
     }
 
     @Override
-    protected float getPassengersRidingOffsetY(EntityDimensions entityDimensions, float f) {
-        return entityDimensions.height - (this.isBaby() ? 0.15625F : 0.3875F) * f;
+    protected float getPassengersRidingOffsetY(EntityDimensions dimensions, float scale) {
+        return dimensions.height - (this.isBaby() ? 0.15625F : 0.3875F) * scale;
     }
 
     @Override

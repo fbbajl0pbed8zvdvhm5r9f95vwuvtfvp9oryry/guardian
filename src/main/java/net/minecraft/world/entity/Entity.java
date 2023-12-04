@@ -118,11 +118,12 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Team;
 import org.joml.Vector3f;
 import org.slf4j.Logger;
 
-public abstract class Entity implements Nameable, EntityAccess, CommandSource {
+public abstract class Entity implements Nameable, EntityAccess, CommandSource, ScoreHolder {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String ID_TAG = "id";
     public static final String PASSENGERS_TAG = "Passengers";
@@ -2416,7 +2417,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     @Nullable
-    public Team getTeam() {
+    public PlayerTeam getTeam() {
         return this.level().getScoreboard().getPlayersTeam(this.getScoreboardName());
     }
 
@@ -2870,6 +2871,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     /**
      * Returns a String to use as this entity's name in the scoreboard/entity selector systems
      */
+    @Override
     public String getScoreboardName() {
         return this.stringUUID;
     }
@@ -3109,7 +3111,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return InteractionResult.PASS;
     }
 
-    public boolean ignoreExplosion() {
+    public boolean ignoreExplosion(Explosion explosion) {
         return false;
     }
 
@@ -3222,8 +3224,12 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return () -> this.getIndirectPassengersStream().iterator();
     }
 
+    public int countPlayerPassengers() {
+        return (int)this.getIndirectPassengersStream().filter(entity -> entity instanceof Player).count();
+    }
+
     public boolean hasExactlyOnePlayerPassenger() {
-        return this.getIndirectPassengersStream().filter(entity -> entity instanceof Player).count() == 1L;
+        return this.countPlayerPassengers() == 1;
     }
 
     public Entity getRootVehicle() {

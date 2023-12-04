@@ -1,20 +1,19 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.phys.Vec3;
 
 public class DistanceTrigger extends SimpleCriterionTrigger<DistanceTrigger.TriggerInstance> {
-    public DistanceTrigger.TriggerInstance createInstance(
-        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
-    ) {
-        Optional<LocationPredicate> optional = LocationPredicate.fromJson(json.get("start_position"));
-        Optional<DistancePredicate> optional2 = DistancePredicate.fromJson(json.get("distance"));
-        return new DistanceTrigger.TriggerInstance(player, optional, optional2);
+    @Override
+    public Codec<DistanceTrigger.TriggerInstance> codec() {
+        return DistanceTrigger.TriggerInstance.CODEC;
     }
 
     public void trigger(ServerPlayer player, Vec3 position) {
@@ -22,15 +21,16 @@ public class DistanceTrigger extends SimpleCriterionTrigger<DistanceTrigger.Trig
         this.trigger(player, instance -> instance.matches(player.serverLevel(), position, vec3));
     }
 
-    public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final Optional<LocationPredicate> startPosition;
-        private final Optional<DistancePredicate> distance;
-
-        public TriggerInstance(Optional<ContextAwarePredicate> player, Optional<LocationPredicate> startPosition, Optional<DistancePredicate> distance) {
-            super(player);
-            this.startPosition = startPosition;
-            this.distance = distance;
-        }
+    public record TriggerInstance(Optional<ContextAwarePredicate> player, Optional<LocationPredicate> startPosition, Optional<DistancePredicate> distance)
+        implements SimpleCriterionTrigger.SimpleInstance {
+        public static final Codec<DistanceTrigger.TriggerInstance> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "player").forGetter(DistanceTrigger.TriggerInstance::player),
+                    ExtraCodecs.strictOptionalField(LocationPredicate.CODEC, "start_position").forGetter(DistanceTrigger.TriggerInstance::startPosition),
+                    ExtraCodecs.strictOptionalField(DistancePredicate.CODEC, "distance").forGetter(DistanceTrigger.TriggerInstance::distance)
+                )
+                .apply(instance, DistanceTrigger.TriggerInstance::new)
+        );
 
         public static Criterion<DistanceTrigger.TriggerInstance> fallFromHeight(
             EntityPredicate.Builder player, DistancePredicate distance, LocationPredicate.Builder startPosition
@@ -49,14 +49,6 @@ public class DistanceTrigger extends SimpleCriterionTrigger<DistanceTrigger.Trig
         public static Criterion<DistanceTrigger.TriggerInstance> travelledThroughNether(DistancePredicate distance) {
             return CriteriaTriggers.NETHER_TRAVEL
                 .createCriterion(new DistanceTrigger.TriggerInstance(Optional.empty(), Optional.empty(), Optional.of(distance)));
-        }
-
-        @Override
-        public JsonObject serializeToJson() {
-            JsonObject jsonObject = super.serializeToJson();
-            this.startPosition.ifPresent(locationPredicate -> jsonObject.add("start_position", locationPredicate.serializeToJson()));
-            this.distance.ifPresent(distancePredicate -> jsonObject.add("distance", distancePredicate.serializeToJson()));
-            return jsonObject;
         }
 
         public boolean matches(ServerLevel level, Vec3 startPosition, Vec3 currentPosition) {

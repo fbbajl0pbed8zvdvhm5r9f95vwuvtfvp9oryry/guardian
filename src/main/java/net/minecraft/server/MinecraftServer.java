@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -100,6 +101,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.NativeModuleLister;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.SignatureValidator;
+import net.minecraft.util.TimeUtil;
 import net.minecraft.util.Unit;
 import net.minecraft.util.profiling.EmptyProfileResults;
 import net.minecraft.util.profiling.ProfileResults;
@@ -161,20 +163,22 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     public static final String VANILLA_BRAND = "vanilla";
     private static final float AVERAGE_TICK_TIME_SMOOTHING = 0.8F;
     private static final int TICK_STATS_SPAN = 100;
-    public static final int MS_PER_TICK = 50;
-    private static final int OVERLOADED_THRESHOLD = 2000;
-    private static final int OVERLOADED_WARNING_INTERVAL = 15000;
-    private static final long STATUS_EXPIRE_TIME_NS = 5000000000L;
+    private static final long OVERLOADED_THRESHOLD_NANOS = 20L * TimeUtil.NANOSECONDS_PER_SECOND / 20L;
+    private static final int OVERLOADED_TICKS_THRESHOLD = 20;
+    private static final long OVERLOADED_WARNING_INTERVAL_NANOS = 10L * TimeUtil.NANOSECONDS_PER_SECOND;
+    private static final int OVERLOADED_TICKS_WARNING_INTERVAL = 100;
+    private static final long STATUS_EXPIRE_TIME_NANOS = 5L * TimeUtil.NANOSECONDS_PER_SECOND;
+    private static final long PREPARE_LEVELS_DEFAULT_DELAY_NANOS = 10L * TimeUtil.NANOSECONDS_PER_MILLISECOND;
     private static final int MAX_STATUS_PLAYER_SAMPLE = 12;
     public static final int START_CHUNK_RADIUS = 11;
     private static final int START_TICKING_CHUNK_COUNT = 441;
     private static final int AUTOSAVE_INTERVAL = 6000;
+    private static final int MIMINUM_AUTOSAVE_TICKS = 100;
     private static final int MAX_TICK_LATENCY = 3;
     public static final int ABSOLUTE_MAX_WORLD_SIZE = 29999984;
     public static final LevelSettings DEMO_SETTINGS = new LevelSettings(
         "Demo World", GameType.SURVIVAL, false, Difficulty.NORMAL, false, new GameRules(), WorldDataConfiguration.DEFAULT
     );
-    private static final long DELAYED_TASKS_TICK_EXTENSION = 50L;
     public static final GameProfile ANONYMOUS_PLAYER_PROFILE = new GameProfile(Util.NIL_UUID, "Anonymous Player");
     protected final LevelStorageSource.LevelStorageAccess storageSource;
     protected final PlayerDataStorage playerDataStorage;
@@ -203,6 +207,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private volatile boolean running = true;
     private boolean stopped;
     private int tickCount;
+    private int ticksUntilAutosave = 6000;
     protected final Proxy proxy;
     private boolean onlineMode;
     private boolean preventProxyConnections;
@@ -211,19 +216,20 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     @Nullable
     private String motd;
     private int playerIdleTimeout;
-    public final long[] tickTimes = new long[100];
+    private final long[] tickTimesNanos = new long[100];
+    private long aggregatedTickTimesNanos = 0L;
     @Nullable
     private KeyPair keyPair;
     @Nullable
     private GameProfile singleplayerProfile;
     private boolean isDemo;
     private volatile boolean isReady;
-    private long lastOverloadWarning;
+    private long lastOverloadWarningNanos;
     protected final Services services;
     private long lastServerStatus;
     private final Thread serverThread;
-    private long nextTickTime = Util.getMillis();
-    private long delayedTasksMaxNextTickTime;
+    private long nextTickTimeNanos = Util.getNanos();
+    private long delayedTasksMaxNextTickTimeNanos;
     private boolean mayHaveDelayedTasks;
     private final PackRepository packRepository;
     private final ServerScoreboard scoreboard = new ServerScoreboard(this);
@@ -232,12 +238,13 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private final CustomBossEvents customBossEvents = new CustomBossEvents();
     private final ServerFunctionManager functionManager;
     private boolean enforceWhitelist;
-    private float averageTickTime;
+    private float smoothedTickTimeMillis;
     private final Executor executor;
     @Nullable
     private String serverId;
     private MinecraftServer.ReloadableResources resources;
     private final StructureTemplateManager structureTemplateManager;
+    private final ServerTickRateManager tickRateManager;
     protected final WorldData worldData;
     private volatile boolean isSaving;
 
@@ -281,6 +288,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         }
 
         this.connection = new ServerConnectionListener(this);
+        this.tickRateManager = new ServerTickRateManager(this);
         this.progressListenerFactory = progressListenerFactory;
         this.storageSource = storageSource;
         this.playerDataStorage = storageSource.createPlayerStorage();
@@ -481,15 +489,15 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         BlockPos blockPos = serverLevel.getSharedSpawnPos();
         listener.updateSpawnPos(new ChunkPos(blockPos));
         ServerChunkCache serverChunkCache = serverLevel.getChunkSource();
-        this.nextTickTime = Util.getMillis();
+        this.nextTickTimeNanos = Util.getNanos();
         serverChunkCache.addRegionTicket(TicketType.START, new ChunkPos(blockPos), 11, Unit.INSTANCE);
 
         while (serverChunkCache.getTickingGenerated() != 441) {
-            this.nextTickTime = Util.getMillis() + 10L;
+            this.nextTickTimeNanos = Util.getNanos() + PREPARE_LEVELS_DEFAULT_DELAY_NANOS;
             this.waitUntilNextTick();
         }
 
-        this.nextTickTime = Util.getMillis() + 10L;
+        this.nextTickTimeNanos = Util.getNanos() + PREPARE_LEVELS_DEFAULT_DELAY_NANOS;
         this.waitUntilNextTick();
 
         for (ServerLevel serverLevel2 : this.levels.values()) {
@@ -505,7 +513,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             }
         }
 
-        this.nextTickTime = Util.getMillis() + 10L;
+        this.nextTickTimeNanos = Util.getNanos() + PREPARE_LEVELS_DEFAULT_DELAY_NANOS;
         this.waitUntilNextTick();
         listener.stop();
         this.updateMobSpawningFlags();
@@ -597,7 +605,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         }
 
         while (this.levels.values().stream().anyMatch(serverLevel -> serverLevel.getChunkSource().chunkMap.hasWork())) {
-            this.nextTickTime = Util.getMillis() + 1L;
+            this.nextTickTimeNanos = Util.getNanos() + TimeUtil.NANOSECONDS_PER_MILLISECOND;
 
             for (ServerLevel serverLevel2 : this.getAllLevels()) {
                 serverLevel2.getChunkSource().removeTicketsOnClosing();
@@ -636,8 +644,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.localIp;
     }
 
-    public void setLocalIp(String host) {
-        this.localIp = host;
+    public void setLocalIp(String localIp) {
+        this.localIp = localIp;
     }
 
     public boolean isRunning() {
@@ -664,36 +672,50 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 throw new IllegalStateException("Failed to initialize server");
             }
 
-            this.nextTickTime = Util.getMillis();
+            this.nextTickTimeNanos = Util.getNanos();
             this.statusIcon = this.loadStatusIcon().orElse(null);
             this.status = this.buildServerStatus();
 
             while (this.running) {
-                long l = Util.getMillis() - this.nextTickTime;
-                if (l > 2000L && this.nextTickTime - this.lastOverloadWarning >= 15000L) {
-                    long m = l / 50L;
-                    LOGGER.warn("Can't keep up! Is the server overloaded? Running {}ms or {} ticks behind", l, m);
-                    this.nextTickTime += m * 50L;
-                    this.lastOverloadWarning = this.nextTickTime;
+                long l;
+                if (!this.isPaused() && this.tickRateManager.isSprinting() && this.tickRateManager.checkShouldSprintThisTick()) {
+                    l = 0L;
+                    this.nextTickTimeNanos = Util.getNanos();
+                    this.lastOverloadWarningNanos = this.nextTickTimeNanos;
+                } else {
+                    l = this.tickRateManager.nanosecondsPerTick();
+                    long n = Util.getNanos() - this.nextTickTimeNanos;
+                    if (n > OVERLOADED_THRESHOLD_NANOS + 20L * l
+                        && this.nextTickTimeNanos - this.lastOverloadWarningNanos >= OVERLOADED_WARNING_INTERVAL_NANOS + 100L * l) {
+                        long o = n / l;
+                        LOGGER.warn("Can't keep up! Is the server overloaded? Running {}ms or {} ticks behind", n / TimeUtil.NANOSECONDS_PER_MILLISECOND, o);
+                        this.nextTickTimeNanos += o * l;
+                        this.lastOverloadWarningNanos = this.nextTickTimeNanos;
+                    }
                 }
 
+                boolean bl = l == 0L;
                 if (this.debugCommandProfilerDelayStart) {
                     this.debugCommandProfilerDelayStart = false;
                     this.debugCommandProfiler = new MinecraftServer.TimeProfiler(Util.getNanos(), this.tickCount);
                 }
 
-                this.nextTickTime += 50L;
+                this.nextTickTimeNanos += l;
                 this.startMetricsRecordingTick();
                 this.profiler.push("tick");
-                this.tickServer(this::haveTime);
+                this.tickServer(bl ? () -> false : this::haveTime);
                 this.profiler.popPush("nextTickWait");
                 this.mayHaveDelayedTasks = true;
-                this.delayedTasksMaxNextTickTime = Math.max(Util.getMillis() + 50L, this.nextTickTime);
+                this.delayedTasksMaxNextTickTimeNanos = Math.max(Util.getNanos() + l, this.nextTickTimeNanos);
                 this.waitUntilNextTick();
+                if (bl) {
+                    this.tickRateManager.endTickWork();
+                }
+
                 this.profiler.pop();
                 this.endMetricsRecordingTick();
                 this.isReady = true;
-                JvmProfiler.INSTANCE.onServerTick(this.averageTickTime);
+                JvmProfiler.INSTANCE.onServerTick(this.smoothedTickTimeMillis);
             }
         } catch (Throwable throwable2) {
             LOGGER.error("Encountered an unexpected exception", throwable2);
@@ -746,7 +768,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     private boolean haveTime() {
-        return this.runningTask() || Util.getMillis() < (this.mayHaveDelayedTasks ? this.delayedTasksMaxNextTickTime : this.nextTickTime);
+        return this.runningTask() || Util.getNanos() < (this.mayHaveDelayedTasks ? this.delayedTasksMaxNextTickTimeNanos : this.nextTickTimeNanos);
     }
 
     /**
@@ -777,7 +799,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             return true;
         }
 
-        if (this.haveTime()) {
+        if (this.tickRateManager.isSprinting() || this.haveTime()) {
             for (ServerLevel serverLevel : this.getAllLevels()) {
                 if (serverLevel.getChunkSource().pollTask()) {
                     return true;
@@ -832,19 +854,26 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     public void onServerExit() {
     }
 
+    public boolean isPaused() {
+        return false;
+    }
+
     /**
      * Main function called by run() every loop.
      */
     public void tickServer(BooleanSupplier hasTimeLeft) {
         long l = Util.getNanos();
         this.tickCount++;
+        this.tickRateManager.tick();
         this.tickChildren(hasTimeLeft);
-        if (l - this.lastServerStatus >= 5000000000L) {
+        if (l - this.lastServerStatus >= STATUS_EXPIRE_TIME_NANOS) {
             this.lastServerStatus = l;
             this.status = this.buildServerStatus();
         }
 
-        if (this.tickCount % 6000 == 0) {
+        this.ticksUntilAutosave--;
+        if (this.ticksUntilAutosave <= 0) {
+            this.ticksUntilAutosave = this.computeNextAutosaveInterval();
             LOGGER.debug("Autosave started");
             this.profiler.push("save");
             this.saveEverything(true, false, false);
@@ -853,11 +882,35 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         }
 
         this.profiler.push("tallying");
-        long m = this.tickTimes[this.tickCount % 100] = Util.getNanos() - l;
-        this.averageTickTime = this.averageTickTime * 0.8F + (float)m / 1000000.0F * 0.19999999F;
+        long m = Util.getNanos() - l;
+        int i = this.tickCount % 100;
+        this.aggregatedTickTimesNanos = this.aggregatedTickTimesNanos - this.tickTimesNanos[i];
+        this.aggregatedTickTimesNanos += m;
+        this.tickTimesNanos[i] = m;
+        this.smoothedTickTimeMillis = this.smoothedTickTimeMillis * 0.8F + (float)m / (float)TimeUtil.NANOSECONDS_PER_MILLISECOND * 0.19999999F;
         long n = Util.getNanos();
         this.logTickTime(n - l);
         this.profiler.pop();
+    }
+
+    private int computeNextAutosaveInterval() {
+        float f;
+        if (this.tickRateManager.isSprinting()) {
+            long l = this.getAverageTickTimeNanos() + 1L;
+            f = (float)TimeUtil.NANOSECONDS_PER_SECOND / (float)l;
+        } else {
+            f = this.tickRateManager.tickrate();
+        }
+
+        int i = 300;
+        return Math.max(100, (int)(f * 300.0F));
+    }
+
+    public void onTickRateChanged() {
+        int i = this.computeNextAutosaveInterval();
+        if (i < this.ticksUntilAutosave) {
+            this.ticksUntilAutosave = i;
+        }
     }
 
     protected void logTickTime(long tickTime) {
@@ -926,7 +979,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.getConnection().tick();
         this.profiler.popPush("players");
         this.playerList.tick();
-        if (SharedConstants.IS_RUNNING_IN_IDE) {
+        if (SharedConstants.IS_RUNNING_IN_IDE && this.tickRateManager.runsNormally()) {
             GameTestTicker.SINGLETON.tick();
         }
 
@@ -1377,7 +1430,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     public long getNextTickTime() {
-        return this.nextTickTime;
+        return this.nextTickTimeNanos;
     }
 
     public DataFixer getFixerUpper() {
@@ -1600,8 +1653,20 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.enforceWhitelist = whitelistEnabled;
     }
 
-    public float getAverageTickTime() {
-        return this.averageTickTime;
+    public float getCurrentSmoothedTickTime() {
+        return this.smoothedTickTimeMillis;
+    }
+
+    public ServerTickRateManager tickRateManager() {
+        return this.tickRateManager;
+    }
+
+    public long getAverageTickTimeNanos() {
+        return this.aggregatedTickTimesNanos / Math.min(100, Math.max(this.tickCount, 1));
+    }
+
+    public long[] getTickTimesNanos() {
+        return this.tickTimesNanos;
     }
 
     public int getProfilePermissions(GameProfile profile) {
@@ -1655,8 +1720,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private void dumpMiscStats(Path path) throws IOException {
         try (Writer writer = Files.newBufferedWriter(path)) {
             writer.write(String.format(Locale.ROOT, "pending_tasks: %d\n", this.getPendingTasksCount()));
-            writer.write(String.format(Locale.ROOT, "average_tick_time: %f\n", this.getAverageTickTime()));
-            writer.write(String.format(Locale.ROOT, "tick_times: %s\n", Arrays.toString(this.tickTimes)));
+            writer.write(String.format(Locale.ROOT, "average_tick_time: %f\n", this.getCurrentSmoothedTickTime()));
+            writer.write(String.format(Locale.ROOT, "tick_times: %s\n", Arrays.toString(this.tickTimesNanos)));
             writer.write(String.format(Locale.ROOT, "queue: %s\n", Util.backgroundExecutor()));
         }
     }
@@ -1865,7 +1930,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         }
     }
 
-    public record ServerResourcePackInfo(String url, String hash, boolean isRequired, @Nullable Component prompt) {
+    public record ServerResourcePackInfo(UUID id, String url, String hash, boolean isRequired, @Nullable Component prompt) {
     }
 
     static class TimeProfiler {

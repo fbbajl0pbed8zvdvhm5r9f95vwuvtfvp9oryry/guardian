@@ -49,10 +49,10 @@ public class LootCommand {
         return SharedSuggestionProvider.suggestResource(lootDataManager.getKeys(LootDataType.TABLE), builder);
     };
     private static final DynamicCommandExceptionType ERROR_NO_HELD_ITEMS = new DynamicCommandExceptionType(
-        target -> Component.translatable("commands.drop.no_held_items", target)
+        target -> Component.translatableEscape("commands.drop.no_held_items", target)
     );
     private static final DynamicCommandExceptionType ERROR_NO_LOOT_TABLE = new DynamicCommandExceptionType(
-        target -> Component.translatable("commands.drop.no_loot_table", target)
+        target -> Component.translatableEscape("commands.drop.no_loot_table", target)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
@@ -412,10 +412,15 @@ public class LootCommand {
         if (items.size() == 1) {
             ItemStack itemStack = items.get(0);
             source.sendSuccess(
-                () -> Component.translatable("commands.drop.success.single_with_table", itemStack.getCount(), itemStack.getDisplayName(), lootTable), false
+                () -> Component.translatable(
+                    "commands.drop.success.single_with_table", itemStack.getCount(), itemStack.getDisplayName(), Component.translationArg(lootTable)
+                ),
+                false
             );
         } else {
-            source.sendSuccess(() -> Component.translatable("commands.drop.success.multiple_with_table", items.size(), lootTable), false);
+            source.sendSuccess(
+                () -> Component.translatable("commands.drop.success.multiple_with_table", items.size(), Component.translationArg(lootTable)), false
+            );
         }
     }
 

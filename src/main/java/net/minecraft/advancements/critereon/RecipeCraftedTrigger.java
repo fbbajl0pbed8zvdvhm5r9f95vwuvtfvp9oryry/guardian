@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -9,36 +10,35 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
 
 public class RecipeCraftedTrigger extends SimpleCriterionTrigger<RecipeCraftedTrigger.TriggerInstance> {
-    protected RecipeCraftedTrigger.TriggerInstance createInstance(
-        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
-    ) {
-        ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(json, "recipe_id"));
-        List<ItemPredicate> list = ItemPredicate.fromJsonArray(json.get("ingredients"));
-        return new RecipeCraftedTrigger.TriggerInstance(player, resourceLocation, list);
+    @Override
+    public Codec<RecipeCraftedTrigger.TriggerInstance> codec() {
+        return RecipeCraftedTrigger.TriggerInstance.CODEC;
     }
 
     public void trigger(ServerPlayer player, ResourceLocation recipeId, List<ItemStack> items) {
         this.trigger(player, triggerInstance -> triggerInstance.matches(recipeId, items));
     }
 
-    public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final ResourceLocation recipeId;
-        private final List<ItemPredicate> predicates;
+    public record TriggerInstance(Optional<ContextAwarePredicate> player, ResourceLocation recipeId, List<ItemPredicate> ingredients)
+        implements SimpleCriterionTrigger.SimpleInstance {
+        public static final Codec<RecipeCraftedTrigger.TriggerInstance> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "player").forGetter(RecipeCraftedTrigger.TriggerInstance::player),
+                    ResourceLocation.CODEC.fieldOf("recipe_id").forGetter(RecipeCraftedTrigger.TriggerInstance::recipeId),
+                    ExtraCodecs.strictOptionalField(ItemPredicate.CODEC.listOf(), "ingredients", List.of())
+                        .forGetter(RecipeCraftedTrigger.TriggerInstance::ingredients)
+                )
+                .apply(instance, RecipeCraftedTrigger.TriggerInstance::new)
+        );
 
-        public TriggerInstance(Optional<ContextAwarePredicate> player, ResourceLocation recipeId, List<ItemPredicate> predicates) {
-            super(player);
-            this.recipeId = recipeId;
-            this.predicates = predicates;
-        }
-
-        public static Criterion<RecipeCraftedTrigger.TriggerInstance> craftedItem(ResourceLocation recipeId, List<ItemPredicate.Builder> predicates) {
+        public static Criterion<RecipeCraftedTrigger.TriggerInstance> craftedItem(ResourceLocation recipeId, List<ItemPredicate.Builder> ingredients) {
             return CriteriaTriggers.RECIPE_CRAFTED
                 .createCriterion(
-                    new RecipeCraftedTrigger.TriggerInstance(Optional.empty(), recipeId, predicates.stream().map(ItemPredicate.Builder::build).toList())
+                    new RecipeCraftedTrigger.TriggerInstance(Optional.empty(), recipeId, ingredients.stream().map(ItemPredicate.Builder::build).toList())
                 );
         }
 
@@ -53,7 +53,7 @@ public class RecipeCraftedTrigger extends SimpleCriterionTrigger<RecipeCraftedTr
 
             List<ItemStack> list = new ArrayList<>(items);
 
-            for (ItemPredicate itemPredicate : this.predicates) {
+            for (ItemPredicate itemPredicate : this.ingredients) {
                 boolean bl = false;
                 Iterator<ItemStack> iterator = list.iterator();
 
@@ -71,17 +71,6 @@ public class RecipeCraftedTrigger extends SimpleCriterionTrigger<RecipeCraftedTr
             }
 
             return true;
-        }
-
-        @Override
-        public JsonObject serializeToJson() {
-            JsonObject jsonObject = super.serializeToJson();
-            jsonObject.addProperty("recipe_id", this.recipeId.toString());
-            if (!this.predicates.isEmpty()) {
-                jsonObject.add("ingredients", ItemPredicate.serializeToJsonArray(this.predicates));
-            }
-
-            return jsonObject;
         }
     }
 }

@@ -117,6 +117,10 @@ public class ServerData {
         return this.type == ServerData.Type.REALM;
     }
 
+    public ServerData.Type type() {
+        return this.type;
+    }
+
     public void setEnforcesSecureChat(boolean enforcesSecureChat) {
         this.enforcesSecureChat = enforcesSecureChat;
     }

@@ -101,7 +101,7 @@ public record ChatType(ChatTypeDecoration chat, ChatTypeDecoration narration) {
 
     public record BoundNetwork(int chatType, Component name, @Nullable Component targetName) {
         public BoundNetwork(FriendlyByteBuf buffer) {
-            this(buffer.readVarInt(), buffer.readComponent(), buffer.readNullable(FriendlyByteBuf::readComponent));
+            this(buffer.readVarInt(), buffer.readComponentTrusted(), buffer.readNullable(FriendlyByteBuf::readComponentTrusted));
         }
 
         public void write(FriendlyByteBuf buffer) {

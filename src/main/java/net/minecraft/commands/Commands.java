@@ -9,6 +9,7 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContextBuilder;
+import com.mojang.brigadier.context.ContextChain;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
@@ -16,6 +17,7 @@ import com.mojang.logging.LogUtils;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
@@ -23,6 +25,7 @@ import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
+import net.minecraft.commands.execution.ExecutionContext;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.commands.synchronization.ArgumentUtils;
 import net.minecraft.commands.synchronization.SuggestionProviders;
@@ -39,6 +42,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.commands.AdvancementCommands;
 import net.minecraft.server.commands.AttributeCommand;
 import net.minecraft.server.commands.BanIpCommands;
@@ -52,6 +56,8 @@ import net.minecraft.server.commands.DataPackCommand;
 import net.minecraft.server.commands.DeOpCommands;
 import net.minecraft.server.commands.DebugCommand;
 import net.minecraft.server.commands.DebugConfigCommand;
+import net.minecraft.server.commands.DebugMobSpawningCommand;
+import net.minecraft.server.commands.DebugPathCommand;
 import net.minecraft.server.commands.DefaultGameModeCommands;
 import net.minecraft.server.commands.DifficultyCommand;
 import net.minecraft.server.commands.EffectCommands;
@@ -83,9 +89,11 @@ import net.minecraft.server.commands.PerfCommand;
 import net.minecraft.server.commands.PlaceCommand;
 import net.minecraft.server.commands.PlaySoundCommand;
 import net.minecraft.server.commands.PublishCommand;
+import net.minecraft.server.commands.RaidCommand;
 import net.minecraft.server.commands.RandomCommand;
 import net.minecraft.server.commands.RecipeCommand;
 import net.minecraft.server.commands.ReloadCommand;
+import net.minecraft.server.commands.ResetChunksCommand;
 import net.minecraft.server.commands.ReturnCommand;
 import net.minecraft.server.commands.RideCommand;
 import net.minecraft.server.commands.SaveAllCommand;
@@ -95,6 +103,7 @@ import net.minecraft.server.commands.SayCommand;
 import net.minecraft.server.commands.ScheduleCommand;
 import net.minecraft.server.commands.ScoreboardCommand;
 import net.minecraft.server.commands.SeedCommand;
+import net.minecraft.server.commands.ServerPackCommand;
 import net.minecraft.server.commands.SetBlockCommand;
 import net.minecraft.server.commands.SetPlayerIdleTimeoutCommand;
 import net.minecraft.server.commands.SetSpawnCommand;
@@ -110,9 +119,11 @@ import net.minecraft.server.commands.TeamCommand;
 import net.minecraft.server.commands.TeamMsgCommand;
 import net.minecraft.server.commands.TeleportCommand;
 import net.minecraft.server.commands.TellRawCommand;
+import net.minecraft.server.commands.TickCommand;
 import net.minecraft.server.commands.TimeCommand;
 import net.minecraft.server.commands.TitleCommand;
 import net.minecraft.server.commands.TriggerCommand;
+import net.minecraft.server.commands.WardenSpawnTrackerCommand;
 import net.minecraft.server.commands.WeatherCommand;
 import net.minecraft.server.commands.WhitelistCommand;
 import net.minecraft.server.commands.WorldBorderCommand;
@@ -120,9 +131,11 @@ import net.minecraft.server.commands.data.DataCommands;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
+import net.minecraft.world.level.GameRules;
 import org.slf4j.Logger;
 
 public class Commands {
+    private static final ThreadLocal<ExecutionContext<CommandSourceStack>> CURRENT_EXECUTION_CONTEXT = new ThreadLocal<>();
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final int LEVEL_ALL = 0;
     public static final int LEVEL_MODERATORS = 1;
@@ -187,6 +200,7 @@ public class Commands {
         TeamMsgCommand.register(this.dispatcher);
         TeleportCommand.register(this.dispatcher);
         TellRawCommand.register(this.dispatcher);
+        TickCommand.register(this.dispatcher);
         TimeCommand.register(this.dispatcher);
         TitleCommand.register(this.dispatcher);
         TriggerCommand.register(this.dispatcher);
@@ -198,7 +212,13 @@ public class Commands {
 
         if (SharedConstants.IS_RUNNING_IN_IDE) {
             TestCommand.register(this.dispatcher);
+            ResetChunksCommand.register(this.dispatcher);
+            RaidCommand.register(this.dispatcher);
+            DebugPathCommand.register(this.dispatcher);
+            DebugMobSpawningCommand.register(this.dispatcher);
+            WardenSpawnTrackerCommand.register(this.dispatcher);
             SpawnArmorTrimsCommand.register(this.dispatcher);
+            ServerPackCommand.register(this.dispatcher);
             if (selection.includeDedicated) {
                 DebugConfigCommand.register(this.dispatcher);
             }
@@ -225,7 +245,7 @@ public class Commands {
             PublishCommand.register(this.dispatcher);
         }
 
-        this.dispatcher.setConsumer((contextx, success, result) -> ((CommandSourceStack)contextx.getSource()).onCommandComplete(contextx, success, result));
+        this.dispatcher.setConsumer(ExecutionCommandSource.resultConsumer());
     }
 
     public static <S> ParseResults<S> mapSource(ParseResults<S> parseResults, UnaryOperator<S> mapper) {
@@ -234,32 +254,62 @@ public class Commands {
         return new ParseResults<>(commandContextBuilder2, parseResults.getReader(), parseResults.getExceptions());
     }
 
-    /**
-     * Runs a command.
-     * 
-     * @return The success value of the command, or 0 if an exception occurred.
-     */
-    public int performPrefixedCommand(CommandSourceStack source, String command) {
+    public void performPrefixedCommand(CommandSourceStack source, String command) {
         command = command.startsWith("/") ? command.substring(1) : command;
-        return this.performCommand(this.dispatcher.parse(command, source), command);
+        this.performCommand(this.dispatcher.parse(command, source), command);
     }
 
-    /**
-     * Runs a command.
-     * 
-     * @return The success value of the command, or 0 if an exception occurred.
-     */
-    public int performCommand(ParseResults<CommandSourceStack> parseResults, String command) {
+    public void performCommand(ParseResults<CommandSourceStack> parseResults, String command) {
         CommandSourceStack commandSourceStack = parseResults.getContext().getSource();
         commandSourceStack.getServer().getProfiler().push(() -> "/" + command);
+        ContextChain<CommandSourceStack> contextChain = finishParsing(parseResults, command, commandSourceStack);
 
         try {
-            return this.dispatcher.execute(parseResults);
-        } catch (CommandRuntimeException commandRuntimeException) {
-            commandSourceStack.sendFailure(commandRuntimeException.getComponent());
-            return 0;
+            if (contextChain != null) {
+                executeCommandInContext(
+                    commandSourceStack,
+                    executionContext -> ExecutionContext.queueInitialCommandExecution(
+                        executionContext, command, contextChain, commandSourceStack, CommandResultCallback.EMPTY
+                    )
+                );
+            }
+        } catch (Exception exception) {
+            MutableComponent mutableComponent = Component.literal(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage());
+            if (LOGGER.isDebugEnabled()) {
+                LOGGER.error("Command exception: /{}", command, exception);
+                StackTraceElement[] stackTraceElements = exception.getStackTrace();
+
+                for (int i = 0; i < Math.min(stackTraceElements.length, 3); i++) {
+                    mutableComponent.append("\n\n")
+                        .append(stackTraceElements[i].getMethodName())
+                        .append("\n ")
+                        .append(stackTraceElements[i].getFileName())
+                        .append(":")
+                        .append(String.valueOf(stackTraceElements[i].getLineNumber()));
+                }
+            }
+
+            commandSourceStack.sendFailure(
+                Component.translatable("command.failed")
+                    .withStyle(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, mutableComponent)))
+            );
+            if (SharedConstants.IS_RUNNING_IN_IDE) {
+                commandSourceStack.sendFailure(Component.literal(Util.describeError(exception)));
+                LOGGER.error("'/{}' threw an exception", command, exception);
+            }
+        } finally {
+            commandSourceStack.getServer().getProfiler().pop();
+        }
+    }
+
+    @Nullable
+    private static ContextChain<CommandSourceStack> finishParsing(ParseResults<CommandSourceStack> parseResults, String command, CommandSourceStack source) {
+        try {
+            validateParseResults(parseResults);
+            return ContextChain.tryFlatten(parseResults.getContext().build(command))
+                .orElseThrow(() -> CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().createWithContext(parseResults.getReader()));
         } catch (CommandSyntaxException commandSyntaxException) {
-            commandSourceStack.sendFailure(ComponentUtils.fromMessage(commandSyntaxException.getRawMessage()));
+            source.sendFailure(ComponentUtils.fromMessage(commandSyntaxException.getRawMessage()));
             if (commandSyntaxException.getInput() != null && commandSyntaxException.getCursor() >= 0) {
                 int i = Math.min(commandSyntaxException.getInput().length(), commandSyntaxException.getCursor());
                 MutableComponent mutableComponent = Component.empty()
@@ -277,38 +327,30 @@ public class Commands {
                 }
 
                 mutableComponent.append(Component.translatable("command.context.here").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));
-                commandSourceStack.sendFailure(mutableComponent);
+                source.sendFailure(mutableComponent);
             }
 
-            return 0;
-        } catch (Exception exception) {
-            MutableComponent mutableComponent2 = Component.literal(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage());
-            if (LOGGER.isDebugEnabled()) {
-                LOGGER.error("Command exception: /{}", command, exception);
-                StackTraceElement[] stackTraceElements = exception.getStackTrace();
+            return null;
+        }
+    }
 
-                for (int j = 0; j < Math.min(stackTraceElements.length, 3); j++) {
-                    mutableComponent2.append("\n\n")
-                        .append(stackTraceElements[j].getMethodName())
-                        .append("\n ")
-                        .append(stackTraceElements[j].getFileName())
-                        .append(":")
-                        .append(String.valueOf(stackTraceElements[j].getLineNumber()));
-                }
+    public static void executeCommandInContext(CommandSourceStack source, Consumer<ExecutionContext<CommandSourceStack>> contextConsumer) {
+        MinecraftServer minecraftServer = source.getServer();
+        ExecutionContext<CommandSourceStack> executionContext = CURRENT_EXECUTION_CONTEXT.get();
+        boolean bl = executionContext == null;
+        if (bl) {
+            int i = Math.max(1, minecraftServer.getGameRules().getInt(GameRules.RULE_MAX_COMMAND_CHAIN_LENGTH));
+            int j = minecraftServer.getGameRules().getInt(GameRules.RULE_MAX_COMMAND_FORK_COUNT);
+
+            try (ExecutionContext<CommandSourceStack> executionContext2 = new ExecutionContext<>(i, j, minecraftServer.getProfiler())) {
+                CURRENT_EXECUTION_CONTEXT.set(executionContext2);
+                contextConsumer.accept(executionContext2);
+                executionContext2.runCommandQueue();
+            } finally {
+                CURRENT_EXECUTION_CONTEXT.set(null);
             }
-
-            commandSourceStack.sendFailure(
-                Component.translatable("command.failed")
-                    .withStyle(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, mutableComponent2)))
-            );
-            if (SharedConstants.IS_RUNNING_IN_IDE) {
-                commandSourceStack.sendFailure(Component.literal(Util.describeError(exception)));
-                LOGGER.error("'/{}' threw an exception", command, exception);
-            }
-
-            return 0;
-        } finally {
-            commandSourceStack.getServer().getProfiler().pop();
+        } else {
+            contextConsumer.accept(executionContext);
         }
     }
 
@@ -329,9 +371,9 @@ public class Commands {
         for (CommandNode<CommandSourceStack> commandNode : rootCommandSource.getChildren()) {
             if (commandNode.canUse(source)) {
                 ArgumentBuilder<SharedSuggestionProvider, ?> argumentBuilder = commandNode.createBuilder();
-                argumentBuilder.requires(suggestionProvider -> true);
+                argumentBuilder.requires(sharedSuggestionProvider -> true);
                 if (argumentBuilder.getCommand() != null) {
-                    argumentBuilder.executes(context -> 0);
+                    argumentBuilder.executes(commandContext -> 0);
                 }
 
                 if (argumentBuilder instanceof RequiredArgumentBuilder<SharedSuggestionProvider, ?> requiredArgumentBuilder
@@ -368,9 +410,9 @@ public class Commands {
     }
 
     public static Predicate<String> createValidator(Commands.ParseFunction parser) {
-        return input -> {
+        return string -> {
             try {
-                parser.parse(new StringReader(input));
+                parser.parse(new StringReader(string));
                 return true;
             } catch (CommandSyntaxException commandSyntaxException) {
                 return false;
@@ -380,6 +422,13 @@ public class Commands {
 
     public CommandDispatcher<CommandSourceStack> getDispatcher() {
         return this.dispatcher;
+    }
+
+    public static <S> void validateParseResults(ParseResults<S> parseResults) throws CommandSyntaxException {
+        CommandSyntaxException commandSyntaxException = getParseException(parseResults);
+        if (commandSyntaxException != null) {
+            throw commandSyntaxException;
+        }
     }
 
     @Nullable
@@ -421,8 +470,11 @@ public class Commands {
         CommandDispatcher<CommandSourceStack> commandDispatcher = new Commands(Commands.CommandSelection.ALL, commandBuildContext).getDispatcher();
         RootCommandNode<CommandSourceStack> rootCommandNode = commandDispatcher.getRoot();
         commandDispatcher.findAmbiguities(
-            (parent, child, sibling, inputs) -> LOGGER.warn(
-                "Ambiguity between arguments {} and {} with inputs: {}", commandDispatcher.getPath(child), commandDispatcher.getPath(sibling), inputs
+            (commandNode, commandNode2, commandNode3, collection) -> LOGGER.warn(
+                "Ambiguity between arguments {} and {} with inputs: {}",
+                commandDispatcher.getPath(commandNode2),
+                commandDispatcher.getPath(commandNode3),
+                collection
             )
         );
         Set<ArgumentType<?>> set = ArgumentUtils.findUsedArgumentTypes(rootCommandNode);

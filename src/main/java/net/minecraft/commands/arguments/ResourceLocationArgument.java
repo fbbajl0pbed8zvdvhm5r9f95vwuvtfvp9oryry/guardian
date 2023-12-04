@@ -21,16 +21,16 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 public class ResourceLocationArgument implements ArgumentType<ResourceLocation> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "012");
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_ADVANCEMENT = new DynamicCommandExceptionType(
-        advancement -> Component.translatable("advancement.advancementNotFound", advancement)
+        advancement -> Component.translatableEscape("advancement.advancementNotFound", advancement)
     );
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_RECIPE = new DynamicCommandExceptionType(
-        recipe -> Component.translatable("recipe.notFound", recipe)
+        recipe -> Component.translatableEscape("recipe.notFound", recipe)
     );
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_PREDICATE = new DynamicCommandExceptionType(
-        predicate -> Component.translatable("predicate.unknown", predicate)
+        predicate -> Component.translatableEscape("predicate.unknown", predicate)
     );
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_ITEM_MODIFIER = new DynamicCommandExceptionType(
-        attribute -> Component.translatable("item_modifier.unknown", attribute)
+        attribute -> Component.translatableEscape("item_modifier.unknown", attribute)
     );
 
     public static ResourceLocationArgument id() {

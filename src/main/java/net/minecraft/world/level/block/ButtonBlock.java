@@ -1,5 +1,9 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,7 +16,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -28,6 +34,14 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
+    public static final MapCodec<ButtonBlock> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(
+                BlockSetType.CODEC.fieldOf("block_set_type").forGetter(buttonBlock -> buttonBlock.type),
+                Codec.intRange(1, 1024).fieldOf("ticks_to_stay_pressed").forGetter(buttonBlock -> buttonBlock.ticksToStayPressed),
+                propertiesCodec()
+            )
+            .apply(instance, ButtonBlock::new)
+    );
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     private static final int PRESSED_DEPTH = 1;
     private static final int UNPRESSED_DEPTH = 2;
@@ -51,14 +65,17 @@ public class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
     protected static final VoxelShape PRESSED_EAST_AABB = Block.box(0.0, 6.0, 5.0, 1.0, 10.0, 11.0);
     private final BlockSetType type;
     private final int ticksToStayPressed;
-    private final boolean arrowsCanPress;
 
-    protected ButtonBlock(BlockBehaviour.Properties properties, BlockSetType type, int ticksToStayPressed, boolean arrowsCanPress) {
+    @Override
+    public MapCodec<ButtonBlock> codec() {
+        return CODEC;
+    }
+
+    protected ButtonBlock(BlockSetType type, int ticksToStayPressed, BlockBehaviour.Properties properties) {
         super(properties.sound(type.soundType()));
         this.type = type;
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false).setValue(FACE, AttachFace.WALL));
         this.ticksToStayPressed = ticksToStayPressed;
-        this.arrowsCanPress = arrowsCanPress;
     }
 
     @Override
@@ -99,6 +116,15 @@ public class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
         this.playSound(player, level, pos, true);
         level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    public void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
+        if (explosion.getBlockInteraction() == Explosion.BlockInteraction.TRIGGER_BLOCK && !level.isClientSide() && !state.getValue(POWERED)) {
+            this.press(state, level, pos);
+        }
+
+        super.onExplosionHit(state, level, pos, explosion, dropConsumer);
     }
 
     public void press(BlockState state, Level level, BlockPos pos) {
@@ -173,13 +199,13 @@ public class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
 
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (!level.isClientSide && this.arrowsCanPress && !state.getValue(POWERED)) {
+        if (!level.isClientSide && this.type.canButtonBeActivatedByArrows() && !state.getValue(POWERED)) {
             this.checkPressed(state, level, pos);
         }
     }
 
     protected void checkPressed(BlockState state, Level level, BlockPos pos) {
-        AbstractArrow abstractArrow = this.arrowsCanPress
+        AbstractArrow abstractArrow = this.type.canButtonBeActivatedByArrows()
             ? level.getEntitiesOfClass(AbstractArrow.class, state.getShape(level, pos).bounds().move(pos)).stream().findFirst().orElse(null)
             : null;
         boolean bl = abstractArrow != null;

@@ -16,10 +16,12 @@ import net.minecraft.util.random.SimpleWeightedRandomList;
 import net.minecraft.util.random.WeightedEntry;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import org.slf4j.Logger;
@@ -124,9 +126,10 @@ public abstract class BaseSpawner {
                             return;
                         }
 
-                        int k = serverLevel.getEntitiesOfClass(
-                                entity.getClass(),
-                                new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1).inflate(this.spawnRange)
+                        int k = serverLevel.getEntities(
+                                EntityTypeTest.forExactClass(entity.getClass()),
+                                new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1).inflate(this.spawnRange),
+                                EntitySelector.NO_SPECTATORS
                             )
                             .size();
                         if (k >= this.maxNearbyEntities) {
@@ -241,9 +244,9 @@ public abstract class BaseSpawner {
     }
 
     @Nullable
-    public Entity getOrCreateDisplayEntity(Level level, RandomSource random, BlockPos pos) {
+    public Entity getOrCreateDisplayEntity(Level level, BlockPos pos) {
         if (this.displayEntity == null) {
-            CompoundTag compoundTag = this.getOrCreateNextSpawnData(level, random, pos).getEntityToSpawn();
+            CompoundTag compoundTag = this.getOrCreateNextSpawnData(level, level.getRandom(), pos).getEntityToSpawn();
             if (!compoundTag.contains("id", 8)) {
                 return null;
             }

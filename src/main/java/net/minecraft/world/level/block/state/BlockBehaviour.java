@@ -1,12 +1,15 @@
 package net.minecraft.world.level.block.state;
 
 import com.google.common.collect.ImmutableMap;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
@@ -18,6 +21,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.DebugPackets;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
@@ -41,6 +45,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -112,6 +117,20 @@ public abstract class BlockBehaviour implements FeatureElement {
         this.properties = properties;
     }
 
+    public BlockBehaviour.Properties properties() {
+        return this.properties;
+    }
+
+    protected abstract MapCodec<? extends Block> codec();
+
+    protected static <B extends Block> RecordCodecBuilder<B, BlockBehaviour.Properties> propertiesCodec() {
+        return BlockBehaviour.Properties.CODEC.fieldOf("properties").forGetter(BlockBehaviour::properties);
+    }
+
+    public static <B extends Block> MapCodec<B> simpleCodec(Function<BlockBehaviour.Properties, B> factory) {
+        return RecordCodecBuilder.mapCodec(instance -> instance.group(propertiesCodec()).apply(instance, factory));
+    }
+
     /**
      * Updates the shapes of indirect neighbors of this block. This method is analogous to
      * {@link net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase#updateNeighbourShapes}
@@ -168,6 +187,31 @@ public abstract class BlockBehaviour implements FeatureElement {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (state.hasBlockEntity() && !state.is(newState.getBlock())) {
             level.removeBlockEntity(pos);
+        }
+    }
+
+    @Deprecated
+    public void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
+        if (!state.isAir() && explosion.getBlockInteraction() != Explosion.BlockInteraction.TRIGGER_BLOCK) {
+            Block block = state.getBlock();
+            boolean bl = explosion.getIndirectSourceEntity() instanceof Player;
+            if (block.dropFromExplosion(explosion) && level instanceof ServerLevel serverLevel) {
+                BlockEntity blockEntity = state.hasBlockEntity() ? level.getBlockEntity(pos) : null;
+                LootParams.Builder builder = new LootParams.Builder(serverLevel)
+                    .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
+                    .withParameter(LootContextParams.TOOL, ItemStack.EMPTY)
+                    .withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity)
+                    .withOptionalParameter(LootContextParams.THIS_ENTITY, explosion.getDirectSourceEntity());
+                if (explosion.getBlockInteraction() == Explosion.BlockInteraction.DESTROY_WITH_DECAY) {
+                    builder.withParameter(LootContextParams.EXPLOSION_RADIUS, explosion.radius());
+                }
+
+                state.spawnAfterBreak(serverLevel, pos, ItemStack.EMPTY, bl);
+                state.getDrops(builder).forEach(itemStack -> dropConsumer.accept(itemStack, pos));
+            }
+
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+            block.wasExploded(level, pos, explosion);
         }
     }
 
@@ -364,7 +408,6 @@ public abstract class BlockBehaviour implements FeatureElement {
      */
     @Deprecated
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        this.tick(state, level, pos, random);
     }
 
     @Deprecated
@@ -772,6 +815,10 @@ public abstract class BlockBehaviour implements FeatureElement {
             this.getBlock().onRemove(this.asState(), level, pos, newState, movedByPiston);
         }
 
+        public void onExplosionHit(Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
+            this.getBlock().onExplosionHit(this.asState(), level, pos, explosion, dropConsumer);
+        }
+
         public void tick(ServerLevel level, BlockPos pos, RandomSource random) {
             this.getBlock().tick(this.asState(), level, pos, random);
         }
@@ -872,6 +919,10 @@ public abstract class BlockBehaviour implements FeatureElement {
 
         public boolean is(Block block) {
             return this.getBlock() == block;
+        }
+
+        public boolean is(ResourceKey<Block> block) {
+            return this.getBlock().builtInRegistryHolder().is(block);
         }
 
         public FluidState getFluidState() {
@@ -996,10 +1047,11 @@ public abstract class BlockBehaviour implements FeatureElement {
     }
 
     public static class Properties {
-        Function<BlockState, MapColor> mapColor = state -> MapColor.NONE;
+        public static final Codec<BlockBehaviour.Properties> CODEC = Codec.unit(() -> of());
+        Function<BlockState, MapColor> mapColor = blockState -> MapColor.NONE;
         boolean hasCollision = true;
         SoundType soundType = SoundType.STONE;
-        ToIntFunction<BlockState> lightEmission = state -> 0;
+        ToIntFunction<BlockState> lightEmission = blockState -> 0;
         float explosionResistance;
         float destroyTime;
         boolean requiresCorrectToolForDrops;
@@ -1034,7 +1086,7 @@ public abstract class BlockBehaviour implements FeatureElement {
          */
         BlockBehaviour.StatePredicate isViewBlocking = this.isSuffocating;
         BlockBehaviour.StatePredicate hasPostProcess = (state, level, pos) -> false;
-        BlockBehaviour.StatePredicate emissiveRendering = (state, level, pos) -> false;
+        BlockBehaviour.StatePredicate emissiveRendering = (blockState, blockGetter, blockPos) -> false;
         boolean dynamicShape;
         FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
         Optional<BlockBehaviour.OffsetFunction> offsetFunction = Optional.empty();
@@ -1046,42 +1098,57 @@ public abstract class BlockBehaviour implements FeatureElement {
             return new BlockBehaviour.Properties();
         }
 
-        public static BlockBehaviour.Properties copy(BlockBehaviour blockBehaviour) {
+        public static BlockBehaviour.Properties ofFullCopy(BlockBehaviour blockBehaviour) {
+            BlockBehaviour.Properties properties = ofLegacyCopy(blockBehaviour);
+            BlockBehaviour.Properties properties2 = blockBehaviour.properties;
+            properties.jumpFactor = properties2.jumpFactor;
+            properties.isRedstoneConductor = properties2.isRedstoneConductor;
+            properties.isValidSpawn = properties2.isValidSpawn;
+            properties.hasPostProcess = properties2.hasPostProcess;
+            properties.isSuffocating = properties2.isSuffocating;
+            properties.isViewBlocking = properties2.isViewBlocking;
+            properties.drops = properties2.drops;
+            return properties;
+        }
+
+        @Deprecated
+        public static BlockBehaviour.Properties ofLegacyCopy(BlockBehaviour blockBehaviour) {
             BlockBehaviour.Properties properties = new BlockBehaviour.Properties();
-            properties.destroyTime = blockBehaviour.properties.destroyTime;
-            properties.explosionResistance = blockBehaviour.properties.explosionResistance;
-            properties.hasCollision = blockBehaviour.properties.hasCollision;
-            properties.isRandomlyTicking = blockBehaviour.properties.isRandomlyTicking;
-            properties.lightEmission = blockBehaviour.properties.lightEmission;
-            properties.mapColor = blockBehaviour.properties.mapColor;
-            properties.soundType = blockBehaviour.properties.soundType;
-            properties.friction = blockBehaviour.properties.friction;
-            properties.speedFactor = blockBehaviour.properties.speedFactor;
-            properties.dynamicShape = blockBehaviour.properties.dynamicShape;
-            properties.canOcclude = blockBehaviour.properties.canOcclude;
-            properties.isAir = blockBehaviour.properties.isAir;
-            properties.ignitedByLava = blockBehaviour.properties.ignitedByLava;
-            properties.liquid = blockBehaviour.properties.liquid;
-            properties.forceSolidOff = blockBehaviour.properties.forceSolidOff;
-            properties.forceSolidOn = blockBehaviour.properties.forceSolidOn;
-            properties.pushReaction = blockBehaviour.properties.pushReaction;
-            properties.requiresCorrectToolForDrops = blockBehaviour.properties.requiresCorrectToolForDrops;
-            properties.offsetFunction = blockBehaviour.properties.offsetFunction;
-            properties.spawnTerrainParticles = blockBehaviour.properties.spawnTerrainParticles;
-            properties.requiredFeatures = blockBehaviour.properties.requiredFeatures;
-            properties.emissiveRendering = blockBehaviour.properties.emissiveRendering;
-            properties.instrument = blockBehaviour.properties.instrument;
-            properties.replaceable = blockBehaviour.properties.replaceable;
+            BlockBehaviour.Properties properties2 = blockBehaviour.properties;
+            properties.destroyTime = properties2.destroyTime;
+            properties.explosionResistance = properties2.explosionResistance;
+            properties.hasCollision = properties2.hasCollision;
+            properties.isRandomlyTicking = properties2.isRandomlyTicking;
+            properties.lightEmission = properties2.lightEmission;
+            properties.mapColor = properties2.mapColor;
+            properties.soundType = properties2.soundType;
+            properties.friction = properties2.friction;
+            properties.speedFactor = properties2.speedFactor;
+            properties.dynamicShape = properties2.dynamicShape;
+            properties.canOcclude = properties2.canOcclude;
+            properties.isAir = properties2.isAir;
+            properties.ignitedByLava = properties2.ignitedByLava;
+            properties.liquid = properties2.liquid;
+            properties.forceSolidOff = properties2.forceSolidOff;
+            properties.forceSolidOn = properties2.forceSolidOn;
+            properties.pushReaction = properties2.pushReaction;
+            properties.requiresCorrectToolForDrops = properties2.requiresCorrectToolForDrops;
+            properties.offsetFunction = properties2.offsetFunction;
+            properties.spawnTerrainParticles = properties2.spawnTerrainParticles;
+            properties.requiredFeatures = properties2.requiredFeatures;
+            properties.emissiveRendering = properties2.emissiveRendering;
+            properties.instrument = properties2.instrument;
+            properties.replaceable = properties2.replaceable;
             return properties;
         }
 
         public BlockBehaviour.Properties mapColor(DyeColor mapColor) {
-            this.mapColor = state -> mapColor.getMapColor();
+            this.mapColor = blockState -> mapColor.getMapColor();
             return this;
         }
 
         public BlockBehaviour.Properties mapColor(MapColor mapColor) {
-            this.mapColor = state -> mapColor;
+            this.mapColor = blockState -> mapColor;
             return this;
         }
 
@@ -1241,9 +1308,9 @@ public abstract class BlockBehaviour implements FeatureElement {
         public BlockBehaviour.Properties offsetType(BlockBehaviour.OffsetType offsetType) {
             switch (offsetType) {
                 case XYZ:
-                    this.offsetFunction = Optional.of((state, level, pos) -> {
-                        Block block = state.getBlock();
-                        long l = Mth.getSeed(pos.getX(), 0, pos.getZ());
+                    this.offsetFunction = Optional.of((blockState, blockGetter, blockPos) -> {
+                        Block block = blockState.getBlock();
+                        long l = Mth.getSeed(blockPos.getX(), 0, blockPos.getZ());
                         double d = ((float)(l >> 4 & 15L) / 15.0F - 1.0) * block.getMaxVerticalOffset();
                         float f = block.getMaxHorizontalOffset();
                         double e = Mth.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);

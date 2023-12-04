@@ -1,46 +1,36 @@
 package net.minecraft.advancements;
 
-import com.google.common.collect.Lists;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import java.util.Arrays;
+import com.google.common.collect.ImmutableList;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import javax.annotation.Nullable;
-import net.minecraft.commands.CommandFunction;
+import java.util.Optional;
+import net.minecraft.commands.CacheableFunction;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
-public class AdvancementRewards {
-    public static final AdvancementRewards EMPTY = new AdvancementRewards(
-        0, new ResourceLocation[0], new ResourceLocation[0], CommandFunction.CacheableFunction.NONE
+public record AdvancementRewards(int experience, List<ResourceLocation> loot, List<ResourceLocation> recipes, Optional<CacheableFunction> function) {
+    public static final Codec<AdvancementRewards> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+                ExtraCodecs.strictOptionalField(Codec.INT, "experience", 0).forGetter(AdvancementRewards::experience),
+                ExtraCodecs.strictOptionalField(ResourceLocation.CODEC.listOf(), "loot", List.of()).forGetter(AdvancementRewards::loot),
+                ExtraCodecs.strictOptionalField(ResourceLocation.CODEC.listOf(), "recipes", List.of()).forGetter(AdvancementRewards::recipes),
+                ExtraCodecs.strictOptionalField(CacheableFunction.CODEC, "function").forGetter(AdvancementRewards::function)
+            )
+            .apply(instance, AdvancementRewards::new)
     );
-    private final int experience;
-    private final ResourceLocation[] loot;
-    private final ResourceLocation[] recipes;
-    private final CommandFunction.CacheableFunction function;
-
-    public AdvancementRewards(int experience, ResourceLocation[] loot, ResourceLocation[] recipes, CommandFunction.CacheableFunction function) {
-        this.experience = experience;
-        this.loot = loot;
-        this.recipes = recipes;
-        this.function = function;
-    }
-
-    public ResourceLocation[] getRecipes() {
-        return this.recipes;
-    }
+    public static final AdvancementRewards EMPTY = new AdvancementRewards(0, List.of(), List.of(), Optional.empty());
 
     public void grant(ServerPlayer player) {
         player.giveExperiencePoints(this.experience);
@@ -79,101 +69,24 @@ public class AdvancementRewards {
             player.containerMenu.broadcastChanges();
         }
 
-        if (this.recipes.length > 0) {
+        if (!this.recipes.isEmpty()) {
             player.awardRecipesByKey(this.recipes);
         }
 
         MinecraftServer minecraftServer = player.server;
         this.function
-            .get(minecraftServer.getFunctions())
+            .flatMap(cacheableFunction -> cacheableFunction.get(minecraftServer.getFunctions()))
             .ifPresent(
                 commandFunction -> minecraftServer.getFunctions()
-                    .execute(commandFunction, player.createCommandSourceStack().withSuppressedOutput().withPermission(2))
+                    .execute((CommandFunction<CommandSourceStack>)commandFunction, player.createCommandSourceStack().withSuppressedOutput().withPermission(2))
             );
-    }
-
-    @Override
-    public String toString() {
-        return "AdvancementRewards{experience="
-            + this.experience
-            + ", loot="
-            + Arrays.toString(this.loot)
-            + ", recipes="
-            + Arrays.toString(this.recipes)
-            + ", function="
-            + this.function
-            + "}";
-    }
-
-    public JsonElement serializeToJson() {
-        if (this == EMPTY) {
-            return JsonNull.INSTANCE;
-        }
-
-        JsonObject jsonObject = new JsonObject();
-        if (this.experience != 0) {
-            jsonObject.addProperty("experience", this.experience);
-        }
-
-        if (this.loot.length > 0) {
-            JsonArray jsonArray = new JsonArray();
-
-            for (ResourceLocation resourceLocation : this.loot) {
-                jsonArray.add(resourceLocation.toString());
-            }
-
-            jsonObject.add("loot", jsonArray);
-        }
-
-        if (this.recipes.length > 0) {
-            JsonArray jsonArray2 = new JsonArray();
-
-            for (ResourceLocation resourceLocation2 : this.recipes) {
-                jsonArray2.add(resourceLocation2.toString());
-            }
-
-            jsonObject.add("recipes", jsonArray2);
-        }
-
-        if (this.function.getId() != null) {
-            jsonObject.addProperty("function", this.function.getId().toString());
-        }
-
-        return jsonObject;
-    }
-
-    public static AdvancementRewards deserialize(JsonObject json) throws JsonParseException {
-        int i = GsonHelper.getAsInt(json, "experience", 0);
-        JsonArray jsonArray = GsonHelper.getAsJsonArray(json, "loot", new JsonArray());
-        ResourceLocation[] resourceLocations = new ResourceLocation[jsonArray.size()];
-
-        for (int j = 0; j < resourceLocations.length; j++) {
-            resourceLocations[j] = new ResourceLocation(GsonHelper.convertToString(jsonArray.get(j), "loot[" + j + "]"));
-        }
-
-        JsonArray jsonArray2 = GsonHelper.getAsJsonArray(json, "recipes", new JsonArray());
-        ResourceLocation[] resourceLocations2 = new ResourceLocation[jsonArray2.size()];
-
-        for (int k = 0; k < resourceLocations2.length; k++) {
-            resourceLocations2[k] = new ResourceLocation(GsonHelper.convertToString(jsonArray2.get(k), "recipes[" + k + "]"));
-        }
-
-        CommandFunction.CacheableFunction cacheableFunction;
-        if (json.has("function")) {
-            cacheableFunction = new CommandFunction.CacheableFunction(new ResourceLocation(GsonHelper.getAsString(json, "function")));
-        } else {
-            cacheableFunction = CommandFunction.CacheableFunction.NONE;
-        }
-
-        return new AdvancementRewards(i, resourceLocations, resourceLocations2, cacheableFunction);
     }
 
     public static class Builder {
         private int experience;
-        private final List<ResourceLocation> loot = Lists.newArrayList();
-        private final List<ResourceLocation> recipes = Lists.newArrayList();
-        @Nullable
-        private ResourceLocation function;
+        private final ImmutableList.Builder<ResourceLocation> loot = ImmutableList.builder();
+        private final ImmutableList.Builder<ResourceLocation> recipes = ImmutableList.builder();
+        private Optional<ResourceLocation> function = Optional.empty();
 
         /**
          * Creates a new builder with the given amount of experience as a reward
@@ -219,17 +132,12 @@ public class AdvancementRewards {
         }
 
         public AdvancementRewards.Builder runs(ResourceLocation functionId) {
-            this.function = functionId;
+            this.function = Optional.of(functionId);
             return this;
         }
 
         public AdvancementRewards build() {
-            return new AdvancementRewards(
-                this.experience,
-                this.loot.toArray(new ResourceLocation[0]),
-                this.recipes.toArray(new ResourceLocation[0]),
-                this.function == null ? CommandFunction.CacheableFunction.NONE : new CommandFunction.CacheableFunction(this.function)
-            );
+            return new AdvancementRewards(this.experience, this.loot.build(), this.recipes.build(), this.function.map(CacheableFunction::new));
         }
     }
 }

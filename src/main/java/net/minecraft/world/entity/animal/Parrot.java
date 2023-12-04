@@ -84,6 +84,7 @@ public class Parrot extends ShoulderRidingEntity implements VariantHolder<Parrot
     );
     static final Map<EntityType<?>, SoundEvent> MOB_SOUND_MAP = Util.make(Maps.newHashMap(), map -> {
         map.put(EntityType.BLAZE, SoundEvents.PARROT_IMITATE_BLAZE);
+        map.put(EntityType.BREEZE, SoundEvents.PARROT_IMITATE_BREEZE);
         map.put(EntityType.CAVE_SPIDER, SoundEvents.PARROT_IMITATE_SPIDER);
         map.put(EntityType.CREEPER, SoundEvents.PARROT_IMITATE_CREEPER);
         map.put(EntityType.DROWNED, SoundEvents.PARROT_IMITATE_DROWNED);

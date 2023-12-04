@@ -8,12 +8,14 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import java.util.Arrays;
 import java.util.Collection;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.ParserUtils;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 
 public class ComponentArgument implements ArgumentType<Component> {
     private static final Collection<String> EXAMPLES = Arrays.asList("\"hello world\"", "\"\"", "\"{\"text\":\"hello world\"}", "[\"\"]");
     public static final DynamicCommandExceptionType ERROR_INVALID_JSON = new DynamicCommandExceptionType(
-        component -> Component.translatable("argument.component.invalid", component)
+        component -> Component.translatableEscape("argument.component.invalid", component)
     );
 
     private ComponentArgument() {
@@ -29,12 +31,7 @@ public class ComponentArgument implements ArgumentType<Component> {
 
     public Component parse(StringReader reader) throws CommandSyntaxException {
         try {
-            Component component = Component.Serializer.fromJson(reader);
-            if (component == null) {
-                throw ERROR_INVALID_JSON.createWithContext(reader, "empty");
-            } else {
-                return component;
-            }
+            return ParserUtils.parseJson(reader, ComponentSerialization.CODEC);
         } catch (Exception exception) {
             String string = exception.getCause() != null ? exception.getCause().getMessage() : exception.getMessage();
             throw ERROR_INVALID_JSON.createWithContext(reader, string);

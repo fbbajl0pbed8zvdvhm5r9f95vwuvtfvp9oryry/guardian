@@ -1,39 +1,22 @@
 package net.minecraft.network.protocol.game;
 
-import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.numbers.NumberFormat;
+import net.minecraft.network.chat.numbers.NumberFormatTypes;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.server.ServerScoreboard;
 
-public class ClientboundSetScorePacket implements Packet<ClientGamePacketListener> {
-    private final String owner;
-    @Nullable
-    private final String objectiveName;
-    private final int score;
-    private final ServerScoreboard.Method method;
-
-    public ClientboundSetScorePacket(ServerScoreboard.Method method, @Nullable String objectiveName, String owner, int score) {
-        if (method != ServerScoreboard.Method.REMOVE && objectiveName == null) {
-            throw new IllegalArgumentException("Need an objective name");
-        }
-
-        this.owner = owner;
-        this.objectiveName = objectiveName;
-        this.score = score;
-        this.method = method;
-    }
-
+public record ClientboundSetScorePacket(String owner, String objectiveName, int score, @Nullable Component display, @Nullable NumberFormat numberFormat)
+    implements Packet<ClientGamePacketListener> {
     public ClientboundSetScorePacket(FriendlyByteBuf buffer) {
-        this.owner = buffer.readUtf();
-        this.method = buffer.readEnum(ServerScoreboard.Method.class);
-        String string = buffer.readUtf();
-        this.objectiveName = Objects.equals(string, "") ? null : string;
-        if (this.method != ServerScoreboard.Method.REMOVE) {
-            this.score = buffer.readVarInt();
-        } else {
-            this.score = 0;
-        }
+        this(
+            buffer.readUtf(),
+            buffer.readUtf(),
+            buffer.readVarInt(),
+            buffer.readNullable(FriendlyByteBuf::readComponentTrusted),
+            buffer.readNullable(NumberFormatTypes::readFromStream)
+        );
     }
 
     /**
@@ -42,11 +25,10 @@ public class ClientboundSetScorePacket implements Packet<ClientGamePacketListene
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeUtf(this.owner);
-        buffer.writeEnum(this.method);
-        buffer.writeUtf(this.objectiveName == null ? "" : this.objectiveName);
-        if (this.method != ServerScoreboard.Method.REMOVE) {
-            buffer.writeVarInt(this.score);
-        }
+        buffer.writeUtf(this.objectiveName);
+        buffer.writeVarInt(this.score);
+        buffer.writeNullable(this.display, FriendlyByteBuf::writeComponent);
+        buffer.writeNullable(this.numberFormat, NumberFormatTypes::writeToStream);
     }
 
     /**
@@ -54,23 +36,6 @@ public class ClientboundSetScorePacket implements Packet<ClientGamePacketListene
      */
     public void handle(ClientGamePacketListener handler) {
         handler.handleSetScore(this);
-    }
-
-    public String getOwner() {
-        return this.owner;
-    }
-
-    @Nullable
-    public String getObjectiveName() {
-        return this.objectiveName;
-    }
-
-    public int getScore() {
-        return this.score;
-    }
-
-    public ServerScoreboard.Method getMethod() {
-        return this.method;
     }
 }
 

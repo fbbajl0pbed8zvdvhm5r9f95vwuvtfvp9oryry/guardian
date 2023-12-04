@@ -39,6 +39,11 @@ public interface RegistryAccess extends HolderLookup.Provider {
 
     Stream<RegistryAccess.RegistryEntry<?>> registries();
 
+    @Override
+    default Stream<ResourceKey<? extends Registry<?>>> listRegistries() {
+        return this.registries().map(RegistryAccess.RegistryEntry::key);
+    }
+
     static RegistryAccess.Frozen fromRegistryOfRegistries(final Registry<? extends Registry<?>> registryOfRegistries) {
         return new RegistryAccess.Frozen() {
             @Override

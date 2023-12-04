@@ -1,31 +1,19 @@
 package net.minecraft.world.level.block.entity;
 
 import javax.annotation.Nullable;
-import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.phys.Vec3;
 
-public abstract class RandomizableContainerBlockEntity extends BaseContainerBlockEntity {
-    public static final String LOOT_TABLE_TAG = "LootTable";
-    public static final String LOOT_TABLE_SEED_TAG = "LootTableSeed";
+public abstract class RandomizableContainerBlockEntity extends BaseContainerBlockEntity implements RandomizableContainer {
     @Nullable
     protected ResourceLocation lootTable;
     protected long lootTableSeed;
@@ -34,57 +22,25 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
         super(type, pos, blockState);
     }
 
-    public static void setLootTable(BlockGetter level, RandomSource random, BlockPos pos, ResourceLocation lootTable) {
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof RandomizableContainerBlockEntity) {
-            ((RandomizableContainerBlockEntity)blockEntity).setLootTable(lootTable, random.nextLong());
-        }
+    @Nullable
+    @Override
+    public ResourceLocation getLootTable() {
+        return this.lootTable;
     }
 
-    protected boolean tryLoadLootTable(CompoundTag tag) {
-        if (tag.contains("LootTable", 8)) {
-            this.lootTable = new ResourceLocation(tag.getString("LootTable"));
-            this.lootTableSeed = tag.getLong("LootTableSeed");
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    protected boolean trySaveLootTable(CompoundTag tag) {
-        if (this.lootTable == null) {
-            return false;
-        }
-
-        tag.putString("LootTable", this.lootTable.toString());
-        if (this.lootTableSeed != 0L) {
-            tag.putLong("LootTableSeed", this.lootTableSeed);
-        }
-
-        return true;
-    }
-
-    public void unpackLootTable(@Nullable Player player) {
-        if (this.lootTable != null && this.level.getServer() != null) {
-            LootTable lootTable = this.level.getServer().getLootData().getLootTable(this.lootTable);
-            if (player instanceof ServerPlayer) {
-                CriteriaTriggers.GENERATE_LOOT.trigger((ServerPlayer)player, this.lootTable);
-            }
-
-            this.lootTable = null;
-            LootParams.Builder builder = new LootParams.Builder((ServerLevel)this.level)
-                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(this.worldPosition));
-            if (player != null) {
-                builder.withLuck(player.getLuck()).withParameter(LootContextParams.THIS_ENTITY, player);
-            }
-
-            lootTable.fill(this, builder.create(LootContextParamSets.CHEST), this.lootTableSeed);
-        }
-    }
-
-    public void setLootTable(ResourceLocation lootTable, long lootTableSeed) {
+    @Override
+    public void setLootTable(@Nullable ResourceLocation lootTable) {
         this.lootTable = lootTable;
-        this.lootTableSeed = lootTableSeed;
+    }
+
+    @Override
+    public long getLootTableSeed() {
+        return this.lootTableSeed;
+    }
+
+    @Override
+    public void setLootTableSeed(long seed) {
+        this.lootTableSeed = seed;
     }
 
     @Override

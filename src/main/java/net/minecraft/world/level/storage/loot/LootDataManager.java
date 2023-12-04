@@ -18,6 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import org.slf4j.Logger;
@@ -78,8 +79,9 @@ public class LootDataManager implements PreparableReloadListener, LootDataResolv
             builder2.put(lootDataType, elementName);
         }));
         builder.put(EMPTY_LOOT_TABLE_KEY, LootTable.EMPTY);
+        ProblemReporter.Collector collector = new ProblemReporter.Collector();
         final Map<LootDataId<?>, ?> map = builder.build();
-        ValidationContext validationContext = new ValidationContext(LootContextParamSets.ALL_PARAMS, new LootDataResolver() {
+        ValidationContext validationContext = new ValidationContext(collector, LootContextParamSets.ALL_PARAMS, new LootDataResolver() {
             @Nullable
             @Override
             public <T> T getElement(LootDataId<T> id) {
@@ -87,8 +89,7 @@ public class LootDataManager implements PreparableReloadListener, LootDataResolv
             }
         });
         map.forEach((id, element) -> castAndValidate(validationContext, id, element));
-        validationContext.getProblems()
-            .forEach((errorOwner, errorMessage) -> LOGGER.warn("Found loot table element validation problem in {}: {}", errorOwner, errorMessage));
+        collector.get().forEach((errorOwner, errorMessage) -> LOGGER.warn("Found loot table element validation problem in {}: {}", errorOwner, errorMessage));
         this.elements = map;
         this.typeKeys = builder2.build();
     }

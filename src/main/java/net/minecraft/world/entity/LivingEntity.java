@@ -119,6 +119,9 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import org.slf4j.Logger;
 
+/**
+ * @return null or the {@linkplain LivingEntity} it was ignited by
+ */
 public abstract class LivingEntity extends Entity implements Attackable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String TAG_ACTIVE_EFFECTS = "active_effects";
@@ -158,7 +161,6 @@ public abstract class LivingEntity extends Entity implements Attackable {
     protected static final float DEFAULT_EYE_HEIGHT = 1.74F;
     protected static final EntityDimensions SLEEPING_DIMENSIONS = EntityDimensions.fixed(0.2F, 0.2F);
     public static final float EXTRA_RENDER_CULLING_SIZE_WITH_BIG_HAT = 0.5F;
-    private static final int MAX_HEAD_ROTATION_RELATIVE_TO_BODY = 50;
     private final AttributeMap attributes;
     private final CombatTracker combatTracker = new CombatTracker(this);
     private final Map<MobEffect, MobEffectInstance> activeEffects = Maps.newHashMap();
@@ -333,8 +335,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
         }
     }
 
-    public boolean canBreatheUnderwater() {
-        return this.getMobType() == MobType.UNDEAD;
+    public final boolean canBreatheUnderwater() {
+        return this.getType().is(EntityTypeTags.CAN_BREATHE_UNDER_WATER);
     }
 
     public float getSwimAmount(float partialTicks) {
@@ -1359,12 +1361,10 @@ public abstract class LivingEntity extends Entity implements Attackable {
         if (!damageSource.is(DamageTypeTags.BYPASSES_SHIELD) && this.isBlocking() && !bl) {
             Vec3 vec3 = damageSource.getSourcePosition();
             if (vec3 != null) {
-                Vec3 vec32 = this.getViewVector(1.0F);
-                Vec3 vec33 = vec3.vectorTo(this.position()).normalize();
-                vec33 = new Vec3(vec33.x, 0.0, vec33.z);
-                if (vec33.dot(vec32) < 0.0) {
-                    return true;
-                }
+                Vec3 vec32 = this.calculateViewVector(0.0F, this.getYHeadRot());
+                Vec3 vec33 = vec3.vectorTo(this.position());
+                vec33 = new Vec3(vec33.x, 0.0, vec33.z).normalize();
+                return vec33.dot(vec32) < 0.0;
             }
         }
 
@@ -2632,8 +2632,9 @@ public abstract class LivingEntity extends Entity implements Attackable {
         float f = Mth.wrapDegrees(yRot - this.yBodyRot);
         this.yBodyRot += f * 0.3F;
         float g = Mth.wrapDegrees(this.getYRot() - this.yBodyRot);
-        if (Math.abs(g) > 50.0F) {
-            this.yBodyRot = this.yBodyRot + (g - Mth.sign(g) * 50);
+        float h = this.getMaxHeadRotationRelativeToBody();
+        if (Math.abs(g) > h) {
+            this.yBodyRot = this.yBodyRot + (g - Mth.sign(g) * h);
         }
 
         boolean bl = g < -90.0F || g >= 90.0F;
@@ -2642,6 +2643,10 @@ public abstract class LivingEntity extends Entity implements Attackable {
         }
 
         return animStep;
+    }
+
+    protected float getMaxHeadRotationRelativeToBody() {
+        return 50.0F;
     }
 
     /**
@@ -3318,8 +3323,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
             level.broadcastEntityEvent(this, (byte)46);
         }
 
-        if (this instanceof PathfinderMob) {
-            ((PathfinderMob)this).getNavigation().stop();
+        if (this instanceof PathfinderMob pathfinderMob) {
+            pathfinderMob.getNavigation().stop();
         }
 
         return true;
@@ -3329,7 +3334,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
      * Returns false if the entity is an armor stand. Returns {@code true} for all other entity living bases.
      */
     public boolean isAffectedByPotions() {
-        return true;
+        return !this.isDeadOrDying();
     }
 
     public boolean attackable() {

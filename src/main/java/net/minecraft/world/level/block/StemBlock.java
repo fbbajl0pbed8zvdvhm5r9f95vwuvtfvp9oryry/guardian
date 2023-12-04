@@ -1,8 +1,14 @@
 package net.minecraft.world.level.block;
 
-import java.util.function.Supplier;
+import com.mojang.datafixers.DataFixUtils;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
@@ -21,6 +27,15 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class StemBlock extends BushBlock implements BonemealableBlock {
+    public static final MapCodec<StemBlock> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(
+                ResourceKey.codec(Registries.BLOCK).fieldOf("fruit").forGetter(stemBlock -> stemBlock.fruit),
+                ResourceKey.codec(Registries.BLOCK).fieldOf("attached_stem").forGetter(stemBlock -> stemBlock.attachedStem),
+                ResourceKey.codec(Registries.ITEM).fieldOf("seed").forGetter(stemBlock -> stemBlock.seed),
+                propertiesCodec()
+            )
+            .apply(instance, StemBlock::new)
+    );
     public static final int MAX_AGE = 7;
     public static final IntegerProperty AGE = BlockStateProperties.AGE_7;
     protected static final float AABB_OFFSET = 1.0F;
@@ -34,13 +49,20 @@ public class StemBlock extends BushBlock implements BonemealableBlock {
         Block.box(7.0, 0.0, 7.0, 9.0, 14.0, 9.0),
         Block.box(7.0, 0.0, 7.0, 9.0, 16.0, 9.0)
     };
-    private final StemGrownBlock fruit;
-    private final Supplier<Item> seedSupplier;
+    private final ResourceKey<Block> fruit;
+    private final ResourceKey<Block> attachedStem;
+    private final ResourceKey<Item> seed;
 
-    protected StemBlock(StemGrownBlock fruit, Supplier<Item> seedSupplier, BlockBehaviour.Properties properties) {
+    @Override
+    public MapCodec<StemBlock> codec() {
+        return CODEC;
+    }
+
+    protected StemBlock(ResourceKey<Block> fruit, ResourceKey<Block> attachedStem, ResourceKey<Item> seed, BlockBehaviour.Properties properties) {
         super(properties);
         this.fruit = fruit;
-        this.seedSupplier = seedSupplier;
+        this.attachedStem = attachedStem;
+        this.seed = seed;
         this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
     }
 
@@ -71,8 +93,13 @@ public class StemBlock extends BushBlock implements BonemealableBlock {
                     BlockPos blockPos = pos.relative(direction);
                     BlockState blockState = level.getBlockState(blockPos.below());
                     if (level.getBlockState(blockPos).isAir() && (blockState.is(Blocks.FARMLAND) || blockState.is(BlockTags.DIRT))) {
-                        level.setBlockAndUpdate(blockPos, this.fruit.defaultBlockState());
-                        level.setBlockAndUpdate(pos, this.fruit.getAttachedStem().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, direction));
+                        Registry<Block> registry = level.registryAccess().registryOrThrow(Registries.BLOCK);
+                        Optional<Block> optional = registry.getOptional(this.fruit);
+                        Optional<Block> optional2 = registry.getOptional(this.attachedStem);
+                        if (optional.isPresent() && optional2.isPresent()) {
+                            level.setBlockAndUpdate(blockPos, optional.get().defaultBlockState());
+                            level.setBlockAndUpdate(pos, optional2.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, direction));
+                        }
                     }
                 }
             }
@@ -80,8 +107,8 @@ public class StemBlock extends BushBlock implements BonemealableBlock {
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
-        return new ItemStack(this.seedSupplier.get());
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+        return new ItemStack(DataFixUtils.orElse(level.registryAccess().registryOrThrow(Registries.ITEM).getOptional(this.seed), this));
     }
 
     @Override
@@ -107,10 +134,6 @@ public class StemBlock extends BushBlock implements BonemealableBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AGE);
-    }
-
-    public StemGrownBlock getFruit() {
-        return this.fruit;
     }
 }
 

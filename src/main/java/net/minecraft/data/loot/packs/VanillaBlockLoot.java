@@ -284,6 +284,14 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.MANGROVE_TRAPDOOR);
         this.dropSelf(Blocks.CHERRY_TRAPDOOR);
         this.dropSelf(Blocks.BAMBOO_TRAPDOOR);
+        this.add(Blocks.COPPER_TRAPDOOR, noDrop());
+        this.add(Blocks.EXPOSED_COPPER_TRAPDOOR, noDrop());
+        this.add(Blocks.WEATHERED_COPPER_TRAPDOOR, noDrop());
+        this.add(Blocks.OXIDIZED_COPPER_TRAPDOOR, noDrop());
+        this.add(Blocks.WAXED_COPPER_TRAPDOOR, noDrop());
+        this.add(Blocks.WAXED_EXPOSED_COPPER_TRAPDOOR, noDrop());
+        this.add(Blocks.WAXED_WEATHERED_COPPER_TRAPDOOR, noDrop());
+        this.add(Blocks.WAXED_OXIDIZED_COPPER_TRAPDOOR, noDrop());
         this.dropSelf(Blocks.STONE_BRICKS);
         this.dropSelf(Blocks.MOSSY_STONE_BRICKS);
         this.dropSelf(Blocks.CRACKED_STONE_BRICKS);
@@ -625,6 +633,44 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.MANGROVE_LOG);
         this.dropSelf(Blocks.MUD);
         this.dropSelf(Blocks.PACKED_MUD);
+        this.add(Blocks.CRAFTER, noDrop());
+        this.add(Blocks.CHISELED_TUFF, noDrop());
+        this.add(Blocks.TUFF_STAIRS, noDrop());
+        this.add(Blocks.TUFF_WALL, noDrop());
+        this.add(Blocks.POLISHED_TUFF, noDrop());
+        this.add(Blocks.POLISHED_TUFF_STAIRS, noDrop());
+        this.add(Blocks.POLISHED_TUFF_WALL, noDrop());
+        this.add(Blocks.TUFF_BRICKS, noDrop());
+        this.add(Blocks.TUFF_BRICK_STAIRS, noDrop());
+        this.add(Blocks.TUFF_BRICK_WALL, noDrop());
+        this.add(Blocks.CHISELED_TUFF_BRICKS, noDrop());
+        this.add(Blocks.TUFF_SLAB, noDrop());
+        this.add(Blocks.TUFF_BRICK_SLAB, noDrop());
+        this.add(Blocks.POLISHED_TUFF_SLAB, noDrop());
+        this.add(Blocks.CHISELED_COPPER, noDrop());
+        this.add(Blocks.EXPOSED_CHISELED_COPPER, noDrop());
+        this.add(Blocks.WEATHERED_CHISELED_COPPER, noDrop());
+        this.add(Blocks.OXIDIZED_CHISELED_COPPER, noDrop());
+        this.add(Blocks.WAXED_CHISELED_COPPER, noDrop());
+        this.add(Blocks.WAXED_EXPOSED_CHISELED_COPPER, noDrop());
+        this.add(Blocks.WAXED_WEATHERED_CHISELED_COPPER, noDrop());
+        this.add(Blocks.WAXED_OXIDIZED_CHISELED_COPPER, noDrop());
+        this.add(Blocks.COPPER_GRATE, noDrop());
+        this.add(Blocks.EXPOSED_COPPER_GRATE, noDrop());
+        this.add(Blocks.WEATHERED_COPPER_GRATE, noDrop());
+        this.add(Blocks.OXIDIZED_COPPER_GRATE, noDrop());
+        this.add(Blocks.WAXED_COPPER_GRATE, noDrop());
+        this.add(Blocks.WAXED_EXPOSED_COPPER_GRATE, noDrop());
+        this.add(Blocks.WAXED_WEATHERED_COPPER_GRATE, noDrop());
+        this.add(Blocks.WAXED_OXIDIZED_COPPER_GRATE, noDrop());
+        this.add(Blocks.COPPER_BULB, noDrop());
+        this.add(Blocks.EXPOSED_COPPER_BULB, noDrop());
+        this.add(Blocks.WEATHERED_COPPER_BULB, noDrop());
+        this.add(Blocks.OXIDIZED_COPPER_BULB, noDrop());
+        this.add(Blocks.WAXED_COPPER_BULB, noDrop());
+        this.add(Blocks.WAXED_EXPOSED_COPPER_BULB, noDrop());
+        this.add(Blocks.WAXED_WEATHERED_COPPER_BULB, noDrop());
+        this.add(Blocks.WAXED_OXIDIZED_COPPER_BULB, noDrop());
         this.dropOther(Blocks.FARMLAND, Blocks.DIRT);
         this.dropOther(Blocks.TRIPWIRE, Items.STRING);
         this.dropOther(Blocks.DIRT_PATH, Blocks.DIRT);
@@ -754,6 +800,14 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.add(Blocks.WARPED_DOOR, block -> this.createDoorTable(block));
         this.add(Blocks.CRIMSON_DOOR, block -> this.createDoorTable(block));
         this.add(Blocks.IRON_DOOR, block -> this.createDoorTable(block));
+        this.add(Blocks.COPPER_DOOR, noDrop());
+        this.add(Blocks.EXPOSED_COPPER_DOOR, noDrop());
+        this.add(Blocks.WEATHERED_COPPER_DOOR, noDrop());
+        this.add(Blocks.OXIDIZED_COPPER_DOOR, noDrop());
+        this.add(Blocks.WAXED_COPPER_DOOR, noDrop());
+        this.add(Blocks.WAXED_EXPOSED_COPPER_DOOR, noDrop());
+        this.add(Blocks.WAXED_WEATHERED_COPPER_DOOR, noDrop());
+        this.add(Blocks.WAXED_OXIDIZED_COPPER_DOOR, noDrop());
         this.add(Blocks.BLACK_BED, block -> this.createSinglePropConditionTable(block, BedBlock.PART, BedPart.HEAD));
         this.add(Blocks.BLUE_BED, block -> this.createSinglePropConditionTable(block, BedBlock.PART, BedPart.HEAD));
         this.add(Blocks.BROWN_BED, block -> this.createSinglePropConditionTable(block, BedBlock.PART, BedPart.HEAD));
@@ -1117,7 +1171,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.add(Blocks.MANGROVE_LEAVES, block -> this.createMangroveLeavesDrops(block));
         this.add(Blocks.TALL_SEAGRASS, createDoublePlantShearsDrop(Blocks.SEAGRASS));
         this.add(Blocks.LARGE_FERN, block -> this.createDoublePlantWithSeedDrops(block, Blocks.FERN));
-        this.add(Blocks.TALL_GRASS, block -> this.createDoublePlantWithSeedDrops(block, Blocks.GRASS));
+        this.add(Blocks.TALL_GRASS, block -> this.createDoublePlantWithSeedDrops(block, Blocks.SHORT_GRASS));
         this.add(Blocks.MELON_STEM, block -> this.createStemDrops(block, Items.MELON_SEEDS));
         this.add(Blocks.ATTACHED_MELON_STEM, block -> this.createAttachedStemDrops(block, Items.MELON_SEEDS));
         this.add(Blocks.PUMPKIN_STEM, block -> this.createStemDrops(block, Items.PUMPKIN_SEEDS));
@@ -1135,7 +1189,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                 )
         );
         this.add(Blocks.FERN, block -> this.createGrassDrops(block));
-        this.add(Blocks.GRASS, block -> this.createGrassDrops(block));
+        this.add(Blocks.SHORT_GRASS, block -> this.createGrassDrops(block));
         this.add(
             Blocks.GLOWSTONE,
             block -> createSilkTouchDispatchTable(
@@ -1391,6 +1445,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.add(Blocks.BLACK_CANDLE_CAKE, createCandleCakeDrops(Blocks.BLACK_CANDLE));
         this.add(Blocks.FROSTED_ICE, noDrop());
         this.add(Blocks.SPAWNER, noDrop());
+        this.add(Blocks.TRIAL_SPAWNER, noDrop());
         this.add(Blocks.FIRE, noDrop());
         this.add(Blocks.SOUL_FIRE, noDrop());
         this.add(Blocks.NETHER_PORTAL, noDrop());
@@ -1409,8 +1464,10 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                     .setRolls(ConstantValue.exactly(1.0F))
                     .add(
                         DynamicLoot.dynamicEntry(DecoratedPotBlock.SHERDS_DYNAMIC_DROP_ID)
-                            .when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(ItemTags.BREAKS_DECORATED_POTS)))
-                            .when(HAS_NO_SILK_TOUCH)
+                            .when(
+                                LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
+                                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(DecoratedPotBlock.CRACKED, true))
+                            )
                             .otherwise(
                                 LootItem.lootTableItem(block)
                                     .apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY).copy("sherds", "BlockEntityTag.sherds"))

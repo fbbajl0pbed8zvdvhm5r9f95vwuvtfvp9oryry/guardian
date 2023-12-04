@@ -12,7 +12,7 @@ public class SpectralArrowItem extends ArrowItem {
 
     @Override
     public AbstractArrow createArrow(Level level, ItemStack stack, LivingEntity shooter) {
-        return new SpectralArrow(level, shooter);
+        return new SpectralArrow(level, shooter, stack.copyWithCount(1));
     }
 }
 

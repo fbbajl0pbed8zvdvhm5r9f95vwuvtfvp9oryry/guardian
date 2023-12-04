@@ -4,9 +4,13 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.datafixers.util.Either;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -31,7 +35,7 @@ import org.apache.commons.lang3.mutable.MutableInt;
 public class FillBiomeCommand {
     public static final SimpleCommandExceptionType ERROR_NOT_LOADED = new SimpleCommandExceptionType(Component.translatable("argument.pos.unloaded"));
     private static final Dynamic2CommandExceptionType ERROR_VOLUME_TOO_LARGE = new Dynamic2CommandExceptionType(
-        (maxBlocks, specifiedBlocks) -> Component.translatable("commands.fillbiome.toobig", maxBlocks, specifiedBlocks)
+        (maxBlocks, specifiedBlocks) -> Component.translatableEscape("commands.fillbiome.toobig", maxBlocks, specifiedBlocks)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
@@ -99,24 +103,29 @@ public class FillBiomeCommand {
         };
     }
 
-    private static int fill(CommandSourceStack source, BlockPos from, BlockPos to, Holder.Reference<Biome> biome, Predicate<Holder<Biome>> filter) throws CommandSyntaxException {
+    public static Either<Integer, CommandSyntaxException> fill(ServerLevel level, BlockPos from, BlockPos to, Holder<Biome> biome) {
+        return fill(level, from, to, biome, holder -> true, supplier -> {});
+    }
+
+    public static Either<Integer, CommandSyntaxException> fill(
+        ServerLevel level, BlockPos from, BlockPos to, Holder<Biome> biome, Predicate<Holder<Biome>> filter, Consumer<Supplier<Component>> messageOutput
+    ) {
         BlockPos blockPos = quantize(from);
         BlockPos blockPos2 = quantize(to);
         BoundingBox boundingBox = BoundingBox.fromCorners(blockPos, blockPos2);
         int i = boundingBox.getXSpan() * boundingBox.getYSpan() * boundingBox.getZSpan();
-        int j = source.getLevel().getGameRules().getInt(GameRules.RULE_COMMAND_MODIFICATION_BLOCK_LIMIT);
+        int j = level.getGameRules().getInt(GameRules.RULE_COMMAND_MODIFICATION_BLOCK_LIMIT);
         if (i > j) {
-            throw ERROR_VOLUME_TOO_LARGE.create(j, i);
+            return Either.right(ERROR_VOLUME_TOO_LARGE.create(j, i));
         }
 
-        ServerLevel serverLevel = source.getLevel();
         List<ChunkAccess> list = new ArrayList<>();
 
         for (int k = SectionPos.blockToSectionCoord(boundingBox.minZ()); k <= SectionPos.blockToSectionCoord(boundingBox.maxZ()); k++) {
             for (int l = SectionPos.blockToSectionCoord(boundingBox.minX()); l <= SectionPos.blockToSectionCoord(boundingBox.maxX()); l++) {
-                ChunkAccess chunkAccess = serverLevel.getChunk(l, k, ChunkStatus.FULL, false);
+                ChunkAccess chunkAccess = level.getChunk(l, k, ChunkStatus.FULL, false);
                 if (chunkAccess == null) {
-                    throw ERROR_NOT_LOADED.create();
+                    return Either.right(ERROR_NOT_LOADED.create());
                 }
 
                 list.add(chunkAccess);
@@ -126,14 +135,12 @@ public class FillBiomeCommand {
         MutableInt mutableInt = new MutableInt(0);
 
         for (ChunkAccess chunkAccess2 : list) {
-            chunkAccess2.fillBiomesFromNoise(
-                makeResolver(mutableInt, chunkAccess2, boundingBox, biome, filter), serverLevel.getChunkSource().randomState().sampler()
-            );
+            chunkAccess2.fillBiomesFromNoise(makeResolver(mutableInt, chunkAccess2, boundingBox, biome, filter), level.getChunkSource().randomState().sampler());
             chunkAccess2.setUnsaved(true);
         }
 
-        serverLevel.getChunkSource().chunkMap.resendBiomesForChunks(list);
-        source.sendSuccess(
+        level.getChunkSource().chunkMap.resendBiomesForChunks(list);
+        messageOutput.accept(
             () -> Component.translatable(
                 "commands.fillbiome.success.count",
                 mutableInt.getValue(),
@@ -143,10 +150,19 @@ public class FillBiomeCommand {
                 boundingBox.maxX(),
                 boundingBox.maxY(),
                 boundingBox.maxZ()
-            ),
-            true
+            )
         );
-        return mutableInt.getValue();
+        return Either.left(mutableInt.getValue());
+    }
+
+    private static int fill(CommandSourceStack source, BlockPos from, BlockPos to, Holder.Reference<Biome> biome, Predicate<Holder<Biome>> filter) throws CommandSyntaxException {
+        Either<Integer, CommandSyntaxException> either = fill(source.getLevel(), from, to, biome, filter, supplier -> source.sendSuccess(supplier, true));
+        Optional<CommandSyntaxException> optional = either.right();
+        if (optional.isPresent()) {
+            throw (CommandSyntaxException)optional.get();
+        } else {
+            return either.left().get();
+        }
     }
 }
 

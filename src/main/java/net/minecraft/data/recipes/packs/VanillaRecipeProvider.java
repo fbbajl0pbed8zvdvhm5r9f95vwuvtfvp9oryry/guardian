@@ -2,11 +2,8 @@ package net.minecraft.data.recipes.packs;
 
 import com.google.common.collect.ImmutableList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -31,8 +28,24 @@ import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.ArmorDyeRecipe;
+import net.minecraft.world.item.crafting.BannerDuplicateRecipe;
+import net.minecraft.world.item.crafting.BookCloningRecipe;
+import net.minecraft.world.item.crafting.CampfireCookingRecipe;
+import net.minecraft.world.item.crafting.DecoratedPotRecipe;
+import net.minecraft.world.item.crafting.FireworkRocketRecipe;
+import net.minecraft.world.item.crafting.FireworkStarFadeRecipe;
+import net.minecraft.world.item.crafting.FireworkStarRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.MapCloningRecipe;
+import net.minecraft.world.item.crafting.MapExtendingRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RepairItemRecipe;
+import net.minecraft.world.item.crafting.ShieldDecorationRecipe;
+import net.minecraft.world.item.crafting.ShulkerBoxColoring;
+import net.minecraft.world.item.crafting.SmokingRecipe;
+import net.minecraft.world.item.crafting.SuspiciousStewRecipe;
+import net.minecraft.world.item.crafting.TippedArrowRecipe;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
 
@@ -558,7 +571,9 @@ public class VanillaRecipeProvider extends RecipeProvider {
                 CriteriaTriggers.INVENTORY_CHANGED
                     .createCriterion(
                         new InventoryChangeTrigger.TriggerInstance(
-                            Optional.empty(), MinMaxBounds.Ints.atLeast(10), MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, List.of()
+                            Optional.empty(),
+                            new InventoryChangeTrigger.TriggerInstance.Slots(MinMaxBounds.Ints.atLeast(10), MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY),
+                            List.of()
                         )
                     )
             )
@@ -669,7 +684,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .group(getItemName(Items.COPPER_INGOT))
             .unlockedBy(getHasName(Blocks.WAXED_COPPER_BLOCK), has(Blocks.WAXED_COPPER_BLOCK))
             .save(recipeOutput, getConversionRecipeName(Items.COPPER_INGOT, Blocks.WAXED_COPPER_BLOCK));
-        waxRecipes(recipeOutput);
+        waxRecipes(recipeOutput, FeatureFlagSet.of(FeatureFlags.VANILLA));
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.CYAN_DYE, 2)
             .requires(Items.BLUE_DYE)
             .requires(Items.GREEN_DYE)
@@ -2008,19 +2023,19 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_amethyst_shard", has(Items.AMETHYST_SHARD))
             .save(recipeOutput);
         threeByThreePacker(recipeOutput, RecipeCategory.MISC, Items.MUSIC_DISC_5, Items.DISC_FRAGMENT_5);
-        SpecialRecipeBuilder.special(RecipeSerializer.ARMOR_DYE).save(recipeOutput, "armor_dye");
-        SpecialRecipeBuilder.special(RecipeSerializer.BANNER_DUPLICATE).save(recipeOutput, "banner_duplicate");
-        SpecialRecipeBuilder.special(RecipeSerializer.BOOK_CLONING).save(recipeOutput, "book_cloning");
-        SpecialRecipeBuilder.special(RecipeSerializer.FIREWORK_ROCKET).save(recipeOutput, "firework_rocket");
-        SpecialRecipeBuilder.special(RecipeSerializer.FIREWORK_STAR).save(recipeOutput, "firework_star");
-        SpecialRecipeBuilder.special(RecipeSerializer.FIREWORK_STAR_FADE).save(recipeOutput, "firework_star_fade");
-        SpecialRecipeBuilder.special(RecipeSerializer.MAP_CLONING).save(recipeOutput, "map_cloning");
-        SpecialRecipeBuilder.special(RecipeSerializer.MAP_EXTENDING).save(recipeOutput, "map_extending");
-        SpecialRecipeBuilder.special(RecipeSerializer.REPAIR_ITEM).save(recipeOutput, "repair_item");
-        SpecialRecipeBuilder.special(RecipeSerializer.SHIELD_DECORATION).save(recipeOutput, "shield_decoration");
-        SpecialRecipeBuilder.special(RecipeSerializer.SHULKER_BOX_COLORING).save(recipeOutput, "shulker_box_coloring");
-        SpecialRecipeBuilder.special(RecipeSerializer.TIPPED_ARROW).save(recipeOutput, "tipped_arrow");
-        SpecialRecipeBuilder.special(RecipeSerializer.SUSPICIOUS_STEW).save(recipeOutput, "suspicious_stew");
+        SpecialRecipeBuilder.special(ArmorDyeRecipe::new).save(recipeOutput, "armor_dye");
+        SpecialRecipeBuilder.special(BannerDuplicateRecipe::new).save(recipeOutput, "banner_duplicate");
+        SpecialRecipeBuilder.special(BookCloningRecipe::new).save(recipeOutput, "book_cloning");
+        SpecialRecipeBuilder.special(FireworkRocketRecipe::new).save(recipeOutput, "firework_rocket");
+        SpecialRecipeBuilder.special(FireworkStarRecipe::new).save(recipeOutput, "firework_star");
+        SpecialRecipeBuilder.special(FireworkStarFadeRecipe::new).save(recipeOutput, "firework_star_fade");
+        SpecialRecipeBuilder.special(MapCloningRecipe::new).save(recipeOutput, "map_cloning");
+        SpecialRecipeBuilder.special(MapExtendingRecipe::new).save(recipeOutput, "map_extending");
+        SpecialRecipeBuilder.special(RepairItemRecipe::new).save(recipeOutput, "repair_item");
+        SpecialRecipeBuilder.special(ShieldDecorationRecipe::new).save(recipeOutput, "shield_decoration");
+        SpecialRecipeBuilder.special(ShulkerBoxColoring::new).save(recipeOutput, "shulker_box_coloring");
+        SpecialRecipeBuilder.special(TippedArrowRecipe::new).save(recipeOutput, "tipped_arrow");
+        SpecialRecipeBuilder.special(SuspiciousStewRecipe::new).save(recipeOutput, "suspicious_stew");
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.POTATO), RecipeCategory.FOOD, Items.BAKED_POTATO, 0.35F, 200)
             .unlockedBy("has_potato", has(Items.POTATO))
             .save(recipeOutput);
@@ -2342,8 +2357,8 @@ public class VanillaRecipeProvider extends RecipeProvider {
         SimpleCookingRecipeBuilder.blasting(Ingredient.of(Blocks.ANCIENT_DEBRIS), RecipeCategory.MISC, Items.NETHERITE_SCRAP, 2.0F, 100)
             .unlockedBy("has_ancient_debris", has(Blocks.ANCIENT_DEBRIS))
             .save(recipeOutput, getBlastingRecipeName(Items.NETHERITE_SCRAP));
-        cookRecipes(recipeOutput, "smoking", RecipeSerializer.SMOKING_RECIPE, 100);
-        cookRecipes(recipeOutput, "campfire_cooking", RecipeSerializer.CAMPFIRE_COOKING_RECIPE, 600);
+        cookRecipes(recipeOutput, "smoking", RecipeSerializer.SMOKING_RECIPE, SmokingRecipe::new, 100);
+        cookRecipes(recipeOutput, "campfire_cooking", RecipeSerializer.CAMPFIRE_COOKING_RECIPE, CampfireCookingRecipe::new, 600);
         stonecutterResultFromBase(recipeOutput, RecipeCategory.BUILDING_BLOCKS, Blocks.STONE_SLAB, Blocks.STONE, 2);
         stonecutterResultFromBase(recipeOutput, RecipeCategory.BUILDING_BLOCKS, Blocks.STONE_STAIRS, Blocks.STONE);
         stonecutterResultFromBase(recipeOutput, RecipeCategory.BUILDING_BLOCKS, Blocks.STONE_BRICKS, Blocks.STONE);
@@ -2569,7 +2584,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
         stonecutterResultFromBase(recipeOutput, RecipeCategory.BUILDING_BLOCKS, Blocks.DEEPSLATE_TILE_SLAB, Blocks.DEEPSLATE_TILES, 2);
         stonecutterResultFromBase(recipeOutput, RecipeCategory.BUILDING_BLOCKS, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILES);
         stonecutterResultFromBase(recipeOutput, RecipeCategory.DECORATIONS, Blocks.DEEPSLATE_TILE_WALL, Blocks.DEEPSLATE_TILES);
-        smithingTrims().forEach((item, resourceLocation) -> trimSmithing(recipeOutput, item, resourceLocation));
+        smithingTrims().forEach(trimTemplate -> trimSmithing(recipeOutput, trimTemplate.template(), trimTemplate.id()));
         netheriteSmithing(recipeOutput, Items.DIAMOND_CHESTPLATE, RecipeCategory.COMBAT, Items.NETHERITE_CHESTPLATE);
         netheriteSmithing(recipeOutput, Items.DIAMOND_LEGGINGS, RecipeCategory.COMBAT, Items.NETHERITE_LEGGINGS);
         netheriteSmithing(recipeOutput, Items.DIAMOND_HELMET, RecipeCategory.COMBAT, Items.NETHERITE_HELMET);
@@ -2644,29 +2659,32 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern(" # ")
             .unlockedBy("has_brick", has(ItemTags.DECORATED_POT_INGREDIENTS))
             .save(recipeOutput, "decorated_pot_simple");
-        SpecialRecipeBuilder.special(RecipeSerializer.DECORATED_POT_RECIPE).save(recipeOutput, "decorated_pot");
+        SpecialRecipeBuilder.special(DecoratedPotRecipe::new).save(recipeOutput, "decorated_pot");
     }
 
-    public static Map<Item, ResourceLocation> smithingTrims() {
+    public static Stream<VanillaRecipeProvider.TrimTemplate> smithingTrims() {
         return Stream.of(
-                Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE,
                 Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.EYE_ARMOR_TRIM_SMITHING_TEMPLATE,
                 Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.EYE_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE,
                 Items.RIB_ARMOR_TRIM_SMITHING_TEMPLATE,
                 Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE,
                 Items.SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE,
                 Items.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE
+                Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE,
+                Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE
             )
-            .collect(Collectors.toMap(Function.identity(), item -> new ResourceLocation(getItemName(item) + "_smithing_trim")));
+            .map(item -> new VanillaRecipeProvider.TrimTemplate(item, new ResourceLocation(getItemName(item) + "_smithing_trim")));
+    }
+
+    public record TrimTemplate(Item template, ResourceLocation id) {
     }
 }
 

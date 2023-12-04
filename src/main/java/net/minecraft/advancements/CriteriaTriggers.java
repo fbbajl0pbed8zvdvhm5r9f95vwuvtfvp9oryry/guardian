@@ -1,8 +1,6 @@
 package net.minecraft.advancements;
 
-import com.google.common.collect.BiMap;
-import com.google.common.collect.HashBiMap;
-import javax.annotation.Nullable;
+import com.mojang.serialization.Codec;
 import net.minecraft.advancements.critereon.BeeNestDestroyedTrigger;
 import net.minecraft.advancements.critereon.BredAnimalsTrigger;
 import net.minecraft.advancements.critereon.BrewedPotionTrigger;
@@ -43,10 +41,11 @@ import net.minecraft.advancements.critereon.TradeTrigger;
 import net.minecraft.advancements.critereon.UsedEnderEyeTrigger;
 import net.minecraft.advancements.critereon.UsedTotemTrigger;
 import net.minecraft.advancements.critereon.UsingItemTrigger;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class CriteriaTriggers {
-    private static final BiMap<ResourceLocation, CriterionTrigger<?>> CRITERIA = HashBiMap.create();
+    public static final Codec<CriterionTrigger<?>> CODEC = BuiltInRegistries.TRIGGER_TYPES.byNameCodec();
     public static final ImpossibleTrigger IMPOSSIBLE = register("impossible", new ImpossibleTrigger());
     public static final KilledTrigger PLAYER_KILLED_ENTITY = register("player_killed_entity", new KilledTrigger());
     public static final KilledTrigger ENTITY_KILLED_PLAYER = register("entity_killed_player", new KilledTrigger());
@@ -101,26 +100,11 @@ public class CriteriaTriggers {
     public static final RecipeCraftedTrigger RECIPE_CRAFTED = register("recipe_crafted", new RecipeCraftedTrigger());
 
     private static <T extends CriterionTrigger<?>> T register(String name, T trigger) {
-        ResourceLocation resourceLocation = new ResourceLocation(name);
-        if (CRITERIA.putIfAbsent(resourceLocation, trigger) != null) {
-            throw new IllegalArgumentException("Duplicate criterion id " + resourceLocation);
-        } else {
-            return trigger;
-        }
+        return Registry.register(BuiltInRegistries.TRIGGER_TYPES, name, trigger);
     }
 
-    @Nullable
-    public static <T extends CriterionTriggerInstance> CriterionTrigger<T> getCriterion(ResourceLocation id) {
-        return (CriterionTrigger<T>)CRITERIA.get(id);
-    }
-
-    @Nullable
-    public static ResourceLocation getId(CriterionTrigger<?> trigger) {
-        return CRITERIA.inverse().get(trigger);
-    }
-
-    public static Iterable<? extends CriterionTrigger<?>> all() {
-        return CRITERIA.values();
+    public static CriterionTrigger<?> bootstrap(Registry<CriterionTrigger<?>> registry) {
+        return IMPOSSIBLE;
     }
 }
 

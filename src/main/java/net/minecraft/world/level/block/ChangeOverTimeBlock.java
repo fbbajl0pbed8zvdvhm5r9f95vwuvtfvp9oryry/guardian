@@ -13,16 +13,16 @@ public interface ChangeOverTimeBlock<T extends Enum<T>> {
 
     float getChanceModifier();
 
-    default void onRandomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    default void changeOverTime(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         float f = 0.05688889F;
         if (random.nextFloat() < 0.05688889F) {
-            this.applyChangeOverTime(state, level, pos, random);
+            this.getNextState(state, level, pos, random).ifPresent(blockState -> level.setBlockAndUpdate(pos, blockState));
         }
     }
 
     T getAge();
 
-    default void applyChangeOverTime(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    default Optional<BlockState> getNextState(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int i = this.getAge().ordinal();
         int j = 0;
         int k = 0;
@@ -33,22 +33,18 @@ public interface ChangeOverTimeBlock<T extends Enum<T>> {
                 break;
             }
 
-            if (!blockPos.equals(pos)) {
-                BlockState blockState = level.getBlockState(blockPos);
-                Block block = blockState.getBlock();
-                if (block instanceof ChangeOverTimeBlock) {
-                    Enum<?> enum_ = ((ChangeOverTimeBlock)block).getAge();
-                    if (this.getAge().getClass() == enum_.getClass()) {
-                        int m = enum_.ordinal();
-                        if (m < i) {
-                            return;
-                        }
+            if (!blockPos.equals(pos) && level.getBlockState(blockPos).getBlock() instanceof ChangeOverTimeBlock<?> changeOverTimeBlock) {
+                Enum<?> enum_ = changeOverTimeBlock.getAge();
+                if (this.getAge().getClass() == enum_.getClass()) {
+                    int m = enum_.ordinal();
+                    if (m < i) {
+                        return Optional.empty();
+                    }
 
-                        if (m > i) {
-                            k++;
-                        } else {
-                            j++;
-                        }
+                    if (m > i) {
+                        k++;
+                    } else {
+                        j++;
                     }
                 }
             }
@@ -56,9 +52,7 @@ public interface ChangeOverTimeBlock<T extends Enum<T>> {
 
         float f = (float)(k + 1) / (k + j + 1);
         float g = f * f * this.getChanceModifier();
-        if (random.nextFloat() < g) {
-            this.getNext(state).ifPresent(next -> level.setBlockAndUpdate(pos, next));
-        }
+        return random.nextFloat() < g ? this.getNext(state) : Optional.empty();
     }
 }
 

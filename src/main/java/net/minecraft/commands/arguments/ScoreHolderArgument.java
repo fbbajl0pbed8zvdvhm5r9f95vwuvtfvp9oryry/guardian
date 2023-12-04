@@ -1,6 +1,5 @@
 package net.minecraft.commands.arguments;
 
-import com.google.common.collect.Lists;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
@@ -8,10 +7,12 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -21,7 +22,11 @@ import net.minecraft.commands.arguments.selector.EntitySelectorParser;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.scores.ScoreHolder;
 
 public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Result> {
     public static final SuggestionProvider<CommandSourceStack> SUGGEST_SCORE_HOLDERS = (context, builder) -> {
@@ -46,32 +51,29 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
         this.multiple = multiple;
     }
 
-    /**
-     * Gets a single score holder, with no objectives list.
-     */
-    public static String getName(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
+    public static ScoreHolder getName(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
         return getNames(context, name).iterator().next();
     }
 
     /**
      * Gets one or more score holders, with no objectives list.
      */
-    public static Collection<String> getNames(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
+    public static Collection<ScoreHolder> getNames(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
         return getNames(context, name, Collections::emptyList);
     }
 
     /**
      * Gets one or more score holders, using the server's complete list of objectives.
      */
-    public static Collection<String> getNamesWithDefaultWildcard(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
+    public static Collection<ScoreHolder> getNamesWithDefaultWildcard(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
         return getNames(context, name, context.getSource().getServer().getScoreboard()::getTrackedPlayers);
     }
 
     /**
      * Gets one or more score holders.
      */
-    public static Collection<String> getNames(CommandContext<CommandSourceStack> context, String name, Supplier<Collection<String>> objectives) throws CommandSyntaxException {
-        Collection<String> collection = context.getArgument(name, ScoreHolderArgument.Result.class).getNames(context.getSource(), objectives);
+    public static Collection<ScoreHolder> getNames(CommandContext<CommandSourceStack> context, String name, Supplier<Collection<ScoreHolder>> objectives) throws CommandSyntaxException {
+        Collection<ScoreHolder> collection = context.getArgument(name, ScoreHolderArgument.Result.class).getNames(context.getSource(), objectives);
         if (collection.isEmpty()) {
             throw EntityArgument.NO_ENTITIES_FOUND.create();
         } else {
@@ -106,17 +108,56 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
             String string = reader.getString().substring(i, reader.getCursor());
             if (string.equals("*")) {
                 return (source, objectives) -> {
-                    Collection<String> collectionx = objectives.get();
-                    if (collectionx.isEmpty()) {
+                    Collection<ScoreHolder> collection = objectives.get();
+                    if (collection.isEmpty()) {
                         throw ERROR_NO_RESULTS.create();
                     } else {
-                        return collectionx;
+                        return collection;
                     }
                 };
             }
 
-            Collection<String> collection = Collections.singleton(string);
-            return (source, objectives) -> collection;
+            List<ScoreHolder> list = List.of(ScoreHolder.forNameOnly(string));
+            if (string.startsWith("#")) {
+                return (commandSourceStack, supplier) -> list;
+            }
+
+            try {
+                UUID uUID = UUID.fromString(string);
+                return (commandSourceStack, supplier) -> {
+                    MinecraftServer minecraftServer = commandSourceStack.getServer();
+                    ScoreHolder scoreHolder = null;
+                    List<ScoreHolder> list2 = null;
+
+                    for (ServerLevel serverLevel : minecraftServer.getAllLevels()) {
+                        Entity entity = serverLevel.getEntity(uUID);
+                        if (entity != null) {
+                            if (scoreHolder == null) {
+                                scoreHolder = entity;
+                            } else {
+                                if (list2 == null) {
+                                    list2 = new ArrayList<>();
+                                    list2.add(scoreHolder);
+                                }
+
+                                list2.add(entity);
+                            }
+                        }
+                    }
+
+                    if (list2 != null) {
+                        return list2;
+                    } else {
+                        return scoreHolder != null ? List.of(scoreHolder) : list;
+                    }
+                };
+            } catch (IllegalArgumentException var6) {
+                return (commandSourceStack, supplier) -> {
+                    MinecraftServer minecraftServer = commandSourceStack.getServer();
+                    ServerPlayer serverPlayer = minecraftServer.getPlayerList().getPlayerByName(string);
+                    return serverPlayer != null ? List.of(serverPlayer) : list;
+                };
+            }
         }
     }
 
@@ -171,7 +212,7 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
 
     @FunctionalInterface
     public interface Result {
-        Collection<String> getNames(CommandSourceStack source, Supplier<Collection<String>> objectives) throws CommandSyntaxException;
+        Collection<ScoreHolder> getNames(CommandSourceStack source, Supplier<Collection<ScoreHolder>> objectives) throws CommandSyntaxException;
     }
 
     public static class SelectorResult implements ScoreHolderArgument.Result {
@@ -182,19 +223,13 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
         }
 
         @Override
-        public Collection<String> getNames(CommandSourceStack source, Supplier<Collection<String>> objectives) throws CommandSyntaxException {
+        public Collection<ScoreHolder> getNames(CommandSourceStack source, Supplier<Collection<ScoreHolder>> objectives) throws CommandSyntaxException {
             List<? extends Entity> list = this.selector.findEntities(source);
             if (list.isEmpty()) {
                 throw EntityArgument.NO_ENTITIES_FOUND.create();
+            } else {
+                return List.copyOf(list);
             }
-
-            List<String> list2 = Lists.newArrayList();
-
-            for (Entity entity : list) {
-                list2.add(entity.getScoreboardName());
-            }
-
-            return list2;
         }
     }
 }

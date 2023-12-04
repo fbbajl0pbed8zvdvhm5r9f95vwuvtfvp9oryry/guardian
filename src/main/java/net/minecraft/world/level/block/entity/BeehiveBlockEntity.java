@@ -312,7 +312,7 @@ public class BeehiveBlockEntity extends BlockEntity {
         for (int i = 0; i < listTag.size(); i++) {
             CompoundTag compoundTag = listTag.getCompound(i);
             BeehiveBlockEntity.BeeData beeData = new BeehiveBlockEntity.BeeData(
-                compoundTag.getCompound("EntityData"), compoundTag.getInt("TicksInHive"), compoundTag.getInt("MinOccupationTicks")
+                compoundTag.getCompound("EntityData").copy(), compoundTag.getInt("TicksInHive"), compoundTag.getInt("MinOccupationTicks")
             );
             this.stored.add(beeData);
         }

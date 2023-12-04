@@ -77,6 +77,11 @@ public class IntegratedServer extends MinecraftServer {
         return true;
     }
 
+    @Override
+    public boolean isPaused() {
+        return this.paused;
+    }
+
     /**
      * Main function called by run() every loop.
      */

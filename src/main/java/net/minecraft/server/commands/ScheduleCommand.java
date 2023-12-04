@@ -10,12 +10,12 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
 import java.util.Collection;
-import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.TimeArgument;
 import net.minecraft.commands.arguments.item.FunctionArgument;
+import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -26,7 +26,7 @@ import net.minecraft.world.level.timers.TimerQueue;
 public class ScheduleCommand {
     private static final SimpleCommandExceptionType ERROR_SAME_TICK = new SimpleCommandExceptionType(Component.translatable("commands.schedule.same_tick"));
     private static final DynamicCommandExceptionType ERROR_CANT_REMOVE = new DynamicCommandExceptionType(
-        functionName -> Component.translatable("commands.schedule.cleared.failure", functionName)
+        functionName -> Component.translatableEscape("commands.schedule.cleared.failure", functionName)
     );
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_SCHEDULE = (context, builder) -> SharedSuggestionProvider.suggest(
         context.getSource().getServer().getWorldData().overworldData().getScheduledEvents().getEventsIds(), builder
@@ -88,7 +88,10 @@ public class ScheduleCommand {
     }
 
     private static int schedule(
-        CommandSourceStack source, Pair<ResourceLocation, Either<CommandFunction, Collection<CommandFunction>>> function, int time, boolean append
+        CommandSourceStack source,
+        Pair<ResourceLocation, Either<CommandFunction<CommandSourceStack>, Collection<CommandFunction<CommandSourceStack>>>> function,
+        int time,
+        boolean append
     ) throws CommandSyntaxException {
         if (time == 0) {
             throw ERROR_SAME_TICK.create();
@@ -97,14 +100,14 @@ public class ScheduleCommand {
         long l = source.getLevel().getGameTime() + time;
         ResourceLocation resourceLocation = function.getFirst();
         TimerQueue<MinecraftServer> timerQueue = source.getServer().getWorldData().overworldData().getScheduledEvents();
-        function.getSecond().ifLeft(singleFunction -> {
+        function.getSecond().ifLeft(commandFunction -> {
             String string = resourceLocation.toString();
             if (append) {
                 timerQueue.remove(string);
             }
 
             timerQueue.schedule(string, l, new FunctionCallback(resourceLocation));
-            source.sendSuccess(() -> Component.translatable("commands.schedule.created.function", resourceLocation, time, l), true);
+            source.sendSuccess(() -> Component.translatable("commands.schedule.created.function", Component.translationArg(resourceLocation), time, l), true);
         }).ifRight(functions -> {
             String string = "#" + resourceLocation;
             if (append) {
@@ -112,7 +115,7 @@ public class ScheduleCommand {
             }
 
             timerQueue.schedule(string, l, new FunctionTagCallback(resourceLocation));
-            source.sendSuccess(() -> Component.translatable("commands.schedule.created.tag", resourceLocation, time, l), true);
+            source.sendSuccess(() -> Component.translatable("commands.schedule.created.tag", Component.translationArg(resourceLocation), time, l), true);
         });
         return Math.floorMod(l, Integer.MAX_VALUE);
     }

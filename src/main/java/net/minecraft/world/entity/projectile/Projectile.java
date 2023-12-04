@@ -9,6 +9,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -47,8 +48,8 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     public Entity getOwner() {
         if (this.cachedOwner != null && !this.cachedOwner.isRemoved()) {
             return this.cachedOwner;
-        } else if (this.ownerUUID != null && this.level() instanceof ServerLevel) {
-            this.cachedOwner = ((ServerLevel)this.level()).getEntity(this.ownerUUID);
+        } else if (this.ownerUUID != null && this.level() instanceof ServerLevel serverLevel) {
+            this.cachedOwner = serverLevel.getEntity(this.ownerUUID);
             return this.cachedOwner;
         } else {
             return null;
@@ -88,6 +89,17 @@ public abstract class Projectile extends Entity implements TraceableEntity {
 
         this.leftOwner = compound.getBoolean("LeftOwner");
         this.hasBeenShot = compound.getBoolean("HasBeenShot");
+    }
+
+    /**
+     * Prepares this entity in new dimension by copying NBT data from entity in old dimension
+     */
+    @Override
+    public void restoreFrom(Entity entity) {
+        super.restoreFrom(entity);
+        if (entity instanceof Projectile projectile) {
+            this.cachedOwner = projectile.cachedOwner;
+        }
     }
 
     /**
@@ -242,6 +254,10 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     public boolean mayInteract(Level level, BlockPos pos) {
         Entity entity = this.getOwner();
         return entity instanceof Player ? entity.mayInteract(level, pos) : entity == null || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+    }
+
+    public boolean mayBreak(Level level) {
+        return this.getType().is(EntityTypeTags.IMPACT_PROJECTILES) && level.getGameRules().getBoolean(GameRules.RULE_PROJECTILESCANBREAKBLOCKS);
     }
 }
 

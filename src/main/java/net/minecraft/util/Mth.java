@@ -9,6 +9,8 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.math.NumberUtils;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 public class Mth {
     private static final long UUID_VERSION = 61440L;
@@ -23,6 +25,9 @@ public class Mth {
     public static final float EPSILON = 1.0E-5F;
     public static final float SQRT_OF_TWO = sqrt(2.0F);
     private static final float SIN_SCALE = 10430.378F;
+    public static final Vector3f Y_AXIS = new Vector3f(0.0F, 1.0F, 0.0F);
+    public static final Vector3f X_AXIS = new Vector3f(1.0F, 0.0F, 0.0F);
+    public static final Vector3f Z_AXIS = new Vector3f(0.0F, 0.0F, 1.0F);
     private static final float[] SIN = Util.make(new float[65536], fs -> {
         for (int ix = 0; ix < fs.length; ix++) {
             fs[ix] = (float)Math.sin(ix * Math.PI * 2.0 / 65536.0);
@@ -817,6 +822,11 @@ public class Mth {
                 return input + n + steps;
             }) : IntStream.empty();
         }
+    }
+
+    public static Quaternionf rotationAroundAxis(Vector3f axis, Quaternionf cameraOrentation, Quaternionf output) {
+        float f = axis.dot(cameraOrentation.x, cameraOrentation.y, cameraOrentation.z);
+        return output.set(axis.x * f, axis.y * f, axis.z * f, cameraOrentation.w).normalize();
     }
 
     static {

@@ -11,11 +11,11 @@ import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.security.PrivateKey;
 import java.util.Objects;
-import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
+import net.minecraft.CrashReportCategory;
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.Connection;
@@ -36,6 +36,7 @@ import net.minecraft.server.players.PlayerList;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 
@@ -95,8 +96,8 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
         }
     }
 
-    private boolean isPlayerAlreadyInWorld(GameProfile gameProfile) {
-        return this.server.getPlayerList().getPlayer(gameProfile.getId()) != null;
+    private boolean isPlayerAlreadyInWorld(GameProfile profile) {
+        return this.server.getPlayerList().getPlayer(profile.getId()) != null;
     }
 
     /**
@@ -115,7 +116,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
     @Override
     public void handleHello(ServerboundHelloPacket packet) {
         Validate.validState(this.state == ServerLoginPacketListenerImpl.State.HELLO, "Unexpected hello packet");
-        Validate.validState(isValidUsername(packet.name()), "Invalid characters in username");
+        Validate.validState(Player.isValidUsername(packet.name()), "Invalid characters in username");
         this.requestedUsername = packet.name();
         GameProfile gameProfile = this.server.getSingleplayerProfile();
         if (gameProfile != null && this.requestedUsername.equalsIgnoreCase(gameProfile.getName())) {
@@ -125,7 +126,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
                 this.state = ServerLoginPacketListenerImpl.State.KEY;
                 this.connection.send(new ClientboundHelloPacket("", this.server.getKeyPair().getPublic().getEncoded(), this.challenge));
             } else {
-                this.startClientVerification(createOfflineProfile(this.requestedUsername));
+                this.startClientVerification(UUIDUtil.createOfflineProfile(this.requestedUsername));
             }
         }
     }
@@ -161,10 +162,6 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
     private void finishLoginAndWaitForClient(GameProfile profile) {
         this.state = ServerLoginPacketListenerImpl.State.PROTOCOL_SWITCHING;
         this.connection.send(new ClientboundGameProfilePacket(profile));
-    }
-
-    public static boolean isValidUsername(String username) {
-        return username.chars().filter(i -> i <= 32 || i >= 127).findAny().isEmpty();
     }
 
     @Override
@@ -203,7 +200,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
                         ServerLoginPacketListenerImpl.this.startClientVerification(gameProfile);
                     } else if (ServerLoginPacketListenerImpl.this.server.isSingleplayer()) {
                         ServerLoginPacketListenerImpl.LOGGER.warn("Failed to verify username but will let them in anyway!");
-                        ServerLoginPacketListenerImpl.this.startClientVerification(ServerLoginPacketListenerImpl.createOfflineProfile(stringx));
+                        ServerLoginPacketListenerImpl.this.startClientVerification(UUIDUtil.createOfflineProfile(stringx));
                     } else {
                         ServerLoginPacketListenerImpl.this.disconnect(Component.translatable("multiplayer.disconnect.unverified_username"));
                         ServerLoginPacketListenerImpl.LOGGER.error("Username '{}' tried to join with an invalid session", stringx);
@@ -211,7 +208,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
                 } catch (AuthenticationUnavailableException authenticationUnavailableException) {
                     if (ServerLoginPacketListenerImpl.this.server.isSingleplayer()) {
                         ServerLoginPacketListenerImpl.LOGGER.warn("Authentication servers are down but will let them in anyway!");
-                        ServerLoginPacketListenerImpl.this.startClientVerification(ServerLoginPacketListenerImpl.createOfflineProfile(stringx));
+                        ServerLoginPacketListenerImpl.this.startClientVerification(UUIDUtil.createOfflineProfile(stringx));
                     } else {
                         ServerLoginPacketListenerImpl.this.disconnect(Component.translatable("multiplayer.disconnect.authservers_down"));
                         ServerLoginPacketListenerImpl.LOGGER.error("Couldn't verify username because servers are unavailable");
@@ -248,9 +245,9 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
         this.state = ServerLoginPacketListenerImpl.State.ACCEPTED;
     }
 
-    protected static GameProfile createOfflineProfile(String username) {
-        UUID uUID = UUIDUtil.createOfflinePlayerUUID(username);
-        return new GameProfile(uUID, username);
+    @Override
+    public void fillListenerSpecificCrashDetails(CrashReportCategory crashReportCategory) {
+        crashReportCategory.setDetail("Login phase", () -> this.state.toString());
     }
 
     enum State {

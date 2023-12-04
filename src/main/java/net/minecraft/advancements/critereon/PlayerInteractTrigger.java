@@ -1,21 +1,20 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class PlayerInteractTrigger extends SimpleCriterionTrigger<PlayerInteractTrigger.TriggerInstance> {
-    protected PlayerInteractTrigger.TriggerInstance createInstance(
-        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
-    ) {
-        Optional<ItemPredicate> optional = ItemPredicate.fromJson(json.get("item"));
-        Optional<ContextAwarePredicate> optional2 = EntityPredicate.fromJson(json, "entity", deserializationContext);
-        return new PlayerInteractTrigger.TriggerInstance(player, optional, optional2);
+    @Override
+    public Codec<PlayerInteractTrigger.TriggerInstance> codec() {
+        return PlayerInteractTrigger.TriggerInstance.CODEC;
     }
 
     public void trigger(ServerPlayer player, ItemStack item, Entity entity) {
@@ -23,15 +22,16 @@ public class PlayerInteractTrigger extends SimpleCriterionTrigger<PlayerInteract
         this.trigger(player, instance -> instance.matches(item, lootContext));
     }
 
-    public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final Optional<ItemPredicate> item;
-        private final Optional<ContextAwarePredicate> entity;
-
-        public TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ItemPredicate> item, Optional<ContextAwarePredicate> entity) {
-            super(player);
-            this.item = item;
-            this.entity = entity;
-        }
+    public record TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ItemPredicate> item, Optional<ContextAwarePredicate> entity)
+        implements SimpleCriterionTrigger.SimpleInstance {
+        public static final Codec<PlayerInteractTrigger.TriggerInstance> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "player").forGetter(PlayerInteractTrigger.TriggerInstance::player),
+                    ExtraCodecs.strictOptionalField(ItemPredicate.CODEC, "item").forGetter(PlayerInteractTrigger.TriggerInstance::item),
+                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "entity").forGetter(PlayerInteractTrigger.TriggerInstance::entity)
+                )
+                .apply(instance, PlayerInteractTrigger.TriggerInstance::new)
+        );
 
         public static Criterion<PlayerInteractTrigger.TriggerInstance> itemUsedOnEntity(
             Optional<ContextAwarePredicate> player, ItemPredicate.Builder item, Optional<ContextAwarePredicate> entity
@@ -49,11 +49,9 @@ public class PlayerInteractTrigger extends SimpleCriterionTrigger<PlayerInteract
         }
 
         @Override
-        public JsonObject serializeToJson() {
-            JsonObject jsonObject = super.serializeToJson();
-            this.item.ifPresent(itemPredicate -> jsonObject.add("item", itemPredicate.serializeToJson()));
-            this.entity.ifPresent(contextAwarePredicate -> jsonObject.add("entity", contextAwarePredicate.toJson()));
-            return jsonObject;
+        public void validate(CriterionValidator validator) {
+            SimpleCriterionTrigger.SimpleInstance.super.validate(validator);
+            validator.validateEntity(this.entity, ".entity");
         }
     }
 }

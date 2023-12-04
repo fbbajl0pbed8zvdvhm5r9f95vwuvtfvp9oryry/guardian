@@ -54,7 +54,7 @@ public class SuspiciousStewItem extends Item {
         if (isAdvanced.isCreative()) {
             List<MobEffectInstance> list = new ArrayList<>();
             listPotionEffects(stack, effectEntry -> list.add(effectEntry.createEffectInstance()));
-            PotionUtils.addPotionTooltip(list, tooltipComponents, 1.0F);
+            PotionUtils.addPotionTooltip(list, tooltipComponents, 1.0F, level == null ? 20.0F : level.tickRateManager().tickrate());
         }
     }
 

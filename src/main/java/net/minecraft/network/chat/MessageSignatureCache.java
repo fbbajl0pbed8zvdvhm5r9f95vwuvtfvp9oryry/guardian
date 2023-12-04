@@ -35,13 +35,12 @@ public class MessageSignatureCache {
         return this.entries[index];
     }
 
-    public void push(PlayerChatMessage chatMessage) {
-        List<MessageSignature> list = chatMessage.signedBody().lastSeen().entries();
+    public void push(SignedMessageBody signedMessageBody, @Nullable MessageSignature signature) {
+        List<MessageSignature> list = signedMessageBody.lastSeen().entries();
         ArrayDeque<MessageSignature> arrayDeque = new ArrayDeque<>(list.size() + 1);
         arrayDeque.addAll(list);
-        MessageSignature messageSignature = chatMessage.signature();
-        if (messageSignature != null) {
-            arrayDeque.add(messageSignature);
+        if (signature != null) {
+            arrayDeque.add(signature);
         }
 
         this.push(arrayDeque);

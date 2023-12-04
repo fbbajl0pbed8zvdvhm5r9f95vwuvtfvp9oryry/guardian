@@ -83,7 +83,7 @@ public class BehaviorUtils {
     public static void throwItem(LivingEntity entity, ItemStack stack, Vec3 offset, Vec3 speedMultiplier, float yOffset) {
         double d = entity.getEyeY() - yOffset;
         ItemEntity itemEntity = new ItemEntity(entity.level(), entity.getX(), d, entity.getZ(), stack);
-        itemEntity.setThrower(entity.getUUID());
+        itemEntity.setThrower(entity);
         Vec3 vec3 = offset.subtract(entity.position());
         vec3 = vec3.normalize().multiply(speedMultiplier.x, speedMultiplier.y, speedMultiplier.z);
         itemEntity.setDeltaMovement(vec3);

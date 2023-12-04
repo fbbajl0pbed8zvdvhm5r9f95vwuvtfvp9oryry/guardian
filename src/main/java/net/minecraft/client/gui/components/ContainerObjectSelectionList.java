@@ -20,14 +20,16 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public abstract class ContainerObjectSelectionList<E extends ContainerObjectSelectionList.Entry<E>> extends AbstractSelectionList<E> {
-    public ContainerObjectSelectionList(Minecraft minecraft, int width, int height, int y0, int y1, int itemHeight) {
-        super(minecraft, width, height, y0, y1, itemHeight);
+    public ContainerObjectSelectionList(Minecraft minecraft, int width, int height, int y, int itemHeight) {
+        super(minecraft, width, height, y, itemHeight);
     }
 
     /**
      * Retrieves the next focus path based on the given focus navigation event.
      * <p>
-     * @return The next focus path as a ComponentPath, or {@code null} if there is no next focus path.
+     * @return the next focus path as a ComponentPath, or {@code null} if there is no next focus path.
+     * 
+     * @param event the focus navigation event.
      */
     @Nullable
     @Override
@@ -79,10 +81,15 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
         }
     }
 
+    /**
+     * Sets the focus state of the GUI element.
+     * 
+     * @param focused the focused GUI element.
+     */
     @Override
-    public void setFocused(@Nullable GuiEventListener listener) {
-        super.setFocused(listener);
-        if (listener == null) {
+    public void setFocused(@Nullable GuiEventListener focused) {
+        super.setFocused(focused);
+        if (focused == null) {
             this.setSelected(null);
         }
     }
@@ -100,13 +107,8 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
         return false;
     }
 
-    /**
-     * Updates the narration output with the current narration information.
-     * 
-     * @param narrationElementOutput the output to update with narration information.
-     */
     @Override
-    public void updateNarration(NarrationElementOutput narrationElementOutput) {
+    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
         E entry = this.getHovered();
         if (entry != null) {
             entry.updateNarration(narrationElementOutput.nest());

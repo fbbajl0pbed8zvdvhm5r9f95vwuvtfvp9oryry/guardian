@@ -1,5 +1,6 @@
 package net.minecraft.client.multiplayer;
 
+import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import java.net.MalformedURLException;
@@ -11,12 +12,13 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.CompletableFuture;
+import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
+import net.minecraft.CrashReportCategory;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -24,6 +26,7 @@ import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.resources.server.DownloadedPackSource;
 import net.minecraft.client.telemetry.WorldSessionTelemetryManager;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -39,7 +42,8 @@ import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ClientboundDisconnectPacket;
 import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.ClientboundPingPacket;
-import net.minecraft.network.protocol.common.ClientboundResourcePackPacket;
+import net.minecraft.network.protocol.common.ClientboundResourcePackPopPacket;
+import net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket;
 import net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket;
 import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.ServerboundPongPacket;
@@ -107,70 +111,33 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     protected abstract RegistryAccess.Frozen registryAccess();
 
     @Override
-    public void handleResourcePack(ClientboundResourcePackPacket packet) {
-        URL uRL = parseResourcePackUrl(packet.getUrl());
+    public void handleResourcePackPush(ClientboundResourcePackPushPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        UUID uUID = packet.id();
+        URL uRL = parseResourcePackUrl(packet.url());
         if (uRL == null) {
-            this.send(ServerboundResourcePackPacket.Action.FAILED_DOWNLOAD);
+            this.connection.send(new ServerboundResourcePackPacket(uUID, ServerboundResourcePackPacket.Action.INVALID_URL));
         } else {
-            String string = packet.getHash();
-            boolean bl = packet.isRequired();
-            if (this.serverData != null && this.serverData.getResourcePackStatus() == ServerData.ServerPackStatus.ENABLED) {
-                this.send(ServerboundResourcePackPacket.Action.ACCEPTED);
-                this.packApplicationCallback(this.minecraft.getDownloadedPackSource().downloadAndSelectResourcePack(uRL, string, true));
-            } else if (this.serverData != null
-                && this.serverData.getResourcePackStatus() != ServerData.ServerPackStatus.PROMPT
-                && (!bl || this.serverData.getResourcePackStatus() != ServerData.ServerPackStatus.DISABLED)) {
-                this.send(ServerboundResourcePackPacket.Action.DECLINED);
-                if (bl) {
-                    this.connection.disconnect(Component.translatable("multiplayer.requiredTexturePrompt.disconnect"));
-                }
+            String string = packet.hash();
+            boolean bl = packet.required();
+            ServerData.ServerPackStatus serverPackStatus = this.serverData != null
+                ? this.serverData.getResourcePackStatus()
+                : ServerData.ServerPackStatus.PROMPT;
+            if (serverPackStatus != ServerData.ServerPackStatus.PROMPT && (!bl || serverPackStatus != ServerData.ServerPackStatus.DISABLED)) {
+                this.minecraft.getDownloadedPackSource().pushPack(uUID, uRL, string);
             } else {
-                this.minecraft.execute(() -> this.showServerPackPrompt(uRL, string, bl, packet.getPrompt()));
+                this.minecraft.setScreen(this.addOrUpdatePackPrompt(uUID, uRL, string, bl, packet.prompt()));
             }
         }
     }
 
-    private void showServerPackPrompt(URL resourcePackUrl, String hash, boolean required, @Nullable Component prompt) {
-        Screen screen = this.minecraft.screen;
-        this.minecraft
-            .setScreen(
-                new ConfirmScreen(
-                    bl2 -> {
-                        this.minecraft.setScreen(screen);
-                        if (bl2) {
-                            if (this.serverData != null) {
-                                this.serverData.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
-                            }
-
-                            this.send(ServerboundResourcePackPacket.Action.ACCEPTED);
-                            this.packApplicationCallback(this.minecraft.getDownloadedPackSource().downloadAndSelectResourcePack(resourcePackUrl, hash, true));
-                        } else {
-                            this.send(ServerboundResourcePackPacket.Action.DECLINED);
-                            if (required) {
-                                this.connection.disconnect(Component.translatable("multiplayer.requiredTexturePrompt.disconnect"));
-                            } else if (this.serverData != null) {
-                                this.serverData.setResourcePackStatus(ServerData.ServerPackStatus.DISABLED);
-                            }
-                        }
-
-                        if (this.serverData != null) {
-                            ServerList.saveSingleServer(this.serverData);
-                        }
-                    },
-                    required ? Component.translatable("multiplayer.requiredTexturePrompt.line1") : Component.translatable("multiplayer.texturePrompt.line1"),
-                    preparePackPrompt(
-                        required
-                            ? Component.translatable("multiplayer.requiredTexturePrompt.line2").withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD)
-                            : Component.translatable("multiplayer.texturePrompt.line2"),
-                        prompt
-                    ),
-                    required ? CommonComponents.GUI_PROCEED : CommonComponents.GUI_YES,
-                    required ? Component.translatable("menu.disconnect") : CommonComponents.GUI_NO
-                )
-            );
+    @Override
+    public void handleResourcePackPop(ClientboundResourcePackPopPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        packet.id().ifPresentOrElse(uUID -> this.minecraft.getDownloadedPackSource().popPack(uUID), () -> this.minecraft.getDownloadedPackSource().popAll());
     }
 
-    private static Component preparePackPrompt(Component line1, @Nullable Component line2) {
+    static Component preparePackPrompt(Component line1, @Nullable Component line2) {
         return line2 == null ? line1 : Component.translatable("multiplayer.texturePrompt.serverPrompt", line1, line2);
     }
 
@@ -183,13 +150,6 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
         } catch (MalformedURLException malformedURLException) {
             return null;
         }
-    }
-
-    private void packApplicationCallback(CompletableFuture<?> future) {
-        future.thenRun(() -> this.send(ServerboundResourcePackPacket.Action.SUCCESSFULLY_LOADED)).exceptionally(throwable -> {
-            this.send(ServerboundResourcePackPacket.Action.FAILED_DOWNLOAD);
-            return null;
-        });
     }
 
     @Override
@@ -206,10 +166,6 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
             TagNetworkSerialization.deserializeTagsFromNetwork(resourceKey, registry, networkPayload, map::put);
             registry.bindTags(map);
         }
-    }
-
-    private void send(ServerboundResourcePackPacket.Action action) {
-        this.connection.send(new ServerboundResourcePackPacket(action));
     }
 
     @Override
@@ -245,6 +201,12 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
         LOGGER.warn("Client disconnected with reason: {}", reason.getString());
     }
 
+    @Override
+    public void fillListenerSpecificCrashDetails(CrashReportCategory crashReportCategory) {
+        crashReportCategory.setDetail("Server type", () -> this.serverData != null ? this.serverData.type().toString() : "<none>");
+        crashReportCategory.setDetail("Server brand", () -> this.serverBrand);
+    }
+
     protected Screen createDisconnectScreen(Component reason) {
         Screen screen = Objects.requireNonNullElseGet(this.postDisconnectScreen, () -> new JoinMultiplayerScreen(new TitleScreen()));
         return this.serverData != null && this.serverData.isRealm()
@@ -265,8 +227,88 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
         }
     }
 
+    private Screen addOrUpdatePackPrompt(UUID id, URL url, String hash, boolean required, @Nullable Component prompt) {
+        Screen screen = this.minecraft.screen;
+        return screen instanceof ClientCommonPacketListenerImpl.PackConfirmScreen packConfirmScreen
+            ? packConfirmScreen.update(this.minecraft, id, url, hash, required, prompt)
+            : new ClientCommonPacketListenerImpl.PackConfirmScreen(
+                this.minecraft, screen, List.of(new ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest(id, url, hash)), required, prompt
+            );
+    }
+
     @Environment(EnvType.CLIENT)
     record DeferredPacket(Packet<? extends ServerboundPacketListener> packet, BooleanSupplier sendCondition, long expirationTime) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    class PackConfirmScreen extends ConfirmScreen {
+        private final List<ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest> requests;
+        @Nullable
+        private final Screen parentScreen;
+
+        PackConfirmScreen(
+            Minecraft minecraft,
+            @Nullable Screen parentScreen,
+            List<ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest> requests,
+            boolean required,
+            @Nullable Component prompt
+        ) {
+            super(
+                bl2 -> {
+                    minecraft.setScreen(parentScreen);
+                    DownloadedPackSource downloadedPackSource = minecraft.getDownloadedPackSource();
+                    if (bl2) {
+                        if (ClientCommonPacketListenerImpl.this.serverData != null) {
+                            ClientCommonPacketListenerImpl.this.serverData.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
+                        }
+
+                        downloadedPackSource.allowServerPacks();
+                    } else {
+                        downloadedPackSource.rejectServerPacks();
+                        if (required) {
+                            ClientCommonPacketListenerImpl.this.connection.disconnect(Component.translatable("multiplayer.requiredTexturePrompt.disconnect"));
+                        } else if (ClientCommonPacketListenerImpl.this.serverData != null) {
+                            ClientCommonPacketListenerImpl.this.serverData.setResourcePackStatus(ServerData.ServerPackStatus.DISABLED);
+                        }
+                    }
+
+                    for (ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest pendingRequest : requests) {
+                        downloadedPackSource.pushPack(pendingRequest.id, pendingRequest.url, pendingRequest.hash);
+                    }
+
+                    if (ClientCommonPacketListenerImpl.this.serverData != null) {
+                        ServerList.saveSingleServer(ClientCommonPacketListenerImpl.this.serverData);
+                    }
+                },
+                required ? Component.translatable("multiplayer.requiredTexturePrompt.line1") : Component.translatable("multiplayer.texturePrompt.line1"),
+                ClientCommonPacketListenerImpl.preparePackPrompt(
+                    required
+                        ? Component.translatable("multiplayer.requiredTexturePrompt.line2").withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD)
+                        : Component.translatable("multiplayer.texturePrompt.line2"),
+                    prompt
+                ),
+                required ? CommonComponents.GUI_PROCEED : CommonComponents.GUI_YES,
+                required ? CommonComponents.GUI_DISCONNECT : CommonComponents.GUI_NO
+            );
+            this.requests = requests;
+            this.parentScreen = parentScreen;
+        }
+
+        public ClientCommonPacketListenerImpl.PackConfirmScreen update(
+            Minecraft minecraft, UUID id, URL url, String hash, boolean required, @Nullable Component prompt
+        ) {
+            List<ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest> list = ImmutableList.<ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest>builderWithExpectedSize(
+                    this.requests.size() + 1
+                )
+                .addAll(this.requests)
+                .add(new ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest(id, url, hash))
+                .build();
+            return ClientCommonPacketListenerImpl.this.new PackConfirmScreen(minecraft, this.parentScreen, list, required, prompt);
+        }
+
+        @Environment(EnvType.CLIENT)
+        record PendingRequest(UUID id, URL url, String hash) {
+        }
     }
 }
 

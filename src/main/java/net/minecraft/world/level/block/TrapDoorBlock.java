@@ -1,5 +1,8 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -7,8 +10,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -28,6 +33,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class TrapDoorBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
+    public static final MapCodec<TrapDoorBlock> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(BlockSetType.CODEC.fieldOf("block_set_type").forGetter(trapDoorBlock -> trapDoorBlock.type), propertiesCodec())
+            .apply(instance, TrapDoorBlock::new)
+    );
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
     public static final EnumProperty<Half> HALF = BlockStateProperties.HALF;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
@@ -41,7 +50,12 @@ public class TrapDoorBlock extends HorizontalDirectionalBlock implements SimpleW
     protected static final VoxelShape TOP_AABB = Block.box(0.0, 13.0, 0.0, 16.0, 16.0, 16.0);
     private final BlockSetType type;
 
-    protected TrapDoorBlock(BlockBehaviour.Properties properties, BlockSetType type) {
+    @Override
+    public MapCodec<? extends TrapDoorBlock> codec() {
+        return CODEC;
+    }
+
+    protected TrapDoorBlock(BlockSetType type, BlockBehaviour.Properties properties) {
         super(properties.sound(type.soundType()));
         this.type = type;
         this.registerDefaultState(
@@ -94,14 +108,30 @@ public class TrapDoorBlock extends HorizontalDirectionalBlock implements SimpleW
             return InteractionResult.PASS;
         }
 
-        state = state.cycle(OPEN);
-        level.setBlock(pos, state, 2);
-        if (state.getValue(WATERLOGGED)) {
+        this.toggle(state, level, pos, player);
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    public void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
+        if (explosion.getBlockInteraction() == Explosion.BlockInteraction.TRIGGER_BLOCK
+            && !level.isClientSide()
+            && this.type.canOpenByWindCharge()
+            && !state.getValue(POWERED)) {
+            this.toggle(state, level, pos, null);
+        }
+
+        super.onExplosionHit(state, level, pos, explosion, dropConsumer);
+    }
+
+    private void toggle(BlockState state, Level level, BlockPos pos, @Nullable Player player) {
+        BlockState blockState = state.cycle(OPEN);
+        level.setBlock(pos, blockState, 2);
+        if (blockState.getValue(WATERLOGGED)) {
             level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        this.playSound(player, level, pos, state.getValue(OPEN));
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        this.playSound(player, level, pos, blockState.getValue(OPEN));
     }
 
     protected void playSound(@Nullable Player player, Level level, BlockPos pos, boolean isOpened) {
@@ -171,6 +201,10 @@ public class TrapDoorBlock extends HorizontalDirectionalBlock implements SimpleW
         }
 
         return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+    }
+
+    protected BlockSetType getType() {
+        return this.type;
     }
 }
 

@@ -99,17 +99,21 @@ public class Drowned extends Zombie implements RangedAttackMob {
     public static boolean checkDrownedSpawnRules(
         EntityType<Drowned> drowned, ServerLevelAccessor serverLevel, MobSpawnType mobSpawnType, BlockPos pos, RandomSource random
     ) {
-        if (!serverLevel.getFluidState(pos.below()).is(FluidTags.WATER)) {
+        if (!serverLevel.getFluidState(pos.below()).is(FluidTags.WATER) && !MobSpawnType.isSpawner(mobSpawnType)) {
             return false;
+        } else {
+            Holder<Biome> holder = serverLevel.getBiome(pos);
+            boolean bl = serverLevel.getDifficulty() != Difficulty.PEACEFUL
+                && (MobSpawnType.ignoresLightRequirements(mobSpawnType) || isDarkEnoughToSpawn(serverLevel, pos, random))
+                && (MobSpawnType.isSpawner(mobSpawnType) || serverLevel.getFluidState(pos).is(FluidTags.WATER));
+            if (bl && MobSpawnType.isSpawner(mobSpawnType)) {
+                return true;
+            } else {
+                return holder.is(BiomeTags.MORE_FREQUENT_DROWNED_SPAWNS)
+                    ? random.nextInt(15) == 0 && bl
+                    : random.nextInt(40) == 0 && isDeepEnoughToSpawn(serverLevel, pos) && bl;
+            }
         }
-
-        Holder<Biome> holder = serverLevel.getBiome(pos);
-        boolean bl = serverLevel.getDifficulty() != Difficulty.PEACEFUL
-            && isDarkEnoughToSpawn(serverLevel, pos, random)
-            && (mobSpawnType == MobSpawnType.SPAWNER || serverLevel.getFluidState(pos).is(FluidTags.WATER));
-        return holder.is(BiomeTags.MORE_FREQUENT_DROWNED_SPAWNS)
-            ? random.nextInt(15) == 0 && bl
-            : random.nextInt(40) == 0 && isDeepEnoughToSpawn(serverLevel, pos) && bl;
     }
 
     private static boolean isDeepEnoughToSpawn(LevelAccessor level, BlockPos pos) {

@@ -27,7 +27,7 @@ public class ListTag extends CollectionTag<Tag> {
             byte b = input.readByte();
             int i = input.readInt();
             if (b == 0 && i > 0) {
-                throw new RuntimeException("Missing type on ListTag");
+                throw new NbtFormatException("Missing type on ListTag");
             }
 
             accounter.accountBytes(4L, i);

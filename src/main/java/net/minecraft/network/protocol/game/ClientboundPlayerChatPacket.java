@@ -25,7 +25,7 @@ public record ClientboundPlayerChatPacket(
             buffer.readVarInt(),
             buffer.readNullable(MessageSignature::read),
             new SignedMessageBody.Packed(buffer),
-            buffer.readNullable(FriendlyByteBuf::readComponent),
+            buffer.readNullable(FriendlyByteBuf::readComponentTrusted),
             FilterMask.read(buffer),
             new ChatType.BoundNetwork(buffer)
         );

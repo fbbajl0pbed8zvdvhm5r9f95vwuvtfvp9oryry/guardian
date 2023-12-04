@@ -60,7 +60,6 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     private Button resetWorldButton;
     private Button switchMinigameButton;
     private boolean stateChanged;
-    private int clicks;
     private final List<RealmsWorldSlotButton> slotButtonList = Lists.newArrayList();
 
     public RealmsConfigureWorldScreen(RealmsMainScreen lastScreen, long serverId) {
@@ -154,9 +153,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                 .bounds(this.leftButton(2), row(13) - 5, 90, 20)
                 .build()
         );
-        this.addRenderableWidget(
-            Button.builder(CommonComponents.GUI_BACK, button -> this.backButtonClicked()).bounds(this.rightX - 80 + 8, row(13) - 5, 70, 20).build()
-        );
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).bounds(this.rightX - 80 + 8, row(13) - 5, 70, 20).build());
         this.backupButton.active = true;
         if (this.serverData == null) {
             this.hideMinigameButtons();
@@ -177,31 +174,33 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     private RealmsWorldSlotButton addSlotButton(int index) {
         int i = this.frame(index);
         int j = row(5) + 5;
-        RealmsWorldSlotButton realmsWorldSlotButton = new RealmsWorldSlotButton(
-            i, j, 80, 80, () -> this.serverData, component -> this.toolTip = component, index, button -> {
-                RealmsWorldSlotButton.State state = ((RealmsWorldSlotButton)button).getState();
-                if (state != null) {
-                    switch (state.action) {
-                        case NOTHING:
-                            break;
-                        case JOIN:
-                            this.joinRealm(this.serverData);
-                            break;
-                        case SWITCH_SLOT:
-                            if (state.minigame) {
-                                this.switchToMinigame();
-                            } else if (state.empty) {
-                                this.switchToEmptySlot(index, this.serverData);
-                            } else {
-                                this.switchToFullSlot(index, this.serverData);
-                            }
-                            break;
-                        default:
-                            throw new IllegalStateException("Unknown action " + state.action);
-                    }
+        RealmsWorldSlotButton realmsWorldSlotButton = new RealmsWorldSlotButton(i, j, 80, 80, index, button -> {
+            RealmsWorldSlotButton.State state = ((RealmsWorldSlotButton)button).getState();
+            if (state != null) {
+                switch (state.action) {
+                    case NOTHING:
+                        break;
+                    case JOIN:
+                        this.joinRealm(this.serverData);
+                        break;
+                    case SWITCH_SLOT:
+                        if (state.minigame) {
+                            this.switchToMinigame();
+                        } else if (state.empty) {
+                            this.switchToEmptySlot(index, this.serverData);
+                        } else {
+                            this.switchToFullSlot(index, this.serverData);
+                        }
+                        break;
+                    default:
+                        throw new IllegalStateException("Unknown action " + state.action);
                 }
             }
-        );
+        });
+        if (this.serverData != null) {
+            realmsWorldSlotButton.setServerData(this.serverData);
+        }
+
         return this.addRenderableWidget(realmsWorldSlotButton);
     }
 
@@ -211,17 +210,6 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
 
     private int centerButton(int row, int column) {
         return this.width / 2 - (column * 105 - 5) / 2 + row * 105;
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-        this.clicks--;
-        if (this.clicks < 0) {
-            this.clicks = 0;
-        }
-
-        this.slotButtonList.forEach(RealmsWorldSlotButton::tick);
     }
 
     /**
@@ -258,10 +246,6 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                     false
                 );
             }
-
-            if (this.toolTip != null) {
-                guiGraphics.renderTooltip(this.font, this.toolTip, mouseX, mouseY);
-            }
         }
     }
 
@@ -270,21 +254,11 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 256) {
-            this.backButtonClicked();
-            return true;
-        } else {
-            return super.keyPressed(keyCode, scanCode, modifiers);
-        }
-    }
-
-    private void backButtonClicked() {
+    public void onClose() {
+        this.minecraft.setScreen(this.lastScreen);
         if (this.stateChanged) {
             this.lastScreen.resetScreen();
         }
-
-        this.minecraft.setScreen(this.lastScreen);
     }
 
     private void fetchServerData(long serverId) {
@@ -302,6 +276,10 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                         this.show(this.optionsButton);
                         this.show(this.backupButton);
                         this.show(this.resetWorldButton);
+                    }
+
+                    for (RealmsWorldSlotButton realmsWorldSlotButton : this.slotButtonList) {
+                        realmsWorldSlotButton.setServerData(realmsServer);
                     }
                 });
             } catch (RealmsServiceException realmsServiceException) {
@@ -346,6 +324,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                 new RealmsLongConfirmationScreen(
                     bl -> {
                         if (bl) {
+                            this.stateChanged();
                             this.minecraft
                                 .setScreen(
                                     new RealmsLongRunningMcoTaskScreen(
@@ -373,6 +352,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                 new RealmsLongConfirmationScreen(
                     bl -> {
                         if (bl) {
+                            this.stateChanged();
                             RealmsResetWorldScreen realmsResetWorldScreen = RealmsResetWorldScreen.forEmptySlot(
                                 this, slot, server, () -> this.minecraft.execute(() -> this.minecraft.setScreen(this.getNewScreen()))
                             );
@@ -422,7 +402,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     private void drawRealmStatus(GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY, ResourceLocation sprite, Supplier<Component> tooltipSupplier) {
         guiGraphics.blitSprite(sprite, x, y, 10, 28);
         if (mouseX >= x && mouseX <= x + 9 && mouseY >= y && mouseY <= y + 27) {
-            this.toolTip = tooltipSupplier.get();
+            this.setTooltipForNextRenderPass(tooltipSupplier.get());
         }
     }
 
@@ -474,6 +454,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
             realmsClient.update(this.serverData.id, key, string);
             this.serverData.setName(key);
             this.serverData.setDescription(string);
+            this.stateChanged();
         } catch (RealmsServiceException realmsServiceException) {
             LOGGER.error("Couldn't save settings", realmsServiceException);
             this.minecraft.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this));
@@ -497,6 +478,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
 
     private void templateSelectionCallback(@Nullable WorldTemplate worldTemplate) {
         if (worldTemplate != null && WorldTemplate.WorldTemplateType.MINIGAME == worldTemplate.type) {
+            this.stateChanged();
             this.minecraft
                 .setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new SwitchMinigameTask(this.serverData.id, worldTemplate, this.getNewScreen())));
         } else {
@@ -505,7 +487,9 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     public RealmsConfigureWorldScreen getNewScreen() {
-        return new RealmsConfigureWorldScreen(this.lastScreen, this.serverId);
+        RealmsConfigureWorldScreen realmsConfigureWorldScreen = new RealmsConfigureWorldScreen(this.lastScreen, this.serverId);
+        realmsConfigureWorldScreen.stateChanged = this.stateChanged;
+        return realmsConfigureWorldScreen;
     }
 }
 

@@ -1,80 +1,89 @@
 package net.minecraft.world.scores;
 
-import java.util.Comparator;
+import javax.annotation.Nullable;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.numbers.NumberFormat;
+import net.minecraft.network.chat.numbers.NumberFormatTypes;
 
-public class Score {
-    public static final Comparator<Score> SCORE_COMPARATOR = (score1, score2) -> {
-        if (score1.getScore() > score2.getScore()) {
-            return 1;
-        } else {
-            return score1.getScore() < score2.getScore() ? -1 : score2.getOwner().compareToIgnoreCase(score1.getOwner());
-        }
-    };
-    private final Scoreboard scoreboard;
-    private final Objective objective;
-    private final String owner;
-    private int count;
-    private boolean locked;
-    private boolean forceUpdate;
+public class Score implements ReadOnlyScoreInfo {
+    private static final String TAG_SCORE = "Score";
+    private static final String TAG_LOCKED = "Locked";
+    private static final String TAG_DISPLAY = "display";
+    private static final String TAG_FORMAT = "format";
+    private int value;
+    private boolean locked = true;
+    @Nullable
+    private Component display;
+    @Nullable
+    private NumberFormat numberFormat;
 
-    public Score(Scoreboard scoreboard, Objective objective, String owner) {
-        this.scoreboard = scoreboard;
-        this.objective = objective;
-        this.owner = owner;
-        this.locked = true;
-        this.forceUpdate = true;
+    @Override
+    public int value() {
+        return this.value;
     }
 
-    public void add(int amount) {
-        if (this.objective.getCriteria().isReadOnly()) {
-            throw new IllegalStateException("Cannot modify read-only score");
-        }
-
-        this.setScore(this.getScore() + amount);
+    public void value(int value) {
+        this.value = value;
     }
 
-    public void increment() {
-        this.add(1);
-    }
-
-    public int getScore() {
-        return this.count;
-    }
-
-    public void reset() {
-        this.setScore(0);
-    }
-
-    public void setScore(int points) {
-        int i = this.count;
-        this.count = points;
-        if (i != points || this.forceUpdate) {
-            this.forceUpdate = false;
-            this.getScoreboard().onScoreChanged(this);
-        }
-    }
-
-    public Objective getObjective() {
-        return this.objective;
-    }
-
-    /**
-     * Returns the name of the player this score belongs to
-     */
-    public String getOwner() {
-        return this.owner;
-    }
-
-    public Scoreboard getScoreboard() {
-        return this.scoreboard;
-    }
-
+    @Override
     public boolean isLocked() {
         return this.locked;
     }
 
     public void setLocked(boolean locked) {
         this.locked = locked;
+    }
+
+    @Nullable
+    public Component display() {
+        return this.display;
+    }
+
+    public void display(@Nullable Component display) {
+        this.display = display;
+    }
+
+    @Nullable
+    @Override
+    public NumberFormat numberFormat() {
+        return this.numberFormat;
+    }
+
+    public void numberFormat(@Nullable NumberFormat numberFormat) {
+        this.numberFormat = numberFormat;
+    }
+
+    public CompoundTag write() {
+        CompoundTag compoundTag = new CompoundTag();
+        compoundTag.putInt("Score", this.value);
+        compoundTag.putBoolean("Locked", this.locked);
+        if (this.display != null) {
+            compoundTag.putString("display", Component.Serializer.toJson(this.display));
+        }
+
+        if (this.numberFormat != null) {
+            NumberFormatTypes.CODEC.encodeStart(NbtOps.INSTANCE, this.numberFormat).result().ifPresent(tag -> compoundTag.put("format", tag));
+        }
+
+        return compoundTag;
+    }
+
+    public static Score read(CompoundTag tag) {
+        Score score = new Score();
+        score.value = tag.getInt("Score");
+        score.locked = tag.getBoolean("Locked");
+        if (tag.contains("display", 8)) {
+            score.display = Component.Serializer.fromJson(tag.getString("display"));
+        }
+
+        if (tag.contains("format", 10)) {
+            NumberFormatTypes.CODEC.parse(NbtOps.INSTANCE, tag.get("format")).result().ifPresent(numberFormat -> score.numberFormat = numberFormat);
+        }
+
+        return score;
     }
 }
 

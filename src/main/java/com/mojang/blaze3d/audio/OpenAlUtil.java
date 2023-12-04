@@ -88,7 +88,7 @@ public class OpenAlUtil {
     static boolean checkALCError(long deviceHandle, String operationState) {
         int i = ALC10.alcGetError(deviceHandle);
         if (i != 0) {
-            LOGGER.error("{}{}: {}", operationState, deviceHandle, alcErrorToString(i));
+            LOGGER.error("{} ({}): {}", operationState, deviceHandle, alcErrorToString(i));
             return true;
         } else {
             return false;

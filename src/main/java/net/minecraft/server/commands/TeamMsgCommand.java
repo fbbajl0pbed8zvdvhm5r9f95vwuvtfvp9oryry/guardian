@@ -34,7 +34,7 @@ public class TeamMsgCommand {
                             context -> {
                                 CommandSourceStack commandSourceStack = context.getSource();
                                 Entity entity = commandSourceStack.getEntityOrException();
-                                PlayerTeam playerTeam = (PlayerTeam)entity.getTeam();
+                                PlayerTeam playerTeam = entity.getTeam();
                                 if (playerTeam == null) {
                                     throw ERROR_NOT_ON_TEAM.create();
                                 }

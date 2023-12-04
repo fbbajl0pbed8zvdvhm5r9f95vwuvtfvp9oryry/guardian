@@ -8,32 +8,14 @@ import net.minecraft.core.registries.BuiltInRegistries;
  */
 public class Attributes {
     /**
-     * Handles the maximum health of an entity.
+     * Handles the armor points for an entity. Each point represents half a chestplate of armor on the armor bar.
      */
-    public static final Attribute MAX_HEALTH = register(
-        "generic.max_health", new RangedAttribute("attribute.name.generic.max_health", 20.0, 1.0, 1024.0).setSyncable(true)
-    );
+    public static final Attribute ARMOR = register("generic.armor", new RangedAttribute("attribute.name.generic.armor", 0.0, 0.0, 30.0).setSyncable(true));
     /**
-     * Handles the range in blocks that a mob will notice and track players and other potential targets.
+     * Handles the amount of damage mitigated by wearing armor.
      */
-    public static final Attribute FOLLOW_RANGE = register("generic.follow_range", new RangedAttribute("attribute.name.generic.follow_range", 32.0, 0.0, 2048.0));
-    /**
-     * Handles the reduction of horizontal knockback when damaged by attacks or projectiles.
-     */
-    public static final Attribute KNOCKBACK_RESISTANCE = register(
-        "generic.knockback_resistance", new RangedAttribute("attribute.name.generic.knockback_resistance", 0.0, 0.0, 1.0)
-    );
-    /**
-     * Handles the movement speed of entities.
-     */
-    public static final Attribute MOVEMENT_SPEED = register(
-        "generic.movement_speed", new RangedAttribute("attribute.name.generic.movement_speed", 0.7F, 0.0, 1024.0).setSyncable(true)
-    );
-    /**
-     * Handles the movement speed of flying entities such as parrots and bees.
-     */
-    public static final Attribute FLYING_SPEED = register(
-        "generic.flying_speed", new RangedAttribute("attribute.name.generic.flying_speed", 0.4F, 0.0, 1024.0).setSyncable(true)
+    public static final Attribute ARMOR_TOUGHNESS = register(
+        "generic.armor_toughness", new RangedAttribute("attribute.name.generic.armor_toughness", 0.0, 0.0, 20.0).setSyncable(true)
     );
     /**
      * Handles the attack damage inflicted by entities. The value of this attribute represents half hearts.
@@ -54,14 +36,26 @@ public class Attributes {
         "generic.attack_speed", new RangedAttribute("attribute.name.generic.attack_speed", 4.0, 0.0, 1024.0).setSyncable(true)
     );
     /**
-     * Handles the armor points for an entity. Each point represents half a chestplate of armor on the armor bar.
+     * Handles the movement speed of flying entities such as parrots and bees.
      */
-    public static final Attribute ARMOR = register("generic.armor", new RangedAttribute("attribute.name.generic.armor", 0.0, 0.0, 30.0).setSyncable(true));
+    public static final Attribute FLYING_SPEED = register(
+        "generic.flying_speed", new RangedAttribute("attribute.name.generic.flying_speed", 0.4F, 0.0, 1024.0).setSyncable(true)
+    );
     /**
-     * Handles the amount of damage mitigated by wearing armor.
+     * Handles the range in blocks that a mob will notice and track players and other potential targets.
      */
-    public static final Attribute ARMOR_TOUGHNESS = register(
-        "generic.armor_toughness", new RangedAttribute("attribute.name.generic.armor_toughness", 0.0, 0.0, 20.0).setSyncable(true)
+    public static final Attribute FOLLOW_RANGE = register("generic.follow_range", new RangedAttribute("attribute.name.generic.follow_range", 32.0, 0.0, 2048.0));
+    /**
+     * Handles the jump strength for horses.
+     */
+    public static final Attribute JUMP_STRENGTH = register(
+        "horse.jump_strength", new RangedAttribute("attribute.name.horse.jump_strength", 0.7, 0.0, 2.0).setSyncable(true)
+    );
+    /**
+     * Handles the reduction of horizontal knockback when damaged by attacks or projectiles.
+     */
+    public static final Attribute KNOCKBACK_RESISTANCE = register(
+        "generic.knockback_resistance", new RangedAttribute("attribute.name.generic.knockback_resistance", 0.0, 0.0, 1.0)
     );
     /**
      * Handles luck when a player generates loot from a loot table. This can impact the quality of loot and influence bonus rolls.
@@ -72,16 +66,22 @@ public class Attributes {
         )
         .setSyncable(true);
     /**
+     * Handles the maximum health of an entity.
+     */
+    public static final Attribute MAX_HEALTH = register(
+        "generic.max_health", new RangedAttribute("attribute.name.generic.max_health", 20.0, 1.0, 1024.0).setSyncable(true)
+    );
+    /**
+     * Handles the movement speed of entities.
+     */
+    public static final Attribute MOVEMENT_SPEED = register(
+        "generic.movement_speed", new RangedAttribute("attribute.name.generic.movement_speed", 0.7F, 0.0, 1024.0).setSyncable(true)
+    );
+    /**
      * Handles the chance for a zombie to summon reinforcements when attacked.
      */
     public static final Attribute SPAWN_REINFORCEMENTS_CHANCE = register(
         "zombie.spawn_reinforcements", new RangedAttribute("attribute.name.zombie.spawn_reinforcements", 0.0, 0.0, 1.0)
-    );
-    /**
-     * Handles the jump strength for horses.
-     */
-    public static final Attribute JUMP_STRENGTH = register(
-        "horse.jump_strength", new RangedAttribute("attribute.name.horse.jump_strength", 0.7, 0.0, 2.0).setSyncable(true)
     );
 
     /**

@@ -130,7 +130,6 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
             );
         } else {
             super.render(guiGraphics, mouseX, mouseY, partialTick);
-            this.getActiveList().render(guiGraphics, mouseX, mouseY, partialTick);
             guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
         }
     }
@@ -155,18 +154,13 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
         return !this.isLoading;
     }
 
-    @Nullable
-    public ObjectSelectionList<?> getActiveList() {
-        return this.activeList;
-    }
-
     public void setActiveList(@Nullable ObjectSelectionList<?> activeList) {
         if (this.activeList != null) {
             this.removeWidget(this.activeList);
         }
 
         if (activeList != null) {
-            this.addWidget(activeList);
+            this.addRenderableWidget(activeList);
             this.activeList = activeList;
         }
     }
@@ -191,7 +185,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
     @Environment(EnvType.CLIENT)
     class GeneralStatisticsList extends ObjectSelectionList<StatsScreen.GeneralStatisticsList.Entry> {
         public GeneralStatisticsList(Minecraft minecraft) {
-            super(minecraft, StatsScreen.this.width, StatsScreen.this.height, 32, StatsScreen.this.height - 64, 10);
+            super(minecraft, StatsScreen.this.width, StatsScreen.this.height - 96, 32, 10);
             ObjectArrayList<Stat<ResourceLocation>> objectArrayList = new ObjectArrayList<>(Stats.CUSTOM.iterator());
             objectArrayList.sort(Comparator.comparing(statx -> I18n.get(StatsScreen.getTranslationKey(statx))));
 
@@ -253,7 +247,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
         protected int sortOrder;
 
         public ItemStatisticsList(Minecraft minecraft) {
-            super(minecraft, StatsScreen.this.width, StatsScreen.this.height, 32, StatsScreen.this.height - 64, 20);
+            super(minecraft, StatsScreen.this.width, StatsScreen.this.height - 96, 32, 20);
             this.blockColumns = Lists.newArrayList();
             this.blockColumns.add(Stats.BLOCK_MINED);
             this.itemColumns = Lists.newArrayList(Stats.ITEM_BROKEN, Stats.ITEM_CRAFTED, Stats.ITEM_USED, Stats.ITEM_PICKED_UP, Stats.ITEM_DROPPED);
@@ -329,11 +323,11 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
         }
 
         @Override
-        protected void clickedHeader(int mouseX, int mouseY) {
+        protected boolean clickedHeader(int x, int y) {
             this.headerPressed = -1;
 
             for (int i = 0; i < this.iconSprites.length; i++) {
-                int j = mouseX - StatsScreen.this.getColumnX(i);
+                int j = x - StatsScreen.this.getColumnX(i);
                 if (j >= -36 && j <= 0) {
                     this.headerPressed = i;
                     break;
@@ -343,6 +337,9 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
             if (this.headerPressed >= 0) {
                 this.sortByColumn(this.getColumn(this.headerPressed));
                 this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                return true;
+            } else {
+                return super.clickedHeader(x, y);
             }
         }
 
@@ -362,7 +359,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
 
         @Override
         protected void renderDecorations(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-            if (mouseY >= this.y0 && mouseY <= this.y1) {
+            if (mouseY >= this.getY() && mouseY <= this.getBottom()) {
                 StatsScreen.ItemStatisticsList.ItemRow itemRow = this.getHovered();
                 int i = (this.width - this.getRowWidth()) / 2;
                 if (itemRow != null) {
@@ -490,7 +487,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
     @Environment(EnvType.CLIENT)
     class MobsStatisticsList extends ObjectSelectionList<StatsScreen.MobsStatisticsList.MobRow> {
         public MobsStatisticsList(Minecraft minecraft) {
-            super(minecraft, StatsScreen.this.width, StatsScreen.this.height, 32, StatsScreen.this.height - 64, 9 * 4);
+            super(minecraft, StatsScreen.this.width, StatsScreen.this.height - 96, 32, 9 * 4);
 
             for (EntityType<?> entityType : BuiltInRegistries.ENTITY_TYPE) {
                 if (StatsScreen.this.stats.getValue(Stats.ENTITY_KILLED.get(entityType)) > 0

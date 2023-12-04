@@ -8,11 +8,9 @@ import com.mojang.serialization.Dynamic;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
+import net.minecraft.util.datafix.ComponentDataFixUtils;
 
 public class DropInvalidSignDataFix extends NamedEntityFix {
-    private static final String EMPTY_COMPONENT = Component.Serializer.toJson(CommonComponents.EMPTY);
     private static final String[] FIELDS_TO_DROP = new String[]{
         "Text1", "Text2", "Text3", "Text4", "FilteredText1", "FilteredText2", "FilteredText3", "FilteredText4", "Color", "GlowingText"
     };
@@ -43,7 +41,7 @@ public class DropInvalidSignDataFix extends NamedEntityFix {
             return textDynamic;
         }
 
-        Dynamic<T> dynamic = textDynamic.createString(EMPTY_COMPONENT);
+        Dynamic<T> dynamic = ComponentDataFixUtils.createEmptyComponent(textDynamic.getOps());
         List<Dynamic<T>> list = textDynamic.get("messages").asStreamOpt().result().orElse(Stream.of()).toList();
         List<Dynamic<T>> list2 = Streams.mapWithIndex(optional.get(), (dynamic2, l) -> {
             Dynamic<T> dynamic3 = l < list.size() ? list.get((int)l) : dynamic;

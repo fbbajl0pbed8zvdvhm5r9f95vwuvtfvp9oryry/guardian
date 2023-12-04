@@ -16,7 +16,7 @@ import net.minecraft.world.level.GameType;
 public class SpectateCommand {
     private static final SimpleCommandExceptionType ERROR_SELF = new SimpleCommandExceptionType(Component.translatable("commands.spectate.self"));
     private static final DynamicCommandExceptionType ERROR_NOT_SPECTATOR = new DynamicCommandExceptionType(
-        player -> Component.translatable("commands.spectate.not_spectator", player)
+        player -> Component.translatableEscape("commands.spectate.not_spectator", player)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {

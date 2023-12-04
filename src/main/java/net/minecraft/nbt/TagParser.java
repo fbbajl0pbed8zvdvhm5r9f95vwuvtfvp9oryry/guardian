@@ -19,13 +19,13 @@ public class TagParser {
     public static final SimpleCommandExceptionType ERROR_EXPECTED_KEY = new SimpleCommandExceptionType(Component.translatable("argument.nbt.expected.key"));
     public static final SimpleCommandExceptionType ERROR_EXPECTED_VALUE = new SimpleCommandExceptionType(Component.translatable("argument.nbt.expected.value"));
     public static final Dynamic2CommandExceptionType ERROR_INSERT_MIXED_LIST = new Dynamic2CommandExceptionType(
-        (listElementType, elementType) -> Component.translatable("argument.nbt.list.mixed", listElementType, elementType)
+        (listElementType, elementType) -> Component.translatableEscape("argument.nbt.list.mixed", listElementType, elementType)
     );
     public static final Dynamic2CommandExceptionType ERROR_INSERT_MIXED_ARRAY = new Dynamic2CommandExceptionType(
-        (elementType, arrayType) -> Component.translatable("argument.nbt.array.mixed", elementType, arrayType)
+        (elementType, arrayType) -> Component.translatableEscape("argument.nbt.array.mixed", elementType, arrayType)
     );
     public static final DynamicCommandExceptionType ERROR_INVALID_ARRAY = new DynamicCommandExceptionType(
-        arrayType -> Component.translatable("argument.nbt.array.invalid", arrayType)
+        arrayType -> Component.translatableEscape("argument.nbt.array.invalid", arrayType)
     );
     public static final char ELEMENT_SEPARATOR = ',';
     public static final char NAME_VALUE_SEPARATOR = ':';

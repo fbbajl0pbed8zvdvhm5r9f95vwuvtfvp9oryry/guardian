@@ -40,6 +40,8 @@ public class ItemEntity extends Entity implements TraceableEntity {
     @Nullable
     private UUID thrower;
     @Nullable
+    private Entity cachedThrower;
+    @Nullable
     private UUID target;
     public final float bobOffs;
 
@@ -76,7 +78,25 @@ public class ItemEntity extends Entity implements TraceableEntity {
     @Nullable
     @Override
     public Entity getOwner() {
-        return this.thrower != null && this.level() instanceof ServerLevel serverLevel ? serverLevel.getEntity(this.thrower) : null;
+        if (this.cachedThrower != null && !this.cachedThrower.isRemoved()) {
+            return this.cachedThrower;
+        } else if (this.thrower != null && this.level() instanceof ServerLevel serverLevel) {
+            this.cachedThrower = serverLevel.getEntity(this.thrower);
+            return this.cachedThrower;
+        } else {
+            return null;
+        }
+    }
+
+    /**
+     * Prepares this entity in new dimension by copying NBT data from entity in old dimension
+     */
+    @Override
+    public void restoreFrom(Entity entity) {
+        super.restoreFrom(entity);
+        if (entity instanceof ItemEntity itemEntity) {
+            this.cachedThrower = itemEntity.cachedThrower;
+        }
     }
 
     @Override
@@ -318,6 +338,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
 
         if (compound.hasUUID("Thrower")) {
             this.thrower = compound.getUUID("Thrower");
+            this.cachedThrower = null;
         }
 
         CompoundTag compoundTag = compound.getCompound("Item");
@@ -400,8 +421,9 @@ public class ItemEntity extends Entity implements TraceableEntity {
         this.target = target;
     }
 
-    public void setThrower(@Nullable UUID thrower) {
-        this.thrower = thrower;
+    public void setThrower(Entity thrower) {
+        this.thrower = thrower.getUUID();
+        this.cachedThrower = thrower;
     }
 
     public int getAge() {

@@ -4,10 +4,11 @@ import com.google.common.hash.HashCode;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import net.minecraft.FileUtil;
 
 public interface CachedOutput {
     CachedOutput NO_CACHE = (path, bs, hashCode) -> {
-        Files.createDirectories(path.getParent());
+        FileUtil.createDirectoriesSafe(path.getParent());
         Files.write(path, bs);
     };
 

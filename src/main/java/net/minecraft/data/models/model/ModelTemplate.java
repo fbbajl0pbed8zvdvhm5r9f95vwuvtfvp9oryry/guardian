@@ -25,6 +25,10 @@ public class ModelTemplate {
         this.requiredSlots = ImmutableSet.copyOf(requiredSlots);
     }
 
+    public ResourceLocation getDefaultModelLocation(Block block) {
+        return ModelLocationUtils.getModelLocation(block, this.suffix.orElse(""));
+    }
+
     public ResourceLocation create(Block modelBlock, TextureMapping textureMapping, BiConsumer<ResourceLocation, Supplier<JsonElement>> modelOutput) {
         return this.create(ModelLocationUtils.getModelLocation(modelBlock, this.suffix.orElse("")), textureMapping, modelOutput);
     }
@@ -58,12 +62,12 @@ public class ModelTemplate {
         return modelLocation;
     }
 
-    public JsonObject createBaseTemplate(ResourceLocation modelLocation, Map<TextureSlot, ResourceLocation> map) {
+    public JsonObject createBaseTemplate(ResourceLocation modelLocation, Map<TextureSlot, ResourceLocation> modelGetter) {
         JsonObject jsonObject = new JsonObject();
         this.model.ifPresent(resourceLocation -> jsonObject.addProperty("parent", resourceLocation.toString()));
-        if (!map.isEmpty()) {
+        if (!modelGetter.isEmpty()) {
             JsonObject jsonObject2 = new JsonObject();
-            map.forEach((textureSlot, resourceLocation) -> jsonObject2.addProperty(textureSlot.getId(), resourceLocation.toString()));
+            modelGetter.forEach((textureSlot, resourceLocation) -> jsonObject2.addProperty(textureSlot.getId(), resourceLocation.toString()));
             jsonObject.add("textures", jsonObject2);
         }
 
@@ -76,7 +80,7 @@ public class ModelTemplate {
     }
 
     public interface JsonFactory {
-        JsonObject create(ResourceLocation modelLocation, Map<TextureSlot, ResourceLocation> map);
+        JsonObject create(ResourceLocation modelLocation, Map<TextureSlot, ResourceLocation> modelGetter);
     }
 }
 

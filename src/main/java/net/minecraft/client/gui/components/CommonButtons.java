@@ -15,10 +15,10 @@ public class CommonButtons {
     }
 
     public static SpriteIconButton accessibility(int width, Button.OnPress onPress, boolean iconOnly) {
-        return SpriteIconButton.builder(Component.translatable("options.accessibility"), onPress, iconOnly)
-            .width(width)
-            .sprite(new ResourceLocation("icon/accessibility"), 15, 15)
-            .build();
+        Component component = iconOnly
+            ? Component.translatable("options.accessibility")
+            : Component.translatable("accessibility.onboarding.accessibility.button");
+        return SpriteIconButton.builder(component, onPress, iconOnly).width(width).sprite(new ResourceLocation("icon/accessibility"), 15, 15).build();
     }
 }
 

@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 
 public class ItemInput implements Predicate<ItemStack> {
     private static final Dynamic2CommandExceptionType ERROR_STACK_TOO_BIG = new Dynamic2CommandExceptionType(
-        (item, quantity) -> Component.translatable("arguments.item.overstacked", item, quantity)
+        (item, quantity) -> Component.translatableEscape("arguments.item.overstacked", item, quantity)
     );
     private final Holder<Item> item;
     @Nullable

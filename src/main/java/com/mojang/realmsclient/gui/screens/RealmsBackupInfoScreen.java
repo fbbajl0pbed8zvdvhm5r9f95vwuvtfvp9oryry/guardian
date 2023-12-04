@@ -34,10 +34,9 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
     @Override
     public void init() {
         this.layout.addToHeader(new StringWidget(TITLE, this.font));
-        this.backupInfoList = new RealmsBackupInfoScreen.BackupInfoList(this.minecraft);
-        this.addRenderableWidget(this.backupInfoList);
+        this.backupInfoList = this.layout.addToContents(new RealmsBackupInfoScreen.BackupInfoList(this.minecraft));
         this.layout.addToFooter(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).build());
-        this.layout.arrangeElements();
+        this.repositionElements();
         this.layout.visitWidgets(guiEventListener -> {
             AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
         });
@@ -45,8 +44,8 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
 
     @Override
     protected void repositionElements() {
+        this.backupInfoList.setSize(this.width, this.height - this.layout.getFooterHeight() - this.layout.getHeaderHeight());
         this.layout.arrangeElements();
-        this.backupInfoList.updateSize(this.width, this.height, this.layout.getHeaderHeight(), this.height - this.layout.getFooterHeight());
     }
 
     @Override
@@ -85,9 +84,10 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
             super(
                 minecraft,
                 RealmsBackupInfoScreen.this.width,
-                RealmsBackupInfoScreen.this.height,
+                RealmsBackupInfoScreen.this.height
+                    - RealmsBackupInfoScreen.this.layout.getFooterHeight()
+                    - RealmsBackupInfoScreen.this.layout.getHeaderHeight(),
                 RealmsBackupInfoScreen.this.layout.getHeaderHeight(),
-                RealmsBackupInfoScreen.this.height - RealmsBackupInfoScreen.this.layout.getFooterHeight(),
                 36
             );
             if (RealmsBackupInfoScreen.this.backup.changeList != null) {
@@ -136,13 +136,27 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
                 case "name" -> NAME;
                 case "game_server_version" -> GAME_SERVER_VERSION;
                 case "uploaded" -> UPLOADED;
-                case "enabled_pack" -> ENABLED_PACK;
+                case "enabled_packs" -> ENABLED_PACK;
                 case "description" -> DESCRIPTION;
                 case "game_mode" -> GAME_MODE;
                 case "seed" -> SEED;
                 case "world_type" -> WORLD_TYPE;
                 default -> UNDEFINED;
             };
+        }
+
+        /**
+         * Called when a mouse button is clicked within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param mouseX the X coordinate of the mouse.
+         * @param mouseY the Y coordinate of the mouse.
+         * @param button the button that was clicked.
+         */
+        @Override
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            return true;
         }
 
         @Override

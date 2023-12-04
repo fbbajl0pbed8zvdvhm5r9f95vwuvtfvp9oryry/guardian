@@ -5,9 +5,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
+import net.minecraft.world.scores.ScoreHolder;
 
 /**
  * A {@link ScoreboardNameProvider} that provides the scoreboard name for an entity selected by a {@link LootContext.EntityTarget}.
@@ -29,14 +29,10 @@ public record ContextScoreboardNameProvider(LootContext.EntityTarget target) imp
         return ScoreboardNameProviders.CONTEXT;
     }
 
-    /**
-     * Get the scoreboard name based on the given loot context.
-     */
     @Nullable
     @Override
-    public String getScoreboardName(LootContext lootContext) {
-        Entity entity = lootContext.getParamOrNull(this.target.getParam());
-        return entity != null ? entity.getScoreboardName() : null;
+    public ScoreHolder getScoreHolder(LootContext context) {
+        return context.getParamOrNull(this.target.getParam());
     }
 
     @Override

@@ -66,7 +66,7 @@ public class AdvancementWidget {
         int l = 29 + minecraft.font.width(this.title) + k;
         this.description = Language.getInstance()
             .getVisualOrder(
-                this.findOptimalLines(ComponentUtils.mergeStyles(display.getDescription().copy(), Style.EMPTY.withColor(display.getFrame().getChatColor())), l)
+                this.findOptimalLines(ComponentUtils.mergeStyles(display.getDescription().copy(), Style.EMPTY.withColor(display.getType().getChatColor())), l)
             );
 
         for (FormattedCharSequence formattedCharSequence : this.description) {
@@ -149,7 +149,7 @@ public class AdvancementWidget {
                 advancementWidgetType = AdvancementWidgetType.UNOBTAINED;
             }
 
-            guiGraphics.blitSprite(advancementWidgetType.frameSprite(this.display.getFrame()), x + this.x + 3, y + this.y, 26, 26);
+            guiGraphics.blitSprite(advancementWidgetType.frameSprite(this.display.getType()), x + this.x + 3, y + this.y, 26, 26);
             guiGraphics.renderFakeItem(this.display.getIcon(), x + this.x + 8, y + this.y + 5);
         }
 
@@ -222,7 +222,7 @@ public class AdvancementWidget {
 
         guiGraphics.blitSprite(advancementWidgetType.boxSprite(), 200, 26, 0, 0, m, l, j, 26);
         guiGraphics.blitSprite(advancementWidgetType2.boxSprite(), 200, 26, 200 - k, 0, m + j, l, k, 26);
-        guiGraphics.blitSprite(advancementWidgetType3.frameSprite(this.display.getFrame()), x + this.x + 3, y + this.y, 26, 26);
+        guiGraphics.blitSprite(advancementWidgetType3.frameSprite(this.display.getType()), x + this.x + 3, y + this.y, 26, 26);
         if (bl) {
             guiGraphics.drawString(this.minecraft.font, this.title, m + 5, y + this.y + 9, -1);
             if (component != null) {

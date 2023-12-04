@@ -45,17 +45,10 @@ public class JUnitLikeTestReporter implements TestReporter {
     public void onTestFailed(GameTestInfo testInfo) {
         String string = testInfo.getTestName();
         String string2 = testInfo.getError().getMessage();
-        Element element;
-        if (testInfo.isRequired()) {
-            element = this.document.createElement("failure");
-            element.setAttribute("message", string2);
-        } else {
-            element = this.document.createElement("skipped");
-            element.setAttribute("message", string2);
-        }
-
-        Element element3 = this.createTestCase(testInfo, string);
-        element3.appendChild(element);
+        Element element = this.document.createElement(testInfo.isRequired() ? "failure" : "skipped");
+        element.setAttribute("message", "(" + testInfo.getStructureBlockPos().toShortString() + ") " + string2);
+        Element element2 = this.createTestCase(testInfo, string);
+        element2.appendChild(element);
     }
 
     @Override

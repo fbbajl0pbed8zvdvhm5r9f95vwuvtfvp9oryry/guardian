@@ -115,7 +115,7 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
         UPDATE_LISTED((entryBuilder, buffer) -> entryBuilder.listed = buffer.readBoolean(), (buffer, entry) -> buffer.writeBoolean(entry.listed())),
         UPDATE_LATENCY((entryBuilder, buffer) -> entryBuilder.latency = buffer.readVarInt(), (buffer, entry) -> buffer.writeVarInt(entry.latency())),
         UPDATE_DISPLAY_NAME(
-            (entryBuilder, buffer) -> entryBuilder.displayName = buffer.readNullable(FriendlyByteBuf::readComponent),
+            (entryBuilder, buffer) -> entryBuilder.displayName = buffer.readNullable(FriendlyByteBuf::readComponentTrusted),
             (buffer, entry) -> buffer.writeNullable(entry.displayName(), FriendlyByteBuf::writeComponent)
         );
 

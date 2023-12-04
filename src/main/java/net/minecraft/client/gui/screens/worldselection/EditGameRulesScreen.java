@@ -51,8 +51,7 @@ public class EditGameRulesScreen extends Screen {
 
     @Override
     protected void init() {
-        this.rules = new EditGameRulesScreen.RuleList(this.gameRules);
-        this.addWidget(this.rules);
+        this.rules = this.addRenderableWidget(new EditGameRulesScreen.RuleList(this.gameRules));
         GridLayout.RowHelper rowHelper = new GridLayout().columnSpacing(10).createRowHelper(2);
         this.doneButton = rowHelper.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.exitCallback.accept(Optional.of(this.gameRules))).build());
         rowHelper.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> this.exitCallback.accept(Optional.empty())).build());
@@ -80,7 +79,6 @@ public class EditGameRulesScreen extends Screen {
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.tooltip = null;
-        this.rules.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
     }
 
@@ -245,14 +243,7 @@ public class EditGameRulesScreen extends Screen {
     @Environment(EnvType.CLIENT)
     public class RuleList extends ContainerObjectSelectionList<EditGameRulesScreen.RuleEntry> {
         public RuleList(final GameRules gameRules) {
-            super(
-                EditGameRulesScreen.this.minecraft,
-                EditGameRulesScreen.this.width,
-                EditGameRulesScreen.this.height,
-                43,
-                EditGameRulesScreen.this.height - 32,
-                24
-            );
+            super(EditGameRulesScreen.this.minecraft, EditGameRulesScreen.this.width, EditGameRulesScreen.this.height - 75, 43, 24);
             final Map<GameRules.Category, Map<GameRules.Key<?>, EditGameRulesScreen.RuleEntry>> map = Maps.newHashMap();
             GameRules.visitGameRuleTypes(
                 new GameRules.GameRuleTypeVisitor() {
@@ -315,17 +306,9 @@ public class EditGameRulesScreen extends Screen {
                 );
         }
 
-        /**
-         * Renders the graphical user interface (GUI) element.
-         * 
-         * @param guiGraphics the GuiGraphics object used for rendering.
-         * @param mouseX the x-coordinate of the mouse cursor.
-         * @param mouseY the y-coordinate of the mouse cursor.
-         * @param partialTick the partial tick time.
-         */
         @Override
-        public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-            super.render(guiGraphics, mouseX, mouseY, partialTick);
+        public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+            super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
             EditGameRulesScreen.RuleEntry ruleEntry = this.getHovered();
             if (ruleEntry != null && ruleEntry.tooltip != null) {
                 EditGameRulesScreen.this.setTooltipForNextRenderPass(ruleEntry.tooltip);

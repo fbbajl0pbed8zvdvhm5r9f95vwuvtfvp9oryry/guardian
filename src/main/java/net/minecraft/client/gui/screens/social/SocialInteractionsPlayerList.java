@@ -30,17 +30,15 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
     @Nullable
     private String filter;
 
-    public SocialInteractionsPlayerList(
-        SocialInteractionsScreen socialInteractionsScreen, Minecraft minecraft, int width, int height, int y0, int y1, int itemHeight
-    ) {
-        super(minecraft, width, height, y0, y1, itemHeight);
+    public SocialInteractionsPlayerList(SocialInteractionsScreen socialInteractionsScreen, Minecraft minecraft, int width, int height, int y, int itemHeight) {
+        super(minecraft, width, height, y, itemHeight);
         this.socialInteractionsScreen = socialInteractionsScreen;
         this.setRenderBackground(false);
     }
 
     @Override
     protected void enableScissor(GuiGraphics guiGraphics) {
-        guiGraphics.enableScissor(this.x0, this.y0 + 4, this.x1, this.y1);
+        guiGraphics.enableScissor(this.getX(), this.getY() + 4, this.getRight(), this.getBottom());
     }
 
     public void updatePlayerList(Collection<UUID> ids, double scrollAmount, boolean addChatLogPlayers) {

@@ -18,6 +18,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -27,12 +28,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.TickRateManager;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.entity.Entity;
@@ -409,18 +412,22 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public abstract void playSeededSound(
-        @Nullable Player player, double x, double y, double z, Holder<SoundEvent> sound, SoundSource source, float volume, float pitch, long seed
+        @Nullable Player player, double x, double y, double z, Holder<SoundEvent> sound, SoundSource category, float volume, float pitch, long seed
     );
 
     public void playSeededSound(
-        @Nullable Player player, double x, double y, double z, SoundEvent sound, SoundSource source, float volume, float pitch, long seed
+        @Nullable Player player, double x, double y, double z, SoundEvent sound, SoundSource category, float volume, float pitch, long seed
     ) {
-        this.playSeededSound(player, x, y, z, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), source, volume, pitch, seed);
+        this.playSeededSound(player, x, y, z, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), category, volume, pitch, seed);
     }
 
     public abstract void playSeededSound(
         @Nullable Player player, Entity entity, Holder<SoundEvent> sound, SoundSource category, float volume, float pitch, long seed
     );
+
+    public void playSound(@Nullable Player player, double x, double y, double z, SoundEvent sound, SoundSource category) {
+        this.playSound(player, x, y, z, sound, category, 1.0F, 1.0F);
+    }
 
     public void playSound(@Nullable Player player, double x, double y, double z, SoundEvent sound, SoundSource category, float volume, float pitch) {
         this.playSeededSound(player, x, y, z, sound, category, volume, pitch, this.threadSafeRandom.nextLong());
@@ -432,6 +439,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public void playLocalSound(BlockPos pos, SoundEvent sound, SoundSource category, float volume, float pitch, boolean distanceDelay) {
         this.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, sound, category, volume, pitch, distanceDelay);
+    }
+
+    public void playLocalSound(Entity entity, SoundEvent sound, SoundSource category, float volume, float pitch) {
     }
 
     public void playLocalSound(double x, double y, double z, SoundEvent sound, SoundSource category, float volume, float pitch, boolean distanceDelay) {
@@ -474,12 +484,13 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         }
 
         Iterator<TickingBlockEntity> iterator = this.blockEntityTickers.iterator();
+        boolean bl = this.tickRateManager().runsNormally();
 
         while (iterator.hasNext()) {
             TickingBlockEntity tickingBlockEntity = iterator.next();
             if (tickingBlockEntity.isRemoved()) {
                 iterator.remove();
-            } else if (this.shouldTickBlocksAt(tickingBlockEntity.getPos())) {
+            } else if (bl && this.shouldTickBlocksAt(tickingBlockEntity.getPos())) {
                 tickingBlockEntity.tick();
             }
         }
@@ -512,11 +523,37 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public Explosion explode(@Nullable Entity source, double x, double y, double z, float radius, Level.ExplosionInteraction explosionInteraction) {
-        return this.explode(source, null, null, x, y, z, radius, false, explosionInteraction);
+        return this.explode(
+            source,
+            Explosion.getDefaultDamageSource(this, source),
+            null,
+            x,
+            y,
+            z,
+            radius,
+            false,
+            explosionInteraction,
+            ParticleTypes.EXPLOSION,
+            ParticleTypes.EXPLOSION_EMITTER,
+            SoundEvents.GENERIC_EXPLODE
+        );
     }
 
     public Explosion explode(@Nullable Entity source, double x, double y, double z, float radius, boolean fire, Level.ExplosionInteraction explosionInteraction) {
-        return this.explode(source, null, null, x, y, z, radius, fire, explosionInteraction);
+        return this.explode(
+            source,
+            Explosion.getDefaultDamageSource(this, source),
+            null,
+            x,
+            y,
+            z,
+            radius,
+            fire,
+            explosionInteraction,
+            ParticleTypes.EXPLOSION,
+            ParticleTypes.EXPLOSION_EMITTER,
+            SoundEvents.GENERIC_EXPLODE
+        );
     }
 
     public Explosion explode(
@@ -528,7 +565,20 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         boolean fire,
         Level.ExplosionInteraction explosionInteraction
     ) {
-        return this.explode(source, damageSource, damageCalculator, pos.x(), pos.y(), pos.z(), radius, fire, explosionInteraction);
+        return this.explode(
+            source,
+            damageSource,
+            damageCalculator,
+            pos.x(),
+            pos.y(),
+            pos.z(),
+            radius,
+            fire,
+            explosionInteraction,
+            ParticleTypes.EXPLOSION,
+            ParticleTypes.EXPLOSION_EMITTER,
+            SoundEvents.GENERIC_EXPLODE
+        );
     }
 
     public Explosion explode(
@@ -542,7 +592,20 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         boolean fire,
         Level.ExplosionInteraction explosionInteraction
     ) {
-        return this.explode(source, damageSource, damageCalculator, x, y, z, radius, fire, explosionInteraction, true);
+        return this.explode(
+            source,
+            damageSource,
+            damageCalculator,
+            x,
+            y,
+            z,
+            radius,
+            fire,
+            explosionInteraction,
+            ParticleTypes.EXPLOSION,
+            ParticleTypes.EXPLOSION_EMITTER,
+            SoundEvents.GENERIC_EXPLODE
+        );
     }
 
     public Explosion explode(
@@ -555,7 +618,41 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         float radius,
         boolean fire,
         Level.ExplosionInteraction explosionInteraction,
-        boolean spawnParticles
+        ParticleOptions smallExplosionParticles,
+        ParticleOptions largeExplosionParticles,
+        SoundEvent explosionSound
+    ) {
+        return this.explode(
+            source,
+            damageSource,
+            damageCalculator,
+            x,
+            y,
+            z,
+            radius,
+            fire,
+            explosionInteraction,
+            true,
+            smallExplosionParticles,
+            largeExplosionParticles,
+            explosionSound
+        );
+    }
+
+    public Explosion explode(
+        @Nullable Entity source,
+        @Nullable DamageSource damageSource,
+        @Nullable ExplosionDamageCalculator damageCalculator,
+        double x,
+        double y,
+        double z,
+        float radius,
+        boolean fire,
+        Level.ExplosionInteraction explosionInteraction,
+        boolean spawnParticles,
+        ParticleOptions smallExplosionParticles,
+        ParticleOptions largeExplosionParticles,
+        SoundEvent explosionSound
     ) {
         Explosion.BlockInteraction blockInteraction = switch (explosionInteraction) {
             case NONE -> Explosion.BlockInteraction.KEEP;
@@ -564,8 +661,23 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                 ? this.getDestroyType(GameRules.RULE_MOB_EXPLOSION_DROP_DECAY)
                 : Explosion.BlockInteraction.KEEP;
             case TNT -> this.getDestroyType(GameRules.RULE_TNT_EXPLOSION_DROP_DECAY);
+            case BLOW -> Explosion.BlockInteraction.TRIGGER_BLOCK;
         };
-        Explosion explosion = new Explosion(this, source, damageSource, damageCalculator, x, y, z, radius, fire, blockInteraction);
+        Explosion explosion = new Explosion(
+            this,
+            source,
+            damageSource,
+            damageCalculator,
+            x,
+            y,
+            z,
+            radius,
+            fire,
+            blockInteraction,
+            smallExplosionParticles,
+            largeExplosionParticles,
+            explosionSound
+        );
         explosion.explode();
         explosion.finalizeExplosion(spawnParticles);
         return explosion;
@@ -804,6 +916,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return this.levelData.getGameRules();
     }
 
+    public abstract TickRateManager tickRateManager();
+
     public float getThunderLevel(float delta) {
         return Mth.lerp(delta, this.oThunderLevel, this.thunderLevel) * this.getRainLevel(delta);
     }
@@ -1030,7 +1144,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         NONE,
         BLOCK,
         MOB,
-        TNT;
+        TNT,
+        BLOW;
     }
 }
 

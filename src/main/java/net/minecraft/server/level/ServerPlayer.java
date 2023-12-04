@@ -1,6 +1,5 @@
 package net.minecraft.server.level;
 
-import com.google.common.collect.Lists;
 import com.google.common.net.InetAddresses;
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
@@ -12,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.BlockUtil;
 import net.minecraft.ChatFormatting;
@@ -84,6 +84,7 @@ import net.minecraft.stats.ServerStatsCounter;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Unit;
@@ -100,14 +101,18 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.RelativeMovement;
+import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.Strider;
 import net.minecraft.world.entity.monster.warden.WardenSpawnTracker;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.inventory.ContainerSynchronizer;
@@ -141,7 +146,8 @@ import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
-import net.minecraft.world.scores.Score;
+import net.minecraft.world.scores.ScoreAccess;
+import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Team;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 import org.slf4j.Logger;
@@ -150,6 +156,7 @@ public class ServerPlayer extends Player {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int NEUTRAL_MOB_DEATH_NOTIFICATION_RADII_XZ = 32;
     private static final int NEUTRAL_MOB_DEATH_NOTIFICATION_RADII_Y = 10;
+    private static final int FLY_STAT_RECORDING_SPEED = 25;
     public ServerGamePacketListenerImpl connection;
     public final MinecraftServer server;
     public final ServerPlayerGameMode gameMode;
@@ -602,7 +609,7 @@ public class ServerPlayer extends Player {
     }
 
     private void updateScoreForCriteria(ObjectiveCriteria criteria, int points) {
-        this.getScoreboard().forAllObjectives(criteria, this.getScoreboardName(), score -> score.setScore(points));
+        this.getScoreboard().forAllObjectives(criteria, this, scoreAccess -> scoreAccess.set(points));
     }
 
     /**
@@ -651,7 +658,7 @@ public class ServerPlayer extends Player {
             this.dropAllDeathLoot(cause);
         }
 
-        this.getScoreboard().forAllObjectives(ObjectiveCriteria.DEATH_COUNT, this.getScoreboardName(), Score::increment);
+        this.getScoreboard().forAllObjectives(ObjectiveCriteria.DEATH_COUNT, this, ScoreAccess::increment);
         LivingEntity livingEntity = this.getKillCredit();
         if (livingEntity != null) {
             this.awardStat(Stats.ENTITY_KILLED_BY.get(livingEntity.getType()));
@@ -684,28 +691,26 @@ public class ServerPlayer extends Player {
         if (killed != this) {
             super.awardKillScore(killed, scoreValue, damageSource);
             this.increaseScore(scoreValue);
-            String string = this.getScoreboardName();
-            String string2 = killed.getScoreboardName();
-            this.getScoreboard().forAllObjectives(ObjectiveCriteria.KILL_COUNT_ALL, string, Score::increment);
+            this.getScoreboard().forAllObjectives(ObjectiveCriteria.KILL_COUNT_ALL, this, ScoreAccess::increment);
             if (killed instanceof Player) {
                 this.awardStat(Stats.PLAYER_KILLS);
-                this.getScoreboard().forAllObjectives(ObjectiveCriteria.KILL_COUNT_PLAYERS, string, Score::increment);
+                this.getScoreboard().forAllObjectives(ObjectiveCriteria.KILL_COUNT_PLAYERS, this, ScoreAccess::increment);
             } else {
                 this.awardStat(Stats.MOB_KILLS);
             }
 
-            this.handleTeamKill(string, string2, ObjectiveCriteria.TEAM_KILL);
-            this.handleTeamKill(string2, string, ObjectiveCriteria.KILLED_BY_TEAM);
+            this.handleTeamKill(this, killed, ObjectiveCriteria.TEAM_KILL);
+            this.handleTeamKill(killed, this, ObjectiveCriteria.KILLED_BY_TEAM);
             CriteriaTriggers.PLAYER_KILLED_ENTITY.trigger(this, killed, damageSource);
         }
     }
 
-    private void handleTeamKill(String scoreboardName, String username, ObjectiveCriteria[] criteria) {
-        PlayerTeam playerTeam = this.getScoreboard().getPlayersTeam(username);
+    private void handleTeamKill(ScoreHolder scoreHolder, ScoreHolder teamMember, ObjectiveCriteria[] crtieria) {
+        PlayerTeam playerTeam = this.getScoreboard().getPlayersTeam(teamMember.getScoreboardName());
         if (playerTeam != null) {
             int i = playerTeam.getColor().getId();
-            if (i >= 0 && i < criteria.length) {
-                this.getScoreboard().forAllObjectives(criteria[i], scoreboardName, Score::increment);
+            if (i >= 0 && i < crtieria.length) {
+                this.getScoreboard().forAllObjectives(crtieria[i], scoreHolder, ScoreAccess::increment);
             }
         }
     }
@@ -997,6 +1002,13 @@ public class ServerPlayer extends Player {
     }
 
     @Override
+    protected void pushEntities() {
+        if (this.level().tickRateManager().runsNormally()) {
+            super.pushEntities();
+        }
+    }
+
+    @Override
     public void openTextEdit(SignBlockEntity signEntity, boolean isFrontText) {
         this.connection.send(new ClientboundBlockUpdatePacket(this.level(), signEntity.getBlockPos()));
         this.connection.send(new ClientboundOpenSignEditorPacket(signEntity.getBlockPos(), isFrontText));
@@ -1102,19 +1114,112 @@ public class ServerPlayer extends Player {
         }
     }
 
+    @Override
+    public void travel(Vec3 travelVector) {
+        double d = this.getX();
+        double e = this.getY();
+        double f = this.getZ();
+        super.travel(travelVector);
+        this.checkMovementStatistics(this.getX() - d, this.getY() - e, this.getZ() - f);
+    }
+
+    /**
+     * Handles updating while riding another entity
+     */
+    @Override
+    public void rideTick() {
+        double d = this.getX();
+        double e = this.getY();
+        double f = this.getZ();
+        super.rideTick();
+        this.checkRidingStatistics(this.getX() - d, this.getY() - e, this.getZ() - f);
+    }
+
+    public void checkMovementStatistics(double dx, double dy, double dz) {
+        if (!this.isPassenger() && !didNotMove(dx, dy, dz)) {
+            if (this.isSwimming()) {
+                int i = Math.round((float)Math.sqrt(dx * dx + dy * dy + dz * dz) * 100.0F);
+                if (i > 0) {
+                    this.awardStat(Stats.SWIM_ONE_CM, i);
+                    this.causeFoodExhaustion(0.01F * i * 0.01F);
+                }
+            } else if (this.isEyeInFluid(FluidTags.WATER)) {
+                int j = Math.round((float)Math.sqrt(dx * dx + dy * dy + dz * dz) * 100.0F);
+                if (j > 0) {
+                    this.awardStat(Stats.WALK_UNDER_WATER_ONE_CM, j);
+                    this.causeFoodExhaustion(0.01F * j * 0.01F);
+                }
+            } else if (this.isInWater()) {
+                int k = Math.round((float)Math.sqrt(dx * dx + dz * dz) * 100.0F);
+                if (k > 0) {
+                    this.awardStat(Stats.WALK_ON_WATER_ONE_CM, k);
+                    this.causeFoodExhaustion(0.01F * k * 0.01F);
+                }
+            } else if (this.onClimbable()) {
+                if (dy > 0.0) {
+                    this.awardStat(Stats.CLIMB_ONE_CM, (int)Math.round(dy * 100.0));
+                }
+            } else if (this.onGround()) {
+                int l = Math.round((float)Math.sqrt(dx * dx + dz * dz) * 100.0F);
+                if (l > 0) {
+                    if (this.isSprinting()) {
+                        this.awardStat(Stats.SPRINT_ONE_CM, l);
+                        this.causeFoodExhaustion(0.1F * l * 0.01F);
+                    } else if (this.isCrouching()) {
+                        this.awardStat(Stats.CROUCH_ONE_CM, l);
+                        this.causeFoodExhaustion(0.0F * l * 0.01F);
+                    } else {
+                        this.awardStat(Stats.WALK_ONE_CM, l);
+                        this.causeFoodExhaustion(0.0F * l * 0.01F);
+                    }
+                }
+            } else if (this.isFallFlying()) {
+                int m = Math.round((float)Math.sqrt(dx * dx + dy * dy + dz * dz) * 100.0F);
+                this.awardStat(Stats.AVIATE_ONE_CM, m);
+            } else {
+                int n = Math.round((float)Math.sqrt(dx * dx + dz * dz) * 100.0F);
+                if (n > 25) {
+                    this.awardStat(Stats.FLY_ONE_CM, n);
+                }
+            }
+        }
+    }
+
+    private void checkRidingStatistics(double dx, double dy, double dz) {
+        if (this.isPassenger() && !didNotMove(dx, dy, dz)) {
+            int i = Math.round((float)Math.sqrt(dx * dx + dy * dy + dz * dz) * 100.0F);
+            Entity entity = this.getVehicle();
+            if (entity instanceof AbstractMinecart) {
+                this.awardStat(Stats.MINECART_ONE_CM, i);
+            } else if (entity instanceof Boat) {
+                this.awardStat(Stats.BOAT_ONE_CM, i);
+            } else if (entity instanceof Pig) {
+                this.awardStat(Stats.PIG_ONE_CM, i);
+            } else if (entity instanceof AbstractHorse) {
+                this.awardStat(Stats.HORSE_ONE_CM, i);
+            } else if (entity instanceof Strider) {
+                this.awardStat(Stats.STRIDER_ONE_CM, i);
+            }
+        }
+    }
+
+    private static boolean didNotMove(double dx, double dy, double dz) {
+        return dx == 0.0 && dy == 0.0 && dz == 0.0;
+    }
+
     /**
      * Adds a value to a statistic field.
      */
     @Override
     public void awardStat(Stat<?> stat, int amount) {
         this.stats.increment(this, stat, amount);
-        this.getScoreboard().forAllObjectives(stat, this.getScoreboardName(), score -> score.add(amount));
+        this.getScoreboard().forAllObjectives(stat, this, scoreAccess -> scoreAccess.add(amount));
     }
 
     @Override
     public void resetStat(Stat<?> stat) {
         this.stats.setValue(this, stat, 0);
-        this.getScoreboard().forAllObjectives(stat, this.getScoreboardName(), Score::reset);
+        this.getScoreboard().forAllObjectives(stat, this, ScoreAccess::reset);
     }
 
     @Override
@@ -1128,13 +1233,10 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    public void awardRecipesByKey(ResourceLocation[] recipesKeys) {
-        List<RecipeHolder<?>> list = Lists.newArrayList();
-
-        for (ResourceLocation resourceLocation : recipesKeys) {
-            this.server.getRecipeManager().byKey(resourceLocation).ifPresent(list::add);
-        }
-
+    public void awardRecipesByKey(List<ResourceLocation> recipes) {
+        List<RecipeHolder<?>> list = recipes.stream()
+            .flatMap(resourceLocation -> this.server.getRecipeManager().byKey(resourceLocation).stream())
+            .collect(Collectors.toList());
         this.awardRecipes(list);
     }
 

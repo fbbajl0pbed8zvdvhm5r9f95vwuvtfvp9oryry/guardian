@@ -1,13 +1,16 @@
 package net.minecraft.client.gui.components;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
+import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.screens.LoadingDotsText;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
@@ -31,7 +34,31 @@ public class LoadingDotsWidget extends AbstractWidget {
 
     @Override
     protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
-        narrationElementOutput.add(NarratedElementType.TITLE, this.getMessage());
+    }
+
+    @Override
+    public void playDownSound(SoundManager handler) {
+    }
+
+    /**
+     * {@return {@code true} if the element is active, {@code false} otherwise}
+     */
+    @Override
+    public boolean isActive() {
+        return false;
+    }
+
+    /**
+     * Retrieves the next focus path based on the given focus navigation event.
+     * <p>
+     * @return the next focus path as a ComponentPath, or {@code null} if there is no next focus path.
+     * 
+     * @param event the focus navigation event.
+     */
+    @Nullable
+    @Override
+    public ComponentPath nextFocusPath(FocusNavigationEvent event) {
+        return null;
     }
 }
 

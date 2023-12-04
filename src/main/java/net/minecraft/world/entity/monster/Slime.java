@@ -305,7 +305,15 @@ public class Slime extends Mob implements Enemy {
     }
 
     public static boolean checkSlimeSpawnRules(EntityType<Slime> slime, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        if (MobSpawnType.isSpawner(spawnType)) {
+            return checkMobSpawnRules(slime, level, spawnType, pos, random);
+        }
+
         if (level.getDifficulty() != Difficulty.PEACEFUL) {
+            if (spawnType == MobSpawnType.SPAWNER) {
+                return checkMobSpawnRules(slime, level, spawnType, pos, random);
+            }
+
             if (level.getBiome(pos).is(BiomeTags.ALLOWS_SURFACE_SLIME_SPAWNS)
                 && pos.getY() > 50
                 && pos.getY() < 70

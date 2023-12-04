@@ -154,7 +154,7 @@ public enum ChatFormatting implements StringRepresentable {
 
     @Nullable
     public static ChatFormatting getByCode(char formattingCode) {
-        char c = Character.toString(formattingCode).toLowerCase(Locale.ROOT).charAt(0);
+        char c = Character.toLowerCase(formattingCode);
 
         for (ChatFormatting chatFormatting : values()) {
             if (chatFormatting.code == c) {

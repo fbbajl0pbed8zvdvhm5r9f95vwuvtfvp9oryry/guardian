@@ -21,11 +21,15 @@ public class ClipContext {
     private final CollisionContext collisionContext;
 
     public ClipContext(Vec3 from, Vec3 to, ClipContext.Block block, ClipContext.Fluid fluid, Entity entity) {
+        this(from, to, block, fluid, CollisionContext.of(entity));
+    }
+
+    public ClipContext(Vec3 from, Vec3 to, ClipContext.Block block, ClipContext.Fluid fluid, CollisionContext collisionContext) {
         this.from = from;
         this.to = to;
         this.block = block;
         this.fluid = fluid;
-        this.collisionContext = CollisionContext.of(entity);
+        this.collisionContext = collisionContext;
     }
 
     public Vec3 getTo() {

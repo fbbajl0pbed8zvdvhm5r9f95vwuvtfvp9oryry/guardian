@@ -34,7 +34,7 @@ public class ExperimentsScreen extends Screen {
     private final Consumer<PackRepository> output;
     private final Object2BooleanMap<Pack> packs = new Object2BooleanLinkedOpenHashMap<>();
 
-    protected ExperimentsScreen(Screen parent, PackRepository packRepository, Consumer<PackRepository> output) {
+    public ExperimentsScreen(Screen parent, PackRepository packRepository, Consumer<PackRepository> output) {
         super(Component.translatable("experiments_screen.title"));
         this.parent = parent;
         this.packRepository = packRepository;

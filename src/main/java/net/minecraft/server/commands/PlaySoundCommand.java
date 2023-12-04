@@ -157,9 +157,12 @@ public class PlaySoundCommand {
         }
 
         if (targets.size() == 1) {
-            source.sendSuccess(() -> Component.translatable("commands.playsound.success.single", sound, targets.iterator().next().getDisplayName()), true);
+            source.sendSuccess(
+                () -> Component.translatable("commands.playsound.success.single", Component.translationArg(sound), targets.iterator().next().getDisplayName()),
+                true
+            );
         } else {
-            source.sendSuccess(() -> Component.translatable("commands.playsound.success.multiple", sound, targets.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.playsound.success.multiple", Component.translationArg(sound), targets.size()), true);
         }
 
         return i;

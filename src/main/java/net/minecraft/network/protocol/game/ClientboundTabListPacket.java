@@ -14,8 +14,8 @@ public class ClientboundTabListPacket implements Packet<ClientGamePacketListener
     }
 
     public ClientboundTabListPacket(FriendlyByteBuf buffer) {
-        this.header = buffer.readComponent();
-        this.footer = buffer.readComponent();
+        this.header = buffer.readComponentTrusted();
+        this.footer = buffer.readComponentTrusted();
     }
 
     /**

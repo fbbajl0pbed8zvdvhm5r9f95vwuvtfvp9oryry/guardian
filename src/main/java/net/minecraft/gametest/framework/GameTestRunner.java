@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Streams;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -18,17 +19,15 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.apache.commons.lang3.mutable.MutableInt;
 
 public class GameTestRunner {
-    private static final int MAX_TESTS_PER_BATCH = 100;
-    public static final int PADDING_AROUND_EACH_STRUCTURE = 2;
+    private static final int MAX_TESTS_PER_BATCH = 50;
     public static final int SPACE_BETWEEN_COLUMNS = 5;
     public static final int SPACE_BETWEEN_ROWS = 6;
     public static final int DEFAULT_TESTS_PER_ROW = 8;
 
     public static void runTest(GameTestInfo testInfo, BlockPos pos, GameTestTicker testTicker) {
-        testInfo.startExecution();
         testTicker.add(testInfo);
         testInfo.addListener(new ReportGameListener(testInfo, testTicker, pos));
-        testInfo.spawnStructure(pos, 2);
+        testInfo.prepareTestStructure(pos);
     }
 
     public static Collection<GameTestInfo> runTestBatches(
@@ -46,7 +45,8 @@ public class GameTestRunner {
     }
 
     public static Collection<GameTestBatch> groupTestsIntoBatches(Collection<TestFunction> testFunctions) {
-        Map<String, List<TestFunction>> map = testFunctions.stream().collect(Collectors.groupingBy(TestFunction::getBatchName));
+        Map<String, List<TestFunction>> map = testFunctions.stream()
+            .collect(Collectors.groupingBy(TestFunction::getBatchName, LinkedHashMap::new, Collectors.toList()));
         return map.entrySet()
             .stream()
             .flatMap(
@@ -56,7 +56,7 @@ public class GameTestRunner {
                     Consumer<ServerLevel> consumer2 = GameTestRegistry.getAfterBatchFunction(string);
                     MutableInt mutableInt = new MutableInt();
                     Collection<TestFunction> collection = function.getValue();
-                    return Streams.stream(Iterables.partition(collection, 100))
+                    return Streams.stream(Iterables.partition(collection, 50))
                         .map(
                             list -> new GameTestBatch(
                                 string + ":" + mutableInt.incrementAndGet(),
@@ -78,9 +78,8 @@ public class GameTestRunner {
             .filter(posInArea -> serverLevel.getBlockState(posInArea).is(Blocks.STRUCTURE_BLOCK))
             .forEach(structureBlockPos -> {
                 StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(structureBlockPos);
-                BlockPos blockPosx = structureBlockEntity.getBlockPos();
                 BoundingBox boundingBox = StructureUtils.getStructureBoundingBox(structureBlockEntity);
-                StructureUtils.clearSpaceForStructure(boundingBox, blockPosx.getY(), serverLevel);
+                StructureUtils.clearSpaceForStructure(boundingBox, serverLevel);
             });
     }
 

@@ -7,7 +7,7 @@ import net.minecraft.network.protocol.Packet;
 
 public record ClientboundDisguisedChatPacket(Component message, ChatType.BoundNetwork chatType) implements Packet<ClientGamePacketListener> {
     public ClientboundDisguisedChatPacket(FriendlyByteBuf buffer) {
-        this(buffer.readComponent(), new ChatType.BoundNetwork(buffer));
+        this(buffer.readComponentTrusted(), new ChatType.BoundNetwork(buffer));
     }
 
     /**

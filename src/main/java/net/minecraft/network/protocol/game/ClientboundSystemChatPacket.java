@@ -6,7 +6,7 @@ import net.minecraft.network.protocol.Packet;
 
 public record ClientboundSystemChatPacket(Component content, boolean overlay) implements Packet<ClientGamePacketListener> {
     public ClientboundSystemChatPacket(FriendlyByteBuf buffer) {
-        this(buffer.readComponent(), buffer.readBoolean());
+        this(buffer.readComponentTrusted(), buffer.readBoolean());
     }
 
     /**

@@ -41,11 +41,7 @@ public class VillageSectionsDebugRenderer implements DebugRenderer.SimpleDebugRe
     }
 
     private static void highlightVillageSection(PoseStack poseStack, MultiBufferSource buffer, SectionPos pos) {
-        int i = 1;
-        BlockPos blockPos = pos.center();
-        BlockPos blockPos2 = blockPos.offset(-1, -1, -1);
-        BlockPos blockPos3 = blockPos.offset(1, 1, 1);
-        DebugRenderer.renderFilledBox(poseStack, buffer, blockPos2, blockPos3, 0.2F, 1.0F, 0.2F, 0.15F);
+        DebugRenderer.renderFilledUnitCube(poseStack, buffer, pos.center(), 0.2F, 1.0F, 0.2F, 0.15F);
     }
 }
 

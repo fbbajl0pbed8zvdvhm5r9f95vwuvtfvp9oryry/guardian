@@ -69,16 +69,12 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Parrot;
-import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.Strider;
 import net.minecraft.world.entity.monster.warden.WardenSpawnTracker;
 import net.minecraft.world.entity.projectile.FishingHook;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
-import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickAction;
@@ -137,7 +133,6 @@ public abstract class Player extends LivingEntity {
         .put(Pose.CROUCHING, EntityDimensions.scalable(0.6F, 1.5F))
         .put(Pose.DYING, EntityDimensions.fixed(0.2F, 0.2F))
         .build();
-    private static final int FLY_ACHIEVEMENT_SPEED = 25;
     private static final EntityDataAccessor<Float> DATA_PLAYER_ABSORPTION_ID = SynchedEntityData.defineId(Player.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> DATA_SCORE_ID = SynchedEntityData.defineId(Player.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Byte> DATA_PLAYER_MODE_CUSTOMISATION = SynchedEntityData.defineId(Player.class, EntityDataSerializers.BYTE);
@@ -305,6 +300,11 @@ public abstract class Player extends LivingEntity {
         this.updatePlayerPose();
     }
 
+    @Override
+    protected float getMaxHeadRotationRelativeToBody() {
+        return this.isBlocking() ? 15.0F : super.getMaxHeadRotationRelativeToBody();
+    }
+
     public boolean isSecondaryUseActive() {
         return this.isShiftKeyDown();
     }
@@ -415,7 +415,12 @@ public abstract class Player extends LivingEntity {
      */
     @Override
     public int getPortalWaitTime() {
-        return this.abilities.invulnerable ? 1 : 80;
+        return Math.max(
+            1,
+            this.level()
+                .getGameRules()
+                .getInt(this.abilities.invulnerable ? GameRules.RULE_PLAYERS_NETHER_PORTAL_CREATIVE_DELAY : GameRules.RULE_PLAYERS_NETHER_PORTAL_DEFAULT_DELAY)
+        );
     }
 
     @Override
@@ -505,13 +510,9 @@ public abstract class Player extends LivingEntity {
             this.stopRiding();
             this.setShiftKeyDown(false);
         } else {
-            double d = this.getX();
-            double e = this.getY();
-            double f = this.getZ();
             super.rideTick();
             this.oBob = this.bob;
             this.bob = 0.0F;
-            this.checkRidingStatistics(this.getX() - d, this.getY() - e, this.getZ() - f);
         }
     }
 
@@ -722,7 +723,7 @@ public abstract class Player extends LivingEntity {
         ItemEntity itemEntity = new ItemEntity(this.level(), this.getX(), d, this.getZ(), droppedItem);
         itemEntity.setPickUpDelay(40);
         if (includeThrowerName) {
-            itemEntity.setThrower(this.getUUID());
+            itemEntity.setThrower(this);
         }
 
         if (dropAround) {
@@ -1506,7 +1507,7 @@ public abstract class Player extends LivingEntity {
     public void triggerRecipeCrafted(RecipeHolder<?> recipe, List<ItemStack> items) {
     }
 
-    public void awardRecipesByKey(ResourceLocation[] recipesKeys) {
+    public void awardRecipesByKey(List<ResourceLocation> recipes) {
     }
 
     public int resetRecipes(Collection<RecipeHolder<?>> recipes) {
@@ -1529,32 +1530,27 @@ public abstract class Player extends LivingEntity {
 
     @Override
     public void travel(Vec3 travelVector) {
-        double d = this.getX();
-        double e = this.getY();
-        double f = this.getZ();
         if (this.isSwimming() && !this.isPassenger()) {
-            double g = this.getLookAngle().y;
-            double h = g < -0.2 ? 0.085 : 0.06;
-            if (g <= 0.0
+            double d = this.getLookAngle().y;
+            double e = d < -0.2 ? 0.085 : 0.06;
+            if (d <= 0.0
                 || this.jumping
                 || !this.level().getBlockState(BlockPos.containing(this.getX(), this.getY() + 1.0 - 0.1, this.getZ())).getFluidState().isEmpty()) {
                 Vec3 vec3 = this.getDeltaMovement();
-                this.setDeltaMovement(vec3.add(0.0, (g - vec3.y) * h, 0.0));
+                this.setDeltaMovement(vec3.add(0.0, (d - vec3.y) * e, 0.0));
             }
         }
 
         if (this.abilities.flying && !this.isPassenger()) {
-            double i = this.getDeltaMovement().y;
+            double f = this.getDeltaMovement().y;
             super.travel(travelVector);
             Vec3 vec32 = this.getDeltaMovement();
-            this.setDeltaMovement(vec32.x, i * 0.6, vec32.z);
+            this.setDeltaMovement(vec32.x, f * 0.6, vec32.z);
             this.resetFallDistance();
             this.setSharedFlag(7, false);
         } else {
             super.travel(travelVector);
         }
-
-        this.checkMovementStatistics(this.getX() - d, this.getY() - e, this.getZ() - f);
     }
 
     @Override
@@ -1576,82 +1572,6 @@ public abstract class Player extends LivingEntity {
     @Override
     public float getSpeed() {
         return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED);
-    }
-
-    /**
-     * Adds a value to a movement statistic field - like run, walk, swim or climb.
-     */
-    public void checkMovementStatistics(double distanceX, double distanceY, double distanceZ) {
-        if (!this.isPassenger()) {
-            if (this.isSwimming()) {
-                int i = Math.round((float)Math.sqrt(distanceX * distanceX + distanceY * distanceY + distanceZ * distanceZ) * 100.0F);
-                if (i > 0) {
-                    this.awardStat(Stats.SWIM_ONE_CM, i);
-                    this.causeFoodExhaustion(0.01F * i * 0.01F);
-                }
-            } else if (this.isEyeInFluid(FluidTags.WATER)) {
-                int j = Math.round((float)Math.sqrt(distanceX * distanceX + distanceY * distanceY + distanceZ * distanceZ) * 100.0F);
-                if (j > 0) {
-                    this.awardStat(Stats.WALK_UNDER_WATER_ONE_CM, j);
-                    this.causeFoodExhaustion(0.01F * j * 0.01F);
-                }
-            } else if (this.isInWater()) {
-                int k = Math.round((float)Math.sqrt(distanceX * distanceX + distanceZ * distanceZ) * 100.0F);
-                if (k > 0) {
-                    this.awardStat(Stats.WALK_ON_WATER_ONE_CM, k);
-                    this.causeFoodExhaustion(0.01F * k * 0.01F);
-                }
-            } else if (this.onClimbable()) {
-                if (distanceY > 0.0) {
-                    this.awardStat(Stats.CLIMB_ONE_CM, (int)Math.round(distanceY * 100.0));
-                }
-            } else if (this.onGround()) {
-                int l = Math.round((float)Math.sqrt(distanceX * distanceX + distanceZ * distanceZ) * 100.0F);
-                if (l > 0) {
-                    if (this.isSprinting()) {
-                        this.awardStat(Stats.SPRINT_ONE_CM, l);
-                        this.causeFoodExhaustion(0.1F * l * 0.01F);
-                    } else if (this.isCrouching()) {
-                        this.awardStat(Stats.CROUCH_ONE_CM, l);
-                        this.causeFoodExhaustion(0.0F * l * 0.01F);
-                    } else {
-                        this.awardStat(Stats.WALK_ONE_CM, l);
-                        this.causeFoodExhaustion(0.0F * l * 0.01F);
-                    }
-                }
-            } else if (this.isFallFlying()) {
-                int m = Math.round((float)Math.sqrt(distanceX * distanceX + distanceY * distanceY + distanceZ * distanceZ) * 100.0F);
-                this.awardStat(Stats.AVIATE_ONE_CM, m);
-            } else {
-                int n = Math.round((float)Math.sqrt(distanceX * distanceX + distanceZ * distanceZ) * 100.0F);
-                if (n > 25) {
-                    this.awardStat(Stats.FLY_ONE_CM, n);
-                }
-            }
-        }
-    }
-
-    /**
-     * Adds a value to a mounted movement statistic field - by minecart, boat, or pig.
-     */
-    private void checkRidingStatistics(double distanceX, double distanceY, double distanceZ) {
-        if (this.isPassenger()) {
-            int i = Math.round((float)Math.sqrt(distanceX * distanceX + distanceY * distanceY + distanceZ * distanceZ) * 100.0F);
-            if (i > 0) {
-                Entity entity = this.getVehicle();
-                if (entity instanceof AbstractMinecart) {
-                    this.awardStat(Stats.MINECART_ONE_CM, i);
-                } else if (entity instanceof Boat) {
-                    this.awardStat(Stats.BOAT_ONE_CM, i);
-                } else if (entity instanceof Pig) {
-                    this.awardStat(Stats.PIG_ONE_CM, i);
-                } else if (entity instanceof AbstractHorse) {
-                    this.awardStat(Stats.HORSE_ONE_CM, i);
-                } else if (entity instanceof Strider) {
-                    this.awardStat(Stats.STRIDER_ONE_CM, i);
-                }
-            }
-        }
     }
 
     @Override
@@ -1907,13 +1827,13 @@ public abstract class Player extends LivingEntity {
     }
 
     @Override
-    public ItemStack getItemBySlot(EquipmentSlot slot) {
-        if (slot == EquipmentSlot.MAINHAND) {
+    public ItemStack getItemBySlot(EquipmentSlot slot1) {
+        if (slot1 == EquipmentSlot.MAINHAND) {
             return this.inventory.getSelected();
-        } else if (slot == EquipmentSlot.OFFHAND) {
+        } else if (slot1 == EquipmentSlot.OFFHAND) {
             return this.inventory.offhand.get(0);
         } else {
-            return slot.getType() == EquipmentSlot.Type.ARMOR ? this.inventory.armor.get(slot.getIndex()) : ItemStack.EMPTY;
+            return slot1.getType() == EquipmentSlot.Type.ARMOR ? this.inventory.armor.get(slot1.getIndex()) : ItemStack.EMPTY;
         }
     }
 
@@ -2283,6 +2203,14 @@ public abstract class Player extends LivingEntity {
         } else {
             return this.isSprinting() ? 0.025999999F : 0.02F;
         }
+    }
+
+    public static boolean isValidUsername(String name) {
+        return name.length() > 16 ? false : name.chars().filter(i -> i <= 32 || i >= 127).findAny().isEmpty();
+    }
+
+    public static float getPickRange(boolean creative) {
+        return creative ? 5.0F : 4.5F;
     }
 
     public enum BedSleepingProblem {

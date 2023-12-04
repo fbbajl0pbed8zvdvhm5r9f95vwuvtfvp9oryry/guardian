@@ -1,14 +1,15 @@
 package net.minecraft.server.commands;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.RedirectModifier;
-import com.mojang.brigadier.ResultConsumer;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.context.ContextChain;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
@@ -16,20 +17,24 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.function.BiPredicate;
-import java.util.function.BinaryOperator;
 import java.util.function.Function;
 import java.util.function.IntFunction;
+import java.util.function.IntPredicate;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandResultCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.ExecutionCommandSource;
+import net.minecraft.commands.FunctionInstantiationException;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -47,6 +52,16 @@ import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.RotationArgument;
 import net.minecraft.commands.arguments.coordinates.SwizzleArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
+import net.minecraft.commands.arguments.item.FunctionArgument;
+import net.minecraft.commands.execution.ChainModifiers;
+import net.minecraft.commands.execution.CustomModifierExecutor;
+import net.minecraft.commands.execution.ExecutionControl;
+import net.minecraft.commands.execution.tasks.BuildContexts;
+import net.minecraft.commands.execution.tasks.CallFunction;
+import net.minecraft.commands.execution.tasks.FallthroughTask;
+import net.minecraft.commands.execution.tasks.IsolatedCall;
+import net.minecraft.commands.functions.CommandFunction;
+import net.minecraft.commands.functions.InstantiatedFunction;
 import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -90,42 +105,46 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Objective;
-import net.minecraft.world.scores.Score;
+import net.minecraft.world.scores.ReadOnlyScoreInfo;
+import net.minecraft.world.scores.ScoreAccess;
+import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Scoreboard;
 
 public class ExecuteCommand {
     private static final int MAX_TEST_AREA = 32768;
     private static final Dynamic2CommandExceptionType ERROR_AREA_TOO_LARGE = new Dynamic2CommandExceptionType(
-        (maxBlocks, specifiedBlocks) -> Component.translatable("commands.execute.blocks.toobig", maxBlocks, specifiedBlocks)
+        (maxBlocks, specifiedBlocks) -> Component.translatableEscape("commands.execute.blocks.toobig", maxBlocks, specifiedBlocks)
     );
     private static final SimpleCommandExceptionType ERROR_CONDITIONAL_FAILED = new SimpleCommandExceptionType(
         Component.translatable("commands.execute.conditional.fail")
     );
     private static final DynamicCommandExceptionType ERROR_CONDITIONAL_FAILED_COUNT = new DynamicCommandExceptionType(
-        count -> Component.translatable("commands.execute.conditional.fail_count", count)
+        count -> Component.translatableEscape("commands.execute.conditional.fail_count", count)
     );
-    private static final BinaryOperator<ResultConsumer<CommandSourceStack>> CALLBACK_CHAINER = (resultConsumer1, resultConsumer2) -> (commandContext, bl, i) -> {
-        resultConsumer1.onCommandComplete(commandContext, bl, i);
-        resultConsumer2.onCommandComplete(commandContext, bl, i);
-    };
-    private static final SuggestionProvider<CommandSourceStack> SUGGEST_PREDICATE = (context, builder) -> {
-        LootDataManager lootDataManager = context.getSource().getServer().getLootData();
-        return SharedSuggestionProvider.suggestResource(lootDataManager.getKeys(LootDataType.PREDICATE), builder);
+    @VisibleForTesting
+    public static final Dynamic2CommandExceptionType ERROR_FUNCTION_CONDITION_INSTANTATION_FAILURE = new Dynamic2CommandExceptionType(
+        (object, object2) -> Component.translatableEscape("commands.execute.function.instantiationFailure", object, object2)
+    );
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_PREDICATE = (commandContext, suggestionsBuilder) -> {
+        LootDataManager lootDataManager = commandContext.getSource().getServer().getLootData();
+        return SharedSuggestionProvider.suggestResource(lootDataManager.getKeys(LootDataType.PREDICATE), suggestionsBuilder);
     };
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
-        LiteralCommandNode<CommandSourceStack> literalCommandNode = dispatcher.register(Commands.literal("execute").requires(source -> source.hasPermission(2)));
+        LiteralCommandNode<CommandSourceStack> literalCommandNode = dispatcher.register(
+            Commands.literal("execute").requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+        );
         dispatcher.register(
             Commands.literal("execute")
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("run").redirect(dispatcher.getRoot()))
                 .then(addConditionals(literalCommandNode, Commands.literal("if"), true, context))
                 .then(addConditionals(literalCommandNode, Commands.literal("unless"), false, context))
-                .then(Commands.literal("as").then(Commands.argument("targets", EntityArgument.entities()).fork(literalCommandNode, contextx -> {
+                .then(Commands.literal("as").then(Commands.argument("targets", EntityArgument.entities()).fork(literalCommandNode, commandContext -> {
                     List<CommandSourceStack> list = Lists.newArrayList();
 
-                    for (Entity entity : EntityArgument.getOptionalEntities(contextx, "targets")) {
-                        list.add(((CommandSourceStack)contextx.getSource()).withEntity(entity));
+                    for (Entity entity : EntityArgument.getOptionalEntities(commandContext, "targets")) {
+                        list.add(commandContext.getSource().withEntity(entity));
                     }
 
                     return list;
@@ -164,33 +183,33 @@ public class ExecuteCommand {
                             Commands.argument("pos", Vec3Argument.vec3())
                                 .redirect(
                                     literalCommandNode,
-                                    contextx -> ((CommandSourceStack)contextx.getSource())
-                                        .withPosition(Vec3Argument.getVec3(contextx, "pos"))
+                                    commandContext -> commandContext.getSource()
+                                        .withPosition(Vec3Argument.getVec3(commandContext, "pos"))
                                         .withAnchor(EntityAnchorArgument.Anchor.FEET)
                                 )
                         )
-                        .then(Commands.literal("as").then(Commands.argument("targets", EntityArgument.entities()).fork(literalCommandNode, contextx -> {
+                        .then(Commands.literal("as").then(Commands.argument("targets", EntityArgument.entities()).fork(literalCommandNode, commandContext -> {
                             List<CommandSourceStack> list = Lists.newArrayList();
 
-                            for (Entity entity : EntityArgument.getOptionalEntities(contextx, "targets")) {
-                                list.add(((CommandSourceStack)contextx.getSource()).withPosition(entity.position()));
+                            for (Entity entity : EntityArgument.getOptionalEntities(commandContext, "targets")) {
+                                list.add(commandContext.getSource().withPosition(entity.position()));
                             }
 
                             return list;
                         })))
                         .then(
                             Commands.literal("over")
-                                .then(Commands.argument("heightmap", HeightmapTypeArgument.heightmap()).redirect(literalCommandNode, contextx -> {
-                                    Vec3 vec3 = ((CommandSourceStack)contextx.getSource()).getPosition();
-                                    ServerLevel serverLevel = ((CommandSourceStack)contextx.getSource()).getLevel();
+                                .then(Commands.argument("heightmap", HeightmapTypeArgument.heightmap()).redirect(literalCommandNode, commandContext -> {
+                                    Vec3 vec3 = commandContext.getSource().getPosition();
+                                    ServerLevel serverLevel = commandContext.getSource().getLevel();
                                     double d = vec3.x();
                                     double e = vec3.z();
                                     if (!serverLevel.hasChunk(SectionPos.blockToSectionCoord(d), SectionPos.blockToSectionCoord(e))) {
                                         throw BlockPosArgument.ERROR_NOT_LOADED.create();
                                     }
 
-                                    int i = serverLevel.getHeight(HeightmapTypeArgument.getHeightmap(contextx, "heightmap"), Mth.floor(d), Mth.floor(e));
-                                    return ((CommandSourceStack)contextx.getSource()).withPosition(new Vec3(d, i, e));
+                                    int i = serverLevel.getHeight(HeightmapTypeArgument.getHeightmap(commandContext, "heightmap"), Mth.floor(d), Mth.floor(e));
+                                    return commandContext.getSource().withPosition(new Vec3(d, i, e));
                                 }))
                         )
                 )
@@ -204,11 +223,11 @@ public class ExecuteCommand {
                                         .withRotation(RotationArgument.getRotation(contextx, "rot").getRotation((CommandSourceStack)contextx.getSource()))
                                 )
                         )
-                        .then(Commands.literal("as").then(Commands.argument("targets", EntityArgument.entities()).fork(literalCommandNode, contextx -> {
+                        .then(Commands.literal("as").then(Commands.argument("targets", EntityArgument.entities()).fork(literalCommandNode, commandContext -> {
                             List<CommandSourceStack> list = Lists.newArrayList();
 
-                            for (Entity entity : EntityArgument.getOptionalEntities(contextx, "targets")) {
-                                list.add(((CommandSourceStack)contextx.getSource()).withRotation(entity.getRotationVector()));
+                            for (Entity entity : EntityArgument.getOptionalEntities(commandContext, "targets")) {
+                                list.add(commandContext.getSource().withRotation(entity.getRotationVector()));
                             }
 
                             return list;
@@ -234,9 +253,7 @@ public class ExecuteCommand {
                         )
                         .then(
                             Commands.argument("pos", Vec3Argument.vec3())
-                                .redirect(
-                                    literalCommandNode, contextx -> ((CommandSourceStack)contextx.getSource()).facing(Vec3Argument.getVec3(contextx, "pos"))
-                                )
+                                .redirect(literalCommandNode, commandContext -> commandContext.getSource().facing(Vec3Argument.getVec3(commandContext, "pos")))
                         )
                 )
                 .then(
@@ -301,10 +318,10 @@ public class ExecuteCommand {
                             Commands.argument("objective", ObjectiveArgument.objective())
                                 .redirect(
                                     parent,
-                                    context -> storeValue(
-                                        context.getSource(),
-                                        ScoreHolderArgument.getNamesWithDefaultWildcard(context, "targets"),
-                                        ObjectiveArgument.getObjective(context, "objective"),
+                                    commandContext -> storeValue(
+                                        commandContext.getSource(),
+                                        ScoreHolderArgument.getNamesWithDefaultWildcard(commandContext, "targets"),
+                                        ObjectiveArgument.getObjective(commandContext, "objective"),
                                         storingResult
                                     )
                                 )
@@ -330,7 +347,7 @@ public class ExecuteCommand {
         for (DataCommands.DataProvider dataProvider : DataCommands.TARGET_PROVIDERS) {
             dataProvider.wrap(
                 literal,
-                commandNode -> commandNode.then(
+                argumentBuilder -> argumentBuilder.then(
                     Commands.argument("path", NbtPathArgument.nbtPath())
                         .then(
                             Commands.literal("int")
@@ -338,11 +355,11 @@ public class ExecuteCommand {
                                     Commands.argument("scale", DoubleArgumentType.doubleArg())
                                         .redirect(
                                             parent,
-                                            context -> storeData(
-                                                context.getSource(),
-                                                dataProvider.access(context),
-                                                NbtPathArgument.getPath(context, "path"),
-                                                result -> IntTag.valueOf((int)(result * DoubleArgumentType.getDouble(context, "scale"))),
+                                            commandContext -> storeData(
+                                                commandContext.getSource(),
+                                                dataProvider.access(commandContext),
+                                                NbtPathArgument.getPath(commandContext, "path"),
+                                                i -> IntTag.valueOf((int)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
                                                 storingResult
                                             )
                                         )
@@ -354,11 +371,11 @@ public class ExecuteCommand {
                                     Commands.argument("scale", DoubleArgumentType.doubleArg())
                                         .redirect(
                                             parent,
-                                            context -> storeData(
-                                                context.getSource(),
-                                                dataProvider.access(context),
-                                                NbtPathArgument.getPath(context, "path"),
-                                                result -> FloatTag.valueOf((float)(result * DoubleArgumentType.getDouble(context, "scale"))),
+                                            commandContext -> storeData(
+                                                commandContext.getSource(),
+                                                dataProvider.access(commandContext),
+                                                NbtPathArgument.getPath(commandContext, "path"),
+                                                i -> FloatTag.valueOf((float)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
                                                 storingResult
                                             )
                                         )
@@ -370,11 +387,11 @@ public class ExecuteCommand {
                                     Commands.argument("scale", DoubleArgumentType.doubleArg())
                                         .redirect(
                                             parent,
-                                            context -> storeData(
-                                                context.getSource(),
-                                                dataProvider.access(context),
-                                                NbtPathArgument.getPath(context, "path"),
-                                                result -> ShortTag.valueOf((short)(result * DoubleArgumentType.getDouble(context, "scale"))),
+                                            commandContext -> storeData(
+                                                commandContext.getSource(),
+                                                dataProvider.access(commandContext),
+                                                NbtPathArgument.getPath(commandContext, "path"),
+                                                i -> ShortTag.valueOf((short)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
                                                 storingResult
                                             )
                                         )
@@ -386,11 +403,11 @@ public class ExecuteCommand {
                                     Commands.argument("scale", DoubleArgumentType.doubleArg())
                                         .redirect(
                                             parent,
-                                            context -> storeData(
-                                                context.getSource(),
-                                                dataProvider.access(context),
-                                                NbtPathArgument.getPath(context, "path"),
-                                                result -> LongTag.valueOf((long)(result * DoubleArgumentType.getDouble(context, "scale"))),
+                                            commandContext -> storeData(
+                                                commandContext.getSource(),
+                                                dataProvider.access(commandContext),
+                                                NbtPathArgument.getPath(commandContext, "path"),
+                                                i -> LongTag.valueOf((long)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
                                                 storingResult
                                             )
                                         )
@@ -402,11 +419,11 @@ public class ExecuteCommand {
                                     Commands.argument("scale", DoubleArgumentType.doubleArg())
                                         .redirect(
                                             parent,
-                                            context -> storeData(
-                                                context.getSource(),
-                                                dataProvider.access(context),
-                                                NbtPathArgument.getPath(context, "path"),
-                                                result -> DoubleTag.valueOf(result * DoubleArgumentType.getDouble(context, "scale")),
+                                            commandContext -> storeData(
+                                                commandContext.getSource(),
+                                                dataProvider.access(commandContext),
+                                                NbtPathArgument.getPath(commandContext, "path"),
+                                                i -> DoubleTag.valueOf(i * DoubleArgumentType.getDouble(commandContext, "scale")),
                                                 storingResult
                                             )
                                         )
@@ -418,11 +435,11 @@ public class ExecuteCommand {
                                     Commands.argument("scale", DoubleArgumentType.doubleArg())
                                         .redirect(
                                             parent,
-                                            context -> storeData(
-                                                context.getSource(),
-                                                dataProvider.access(context),
-                                                NbtPathArgument.getPath(context, "path"),
-                                                result -> ByteTag.valueOf((byte)(result * DoubleArgumentType.getDouble(context, "scale"))),
+                                            commandContext -> storeData(
+                                                commandContext.getSource(),
+                                                dataProvider.access(commandContext),
+                                                NbtPathArgument.getPath(commandContext, "path"),
+                                                i -> ByteTag.valueOf((byte)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
                                                 storingResult
                                             )
                                         )
@@ -435,40 +452,40 @@ public class ExecuteCommand {
         return literal;
     }
 
-    private static CommandSourceStack storeValue(CommandSourceStack source, Collection<String> targets, Objective objective, boolean storingResult) {
+    private static CommandSourceStack storeValue(CommandSourceStack source, Collection<ScoreHolder> targets, Objective objective, boolean storingResult) {
         Scoreboard scoreboard = source.getServer().getScoreboard();
-        return source.withCallback((commandContext, bl2, i) -> {
-            for (String string : targets) {
-                Score score = scoreboard.getOrCreatePlayerScore(string, objective);
+        return source.withCallback((bl2, i) -> {
+            for (ScoreHolder scoreHolder : targets) {
+                ScoreAccess scoreAccess = scoreboard.getOrCreatePlayerScore(scoreHolder, objective);
                 int j = storingResult ? i : (bl2 ? 1 : 0);
-                score.setScore(j);
+                scoreAccess.set(j);
             }
-        }, CALLBACK_CHAINER);
+        }, CommandResultCallback::chain);
     }
 
     private static CommandSourceStack storeValue(CommandSourceStack source, CustomBossEvent bar, boolean storingValue, boolean storingResult) {
-        return source.withCallback((commandContext, bl3, i) -> {
+        return source.withCallback((bl3, i) -> {
             int j = storingResult ? i : (bl3 ? 1 : 0);
             if (storingValue) {
                 bar.setValue(j);
             } else {
                 bar.setMax(j);
             }
-        }, CALLBACK_CHAINER);
+        }, CommandResultCallback::chain);
     }
 
     private static CommandSourceStack storeData(
         CommandSourceStack source, DataAccessor accessor, NbtPathArgument.NbtPath path, IntFunction<Tag> tagConverter, boolean storingResult
     ) {
-        return source.withCallback((commandContext, bl2, i) -> {
+        return source.withCallback((bl2, i) -> {
             try {
                 CompoundTag compoundTag = accessor.getData();
                 int j = storingResult ? i : (bl2 ? 1 : 0);
                 path.set(compoundTag, tagConverter.apply(j));
                 accessor.setData(compoundTag);
-            } catch (CommandSyntaxException var9) {
+            } catch (CommandSyntaxException var8) {
             }
-        }, CALLBACK_CHAINER);
+        }, CommandResultCallback::chain);
     }
 
     private static boolean isChunkLoaded(ServerLevel level, BlockPos pos) {
@@ -489,12 +506,10 @@ public class ExecuteCommand {
                                     parent,
                                     Commands.argument("block", BlockPredicateArgument.blockPredicate(context)),
                                     isIf,
-                                    contextx -> BlockPredicateArgument.getBlockPredicate(contextx, "block")
+                                    commandContext -> BlockPredicateArgument.getBlockPredicate(commandContext, "block")
                                         .test(
                                             new BlockInWorld(
-                                                ((CommandSourceStack)contextx.getSource()).getLevel(),
-                                                BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
-                                                true
+                                                commandContext.getSource().getLevel(), BlockPosArgument.getLoadedBlockPos(commandContext, "pos"), true
                                             )
                                         )
                                 )
@@ -557,7 +572,7 @@ public class ExecuteCommand {
                                                             parent,
                                                             Commands.argument("sourceObjective", ObjectiveArgument.objective()),
                                                             isIf,
-                                                            contextx -> checkScore(contextx, Integer::equals)
+                                                            contextx -> checkScore(contextx, (i, j) -> i == j)
                                                         )
                                                     )
                                             )
@@ -572,7 +587,7 @@ public class ExecuteCommand {
                                                             parent,
                                                             Commands.argument("sourceObjective", ObjectiveArgument.objective()),
                                                             isIf,
-                                                            contextx -> checkScore(contextx, (targetScore, sourceScore) -> targetScore < sourceScore)
+                                                            contextx -> checkScore(contextx, (i, j) -> i < j)
                                                         )
                                                     )
                                             )
@@ -587,7 +602,7 @@ public class ExecuteCommand {
                                                             parent,
                                                             Commands.argument("sourceObjective", ObjectiveArgument.objective()),
                                                             isIf,
-                                                            contextx -> checkScore(contextx, (targetScore, sourceScore) -> targetScore <= sourceScore)
+                                                            contextx -> checkScore(contextx, (i, j) -> i <= j)
                                                         )
                                                     )
                                             )
@@ -602,7 +617,7 @@ public class ExecuteCommand {
                                                             parent,
                                                             Commands.argument("sourceObjective", ObjectiveArgument.objective()),
                                                             isIf,
-                                                            contextx -> checkScore(contextx, (targetScore, sourceScore) -> targetScore > sourceScore)
+                                                            contextx -> checkScore(contextx, (i, j) -> i > j)
                                                         )
                                                     )
                                             )
@@ -617,7 +632,7 @@ public class ExecuteCommand {
                                                             parent,
                                                             Commands.argument("sourceObjective", ObjectiveArgument.objective()),
                                                             isIf,
-                                                            contextx -> checkScore(contextx, (targetScore, sourceScore) -> targetScore >= sourceScore)
+                                                            contextx -> checkScore(contextx, (i, j) -> i >= j)
                                                         )
                                                     )
                                             )
@@ -670,6 +685,14 @@ public class ExecuteCommand {
                             )
                         )
                     )
+            )
+            .then(
+                Commands.literal("function")
+                    .then(
+                        Commands.argument("name", FunctionArgument.functions())
+                            .suggests(FunctionCommand.SUGGEST_FUNCTION)
+                            .fork(parent, new ExecuteCommand.ExecuteIfFunctionCustomModifier(isIf))
+                    )
             );
 
         for (DataCommands.DataProvider dataProvider : DataCommands.SOURCE_PROVIDERS) {
@@ -721,26 +744,23 @@ public class ExecuteCommand {
         return path.countMatching(accessor.getData());
     }
 
-    private static boolean checkScore(CommandContext<CommandSourceStack> context, BiPredicate<Integer, Integer> comparison) throws CommandSyntaxException {
-        String string = ScoreHolderArgument.getName(context, "target");
-        Objective objective = ObjectiveArgument.getObjective(context, "targetObjective");
-        String string2 = ScoreHolderArgument.getName(context, "source");
-        Objective objective2 = ObjectiveArgument.getObjective(context, "sourceObjective");
-        Scoreboard scoreboard = context.getSource().getServer().getScoreboard();
-        if (scoreboard.hasPlayerScore(string, objective) && scoreboard.hasPlayerScore(string2, objective2)) {
-            Score score = scoreboard.getOrCreatePlayerScore(string, objective);
-            Score score2 = scoreboard.getOrCreatePlayerScore(string2, objective2);
-            return comparison.test(score.getScore(), score2.getScore());
-        } else {
-            return false;
-        }
+    private static boolean checkScore(CommandContext<CommandSourceStack> source, ExecuteCommand.IntBiPredicate predicate) throws CommandSyntaxException {
+        ScoreHolder scoreHolder = ScoreHolderArgument.getName(source, "target");
+        Objective objective = ObjectiveArgument.getObjective(source, "targetObjective");
+        ScoreHolder scoreHolder2 = ScoreHolderArgument.getName(source, "source");
+        Objective objective2 = ObjectiveArgument.getObjective(source, "sourceObjective");
+        Scoreboard scoreboard = source.getSource().getServer().getScoreboard();
+        ReadOnlyScoreInfo readOnlyScoreInfo = scoreboard.getPlayerScoreInfo(scoreHolder, objective);
+        ReadOnlyScoreInfo readOnlyScoreInfo2 = scoreboard.getPlayerScoreInfo(scoreHolder2, objective2);
+        return readOnlyScoreInfo != null && readOnlyScoreInfo2 != null ? predicate.test(readOnlyScoreInfo.value(), readOnlyScoreInfo2.value()) : false;
     }
 
     private static boolean checkScore(CommandContext<CommandSourceStack> context, MinMaxBounds.Ints bounds) throws CommandSyntaxException {
-        String string = ScoreHolderArgument.getName(context, "target");
+        ScoreHolder scoreHolder = ScoreHolderArgument.getName(context, "target");
         Objective objective = ObjectiveArgument.getObjective(context, "targetObjective");
         Scoreboard scoreboard = context.getSource().getServer().getScoreboard();
-        return !scoreboard.hasPlayerScore(string, objective) ? false : bounds.matches(scoreboard.getOrCreatePlayerScore(string, objective).getScore());
+        ReadOnlyScoreInfo readOnlyScoreInfo = scoreboard.getPlayerScoreInfo(scoreHolder, objective);
+        return readOnlyScoreInfo == null ? false : bounds.matches(readOnlyScoreInfo.value());
     }
 
     private static boolean checkCustomPredicate(CommandSourceStack source, LootItemCondition predicate) {
@@ -938,6 +958,78 @@ public class ExecuteCommand {
         return source.withEntity(entity);
     }
 
+    public static <T extends ExecutionCommandSource<T>> void scheduleFunctionConditionsAndTest(
+        T originalSource,
+        List<T> sources,
+        Function<T, T> sourceModifier,
+        IntPredicate successCheck,
+        ContextChain<T> contextChain,
+        @Nullable CompoundTag arguments,
+        ExecutionControl<T> executionControl,
+        ExecuteCommand.CommandGetter<T, Collection<CommandFunction<T>>> functions,
+        ChainModifiers chainModifiers
+    ) {
+        List<T> list = new ArrayList<>(sources.size());
+
+        Collection<CommandFunction<T>> collection;
+        try {
+            collection = functions.get(contextChain.getTopContext().copyFor(originalSource));
+        } catch (CommandSyntaxException commandSyntaxException) {
+            originalSource.handleError(commandSyntaxException, chainModifiers.isForked(), executionControl.tracer());
+            return;
+        }
+
+        int i = collection.size();
+        if (i != 0) {
+            List<InstantiatedFunction<T>> list2 = new ArrayList<>(i);
+
+            try {
+                for (CommandFunction<T> commandFunction : collection) {
+                    try {
+                        list2.add(commandFunction.instantiate(arguments, originalSource.dispatcher(), originalSource));
+                    } catch (FunctionInstantiationException functionInstantiationException) {
+                        throw ERROR_FUNCTION_CONDITION_INSTANTATION_FAILURE.create(commandFunction.id(), functionInstantiationException.messageComponent());
+                    }
+                }
+            } catch (CommandSyntaxException commandSyntaxException2) {
+                originalSource.handleError(commandSyntaxException2, chainModifiers.isForked(), executionControl.tracer());
+            }
+
+            for (T executionCommandSource : sources) {
+                T executionCommandSource2 = (T)sourceModifier.apply(executionCommandSource.clearCallbacks());
+                CommandResultCallback commandResultCallback = (bl, ix) -> {
+                    if (successCheck.test(ix)) {
+                        list.add(executionCommandSource);
+                    }
+                };
+                executionControl.queueNext(
+                    new IsolatedCall<>(
+                        executionControlx -> {
+                            for (InstantiatedFunction<T> instantiatedFunction : list2) {
+                                executionControlx.queueNext(
+                                    new CallFunction<>(instantiatedFunction, executionControlx.currentFrame().returnValueConsumer(), true)
+                                        .bind(executionCommandSource2)
+                                );
+                            }
+
+                            executionControlx.queueNext(FallthroughTask.instance());
+                        },
+                        commandResultCallback
+                    )
+                );
+            }
+
+            ContextChain<T> contextChain2 = contextChain.nextStage();
+            String string = contextChain.getTopContext().getInput();
+            executionControl.queueNext(new BuildContexts.Continuation<>(string, contextChain2, chainModifiers, originalSource, list));
+        }
+    }
+
+    @FunctionalInterface
+    public interface CommandGetter<T, R> {
+        R get(CommandContext<T> context) throws CommandSyntaxException;
+    }
+
     @FunctionalInterface
     interface CommandNumericPredicate {
         int test(CommandContext<CommandSourceStack> context) throws CommandSyntaxException;
@@ -946,6 +1038,39 @@ public class ExecuteCommand {
     @FunctionalInterface
     interface CommandPredicate {
         boolean test(CommandContext<CommandSourceStack> context) throws CommandSyntaxException;
+    }
+
+    static class ExecuteIfFunctionCustomModifier implements CustomModifierExecutor.ModifierAdapter<CommandSourceStack> {
+        private final IntPredicate check;
+
+        ExecuteIfFunctionCustomModifier(boolean invert) {
+            this.check = invert ? i -> i != 0 : i -> i == 0;
+        }
+
+        public void apply(
+            CommandSourceStack originalSource,
+            List<CommandSourceStack> soruces,
+            ContextChain<CommandSourceStack> contextChain,
+            ChainModifiers chainModifiers,
+            ExecutionControl<CommandSourceStack> executionControl
+        ) {
+            ExecuteCommand.scheduleFunctionConditionsAndTest(
+                originalSource,
+                soruces,
+                FunctionCommand::modifySenderForExecution,
+                this.check,
+                contextChain,
+                null,
+                executionControl,
+                commandContext -> FunctionArgument.getFunctions(commandContext, "name"),
+                chainModifiers
+            );
+        }
+    }
+
+    @FunctionalInterface
+    interface IntBiPredicate {
+        boolean test(int value1, int value2);
     }
 }
 

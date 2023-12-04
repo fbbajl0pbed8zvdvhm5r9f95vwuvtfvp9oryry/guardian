@@ -21,7 +21,7 @@ public class LingeringPotionItem extends ThrowablePotionItem {
      */
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        PotionUtils.addPotionTooltip(stack, tooltip, 0.25F);
+        PotionUtils.addPotionTooltip(stack, tooltip, 0.25F, level == null ? 20.0F : level.tickRateManager().tickrate());
     }
 
     /**

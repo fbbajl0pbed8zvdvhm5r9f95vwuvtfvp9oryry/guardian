@@ -17,8 +17,8 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 
 @Environment(EnvType.CLIENT)
 public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry> {
-    public OptionsList(Minecraft minecraft, int width, int height, int y0, int y1, int itemHeight) {
-        super(minecraft, width, height, y0, y1, itemHeight);
+    public OptionsList(Minecraft minecraft, int width, int height, int y, int itemHeight) {
+        super(minecraft, width, height, y, itemHeight);
         this.centerListVertically = false;
     }
 

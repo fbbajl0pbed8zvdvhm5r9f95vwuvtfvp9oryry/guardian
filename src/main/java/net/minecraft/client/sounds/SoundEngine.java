@@ -8,6 +8,7 @@ import com.google.common.collect.Sets;
 import com.mojang.blaze3d.audio.Channel;
 import com.mojang.blaze3d.audio.Library;
 import com.mojang.blaze3d.audio.Listener;
+import com.mojang.blaze3d.audio.ListenerTransform;
 import com.mojang.logging.LogUtils;
 import java.util.Iterator;
 import java.util.List;
@@ -34,7 +35,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
@@ -207,6 +207,12 @@ public class SoundEngine {
             this.soundBuffers.clear();
             this.library.cleanup();
             this.loaded = false;
+        }
+    }
+
+    public void emergencyShutdown() {
+        if (this.loaded) {
+            this.library.cleanup();
         }
     }
 
@@ -496,23 +502,18 @@ public class SoundEngine {
                             } else {
                                 Vec3 vec3 = new Vec3(sound.getX(), sound.getY(), sound.getZ());
                                 if (!this.listeners.isEmpty()) {
-                                    boolean bl2 = bl
-                                        || attenuation == SoundInstance.Attenuation.NONE
-                                        || this.listener.getListenerPosition().distanceToSqr(vec3) < g * g;
-                                    if (bl2) {
-                                        for (SoundEventListener soundEventListener : this.listeners) {
-                                            soundEventListener.onPlaySound(sound, weighedSoundEvents);
-                                        }
-                                    } else {
-                                        LOGGER.debug(MARKER, "Did not notify listeners of soundEvent: {}, it is too far away to hear", resourceLocation);
+                                    float j = !bl && attenuation != SoundInstance.Attenuation.NONE ? g : Float.POSITIVE_INFINITY;
+
+                                    for (SoundEventListener soundEventListener : this.listeners) {
+                                        soundEventListener.onPlaySound(sound, weighedSoundEvents, j);
                                     }
                                 }
 
                                 if (this.listener.getGain() <= 0.0F) {
                                     LOGGER.debug(MARKER, "Skipped playing soundEvent: {}, master volume was zero", resourceLocation);
                                 } else {
-                                    boolean bl3 = shouldLoopAutomatically(sound);
-                                    boolean bl4 = sound2.shouldStream();
+                                    boolean bl2 = shouldLoopAutomatically(sound);
+                                    boolean bl3 = sound2.shouldStream();
                                     CompletableFuture<ChannelAccess.ChannelHandle> completableFuture = this.channelAccess
                                         .createHandle(sound2.shouldStream() ? Library.Pool.STREAMING : Library.Pool.STATIC);
                                     ChannelAccess.ChannelHandle channelHandle = completableFuture.join();
@@ -534,17 +535,17 @@ public class SoundEngine {
                                                 channel.disableAttenuation();
                                             }
 
-                                            channel.setLooping(bl3 && !bl4);
+                                            channel.setLooping(bl2 && !bl3);
                                             channel.setSelfPosition(vec3);
                                             channel.setRelative(bl);
                                         });
-                                        if (!bl4) {
+                                        if (!bl3) {
                                             this.soundBuffers.getCompleteBuffer(sound2.getPath()).thenAccept(soundBuffer -> channelHandle.execute(channel -> {
                                                 channel.attachStaticBuffer(soundBuffer);
                                                 channel.play();
                                             }));
                                         } else {
-                                            this.soundBuffers.getStream(sound2.getPath(), bl3).thenAccept(audioStream -> channelHandle.execute(channel -> {
+                                            this.soundBuffers.getStream(sound2.getPath(), bl2).thenAccept(audioStream -> channelHandle.execute(channel -> {
                                                 channel.attachBufferStream(audioStream);
                                                 channel.play();
                                             }));
@@ -635,13 +636,10 @@ public class SoundEngine {
 
     public void updateSource(Camera renderInfo) {
         if (this.loaded && renderInfo.isInitialized()) {
-            Vec3 vec3 = renderInfo.getPosition();
-            Vector3f vector3f = renderInfo.getLookVector();
-            Vector3f vector3f2 = renderInfo.getUpVector();
-            this.executor.execute(() -> {
-                this.listener.setListenerPosition(vec3);
-                this.listener.setListenerOrientation(vector3f, vector3f2);
-            });
+            ListenerTransform listenerTransform = new ListenerTransform(
+                renderInfo.getPosition(), new Vec3(renderInfo.getLookVector()), new Vec3(renderInfo.getUpVector())
+            );
+            this.executor.execute(() -> this.listener.setTransform(listenerTransform));
         }
     }
 
@@ -669,6 +667,10 @@ public class SoundEngine {
 
     public List<String> getAvailableSoundDevices() {
         return this.library.getAvailableSoundDevices();
+    }
+
+    public ListenerTransform getListenerTransform() {
+        return this.listener.getTransform();
     }
 
     @Environment(EnvType.CLIENT)

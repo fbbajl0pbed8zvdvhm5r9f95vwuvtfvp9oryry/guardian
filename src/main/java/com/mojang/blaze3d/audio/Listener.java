@@ -3,7 +3,6 @@ package com.mojang.blaze3d.audio;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 import org.lwjgl.openal.AL10;
 
 /**
@@ -14,36 +13,15 @@ import org.lwjgl.openal.AL10;
 @Environment(EnvType.CLIENT)
 public class Listener {
     private float gain = 1.0F;
-    private Vec3 position = Vec3.ZERO;
+    private ListenerTransform transform = ListenerTransform.INITIAL;
 
-    /**
-     * Sets the listener's position.
-     * 
-     * @param position A Vec3 representing the listener's position in 3D space.
-     */
-    public void setListenerPosition(Vec3 position) {
-        this.position = position;
-        AL10.alListener3f(4100, (float)position.x, (float)position.y, (float)position.z);
-    }
-
-    /**
-     * {@return the current position of the listener in a 3D space}
-     */
-    public Vec3 getListenerPosition() {
-        return this.position;
-    }
-
-    /**
-     * Sets the listener's orientation.
-     * 
-     * @param clientViewVector The view vector indicating the direction the listener is facing.
-     * @param viewVectorRaised The up vector indicating the listener's "up" direction.
-     */
-    public void setListenerOrientation(Vector3f clientViewVector, Vector3f viewVectorRaised) {
-        AL10.alListenerfv(
-            4111,
-            new float[]{clientViewVector.x(), clientViewVector.y(), clientViewVector.z(), viewVectorRaised.x(), viewVectorRaised.y(), viewVectorRaised.z()}
-        );
+    public void setTransform(ListenerTransform transform) {
+        this.transform = transform;
+        Vec3 vec3 = transform.position();
+        Vec3 vec32 = transform.forward();
+        Vec3 vec33 = transform.up();
+        AL10.alListener3f(4100, (float)vec3.x, (float)vec3.y, (float)vec3.z);
+        AL10.alListenerfv(4111, new float[]{(float)vec32.x, (float)vec32.y, (float)vec32.z, (float)vec33.x(), (float)vec33.y(), (float)vec33.z()});
     }
 
     /**
@@ -67,8 +45,11 @@ public class Listener {
      * Resets the listener's position and orientation to default values.
      */
     public void reset() {
-        this.setListenerPosition(Vec3.ZERO);
-        this.setListenerOrientation(new Vector3f(0.0F, 0.0F, -1.0F), new Vector3f(0.0F, 1.0F, 0.0F));
+        this.setTransform(ListenerTransform.INITIAL);
+    }
+
+    public ListenerTransform getTransform() {
+        return this.transform;
     }
 }
 

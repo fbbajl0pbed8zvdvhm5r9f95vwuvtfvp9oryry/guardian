@@ -3,7 +3,6 @@ package net.minecraft.advancements.critereon;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import com.google.gson.JsonObject;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -39,13 +38,6 @@ public abstract class SimpleCriterionTrigger<T extends SimpleCriterionTrigger.Si
         this.players.remove(playerAdvancements);
     }
 
-    protected abstract T createInstance(JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext);
-
-    public final T createInstance(JsonObject json, DeserializationContext context) {
-        Optional<ContextAwarePredicate> optional = EntityPredicate.fromJson(json, "player", context);
-        return this.createInstance(json, optional, context);
-    }
-
     protected void trigger(ServerPlayer player, Predicate<T> testTrigger) {
         PlayerAdvancements playerAdvancements = player.getAdvancements();
         Set<CriterionTrigger.Listener<T>> set = this.players.get(playerAdvancements);
@@ -56,7 +48,7 @@ public abstract class SimpleCriterionTrigger<T extends SimpleCriterionTrigger.Si
             for (CriterionTrigger.Listener<T> listener : set) {
                 T simpleInstance = listener.trigger();
                 if (testTrigger.test(simpleInstance)) {
-                    Optional<ContextAwarePredicate> optional = simpleInstance.playerPredicate();
+                    Optional<ContextAwarePredicate> optional = simpleInstance.player();
                     if (optional.isEmpty() || optional.get().matches(lootContext)) {
                         if (list == null) {
                             list = Lists.newArrayList();
@@ -76,7 +68,12 @@ public abstract class SimpleCriterionTrigger<T extends SimpleCriterionTrigger.Si
     }
 
     public interface SimpleInstance extends CriterionTriggerInstance {
-        Optional<ContextAwarePredicate> playerPredicate();
+        @Override
+        default void validate(CriterionValidator validator) {
+            validator.validateEntity(this.player(), ".player");
+        }
+
+        Optional<ContextAwarePredicate> player();
     }
 }
 

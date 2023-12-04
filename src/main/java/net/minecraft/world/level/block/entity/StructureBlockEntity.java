@@ -35,6 +35,7 @@ public class StructureBlockEntity extends BlockEntity {
     public static final int MAX_OFFSET_PER_AXIS = 48;
     public static final int MAX_SIZE_PER_AXIS = 48;
     public static final String AUTHOR_TAG = "author";
+    @Nullable
     private ResourceLocation structureName;
     private String author = "";
     private String metaData = "";
@@ -158,10 +159,6 @@ public class StructureBlockEntity extends BlockEntity {
 
     public String getStructureName() {
         return this.structureName == null ? "" : this.structureName.toString();
-    }
-
-    public String getStructurePath() {
-        return this.structureName == null ? "" : this.structureName.getPath();
     }
 
     public boolean hasStructureName() {
@@ -322,7 +319,7 @@ public class StructureBlockEntity extends BlockEntity {
      * @return true if the template was successfully saved.
      */
     public boolean saveStructure() {
-        return this.saveStructure(true);
+        return this.mode != StructureMode.SAVE ? false : this.saveStructure(true);
     }
 
     /**
@@ -331,84 +328,85 @@ public class StructureBlockEntity extends BlockEntity {
      * @return true if the template was successfully saved.
      */
     public boolean saveStructure(boolean writeToDisk) {
-        if (this.mode == StructureMode.SAVE && !this.level.isClientSide && this.structureName != null) {
-            BlockPos blockPos = this.getBlockPos().offset(this.structurePos);
-            ServerLevel serverLevel = (ServerLevel)this.level;
-            StructureTemplateManager structureTemplateManager = serverLevel.getStructureManager();
-
-            StructureTemplate structureTemplate;
-            try {
-                structureTemplate = structureTemplateManager.getOrCreate(this.structureName);
-            } catch (ResourceLocationException resourceLocationException) {
-                return false;
-            }
-
-            structureTemplate.fillFromWorld(this.level, blockPos, this.structureSize, !this.ignoreEntities, Blocks.STRUCTURE_VOID);
-            structureTemplate.setAuthor(this.author);
-            if (writeToDisk) {
-                try {
-                    return structureTemplateManager.save(this.structureName);
-                } catch (ResourceLocationException resourceLocationException2) {
-                    return false;
-                }
-            } else {
-                return true;
-            }
-        } else {
+        if (this.structureName == null) {
             return false;
         }
-    }
 
-    public boolean loadStructure(ServerLevel level) {
-        return this.loadStructure(level, true);
+        BlockPos blockPos = this.getBlockPos().offset(this.structurePos);
+        ServerLevel serverLevel = (ServerLevel)this.level;
+        StructureTemplateManager structureTemplateManager = serverLevel.getStructureManager();
+
+        StructureTemplate structureTemplate;
+        try {
+            structureTemplate = structureTemplateManager.getOrCreate(this.structureName);
+        } catch (ResourceLocationException resourceLocationException) {
+            return false;
+        }
+
+        structureTemplate.fillFromWorld(this.level, blockPos, this.structureSize, !this.ignoreEntities, Blocks.STRUCTURE_VOID);
+        structureTemplate.setAuthor(this.author);
+        if (writeToDisk) {
+            try {
+                return structureTemplateManager.save(this.structureName);
+            } catch (ResourceLocationException resourceLocationException2) {
+                return false;
+            }
+        } else {
+            return true;
+        }
     }
 
     public static RandomSource createRandom(long seed) {
         return seed == 0L ? RandomSource.create(Util.getMillis()) : RandomSource.create(seed);
     }
 
-    /**
-     * @param dontPlaceOnSizeMismatch If true, the structure won't be placed if the structure block size doesn't match the structure template size
-     */
-    public boolean loadStructure(ServerLevel level, boolean dontPlaceOnSizeMismatch) {
+    public boolean placeStructureIfSameSize(ServerLevel level) {
         if (this.mode == StructureMode.LOAD && this.structureName != null) {
-            StructureTemplateManager structureTemplateManager = level.getStructureManager();
-
-            Optional<StructureTemplate> optional;
-            try {
-                optional = structureTemplateManager.get(this.structureName);
-            } catch (ResourceLocationException resourceLocationException) {
+            StructureTemplate structureTemplate = level.getStructureManager().get(this.structureName).orElse(null);
+            if (structureTemplate == null) {
+                return false;
+            } else if (structureTemplate.getSize().equals(this.structureSize)) {
+                this.placeStructure(level, structureTemplate);
+                return true;
+            } else {
+                this.loadStructureInfo(structureTemplate);
                 return false;
             }
-
-            return optional.isEmpty() ? false : this.loadStructure(level, dontPlaceOnSizeMismatch, optional.get());
         } else {
             return false;
         }
     }
 
-    /**
-     * @param dontPlaceOnSizeMismatch If true, the structure won't be placed if the structure block size doesn't match the structure template size
-     */
-    public boolean loadStructure(ServerLevel level, boolean dontPlaceOnSizeMismatch, StructureTemplate template) {
-        BlockPos blockPos = this.getBlockPos();
-        if (!StringUtil.isNullOrEmpty(template.getAuthor())) {
-            this.author = template.getAuthor();
-        }
-
-        Vec3i vec3i = template.getSize();
-        boolean bl = this.structureSize.equals(vec3i);
-        if (!bl) {
-            this.structureSize = vec3i;
-            this.setChanged();
-            BlockState blockState = level.getBlockState(blockPos);
-            level.sendBlockUpdated(blockPos, blockState, blockState, 3);
-        }
-
-        if (dontPlaceOnSizeMismatch && !bl) {
+    public boolean loadStructureInfo(ServerLevel level) {
+        StructureTemplate structureTemplate = this.getStructureTemplate(level);
+        if (structureTemplate == null) {
             return false;
         }
 
+        this.loadStructureInfo(structureTemplate);
+        return true;
+    }
+
+    private void loadStructureInfo(StructureTemplate structureTemplate) {
+        this.author = !StringUtil.isNullOrEmpty(structureTemplate.getAuthor()) ? structureTemplate.getAuthor() : "";
+        this.structureSize = structureTemplate.getSize();
+        this.setChanged();
+    }
+
+    public void placeStructure(ServerLevel level) {
+        StructureTemplate structureTemplate = this.getStructureTemplate(level);
+        if (structureTemplate != null) {
+            this.placeStructure(level, structureTemplate);
+        }
+    }
+
+    @Nullable
+    private StructureTemplate getStructureTemplate(ServerLevel level) {
+        return this.structureName == null ? null : level.getStructureManager().get(this.structureName).orElse(null);
+    }
+
+    private void placeStructure(ServerLevel level, StructureTemplate structureTemplate) {
+        this.loadStructureInfo(structureTemplate);
         StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
             .setMirror(this.mirror)
             .setRotation(this.rotation)
@@ -419,9 +417,8 @@ public class StructureBlockEntity extends BlockEntity {
                 .setRandom(createRandom(this.seed));
         }
 
-        BlockPos blockPos2 = blockPos.offset(this.structurePos);
-        template.placeInWorld(level, blockPos2, blockPos2, structurePlaceSettings, createRandom(this.seed), 2);
-        return true;
+        BlockPos blockPos = this.getBlockPos().offset(this.structurePos);
+        structureTemplate.placeInWorld(level, blockPos, blockPos, structurePlaceSettings, createRandom(this.seed), 2);
     }
 
     public void unloadStructure() {

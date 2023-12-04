@@ -1,8 +1,10 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -18,8 +20,14 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
+    public static final MapCodec<RedstoneWallTorchBlock> CODEC = simpleCodec(RedstoneWallTorchBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty LIT = RedstoneTorchBlock.LIT;
+
+    @Override
+    public MapCodec<RedstoneWallTorchBlock> codec() {
+        return CODEC;
+    }
 
     protected RedstoneWallTorchBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -44,6 +52,11 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
         return Blocks.WALL_TORCH.canSurvive(state, level, pos);
     }
 
+    /**
+     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
+     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
+     * Note that this method should ideally consider only the specific direction passed in.
+     */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         return Blocks.WALL_TORCH.updateShape(state, facing, facingState, level, currentPos, facingPos);
@@ -67,7 +80,7 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
             double e = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.2 + 0.27 * direction.getStepX();
             double f = pos.getY() + 0.7 + (random.nextDouble() - 0.5) * 0.2 + 0.22;
             double g = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.2 + 0.27 * direction.getStepZ();
-            level.addParticle(this.flameParticle, e, f, g, 0.0, 0.0, 0.0);
+            level.addParticle(DustParticleOptions.REDSTONE, e, f, g, 0.0, 0.0, 0.0);
         }
     }
 

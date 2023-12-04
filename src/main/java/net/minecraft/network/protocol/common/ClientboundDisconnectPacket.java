@@ -12,7 +12,7 @@ public class ClientboundDisconnectPacket implements Packet<ClientCommonPacketLis
     }
 
     public ClientboundDisconnectPacket(FriendlyByteBuf buffer) {
-        this.reason = buffer.readComponent();
+        this.reason = buffer.readComponentTrusted();
     }
 
     /**

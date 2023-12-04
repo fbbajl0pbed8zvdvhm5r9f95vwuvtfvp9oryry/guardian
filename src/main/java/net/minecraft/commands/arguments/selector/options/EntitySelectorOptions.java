@@ -45,17 +45,17 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.scores.Objective;
-import net.minecraft.world.scores.Score;
+import net.minecraft.world.scores.ReadOnlyScoreInfo;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.Team;
 
 public class EntitySelectorOptions {
     private static final Map<String, EntitySelectorOptions.Option> OPTIONS = Maps.newHashMap();
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_OPTION = new DynamicCommandExceptionType(
-        option -> Component.translatable("argument.entity.options.unknown", option)
+        option -> Component.translatableEscape("argument.entity.options.unknown", option)
     );
     public static final DynamicCommandExceptionType ERROR_INAPPLICABLE_OPTION = new DynamicCommandExceptionType(
-        option -> Component.translatable("argument.entity.options.inapplicable", option)
+        option -> Component.translatableEscape("argument.entity.options.inapplicable", option)
     );
     public static final SimpleCommandExceptionType ERROR_RANGE_NEGATIVE = new SimpleCommandExceptionType(
         Component.translatable("argument.entity.options.distance.negative")
@@ -67,13 +67,13 @@ public class EntitySelectorOptions {
         Component.translatable("argument.entity.options.limit.toosmall")
     );
     public static final DynamicCommandExceptionType ERROR_SORT_UNKNOWN = new DynamicCommandExceptionType(
-        sort -> Component.translatable("argument.entity.options.sort.irreversible", sort)
+        sort -> Component.translatableEscape("argument.entity.options.sort.irreversible", sort)
     );
     public static final DynamicCommandExceptionType ERROR_GAME_MODE_INVALID = new DynamicCommandExceptionType(
-        gameMode -> Component.translatable("argument.entity.options.mode.invalid", gameMode)
+        gameMode -> Component.translatableEscape("argument.entity.options.mode.invalid", gameMode)
     );
     public static final DynamicCommandExceptionType ERROR_ENTITY_TYPE_INVALID = new DynamicCommandExceptionType(
-        type -> Component.translatable("argument.entity.options.type.invalid", type)
+        type -> Component.translatableEscape("argument.entity.options.type.invalid", type)
     );
 
     private static void register(String id, EntitySelectorOptions.Modifier handler, Predicate<EntitySelectorParser> predicate, Component tooltip) {
@@ -361,7 +361,6 @@ public class EntitySelectorOptions {
                 if (!map.isEmpty()) {
                     parser.addPredicate(entity -> {
                         Scoreboard scoreboard = entity.getServer().getScoreboard();
-                        String stringx = entity.getScoreboardName();
 
                         for (Entry<String, MinMaxBounds.Ints> entry : map.entrySet()) {
                             Objective objective = scoreboard.getObjective(entry.getKey());
@@ -369,13 +368,12 @@ public class EntitySelectorOptions {
                                 return false;
                             }
 
-                            if (!scoreboard.hasPlayerScore(stringx, objective)) {
+                            ReadOnlyScoreInfo readOnlyScoreInfo = scoreboard.getPlayerScoreInfo(entity, objective);
+                            if (readOnlyScoreInfo == null) {
                                 return false;
                             }
 
-                            Score score = scoreboard.getOrCreatePlayerScore(stringx, objective);
-                            int i = score.getScore();
-                            if (!entry.getValue().matches(i)) {
+                            if (!entry.getValue().matches(readOnlyScoreInfo.value())) {
                                 return false;
                             }
                         }

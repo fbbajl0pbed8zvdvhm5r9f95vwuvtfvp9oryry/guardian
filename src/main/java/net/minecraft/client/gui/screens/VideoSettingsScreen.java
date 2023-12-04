@@ -72,7 +72,7 @@ public class VideoSettingsScreen extends OptionsSubScreen {
 
     @Override
     protected void init() {
-        this.list = new OptionsList(this.minecraft, this.width, this.height, 32, this.height - 32, 25);
+        this.list = this.addRenderableWidget(new OptionsList(this.minecraft, this.width, this.height - 64, 32, 25));
         int i = -1;
         Window window = this.minecraft.getWindow();
         Monitor monitor = window.findBestMonitor();
@@ -119,7 +119,6 @@ public class VideoSettingsScreen extends OptionsSubScreen {
         this.list.addBig(optionInstance);
         this.list.addBig(this.options.biomeBlendRadius());
         this.list.addSmall(options(this.options));
-        this.addWidget(this.list);
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> {
             this.minecraft.options.save();
             window.changeFullscreenVideoMode();
@@ -174,15 +173,20 @@ public class VideoSettingsScreen extends OptionsSubScreen {
                     list.add(Component.translatable("options.graphics.warning.version", string3).withStyle(ChatFormatting.GRAY));
                 }
 
-                this.minecraft.setScreen(new PopupScreen(WARNING_TITLE, list, ImmutableList.of(new PopupScreen.ButtonOption(BUTTON_ACCEPT, buttonx -> {
-                    this.options.graphicsMode().set(GraphicsStatus.FABULOUS);
-                    Minecraft.getInstance().levelRenderer.allChanged();
-                    this.gpuWarnlistManager.dismissWarning();
-                    this.minecraft.setScreen(this);
-                }), new PopupScreen.ButtonOption(BUTTON_CANCEL, buttonx -> {
-                    this.gpuWarnlistManager.dismissWarningAndSkipFabulous();
-                    this.minecraft.setScreen(this);
-                }))));
+                this.minecraft
+                    .setScreen(
+                        new UnsupportedGraphicsWarningScreen(
+                            WARNING_TITLE, list, ImmutableList.of(new UnsupportedGraphicsWarningScreen.ButtonOption(BUTTON_ACCEPT, buttonx -> {
+                                this.options.graphicsMode().set(GraphicsStatus.FABULOUS);
+                                Minecraft.getInstance().levelRenderer.allChanged();
+                                this.gpuWarnlistManager.dismissWarning();
+                                this.minecraft.setScreen(this);
+                            }), new UnsupportedGraphicsWarningScreen.ButtonOption(BUTTON_CANCEL, buttonx -> {
+                                this.gpuWarnlistManager.dismissWarningAndSkipFabulous();
+                                this.minecraft.setScreen(this);
+                            }))
+                        )
+                    );
             }
 
             return true;
@@ -220,7 +224,8 @@ public class VideoSettingsScreen extends OptionsSubScreen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.basicListRender(guiGraphics, this.list, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
     }
 
     @Override

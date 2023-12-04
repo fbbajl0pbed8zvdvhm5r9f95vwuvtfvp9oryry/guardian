@@ -83,8 +83,10 @@ public class ItemModelGenerators {
         return modelLocation.withSuffix("_" + trimId + "_trim");
     }
 
-    private JsonObject generateBaseArmorTrimTemplate(ResourceLocation modelLocation, Map<TextureSlot, ResourceLocation> map, ArmorMaterial armorMaterial) {
-        JsonObject jsonObject = ModelTemplates.TWO_LAYERED_ITEM.createBaseTemplate(modelLocation, map);
+    private JsonObject generateBaseArmorTrimTemplate(
+        ResourceLocation modelLocation, Map<TextureSlot, ResourceLocation> modelGetter, ArmorMaterial armorMaterial
+    ) {
+        JsonObject jsonObject = ModelTemplates.TWO_LAYERED_ITEM.createBaseTemplate(modelLocation, modelGetter);
         JsonArray jsonArray = new JsonArray();
 
         for (ItemModelGenerators.TrimModelData trimModelData : GENERATED_TRIM_MODELS) {
@@ -412,6 +414,7 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.SHELTER_POTTERY_SHERD, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.SKULL_POTTERY_SHERD, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.SNORT_POTTERY_SHERD, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.TRIAL_KEY, ModelTemplates.FLAT_ITEM);
     }
 
     record TrimModelData(String name, float itemModelIndex, Map<ArmorMaterial, String> overrideArmorMaterials) {

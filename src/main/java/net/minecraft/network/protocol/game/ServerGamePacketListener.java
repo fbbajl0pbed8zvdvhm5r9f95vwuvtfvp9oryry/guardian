@@ -131,6 +131,8 @@ public interface ServerGamePacketListener extends ServerPingPacketListener, Serv
 
     void handleEntityTagQuery(ServerboundEntityTagQuery packet);
 
+    void handleContainerSlotStateChanged(ServerboundContainerSlotStateChangedPacket packet);
+
     void handleBlockEntityTagQuery(ServerboundBlockEntityTagQuery packet);
 
     void handleSetJigsawBlock(ServerboundSetJigsawBlockPacket packet);

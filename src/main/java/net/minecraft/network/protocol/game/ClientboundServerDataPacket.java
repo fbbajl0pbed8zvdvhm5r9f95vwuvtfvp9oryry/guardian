@@ -17,7 +17,7 @@ public class ClientboundServerDataPacket implements Packet<ClientGamePacketListe
     }
 
     public ClientboundServerDataPacket(FriendlyByteBuf buffer) {
-        this.motd = buffer.readComponent();
+        this.motd = buffer.readComponentTrusted();
         this.iconBytes = buffer.readOptional(FriendlyByteBuf::readByteArray);
         this.enforcesSecureChat = buffer.readBoolean();
     }

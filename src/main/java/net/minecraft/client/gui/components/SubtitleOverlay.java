@@ -1,6 +1,8 @@
 package net.minecraft.client.gui.components;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.audio.ListenerTransform;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -10,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundEventListener;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -21,87 +24,89 @@ public class SubtitleOverlay implements SoundEventListener {
     private final Minecraft minecraft;
     private final List<SubtitleOverlay.Subtitle> subtitles = Lists.newArrayList();
     private boolean isListening;
+    private final List<SubtitleOverlay.Subtitle> audibleSubtitles = new ArrayList<>();
 
     public SubtitleOverlay(Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
     public void render(GuiGraphics guiGraphics) {
+        SoundManager soundManager = this.minecraft.getSoundManager();
         if (!this.isListening && this.minecraft.options.showSubtitles().get()) {
-            this.minecraft.getSoundManager().addListener(this);
+            soundManager.addListener(this);
             this.isListening = true;
         } else if (this.isListening && !this.minecraft.options.showSubtitles().get()) {
-            this.minecraft.getSoundManager().removeListener(this);
+            soundManager.removeListener(this);
             this.isListening = false;
         }
 
-        if (this.isListening && !this.subtitles.isEmpty()) {
-            Vec3 vec3 = new Vec3(this.minecraft.player.getX(), this.minecraft.player.getEyeY(), this.minecraft.player.getZ());
-            Vec3 vec32 = new Vec3(0.0, 0.0, -1.0)
-                .xRot(-this.minecraft.player.getXRot() * (float) (Math.PI / 180.0))
-                .yRot(-this.minecraft.player.getYRot() * (float) (Math.PI / 180.0));
-            Vec3 vec33 = new Vec3(0.0, 1.0, 0.0)
-                .xRot(-this.minecraft.player.getXRot() * (float) (Math.PI / 180.0))
-                .yRot(-this.minecraft.player.getYRot() * (float) (Math.PI / 180.0));
-            Vec3 vec34 = vec32.cross(vec33);
-            int i = 0;
-            int j = 0;
-            double d = this.minecraft.options.notificationDisplayTime().get();
-            Iterator<SubtitleOverlay.Subtitle> iterator = this.subtitles.iterator();
+        if (this.isListening) {
+            ListenerTransform listenerTransform = soundManager.getListenerTransform();
+            Vec3 vec3 = listenerTransform.position();
+            Vec3 vec32 = listenerTransform.forward();
+            Vec3 vec33 = listenerTransform.right();
+            this.audibleSubtitles.clear();
 
-            while (iterator.hasNext()) {
-                SubtitleOverlay.Subtitle subtitle = iterator.next();
-                if (subtitle.getTime() + 3000.0 * d <= Util.getMillis()) {
-                    iterator.remove();
-                } else {
-                    j = Math.max(j, this.minecraft.font.width(subtitle.getText()));
+            for (SubtitleOverlay.Subtitle subtitle : this.subtitles) {
+                if (subtitle.isAudibleFrom(vec3)) {
+                    this.audibleSubtitles.add(subtitle);
                 }
             }
 
-            j += this.minecraft.font.width("<") + this.minecraft.font.width(" ") + this.minecraft.font.width(">") + this.minecraft.font.width(" ");
+            if (!this.audibleSubtitles.isEmpty()) {
+                int i = 0;
+                int j = 0;
+                double d = this.minecraft.options.notificationDisplayTime().get();
+                Iterator<SubtitleOverlay.Subtitle> iterator = this.audibleSubtitles.iterator();
 
-            for (SubtitleOverlay.Subtitle subtitle2 : this.subtitles) {
-                int k = 255;
-                Component component = subtitle2.getText();
-                Vec3 vec35 = subtitle2.getLocation().subtract(vec3).normalize();
-                double e = -vec34.dot(vec35);
-                double f = -vec32.dot(vec35);
-                boolean bl = f > 0.5;
-                int l = j / 2;
-                int m = 9;
-                int n = m / 2;
-                float g = 1.0F;
-                int o = this.minecraft.font.width(component);
-                int p = Mth.floor(Mth.clampedLerp(255.0F, 75.0F, (float)(Util.getMillis() - subtitle2.getTime()) / (float)(3000.0 * d)));
-                int q = p << 16 | p << 8 | p;
-                guiGraphics.pose().pushPose();
-                guiGraphics.pose().translate(guiGraphics.guiWidth() - l * 1.0F - 2.0F, guiGraphics.guiHeight() - 35 - i * (m + 1) * 1.0F, 0.0F);
-                guiGraphics.pose().scale(1.0F, 1.0F, 1.0F);
-                guiGraphics.fill(-l - 1, -n - 1, l + 1, n + 1, this.minecraft.options.getBackgroundColor(0.8F));
-                int r = q + -16777216;
-                if (!bl) {
-                    if (e > 0.0) {
-                        guiGraphics.drawString(this.minecraft.font, ">", l - this.minecraft.font.width(">"), -n, r);
-                    } else if (e < 0.0) {
-                        guiGraphics.drawString(this.minecraft.font, "<", -l, -n, r);
+                while (iterator.hasNext()) {
+                    SubtitleOverlay.Subtitle subtitle2 = iterator.next();
+                    if (subtitle2.getTime() + 3000.0 * d <= Util.getMillis()) {
+                        iterator.remove();
+                    } else {
+                        j = Math.max(j, this.minecraft.font.width(subtitle2.getText()));
                     }
                 }
 
-                guiGraphics.drawString(this.minecraft.font, component, -o / 2, -n, r);
-                guiGraphics.pose().popPose();
-                i++;
+                j += this.minecraft.font.width("<") + this.minecraft.font.width(" ") + this.minecraft.font.width(">") + this.minecraft.font.width(" ");
+
+                for (SubtitleOverlay.Subtitle subtitle3 : this.audibleSubtitles) {
+                    int k = 255;
+                    Component component = subtitle3.getText();
+                    Vec3 vec34 = subtitle3.getLocation().subtract(vec3).normalize();
+                    double e = vec33.dot(vec34);
+                    double f = vec32.dot(vec34);
+                    boolean bl = f > 0.5;
+                    int l = j / 2;
+                    int m = 9;
+                    int n = m / 2;
+                    float g = 1.0F;
+                    int o = this.minecraft.font.width(component);
+                    int p = Mth.floor(Mth.clampedLerp(255.0F, 75.0F, (float)(Util.getMillis() - subtitle3.getTime()) / (float)(3000.0 * d)));
+                    int q = p << 16 | p << 8 | p;
+                    guiGraphics.pose().pushPose();
+                    guiGraphics.pose().translate(guiGraphics.guiWidth() - l * 1.0F - 2.0F, guiGraphics.guiHeight() - 35 - i * (m + 1) * 1.0F, 0.0F);
+                    guiGraphics.pose().scale(1.0F, 1.0F, 1.0F);
+                    guiGraphics.fill(-l - 1, -n - 1, l + 1, n + 1, this.minecraft.options.getBackgroundColor(0.8F));
+                    int r = q + -16777216;
+                    if (!bl) {
+                        if (e > 0.0) {
+                            guiGraphics.drawString(this.minecraft.font, ">", l - this.minecraft.font.width(">"), -n, r);
+                        } else if (e < 0.0) {
+                            guiGraphics.drawString(this.minecraft.font, "<", -l, -n, r);
+                        }
+                    }
+
+                    guiGraphics.drawString(this.minecraft.font, component, -o / 2, -n, r);
+                    guiGraphics.pose().popPose();
+                    i++;
+                }
             }
         }
     }
 
-    /**
-     * Called when a sound is played.
-     * 
-     * @param sound the sound instance being played
-     * @param accessor the accessor for weighed sound events associated with the sound
-     */
     @Override
-    public void onPlaySound(SoundInstance sound, WeighedSoundEvents accessor) {
+    public void onPlaySound(SoundInstance sound, WeighedSoundEvents accessor, float range) {
         if (accessor.getSubtitle() != null) {
             Component component = accessor.getSubtitle();
             if (!this.subtitles.isEmpty()) {
@@ -113,18 +118,20 @@ public class SubtitleOverlay implements SoundEventListener {
                 }
             }
 
-            this.subtitles.add(new SubtitleOverlay.Subtitle(component, new Vec3(sound.getX(), sound.getY(), sound.getZ())));
+            this.subtitles.add(new SubtitleOverlay.Subtitle(component, range, new Vec3(sound.getX(), sound.getY(), sound.getZ())));
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class Subtitle {
         private final Component text;
+        private final float range;
         private long time;
         private Vec3 location;
 
-        public Subtitle(Component text, Vec3 location) {
+        public Subtitle(Component text, float range, Vec3 location) {
             this.text = text;
+            this.range = range;
             this.location = location;
             this.time = Util.getMillis();
         }
@@ -144,6 +151,10 @@ public class SubtitleOverlay implements SoundEventListener {
         public void refresh(Vec3 location) {
             this.location = location;
             this.time = Util.getMillis();
+        }
+
+        public boolean isAudibleFrom(Vec3 location) {
+            return Float.isInfinite(this.range) || location.closerThan(this.location, this.range);
         }
     }
 }

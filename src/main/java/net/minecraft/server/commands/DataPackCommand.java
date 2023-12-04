@@ -23,16 +23,16 @@ import net.minecraft.world.flag.FeatureFlags;
 
 public class DataPackCommand {
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_PACK = new DynamicCommandExceptionType(
-        pack -> Component.translatable("commands.datapack.unknown", pack)
+        pack -> Component.translatableEscape("commands.datapack.unknown", pack)
     );
     private static final DynamicCommandExceptionType ERROR_PACK_ALREADY_ENABLED = new DynamicCommandExceptionType(
-        pack -> Component.translatable("commands.datapack.enable.failed", pack)
+        pack -> Component.translatableEscape("commands.datapack.enable.failed", pack)
     );
     private static final DynamicCommandExceptionType ERROR_PACK_ALREADY_DISABLED = new DynamicCommandExceptionType(
-        pack -> Component.translatable("commands.datapack.disable.failed", pack)
+        pack -> Component.translatableEscape("commands.datapack.disable.failed", pack)
     );
     private static final Dynamic2CommandExceptionType ERROR_PACK_FEATURES_NOT_ENABLED = new Dynamic2CommandExceptionType(
-        (pack, requiredFlags) -> Component.translatable("commands.datapack.enable.failed.no_flags", pack, requiredFlags)
+        (pack, requiredFlags) -> Component.translatableEscape("commands.datapack.enable.failed.no_flags", pack, requiredFlags)
     );
     private static final SuggestionProvider<CommandSourceStack> SELECTED_PACKS = (context, builder) -> SharedSuggestionProvider.suggest(
         context.getSource().getServer().getPackRepository().getSelectedIds().stream().map(StringArgumentType::escapeIfRequired), builder

@@ -4,16 +4,14 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
+import net.minecraft.world.scores.ScoreHolder;
 
 /**
  * Provides a scoreboard name based on a {@link LootContext}.
  */
 public interface ScoreboardNameProvider {
-    /**
-     * Get the scoreboard name based on the given loot context.
-     */
     @Nullable
-    String getScoreboardName(LootContext lootContext);
+    ScoreHolder getScoreHolder(LootContext context);
 
     LootScoreProviderType getType();
 

@@ -3,6 +3,7 @@ package net.minecraft.network.chat;
 import com.mojang.logging.LogUtils;
 import java.time.Instant;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import net.minecraft.util.SignatureValidator;
 import net.minecraft.util.Signer;
@@ -13,6 +14,7 @@ public class SignedMessageChain {
     private static final Logger LOGGER = LogUtils.getLogger();
     @Nullable
     private SignedMessageLink nextLink;
+    private Instant lastTimeStamp = Instant.EPOCH;
 
     public SignedMessageChain(UUID sender, UUID sessionId) {
         this.nextLink = SignedMessageLink.root(sender, sessionId);
@@ -39,6 +41,11 @@ public class SignedMessageChain {
                 throw new SignedMessageChain.DecodeException(Component.translatable("chat.disabled.expiredProfileKey"), false);
             }
 
+            if (body.timeStamp().isBefore(this.lastTimeStamp)) {
+                throw new SignedMessageChain.DecodeException(Component.translatable("multiplayer.disconnect.out_of_order_chat"), true);
+            }
+
+            this.lastTimeStamp = body.timeStamp();
             PlayerChatMessage playerChatMessage = new PlayerChatMessage(signedMessageLink, signature, body, null, FilterMask.PASS_THROUGH);
             if (!playerChatMessage.verify(signatureValidator)) {
                 throw new SignedMessageChain.DecodeException(Component.translatable("multiplayer.disconnect.unsigned_chat"), true);
@@ -77,12 +84,14 @@ public class SignedMessageChain {
 
     @FunctionalInterface
     public interface Decoder {
-        SignedMessageChain.Decoder REJECT_ALL = (signature, body) -> {
-            throw new SignedMessageChain.DecodeException(Component.translatable("chat.disabled.missingProfileKey"), false);
-        };
-
-        static SignedMessageChain.Decoder unsigned(UUID sender) {
-            return (signature, body) -> PlayerChatMessage.unsigned(sender, body.content());
+        static SignedMessageChain.Decoder unsigned(UUID id, BooleanSupplier shouldEnforceSecureProfile) {
+            return (messageSignature, signedMessageBody) -> {
+                if (shouldEnforceSecureProfile.getAsBoolean()) {
+                    throw new SignedMessageChain.DecodeException(Component.translatable("chat.disabled.missingProfileKey"), false);
+                } else {
+                    return PlayerChatMessage.unsigned(id, signedMessageBody.content());
+                }
+            };
         }
 
         PlayerChatMessage unpack(@Nullable MessageSignature signature, SignedMessageBody body) throws SignedMessageChain.DecodeException;

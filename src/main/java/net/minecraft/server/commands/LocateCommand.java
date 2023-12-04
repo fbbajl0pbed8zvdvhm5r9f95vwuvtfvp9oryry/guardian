@@ -36,16 +36,16 @@ import org.slf4j.Logger;
 public class LocateCommand {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final DynamicCommandExceptionType ERROR_STRUCTURE_NOT_FOUND = new DynamicCommandExceptionType(
-        structureType -> Component.translatable("commands.locate.structure.not_found", structureType)
+        structureType -> Component.translatableEscape("commands.locate.structure.not_found", structureType)
     );
     private static final DynamicCommandExceptionType ERROR_STRUCTURE_INVALID = new DynamicCommandExceptionType(
-        structureType -> Component.translatable("commands.locate.structure.invalid", structureType)
+        structureType -> Component.translatableEscape("commands.locate.structure.invalid", structureType)
     );
     private static final DynamicCommandExceptionType ERROR_BIOME_NOT_FOUND = new DynamicCommandExceptionType(
-        biomeType -> Component.translatable("commands.locate.biome.not_found", biomeType)
+        biomeType -> Component.translatableEscape("commands.locate.biome.not_found", biomeType)
     );
     private static final DynamicCommandExceptionType ERROR_POI_NOT_FOUND = new DynamicCommandExceptionType(
-        biomeType -> Component.translatable("commands.locate.poi.not_found", biomeType)
+        biomeType -> Component.translatableEscape("commands.locate.poi.not_found", biomeType)
     );
     private static final int MAX_STRUCTURE_SEARCH_RADIUS = 100;
     private static final int MAX_BIOME_SEARCH_RADIUS = 6400;

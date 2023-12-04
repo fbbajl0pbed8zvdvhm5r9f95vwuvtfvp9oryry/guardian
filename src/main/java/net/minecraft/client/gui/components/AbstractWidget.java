@@ -16,10 +16,6 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.tooltip.BelowOrAboveWidgetTooltipPositioner;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
-import net.minecraft.client.gui.screens.inventory.tooltip.MenuTooltipPositioner;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
@@ -44,9 +40,6 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     private boolean focused;
     @Nullable
     private Tooltip tooltip;
-    private int tooltipMsDelay;
-    private long hoverOrFocusedStartTime;
-    private boolean wasHoveredOrFocused;
 
     public AbstractWidget(int x, int y, int width, int height, Component message) {
         this.x = x;
@@ -70,38 +63,14 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
      * @param partialTick the partial tick time.
      */
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public final void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (this.visible) {
             this.isHovered = mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
             this.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
-            this.updateTooltip();
-        }
-    }
-
-    private void updateTooltip() {
-        if (this.tooltip != null) {
-            boolean bl = this.isHovered || this.isFocused() && Minecraft.getInstance().getLastInputType().isKeyboard();
-            if (bl != this.wasHoveredOrFocused) {
-                if (bl) {
-                    this.hoverOrFocusedStartTime = Util.getMillis();
-                }
-
-                this.wasHoveredOrFocused = bl;
-            }
-
-            if (bl && Util.getMillis() - this.hoverOrFocusedStartTime > this.tooltipMsDelay) {
-                Screen screen = Minecraft.getInstance().screen;
-                if (screen != null) {
-                    screen.setTooltipForNextRenderPass(this.tooltip, this.createTooltipPositioner(), this.isFocused());
-                }
+            if (this.tooltip != null) {
+                this.tooltip.refreshTooltipForNextRenderPass(this.isHovered(), this.isFocused(), this.getRectangle());
             }
         }
-    }
-
-    protected ClientTooltipPositioner createTooltipPositioner() {
-        return !this.isHovered && this.isFocused() && Minecraft.getInstance().getLastInputType().isKeyboard()
-            ? new BelowOrAboveWidgetTooltipPositioner(this)
-            : new MenuTooltipPositioner(this);
     }
 
     public void setTooltip(@Nullable Tooltip tooltip) {
@@ -114,7 +83,9 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     }
 
     public void setTooltipDelay(int tooltipMsDelay) {
-        this.tooltipMsDelay = tooltipMsDelay;
+        if (this.tooltip != null) {
+            this.tooltip.setDelay(tooltipMsDelay);
+        }
     }
 
     protected MutableComponent createNarrationMessage() {
@@ -241,8 +212,8 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
             && this.visible
             && mouseX >= this.getX()
             && mouseY >= this.getY()
-            && mouseX < this.getX() + this.width
-            && mouseY < this.getY() + this.height;
+            && mouseX < this.getX() + this.getWidth()
+            && mouseY < this.getY() + this.getHeight();
     }
 
     /**
@@ -401,9 +372,22 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         this.y = y;
     }
 
+    public int getRight() {
+        return this.getX() + this.getWidth();
+    }
+
+    public int getBottom() {
+        return this.getY() + this.getHeight();
+    }
+
     @Override
     public void visitWidgets(Consumer<AbstractWidget> consumer) {
         consumer.accept(this);
+    }
+
+    public void setSize(int width, int height) {
+        this.width = width;
+        this.height = height;
     }
 
     /**
@@ -412,6 +396,11 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     @Override
     public ScreenRectangle getRectangle() {
         return LayoutElement.super.getRectangle();
+    }
+
+    public void setRectangle(int width, int height, int x, int y) {
+        this.setSize(width, height);
+        this.setPosition(x, y);
     }
 
     /**

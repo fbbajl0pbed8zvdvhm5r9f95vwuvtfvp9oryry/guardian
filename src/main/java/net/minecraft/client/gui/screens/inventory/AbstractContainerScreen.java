@@ -226,7 +226,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
 
     protected abstract void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY);
 
-    private void renderSlot(GuiGraphics guiGraphics, Slot slot) {
+    protected void renderSlot(GuiGraphics guiGraphics, Slot slot) {
         int i = slot.x;
         int j = slot.y;
         ItemStack itemStack = slot.getItem();
@@ -274,7 +274,13 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                 guiGraphics.fill(i, j, i + 16, j + 16, -2130706433);
             }
 
-            guiGraphics.renderItem(itemStack, i, j, slot.x + slot.y * this.imageWidth);
+            int n = slot.x + slot.y * this.imageWidth;
+            if (slot.isFake()) {
+                guiGraphics.renderFakeItem(itemStack, i, j, n);
+            } else {
+                guiGraphics.renderItem(itemStack, i, j, n);
+            }
+
             guiGraphics.renderItemDecorations(this.font, itemStack, i, j, string);
         }
 
@@ -621,6 +627,10 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         }
 
         this.minecraft.gameMode.handleInventoryMouseClick(this.menu.containerId, slotId, mouseButton, type, this.minecraft.player);
+    }
+
+    protected void handleSlotStateChanged(int slotId, int containerId, boolean newState) {
+        this.minecraft.gameMode.handleSlotStateChanged(slotId, containerId, newState);
     }
 
     /**

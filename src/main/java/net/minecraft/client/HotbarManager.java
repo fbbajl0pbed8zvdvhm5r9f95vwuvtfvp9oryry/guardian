@@ -2,7 +2,7 @@ package net.minecraft.client;
 
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
-import java.io.File;
+import java.nio.file.Path;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.player.inventory.Hotbar;
@@ -16,13 +16,13 @@ import org.slf4j.Logger;
 public class HotbarManager {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final int NUM_HOTBAR_GROUPS = 9;
-    private final File optionsFile;
+    private final Path optionsFile;
     private final DataFixer fixerUpper;
     private final Hotbar[] hotbars = new Hotbar[9];
     private boolean loaded;
 
-    public HotbarManager(File gameDirectory, DataFixer fixerUpper) {
-        this.optionsFile = new File(gameDirectory, "hotbar.nbt");
+    public HotbarManager(Path gameDirectory, DataFixer fixerUpper) {
+        this.optionsFile = gameDirectory.resolve("hotbar.nbt");
         this.fixerUpper = fixerUpper;
 
         for (int i = 0; i < 9; i++) {

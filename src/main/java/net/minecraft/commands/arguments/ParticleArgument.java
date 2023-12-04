@@ -24,7 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 public class ParticleArgument implements ArgumentType<ParticleOptions> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "particle with options");
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_PARTICLE = new DynamicCommandExceptionType(
-        particle -> Component.translatable("particle.notFound", particle)
+        particle -> Component.translatableEscape("particle.notFound", particle)
     );
     private final HolderLookup<ParticleType<?>> particles;
 

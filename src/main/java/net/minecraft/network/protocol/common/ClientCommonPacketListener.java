@@ -11,7 +11,9 @@ public interface ClientCommonPacketListener extends ClientboundPacketListener {
 
     void handleDisconnect(ClientboundDisconnectPacket packet);
 
-    void handleResourcePack(ClientboundResourcePackPacket packet);
+    void handleResourcePackPush(ClientboundResourcePackPushPacket packet);
+
+    void handleResourcePackPop(ClientboundResourcePackPopPacket packet);
 
     void handleUpdateTags(ClientboundUpdateTagsPacket packet);
 }

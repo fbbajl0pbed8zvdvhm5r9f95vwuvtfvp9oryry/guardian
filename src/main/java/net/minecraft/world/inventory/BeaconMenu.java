@@ -23,7 +23,7 @@ public class BeaconMenu extends AbstractContainerMenu {
     private static final int NO_EFFECT = 0;
     private final Container beacon = new SimpleContainer(1) {
         @Override
-        public boolean canPlaceItem(int index, ItemStack stack) {
+        public boolean canPlaceItem(int slot, ItemStack stack) {
             return stack.is(ItemTags.BEACON_PAYMENT_ITEMS);
         }
 

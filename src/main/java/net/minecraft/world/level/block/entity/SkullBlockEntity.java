@@ -1,11 +1,16 @@
 package net.minecraft.world.level.block.entity;
 
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.ProfileResult;
+import java.time.Duration;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -14,8 +19,8 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Services;
-import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.util.StringUtil;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -24,11 +29,9 @@ public class SkullBlockEntity extends BlockEntity {
     public static final String TAG_SKULL_OWNER = "SkullOwner";
     public static final String TAG_NOTE_BLOCK_SOUND = "note_block_sound";
     @Nullable
-    private static GameProfileCache profileCache;
-    @Nullable
-    private static MinecraftSessionService sessionService;
-    @Nullable
     private static Executor mainThreadExecutor;
+    @Nullable
+    private static LoadingCache<String, CompletableFuture<Optional<GameProfile>>> profileCache;
     private static final Executor CHECKED_MAIN_THREAD_EXECUTOR = runnable -> {
         Executor executor = mainThreadExecutor;
         if (executor != null) {
@@ -46,16 +49,38 @@ public class SkullBlockEntity extends BlockEntity {
         super(BlockEntityType.SKULL, pos, blockState);
     }
 
-    public static void setup(Services services, Executor mainThreadExecutor) {
-        profileCache = services.profileCache();
-        sessionService = services.sessionService();
+    public static void setup(final Services services, Executor mainThreadExecutor) {
         SkullBlockEntity.mainThreadExecutor = mainThreadExecutor;
+        final BooleanSupplier booleanSupplier = () -> profileCache == null;
+        profileCache = CacheBuilder.newBuilder()
+            .expireAfterAccess(Duration.ofMinutes(10L))
+            .maximumSize(256L)
+            .build(
+                new CacheLoader<String, CompletableFuture<Optional<GameProfile>>>() {
+                    public CompletableFuture<Optional<GameProfile>> load(String string) {
+                        return booleanSupplier.getAsBoolean()
+                            ? CompletableFuture.completedFuture(Optional.empty())
+                            : SkullBlockEntity.loadProfile(string, services, booleanSupplier);
+                    }
+                }
+            );
     }
 
     public static void clear() {
-        profileCache = null;
-        sessionService = null;
         mainThreadExecutor = null;
+        profileCache = null;
+    }
+
+    static CompletableFuture<Optional<GameProfile>> loadProfile(String profileName, Services services, BooleanSupplier hasCache) {
+        return services.profileCache().getAsync(profileName).thenApplyAsync(optional -> {
+            if (optional.isPresent() && !hasCache.getAsBoolean()) {
+                UUID uUID = optional.get().getId();
+                ProfileResult profileResult = services.sessionService().fetchProfile(uUID, true);
+                return profileResult != null ? Optional.ofNullable(profileResult.profile()) : optional;
+            } else {
+                return Optional.empty();
+            }
+        }, Util.backgroundExecutor());
     }
 
     @Override
@@ -172,32 +197,10 @@ public class SkullBlockEntity extends BlockEntity {
     }
 
     private static CompletableFuture<Optional<GameProfile>> fetchGameProfile(String profileName) {
-        GameProfileCache gameProfileCache = profileCache;
-        return gameProfileCache == null
-            ? CompletableFuture.completedFuture(Optional.empty())
-            : gameProfileCache.getAsync(profileName)
-                .thenCompose(optional -> optional.isPresent() ? fillProfileTextures(optional.get()) : CompletableFuture.completedFuture(Optional.empty()))
-                .thenApplyAsync(optional -> {
-                    GameProfileCache gameProfileCachex = profileCache;
-                    if (gameProfileCachex != null) {
-                        optional.ifPresent(gameProfileCachex::add);
-                        return optional;
-                    } else {
-                        return Optional.empty();
-                    }
-                }, CHECKED_MAIN_THREAD_EXECUTOR);
-    }
-
-    private static CompletableFuture<Optional<GameProfile>> fillProfileTextures(GameProfile profile) {
-        return hasTextures(profile) ? CompletableFuture.completedFuture(Optional.of(profile)) : CompletableFuture.supplyAsync(() -> {
-            MinecraftSessionService minecraftSessionService = sessionService;
-            if (minecraftSessionService != null) {
-                ProfileResult profileResult = minecraftSessionService.fetchProfile(profile.getId(), true);
-                return profileResult == null ? Optional.of(profile) : Optional.of(profileResult.profile());
-            } else {
-                return Optional.empty();
-            }
-        }, Util.backgroundExecutor());
+        LoadingCache<String, CompletableFuture<Optional<GameProfile>>> loadingCache = profileCache;
+        return loadingCache != null && Player.isValidUsername(profileName)
+            ? loadingCache.getUnchecked(profileName)
+            : CompletableFuture.completedFuture(Optional.empty());
     }
 
     private static boolean hasTextures(GameProfile profile) {

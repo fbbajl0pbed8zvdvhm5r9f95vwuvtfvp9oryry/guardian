@@ -1,11 +1,10 @@
 package net.minecraft.world.level.block;
 
-import java.util.Map;
-import java.util.function.Predicate;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -18,18 +17,29 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
 public class LayeredCauldronBlock extends AbstractCauldronBlock {
+    public static final MapCodec<LayeredCauldronBlock> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(
+                Biome.Precipitation.CODEC.fieldOf("precipitation").forGetter(layeredCauldronBlock -> layeredCauldronBlock.precipitationType),
+                CauldronInteraction.CODEC.fieldOf("interactions").forGetter(layeredCauldronBlock -> layeredCauldronBlock.interactions),
+                propertiesCodec()
+            )
+            .apply(instance, LayeredCauldronBlock::new)
+    );
     public static final int MIN_FILL_LEVEL = 1;
     public static final int MAX_FILL_LEVEL = 3;
     public static final IntegerProperty LEVEL = BlockStateProperties.LEVEL_CAULDRON;
     private static final int BASE_CONTENT_HEIGHT = 6;
     private static final double HEIGHT_PER_LEVEL = 3.0;
-    public static final Predicate<Biome.Precipitation> RAIN = precipitation -> precipitation == Biome.Precipitation.RAIN;
-    public static final Predicate<Biome.Precipitation> SNOW = precipitation -> precipitation == Biome.Precipitation.SNOW;
-    private final Predicate<Biome.Precipitation> fillPredicate;
+    private final Biome.Precipitation precipitationType;
 
-    public LayeredCauldronBlock(BlockBehaviour.Properties properties, Predicate<Biome.Precipitation> fillPredicate, Map<Item, CauldronInteraction> interactions) {
+    @Override
+    public MapCodec<LayeredCauldronBlock> codec() {
+        return CODEC;
+    }
+
+    public LayeredCauldronBlock(Biome.Precipitation precipitationType, CauldronInteraction.InteractionMap interactions, BlockBehaviour.Properties properties) {
         super(properties, interactions);
-        this.fillPredicate = fillPredicate;
+        this.precipitationType = precipitationType;
         this.registerDefaultState(this.stateDefinition.any().setValue(LEVEL, 1));
     }
 
@@ -40,7 +50,7 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
 
     @Override
     protected boolean canReceiveStalactiteDrip(Fluid fluid) {
-        return fluid == Fluids.WATER && this.fillPredicate == RAIN;
+        return fluid == Fluids.WATER && this.precipitationType == Biome.Precipitation.RAIN;
     }
 
     @Override
@@ -58,8 +68,12 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
         }
     }
 
-    protected void handleEntityOnFireInside(BlockState state, Level level, BlockPos pos) {
-        lowerFillLevel(state, level, pos);
+    private void handleEntityOnFireInside(BlockState state, Level level, BlockPos pos) {
+        if (this.precipitationType == Biome.Precipitation.SNOW) {
+            lowerFillLevel(Blocks.WATER_CAULDRON.defaultBlockState().setValue(LEVEL, state.getValue(LEVEL)), level, pos);
+        } else {
+            lowerFillLevel(state, level, pos);
+        }
     }
 
     public static void lowerFillLevel(BlockState state, Level level, BlockPos pos) {
@@ -71,7 +85,7 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
 
     @Override
     public void handlePrecipitation(BlockState state, Level level, BlockPos pos, Biome.Precipitation precipitation) {
-        if (CauldronBlock.shouldHandlePrecipitation(level, precipitation) && state.getValue(LEVEL) != 3 && this.fillPredicate.test(precipitation)) {
+        if (CauldronBlock.shouldHandlePrecipitation(level, precipitation) && state.getValue(LEVEL) != 3 && precipitation == this.precipitationType) {
             BlockState blockState = state.cycle(LEVEL);
             level.setBlockAndUpdate(pos, blockState);
             level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(blockState));

@@ -12,7 +12,7 @@ public class ClientboundSetActionBarTextPacket implements Packet<ClientGamePacke
     }
 
     public ClientboundSetActionBarTextPacket(FriendlyByteBuf buffer) {
-        this.text = buffer.readComponent();
+        this.text = buffer.readComponentTrusted();
     }
 
     /**

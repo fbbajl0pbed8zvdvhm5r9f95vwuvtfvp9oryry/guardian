@@ -109,7 +109,7 @@ public interface Holder<T> {
         @Nullable
         private T value;
 
-        private Reference(Holder.Reference.Type type, HolderOwner<T> owner, @Nullable ResourceKey<T> key, @Nullable T value) {
+        protected Reference(Holder.Reference.Type type, HolderOwner<T> owner, @Nullable ResourceKey<T> key, @Nullable T value) {
             this.owner = owner;
             this.type = type;
             this.key = key;
@@ -195,7 +195,7 @@ public interface Holder<T> {
             this.key = key;
         }
 
-        void bindValue(T value) {
+        protected void bindValue(T value) {
             if (this.type == Holder.Reference.Type.INTRUSIVE && this.value != value) {
                 throw new IllegalStateException("Can't change holder " + this.key + " value: existing=" + this.value + ", new=" + value);
             }
@@ -217,7 +217,7 @@ public interface Holder<T> {
             return "Reference{" + this.key + "=" + this.value + "}";
         }
 
-        enum Type {
+        protected enum Type {
             STAND_ALONE,
             INTRUSIVE;
         }

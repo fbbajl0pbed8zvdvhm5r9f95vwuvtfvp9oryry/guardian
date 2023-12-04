@@ -36,6 +36,7 @@ public class Camera {
     private boolean detached;
     private float eyeHeight;
     private float eyeHeightOld;
+    private float partialTickTime;
     public static final float FOG_DISTANCE_SCALE = 0.083333336F;
 
     public void setup(BlockGetter level, Entity entity, boolean detached, boolean thirdPersonReverse, float partialTick) {
@@ -43,6 +44,7 @@ public class Camera {
         this.level = level;
         this.entity = entity;
         this.detached = detached;
+        this.partialTickTime = partialTick;
         this.setRotation(entity.getViewYRot(partialTick), entity.getViewXRot(partialTick));
         this.setPosition(
             Mth.lerp(partialTick, entity.xo, entity.getX()),
@@ -221,6 +223,10 @@ public class Camera {
         this.level = null;
         this.entity = null;
         this.initialized = false;
+    }
+
+    public float getPartialTickTime() {
+        return this.partialTickTime;
     }
 
     @Environment(EnvType.CLIENT)

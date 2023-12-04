@@ -57,9 +57,8 @@ public class RealmsPlayerScreen extends RealmsScreen {
         this.column1X = this.width / 2 - 160;
         this.columnWidth = 150;
         int i = this.width / 2 + 12;
-        this.invitedObjectSelectionList = new RealmsPlayerScreen.InvitedObjectSelectionList();
-        this.invitedObjectSelectionList.setLeftPos(this.column1X);
-        this.addWidget(this.invitedObjectSelectionList);
+        this.invitedObjectSelectionList = this.addRenderableWidget(new RealmsPlayerScreen.InvitedObjectSelectionList());
+        this.invitedObjectSelectionList.setX(this.column1X);
 
         for (PlayerInfo playerInfo : this.serverData.players) {
             this.invitedObjectSelectionList.addEntry(playerInfo);
@@ -191,14 +190,13 @@ public class RealmsPlayerScreen extends RealmsScreen {
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
-        this.invitedObjectSelectionList.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 17, -1);
         int i = row(12) + 20;
         guiGraphics.setColor(0.25F, 0.25F, 0.25F, 1.0F);
         guiGraphics.blit(OPTIONS_BACKGROUND, 0, i, 0.0F, 0.0F, this.width, this.height - i, 32, 32);
         guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         String string = this.serverData.players != null ? Integer.toString(this.serverData.players.size()) : "0";
-        guiGraphics.drawString(this.font, Component.translatable("mco.configure.world.invited.number", string), this.column1X, row(0), -6250336, false);
+        guiGraphics.drawString(this.font, Component.translatable("mco.configure.world.invited.number", string), this.column1X, row(0), -1, false);
     }
 
     @Environment(EnvType.CLIENT)
@@ -294,7 +292,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
     @Environment(EnvType.CLIENT)
     class InvitedObjectSelectionList extends RealmsObjectSelectionList<RealmsPlayerScreen.Entry> {
         public InvitedObjectSelectionList() {
-            super(RealmsPlayerScreen.this.columnWidth + 10, RealmsPlayerScreen.row(12) + 20, RealmsPlayerScreen.row(1), RealmsPlayerScreen.row(12) + 20, 13);
+            super(RealmsPlayerScreen.this.columnWidth + 10, RealmsPlayerScreen.row(12) + 20, RealmsPlayerScreen.row(1), 13);
         }
 
         public void updateButtons() {
@@ -331,7 +329,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
 
         @Override
         public int getScrollbarPosition() {
-            return RealmsPlayerScreen.this.column1X + this.width - 5;
+            return RealmsPlayerScreen.this.column1X + this.width;
         }
 
         @Override

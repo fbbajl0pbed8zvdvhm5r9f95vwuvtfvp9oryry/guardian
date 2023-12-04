@@ -16,13 +16,13 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySelector;
@@ -52,10 +52,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Vector3f;
 
-public class Boat extends Entity implements VariantHolder<Boat.Type> {
-    private static final EntityDataAccessor<Integer> DATA_ID_HURT = SynchedEntityData.defineId(Boat.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> DATA_ID_HURTDIR = SynchedEntityData.defineId(Boat.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Float> DATA_ID_DAMAGE = SynchedEntityData.defineId(Boat.class, EntityDataSerializers.FLOAT);
+public class Boat extends VehicleEntity implements VariantHolder<Boat.Type> {
     private static final EntityDataAccessor<Integer> DATA_ID_TYPE = SynchedEntityData.defineId(Boat.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_ID_PADDLE_LEFT = SynchedEntityData.defineId(Boat.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_ID_PADDLE_RIGHT = SynchedEntityData.defineId(Boat.class, EntityDataSerializers.BOOLEAN);
@@ -116,9 +113,7 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
 
     @Override
     protected void defineSynchedData() {
-        this.entityData.define(DATA_ID_HURT, 0);
-        this.entityData.define(DATA_ID_HURTDIR, 1);
-        this.entityData.define(DATA_ID_DAMAGE, 0.0F);
+        super.defineSynchedData();
         this.entityData.define(DATA_ID_TYPE, Boat.Type.OAK.ordinal());
         this.entityData.define(DATA_ID_PADDLE_LEFT, false);
         this.entityData.define(DATA_ID_PADDLE_RIGHT, false);
@@ -171,40 +166,6 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
         return new Vector3f(0.0F, this.getVariant() == Boat.Type.BAMBOO ? dimensions.height * 0.8888889F : dimensions.height / 3.0F, f);
     }
 
-    /**
-     * Called when the entity is attacked.
-     */
-    @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (this.isInvulnerableTo(source)) {
-            return false;
-        }
-
-        if (!this.level().isClientSide && !this.isRemoved()) {
-            this.setHurtDir(-this.getHurtDir());
-            this.setHurtTime(10);
-            this.setDamage(this.getDamage() + amount * 10.0F);
-            this.markHurt();
-            this.gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity());
-            boolean bl = source.getEntity() instanceof Player && ((Player)source.getEntity()).getAbilities().instabuild;
-            if (bl || this.getDamage() > 40.0F) {
-                if (!bl && this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
-                    this.destroy(source);
-                }
-
-                this.discard();
-            }
-
-            return true;
-        } else {
-            return true;
-        }
-    }
-
-    protected void destroy(DamageSource damageSource) {
-        this.spawnAtLocation(this.getDropItem());
-    }
-
     @Override
     public void onAboveBubbleCol(boolean downwards) {
         if (!this.level().isClientSide) {
@@ -240,6 +201,7 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
         }
     }
 
+    @Override
     public Item getDropItem() {
         return switch (this.getVariant()) {
             case SPRUCE -> Items.SPRUCE_BOAT;
@@ -729,13 +691,15 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
     @Override
     protected void positionRider(Entity passenger, Entity.MoveFunction callback) {
         super.positionRider(passenger, callback);
-        passenger.setYRot(passenger.getYRot() + this.deltaRotation);
-        passenger.setYHeadRot(passenger.getYHeadRot() + this.deltaRotation);
-        this.clampRotation(passenger);
-        if (passenger instanceof Animal && this.getPassengers().size() == this.getMaxPassengers()) {
-            int i = passenger.getId() % 2 == 0 ? 90 : 270;
-            passenger.setYBodyRot(((Animal)passenger).yBodyRot + i);
-            passenger.setYHeadRot(passenger.getYHeadRot() + i);
+        if (!passenger.getType().is(EntityTypeTags.CAN_TURN_IN_BOATS)) {
+            passenger.setYRot(passenger.getYRot() + this.deltaRotation);
+            passenger.setYHeadRot(passenger.getYHeadRot() + this.deltaRotation);
+            this.clampRotation(passenger);
+            if (passenger instanceof Animal && this.getPassengers().size() == this.getMaxPassengers()) {
+                int i = passenger.getId() % 2 == 0 ? 90 : 270;
+                passenger.setYBodyRot(((Animal)passenger).yBodyRot + i);
+                passenger.setYHeadRot(passenger.getYHeadRot() + i);
+            }
         }
     }
 
@@ -860,34 +824,6 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
         return this.entityData.get(side == 0 ? DATA_ID_PADDLE_LEFT : DATA_ID_PADDLE_RIGHT) && this.getControllingPassenger() != null;
     }
 
-    /**
-     * Sets the damage taken from the last hit.
-     */
-    public void setDamage(float damageTaken) {
-        this.entityData.set(DATA_ID_DAMAGE, damageTaken);
-    }
-
-    /**
-     * Gets the damage taken from the last hit.
-     */
-    public float getDamage() {
-        return this.entityData.get(DATA_ID_DAMAGE);
-    }
-
-    /**
-     * Sets the time to count down from since the last time entity was hit.
-     */
-    public void setHurtTime(int hurtTime) {
-        this.entityData.set(DATA_ID_HURT, hurtTime);
-    }
-
-    /**
-     * Gets the time since the last hit.
-     */
-    public int getHurtTime() {
-        return this.entityData.get(DATA_ID_HURT);
-    }
-
     private void setBubbleTime(int bubbleTime) {
         this.entityData.set(DATA_ID_BUBBLE_TIME, bubbleTime);
     }
@@ -898,20 +834,6 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
 
     public float getBubbleAngle(float partialTicks) {
         return Mth.lerp(partialTicks, this.bubbleAngleO, this.bubbleAngle);
-    }
-
-    /**
-     * Sets the forward direction of the entity.
-     */
-    public void setHurtDir(int hurtDirection) {
-        this.entityData.set(DATA_ID_HURTDIR, hurtDirection);
-    }
-
-    /**
-     * Gets the forward direction of the entity.
-     */
-    public int getHurtDir() {
-        return this.entityData.get(DATA_ID_HURTDIR);
     }
 
     public void setVariant(Boat.Type variant) {

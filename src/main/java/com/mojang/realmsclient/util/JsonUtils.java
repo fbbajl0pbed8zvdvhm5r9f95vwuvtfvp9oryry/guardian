@@ -23,12 +23,33 @@ public class JsonUtils {
         }
     }
 
+    @Nullable
+    public static <T> T getOptional(String key, JsonObject json, Function<JsonObject, T> output) {
+        JsonElement jsonElement = json.get(key);
+        if (jsonElement == null || jsonElement.isJsonNull()) {
+            return null;
+        } else if (!jsonElement.isJsonObject()) {
+            throw new IllegalStateException("Required property " + key + " was not a JsonObject as espected");
+        } else {
+            return output.apply(jsonElement.getAsJsonObject());
+        }
+    }
+
     public static String getRequiredString(String key, JsonObject json) {
         String string = getStringOr(key, json, null);
         if (string == null) {
             throw new IllegalStateException("Missing required property: " + key);
         } else {
             return string;
+        }
+    }
+
+    public static String getRequiredStringOr(String key, JsonObject json, String defaultValue) {
+        JsonElement jsonElement = json.get(key);
+        if (jsonElement != null) {
+            return jsonElement.isJsonNull() ? defaultValue : jsonElement.getAsString();
+        } else {
+            return defaultValue;
         }
     }
 

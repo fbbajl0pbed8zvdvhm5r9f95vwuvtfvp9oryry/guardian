@@ -20,6 +20,7 @@ import net.minecraft.Util;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import org.slf4j.Logger;
@@ -87,7 +88,7 @@ public class NbtToSnbt implements DataProvider {
     public static Path convertStructure(CachedOutput output, Path nbtPath, String name, Path directoryPath) {
         try (InputStream inputStream = Files.newInputStream(nbtPath)) {
             Path path = directoryPath.resolve(name + ".snbt");
-            writeSnbt(output, path, NbtUtils.structureToSnbt(NbtIo.readCompressed(inputStream)));
+            writeSnbt(output, path, NbtUtils.structureToSnbt(NbtIo.readCompressed(inputStream, NbtAccounter.unlimitedHeap())));
             LOGGER.info("Converted {} from NBT to SNBT", name);
             return path;
         } catch (IOException iOException) {

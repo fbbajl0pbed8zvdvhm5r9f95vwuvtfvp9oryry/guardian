@@ -288,6 +288,10 @@ public class Item implements FeatureElement, ItemLike {
      * Called when item is crafted/smelted. Used only by maps so far.
      */
     public void onCraftedBy(ItemStack stack, Level level, Player player) {
+        this.onCraftedPostProcess(stack, level);
+    }
+
+    public void onCraftedPostProcess(ItemStack stack, Level level) {
     }
 
     /**

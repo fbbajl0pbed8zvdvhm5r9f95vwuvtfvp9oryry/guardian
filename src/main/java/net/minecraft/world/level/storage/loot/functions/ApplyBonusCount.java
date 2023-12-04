@@ -1,17 +1,12 @@
 package net.minecraft.world.level.storage.loot.functions;
 
 import com.google.common.collect.ImmutableSet;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.MapLike;
-import com.mojang.serialization.RecordBuilder;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -19,6 +14,7 @@ import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -36,45 +32,13 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
             ApplyBonusCount.BinomialWithBonusCount.TYPE, ApplyBonusCount.OreDrops.TYPE, ApplyBonusCount.UniformBonusCount.TYPE
         )
         .collect(Collectors.toMap(ApplyBonusCount.FormulaType::id, Function.identity()));
-    static final Codec<ApplyBonusCount.FormulaType> FORMULA_TYPE_CODEC = ResourceLocation.CODEC.comapFlatMap(resourceLocation -> {
+    private static final Codec<ApplyBonusCount.FormulaType> FORMULA_TYPE_CODEC = ResourceLocation.CODEC.comapFlatMap(resourceLocation -> {
         ApplyBonusCount.FormulaType formulaType = FORMULAS.get(resourceLocation);
         return formulaType != null ? DataResult.success(formulaType) : DataResult.error(() -> "No formula type with id: '" + resourceLocation + "'");
     }, ApplyBonusCount.FormulaType::id);
-    private static final MapCodec<ApplyBonusCount.Formula> FORMULA_CODEC = new MapCodec<ApplyBonusCount.Formula>() {
-        private static final String TYPE_KEY = "formula";
-        private static final String VALUE_KEY = "parameters";
-
-        @Override
-        public <T> Stream<T> keys(DynamicOps<T> value) {
-            return Stream.of(value.createString("formula"), value.createString("parameters"));
-        }
-
-        @Override
-        public <T> DataResult<ApplyBonusCount.Formula> decode(DynamicOps<T> ops, MapLike<T> input) {
-            T object = input.get("formula");
-            return object == null
-                ? DataResult.error(() -> "Missing type for formula in: " + input)
-                : ApplyBonusCount.FORMULA_TYPE_CODEC.decode(ops, object).flatMap(pair -> {
-                    T objectx = Objects.requireNonNullElseGet(input.get("parameters"), ops::emptyMap);
-                    return pair.getFirst().codec().decode(ops, objectx).map(Pair::getFirst);
-                });
-        }
-
-        public <T> RecordBuilder<T> encode(ApplyBonusCount.Formula input, DynamicOps<T> ops, RecordBuilder<T> value) {
-            ApplyBonusCount.FormulaType formulaType = input.getType();
-            value.add("formula", ApplyBonusCount.FORMULA_TYPE_CODEC.encodeStart(ops, formulaType));
-            DataResult<T> dataResult = this.encode(formulaType.codec(), input, ops);
-            if (dataResult.result().isEmpty() || !Objects.equals(dataResult.result().get(), ops.emptyMap())) {
-                value.add("parameters", dataResult);
-            }
-
-            return value;
-        }
-
-        private <T, F extends ApplyBonusCount.Formula> DataResult<T> encode(Codec<F> codec, ApplyBonusCount.Formula input, DynamicOps<T> ops) {
-            return codec.encodeStart(ops, (F)input);
-        }
-    };
+    private static final MapCodec<ApplyBonusCount.Formula> FORMULA_CODEC = ExtraCodecs.dispatchOptionalValue(
+        "formula", "parameters", FORMULA_TYPE_CODEC, ApplyBonusCount.Formula::getType, ApplyBonusCount.FormulaType::codec
+    );
     public static final Codec<ApplyBonusCount> CODEC = RecordCodecBuilder.create(
         instance -> commonFields(instance)
             .and(

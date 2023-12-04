@@ -39,6 +39,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
 
 public class GameProfileCache {
@@ -76,6 +77,10 @@ public class GameProfileCache {
     }
 
     private static Optional<GameProfile> lookupGameProfile(GameProfileRepository profileRepo, String name) {
+        if (!Player.isValidUsername(name)) {
+            return createUnknownProfile(name);
+        }
+
         final AtomicReference<GameProfile> atomicReference = new AtomicReference<>();
         ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
             @Override
@@ -90,12 +95,11 @@ public class GameProfileCache {
         };
         profileRepo.findProfilesByNames(new String[]{name}, profileLookupCallback);
         GameProfile gameProfile = atomicReference.get();
-        if (!usesAuthentication() && gameProfile == null) {
-            UUID uUID = UUIDUtil.createOfflinePlayerUUID(name);
-            return Optional.of(new GameProfile(uUID, name));
-        } else {
-            return Optional.ofNullable(gameProfile);
-        }
+        return gameProfile != null ? Optional.of(gameProfile) : createUnknownProfile(name);
+    }
+
+    private static Optional<GameProfile> createUnknownProfile(String profileName) {
+        return usesAuthentication() ? Optional.empty() : Optional.of(UUIDUtil.createOfflineProfile(profileName));
     }
 
     public static void setUsesAuthentication(boolean onlineMode) {
@@ -156,21 +160,21 @@ public class GameProfileCache {
         return optional;
     }
 
-    public CompletableFuture<Optional<GameProfile>> getAsync(String string) {
+    public CompletableFuture<Optional<GameProfile>> getAsync(String name) {
         if (this.executor == null) {
             throw new IllegalStateException("No executor");
         }
 
-        CompletableFuture<Optional<GameProfile>> completableFuture = this.requests.get(string);
+        CompletableFuture<Optional<GameProfile>> completableFuture = this.requests.get(name);
         if (completableFuture != null) {
             return completableFuture;
         }
 
         CompletableFuture<Optional<GameProfile>> completableFuture2 = CompletableFuture.<Optional<GameProfile>>supplyAsync(
-                () -> this.get(string), Util.backgroundExecutor()
+                () -> this.get(name), Util.backgroundExecutor()
             )
-            .whenCompleteAsync((optional, throwable) -> this.requests.remove(string), this.executor);
-        this.requests.put(string, completableFuture2);
+            .whenCompleteAsync((optional, throwable) -> this.requests.remove(name), this.executor);
+        this.requests.put(name, completableFuture2);
         return completableFuture2;
     }
 

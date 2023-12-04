@@ -1,78 +1,59 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.Level;
 
 public class ChangeDimensionTrigger extends SimpleCriterionTrigger<ChangeDimensionTrigger.TriggerInstance> {
-    public ChangeDimensionTrigger.TriggerInstance createInstance(
-        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
-    ) {
-        ResourceKey<Level> resourceKey = json.has("from")
-            ? ResourceKey.create(Registries.DIMENSION, new ResourceLocation(GsonHelper.getAsString(json, "from")))
-            : null;
-        ResourceKey<Level> resourceKey2 = json.has("to")
-            ? ResourceKey.create(Registries.DIMENSION, new ResourceLocation(GsonHelper.getAsString(json, "to")))
-            : null;
-        return new ChangeDimensionTrigger.TriggerInstance(player, resourceKey, resourceKey2);
+    @Override
+    public Codec<ChangeDimensionTrigger.TriggerInstance> codec() {
+        return ChangeDimensionTrigger.TriggerInstance.CODEC;
     }
 
     public void trigger(ServerPlayer player, ResourceKey<Level> fromLevel, ResourceKey<Level> toLevel) {
         this.trigger(player, instance -> instance.matches(fromLevel, toLevel));
     }
 
-    public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        @Nullable
-        private final ResourceKey<Level> from;
-        @Nullable
-        private final ResourceKey<Level> to;
-
-        public TriggerInstance(Optional<ContextAwarePredicate> player, @Nullable ResourceKey<Level> from, @Nullable ResourceKey<Level> to) {
-            super(player);
-            this.from = from;
-            this.to = to;
-        }
+    public record TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ResourceKey<Level>> from, Optional<ResourceKey<Level>> to)
+        implements SimpleCriterionTrigger.SimpleInstance {
+        public static final Codec<ChangeDimensionTrigger.TriggerInstance> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "player").forGetter(ChangeDimensionTrigger.TriggerInstance::player),
+                    ExtraCodecs.strictOptionalField(ResourceKey.codec(Registries.DIMENSION), "from").forGetter(ChangeDimensionTrigger.TriggerInstance::from),
+                    ExtraCodecs.strictOptionalField(ResourceKey.codec(Registries.DIMENSION), "to").forGetter(ChangeDimensionTrigger.TriggerInstance::to)
+                )
+                .apply(instance, ChangeDimensionTrigger.TriggerInstance::new)
+        );
 
         public static Criterion<ChangeDimensionTrigger.TriggerInstance> changedDimension() {
-            return CriteriaTriggers.CHANGED_DIMENSION.createCriterion(new ChangeDimensionTrigger.TriggerInstance(Optional.empty(), null, null));
+            return CriteriaTriggers.CHANGED_DIMENSION
+                .createCriterion(new ChangeDimensionTrigger.TriggerInstance(Optional.empty(), Optional.empty(), Optional.empty()));
         }
 
         public static Criterion<ChangeDimensionTrigger.TriggerInstance> changedDimension(ResourceKey<Level> from, ResourceKey<Level> to) {
-            return CriteriaTriggers.CHANGED_DIMENSION.createCriterion(new ChangeDimensionTrigger.TriggerInstance(Optional.empty(), from, to));
+            return CriteriaTriggers.CHANGED_DIMENSION
+                .createCriterion(new ChangeDimensionTrigger.TriggerInstance(Optional.empty(), Optional.of(from), Optional.of(to)));
         }
 
         public static Criterion<ChangeDimensionTrigger.TriggerInstance> changedDimensionTo(ResourceKey<Level> to) {
-            return CriteriaTriggers.CHANGED_DIMENSION.createCriterion(new ChangeDimensionTrigger.TriggerInstance(Optional.empty(), null, to));
+            return CriteriaTriggers.CHANGED_DIMENSION
+                .createCriterion(new ChangeDimensionTrigger.TriggerInstance(Optional.empty(), Optional.empty(), Optional.of(to)));
         }
 
         public static Criterion<ChangeDimensionTrigger.TriggerInstance> changedDimensionFrom(ResourceKey<Level> from) {
-            return CriteriaTriggers.CHANGED_DIMENSION.createCriterion(new ChangeDimensionTrigger.TriggerInstance(Optional.empty(), from, null));
+            return CriteriaTriggers.CHANGED_DIMENSION
+                .createCriterion(new ChangeDimensionTrigger.TriggerInstance(Optional.empty(), Optional.of(from), Optional.empty()));
         }
 
         public boolean matches(ResourceKey<Level> fromLevel, ResourceKey<Level> toLevel) {
-            return this.from != null && this.from != fromLevel ? false : this.to == null || this.to == toLevel;
-        }
-
-        @Override
-        public JsonObject serializeToJson() {
-            JsonObject jsonObject = super.serializeToJson();
-            if (this.from != null) {
-                jsonObject.addProperty("from", this.from.location().toString());
-            }
-
-            if (this.to != null) {
-                jsonObject.addProperty("to", this.to.location().toString());
-            }
-
-            return jsonObject;
+            return this.from.isPresent() && this.from.get() != fromLevel ? false : !this.to.isPresent() || this.to.get() == toLevel;
         }
     }
 }

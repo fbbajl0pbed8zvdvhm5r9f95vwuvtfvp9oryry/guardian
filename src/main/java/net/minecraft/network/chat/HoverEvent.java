@@ -1,131 +1,106 @@
 package net.minecraft.network.chat;
 
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Lists;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.logging.LogUtils;
+import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Encoder;
+import com.mojang.serialization.Lifecycle;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import org.slf4j.Logger;
 
 public class HoverEvent {
-    static final Logger LOGGER = LogUtils.getLogger();
-    private final HoverEvent.Action<?> action;
-    private final Object value;
+    public static final Codec<HoverEvent> CODEC = Codec.either(HoverEvent.TypedHoverEvent.CODEC.codec(), HoverEvent.TypedHoverEvent.LEGACY_CODEC.codec())
+        .xmap(
+            either -> new HoverEvent(either.map(typedHoverEvent -> typedHoverEvent, typedHoverEvent -> typedHoverEvent)),
+            hoverEvent -> Either.left(hoverEvent.event)
+        );
+    private final HoverEvent.TypedHoverEvent<?> event;
 
     public <T> HoverEvent(HoverEvent.Action<T> action, T value) {
-        this.action = action;
-        this.value = value;
+        this(new HoverEvent.TypedHoverEvent<>(action, value));
+    }
+
+    private HoverEvent(HoverEvent.TypedHoverEvent<?> event) {
+        this.event = event;
     }
 
     /**
      * Gets the action to perform when this event is raised.
      */
     public HoverEvent.Action<?> getAction() {
-        return this.action;
+        return this.event.action;
     }
 
     @Nullable
     public <T> T getValue(HoverEvent.Action<T> actionType) {
-        return this.action == actionType ? actionType.cast(this.value) : null;
+        return this.event.action == actionType ? actionType.cast(this.event.value) : null;
     }
 
     @Override
     public boolean equals(Object other) {
         if (this == other) {
             return true;
-        } else if (other != null && this.getClass() == other.getClass()) {
-            HoverEvent hoverEvent = (HoverEvent)other;
-            return this.action == hoverEvent.action && Objects.equals(this.value, hoverEvent.value);
         } else {
-            return false;
+            return other != null && this.getClass() == other.getClass() ? ((HoverEvent)other).event.equals(this.event) : false;
         }
     }
 
     @Override
     public String toString() {
-        return "HoverEvent{action=" + this.action + ", value='" + this.value + "'}";
+        return this.event.toString();
     }
 
     @Override
     public int hashCode() {
-        int i = this.action.hashCode();
-        return 31 * i + (this.value != null ? this.value.hashCode() : 0);
+        return this.event.hashCode();
     }
 
-    @Nullable
-    public static HoverEvent deserialize(JsonObject json) {
-        String string = GsonHelper.getAsString(json, "action", null);
-        if (string == null) {
-            return null;
-        }
-
-        HoverEvent.Action<?> action = HoverEvent.Action.getByName(string);
-        if (action == null) {
-            return null;
-        }
-
-        JsonElement jsonElement = json.get("contents");
-        if (jsonElement != null) {
-            return action.deserialize(jsonElement);
-        }
-
-        Component component = Component.Serializer.fromJson(json.get("value"));
-        return component != null ? action.deserializeFromLegacy(component) : null;
-    }
-
-    public JsonObject serialize() {
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("action", this.action.getName());
-        jsonObject.add("contents", this.action.serializeArg(this.value));
-        return jsonObject;
-    }
-
-    public static class Action<T> {
+    public static class Action<T> implements StringRepresentable {
         public static final HoverEvent.Action<Component> SHOW_TEXT = new HoverEvent.Action<>(
-            "show_text", true, Component.Serializer::fromJson, Component.Serializer::toJsonTree, Function.identity()
+            "show_text", true, ComponentSerialization.CODEC, DataResult::success
         );
         public static final HoverEvent.Action<HoverEvent.ItemStackInfo> SHOW_ITEM = new HoverEvent.Action<>(
-            "show_item", true, HoverEvent.ItemStackInfo::create, HoverEvent.ItemStackInfo::serialize, HoverEvent.ItemStackInfo::create
+            "show_item", true, HoverEvent.ItemStackInfo.CODEC, HoverEvent.ItemStackInfo::legacyCreate
         );
         public static final HoverEvent.Action<HoverEvent.EntityTooltipInfo> SHOW_ENTITY = new HoverEvent.Action<>(
-            "show_entity", true, HoverEvent.EntityTooltipInfo::create, HoverEvent.EntityTooltipInfo::serialize, HoverEvent.EntityTooltipInfo::create
+            "show_entity", true, HoverEvent.EntityTooltipInfo.CODEC, HoverEvent.EntityTooltipInfo::legacyCreate
         );
-        private static final Map<String, HoverEvent.Action<?>> LOOKUP = Stream.of(SHOW_TEXT, SHOW_ITEM, SHOW_ENTITY)
-            .collect(ImmutableMap.toImmutableMap(HoverEvent.Action::getName, action -> (HoverEvent.Action<?>)action));
+        public static final Codec<HoverEvent.Action<?>> UNSAFE_CODEC = StringRepresentable.fromValues(
+            () -> new HoverEvent.Action[]{SHOW_TEXT, SHOW_ITEM, SHOW_ENTITY}
+        );
+        public static final Codec<HoverEvent.Action<?>> CODEC = ExtraCodecs.validate(UNSAFE_CODEC, HoverEvent.Action::filterForSerialization);
         private final String name;
         private final boolean allowFromServer;
-        private final Function<JsonElement, T> argDeserializer;
-        private final Function<T, JsonElement> argSerializer;
-        private final Function<Component, T> legacyArgDeserializer;
+        final Codec<HoverEvent.TypedHoverEvent<T>> codec;
+        final Codec<HoverEvent.TypedHoverEvent<T>> legacyCodec;
 
-        public Action(
-            String name,
-            boolean allowFromServer,
-            Function<JsonElement, T> argDeserializer,
-            Function<T, JsonElement> argSerializer,
-            Function<Component, T> legacyArgSerializer
-        ) {
+        public Action(String name, boolean allowFromServer, Codec<T> codec, Function<Component, DataResult<T>> function) {
             this.name = name;
             this.allowFromServer = allowFromServer;
-            this.argDeserializer = argDeserializer;
-            this.argSerializer = argSerializer;
-            this.legacyArgDeserializer = legacyArgSerializer;
+            this.codec = codec.xmap(object -> new HoverEvent.TypedHoverEvent<>(this, (T)object), typedHoverEvent -> typedHoverEvent.value)
+                .fieldOf("contents")
+                .codec();
+            this.legacyCodec = Codec.of(
+                Encoder.error("Can't encode in legacy format"),
+                ComponentSerialization.CODEC.flatMap(function).map(object -> new HoverEvent.TypedHoverEvent<>(this, (T)object))
+            );
         }
 
         /**
@@ -135,105 +110,70 @@ public class HoverEvent {
             return this.allowFromServer;
         }
 
-        /**
-         * Gets the canonical name for this action (e.g., "show_achievement")
-         */
-        public String getName() {
+        @Override
+        public String getSerializedName() {
             return this.name;
-        }
-
-        /**
-         * Gets a value by its canonical name.
-         */
-        @Nullable
-        public static HoverEvent.Action<?> getByName(String canonicalName) {
-            return LOOKUP.get(canonicalName);
         }
 
         T cast(Object parameter) {
             return (T)parameter;
         }
 
-        @Nullable
-        public HoverEvent deserialize(JsonElement element) {
-            T object = this.argDeserializer.apply(element);
-            return object == null ? null : new HoverEvent(this, object);
-        }
-
-        @Nullable
-        public HoverEvent deserializeFromLegacy(Component component) {
-            T object = this.legacyArgDeserializer.apply(component);
-            return object == null ? null : new HoverEvent(this, object);
-        }
-
-        public JsonElement serializeArg(Object parameter) {
-            return this.argSerializer.apply(this.cast(parameter));
-        }
-
         @Override
         public String toString() {
             return "<action " + this.name + ">";
         }
+
+        private static DataResult<HoverEvent.Action<?>> filterForSerialization(@Nullable HoverEvent.Action<?> action) {
+            if (action == null) {
+                return DataResult.error(() -> "Unknown action");
+            } else {
+                return !action.isAllowedFromServer() ? DataResult.error(() -> "Action not allowed: " + action) : DataResult.success(action, Lifecycle.stable());
+            }
+        }
     }
 
     public static class EntityTooltipInfo {
+        public static final Codec<HoverEvent.EntityTooltipInfo> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("type").forGetter(entityTooltipInfo -> entityTooltipInfo.type),
+                    UUIDUtil.LENIENT_CODEC.fieldOf("id").forGetter(entityTooltipInfo -> entityTooltipInfo.id),
+                    ExtraCodecs.strictOptionalField(ComponentSerialization.CODEC, "name").forGetter(entityTooltipInfo -> entityTooltipInfo.name)
+                )
+                .apply(instance, HoverEvent.EntityTooltipInfo::new)
+        );
         public final EntityType<?> type;
         public final UUID id;
-        @Nullable
-        public final Component name;
+        public final Optional<Component> name;
         @Nullable
         private List<Component> linesCache;
 
         public EntityTooltipInfo(EntityType<?> type, UUID id, @Nullable Component name) {
+            this(type, id, Optional.ofNullable(name));
+        }
+
+        public EntityTooltipInfo(EntityType<?> type, UUID id, Optional<Component> name) {
             this.type = type;
             this.id = id;
             this.name = name;
         }
 
-        @Nullable
-        public static HoverEvent.EntityTooltipInfo create(JsonElement element) {
-            if (!element.isJsonObject()) {
-                return null;
-            }
-
-            JsonObject jsonObject = element.getAsJsonObject();
-            EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(GsonHelper.getAsString(jsonObject, "type")));
-            UUID uUID = UUID.fromString(GsonHelper.getAsString(jsonObject, "id"));
-            Component component = Component.Serializer.fromJson(jsonObject.get("name"));
-            return new HoverEvent.EntityTooltipInfo(entityType, uUID, component);
-        }
-
-        @Nullable
-        public static HoverEvent.EntityTooltipInfo create(Component component) {
+        public static DataResult<HoverEvent.EntityTooltipInfo> legacyCreate(Component component) {
             try {
                 CompoundTag compoundTag = TagParser.parseTag(component.getString());
                 Component component2 = Component.Serializer.fromJson(compoundTag.getString("name"));
                 EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(compoundTag.getString("type")));
                 UUID uUID = UUID.fromString(compoundTag.getString("id"));
-                return new HoverEvent.EntityTooltipInfo(entityType, uUID, component2);
+                return DataResult.success(new HoverEvent.EntityTooltipInfo(entityType, uUID, component2));
             } catch (Exception exception) {
-                return null;
+                return DataResult.error(() -> "Failed to parse tooltip: " + exception.getMessage());
             }
-        }
-
-        public JsonElement serialize() {
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("type", BuiltInRegistries.ENTITY_TYPE.getKey(this.type).toString());
-            jsonObject.addProperty("id", this.id.toString());
-            if (this.name != null) {
-                jsonObject.add("name", Component.Serializer.toJsonTree(this.name));
-            }
-
-            return jsonObject;
         }
 
         public List<Component> getTooltipLines() {
             if (this.linesCache == null) {
-                this.linesCache = Lists.newArrayList();
-                if (this.name != null) {
-                    this.linesCache.add(this.name);
-                }
-
+                this.linesCache = new ArrayList<>();
+                this.name.ifPresent(this.linesCache::add);
                 this.linesCache.add(Component.translatable("gui.entity_tooltip.type", this.type.getDescription()));
                 this.linesCache.add(Component.literal(this.id.toString()));
             }
@@ -247,7 +187,7 @@ public class HoverEvent {
                 return true;
             } else if (other != null && this.getClass() == other.getClass()) {
                 HoverEvent.EntityTooltipInfo entityTooltipInfo = (HoverEvent.EntityTooltipInfo)other;
-                return this.type.equals(entityTooltipInfo.type) && this.id.equals(entityTooltipInfo.id) && Objects.equals(this.name, entityTooltipInfo.name);
+                return this.type.equals(entityTooltipInfo.type) && this.id.equals(entityTooltipInfo.id) && this.name.equals(entityTooltipInfo.name);
             } else {
                 return false;
             }
@@ -257,26 +197,42 @@ public class HoverEvent {
         public int hashCode() {
             int i = this.type.hashCode();
             i = 31 * i + this.id.hashCode();
-            return 31 * i + (this.name != null ? this.name.hashCode() : 0);
+            return 31 * i + this.name.hashCode();
         }
     }
 
     public static class ItemStackInfo {
+        public static final Codec<HoverEvent.ItemStackInfo> FULL_CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    BuiltInRegistries.ITEM.byNameCodec().fieldOf("id").forGetter(itemStackInfo -> itemStackInfo.item),
+                    ExtraCodecs.strictOptionalField(Codec.INT, "count", 1).forGetter(itemStackInfo -> itemStackInfo.count),
+                    ExtraCodecs.strictOptionalField(TagParser.AS_CODEC, "tag").forGetter(itemStackInfo -> itemStackInfo.tag)
+                )
+                .apply(instance, HoverEvent.ItemStackInfo::new)
+        );
+        public static final Codec<HoverEvent.ItemStackInfo> CODEC = Codec.either(BuiltInRegistries.ITEM.byNameCodec(), FULL_CODEC)
+            .xmap(
+                either -> either.map(item -> new HoverEvent.ItemStackInfo(item, 1, Optional.empty()), itemStackInfo -> (HoverEvent.ItemStackInfo)itemStackInfo),
+                Either::right
+            );
         private final Item item;
         private final int count;
-        @Nullable
-        private final CompoundTag tag;
+        private final Optional<CompoundTag> tag;
         @Nullable
         private ItemStack itemStack;
 
         ItemStackInfo(Item item, int count, @Nullable CompoundTag tag) {
+            this(item, count, Optional.ofNullable(tag));
+        }
+
+        ItemStackInfo(Item item, int count, Optional<CompoundTag> tag) {
             this.item = item;
             this.count = count;
             this.tag = tag;
         }
 
         public ItemStackInfo(ItemStack stack) {
-            this(stack.getItem(), stack.getCount(), stack.getTag() != null ? stack.getTag().copy() : null);
+            this(stack.getItem(), stack.getCount(), stack.getTag() != null ? Optional.of(stack.getTag().copy()) : Optional.empty());
         }
 
         @Override
@@ -285,7 +241,7 @@ public class HoverEvent {
                 return true;
             } else if (other != null && this.getClass() == other.getClass()) {
                 HoverEvent.ItemStackInfo itemStackInfo = (HoverEvent.ItemStackInfo)other;
-                return this.count == itemStackInfo.count && this.item.equals(itemStackInfo.item) && Objects.equals(this.tag, itemStackInfo.tag);
+                return this.count == itemStackInfo.count && this.item.equals(itemStackInfo.item) && this.tag.equals(itemStackInfo.tag);
             } else {
                 return false;
             }
@@ -295,66 +251,33 @@ public class HoverEvent {
         public int hashCode() {
             int i = this.item.hashCode();
             i = 31 * i + this.count;
-            return 31 * i + (this.tag != null ? this.tag.hashCode() : 0);
+            return 31 * i + this.tag.hashCode();
         }
 
         public ItemStack getItemStack() {
             if (this.itemStack == null) {
                 this.itemStack = new ItemStack(this.item, this.count);
-                if (this.tag != null) {
-                    this.itemStack.setTag(this.tag);
-                }
+                this.tag.ifPresent(this.itemStack::setTag);
             }
 
             return this.itemStack;
         }
 
-        private static HoverEvent.ItemStackInfo create(JsonElement element) {
-            if (element.isJsonPrimitive()) {
-                return new HoverEvent.ItemStackInfo(BuiltInRegistries.ITEM.get(new ResourceLocation(element.getAsString())), 1, null);
-            }
-
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(element, "item");
-            Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(GsonHelper.getAsString(jsonObject, "id")));
-            int i = GsonHelper.getAsInt(jsonObject, "count", 1);
-            if (jsonObject.has("tag")) {
-                String string = GsonHelper.getAsString(jsonObject, "tag");
-
-                try {
-                    CompoundTag compoundTag = TagParser.parseTag(string);
-                    return new HoverEvent.ItemStackInfo(item, i, compoundTag);
-                } catch (CommandSyntaxException commandSyntaxException) {
-                    HoverEvent.LOGGER.warn("Failed to parse tag: {}", string, commandSyntaxException);
-                }
-            }
-
-            return new HoverEvent.ItemStackInfo(item, i, null);
-        }
-
-        @Nullable
-        private static HoverEvent.ItemStackInfo create(Component component) {
+        private static DataResult<HoverEvent.ItemStackInfo> legacyCreate(Component component) {
             try {
                 CompoundTag compoundTag = TagParser.parseTag(component.getString());
-                return new HoverEvent.ItemStackInfo(ItemStack.of(compoundTag));
+                return DataResult.success(new HoverEvent.ItemStackInfo(ItemStack.of(compoundTag)));
             } catch (CommandSyntaxException commandSyntaxException) {
-                HoverEvent.LOGGER.warn("Failed to parse item tag: {}", component, commandSyntaxException);
-                return null;
+                return DataResult.error(() -> "Failed to parse item tag: " + commandSyntaxException.getMessage());
             }
         }
+    }
 
-        private JsonElement serialize() {
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("id", BuiltInRegistries.ITEM.getKey(this.item).toString());
-            if (this.count != 1) {
-                jsonObject.addProperty("count", this.count);
-            }
-
-            if (this.tag != null) {
-                jsonObject.addProperty("tag", this.tag.toString());
-            }
-
-            return jsonObject;
-        }
+    record TypedHoverEvent<T>(HoverEvent.Action<T> action, T value) {
+        public static final MapCodec<HoverEvent.TypedHoverEvent<?>> CODEC = HoverEvent.Action.CODEC
+            .dispatchMap("action", HoverEvent.TypedHoverEvent::action, action -> action.codec);
+        public static final MapCodec<HoverEvent.TypedHoverEvent<?>> LEGACY_CODEC = HoverEvent.Action.CODEC
+            .dispatchMap("action", HoverEvent.TypedHoverEvent::action, action -> action.legacyCodec);
     }
 }
 

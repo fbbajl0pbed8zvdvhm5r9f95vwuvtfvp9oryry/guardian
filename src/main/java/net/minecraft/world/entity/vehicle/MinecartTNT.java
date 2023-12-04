@@ -79,8 +79,8 @@ public class MinecartTNT extends AbstractMinecart {
     @Override
     public void destroy(DamageSource source) {
         double d = this.getDeltaMovement().horizontalDistanceSqr();
-        if (!source.is(DamageTypeTags.IS_FIRE) && !source.is(DamageTypeTags.IS_EXPLOSION) && !(d >= 0.01F)) {
-            super.destroy(source);
+        if (!damageSourceIgnitesTnt(source) && !(d >= 0.01F)) {
+            this.destroy(this.getDropItem());
         } else {
             if (this.fuse < 0) {
                 this.primeFuse();
@@ -217,6 +217,15 @@ public class MinecartTNT extends AbstractMinecart {
     protected void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("TNTFuse", this.fuse);
+    }
+
+    @Override
+    boolean shouldSourceDestroy(DamageSource source) {
+        return damageSourceIgnitesTnt(source);
+    }
+
+    private static boolean damageSourceIgnitesTnt(DamageSource source) {
+        return source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_EXPLOSION);
     }
 }
 

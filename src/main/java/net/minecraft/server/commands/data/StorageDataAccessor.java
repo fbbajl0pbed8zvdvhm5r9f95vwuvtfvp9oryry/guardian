@@ -61,7 +61,7 @@ public class StorageDataAccessor implements DataAccessor {
 
     @Override
     public Component getModifiedSuccess() {
-        return Component.translatable("commands.data.storage.modified", this.id);
+        return Component.translatable("commands.data.storage.modified", Component.translationArg(this.id));
     }
 
     /**
@@ -69,7 +69,7 @@ public class StorageDataAccessor implements DataAccessor {
      */
     @Override
     public Component getPrintSuccess(Tag nbt) {
-        return Component.translatable("commands.data.storage.query", this.id, NbtUtils.toPrettyComponent(nbt));
+        return Component.translatable("commands.data.storage.query", Component.translationArg(this.id), NbtUtils.toPrettyComponent(nbt));
     }
 
     /**
@@ -77,7 +77,9 @@ public class StorageDataAccessor implements DataAccessor {
      */
     @Override
     public Component getPrintSuccess(NbtPathArgument.NbtPath path, double scale, int value) {
-        return Component.translatable("commands.data.storage.get", path, this.id, String.format(Locale.ROOT, "%.2f", scale), value);
+        return Component.translatable(
+            "commands.data.storage.get", path.asString(), Component.translationArg(this.id), String.format(Locale.ROOT, "%.2f", scale), value
+        );
     }
 }
 

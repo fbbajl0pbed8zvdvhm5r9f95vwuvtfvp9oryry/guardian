@@ -14,6 +14,8 @@ import com.mojang.realmsclient.gui.screens.RealmsLongRunningMcoTickTaskScreen;
 import com.mojang.realmsclient.gui.screens.RealmsTermsScreen;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeoutException;
@@ -21,12 +23,15 @@ import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.GenericDirtMessageScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.server.DownloadedPackSource;
 import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class GetServerDetailsTask extends LongRunningTask {
+    private static final Component APPLYING_PACK_TEXT = Component.translatable("multiplayer.applyingPack");
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Component TITLE = Component.translatable("mco.connect.connecting");
     private final RealmsServer server;
@@ -77,8 +82,16 @@ public class GetServerDetailsTask extends LongRunningTask {
         }
 
         boolean bl2 = realmsServerAddress.resourcePackUrl != null && realmsServerAddress.resourcePackHash != null;
-        Screen screen = bl2 ? this.resourcePackDownloadConfirmationScreen(realmsServerAddress, this::connectScreen) : this.connectScreen(realmsServerAddress);
+        Screen screen = bl2
+            ? this.resourcePackDownloadConfirmationScreen(realmsServerAddress, generatePackId(this.server), this::connectScreen)
+            : this.connectScreen(realmsServerAddress);
         setScreen(screen);
+    }
+
+    private static UUID generatePackId(RealmsServer realmsServer) {
+        return realmsServer.minigameName != null
+            ? UUID.nameUUIDFromBytes(("minigame:" + realmsServer.minigameName).getBytes(StandardCharsets.UTF_8))
+            : UUID.nameUUIDFromBytes(("realms:" + realmsServer.name + ":" + realmsServer.activeSlot).getBytes(StandardCharsets.UTF_8));
     }
 
     @Override
@@ -109,18 +122,21 @@ public class GetServerDetailsTask extends LongRunningTask {
     }
 
     private RealmsLongConfirmationScreen resourcePackDownloadConfirmationScreen(
-        RealmsServerAddress serverAddress, Function<RealmsServerAddress, Screen> screenGetter
+        RealmsServerAddress serverAddress, UUID id, Function<RealmsServerAddress, Screen> connectScreenGetter
     ) {
         BooleanConsumer booleanConsumer = bl -> {
             if (!bl) {
                 setScreen(this.lastScreen);
             } else {
-                this.scheduleResourcePackDownload(serverAddress).thenRun(() -> setScreen(screenGetter.apply(serverAddress))).exceptionally(throwable -> {
-                    Minecraft.getInstance().getDownloadedPackSource().clearServerPack();
-                    LOGGER.error("Failed to download resource pack from {}", serverAddress, throwable);
-                    setScreen(new RealmsGenericErrorScreen(Component.translatable("mco.download.resourcePack.fail"), this.lastScreen));
-                    return null;
-                });
+                setScreen(new GenericDirtMessageScreen(APPLYING_PACK_TEXT));
+                this.scheduleResourcePackDownload(serverAddress, id)
+                    .thenRun(() -> setScreen(connectScreenGetter.apply(serverAddress)))
+                    .exceptionally(throwable -> {
+                        Minecraft.getInstance().getDownloadedPackSource().cleanupAfterDisconnect();
+                        LOGGER.error("Failed to download resource pack from {}", serverAddress, throwable);
+                        setScreen(new RealmsGenericErrorScreen(Component.translatable("mco.download.resourcePack.fail"), this.lastScreen));
+                        return null;
+                    });
             }
         };
         return new RealmsLongConfirmationScreen(
@@ -132,15 +148,17 @@ public class GetServerDetailsTask extends LongRunningTask {
         );
     }
 
-    private CompletableFuture<?> scheduleResourcePackDownload(RealmsServerAddress serverAddress) {
+    private CompletableFuture<?> scheduleResourcePackDownload(RealmsServerAddress serverAddress, UUID id) {
         try {
-            return Minecraft.getInstance()
-                .getDownloadedPackSource()
-                .downloadAndSelectResourcePack(new URL(serverAddress.resourcePackUrl), serverAddress.resourcePackHash, false);
-        } catch (Exception exception) {
-            CompletableFuture<Void> completableFuture = new CompletableFuture<>();
-            completableFuture.completeExceptionally(exception);
+            DownloadedPackSource downloadedPackSource = Minecraft.getInstance().getDownloadedPackSource();
+            CompletableFuture<Void> completableFuture = downloadedPackSource.waitForPackFeedback(id);
+            downloadedPackSource.allowServerPacks();
+            downloadedPackSource.pushPack(id, new URL(serverAddress.resourcePackUrl), serverAddress.resourcePackHash);
             return completableFuture;
+        } catch (Exception exception) {
+            CompletableFuture<Void> completableFuture2 = new CompletableFuture<>();
+            completableFuture2.completeExceptionally(exception);
+            return completableFuture2;
         }
     }
 }

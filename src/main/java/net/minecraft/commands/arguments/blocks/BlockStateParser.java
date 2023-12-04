@@ -38,25 +38,25 @@ public class BlockStateParser {
         Component.translatable("argument.block.tag.disallowed")
     );
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_BLOCK = new DynamicCommandExceptionType(
-        block -> Component.translatable("argument.block.id.invalid", block)
+        block -> Component.translatableEscape("argument.block.id.invalid", block)
     );
     public static final Dynamic2CommandExceptionType ERROR_UNKNOWN_PROPERTY = new Dynamic2CommandExceptionType(
-        (block, property) -> Component.translatable("argument.block.property.unknown", block, property)
+        (block, property) -> Component.translatableEscape("argument.block.property.unknown", block, property)
     );
     public static final Dynamic2CommandExceptionType ERROR_DUPLICATE_PROPERTY = new Dynamic2CommandExceptionType(
-        (property, block) -> Component.translatable("argument.block.property.duplicate", block, property)
+        (property, block) -> Component.translatableEscape("argument.block.property.duplicate", block, property)
     );
     public static final Dynamic3CommandExceptionType ERROR_INVALID_VALUE = new Dynamic3CommandExceptionType(
-        (block, value, property) -> Component.translatable("argument.block.property.invalid", block, property, value)
+        (block, value, property) -> Component.translatableEscape("argument.block.property.invalid", block, property, value)
     );
     public static final Dynamic2CommandExceptionType ERROR_EXPECTED_VALUE = new Dynamic2CommandExceptionType(
-        (property, block) -> Component.translatable("argument.block.property.novalue", property, block)
+        (property, block) -> Component.translatableEscape("argument.block.property.novalue", property, block)
     );
     public static final SimpleCommandExceptionType ERROR_EXPECTED_END_OF_PROPERTIES = new SimpleCommandExceptionType(
         Component.translatable("argument.block.property.unclosed")
     );
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_TAG = new DynamicCommandExceptionType(
-        blockTag -> Component.translatable("arguments.block.tag.unknown", blockTag)
+        blockTag -> Component.translatableEscape("arguments.block.tag.unknown", blockTag)
     );
     private static final char SYNTAX_START_PROPERTIES = '[';
     private static final char SYNTAX_START_NBT = '{';

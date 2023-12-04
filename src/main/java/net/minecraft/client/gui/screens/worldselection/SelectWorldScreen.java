@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens.worldselection;
 
 import com.mojang.logging.LogUtils;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
@@ -10,6 +11,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.storage.LevelSummary;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -33,13 +35,12 @@ public class SelectWorldScreen extends Screen {
     protected void init() {
         this.searchBox = new EditBox(this.font, this.width / 2 - 100, 22, 200, 20, this.searchBox, Component.translatable("selectWorld.search"));
         this.searchBox.setResponder(string -> this.list.updateFilter(string));
-        this.list = new WorldSelectionList(this, this.minecraft, this.width, this.height, 48, this.height - 64, 36, this.searchBox.getValue(), this.list);
         this.addWidget(this.searchBox);
-        this.addWidget(this.list);
+        this.list = this.addRenderableWidget(
+            new WorldSelectionList(this, this.minecraft, this.width, this.height - 112, 48, 36, this.searchBox.getValue(), this.list)
+        );
         this.selectButton = this.addRenderableWidget(
-            Button.builder(
-                    Component.translatable("selectWorld.select"), button -> this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::joinWorld)
-                )
+            Button.builder(LevelSummary.PLAY_WORLD, button -> this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::joinWorld))
                 .bounds(this.width / 2 - 154, this.height - 52, 150, 20)
                 .build()
         );
@@ -76,40 +77,13 @@ public class SelectWorldScreen extends Screen {
                 .bounds(this.width / 2 + 82, this.height - 28, 72, 20)
                 .build()
         );
-        this.updateButtonStatus(false, false);
+        this.updateButtonStatus(null);
         this.setInitialFocus(this.searchBox);
-    }
-
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return super.keyPressed(keyCode, scanCode, modifiers) ? true : this.searchBox.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
     public void onClose() {
         this.minecraft.setScreen(this.lastScreen);
-    }
-
-    /**
-     * Called when a character is typed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param codePoint the code point of the typed character.
-     * @param modifiers the keyboard modifiers.
-     */
-    @Override
-    public boolean charTyped(char codePoint, int modifiers) {
-        return this.searchBox.charTyped(codePoint, modifiers);
     }
 
     /**
@@ -123,16 +97,24 @@ public class SelectWorldScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
-        this.list.render(guiGraphics, mouseX, mouseY, partialTick);
         this.searchBox.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
     }
 
-    public void updateButtonStatus(boolean buttonsActive, boolean deleteButtonActive) {
-        this.selectButton.active = buttonsActive;
-        this.renameButton.active = buttonsActive;
-        this.copyButton.active = buttonsActive;
-        this.deleteButton.active = deleteButtonActive;
+    public void updateButtonStatus(@Nullable LevelSummary levelSummary) {
+        if (levelSummary == null) {
+            this.selectButton.setMessage(LevelSummary.PLAY_WORLD);
+            this.selectButton.active = false;
+            this.renameButton.active = false;
+            this.copyButton.active = false;
+            this.deleteButton.active = false;
+        } else {
+            this.selectButton.setMessage(levelSummary.primaryActionMessage());
+            this.selectButton.active = levelSummary.primaryActionActive();
+            this.renameButton.active = levelSummary.canEdit();
+            this.copyButton.active = levelSummary.canRecreate();
+            this.deleteButton.active = levelSummary.canDelete();
+        }
     }
 
     @Override

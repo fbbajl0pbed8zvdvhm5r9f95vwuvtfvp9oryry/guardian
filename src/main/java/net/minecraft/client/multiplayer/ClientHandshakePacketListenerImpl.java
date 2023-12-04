@@ -20,6 +20,8 @@ import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.CrashReportCategory;
+import net.minecraft.Util;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
@@ -42,7 +44,6 @@ import net.minecraft.network.protocol.login.ServerboundKeyPacket;
 import net.minecraft.network.protocol.login.ServerboundLoginAcknowledgedPacket;
 import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.util.Crypt;
-import net.minecraft.util.HttpUtil;
 import net.minecraft.world.flag.FeatureFlags;
 import org.slf4j.Logger;
 
@@ -112,7 +113,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
             throw new IllegalStateException("Protocol error", exception);
         }
 
-        HttpUtil.DOWNLOAD_EXECUTOR.submit(() -> {
+        Util.ioPool().submit(() -> {
             Component component = this.authenticateServer(string);
             if (component != null) {
                 if (this.serverData == null || !this.serverData.isLan()) {
@@ -212,6 +213,12 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
 
     public void setMinigameName(String minigameName) {
         this.minigameName = minigameName;
+    }
+
+    @Override
+    public void fillListenerSpecificCrashDetails(CrashReportCategory crashReportCategory) {
+        crashReportCategory.setDetail("Server type", () -> this.serverData != null ? this.serverData.type().toString() : "<unknown>");
+        crashReportCategory.setDetail("Login phase", () -> this.state.get().toString());
     }
 
     @Environment(EnvType.CLIENT)

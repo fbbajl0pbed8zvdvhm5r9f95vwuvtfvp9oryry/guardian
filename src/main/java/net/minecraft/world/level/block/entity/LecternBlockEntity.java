@@ -91,7 +91,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
         }
 
         @Override
-        public boolean canPlaceItem(int index, ItemStack stack) {
+        public boolean canPlaceItem(int slot, ItemStack stack) {
             return false;
         }
 

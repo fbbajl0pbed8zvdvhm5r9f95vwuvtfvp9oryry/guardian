@@ -12,7 +12,7 @@ import net.minecraft.world.Difficulty;
 
 public class DifficultyCommand {
     private static final DynamicCommandExceptionType ERROR_ALREADY_DIFFICULT = new DynamicCommandExceptionType(
-        difficulty -> Component.translatable("commands.difficulty.failure", difficulty)
+        difficulty -> Component.translatableEscape("commands.difficulty.failure", difficulty)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {

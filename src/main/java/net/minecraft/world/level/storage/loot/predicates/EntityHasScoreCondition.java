@@ -13,6 +13,7 @@ import net.minecraft.world.level.storage.loot.IntRange;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.scores.Objective;
+import net.minecraft.world.scores.ReadOnlyScoreInfo;
 import net.minecraft.world.scores.Scoreboard;
 
 /**
@@ -67,10 +68,8 @@ public record EntityHasScoreCondition(Map<String, IntRange> scores, LootContext.
             return false;
         }
 
-        String string = targetEntity.getScoreboardName();
-        return !scoreboard.hasPlayerScore(string, objective)
-            ? false
-            : scoreRange.test(lootContext, scoreboard.getOrCreatePlayerScore(string, objective).getScore());
+        ReadOnlyScoreInfo readOnlyScoreInfo = scoreboard.getPlayerScoreInfo(targetEntity, objective);
+        return readOnlyScoreInfo == null ? false : scoreRange.test(lootContext, readOnlyScoreInfo.value());
     }
 
     public static EntityHasScoreCondition.Builder hasScores(LootContext.EntityTarget entityTarget) {

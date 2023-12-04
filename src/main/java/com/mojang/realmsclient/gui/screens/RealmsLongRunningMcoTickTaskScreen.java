@@ -9,9 +9,9 @@ import net.minecraft.client.gui.screens.Screen;
 public class RealmsLongRunningMcoTickTaskScreen extends RealmsLongRunningMcoTaskScreen {
     private final LongRunningTask task;
 
-    public RealmsLongRunningMcoTickTaskScreen(Screen screen, LongRunningTask longRunningTask) {
-        super(screen, longRunningTask);
-        this.task = longRunningTask;
+    public RealmsLongRunningMcoTickTaskScreen(Screen lastScreen, LongRunningTask task) {
+        super(lastScreen, task);
+        this.task = task;
     }
 
     @Override

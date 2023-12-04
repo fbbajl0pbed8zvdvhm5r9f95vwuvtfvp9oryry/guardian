@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -14,6 +15,13 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 
 public class ChorusPlantBlock extends PipeBlock {
+    public static final MapCodec<ChorusPlantBlock> CODEC = simpleCodec(ChorusPlantBlock::new);
+
+    @Override
+    public MapCodec<ChorusPlantBlock> codec() {
+        return CODEC;
+    }
+
     protected ChorusPlantBlock(BlockBehaviour.Properties properties) {
         super(0.3125F, properties);
         this.registerDefaultState(
@@ -30,23 +38,23 @@ public class ChorusPlantBlock extends PipeBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.getStateForPlacement(context.getLevel(), context.getClickedPos());
+        return getStateWithConnections(context.getLevel(), context.getClickedPos(), this.defaultBlockState());
     }
 
-    public BlockState getStateForPlacement(BlockGetter level, BlockPos pos) {
+    public static BlockState getStateWithConnections(BlockGetter level, BlockPos pos, BlockState state) {
         BlockState blockState = level.getBlockState(pos.below());
         BlockState blockState2 = level.getBlockState(pos.above());
         BlockState blockState3 = level.getBlockState(pos.north());
         BlockState blockState4 = level.getBlockState(pos.east());
         BlockState blockState5 = level.getBlockState(pos.south());
         BlockState blockState6 = level.getBlockState(pos.west());
-        return this.defaultBlockState()
-            .setValue(DOWN, blockState.is(this) || blockState.is(Blocks.CHORUS_FLOWER) || blockState.is(Blocks.END_STONE))
-            .setValue(UP, blockState2.is(this) || blockState2.is(Blocks.CHORUS_FLOWER))
-            .setValue(NORTH, blockState3.is(this) || blockState3.is(Blocks.CHORUS_FLOWER))
-            .setValue(EAST, blockState4.is(this) || blockState4.is(Blocks.CHORUS_FLOWER))
-            .setValue(SOUTH, blockState5.is(this) || blockState5.is(Blocks.CHORUS_FLOWER))
-            .setValue(WEST, blockState6.is(this) || blockState6.is(Blocks.CHORUS_FLOWER));
+        Block block = state.getBlock();
+        return state.trySetValue(DOWN, blockState.is(block) || blockState.is(Blocks.CHORUS_FLOWER) || blockState.is(Blocks.END_STONE))
+            .trySetValue(UP, blockState2.is(block) || blockState2.is(Blocks.CHORUS_FLOWER))
+            .trySetValue(NORTH, blockState3.is(block) || blockState3.is(Blocks.CHORUS_FLOWER))
+            .trySetValue(EAST, blockState4.is(block) || blockState4.is(Blocks.CHORUS_FLOWER))
+            .trySetValue(SOUTH, blockState5.is(block) || blockState5.is(Blocks.CHORUS_FLOWER))
+            .trySetValue(WEST, blockState6.is(block) || blockState6.is(Blocks.CHORUS_FLOWER));
     }
 
     /**

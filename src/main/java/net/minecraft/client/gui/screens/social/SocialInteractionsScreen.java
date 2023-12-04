@@ -9,7 +9,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -88,9 +87,9 @@ public class SocialInteractionsScreen extends Screen {
     @Override
     protected void init() {
         if (this.initialized) {
-            this.socialInteractionsPlayerList.updateSize(this.width, this.height, 88, this.listEnd());
+            this.socialInteractionsPlayerList.setRectangle(this.width, this.listEnd() - 88, 0, 88);
         } else {
-            this.socialInteractionsPlayerList = new SocialInteractionsPlayerList(this, this.minecraft, this.width, this.height, 88, this.listEnd(), 36);
+            this.socialInteractionsPlayerList = new SocialInteractionsPlayerList(this, this.minecraft, this.width, this.listEnd() - 88, 88, 36);
         }
 
         int i = this.socialInteractionsPlayerList.getRowWidth() / 3;
@@ -126,13 +125,7 @@ public class SocialInteractionsScreen extends Screen {
         this.addWidget(this.searchBox);
         this.addWidget(this.socialInteractionsPlayerList);
         this.blockingHintButton = this.addRenderableWidget(
-            Button.builder(BLOCKING_HINT, button -> this.minecraft.setScreen(new ConfirmLinkScreen(confirmed -> {
-                if (confirmed) {
-                    Util.getPlatform().openUri("https://aka.ms/javablocking");
-                }
-
-                this.minecraft.setScreen(this);
-            }, "https://aka.ms/javablocking", true))).bounds(n, m, l, 20).build()
+            Button.builder(BLOCKING_HINT, ConfirmLinkScreen.confirmLink(this, "https://aka.ms/javablocking")).bounds(n, m, l, 20).build()
         );
         this.initialized = true;
         this.showPage(this.page);

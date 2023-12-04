@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.projectile;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -11,6 +12,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -22,6 +24,11 @@ public abstract class AbstractHurtingProjectile extends Projectile {
 
     protected AbstractHurtingProjectile(EntityType<? extends AbstractHurtingProjectile> entityType, Level level) {
         super(entityType, level);
+    }
+
+    protected AbstractHurtingProjectile(EntityType<? extends AbstractHurtingProjectile> entityType, double x, double y, double z, Level level) {
+        this(entityType, level);
+        this.setPos(x, y, z);
     }
 
     public AbstractHurtingProjectile(
@@ -64,6 +71,10 @@ public abstract class AbstractHurtingProjectile extends Projectile {
         return distance < d * d;
     }
 
+    protected ClipContext.Block getClipType() {
+        return ClipContext.Block.COLLIDER;
+    }
+
     /**
      * Called to update the entity's position/logic.
      */
@@ -76,7 +87,7 @@ public abstract class AbstractHurtingProjectile extends Projectile {
                 this.setSecondsOnFire(1);
             }
 
-            HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
+            HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity, this.getClipType());
             if (hitResult.getType() != HitResult.Type.MISS) {
                 this.onHit(hitResult);
             }
@@ -87,18 +98,24 @@ public abstract class AbstractHurtingProjectile extends Projectile {
             double e = this.getY() + vec3.y;
             double f = this.getZ() + vec3.z;
             ProjectileUtil.rotateTowardsMovement(this, 0.2F);
-            float g = this.getInertia();
+            float h;
             if (this.isInWater()) {
                 for (int i = 0; i < 4; i++) {
-                    float h = 0.25F;
+                    float g = 0.25F;
                     this.level().addParticle(ParticleTypes.BUBBLE, d - vec3.x * 0.25, e - vec3.y * 0.25, f - vec3.z * 0.25, vec3.x, vec3.y, vec3.z);
                 }
 
-                g = 0.8F;
+                h = this.getLiquidInertia();
+            } else {
+                h = this.getInertia();
             }
 
-            this.setDeltaMovement(vec3.add(this.xPower, this.yPower, this.zPower).scale(g));
-            this.level().addParticle(this.getTrailParticle(), d, e + 0.5, f, 0.0, 0.0, 0.0);
+            this.setDeltaMovement(vec3.add(this.xPower, this.yPower, this.zPower).scale(h));
+            ParticleOptions particleOptions = this.getTrailParticle();
+            if (particleOptions != null) {
+                this.level().addParticle(particleOptions, d, e + 0.5, f, 0.0, 0.0, 0.0);
+            }
+
             this.setPos(d, e, f);
         } else {
             this.discard();
@@ -114,6 +131,7 @@ public abstract class AbstractHurtingProjectile extends Projectile {
         return true;
     }
 
+    @Nullable
     protected ParticleOptions getTrailParticle() {
         return ParticleTypes.SMOKE;
     }
@@ -123,6 +141,10 @@ public abstract class AbstractHurtingProjectile extends Projectile {
      */
     protected float getInertia() {
         return 0.95F;
+    }
+
+    protected float getLiquidInertia() {
+        return 0.8F;
     }
 
     @Override

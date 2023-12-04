@@ -1055,7 +1055,11 @@ public class GuiGraphics {
      * @param y the y-coordinate of the rendering position.
      */
     public void renderFakeItem(ItemStack stack, int x, int y) {
-        this.renderItem(null, this.minecraft.level, stack, x, y, 0);
+        this.renderFakeItem(stack, x, y, 0);
+    }
+
+    public void renderFakeItem(ItemStack stack, int x, int y, int seed) {
+        this.renderItem(null, this.minecraft.level, stack, x, y, seed);
     }
 
     /**

@@ -304,7 +304,7 @@ public class FallingBlockEntity extends Entity {
         }
 
         if (compound.contains("TileEntityData", 10)) {
-            this.blockData = compound.getCompound("TileEntityData");
+            this.blockData = compound.getCompound("TileEntityData").copy();
         }
 
         this.cancelDrop = compound.getBoolean("CancelDrop");

@@ -24,35 +24,39 @@ public class ChorusFruitItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entityLiving) {
         ItemStack itemStack = super.finishUsingItem(stack, level, entityLiving);
         if (!level.isClientSide) {
-            double d = entityLiving.getX();
-            double e = entityLiving.getY();
-            double f = entityLiving.getZ();
-
             for (int i = 0; i < 16; i++) {
-                double g = entityLiving.getX() + (entityLiving.getRandom().nextDouble() - 0.5) * 16.0;
-                double h = Mth.clamp(
+                double d = entityLiving.getX() + (entityLiving.getRandom().nextDouble() - 0.5) * 16.0;
+                double e = Mth.clamp(
                     entityLiving.getY() + (entityLiving.getRandom().nextInt(16) - 8),
                     level.getMinBuildHeight(),
                     level.getMinBuildHeight() + ((ServerLevel)level).getLogicalHeight() - 1
                 );
-                double j = entityLiving.getZ() + (entityLiving.getRandom().nextDouble() - 0.5) * 16.0;
+                double f = entityLiving.getZ() + (entityLiving.getRandom().nextDouble() - 0.5) * 16.0;
                 if (entityLiving.isPassenger()) {
                     entityLiving.stopRiding();
                 }
 
                 Vec3 vec3 = entityLiving.position();
-                if (entityLiving.randomTeleport(g, h, j, true)) {
+                if (entityLiving.randomTeleport(d, e, f, true)) {
                     level.gameEvent(GameEvent.TELEPORT, vec3, GameEvent.Context.of(entityLiving));
-                    SoundEvent soundEvent = entityLiving instanceof Fox ? SoundEvents.FOX_TELEPORT : SoundEvents.CHORUS_FRUIT_TELEPORT;
-                    level.playSound(null, d, e, f, soundEvent, SoundSource.PLAYERS, 1.0F, 1.0F);
-                    entityLiving.playSound(soundEvent, 1.0F, 1.0F);
+                    SoundSource soundSource;
+                    SoundEvent soundEvent;
+                    if (entityLiving instanceof Fox) {
+                        soundEvent = SoundEvents.FOX_TELEPORT;
+                        soundSource = SoundSource.NEUTRAL;
+                    } else {
+                        soundEvent = SoundEvents.CHORUS_FRUIT_TELEPORT;
+                        soundSource = SoundSource.PLAYERS;
+                    }
+
+                    level.playSound(null, entityLiving.getX(), entityLiving.getY(), entityLiving.getZ(), soundEvent, soundSource);
                     entityLiving.resetFallDistance();
                     break;
                 }
             }
 
-            if (entityLiving instanceof Player) {
-                ((Player)entityLiving).getCooldowns().addCooldown(this, 20);
+            if (entityLiving instanceof Player player) {
+                player.getCooldowns().addCooldown(this, 20);
             }
         }
 

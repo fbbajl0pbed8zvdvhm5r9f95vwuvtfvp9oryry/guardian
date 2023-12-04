@@ -562,6 +562,7 @@ public class CommandSuggestions {
                 return true;
             } else if (keyCode == 256) {
                 CommandSuggestions.this.hide();
+                CommandSuggestions.this.input.setSuggestion(null);
                 return true;
             } else {
                 return false;
@@ -618,7 +619,9 @@ public class CommandSuggestions {
             Suggestion suggestion = this.suggestionList.get(this.current);
             Message message = suggestion.getTooltip();
             return message != null
-                ? Component.translatable("narration.suggestion.tooltip", this.current + 1, this.suggestionList.size(), suggestion.getText(), message)
+                ? Component.translatable(
+                    "narration.suggestion.tooltip", this.current + 1, this.suggestionList.size(), suggestion.getText(), Component.translationArg(message)
+                )
                 : Component.translatable("narration.suggestion", this.current + 1, this.suggestionList.size(), suggestion.getText());
         }
     }

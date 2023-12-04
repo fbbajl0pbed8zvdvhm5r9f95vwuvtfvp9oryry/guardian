@@ -17,9 +17,10 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class BufferBuilder extends DefaultedVertexConsumer implements BufferVertexConsumer {
-    private static final int GROWTH_SIZE = 2097152;
+    private static final int MAX_GROWTH_SIZE = 2097152;
     private static final Logger LOGGER = LogUtils.getLogger();
     private ByteBuffer buffer;
+    private boolean closed;
     private int renderedBufferCount;
     private int renderedBufferPointer;
     private int nextElementByte;
@@ -39,7 +40,7 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
     private boolean indexOnly;
 
     public BufferBuilder(int capacity) {
-        this.buffer = MemoryTracker.create(capacity * 6);
+        this.buffer = MemoryTracker.create(capacity);
     }
 
     private void ensureVertexCapacity() {
@@ -49,26 +50,14 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
     private void ensureCapacity(int increaseAmount) {
         if (this.nextElementByte + increaseAmount > this.buffer.capacity()) {
             int i = this.buffer.capacity();
-            int j = i + roundUp(increaseAmount);
-            LOGGER.debug("Needed to grow BufferBuilder buffer: Old size {} bytes, new size {} bytes.", i, j);
-            ByteBuffer byteBuffer = MemoryTracker.resize(this.buffer, j);
+            int j = Math.min(i, 2097152);
+            int k = i + increaseAmount;
+            int l = Math.max(i + j, k);
+            LOGGER.debug("Needed to grow BufferBuilder buffer: Old size {} bytes, new size {} bytes.", i, l);
+            ByteBuffer byteBuffer = MemoryTracker.resize(this.buffer, l);
             byteBuffer.rewind();
             this.buffer = byteBuffer;
         }
-    }
-
-    private static int roundUp(int x) {
-        int i = 2097152;
-        if (x == 0) {
-            return i;
-        }
-
-        if (x < 0) {
-            i *= -1;
-        }
-
-        int j = x % i;
-        return j == 0 ? x : x + i - j;
     }
 
     public void setQuadSorting(VertexSorting quadSorting) {
@@ -84,7 +73,14 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         return new BufferBuilder.SortState(this.mode, this.vertices, this.sortingPoints, this.sorting);
     }
 
+    private void checkOpen() {
+        if (this.closed) {
+            throw new IllegalStateException("This BufferBuilder has been closed");
+        }
+    }
+
     public void restoreSortState(BufferBuilder.SortState sortState) {
+        this.checkOpen();
         this.buffer.rewind();
         this.mode = sortState.mode;
         this.vertices = sortState.vertices;
@@ -99,6 +95,7 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
             throw new IllegalStateException("Already building!");
         }
 
+        this.checkOpen();
         this.building = true;
         this.mode = mode;
         this.switchFormat(format);
@@ -201,7 +198,7 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
     private BufferBuilder.RenderedBuffer storeRenderedBuffer() {
         int i = this.mode.indexCount(this.vertices);
         int j = !this.indexOnly ? this.vertices * this.format.getVertexSize() : 0;
-        VertexFormat.IndexType indexType = VertexFormat.IndexType.least(i);
+        VertexFormat.IndexType indexType = VertexFormat.IndexType.least(this.vertices);
         boolean bl;
         int l;
         if (this.sortingPoints != null) {
@@ -362,6 +359,21 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         this.nextElementByte = 0;
     }
 
+    public void release() {
+        if (this.renderedBufferCount > 0) {
+            throw new IllegalStateException("BufferBuilder closed with unused batches");
+        }
+
+        if (this.building) {
+            throw new IllegalStateException("Cannot close BufferBuilder while it is building");
+        }
+
+        if (!this.closed) {
+            this.closed = true;
+            MemoryTracker.free(this.buffer);
+        }
+    }
+
     @Override
     public VertexFormatElement currentElement() {
         if (this.currentElement == null) {
@@ -429,13 +441,23 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
             this.drawState = drawState;
         }
 
+        @Nullable
         public ByteBuffer vertexBuffer() {
+            if (this.drawState.indexOnly()) {
+                return null;
+            }
+
             int i = this.pointer + this.drawState.vertexBufferStart();
             int j = this.pointer + this.drawState.vertexBufferEnd();
             return BufferBuilder.this.bufferSlice(i, j);
         }
 
+        @Nullable
         public ByteBuffer indexBuffer() {
+            if (this.drawState.sequentialIndex()) {
+                return null;
+            }
+
             int i = this.pointer + this.drawState.indexBufferStart();
             int j = this.pointer + this.drawState.indexBufferEnd();
             return BufferBuilder.this.bufferSlice(i, j);

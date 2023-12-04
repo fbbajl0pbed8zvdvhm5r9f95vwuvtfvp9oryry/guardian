@@ -12,13 +12,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 public final class MobEffectUtil {
-    public static Component formatDuration(MobEffectInstance effect, float durationFactor) {
+    public static Component formatDuration(MobEffectInstance effect, float durationFactor, float ticksPerSecond) {
         if (effect.isInfiniteDuration()) {
             return Component.translatable("effect.duration.infinite");
         }
 
         int i = Mth.floor(effect.getDuration() * durationFactor);
-        return Component.literal(StringUtil.formatTickDuration(i));
+        return Component.literal(StringUtil.formatTickDuration(i, ticksPerSecond));
     }
 
     public static boolean hasDigSpeed(LivingEntity entity) {

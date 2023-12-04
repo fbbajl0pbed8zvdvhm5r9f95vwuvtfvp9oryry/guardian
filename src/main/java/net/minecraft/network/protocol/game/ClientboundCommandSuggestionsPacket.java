@@ -25,7 +25,7 @@ public class ClientboundCommandSuggestionsPacket implements Packet<ClientGamePac
         StringRange stringRange = StringRange.between(i, i + j);
         List<Suggestion> list = buffer.readList(friendlyByteBuf -> {
             String string = friendlyByteBuf.readUtf();
-            Component component = friendlyByteBuf.readNullable(FriendlyByteBuf::readComponent);
+            Component component = friendlyByteBuf.readNullable(FriendlyByteBuf::readComponentTrusted);
             return new Suggestion(stringRange, string, component);
         });
         this.suggestions = new Suggestions(stringRange, list);

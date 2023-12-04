@@ -8,13 +8,11 @@ import com.mojang.serialization.Dynamic;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
+import net.minecraft.util.datafix.ComponentDataFixUtils;
 
 public class BlockEntitySignDoubleSidedEditableTextFix extends NamedEntityFix {
     public static final String FILTERED_CORRECT = "_filtered_correct";
     private static final String DEFAULT_COLOR = "black";
-    private static final String EMPTY_COMPONENT = Component.Serializer.toJson(CommonComponents.EMPTY);
 
     public BlockEntitySignDoubleSidedEditableTextFix(Schema outputSchema, String name, String entityName) {
         super(outputSchema, false, name, References.BLOCK_ENTITY, entityName);
@@ -25,7 +23,7 @@ public class BlockEntitySignDoubleSidedEditableTextFix extends NamedEntityFix {
     }
 
     private static <T> Dynamic<T> fixFrontTextTag(Dynamic<T> tag) {
-        Dynamic<T> dynamic = tag.createString(EMPTY_COMPONENT);
+        Dynamic<T> dynamic = ComponentDataFixUtils.createEmptyComponent(tag.getOps());
         List<Dynamic<T>> list = getLines(tag, "Text").map(optional -> optional.orElse(dynamic)).toList();
         Dynamic<T> dynamic2 = tag.emptyMap()
             .set("messages", tag.createList(list.stream()))
@@ -57,7 +55,7 @@ public class BlockEntitySignDoubleSidedEditableTextFix extends NamedEntityFix {
     }
 
     private static <T> Dynamic<T> createEmptyLines(Dynamic<T> dynamic) {
-        Dynamic<T> dynamic2 = dynamic.createString(EMPTY_COMPONENT);
+        Dynamic<T> dynamic2 = ComponentDataFixUtils.createEmptyComponent(dynamic.getOps());
         return dynamic.createList(Stream.of(dynamic2, dynamic2, dynamic2, dynamic2));
     }
 

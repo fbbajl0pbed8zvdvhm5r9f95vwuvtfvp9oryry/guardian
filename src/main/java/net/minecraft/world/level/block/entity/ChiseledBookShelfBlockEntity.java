@@ -127,11 +127,11 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements Contain
      * {@return {@code true} if the given stack can be extracted into the target inventory}
      * 
      * @param target the container into which the item should be extracted
-     * @param index the slot from which to extract the item
+     * @param slot the slot from which to extract the item
      * @param stack the item to extract
      */
     @Override
-    public boolean canTakeItem(Container target, int index, ItemStack stack) {
+    public boolean canTakeItem(Container target, int slot, ItemStack stack) {
         return target.hasAnyMatching(
             itemStack -> itemStack.isEmpty()
                 ? true
@@ -160,8 +160,8 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements Contain
      * Returns {@code true} if automation is allowed to insert the given stack (ignoring stack size) into the given slot. For guis use Slot.isItemValid
      */
     @Override
-    public boolean canPlaceItem(int index, ItemStack stack) {
-        return stack.is(ItemTags.BOOKSHELF_BOOKS) && this.getItem(index).isEmpty();
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return stack.is(ItemTags.BOOKSHELF_BOOKS) && this.getItem(slot).isEmpty() && stack.getCount() == this.getMaxStackSize();
     }
 
     public int getLastInteractedSlot() {

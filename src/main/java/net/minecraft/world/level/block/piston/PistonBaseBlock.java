@@ -2,6 +2,9 @@ package net.minecraft.world.level.block.piston;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -38,6 +41,10 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class PistonBaseBlock extends DirectionalBlock {
+    public static final MapCodec<PistonBaseBlock> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(Codec.BOOL.fieldOf("sticky").forGetter(pistonBaseBlock -> pistonBaseBlock.isSticky), propertiesCodec())
+            .apply(instance, PistonBaseBlock::new)
+    );
     public static final BooleanProperty EXTENDED = BlockStateProperties.EXTENDED;
     public static final int TRIGGER_EXTEND = 0;
     public static final int TRIGGER_CONTRACT = 1;
@@ -53,6 +60,11 @@ public class PistonBaseBlock extends DirectionalBlock {
      * Whether this is a sticky piston
      */
     private final boolean isSticky;
+
+    @Override
+    public MapCodec<PistonBaseBlock> codec() {
+        return CODEC;
+    }
 
     public PistonBaseBlock(boolean isSticky, BlockBehaviour.Properties properties) {
         super(properties);

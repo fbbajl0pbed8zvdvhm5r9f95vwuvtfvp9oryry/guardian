@@ -1,10 +1,12 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.BlockGetter;
@@ -20,12 +22,23 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ChorusFlowerBlock extends Block {
+    public static final MapCodec<ChorusFlowerBlock> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(
+                BuiltInRegistries.BLOCK.byNameCodec().fieldOf("plant").forGetter(chorusFlowerBlock -> chorusFlowerBlock.plant), propertiesCodec()
+            )
+            .apply(instance, ChorusFlowerBlock::new)
+    );
     public static final int DEAD_AGE = 5;
     public static final IntegerProperty AGE = BlockStateProperties.AGE_5;
     protected static final VoxelShape BLOCK_SUPPORT_SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 15.0, 15.0);
-    private final ChorusPlantBlock plant;
+    private final Block plant;
 
-    protected ChorusFlowerBlock(ChorusPlantBlock plant, BlockBehaviour.Properties properties) {
+    @Override
+    public MapCodec<ChorusFlowerBlock> codec() {
+        return CODEC;
+    }
+
+    protected ChorusFlowerBlock(Block plant, BlockBehaviour.Properties properties) {
         super(properties);
         this.plant = plant;
         this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
@@ -88,7 +101,7 @@ public class ChorusFlowerBlock extends Block {
                 }
 
                 if (bl && allNeighborsEmpty(level, blockPos, null) && level.isEmptyBlock(pos.above(2))) {
-                    level.setBlock(pos, this.plant.getStateForPlacement(level, pos), 2);
+                    level.setBlock(pos, ChorusPlantBlock.getStateWithConnections(level, pos, this.plant.defaultBlockState()), 2);
                     this.placeGrownFlower(level, blockPos, i);
                 } else if (i < 4) {
                     int l = random.nextInt(4);
@@ -110,7 +123,7 @@ public class ChorusFlowerBlock extends Block {
                     }
 
                     if (bl3) {
-                        level.setBlock(pos, this.plant.getStateForPlacement(level, pos), 2);
+                        level.setBlock(pos, ChorusPlantBlock.getStateWithConnections(level, pos, this.plant.defaultBlockState()), 2);
                     } else {
                         this.placeDeadFlower(level, pos);
                     }
@@ -190,14 +203,14 @@ public class ChorusFlowerBlock extends Block {
     }
 
     public static void generatePlant(LevelAccessor level, BlockPos pos, RandomSource random, int maxHorizontalDistance) {
-        level.setBlock(pos, ((ChorusPlantBlock)Blocks.CHORUS_PLANT).getStateForPlacement(level, pos), 2);
+        level.setBlock(pos, ChorusPlantBlock.getStateWithConnections(level, pos, Blocks.CHORUS_PLANT.defaultBlockState()), 2);
         growTreeRecursive(level, pos, random, pos, maxHorizontalDistance, 0);
     }
 
     private static void growTreeRecursive(
         LevelAccessor level, BlockPos branchPos, RandomSource random, BlockPos originalBranchPos, int maxHorizontalDistance, int iterations
     ) {
-        ChorusPlantBlock chorusPlantBlock = (ChorusPlantBlock)Blocks.CHORUS_PLANT;
+        Block block = Blocks.CHORUS_PLANT;
         int i = random.nextInt(4) + 1;
         if (iterations == 0) {
             i++;
@@ -209,8 +222,8 @@ public class ChorusFlowerBlock extends Block {
                 return;
             }
 
-            level.setBlock(blockPos, chorusPlantBlock.getStateForPlacement(level, blockPos), 2);
-            level.setBlock(blockPos.below(), chorusPlantBlock.getStateForPlacement(level, blockPos.below()), 2);
+            level.setBlock(blockPos, ChorusPlantBlock.getStateWithConnections(level, blockPos, block.defaultBlockState()), 2);
+            level.setBlock(blockPos.below(), ChorusPlantBlock.getStateWithConnections(level, blockPos.below(), block.defaultBlockState()), 2);
         }
 
         boolean bl = false;
@@ -229,10 +242,10 @@ public class ChorusFlowerBlock extends Block {
                     && level.isEmptyBlock(blockPos2.below())
                     && allNeighborsEmpty(level, blockPos2, direction.getOpposite())) {
                     bl = true;
-                    level.setBlock(blockPos2, chorusPlantBlock.getStateForPlacement(level, blockPos2), 2);
+                    level.setBlock(blockPos2, ChorusPlantBlock.getStateWithConnections(level, blockPos2, block.defaultBlockState()), 2);
                     level.setBlock(
                         blockPos2.relative(direction.getOpposite()),
-                        chorusPlantBlock.getStateForPlacement(level, blockPos2.relative(direction.getOpposite())),
+                        ChorusPlantBlock.getStateWithConnections(level, blockPos2.relative(direction.getOpposite()), block.defaultBlockState()),
                         2
                     );
                     growTreeRecursive(level, blockPos2, random, originalBranchPos, maxHorizontalDistance, iterations + 1);
@@ -248,7 +261,7 @@ public class ChorusFlowerBlock extends Block {
     @Override
     public void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
         BlockPos blockPos = hit.getBlockPos();
-        if (!level.isClientSide && projectile.mayInteract(level, blockPos) && projectile.getType().is(EntityTypeTags.IMPACT_PROJECTILES)) {
+        if (!level.isClientSide && projectile.mayInteract(level, blockPos) && projectile.mayBreak(level)) {
             level.destroyBlock(blockPos, true, projectile);
         }
     }

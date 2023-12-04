@@ -4,9 +4,9 @@ import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
+import net.minecraft.world.scores.ScoreHolder;
 
 /**
  * A {@link ScoreboardNameProvider} that always provides a fixed name.
@@ -25,13 +25,9 @@ public record FixedScoreboardNameProvider(String name) implements ScoreboardName
         return ScoreboardNameProviders.FIXED;
     }
 
-    /**
-     * Get the scoreboard name based on the given loot context.
-     */
-    @Nullable
     @Override
-    public String getScoreboardName(LootContext lootContext) {
-        return this.name;
+    public ScoreHolder getScoreHolder(LootContext context) {
+        return ScoreHolder.forNameOnly(this.name);
     }
 
     @Override

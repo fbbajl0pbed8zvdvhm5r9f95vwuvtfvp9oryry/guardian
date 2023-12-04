@@ -1,61 +1,42 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSyntaxException;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.alchemy.Potion;
 
 public class BrewedPotionTrigger extends SimpleCriterionTrigger<BrewedPotionTrigger.TriggerInstance> {
-    public BrewedPotionTrigger.TriggerInstance createInstance(
-        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
-    ) {
-        Potion potion = null;
-        if (json.has("potion")) {
-            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(json, "potion"));
-            potion = BuiltInRegistries.POTION
-                .getOptional(resourceLocation)
-                .orElseThrow(() -> new JsonSyntaxException("Unknown potion '" + resourceLocation + "'"));
-        }
-
-        return new BrewedPotionTrigger.TriggerInstance(player, potion);
+    @Override
+    public Codec<BrewedPotionTrigger.TriggerInstance> codec() {
+        return BrewedPotionTrigger.TriggerInstance.CODEC;
     }
 
-    public void trigger(ServerPlayer player, Potion potion) {
-        this.trigger(player, instance -> instance.matches(potion));
+    public void trigger(ServerPlayer player, Holder<Potion> potion) {
+        this.trigger(player, triggerInstance -> triggerInstance.matches(potion));
     }
 
-    public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        @Nullable
-        private final Potion potion;
-
-        public TriggerInstance(Optional<ContextAwarePredicate> player, @Nullable Potion potion) {
-            super(player);
-            this.potion = potion;
-        }
+    public record TriggerInstance(Optional<ContextAwarePredicate> player, Optional<Holder<Potion>> potion) implements SimpleCriterionTrigger.SimpleInstance {
+        public static final Codec<BrewedPotionTrigger.TriggerInstance> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "player").forGetter(BrewedPotionTrigger.TriggerInstance::player),
+                    ExtraCodecs.strictOptionalField(BuiltInRegistries.POTION.holderByNameCodec(), "potion")
+                        .forGetter(BrewedPotionTrigger.TriggerInstance::potion)
+                )
+                .apply(instance, BrewedPotionTrigger.TriggerInstance::new)
+        );
 
         public static Criterion<BrewedPotionTrigger.TriggerInstance> brewedPotion() {
-            return CriteriaTriggers.BREWED_POTION.createCriterion(new BrewedPotionTrigger.TriggerInstance(Optional.empty(), null));
+            return CriteriaTriggers.BREWED_POTION.createCriterion(new BrewedPotionTrigger.TriggerInstance(Optional.empty(), Optional.empty()));
         }
 
-        public boolean matches(Potion potion) {
-            return this.potion == null || this.potion == potion;
-        }
-
-        @Override
-        public JsonObject serializeToJson() {
-            JsonObject jsonObject = super.serializeToJson();
-            if (this.potion != null) {
-                jsonObject.addProperty("potion", BuiltInRegistries.POTION.getKey(this.potion).toString());
-            }
-
-            return jsonObject;
+        public boolean matches(Holder<Potion> potion) {
+            return !this.potion.isPresent() || this.potion.get().equals(potion);
         }
     }
 }

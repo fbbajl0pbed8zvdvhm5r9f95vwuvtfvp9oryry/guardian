@@ -151,6 +151,13 @@ public class Vec3 implements Position {
         return d * d + e * e + f * f;
     }
 
+    public boolean closerThan(Vec3 pos, double horizontalDistance, double verticalDistance) {
+        double d = pos.x() - this.x;
+        double e = pos.y() - this.y;
+        double f = pos.z() - this.z;
+        return Mth.lengthSquared(d, f) < Mth.square(horizontalDistance) && Math.abs(e) < verticalDistance;
+    }
+
     public Vec3 scale(double factor) {
         return this.multiply(factor, factor, factor);
     }

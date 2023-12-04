@@ -10,12 +10,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.sounds.SoundManager;
@@ -151,19 +149,25 @@ public class EditBox extends AbstractWidget implements Renderable {
         int i = Math.min(this.cursorPos, this.highlightPos);
         int j = Math.max(this.cursorPos, this.highlightPos);
         int k = this.maxLength - this.value.length() - (i - j);
-        String string = SharedConstants.filterText(textToWrite);
-        int l = string.length();
-        if (k < l) {
-            string = string.substring(0, k);
-            l = k;
-        }
+        if (k > 0) {
+            String string = SharedConstants.filterText(textToWrite);
+            int l = string.length();
+            if (k < l) {
+                if (Character.isHighSurrogate(string.charAt(k - 1))) {
+                    k--;
+                }
 
-        String string2 = new StringBuilder(this.value).replace(i, j, string).toString();
-        if (this.filter.test(string2)) {
-            this.value = string2;
-            this.setCursorPosition(i + l);
-            this.setHighlightPos(this.cursorPos);
-            this.onValueChange(this.value);
+                string = string.substring(0, k);
+                l = k;
+            }
+
+            String string2 = new StringBuilder(this.value).replace(i, j, string).toString();
+            if (this.filter.test(string2)) {
+                this.value = string2;
+                this.setCursorPosition(i + l);
+                this.setHighlightPos(this.cursorPos);
+                this.onValueChange(this.value);
+            }
         }
     }
 
@@ -189,7 +193,7 @@ public class EditBox extends AbstractWidget implements Renderable {
             if (this.highlightPos != this.cursorPos) {
                 this.insertText("");
             } else {
-                this.deleteChars(this.getWordPosition(num) - this.cursorPos);
+                this.deleteCharsToPos(this.getWordPosition(num));
             }
         }
     }
@@ -198,18 +202,21 @@ public class EditBox extends AbstractWidget implements Renderable {
      * Deletes the given number of characters from the current cursor's position, unless there is currently a selection, in which case the selection is deleted instead.
      */
     public void deleteChars(int num) {
+        this.deleteCharsToPos(this.getCursorPos(num));
+    }
+
+    public void deleteCharsToPos(int num) {
         if (!this.value.isEmpty()) {
             if (this.highlightPos != this.cursorPos) {
                 this.insertText("");
             } else {
-                int i = this.getCursorPos(num);
-                int j = Math.min(i, this.cursorPos);
-                int k = Math.max(i, this.cursorPos);
-                if (j != k) {
-                    String string = new StringBuilder(this.value).delete(j, k).toString();
+                int i = Math.min(num, this.cursorPos);
+                int j = Math.max(num, this.cursorPos);
+                if (i != j) {
+                    String string = new StringBuilder(this.value).delete(i, j).toString();
                     if (this.filter.test(string)) {
                         this.value = string;
-                        this.moveCursorTo(j, false);
+                        this.moveCursorTo(i, false);
                     }
                 }
             }
@@ -226,17 +233,17 @@ public class EditBox extends AbstractWidget implements Renderable {
     /**
      * Gets the starting index of the word at a distance of the specified number of words away from the given position.
      */
-    private int getWordPosition(int n, int pos) {
-        return this.getWordPosition(n, pos, true);
+    private int getWordPosition(int numWords, int pos) {
+        return this.getWordPosition(numWords, pos, true);
     }
 
     /**
      * Like getNthWordFromPos (which wraps this), but adds option for skipping consecutive spaces
      */
-    private int getWordPosition(int n, int pos, boolean skipWs) {
+    private int getWordPosition(int numWords, int pos, boolean skipConsecutiveSpaces) {
         int i = pos;
-        boolean bl = n < 0;
-        int j = Math.abs(n);
+        boolean bl = numWords < 0;
+        int j = Math.abs(numWords);
 
         for (int k = 0; k < j; k++) {
             if (!bl) {
@@ -245,12 +252,12 @@ public class EditBox extends AbstractWidget implements Renderable {
                 if (i == -1) {
                     i = l;
                 } else {
-                    while (skipWs && i < l && this.value.charAt(i) == ' ') {
+                    while (skipConsecutiveSpaces && i < l && this.value.charAt(i) == ' ') {
                         i++;
                     }
                 }
             } else {
-                while (skipWs && i > 0 && this.value.charAt(i - 1) == ' ') {
+                while (skipConsecutiveSpaces && i > 0 && this.value.charAt(i - 1) == ' ') {
                     i--;
                 }
 
@@ -304,35 +311,7 @@ public class EditBox extends AbstractWidget implements Renderable {
      */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (!this.canConsumeInput()) {
-            return false;
-        }
-
-        if (Screen.isSelectAll(keyCode)) {
-            this.moveCursorToEnd(false);
-            this.setHighlightPos(0);
-            return true;
-        }
-
-        if (Screen.isCopy(keyCode)) {
-            Minecraft.getInstance().keyboardHandler.setClipboard(this.getHighlighted());
-            return true;
-        }
-
-        if (Screen.isPaste(keyCode)) {
-            if (this.isEditable) {
-                this.insertText(Minecraft.getInstance().keyboardHandler.getClipboard());
-            }
-
-            return true;
-        } else if (Screen.isCut(keyCode)) {
-            Minecraft.getInstance().keyboardHandler.setClipboard(this.getHighlighted());
-            if (this.isEditable) {
-                this.insertText("");
-            }
-
-            return true;
-        } else {
+        if (this.isActive() && this.isFocused()) {
             switch (keyCode) {
                 case 259:
                     if (this.isEditable) {
@@ -346,7 +325,31 @@ public class EditBox extends AbstractWidget implements Renderable {
                 case 266:
                 case 267:
                 default:
-                    return false;
+                    if (Screen.isSelectAll(keyCode)) {
+                        this.moveCursorToEnd(false);
+                        this.setHighlightPos(0);
+                        return true;
+                    } else if (Screen.isCopy(keyCode)) {
+                        Minecraft.getInstance().keyboardHandler.setClipboard(this.getHighlighted());
+                        return true;
+                    } else if (Screen.isPaste(keyCode)) {
+                        if (this.isEditable()) {
+                            this.insertText(Minecraft.getInstance().keyboardHandler.getClipboard());
+                        }
+
+                        return true;
+                    } else {
+                        if (Screen.isCut(keyCode)) {
+                            Minecraft.getInstance().keyboardHandler.setClipboard(this.getHighlighted());
+                            if (this.isEditable()) {
+                                this.insertText("");
+                            }
+
+                            return true;
+                        }
+
+                        return false;
+                    }
                 case 261:
                     if (this.isEditable) {
                         this.deleteText(1);
@@ -376,11 +379,13 @@ public class EditBox extends AbstractWidget implements Renderable {
                     this.moveCursorToEnd(Screen.hasShiftDown());
                     return true;
             }
+        } else {
+            return false;
         }
     }
 
     public boolean canConsumeInput() {
-        return this.isVisible() && this.isFocused() && this.isEditable();
+        return this.isActive() && this.isFocused() && this.isEditable();
     }
 
     /**
@@ -556,32 +561,6 @@ public class EditBox extends AbstractWidget implements Renderable {
      */
     public void setTextColorUneditable(int color) {
         this.textColorUneditable = color;
-    }
-
-    /**
-     * Retrieves the next focus path based on the given focus navigation event.
-     * <p>
-     * @return the next focus path as a ComponentPath, or {@code null} if there is no next focus path.
-     * 
-     * @param event the focus navigation event.
-     */
-    @Nullable
-    @Override
-    public ComponentPath nextFocusPath(FocusNavigationEvent event) {
-        return this.visible && this.isEditable ? super.nextFocusPath(event) : null;
-    }
-
-    /**
-     * Checks if the given mouse coordinates are over the GUI element.
-     * <p>
-     * @return {@code true} if the mouse is over the GUI element, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     */
-    @Override
-    public boolean isMouseOver(double mouseX, double mouseY) {
-        return this.visible && mouseX >= this.getX() && mouseX < this.getX() + this.width && mouseY >= this.getY() && mouseY < this.getY() + this.height;
     }
 
     /**

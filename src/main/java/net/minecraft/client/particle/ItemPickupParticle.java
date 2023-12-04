@@ -22,6 +22,12 @@ public class ItemPickupParticle extends Particle {
     private final Entity target;
     private int life;
     private final EntityRenderDispatcher entityRenderDispatcher;
+    private double targetX;
+    private double targetY;
+    private double targetZ;
+    private double targetXOld;
+    private double targetYOld;
+    private double targetZOld;
 
     public ItemPickupParticle(EntityRenderDispatcher entityRenderDispatcher, RenderBuffers buffers, ClientLevel level, Entity itemEntity, Entity target) {
         this(entityRenderDispatcher, buffers, level, itemEntity, target, itemEntity.getDeltaMovement());
@@ -35,6 +41,8 @@ public class ItemPickupParticle extends Particle {
         this.itemEntity = this.getSafeCopy(itemEntity);
         this.target = target;
         this.entityRenderDispatcher = entityRenderDispatcher;
+        this.updatePosition();
+        this.saveOldPosition();
     }
 
     private Entity getSafeCopy(Entity entity) {
@@ -50,9 +58,9 @@ public class ItemPickupParticle extends Particle {
     public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
         float f = (this.life + partialTicks) / 3.0F;
         f *= f;
-        double d = Mth.lerp(partialTicks, this.target.xOld, this.target.getX());
-        double e = Mth.lerp(partialTicks, this.target.yOld, (this.target.getY() + this.target.getEyeY()) / 2.0);
-        double g = Mth.lerp(partialTicks, this.target.zOld, this.target.getZ());
+        double d = Mth.lerp(partialTicks, this.targetXOld, this.targetX);
+        double e = Mth.lerp(partialTicks, this.targetYOld, this.targetY);
+        double g = Mth.lerp(partialTicks, this.targetZOld, this.targetZ);
         double h = Mth.lerp(f, this.itemEntity.getX(), d);
         double i = Mth.lerp(f, this.itemEntity.getY(), e);
         double j = Mth.lerp(f, this.itemEntity.getZ(), g);
@@ -79,6 +87,21 @@ public class ItemPickupParticle extends Particle {
         if (this.life == 3) {
             this.remove();
         }
+
+        this.saveOldPosition();
+        this.updatePosition();
+    }
+
+    private void updatePosition() {
+        this.targetX = this.target.getX();
+        this.targetY = (this.target.getY() + this.target.getEyeY()) / 2.0;
+        this.targetZ = this.target.getZ();
+    }
+
+    private void saveOldPosition() {
+        this.targetXOld = this.targetX;
+        this.targetYOld = this.targetY;
+        this.targetZOld = this.targetZ;
     }
 }
 

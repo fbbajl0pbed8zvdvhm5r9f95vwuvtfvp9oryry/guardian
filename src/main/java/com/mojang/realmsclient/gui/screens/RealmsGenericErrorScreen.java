@@ -77,7 +77,7 @@ public class RealmsGenericErrorScreen extends RealmsScreen {
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.lines.title, this.width / 2, 80, -1);
-        this.line2Split.renderCentered(guiGraphics, this.width / 2, 100, 9, -65536);
+        this.line2Split.renderCentered(guiGraphics, this.width / 2, 100, 9, -2142128);
     }
 
     @Environment(EnvType.CLIENT)

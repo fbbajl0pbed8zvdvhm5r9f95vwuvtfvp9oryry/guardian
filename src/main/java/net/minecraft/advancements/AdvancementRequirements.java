@@ -1,69 +1,49 @@
 package net.minecraft.advancements;
 
 import com.google.common.collect.Sets;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonSyntaxException;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
-import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.util.GsonHelper;
 
-public record AdvancementRequirements(String[][] requirements) {
-    public static final AdvancementRequirements EMPTY = new AdvancementRequirements(new String[0][]);
+public record AdvancementRequirements(List<List<String>> requirements) {
+    public static final Codec<AdvancementRequirements> CODEC = Codec.STRING
+        .listOf()
+        .listOf()
+        .xmap(AdvancementRequirements::new, AdvancementRequirements::requirements);
+    public static final AdvancementRequirements EMPTY = new AdvancementRequirements(List.of());
 
     public AdvancementRequirements(FriendlyByteBuf buffer) {
-        this(read(buffer));
-    }
-
-    private static String[][] read(FriendlyByteBuf buffer) {
-        String[][] strings = new String[buffer.readVarInt()][];
-
-        for (int i = 0; i < strings.length; i++) {
-            strings[i] = new String[buffer.readVarInt()];
-
-            for (int j = 0; j < strings[i].length; j++) {
-                strings[i][j] = buffer.readUtf();
-            }
-        }
-
-        return strings;
+        this(buffer.readList(friendlyByteBuf -> friendlyByteBuf.readList(FriendlyByteBuf::readUtf)));
     }
 
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeVarInt(this.requirements.length);
-
-        for (String[] strings : this.requirements) {
-            buffer.writeVarInt(strings.length);
-
-            for (String string : strings) {
-                buffer.writeUtf(string);
-            }
-        }
+        buffer.writeCollection(this.requirements, (friendlyByteBuf, list) -> friendlyByteBuf.writeCollection(list, FriendlyByteBuf::writeUtf));
     }
 
     public static AdvancementRequirements allOf(Collection<String> requirements) {
-        return new AdvancementRequirements(requirements.stream().map(string -> new String[]{string}).toArray(String[][]::new));
+        return new AdvancementRequirements(requirements.stream().map(List::of).toList());
     }
 
     public static AdvancementRequirements anyOf(Collection<String> criteria) {
-        return new AdvancementRequirements(new String[][]{criteria.toArray(String[]::new)});
+        return new AdvancementRequirements(List.of(List.copyOf(criteria)));
     }
 
     public int size() {
-        return this.requirements.length;
+        return this.requirements.size();
     }
 
     public boolean test(Predicate<String> predicate) {
-        if (this.requirements.length == 0) {
+        if (this.requirements.isEmpty()) {
             return false;
         }
 
-        for (String[] strings : this.requirements) {
-            if (!anyMatch(strings, predicate)) {
+        for (List<String> list : this.requirements) {
+            if (!anyMatch(list, predicate)) {
                 return false;
             }
         }
@@ -74,8 +54,8 @@ public record AdvancementRequirements(String[][] requirements) {
     public int count(Predicate<String> filter) {
         int i = 0;
 
-        for (String[] strings : this.requirements) {
-            if (anyMatch(strings, filter)) {
+        for (List<String> list : this.requirements) {
+            if (anyMatch(list, filter)) {
                 i++;
             }
         }
@@ -83,8 +63,8 @@ public record AdvancementRequirements(String[][] requirements) {
         return i;
     }
 
-    private static boolean anyMatch(String[] requirement, Predicate<String> predicate) {
-        for (String string : requirement) {
+    private static boolean anyMatch(List<String> requirements, Predicate<String> predicate) {
+        for (String string : requirements) {
             if (predicate.test(string)) {
                 return true;
             }
@@ -93,62 +73,42 @@ public record AdvancementRequirements(String[][] requirements) {
         return false;
     }
 
-    public static AdvancementRequirements fromJson(JsonArray json, Set<String> criteria) {
-        String[][] strings = new String[json.size()][];
+    public DataResult<AdvancementRequirements> validate(Set<String> requirements) {
         Set<String> set = new ObjectOpenHashSet<>();
 
-        for (int i = 0; i < json.size(); i++) {
-            JsonArray jsonArray = GsonHelper.convertToJsonArray(json.get(i), "requirements[" + i + "]");
-            if (jsonArray.isEmpty() && criteria.isEmpty()) {
-                throw new JsonSyntaxException("Requirement entry cannot be empty");
+        for (List<String> list : this.requirements) {
+            if (list.isEmpty() && requirements.isEmpty()) {
+                return DataResult.error(() -> "Requirement entry cannot be empty");
             }
 
-            strings[i] = new String[jsonArray.size()];
-
-            for (int j = 0; j < jsonArray.size(); j++) {
-                String string = GsonHelper.convertToString(jsonArray.get(j), "requirements[" + i + "][" + j + "]");
-                strings[i][j] = string;
-                set.add(string);
-            }
+            set.addAll(list);
         }
 
-        if (!criteria.equals(set)) {
-            Set<String> set2 = Sets.difference(criteria, set);
-            Set<String> set3 = Sets.difference(set, criteria);
-            throw new JsonSyntaxException(
-                "Advancement completion requirements did not exactly match specified criteria. Missing: " + set2 + ". Unknown: " + set3
+        if (!requirements.equals(set)) {
+            Set<String> set2 = Sets.difference(requirements, set);
+            Set<String> set3 = Sets.difference(set, requirements);
+            return DataResult.error(
+                () -> "Advancement completion requirements did not exactly match specified criteria. Missing: " + set2 + ". Unknown: " + set3
             );
         } else {
-            return new AdvancementRequirements(strings);
+            return DataResult.success(this);
         }
-    }
-
-    public JsonArray toJson() {
-        JsonArray jsonArray = new JsonArray();
-
-        for (String[] strings : this.requirements) {
-            JsonArray jsonArray2 = new JsonArray();
-            Arrays.stream(strings).forEach(jsonArray2::add);
-            jsonArray.add(jsonArray2);
-        }
-
-        return jsonArray;
     }
 
     public boolean isEmpty() {
-        return this.requirements.length == 0;
+        return this.requirements.isEmpty();
     }
 
     @Override
     public String toString() {
-        return Arrays.deepToString(this.requirements);
+        return this.requirements.toString();
     }
 
     public Set<String> names() {
         Set<String> set = new ObjectOpenHashSet<>();
 
-        for (String[] strings : this.requirements) {
-            Collections.addAll(set, strings);
+        for (List<String> list : this.requirements) {
+            set.addAll(list);
         }
 
         return set;

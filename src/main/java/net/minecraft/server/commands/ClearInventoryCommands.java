@@ -18,10 +18,10 @@ import net.minecraft.world.item.ItemStack;
 
 public class ClearInventoryCommands {
     private static final DynamicCommandExceptionType ERROR_SINGLE = new DynamicCommandExceptionType(
-        player -> Component.translatable("clear.failed.single", player)
+        player -> Component.translatableEscape("clear.failed.single", player)
     );
     private static final DynamicCommandExceptionType ERROR_MULTIPLE = new DynamicCommandExceptionType(
-        playerCount -> Component.translatable("clear.failed.multiple", playerCount)
+        playerCount -> Component.translatableEscape("clear.failed.multiple", playerCount)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {

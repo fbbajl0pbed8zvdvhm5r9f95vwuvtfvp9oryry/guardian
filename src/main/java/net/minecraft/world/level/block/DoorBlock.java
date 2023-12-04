@@ -1,5 +1,8 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,6 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -34,6 +38,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class DoorBlock extends Block {
+    public static final MapCodec<DoorBlock> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(BlockSetType.CODEC.fieldOf("block_set_type").forGetter(DoorBlock::type), propertiesCodec()).apply(instance, DoorBlock::new)
+    );
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
     public static final EnumProperty<DoorHingeSide> HINGE = BlockStateProperties.DOOR_HINGE;
@@ -46,7 +53,12 @@ public class DoorBlock extends Block {
     protected static final VoxelShape EAST_AABB = Block.box(0.0, 0.0, 0.0, 3.0, 16.0, 16.0);
     private final BlockSetType type;
 
-    protected DoorBlock(BlockBehaviour.Properties properties, BlockSetType type) {
+    @Override
+    public MapCodec<? extends DoorBlock> codec() {
+        return CODEC;
+    }
+
+    protected DoorBlock(BlockSetType type, BlockBehaviour.Properties properties) {
         super(properties.sound(type.soundType()));
         this.type = type;
         this.registerDefaultState(
@@ -69,17 +81,13 @@ public class DoorBlock extends Block {
         Direction direction = state.getValue(FACING);
         boolean bl = !state.getValue(OPEN);
         boolean bl2 = state.getValue(HINGE) == DoorHingeSide.RIGHT;
-        switch (direction) {
-            case EAST:
-            default:
-                return bl ? EAST_AABB : (bl2 ? NORTH_AABB : SOUTH_AABB);
-            case SOUTH:
-                return bl ? SOUTH_AABB : (bl2 ? EAST_AABB : WEST_AABB);
-            case WEST:
-                return bl ? WEST_AABB : (bl2 ? SOUTH_AABB : NORTH_AABB);
-            case NORTH:
-                return bl ? NORTH_AABB : (bl2 ? WEST_AABB : EAST_AABB);
-        }
+
+        return switch (direction) {
+            case SOUTH -> bl ? SOUTH_AABB : (bl2 ? EAST_AABB : WEST_AABB);
+            case WEST -> bl ? WEST_AABB : (bl2 ? SOUTH_AABB : NORTH_AABB);
+            case NORTH -> bl ? NORTH_AABB : (bl2 ? WEST_AABB : EAST_AABB);
+            default -> bl ? EAST_AABB : (bl2 ? NORTH_AABB : SOUTH_AABB);
+        };
     }
 
     /**
@@ -95,40 +103,40 @@ public class DoorBlock extends Block {
                 ? Blocks.AIR.defaultBlockState()
                 : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
         } else {
-            return facingState.is(this) && facingState.getValue(HALF) != doubleBlockHalf
-                ? state.setValue(FACING, facingState.getValue(FACING))
-                    .setValue(OPEN, facingState.getValue(OPEN))
-                    .setValue(HINGE, facingState.getValue(HINGE))
-                    .setValue(POWERED, facingState.getValue(POWERED))
+            return facingState.getBlock() instanceof DoorBlock && facingState.getValue(HALF) != doubleBlockHalf
+                ? facingState.setValue(HALF, doubleBlockHalf)
                 : Blocks.AIR.defaultBlockState();
         }
     }
 
-    /**
-     * Called before this block is destroyed by a player (regardless of whether the correct tool is used or not).
-     * This method is called before the block has been removed.
-     */
     @Override
-    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide && player.isCreative()) {
-            DoublePlantBlock.preventCreativeDropFromBottomPart(level, pos, state, player);
+    public void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
+        if (explosion.getBlockInteraction() == Explosion.BlockInteraction.TRIGGER_BLOCK
+            && state.getValue(HALF) == DoubleBlockHalf.LOWER
+            && !level.isClientSide()
+            && this.type.canOpenByWindCharge()
+            && !state.getValue(POWERED)) {
+            this.setOpen(null, level, state, pos, !this.isOpen(state));
         }
 
-        super.playerWillDestroy(level, pos, state, player);
+        super.onExplosionHit(state, level, pos, explosion, dropConsumer);
+    }
+
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide && (player.isCreative() || !player.hasCorrectToolForDrops(state))) {
+            DoublePlantBlock.preventDropFromBottomPart(level, pos, state, player);
+        }
+
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override
     public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
-        switch (type) {
-            case LAND:
-                return state.getValue(OPEN);
-            case WATER:
-                return false;
-            case AIR:
-                return state.getValue(OPEN);
-            default:
-                return false;
-        }
+        return switch (type) {
+            case LAND, AIR -> state.getValue(OPEN);
+            case WATER -> false;
+        };
     }
 
     @Nullable

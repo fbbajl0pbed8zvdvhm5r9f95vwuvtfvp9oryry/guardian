@@ -7,6 +7,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableMap.Builder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
@@ -56,7 +57,6 @@ import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.mutable.MutableObject;
@@ -66,18 +66,17 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public class ExtraCodecs {
-    public static final Codec<JsonElement> JSON = Codec.PASSTHROUGH
-        .xmap(dynamic -> dynamic.convert(JsonOps.INSTANCE).getValue(), jsonElement -> new Dynamic<>(JsonOps.INSTANCE, jsonElement));
-    public static final Codec<Component> COMPONENT = adaptJsonSerializer(Component.Serializer::fromJson, Component.Serializer::toJsonTree);
-    public static final Codec<Component> FLAT_COMPONENT = Codec.STRING.flatXmap(string -> {
+    public static final Codec<JsonElement> JSON = converter(JsonOps.INSTANCE);
+    public static final Codec<Object> JAVA = converter(JavaOps.INSTANCE);
+    public static final Codec<JsonElement> FLAT_JSON = Codec.STRING.flatXmap(string -> {
         try {
-            return DataResult.success(Component.Serializer.fromJson(string));
+            return DataResult.success(JsonParser.parseString(string));
         } catch (JsonParseException jsonParseException) {
             return DataResult.error(jsonParseException::getMessage);
         }
-    }, component -> {
+    }, jsonElement -> {
         try {
-            return DataResult.success(Component.Serializer.toJson(component));
+            return DataResult.success(GsonHelper.toStableString(jsonElement));
         } catch (IllegalArgumentException illegalArgumentException) {
             return DataResult.error(illegalArgumentException::getMessage);
         }
@@ -206,21 +205,8 @@ public class ExtraCodecs {
             : DataResult.success(string)
     );
 
-    @Deprecated
-    public static <T> Codec<T> adaptJsonSerializer(Function<JsonElement, T> encoder, Function<T, JsonElement> decoder) {
-        return JSON.flatXmap(jsonElement -> {
-            try {
-                return DataResult.success(encoder.apply(jsonElement));
-            } catch (JsonParseException jsonParseException) {
-                return DataResult.error(jsonParseException::getMessage);
-            }
-        }, object -> {
-            try {
-                return DataResult.success(decoder.apply((T)object));
-            } catch (IllegalArgumentException illegalArgumentException) {
-                return DataResult.error(illegalArgumentException::getMessage);
-            }
-        });
+    public static <T> Codec<T> converter(DynamicOps<T> ops) {
+        return Codec.PASSTHROUGH.xmap(dynamic -> dynamic.convert(ops).getValue(), object -> new Dynamic<>(ops, (T)object));
     }
 
     public static <F, S> Codec<Either<F, S>> xor(Codec<F> first, Codec<S> second) {
@@ -315,16 +301,40 @@ public class ExtraCodecs {
         };
     }
 
-    public static <E> Codec<E> overrideLifecycle(Codec<E> codec, final Function<E, Lifecycle> function, final Function<E, Lifecycle> function2) {
-        return codec.mapResult(new ResultFunction<E>() {
+    public static <E> MapCodec<E> orCompressed(final MapCodec<E> first, final MapCodec<E> second) {
+        return new MapCodec<E>() {
             @Override
-            public <T> DataResult<Pair<E, T>> apply(DynamicOps<T> ops, T input, DataResult<Pair<E, T>> a) {
-                return a.result().map(pair -> a.setLifecycle(function.apply(pair.getFirst()))).orElse(a);
+            public <T> RecordBuilder<T> encode(E input, DynamicOps<T> ops, RecordBuilder<T> prefix) {
+                return ops.compressMaps() ? second.encode(input, ops, prefix) : first.encode(input, ops, prefix);
             }
 
             @Override
-            public <T> DataResult<T> coApply(DynamicOps<T> ops, E input, DataResult<T> t) {
-                return t.setLifecycle(function2.apply(input));
+            public <T> DataResult<E> decode(DynamicOps<T> ops, MapLike<T> prefix) {
+                return ops.compressMaps() ? second.decode(ops, prefix) : first.decode(ops, prefix);
+            }
+
+            @Override
+            public <T> Stream<T> keys(DynamicOps<T> ops) {
+                return second.keys(ops);
+            }
+
+            @Override
+            public String toString() {
+                return first + " orCompressed " + second;
+            }
+        };
+    }
+
+    public static <E> Codec<E> overrideLifecycle(Codec<E> codec, final Function<E, Lifecycle> function, final Function<E, Lifecycle> function2) {
+        return codec.mapResult(new ResultFunction<E>() {
+            @Override
+            public <T> DataResult<Pair<E, T>> apply(DynamicOps<T> dynamicOps, T object, DataResult<Pair<E, T>> dataResult) {
+                return dataResult.result().map(pair -> dataResult.setLifecycle(function.apply(pair.getFirst()))).orElse(dataResult);
+            }
+
+            @Override
+            public <T> DataResult<T> coApply(DynamicOps<T> dynamicOps, E object, DataResult<T> dataResult) {
+                return dataResult.setLifecycle(function2.apply(object));
             }
 
             @Override
@@ -383,12 +393,12 @@ public class ExtraCodecs {
         );
     }
 
-    public static <T> Codec<T> recursive(Function<Codec<T>, Codec<T>> function) {
-        return new ExtraCodecs.RecursiveCodec<>(function);
+    public static <T> Codec<T> recursive(String name, Function<Codec<T>, Codec<T>> wrapper) {
+        return new ExtraCodecs.RecursiveCodec<>(name, wrapper);
     }
 
     public static <A> Codec<A> lazyInitializedCodec(Supplier<Codec<A>> delegate) {
-        return new ExtraCodecs.RecursiveCodec<>(codec -> delegate.get());
+        return new ExtraCodecs.RecursiveCodec<>(delegate.toString(), codec -> delegate.get());
     }
 
     public static <A> MapCodec<Optional<A>> strictOptionalField(Codec<A> elementCodec, String name) {
@@ -448,11 +458,11 @@ public class ExtraCodecs {
     public static <A> Codec<A> catchDecoderException(final Codec<A> codec) {
         return Codec.of(codec, new Decoder<A>() {
             @Override
-            public <T> DataResult<Pair<A, T>> decode(DynamicOps<T> ops, T input) {
+            public <T> DataResult<Pair<A, T>> decode(DynamicOps<T> dynamicOps, T object) {
                 try {
-                    return codec.decode(ops, input);
+                    return codec.decode(dynamicOps, object);
                 } catch (Exception exception) {
-                    return DataResult.error(() -> "Caught exception decoding " + input + ": " + exception.getMessage());
+                    return DataResult.error(() -> "Caught exception decoding " + object + ": " + exception.getMessage());
                 }
             }
         });
@@ -498,6 +508,47 @@ public class ExtraCodecs {
 
     public static <T> Codec<Object2BooleanMap<T>> object2BooleanMap(Codec<T> codec) {
         return Codec.unboundedMap(codec, Codec.BOOL).xmap(Object2BooleanOpenHashMap::new, Object2ObjectOpenHashMap::new);
+    }
+
+    @Deprecated
+    public static <K, V> MapCodec<V> dispatchOptionalValue(
+        final String string,
+        final String string2,
+        final Codec<K> codec,
+        final Function<? super V, ? extends K> function,
+        final Function<? super K, ? extends Codec<? extends V>> function2
+    ) {
+        return new MapCodec<V>() {
+            @Override
+            public <T> Stream<T> keys(DynamicOps<T> ops) {
+                return Stream.of(ops.createString(string), ops.createString(string2));
+            }
+
+            @Override
+            public <T> DataResult<V> decode(DynamicOps<T> ops, MapLike<T> input) {
+                T object = input.get(string);
+                return object == null ? DataResult.error(() -> "Missing \"" + string + "\" in: " + input) : codec.decode(ops, object).flatMap(pair -> {
+                    T objectx = Objects.requireNonNullElseGet(input.get(string2), ops::emptyMap);
+                    return function2.apply(pair.getFirst()).decode(ops, objectx).map(Pair::getFirst);
+                });
+            }
+
+            @Override
+            public <T> RecordBuilder<T> encode(V input, DynamicOps<T> ops, RecordBuilder<T> prefix) {
+                K object = (K)function.apply(input);
+                prefix.add(string, codec.encodeStart(ops, object));
+                DataResult<T> dataResult = this.encode(function2.apply(object), input, ops);
+                if (dataResult.result().isEmpty() || !Objects.equals(dataResult.result().get(), ops.emptyMap())) {
+                    prefix.add(string2, dataResult);
+                }
+
+                return prefix;
+            }
+
+            private <T, V2 extends V> DataResult<T> encode(Codec<V2> valueCodec, V value, DynamicOps<T> ops) {
+                return valueCodec.encodeStart(ops, (V2)value);
+            }
+        };
     }
 
     public static final class EitherCodec<F, S> implements Codec<Either<F, S>> {
@@ -548,10 +599,12 @@ public class ExtraCodecs {
     }
 
     static class RecursiveCodec<T> implements Codec<T> {
+        private final String name;
         private final Supplier<Codec<T>> wrapped;
 
-        RecursiveCodec(Function<Codec<T>, Codec<T>> function) {
-            this.wrapped = Suppliers.memoize(() -> function.apply(this));
+        RecursiveCodec(String name, Function<Codec<T>, Codec<T>> wrapper) {
+            this.name = name;
+            this.wrapped = Suppliers.memoize(() -> wrapper.apply(this));
         }
 
         @Override
@@ -566,7 +619,7 @@ public class ExtraCodecs {
 
         @Override
         public String toString() {
-            return "RecursiveCodec[" + this.wrapped + "]";
+            return "RecursiveCodec[" + this.name + "]";
         }
     }
 
@@ -618,12 +671,12 @@ public class ExtraCodecs {
 
     public record StrictUnboundedMapCodec<K, V>(Codec<K> keyCodec, Codec<V> elementCodec) implements Codec<Map<K, V>>, BaseMapCodec<K, V> {
         @Override
-        public <T> DataResult<Map<K, V>> decode(DynamicOps<T> dynamicOps, MapLike<T> mapLike) {
+        public <T> DataResult<Map<K, V>> decode(DynamicOps<T> ops, MapLike<T> input) {
             Builder<K, V> builder = ImmutableMap.builder();
 
-            for (Pair<T, T> pair : mapLike.entries().toList()) {
-                DataResult<K> dataResult = this.keyCodec().parse(dynamicOps, pair.getFirst());
-                DataResult<V> dataResult2 = this.elementCodec().parse(dynamicOps, pair.getSecond());
+            for (Pair<T, T> pair : input.entries().toList()) {
+                DataResult<K> dataResult = this.keyCodec().parse(ops, pair.getFirst());
+                DataResult<V> dataResult2 = this.elementCodec().parse(ops, pair.getSecond());
                 DataResult<Pair<K, V>> dataResult3 = dataResult.apply2stable(Pair::of, dataResult2);
                 if (dataResult3.error().isPresent()) {
                     return DataResult.error(() -> {
@@ -652,15 +705,15 @@ public class ExtraCodecs {
         }
 
         @Override
-        public <T> DataResult<Pair<Map<K, V>, T>> decode(DynamicOps<T> dynamicOps, T object) {
-            return dynamicOps.getMap(object)
+        public <T> DataResult<Pair<Map<K, V>, T>> decode(DynamicOps<T> ops, T input) {
+            return ops.getMap(input)
                 .setLifecycle(Lifecycle.stable())
-                .flatMap(mapLike -> this.decode(dynamicOps, (MapLike<T>)mapLike))
-                .map(map -> Pair.of((Map<K, V>)map, object));
+                .flatMap(mapLike -> this.decode(ops, (MapLike<T>)mapLike))
+                .map(map -> Pair.of((Map<K, V>)map, input));
         }
 
-        public <T> DataResult<T> encode(Map<K, V> map, DynamicOps<T> dynamicOps, T object) {
-            return this.encode(map, dynamicOps, dynamicOps.mapBuilder()).build(object);
+        public <T> DataResult<T> encode(Map<K, V> input, DynamicOps<T> ops, T value) {
+            return this.encode(input, ops, ops.mapBuilder()).build(value);
         }
 
         @Override

@@ -45,7 +45,7 @@ public class BlockColors {
             (state, level, pos, tintIndex) -> level != null && pos != null ? BiomeColors.getAverageGrassColor(level, pos) : GrassColor.getDefaultColor(),
             Blocks.GRASS_BLOCK,
             Blocks.FERN,
-            Blocks.GRASS,
+            Blocks.SHORT_GRASS,
             Blocks.POTTED_FERN
         );
         blockColors.register((state, level, pos, tintIndex) -> {

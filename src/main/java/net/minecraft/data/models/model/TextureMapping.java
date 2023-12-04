@@ -240,6 +240,13 @@ public class TextureMapping {
         return new TextureMapping().put(TextureSlot.TORCH, torchTextureLocation);
     }
 
+    public static TextureMapping trialSpawner(Block trialSpawnerBlock, String sideSuffix, String topSuffix) {
+        return new TextureMapping()
+            .put(TextureSlot.SIDE, getBlockTexture(trialSpawnerBlock, sideSuffix))
+            .put(TextureSlot.TOP, getBlockTexture(trialSpawnerBlock, topSuffix))
+            .put(TextureSlot.BOTTOM, getBlockTexture(trialSpawnerBlock, "_bottom"));
+    }
+
     public static TextureMapping particleFromItem(Item particleItem) {
         return new TextureMapping().put(TextureSlot.PARTICLE, getItemTexture(particleItem));
     }

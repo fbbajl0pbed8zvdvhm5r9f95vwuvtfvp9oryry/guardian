@@ -1,13 +1,7 @@
 package net.minecraft.gametest.framework;
 
 import com.google.common.collect.Lists;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -16,16 +10,11 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.commands.arguments.blocks.BlockInput;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.Vec3i;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -33,20 +22,15 @@ import net.minecraft.world.level.block.entity.CommandBlockEntity;
 import net.minecraft.world.level.block.entity.StructureBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.StructureMode;
-import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 
 public class StructureUtils {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String DEFAULT_TEST_STRUCTURES_DIR = "gameteststructures";
     public static String testStructuresDir = "gameteststructures";
-    private static final int HOW_MANY_CHUNKS_TO_LOAD_IN_EACH_DIRECTION_OF_STRUCTURE = 4;
 
     public static Rotation getRotationForRotationSteps(int rotationSteps) {
         switch (rotationSteps) {
@@ -79,17 +63,17 @@ public class StructureUtils {
     }
 
     public static AABB getStructureBounds(StructureBlockEntity structureBlockEntity) {
-        BlockPos blockPos = structureBlockEntity.getBlockPos();
-        BlockPos blockPos2 = blockPos.offset(structureBlockEntity.getStructureSize().offset(-1, -1, -1));
-        BlockPos blockPos3 = StructureTemplate.transform(blockPos2, Mirror.NONE, structureBlockEntity.getRotation(), blockPos);
-        return new AABB(blockPos, blockPos3);
+        return AABB.of(getStructureBoundingBox(structureBlockEntity));
     }
 
     public static BoundingBox getStructureBoundingBox(StructureBlockEntity structureBlockEntity) {
-        BlockPos blockPos = structureBlockEntity.getBlockPos();
-        BlockPos blockPos2 = blockPos.offset(structureBlockEntity.getStructureSize().offset(-1, -1, -1));
-        BlockPos blockPos3 = StructureTemplate.transform(blockPos2, Mirror.NONE, structureBlockEntity.getRotation(), blockPos);
-        return BoundingBox.fromCorners(blockPos, blockPos3);
+        BlockPos blockPos = getStructureOrigin(structureBlockEntity);
+        BlockPos blockPos2 = getTransformedFarCorner(blockPos, structureBlockEntity.getStructureSize(), structureBlockEntity.getRotation());
+        return BoundingBox.fromCorners(blockPos, blockPos2);
+    }
+
+    public static BlockPos getStructureOrigin(StructureBlockEntity structureBlockEntity) {
+        return structureBlockEntity.getBlockPos().offset(structureBlockEntity.getStructurePos());
     }
 
     public static void addCommandBlockAndButtonToStartTest(BlockPos structureBlockPos, BlockPos offset, Rotation rotation, ServerLevel serverLevel) {
@@ -102,8 +86,8 @@ public class StructureUtils {
     }
 
     public static void createNewEmptyStructureBlock(String structureName, BlockPos pos, Vec3i size, Rotation rotation, ServerLevel serverLevel) {
-        BoundingBox boundingBox = getStructureBoundingBox(pos, size, rotation);
-        clearSpaceForStructure(boundingBox, pos.getY(), serverLevel);
+        BoundingBox boundingBox = getStructureBoundingBox(pos.above(), size, rotation);
+        clearSpaceForStructure(boundingBox, serverLevel);
         serverLevel.setBlockAndUpdate(pos, Blocks.STRUCTURE_BLOCK.defaultBlockState());
         StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(pos);
         structureBlockEntity.setIgnoreEntities(false);
@@ -113,13 +97,11 @@ public class StructureUtils {
         structureBlockEntity.setShowBoundingBox(true);
     }
 
-    /**
-     * @param dontPlaceOnSizeMismatch If true, the structure won't be placed if the structure block size doesn't match the structure template size
-     */
-    public static StructureBlockEntity spawnStructure(
-        String structureName, BlockPos pos, Rotation rotation, int i, ServerLevel serverLevel, boolean dontPlaceOnSizeMismatch
-    ) {
-        Vec3i vec3i = getStructureTemplate(structureName, serverLevel).getSize();
+    public static StructureBlockEntity prepareTestStructure(GameTestInfo gameTestInfo, BlockPos pos, Rotation rotation, ServerLevel level) {
+        Vec3i vec3i = level.getStructureManager()
+            .get(new ResourceLocation(gameTestInfo.getStructureName()))
+            .orElseThrow(() -> new IllegalStateException("Missing test structure: " + gameTestInfo.getStructureName()))
+            .getSize();
         BoundingBox boundingBox = getStructureBoundingBox(pos, vec3i, rotation);
         BlockPos blockPos;
         if (rotation == Rotation.NONE) {
@@ -136,42 +118,36 @@ public class StructureUtils {
             blockPos = pos.offset(0, 0, vec3i.getX() - 1);
         }
 
-        forceLoadChunks(pos, serverLevel);
-        clearSpaceForStructure(boundingBox, pos.getY(), serverLevel);
-        StructureBlockEntity structureBlockEntity = createStructureBlock(structureName, blockPos, rotation, serverLevel, dontPlaceOnSizeMismatch);
-        serverLevel.getBlockTicks().clearArea(boundingBox);
-        serverLevel.clearBlockEvents(boundingBox);
-        return structureBlockEntity;
+        forceLoadChunks(boundingBox, level);
+        clearSpaceForStructure(boundingBox, level);
+        return createStructureBlock(gameTestInfo, blockPos.below(), rotation, level);
     }
 
-    private static void forceLoadChunks(BlockPos pos, ServerLevel serverLevel) {
-        ChunkPos chunkPos = new ChunkPos(pos);
-
-        for (int i = -1; i < 4; i++) {
-            for (int j = -1; j < 4; j++) {
-                int k = chunkPos.x + i;
-                int l = chunkPos.z + j;
-                serverLevel.setChunkForced(k, l, true);
-            }
-        }
+    private static void forceLoadChunks(BoundingBox boundingBox, ServerLevel level) {
+        boundingBox.intersectingChunks().forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, true));
     }
 
-    public static void clearSpaceForStructure(BoundingBox boundingBox, int structureBlockY, ServerLevel serverLevel) {
+    public static void clearSpaceForStructure(BoundingBox boundingBox, ServerLevel level) {
+        int i = boundingBox.minY() - 1;
         BoundingBox boundingBox2 = new BoundingBox(
             boundingBox.minX() - 2, boundingBox.minY() - 3, boundingBox.minZ() - 3, boundingBox.maxX() + 3, boundingBox.maxY() + 20, boundingBox.maxZ() + 3
         );
-        BlockPos.betweenClosedStream(boundingBox2).forEach(blockPos -> clearBlock(structureBlockY, blockPos, serverLevel));
-        serverLevel.getBlockTicks().clearArea(boundingBox2);
-        serverLevel.clearBlockEvents(boundingBox2);
+        BlockPos.betweenClosedStream(boundingBox2).forEach(blockPos -> clearBlock(i, blockPos, level));
+        level.getBlockTicks().clearArea(boundingBox2);
+        level.clearBlockEvents(boundingBox2);
         AABB aABB = new AABB(boundingBox2.minX(), boundingBox2.minY(), boundingBox2.minZ(), boundingBox2.maxX(), boundingBox2.maxY(), boundingBox2.maxZ());
-        List<Entity> list = serverLevel.getEntitiesOfClass(Entity.class, aABB, entity -> !(entity instanceof Player));
+        List<Entity> list = level.getEntitiesOfClass(Entity.class, aABB, entity -> !(entity instanceof Player));
         list.forEach(Entity::discard);
     }
 
-    public static BoundingBox getStructureBoundingBox(BlockPos pos, Vec3i offset, Rotation rotation) {
+    public static BlockPos getTransformedFarCorner(BlockPos pos, Vec3i offset, Rotation rotation) {
         BlockPos blockPos = pos.offset(offset).offset(-1, -1, -1);
-        BlockPos blockPos2 = StructureTemplate.transform(blockPos, Mirror.NONE, rotation, pos);
-        BoundingBox boundingBox = BoundingBox.fromCorners(pos, blockPos2);
+        return StructureTemplate.transform(blockPos, Mirror.NONE, rotation, pos);
+    }
+
+    public static BoundingBox getStructureBoundingBox(BlockPos pos, Vec3i offset, Rotation rotation) {
+        BlockPos blockPos = getTransformedFarCorner(pos, offset, rotation);
+        BoundingBox boundingBox = BoundingBox.fromCorners(pos, blockPos);
         int i = Math.min(boundingBox.minX(), boundingBox.maxX());
         int j = Math.min(boundingBox.minZ(), boundingBox.maxZ());
         return boundingBox.move(pos.getX() - i, 0, pos.getZ() - j);
@@ -191,92 +167,37 @@ public class StructureUtils {
 
     public static Collection<BlockPos> findStructureBlocks(BlockPos pos, int radius, ServerLevel serverLevel) {
         Collection<BlockPos> collection = Lists.newArrayList();
-        AABB aABB = new AABB(pos);
-        aABB = aABB.inflate(radius);
-
-        for (int i = (int)aABB.minX; i <= (int)aABB.maxX; i++) {
-            for (int j = (int)aABB.minY; j <= (int)aABB.maxY; j++) {
-                for (int k = (int)aABB.minZ; k <= (int)aABB.maxZ; k++) {
-                    BlockPos blockPos = new BlockPos(i, j, k);
-                    BlockState blockState = serverLevel.getBlockState(blockPos);
-                    if (blockState.is(Blocks.STRUCTURE_BLOCK)) {
-                        collection.add(blockPos);
-                    }
-                }
+        BoundingBox boundingBox = new BoundingBox(pos).inflatedBy(radius);
+        BlockPos.betweenClosedStream(boundingBox).forEach(blockPos -> {
+            if (serverLevel.getBlockState(blockPos).is(Blocks.STRUCTURE_BLOCK)) {
+                collection.add(blockPos.immutable());
             }
-        }
-
+        });
         return collection;
     }
 
-    private static StructureTemplate getStructureTemplate(String structureName, ServerLevel serverLevel) {
-        StructureTemplateManager structureTemplateManager = serverLevel.getStructureManager();
-        Optional<StructureTemplate> optional = structureTemplateManager.get(new ResourceLocation(structureName));
-        if (optional.isPresent()) {
-            return optional.get();
-        } else {
-            String string = structureName + ".snbt";
-            Path path = Paths.get(testStructuresDir, string);
-            CompoundTag compoundTag = tryLoadStructure(path);
-            if (compoundTag == null) {
-                throw new RuntimeException("Could not find structure file " + path + ", and the structure is not available in the world structures either.");
-            } else {
-                return structureTemplateManager.readStructure(compoundTag);
-            }
-        }
-    }
-
-    private static StructureBlockEntity createStructureBlock(
-        String structureName, BlockPos pos, Rotation rotation, ServerLevel serverLevel, boolean dontPlaceOnSizeMismatch
-    ) {
-        serverLevel.setBlockAndUpdate(pos, Blocks.STRUCTURE_BLOCK.defaultBlockState());
-        StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(pos);
+    private static StructureBlockEntity createStructureBlock(GameTestInfo gameTestInfo, BlockPos pos, Rotation rotation, ServerLevel level) {
+        level.setBlockAndUpdate(pos, Blocks.STRUCTURE_BLOCK.defaultBlockState());
+        StructureBlockEntity structureBlockEntity = (StructureBlockEntity)level.getBlockEntity(pos);
         structureBlockEntity.setMode(StructureMode.LOAD);
         structureBlockEntity.setRotation(rotation);
         structureBlockEntity.setIgnoreEntities(false);
-        structureBlockEntity.setStructureName(new ResourceLocation(structureName));
-        structureBlockEntity.loadStructure(serverLevel, dontPlaceOnSizeMismatch);
-        if (structureBlockEntity.getStructureSize() != Vec3i.ZERO) {
-            return structureBlockEntity;
+        structureBlockEntity.setStructureName(new ResourceLocation(gameTestInfo.getStructureName()));
+        structureBlockEntity.setMetaData(gameTestInfo.getTestName());
+        if (!structureBlockEntity.loadStructureInfo(level)) {
+            throw new RuntimeException(
+                "Failed to load structure info for test: " + gameTestInfo.getTestName() + ". Structure name: " + gameTestInfo.getStructureName()
+            );
         } else {
-            StructureTemplate structureTemplate = getStructureTemplate(structureName, serverLevel);
-            structureBlockEntity.loadStructure(serverLevel, dontPlaceOnSizeMismatch, structureTemplate);
-            if (structureBlockEntity.getStructureSize() == Vec3i.ZERO) {
-                throw new RuntimeException("Failed to load structure " + structureName);
-            } else {
-                return structureBlockEntity;
-            }
-        }
-    }
-
-    @Nullable
-    private static CompoundTag tryLoadStructure(Path pathToStructure) {
-        try {
-            BufferedReader bufferedReader = Files.newBufferedReader(pathToStructure);
-            String string = IOUtils.toString(bufferedReader);
-            return NbtUtils.snbtToStructure(string);
-        } catch (IOException iOException) {
-            return null;
-        } catch (CommandSyntaxException commandSyntaxException) {
-            throw new RuntimeException("Error while trying to load structure " + pathToStructure, commandSyntaxException);
+            return structureBlockEntity;
         }
     }
 
     private static void clearBlock(int structureBlockY, BlockPos pos, ServerLevel serverLevel) {
-        BlockState blockState = null;
-        RegistryAccess registryAccess = serverLevel.registryAccess();
-        FlatLevelGeneratorSettings flatLevelGeneratorSettings = FlatLevelGeneratorSettings.getDefault(
-            registryAccess.lookupOrThrow(Registries.BIOME),
-            registryAccess.lookupOrThrow(Registries.STRUCTURE_SET),
-            registryAccess.lookupOrThrow(Registries.PLACED_FEATURE)
-        );
-        List<BlockState> list = flatLevelGeneratorSettings.getLayers();
-        int i = pos.getY() - serverLevel.getMinBuildHeight();
-        if (pos.getY() < structureBlockY && i > 0 && i <= list.size()) {
-            blockState = list.get(i - 1);
-        }
-
-        if (blockState == null) {
+        BlockState blockState;
+        if (pos.getY() < structureBlockY) {
+            blockState = Blocks.STONE.defaultBlockState();
+        } else {
             blockState = Blocks.AIR.defaultBlockState();
         }
 
@@ -287,8 +208,7 @@ public class StructureUtils {
 
     private static boolean doesStructureContain(BlockPos structureBlockPos, BlockPos posToTest, ServerLevel serverLevel) {
         StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(structureBlockPos);
-        AABB aABB = getStructureBounds(structureBlockEntity).inflate(1.0);
-        return aABB.contains(Vec3.atCenterOf(posToTest));
+        return getStructureBoundingBox(structureBlockEntity).isInside(posToTest);
     }
 }
 

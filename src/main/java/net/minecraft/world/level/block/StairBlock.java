@@ -1,18 +1,12 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Explosion;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,12 +20,15 @@ import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class StairBlock extends Block implements SimpleWaterloggedBlock {
+    public static final MapCodec<StairBlock> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(BlockState.CODEC.fieldOf("base_state").forGetter(stairBlock -> stairBlock.baseState), propertiesCodec())
+            .apply(instance, StairBlock::new)
+    );
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<Half> HALF = BlockStateProperties.HALF;
     public static final EnumProperty<StairsShape> SHAPE = BlockStateProperties.STAIRS_SHAPE;
@@ -50,12 +47,15 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
     protected static final VoxelShape[] BOTTOM_SHAPES = makeShapes(BOTTOM_AABB, OCTET_NPN, OCTET_PPN, OCTET_NPP, OCTET_PPP);
     private static final int[] SHAPE_BY_STATE = new int[]{12, 5, 3, 10, 14, 13, 7, 11, 13, 7, 11, 14, 8, 4, 1, 2, 4, 1, 2, 8};
     private final Block base;
-    private final BlockState baseState;
+    protected final BlockState baseState;
+
+    @Override
+    public MapCodec<? extends StairBlock> codec() {
+        return CODEC;
+    }
 
     private static VoxelShape[] makeShapes(VoxelShape slabShape, VoxelShape nwCorner, VoxelShape neCorner, VoxelShape swCorner, VoxelShape seCorner) {
-        return IntStream.range(0, 16)
-            .mapToObj(bitField -> makeStairShape(bitField, slabShape, nwCorner, neCorner, swCorner, seCorner))
-            .toArray(VoxelShape[]::new);
+        return IntStream.range(0, 16).mapToObj(i -> makeStairShape(i, slabShape, nwCorner, neCorner, swCorner, seCorner)).toArray(VoxelShape[]::new);
     }
 
     /**
@@ -113,86 +113,11 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
-     */
-    @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        this.base.animateTick(state, level, pos, random);
-    }
-
-    @Override
-    public void attack(BlockState state, Level level, BlockPos pos, Player player) {
-        this.baseState.attack(level, pos, player);
-    }
-
-    /**
-     * Called after this block has been removed by a player.
-     */
-    @Override
-    public void destroy(LevelAccessor level, BlockPos pos, BlockState state) {
-        this.base.destroy(level, pos, state);
-    }
-
-    /**
      * @return how much this block resists an explosion
      */
     @Override
     public float getExplosionResistance() {
         return this.base.getExplosionResistance();
-    }
-
-    @Override
-    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
-        if (!state.is(state.getBlock())) {
-            level.neighborChanged(this.baseState, pos, Blocks.AIR, pos, false);
-            this.base.onPlace(this.baseState, level, pos, oldState, false);
-        }
-    }
-
-    @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (!state.is(newState.getBlock())) {
-            this.baseState.onRemove(level, pos, newState, isMoving);
-        }
-    }
-
-    @Override
-    public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
-        this.base.stepOn(level, pos, state, entity);
-    }
-
-    /**
-     * @return whether this block needs random ticking.
-     */
-    @Override
-    public boolean isRandomlyTicking(BlockState state) {
-        return this.base.isRandomlyTicking(state);
-    }
-
-    /**
-     * Performs a random tick on a block.
-     */
-    @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        this.base.randomTick(state, level, pos, random);
-    }
-
-    @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        this.base.tick(state, level, pos, random);
-    }
-
-    @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        return this.baseState.use(level, player, hand, hit);
-    }
-
-    /**
-     * Called when this Block is destroyed by an Explosion
-     */
-    @Override
-    public void wasExploded(Level level, BlockPos pos, Explosion explosion) {
-        this.base.wasExploded(level, pos, explosion);
     }
 
     @Override

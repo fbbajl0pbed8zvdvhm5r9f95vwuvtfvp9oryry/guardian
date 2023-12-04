@@ -31,7 +31,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.StemBlock;
-import net.minecraft.world.level.block.StemGrownBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -412,9 +411,11 @@ public class UpgradeData {
             @Override
             public BlockState updateShape(BlockState state, Direction direction, BlockState offsetState, LevelAccessor level, BlockPos pos, BlockPos offsetPos) {
                 if (state.getValue(StemBlock.AGE) == 7) {
-                    StemGrownBlock stemGrownBlock = ((StemBlock)state.getBlock()).getFruit();
-                    if (offsetState.is(stemGrownBlock)) {
-                        return stemGrownBlock.getAttachedStem().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, direction);
+                    Block block = state.is(Blocks.PUMPKIN_STEM) ? Blocks.PUMPKIN : Blocks.MELON;
+                    if (offsetState.is(block)) {
+                        return (state.is(Blocks.PUMPKIN_STEM) ? Blocks.ATTACHED_PUMPKIN_STEM : Blocks.ATTACHED_MELON_STEM)
+                            .defaultBlockState()
+                            .setValue(HorizontalDirectionalBlock.FACING, direction);
                     }
                 }
 

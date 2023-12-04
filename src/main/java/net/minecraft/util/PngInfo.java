@@ -4,6 +4,8 @@ import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 
 public record PngInfo(int width, int height) {
     private static final long PNG_HEADER = -8552249625308161526L;
@@ -31,6 +33,24 @@ public record PngInfo(int width, int height) {
 
     public static PngInfo fromBytes(byte[] bytes) throws IOException {
         return fromStream(new ByteArrayInputStream(bytes));
+    }
+
+    public static void validateHeader(ByteBuffer buffer) throws IOException {
+        ByteOrder byteOrder = buffer.order();
+        buffer.order(ByteOrder.BIG_ENDIAN);
+        if (buffer.getLong(0) != -8552249625308161526L) {
+            throw new IOException("Bad PNG Signature");
+        }
+
+        if (buffer.getInt(8) != 13) {
+            throw new IOException("Bad length for IHDR chunk!");
+        }
+
+        if (buffer.getInt(12) != 1229472850) {
+            throw new IOException("Bad type for IHDR chunk!");
+        }
+
+        buffer.order(byteOrder);
     }
 }
 

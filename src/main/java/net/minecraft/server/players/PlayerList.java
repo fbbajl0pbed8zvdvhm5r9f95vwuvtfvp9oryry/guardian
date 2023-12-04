@@ -653,7 +653,10 @@ public abstract class PlayerList {
 
     @Nullable
     public ServerPlayer getPlayerByName(String username) {
-        for (ServerPlayer serverPlayer : this.players) {
+        int i = this.players.size();
+
+        for (int j = 0; j < i; j++) {
+            ServerPlayer serverPlayer = this.players.get(j);
             if (serverPlayer.getGameProfile().getName().equalsIgnoreCase(username)) {
                 return serverPlayer;
             }
@@ -717,6 +720,9 @@ public abstract class PlayerList {
             player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.RAIN_LEVEL_CHANGE, level.getRainLevel(1.0F)));
             player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.THUNDER_LEVEL_CHANGE, level.getThunderLevel(1.0F)));
         }
+
+        player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.LEVEL_CHUNKS_LOAD_START, 0.0F));
+        this.server.tickRateManager().updateJoiningPlayer(player);
     }
 
     /**

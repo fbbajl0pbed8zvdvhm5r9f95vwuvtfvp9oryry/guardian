@@ -11,11 +11,8 @@ public class StringUtil {
     private static final Pattern LINE_PATTERN = Pattern.compile("\\r\\n|\\v");
     private static final Pattern LINE_END_PATTERN = Pattern.compile("(?:\\r\\n|\\v)$");
 
-    /**
-     * Returns the time elapsed for the given number of ticks, in "mm:ss" format.
-     */
-    public static String formatTickDuration(int ticks) {
-        int i = ticks / 20;
+    public static String formatTickDuration(int ticks, float ticksPerSecond) {
+        int i = Mth.floor(ticks / ticksPerSecond);
         int j = i / 60;
         i %= 60;
         int k = j / 60;

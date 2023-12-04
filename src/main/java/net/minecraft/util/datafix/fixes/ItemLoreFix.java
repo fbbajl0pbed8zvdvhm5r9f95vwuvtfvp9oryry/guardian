@@ -9,7 +9,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.Dynamic;
 import java.util.stream.Stream;
-import net.minecraft.network.chat.Component;
+import net.minecraft.util.datafix.ComponentDataFixUtils;
 
 public class ItemLoreFix extends DataFix {
     public ItemLoreFix(Schema outputSchema, boolean changesType) {
@@ -42,11 +42,7 @@ public class ItemLoreFix extends DataFix {
     }
 
     private static <T> Stream<Dynamic<T>> fixLoreList(Stream<Dynamic<T>> loreListTags) {
-        return loreListTags.map(dynamic -> DataFixUtils.orElse(dynamic.asString().map(ItemLoreFix::fixLoreEntry).map(dynamic::createString).result(), dynamic));
-    }
-
-    private static String fixLoreEntry(String lore) {
-        return Component.Serializer.toJson(Component.literal(lore));
+        return loreListTags.map(ComponentDataFixUtils::wrapLiteralStringAsComponent);
     }
 }
 

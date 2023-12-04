@@ -109,11 +109,11 @@ public class KeyboardHandler {
     }
 
     private void debugFeedbackTranslated(String message, Object... args) {
-        this.debugFeedbackComponent(Component.translatable(message, args));
+        this.debugFeedbackComponent(Component.translatableEscape(message, args));
     }
 
     private void debugWarningTranslated(String message, Object... args) {
-        this.debugComponent(ChatFormatting.RED, Component.translatable(message, args));
+        this.debugComponent(ChatFormatting.RED, Component.translatableEscape(message, args));
     }
 
     private void debugFeedback(String message, Object... args) {
@@ -384,10 +384,11 @@ public class KeyboardHandler {
             }
 
             if (this.minecraft.getNarrator().isActive() && this.minecraft.options.narratorHotkey().get()) {
-                boolean bl2 = screen == null || !(screen.getFocused() instanceof EditBox) || !((EditBox)screen.getFocused()).canConsumeInput();
+                boolean bl2 = screen == null || !(screen.getFocused() instanceof EditBox editBox && editBox.canConsumeInput());
                 if (action != 0 && key == 66 && Screen.hasControlDown() && bl2) {
                     boolean bl3 = this.minecraft.options.narrator().get() == NarratorStatus.OFF;
                     this.minecraft.options.narrator().set(NarratorStatus.byId(this.minecraft.options.narrator().get().getId() + 1));
+                    this.minecraft.options.save();
                     if (screen instanceof SimpleOptionsSubScreen) {
                         ((SimpleOptionsSubScreen)screen).updateNarratorButton();
                     }
@@ -413,43 +414,47 @@ public class KeyboardHandler {
                 }
             }
 
-            if (this.minecraft.screen == null || this.minecraft.screen instanceof PauseScreen pauseScreen && !pauseScreen.showsPauseMenu()) {
-                InputConstants.Key key2 = InputConstants.getKey(key, scanCode);
-                if (action == 0) {
-                    KeyMapping.set(key2, false);
-                    if (key == 292) {
-                        if (this.handledDebugKey) {
-                            this.handledDebugKey = false;
-                        } else {
-                            this.minecraft.getDebugOverlay().toggleOverlay();
-                        }
+            InputConstants.Key key2 = InputConstants.getKey(key, scanCode);
+            boolean bl4 = this.minecraft.screen == null;
+            boolean bl5 = bl4 || this.minecraft.screen instanceof PauseScreen pauseScreen && !pauseScreen.showsPauseMenu();
+            if (action == 0) {
+                KeyMapping.set(key2, false);
+                if (bl5 && key == 292) {
+                    if (this.handledDebugKey) {
+                        this.handledDebugKey = false;
+                    } else {
+                        this.minecraft.getDebugOverlay().toggleOverlay();
                     }
-                } else {
+                }
+            } else {
+                boolean bl6 = false;
+                if (bl5) {
                     if (key == 293 && this.minecraft.gameRenderer != null) {
                         this.minecraft.gameRenderer.togglePostEffect();
                     }
 
-                    boolean bl4 = false;
                     if (key == 256) {
                         this.minecraft.pauseGame(bl);
-                        bl4 |= bl;
+                        bl6 |= bl;
                     }
 
-                    bl4 |= bl && this.handleDebugKeys(key);
-                    this.handledDebugKey |= bl4;
+                    bl6 |= bl && this.handleDebugKeys(key);
+                    this.handledDebugKey |= bl6;
                     if (key == 290) {
                         this.minecraft.options.hideGui = !this.minecraft.options.hideGui;
                     }
 
-                    if (bl4) {
+                    if (this.minecraft.getDebugOverlay().showProfilerChart() && !bl && key >= 48 && key <= 57) {
+                        this.minecraft.debugFpsMeterKeyPress(key - 48);
+                    }
+                }
+
+                if (bl4) {
+                    if (bl6) {
                         KeyMapping.set(key2, false);
                     } else {
                         KeyMapping.set(key2, true);
                         KeyMapping.click(key2);
-                    }
-
-                    if (this.minecraft.getDebugOverlay().showProfilerChart() && !bl && key >= 48 && key <= 57) {
-                        this.minecraft.debugFpsMeterKeyPress(key - 48);
                     }
                 }
             }

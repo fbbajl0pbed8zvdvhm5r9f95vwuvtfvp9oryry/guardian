@@ -29,6 +29,7 @@ public class ClientTelemetryManager implements AutoCloseable {
         thread.setName("Telemetry-Sender-#" + THREAD_COUNT.getAndIncrement());
         return thread;
     });
+    private final Minecraft minecraft;
     private final UserApiService userApiService;
     private final TelemetryPropertyMap deviceSessionProperties;
     private final Path logDirectory;
@@ -36,6 +37,7 @@ public class ClientTelemetryManager implements AutoCloseable {
     private final Supplier<TelemetryEventSender> outsideSessionSender = Suppliers.memoize(this::createEventSender);
 
     public ClientTelemetryManager(Minecraft minecraft, UserApiService userApiService, User user) {
+        this.minecraft = minecraft;
         this.userApiService = userApiService;
         TelemetryPropertyMap.Builder builder = TelemetryPropertyMap.builder();
         user.getXuid().ifPresent(userId -> builder.put(TelemetryProperty.USER_ID, userId));
@@ -45,7 +47,7 @@ public class ClientTelemetryManager implements AutoCloseable {
         builder.put(TelemetryProperty.OPERATING_SYSTEM, Util.getPlatform().telemetryName());
         builder.put(TelemetryProperty.PLATFORM, System.getProperty("os.name"));
         builder.put(TelemetryProperty.CLIENT_MODDED, Minecraft.checkModStatus().shouldReportAsModified());
-        builder.putIfNotNull(TelemetryProperty.LAUNCHER_NAME, System.getProperty("minecraft.launcher.brand"));
+        builder.putIfNotNull(TelemetryProperty.LAUNCHER_NAME, Minecraft.getLauncherBrand());
         this.deviceSessionProperties = builder.build();
         this.logDirectory = minecraft.gameDirectory.toPath().resolve("logs/telemetry");
         this.logManager = TelemetryLogManager.open(this.logDirectory);
@@ -60,7 +62,7 @@ public class ClientTelemetryManager implements AutoCloseable {
     }
 
     private TelemetryEventSender createEventSender() {
-        if (SharedConstants.IS_RUNNING_IN_IDE) {
+        if (!this.minecraft.allowsTelemetry()) {
             return TelemetryEventSender.DISABLED;
         }
 

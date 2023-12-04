@@ -26,12 +26,11 @@ public class SoundOptionsScreen extends OptionsSubScreen {
 
     @Override
     protected void init() {
-        this.list = new OptionsList(this.minecraft, this.width, this.height, 32, this.height - 32, 25);
+        this.list = this.addRenderableWidget(new OptionsList(this.minecraft, this.width, this.height - 64, 32, 25));
         this.list.addBig(this.options.getSoundSourceOptionInstance(SoundSource.MASTER));
         this.list.addSmall(this.getAllSoundOptionsExceptMaster());
         this.list.addBig(this.options.soundDevice());
         this.list.addSmall(buttonOptions(this.options));
-        this.addWidget(this.list);
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> {
             this.minecraft.options.save();
             this.minecraft.setScreen(this.lastScreen);
@@ -55,7 +54,8 @@ public class SoundOptionsScreen extends OptionsSubScreen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.basicListRender(guiGraphics, this.list, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
     }
 
     @Override

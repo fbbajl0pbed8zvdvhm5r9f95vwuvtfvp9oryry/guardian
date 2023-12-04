@@ -1,21 +1,20 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class EffectsChangedTrigger extends SimpleCriterionTrigger<EffectsChangedTrigger.TriggerInstance> {
-    public EffectsChangedTrigger.TriggerInstance createInstance(
-        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
-    ) {
-        Optional<MobEffectsPredicate> optional = MobEffectsPredicate.fromJson(json.get("effects"));
-        Optional<ContextAwarePredicate> optional2 = EntityPredicate.fromJson(json, "source", deserializationContext);
-        return new EffectsChangedTrigger.TriggerInstance(player, optional, optional2);
+    @Override
+    public Codec<EffectsChangedTrigger.TriggerInstance> codec() {
+        return EffectsChangedTrigger.TriggerInstance.CODEC;
     }
 
     public void trigger(ServerPlayer player, @Nullable Entity source) {
@@ -23,15 +22,16 @@ public class EffectsChangedTrigger extends SimpleCriterionTrigger<EffectsChanged
         this.trigger(player, instance -> instance.matches(player, lootContext));
     }
 
-    public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final Optional<MobEffectsPredicate> effects;
-        private final Optional<ContextAwarePredicate> source;
-
-        public TriggerInstance(Optional<ContextAwarePredicate> player, Optional<MobEffectsPredicate> effects, Optional<ContextAwarePredicate> source) {
-            super(player);
-            this.effects = effects;
-            this.source = source;
-        }
+    public record TriggerInstance(Optional<ContextAwarePredicate> player, Optional<MobEffectsPredicate> effects, Optional<ContextAwarePredicate> source)
+        implements SimpleCriterionTrigger.SimpleInstance {
+        public static final Codec<EffectsChangedTrigger.TriggerInstance> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "player").forGetter(EffectsChangedTrigger.TriggerInstance::player),
+                    ExtraCodecs.strictOptionalField(MobEffectsPredicate.CODEC, "effects").forGetter(EffectsChangedTrigger.TriggerInstance::effects),
+                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "source").forGetter(EffectsChangedTrigger.TriggerInstance::source)
+                )
+                .apply(instance, EffectsChangedTrigger.TriggerInstance::new)
+        );
 
         public static Criterion<EffectsChangedTrigger.TriggerInstance> hasEffects(MobEffectsPredicate.Builder effects) {
             return CriteriaTriggers.EFFECTS_CHANGED
@@ -52,11 +52,9 @@ public class EffectsChangedTrigger extends SimpleCriterionTrigger<EffectsChanged
         }
 
         @Override
-        public JsonObject serializeToJson() {
-            JsonObject jsonObject = super.serializeToJson();
-            this.effects.ifPresent(mobEffectsPredicate -> jsonObject.add("effects", mobEffectsPredicate.serializeToJson()));
-            this.source.ifPresent(contextAwarePredicate -> jsonObject.add("source", contextAwarePredicate.toJson()));
-            return jsonObject;
+        public void validate(CriterionValidator validator) {
+            SimpleCriterionTrigger.SimpleInstance.super.validate(validator);
+            validator.validateEntity(this.source, ".source");
         }
     }
 }

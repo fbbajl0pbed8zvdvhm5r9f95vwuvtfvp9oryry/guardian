@@ -88,11 +88,6 @@ public class Dolphin extends WaterAnimal {
     }
 
     @Override
-    public boolean canBreatheUnderwater() {
-        return false;
-    }
-
-    @Override
     protected void handleAirSupply(int airSupply) {
     }
 
@@ -608,7 +603,7 @@ public class Dolphin extends WaterAnimal {
                 double d = Dolphin.this.getEyeY() - 0.3F;
                 ItemEntity itemEntity = new ItemEntity(Dolphin.this.level(), Dolphin.this.getX(), d, Dolphin.this.getZ(), stack);
                 itemEntity.setPickUpDelay(40);
-                itemEntity.setThrower(Dolphin.this.getUUID());
+                itemEntity.setThrower(Dolphin.this);
                 float f = 0.3F;
                 float g = Dolphin.this.random.nextFloat() * (float) (Math.PI * 2);
                 float h = 0.02F * Dolphin.this.random.nextFloat();

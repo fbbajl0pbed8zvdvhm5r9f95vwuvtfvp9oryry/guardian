@@ -14,13 +14,13 @@ import net.minecraft.world.entity.EntityType;
 
 public class RideCommand {
     private static final DynamicCommandExceptionType ERROR_NOT_RIDING = new DynamicCommandExceptionType(
-        target -> Component.translatable("commands.ride.not_riding", target)
+        target -> Component.translatableEscape("commands.ride.not_riding", target)
     );
     private static final Dynamic2CommandExceptionType ERROR_ALREADY_RIDING = new Dynamic2CommandExceptionType(
-        (target, vehicle) -> Component.translatable("commands.ride.already_riding", target, vehicle)
+        (target, vehicle) -> Component.translatableEscape("commands.ride.already_riding", target, vehicle)
     );
     private static final Dynamic2CommandExceptionType ERROR_MOUNT_FAILED = new Dynamic2CommandExceptionType(
-        (target, vehicle) -> Component.translatable("commands.ride.mount.failure.generic", target, vehicle)
+        (target, vehicle) -> Component.translatableEscape("commands.ride.mount.failure.generic", target, vehicle)
     );
     private static final SimpleCommandExceptionType ERROR_MOUNTING_PLAYER = new SimpleCommandExceptionType(
         Component.translatable("commands.ride.mount.failure.cant_ride_players")

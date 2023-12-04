@@ -1,0 +1,253 @@
+package net.minecraft.world.level.block;
+
+import com.mojang.serialization.MapCodec;
+import java.util.Optional;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.FrontAndTop;
+import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Container;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.CraftingContainer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeCache;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.CrafterBlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+public class CrafterBlock extends BaseEntityBlock {
+    public static final MapCodec<CrafterBlock> CODEC = simpleCodec(CrafterBlock::new);
+    public static final BooleanProperty CRAFTING = BlockStateProperties.CRAFTING;
+    public static final BooleanProperty TRIGGERED = BlockStateProperties.TRIGGERED;
+    private static final EnumProperty<FrontAndTop> ORIENTATION = BlockStateProperties.ORIENTATION;
+    private static final int MAX_CRAFTING_TICKS = 6;
+    private static final int CRAFTING_TICK_DELAY = 4;
+    private static final RecipeCache RECIPE_CACHE = new RecipeCache(10);
+
+    public CrafterBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(ORIENTATION, FrontAndTop.NORTH_UP).setValue(TRIGGERED, false).setValue(CRAFTING, false));
+    }
+
+    @Override
+    protected MapCodec<CrafterBlock> codec() {
+        return CODEC;
+    }
+
+    /**
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    /**
+     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
+     * 
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof CrafterBlockEntity crafterBlockEntity ? crafterBlockEntity.getRedstoneSignal() : 0;
+    }
+
+    @Override
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
+        boolean bl = level.hasNeighborSignal(pos);
+        boolean bl2 = state.getValue(TRIGGERED);
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (bl && !bl2) {
+            level.scheduleTick(pos, this, 4);
+            level.setBlock(pos, state.setValue(TRIGGERED, true), 2);
+            this.setBlockEntityTriggered(blockEntity, true);
+        } else if (!bl && bl2) {
+            level.setBlock(pos, state.setValue(TRIGGERED, false).setValue(CRAFTING, false), 2);
+            this.setBlockEntityTriggered(blockEntity, false);
+        }
+    }
+
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        this.dispenseFrom(state, level, pos);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
+        return level.isClientSide ? null : createTickerHelper(blockEntityType, BlockEntityType.CRAFTER, CrafterBlockEntity::serverTick);
+    }
+
+    private void setBlockEntityTriggered(@Nullable BlockEntity blockEntity, boolean triggered) {
+        if (blockEntity instanceof CrafterBlockEntity crafterBlockEntity) {
+            crafterBlockEntity.setTriggered(triggered);
+        }
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        CrafterBlockEntity crafterBlockEntity = new CrafterBlockEntity(pos, state);
+        crafterBlockEntity.setTriggered(state.hasProperty(TRIGGERED) && state.getValue(TRIGGERED));
+        return crafterBlockEntity;
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        Direction direction = context.getNearestLookingDirection().getOpposite();
+
+        Direction direction2 = switch (direction) {
+            case DOWN -> context.getHorizontalDirection().getOpposite();
+            case UP -> context.getHorizontalDirection();
+            case NORTH, SOUTH, WEST, EAST -> Direction.UP;
+        };
+        return this.defaultBlockState()
+            .setValue(ORIENTATION, FrontAndTop.fromFrontAndTop(direction, direction2))
+            .setValue(TRIGGERED, context.getLevel().hasNeighborSignal(context.getClickedPos()));
+    }
+
+    /**
+     * Called by BlockItem after this block has been placed.
+     */
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        if (stack.hasCustomHoverName() && level.getBlockEntity(pos) instanceof CrafterBlockEntity crafterBlockEntity) {
+            crafterBlockEntity.setCustomName(stack.getHoverName());
+        }
+
+        if (state.getValue(TRIGGERED)) {
+            level.scheduleTick(pos, this, 4);
+        }
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        Containers.dropContentsOnDestroy(state, newState, level, pos);
+        super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof CrafterBlockEntity) {
+            player.openMenu((CrafterBlockEntity)blockEntity);
+        }
+
+        return InteractionResult.CONSUME;
+    }
+
+    protected void dispenseFrom(BlockState state, ServerLevel level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof CrafterBlockEntity crafterBlockEntity) {
+            Optional<CraftingRecipe> optional = getPotentialResults(level, crafterBlockEntity);
+            if (optional.isEmpty()) {
+                level.levelEvent(1050, pos, 0);
+            } else {
+                crafterBlockEntity.setCraftingTicksRemaining(6);
+                level.setBlock(pos, state.setValue(CRAFTING, true), 2);
+                CraftingRecipe craftingRecipe = optional.get();
+                ItemStack itemStack = craftingRecipe.assemble(crafterBlockEntity, level.registryAccess());
+                itemStack.onCraftedBySystem(level);
+                this.dispenseItem(level, pos, crafterBlockEntity, itemStack, state);
+                craftingRecipe.getRemainingItems(crafterBlockEntity).forEach(item -> this.dispenseItem(level, pos, crafterBlockEntity, item, state));
+                crafterBlockEntity.getItems().forEach(itemStackx -> {
+                    if (!itemStackx.isEmpty()) {
+                        itemStackx.shrink(1);
+                    }
+                });
+                crafterBlockEntity.setChanged();
+            }
+        }
+    }
+
+    public static Optional<CraftingRecipe> getPotentialResults(Level level, CraftingContainer container) {
+        return RECIPE_CACHE.get(level, container);
+    }
+
+    private void dispenseItem(Level level, BlockPos pos, CrafterBlockEntity crafter, ItemStack item, BlockState state) {
+        Direction direction = state.getValue(ORIENTATION).front();
+        Container container = HopperBlockEntity.getContainerAt(level, pos.relative(direction));
+        ItemStack itemStack = item.copy();
+        if (container != null && (container instanceof CrafterBlockEntity || item.getCount() > container.getMaxStackSize())) {
+            while (!itemStack.isEmpty()) {
+                ItemStack itemStack2 = itemStack.copyWithCount(1);
+                ItemStack itemStack3 = HopperBlockEntity.addItem(crafter, container, itemStack2, direction.getOpposite());
+                if (!itemStack3.isEmpty()) {
+                    break;
+                }
+
+                itemStack.shrink(1);
+            }
+        } else if (container != null) {
+            while (!itemStack.isEmpty()) {
+                int i = itemStack.getCount();
+                itemStack = HopperBlockEntity.addItem(crafter, container, itemStack, direction.getOpposite());
+                if (i == itemStack.getCount()) {
+                    break;
+                }
+            }
+        }
+
+        if (!itemStack.isEmpty()) {
+            Vec3 vec3 = Vec3.atCenterOf(pos).relative(direction, 0.7);
+            DefaultDispenseItemBehavior.spawnItem(level, itemStack, 6, direction, vec3);
+            level.levelEvent(1049, pos, 0);
+            level.levelEvent(2010, pos, direction.get3DDataValue());
+        }
+    }
+
+    /**
+     * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
+    }
+
+    /**
+     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(ORIENTATION, rotation.rotation().rotate(state.getValue(ORIENTATION)));
+    }
+
+    /**
+     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public BlockState mirror(BlockState state, Mirror mirror) {
+        return state.setValue(ORIENTATION, mirror.rotation().rotate(state.getValue(ORIENTATION)));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(ORIENTATION, TRIGGERED, CRAFTING);
+    }
+}
+

@@ -44,7 +44,7 @@ import net.minecraft.world.level.levelgen.structure.structures.SwampHutStructure
 import net.minecraft.world.level.levelgen.structure.structures.WoodlandMansionStructure;
 
 public class Structures {
-    private static Structure.StructureSettings structure(
+    public static Structure.StructureSettings structure(
         HolderSet<Biome> biomes, Map<MobCategory, StructureSpawnOverride> spawnOverrides, GenerationStep.Decoration step, TerrainAdjustment terrainAdaptation
     ) {
         return new Structure.StructureSettings(biomes, spawnOverrides, step, terrainAdaptation);
@@ -341,7 +341,8 @@ public class Structures {
                 ConstantHeight.of(VerticalAnchor.absolute(-27)),
                 false,
                 Optional.empty(),
-                116
+                116,
+                List.of()
             )
         );
         context.register(

@@ -44,6 +44,7 @@ public class DebugRenderer {
     public final GameTestDebugRenderer gameTestDebugRenderer;
     public final GameEventListenerRenderer gameEventListenerRenderer;
     public final LightSectionDebugRenderer skyLightSectionDebugRenderer;
+    public final BreezeDebugRenderer breezeDebugRenderer;
     private boolean renderChunkborder;
 
     public DebugRenderer(Minecraft minecraft) {
@@ -66,6 +67,7 @@ public class DebugRenderer {
         this.gameTestDebugRenderer = new GameTestDebugRenderer();
         this.gameEventListenerRenderer = new GameEventListenerRenderer(minecraft);
         this.skyLightSectionDebugRenderer = new LightSectionDebugRenderer(minecraft, LightLayer.SKY);
+        this.breezeDebugRenderer = new BreezeDebugRenderer(minecraft);
     }
 
     public void clear() {
@@ -89,6 +91,7 @@ public class DebugRenderer {
         this.gameTestDebugRenderer.clear();
         this.gameEventListenerRenderer.clear();
         this.skyLightSectionDebugRenderer.clear();
+        this.breezeDebugRenderer.clear();
     }
 
     /**
@@ -128,13 +131,17 @@ public class DebugRenderer {
         }
     }
 
+    public static void renderFilledUnitCube(PoseStack poseStack, MultiBufferSource buffer, BlockPos pos, float red, float green, float blue, float alpha) {
+        renderFilledBox(poseStack, buffer, pos, pos.offset(1, 1, 1), red, green, blue, alpha);
+    }
+
     public static void renderFilledBox(
         PoseStack poseStack, MultiBufferSource buffer, BlockPos startPos, BlockPos endPos, float red, float green, float blue, float alpha
     ) {
         Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         if (camera.isInitialized()) {
             Vec3 vec3 = camera.getPosition().reverse();
-            AABB aABB = new AABB(startPos, endPos).move(vec3);
+            AABB aABB = AABB.encapsulatingFullBlocks(startPos, endPos).move(vec3);
             renderFilledBox(poseStack, buffer, aABB, red, green, blue, alpha);
         }
     }

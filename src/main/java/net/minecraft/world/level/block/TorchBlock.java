@@ -1,49 +1,42 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class TorchBlock extends Block {
-    protected static final int AABB_STANDING_OFFSET = 2;
-    protected static final VoxelShape AABB = Block.box(6.0, 0.0, 6.0, 10.0, 10.0, 10.0);
-    protected final ParticleOptions flameParticle;
+public class TorchBlock extends BaseTorchBlock {
+    protected static final MapCodec<SimpleParticleType> PARTICLE_OPTIONS_FIELD = BuiltInRegistries.PARTICLE_TYPE
+        .byNameCodec()
+        .comapFlatMap(
+            particleType -> particleType instanceof SimpleParticleType simpleParticleType
+                ? DataResult.success(simpleParticleType)
+                : DataResult.error(() -> "Not a SimpleParticleType: " + particleType),
+            simpleParticleType -> (ParticleType<?>)simpleParticleType
+        )
+        .fieldOf("particle_options");
+    public static final MapCodec<TorchBlock> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(PARTICLE_OPTIONS_FIELD.forGetter(torchBlock -> torchBlock.flameParticle), propertiesCodec())
+            .apply(instance, TorchBlock::new)
+    );
+    protected final SimpleParticleType flameParticle;
 
-    protected TorchBlock(BlockBehaviour.Properties properties, ParticleOptions flameParticle) {
+    @Override
+    public MapCodec<? extends TorchBlock> codec() {
+        return CODEC;
+    }
+
+    protected TorchBlock(SimpleParticleType flameParticle, BlockBehaviour.Properties properties) {
         super(properties);
         this.flameParticle = flameParticle;
-    }
-
-    @Override
-    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return AABB;
-    }
-
-    /**
-     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
-     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific direction passed in.
-     */
-    @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        return facing == Direction.DOWN && !this.canSurvive(state, level, currentPos)
-            ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
-    }
-
-    @Override
-    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-        return canSupportCenter(level, pos.below(), Direction.UP);
     }
 
     /**

@@ -7,15 +7,16 @@ import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.JsonOps;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -29,8 +30,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.flag.FeatureFlagSet;
-import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.DataPackConfig;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.WorldDataConfiguration;
@@ -113,6 +112,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
             this.get("level-type", stringx -> stringx.toLowerCase(Locale.ROOT), WorldPresets.NORMAL.location().toString())
         );
         this.serverResourcePackInfo = getServerPackInfo(
+            this.get("resource-pack-id", ""),
             this.get("resource-pack", ""),
             this.get("resource-pack-sha1", ""),
             this.getLegacyString("resource-pack-hash"),
@@ -147,7 +147,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     }
 
     private static Optional<MinecraftServer.ServerResourcePackInfo> getServerPackInfo(
-        String url, String sha1, @Nullable String hash, boolean isRequired, String promptJson
+        String id, String url, String sha1, @Nullable String hash, boolean isRequired, String promptJson
     ) {
         if (url.isEmpty()) {
             return Optional.empty();
@@ -175,24 +175,26 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         }
 
         Component component = parseResourcePackPrompt(promptJson);
-        return Optional.of(new MinecraftServer.ServerResourcePackInfo(url, string, isRequired, component));
+        UUID uUID;
+        if (id.isEmpty()) {
+            uUID = UUID.nameUUIDFromBytes(url.getBytes(StandardCharsets.UTF_8));
+            LOGGER.warn("resource-pack-id missing, using default of {}", uUID);
+        } else {
+            try {
+                uUID = UUID.fromString(id);
+            } catch (IllegalArgumentException illegalArgumentException) {
+                LOGGER.warn("Failed to parse '{}' into UUID", id);
+                return Optional.empty();
+            }
+        }
+
+        return Optional.of(new MinecraftServer.ServerResourcePackInfo(uUID, url, string, isRequired, component));
     }
 
     private static DataPackConfig getDatapackConfig(String initalEnabledPacks, String initialDisabledPacks) {
         List<String> list = COMMA_SPLITTER.splitToList(initalEnabledPacks);
         List<String> list2 = COMMA_SPLITTER.splitToList(initialDisabledPacks);
         return new DataPackConfig(list, list2);
-    }
-
-    private static FeatureFlagSet getFeatures(String features) {
-        return FeatureFlags.REGISTRY.fromNames(COMMA_SPLITTER.splitToStream(features).<ResourceLocation>mapMulti((string, consumer) -> {
-            ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
-            if (resourceLocation == null) {
-                LOGGER.warn("Invalid resource location {}, ignoring", string);
-            } else {
-                consumer.accept(resourceLocation);
-            }
-        }).collect(Collectors.toList()));
     }
 
     public WorldDimensions createDimensions(RegistryAccess registryAccess) {

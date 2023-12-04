@@ -22,6 +22,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerGamePacketListener;
 import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
+import net.minecraft.network.protocol.game.ServerboundContainerSlotStateChangedPacket;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPickItemPacket;
@@ -280,7 +281,7 @@ public class MultiPlayerGameMode {
      * Player reach distance = {@code 4F}
      */
     public float getPickRange() {
-        return this.localPlayerMode.isCreative() ? 5.0F : 4.5F;
+        return Player.getPickRange(this.localPlayerMode.isCreative());
     }
 
     public void tick() {
@@ -560,6 +561,10 @@ public class MultiPlayerGameMode {
 
     public void handlePickItem(int index) {
         this.connection.send(new ServerboundPickItemPacket(index));
+    }
+
+    public void handleSlotStateChanged(int slotId, int containerId, boolean newState) {
+        this.connection.send(new ServerboundContainerSlotStateChangedPacket(slotId, containerId, newState));
     }
 }
 

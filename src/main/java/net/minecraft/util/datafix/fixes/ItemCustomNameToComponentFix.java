@@ -8,7 +8,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.Dynamic;
 import java.util.Optional;
-import net.minecraft.network.chat.Component;
+import net.minecraft.util.datafix.ComponentDataFixUtils;
 
 public class ItemCustomNameToComponentFix extends DataFix {
     public ItemCustomNameToComponentFix(Schema outputSchema, boolean changesType) {
@@ -21,11 +21,11 @@ public class ItemCustomNameToComponentFix extends DataFix {
             Dynamic<?> dynamic = (Dynamic<?>)optional.get();
             Optional<String> optional2 = dynamic.get("Name").asString().result();
             if (optional2.isPresent()) {
-                dynamic = dynamic.set("Name", dynamic.createString(Component.Serializer.toJson(Component.literal(optional2.get()))));
+                dynamic = dynamic.set("Name", ComponentDataFixUtils.createPlainTextComponent(dynamic.getOps(), optional2.get()));
             } else {
                 Optional<String> optional3 = dynamic.get("LocName").asString().result();
                 if (optional3.isPresent()) {
-                    dynamic = dynamic.set("Name", dynamic.createString(Component.Serializer.toJson(Component.translatable(optional3.get()))));
+                    dynamic = dynamic.set("Name", ComponentDataFixUtils.createTranslatableComponent(dynamic.getOps(), optional3.get()));
                     dynamic = dynamic.remove("LocName");
                 }
             }

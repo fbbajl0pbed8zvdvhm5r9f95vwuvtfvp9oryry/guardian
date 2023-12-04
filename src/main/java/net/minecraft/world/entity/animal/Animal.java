@@ -112,7 +112,8 @@ public abstract class Animal extends AgeableMob {
     public static boolean checkAnimalSpawnRules(
         EntityType<? extends Animal> animal, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random
     ) {
-        return level.getBlockState(pos.below()).is(BlockTags.ANIMALS_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
+        boolean bl = MobSpawnType.ignoresLightRequirements(spawnType) || isBrightEnoughToSpawn(level, pos);
+        return level.getBlockState(pos.below()).is(BlockTags.ANIMALS_SPAWNABLE_ON) && bl;
     }
 
     protected static boolean isBrightEnoughToSpawn(BlockAndTintGetter level, BlockPos pos) {

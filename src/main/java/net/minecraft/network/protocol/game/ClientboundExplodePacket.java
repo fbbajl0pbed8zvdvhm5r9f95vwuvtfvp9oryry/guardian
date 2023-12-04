@@ -4,9 +4,14 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.phys.Vec3;
 
 public class ClientboundExplodePacket implements Packet<ClientGamePacketListener> {
@@ -18,13 +23,29 @@ public class ClientboundExplodePacket implements Packet<ClientGamePacketListener
     private final float knockbackX;
     private final float knockbackY;
     private final float knockbackZ;
+    private final ParticleOptions smallExplosionParticles;
+    private final ParticleOptions largeExplosionParticles;
+    private final Explosion.BlockInteraction blockInteraction;
+    private final SoundEvent explosionSound;
 
-    public ClientboundExplodePacket(double x, double y, double z, float power, List<BlockPos> toBlow, @Nullable Vec3 knockback) {
+    public ClientboundExplodePacket(
+        double x,
+        double y,
+        double z,
+        float power,
+        List<BlockPos> toBlow,
+        @Nullable Vec3 knockback,
+        Explosion.BlockInteraction blockInteraction,
+        ParticleOptions smallExplosionParticles,
+        ParticleOptions largeExplosionParticles,
+        SoundEvent explosionSound
+    ) {
         this.x = x;
         this.y = y;
         this.z = z;
         this.power = power;
         this.toBlow = Lists.newArrayList(toBlow);
+        this.explosionSound = explosionSound;
         if (knockback != null) {
             this.knockbackX = (float)knockback.x;
             this.knockbackY = (float)knockback.y;
@@ -34,6 +55,10 @@ public class ClientboundExplodePacket implements Packet<ClientGamePacketListener
             this.knockbackY = 0.0F;
             this.knockbackZ = 0.0F;
         }
+
+        this.blockInteraction = blockInteraction;
+        this.smallExplosionParticles = smallExplosionParticles;
+        this.largeExplosionParticles = largeExplosionParticles;
     }
 
     public ClientboundExplodePacket(FriendlyByteBuf buffer) {
@@ -53,6 +78,19 @@ public class ClientboundExplodePacket implements Packet<ClientGamePacketListener
         this.knockbackX = buffer.readFloat();
         this.knockbackY = buffer.readFloat();
         this.knockbackZ = buffer.readFloat();
+        this.blockInteraction = buffer.readEnum(Explosion.BlockInteraction.class);
+        this.smallExplosionParticles = this.readParticle(buffer, buffer.readById(BuiltInRegistries.PARTICLE_TYPE));
+        this.largeExplosionParticles = this.readParticle(buffer, buffer.readById(BuiltInRegistries.PARTICLE_TYPE));
+        this.explosionSound = SoundEvent.readFromNetwork(buffer);
+    }
+
+    public void writeParticle(FriendlyByteBuf friendlyByteBuf, ParticleOptions particleOptions) {
+        friendlyByteBuf.writeId(BuiltInRegistries.PARTICLE_TYPE, particleOptions.getType());
+        particleOptions.writeToNetwork(friendlyByteBuf);
+    }
+
+    private <T extends ParticleOptions> T readParticle(FriendlyByteBuf particleType, ParticleType<T> particleType2) {
+        return particleType2.getDeserializer().fromNetwork(particleType2, particleType);
     }
 
     /**
@@ -78,6 +116,10 @@ public class ClientboundExplodePacket implements Packet<ClientGamePacketListener
         buffer.writeFloat(this.knockbackX);
         buffer.writeFloat(this.knockbackY);
         buffer.writeFloat(this.knockbackZ);
+        buffer.writeEnum(this.blockInteraction);
+        this.writeParticle(buffer, this.smallExplosionParticles);
+        this.writeParticle(buffer, this.largeExplosionParticles);
+        this.explosionSound.writeToNetwork(buffer);
     }
 
     /**
@@ -117,6 +159,22 @@ public class ClientboundExplodePacket implements Packet<ClientGamePacketListener
 
     public List<BlockPos> getToBlow() {
         return this.toBlow;
+    }
+
+    public Explosion.BlockInteraction getBlockInteraction() {
+        return this.blockInteraction;
+    }
+
+    public ParticleOptions getSmallExplosionParticles() {
+        return this.smallExplosionParticles;
+    }
+
+    public ParticleOptions getLargeExplosionParticles() {
+        return this.largeExplosionParticles;
+    }
+
+    public SoundEvent getExplosionSound() {
+        return this.explosionSound;
     }
 }
 

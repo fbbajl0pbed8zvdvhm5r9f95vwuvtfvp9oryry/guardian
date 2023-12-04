@@ -11,18 +11,19 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 public class SpectralArrow extends AbstractArrow {
+    private static final ItemStack DEFAULT_ARROW_STACK = new ItemStack(Items.SPECTRAL_ARROW);
     private int duration = 200;
 
     public SpectralArrow(EntityType<? extends SpectralArrow> entityType, Level level) {
-        super(entityType, level);
+        super(entityType, level, DEFAULT_ARROW_STACK);
     }
 
-    public SpectralArrow(Level level, LivingEntity shooter) {
-        super(EntityType.SPECTRAL_ARROW, shooter, level);
+    public SpectralArrow(Level level, LivingEntity owner, ItemStack pickupItemStack) {
+        super(EntityType.SPECTRAL_ARROW, owner, level, pickupItemStack);
     }
 
-    public SpectralArrow(Level level, double x, double y, double z) {
-        super(EntityType.SPECTRAL_ARROW, x, y, z, level);
+    public SpectralArrow(Level level, double x, double y, double z, ItemStack pickupItemStack) {
+        super(EntityType.SPECTRAL_ARROW, x, y, z, level, pickupItemStack);
     }
 
     /**
@@ -34,11 +35,6 @@ public class SpectralArrow extends AbstractArrow {
         if (this.level().isClientSide && !this.inGround) {
             this.level().addParticle(ParticleTypes.INSTANT_EFFECT, this.getX(), this.getY(), this.getZ(), 0.0, 0.0, 0.0);
         }
-    }
-
-    @Override
-    protected ItemStack getPickupItem() {
-        return new ItemStack(Items.SPECTRAL_ARROW);
     }
 
     @Override

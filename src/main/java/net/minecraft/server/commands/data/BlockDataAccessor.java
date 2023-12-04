@@ -79,7 +79,7 @@ public class BlockDataAccessor implements DataAccessor {
     @Override
     public Component getPrintSuccess(NbtPathArgument.NbtPath path, double scale, int value) {
         return Component.translatable(
-            "commands.data.block.get", path, this.pos.getX(), this.pos.getY(), this.pos.getZ(), String.format(Locale.ROOT, "%.2f", scale), value
+            "commands.data.block.get", path.asString(), this.pos.getX(), this.pos.getY(), this.pos.getZ(), String.format(Locale.ROOT, "%.2f", scale), value
         );
     }
 }

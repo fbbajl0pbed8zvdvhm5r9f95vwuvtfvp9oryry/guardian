@@ -20,10 +20,16 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 
 public class CompoundTag implements Tag {
-    public static final Codec<CompoundTag> CODEC = Codec.PASSTHROUGH.comapFlatMap(dynamic -> {
-        Tag tag = dynamic.convert(NbtOps.INSTANCE).getValue();
-        return tag instanceof CompoundTag ? DataResult.success((CompoundTag)tag) : DataResult.error(() -> "Not a compound tag: " + tag);
-    }, compoundTag -> new Dynamic<>(NbtOps.INSTANCE, compoundTag));
+    public static final Codec<CompoundTag> CODEC = Codec.PASSTHROUGH
+        .comapFlatMap(
+            dynamic -> {
+                Tag tag = dynamic.convert(NbtOps.INSTANCE).getValue();
+                return tag instanceof CompoundTag compoundTag
+                    ? DataResult.success(compoundTag == dynamic.getValue() ? compoundTag.copy() : compoundTag)
+                    : DataResult.error(() -> "Not a compound tag: " + tag);
+            },
+            compoundTag -> new Dynamic<>(NbtOps.INSTANCE, compoundTag.copy())
+        );
     private static final int SELF_SIZE_IN_BYTES = 48;
     private static final int MAP_ENTRY_SIZE_IN_BYTES = 32;
     public static final TagType<CompoundTag> TYPE = new TagType.VariableSize<CompoundTag>() {
@@ -502,7 +508,7 @@ public class CompoundTag implements Tag {
             CrashReportCategory crashReportCategory = crashReport.addCategory("NBT Tag");
             crashReportCategory.setDetail("Tag name", name);
             crashReportCategory.setDetail("Tag type", type.getName());
-            throw new ReportedException(crashReport);
+            throw new ReportedNbtException(crashReport);
         }
     }
 

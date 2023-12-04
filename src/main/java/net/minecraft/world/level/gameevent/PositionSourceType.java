@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
 
 public interface PositionSourceType<T extends PositionSource> {
     /**
@@ -56,11 +55,12 @@ public interface PositionSourceType<T extends PositionSource> {
      * @param byteBuf The buffer to read the PositionSource from.
      */
     static PositionSource fromNetwork(FriendlyByteBuf byteBuf) {
-        ResourceLocation resourceLocation = byteBuf.readResourceLocation();
-        return BuiltInRegistries.POSITION_SOURCE_TYPE
-            .getOptional(resourceLocation)
-            .orElseThrow(() -> new IllegalArgumentException("Unknown position source type " + resourceLocation))
-            .read(byteBuf);
+        PositionSourceType<?> positionSourceType = byteBuf.readById(BuiltInRegistries.POSITION_SOURCE_TYPE);
+        if (positionSourceType == null) {
+            throw new IllegalArgumentException("Unknown position source type");
+        } else {
+            return positionSourceType.read(byteBuf);
+        }
     }
 
     /**
@@ -70,7 +70,7 @@ public interface PositionSourceType<T extends PositionSource> {
      * @param byteBuf The byte buffer to write to.
      */
     static <T extends PositionSource> void toNetwork(T source, FriendlyByteBuf byteBuf) {
-        byteBuf.writeResourceLocation(BuiltInRegistries.POSITION_SOURCE_TYPE.getKey(source.getType()));
+        byteBuf.writeId(BuiltInRegistries.POSITION_SOURCE_TYPE, source.getType());
         ((PositionSourceType<T>)source.getType()).write(byteBuf, source);
     }
 }

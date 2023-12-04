@@ -1,6 +1,7 @@
 package net.minecraft.network.protocol;
 
 import com.mojang.logging.LogUtils;
+import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
 import net.minecraft.network.PacketListener;
 import net.minecraft.server.RunningOnDifferentThreadException;
@@ -35,7 +36,14 @@ public class PacketUtils {
                         } catch (Exception exception) {
                             if (exception instanceof ReportedException reportedException && reportedException.getCause() instanceof OutOfMemoryError
                                 || processor.shouldPropagateHandlingExceptions()) {
-                                throw exception;
+                                if (exception instanceof ReportedException reportedException2) {
+                                    processor.fillCrashReport(reportedException2.getReport());
+                                    throw exception;
+                                }
+
+                                CrashReport crashReport = CrashReport.forThrowable(exception, "Main thread packet handler");
+                                processor.fillCrashReport(crashReport);
+                                throw new ReportedException(crashReport);
                             }
 
                             LOGGER.error("Failed to handle packet {}, suppressing error", packet, exception);

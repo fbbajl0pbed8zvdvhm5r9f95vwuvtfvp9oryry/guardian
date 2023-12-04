@@ -50,6 +50,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.TickRateManager;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -99,6 +100,7 @@ public class ClientLevel extends Level {
     private final LevelRenderer levelRenderer;
     private final ClientLevel.ClientLevelData clientLevelData;
     private final DimensionSpecialEffects effects;
+    private final TickRateManager tickRateManager;
     private final Minecraft minecraft = Minecraft.getInstance();
     final List<AbstractClientPlayer> players = Lists.newArrayList();
     private Scoreboard scoreboard = new Scoreboard();
@@ -171,6 +173,7 @@ public class ClientLevel extends Level {
         super(clientLevelData, dimension, connection.registryAccess(), dimensionType, profiler, true, isDebug, biomeZoomSeed, 1000000);
         this.connection = connection;
         this.chunkSource = new ClientChunkCache(this, viewDistance);
+        this.tickRateManager = new TickRateManager();
         this.clientLevelData = clientLevelData;
         this.levelRenderer = levelRenderer;
         this.effects = DimensionSpecialEffects.forType(dimensionType.value());
@@ -211,7 +214,10 @@ public class ClientLevel extends Level {
      */
     public void tick(BooleanSupplier hasTimeLeft) {
         this.getWorldBorder().tick();
-        this.tickTime();
+        if (this.tickRateManager().runsNormally()) {
+            this.tickTime();
+        }
+
         if (this.skyFlashTime > 0) {
             this.setSkyFlashTime(this.skyFlashTime - 1);
         }
@@ -254,7 +260,7 @@ public class ClientLevel extends Level {
         ProfilerFiller profilerFiller = this.getProfiler();
         profilerFiller.push("entities");
         this.tickingEntities.forEach(entity -> {
-            if (!entity.isRemoved() && !entity.isPassenger()) {
+            if (!entity.isRemoved() && !entity.isPassenger() && !this.tickRateManager.isEntityFrozen(entity)) {
                 this.guardEntityTick(this::tickNonPassenger, entity);
             }
         });
@@ -469,15 +475,16 @@ public class ClientLevel extends Level {
         crashReportCategory.setDetail(
             "Server type", () -> this.minecraft.getSingleplayerServer() == null ? "Non-integrated multiplayer server" : "Integrated singleplayer server"
         );
+        crashReportCategory.setDetail("Tracked entity count", () -> String.valueOf(this.getEntityCount()));
         return crashReportCategory;
     }
 
     @Override
     public void playSeededSound(
-        @Nullable Player player, double x, double y, double z, Holder<SoundEvent> sound, SoundSource source, float volume, float pitch, long seed
+        @Nullable Player player, double x, double y, double z, Holder<SoundEvent> sound, SoundSource category, float volume, float pitch, long seed
     ) {
         if (player == this.minecraft.player) {
-            this.playSound(x, y, z, sound.value(), source, volume, pitch, false, seed);
+            this.playSound(x, y, z, sound.value(), category, volume, pitch, false, seed);
         }
     }
 
@@ -486,6 +493,11 @@ public class ClientLevel extends Level {
         if (player == this.minecraft.player) {
             this.minecraft.getSoundManager().play(new EntityBoundSoundInstance(sound.value(), category, volume, pitch, entity, seed));
         }
+    }
+
+    @Override
+    public void playLocalSound(Entity entity, SoundEvent sound, SoundSource category, float volume, float pitch) {
+        this.minecraft.getSoundManager().play(new EntityBoundSoundInstance(sound, category, volume, pitch, entity, this.random.nextLong()));
     }
 
     @Override
@@ -517,6 +529,11 @@ public class ClientLevel extends Level {
     @Override
     public RecipeManager getRecipeManager() {
         return this.connection.getRecipeManager();
+    }
+
+    @Override
+    public TickRateManager tickRateManager() {
+        return this.tickRateManager;
     }
 
     public void setScoreboard(Scoreboard scoreboard) {
@@ -652,7 +669,7 @@ public class ClientLevel extends Level {
         float f = this.getTimeOfDay(partialTick);
         Vec3 vec3 = pos.subtract(2.0, 2.0, 2.0).scale(0.25);
         BiomeManager biomeManager = this.getBiomeManager();
-        Vec3 vec32 = CubicSampler.gaussianSampleVec3(vec3, (x, y, z) -> Vec3.fromRGB24(biomeManager.getNoiseBiomeAtQuart(x, y, z).value().getSkyColor()));
+        Vec3 vec32 = CubicSampler.gaussianSampleVec3(vec3, (ix, jx, kx) -> Vec3.fromRGB24(biomeManager.getNoiseBiomeAtQuart(ix, jx, kx).value().getSkyColor()));
         float g = Mth.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.5F;
         g = Mth.clamp(g, 0.0F, 1.0F);
         float h = (float)vec32.x * g;

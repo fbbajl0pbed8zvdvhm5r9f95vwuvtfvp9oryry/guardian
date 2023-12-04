@@ -8,10 +8,10 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
 
 public class SimpleCookingSerializer<T extends AbstractCookingRecipe> implements RecipeSerializer<T> {
-    private final SimpleCookingSerializer.CookieBaker<T> factory;
+    private final AbstractCookingRecipe.Factory<T> factory;
     private final Codec<T> codec;
 
-    public SimpleCookingSerializer(SimpleCookingSerializer.CookieBaker<T> factory, int defaultCookingTime) {
+    public SimpleCookingSerializer(AbstractCookingRecipe.Factory<T> factory, int cookingTime) {
         this.factory = factory;
         this.codec = RecordCodecBuilder.create(
             instance -> instance.group(
@@ -27,7 +27,7 @@ public class SimpleCookingSerializer<T extends AbstractCookingRecipe> implements
                         .fieldOf("result")
                         .forGetter(abstractCookingRecipe -> abstractCookingRecipe.result),
                     Codec.FLOAT.fieldOf("experience").orElse(0.0F).forGetter(abstractCookingRecipe -> abstractCookingRecipe.experience),
-                    Codec.INT.fieldOf("cookingtime").orElse(defaultCookingTime).forGetter(abstractCookingRecipe -> abstractCookingRecipe.cookingTime)
+                    Codec.INT.fieldOf("cookingtime").orElse(cookingTime).forGetter(abstractCookingRecipe -> abstractCookingRecipe.cookingTime)
                 )
                 .apply(instance, factory::create)
         );
@@ -57,8 +57,8 @@ public class SimpleCookingSerializer<T extends AbstractCookingRecipe> implements
         buffer.writeVarInt(recipe.cookingTime);
     }
 
-    interface CookieBaker<T extends AbstractCookingRecipe> {
-        T create(String group, CookingBookCategory category, Ingredient ingredient, ItemStack result, float experience, int cookingTime);
+    public AbstractCookingRecipe create(String group, CookingBookCategory category, Ingredient ingredient, ItemStack result, float experience, int cookingTime) {
+        return this.factory.create(group, category, ingredient, result, experience, cookingTime);
     }
 }
 

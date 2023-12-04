@@ -28,6 +28,7 @@ public class TelemetryEventWidget extends AbstractScrollWidget {
     private static final int HEADER_HORIZONTAL_PADDING = 32;
     private static final String TELEMETRY_REQUIRED_TRANSLATION_KEY = "telemetry.event.required";
     private static final String TELEMETRY_OPTIONAL_TRANSLATION_KEY = "telemetry.event.optional";
+    private static final String TELEMETRY_OPTIONAL_DISABLED_TRANSLATION_KEY = "telemetry.event.optional.disabled";
     private static final Component PROPERTY_TITLE = Component.translatable("telemetry_info.property_title").withStyle(ChatFormatting.UNDERLINE);
     private final Font font;
     private TelemetryEventWidget.Content content;
@@ -49,13 +50,11 @@ public class TelemetryEventWidget extends AbstractScrollWidget {
         TelemetryEventWidget.ContentBuilder contentBuilder = new TelemetryEventWidget.ContentBuilder(this.containerWidth());
         List<TelemetryEventType> list = new ArrayList<>(TelemetryEventType.values());
         list.sort(Comparator.comparing(TelemetryEventType::isOptIn));
-        if (!optIn) {
-            list.removeIf(TelemetryEventType::isOptIn);
-        }
 
         for (int i = 0; i < list.size(); i++) {
             TelemetryEventType telemetryEventType = list.get(i);
-            this.addEventType(contentBuilder, telemetryEventType);
+            boolean bl = telemetryEventType.isOptIn() && !optIn;
+            this.addEventType(contentBuilder, telemetryEventType, bl);
             if (i < list.size() - 1) {
                 contentBuilder.addSpacer(9);
             }
@@ -101,18 +100,22 @@ public class TelemetryEventWidget extends AbstractScrollWidget {
         narrationElementOutput.add(NarratedElementType.TITLE, this.content.narration());
     }
 
-    private void addEventType(TelemetryEventWidget.ContentBuilder contentBuilder, TelemetryEventType eventType) {
-        String string = eventType.isOptIn() ? "telemetry.event.optional" : "telemetry.event.required";
-        contentBuilder.addHeader(this.font, Component.translatable(string, eventType.title()));
-        contentBuilder.addHeader(this.font, eventType.description().withStyle(ChatFormatting.GRAY));
-        contentBuilder.addSpacer(9 / 2);
-        contentBuilder.addLine(this.font, PROPERTY_TITLE, 2);
-        this.addEventTypeProperties(eventType, contentBuilder);
+    private Component grayOutIfDisabled(Component component, boolean disabled) {
+        return disabled ? component.copy().withStyle(ChatFormatting.GRAY) : component;
     }
 
-    private void addEventTypeProperties(TelemetryEventType eventType, TelemetryEventWidget.ContentBuilder contentBuilder) {
+    private void addEventType(TelemetryEventWidget.ContentBuilder contentBuilder, TelemetryEventType eventType, boolean disabled) {
+        String string = eventType.isOptIn() ? (disabled ? "telemetry.event.optional.disabled" : "telemetry.event.optional") : "telemetry.event.required";
+        contentBuilder.addHeader(this.font, this.grayOutIfDisabled(Component.translatable(string, eventType.title()), disabled));
+        contentBuilder.addHeader(this.font, eventType.description().withStyle(ChatFormatting.GRAY));
+        contentBuilder.addSpacer(9 / 2);
+        contentBuilder.addLine(this.font, this.grayOutIfDisabled(PROPERTY_TITLE, disabled), 2);
+        this.addEventTypeProperties(eventType, contentBuilder, disabled);
+    }
+
+    private void addEventTypeProperties(TelemetryEventType eventType, TelemetryEventWidget.ContentBuilder contentBuilder, boolean disabled) {
         for (TelemetryProperty<?> telemetryProperty : eventType.properties()) {
-            contentBuilder.addLine(this.font, telemetryProperty.title());
+            contentBuilder.addLine(this.font, this.grayOutIfDisabled(telemetryProperty.title(), disabled));
         }
     }
 

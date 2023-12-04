@@ -8,8 +8,8 @@ import net.minecraft.client.gui.components.ObjectSelectionList;
 
 @Environment(EnvType.CLIENT)
 public abstract class RealmsObjectSelectionList<E extends ObjectSelectionList.Entry<E>> extends ObjectSelectionList<E> {
-    protected RealmsObjectSelectionList(int width, int height, int y0, int y1, int itemHeight) {
-        super(Minecraft.getInstance(), width, height, y0, y1, itemHeight);
+    protected RealmsObjectSelectionList(int width, int height, int y, int itemHeight) {
+        super(Minecraft.getInstance(), width, height, y, itemHeight);
     }
 
     public void setSelectedItem(int index) {

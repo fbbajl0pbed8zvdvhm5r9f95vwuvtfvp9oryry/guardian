@@ -46,7 +46,7 @@ public class EntitySelectorParser {
         Component.translatable("argument.entity.invalid")
     );
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_SELECTOR_TYPE = new DynamicCommandExceptionType(
-        type -> Component.translatable("argument.entity.selector.unknown", type)
+        type -> Component.translatableEscape("argument.entity.selector.unknown", type)
     );
     public static final SimpleCommandExceptionType ERROR_SELECTORS_NOT_ALLOWED = new SimpleCommandExceptionType(
         Component.translatable("argument.entity.selector.not_allowed")
@@ -58,7 +58,7 @@ public class EntitySelectorParser {
         Component.translatable("argument.entity.options.unterminated")
     );
     public static final DynamicCommandExceptionType ERROR_EXPECTED_OPTION_VALUE = new DynamicCommandExceptionType(
-        value -> Component.translatable("argument.entity.options.valueless", value)
+        value -> Component.translatableEscape("argument.entity.options.valueless", value)
     );
     public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_NEAREST = (pos, entities) -> entities.sort(
         (entity1, entity2) -> Doubles.compare(entity1.distanceToSqr(pos), entity2.distanceToSqr(pos))

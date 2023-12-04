@@ -5,7 +5,7 @@ import com.mojang.serialization.Codec;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentMap;
 import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 
 /**
  * An immutable key for a resource, in terms of the name of its parent registry and its location in that registry.
@@ -43,7 +43,7 @@ public class ResourceKey<T> {
      * @return the created registry key. The registry name is set to {@code minecraft:root} and the location the specified {@code registryName}.
      */
     public static <T> ResourceKey<Registry<T>> createRegistryKey(ResourceLocation location) {
-        return create(BuiltInRegistries.ROOT_REGISTRY_NAME, location);
+        return create(Registries.ROOT_REGISTRY_NAME, location);
     }
 
     private static <T> ResourceKey<T> create(ResourceLocation registryName, ResourceLocation location) {

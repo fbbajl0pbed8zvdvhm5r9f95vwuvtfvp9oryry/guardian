@@ -53,9 +53,7 @@ public class OldUsersConverter {
             server.getProfileRepository().findProfilesByNames(strings, callback);
         } else {
             for (String string : strings) {
-                UUID uUID = UUIDUtil.createOfflinePlayerUUID(string);
-                GameProfile gameProfile = new GameProfile(uUID, string);
-                callback.onProfileLookupSucceeded(gameProfile);
+                callback.onProfileLookupSucceeded(UUIDUtil.createOfflineProfile(string));
             }
         }
     }

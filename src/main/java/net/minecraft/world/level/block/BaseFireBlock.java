@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,6 +29,9 @@ public abstract class BaseFireBlock extends Block {
         super(properties);
         this.fireDamage = fireDamage;
     }
+
+    @Override
+    protected abstract MapCodec<? extends BaseFireBlock> codec();
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
@@ -160,17 +164,13 @@ public abstract class BaseFireBlock extends Block {
     protected void spawnDestroyParticles(Level level, Player player, BlockPos pos, BlockState state) {
     }
 
-    /**
-     * Called before this block is destroyed by a player (regardless of whether the correct tool is used or not).
-     * This method is called before the block has been removed.
-     */
     @Override
-    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide()) {
             level.levelEvent(null, 1009, pos, 0);
         }
 
-        super.playerWillDestroy(level, pos, state, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     public static boolean canBePlacedAt(Level level, BlockPos pos, Direction direction) {

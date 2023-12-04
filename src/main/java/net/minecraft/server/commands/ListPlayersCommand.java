@@ -25,7 +25,9 @@ public class ListPlayersCommand {
     }
 
     private static int listPlayersWithUuids(CommandSourceStack source) {
-        return format(source, player -> Component.translatable("commands.list.nameAndId", player.getName(), player.getGameProfile().getId()));
+        return format(
+            source, player -> Component.translatable("commands.list.nameAndId", player.getName(), Component.translationArg(player.getGameProfile().getId()))
+        );
     }
 
     private static int format(CommandSourceStack source, Function<ServerPlayer, Component> nameExtractor) {

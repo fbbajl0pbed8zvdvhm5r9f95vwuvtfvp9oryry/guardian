@@ -3,8 +3,8 @@ package net.minecraft.client.gui.screens.worldselection;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
+import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
+import java.util.function.ToIntFunction;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -20,6 +20,8 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.WorldStem;
+import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.worldupdate.WorldUpgrader;
 import net.minecraft.world.level.Level;
@@ -32,11 +34,11 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class OptimizeWorldScreen extends Screen {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Object2IntMap<ResourceKey<Level>> DIMENSION_COLORS = Util.make(new Object2IntOpenCustomHashMap<>(Util.identityStrategy()), map -> {
-        map.put(Level.OVERWORLD, -13408734);
-        map.put(Level.NETHER, -10075085);
-        map.put(Level.END, -8943531);
-        map.defaultReturnValue(-2236963);
+    private static final ToIntFunction<ResourceKey<Level>> DIMENSION_COLORS = Util.make(new Reference2IntOpenHashMap<>(), reference2IntOpenHashMap -> {
+        reference2IntOpenHashMap.put(Level.OVERWORLD, -13408734);
+        reference2IntOpenHashMap.put(Level.NETHER, -10075085);
+        reference2IntOpenHashMap.put(Level.END, -8943531);
+        reference2IntOpenHashMap.defaultReturnValue(-2236963);
     });
     private final BooleanConsumer callback;
     private final WorldUpgrader upgrader;
@@ -45,13 +47,18 @@ public class OptimizeWorldScreen extends Screen {
     public static OptimizeWorldScreen create(
         Minecraft minecraft, BooleanConsumer callback, DataFixer dataFixer, LevelStorageSource.LevelStorageAccess levelStorage, boolean eraseCache
     ) {
-        try (WorldStem worldStem = minecraft.createWorldOpenFlows().loadWorldStem(levelStorage, false)) {
-            WorldData worldData = worldStem.worldData();
-            RegistryAccess.Frozen frozen = worldStem.registries().compositeAccess();
-            levelStorage.saveDataTag(frozen, worldData);
-            return new OptimizeWorldScreen(
-                callback, dataFixer, levelStorage, worldData.getLevelSettings(), eraseCache, frozen.registryOrThrow(Registries.LEVEL_STEM)
-            );
+        try {
+            WorldOpenFlows worldOpenFlows = minecraft.createWorldOpenFlows();
+            PackRepository packRepository = ServerPacksSource.createPackRepository(levelStorage);
+
+            try (WorldStem worldStem = worldOpenFlows.loadWorldStem(levelStorage.getDataTag(), false, packRepository)) {
+                WorldData worldData = worldStem.worldData();
+                RegistryAccess.Frozen frozen = worldStem.registries().compositeAccess();
+                levelStorage.saveDataTag(frozen, worldData);
+                return new OptimizeWorldScreen(
+                    callback, dataFixer, levelStorage, worldData.getLevelSettings(), eraseCache, frozen.registryOrThrow(Registries.LEVEL_STEM)
+                );
+            }
         } catch (Exception exception) {
             LOGGER.warn("Failed to load datapacks, can't optimize world", exception);
             return null;
@@ -123,7 +130,7 @@ public class OptimizeWorldScreen extends Screen {
 
             for (ResourceKey<Level> resourceKey : this.upgrader.levels()) {
                 int n = Mth.floor(this.upgrader.dimensionProgress(resourceKey) * (j - i));
-                guiGraphics.fill(i + m, k, i + m + n, l, DIMENSION_COLORS.getInt(resourceKey));
+                guiGraphics.fill(i + m, k, i + m + n, l, DIMENSION_COLORS.applyAsInt(resourceKey));
                 m += n;
             }
 

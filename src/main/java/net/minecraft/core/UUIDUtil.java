@@ -1,5 +1,8 @@
 package net.minecraft.core;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
+import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -10,12 +13,14 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.Util;
 
 public final class UUIDUtil {
     public static final Codec<UUID> CODEC = Codec.INT_STREAM
         .comapFlatMap(intStream -> Util.fixedSize(intStream, 4).map(UUIDUtil::uuidFromIntArray), uUID -> Arrays.stream(uuidToIntArray(uUID)));
+    public static final Codec<Set<UUID>> CODEC_SET = Codec.list(CODEC).xmap(Sets::newHashSet, Lists::newArrayList);
     public static final Codec<UUID> STRING_CODEC = Codec.STRING.comapFlatMap(string -> {
         try {
             return DataResult.success(UUID.fromString(string), Lifecycle.stable());
@@ -30,6 +35,8 @@ public final class UUIDUtil {
             return DataResult.error(() -> "Invalid UUID " + string + ": " + illegalArgumentException.getMessage());
         }
     }, UndashedUuid::toString)).xmap(either -> either.map(uUID -> (UUID)uUID, uUID -> (UUID)uUID), Either::right);
+    public static Codec<UUID> LENIENT_CODEC = Codec.either(CODEC, STRING_CODEC)
+        .xmap(either -> either.map(uUID -> (UUID)uUID, uUID -> (UUID)uUID), Either::left);
     public static final int UUID_BYTES = 16;
     private static final String UUID_PREFIX_OFFLINE_PLAYER = "OfflinePlayer:";
 
@@ -67,6 +74,11 @@ public final class UUIDUtil {
 
     public static UUID createOfflinePlayerUUID(String username) {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + username).getBytes(StandardCharsets.UTF_8));
+    }
+
+    public static GameProfile createOfflineProfile(String username) {
+        UUID uUID = createOfflinePlayerUUID(username);
+        return new GameProfile(uUID, username);
     }
 }
 

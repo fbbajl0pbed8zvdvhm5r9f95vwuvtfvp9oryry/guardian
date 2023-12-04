@@ -242,10 +242,10 @@ public class ServerPlayerGameMode {
             return false;
         }
 
-        block.playerWillDestroy(this.level, pos, blockState, this.player);
+        BlockState blockState2 = block.playerWillDestroy(this.level, pos, blockState, this.player);
         boolean bl = this.level.removeBlock(pos, false);
         if (bl) {
-            block.destroy(this.level, pos, blockState);
+            block.destroy(this.level, pos, blockState2);
         }
 
         if (this.isCreative()) {
@@ -254,10 +254,10 @@ public class ServerPlayerGameMode {
 
         ItemStack itemStack = this.player.getMainHandItem();
         ItemStack itemStack2 = itemStack.copy();
-        boolean bl2 = this.player.hasCorrectToolForDrops(blockState);
-        itemStack.mineBlock(this.level, blockState, pos, this.player);
+        boolean bl2 = this.player.hasCorrectToolForDrops(blockState2);
+        itemStack.mineBlock(this.level, blockState2, pos, this.player);
         if (bl && bl2) {
-            block.playerDestroy(this.level, this.player, pos, blockState, blockEntity, itemStack2);
+            block.playerDestroy(this.level, this.player, pos, blockState2, blockEntity, itemStack2);
         }
 
         return true;

@@ -32,10 +32,10 @@ import net.minecraft.tags.TagKey;
 public class ResourceOrTagArgument<T> implements ArgumentType<ResourceOrTagArgument.Result<T>> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "012", "#skeletons", "#minecraft:skeletons");
     private static final Dynamic2CommandExceptionType ERROR_UNKNOWN_TAG = new Dynamic2CommandExceptionType(
-        (tagName, tagType) -> Component.translatable("argument.resource_tag.not_found", tagName, tagType)
+        (tagName, tagType) -> Component.translatableEscape("argument.resource_tag.not_found", tagName, tagType)
     );
     private static final Dynamic3CommandExceptionType ERROR_INVALID_TAG_TYPE = new Dynamic3CommandExceptionType(
-        (tagName, actualTagType, expectedTagType) -> Component.translatable("argument.resource_tag.invalid_type", tagName, actualTagType, expectedTagType)
+        (tagName, actualTagType, expectedTagType) -> Component.translatableEscape("argument.resource_tag.invalid_type", tagName, actualTagType, expectedTagType)
     );
     private final HolderLookup<T> registryLookup;
     final ResourceKey<? extends Registry<T>> registryKey;

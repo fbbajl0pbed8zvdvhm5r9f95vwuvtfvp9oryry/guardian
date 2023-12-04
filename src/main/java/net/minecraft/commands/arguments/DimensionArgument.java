@@ -25,7 +25,7 @@ public class DimensionArgument implements ArgumentType<ResourceLocation> {
         .map(key -> key.location().toString())
         .collect(Collectors.toList());
     private static final DynamicCommandExceptionType ERROR_INVALID_VALUE = new DynamicCommandExceptionType(
-        dimension -> Component.translatable("argument.dimension.invalid", dimension)
+        dimension -> Component.translatableEscape("argument.dimension.invalid", dimension)
     );
 
     public ResourceLocation parse(StringReader reader) throws CommandSyntaxException {

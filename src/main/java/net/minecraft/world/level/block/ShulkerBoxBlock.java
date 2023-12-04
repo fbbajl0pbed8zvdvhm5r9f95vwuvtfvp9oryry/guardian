@@ -1,8 +1,11 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.collect.Maps;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
@@ -30,6 +33,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -47,6 +51,12 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ShulkerBoxBlock extends BaseEntityBlock {
+    public static final MapCodec<ShulkerBoxBlock> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(
+                DyeColor.CODEC.optionalFieldOf("color").forGetter(shulkerBoxBlock -> Optional.ofNullable(shulkerBoxBlock.color)), propertiesCodec()
+            )
+            .apply(instance, (optional, properties) -> new ShulkerBoxBlock(optional.orElse(null), properties))
+    );
     private static final float OPEN_AABB_SIZE = 1.0F;
     private static final VoxelShape UP_OPEN_AABB = Block.box(0.0, 15.0, 0.0, 16.0, 16.0, 16.0);
     private static final VoxelShape DOWN_OPEN_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 1.0, 16.0);
@@ -54,18 +64,23 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     private static final VoxelShape EAST_OPEN_AABB = Block.box(15.0, 0.0, 0.0, 16.0, 16.0, 16.0);
     private static final VoxelShape NORTH_OPEN_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 1.0);
     private static final VoxelShape SOUTH_OPEN_AABB = Block.box(0.0, 0.0, 15.0, 16.0, 16.0, 16.0);
-    private static final Map<Direction, VoxelShape> OPEN_SHAPE_BY_DIRECTION = Util.make(Maps.newEnumMap(Direction.class), map -> {
-        map.put(Direction.NORTH, NORTH_OPEN_AABB);
-        map.put(Direction.EAST, EAST_OPEN_AABB);
-        map.put(Direction.SOUTH, SOUTH_OPEN_AABB);
-        map.put(Direction.WEST, WES_OPEN_AABB);
-        map.put(Direction.UP, UP_OPEN_AABB);
-        map.put(Direction.DOWN, DOWN_OPEN_AABB);
+    private static final Map<Direction, VoxelShape> OPEN_SHAPE_BY_DIRECTION = Util.make(Maps.newEnumMap(Direction.class), enumMap -> {
+        enumMap.put(Direction.NORTH, NORTH_OPEN_AABB);
+        enumMap.put(Direction.EAST, EAST_OPEN_AABB);
+        enumMap.put(Direction.SOUTH, SOUTH_OPEN_AABB);
+        enumMap.put(Direction.WEST, WES_OPEN_AABB);
+        enumMap.put(Direction.UP, UP_OPEN_AABB);
+        enumMap.put(Direction.DOWN, DOWN_OPEN_AABB);
     });
     public static final EnumProperty<Direction> FACING = DirectionalBlock.FACING;
     public static final ResourceLocation CONTENTS = new ResourceLocation("contents");
     @Nullable
     private final DyeColor color;
+
+    @Override
+    public MapCodec<ShulkerBoxBlock> codec() {
+        return CODEC;
+    }
 
     public ShulkerBoxBlock(@Nullable DyeColor color, BlockBehaviour.Properties properties) {
         super(properties);
@@ -135,12 +150,8 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
         builder.add(FACING);
     }
 
-    /**
-     * Called before this block is destroyed by a player (regardless of whether the correct tool is used or not).
-     * This method is called before the block has been removed.
-     */
     @Override
-    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity) {
             if (!level.isClientSide && player.isCreative() && !shulkerBoxBlockEntity.isEmpty()) {
@@ -158,7 +169,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
             }
         }
 
-        super.playerWillDestroy(level, pos, state, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override
@@ -266,9 +277,9 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         ItemStack itemStack = super.getCloneItemStack(level, pos, state);
-        level.getBlockEntity(pos, BlockEntityType.SHULKER_BOX).ifPresent(blockEntity -> blockEntity.saveToItem(itemStack));
+        level.getBlockEntity(pos, BlockEntityType.SHULKER_BOX).ifPresent(shulkerBoxBlockEntity -> shulkerBoxBlockEntity.saveToItem(itemStack));
         return itemStack;
     }
 

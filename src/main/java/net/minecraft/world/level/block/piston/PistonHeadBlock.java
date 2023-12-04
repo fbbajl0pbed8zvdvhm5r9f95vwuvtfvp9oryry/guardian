@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block.piston;
 
+import com.mojang.serialization.MapCodec;
 import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,6 +28,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class PistonHeadBlock extends DirectionalBlock {
+    public static final MapCodec<PistonHeadBlock> CODEC = simpleCodec(PistonHeadBlock::new);
     public static final EnumProperty<PistonType> TYPE = BlockStateProperties.PISTON_TYPE;
     public static final BooleanProperty SHORT = BlockStateProperties.SHORT;
     public static final float PLATFORM = 4.0F;
@@ -53,6 +55,11 @@ public class PistonHeadBlock extends DirectionalBlock {
     protected static final VoxelShape SHORT_WEST_ARM_AABB = Block.box(4.0, 6.0, 6.0, 16.0, 10.0, 10.0);
     private static final VoxelShape[] SHAPES_SHORT = makeShapes(true);
     private static final VoxelShape[] SHAPES_LONG = makeShapes(false);
+
+    @Override
+    protected MapCodec<PistonHeadBlock> codec() {
+        return CODEC;
+    }
 
     private static VoxelShape[] makeShapes(boolean extended) {
         return Arrays.stream(Direction.values()).map(dir -> calculateShape(dir, extended)).toArray(VoxelShape[]::new);
@@ -96,12 +103,8 @@ public class PistonHeadBlock extends DirectionalBlock {
         return extendedState.is(block) && extendedState.getValue(PistonBaseBlock.EXTENDED) && extendedState.getValue(FACING) == baseState.getValue(FACING);
     }
 
-    /**
-     * Called before this block is destroyed by a player (regardless of whether the correct tool is used or not).
-     * This method is called before the block has been removed.
-     */
     @Override
-    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide && player.getAbilities().instabuild) {
             BlockPos blockPos = pos.relative(state.getValue(FACING).getOpposite());
             if (this.isFittingBase(state, level.getBlockState(blockPos))) {
@@ -109,7 +112,7 @@ public class PistonHeadBlock extends DirectionalBlock {
             }
         }
 
-        super.playerWillDestroy(level, pos, state, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override
@@ -149,7 +152,7 @@ public class PistonHeadBlock extends DirectionalBlock {
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return new ItemStack(state.getValue(TYPE) == PistonType.STICKY ? Blocks.STICKY_PISTON : Blocks.PISTON);
     }
 

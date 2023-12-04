@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screens;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -21,23 +20,22 @@ public class NoticeWithLinkScreen extends Screen {
     private static final Component SYMLINK_PACK_MESSAGE_TEXT = Component.translatable("symlink_warning.message.pack", "https://aka.ms/MinecraftSymLinks");
     private final Component message;
     private final String url;
-    @Nullable
-    private final Screen callbackScreen;
+    private final Runnable onClose;
     private final GridLayout layout = new GridLayout().rowSpacing(10);
 
-    public NoticeWithLinkScreen(Component title, Component message, String url, @Nullable Screen callbackScreen) {
+    public NoticeWithLinkScreen(Component title, Component message, String url, Runnable onClose) {
         super(title);
         this.message = message;
         this.url = url;
-        this.callbackScreen = callbackScreen;
+        this.onClose = onClose;
     }
 
-    public static Screen createWorldSymlinkWarningScreen(@Nullable Screen callbackScreen) {
-        return new NoticeWithLinkScreen(SYMLINK_WORLD_TITLE, SYMLINK_WORLD_MESSAGE_TEXT, "https://aka.ms/MinecraftSymLinks", callbackScreen);
+    public static Screen createWorldSymlinkWarningScreen(Runnable onClose) {
+        return new NoticeWithLinkScreen(SYMLINK_WORLD_TITLE, SYMLINK_WORLD_MESSAGE_TEXT, "https://aka.ms/MinecraftSymLinks", onClose);
     }
 
-    public static Screen createPackSymlinkWarningScreen(@Nullable Screen callbackScreen) {
-        return new NoticeWithLinkScreen(SYMLINK_PACK_TITLE, SYMLINK_PACK_MESSAGE_TEXT, "https://aka.ms/MinecraftSymLinks", callbackScreen);
+    public static Screen createPackSymlinkWarningScreen(Runnable onClose) {
+        return new NoticeWithLinkScreen(SYMLINK_PACK_TITLE, SYMLINK_PACK_MESSAGE_TEXT, "https://aka.ms/MinecraftSymLinks", onClose);
     }
 
     @Override
@@ -73,7 +71,7 @@ public class NoticeWithLinkScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(this.callbackScreen);
+        this.onClose.run();
     }
 }
 

@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -30,6 +31,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class RealmsServer extends ValueObject {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final int NO_VALUE = -1;
     public long id;
     public String remoteSubscriptionId;
     public String name;
@@ -47,6 +49,11 @@ public class RealmsServer extends ValueObject {
     public String minigameName;
     public int minigameId;
     public String minigameImage;
+    public long parentWorldId = -1L;
+    @Nullable
+    public String parentWorldName;
+    public String activeVersion = "";
+    public RealmsServer.Compatibility compatibility = RealmsServer.Compatibility.UNVERIFIABLE;
     public RealmsServerPing serverPing = new RealmsServerPing();
 
     public String getDescription() {
@@ -125,6 +132,10 @@ public class RealmsServer extends ValueObject {
             realmsServer.activeSlot = JsonUtils.getIntOr("activeSlot", json, -1);
             realmsServer.minigameId = JsonUtils.getIntOr("minigameId", json, -1);
             realmsServer.minigameImage = JsonUtils.getStringOr("minigameImage", json, null);
+            realmsServer.parentWorldId = JsonUtils.getLongOr("parentWorldId", json, -1L);
+            realmsServer.parentWorldName = JsonUtils.getStringOr("parentWorldName", json, null);
+            realmsServer.activeVersion = JsonUtils.getStringOr("activeVersion", json, "");
+            realmsServer.compatibility = getCompatibility(JsonUtils.getStringOr("compatibility", json, RealmsServer.Compatibility.UNVERIFIABLE.name()));
         } catch (Exception exception) {
             LOGGER.error("Could not parse McoServer: {}", exception.getMessage());
         }
@@ -225,6 +236,26 @@ public class RealmsServer extends ValueObject {
         }
     }
 
+    public static RealmsServer.Compatibility getCompatibility(@Nullable String id) {
+        try {
+            return RealmsServer.Compatibility.valueOf(id);
+        } catch (Exception exception) {
+            return RealmsServer.Compatibility.UNVERIFIABLE;
+        }
+    }
+
+    public boolean isCompatible() {
+        return this.compatibility.isCompatible();
+    }
+
+    public boolean needsUpgrade() {
+        return this.compatibility.needsUpgrade();
+    }
+
+    public boolean needsDowngrade() {
+        return this.compatibility.needsDowngrade();
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(this.id, this.name, this.motd, this.state, this.owner, this.expired);
@@ -278,6 +309,10 @@ public class RealmsServer extends ValueObject {
         realmsServer.activeSlot = this.activeSlot;
         realmsServer.minigameId = this.minigameId;
         realmsServer.minigameImage = this.minigameImage;
+        realmsServer.parentWorldName = this.parentWorldName;
+        realmsServer.parentWorldId = this.parentWorldId;
+        realmsServer.activeVersion = this.activeVersion;
+        realmsServer.compatibility = this.compatibility;
         return realmsServer;
     }
 
@@ -291,12 +326,37 @@ public class RealmsServer extends ValueObject {
         return map;
     }
 
+    public boolean isSnapshotRealm() {
+        return this.parentWorldId != -1L;
+    }
+
     public String getWorldName(int slot) {
         return this.name + " (" + this.slots.get(slot).getSlotName(slot) + ")";
     }
 
     public ServerData toServerData(String ip) {
         return new ServerData(this.name, ip, ServerData.Type.REALM);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Compatibility {
+        UNVERIFIABLE,
+        INCOMPATIBLE,
+        NEEDS_DOWNGRADE,
+        NEEDS_UPGRADE,
+        COMPATIBLE;
+
+        public boolean isCompatible() {
+            return this == COMPATIBLE;
+        }
+
+        public boolean needsUpgrade() {
+            return this == NEEDS_UPGRADE;
+        }
+
+        public boolean needsDowngrade() {
+            return this == NEEDS_DOWNGRADE;
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -309,6 +369,7 @@ public class RealmsServer extends ValueObject {
 
         public int compare(RealmsServer first, RealmsServer second) {
             return ComparisonChain.start()
+                .compareTrueFirst(first.isSnapshotRealm(), second.isSnapshotRealm())
                 .compareTrueFirst(first.state == RealmsServer.State.UNINITIALIZED, second.state == RealmsServer.State.UNINITIALIZED)
                 .compareTrueFirst(first.expiredTrial, second.expiredTrial)
                 .compareTrueFirst(first.owner.equals(this.refOwner), second.owner.equals(this.refOwner))

@@ -26,20 +26,21 @@ public class Arrow extends AbstractArrow {
     private static final int NO_EFFECT_COLOR = -1;
     private static final EntityDataAccessor<Integer> ID_EFFECT_COLOR = SynchedEntityData.defineId(Arrow.class, EntityDataSerializers.INT);
     private static final byte EVENT_POTION_PUFF = 0;
+    private static final ItemStack DEFAULT_ARROW_STACK = new ItemStack(Items.ARROW);
     private Potion potion = Potions.EMPTY;
     private final Set<MobEffectInstance> effects = Sets.newHashSet();
     private boolean fixedColor;
 
     public Arrow(EntityType<? extends Arrow> entityType, Level level) {
-        super(entityType, level);
+        super(entityType, level, DEFAULT_ARROW_STACK);
     }
 
-    public Arrow(Level level, double x, double y, double z) {
-        super(EntityType.ARROW, x, y, z, level);
+    public Arrow(Level level, double x, double y, double z, ItemStack pickupItemStack) {
+        super(EntityType.ARROW, x, y, z, level, pickupItemStack);
     }
 
-    public Arrow(Level level, LivingEntity shooter) {
-        super(EntityType.ARROW, shooter, level);
+    public Arrow(Level level, LivingEntity owner, ItemStack pickupItemStack) {
+        super(EntityType.ARROW, owner, level, pickupItemStack);
     }
 
     public void setEffectsFromItem(ItemStack stack) {
@@ -204,11 +205,11 @@ public class Arrow extends AbstractArrow {
 
     @Override
     protected ItemStack getPickupItem() {
+        ItemStack itemStack = super.getPickupItem();
         if (this.effects.isEmpty() && this.potion == Potions.EMPTY) {
-            return new ItemStack(Items.ARROW);
+            return itemStack;
         }
 
-        ItemStack itemStack = new ItemStack(Items.TIPPED_ARROW);
         PotionUtils.setPotion(itemStack, this.potion);
         PotionUtils.setCustomEffects(itemStack, this.effects);
         if (this.fixedColor) {

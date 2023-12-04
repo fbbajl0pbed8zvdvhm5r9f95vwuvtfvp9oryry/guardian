@@ -21,6 +21,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
@@ -43,6 +44,7 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
     private final ModelPart top;
     private final ModelPart bottom;
     private final Material baseMaterial = Objects.requireNonNull(Sheets.getDecoratedPotMaterial(DecoratedPotPatterns.BASE));
+    private static final float WOBBLE_AMPLITUDE = 0.125F;
 
     public DecoratedPotRenderer(BlockEntityRendererProvider.Context context) {
         ModelPart modelPart = context.bakeLayer(ModelLayers.DECORATED_POT_BASE);
@@ -107,6 +109,25 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
         poseStack.translate(0.5, 0.0, 0.5);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - direction.toYRot()));
         poseStack.translate(-0.5, 0.0, -0.5);
+        DecoratedPotBlockEntity.WobbleStyle wobbleStyle = blockEntity.lastWobbleStyle;
+        if (wobbleStyle != null && blockEntity.getLevel() != null) {
+            float f = ((float)(blockEntity.getLevel().getGameTime() - blockEntity.wobbleStartedAtTick) + partialTick) / wobbleStyle.duration;
+            if (f >= 0.0F && f <= 1.0F) {
+                if (wobbleStyle == DecoratedPotBlockEntity.WobbleStyle.POSITIVE) {
+                    float g = 0.015625F;
+                    float h = f * (float) (Math.PI * 2);
+                    float i = -1.5F * (Mth.cos(h) + 0.5F) * Mth.sin(h / 2.0F);
+                    poseStack.rotateAround(Axis.XP.rotation(i * 0.015625F), 0.5F, 0.0F, 0.5F);
+                    float j = Mth.sin(h);
+                    poseStack.rotateAround(Axis.ZP.rotation(j * 0.015625F), 0.5F, 0.0F, 0.5F);
+                } else {
+                    float k = Mth.sin(-f * 3.0F * (float) Math.PI) * 0.125F;
+                    float l = 1.0F - f;
+                    poseStack.rotateAround(Axis.YP.rotation(k * l), 0.5F, 0.0F, 0.5F);
+                }
+            }
+        }
+
         VertexConsumer vertexConsumer = this.baseMaterial.buffer(buffer, RenderType::entitySolid);
         this.neck.render(poseStack, vertexConsumer, packedLight, packedOverlay);
         this.top.render(poseStack, vertexConsumer, packedLight, packedOverlay);

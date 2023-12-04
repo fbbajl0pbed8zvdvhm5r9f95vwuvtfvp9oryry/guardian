@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens.advancements;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -90,7 +89,7 @@ public class AdvancementTab {
         guiGraphics.enableScissor(x, y, x + 234, y + 113);
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(x, y, 0.0F);
-        ResourceLocation resourceLocation = Objects.requireNonNullElse(this.display.getBackground(), TextureManager.INTENTIONAL_MISSING_TEXTURE);
+        ResourceLocation resourceLocation = this.display.getBackground().orElse(TextureManager.INTENTIONAL_MISSING_TEXTURE);
         int i = Mth.floor(this.scrollX);
         int j = Mth.floor(this.scrollY);
         int k = i % 16;

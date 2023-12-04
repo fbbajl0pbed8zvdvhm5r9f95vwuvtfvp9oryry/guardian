@@ -27,9 +27,8 @@ public abstract class SimpleOptionsSubScreen extends OptionsSubScreen {
 
     @Override
     protected void init() {
-        this.list = new OptionsList(this.minecraft, this.width, this.height, 32, this.height - 32, 25);
+        this.list = this.addRenderableWidget(new OptionsList(this.minecraft, this.width, this.height - 64, 32, 25));
         this.list.addSmall(this.smallOptions);
-        this.addWidget(this.list);
         this.createFooter();
         this.narratorButton = this.list.findOption(this.options.narrator());
         if (this.narratorButton != null) {
@@ -55,7 +54,8 @@ public abstract class SimpleOptionsSubScreen extends OptionsSubScreen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.basicListRender(guiGraphics, this.list, mouseX, mouseY, partialTick);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
     }
 
     @Override

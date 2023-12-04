@@ -7,13 +7,13 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -116,7 +116,7 @@ public class ShipwreckPieces {
         protected void handleDataMarker(String name, BlockPos pos, ServerLevelAccessor level, RandomSource random, BoundingBox box) {
             ResourceLocation resourceLocation = ShipwreckPieces.MARKERS_TO_LOOT.get(name);
             if (resourceLocation != null) {
-                RandomizableContainerBlockEntity.setLootTable(level, random, pos.below(), resourceLocation);
+                RandomizableContainer.setBlockEntityLootTable(level, random, pos.below(), resourceLocation);
             }
         }
 

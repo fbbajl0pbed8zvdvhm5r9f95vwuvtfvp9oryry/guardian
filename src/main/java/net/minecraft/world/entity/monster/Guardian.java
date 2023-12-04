@@ -108,11 +108,6 @@ public class Guardian extends Monster {
     }
 
     @Override
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
-
-    @Override
     public MobType getMobType() {
         return MobType.WATER;
     }
@@ -336,7 +331,7 @@ public class Guardian extends Monster {
     ) {
         return (random.nextInt(20) == 0 || !level.canSeeSkyFromBelowWater(pos))
             && level.getDifficulty() != Difficulty.PEACEFUL
-            && (spawnType == MobSpawnType.SPAWNER || level.getFluidState(pos).is(FluidTags.WATER))
+            && (MobSpawnType.isSpawner(spawnType) || level.getFluidState(pos).is(FluidTags.WATER))
             && level.getFluidState(pos.below()).is(FluidTags.WATER);
     }
 

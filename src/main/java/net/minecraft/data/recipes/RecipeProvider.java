@@ -2,7 +2,6 @@ package net.minecraft.data.recipes;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Sets;
-import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -35,8 +34,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+import net.minecraft.world.item.crafting.BlastingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -71,39 +73,43 @@ public abstract class RecipeProvider implements DataProvider {
     public CompletableFuture<?> run(final CachedOutput output) {
         final Set<ResourceLocation> set = Sets.newHashSet();
         final List<CompletableFuture<?>> list = new ArrayList<>();
-        this.buildRecipes(new RecipeOutput() {
-            @Override
-            public void accept(FinishedRecipe recipe) {
-                if (!set.add(recipe.id())) {
-                    throw new IllegalStateException("Duplicate recipe " + recipe.id());
+        this.buildRecipes(
+            new RecipeOutput() {
+                @Override
+                public void accept(ResourceLocation location, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
+                    if (!set.add(location)) {
+                        throw new IllegalStateException("Duplicate recipe " + location);
+                    }
+
+                    list.add(DataProvider.saveStable(output, Recipe.CODEC, recipe, RecipeProvider.this.recipePathProvider.json(location)));
+                    if (advancement != null) {
+                        list.add(
+                            DataProvider.saveStable(
+                                output, Advancement.CODEC, advancement.value(), RecipeProvider.this.advancementPathProvider.json(advancement.id())
+                            )
+                        );
+                    }
                 }
 
-                list.add(DataProvider.saveStable(output, recipe.serializeRecipe(), RecipeProvider.this.recipePathProvider.json(recipe.id())));
-                AdvancementHolder advancementHolder = recipe.advancement();
-                if (advancementHolder != null) {
-                    JsonObject jsonObject = advancementHolder.value().serializeToJson();
-                    list.add(DataProvider.saveStable(output, jsonObject, RecipeProvider.this.advancementPathProvider.json(advancementHolder.id())));
+                @Override
+                public Advancement.Builder advancement() {
+                    return Advancement.Builder.recipeAdvancement().parent(RecipeBuilder.ROOT_RECIPE_ADVANCEMENT);
                 }
             }
-
-            @Override
-            public Advancement.Builder advancement() {
-                return Advancement.Builder.recipeAdvancement().parent(RecipeBuilder.ROOT_RECIPE_ADVANCEMENT);
-            }
-        });
+        );
         return CompletableFuture.allOf(list.toArray(CompletableFuture[]::new));
     }
 
     protected CompletableFuture<?> buildAdvancement(CachedOutput output, AdvancementHolder advancementBuilder) {
-        return DataProvider.saveStable(output, advancementBuilder.value().serializeToJson(), this.advancementPathProvider.json(advancementBuilder.id()));
+        return DataProvider.saveStable(output, Advancement.CODEC, advancementBuilder.value(), this.advancementPathProvider.json(advancementBuilder.id()));
     }
 
     protected abstract void buildRecipes(RecipeOutput recipeOutput);
 
     protected static void generateForEnabledBlockFamilies(RecipeOutput recipeOutput, FeatureFlagSet enabledFeatures) {
         BlockFamilies.getAllFamilies()
-            .filter(blockFamily -> blockFamily.shouldGenerateRecipe(enabledFeatures))
-            .forEach(blockFamily -> generateRecipes(recipeOutput, blockFamily));
+            .filter(BlockFamily::shouldGenerateRecipe)
+            .forEach(blockFamily -> generateRecipes(recipeOutput, blockFamily, enabledFeatures));
     }
 
     protected static void oneToOneConversionRecipe(RecipeOutput recipeOutput, ItemLike result, ItemLike ingredient, @Nullable String group) {
@@ -121,18 +127,41 @@ public abstract class RecipeProvider implements DataProvider {
     protected static void oreSmelting(
         RecipeOutput recipeOutput, List<ItemLike> ingredients, RecipeCategory category, ItemLike result, float experience, int cookingTime, String group
     ) {
-        oreCooking(recipeOutput, RecipeSerializer.SMELTING_RECIPE, ingredients, category, result, experience, cookingTime, group, "_from_smelting");
+        oreCooking(
+            recipeOutput,
+            RecipeSerializer.SMELTING_RECIPE,
+            SmeltingRecipe::new,
+            ingredients,
+            category,
+            result,
+            experience,
+            cookingTime,
+            group,
+            "_from_smelting"
+        );
     }
 
     protected static void oreBlasting(
         RecipeOutput recipeOutput, List<ItemLike> ingredients, RecipeCategory category, ItemLike result, float experience, int cookingTime, String group
     ) {
-        oreCooking(recipeOutput, RecipeSerializer.BLASTING_RECIPE, ingredients, category, result, experience, cookingTime, group, "_from_blasting");
+        oreCooking(
+            recipeOutput,
+            RecipeSerializer.BLASTING_RECIPE,
+            BlastingRecipe::new,
+            ingredients,
+            category,
+            result,
+            experience,
+            cookingTime,
+            group,
+            "_from_blasting"
+        );
     }
 
-    private static void oreCooking(
+    private static <T extends AbstractCookingRecipe> void oreCooking(
         RecipeOutput recipeOutput,
-        RecipeSerializer<? extends AbstractCookingRecipe> serializer,
+        RecipeSerializer<T> serializer,
+        AbstractCookingRecipe.Factory<T> recipeFactory,
         List<ItemLike> ingredients,
         RecipeCategory category,
         ItemLike result,
@@ -142,7 +171,7 @@ public abstract class RecipeProvider implements DataProvider {
         String suffix
     ) {
         for (ItemLike itemLike : ingredients) {
-            SimpleCookingRecipeBuilder.generic(Ingredient.of(itemLike), category, result, experience, cookingTime, serializer)
+            SimpleCookingRecipeBuilder.generic(Ingredient.of(itemLike), category, result, experience, cookingTime, serializer, recipeFactory)
                 .group(group)
                 .unlockedBy(getHasName(itemLike), has(itemLike))
                 .save(recipeOutput, getItemName(result) + suffix + "_" + getItemName(itemLike));
@@ -550,63 +579,92 @@ public abstract class RecipeProvider implements DataProvider {
             .save(recipeOutput);
     }
 
-    protected static void cookRecipes(
-        RecipeOutput recipeOutput, String cookingMethod, RecipeSerializer<? extends AbstractCookingRecipe> cookingSerializer, int cookingTime
+    protected static <T extends AbstractCookingRecipe> void cookRecipes(
+        RecipeOutput recipeOutput, String cookingMethod, RecipeSerializer<T> cookingSerializer, AbstractCookingRecipe.Factory<T> recipeFactory, int cookingTime
     ) {
-        simpleCookingRecipe(recipeOutput, cookingMethod, cookingSerializer, cookingTime, Items.BEEF, Items.COOKED_BEEF, 0.35F);
-        simpleCookingRecipe(recipeOutput, cookingMethod, cookingSerializer, cookingTime, Items.CHICKEN, Items.COOKED_CHICKEN, 0.35F);
-        simpleCookingRecipe(recipeOutput, cookingMethod, cookingSerializer, cookingTime, Items.COD, Items.COOKED_COD, 0.35F);
-        simpleCookingRecipe(recipeOutput, cookingMethod, cookingSerializer, cookingTime, Items.KELP, Items.DRIED_KELP, 0.1F);
-        simpleCookingRecipe(recipeOutput, cookingMethod, cookingSerializer, cookingTime, Items.SALMON, Items.COOKED_SALMON, 0.35F);
-        simpleCookingRecipe(recipeOutput, cookingMethod, cookingSerializer, cookingTime, Items.MUTTON, Items.COOKED_MUTTON, 0.35F);
-        simpleCookingRecipe(recipeOutput, cookingMethod, cookingSerializer, cookingTime, Items.PORKCHOP, Items.COOKED_PORKCHOP, 0.35F);
-        simpleCookingRecipe(recipeOutput, cookingMethod, cookingSerializer, cookingTime, Items.POTATO, Items.BAKED_POTATO, 0.35F);
-        simpleCookingRecipe(recipeOutput, cookingMethod, cookingSerializer, cookingTime, Items.RABBIT, Items.COOKED_RABBIT, 0.35F);
+        simpleCookingRecipe(recipeOutput, cookingMethod, cookingSerializer, recipeFactory, cookingTime, Items.BEEF, Items.COOKED_BEEF, 0.35F);
+        simpleCookingRecipe(recipeOutput, cookingMethod, cookingSerializer, recipeFactory, cookingTime, Items.CHICKEN, Items.COOKED_CHICKEN, 0.35F);
+        simpleCookingRecipe(recipeOutput, cookingMethod, cookingSerializer, recipeFactory, cookingTime, Items.COD, Items.COOKED_COD, 0.35F);
+        simpleCookingRecipe(recipeOutput, cookingMethod, cookingSerializer, recipeFactory, cookingTime, Items.KELP, Items.DRIED_KELP, 0.1F);
+        simpleCookingRecipe(recipeOutput, cookingMethod, cookingSerializer, recipeFactory, cookingTime, Items.SALMON, Items.COOKED_SALMON, 0.35F);
+        simpleCookingRecipe(recipeOutput, cookingMethod, cookingSerializer, recipeFactory, cookingTime, Items.MUTTON, Items.COOKED_MUTTON, 0.35F);
+        simpleCookingRecipe(recipeOutput, cookingMethod, cookingSerializer, recipeFactory, cookingTime, Items.PORKCHOP, Items.COOKED_PORKCHOP, 0.35F);
+        simpleCookingRecipe(recipeOutput, cookingMethod, cookingSerializer, recipeFactory, cookingTime, Items.POTATO, Items.BAKED_POTATO, 0.35F);
+        simpleCookingRecipe(recipeOutput, cookingMethod, cookingSerializer, recipeFactory, cookingTime, Items.RABBIT, Items.COOKED_RABBIT, 0.35F);
     }
 
-    private static void simpleCookingRecipe(
+    private static <T extends AbstractCookingRecipe> void simpleCookingRecipe(
         RecipeOutput recipeOutput,
         String cookingMethod,
-        RecipeSerializer<? extends AbstractCookingRecipe> cookingSerializer,
+        RecipeSerializer<T> cookingSerializer,
+        AbstractCookingRecipe.Factory<T> recipeFactory,
         int cookingTime,
         ItemLike material,
         ItemLike result,
         float experience
     ) {
-        SimpleCookingRecipeBuilder.generic(Ingredient.of(material), RecipeCategory.FOOD, result, experience, cookingTime, cookingSerializer)
+        SimpleCookingRecipeBuilder.generic(Ingredient.of(material), RecipeCategory.FOOD, result, experience, cookingTime, cookingSerializer, recipeFactory)
             .unlockedBy(getHasName(material), has(material))
             .save(recipeOutput, getItemName(result) + "_from_" + cookingMethod);
     }
 
-    protected static void waxRecipes(RecipeOutput recipeOutput) {
+    protected static void waxRecipes(RecipeOutput recipeOutput, FeatureFlagSet requiredFeatures) {
         HoneycombItem.WAXABLES
             .get()
             .forEach(
-                (block, block2) -> ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, block2)
-                    .requires(block)
-                    .requires(Items.HONEYCOMB)
-                    .group(getItemName(block2))
-                    .unlockedBy(getHasName(block), has(block))
-                    .save(recipeOutput, getConversionRecipeName(block2, Items.HONEYCOMB))
+                (block, block2) -> {
+                    if (block2.requiredFeatures().isSubsetOf(requiredFeatures)) {
+                        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, block2)
+                            .requires(block)
+                            .requires(Items.HONEYCOMB)
+                            .group(getItemName(block2))
+                            .unlockedBy(getHasName(block), has(block))
+                            .save(recipeOutput, getConversionRecipeName(block2, Items.HONEYCOMB));
+                    }
+                }
             );
     }
 
-    protected static void generateRecipes(RecipeOutput recipeOutput, BlockFamily blockFamily) {
+    protected static void grate(RecipeOutput recipeOutput, Block grateBlock, Block material) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, grateBlock, 4)
+            .define('M', material)
+            .pattern(" M ")
+            .pattern("M M")
+            .pattern(" M ")
+            .unlockedBy(getHasName(material), has(material))
+            .save(recipeOutput);
+    }
+
+    protected static void copperBulb(RecipeOutput recipeOutput, Block bulbBlock, Block material) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, bulbBlock, 4)
+            .define('C', material)
+            .define('R', Items.REDSTONE)
+            .define('B', Items.BLAZE_ROD)
+            .pattern(" C ")
+            .pattern("CBC")
+            .pattern(" R ")
+            .unlockedBy(getHasName(material), has(material))
+            .save(recipeOutput);
+    }
+
+    protected static void generateRecipes(RecipeOutput recipeOutput, BlockFamily blockFamily, FeatureFlagSet requiredFeatures) {
         blockFamily.getVariants()
             .forEach(
                 (variant, block) -> {
-                    BiFunction<ItemLike, ItemLike, RecipeBuilder> biFunction = SHAPE_BUILDERS.get(variant);
-                    ItemLike itemLike = getBaseBlock(blockFamily, variant);
-                    if (biFunction != null) {
-                        RecipeBuilder recipeBuilder = biFunction.apply(block, itemLike);
-                        blockFamily.getRecipeGroupPrefix()
-                            .ifPresent(string -> recipeBuilder.group(string + (variant == BlockFamily.Variant.CUT ? "" : "_" + variant.getRecipeGroup())));
-                        recipeBuilder.unlockedBy(blockFamily.getRecipeUnlockedBy().orElseGet(() -> getHasName(itemLike)), has(itemLike));
-                        recipeBuilder.save(recipeOutput);
-                    }
+                    if (block.requiredFeatures().isSubsetOf(requiredFeatures)) {
+                        BiFunction<ItemLike, ItemLike, RecipeBuilder> biFunction = SHAPE_BUILDERS.get(variant);
+                        ItemLike itemLike = getBaseBlock(blockFamily, variant);
+                        if (biFunction != null) {
+                            RecipeBuilder recipeBuilder = biFunction.apply(block, itemLike);
+                            blockFamily.getRecipeGroupPrefix()
+                                .ifPresent(string -> recipeBuilder.group(string + (variant == BlockFamily.Variant.CUT ? "" : "_" + variant.getRecipeGroup())));
+                            recipeBuilder.unlockedBy(blockFamily.getRecipeUnlockedBy().orElseGet(() -> getHasName(itemLike)), has(itemLike));
+                            recipeBuilder.save(recipeOutput);
+                        }
 
-                    if (variant == BlockFamily.Variant.CRACKED) {
-                        smeltingResultFromBase(recipeOutput, block, itemLike);
+                        if (variant == BlockFamily.Variant.CRACKED) {
+                            smeltingResultFromBase(recipeOutput, block, itemLike);
+                        }
                     }
                 }
             );
@@ -625,7 +683,8 @@ public abstract class RecipeProvider implements DataProvider {
     }
 
     private static Criterion<EnterBlockTrigger.TriggerInstance> insideOf(Block block) {
-        return CriteriaTriggers.ENTER_BLOCK.createCriterion(new EnterBlockTrigger.TriggerInstance(Optional.empty(), block, Optional.empty()));
+        return CriteriaTriggers.ENTER_BLOCK
+            .createCriterion(new EnterBlockTrigger.TriggerInstance(Optional.empty(), Optional.of(block.builtInRegistryHolder()), Optional.empty()));
     }
 
     private static Criterion<InventoryChangeTrigger.TriggerInstance> has(MinMaxBounds.Ints count, ItemLike item) {
@@ -647,9 +706,7 @@ public abstract class RecipeProvider implements DataProvider {
     private static Criterion<InventoryChangeTrigger.TriggerInstance> inventoryTrigger(ItemPredicate... predicates) {
         return CriteriaTriggers.INVENTORY_CHANGED
             .createCriterion(
-                new InventoryChangeTrigger.TriggerInstance(
-                    Optional.empty(), MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, List.of(predicates)
-                )
+                new InventoryChangeTrigger.TriggerInstance(Optional.empty(), InventoryChangeTrigger.TriggerInstance.Slots.ANY, List.of(predicates))
             );
     }
 

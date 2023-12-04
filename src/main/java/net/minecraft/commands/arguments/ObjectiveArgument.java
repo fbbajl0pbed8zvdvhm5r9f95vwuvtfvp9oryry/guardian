@@ -19,10 +19,10 @@ import net.minecraft.world.scores.Scoreboard;
 public class ObjectiveArgument implements ArgumentType<String> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "*", "012");
     private static final DynamicCommandExceptionType ERROR_OBJECTIVE_NOT_FOUND = new DynamicCommandExceptionType(
-        objective -> Component.translatable("arguments.objective.notFound", objective)
+        objective -> Component.translatableEscape("arguments.objective.notFound", objective)
     );
     private static final DynamicCommandExceptionType ERROR_OBJECTIVE_READ_ONLY = new DynamicCommandExceptionType(
-        objective -> Component.translatable("arguments.objective.readonly", objective)
+        objective -> Component.translatableEscape("arguments.objective.readonly", objective)
     );
 
     public static ObjectiveArgument objective() {

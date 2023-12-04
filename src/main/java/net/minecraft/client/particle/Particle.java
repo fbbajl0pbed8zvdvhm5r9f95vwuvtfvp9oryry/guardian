@@ -135,7 +135,7 @@ public abstract class Particle {
         }
     }
 
-    public abstract void render(VertexConsumer buffer, Camera renderInfo, float partialTicks);
+    public abstract void render(VertexConsumer buffer, Camera camera, float partialTicks);
 
     public abstract ParticleRenderType getRenderType();
 

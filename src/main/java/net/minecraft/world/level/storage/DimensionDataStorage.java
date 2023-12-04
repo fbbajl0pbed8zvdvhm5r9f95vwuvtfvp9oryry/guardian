@@ -13,6 +13,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -46,7 +47,7 @@ public class DimensionDataStorage {
     }
 
     @Nullable
-    public <T extends SavedData> T get(SavedData.Factory factory, String name) {
+    public <T extends SavedData> T get(SavedData.Factory<T> factory, String name) {
         SavedData savedData = this.cache.get(name);
         if (savedData == null && !this.cache.containsKey(name)) {
             savedData = this.readSavedData(factory.deserializer(), factory.type(), name);
@@ -84,7 +85,7 @@ public class DimensionDataStorage {
         ) {
             CompoundTag compoundTag;
             if (this.isGzip(pushbackInputStream)) {
-                compoundTag = NbtIo.readCompressed(pushbackInputStream);
+                compoundTag = NbtIo.readCompressed(pushbackInputStream, NbtAccounter.unlimitedHeap());
             } else {
                 try (DataInputStream dataInputStream = new DataInputStream(pushbackInputStream)) {
                     compoundTag = NbtIo.read(dataInputStream);

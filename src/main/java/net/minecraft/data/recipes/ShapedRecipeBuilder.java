@@ -2,31 +2,26 @@ package net.minecraft.data.recipes;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.Map.Entry;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.Advancement;
-import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.level.ItemLike;
 
-public class ShapedRecipeBuilder extends CraftingRecipeBuilder implements RecipeBuilder {
+public class ShapedRecipeBuilder implements RecipeBuilder {
     private final RecipeCategory category;
     private final Item result;
     private final int count;
@@ -121,138 +116,27 @@ public class ShapedRecipeBuilder extends CraftingRecipeBuilder implements Recipe
 
     @Override
     public void save(RecipeOutput recipeOutput, ResourceLocation id) {
-        this.ensureValid(id);
+        ShapedRecipePattern shapedRecipePattern = this.ensureValid(id);
         Advancement.Builder builder = recipeOutput.advancement()
             .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
             .rewards(AdvancementRewards.Builder.recipe(id))
             .requirements(AdvancementRequirements.Strategy.OR);
         this.criteria.forEach(builder::addCriterion);
-        recipeOutput.accept(
-            new ShapedRecipeBuilder.Result(
-                id,
-                this.result,
-                this.count,
-                this.group == null ? "" : this.group,
-                determineBookCategory(this.category),
-                this.rows,
-                this.key,
-                builder.build(id.withPrefix("recipes/" + this.category.getFolderName() + "/")),
-                this.showNotification
-            )
+        ShapedRecipe shapedRecipe = new ShapedRecipe(
+            Objects.requireNonNullElse(this.group, ""),
+            RecipeBuilder.determineBookCategory(this.category),
+            shapedRecipePattern,
+            new ItemStack(this.result, this.count),
+            this.showNotification
         );
+        recipeOutput.accept(id, shapedRecipe, builder.build(id.withPrefix("recipes/" + this.category.getFolderName() + "/")));
     }
 
-    /**
-     * Makes sure that this recipe is valid and obtainable.
-     */
-    private void ensureValid(ResourceLocation id) {
-        if (this.rows.isEmpty()) {
-            throw new IllegalStateException("No pattern is defined for shaped recipe " + id + "!");
-        }
-
-        Set<Character> set = Sets.newHashSet(this.key.keySet());
-        set.remove(' ');
-
-        for (String string : this.rows) {
-            for (int i = 0; i < string.length(); i++) {
-                char c = string.charAt(i);
-                if (!this.key.containsKey(c) && c != ' ') {
-                    throw new IllegalStateException("Pattern in recipe " + id + " uses undefined symbol '" + c + "'");
-                }
-
-                set.remove(c);
-            }
-        }
-
-        if (!set.isEmpty()) {
-            throw new IllegalStateException("Ingredients are defined but not used in pattern for recipe " + id);
-        }
-
-        if (this.rows.size() == 1 && this.rows.get(0).length() == 1) {
-            throw new IllegalStateException("Shaped recipe " + id + " only takes in a single item - should it be a shapeless recipe instead?");
-        }
-
+    private ShapedRecipePattern ensureValid(ResourceLocation location) {
         if (this.criteria.isEmpty()) {
-            throw new IllegalStateException("No way of obtaining recipe " + id);
-        }
-    }
-
-    static class Result extends CraftingRecipeBuilder.CraftingResult {
-        private final ResourceLocation id;
-        private final Item result;
-        private final int count;
-        private final String group;
-        private final List<String> pattern;
-        private final Map<Character, Ingredient> key;
-        private final AdvancementHolder advancement;
-        private final boolean showNotification;
-
-        public Result(
-            ResourceLocation id,
-            Item result,
-            int count,
-            String group,
-            CraftingBookCategory category,
-            List<String> pattern,
-            Map<Character, Ingredient> key,
-            AdvancementHolder advancement,
-            boolean showNotification
-        ) {
-            super(category);
-            this.id = id;
-            this.result = result;
-            this.count = count;
-            this.group = group;
-            this.pattern = pattern;
-            this.key = key;
-            this.advancement = advancement;
-            this.showNotification = showNotification;
-        }
-
-        @Override
-        public void serializeRecipeData(JsonObject json) {
-            super.serializeRecipeData(json);
-            if (!this.group.isEmpty()) {
-                json.addProperty("group", this.group);
-            }
-
-            JsonArray jsonArray = new JsonArray();
-
-            for (String string : this.pattern) {
-                jsonArray.add(string);
-            }
-
-            json.add("pattern", jsonArray);
-            JsonObject jsonObject = new JsonObject();
-
-            for (Entry<Character, Ingredient> entry : this.key.entrySet()) {
-                jsonObject.add(String.valueOf(entry.getKey()), entry.getValue().toJson(false));
-            }
-
-            json.add("key", jsonObject);
-            JsonObject jsonObject2 = new JsonObject();
-            jsonObject2.addProperty("item", BuiltInRegistries.ITEM.getKey(this.result).toString());
-            if (this.count > 1) {
-                jsonObject2.addProperty("count", this.count);
-            }
-
-            json.add("result", jsonObject2);
-            json.addProperty("show_notification", this.showNotification);
-        }
-
-        @Override
-        public RecipeSerializer<?> type() {
-            return RecipeSerializer.SHAPED_RECIPE;
-        }
-
-        @Override
-        public ResourceLocation id() {
-            return this.id;
-        }
-
-        @Override
-        public AdvancementHolder advancement() {
-            return this.advancement;
+            throw new IllegalStateException("No way of obtaining recipe " + location);
+        } else {
+            return ShapedRecipePattern.of(this.key, this.rows);
         }
     }
 }

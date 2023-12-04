@@ -249,11 +249,11 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
         return true;
     }
 
-    private static String assertValidNamespace(String namespae, String path) {
-        if (!isValidNamespace(namespae)) {
-            throw new ResourceLocationException("Non [a-z0-9_.-] character in namespace of location: " + namespae + ":" + path);
+    private static String assertValidNamespace(String namespace, String path) {
+        if (!isValidNamespace(namespace)) {
+            throw new ResourceLocationException("Non [a-z0-9_.-] character in namespace of location: " + namespace + ":" + path);
         } else {
-            return namespae;
+            return namespace;
         }
     }
 

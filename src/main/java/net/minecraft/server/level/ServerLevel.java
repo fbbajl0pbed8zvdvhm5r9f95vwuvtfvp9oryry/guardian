@@ -35,6 +35,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -78,6 +79,7 @@ import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.RandomSequences;
+import net.minecraft.world.TickRateManager;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -310,10 +312,15 @@ public class ServerLevel extends Level implements WorldGenLevel {
     public void tick(BooleanSupplier hasTimeLeft) {
         ProfilerFiller profilerFiller = this.getProfiler();
         this.handlingTick = true;
-        profilerFiller.push("world border");
-        this.getWorldBorder().tick();
-        profilerFiller.popPush("weather");
-        this.advanceWeatherCycle();
+        TickRateManager tickRateManager = this.tickRateManager();
+        boolean bl = tickRateManager.runsNormally();
+        if (bl) {
+            profilerFiller.push("world border");
+            this.getWorldBorder().tick();
+            profilerFiller.popPush("weather");
+            this.advanceWeatherCycle();
+        }
+
         int i = this.getGameRules().getInt(GameRules.RULE_PLAYERS_SLEEPING_PERCENTAGE);
         if (this.sleepStatus.areEnoughSleeping(i) && this.sleepStatus.areEnoughDeepSleeping(i, this.players)) {
             if (this.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) {
@@ -328,9 +335,12 @@ public class ServerLevel extends Level implements WorldGenLevel {
         }
 
         this.updateSkyBrightness();
-        this.tickTime();
+        if (bl) {
+            this.tickTime();
+        }
+
         profilerFiller.popPush("tickPending");
-        if (!this.isDebug()) {
+        if (!this.isDebug() && bl) {
             long m = this.getGameTime();
             profilerFiller.push("blockTicks");
             this.blockTicks.tick(m, 65536, this::tickBlock);
@@ -340,21 +350,27 @@ public class ServerLevel extends Level implements WorldGenLevel {
         }
 
         profilerFiller.popPush("raid");
-        this.raids.tick();
+        if (bl) {
+            this.raids.tick();
+        }
+
         profilerFiller.popPush("chunkSource");
         this.getChunkSource().tick(hasTimeLeft, true);
         profilerFiller.popPush("blockEvents");
-        this.runBlockEvents();
+        if (bl) {
+            this.runBlockEvents();
+        }
+
         this.handlingTick = false;
         profilerFiller.pop();
-        boolean bl = !this.players.isEmpty() || !this.getForcedChunks().isEmpty();
-        if (bl) {
+        boolean bl2 = !this.players.isEmpty() || !this.getForcedChunks().isEmpty();
+        if (bl2) {
             this.resetEmptyTime();
         }
 
-        if (bl || this.emptyTime++ < 300) {
+        if (bl2 || this.emptyTime++ < 300) {
             profilerFiller.push("entities");
-            if (this.dragonFight != null) {
+            if (this.dragonFight != null && bl) {
                 profilerFiller.push("dragonFight");
                 this.dragonFight.tick();
                 profilerFiller.pop();
@@ -364,7 +380,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (!entity.isRemoved()) {
                     if (this.shouldDiscardEntity(entity)) {
                         entity.discard();
-                    } else {
+                    } else if (!tickRateManager.isEntityFrozen(entity)) {
                         profilerFiller.push("checkDespawn");
                         entity.checkDespawn();
                         profilerFiller.pop();
@@ -468,7 +484,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         for (int k = 0; k < randomTickSpeed; k++) {
             if (this.random.nextInt(48) == 0) {
-                this.tickIceAndSnow(bl, this.getBlockRandomPos(i, 0, j, 15));
+                this.tickPrecipitation(this.getBlockRandomPos(i, 0, j, 15));
             }
         }
 
@@ -504,7 +520,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
         profilerFiller.pop();
     }
 
-    private void tickIceAndSnow(boolean bl, BlockPos blockPos) {
+    @VisibleForTesting
+    public void tickPrecipitation(BlockPos blockPos) {
         BlockPos blockPos2 = this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockPos);
         BlockPos blockPos3 = blockPos2.below();
         Biome biome = this.getBiome(blockPos2).value();
@@ -512,7 +529,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
             this.setBlockAndUpdate(blockPos3, Blocks.ICE.defaultBlockState());
         }
 
-        if (bl) {
+        if (this.isRaining()) {
             int i = this.getGameRules().getInt(GameRules.RULE_SNOW_ACCUMULATION_HEIGHT);
             if (i > 0 && biome.shouldSnow(this, blockPos2)) {
                 BlockState blockState = this.getBlockState(blockPos2);
@@ -555,7 +572,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
             return optional.get();
         }
 
-        AABB aABB = new AABB(blockPos, new BlockPos(blockPos.getX(), this.getMaxBuildHeight(), blockPos.getZ())).inflate(3.0);
+        AABB aABB = AABB.encapsulatingFullBlocks(blockPos, new BlockPos(blockPos.atY(this.getMaxBuildHeight()))).inflate(3.0);
         List<LivingEntity> list = this.getEntitiesOfClass(
             LivingEntity.class, aABB, livingEntity -> livingEntity != null && livingEntity.isAlive() && this.canSeeSky(livingEntity.blockPosition())
         );
@@ -695,7 +712,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
         }
     }
 
-    private void resetWeatherCycle() {
+    @VisibleForTesting
+    public void resetWeatherCycle() {
         this.serverLevelData.setRainTime(0);
         this.serverLevelData.setRaining(false);
         this.serverLevelData.setThunderTime(0);
@@ -936,12 +954,12 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     @Override
     public void playSeededSound(
-        @Nullable Player player, double x, double y, double z, Holder<SoundEvent> sound, SoundSource source, float volume, float pitch, long seed
+        @Nullable Player player, double x, double y, double z, Holder<SoundEvent> sound, SoundSource category, float volume, float pitch, long seed
     ) {
         this.server
             .getPlayerList()
             .broadcast(
-                player, x, y, z, sound.value().getRange(volume), this.dimension(), new ClientboundSoundPacket(sound, source, x, y, z, volume, pitch, seed)
+                player, x, y, z, sound.value().getRange(volume), this.dimension(), new ClientboundSoundPacket(sound, category, x, y, z, volume, pitch, seed)
             );
     }
 
@@ -1070,16 +1088,47 @@ public class ServerLevel extends Level implements WorldGenLevel {
         double z,
         float radius,
         boolean fire,
-        Level.ExplosionInteraction explosionInteraction
+        Level.ExplosionInteraction explosionInteraction,
+        ParticleOptions smallExplosionParticles,
+        ParticleOptions largeExplosionParticles,
+        SoundEvent explosionSound
     ) {
-        Explosion explosion = this.explode(source, damageSource, damageCalculator, x, y, z, radius, fire, explosionInteraction, false);
+        Explosion explosion = this.explode(
+            source,
+            damageSource,
+            damageCalculator,
+            x,
+            y,
+            z,
+            radius,
+            fire,
+            explosionInteraction,
+            false,
+            smallExplosionParticles,
+            largeExplosionParticles,
+            explosionSound
+        );
         if (!explosion.interactsWithBlocks()) {
             explosion.clearToBlow();
         }
 
         for (ServerPlayer serverPlayer : this.players) {
             if (serverPlayer.distanceToSqr(x, y, z) < 4096.0) {
-                serverPlayer.connection.send(new ClientboundExplodePacket(x, y, z, radius, explosion.getToBlow(), explosion.getHitPlayers().get(serverPlayer)));
+                serverPlayer.connection
+                    .send(
+                        new ClientboundExplodePacket(
+                            x,
+                            y,
+                            z,
+                            radius,
+                            explosion.getToBlow(),
+                            explosion.getHitPlayers().get(serverPlayer),
+                            explosion.getBlockInteraction(),
+                            explosion.getSmallExplosionParticles(),
+                            explosion.getLargeExplosionParticles(),
+                            explosion.getExplosionSound()
+                        )
+                    );
             }
         }
 
@@ -1245,6 +1294,11 @@ public class ServerLevel extends Level implements WorldGenLevel {
     @Override
     public RecipeManager getRecipeManager() {
         return this.server.getRecipeManager();
+    }
+
+    @Override
+    public TickRateManager tickRateManager() {
+        return this.server.tickRateManager();
     }
 
     @Override
@@ -1619,6 +1673,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     public RandomSequences getRandomSequences() {
         return this.randomSequences;
+    }
+
+    /**
+     * Adds some basic stats of the world to the given crash report.
+     */
+    @Override
+    public CrashReportCategory fillReportDetails(CrashReport report) {
+        CrashReportCategory crashReportCategory = super.fillReportDetails(report);
+        crashReportCategory.setDetail("Loaded entity count", () -> String.valueOf(this.entityManager.count()));
+        return crashReportCategory;
     }
 
     final class EntityCallbacks implements LevelCallback<Entity> {

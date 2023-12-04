@@ -49,7 +49,7 @@ public class PlaceCommand {
         Component.translatable("commands.place.structure.failed")
     );
     private static final DynamicCommandExceptionType ERROR_TEMPLATE_INVALID = new DynamicCommandExceptionType(
-        template -> Component.translatable("commands.place.template.invalid", template)
+        template -> Component.translatableEscape("commands.place.template.invalid", template)
     );
     private static final SimpleCommandExceptionType ERROR_TEMPLATE_FAILED = new SimpleCommandExceptionType(
         Component.translatable("commands.place.template.failed")
@@ -333,7 +333,9 @@ public class PlaceCommand {
             throw ERROR_TEMPLATE_FAILED.create();
         }
 
-        source.sendSuccess(() -> Component.translatable("commands.place.template.success", template, pos.getX(), pos.getY(), pos.getZ()), true);
+        source.sendSuccess(
+            () -> Component.translatable("commands.place.template.success", Component.translationArg(template), pos.getX(), pos.getY(), pos.getZ()), true
+        );
         return 1;
     }
 

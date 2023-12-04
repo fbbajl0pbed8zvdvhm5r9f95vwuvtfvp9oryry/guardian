@@ -182,13 +182,13 @@ public class RandomCommand {
 
     private static int resetSequence(CommandSourceStack source, ResourceLocation sequence) throws CommandSyntaxException {
         source.getLevel().getRandomSequences().reset(sequence);
-        source.sendSuccess(() -> Component.translatable("commands.random.reset.success", sequence), false);
+        source.sendSuccess(() -> Component.translatable("commands.random.reset.success", Component.translationArg(sequence)), false);
         return 1;
     }
 
     private static int resetSequence(CommandSourceStack source, ResourceLocation sequence, int seed, boolean includeWorldSeed, boolean includeSequenceId) throws CommandSyntaxException {
         source.getLevel().getRandomSequences().reset(sequence, seed, includeWorldSeed, includeSequenceId);
-        source.sendSuccess(() -> Component.translatable("commands.random.reset.success", sequence), false);
+        source.sendSuccess(() -> Component.translatable("commands.random.reset.success", Component.translationArg(sequence)), false);
         return 1;
     }
 

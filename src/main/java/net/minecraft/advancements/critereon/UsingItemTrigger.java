@@ -1,31 +1,32 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
 
 public class UsingItemTrigger extends SimpleCriterionTrigger<UsingItemTrigger.TriggerInstance> {
-    public UsingItemTrigger.TriggerInstance createInstance(
-        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
-    ) {
-        Optional<ItemPredicate> optional = ItemPredicate.fromJson(json.get("item"));
-        return new UsingItemTrigger.TriggerInstance(player, optional);
+    @Override
+    public Codec<UsingItemTrigger.TriggerInstance> codec() {
+        return UsingItemTrigger.TriggerInstance.CODEC;
     }
 
     public void trigger(ServerPlayer player, ItemStack item) {
         this.trigger(player, instance -> instance.matches(item));
     }
 
-    public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final Optional<ItemPredicate> item;
-
-        public TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ItemPredicate> item) {
-            super(player);
-            this.item = item;
-        }
+    public record TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ItemPredicate> item) implements SimpleCriterionTrigger.SimpleInstance {
+        public static final Codec<UsingItemTrigger.TriggerInstance> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "player").forGetter(UsingItemTrigger.TriggerInstance::player),
+                    ExtraCodecs.strictOptionalField(ItemPredicate.CODEC, "item").forGetter(UsingItemTrigger.TriggerInstance::item)
+                )
+                .apply(instance, UsingItemTrigger.TriggerInstance::new)
+        );
 
         public static Criterion<UsingItemTrigger.TriggerInstance> lookingAt(EntityPredicate.Builder player, ItemPredicate.Builder item) {
             return CriteriaTriggers.USING_ITEM
@@ -34,13 +35,6 @@ public class UsingItemTrigger extends SimpleCriterionTrigger<UsingItemTrigger.Tr
 
         public boolean matches(ItemStack item) {
             return !this.item.isPresent() || this.item.get().matches(item);
-        }
-
-        @Override
-        public JsonObject serializeToJson() {
-            JsonObject jsonObject = super.serializeToJson();
-            this.item.ifPresent(itemPredicate -> jsonObject.add("item", itemPredicate.serializeToJson()));
-            return jsonObject;
         }
     }
 }

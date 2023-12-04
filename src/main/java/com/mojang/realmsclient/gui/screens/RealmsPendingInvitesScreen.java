@@ -64,6 +64,9 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         this.pendingInvites.thenAcceptAsync(list -> {
             List<RealmsPendingInvitesScreen.Entry> list2 = list.stream().map(pendingInvite -> new RealmsPendingInvitesScreen.Entry(pendingInvite)).toList();
             this.pendingInvitationSelectionList.replaceEntries(list2);
+            if (list2.isEmpty()) {
+                this.minecraft.getNarrator().say(NO_PENDING_INVITES_TEXT);
+            }
         }, this.screenExecutor);
         this.addRenderableWidget(this.pendingInvitationSelectionList);
         this.acceptButton = this.addRenderableWidget(Button.builder(ACCEPT_INVITE, button -> {
@@ -250,7 +253,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
     @Environment(EnvType.CLIENT)
     class PendingInvitationSelectionList extends RealmsObjectSelectionList<RealmsPendingInvitesScreen.Entry> {
         public PendingInvitationSelectionList() {
-            super(RealmsPendingInvitesScreen.this.width, RealmsPendingInvitesScreen.this.height, 32, RealmsPendingInvitesScreen.this.height - 40, 36);
+            super(RealmsPendingInvitesScreen.this.width, RealmsPendingInvitesScreen.this.height - 72, 32, 36);
         }
 
         public void removeAtIndex(int index) {

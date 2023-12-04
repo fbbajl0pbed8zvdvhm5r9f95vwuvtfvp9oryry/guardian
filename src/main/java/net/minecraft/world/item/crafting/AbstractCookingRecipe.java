@@ -90,5 +90,9 @@ public abstract class AbstractCookingRecipe implements Recipe<Container> {
     public CookingBookCategory category() {
         return this.category;
     }
+
+    public interface Factory<T extends AbstractCookingRecipe> {
+        T create(String group, CookingBookCategory category, Ingredient ingredient, ItemStack result, float experience, int cookingTime);
+    }
 }
 

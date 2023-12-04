@@ -201,6 +201,8 @@ public interface ClientGamePacketListener extends ClientPongPacketListener, Clie
      */
     void handleSetScore(ClientboundSetScorePacket packet);
 
+    void handleResetScore(ClientboundResetScorePacket packet);
+
     void handleSetSpawn(ClientboundSetDefaultSpawnPositionPacket packet);
 
     void handleSetTime(ClientboundSetTimePacket packet);
@@ -215,6 +217,10 @@ public interface ClientGamePacketListener extends ClientPongPacketListener, Clie
      * Updates an entity's position and rotation as specified by the packet
      */
     void handleTeleportEntity(ClientboundTeleportEntityPacket packet);
+
+    void handleTickingState(ClientboundTickingStatePacket packet);
+
+    void handleTickingStep(ClientboundTickingStepPacket packet);
 
     /**
      * Updates en entity's attributes and their respective modifiers, which are used for speed bonuses (player sprinting, animals fleeing, baby speed), weapon/tool attackDamage, hostiles followRange randomization, zombie maxHealth and knockback resistance as well as reinforcement spawning chance.

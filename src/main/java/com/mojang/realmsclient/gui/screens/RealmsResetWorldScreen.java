@@ -11,6 +11,9 @@ import com.mojang.realmsclient.util.task.LongRunningTask;
 import com.mojang.realmsclient.util.task.ResettingGeneratedWorldTask;
 import com.mojang.realmsclient.util.task.ResettingTemplateWorldTask;
 import com.mojang.realmsclient.util.task.SwitchSlotTask;
+import com.mojang.realmsclient.util.task.WorldCreationTask;
+import java.util.ArrayList;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -61,6 +64,8 @@ public class RealmsResetWorldScreen extends RealmsScreen {
     WorldTemplatePaginatedList experiences;
     WorldTemplatePaginatedList inspirations;
     public final int slot;
+    @Nullable
+    private final WorldCreationTask worldCreationTask;
     private final Runnable resetWorldRunnable;
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
 
@@ -74,6 +79,20 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         Component resetTaskTitle,
         Runnable resetWorldRunnable
     ) {
+        this(lastScreen, serverData, slot, title, subtitle, subtitleColor, resetTaskTitle, null, resetWorldRunnable);
+    }
+
+    public RealmsResetWorldScreen(
+        Screen lastScreen,
+        RealmsServer serverData,
+        int slot,
+        Component title,
+        Component subtitle,
+        int subtitleColor,
+        Component resetTaskTitle,
+        @Nullable WorldCreationTask worldCreationTask,
+        Runnable resetWorldRunnable
+    ) {
         super(title);
         this.lastScreen = lastScreen;
         this.serverData = serverData;
@@ -81,10 +100,13 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         this.subtitle = subtitle;
         this.subtitleColor = subtitleColor;
         this.resetTaskTitle = resetTaskTitle;
+        this.worldCreationTask = worldCreationTask;
         this.resetWorldRunnable = resetWorldRunnable;
     }
 
-    public static RealmsResetWorldScreen forNewRealm(Screen lastScreen, RealmsServer serverData, Runnable resetWorldRunnable) {
+    public static RealmsResetWorldScreen forNewRealm(
+        Screen lastScreen, RealmsServer serverData, WorldCreationTask worldCreationTask, Runnable resetWorldRunnable
+    ) {
         return new RealmsResetWorldScreen(
             lastScreen,
             serverData,
@@ -93,6 +115,7 @@ public class RealmsResetWorldScreen extends RealmsScreen {
             CREATE_REALM_SUBTITLE,
             -6250336,
             CREATE_WORLD_RESET_TASK_TITLE,
+            worldCreationTask,
             resetWorldRunnable
         );
     }
@@ -232,36 +255,39 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         return this.width / 2 - 130 + (index - 1) * 100;
     }
 
-    private void startTask(LongRunningTask task) {
-        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, task));
-    }
-
-    public void switchSlot(Runnable callback) {
-        this.startTask(new SwitchSlotTask(this.serverData.id, this.slot, () -> this.minecraft.execute(callback)));
-    }
-
     private void templateSelectionCallback(@Nullable WorldTemplate template) {
         this.minecraft.setScreen(this);
         if (template != null) {
-            this.resetWorld(() -> this.startTask(new ResettingTemplateWorldTask(template, this.serverData.id, this.resetTaskTitle, this.resetWorldRunnable)));
+            this.runResetTasks(new ResettingTemplateWorldTask(template, this.serverData.id, this.resetTaskTitle, this.resetWorldRunnable));
         }
     }
 
     private void generationSelectionCallback(@Nullable WorldGenerationInfo generationInfo) {
         this.minecraft.setScreen(this);
         if (generationInfo != null) {
-            this.resetWorld(
-                () -> this.startTask(new ResettingGeneratedWorldTask(generationInfo, this.serverData.id, this.resetTaskTitle, this.resetWorldRunnable))
-            );
+            this.runResetTasks(new ResettingGeneratedWorldTask(generationInfo, this.serverData.id, this.resetTaskTitle, this.resetWorldRunnable));
         }
     }
 
-    private void resetWorld(Runnable resetter) {
-        if (this.slot == -1) {
-            resetter.run();
-        } else {
-            this.switchSlot(resetter);
+    private void runResetTasks(LongRunningTask task) {
+        List<LongRunningTask> list = new ArrayList<>();
+        if (this.worldCreationTask != null) {
+            list.add(this.worldCreationTask);
         }
+
+        if (this.slot != this.serverData.activeSlot) {
+            list.add(new SwitchSlotTask(this.serverData.id, this.slot, () -> {}));
+        }
+
+        list.add(task);
+        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, list.toArray(new LongRunningTask[0])));
+    }
+
+    public void switchSlot(Runnable callback) {
+        this.minecraft
+            .setScreen(
+                new RealmsLongRunningMcoTaskScreen(this.lastScreen, new SwitchSlotTask(this.serverData.id, this.slot, () -> this.minecraft.execute(callback)))
+            );
     }
 
     @Environment(EnvType.CLIENT)

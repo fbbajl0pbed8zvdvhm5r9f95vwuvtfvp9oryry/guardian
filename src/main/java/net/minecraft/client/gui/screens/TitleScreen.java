@@ -43,7 +43,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelStorageSource;
-import net.minecraft.world.level.storage.LevelSummary;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -224,12 +223,12 @@ public class TitleScreen extends Screen {
                     Component.translatable("menu.playdemo"),
                     button -> {
                         if (bl) {
-                            this.minecraft.createWorldOpenFlows().loadLevel(this, "Demo_World");
+                            this.minecraft.createWorldOpenFlows().checkForBackupAndLoad("Demo_World", () -> this.minecraft.setScreen(this));
                         } else {
                             this.minecraft
                                 .createWorldOpenFlows()
                                 .createFreshLevel(
-                                    "Demo_World", MinecraftServer.DEMO_SETTINGS, WorldOptions.DEMO_OPTIONS, WorldPresets::createNormalWorldDimensions
+                                    "Demo_World", MinecraftServer.DEMO_SETTINGS, WorldOptions.DEMO_OPTIONS, WorldPresets::createNormalWorldDimensions, this
                                 );
                         }
                     }
@@ -244,14 +243,13 @@ public class TitleScreen extends Screen {
                         LevelStorageSource levelStorageSource = this.minecraft.getLevelSource();
 
                         try (LevelStorageSource.LevelStorageAccess levelStorageAccess = levelStorageSource.createAccess("Demo_World")) {
-                            LevelSummary levelSummary = levelStorageAccess.getSummary();
-                            if (levelSummary != null) {
+                            if (levelStorageAccess.hasWorldData()) {
                                 this.minecraft
                                     .setScreen(
                                         new ConfirmScreen(
                                             this::confirmDemo,
                                             Component.translatable("selectWorld.deleteQuestion"),
-                                            Component.translatable("selectWorld.deleteWarning", levelSummary.getLevelName()),
+                                            Component.translatable("selectWorld.deleteWarning", MinecraftServer.DEMO_SETTINGS.levelName()),
                                             Component.translatable("selectWorld.deleteButton"),
                                             CommonComponents.GUI_CANCEL
                                         )
@@ -271,7 +269,7 @@ public class TitleScreen extends Screen {
 
     private boolean checkDemoWorldPresence() {
         try (LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess("Demo_World")) {
-            return levelStorageAccess.getSummary() != null;
+            return levelStorageAccess.hasWorldData();
         } catch (IOException iOException) {
             SystemToast.onWorldAccessFailure(this.minecraft, "Demo_World");
             LOGGER.warn("Failed to read demo world data", iOException);
@@ -311,7 +309,7 @@ public class TitleScreen extends Screen {
                 this.warningLabel.render(guiGraphics, i);
             }
 
-            if (this.splash != null) {
+            if (this.splash != null && !this.minecraft.options.hideSplashTexts().get()) {
                 this.splash.render(guiGraphics, this.width, this.font, i);
             }
 

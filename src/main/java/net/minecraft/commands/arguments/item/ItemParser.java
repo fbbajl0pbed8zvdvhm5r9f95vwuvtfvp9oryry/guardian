@@ -29,10 +29,10 @@ public class ItemParser {
         Component.translatable("argument.item.tag.disallowed")
     );
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_ITEM = new DynamicCommandExceptionType(
-        itemId -> Component.translatable("argument.item.id.invalid", itemId)
+        itemId -> Component.translatableEscape("argument.item.id.invalid", itemId)
     );
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_TAG = new DynamicCommandExceptionType(
-        itemTag -> Component.translatable("arguments.item.tag.unknown", itemTag)
+        itemTag -> Component.translatableEscape("arguments.item.tag.unknown", itemTag)
     );
     private static final char SYNTAX_START_NBT = '{';
     private static final char SYNTAX_TAG = '#';

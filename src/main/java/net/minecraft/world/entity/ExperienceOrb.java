@@ -251,7 +251,7 @@ public class ExperienceOrb extends Entity {
         Entry<EquipmentSlot, ItemStack> entry = EnchantmentHelper.getRandomItemWith(Enchantments.MENDING, player, ItemStack::isDamaged);
         if (entry != null) {
             ItemStack itemStack = entry.getValue();
-            int i = Math.min(this.xpToDurability(this.value), itemStack.getDamageValue());
+            int i = Math.min(this.xpToDurability(repairAmount), itemStack.getDamageValue());
             itemStack.setDamageValue(itemStack.getDamageValue() - i);
             int j = repairAmount - this.durabilityToXp(i);
             return j > 0 ? this.repairPlayerItems(player, j) : 0;

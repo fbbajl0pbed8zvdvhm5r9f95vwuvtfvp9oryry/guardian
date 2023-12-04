@@ -14,6 +14,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletionException;
+import javax.annotation.Nullable;
 import net.minecraft.util.MemoryReserve;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
@@ -25,6 +26,7 @@ public class CrashReport {
     private final String title;
     private final Throwable exception;
     private final List<CrashReportCategory> details = Lists.newArrayList();
+    @Nullable
     private File saveFile;
     private boolean trackingStackTrace = true;
     private StackTraceElement[] uncategorizedStackTrace = new StackTraceElement[0];
@@ -144,6 +146,7 @@ public class CrashReport {
     /**
      * Gets the file this crash report is saved into.
      */
+    @Nullable
     public File getSaveFile() {
         return this.saveFile;
     }
@@ -198,7 +201,7 @@ public class CrashReport {
             StackTraceElement stackTraceElement2 = null;
             int j = stackTraceElements.length - i;
             if (j < 0) {
-                LOGGER.error("Negative index in crash report handler ({}/{})", stackTraceElements.length, i, ")");
+                LOGGER.error("Negative index in crash report handler ({}/{})", stackTraceElements.length, i);
             }
 
             if (stackTraceElements != null && 0 <= j && j < stackTraceElements.length) {
@@ -278,8 +281,8 @@ public class CrashReport {
         }
 
         CrashReport crashReport;
-        if (cause instanceof ReportedException) {
-            crashReport = ((ReportedException)cause).getReport();
+        if (cause instanceof ReportedException reportedException) {
+            crashReport = reportedException.getReport();
         } else {
             crashReport = new CrashReport(description, cause);
         }

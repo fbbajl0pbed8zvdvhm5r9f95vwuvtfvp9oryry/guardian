@@ -98,6 +98,11 @@ public class MutableComponent implements Component {
         return this;
     }
 
+    public MutableComponent withColor(int color) {
+        this.setStyle(this.getStyle().withColor(color));
+        return this;
+    }
+
     @Override
     public FormattedCharSequence getVisualOrderText() {
         Language language = Language.getInstance();

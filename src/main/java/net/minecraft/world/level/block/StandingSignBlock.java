@@ -1,5 +1,7 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -16,10 +18,18 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
 public class StandingSignBlock extends SignBlock {
+    public static final MapCodec<StandingSignBlock> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(WoodType.CODEC.fieldOf("wood_type").forGetter(SignBlock::type), propertiesCodec()).apply(instance, StandingSignBlock::new)
+    );
     public static final IntegerProperty ROTATION = BlockStateProperties.ROTATION_16;
 
-    public StandingSignBlock(BlockBehaviour.Properties properties, WoodType type) {
-        super(properties.sound(type.soundType()), type);
+    @Override
+    public MapCodec<StandingSignBlock> codec() {
+        return CODEC;
+    }
+
+    public StandingSignBlock(WoodType type, BlockBehaviour.Properties properties) {
+        super(type, properties.sound(type.soundType()));
         this.registerDefaultState(this.stateDefinition.any().setValue(ROTATION, 0).setValue(WATERLOGGED, false));
     }
 

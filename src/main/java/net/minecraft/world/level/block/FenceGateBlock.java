@@ -1,5 +1,8 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
@@ -8,8 +11,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -26,6 +31,10 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class FenceGateBlock extends HorizontalDirectionalBlock {
+    public static final MapCodec<FenceGateBlock> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(WoodType.CODEC.fieldOf("wood_type").forGetter(fenceGateBlock -> fenceGateBlock.type), propertiesCodec())
+            .apply(instance, FenceGateBlock::new)
+    );
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final BooleanProperty IN_WALL = BlockStateProperties.IN_WALL;
@@ -43,7 +52,12 @@ public class FenceGateBlock extends HorizontalDirectionalBlock {
     protected static final VoxelShape X_OCCLUSION_SHAPE_LOW = Shapes.or(Block.box(7.0, 2.0, 0.0, 9.0, 13.0, 2.0), Block.box(7.0, 2.0, 14.0, 9.0, 13.0, 16.0));
     private final WoodType type;
 
-    public FenceGateBlock(BlockBehaviour.Properties properties, WoodType type) {
+    @Override
+    public MapCodec<FenceGateBlock> codec() {
+        return CODEC;
+    }
+
+    public FenceGateBlock(WoodType type, BlockBehaviour.Properties properties) {
         super(properties.sound(type.soundType()));
         this.type = type;
         this.registerDefaultState(this.stateDefinition.any().setValue(OPEN, false).setValue(POWERED, false).setValue(IN_WALL, false));
@@ -152,6 +166,25 @@ public class FenceGateBlock extends HorizontalDirectionalBlock {
         );
         level.gameEvent(player, bl ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    public void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
+        if (explosion.getBlockInteraction() == Explosion.BlockInteraction.TRIGGER_BLOCK && !level.isClientSide() && !state.getValue(POWERED)) {
+            boolean bl = state.getValue(OPEN);
+            level.setBlockAndUpdate(pos, state.setValue(OPEN, !bl));
+            level.playSound(
+                (Player)null,
+                pos,
+                bl ? this.type.fenceGateClose() : this.type.fenceGateOpen(),
+                SoundSource.BLOCKS,
+                1.0F,
+                level.getRandom().nextFloat() * 0.1F + 0.9F
+            );
+            level.gameEvent(bl ? GameEvent.BLOCK_CLOSE : GameEvent.BLOCK_OPEN, pos, GameEvent.Context.of(state));
+        }
+
+        super.onExplosionHit(state, level, pos, explosion, dropConsumer);
     }
 
     @Override

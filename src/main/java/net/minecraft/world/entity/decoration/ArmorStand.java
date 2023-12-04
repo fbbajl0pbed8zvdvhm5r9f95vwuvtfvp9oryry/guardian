@@ -29,10 +29,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
@@ -438,7 +438,7 @@ public class ArmorStand extends LivingEntity {
             this.causeDamage(source, 4.0F);
             return false;
         } else {
-            boolean bl = "player".equals(source.getMsgId());
+            boolean bl = source.is(DamageTypeTags.CAN_BREAK_ARMOR_STAND);
             boolean bl2 = source.is(DamageTypeTags.ALWAYS_KILLS_ARMOR_STANDS);
             if (!bl && !bl2) {
                 return false;
@@ -449,7 +449,7 @@ public class ArmorStand extends LivingEntity {
                     this.playBrokenSound();
                     this.showBreakingParticles();
                     this.kill();
-                    return source.getDirectEntity() instanceof AbstractArrow abstractArrow && abstractArrow.getPierceLevel() > 0;
+                    return true;
                 }
 
                 long l = this.level().getGameTime();
@@ -667,7 +667,7 @@ public class ArmorStand extends LivingEntity {
     }
 
     @Override
-    public boolean ignoreExplosion() {
+    public boolean ignoreExplosion(Explosion explosion) {
         return this.isInvisible();
     }
 

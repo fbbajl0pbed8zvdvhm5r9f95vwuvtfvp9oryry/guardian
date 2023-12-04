@@ -74,7 +74,9 @@ public class EntityDataAccessor implements DataAccessor {
      */
     @Override
     public Component getPrintSuccess(NbtPathArgument.NbtPath path, double scale, int value) {
-        return Component.translatable("commands.data.entity.get", path, this.entity.getDisplayName(), String.format(Locale.ROOT, "%.2f", scale), value);
+        return Component.translatable(
+            "commands.data.entity.get", path.asString(), this.entity.getDisplayName(), String.format(Locale.ROOT, "%.2f", scale), value
+        );
     }
 }
 

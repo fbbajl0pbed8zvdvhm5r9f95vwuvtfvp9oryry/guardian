@@ -77,7 +77,10 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
                 }
 
                 if (mobEffectInstance != null) {
-                    List<Component> list = List.of(this.getEffectName(mobEffectInstance), MobEffectUtil.formatDuration(mobEffectInstance, 1.0F));
+                    List<Component> list = List.of(
+                        this.getEffectName(mobEffectInstance),
+                        MobEffectUtil.formatDuration(mobEffectInstance, 1.0F, this.minecraft.level.tickRateManager().tickrate())
+                    );
                     guiGraphics.renderTooltip(this.font, list, Optional.empty(), mouseX, mouseY);
                 }
             }
@@ -116,7 +119,7 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
         for (MobEffectInstance mobEffectInstance : effects) {
             Component component = this.getEffectName(mobEffectInstance);
             guiGraphics.drawString(this.font, component, renderX + 10 + 18, i + 6, 16777215);
-            Component component2 = MobEffectUtil.formatDuration(mobEffectInstance, 1.0F);
+            Component component2 = MobEffectUtil.formatDuration(mobEffectInstance, 1.0F, this.minecraft.level.tickRateManager().tickrate());
             guiGraphics.drawString(this.font, component2, renderX + 10 + 18, i + 6 + 10, 8355711);
             i += yOffset;
         }

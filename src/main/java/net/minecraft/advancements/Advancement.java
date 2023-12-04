@@ -1,25 +1,26 @@
 package net.minecraft.advancements;
 
 import com.google.common.collect.ImmutableMap;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSyntaxException;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Map.Entry;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
-import net.minecraft.advancements.critereon.DeserializationContext;
+import net.minecraft.advancements.critereon.CriterionValidator;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.storage.loot.LootDataResolver;
 
 public record Advancement(
     Optional<ResourceLocation> parent,
@@ -30,6 +31,29 @@ public record Advancement(
     boolean sendsTelemetryEvent,
     Optional<Component> name
 ) {
+    private static final Codec<Map<String, Criterion<?>>> CRITERIA_CODEC = ExtraCodecs.validate(
+        Codec.unboundedMap(Codec.STRING, Criterion.CODEC),
+        map -> map.isEmpty() ? DataResult.error(() -> "Advancement criteria cannot be empty") : DataResult.success(map)
+    );
+    public static final Codec<Advancement> CODEC = ExtraCodecs.validate(
+        RecordCodecBuilder.create(
+            instance -> instance.group(
+                    ExtraCodecs.strictOptionalField(ResourceLocation.CODEC, "parent").forGetter(Advancement::parent),
+                    ExtraCodecs.strictOptionalField(DisplayInfo.CODEC, "display").forGetter(Advancement::display),
+                    ExtraCodecs.strictOptionalField(AdvancementRewards.CODEC, "rewards", AdvancementRewards.EMPTY).forGetter(Advancement::rewards),
+                    CRITERIA_CODEC.fieldOf("criteria").forGetter(Advancement::criteria),
+                    ExtraCodecs.strictOptionalField(AdvancementRequirements.CODEC, "requirements")
+                        .forGetter(advancement -> Optional.of(advancement.requirements())),
+                    ExtraCodecs.strictOptionalField(Codec.BOOL, "sends_telemetry_event", false).forGetter(Advancement::sendsTelemetryEvent)
+                )
+                .apply(instance, (optional, optional2, advancementRewards, map, optional3, boolean_) -> {
+                    AdvancementRequirements advancementRequirements = optional3.orElseGet(() -> AdvancementRequirements.allOf(map.keySet()));
+                    return new Advancement(optional, optional2, advancementRewards, map, advancementRequirements, boolean_);
+                })
+        ),
+        Advancement::validate
+    );
+
     public Advancement(
         Optional<ResourceLocation> parent,
         Optional<DisplayInfo> display,
@@ -41,9 +65,13 @@ public record Advancement(
         this(parent, display, rewards, Map.copyOf(criteria), requirements, sendsTelemetryEvent, display.map(Advancement::decorateName));
     }
 
+    private static DataResult<Advancement> validate(Advancement advancement) {
+        return advancement.requirements().validate(advancement.criteria().keySet()).map(advancementRequirements -> advancement);
+    }
+
     private static Component decorateName(DisplayInfo display) {
         Component component = display.getTitle();
-        ChatFormatting chatFormatting = display.getFrame().getChatColor();
+        ChatFormatting chatFormatting = display.getType().getChatColor();
         Component component2 = ComponentUtils.mergeStyles(component.copy(), Style.EMPTY.withColor(chatFormatting))
             .append("\n")
             .append(display.getDescription());
@@ -53,48 +81,6 @@ public record Advancement(
 
     public static Component name(AdvancementHolder advancement) {
         return advancement.value().name().orElseGet(() -> Component.literal(advancement.id().toString()));
-    }
-
-    public JsonObject serializeToJson() {
-        JsonObject jsonObject = new JsonObject();
-        this.parent.ifPresent(resourceLocation -> jsonObject.addProperty("parent", resourceLocation.toString()));
-        this.display.ifPresent(displayInfo -> jsonObject.add("display", displayInfo.serializeToJson()));
-        jsonObject.add("rewards", this.rewards.serializeToJson());
-        JsonObject jsonObject2 = new JsonObject();
-
-        for (Entry<String, Criterion<?>> entry : this.criteria.entrySet()) {
-            jsonObject2.add(entry.getKey(), entry.getValue().serializeToJson());
-        }
-
-        jsonObject.add("criteria", jsonObject2);
-        jsonObject.add("requirements", this.requirements.toJson());
-        jsonObject.addProperty("sends_telemetry_event", this.sendsTelemetryEvent);
-        return jsonObject;
-    }
-
-    public static Advancement fromJson(JsonObject json, DeserializationContext deserializationContext) {
-        Optional<ResourceLocation> optional = json.has("parent") ? Optional.of(new ResourceLocation(GsonHelper.getAsString(json, "parent"))) : Optional.empty();
-        Optional<DisplayInfo> optional2 = json.has("display")
-            ? Optional.of(DisplayInfo.fromJson(GsonHelper.getAsJsonObject(json, "display")))
-            : Optional.empty();
-        AdvancementRewards advancementRewards = json.has("rewards")
-            ? AdvancementRewards.deserialize(GsonHelper.getAsJsonObject(json, "rewards"))
-            : AdvancementRewards.EMPTY;
-        Map<String, Criterion<?>> map = Criterion.criteriaFromJson(GsonHelper.getAsJsonObject(json, "criteria"), deserializationContext);
-        if (map.isEmpty()) {
-            throw new JsonSyntaxException("Advancement criteria cannot be empty");
-        }
-
-        JsonArray jsonArray = GsonHelper.getAsJsonArray(json, "requirements", new JsonArray());
-        AdvancementRequirements advancementRequirements;
-        if (jsonArray.isEmpty()) {
-            advancementRequirements = AdvancementRequirements.allOf(map.keySet());
-        } else {
-            advancementRequirements = AdvancementRequirements.fromJson(jsonArray, map.keySet());
-        }
-
-        boolean bl = GsonHelper.getAsBoolean(json, "sends_telemetry_event", false);
-        return new Advancement(optional, optional2, advancementRewards, map, advancementRequirements, bl);
     }
 
     public void write(FriendlyByteBuf buffer) {
@@ -117,6 +103,13 @@ public record Advancement(
 
     public boolean isRoot() {
         return this.parent.isEmpty();
+    }
+
+    public void validate(ProblemReporter problemReporter, LootDataResolver lootDataResolver) {
+        this.criteria.forEach((string, criterion) -> {
+            CriterionValidator criterionValidator = new CriterionValidator(problemReporter.forChild(string), lootDataResolver);
+            criterion.triggerInstance().validate(criterionValidator);
+        });
     }
 
     public static class Builder {
@@ -148,29 +141,31 @@ public record Advancement(
         }
 
         public Advancement.Builder display(
-            ItemStack stack,
+            ItemStack icon,
             Component title,
             Component description,
             @Nullable ResourceLocation background,
-            FrameType frame,
+            AdvancementType type,
             boolean showToast,
-            boolean announceToChat,
+            boolean announceChat,
             boolean hidden
         ) {
-            return this.display(new DisplayInfo(stack, title, description, background, frame, showToast, announceToChat, hidden));
+            return this.display(new DisplayInfo(icon, title, description, Optional.ofNullable(background), type, showToast, announceChat, hidden));
         }
 
         public Advancement.Builder display(
-            ItemLike item,
+            ItemLike icon,
             Component title,
             Component description,
             @Nullable ResourceLocation background,
-            FrameType frame,
+            AdvancementType type,
             boolean showToast,
-            boolean announceToChat,
+            boolean announceChat,
             boolean hidden
         ) {
-            return this.display(new DisplayInfo(new ItemStack(item.asItem()), title, description, background, frame, showToast, announceToChat, hidden));
+            return this.display(
+                new DisplayInfo(new ItemStack(icon.asItem()), title, description, Optional.ofNullable(background), type, showToast, announceChat, hidden)
+            );
         }
 
         public Advancement.Builder display(DisplayInfo display) {

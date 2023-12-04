@@ -26,6 +26,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Clearable;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -42,7 +43,6 @@ import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.FluidState;
@@ -114,7 +114,7 @@ public class StructureTemplate {
             this.palettes.clear();
             this.palettes.add(new StructureTemplate.Palette(list4));
             if (withEntities) {
-                this.fillEntityList(level, blockPos2, blockPos3.offset(1, 1, 1));
+                this.fillEntityList(level, blockPos2, blockPos3);
             } else {
                 this.entityInfoList.clear();
             }
@@ -157,7 +157,7 @@ public class StructureTemplate {
     }
 
     private void fillEntityList(Level level, BlockPos startPos, BlockPos endPos) {
-        List<Entity> list = level.getEntitiesOfClass(Entity.class, new AABB(startPos, endPos), entityx -> !(entityx instanceof Player));
+        List<Entity> list = level.getEntitiesOfClass(Entity.class, AABB.encapsulatingFullBlocks(startPos, endPos), entityx -> !(entityx instanceof Player));
         this.entityInfoList.clear();
 
         for (Entity entity : list) {
@@ -253,7 +253,7 @@ public class StructureTemplate {
                         if (structureBlockInfo.nbt != null) {
                             BlockEntity blockEntity2 = serverLevel.getBlockEntity(blockPos);
                             if (blockEntity2 != null) {
-                                if (blockEntity2 instanceof RandomizableContainerBlockEntity) {
+                                if (blockEntity2 instanceof RandomizableContainer) {
                                     structureBlockInfo.nbt.putLong("LootTableSeed", random.nextLong());
                                 }
 

@@ -1,5 +1,7 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
+import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -9,6 +11,8 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -22,6 +26,9 @@ import net.minecraft.world.phys.Vec3;
 public abstract class AbstractCandleBlock extends Block {
     public static final int LIGHT_PER_CANDLE = 3;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
+
+    @Override
+    protected abstract MapCodec<? extends AbstractCandleBlock> codec();
 
     protected AbstractCandleBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -91,6 +98,15 @@ public abstract class AbstractCandleBlock extends Block {
 
     private static void setLit(LevelAccessor level, BlockState state, BlockPos pos, boolean lit) {
         level.setBlock(pos, state.setValue(LIT, lit), 11);
+    }
+
+    @Override
+    public void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
+        if (explosion.getBlockInteraction() == Explosion.BlockInteraction.TRIGGER_BLOCK && !level.isClientSide() && state.getValue(LIT)) {
+            extinguish(null, state, level, pos);
+        }
+
+        super.onExplosionHit(state, level, pos, explosion, dropConsumer);
     }
 }
 

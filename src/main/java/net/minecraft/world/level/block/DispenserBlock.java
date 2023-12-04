@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block;
 
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 import net.minecraft.Util;
@@ -40,6 +41,7 @@ import org.slf4j.Logger;
 
 public class DispenserBlock extends BaseEntityBlock {
     private static final Logger LOGGER = LogUtils.getLogger();
+    public static final MapCodec<DispenserBlock> CODEC = simpleCodec(DispenserBlock::new);
     public static final DirectionProperty FACING = DirectionalBlock.FACING;
     public static final BooleanProperty TRIGGERED = BlockStateProperties.TRIGGERED;
     /**
@@ -49,6 +51,11 @@ public class DispenserBlock extends BaseEntityBlock {
         new Object2ObjectOpenHashMap<>(), map -> map.defaultReturnValue(new DefaultDispenseItemBehavior())
     );
     private static final int TRIGGER_DURATION = 4;
+
+    @Override
+    public MapCodec<? extends DispenserBlock> codec() {
+        return CODEC;
+    }
 
     public static void registerBehavior(ItemLike item, DispenseItemBehavior behavior) {
         DISPENSER_REGISTRY.put(item.asItem(), behavior);
@@ -144,15 +151,8 @@ public class DispenserBlock extends BaseEntityBlock {
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (!state.is(newState.getBlock())) {
-            BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (blockEntity instanceof DispenserBlockEntity) {
-                Containers.dropContents(level, pos, (DispenserBlockEntity)blockEntity);
-                level.updateNeighbourForOutputSignal(pos, this);
-            }
-
-            super.onRemove(state, level, pos, newState, isMoving);
-        }
+        Containers.dropContentsOnDestroy(state, newState, level, pos);
+        super.onRemove(state, level, pos, newState, isMoving);
     }
 
     public static Position getDispensePosition(BlockSource blockSource) {

@@ -318,11 +318,8 @@ public class MapItem extends ComplexItem {
         return mapItemSavedData != null ? mapItemSavedData.getUpdatePacket(integer, player) : null;
     }
 
-    /**
-     * Called when item is crafted/smelted. Used only by maps so far.
-     */
     @Override
-    public void onCraftedBy(ItemStack stack, Level level, Player player) {
+    public void onCraftedPostProcess(ItemStack stack, Level level) {
         CompoundTag compoundTag = stack.getTag();
         if (compoundTag != null && compoundTag.contains("map_scale_direction", 99)) {
             scaleMap(stack, level, compoundTag.getInt("map_scale_direction"));

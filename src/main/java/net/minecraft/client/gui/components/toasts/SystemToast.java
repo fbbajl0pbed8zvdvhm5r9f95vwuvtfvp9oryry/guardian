@@ -18,14 +18,15 @@ public class SystemToast implements Toast {
     private static final int MAX_LINE_SIZE = 200;
     private static final int LINE_SPACING = 12;
     private static final int MARGIN = 10;
-    private final SystemToast.SystemToastIds id;
+    private final SystemToast.SystemToastId id;
     private Component title;
     private List<FormattedCharSequence> messageLines;
     private long lastChanged;
     private boolean changed;
     private final int width;
+    private boolean forceHide;
 
-    public SystemToast(SystemToast.SystemToastIds id, Component title, @Nullable Component message) {
+    public SystemToast(SystemToast.SystemToastId id, Component title, @Nullable Component message) {
         this(
             id,
             title,
@@ -34,14 +35,14 @@ public class SystemToast implements Toast {
         );
     }
 
-    public static SystemToast multiline(Minecraft minecraft, SystemToast.SystemToastIds id, Component title, Component message) {
+    public static SystemToast multiline(Minecraft minecraft, SystemToast.SystemToastId id, Component title, Component message) {
         Font font = minecraft.font;
         List<FormattedCharSequence> list = font.split(message, 200);
         int i = Math.max(200, list.stream().mapToInt(font::width).max().orElse(200));
         return new SystemToast(id, title, list, i + 30);
     }
 
-    private SystemToast(SystemToast.SystemToastIds id, Component title, List<FormattedCharSequence> messageLines, int width) {
+    private SystemToast(SystemToast.SystemToastId id, Component title, List<FormattedCharSequence> messageLines, int width) {
         this.id = id;
         this.title = title;
         this.messageLines = messageLines;
@@ -60,6 +61,10 @@ public class SystemToast implements Toast {
     @Override
     public int height() {
         return 20 + Math.max(this.messageLines.size(), 1) * 12;
+    }
+
+    public void forceHide() {
+        this.forceHide = true;
     }
 
     @Override
@@ -85,7 +90,7 @@ public class SystemToast implements Toast {
             this.renderBackgroundRow(guiGraphics, i, 32 - l, j - l, l);
         }
 
-        if (this.messageLines == null) {
+        if (this.messageLines.isEmpty()) {
             guiGraphics.drawString(toastComponent.getMinecraft().font, this.title, 18, 12, -256, false);
         } else {
             guiGraphics.drawString(toastComponent.getMinecraft().font, this.title, 18, 7, -256, false);
@@ -95,22 +100,22 @@ public class SystemToast implements Toast {
             }
         }
 
-        return timeSinceLastVisible - this.lastChanged < this.id.displayTime * toastComponent.getNotificationDisplayTimeMultiplier()
-            ? Toast.Visibility.SHOW
-            : Toast.Visibility.HIDE;
+        double d = this.id.displayTime * toastComponent.getNotificationDisplayTimeMultiplier();
+        long o = timeSinceLastVisible - this.lastChanged;
+        return !this.forceHide && o < d ? Toast.Visibility.SHOW : Toast.Visibility.HIDE;
     }
 
-    private void renderBackgroundRow(GuiGraphics guiGraphics, int width, int i, int j, int k) {
-        int l = i == 0 ? 20 : 5;
-        int m = Math.min(60, width - l);
+    private void renderBackgroundRow(GuiGraphics guiGraphics, int width, int i, int y, int height) {
+        int j = i == 0 ? 20 : 5;
+        int k = Math.min(60, width - j);
         ResourceLocation resourceLocation = BACKGROUND_SPRITE;
-        guiGraphics.blitSprite(resourceLocation, 160, 32, 0, i, 0, j, l, k);
+        guiGraphics.blitSprite(resourceLocation, 160, 32, 0, i, 0, y, j, height);
 
-        for (int n = l; n < width - m; n += 64) {
-            guiGraphics.blitSprite(resourceLocation, 160, 32, 32, i, n, j, Math.min(64, width - n - m), k);
+        for (int l = j; l < width - k; l += 64) {
+            guiGraphics.blitSprite(resourceLocation, 160, 32, 32, i, l, y, Math.min(64, width - l - k), height);
         }
 
-        guiGraphics.blitSprite(resourceLocation, 160, 32, 160 - m, i, width - m, j, m, k);
+        guiGraphics.blitSprite(resourceLocation, 160, 32, 160 - k, i, width - k, y, k, height);
     }
 
     public void reset(Component title, @Nullable Component message) {
@@ -119,15 +124,15 @@ public class SystemToast implements Toast {
         this.changed = true;
     }
 
-    public SystemToast.SystemToastIds getToken() {
+    public SystemToast.SystemToastId getToken() {
         return this.id;
     }
 
-    public static void add(ToastComponent toastComponent, SystemToast.SystemToastIds id, Component title, @Nullable Component message) {
+    public static void add(ToastComponent toastComponent, SystemToast.SystemToastId id, Component title, @Nullable Component message) {
         toastComponent.addToast(new SystemToast(id, title, message));
     }
 
-    public static void addOrUpdate(ToastComponent toastComponent, SystemToast.SystemToastIds id, Component title, @Nullable Component message) {
+    public static void addOrUpdate(ToastComponent toastComponent, SystemToast.SystemToastId id, Component title, @Nullable Component message) {
         SystemToast systemToast = toastComponent.getToast(SystemToast.class, id);
         if (systemToast == null) {
             add(toastComponent, id, title, message);
@@ -136,10 +141,17 @@ public class SystemToast implements Toast {
         }
     }
 
+    public static void forceHide(ToastComponent toastComponent, SystemToast.SystemToastId id) {
+        SystemToast systemToast = toastComponent.getToast(SystemToast.class, id);
+        if (systemToast != null) {
+            systemToast.forceHide();
+        }
+    }
+
     public static void onWorldAccessFailure(Minecraft minecraft, String message) {
         add(
             minecraft.getToasts(),
-            SystemToast.SystemToastIds.WORLD_ACCESS_FAILURE,
+            SystemToast.SystemToastId.WORLD_ACCESS_FAILURE,
             Component.translatable("selectWorld.access_failure"),
             Component.literal(message)
         );
@@ -148,34 +160,32 @@ public class SystemToast implements Toast {
     public static void onWorldDeleteFailure(Minecraft minecraft, String message) {
         add(
             minecraft.getToasts(),
-            SystemToast.SystemToastIds.WORLD_ACCESS_FAILURE,
+            SystemToast.SystemToastId.WORLD_ACCESS_FAILURE,
             Component.translatable("selectWorld.delete_failure"),
             Component.literal(message)
         );
     }
 
     public static void onPackCopyFailure(Minecraft minecraft, String message) {
-        add(minecraft.getToasts(), SystemToast.SystemToastIds.PACK_COPY_FAILURE, Component.translatable("pack.copyFailure"), Component.literal(message));
+        add(minecraft.getToasts(), SystemToast.SystemToastId.PACK_COPY_FAILURE, Component.translatable("pack.copyFailure"), Component.literal(message));
     }
 
     @Environment(EnvType.CLIENT)
-    public enum SystemToastIds {
-        TUTORIAL_HINT,
-        NARRATOR_TOGGLE,
-        WORLD_BACKUP,
-        PACK_LOAD_FAILURE,
-        WORLD_ACCESS_FAILURE,
-        PACK_COPY_FAILURE,
-        PERIODIC_NOTIFICATION,
-        UNSECURE_SERVER_WARNING(10000L);
-
+    public static class SystemToastId {
+        public static final SystemToast.SystemToastId NARRATOR_TOGGLE = new SystemToast.SystemToastId();
+        public static final SystemToast.SystemToastId WORLD_BACKUP = new SystemToast.SystemToastId();
+        public static final SystemToast.SystemToastId PACK_LOAD_FAILURE = new SystemToast.SystemToastId();
+        public static final SystemToast.SystemToastId WORLD_ACCESS_FAILURE = new SystemToast.SystemToastId();
+        public static final SystemToast.SystemToastId PACK_COPY_FAILURE = new SystemToast.SystemToastId();
+        public static final SystemToast.SystemToastId PERIODIC_NOTIFICATION = new SystemToast.SystemToastId();
+        public static final SystemToast.SystemToastId UNSECURE_SERVER_WARNING = new SystemToast.SystemToastId(10000L);
         final long displayTime;
 
-        SystemToastIds(long displayTime) {
+        public SystemToastId(long displayTime) {
             this.displayTime = displayTime;
         }
 
-        SystemToastIds() {
+        public SystemToastId() {
             this(5000L);
         }
     }

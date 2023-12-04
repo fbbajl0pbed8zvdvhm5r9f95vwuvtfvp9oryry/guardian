@@ -39,6 +39,10 @@ public class SimpleWeightedRandomList<E> extends WeightedRandomList<WeightedEntr
     public static class Builder<E> {
         private final ImmutableList.Builder<WeightedEntry.Wrapper<E>> result = ImmutableList.builder();
 
+        public SimpleWeightedRandomList.Builder<E> add(E data) {
+            return this.add(data, 1);
+        }
+
         public SimpleWeightedRandomList.Builder<E> add(E data, int weight) {
             this.result.add(WeightedEntry.wrap(data, weight));
             return this;

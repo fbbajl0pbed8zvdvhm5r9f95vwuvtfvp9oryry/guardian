@@ -1,17 +1,12 @@
 package net.minecraft.network.protocol.common;
 
+import java.util.UUID;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
-public class ServerboundResourcePackPacket implements Packet<ServerCommonPacketListener> {
-    private final ServerboundResourcePackPacket.Action action;
-
-    public ServerboundResourcePackPacket(ServerboundResourcePackPacket.Action action) {
-        this.action = action;
-    }
-
+public record ServerboundResourcePackPacket(UUID id, ServerboundResourcePackPacket.Action action) implements Packet<ServerCommonPacketListener> {
     public ServerboundResourcePackPacket(FriendlyByteBuf buffer) {
-        this.action = buffer.readEnum(ServerboundResourcePackPacket.Action.class);
+        this(buffer.readUUID(), buffer.readEnum(ServerboundResourcePackPacket.Action.class));
     }
 
     /**
@@ -19,6 +14,7 @@ public class ServerboundResourcePackPacket implements Packet<ServerCommonPacketL
      */
     @Override
     public void write(FriendlyByteBuf buffer) {
+        buffer.writeUUID(this.id);
         buffer.writeEnum(this.action);
     }
 
@@ -29,15 +25,19 @@ public class ServerboundResourcePackPacket implements Packet<ServerCommonPacketL
         handler.handleResourcePackResponse(this);
     }
 
-    public ServerboundResourcePackPacket.Action getAction() {
-        return this.action;
-    }
-
     public enum Action {
         SUCCESSFULLY_LOADED,
         DECLINED,
         FAILED_DOWNLOAD,
-        ACCEPTED;
+        ACCEPTED,
+        DOWNLOADED,
+        INVALID_URL,
+        FAILED_RELOAD,
+        DISCARDED;
+
+        public boolean isTerminal() {
+            return this != ACCEPTED && this != DOWNLOADED;
+        }
     }
 }
 

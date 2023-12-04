@@ -42,22 +42,22 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public class ItemCommands {
     static final Dynamic3CommandExceptionType ERROR_TARGET_NOT_A_CONTAINER = new Dynamic3CommandExceptionType(
-        (x, y, z) -> Component.translatable("commands.item.target.not_a_container", x, y, z)
+        (x, y, z) -> Component.translatableEscape("commands.item.target.not_a_container", x, y, z)
     );
     private static final Dynamic3CommandExceptionType ERROR_SOURCE_NOT_A_CONTAINER = new Dynamic3CommandExceptionType(
-        (x, y, z) -> Component.translatable("commands.item.source.not_a_container", x, y, z)
+        (x, y, z) -> Component.translatableEscape("commands.item.source.not_a_container", x, y, z)
     );
     static final DynamicCommandExceptionType ERROR_TARGET_INAPPLICABLE_SLOT = new DynamicCommandExceptionType(
-        invalidSlot -> Component.translatable("commands.item.target.no_such_slot", invalidSlot)
+        invalidSlot -> Component.translatableEscape("commands.item.target.no_such_slot", invalidSlot)
     );
     private static final DynamicCommandExceptionType ERROR_SOURCE_INAPPLICABLE_SLOT = new DynamicCommandExceptionType(
-        invalidSlot -> Component.translatable("commands.item.source.no_such_slot", invalidSlot)
+        invalidSlot -> Component.translatableEscape("commands.item.source.no_such_slot", invalidSlot)
     );
     private static final DynamicCommandExceptionType ERROR_TARGET_NO_CHANGES = new DynamicCommandExceptionType(
-        slot -> Component.translatable("commands.item.target.no_changes", slot)
+        slot -> Component.translatableEscape("commands.item.target.no_changes", slot)
     );
     private static final Dynamic2CommandExceptionType ERROR_TARGET_NO_CHANGES_KNOWN_ITEM = new Dynamic2CommandExceptionType(
-        (stackName, slot) -> Component.translatable("commands.item.target.no_changed.known_item", stackName, slot)
+        (stackName, slot) -> Component.translatableEscape("commands.item.target.no_changed.known_item", stackName, slot)
     );
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_MODIFIER = (context, builder) -> {
         LootDataManager lootDataManager = context.getSource().getServer().getLootData();

@@ -11,7 +11,7 @@ public class ArrowItem extends Item {
     }
 
     public AbstractArrow createArrow(Level level, ItemStack stack, LivingEntity shooter) {
-        Arrow arrow = new Arrow(level, shooter);
+        Arrow arrow = new Arrow(level, shooter, stack.copyWithCount(1));
         arrow.setEffectsFromItem(stack);
         return arrow;
     }

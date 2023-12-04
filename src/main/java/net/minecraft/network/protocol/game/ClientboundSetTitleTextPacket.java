@@ -12,7 +12,7 @@ public class ClientboundSetTitleTextPacket implements Packet<ClientGamePacketLis
     }
 
     public ClientboundSetTitleTextPacket(FriendlyByteBuf buffer) {
-        this.text = buffer.readComponent();
+        this.text = buffer.readComponentTrusted();
     }
 
     /**

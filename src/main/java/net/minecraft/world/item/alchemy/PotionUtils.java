@@ -223,21 +223,14 @@ public class PotionUtils {
         return stack;
     }
 
-    /**
-     * Adds the tooltip of the {@code Potion} stored on the {@code ItemStack} along a "durationFactor"
-     * 
-     * @param stack the passed {@code ItemStack}
-     * @param tooltips the passed list of current {@code Component} tooltips
-     * @param durationFactor the passed durationFactor of the {@code Potion}
-     */
-    public static void addPotionTooltip(ItemStack stack, List<Component> tooltips, float durationFactor) {
-        addPotionTooltip(getMobEffects(stack), tooltips, durationFactor);
+    public static void addPotionTooltip(ItemStack stack, List<Component> tooltipLines, float durationFactor, float ticksPerSecond) {
+        addPotionTooltip(getMobEffects(stack), tooltipLines, durationFactor, ticksPerSecond);
     }
 
-    public static void addPotionTooltip(List<MobEffectInstance> effects, List<Component> tooltips, float durationFactor) {
+    public static void addPotionTooltip(List<MobEffectInstance> effects, List<Component> tooltipLines, float durationFactor, float ticksPerSecond) {
         List<Pair<Attribute, AttributeModifier>> list = Lists.newArrayList();
         if (effects.isEmpty()) {
-            tooltips.add(NO_EFFECT);
+            tooltipLines.add(NO_EFFECT);
         } else {
             for (MobEffectInstance mobEffectInstance : effects) {
                 MutableComponent mutableComponent = Component.translatable(mobEffectInstance.getDescriptionId());
@@ -257,17 +250,17 @@ public class PotionUtils {
 
                 if (!mobEffectInstance.endsWithin(20)) {
                     mutableComponent = Component.translatable(
-                        "potion.withDuration", mutableComponent, MobEffectUtil.formatDuration(mobEffectInstance, durationFactor)
+                        "potion.withDuration", mutableComponent, MobEffectUtil.formatDuration(mobEffectInstance, durationFactor, ticksPerSecond)
                     );
                 }
 
-                tooltips.add(mutableComponent.withStyle(mobEffect.getCategory().getTooltipFormatting()));
+                tooltipLines.add(mutableComponent.withStyle(mobEffect.getCategory().getTooltipFormatting()));
             }
         }
 
         if (!list.isEmpty()) {
-            tooltips.add(CommonComponents.EMPTY);
-            tooltips.add(Component.translatable("potion.whenDrank").withStyle(ChatFormatting.DARK_PURPLE));
+            tooltipLines.add(CommonComponents.EMPTY);
+            tooltipLines.add(Component.translatable("potion.whenDrank").withStyle(ChatFormatting.DARK_PURPLE));
 
             for (Pair<Attribute, AttributeModifier> pair : list) {
                 AttributeModifier attributeModifier = pair.getSecond();
@@ -281,7 +274,7 @@ public class PotionUtils {
                 }
 
                 if (d > 0.0) {
-                    tooltips.add(
+                    tooltipLines.add(
                         Component.translatable(
                                 "attribute.modifier.plus." + attributeModifier.getOperation().toValue(),
                                 ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(f),
@@ -291,7 +284,7 @@ public class PotionUtils {
                     );
                 } else if (d < 0.0) {
                     f *= -1.0;
-                    tooltips.add(
+                    tooltipLines.add(
                         Component.translatable(
                                 "attribute.modifier.take." + attributeModifier.getOperation().toValue(),
                                 ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(f),

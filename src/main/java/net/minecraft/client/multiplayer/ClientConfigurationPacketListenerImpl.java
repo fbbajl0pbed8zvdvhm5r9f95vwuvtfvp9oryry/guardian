@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.Connection;
 import net.minecraft.network.TickablePacketListener;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.configuration.ClientConfigurationPacketListener;
@@ -97,6 +98,15 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
     @Override
     public void tick() {
         this.sendDeferredPackets();
+    }
+
+    /**
+     * Invoked when disconnecting, the parameter is a Component describing the reason for termination
+     */
+    @Override
+    public void onDisconnect(Component reason) {
+        super.onDisconnect(reason);
+        this.minecraft.clearDownloadedResourcePacks();
     }
 }
 

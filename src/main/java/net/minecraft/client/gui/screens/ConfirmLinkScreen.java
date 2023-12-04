@@ -23,11 +23,7 @@ public class ConfirmLinkScreen extends ConfirmScreen {
     }
 
     public ConfirmLinkScreen(BooleanConsumer callback, Component title, String url, boolean trusted) {
-        this(callback, title, url, trusted ? CommonComponents.GUI_CANCEL : CommonComponents.GUI_NO, trusted);
-    }
-
-    public ConfirmLinkScreen(BooleanConsumer callback, Component title, String url, Component noButton, boolean trusted) {
-        this(callback, title, confirmMessage(trusted, url), url, noButton, trusted);
+        this(callback, title, confirmMessage(trusted, url), url, trusted ? CommonComponents.GUI_CANCEL : CommonComponents.GUI_NO, trusted);
     }
 
     public ConfirmLinkScreen(BooleanConsumer callback, Component title, Component message, String url, Component noButton, boolean trusted) {
@@ -79,7 +75,7 @@ public class ConfirmLinkScreen extends ConfirmScreen {
         }
     }
 
-    public static void confirmLinkNow(String url, Screen lastScreen, boolean trusted) {
+    public static void confirmLinkNow(Screen lastScreen, String url) {
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.setScreen(new ConfirmLinkScreen(bl -> {
             if (bl) {
@@ -87,11 +83,11 @@ public class ConfirmLinkScreen extends ConfirmScreen {
             }
 
             minecraft.setScreen(lastScreen);
-        }, url, trusted));
+        }, url, true));
     }
 
-    public static Button.OnPress confirmLink(String url, Screen lastScreen, boolean trusted) {
-        return button -> confirmLinkNow(url, lastScreen, trusted);
+    public static Button.OnPress confirmLink(Screen lastScreen, String url) {
+        return button -> confirmLinkNow(lastScreen, url);
     }
 }
 

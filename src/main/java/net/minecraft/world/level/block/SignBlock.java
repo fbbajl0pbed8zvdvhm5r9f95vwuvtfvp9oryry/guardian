@@ -1,13 +1,13 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import java.util.Arrays;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.contents.LiteralContents;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -43,10 +43,13 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
     protected static final VoxelShape SHAPE = Block.box(4.0, 0.0, 4.0, 12.0, 16.0, 12.0);
     private final WoodType type;
 
-    protected SignBlock(BlockBehaviour.Properties properties, WoodType type) {
+    protected SignBlock(WoodType type, BlockBehaviour.Properties properties) {
         super(properties);
         this.type = type;
     }
+
+    @Override
+    protected abstract MapCodec<? extends SignBlock> codec();
 
     /**
      * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
@@ -89,7 +92,7 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
                 SignText signText = signBlockEntity.getText(bl2);
                 boolean bl3 = signBlockEntity.executeClickCommandsIfPresent(player, level, pos, bl2);
                 if (signBlockEntity.isWaxed()) {
-                    level.playSound(null, signBlockEntity.getBlockPos(), SoundEvents.WAXED_SIGN_INTERACT_FAIL, SoundSource.BLOCKS);
+                    level.playSound(null, signBlockEntity.getBlockPos(), signBlockEntity.getSignInteractionFailedSoundEvent(), SoundSource.BLOCKS);
                     return this.getInteractionResult(bl);
                 }
 
@@ -127,7 +130,7 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
     private boolean hasEditableText(Player player, SignBlockEntity signEntity, boolean isFrontText) {
         SignText signText = signEntity.getText(isFrontText);
         return Arrays.stream(signText.getMessages(player.isTextFilteringEnabled()))
-            .allMatch(line -> line.equals(CommonComponents.EMPTY) || line.getContents() instanceof LiteralContents);
+            .allMatch(line -> line.equals(CommonComponents.EMPTY) || line.getContents() instanceof PlainTextContents);
     }
 
     public abstract float getYRotationDegrees(BlockState state);

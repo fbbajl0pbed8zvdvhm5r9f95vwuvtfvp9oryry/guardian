@@ -16,6 +16,15 @@ public enum MobSpawnType {
     SPAWN_EGG,
     COMMAND,
     DISPENSER,
-    PATROL;
+    PATROL,
+    TRIAL_SPAWNER;
+
+    public static boolean isSpawner(MobSpawnType spawnType) {
+        return spawnType == SPAWNER || spawnType == TRIAL_SPAWNER;
+    }
+
+    public static boolean ignoresLightRequirements(MobSpawnType spawnType) {
+        return spawnType == TRIAL_SPAWNER;
+    }
 }
 

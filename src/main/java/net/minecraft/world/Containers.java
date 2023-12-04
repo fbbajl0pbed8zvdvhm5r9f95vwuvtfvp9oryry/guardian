@@ -7,6 +7,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 
 public class Containers {
     public static void dropContents(Level level, BlockPos pos, Container inventory) {
@@ -44,6 +45,15 @@ public class Containers {
                 level.random.triangle(0.0, 0.11485000171139836)
             );
             level.addFreshEntity(itemEntity);
+        }
+    }
+
+    public static void dropContentsOnDestroy(BlockState state, BlockState newState, Level level, BlockPos pos) {
+        if (!state.is(newState.getBlock())) {
+            if (level.getBlockEntity(pos) instanceof Container container) {
+                dropContents(level, pos, container);
+                level.updateNeighbourForOutputSignal(pos, state.getBlock());
+            }
         }
     }
 }

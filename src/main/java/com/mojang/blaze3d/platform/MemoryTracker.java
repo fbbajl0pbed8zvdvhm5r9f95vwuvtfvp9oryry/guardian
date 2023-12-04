@@ -27,5 +27,9 @@ public class MemoryTracker {
             return MemoryUtil.memByteBuffer(l, byteSize);
         }
     }
+
+    public static void free(ByteBuffer buffer) {
+        ALLOCATOR.free(MemoryUtil.memAddress0(buffer));
+    }
 }
 

@@ -1,23 +1,21 @@
 package net.minecraft.advancements.critereon;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class BredAnimalsTrigger extends SimpleCriterionTrigger<BredAnimalsTrigger.TriggerInstance> {
-    public BredAnimalsTrigger.TriggerInstance createInstance(
-        JsonObject json, Optional<ContextAwarePredicate> player, DeserializationContext deserializationContext
-    ) {
-        Optional<ContextAwarePredicate> optional = EntityPredicate.fromJson(json, "parent", deserializationContext);
-        Optional<ContextAwarePredicate> optional2 = EntityPredicate.fromJson(json, "partner", deserializationContext);
-        Optional<ContextAwarePredicate> optional3 = EntityPredicate.fromJson(json, "child", deserializationContext);
-        return new BredAnimalsTrigger.TriggerInstance(player, optional, optional2, optional3);
+    @Override
+    public Codec<BredAnimalsTrigger.TriggerInstance> codec() {
+        return BredAnimalsTrigger.TriggerInstance.CODEC;
     }
 
     public void trigger(ServerPlayer player, Animal parent, Animal partner, @Nullable AgeableMob child) {
@@ -27,22 +25,21 @@ public class BredAnimalsTrigger extends SimpleCriterionTrigger<BredAnimalsTrigge
         this.trigger(player, instance -> instance.matches(lootContext, lootContext2, lootContext3));
     }
 
-    public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final Optional<ContextAwarePredicate> parent;
-        private final Optional<ContextAwarePredicate> partner;
-        private final Optional<ContextAwarePredicate> child;
-
-        public TriggerInstance(
-            Optional<ContextAwarePredicate> player,
-            Optional<ContextAwarePredicate> parent,
-            Optional<ContextAwarePredicate> partner,
-            Optional<ContextAwarePredicate> child
-        ) {
-            super(player);
-            this.parent = parent;
-            this.partner = partner;
-            this.child = child;
-        }
+    public record TriggerInstance(
+        Optional<ContextAwarePredicate> player,
+        Optional<ContextAwarePredicate> parent,
+        Optional<ContextAwarePredicate> partner,
+        Optional<ContextAwarePredicate> child
+    ) implements SimpleCriterionTrigger.SimpleInstance {
+        public static final Codec<BredAnimalsTrigger.TriggerInstance> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "player").forGetter(BredAnimalsTrigger.TriggerInstance::player),
+                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "parent").forGetter(BredAnimalsTrigger.TriggerInstance::parent),
+                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "partner").forGetter(BredAnimalsTrigger.TriggerInstance::partner),
+                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "child").forGetter(BredAnimalsTrigger.TriggerInstance::child)
+                )
+                .apply(instance, BredAnimalsTrigger.TriggerInstance::new)
+        );
 
         public static Criterion<BredAnimalsTrigger.TriggerInstance> bredAnimals() {
             return CriteriaTriggers.BRED_ANIMALS
@@ -79,12 +76,11 @@ public class BredAnimalsTrigger extends SimpleCriterionTrigger<BredAnimalsTrigge
         }
 
         @Override
-        public JsonObject serializeToJson() {
-            JsonObject jsonObject = super.serializeToJson();
-            this.parent.ifPresent(contextAwarePredicate -> jsonObject.add("parent", contextAwarePredicate.toJson()));
-            this.partner.ifPresent(contextAwarePredicate -> jsonObject.add("partner", contextAwarePredicate.toJson()));
-            this.child.ifPresent(contextAwarePredicate -> jsonObject.add("child", contextAwarePredicate.toJson()));
-            return jsonObject;
+        public void validate(CriterionValidator validator) {
+            SimpleCriterionTrigger.SimpleInstance.super.validate(validator);
+            validator.validateEntity(this.parent, ".parent");
+            validator.validateEntity(this.partner, ".partner");
+            validator.validateEntity(this.child, ".child");
         }
     }
 }

@@ -9,9 +9,11 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -46,6 +48,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CrafterBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.MangrovePropaguleBlock;
 import net.minecraft.world.level.block.PitcherCropBlock;
@@ -115,6 +118,8 @@ public class BlockModelGenerators {
             map.put(TextureSlot.END, TextureMapping.getBlockTexture(Blocks.RED_SANDSTONE, "_top"));
             map.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CHISELED_RED_SANDSTONE));
         }))
+        .put(Blocks.CHISELED_TUFF_BRICKS, TexturedModel.COLUMN_WITH_WALL.get(Blocks.CHISELED_TUFF_BRICKS))
+        .put(Blocks.CHISELED_TUFF, TexturedModel.COLUMN_WITH_WALL.get(Blocks.CHISELED_TUFF))
         .build();
     static final Map<BlockFamily.Variant, BiConsumer<BlockModelGenerators.BlockFamilyProvider, Block>> SHAPE_CONSUMERS = ImmutableMap.<BlockFamily.Variant, BiConsumer<BlockModelGenerators.BlockFamilyProvider, Block>>builder()
         .put(BlockFamily.Variant.BUTTON, BlockModelGenerators.BlockFamilyProvider::button)
@@ -1328,6 +1333,32 @@ public class BlockModelGenerators {
             );
     }
 
+    private void copyDoorModel(Block doorBlock, Block sourceBlock) {
+        ResourceLocation resourceLocation = ModelTemplates.DOOR_BOTTOM_LEFT.getDefaultModelLocation(doorBlock);
+        ResourceLocation resourceLocation2 = ModelTemplates.DOOR_BOTTOM_LEFT_OPEN.getDefaultModelLocation(doorBlock);
+        ResourceLocation resourceLocation3 = ModelTemplates.DOOR_BOTTOM_RIGHT.getDefaultModelLocation(doorBlock);
+        ResourceLocation resourceLocation4 = ModelTemplates.DOOR_BOTTOM_RIGHT_OPEN.getDefaultModelLocation(doorBlock);
+        ResourceLocation resourceLocation5 = ModelTemplates.DOOR_TOP_LEFT.getDefaultModelLocation(doorBlock);
+        ResourceLocation resourceLocation6 = ModelTemplates.DOOR_TOP_LEFT_OPEN.getDefaultModelLocation(doorBlock);
+        ResourceLocation resourceLocation7 = ModelTemplates.DOOR_TOP_RIGHT.getDefaultModelLocation(doorBlock);
+        ResourceLocation resourceLocation8 = ModelTemplates.DOOR_TOP_RIGHT_OPEN.getDefaultModelLocation(doorBlock);
+        this.delegateItemModel(sourceBlock, ModelLocationUtils.getModelLocation(doorBlock.asItem()));
+        this.blockStateOutput
+            .accept(
+                createDoor(
+                    sourceBlock,
+                    resourceLocation,
+                    resourceLocation2,
+                    resourceLocation3,
+                    resourceLocation4,
+                    resourceLocation5,
+                    resourceLocation6,
+                    resourceLocation7,
+                    resourceLocation8
+                )
+            );
+    }
+
     void createOrientableTrapdoor(Block orientableTrapdoorBlock) {
         TextureMapping textureMapping = TextureMapping.defaultTexture(orientableTrapdoorBlock);
         ResourceLocation resourceLocation = ModelTemplates.ORIENTABLE_TRAPDOOR_TOP.create(orientableTrapdoorBlock, textureMapping, this.modelOutput);
@@ -1344,6 +1375,14 @@ public class BlockModelGenerators {
         ResourceLocation resourceLocation3 = ModelTemplates.TRAPDOOR_OPEN.create(trapdoorBlock, textureMapping, this.modelOutput);
         this.blockStateOutput.accept(createTrapdoor(trapdoorBlock, resourceLocation, resourceLocation2, resourceLocation3));
         this.delegateItemModel(trapdoorBlock, resourceLocation2);
+    }
+
+    private void copyTrapdoorModel(Block trapdoorBlock, Block sourceBlock) {
+        ResourceLocation resourceLocation = ModelTemplates.TRAPDOOR_TOP.getDefaultModelLocation(trapdoorBlock);
+        ResourceLocation resourceLocation2 = ModelTemplates.TRAPDOOR_BOTTOM.getDefaultModelLocation(trapdoorBlock);
+        ResourceLocation resourceLocation3 = ModelTemplates.TRAPDOOR_OPEN.getDefaultModelLocation(trapdoorBlock);
+        this.delegateItemModel(sourceBlock, ModelLocationUtils.getModelLocation(trapdoorBlock.asItem()));
+        this.blockStateOutput.accept(createTrapdoor(sourceBlock, resourceLocation, resourceLocation2, resourceLocation3));
     }
 
     private void createBigDripLeafBlock() {
@@ -2593,6 +2632,27 @@ public class BlockModelGenerators {
             );
     }
 
+    private void createCrafterBlock() {
+        ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(Blocks.CRAFTER);
+        ResourceLocation resourceLocation2 = ModelLocationUtils.getModelLocation(Blocks.CRAFTER, "_triggered");
+        ResourceLocation resourceLocation3 = ModelLocationUtils.getModelLocation(Blocks.CRAFTER, "_crafting");
+        ResourceLocation resourceLocation4 = ModelLocationUtils.getModelLocation(Blocks.CRAFTER, "_crafting_triggered");
+        this.blockStateOutput
+            .accept(
+                MultiVariantGenerator.multiVariant(Blocks.CRAFTER)
+                    .with(
+                        PropertyDispatch.property(BlockStateProperties.ORIENTATION).generate(frontAndTop -> this.applyRotation(frontAndTop, Variant.variant()))
+                    )
+                    .with(
+                        PropertyDispatch.properties(BlockStateProperties.TRIGGERED, CrafterBlock.CRAFTING)
+                            .select(false, false, Variant.variant().with(VariantProperties.MODEL, resourceLocation))
+                            .select(true, true, Variant.variant().with(VariantProperties.MODEL, resourceLocation4))
+                            .select(true, false, Variant.variant().with(VariantProperties.MODEL, resourceLocation2))
+                            .select(false, true, Variant.variant().with(VariantProperties.MODEL, resourceLocation3))
+                    )
+            );
+    }
+
     private void createDispenserBlock(Block dispenserBlock) {
         TextureMapping textureMapping = new TextureMapping()
             .put(TextureSlot.TOP, TextureMapping.getBlockTexture(Blocks.FURNACE, "_top"))
@@ -2844,6 +2904,37 @@ public class BlockModelGenerators {
                         Variant.variant().with(VariantProperties.MODEL, TextureMapping.getBlockTexture(Blocks.COMPOSTER, "_contents_ready"))
                     )
             );
+    }
+
+    private void createCopperBulb(Block bulbBlock) {
+        ResourceLocation resourceLocation = ModelTemplates.CUBE_ALL.create(bulbBlock, TextureMapping.cube(bulbBlock), this.modelOutput);
+        ResourceLocation resourceLocation2 = this.createSuffixedVariant(bulbBlock, "_powered", ModelTemplates.CUBE_ALL, TextureMapping::cube);
+        ResourceLocation resourceLocation3 = this.createSuffixedVariant(bulbBlock, "_lit", ModelTemplates.CUBE_ALL, TextureMapping::cube);
+        ResourceLocation resourceLocation4 = this.createSuffixedVariant(bulbBlock, "_lit_powered", ModelTemplates.CUBE_ALL, TextureMapping::cube);
+        this.blockStateOutput.accept(this.createCopperBulb(bulbBlock, resourceLocation, resourceLocation3, resourceLocation2, resourceLocation4));
+    }
+
+    private BlockStateGenerator createCopperBulb(
+        Block bulbBlock, ResourceLocation unlit, ResourceLocation unlitPowered, ResourceLocation lit, ResourceLocation litPowered
+    ) {
+        return MultiVariantGenerator.multiVariant(bulbBlock)
+            .with(
+                PropertyDispatch.properties(BlockStateProperties.LIT, BlockStateProperties.POWERED)
+                    .generate(
+                        (boolean_, boolean_2) -> boolean_
+                            ? Variant.variant().with(VariantProperties.MODEL, boolean_2 ? litPowered : unlitPowered)
+                            : Variant.variant().with(VariantProperties.MODEL, boolean_2 ? lit : unlit)
+                    )
+            );
+    }
+
+    private void copyCopperBulbModel(Block bulbBlock, Block sourceBlock) {
+        ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(bulbBlock);
+        ResourceLocation resourceLocation2 = ModelLocationUtils.getModelLocation(bulbBlock, "_powered");
+        ResourceLocation resourceLocation3 = ModelLocationUtils.getModelLocation(bulbBlock, "_lit");
+        ResourceLocation resourceLocation4 = ModelLocationUtils.getModelLocation(bulbBlock, "_lit_powered");
+        this.delegateItemModel(sourceBlock, ModelLocationUtils.getModelLocation(bulbBlock.asItem()));
+        this.blockStateOutput.accept(this.createCopperBulb(sourceBlock, resourceLocation, resourceLocation3, resourceLocation2, resourceLocation4));
     }
 
     private void createAmethystCluster(Block amethystBlock) {
@@ -3543,6 +3634,29 @@ public class BlockModelGenerators {
                             )
                     )
                     .with(createFacingDispatch())
+            );
+    }
+
+    private void createTrialSpawner() {
+        Block block = Blocks.TRIAL_SPAWNER;
+        TextureMapping textureMapping = TextureMapping.trialSpawner(block, "_side_inactive", "_top_inactive");
+        TextureMapping textureMapping2 = TextureMapping.trialSpawner(block, "_side_active", "_top_active");
+        TextureMapping textureMapping3 = TextureMapping.trialSpawner(block, "_side_active", "_top_ejecting_reward");
+        ResourceLocation resourceLocation = ModelTemplates.CUBE_BOTTOM_TOP_INNER_FACES.create(block, textureMapping, this.modelOutput);
+        ResourceLocation resourceLocation2 = ModelTemplates.CUBE_BOTTOM_TOP_INNER_FACES.createWithSuffix(block, "_active", textureMapping2, this.modelOutput);
+        ResourceLocation resourceLocation3 = ModelTemplates.CUBE_BOTTOM_TOP_INNER_FACES
+            .createWithSuffix(block, "_ejecting_reward", textureMapping3, this.modelOutput);
+        this.delegateItemModel(block, resourceLocation);
+        this.blockStateOutput
+            .accept(
+                MultiVariantGenerator.multiVariant(block)
+                    .with(PropertyDispatch.property(BlockStateProperties.TRIAL_SPAWNER_STATE).generate(trialSpawnerState -> {
+                        return switch (trialSpawnerState) {
+                            case INACTIVE, COOLDOWN -> Variant.variant().with(VariantProperties.MODEL, resourceLocation);
+                            case WAITING_FOR_PLAYERS, ACTIVE, WAITING_FOR_REWARD_EJECTION -> Variant.variant().with(VariantProperties.MODEL, resourceLocation2);
+                            case EJECTING_REWARD -> Variant.variant().with(VariantProperties.MODEL, resourceLocation3);
+                        };
+                    }))
             );
     }
 
@@ -4275,21 +4389,17 @@ public class BlockModelGenerators {
     }
 
     private void addSlotStateAndRotationVariants(MultiPartGenerator generator, Condition.TerminalCondition condition, VariantProperties.Rotation rotation) {
-        Map.of(
-                BlockStateProperties.CHISELED_BOOKSHELF_SLOT_0_OCCUPIED,
-                ModelTemplates.CHISELED_BOOKSHELF_SLOT_TOP_LEFT,
-                BlockStateProperties.CHISELED_BOOKSHELF_SLOT_1_OCCUPIED,
-                ModelTemplates.CHISELED_BOOKSHELF_SLOT_TOP_MID,
-                BlockStateProperties.CHISELED_BOOKSHELF_SLOT_2_OCCUPIED,
-                ModelTemplates.CHISELED_BOOKSHELF_SLOT_TOP_RIGHT,
-                BlockStateProperties.CHISELED_BOOKSHELF_SLOT_3_OCCUPIED,
-                ModelTemplates.CHISELED_BOOKSHELF_SLOT_BOTTOM_LEFT,
-                BlockStateProperties.CHISELED_BOOKSHELF_SLOT_4_OCCUPIED,
-                ModelTemplates.CHISELED_BOOKSHELF_SLOT_BOTTOM_MID,
-                BlockStateProperties.CHISELED_BOOKSHELF_SLOT_5_OCCUPIED,
-                ModelTemplates.CHISELED_BOOKSHELF_SLOT_BOTTOM_RIGHT
+        List.of(
+                Pair.of(BlockStateProperties.CHISELED_BOOKSHELF_SLOT_0_OCCUPIED, ModelTemplates.CHISELED_BOOKSHELF_SLOT_TOP_LEFT),
+                Pair.of(BlockStateProperties.CHISELED_BOOKSHELF_SLOT_1_OCCUPIED, ModelTemplates.CHISELED_BOOKSHELF_SLOT_TOP_MID),
+                Pair.of(BlockStateProperties.CHISELED_BOOKSHELF_SLOT_2_OCCUPIED, ModelTemplates.CHISELED_BOOKSHELF_SLOT_TOP_RIGHT),
+                Pair.of(BlockStateProperties.CHISELED_BOOKSHELF_SLOT_3_OCCUPIED, ModelTemplates.CHISELED_BOOKSHELF_SLOT_BOTTOM_LEFT),
+                Pair.of(BlockStateProperties.CHISELED_BOOKSHELF_SLOT_4_OCCUPIED, ModelTemplates.CHISELED_BOOKSHELF_SLOT_BOTTOM_MID),
+                Pair.of(BlockStateProperties.CHISELED_BOOKSHELF_SLOT_5_OCCUPIED, ModelTemplates.CHISELED_BOOKSHELF_SLOT_BOTTOM_RIGHT)
             )
-            .forEach((booleanProperty, modelTemplate) -> {
+            .forEach(pair -> {
+                BooleanProperty booleanProperty = pair.getFirst();
+                ModelTemplate modelTemplate = pair.getSecond();
                 this.addBookSlotModel(generator, condition, rotation, booleanProperty, modelTemplate, true);
                 this.addBookSlotModel(generator, condition, rotation, booleanProperty, modelTemplate, false);
             });
@@ -4457,20 +4567,32 @@ public class BlockModelGenerators {
             .forEach(blockFamily -> this.family(blockFamily.getBaseBlock()).generateFor(blockFamily));
         this.family(Blocks.CUT_COPPER)
             .generateFor(BlockFamilies.CUT_COPPER)
-            .fullBlockCopies(Blocks.WAXED_CUT_COPPER)
+            .donateModelTo(Blocks.CUT_COPPER, Blocks.WAXED_CUT_COPPER)
+            .donateModelTo(Blocks.CHISELED_COPPER, Blocks.WAXED_CHISELED_COPPER)
             .generateFor(BlockFamilies.WAXED_CUT_COPPER);
         this.family(Blocks.EXPOSED_CUT_COPPER)
             .generateFor(BlockFamilies.EXPOSED_CUT_COPPER)
-            .fullBlockCopies(Blocks.WAXED_EXPOSED_CUT_COPPER)
+            .donateModelTo(Blocks.EXPOSED_CUT_COPPER, Blocks.WAXED_EXPOSED_CUT_COPPER)
+            .donateModelTo(Blocks.EXPOSED_CHISELED_COPPER, Blocks.WAXED_EXPOSED_CHISELED_COPPER)
             .generateFor(BlockFamilies.WAXED_EXPOSED_CUT_COPPER);
         this.family(Blocks.WEATHERED_CUT_COPPER)
             .generateFor(BlockFamilies.WEATHERED_CUT_COPPER)
-            .fullBlockCopies(Blocks.WAXED_WEATHERED_CUT_COPPER)
+            .donateModelTo(Blocks.WEATHERED_CUT_COPPER, Blocks.WAXED_WEATHERED_CUT_COPPER)
+            .donateModelTo(Blocks.WEATHERED_CHISELED_COPPER, Blocks.WAXED_WEATHERED_CHISELED_COPPER)
             .generateFor(BlockFamilies.WAXED_WEATHERED_CUT_COPPER);
         this.family(Blocks.OXIDIZED_CUT_COPPER)
             .generateFor(BlockFamilies.OXIDIZED_CUT_COPPER)
-            .fullBlockCopies(Blocks.WAXED_OXIDIZED_CUT_COPPER)
+            .donateModelTo(Blocks.OXIDIZED_CUT_COPPER, Blocks.WAXED_OXIDIZED_CUT_COPPER)
+            .donateModelTo(Blocks.OXIDIZED_CHISELED_COPPER, Blocks.WAXED_OXIDIZED_CHISELED_COPPER)
             .generateFor(BlockFamilies.WAXED_OXIDIZED_CUT_COPPER);
+        this.createCopperBulb(Blocks.COPPER_BULB);
+        this.createCopperBulb(Blocks.EXPOSED_COPPER_BULB);
+        this.createCopperBulb(Blocks.WEATHERED_COPPER_BULB);
+        this.createCopperBulb(Blocks.OXIDIZED_COPPER_BULB);
+        this.copyCopperBulbModel(Blocks.COPPER_BULB, Blocks.WAXED_COPPER_BULB);
+        this.copyCopperBulbModel(Blocks.EXPOSED_COPPER_BULB, Blocks.WAXED_EXPOSED_COPPER_BULB);
+        this.copyCopperBulbModel(Blocks.WEATHERED_COPPER_BULB, Blocks.WAXED_WEATHERED_COPPER_BULB);
+        this.copyCopperBulbModel(Blocks.OXIDIZED_COPPER_BULB, Blocks.WAXED_OXIDIZED_COPPER_BULB);
         this.createNonTemplateModelBlock(Blocks.AIR);
         this.createNonTemplateModelBlock(Blocks.CAVE_AIR, Blocks.AIR);
         this.createNonTemplateModelBlock(Blocks.VOID_AIR, Blocks.AIR);
@@ -4570,7 +4692,7 @@ public class BlockModelGenerators {
         this.createTrivialCube(Blocks.SHROOMLIGHT);
         this.createTrivialCube(Blocks.SOUL_SAND);
         this.createTrivialCube(Blocks.SOUL_SOIL);
-        this.createTrivialCube(Blocks.SPAWNER);
+        this.createTrivialBlock(Blocks.SPAWNER, TexturedModel.CUBE_INNER_FACES);
         this.createTrivialCube(Blocks.SPONGE);
         this.createTrivialBlock(Blocks.SEAGRASS, TexturedModel.SEAGRASS);
         this.createSimpleFlatItemModel(Items.SEAGRASS);
@@ -4581,7 +4703,6 @@ public class BlockModelGenerators {
         this.createTrivialCube(Blocks.AMETHYST_BLOCK);
         this.createTrivialCube(Blocks.BUDDING_AMETHYST);
         this.createTrivialCube(Blocks.CALCITE);
-        this.createTrivialCube(Blocks.TUFF);
         this.createTrivialCube(Blocks.DRIPSTONE_BLOCK);
         this.createTrivialCube(Blocks.RAW_IRON_BLOCK);
         this.createTrivialCube(Blocks.RAW_COPPER_BLOCK);
@@ -4598,6 +4719,30 @@ public class BlockModelGenerators {
         this.copyModel(Blocks.EXPOSED_COPPER, Blocks.WAXED_EXPOSED_COPPER);
         this.copyModel(Blocks.WEATHERED_COPPER, Blocks.WAXED_WEATHERED_COPPER);
         this.copyModel(Blocks.OXIDIZED_COPPER, Blocks.WAXED_OXIDIZED_COPPER);
+        this.createDoor(Blocks.COPPER_DOOR);
+        this.createDoor(Blocks.EXPOSED_COPPER_DOOR);
+        this.createDoor(Blocks.WEATHERED_COPPER_DOOR);
+        this.createDoor(Blocks.OXIDIZED_COPPER_DOOR);
+        this.copyDoorModel(Blocks.COPPER_DOOR, Blocks.WAXED_COPPER_DOOR);
+        this.copyDoorModel(Blocks.EXPOSED_COPPER_DOOR, Blocks.WAXED_EXPOSED_COPPER_DOOR);
+        this.copyDoorModel(Blocks.WEATHERED_COPPER_DOOR, Blocks.WAXED_WEATHERED_COPPER_DOOR);
+        this.copyDoorModel(Blocks.OXIDIZED_COPPER_DOOR, Blocks.WAXED_OXIDIZED_COPPER_DOOR);
+        this.createTrapdoor(Blocks.COPPER_TRAPDOOR);
+        this.createTrapdoor(Blocks.EXPOSED_COPPER_TRAPDOOR);
+        this.createTrapdoor(Blocks.WEATHERED_COPPER_TRAPDOOR);
+        this.createTrapdoor(Blocks.OXIDIZED_COPPER_TRAPDOOR);
+        this.copyTrapdoorModel(Blocks.COPPER_TRAPDOOR, Blocks.WAXED_COPPER_TRAPDOOR);
+        this.copyTrapdoorModel(Blocks.EXPOSED_COPPER_TRAPDOOR, Blocks.WAXED_EXPOSED_COPPER_TRAPDOOR);
+        this.copyTrapdoorModel(Blocks.WEATHERED_COPPER_TRAPDOOR, Blocks.WAXED_WEATHERED_COPPER_TRAPDOOR);
+        this.copyTrapdoorModel(Blocks.OXIDIZED_COPPER_TRAPDOOR, Blocks.WAXED_OXIDIZED_COPPER_TRAPDOOR);
+        this.createTrivialCube(Blocks.COPPER_GRATE);
+        this.createTrivialCube(Blocks.EXPOSED_COPPER_GRATE);
+        this.createTrivialCube(Blocks.WEATHERED_COPPER_GRATE);
+        this.createTrivialCube(Blocks.OXIDIZED_COPPER_GRATE);
+        this.copyModel(Blocks.COPPER_GRATE, Blocks.WAXED_COPPER_GRATE);
+        this.copyModel(Blocks.EXPOSED_COPPER_GRATE, Blocks.WAXED_EXPOSED_COPPER_GRATE);
+        this.copyModel(Blocks.WEATHERED_COPPER_GRATE, Blocks.WAXED_WEATHERED_COPPER_GRATE);
+        this.copyModel(Blocks.OXIDIZED_COPPER_GRATE, Blocks.WAXED_OXIDIZED_COPPER_GRATE);
         this.createWeightedPressurePlate(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, Blocks.GOLD_BLOCK);
         this.createWeightedPressurePlate(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, Blocks.IRON_BLOCK);
         this.createAmethystClusters();
@@ -4657,6 +4802,7 @@ public class BlockModelGenerators {
         this.createFrogspawnBlock();
         this.createMangrovePropagule();
         this.createMuddyMangroveRoots();
+        this.createTrialSpawner();
         this.createNonTemplateHorizontalBlock(Blocks.LADDER);
         this.createSimpleFlatItemModel(Blocks.LADDER);
         this.createNonTemplateHorizontalBlock(Blocks.LECTERN);
@@ -4670,6 +4816,7 @@ public class BlockModelGenerators {
         this.createNyliumBlock(Blocks.WARPED_NYLIUM);
         this.createDispenserBlock(Blocks.DISPENSER);
         this.createDispenserBlock(Blocks.DROPPER);
+        this.createCrafterBlock();
         this.createLantern(Blocks.LANTERN);
         this.createLantern(Blocks.SOUL_LANTERN);
         this.createAxisAlignedPillarBlockCustomModel(Blocks.CHAIN, ModelLocationUtils.getModelLocation(Blocks.CHAIN));
@@ -4951,7 +5098,7 @@ public class BlockModelGenerators {
         this.createMushroomBlock(Blocks.BROWN_MUSHROOM_BLOCK);
         this.createMushroomBlock(Blocks.RED_MUSHROOM_BLOCK);
         this.createMushroomBlock(Blocks.MUSHROOM_STEM);
-        this.createCrossBlockWithDefaultItem(Blocks.GRASS, BlockModelGenerators.TintState.TINTED);
+        this.createCrossBlockWithDefaultItem(Blocks.SHORT_GRASS, BlockModelGenerators.TintState.TINTED);
         this.createCrossBlock(Blocks.SUGAR_CANE, BlockModelGenerators.TintState.TINTED);
         this.createSimpleFlatItemModel(Items.SUGAR_CANE);
         this.createGrowingPlant(Blocks.KELP, Blocks.KELP_PLANT, BlockModelGenerators.TintState.NOT_TINTED);
@@ -5217,6 +5364,7 @@ public class BlockModelGenerators {
         private BlockFamily family;
         @Nullable
         private ResourceLocation fullBlock;
+        private final Set<Block> skipGeneratingModelsFor = new HashSet<>();
 
         public BlockFamilyProvider(TextureMapping mapping) {
             this.mapping = mapping;
@@ -5238,16 +5386,11 @@ public class BlockModelGenerators {
             return this;
         }
 
-        public BlockModelGenerators.BlockFamilyProvider fullBlockCopies(Block... blocks) {
-            if (this.fullBlock == null) {
-                throw new IllegalStateException("Full block not generated yet");
-            }
-
-            for (Block block : blocks) {
-                BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(block, this.fullBlock));
-                BlockModelGenerators.this.delegateItemModel(block, this.fullBlock);
-            }
-
+        public BlockModelGenerators.BlockFamilyProvider donateModelTo(Block sourceBlock, Block block) {
+            ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(sourceBlock);
+            BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(block, resourceLocation));
+            BlockModelGenerators.this.delegateItemModel(block, resourceLocation);
+            this.skipGeneratingModelsFor.add(block);
             return this;
         }
 
@@ -5380,8 +5523,8 @@ public class BlockModelGenerators {
 
         private BlockModelGenerators.BlockFamilyProvider fullBlockVariant(Block block) {
             TexturedModel texturedModel = BlockModelGenerators.this.texturedModels.getOrDefault(block, TexturedModel.CUBE.get(block));
-            BlockModelGenerators.this.blockStateOutput
-                .accept(BlockModelGenerators.createSimpleBlock(block, texturedModel.create(block, BlockModelGenerators.this.modelOutput)));
+            ResourceLocation resourceLocation = texturedModel.create(block, BlockModelGenerators.this.modelOutput);
+            BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(block, resourceLocation));
             return this;
         }
 
@@ -5406,9 +5549,11 @@ public class BlockModelGenerators {
         public BlockModelGenerators.BlockFamilyProvider generateFor(BlockFamily family) {
             this.family = family;
             family.getVariants().forEach((variant, block) -> {
-                BiConsumer<BlockModelGenerators.BlockFamilyProvider, Block> biConsumer = BlockModelGenerators.SHAPE_CONSUMERS.get(variant);
-                if (biConsumer != null) {
-                    biConsumer.accept(this, block);
+                if (!this.skipGeneratingModelsFor.contains(block)) {
+                    BiConsumer<BlockModelGenerators.BlockFamilyProvider, Block> biConsumer = BlockModelGenerators.SHAPE_CONSUMERS.get(variant);
+                    if (biConsumer != null) {
+                        biConsumer.accept(this, block);
+                    }
                 }
             });
             return this;

@@ -28,8 +28,7 @@ public class KeyBindsScreen extends OptionsSubScreen {
 
     @Override
     protected void init() {
-        this.keyBindsList = new KeyBindsList(this, this.minecraft);
-        this.addWidget(this.keyBindsList);
+        this.keyBindsList = this.addRenderableWidget(new KeyBindsList(this, this.minecraft));
         this.resetButton = this.addRenderableWidget(Button.builder(Component.translatable("controls.resetAll"), button -> {
             for (KeyMapping keyMapping : this.options.keyMappings) {
                 keyMapping.setKey(keyMapping.getDefaultKey());
@@ -103,7 +102,6 @@ public class KeyBindsScreen extends OptionsSubScreen {
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
-        this.keyBindsList.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
         boolean bl = false;
 

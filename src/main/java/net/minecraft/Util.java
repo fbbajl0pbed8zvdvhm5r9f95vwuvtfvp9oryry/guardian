@@ -5,17 +5,22 @@ import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.MoreExecutors;
 import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.DSL.TypeReference;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DataResult.PartialResult;
-import it.unimi.dsi.fastutil.Hash.Strategy;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.Reference2IntMap;
+import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ReferenceImmutableList;
+import it.unimi.dsi.fastutil.objects.ReferenceList;
 import java.io.File;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
@@ -57,10 +62,10 @@ import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -80,11 +85,13 @@ import org.slf4j.Logger;
 public class Util {
     static final Logger LOGGER = LogUtils.getLogger();
     private static final int DEFAULT_MAX_THREADS = 255;
+    private static final int DEFAULT_SAFE_FILE_OPERATION_RETRIES = 10;
     private static final String MAX_THREADS_SYSTEM_PROPERTY = "max.bg.threads";
-    private static final AtomicInteger WORKER_COUNT = new AtomicInteger(1);
     private static final ExecutorService BACKGROUND_EXECUTOR = makeExecutor("Main");
-    private static final ExecutorService IO_POOL = makeIoExecutor();
+    private static final ExecutorService IO_POOL = makeIoExecutor("IO-Worker-", false);
+    private static final ExecutorService DOWNLOAD_POOL = makeIoExecutor("Download-", true);
     private static final DateTimeFormatter FILENAME_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss", Locale.ROOT);
+    private static final int LINEAR_LOOKUP_THRESHOLD = 8;
     public static final long NANOS_PER_MILLI = 1000000L;
     public static TimeSource.NanoTimeSource timeSource = System::nanoTime;
     public static final Ticker TICKER = new Ticker() {
@@ -135,6 +142,7 @@ public class Util {
         if (i <= 0) {
             executorService = MoreExecutors.newDirectExecutorService();
         } else {
+            AtomicInteger atomicInteger = new AtomicInteger(1);
             executorService = new ForkJoinPool(i, forkJoinPool -> {
                 ForkJoinWorkerThread forkJoinWorkerThread = new ForkJoinWorkerThread(forkJoinPool) {
                     @Override
@@ -148,7 +156,7 @@ public class Util {
                         super.onTermination(throwOnTermination);
                     }
                 };
-                forkJoinWorkerThread.setName("Worker-" + serviceName + "-" + WORKER_COUNT.getAndIncrement());
+                forkJoinWorkerThread.setName("Worker-" + serviceName + "-" + atomicInteger.getAndIncrement());
                 return forkJoinWorkerThread;
             }, Util::onThreadException, true);
         }
@@ -182,6 +190,10 @@ public class Util {
         return IO_POOL;
     }
 
+    public static ExecutorService nonCriticalIoPool() {
+        return DOWNLOAD_POOL;
+    }
+
     public static void shutdownExecutors() {
         shutdownExecutor(BACKGROUND_EXECUTOR);
         shutdownExecutor(IO_POOL);
@@ -202,10 +214,12 @@ public class Util {
         }
     }
 
-    private static ExecutorService makeIoExecutor() {
+    private static ExecutorService makeIoExecutor(String name, boolean daemon) {
+        AtomicInteger atomicInteger = new AtomicInteger(1);
         return Executors.newCachedThreadPool(runnable -> {
             Thread thread = new Thread(runnable);
-            thread.setName("IO-Worker-" + WORKER_COUNT.getAndIncrement());
+            thread.setName(name + atomicInteger.getAndIncrement());
+            thread.setDaemon(daemon);
             thread.setUncaughtExceptionHandler(Util::onThreadException);
             return thread;
         });
@@ -221,8 +235,8 @@ public class Util {
             throwable = throwable.getCause();
         }
 
-        if (throwable instanceof ReportedException) {
-            Bootstrap.realStdoutPrintln(((ReportedException)throwable).getReport().getFriendlyReport());
+        if (throwable instanceof ReportedException reportedException) {
+            Bootstrap.realStdoutPrintln(reportedException.getReport().getFriendlyReport());
             System.exit(-1);
         }
 
@@ -354,10 +368,6 @@ public class Util {
         return object;
     }
 
-    public static <K> Strategy<K> identityStrategy() {
-        return Util.IdentityStrategy.INSTANCE;
-    }
-
     /**
      * Takes a list of futures and returns a future of list that completes when all of them succeed or any of them error,
      */
@@ -434,10 +444,10 @@ public class Util {
         }
     }
 
-    public static void logAndPauseIfInIde(String msg, Throwable err) {
-        LOGGER.error(msg, err);
+    public static void logAndPauseIfInIde(String message, Throwable error) {
+        LOGGER.error(message, error);
         if (SharedConstants.IS_RUNNING_IN_IDE) {
-            doPause(msg);
+            doPause(message);
         }
     }
 
@@ -454,12 +464,12 @@ public class Util {
         Util.thePauser = thePauser;
     }
 
-    private static void doPause(String msg) {
+    private static void doPause(String message) {
         Instant instant = Instant.now();
         LOGGER.warn("Did you remember to set a breakpoint here?");
         boolean bl = Duration.between(instant, Instant.now()).toMillis() > 500L;
         if (!bl) {
-            thePauser.accept(msg);
+            thePauser.accept(message);
         }
     }
 
@@ -579,29 +589,23 @@ public class Util {
         return false;
     }
 
-    public static void safeReplaceFile(File current, File latest, File oldBackup) {
-        safeReplaceFile(current.toPath(), latest.toPath(), oldBackup.toPath());
-    }
-
     public static void safeReplaceFile(Path current, Path latest, Path oldBackup) {
         safeReplaceOrMoveFile(current, latest, oldBackup, false);
     }
 
-    public static void safeReplaceOrMoveFile(File current, File latest, File oldBackup, boolean move) {
-        safeReplaceOrMoveFile(current.toPath(), latest.toPath(), oldBackup.toPath(), move);
-    }
-
-    public static void safeReplaceOrMoveFile(Path current, Path latest, Path oldBackup, boolean move) {
-        int i = 10;
-        if (!Files.exists(current)
-            || runWithRetries(10, "create backup " + oldBackup, createDeleter(oldBackup), createRenamer(current, oldBackup), createFileCreatedCheck(oldBackup))
+    public static boolean safeReplaceOrMoveFile(Path current, Path latest, Path oldBackup, boolean bl) {
+        if (Files.exists(current)
+            && !runWithRetries(10, "create backup " + oldBackup, createDeleter(oldBackup), createRenamer(current, oldBackup), createFileCreatedCheck(oldBackup))
             )
          {
-            if (runWithRetries(10, "remove old " + current, createDeleter(current), createFileDeletedCheck(current))) {
-                if (!runWithRetries(10, "replace " + current + " with " + latest, createRenamer(latest, current), createFileCreatedCheck(current)) && !move) {
-                    runWithRetries(10, "restore " + current + " from " + oldBackup, createRenamer(oldBackup, current), createFileCreatedCheck(current));
-                }
-            }
+            return false;
+        } else if (!runWithRetries(10, "remove old " + current, createDeleter(current), createFileDeletedCheck(current))) {
+            return false;
+        } else if (!runWithRetries(10, "replace " + current + " with " + latest, createRenamer(latest, current), createFileCreatedCheck(current)) && !bl) {
+            runWithRetries(10, "restore " + current + " from " + oldBackup, createRenamer(oldBackup, current), createFileCreatedCheck(current));
+            return false;
+        } else {
+            return true;
         }
     }
 
@@ -755,7 +759,7 @@ public class Util {
         return objectArrayList;
     }
 
-    public static <T> void shuffle(ObjectArrayList<T> list, RandomSource random) {
+    public static <T> void shuffle(List<T> list, RandomSource random) {
         int i = list.size();
 
         for (int j = i; j > 1; j--) {
@@ -793,25 +797,81 @@ public class Util {
     }
 
     public static <T> ToIntFunction<T> createIndexLookup(List<T> list) {
-        return createIndexLookup(list, Object2IntOpenHashMap::new);
-    }
+        int i = list.size();
+        if (i < 8) {
+            return list::indexOf;
+        }
 
-    public static <T> ToIntFunction<T> createIndexLookup(List<T> list, IntFunction<Object2IntMap<T>> mapper) {
-        Object2IntMap<T> object2IntMap = mapper.apply(list.size());
+        Object2IntMap<T> object2IntMap = new Object2IntOpenHashMap<>(i);
+        object2IntMap.defaultReturnValue(-1);
 
-        for (int i = 0; i < list.size(); i++) {
-            object2IntMap.put(list.get(i), i);
+        for (int j = 0; j < i; j++) {
+            object2IntMap.put(list.get(j), j);
         }
 
         return object2IntMap;
     }
 
-    public static <T, E extends Exception> T getOrThrow(DataResult<T> dataResult, Function<String, E> exceptionGetter) throws E {
+    public static <T> ToIntFunction<T> createIndexIdentityLookup(List<T> list) {
+        int i = list.size();
+        if (i < 8) {
+            ReferenceList<T> referenceList = new ReferenceImmutableList<>(list);
+            return referenceList::indexOf;
+        }
+
+        Reference2IntMap<T> reference2IntMap = new Reference2IntOpenHashMap<>(i);
+        reference2IntMap.defaultReturnValue(-1);
+
+        for (int j = 0; j < i; j++) {
+            reference2IntMap.put(list.get(j), j);
+        }
+
+        return reference2IntMap;
+    }
+
+    public static <T, E extends Throwable> T getOrThrow(DataResult<T> dataResult, Function<String, E> exceptionGetter) throws E {
         Optional<PartialResult<T>> optional = dataResult.error();
         if (optional.isPresent()) {
             throw exceptionGetter.apply(optional.get().message());
         } else {
             return dataResult.result().orElseThrow();
+        }
+    }
+
+    public static <T, E extends Throwable> T getPartialOrThrow(DataResult<T> dataResult, Function<String, E> exceptionGetter) throws E {
+        Optional<PartialResult<T>> optional = dataResult.error();
+        if (optional.isPresent()) {
+            Optional<T> optional2 = dataResult.resultOrPartial(string -> {});
+            if (optional2.isPresent()) {
+                return optional2.get();
+            } else {
+                throw exceptionGetter.apply(optional.get().message());
+            }
+        } else {
+            return dataResult.result().orElseThrow();
+        }
+    }
+
+    public static <A, B> Typed<B> writeAndReadTypedOrThrow(Typed<A> typed, Type<B> type, UnaryOperator<Dynamic<?>> operator) {
+        Dynamic<?> dynamic = getOrThrow((DataResult<Dynamic<?>>)typed.write(), IllegalStateException::new);
+        return readTypedOrThrow(type, operator.apply(dynamic), true);
+    }
+
+    public static <T> Typed<T> readTypedOrThrow(Type<T> type, Dynamic<?> data) {
+        return readTypedOrThrow(type, data, false);
+    }
+
+    public static <T> Typed<T> readTypedOrThrow(Type<T> type, Dynamic<?> data, boolean bl) {
+        DataResult<Typed<T>> dataResult = type.readTyped(data).map(Pair::getFirst);
+
+        try {
+            return bl ? getPartialOrThrow(dataResult, IllegalStateException::new) : getOrThrow(dataResult, IllegalStateException::new);
+        } catch (IllegalStateException illegalStateException) {
+            CrashReport crashReport = CrashReport.forThrowable(illegalStateException, "Reading type");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Info");
+            crashReportCategory.setDetail("Data", data);
+            crashReportCategory.setDetail("Type", type);
+            throw new ReportedException(crashReport);
         }
     }
 
@@ -821,20 +881,6 @@ public class Util {
 
     public static boolean isBlank(@Nullable String string) {
         return string != null && string.length() != 0 ? string.chars().allMatch(Util::isWhitespace) : true;
-    }
-
-    enum IdentityStrategy implements Strategy<Object> {
-        INSTANCE;
-
-        @Override
-        public int hashCode(Object object) {
-            return System.identityHashCode(object);
-        }
-
-        @Override
-        public boolean equals(Object thiz, Object other) {
-            return thiz == other;
-        }
     }
 
     public enum OS {

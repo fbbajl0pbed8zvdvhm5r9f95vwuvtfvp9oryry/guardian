@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.MapCodec;
 import java.util.Optional;
 import net.minecraft.BlockUtil;
 import net.minecraft.core.BlockPos;
@@ -21,6 +22,9 @@ public abstract class GrowingPlantBodyBlock extends GrowingPlantBlock implements
     protected GrowingPlantBodyBlock(BlockBehaviour.Properties properties, Direction growthDirection, VoxelShape shape, boolean scheduleFluidTicks) {
         super(properties, growthDirection, shape, scheduleFluidTicks);
     }
+
+    @Override
+    protected abstract MapCodec<? extends GrowingPlantBodyBlock> codec();
 
     protected BlockState updateHeadAfterConvertedFromBody(BlockState head, BlockState body) {
         return body;
@@ -50,7 +54,7 @@ public abstract class GrowingPlantBodyBlock extends GrowingPlantBlock implements
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return new ItemStack(this.getHeadBlock());
     }
 

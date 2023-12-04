@@ -22,6 +22,8 @@ public abstract class Request<T extends Request<T>> {
     protected String url;
     private static final int DEFAULT_READ_TIMEOUT = 60000;
     private static final int DEFAULT_CONNECT_TIMEOUT = 5000;
+    private static final String IS_SNAPSHOT_KEY = "Is-Prerelease";
+    private static final String COOKIE_KEY = "Cookie";
 
     public Request(String url, int connectTimeout, int readTimeout) {
         try {
@@ -55,9 +57,8 @@ public abstract class Request<T extends Request<T>> {
         }
     }
 
-    public T header(String key, String value) {
-        this.connection.addRequestProperty(key, value);
-        return (T)this;
+    public void addSnapshotHeader(boolean isSnapshot) {
+        this.connection.addRequestProperty("Is-Prerelease", String.valueOf(isSnapshot));
     }
 
     public int getRetryAfterHeader() {

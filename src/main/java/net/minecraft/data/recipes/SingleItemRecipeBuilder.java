@@ -1,20 +1,20 @@
 package net.minecraft.data.recipes;
 
-import com.google.gson.JsonObject;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.Advancement;
-import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SingleItemRecipe;
+import net.minecraft.world.item.crafting.StonecutterRecipe;
 import net.minecraft.world.level.ItemLike;
 
 public class SingleItemRecipeBuilder implements RecipeBuilder {
@@ -25,22 +25,22 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
     private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
     @Nullable
     private String group;
-    private final RecipeSerializer<?> type;
+    private final SingleItemRecipe.Factory<?> factory;
 
-    public SingleItemRecipeBuilder(RecipeCategory category, RecipeSerializer<?> type, Ingredient ingredient, ItemLike result, int count) {
-        this.category = category;
-        this.type = type;
-        this.result = result.asItem();
+    public SingleItemRecipeBuilder(RecipeCategory recipeCategory, SingleItemRecipe.Factory<?> factory, Ingredient ingredient, ItemLike itemLike, int i) {
+        this.category = recipeCategory;
+        this.factory = factory;
+        this.result = itemLike.asItem();
         this.ingredient = ingredient;
-        this.count = count;
+        this.count = i;
     }
 
     public static SingleItemRecipeBuilder stonecutting(Ingredient ingredient, RecipeCategory category, ItemLike result) {
-        return new SingleItemRecipeBuilder(category, RecipeSerializer.STONECUTTER, ingredient, result, 1);
+        return new SingleItemRecipeBuilder(category, StonecutterRecipe::new, ingredient, result, 1);
     }
 
     public static SingleItemRecipeBuilder stonecutting(Ingredient ingredient, RecipeCategory category, ItemLike result, int count) {
-        return new SingleItemRecipeBuilder(category, RecipeSerializer.STONECUTTER, ingredient, result, count);
+        return new SingleItemRecipeBuilder(category, StonecutterRecipe::new, ingredient, result, count);
     }
 
     public SingleItemRecipeBuilder unlockedBy(String name, Criterion<?> criterion) {
@@ -66,37 +66,14 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
             .rewards(AdvancementRewards.Builder.recipe(id))
             .requirements(AdvancementRequirements.Strategy.OR);
         this.criteria.forEach(builder::addCriterion);
-        recipeOutput.accept(
-            new SingleItemRecipeBuilder.Result(
-                id,
-                this.type,
-                this.group == null ? "" : this.group,
-                this.ingredient,
-                this.result,
-                this.count,
-                builder.build(id.withPrefix("recipes/" + this.category.getFolderName() + "/"))
-            )
-        );
+        SingleItemRecipe singleItemRecipe = this.factory
+            .create(Objects.requireNonNullElse(this.group, ""), this.ingredient, new ItemStack(this.result, this.count));
+        recipeOutput.accept(id, singleItemRecipe, builder.build(id.withPrefix("recipes/" + this.category.getFolderName() + "/")));
     }
 
     private void ensureValid(ResourceLocation id) {
         if (this.criteria.isEmpty()) {
             throw new IllegalStateException("No way of obtaining recipe " + id);
-        }
-    }
-
-    public record Result(
-        ResourceLocation id, RecipeSerializer<?> type, String group, Ingredient ingredient, Item result, int count, AdvancementHolder advancement
-    ) implements FinishedRecipe {
-        @Override
-        public void serializeRecipeData(JsonObject json) {
-            if (!this.group.isEmpty()) {
-                json.addProperty("group", this.group);
-            }
-
-            json.add("ingredient", this.ingredient.toJson(false));
-            json.addProperty("result", BuiltInRegistries.ITEM.getKey(this.result).toString());
-            json.addProperty("count", this.count);
         }
     }
 }
