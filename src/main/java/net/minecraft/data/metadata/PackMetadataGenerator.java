@@ -34,7 +34,7 @@ public class PackMetadataGenerator implements DataProvider {
     @Override
     public CompletableFuture<?> run(CachedOutput output) {
         JsonObject jsonObject = new JsonObject();
-        this.elements.forEach((string, supplier) -> jsonObject.add(string, supplier.get()));
+        this.elements.forEach((name, element) -> jsonObject.add(name, element.get()));
         return DataProvider.saveStable(output, jsonObject, this.output.getOutputFolder().resolve("pack.mcmeta"));
     }
 

@@ -184,8 +184,8 @@ public class BlockModel implements UnbakedModel {
             blockModel.parent = (BlockModel)unbakedModel;
         }
 
-        this.overrides.forEach(itemOverride -> {
-            UnbakedModel unbakedModelx = resolver.apply(itemOverride.getModel());
+        this.overrides.forEach(override -> {
+            UnbakedModel unbakedModelx = resolver.apply(override.getModel());
             if (!Objects.equals(unbakedModelx, this)) {
                 unbakedModelx.resolveParents(resolver);
             }

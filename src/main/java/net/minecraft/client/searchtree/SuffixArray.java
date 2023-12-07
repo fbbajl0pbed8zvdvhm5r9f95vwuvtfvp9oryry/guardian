@@ -31,20 +31,20 @@ public class SuffixArray<T> {
     private IntList offsets = new IntArrayList();
     private int maxStringLength;
 
-    public void add(T object, String string) {
-        this.maxStringLength = Math.max(this.maxStringLength, string.length());
+    public void add(T object, String contents) {
+        this.maxStringLength = Math.max(this.maxStringLength, contents.length());
         int i = this.list.size();
         this.list.add(object);
         this.wordStarts.add(this.chars.size());
 
-        for (int j = 0; j < string.length(); j++) {
+        for (int j = 0; j < contents.length(); j++) {
             this.suffixToT.add(i);
             this.offsets.add(j);
-            this.chars.add(string.charAt(j));
+            this.chars.add(contents.charAt(j));
         }
 
         this.suffixToT.add(i);
-        this.offsets.add(string.length());
+        this.offsets.add(contents.length());
         this.chars.add(-1);
     }
 

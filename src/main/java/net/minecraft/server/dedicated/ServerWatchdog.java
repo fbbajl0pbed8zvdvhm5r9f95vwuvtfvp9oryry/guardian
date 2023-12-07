@@ -69,7 +69,7 @@ public class ServerWatchdog implements Runnable {
                 crashReportCategory2.setDetail(
                     "Level stats",
                     () -> Streams.stream(this.server.getAllLevels())
-                        .map(serverLevel -> serverLevel.dimension() + ": " + serverLevel.getWatchdogStats())
+                        .map(level -> level.dimension() + ": " + level.getWatchdogStats())
                         .collect(Collectors.joining(",\n"))
                 );
                 Bootstrap.realStdoutPrintln("Crash report:\n" + crashReport.getFriendlyReport());

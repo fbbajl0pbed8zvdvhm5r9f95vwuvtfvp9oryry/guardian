@@ -49,10 +49,10 @@ public class FolderRepositorySource implements RepositorySource {
                 this.folder,
                 this.validator,
                 false,
-                (path, resourcesSupplier) -> {
+                (path, resources) -> {
                     String string = nameFromPath(path);
                     Pack pack = Pack.readMetaAndCreate(
-                        "file/" + string, Component.literal(string), false, resourcesSupplier, this.packType, Pack.Position.TOP, this.packSource
+                        "file/" + string, Component.literal(string), false, resources, this.packType, Pack.Position.TOP, this.packSource
                     );
                     if (pack != null) {
                         onLoad.accept(pack);

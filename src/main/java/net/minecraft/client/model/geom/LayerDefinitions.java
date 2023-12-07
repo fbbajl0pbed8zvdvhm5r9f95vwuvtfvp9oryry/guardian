@@ -324,7 +324,7 @@ public class LayerDefinitions {
         WoodType.values().forEach(woodType -> builder.put(ModelLayers.createHangingSignModelName(woodType), layerDefinition25));
         ImmutableMap<ModelLayerLocation, LayerDefinition> immutableMap = builder.build();
         List<ModelLayerLocation> list = ModelLayers.getKnownLocations()
-            .filter(modelLayerLocation -> !immutableMap.containsKey(modelLayerLocation))
+            .filter(modelLayerPath -> !immutableMap.containsKey(modelLayerPath))
             .collect(Collectors.toList());
         if (!list.isEmpty()) {
             throw new IllegalStateException("Missing layer definitions: " + list);

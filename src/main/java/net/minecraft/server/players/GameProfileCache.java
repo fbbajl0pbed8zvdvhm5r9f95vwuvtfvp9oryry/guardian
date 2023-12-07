@@ -173,7 +173,7 @@ public class GameProfileCache {
         CompletableFuture<Optional<GameProfile>> completableFuture2 = CompletableFuture.<Optional<GameProfile>>supplyAsync(
                 () -> this.get(name), Util.backgroundExecutor()
             )
-            .whenCompleteAsync((optional, throwable) -> this.requests.remove(name), this.executor);
+            .whenCompleteAsync((gameProfile, exception) -> this.requests.remove(name), this.executor);
         this.requests.put(name, completableFuture2);
         return completableFuture2;
     }
@@ -213,7 +213,7 @@ public class GameProfileCache {
             }
 
             DateFormat dateFormat = createDateFormat();
-            jsonArray.forEach(jsonElement -> readGameProfile(jsonElement, dateFormat).ifPresent(list::add));
+            jsonArray.forEach(json -> readGameProfile(json, dateFormat).ifPresent(list::add));
         } catch (FileNotFoundException var7) {
         } catch (IOException | JsonParseException exception) {
             LOGGER.warn("Failed to load profile cache {}", this.file, exception);
@@ -228,7 +228,7 @@ public class GameProfileCache {
     public void save() {
         JsonArray jsonArray = new JsonArray();
         DateFormat dateFormat = createDateFormat();
-        this.getTopMRUProfiles(1000).forEach(gameProfileInfo -> jsonArray.add(writeGameProfile(gameProfileInfo, dateFormat)));
+        this.getTopMRUProfiles(1000).forEach(info -> jsonArray.add(writeGameProfile(info, dateFormat)));
         String string = this.gson.toJson(jsonArray);
 
         try (Writer writer = Files.newWriter(this.file, StandardCharsets.UTF_8)) {

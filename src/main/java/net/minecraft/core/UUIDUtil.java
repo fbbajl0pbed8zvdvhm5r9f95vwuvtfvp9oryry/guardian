@@ -19,24 +19,24 @@ import net.minecraft.Util;
 
 public final class UUIDUtil {
     public static final Codec<UUID> CODEC = Codec.INT_STREAM
-        .comapFlatMap(intStream -> Util.fixedSize(intStream, 4).map(UUIDUtil::uuidFromIntArray), uUID -> Arrays.stream(uuidToIntArray(uUID)));
+        .comapFlatMap(uuids -> Util.fixedSize(uuids, 4).map(UUIDUtil::uuidFromIntArray), uuid -> Arrays.stream(uuidToIntArray(uuid)));
     public static final Codec<Set<UUID>> CODEC_SET = Codec.list(CODEC).xmap(Sets::newHashSet, Lists::newArrayList);
-    public static final Codec<UUID> STRING_CODEC = Codec.STRING.comapFlatMap(string -> {
+    public static final Codec<UUID> STRING_CODEC = Codec.STRING.comapFlatMap(uuid -> {
         try {
-            return DataResult.success(UUID.fromString(string), Lifecycle.stable());
+            return DataResult.success(UUID.fromString(uuid), Lifecycle.stable());
         } catch (IllegalArgumentException illegalArgumentException) {
-            return DataResult.error(() -> "Invalid UUID " + string + ": " + illegalArgumentException.getMessage());
+            return DataResult.error(() -> "Invalid UUID " + uuid + ": " + illegalArgumentException.getMessage());
         }
     }, UUID::toString);
-    public static Codec<UUID> AUTHLIB_CODEC = Codec.either(CODEC, Codec.STRING.comapFlatMap(string -> {
+    public static Codec<UUID> AUTHLIB_CODEC = Codec.either(CODEC, Codec.STRING.comapFlatMap(uuid -> {
         try {
-            return DataResult.success(UndashedUuid.fromStringLenient(string), Lifecycle.stable());
+            return DataResult.success(UndashedUuid.fromStringLenient(uuid), Lifecycle.stable());
         } catch (IllegalArgumentException illegalArgumentException) {
-            return DataResult.error(() -> "Invalid UUID " + string + ": " + illegalArgumentException.getMessage());
+            return DataResult.error(() -> "Invalid UUID " + uuid + ": " + illegalArgumentException.getMessage());
         }
-    }, UndashedUuid::toString)).xmap(either -> either.map(uUID -> (UUID)uUID, uUID -> (UUID)uUID), Either::right);
+    }, UndashedUuid::toString)).xmap(either -> either.map(uuid -> (UUID)uuid, uuid -> (UUID)uuid), Either::right);
     public static Codec<UUID> LENIENT_CODEC = Codec.either(CODEC, STRING_CODEC)
-        .xmap(either -> either.map(uUID -> (UUID)uUID, uUID -> (UUID)uUID), Either::left);
+        .xmap(either -> either.map(uuid -> (UUID)uuid, uuid -> (UUID)uuid), Either::left);
     public static final int UUID_BYTES = 16;
     private static final String UUID_PREFIX_OFFLINE_PLAYER = "OfflinePlayer:";
 

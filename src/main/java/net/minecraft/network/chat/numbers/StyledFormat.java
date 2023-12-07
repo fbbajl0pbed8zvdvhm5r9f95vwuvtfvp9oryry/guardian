@@ -10,19 +10,19 @@ import net.minecraft.network.chat.Style;
 
 public class StyledFormat implements NumberFormat {
     public static final NumberFormatType<StyledFormat> TYPE = new NumberFormatType<StyledFormat>() {
-        private static final MapCodec<StyledFormat> CODEC = Style.Serializer.MAP_CODEC.xmap(StyledFormat::new, styledFormat -> styledFormat.style);
+        private static final MapCodec<StyledFormat> CODEC = Style.Serializer.MAP_CODEC.xmap(StyledFormat::new, format -> format.style);
 
         @Override
         public MapCodec<StyledFormat> mapCodec() {
             return CODEC;
         }
 
-        public void writeToStream(FriendlyByteBuf friendlyByteBuf, StyledFormat styledFormat) {
-            friendlyByteBuf.writeWithCodec(NbtOps.INSTANCE, Style.Serializer.CODEC, styledFormat.style);
+        public void writeToStream(FriendlyByteBuf buffer, StyledFormat format) {
+            buffer.writeWithCodec(NbtOps.INSTANCE, Style.Serializer.CODEC, format.style);
         }
 
-        public StyledFormat readFromStream(FriendlyByteBuf friendlyByteBuf) {
-            Style style = friendlyByteBuf.readWithCodecTrusted(NbtOps.INSTANCE, Style.Serializer.CODEC);
+        public StyledFormat readFromStream(FriendlyByteBuf buffer) {
+            Style style = buffer.readWithCodecTrusted(NbtOps.INSTANCE, Style.Serializer.CODEC);
             return new StyledFormat(style);
         }
     };

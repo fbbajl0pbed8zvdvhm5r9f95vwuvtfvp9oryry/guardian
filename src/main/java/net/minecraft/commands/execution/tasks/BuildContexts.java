@@ -115,9 +115,7 @@ public class BuildContexts<T extends ExecutionCommandSource<T>> {
                 }
 
                 ExecuteCommand<T> executeCommand = new ExecuteCommand<>(this.commandInput, chainModifiers2, commandContext2);
-                ContinuationTask.schedule(
-                    context, frame, list, (framex, executionCommandSourcex) -> new CommandQueueEntry<>(framex, executeCommand.bind((T)executionCommandSourcex))
-                );
+                ContinuationTask.schedule(context, frame, list, (framex, argument) -> new CommandQueueEntry<>(framex, executeCommand.bind(argument)));
             }
         }
     }

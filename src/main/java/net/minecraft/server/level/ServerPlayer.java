@@ -609,7 +609,7 @@ public class ServerPlayer extends Player {
     }
 
     private void updateScoreForCriteria(ObjectiveCriteria criteria, int points) {
-        this.getScoreboard().forAllObjectives(criteria, this, scoreAccess -> scoreAccess.set(points));
+        this.getScoreboard().forAllObjectives(criteria, this, score -> score.set(points));
     }
 
     /**

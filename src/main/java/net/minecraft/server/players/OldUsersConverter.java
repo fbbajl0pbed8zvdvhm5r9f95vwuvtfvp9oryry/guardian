@@ -48,7 +48,7 @@ public class OldUsersConverter {
     }
 
     private static void lookupPlayers(MinecraftServer server, Collection<String> names, ProfileLookupCallback callback) {
-        String[] strings = names.stream().filter(stringx -> !StringUtil.isNullOrEmpty(stringx)).toArray(String[]::new);
+        String[] strings = names.stream().filter(name -> !StringUtil.isNullOrEmpty(name)).toArray(String[]::new);
         if (server.usesAuthentication()) {
             server.getProfileRepository().findProfilesByNames(strings, callback);
         } else {
@@ -90,10 +90,10 @@ public class OldUsersConverter {
                     }
 
                     @Override
-                    public void onProfileLookupFailed(String string, Exception exception) {
-                        OldUsersConverter.LOGGER.warn("Could not lookup user banlist entry for {}", string, exception);
+                    public void onProfileLookupFailed(String profileName, Exception exception) {
+                        OldUsersConverter.LOGGER.warn("Could not lookup user banlist entry for {}", profileName, exception);
                         if (!(exception instanceof ProfileNotFoundException)) {
-                            throw new OldUsersConverter.ConversionError("Could not request user " + string + " from backend systems", exception);
+                            throw new OldUsersConverter.ConversionError("Could not request user " + profileName + " from backend systems", exception);
                         }
                     }
                 };

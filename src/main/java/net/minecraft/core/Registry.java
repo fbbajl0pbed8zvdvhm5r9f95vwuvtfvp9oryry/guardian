@@ -28,24 +28,24 @@ public interface Registry<T> extends Keyable, IdMap<T> {
     default Codec<T> byNameCodec() {
         Codec<T> codec = ResourceLocation.CODEC
             .flatXmap(
-                resourceLocation -> Optional.ofNullable(this.get(resourceLocation))
+                path -> Optional.ofNullable(this.get(path))
                     .map(DataResult::success)
-                    .orElseGet(() -> DataResult.error(() -> "Unknown registry key in " + this.key() + ": " + resourceLocation)),
-                object -> this.getResourceKey((T)object)
+                    .orElseGet(() -> DataResult.error(() -> "Unknown registry key in " + this.key() + ": " + path)),
+                value -> this.getResourceKey((T)value)
                     .map(ResourceKey::location)
                     .map(DataResult::success)
-                    .orElseGet(() -> DataResult.error(() -> "Unknown registry element in " + this.key() + ":" + object))
+                    .orElseGet(() -> DataResult.error(() -> "Unknown registry element in " + this.key() + ":" + value))
             );
-        Codec<T> codec2 = ExtraCodecs.idResolverCodec(object -> this.getResourceKey(object).isPresent() ? this.getId(object) : -1, this::byId, -1);
+        Codec<T> codec2 = ExtraCodecs.idResolverCodec(value -> this.getResourceKey(value).isPresent() ? this.getId(value) : -1, this::byId, -1);
         return ExtraCodecs.overrideLifecycle(ExtraCodecs.orCompressed(codec, codec2), this::lifecycle, this::lifecycle);
     }
 
     default Codec<Holder<T>> holderByNameCodec() {
         Codec<Holder<T>> codec = ResourceLocation.CODEC
             .flatXmap(
-                resourceLocation -> this.getHolder(ResourceKey.create(this.key(), resourceLocation))
+                path -> this.getHolder(ResourceKey.create(this.key(), path))
                     .map(DataResult::success)
-                    .orElseGet(() -> DataResult.error(() -> "Unknown registry key in " + this.key() + ": " + resourceLocation)),
+                    .orElseGet(() -> DataResult.error(() -> "Unknown registry key in " + this.key() + ": " + path)),
                 holder -> holder.unwrapKey()
                     .map(ResourceKey::location)
                     .map(DataResult::success)
@@ -56,7 +56,7 @@ public interface Registry<T> extends Keyable, IdMap<T> {
 
     @Override
     default <U> Stream<U> keys(DynamicOps<U> ops) {
-        return this.keySet().stream().map(resourceLocation -> ops.createString(resourceLocation.toString()));
+        return this.keySet().stream().map(path -> ops.createString(path.toString()));
     }
 
     /**
@@ -174,13 +174,16 @@ public interface Registry<T> extends Keyable, IdMap<T> {
 
     default IdMap<Holder<T>> asHolderIdMap() {
         return new IdMap<Holder<T>>() {
-            public int getId(Holder<T> holder) {
-                return Registry.this.getId(holder.value());
+            /**
+             * @return the integer ID used to identify the given object
+             */
+            public int getId(Holder<T> value) {
+                return Registry.this.getId(value.value());
             }
 
             @Nullable
-            public Holder<T> byId(int i) {
-                return (Holder<T>)Registry.this.getHolder(i).orElse(null);
+            public Holder<T> byId(int id) {
+                return (Holder<T>)Registry.this.getHolder(id).orElse(null);
             }
 
             @Override
@@ -190,7 +193,7 @@ public interface Registry<T> extends Keyable, IdMap<T> {
 
             @Override
             public Iterator<Holder<T>> iterator() {
-                return Registry.this.holders().map(reference -> (Holder<T>)reference).iterator();
+                return Registry.this.holders().map(holder -> (Holder<T>)holder).iterator();
             }
         };
     }

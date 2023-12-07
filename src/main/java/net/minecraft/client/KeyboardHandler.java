@@ -269,8 +269,8 @@ public class KeyboardHandler {
                     BlockState blockState = this.minecraft.player.level().getBlockState(blockPos);
                     if (privileged) {
                         if (askServer) {
-                            this.minecraft.player.connection.getDebugQueryHandler().queryBlockEntityTag(blockPos, compoundTagx -> {
-                                this.copyCreateBlockCommand(blockState, blockPos, compoundTagx);
+                            this.minecraft.player.connection.getDebugQueryHandler().queryBlockEntityTag(blockPos, tag -> {
+                                this.copyCreateBlockCommand(blockState, blockPos, tag);
                                 this.debugFeedbackTranslated("debug.inspect.server.block");
                             });
                         } else {
@@ -483,15 +483,15 @@ public class KeyboardHandler {
     public void setup(long window) {
         InputConstants.setupKeyboardCallbacks(
             window,
-            (l, i, j, k, m) -> this.minecraft.execute(() -> this.keyPress(l, i, j, k, m)),
+            (windowId, keyCode, scanCode, action, mods) -> this.minecraft.execute(() -> this.keyPress(windowId, keyCode, scanCode, action, mods)),
             (l, i, j) -> this.minecraft.execute(() -> this.charTyped(l, i, j))
         );
     }
 
     public String getClipboard() {
-        return this.clipboardManager.getClipboard(this.minecraft.getWindow().getWindow(), (i, l) -> {
-            if (i != 65545) {
-                this.minecraft.getWindow().defaultErrorCallback(i, l);
+        return this.clipboardManager.getClipboard(this.minecraft.getWindow().getWindow(), (error, descriptionId) -> {
+            if (error != 65545) {
+                this.minecraft.getWindow().defaultErrorCallback(error, descriptionId);
             }
         });
     }

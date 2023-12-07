@@ -52,7 +52,7 @@ public class Realms32BitWarningStatus {
                 .listWorlds()
                 .servers
                 .stream()
-                .anyMatch(realmsServer -> !realmsServer.expired && this.minecraft.isLocalPlayer(realmsServer.ownerUUID));
+                .anyMatch(server -> !server.expired && this.minecraft.isLocalPlayer(server.ownerUUID));
         } catch (RealmsServiceException realmsServiceException) {
             return false;
         }

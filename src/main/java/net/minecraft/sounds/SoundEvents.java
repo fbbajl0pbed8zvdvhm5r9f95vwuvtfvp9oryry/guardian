@@ -1571,7 +1571,7 @@ public class SoundEvents {
     }
 
     private static ImmutableList<Holder.Reference<SoundEvent>> registerGoatHornSoundVariants() {
-        return IntStream.range(0, 8).mapToObj(i -> registerForHolder("item.goat_horn.sound." + i)).collect(ImmutableList.toImmutableList());
+        return IntStream.range(0, 8).mapToObj(index -> registerForHolder("item.goat_horn.sound." + index)).collect(ImmutableList.toImmutableList());
     }
 }
 

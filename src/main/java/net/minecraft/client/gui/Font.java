@@ -44,7 +44,9 @@ public class Font {
     public Font(Function<ResourceLocation, FontSet> fonts, boolean filterFishyGlyphs) {
         this.fonts = fonts;
         this.filterFishyGlyphs = filterFishyGlyphs;
-        this.splitter = new StringSplitter((i, style) -> this.getFontSet(style.getFont()).getGlyphInfo(i, this.filterFishyGlyphs).getAdvance(style.isBold()));
+        this.splitter = new StringSplitter(
+            (codePoint, style) -> this.getFontSet(style.getFont()).getGlyphInfo(codePoint, this.filterFishyGlyphs).getAdvance(style.isBold())
+        );
     }
 
     FontSet getFontSet(ResourceLocation fontLocation) {
@@ -139,14 +141,14 @@ public class Font {
                     float[] fs = new float[]{x};
                     int l = j;
                     int m = k;
-                    text.accept((lx, style, mx) -> {
+                    text.accept((index, style, codePoint) -> {
                         boolean bl = style.isBold();
                         FontSet fontSet = this.getFontSet(style.getFont());
-                        GlyphInfo glyphInfo = fontSet.getGlyphInfo(mx, this.filterFishyGlyphs);
+                        GlyphInfo glyphInfo = fontSet.getGlyphInfo(codePoint, this.filterFishyGlyphs);
                         stringRenderOutput.x = fs[0] + l * glyphInfo.getShadowOffset();
                         stringRenderOutput.y = y + m * glyphInfo.getShadowOffset();
                         fs[0] += glyphInfo.getAdvance(bl);
-                        return stringRenderOutput.accept(lx, style.withColor(i), mx);
+                        return stringRenderOutput.accept(index, style.withColor(i), codePoint);
                     });
                 }
             }

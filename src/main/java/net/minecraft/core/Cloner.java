@@ -20,8 +20,10 @@ public class Cloner<T> {
     public T clone(T object, HolderLookup.Provider lookupProvider1, HolderLookup.Provider lookupProvider2) {
         DynamicOps<Object> dynamicOps = RegistryOps.create(JavaOps.INSTANCE, lookupProvider1);
         DynamicOps<Object> dynamicOps2 = RegistryOps.create(JavaOps.INSTANCE, lookupProvider2);
-        Object object2 = Util.getOrThrow(this.directCodec.encodeStart(dynamicOps, object), string -> new IllegalStateException("Failed to encode: " + string));
-        return Util.getOrThrow(this.directCodec.parse(dynamicOps2, object2), string -> new IllegalStateException("Failed to decode: " + string));
+        Object object2 = Util.getOrThrow(
+            this.directCodec.encodeStart(dynamicOps, object), exception -> new IllegalStateException("Failed to encode: " + exception)
+        );
+        return Util.getOrThrow(this.directCodec.parse(dynamicOps2, object2), exception -> new IllegalStateException("Failed to decode: " + exception));
     }
 
     public static class Factory {

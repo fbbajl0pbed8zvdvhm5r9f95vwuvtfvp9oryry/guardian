@@ -10,8 +10,7 @@ import net.minecraft.network.FriendlyByteBuf;
 
 public record SculkChargeParticleOptions(float roll) implements ParticleOptions {
     public static final Codec<SculkChargeParticleOptions> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(Codec.FLOAT.fieldOf("roll").forGetter(sculkChargeParticleOptions -> sculkChargeParticleOptions.roll))
-            .apply(instance, SculkChargeParticleOptions::new)
+        instance -> instance.group(Codec.FLOAT.fieldOf("roll").forGetter(sculkOptions -> sculkOptions.roll)).apply(instance, SculkChargeParticleOptions::new)
     );
     public static final ParticleOptions.Deserializer<SculkChargeParticleOptions> DESERIALIZER = new ParticleOptions.Deserializer<SculkChargeParticleOptions>() {
         public SculkChargeParticleOptions fromCommand(ParticleType<SculkChargeParticleOptions> particleType, StringReader stringReader) throws CommandSyntaxException {

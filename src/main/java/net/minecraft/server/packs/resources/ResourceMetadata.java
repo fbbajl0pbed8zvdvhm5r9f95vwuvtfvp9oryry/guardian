@@ -47,7 +47,7 @@ public interface ResourceMetadata {
     }
 
     private <T> void copySection(ResourceMetadata.Builder builder, MetadataSectionSerializer<T> serializer) {
-        this.getSection(serializer).ifPresent(object -> builder.put(serializer, (T)object));
+        this.getSection(serializer).ifPresent(section -> builder.put(serializer, (T)section));
     }
 
     class Builder {

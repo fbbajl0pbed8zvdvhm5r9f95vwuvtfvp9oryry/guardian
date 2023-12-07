@@ -80,9 +80,7 @@ public class RegistryDataLoader {
         ResourceManager resourceManager, RegistryAccess registryAccess, List<RegistryDataLoader.RegistryData<?>> registryData
     ) {
         Map<ResourceKey<?>, Exception> map = new HashMap<>();
-        List<Pair<WritableRegistry<?>, RegistryDataLoader.Loader>> list = registryData.stream()
-            .map(registryDatax -> registryDatax.create(Lifecycle.stable(), map))
-            .toList();
+        List<Pair<WritableRegistry<?>, RegistryDataLoader.Loader>> list = registryData.stream().map(data -> data.create(Lifecycle.stable(), map)).toList();
         RegistryOps.RegistryInfoLookup registryInfoLookup = createContext(registryAccess, list);
         list.forEach(pair -> pair.getSecond().load(resourceManager, registryInfoLookup));
         list.forEach(pair -> {

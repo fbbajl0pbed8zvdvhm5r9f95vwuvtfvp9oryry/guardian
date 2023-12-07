@@ -142,7 +142,7 @@ public final class ModelPart {
             }
 
             String string = path + "/";
-            this.children.forEach((string2, modelPart) -> modelPart.visit(poseStack, visitor, string + string2));
+            this.children.forEach((modelPartName, modelPart) -> modelPart.visit(poseStack, visitor, string + modelPartName));
             poseStack.popPose();
         }
     }

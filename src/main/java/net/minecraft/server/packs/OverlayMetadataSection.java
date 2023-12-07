@@ -24,7 +24,7 @@ public record OverlayMetadataSection(List<OverlayMetadataSection.OverlayEntry> o
     }
 
     public List<String> overlaysForVersion(int version) {
-        return this.overlays.stream().filter(overlayEntry -> overlayEntry.isApplicable(version)).map(OverlayMetadataSection.OverlayEntry::overlay).toList();
+        return this.overlays.stream().filter(overlay -> overlay.isApplicable(version)).map(OverlayMetadataSection.OverlayEntry::overlay).toList();
     }
 
     public record OverlayEntry(InclusiveRange<Integer> format, String overlay) {

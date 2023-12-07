@@ -69,7 +69,7 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
 
             ComponentPath componentPath;
             do {
-                entry2 = this.nextEntry(screenDirection, entryx -> !entryx.children().isEmpty(), entry2);
+                entry2 = this.nextEntry(screenDirection, listEntry -> !listEntry.children().isEmpty(), entry2);
                 if (entry2 == null) {
                     return null;
                 }

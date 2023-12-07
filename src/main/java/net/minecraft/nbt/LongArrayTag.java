@@ -135,8 +135,8 @@ public class LongArrayTag extends CollectionTag<LongTag> {
         return this.data.length;
     }
 
-    public LongTag get(int i) {
-        return LongTag.valueOf(this.data[i]);
+    public LongTag get(int index) {
+        return LongTag.valueOf(this.data[index]);
     }
 
     public LongTag set(int index, LongTag tag) {

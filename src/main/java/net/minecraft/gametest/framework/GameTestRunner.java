@@ -58,11 +58,8 @@ public class GameTestRunner {
                     Collection<TestFunction> collection = function.getValue();
                     return Streams.stream(Iterables.partition(collection, 50))
                         .map(
-                            list -> new GameTestBatch(
-                                string + ":" + mutableInt.incrementAndGet(),
-                                ImmutableList.copyOf((Collection<? extends TestFunction>)list),
-                                consumer,
-                                consumer2
+                            testFunctionsx -> new GameTestBatch(
+                                string + ":" + mutableInt.incrementAndGet(), ImmutableList.copyOf(testFunctionsx), consumer, consumer2
                             )
                         );
                 }

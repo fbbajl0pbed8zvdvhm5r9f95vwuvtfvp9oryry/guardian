@@ -764,11 +764,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
         builder.requirements(AdvancementRequirements.Strategy.OR);
         VanillaRecipeProvider.smithingTrims()
             .map(VanillaRecipeProvider.TrimTemplate::id)
-            .forEach(
-                resourceLocation -> builder.addCriterion(
-                    "armor_trimmed_" + resourceLocation, RecipeCraftedTrigger.TriggerInstance.craftedItem(resourceLocation)
-                )
-            );
+            .forEach(id -> builder.addCriterion("armor_trimmed_" + id, RecipeCraftedTrigger.TriggerInstance.craftedItem(id)));
         return builder;
     }
 
@@ -809,9 +805,9 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
 
     private static Advancement.Builder addMobsToKill(Advancement.Builder builder, List<EntityType<?>> mobs) {
         mobs.forEach(
-            entityType -> builder.addCriterion(
-                BuiltInRegistries.ENTITY_TYPE.getKey((EntityType<?>)entityType).toString(),
-                KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of((EntityType<?>)entityType))
+            mob -> builder.addCriterion(
+                BuiltInRegistries.ENTITY_TYPE.getKey((EntityType<?>)mob).toString(),
+                KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of((EntityType<?>)mob))
             )
         );
         return builder;

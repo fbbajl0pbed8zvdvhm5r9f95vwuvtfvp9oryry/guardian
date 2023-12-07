@@ -43,7 +43,7 @@ public class EntityVariantPredicate<V> {
     public record SubPredicate<V>(EntitySubPredicate.Type type, Function<Entity, Optional<V>> getter, V variant) implements EntitySubPredicate {
         @Override
         public boolean matches(Entity entity, ServerLevel level, @Nullable Vec3 position) {
-            return this.getter.apply(entity).filter(object -> object.equals(this.variant)).isPresent();
+            return this.getter.apply(entity).filter(entityType -> entityType.equals(this.variant)).isPresent();
         }
     }
 }

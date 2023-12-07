@@ -28,7 +28,7 @@ public class WorldLoader {
         WorldLoader.WorldDataSupplier<D> worldDataSupplier,
         WorldLoader.ResultFactory<D, R> resultFactory,
         Executor backgroundExecutor,
-        Executor executor
+        Executor gameExecutor
     ) {
         try {
             Pair<WorldDataConfiguration, CloseableResourceManager> pair = initConfig.packConfig.createResourceManager();
@@ -54,17 +54,17 @@ public class WorldLoader {
                     initConfig.commandSelection(),
                     initConfig.functionCompilationLevel(),
                     backgroundExecutor,
-                    executor
+                    gameExecutor
                 )
-                .whenComplete((reloadableServerResources, throwable) -> {
-                    if (throwable != null) {
+                .whenComplete((result, exceptionx) -> {
+                    if (exceptionx != null) {
                         closeableResourceManager.close();
                     }
                 })
-                .thenApplyAsync(reloadableServerResources -> {
-                    reloadableServerResources.updateRegistryTags(frozen3);
-                    return resultFactory.create(closeableResourceManager, reloadableServerResources, layeredRegistryAccess3, dataLoadOutput.cookie);
-                }, executor);
+                .thenApplyAsync(resources -> {
+                    resources.updateRegistryTags(frozen3);
+                    return resultFactory.create(closeableResourceManager, resources, layeredRegistryAccess3, dataLoadOutput.cookie);
+                }, gameExecutor);
         } catch (Exception exception) {
             return CompletableFuture.failedFuture(exception);
         }

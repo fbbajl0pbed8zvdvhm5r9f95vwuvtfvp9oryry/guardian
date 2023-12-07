@@ -142,12 +142,12 @@ public class PlayerAdvancements {
     }
 
     private void applyFrom(ServerAdvancementManager advancementManager, PlayerAdvancements.Data data) {
-        data.forEach((resourceLocation, advancementProgress) -> {
-            AdvancementHolder advancementHolder = advancementManager.get(resourceLocation);
+        data.forEach((path, progress) -> {
+            AdvancementHolder advancementHolder = advancementManager.get(path);
             if (advancementHolder == null) {
-                LOGGER.warn("Ignored advancement '{}' in progress file {} - it doesn't exist anymore?", resourceLocation, this.playerSavePath);
+                LOGGER.warn("Ignored advancement '{}' in progress file {} - it doesn't exist anymore?", path, this.playerSavePath);
             } else {
-                this.startProgress(advancementHolder, advancementProgress);
+                this.startProgress(advancementHolder, progress);
                 this.progressChanged.add(advancementHolder);
                 this.markForVisibilityUpdate(advancementHolder);
             }
@@ -156,9 +156,9 @@ public class PlayerAdvancements {
 
     private PlayerAdvancements.Data asData() {
         Map<ResourceLocation, AdvancementProgress> map = new LinkedHashMap<>();
-        this.progress.forEach((advancementHolder, advancementProgress) -> {
-            if (advancementProgress.hasProgress()) {
-                map.put(advancementHolder.id(), advancementProgress);
+        this.progress.forEach((advancementHolder, progress) -> {
+            if (progress.hasProgress()) {
+                map.put(advancementHolder.id(), progress);
             }
         });
         return new PlayerAdvancements.Data(map);
@@ -301,9 +301,9 @@ public class PlayerAdvancements {
 
     private void updateTreeVisibility(AdvancementNode root, Set<AdvancementHolder> advancementOutput, Set<ResourceLocation> idOutput) {
         AdvancementVisibilityEvaluator.evaluateVisibility(
-            root, advancementNode -> this.getOrStartProgress(advancementNode.holder()).isDone(), (advancementNode, bl) -> {
-                AdvancementHolder advancementHolder = advancementNode.holder();
-                if (bl) {
+            root, advancementNode -> this.getOrStartProgress(advancementNode.holder()).isDone(), (node, visible) -> {
+                AdvancementHolder advancementHolder = node.holder();
+                if (visible) {
                     if (this.visible.add(advancementHolder)) {
                         advancementOutput.add(advancementHolder);
                         if (this.progress.containsKey(advancementHolder)) {

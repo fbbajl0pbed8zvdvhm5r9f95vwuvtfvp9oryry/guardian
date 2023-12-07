@@ -130,8 +130,8 @@ public class IntArrayTag extends CollectionTag<IntTag> {
         return this.data.length;
     }
 
-    public IntTag get(int i) {
-        return IntTag.valueOf(this.data[i]);
+    public IntTag get(int index) {
+        return IntTag.valueOf(this.data[index]);
     }
 
     public IntTag set(int index, IntTag tag) {

@@ -24,7 +24,7 @@ public class BlockParticleOption implements ParticleOptions {
     private final BlockState state;
 
     public static Codec<BlockParticleOption> codec(ParticleType<BlockParticleOption> type) {
-        return BlockState.CODEC.xmap(blockState -> new BlockParticleOption(type, blockState), blockParticleOption -> blockParticleOption.state);
+        return BlockState.CODEC.xmap(blockState -> new BlockParticleOption(type, blockState), blockState -> blockState.state);
     }
 
     public BlockParticleOption(ParticleType<BlockParticleOption> type, BlockState state) {

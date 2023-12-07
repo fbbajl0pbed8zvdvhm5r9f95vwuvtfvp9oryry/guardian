@@ -24,7 +24,7 @@ public record LastSeenMessages(List<MessageSignature> entries) {
     }
 
     public LastSeenMessages.Packed pack(MessageSignatureCache signatureCache) {
-        return new LastSeenMessages.Packed(this.entries.stream().map(messageSignature -> messageSignature.pack(signatureCache)).toList());
+        return new LastSeenMessages.Packed(this.entries.stream().map(signature -> signature.pack(signatureCache)).toList());
     }
 
     public record Packed(List<MessageSignature.Packed> entries) {

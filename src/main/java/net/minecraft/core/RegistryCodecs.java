@@ -26,10 +26,10 @@ public class RegistryCodecs {
     }
 
     public static <T> Codec<Registry<T>> networkCodec(ResourceKey<? extends Registry<T>> registryKey, Lifecycle lifecycle, Codec<T> elementCodec) {
-        return withNameAndId(registryKey, elementCodec.fieldOf("element")).codec().listOf().xmap(list -> {
+        return withNameAndId(registryKey, elementCodec.fieldOf("element")).codec().listOf().xmap(registryEntries -> {
             MappedRegistry<T> mappedRegistry = new MappedRegistry<>(registryKey, lifecycle);
 
-            for (RegistryCodecs.RegistryEntry<T> registryEntry : list) {
+            for (RegistryCodecs.RegistryEntry<T> registryEntry : registryEntries) {
                 mappedRegistry.registerMapping(registryEntry.id(), registryEntry.key(), registryEntry.value(), lifecycle);
             }
 
@@ -47,9 +47,9 @@ public class RegistryCodecs {
 
     public static <E> Codec<Registry<E>> fullCodec(ResourceKey<? extends Registry<E>> registryKey, Lifecycle lifecycle, Codec<E> elementCodec) {
         Codec<Map<ResourceKey<E>, E>> codec = Codec.unboundedMap(ResourceKey.codec(registryKey), elementCodec);
-        return codec.xmap(map -> {
+        return codec.xmap(byResourceKey -> {
             WritableRegistry<E> writableRegistry = new MappedRegistry<>(registryKey, lifecycle);
-            map.forEach((resourceKey, object) -> writableRegistry.register((ResourceKey<E>)resourceKey, (E)object, lifecycle));
+            byResourceKey.forEach((resourceKey, value) -> writableRegistry.register((ResourceKey<E>)resourceKey, (E)value, lifecycle));
             return writableRegistry.freeze();
         }, registry -> ImmutableMap.copyOf(registry.entrySet()));
     }

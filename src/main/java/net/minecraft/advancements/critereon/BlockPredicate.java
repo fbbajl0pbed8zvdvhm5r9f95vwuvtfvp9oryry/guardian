@@ -79,8 +79,8 @@ public record BlockPredicate(
             return this;
         }
 
-        public BlockPredicate.Builder of(Collection<Block> collection) {
-            this.blocks = Optional.of(HolderSet.direct(Block::builtInRegistryHolder, collection));
+        public BlockPredicate.Builder of(Collection<Block> blocks) {
+            this.blocks = Optional.of(HolderSet.direct(Block::builtInRegistryHolder, blocks));
             return this;
         }
 

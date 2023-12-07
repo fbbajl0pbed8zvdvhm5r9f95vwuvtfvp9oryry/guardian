@@ -35,7 +35,7 @@ public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
     private static boolean tryShearBeehive(ServerLevel level, BlockPos pos) {
         BlockState blockState = level.getBlockState(pos);
         if (blockState.is(
-            BlockTags.BEEHIVES, blockStateBase -> blockStateBase.hasProperty(BeehiveBlock.HONEY_LEVEL) && blockStateBase.getBlock() instanceof BeehiveBlock
+            BlockTags.BEEHIVES, blockStatex -> blockStatex.hasProperty(BeehiveBlock.HONEY_LEVEL) && blockStatex.getBlock() instanceof BeehiveBlock
         )) {
             int i = blockState.getValue(BeehiveBlock.HONEY_LEVEL);
             if (i >= 5) {

@@ -22,7 +22,7 @@ public class KeyframeAnimations {
             List<AnimationChannel> list = entry.getValue();
             optional.ifPresent(modelPart -> list.forEach(animationChannel -> {
                 Keyframe[] keyframes = animationChannel.keyframes();
-                int i = Math.max(0, Mth.binarySearch(0, keyframes.length, ix -> f <= keyframes[ix].timestamp()) - 1);
+                int i = Math.max(0, Mth.binarySearch(0, keyframes.length, index -> f <= keyframes[index].timestamp()) - 1);
                 int j = Math.min(keyframes.length - 1, i + 1);
                 Keyframe keyframe = keyframes[i];
                 Keyframe keyframe2 = keyframes[j];

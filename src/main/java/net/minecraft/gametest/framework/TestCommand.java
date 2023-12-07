@@ -580,7 +580,7 @@ public class TestCommand {
     }
 
     private static void say(ServerLevel serverLevel, String message, ChatFormatting formatting) {
-        serverLevel.getPlayers(serverPlayer -> true).forEach(serverPlayer -> serverPlayer.sendSystemMessage(Component.literal(message).withStyle(formatting)));
+        serverLevel.getPlayers(player -> true).forEach(player -> player.sendSystemMessage(Component.literal(message).withStyle(formatting)));
     }
 
     static class TestSummaryDisplayer implements GameTestListener {

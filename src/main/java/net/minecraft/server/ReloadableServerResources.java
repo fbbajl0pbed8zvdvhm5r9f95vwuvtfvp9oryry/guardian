@@ -86,13 +86,13 @@ public class ReloadableServerResources {
             )
             .done()
             .whenComplete(
-                (object, throwable) -> reloadableServerResources.commandBuildContext.missingTagAccessPolicy(CommandBuildContext.MissingTagAccessPolicy.FAIL)
+                (object, exception) -> reloadableServerResources.commandBuildContext.missingTagAccessPolicy(CommandBuildContext.MissingTagAccessPolicy.FAIL)
             )
             .thenApply(object -> reloadableServerResources);
     }
 
     public void updateRegistryTags(RegistryAccess registryAccess) {
-        this.tagManager.getResult().forEach(loadResult -> updateRegistryTags(registryAccess, (TagManager.LoadResult<?>)loadResult));
+        this.tagManager.getResult().forEach(result -> updateRegistryTags(registryAccess, (TagManager.LoadResult<?>)result));
         Blocks.rebuildCache();
     }
 

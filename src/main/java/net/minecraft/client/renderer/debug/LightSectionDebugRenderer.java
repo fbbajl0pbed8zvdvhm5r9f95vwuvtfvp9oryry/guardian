@@ -57,26 +57,26 @@ public class LightSectionDebugRenderer implements DebugRenderer.SimpleDebugRende
     private static void renderFaces(
         PoseStack poseStack, DiscreteVoxelShape shape, SectionPos pos, VertexConsumer vertexConsumer, double camX, double camY, double camZ, Vector4f color
     ) {
-        shape.forAllFaces((direction, i, j, k) -> {
-            int l = i + pos.getX();
-            int m = j + pos.getY();
-            int n = k + pos.getZ();
-            renderFace(poseStack, vertexConsumer, direction, camX, camY, camZ, l, m, n, color);
+        shape.forAllFaces((direction, x, y, z) -> {
+            int i = x + pos.getX();
+            int j = y + pos.getY();
+            int k = z + pos.getZ();
+            renderFace(poseStack, vertexConsumer, direction, camX, camY, camZ, i, j, k, color);
         });
     }
 
     private static void renderEdges(
         PoseStack poseStack, DiscreteVoxelShape shape, SectionPos pos, MultiBufferSource buffer, double camX, double camY, double camZ, Vector4f color
     ) {
-        shape.forAllEdges((i, j, k, l, m, n) -> {
-            int o = i + pos.getX();
-            int p = j + pos.getY();
-            int q = k + pos.getZ();
-            int r = l + pos.getX();
-            int s = m + pos.getY();
-            int t = n + pos.getZ();
+        shape.forAllEdges((x1, y1, z1, x2, y2, z2) -> {
+            int i = x1 + pos.getX();
+            int j = y1 + pos.getY();
+            int k = z1 + pos.getZ();
+            int l = x2 + pos.getX();
+            int m = y2 + pos.getY();
+            int n = z2 + pos.getZ();
             VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.debugLineStrip(1.0));
-            renderEdge(poseStack, vertexConsumer, camX, camY, camZ, o, p, q, r, s, t, color);
+            renderEdge(poseStack, vertexConsumer, camX, camY, camZ, i, j, k, l, m, n, color);
         }, true);
     }
 
@@ -173,27 +173,27 @@ public class LightSectionDebugRenderer implements DebugRenderer.SimpleDebugRende
         final DiscreteVoxelShape lightShape;
         final SectionPos minPos;
 
-        SectionData(LevelLightEngine levelLightEngine, SectionPos pos, int i, LightLayer lightLayer) {
-            int j = i * 2 + 1;
-            this.lightAndBlocksShape = new BitSetDiscreteVoxelShape(j, j, j);
-            this.lightShape = new BitSetDiscreteVoxelShape(j, j, j);
+        SectionData(LevelLightEngine levelLightEngine, SectionPos pos, int radius, LightLayer lightLayer) {
+            int i = radius * 2 + 1;
+            this.lightAndBlocksShape = new BitSetDiscreteVoxelShape(i, i, i);
+            this.lightShape = new BitSetDiscreteVoxelShape(i, i, i);
 
-            for (int k = 0; k < j; k++) {
-                for (int l = 0; l < j; l++) {
-                    for (int m = 0; m < j; m++) {
-                        SectionPos sectionPos = SectionPos.of(pos.x() + m - i, pos.y() + l - i, pos.z() + k - i);
+            for (int j = 0; j < i; j++) {
+                for (int k = 0; k < i; k++) {
+                    for (int l = 0; l < i; l++) {
+                        SectionPos sectionPos = SectionPos.of(pos.x() + l - radius, pos.y() + k - radius, pos.z() + j - radius);
                         LayerLightSectionStorage.SectionType sectionType = levelLightEngine.getDebugSectionType(lightLayer, sectionPos);
                         if (sectionType == LayerLightSectionStorage.SectionType.LIGHT_AND_DATA) {
-                            this.lightAndBlocksShape.fill(m, l, k);
-                            this.lightShape.fill(m, l, k);
+                            this.lightAndBlocksShape.fill(l, k, j);
+                            this.lightShape.fill(l, k, j);
                         } else if (sectionType == LayerLightSectionStorage.SectionType.LIGHT_ONLY) {
-                            this.lightShape.fill(m, l, k);
+                            this.lightShape.fill(l, k, j);
                         }
                     }
                 }
             }
 
-            this.minPos = SectionPos.of(pos.x() - i, pos.y() - i, pos.z() - i);
+            this.minPos = SectionPos.of(pos.x() - radius, pos.y() - radius, pos.z() - radius);
         }
     }
 }

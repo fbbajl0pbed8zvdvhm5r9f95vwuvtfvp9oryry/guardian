@@ -48,7 +48,7 @@ public class RegistrySynchronization {
 
     private static <E> DataResult<? extends Codec<E>> getNetworkCodec(ResourceKey<? extends Registry<E>> registryKey) {
         return Optional.ofNullable(NETWORKABLE_REGISTRIES.get(registryKey))
-            .map(networkedRegistryData -> networkedRegistryData.networkCodec())
+            .map(registryData -> registryData.networkCodec())
             .map(DataResult::success)
             .orElseGet(() -> DataResult.error(() -> "Unknown or not serializable registry: " + registryKey));
     }
@@ -58,8 +58,8 @@ public class RegistrySynchronization {
         Codec<Registry<E>> codec2 = codec.partialDispatch(
             "type",
             registry -> DataResult.success(registry.key()),
-            resourceKey -> getNetworkCodec((ResourceKey<? extends Registry<E>>)resourceKey)
-                .map(codecx -> RegistryCodecs.networkCodec((ResourceKey<? extends Registry<E>>)resourceKey, Lifecycle.experimental(), codecx))
+            registryKey -> getNetworkCodec((ResourceKey<? extends Registry<E>>)registryKey)
+                .map(codecx -> RegistryCodecs.networkCodec((ResourceKey<? extends Registry<E>>)registryKey, Lifecycle.experimental(), codecx))
         );
         UnboundedMapCodec<? extends ResourceKey<? extends Registry<?>>, ? extends Registry<?>> unboundedMapCodec = Codec.unboundedMap(codec, codec2);
         return captureMap(unboundedMapCodec);

@@ -32,9 +32,7 @@ public class CallFunction<T extends ExecutionCommandSource<T>> implements Unboun
         int i = frame.depth() + 1;
         Frame.FrameControl frameControl = this.returnParentFrame ? frame.frameControl() : executionContext.frameControlForDepth(i);
         Frame frame2 = new Frame(i, this.resultCallback, frameControl);
-        ContinuationTask.schedule(
-            executionContext, frame2, list, (framex, unboundEntryAction) -> new CommandQueueEntry<>(framex, unboundEntryAction.bind(source))
-        );
+        ContinuationTask.schedule(executionContext, frame2, list, (framex, argument) -> new CommandQueueEntry<>(framex, argument.bind(source)));
     }
 }
 

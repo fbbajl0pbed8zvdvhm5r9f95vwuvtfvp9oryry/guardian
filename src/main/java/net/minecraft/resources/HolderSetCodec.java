@@ -27,7 +27,10 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
         return disallowInline
             ? codec
             : Codec.either(codec, holderCodec)
-                .xmap(either -> either.map(list -> list, List::of), list -> list.size() == 1 ? Either.right(list.get(0)) : Either.left((List<Holder<E>>)list));
+                .xmap(
+                    either -> either.map(homogenousList -> homogenousList, List::of),
+                    holderCodecx -> holderCodecx.size() == 1 ? Either.right((Holder<E>)holderCodecx.get(0)) : Either.left(holderCodecx)
+                );
     }
 
     public static <E> Codec<HolderSet<E>> create(ResourceKey<? extends Registry<E>> registryKey, Codec<Holder<E>> holderCodec, boolean disallowInline) {

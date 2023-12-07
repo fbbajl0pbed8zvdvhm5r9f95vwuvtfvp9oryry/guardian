@@ -25,9 +25,9 @@ public class CommandsReport implements DataProvider {
         Path path = this.output.getOutputFolder(PackOutput.Target.REPORTS).resolve("commands.json");
         return this.registries
             .thenCompose(
-                provider -> {
+                lookupProvider -> {
                     CommandDispatcher<CommandSourceStack> commandDispatcher = new Commands(
-                            Commands.CommandSelection.ALL, Commands.createValidationContext(provider)
+                            Commands.CommandSelection.ALL, Commands.createValidationContext(lookupProvider)
                         )
                         .getDispatcher();
                     return DataProvider.saveStable(output, ArgumentUtils.serializeNodeToJson(commandDispatcher, commandDispatcher.getRoot()), path);

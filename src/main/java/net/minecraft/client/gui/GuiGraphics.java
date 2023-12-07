@@ -659,33 +659,37 @@ public class GuiGraphics {
         }
     }
 
-    public void blitSprite(ResourceLocation sprite, int sliceWidth, int sliceHeight, int i, int j, int x, int y, int width, int height) {
-        this.blitSprite(sprite, sliceWidth, sliceHeight, i, j, x, y, 0, width, height);
+    public void blitSprite(ResourceLocation sprite, int textureWidth, int textureHeight, int uPosition, int vPosition, int x, int y, int uWidth, int vHeight) {
+        this.blitSprite(sprite, textureWidth, textureHeight, uPosition, vPosition, x, y, 0, uWidth, vHeight);
     }
 
-    public void blitSprite(ResourceLocation sprite, int sliceWidth, int sliceHeight, int i, int j, int x, int y, int blitOffset, int width, int height) {
+    public void blitSprite(
+        ResourceLocation sprite, int textureWidth, int textureHeight, int uPosition, int vPosition, int x, int y, int blitOffset, int uWidth, int vHeight
+    ) {
         TextureAtlasSprite textureAtlasSprite = this.sprites.getSprite(sprite);
         GuiSpriteScaling guiSpriteScaling = this.sprites.getSpriteScaling(textureAtlasSprite);
         if (guiSpriteScaling instanceof GuiSpriteScaling.Stretch) {
-            this.blitSprite(textureAtlasSprite, sliceWidth, sliceHeight, i, j, x, y, blitOffset, width, height);
+            this.blitSprite(textureAtlasSprite, textureWidth, textureHeight, uPosition, vPosition, x, y, blitOffset, uWidth, vHeight);
         } else {
-            this.blitSprite(textureAtlasSprite, x, y, blitOffset, width, height);
+            this.blitSprite(textureAtlasSprite, x, y, blitOffset, uWidth, vHeight);
         }
     }
 
-    private void blitSprite(TextureAtlasSprite sprite, int sliceWidth, int sliceHeight, int i, int j, int x, int y, int blitOffset, int width, int height) {
-        if (width != 0 && height != 0) {
+    private void blitSprite(
+        TextureAtlasSprite sprite, int textureWidth, int textureHeight, int uPosition, int vPosition, int x, int y, int blitOffset, int uWidth, int vHeight
+    ) {
+        if (uWidth != 0 && vHeight != 0) {
             this.innerBlit(
                 sprite.atlasLocation(),
                 x,
-                x + width,
+                x + uWidth,
                 y,
-                y + height,
+                y + vHeight,
                 blitOffset,
-                sprite.getU((float)i / sliceWidth),
-                sprite.getU((float)(i + width) / sliceWidth),
-                sprite.getV((float)j / sliceHeight),
-                sprite.getV((float)(j + height) / sliceHeight)
+                sprite.getU((float)uPosition / textureWidth),
+                sprite.getU((float)(uPosition + uWidth) / textureWidth),
+                sprite.getV((float)vPosition / textureHeight),
+                sprite.getV((float)(vPosition + vHeight) / textureHeight)
             );
         }
     }
@@ -988,8 +992,8 @@ public class GuiGraphics {
         int blitOffset,
         int width,
         int height,
-        int i,
-        int j,
+        int uPosition,
+        int vPosition,
         int spriteWidth,
         int spriteHeight,
         int nineSliceWidth,
@@ -997,12 +1001,12 @@ public class GuiGraphics {
     ) {
         if (width > 0 && height > 0) {
             if (spriteWidth > 0 && spriteHeight > 0) {
-                for (int k = 0; k < width; k += spriteWidth) {
-                    int l = Math.min(spriteWidth, width - k);
+                for (int i = 0; i < width; i += spriteWidth) {
+                    int j = Math.min(spriteWidth, width - i);
 
-                    for (int m = 0; m < height; m += spriteHeight) {
-                        int n = Math.min(spriteHeight, height - m);
-                        this.blitSprite(sprite, nineSliceWidth, nineSliceHeight, i, j, x + k, y + m, blitOffset, l, n);
+                    for (int k = 0; k < height; k += spriteHeight) {
+                        int l = Math.min(spriteHeight, height - k);
+                        this.blitSprite(sprite, nineSliceWidth, nineSliceHeight, uPosition, vPosition, x + i, y + k, blitOffset, j, l);
                     }
                 }
             } else {
@@ -1212,7 +1216,7 @@ public class GuiGraphics {
             .map(Component::getVisualOrderText)
             .map(ClientTooltipComponent::create)
             .collect(Collectors.toList());
-        visualTooltipComponent.ifPresent(tooltipComponent -> list.add(1, ClientTooltipComponent.create(tooltipComponent)));
+        visualTooltipComponent.ifPresent(component -> list.add(1, ClientTooltipComponent.create(component)));
         this.renderTooltipInternal(font, list, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE);
     }
 

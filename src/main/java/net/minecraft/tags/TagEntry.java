@@ -20,7 +20,7 @@ public class TagEntry {
     );
     public static final Codec<TagEntry> CODEC = Codec.either(ExtraCodecs.TAG_OR_ELEMENT_ID, FULL_CODEC)
         .xmap(
-            either -> either.map(tagOrElementLocation -> new TagEntry(tagOrElementLocation, true), tagEntry -> (TagEntry)tagEntry),
+            either -> either.map(location -> new TagEntry(location, true), eitherx -> eitherx),
             tagEntry -> tagEntry.required ? Either.left(tagEntry.elementOrTag()) : Either.right(tagEntry)
         );
     private final ResourceLocation id;

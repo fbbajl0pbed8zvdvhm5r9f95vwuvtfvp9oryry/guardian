@@ -70,9 +70,9 @@ public class DownloadCacheCleaner {
         try {
             final List<DownloadCacheCleaner.PathAndTime> list = new ArrayList<>();
             Files.walkFileTree(path, new SimpleFileVisitor<Path>() {
-                public FileVisitResult visitFile(Path pathx, BasicFileAttributes basicFileAttributes) {
-                    if (basicFileAttributes.isRegularFile() && !path.getParent().equals(path)) {
-                        FileTime fileTime = basicFileAttributes.lastModifiedTime();
+                public FileVisitResult visitFile(Path pathx, BasicFileAttributes file) {
+                    if (file.isRegularFile() && !path.getParent().equals(path)) {
+                        FileTime fileTime = file.lastModifiedTime();
                         list.add(new DownloadCacheCleaner.PathAndTime(path, fileTime));
                     }
 

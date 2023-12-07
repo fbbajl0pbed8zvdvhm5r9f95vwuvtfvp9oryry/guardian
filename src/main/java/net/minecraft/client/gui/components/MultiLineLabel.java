@@ -35,7 +35,7 @@ public interface MultiLineLabel {
         }
 
         @Override
-        public void renderBackgroundCentered(GuiGraphics guiGraphics, int i, int j, int k, int l, int color) {
+        public void renderBackgroundCentered(GuiGraphics guiGraphics, int width, int x, int y, int lineHeight, int color) {
         }
 
         @Override
@@ -54,7 +54,7 @@ public interface MultiLineLabel {
             font,
             font.split(formattedText, maxWidth)
                 .stream()
-                .map(formattedCharSequence -> new MultiLineLabel.TextWithWidth(formattedCharSequence, font.width(formattedCharSequence)))
+                .map(sequence -> new MultiLineLabel.TextWithWidth(sequence, font.width(sequence)))
                 .collect(ImmutableList.toImmutableList())
         );
     }
@@ -65,7 +65,7 @@ public interface MultiLineLabel {
             font.split(formattedText, maxWidth)
                 .stream()
                 .limit(maxLines)
-                .map(formattedCharSequence -> new MultiLineLabel.TextWithWidth(formattedCharSequence, font.width(formattedCharSequence)))
+                .map(sequence -> new MultiLineLabel.TextWithWidth(sequence, font.width(sequence)))
                 .collect(ImmutableList.toImmutableList())
         );
     }
@@ -75,7 +75,7 @@ public interface MultiLineLabel {
             font,
             Arrays.stream(components)
                 .map(Component::getVisualOrderText)
-                .map(formattedCharSequence -> new MultiLineLabel.TextWithWidth(formattedCharSequence, font.width(formattedCharSequence)))
+                .map(sequence -> new MultiLineLabel.TextWithWidth(sequence, font.width(sequence)))
                 .collect(ImmutableList.toImmutableList())
         );
     }
@@ -85,14 +85,14 @@ public interface MultiLineLabel {
             font,
             components.stream()
                 .map(Component::getVisualOrderText)
-                .map(formattedCharSequence -> new MultiLineLabel.TextWithWidth(formattedCharSequence, font.width(formattedCharSequence)))
+                .map(sequence -> new MultiLineLabel.TextWithWidth(sequence, font.width(sequence)))
                 .collect(ImmutableList.toImmutableList())
         );
     }
 
     static MultiLineLabel createFixed(final Font font, final List<MultiLineLabel.TextWithWidth> textList) {
         return textList.isEmpty() ? EMPTY : new MultiLineLabel() {
-            private final int width = textList.stream().mapToInt(textWithWidth -> textWithWidth.width).max().orElse(0);
+            private final int width = textList.stream().mapToInt(text -> text.width).max().orElse(0);
 
             @Override
             public int renderCentered(GuiGraphics guiGraphics, int width, int textWithWidthList) {
@@ -136,10 +136,10 @@ public interface MultiLineLabel {
             }
 
             @Override
-            public void renderBackgroundCentered(GuiGraphics guiGraphics, int i, int j, int k, int l, int color) {
-                int m = textList.stream().mapToInt(textWithWidth -> textWithWidth.width).max().orElse(0);
-                if (m > 0) {
-                    guiGraphics.fill(i - m / 2 - l, j - l, i + m / 2 + l, j + textList.size() * k + l, color);
+            public void renderBackgroundCentered(GuiGraphics guiGraphics, int width, int x, int y, int lineHeight, int color) {
+                int i = textList.stream().mapToInt(text -> text.width).max().orElse(0);
+                if (i > 0) {
+                    guiGraphics.fill(width - i / 2 - lineHeight, x - lineHeight, width + i / 2 + lineHeight, x + textList.size() * y + lineHeight, color);
                 }
             }
 
@@ -163,7 +163,7 @@ public interface MultiLineLabel {
 
     int renderLeftAlignedNoShadow(GuiGraphics guiGraphics, int x, int y, int lineHeight, int color);
 
-    void renderBackgroundCentered(GuiGraphics guiGraphics, int i, int j, int k, int l, int color);
+    void renderBackgroundCentered(GuiGraphics guiGraphics, int width, int x, int y, int lineHeight, int color);
 
     int getLineCount();
 

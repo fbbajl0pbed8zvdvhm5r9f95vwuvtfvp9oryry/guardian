@@ -215,7 +215,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
     public void debugReloadGenerator() {
         DataResult<JsonElement> dataResult = ChunkGenerator.CODEC.encodeStart(JsonOps.INSTANCE, this.generator);
-        DataResult<ChunkGenerator> dataResult2 = dataResult.flatMap(jsonElement -> ChunkGenerator.CODEC.parse(JsonOps.INSTANCE, jsonElement));
+        DataResult<ChunkGenerator> dataResult2 = dataResult.flatMap(json -> ChunkGenerator.CODEC.parse(JsonOps.INSTANCE, json));
         dataResult2.result().ifPresent(generator -> this.generator = generator);
     }
 
@@ -332,11 +332,11 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         }
 
         CompletableFuture<List<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> completableFuture2 = Util.sequence(list);
-        CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.ChunkLoadingFailure>> completableFuture3 = completableFuture2.thenApply(listx -> {
-            List<ChunkAccess> list2x = Lists.newArrayList();
+        CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.ChunkLoadingFailure>> completableFuture3 = completableFuture2.thenApply(eithers -> {
+            List<ChunkAccess> listx = Lists.newArrayList();
             int l = 0;
 
-            for (final Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure> either : listx) {
+            for (final Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure> either : eithers) {
                 if (either == null) {
                     throw this.debugFuturesAndCreateReportedException(new IllegalStateException("At least one of the chunk futures were null"), "n/a");
                 }
@@ -352,11 +352,11 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
                     });
                 }
 
-                list2x.add(optional.get());
+                listx.add(optional.get());
                 l++;
             }
 
-            return Either.left(list2x);
+            return Either.left(listx);
         });
 
         for (ChunkHolder chunkHolder3 : list2) {

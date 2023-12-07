@@ -33,9 +33,9 @@ public interface ResourceLocationSearchTree<T> {
         final SuffixArray<T> suffixArray2 = new SuffixArray<>();
 
         for (T object : contents) {
-            idGetter.apply(object).forEach(resourceLocation -> {
-                suffixArray.add(object, resourceLocation.getNamespace().toLowerCase(Locale.ROOT));
-                suffixArray2.add(object, resourceLocation.getPath().toLowerCase(Locale.ROOT));
+            idGetter.apply(object).forEach(contentsx -> {
+                suffixArray.add(object, contentsx.getNamespace().toLowerCase(Locale.ROOT));
+                suffixArray2.add(object, contentsx.getPath().toLowerCase(Locale.ROOT));
             });
         }
 

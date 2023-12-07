@@ -37,8 +37,8 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
             gameExecutor,
             resourceManager,
             listeners,
-            (preparationBarrier, resourceManagerx, preparableReloadListener, executor2, executor3) -> preparableReloadListener.reload(
-                preparationBarrier, resourceManagerx, InactiveProfiler.INSTANCE, InactiveProfiler.INSTANCE, backgroundExecutor, executor3
+            (barrier, manager, listener, backgroundExecutorx, gameExecutorx) -> listener.reload(
+                barrier, manager, InactiveProfiler.INSTANCE, InactiveProfiler.INSTANCE, backgroundExecutor, gameExecutorx
             ),
             alsoWaitedFor
         );
@@ -77,17 +77,17 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
                 },
                 resourceManager,
                 preparableReloadListener,
-                runnable -> {
+                task -> {
                     this.startedTaskCounter.incrementAndGet();
                     backgroundExecutor.execute(() -> {
-                        runnable.run();
+                        task.run();
                         this.doneTaskCounter.incrementAndGet();
                     });
                 },
-                runnable -> {
+                task -> {
                     this.startedReloads++;
                     gameExecutor.execute(() -> {
-                        runnable.run();
+                        task.run();
                         this.finishedReloads++;
                     });
                 }

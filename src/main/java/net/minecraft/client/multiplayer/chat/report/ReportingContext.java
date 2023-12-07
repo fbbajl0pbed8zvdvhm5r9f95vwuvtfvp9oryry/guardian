@@ -38,9 +38,9 @@ public final class ReportingContext {
             Report report = this.draftReport.copy();
             minecraft.setScreen(
                 new ConfirmScreen(
-                    bl -> {
+                    callback -> {
                         this.setReportDraft(null);
-                        if (bl) {
+                        if (callback) {
                             minecraft.setScreen(report.createScreen(screen, this));
                         } else {
                             quitter.run();

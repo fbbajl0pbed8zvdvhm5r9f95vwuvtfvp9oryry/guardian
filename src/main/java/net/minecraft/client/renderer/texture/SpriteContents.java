@@ -80,7 +80,7 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
         int j = height / frameSize.height();
         int k = i * j;
         List<SpriteContents.FrameInfo> list = new ArrayList<>();
-        metadata.forEachFrame((ix, jx) -> list.add(new SpriteContents.FrameInfo(ix, jx)));
+        metadata.forEachFrame((index, time) -> list.add(new SpriteContents.FrameInfo(index, time)));
         if (list.isEmpty()) {
             for (int l = 0; l < k; l++) {
                 list.add(new SpriteContents.FrameInfo(l, metadata.getDefaultFrameTime()));
@@ -109,7 +109,7 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
                 }
             }
 
-            int[] is = IntStream.range(0, k).filter(ix -> !intSet.contains(ix)).toArray();
+            int[] is = IntStream.range(0, k).filter(index -> !intSet.contains(index)).toArray();
             if (is.length > 0) {
                 LOGGER.warn("Unused frames in sprite {}: {}", this.name, Arrays.toString(is));
             }
@@ -218,7 +218,7 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
         }
 
         public IntStream getUniqueFrames() {
-            return this.frames.stream().mapToInt(frameInfo -> frameInfo.index).distinct();
+            return this.frames.stream().mapToInt(frame -> frame.index).distinct();
         }
     }
 

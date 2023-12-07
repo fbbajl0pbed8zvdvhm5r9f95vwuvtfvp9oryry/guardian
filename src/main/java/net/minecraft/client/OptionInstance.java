@@ -35,7 +35,7 @@ import org.slf4j.Logger;
 public final class OptionInstance<T> {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final OptionInstance.Enum<Boolean> BOOLEAN_VALUES = new OptionInstance.Enum<>(ImmutableList.of(Boolean.TRUE, Boolean.FALSE), Codec.BOOL);
-    public static final OptionInstance.CaptionBasedToString<Boolean> BOOLEAN_TO_STRING = (component, boolean_) -> boolean_
+    public static final OptionInstance.CaptionBasedToString<Boolean> BOOLEAN_TO_STRING = (caption, value) -> value
         ? CommonComponents.OPTION_ON
         : CommonComponents.OPTION_OFF;
     private final OptionInstance.TooltipSupplier<T> tooltip;
@@ -114,11 +114,11 @@ public final class OptionInstance<T> {
     }
 
     public static <T extends OptionEnum> OptionInstance.CaptionBasedToString<T> forOptionEnum() {
-        return (component, optionEnum) -> optionEnum.getCaption();
+        return (caption, optionEnum) -> optionEnum.getCaption();
     }
 
     public AbstractWidget createButton(Options options, int x, int y, int width) {
-        return this.createButton(options, x, y, width, object -> {});
+        return this.createButton(options, x, y, width, value -> {});
     }
 
     public AbstractWidget createButton(Options options, int x, int y, int width, Consumer<T> onValueChanged) {
@@ -181,8 +181,8 @@ public final class OptionInstance<T> {
     public record ClampingLazyMaxIntRange(int minInclusive, IntSupplier maxSupplier, int encodableMaxInclusive)
         implements OptionInstance.IntRangeBase,
         OptionInstance.SliderableOrCyclableValueSet<Integer> {
-        public Optional<Integer> validateValue(Integer integer) {
-            return Optional.of(Mth.clamp(integer, this.minInclusive(), this.maxInclusive()));
+        public Optional<Integer> validateValue(Integer value) {
+            return Optional.of(Mth.clamp(value, this.minInclusive(), this.maxInclusive()));
         }
 
         @Override
@@ -274,34 +274,34 @@ public final class OptionInstance<T> {
 
         int maxInclusive();
 
-        default double toSliderValue(Integer integer) {
-            return Mth.map(integer.intValue(), this.minInclusive(), this.maxInclusive(), 0.0F, 1.0F);
+        default double toSliderValue(Integer value) {
+            return Mth.map(value.intValue(), this.minInclusive(), this.maxInclusive(), 0.0F, 1.0F);
         }
 
-        default Integer fromSliderValue(double d) {
-            return Mth.floor(Mth.map(d, 0.0, 1.0, this.minInclusive(), this.maxInclusive()));
+        default Integer fromSliderValue(double value) {
+            return Mth.floor(Mth.map(value, 0.0, 1.0, this.minInclusive(), this.maxInclusive()));
         }
 
-        default <R> OptionInstance.SliderableValueSet<R> xmap(final IntFunction<? extends R> intFunction, final ToIntFunction<? super R> toIntFunction) {
+        default <R> OptionInstance.SliderableValueSet<R> xmap(final IntFunction<? extends R> to, final ToIntFunction<? super R> from) {
             return new OptionInstance.SliderableValueSet<R>() {
                 @Override
                 public Optional<R> validateValue(R value) {
-                    return IntRangeBase.this.validateValue(toIntFunction.applyAsInt(value)).map(intFunction::apply);
+                    return IntRangeBase.this.validateValue(from.applyAsInt(value)).map(to::apply);
                 }
 
                 @Override
                 public double toSliderValue(R value) {
-                    return IntRangeBase.this.toSliderValue(toIntFunction.applyAsInt(value));
+                    return IntRangeBase.this.toSliderValue(from.applyAsInt(value));
                 }
 
                 @Override
                 public R fromSliderValue(double value) {
-                    return (R)intFunction.apply(IntRangeBase.this.fromSliderValue(value));
+                    return (R)to.apply(IntRangeBase.this.fromSliderValue(value));
                 }
 
                 @Override
                 public Codec<R> codec() {
-                    return IntRangeBase.this.codec().xmap(intFunction::apply, toIntFunction::applyAsInt);
+                    return IntRangeBase.this.codec().xmap(to::apply, from::applyAsInt);
                 }
             };
         }
@@ -392,7 +392,7 @@ public final class OptionInstance<T> {
     @Environment(EnvType.CLIENT)
     public interface TooltipSupplier<T> {
         @Nullable
-        Tooltip apply(T object);
+        Tooltip apply(T value);
     }
 
     @Environment(EnvType.CLIENT)

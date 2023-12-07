@@ -1077,9 +1077,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                             VertexConsumer vertexConsumer = new SheetedDecalTextureGenerator(
                                 this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(k)), pose.pose(), pose.normal(), 1.0F
                             );
-                            multiBufferSource3 = renderType -> {
-                                VertexConsumer vertexConsumer2x = bufferSource.getBuffer(renderType);
-                                return renderType.affectsCrumbling() ? VertexMultiConsumer.create(vertexConsumer, vertexConsumer2x) : vertexConsumer2x;
+                            multiBufferSource3 = lastState -> {
+                                VertexConsumer vertexConsumer2x = bufferSource.getBuffer(lastState);
+                                return lastState.affectsCrumbling() ? VertexMultiConsumer.create(vertexConsumer, vertexConsumer2x) : vertexConsumer2x;
                             };
                         }
                     }
@@ -2268,21 +2268,21 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     ) {
         PoseStack.Pose pose = poseStack.last();
         shape.forAllEdges(
-            (k, l, m, n, o, p) -> {
-                float q = (float)(n - k);
-                float r = (float)(o - l);
-                float s = (float)(p - m);
-                float t = Mth.sqrt(q * q + r * r + s * s);
-                q /= t;
-                r /= t;
-                s /= t;
-                consumer.vertex(pose.pose(), (float)(k + x), (float)(l + y), (float)(m + z))
+            (minX, minY, minZ, maxX, maxY, maxZ) -> {
+                float k = (float)(maxX - minX);
+                float l = (float)(maxY - minY);
+                float m = (float)(maxZ - minZ);
+                float n = Mth.sqrt(k * k + l * l + m * m);
+                k /= n;
+                l /= n;
+                m /= n;
+                consumer.vertex(pose.pose(), (float)(minX + x), (float)(minY + y), (float)(minZ + z))
                     .color(red, green, blue, alpha)
-                    .normal(pose.normal(), q, r, s)
+                    .normal(pose.normal(), k, l, m)
                     .endVertex();
-                consumer.vertex(pose.pose(), (float)(n + x), (float)(o + y), (float)(p + z))
+                consumer.vertex(pose.pose(), (float)(maxX + x), (float)(maxY + y), (float)(maxZ + z))
                     .color(red, green, blue, alpha)
-                    .normal(pose.normal(), q, r, s)
+                    .normal(pose.normal(), k, l, m)
                     .endVertex();
             }
         );
@@ -3250,7 +3250,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
             blockDestructionProgress2.setProgress(progress);
             blockDestructionProgress2.updateTick(this.ticks);
-            this.destructionProgress.computeIfAbsent(blockDestructionProgress2.getPos().asLong(), l -> Sets.newTreeSet()).add(blockDestructionProgress2);
+            this.destructionProgress
+                .computeIfAbsent(blockDestructionProgress2.getPos().asLong(), destructionTime -> Sets.newTreeSet())
+                .add(blockDestructionProgress2);
         } else {
             BlockDestructionProgress blockDestructionProgress = this.destroyingBlocks.remove(breakerId);
             if (blockDestructionProgress != null) {

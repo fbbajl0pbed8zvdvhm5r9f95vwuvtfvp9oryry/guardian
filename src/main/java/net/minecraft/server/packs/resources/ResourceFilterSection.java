@@ -21,11 +21,11 @@ public class ResourceFilterSection {
     }
 
     public boolean isNamespaceFiltered(String namespace) {
-        return this.blockList.stream().anyMatch(resourceLocationPattern -> resourceLocationPattern.namespacePredicate().test(namespace));
+        return this.blockList.stream().anyMatch(pattern -> pattern.namespacePredicate().test(namespace));
     }
 
     public boolean isPathFiltered(String path) {
-        return this.blockList.stream().anyMatch(resourceLocationPattern -> resourceLocationPattern.pathPredicate().test(path));
+        return this.blockList.stream().anyMatch(pattern -> pattern.pathPredicate().test(path));
     }
 }
 

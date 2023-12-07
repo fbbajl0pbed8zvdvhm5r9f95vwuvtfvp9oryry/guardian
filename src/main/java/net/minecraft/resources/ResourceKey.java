@@ -27,7 +27,7 @@ public class ResourceKey<T> {
     private final ResourceLocation location;
 
     public static <T> Codec<ResourceKey<T>> codec(ResourceKey<? extends Registry<T>> registryKey) {
-        return ResourceLocation.CODEC.xmap(resourceLocation -> create(registryKey, resourceLocation), ResourceKey::location);
+        return ResourceLocation.CODEC.xmap(path -> create(registryKey, path), ResourceKey::location);
     }
 
     /**
@@ -47,9 +47,7 @@ public class ResourceKey<T> {
     }
 
     private static <T> ResourceKey<T> create(ResourceLocation registryName, ResourceLocation location) {
-        return (ResourceKey<T>)VALUES.computeIfAbsent(
-            new ResourceKey.InternKey(registryName, location), internKey -> new ResourceKey(internKey.registry, internKey.location)
-        );
+        return (ResourceKey<T>)VALUES.computeIfAbsent(new ResourceKey.InternKey(registryName, location), key -> new ResourceKey(key.registry, key.location));
     }
 
     private ResourceKey(ResourceLocation registryName, ResourceLocation location) {

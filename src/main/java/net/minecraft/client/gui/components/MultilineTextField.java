@@ -26,7 +26,7 @@ public class MultilineTextField {
     private boolean selecting;
     private int characterLimit = Integer.MAX_VALUE;
     private final int width;
-    private Consumer<String> valueListener = string -> {};
+    private Consumer<String> valueListener = value -> {};
     private Runnable cursorListener = () -> {};
 
     public MultilineTextField(Font font, int width) {
@@ -348,7 +348,13 @@ public class MultilineTextField {
         } else {
             this.font
                 .getSplitter()
-                .splitLines(this.value, this.width, Style.EMPTY, false, (style, i, j) -> this.displayLines.add(new MultilineTextField.StringView(i, j)));
+                .splitLines(
+                    this.value,
+                    this.width,
+                    Style.EMPTY,
+                    false,
+                    (style, currentPos, contentWidth) -> this.displayLines.add(new MultilineTextField.StringView(currentPos, contentWidth))
+                );
             if (this.value.charAt(this.value.length() - 1) == '\n') {
                 this.displayLines.add(new MultilineTextField.StringView(this.value.length(), this.value.length()));
             }

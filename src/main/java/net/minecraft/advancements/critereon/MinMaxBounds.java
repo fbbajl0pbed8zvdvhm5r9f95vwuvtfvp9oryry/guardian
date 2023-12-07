@@ -40,13 +40,10 @@ public interface MinMaxBounds<T extends Number> {
                 .apply(instance, boundsFactory::create)
         );
         return Codec.either(codec2, codec)
-            .xmap(
-                either -> either.map(minMaxBounds -> (R)minMaxBounds, number -> boundsFactory.create(Optional.of((T)number), Optional.of((T)number))),
-                minMaxBounds -> {
-                    Optional<T> optional = minMaxBounds.unwrapPoint();
-                    return optional.isPresent() ? Either.right(optional.get()) : Either.left((R)minMaxBounds);
-                }
-            );
+            .xmap(either -> either.map(min -> (R)min, max -> boundsFactory.create(Optional.of((T)max), Optional.of((T)max))), bounds -> {
+                Optional<T> optional = bounds.unwrapPoint();
+                return optional.isPresent() ? Either.right(optional.get()) : Either.left((R)bounds);
+            });
     }
 
     static <T extends Number, R extends MinMaxBounds<T>> R fromReader(
@@ -144,7 +141,7 @@ public interface MinMaxBounds<T extends Number> {
         }
 
         private static Optional<Double> squareOpt(Optional<Double> value) {
-            return value.map(double_ -> double_ * double_);
+            return value.map(val -> val * val);
         }
 
         public static MinMaxBounds.Doubles exactly(double value) {

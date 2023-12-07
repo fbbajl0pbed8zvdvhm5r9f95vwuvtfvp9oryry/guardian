@@ -29,9 +29,9 @@ public class ComponentRenderUtils {
             return Optional.empty();
         }, Style.EMPTY);
         List<FormattedCharSequence> list = Lists.newArrayList();
-        font.getSplitter().splitLines(componentCollector.getResultOrEmpty(), maxWidth, Style.EMPTY, (formattedText, boolean_) -> {
+        font.getSplitter().splitLines(componentCollector.getResultOrEmpty(), maxWidth, Style.EMPTY, (formattedText, isNewLineCharacter) -> {
             FormattedCharSequence formattedCharSequence = Language.getInstance().getVisualOrder(formattedText);
-            list.add(boolean_ ? FormattedCharSequence.composite(INDENT, formattedCharSequence) : formattedCharSequence);
+            list.add(isNewLineCharacter ? FormattedCharSequence.composite(INDENT, formattedCharSequence) : formattedCharSequence);
         });
         return list.isEmpty() ? Lists.newArrayList(FormattedCharSequence.EMPTY) : list;
     }

@@ -29,9 +29,9 @@ public class ToastComponent {
     public void render(GuiGraphics guiGraphics) {
         if (!this.minecraft.options.hideGui) {
             int i = guiGraphics.guiWidth();
-            this.visible.removeIf(toastInstance -> {
-                if (toastInstance != null && toastInstance.render(i, guiGraphics)) {
-                    this.occupiedSlots.clear(toastInstance.index, toastInstance.index + toastInstance.slotCount);
+            this.visible.removeIf(toast -> {
+                if (toast != null && toast.render(i, guiGraphics)) {
+                    this.occupiedSlots.clear(toast.index, toast.index + toast.slotCount);
                     return true;
                 } else {
                     return false;

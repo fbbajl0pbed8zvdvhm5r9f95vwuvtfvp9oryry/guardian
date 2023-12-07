@@ -48,7 +48,7 @@ public class DownloadedPackSource implements AutoCloseable {
     private static final Component SERVER_NAME = Component.translatable("resourcePack.server.name");
     private static final Pattern SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
     static final Logger LOGGER = LogUtils.getLogger();
-    private static final RepositorySource EMPTY_SOURCE = consumer -> {};
+    private static final RepositorySource EMPTY_SOURCE = packs -> {};
     private static final PackLoadFeedback LOG_ONLY_FEEDBACK = new PackLoadFeedback() {
         @Override
         public void reportUpdate(UUID id, PackLoadFeedback.Update update) {
@@ -251,7 +251,7 @@ public class DownloadedPackSource implements AutoCloseable {
     }
 
     public RepositorySource createRepositorySource() {
-        return consumer -> this.packSource.loadPacks(consumer);
+        return packs -> this.packSource.loadPacks(packs);
     }
 
     private static RepositorySource configureSource(List<Pack> packs) {

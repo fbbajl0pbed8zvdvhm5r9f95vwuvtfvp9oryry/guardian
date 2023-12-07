@@ -56,11 +56,11 @@ public class TagManager implements PreparableReloadListener {
     ) {
         List<? extends CompletableFuture<? extends TagManager.LoadResult<?>>> list = this.registryAccess
             .registries()
-            .map(registryEntry -> this.createLoader(resourceManager, backgroundExecutor, (RegistryAccess.RegistryEntry<?>)registryEntry))
+            .map(regustry -> this.createLoader(resourceManager, backgroundExecutor, (RegistryAccess.RegistryEntry<?>)regustry))
             .toList();
         return CompletableFuture.allOf(list.toArray(CompletableFuture[]::new))
             .thenCompose(stage::wait)
-            .thenAcceptAsync(void_ -> this.results = list.stream().map(CompletableFuture::join).collect(Collectors.toUnmodifiableList()), gameExecutor);
+            .thenAcceptAsync(result -> this.results = list.stream().map(CompletableFuture::join).collect(Collectors.toUnmodifiableList()), gameExecutor);
     }
 
     private <T> CompletableFuture<TagManager.LoadResult<T>> createLoader(
@@ -68,9 +68,7 @@ public class TagManager implements PreparableReloadListener {
     ) {
         ResourceKey<? extends Registry<T>> resourceKey = entry.key();
         Registry<T> registry = entry.value();
-        TagLoader<Holder<T>> tagLoader = new TagLoader<>(
-            resourceLocation -> registry.getHolder(ResourceKey.create(resourceKey, resourceLocation)), getTagDir(resourceKey)
-        );
+        TagLoader<Holder<T>> tagLoader = new TagLoader<>(path -> registry.getHolder(ResourceKey.create(resourceKey, path)), getTagDir(resourceKey));
         return CompletableFuture.supplyAsync(() -> new TagManager.LoadResult<>(resourceKey, tagLoader.loadAndBuild(resourceManager)), backgroundExecutor);
     }
 

@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Style;
 
 public class KeybindContents implements ComponentContents {
     public static final MapCodec<KeybindContents> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(Codec.STRING.fieldOf("keybind").forGetter(keybindContents -> keybindContents.name)).apply(instance, KeybindContents::new)
+        instance -> instance.group(Codec.STRING.fieldOf("keybind").forGetter(contents -> contents.name)).apply(instance, KeybindContents::new)
     );
     public static final ComponentContents.Type<KeybindContents> TYPE = new ComponentContents.Type<>(CODEC, "keybind");
     private final String name;

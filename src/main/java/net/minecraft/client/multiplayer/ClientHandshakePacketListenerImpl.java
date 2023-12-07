@@ -83,9 +83,9 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     }
 
     private void switchState(ClientHandshakePacketListenerImpl.State state) {
-        ClientHandshakePacketListenerImpl.State state2 = this.state.updateAndGet(state2x -> {
-            if (!state.fromStates.contains(state2x)) {
-                throw new IllegalStateException("Tried to switch to " + state + " from " + state2x + ", but expected one of " + state.fromStates);
+        ClientHandshakePacketListenerImpl.State state2 = this.state.updateAndGet(originalState -> {
+            if (!state.fromStates.contains(originalState)) {
+                throw new IllegalStateException("Tried to switch to " + state + " from " + originalState + ", but expected one of " + state.fromStates);
             } else {
                 return state;
             }

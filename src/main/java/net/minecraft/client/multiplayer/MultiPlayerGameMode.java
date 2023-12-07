@@ -155,9 +155,9 @@ public class MultiPlayerGameMode {
         if (this.localPlayerMode.isCreative()) {
             BlockState blockState = this.minecraft.level.getBlockState(loc);
             this.minecraft.getTutorial().onDestroyBlock(this.minecraft.level, loc, blockState, 1.0F);
-            this.startPrediction(this.minecraft.level, i -> {
+            this.startPrediction(this.minecraft.level, sequence -> {
                 this.destroyBlock(loc);
-                return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, loc, face, i);
+                return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, loc, face, sequence);
             });
             this.destroyDelay = 5;
         } else if (!this.isDestroying || !this.sameDestroyTarget(loc)) {
@@ -167,7 +167,7 @@ public class MultiPlayerGameMode {
 
             BlockState blockState2 = this.minecraft.level.getBlockState(loc);
             this.minecraft.getTutorial().onDestroyBlock(this.minecraft.level, loc, blockState2, 0.0F);
-            this.startPrediction(this.minecraft.level, i -> {
+            this.startPrediction(this.minecraft.level, sequence -> {
                 boolean bl = !blockState2.isAir();
                 if (bl && this.destroyProgress == 0.0F) {
                     blockState2.attack(this.minecraft.level, loc, this.minecraft.player);
@@ -184,7 +184,7 @@ public class MultiPlayerGameMode {
                     this.minecraft.level.destroyBlockProgress(this.minecraft.player.getId(), this.destroyBlockPos, this.getDestroyStage());
                 }
 
-                return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, loc, face, i);
+                return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, loc, face, sequence);
             });
         }
 
@@ -218,9 +218,9 @@ public class MultiPlayerGameMode {
             this.destroyDelay = 5;
             BlockState blockState = this.minecraft.level.getBlockState(posBlock);
             this.minecraft.getTutorial().onDestroyBlock(this.minecraft.level, posBlock, blockState, 1.0F);
-            this.startPrediction(this.minecraft.level, i -> {
+            this.startPrediction(this.minecraft.level, sequence -> {
                 this.destroyBlock(posBlock);
-                return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, posBlock, directionFacing, i);
+                return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, posBlock, directionFacing, sequence);
             });
             return true;
         }
@@ -253,9 +253,9 @@ public class MultiPlayerGameMode {
             this.minecraft.getTutorial().onDestroyBlock(this.minecraft.level, posBlock, blockState2, Mth.clamp(this.destroyProgress, 0.0F, 1.0F));
             if (this.destroyProgress >= 1.0F) {
                 this.isDestroying = false;
-                this.startPrediction(this.minecraft.level, i -> {
+                this.startPrediction(this.minecraft.level, sequence -> {
                     this.destroyBlock(posBlock);
-                    return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK, posBlock, directionFacing, i);
+                    return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK, posBlock, directionFacing, sequence);
                 });
                 this.destroyProgress = 0.0F;
                 this.destroyTicks = 0.0F;
@@ -316,9 +316,9 @@ public class MultiPlayerGameMode {
         }
 
         MutableObject<InteractionResult> mutableObject = new MutableObject<>();
-        this.startPrediction(this.minecraft.level, i -> {
+        this.startPrediction(this.minecraft.level, sequence -> {
             mutableObject.setValue(this.performUseItemOn(player, hand, result));
-            return new ServerboundUseItemOnPacket(hand, result, i);
+            return new ServerboundUseItemOnPacket(hand, result, sequence);
         });
         return mutableObject.getValue();
     }
@@ -370,8 +370,8 @@ public class MultiPlayerGameMode {
         this.connection
             .send(new ServerboundMovePlayerPacket.PosRot(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(), player.onGround()));
         MutableObject<InteractionResult> mutableObject = new MutableObject<>();
-        this.startPrediction(this.minecraft.level, i -> {
-            ServerboundUseItemPacket serverboundUseItemPacket = new ServerboundUseItemPacket(hand, i);
+        this.startPrediction(this.minecraft.level, sequence -> {
+            ServerboundUseItemPacket serverboundUseItemPacket = new ServerboundUseItemPacket(hand, sequence);
             ItemStack itemStack = player.getItemInHand(hand);
             if (player.getCooldowns().isOnCooldown(itemStack.getItem())) {
                 mutableObject.setValue(InteractionResult.PASS);

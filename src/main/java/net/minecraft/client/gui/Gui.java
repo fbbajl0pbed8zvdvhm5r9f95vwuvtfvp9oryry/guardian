@@ -756,14 +756,14 @@ public class Gui {
 
         DisplayEntry[] displayEntrys = scoreboard.listPlayerScores(objective)
             .stream()
-            .filter(playerScoreEntry -> !playerScoreEntry.isHidden())
+            .filter(playerScores -> !playerScores.isHidden())
             .sorted(SCORE_DISPLAY_ORDER)
             .limit(15L)
-            .map(playerScoreEntry -> {
-                PlayerTeam playerTeam = scoreboard.getPlayersTeam(playerScoreEntry.owner());
-                Component componentx = playerScoreEntry.ownerName();
+            .map(score -> {
+                PlayerTeam playerTeam = scoreboard.getPlayersTeam(score.owner());
+                Component componentx = score.ownerName();
                 Component component2 = PlayerTeam.formatNameForTeam(playerTeam, componentx);
-                Component component3 = playerScoreEntry.formatValue(numberFormat);
+                Component component3 = score.formatValue(numberFormat);
                 int ix = this.getFont().width(component3);
                 return new DisplayEntry(component2, component3, ix);
             })

@@ -14,14 +14,14 @@ public final class Ticket<T> implements Comparable<Ticket<?>> {
         this.key = key;
     }
 
-    public int compareTo(Ticket<?> ticket) {
-        int i = Integer.compare(this.ticketLevel, ticket.ticketLevel);
+    public int compareTo(Ticket<?> other) {
+        int i = Integer.compare(this.ticketLevel, other.ticketLevel);
         if (i != 0) {
             return i;
         }
 
-        int j = Integer.compare(System.identityHashCode(this.type), System.identityHashCode(ticket.type));
-        return j != 0 ? j : this.type.getComparator().compare(this.key, (T)ticket.key);
+        int j = Integer.compare(System.identityHashCode(this.type), System.identityHashCode(other.type));
+        return j != 0 ? j : this.type.getComparator().compare(this.key, (T)other.key);
     }
 
     @Override

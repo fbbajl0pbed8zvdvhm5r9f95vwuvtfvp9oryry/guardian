@@ -186,8 +186,7 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.DRIPPING_DRIPSTONE_WATER, DripParticle::createDripstoneWaterHangParticle);
         this.register(ParticleTypes.FALLING_DRIPSTONE_WATER, DripParticle::createDripstoneWaterFallParticle);
         this.register(
-            ParticleTypes.CHERRY_LEAVES,
-            spriteSet -> (simpleParticleType, clientLevel, d, e, f, g, h, i) -> new CherryParticle(clientLevel, d, e, f, spriteSet)
+            ParticleTypes.CHERRY_LEAVES, sprites -> (particleType, level, xo, yo, zo, xSpeed, ySpeed, zSpeed) -> new CherryParticle(level, xo, yo, zo, sprites)
         );
         this.register(ParticleTypes.DRIPPING_DRIPSTONE_LAVA, DripParticle::createDripstoneLavaHangParticle);
         this.register(ParticleTypes.FALLING_DRIPSTONE_LAVA, DripParticle::createDripstoneLavaFallParticle);
@@ -210,10 +209,10 @@ public class ParticleEngine implements PreparableReloadListener {
     }
 
     private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleProvider.Sprite<T> sprite) {
-        this.register(particleType, spriteSet -> (particleOptions, clientLevel, d, e, f, g, h, i) -> {
-            TextureSheetParticle textureSheetParticle = sprite.createParticle(particleOptions, clientLevel, d, e, f, g, h, i);
+        this.register(particleType, sprites -> (particleTypex, level, xo, yo, zo, xSpeed, ySpeed, zSpeed) -> {
+            TextureSheetParticle textureSheetParticle = sprite.createParticle((T)particleTypex, level, xo, yo, zo, xSpeed, ySpeed, zSpeed);
             if (textureSheetParticle != null) {
-                textureSheetParticle.pickSprite(spriteSet);
+                textureSheetParticle.pickSprite(sprites);
             }
 
             return textureSheetParticle;
@@ -243,14 +242,14 @@ public class ParticleEngine implements PreparableReloadListener {
                 () -> PARTICLE_LISTER.listMatchingResources(resourceManager), backgroundExecutor
             )
             .thenCompose(
-                map -> {
-                    List<CompletableFuture<ParticleDefinition>> list = new ArrayList<>(map.size());
-                    map.forEach(
-                        (resourceLocation, resource) -> {
-                            ResourceLocation resourceLocation2 = PARTICLE_LISTER.fileToId(resourceLocation);
+                resources -> {
+                    List<CompletableFuture<ParticleDefinition>> list = new ArrayList<>(resources.size());
+                    resources.forEach(
+                        (path, resource) -> {
+                            ResourceLocation resourceLocation = PARTICLE_LISTER.fileToId(path);
                             list.add(
                                 CompletableFuture.supplyAsync(
-                                    () -> new ParticleDefinition(resourceLocation2, this.loadParticleDescription(resourceLocation2, resource)),
+                                    () -> new ParticleDefinition(resourceLocation, this.loadParticleDescription(resourceLocation, resource)),
                                     backgroundExecutor
                                 )
                             );
@@ -271,8 +270,8 @@ public class ParticleEngine implements PreparableReloadListener {
             reloadProfiler.popPush("bindSpriteSets");
             Set<ResourceLocation> set = new HashSet<>();
             TextureAtlasSprite textureAtlasSprite = preparations.missing();
-            completableFuture.join().forEach(particleDefinition -> {
-                Optional<List<ResourceLocation>> optional = particleDefinition.sprites();
+            completableFuture.join().forEach(altas -> {
+                Optional<List<ResourceLocation>> optional = altas.sprites();
                 if (!optional.isEmpty()) {
                     List<TextureAtlasSprite> list = new ArrayList<>();
 
@@ -290,7 +289,7 @@ public class ParticleEngine implements PreparableReloadListener {
                         list.add(textureAtlasSprite);
                     }
 
-                    this.spriteSets.get(particleDefinition.id()).rebind(list);
+                    this.spriteSets.get(altas.id()).rebind(list);
                 }
             });
             if (!set.isEmpty()) {
@@ -358,8 +357,8 @@ public class ParticleEngine implements PreparableReloadListener {
     }
 
     public void tick() {
-        this.particles.forEach((particleRenderType, queue) -> {
-            this.level.getProfiler().push(particleRenderType.toString());
+        this.particles.forEach((particleType, queue) -> {
+            this.level.getProfiler().push(particleType.toString());
             this.tickParticleList(queue);
             this.level.getProfiler().pop();
         });
@@ -379,7 +378,7 @@ public class ParticleEngine implements PreparableReloadListener {
         Particle particle;
         if (!this.particlesToAdd.isEmpty()) {
             while ((particle = this.particlesToAdd.poll()) != null) {
-                this.particles.computeIfAbsent(particle.getRenderType(), particleRenderType -> EvictingQueue.create(16384)).add(particle);
+                this.particles.computeIfAbsent(particle.getRenderType(), particlex -> EvictingQueue.create(16384)).add(particle);
             }
         }
     }
@@ -392,7 +391,7 @@ public class ParticleEngine implements PreparableReloadListener {
                 Particle particle = iterator.next();
                 this.tickParticle(particle);
                 if (!particle.isAlive()) {
-                    particle.getParticleGroup().ifPresent(particleGroup -> this.updateCount(particleGroup, -1));
+                    particle.getParticleGroup().ifPresent(group -> this.updateCount(group, -1));
                     iterator.remove();
                 }
             }
@@ -464,24 +463,24 @@ public class ParticleEngine implements PreparableReloadListener {
         if (!state.isAir() && state.shouldSpawnTerrainParticles()) {
             VoxelShape voxelShape = state.getShape(this.level, pos);
             double d = 0.25;
-            voxelShape.forAllBoxes((dx, e, f, g, h, i) -> {
-                double j = Math.min(1.0, g - dx);
-                double k = Math.min(1.0, h - e);
-                double l = Math.min(1.0, i - f);
-                int m = Math.max(2, Mth.ceil(j / 0.25));
-                int n = Math.max(2, Mth.ceil(k / 0.25));
-                int o = Math.max(2, Mth.ceil(l / 0.25));
+            voxelShape.forAllBoxes((minX, minY, minZ, maxX, maxY, maxZ) -> {
+                double dx = Math.min(1.0, maxX - minX);
+                double e = Math.min(1.0, maxY - minY);
+                double f = Math.min(1.0, maxZ - minZ);
+                int i = Math.max(2, Mth.ceil(dx / 0.25));
+                int j = Math.max(2, Mth.ceil(e / 0.25));
+                int k = Math.max(2, Mth.ceil(f / 0.25));
 
-                for (int p = 0; p < m; p++) {
-                    for (int q = 0; q < n; q++) {
-                        for (int r = 0; r < o; r++) {
-                            double s = (p + 0.5) / m;
-                            double t = (q + 0.5) / n;
-                            double u = (r + 0.5) / o;
-                            double v = s * j + dx;
-                            double w = t * k + e;
-                            double x = u * l + f;
-                            this.add(new TerrainParticle(this.level, pos.getX() + v, pos.getY() + w, pos.getZ() + x, s - 0.5, t - 0.5, u - 0.5, state, pos));
+                for (int l = 0; l < i; l++) {
+                    for (int m = 0; m < j; m++) {
+                        for (int n = 0; n < k; n++) {
+                            double g = (l + 0.5) / i;
+                            double h = (m + 0.5) / j;
+                            double o = (n + 0.5) / k;
+                            double p = g * dx + minX;
+                            double q = h * e + minY;
+                            double r = o * f + minZ;
+                            this.add(new TerrainParticle(this.level, pos.getX() + p, pos.getY() + q, pos.getZ() + r, g - 0.5, h - 0.5, o - 0.5, state, pos));
                         }
                     }
                 }

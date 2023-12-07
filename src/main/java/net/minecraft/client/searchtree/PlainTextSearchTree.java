@@ -10,7 +10,7 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public interface PlainTextSearchTree<T> {
     static <T> PlainTextSearchTree<T> empty() {
-        return string -> List.of();
+        return query -> List.of();
     }
 
     static <T> PlainTextSearchTree<T> create(List<T> contents, Function<T, Stream<String>> idGetter) {
@@ -21,7 +21,7 @@ public interface PlainTextSearchTree<T> {
         SuffixArray<T> suffixArray = new SuffixArray<>();
 
         for (T object : contents) {
-            idGetter.apply(object).forEach(string -> suffixArray.add(object, string.toLowerCase(Locale.ROOT)));
+            idGetter.apply(object).forEach(contentsx -> suffixArray.add(object, contentsx.toLowerCase(Locale.ROOT)));
         }
 
         suffixArray.generate();

@@ -55,10 +55,10 @@ public class PlayerTabOverlay {
     private static final ResourceLocation HEART_ABSORBING_HALF_BLINKING_SPRITE = new ResourceLocation("hud/heart/absorbing_half_blinking");
     private static final ResourceLocation HEART_HALF_SPRITE = new ResourceLocation("hud/heart/half");
     private static final Comparator<PlayerInfo> PLAYER_COMPARATOR = Comparator.<PlayerInfo>comparingInt(
-            playerInfo -> playerInfo.getGameMode() == GameType.SPECTATOR ? 1 : 0
+            info -> info.getGameMode() == GameType.SPECTATOR ? 1 : 0
         )
-        .thenComparing(playerInfo -> Optionull.mapOrDefault(playerInfo.getTeam(), PlayerTeam::getName, ""))
-        .thenComparing(playerInfo -> playerInfo.getProfile().getName(), String::compareToIgnoreCase);
+        .thenComparing(info -> Optionull.mapOrDefault(info.getTeam(), PlayerTeam::getName, ""))
+        .thenComparing(info -> info.getProfile().getName(), String::compareToIgnoreCase);
     public static final int MAX_ROWS_PER_COL = 20;
     private final Minecraft minecraft;
     private final Gui gui;
@@ -138,7 +138,7 @@ public class PlayerTabOverlay {
 
         if (!this.healthStates.isEmpty()) {
             Set<UUID> set = list.stream().map(player -> player.getProfile().getId()).collect(Collectors.toSet());
-            this.healthStates.keySet().removeIf(uUID -> !set.contains(uUID));
+            this.healthStates.keySet().removeIf(healthState -> !set.contains(healthState));
         }
 
         int n = list.size();
@@ -275,7 +275,7 @@ public class PlayerTabOverlay {
     }
 
     private void renderTablistHearts(int y, int minX, int maxX, UUID playerUuid, GuiGraphics guiGraphics, int health) {
-        PlayerTabOverlay.HealthState healthState = this.healthStates.computeIfAbsent(playerUuid, uUID -> new PlayerTabOverlay.HealthState(health));
+        PlayerTabOverlay.HealthState healthState = this.healthStates.computeIfAbsent(playerUuid, uuid -> new PlayerTabOverlay.HealthState(health));
         healthState.update(health, this.gui.getGuiTicks());
         int i = Mth.positiveCeilDiv(Math.max(health, healthState.displayedValue()), 2);
         int j = Math.max(health, Math.max(healthState.displayedValue(), 20)) / 2;

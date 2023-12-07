@@ -16,11 +16,11 @@ public record EntityTypePredicate(HolderSet<EntityType<?>> types) {
         )
         .flatComapMap(
             either -> either.map(
-                tagKey -> new EntityTypePredicate(BuiltInRegistries.ENTITY_TYPE.getOrCreateTag((TagKey<EntityType<?>>)tagKey)),
-                holder -> new EntityTypePredicate(HolderSet.direct(holder))
+                entities -> new EntityTypePredicate(BuiltInRegistries.ENTITY_TYPE.getOrCreateTag((TagKey<EntityType<?>>)entities)),
+                entityType -> new EntityTypePredicate(HolderSet.direct(entityType))
             ),
-            entityTypePredicate -> {
-                HolderSet<EntityType<?>> holderSet = entityTypePredicate.types();
+            entityPredicate -> {
+                HolderSet<EntityType<?>> holderSet = entityPredicate.types();
                 Optional<TagKey<EntityType<?>>> optional = holderSet.unwrapKey();
                 if (optional.isPresent()) {
                     return DataResult.success(Either.left(optional.get()));

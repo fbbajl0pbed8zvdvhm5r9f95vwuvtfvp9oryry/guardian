@@ -314,9 +314,9 @@ public class BuiltInRegistries {
     }
 
     private static void createContents() {
-        LOADERS.forEach((resourceLocation, supplier) -> {
-            if (supplier.get() == null) {
-                LOGGER.error("Unable to bootstrap registry '{}'", resourceLocation);
+        LOADERS.forEach((path, loader) -> {
+            if (loader.get() == null) {
+                LOGGER.error("Unable to bootstrap registry '{}'", path);
             }
         });
     }
@@ -330,14 +330,14 @@ public class BuiltInRegistries {
     }
 
     private static <T extends Registry<?>> void validate(Registry<T> registry) {
-        registry.forEach(registry2 -> {
-            if (registry2.keySet().isEmpty()) {
-                Util.logAndPauseIfInIde("Registry '" + registry.getKey((T)registry2) + "' was empty after loading");
+        registry.forEach(value -> {
+            if (value.keySet().isEmpty()) {
+                Util.logAndPauseIfInIde("Registry '" + registry.getKey((T)value) + "' was empty after loading");
             }
 
-            if (registry2 instanceof DefaultedRegistry) {
-                ResourceLocation resourceLocation = ((DefaultedRegistry)registry2).getDefaultKey();
-                Validate.notNull(registry2.get(resourceLocation), "Missing default of DefaultedMappedRegistry: " + resourceLocation);
+            if (value instanceof DefaultedRegistry) {
+                ResourceLocation resourceLocation = ((DefaultedRegistry)value).getDefaultKey();
+                Validate.notNull(value.get(resourceLocation), "Missing default of DefaultedMappedRegistry: " + resourceLocation);
             }
         });
     }

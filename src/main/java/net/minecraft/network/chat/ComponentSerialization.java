@@ -27,7 +27,7 @@ import net.minecraft.util.StringRepresentable;
 public class ComponentSerialization {
     public static final Codec<Component> CODEC = ExtraCodecs.recursive("Component", ComponentSerialization::createCodec);
     public static final Codec<Component> FLAT_CODEC = ExtraCodecs.FLAT_JSON
-        .flatXmap(jsonElement -> CODEC.parse(JsonOps.INSTANCE, jsonElement), component -> CODEC.encodeStart(JsonOps.INSTANCE, component));
+        .flatXmap(component -> CODEC.parse(JsonOps.INSTANCE, component), component -> CODEC.encodeStart(JsonOps.INSTANCE, component));
 
     private static MutableComponent createFromList(List<Component> components) {
         MutableComponent mutableComponent = components.get(0).copy();
@@ -43,7 +43,7 @@ public class ComponentSerialization {
         T[] types, Function<T, MapCodec<? extends E>> codecGetter, Function<E, T> typeGetter, String typeFieldName
     ) {
         MapCodec<E> mapCodec = new ComponentSerialization.FuzzyCodec<>(
-            Stream.<T>of(types).map(codecGetter).toList(), object -> codecGetter.apply(typeGetter.apply(object))
+            Stream.<T>of(types).map(codecGetter).toList(), codecElement -> codecGetter.apply(typeGetter.apply(codecElement))
         );
         Codec<T> codec = StringRepresentable.fromValues((Supplier<T[]>)(() -> types));
         MapCodec<E> mapCodec2 = codec.dispatchMap(typeFieldName, typeGetter, stringRepresentable -> codecGetter.apply((T)stringRepresentable).codec());
@@ -66,10 +66,10 @@ public class ComponentSerialization {
         );
         return Codec.either(Codec.either(Codec.STRING, ExtraCodecs.nonEmptyList(codec.listOf())), codec2)
             .xmap(
-                either -> either.map(eitherx -> eitherx.map(Component::literal, ComponentSerialization::createFromList), component -> (Component)component),
-                component -> {
-                    String string = component.tryCollapseToString();
-                    return string != null ? Either.left(Either.left(string)) : Either.right(component);
+                either -> either.map(eitherx -> eitherx.map(Component::literal, ComponentSerialization::createFromList), content -> (Component)content),
+                content -> {
+                    String string = content.tryCollapseToString();
+                    return string != null ? Either.left(Either.left(string)) : Either.right(content);
                 }
             );
     }

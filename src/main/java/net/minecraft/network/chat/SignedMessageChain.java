@@ -85,11 +85,11 @@ public class SignedMessageChain {
     @FunctionalInterface
     public interface Decoder {
         static SignedMessageChain.Decoder unsigned(UUID id, BooleanSupplier shouldEnforceSecureProfile) {
-            return (messageSignature, signedMessageBody) -> {
+            return (signature, body) -> {
                 if (shouldEnforceSecureProfile.getAsBoolean()) {
                     throw new SignedMessageChain.DecodeException(Component.translatable("chat.disabled.missingProfileKey"), false);
                 } else {
-                    return PlayerChatMessage.unsigned(id, signedMessageBody.content());
+                    return PlayerChatMessage.unsigned(id, body.content());
                 }
             };
         }

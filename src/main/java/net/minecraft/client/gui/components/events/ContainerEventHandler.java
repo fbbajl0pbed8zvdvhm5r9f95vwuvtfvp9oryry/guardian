@@ -110,7 +110,7 @@ public interface ContainerEventHandler extends GuiEventListener {
 
     @Override
     default boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        return this.getChildAt(mouseX, mouseY).filter(guiEventListener -> guiEventListener.mouseScrolled(mouseX, mouseY, scrollX, scrollY)).isPresent();
+        return this.getChildAt(mouseX, mouseY).filter(listener -> listener.mouseScrolled(mouseX, mouseY, scrollX, scrollY)).isPresent();
     }
 
     /**
@@ -240,7 +240,7 @@ public interface ContainerEventHandler extends GuiEventListener {
         boolean bl = tabNavigation.forward();
         GuiEventListener guiEventListener = this.getFocused();
         List<? extends GuiEventListener> list = new ArrayList<>(this.children());
-        Collections.sort(list, Comparator.comparingInt(guiEventListenerx -> guiEventListenerx.getTabOrderGroup()));
+        Collections.sort(list, Comparator.comparingInt(listener -> listener.getTabOrderGroup()));
         int i = list.indexOf(guiEventListener);
         int j;
         if (guiEventListener != null && i >= 0) {
@@ -321,10 +321,10 @@ public interface ContainerEventHandler extends GuiEventListener {
         }
 
         Comparator<GuiEventListener> comparator = Comparator.comparing(
-            guiEventListener -> guiEventListener.getRectangle().getBoundInDirection(direction.getOpposite()), direction.coordinateValueComparator()
+            listenerx -> listenerx.getRectangle().getBoundInDirection(direction.getOpposite()), direction.coordinateValueComparator()
         );
         Comparator<GuiEventListener> comparator2 = Comparator.comparing(
-            guiEventListener -> guiEventListener.getRectangle().getBoundInDirection(screenDirection.getOpposite()), screenDirection.coordinateValueComparator()
+            listenerx -> listenerx.getRectangle().getBoundInDirection(screenDirection.getOpposite()), screenDirection.coordinateValueComparator()
         );
         list.sort(comparator.thenComparing(comparator2));
 

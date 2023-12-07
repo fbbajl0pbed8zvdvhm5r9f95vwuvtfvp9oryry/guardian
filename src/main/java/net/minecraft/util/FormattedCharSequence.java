@@ -32,7 +32,7 @@ public interface FormattedCharSequence {
     }
 
     static FormattedCharSink decorateOutput(FormattedCharSink sink, Int2IntFunction codePointMapper) {
-        return (i, style, j) -> sink.accept(i, style, codePointMapper.apply(j));
+        return (index, style, codePoint) -> sink.accept(index, style, codePointMapper.apply(codePoint));
     }
 
     static FormattedCharSequence composite() {

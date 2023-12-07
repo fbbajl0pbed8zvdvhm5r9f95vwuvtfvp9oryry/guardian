@@ -28,12 +28,12 @@ public interface HolderLookup<T> extends HolderGetter<T> {
         return new HolderLookup.Delegate<T>(this) {
             @Override
             public Optional<Holder.Reference<T>> get(ResourceKey<T> resourceKey) {
-                return this.parent.get(resourceKey).filter(reference -> predicate.test(reference.value()));
+                return this.parent.get(resourceKey).filter(holder -> predicate.test(holder.value()));
             }
 
             @Override
             public Stream<Holder.Reference<T>> listElements() {
-                return this.parent.listElements().filter(reference -> predicate.test(reference.value()));
+                return this.parent.listElements().filter(holder -> predicate.test(holder.value()));
             }
         };
     }
@@ -109,7 +109,7 @@ public interface HolderLookup<T> extends HolderGetter<T> {
 
         default HolderLookup<T> filterFeatures(FeatureFlagSet enabledFeatures) {
             return FeatureElement.FILTERED_REGISTRIES.contains(this.key())
-                ? this.filterElements(object -> ((FeatureElement)object).isEnabled(enabledFeatures))
+                ? this.filterElements(featureElement -> ((FeatureElement)featureElement).isEnabled(enabledFeatures))
                 : this;
         }
 

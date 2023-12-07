@@ -104,10 +104,10 @@ public class HashCache {
      */
     public void purgeStaleAndWrite() throws IOException {
         Set<Path> set = new HashSet<>();
-        this.caches.forEach((string, providerCache) -> {
-            if (this.cachesToWrite.contains(string)) {
-                Path path = this.getProviderCachePath(string);
-                providerCache.save(this.rootDir, path, DateTimeFormatter.ISO_LOCAL_DATE_TIME.format(LocalDateTime.now()) + "\t" + string);
+        this.caches.forEach((cacheName, providerCache) -> {
+            if (this.cachesToWrite.contains(cacheName)) {
+                Path path = this.getProviderCachePath(cacheName);
+                providerCache.save(this.rootDir, path, DateTimeFormatter.ISO_LOCAL_DATE_TIME.format(LocalDateTime.now()) + "\t" + cacheName);
             }
 
             set.addAll(providerCache.data().keySet());
@@ -203,9 +203,9 @@ public class HashCache {
                 String[] strings = string.substring("// ".length()).split("\t", 2);
                 String string2 = strings[0];
                 Builder<Path, HashCode> builder = ImmutableMap.builder();
-                bufferedReader.lines().forEach(stringx -> {
-                    int i = stringx.indexOf(32);
-                    builder.put(rootDir.resolve(stringx.substring(i + 1)), HashCode.fromString(stringx.substring(0, i)));
+                bufferedReader.lines().forEach(line -> {
+                    int i = line.indexOf(32);
+                    builder.put(rootDir.resolve(line.substring(i + 1)), HashCode.fromString(line.substring(0, i)));
                 });
                 return new HashCache.ProviderCache(string2, builder.build());
             }

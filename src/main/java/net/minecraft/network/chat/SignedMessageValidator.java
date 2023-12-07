@@ -10,8 +10,8 @@ import org.slf4j.Logger;
 public interface SignedMessageValidator {
     Logger LOGGER = LogUtils.getLogger();
     SignedMessageValidator ACCEPT_UNSIGNED = PlayerChatMessage::removeSignature;
-    SignedMessageValidator REJECT_ALL = playerChatMessage -> {
-        LOGGER.error("Received chat message from {}, but they have no chat session initialized and secure chat is enforced", playerChatMessage.sender());
+    SignedMessageValidator REJECT_ALL = message -> {
+        LOGGER.error("Received chat message from {}, but they have no chat session initialized and secure chat is enforced", message.sender());
         return null;
     };
 

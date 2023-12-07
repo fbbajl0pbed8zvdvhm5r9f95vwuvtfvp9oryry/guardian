@@ -44,8 +44,8 @@ public class ClientPackSource extends BuiltInPackSource {
     @Nullable
     private final Path externalAssetDir;
 
-    public ClientPackSource(Path path, DirectoryValidator directoryValidator) {
-        super(PackType.CLIENT_RESOURCES, createVanillaPackSource(path), PACKS_DIR, directoryValidator);
+    public ClientPackSource(Path path, DirectoryValidator validator) {
+        super(PackType.CLIENT_RESOURCES, createVanillaPackSource(path), PACKS_DIR, validator);
         this.externalAssetDir = this.findExplodedAssetPacks(path);
     }
 

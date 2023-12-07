@@ -88,9 +88,7 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
     }
 
     private void addOptionalTasks() {
-        this.server
-            .getServerResourcePack()
-            .ifPresent(serverResourcePackInfo -> this.configurationTasks.add(new ServerResourcePackConfigurationTask(serverResourcePackInfo)));
+        this.server.getServerResourcePack().ifPresent(resourcePack -> this.configurationTasks.add(new ServerResourcePackConfigurationTask(resourcePack)));
     }
 
     @Override

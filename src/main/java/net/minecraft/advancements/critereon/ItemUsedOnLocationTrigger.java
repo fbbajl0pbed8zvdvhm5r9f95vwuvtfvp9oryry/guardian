@@ -38,7 +38,7 @@ public class ItemUsedOnLocationTrigger extends SimpleCriterionTrigger<ItemUsedOn
             .withParameter(LootContextParams.TOOL, stack)
             .create(LootContextParamSets.ADVANCEMENT_LOCATION);
         LootContext lootContext = new LootContext.Builder(lootParams).create(Optional.empty());
-        this.trigger(player, triggerInstance -> triggerInstance.matches(lootContext));
+        this.trigger(player, trigger -> trigger.matches(lootContext));
     }
 
     public record TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ContextAwarePredicate> location)

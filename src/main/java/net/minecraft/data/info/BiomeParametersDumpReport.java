@@ -41,13 +41,13 @@ public class BiomeParametersDumpReport implements DataProvider {
     public CompletableFuture<?> run(CachedOutput output) {
         return this.registries
             .thenCompose(
-                provider -> {
-                    DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, provider);
+                lookupProvider -> {
+                    DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, lookupProvider);
                     List<CompletableFuture<?>> list = new ArrayList<>();
                     MultiNoiseBiomeSourceParameterList.knownPresets()
                         .forEach(
-                            (preset, parameterList) -> list.add(
-                                dumpValue(this.createPath(preset.id()), output, dynamicOps, CODEC, (Climate.ParameterList<ResourceKey<Biome>>)parameterList)
+                            (preset, parameters) -> list.add(
+                                dumpValue(this.createPath(preset.id()), output, dynamicOps, CODEC, (Climate.ParameterList<ResourceKey<Biome>>)parameters)
                             )
                         );
                     return CompletableFuture.allOf(list.toArray(CompletableFuture[]::new));
@@ -57,7 +57,7 @@ public class BiomeParametersDumpReport implements DataProvider {
 
     private static <E> CompletableFuture<?> dumpValue(Path path, CachedOutput output, DynamicOps<JsonElement> ops, Encoder<E> encoder, E value) {
         Optional<JsonElement> optional = encoder.encodeStart(ops, value)
-            .resultOrPartial(string -> LOGGER.error("Couldn't serialize element {}: {}", path, string));
+            .resultOrPartial(error -> LOGGER.error("Couldn't serialize element {}: {}", path, error));
         return optional.isPresent() ? DataProvider.saveStable(output, optional.get(), path) : CompletableFuture.completedFuture(null);
     }
 

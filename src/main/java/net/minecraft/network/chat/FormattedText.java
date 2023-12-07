@@ -88,8 +88,8 @@ public interface FormattedText {
      */
     default String getString() {
         StringBuilder stringBuilder = new StringBuilder();
-        this.visit(string -> {
-            stringBuilder.append(string);
+        this.visit(content -> {
+            stringBuilder.append(content);
             return Optional.empty();
         });
         return stringBuilder.toString();

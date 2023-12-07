@@ -134,7 +134,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     @Override
     public void handleResourcePackPop(ClientboundResourcePackPopPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
-        packet.id().ifPresentOrElse(uUID -> this.minecraft.getDownloadedPackSource().popPack(uUID), () -> this.minecraft.getDownloadedPackSource().popAll());
+        packet.id().ifPresentOrElse(id -> this.minecraft.getDownloadedPackSource().popPack(id), () -> this.minecraft.getDownloadedPackSource().popAll());
     }
 
     static Component preparePackPrompt(Component line1, @Nullable Component line2) {

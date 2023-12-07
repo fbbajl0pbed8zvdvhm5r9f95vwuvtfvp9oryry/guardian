@@ -74,7 +74,7 @@ public class ComponentUtils {
     }
 
     public static Component formatList(Collection<String> elements) {
-        return formatAndSortList(elements, string -> Component.literal(string).withStyle(ChatFormatting.GREEN));
+        return formatAndSortList(elements, content -> Component.literal(content).withStyle(ChatFormatting.GREEN));
     }
 
     public static <T extends Comparable<T>> Component formatAndSortList(Collection<T> elements, Function<T, Component> componentExtractor) {

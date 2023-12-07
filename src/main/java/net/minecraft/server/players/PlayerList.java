@@ -369,7 +369,7 @@ public abstract class PlayerList {
             if (entity.hasExactlyOnePlayerPassenger()) {
                 LOGGER.debug("Removing player mount");
                 player.stopRiding();
-                entity.getPassengersAndSelf().forEach(entityx -> entityx.setRemoved(Entity.RemovalReason.UNLOADED_WITH_PLAYER));
+                entity.getPassengersAndSelf().forEach(passenger -> passenger.setRemoved(Entity.RemovalReason.UNLOADED_WITH_PLAYER));
             }
         }
 
@@ -808,7 +808,7 @@ public abstract class PlayerList {
     }
 
     public void broadcastSystemMessage(Component message, boolean bypassHiddenChat) {
-        this.broadcastSystemMessage(message, serverPlayer -> message, bypassHiddenChat);
+        this.broadcastSystemMessage(message, player -> message, bypassHiddenChat);
     }
 
     public void broadcastSystemMessage(Component serverMessage, Function<ServerPlayer, Component> playerMessageFactory, boolean bypassHiddenChat) {

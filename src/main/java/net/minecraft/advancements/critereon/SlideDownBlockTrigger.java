@@ -20,7 +20,7 @@ public class SlideDownBlockTrigger extends SimpleCriterionTrigger<SlideDownBlock
     }
 
     public void trigger(ServerPlayer player, BlockState state) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(state));
+        this.trigger(player, trigger -> trigger.matches(state));
     }
 
     public record TriggerInstance(Optional<ContextAwarePredicate> player, Optional<Holder<Block>> block, Optional<StatePropertiesPredicate> state)
@@ -41,9 +41,9 @@ public class SlideDownBlockTrigger extends SimpleCriterionTrigger<SlideDownBlock
         private static DataResult<SlideDownBlockTrigger.TriggerInstance> validate(SlideDownBlockTrigger.TriggerInstance triggerInstance) {
             return triggerInstance.block
                 .<DataResult<SlideDownBlockTrigger.TriggerInstance>>flatMap(
-                    holder -> triggerInstance.state
-                        .<String>flatMap(statePropertiesPredicate -> statePropertiesPredicate.checkState(((Block)holder.value()).getStateDefinition()))
-                        .map(string -> DataResult.error(() -> "Block" + holder + " has no property " + string))
+                    block -> triggerInstance.state
+                        .<String>flatMap(predicate -> predicate.checkState(((Block)block.value()).getStateDefinition()))
+                        .map(stateProperty -> DataResult.error(() -> "Block" + block + " has no property " + stateProperty))
                 )
                 .orElseGet(() -> DataResult.success(triggerInstance));
         }

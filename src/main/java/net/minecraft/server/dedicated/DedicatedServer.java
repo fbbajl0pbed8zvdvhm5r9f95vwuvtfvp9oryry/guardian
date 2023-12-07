@@ -571,7 +571,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     }
 
     public void storeUsingWhiteList(boolean isStoreUsingWhiteList) {
-        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.whiteList.update(this.registryAccess(), isStoreUsingWhiteList));
+        this.settings.update(properties -> properties.whiteList.update(this.registryAccess(), isStoreUsingWhiteList));
     }
 
     /**

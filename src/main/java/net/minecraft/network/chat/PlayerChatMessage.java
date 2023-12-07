@@ -20,17 +20,15 @@ public record PlayerChatMessage(
     public static final MapCodec<PlayerChatMessage> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 SignedMessageLink.CODEC.fieldOf("link").forGetter(PlayerChatMessage::link),
-                MessageSignature.CODEC.optionalFieldOf("signature").forGetter(playerChatMessage -> Optional.ofNullable(playerChatMessage.signature)),
+                MessageSignature.CODEC.optionalFieldOf("signature").forGetter(chatMessage -> Optional.ofNullable(chatMessage.signature)),
                 SignedMessageBody.MAP_CODEC.forGetter(PlayerChatMessage::signedBody),
-                ComponentSerialization.CODEC
-                    .optionalFieldOf("unsigned_content")
-                    .forGetter(playerChatMessage -> Optional.ofNullable(playerChatMessage.unsignedContent)),
+                ComponentSerialization.CODEC.optionalFieldOf("unsigned_content").forGetter(chatMessage -> Optional.ofNullable(chatMessage.unsignedContent)),
                 FilterMask.CODEC.optionalFieldOf("filter_mask", FilterMask.PASS_THROUGH).forGetter(PlayerChatMessage::filterMask)
             )
             .apply(
                 instance,
-                (signedMessageLink, optional, signedMessageBody, optional2, filterMask) -> new PlayerChatMessage(
-                    signedMessageLink, optional.orElse(null), signedMessageBody, optional2.orElse(null), filterMask
+                (messageLink, signature, signedBody, unsignedContent, filterMask) -> new PlayerChatMessage(
+                    messageLink, signature.orElse(null), signedBody, unsignedContent.orElse(null), filterMask
                 )
             )
     );

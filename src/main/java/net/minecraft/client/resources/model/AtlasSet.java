@@ -44,8 +44,8 @@ public class AtlasSet implements AutoCloseable {
             .collect(
                 Collectors.toMap(
                     Entry::getKey,
-                    entry -> {
-                        AtlasSet.AtlasEntry atlasEntry = entry.getValue();
+                    atlasesEntry -> {
+                        AtlasSet.AtlasEntry atlasEntry = atlasesEntry.getValue();
                         return SpriteLoader.create(atlasEntry.atlas)
                             .loadAndStitch(resourceManager, atlasEntry.atlasInfoLocation, mipLevel, executor)
                             .thenApply(preparations -> new AtlasSet.StitchResult(atlasEntry.atlas, preparations));

@@ -573,14 +573,12 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
         BuiltInRegistries.FROG_VARIANT
             .holders()
             .forEach(
-                reference -> builder.addCriterion(
-                    reference.key().location().toString(),
+                holder -> builder.addCriterion(
+                    holder.key().location().toString(),
                     PlayerInteractTrigger.TriggerInstance.itemUsedOnEntity(
                         ItemPredicate.Builder.item().of(Items.LEAD),
                         Optional.of(
-                            EntityPredicate.wrap(
-                                EntityPredicate.Builder.entity().of(EntityType.FROG).subPredicate(EntitySubPredicate.variant(reference.value()))
-                            )
+                            EntityPredicate.wrap(EntityPredicate.Builder.entity().of(EntityType.FROG).subPredicate(EntitySubPredicate.variant(holder.value())))
                         )
                     )
                 )
@@ -603,17 +601,17 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
         Advancement.Builder builder, Stream<EntityType<?>> breedableAnimals, Stream<EntityType<?>> indirectlyBreedableAnimals
     ) {
         breedableAnimals.forEach(
-            entityType -> builder.addCriterion(
-                EntityType.getKey((EntityType<?>)entityType).toString(),
-                BredAnimalsTrigger.TriggerInstance.bredAnimals(EntityPredicate.Builder.entity().of((EntityType<?>)entityType))
+            animal -> builder.addCriterion(
+                EntityType.getKey((EntityType<?>)animal).toString(),
+                BredAnimalsTrigger.TriggerInstance.bredAnimals(EntityPredicate.Builder.entity().of((EntityType<?>)animal))
             )
         );
         indirectlyBreedableAnimals.forEach(
-            entityType -> builder.addCriterion(
-                EntityType.getKey((EntityType<?>)entityType).toString(),
+            animal -> builder.addCriterion(
+                EntityType.getKey((EntityType<?>)animal).toString(),
                 BredAnimalsTrigger.TriggerInstance.bredAnimals(
-                    Optional.of(EntityPredicate.Builder.entity().of((EntityType<?>)entityType).build()),
-                    Optional.of(EntityPredicate.Builder.entity().of((EntityType<?>)entityType).build()),
+                    Optional.of(EntityPredicate.Builder.entity().of((EntityType<?>)animal).build()),
+                    Optional.of(EntityPredicate.Builder.entity().of((EntityType<?>)animal).build()),
                     Optional.empty()
                 )
             )

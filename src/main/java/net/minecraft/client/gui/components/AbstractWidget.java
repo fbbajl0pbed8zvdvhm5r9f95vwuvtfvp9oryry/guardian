@@ -102,22 +102,24 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         renderScrollingString(guiGraphics, font, text, (minX + maxX) / 2, minX, minY, maxX, maxY, color);
     }
 
-    protected static void renderScrollingString(GuiGraphics guiGraphics, Font font, Component text, int i, int minX, int minY, int maxX, int maxY, int color) {
-        int j = font.width(text);
-        int k = (minY + maxY - 9) / 2 + 1;
-        int l = maxX - minX;
-        if (j > l) {
-            int m = j - l;
+    protected static void renderScrollingString(
+        GuiGraphics guiGraphics, Font font, Component text, int centerX, int minX, int minY, int maxX, int maxY, int color
+    ) {
+        int i = font.width(text);
+        int j = (minY + maxY - 9) / 2 + 1;
+        int k = maxX - minX;
+        if (i > k) {
+            int l = i - k;
             double d = Util.getMillis() / 1000.0;
-            double e = Math.max(m * 0.5, 3.0);
+            double e = Math.max(l * 0.5, 3.0);
             double f = Math.sin((Math.PI / 2) * Math.cos((Math.PI * 2) * d / e)) / 2.0 + 0.5;
-            double g = Mth.lerp(f, 0.0, m);
+            double g = Mth.lerp(f, 0.0, l);
             guiGraphics.enableScissor(minX, minY, maxX, maxY);
-            guiGraphics.drawString(font, text, minX - (int)g, k, color);
+            guiGraphics.drawString(font, text, minX - (int)g, j, color);
             guiGraphics.disableScissor();
         } else {
-            int n = Mth.clamp(i, minX + j / 2, maxX - j / 2);
-            guiGraphics.drawCenteredString(font, text, n, k, color);
+            int m = Mth.clamp(centerX, minX + i / 2, maxX - i / 2);
+            guiGraphics.drawCenteredString(font, text, m, j, color);
         }
     }
 

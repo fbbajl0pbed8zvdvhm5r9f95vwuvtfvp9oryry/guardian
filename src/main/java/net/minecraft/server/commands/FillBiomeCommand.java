@@ -89,12 +89,12 @@ public class FillBiomeCommand {
     private static BiomeResolver makeResolver(
         MutableInt biomeEntries, ChunkAccess chunk, BoundingBox targetRegion, Holder<Biome> replacementBiome, Predicate<Holder<Biome>> filter
     ) {
-        return (i, j, k, sampler) -> {
-            int l = QuartPos.toBlock(i);
-            int m = QuartPos.toBlock(j);
-            int n = QuartPos.toBlock(k);
-            Holder<Biome> holder2 = chunk.getNoiseBiome(i, j, k);
-            if (targetRegion.isInside(l, m, n) && filter.test(holder2)) {
+        return (x, y, z, sampler) -> {
+            int i = QuartPos.toBlock(x);
+            int j = QuartPos.toBlock(y);
+            int k = QuartPos.toBlock(z);
+            Holder<Biome> holder2 = chunk.getNoiseBiome(x, y, z);
+            if (targetRegion.isInside(i, j, k) && filter.test(holder2)) {
                 biomeEntries.increment();
                 return replacementBiome;
             } else {
@@ -104,7 +104,7 @@ public class FillBiomeCommand {
     }
 
     public static Either<Integer, CommandSyntaxException> fill(ServerLevel level, BlockPos from, BlockPos to, Holder<Biome> biome) {
-        return fill(level, from, to, biome, holder -> true, supplier -> {});
+        return fill(level, from, to, biome, biomex -> true, message -> {});
     }
 
     public static Either<Integer, CommandSyntaxException> fill(

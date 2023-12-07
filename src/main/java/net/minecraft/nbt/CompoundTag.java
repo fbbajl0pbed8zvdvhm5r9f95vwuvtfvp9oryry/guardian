@@ -22,10 +22,10 @@ import net.minecraft.ReportedException;
 public class CompoundTag implements Tag {
     public static final Codec<CompoundTag> CODEC = Codec.PASSTHROUGH
         .comapFlatMap(
-            dynamic -> {
-                Tag tag = dynamic.convert(NbtOps.INSTANCE).getValue();
-                return tag instanceof CompoundTag compoundTag
-                    ? DataResult.success(compoundTag == dynamic.getValue() ? compoundTag.copy() : compoundTag)
+            compoundTag -> {
+                Tag tag = compoundTag.convert(NbtOps.INSTANCE).getValue();
+                return tag instanceof CompoundTag compoundTag2
+                    ? DataResult.success(compoundTag2 == compoundTag.getValue() ? compoundTag2.copy() : compoundTag2)
                     : DataResult.error(() -> "Not a compound tag: " + tag);
             },
             compoundTag -> new Dynamic<>(NbtOps.INSTANCE, compoundTag.copy())

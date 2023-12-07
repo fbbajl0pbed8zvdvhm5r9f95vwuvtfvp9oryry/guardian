@@ -30,7 +30,7 @@ import org.slf4j.Logger;
 public class BlockPos extends Vec3i {
     public static final Codec<BlockPos> CODEC = Codec.INT_STREAM
         .<BlockPos>comapFlatMap(
-            intStream -> Util.fixedSize(intStream, 3).map(is -> new BlockPos(is[0], is[1], is[2])),
+            positions -> Util.fixedSize(positions, 3).map(positionsx -> new BlockPos(positionsx[0], positionsx[1], positionsx[2])),
             blockPos -> IntStream.of(blockPos.getX(), blockPos.getY(), blockPos.getZ())
         )
         .stable();

@@ -23,13 +23,13 @@ public interface StreamTagVisitor {
 
     StreamTagVisitor.ValueResult visit(long[] entry);
 
-    StreamTagVisitor.ValueResult visitList(TagType<?> type, int i);
+    StreamTagVisitor.ValueResult visitList(TagType<?> type, int size);
 
     StreamTagVisitor.EntryResult visitEntry(TagType<?> type);
 
     StreamTagVisitor.EntryResult visitEntry(TagType<?> type, String id);
 
-    StreamTagVisitor.EntryResult visitElement(TagType<?> type, int i);
+    StreamTagVisitor.EntryResult visitElement(TagType<?> type, int size);
 
     StreamTagVisitor.ValueResult visitContainerEnd();
 

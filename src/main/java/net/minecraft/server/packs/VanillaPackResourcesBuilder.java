@@ -29,7 +29,7 @@ import org.slf4j.Logger;
 
 public class VanillaPackResourcesBuilder {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static Consumer<VanillaPackResourcesBuilder> developmentConfig = vanillaPackResourcesBuilder -> {};
+    public static Consumer<VanillaPackResourcesBuilder> developmentConfig = builder -> {};
     private static final Map<PackType, Path> ROOT_DIR_BY_TYPE = Util.make(() -> {
         synchronized (VanillaPackResources.class) {
             Builder<PackType, Path> builder = ImmutableMap.builder();
@@ -97,7 +97,7 @@ public class VanillaPackResourcesBuilder {
 
     private void pushPathForType(PackType packType, Path path) {
         if (this.validateDirPath(path)) {
-            this.pathsForType.computeIfAbsent(packType, packTypex -> new LinkedHashSet<>()).add(path);
+            this.pathsForType.computeIfAbsent(packType, type -> new LinkedHashSet<>()).add(path);
         }
     }
 

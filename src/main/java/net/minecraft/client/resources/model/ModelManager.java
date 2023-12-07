@@ -103,7 +103,12 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
         CompletableFuture<Map<ResourceLocation, List<ModelBakery.LoadedJson>>> completableFuture2 = loadBlockStates(resourceManager, backgroundExecutor);
         CompletableFuture<ModelBakery> completableFuture3 = completableFuture.thenCombineAsync(
             completableFuture2,
-            (mapx, map2) -> new ModelBakery(this.blockColors, preparationsProfiler, mapx, (Map<ResourceLocation, List<ModelBakery.LoadedJson>>)map2),
+            (modelResources, blockStateResources) -> new ModelBakery(
+                this.blockColors,
+                preparationsProfiler,
+                (Map<ResourceLocation, BlockModel>)modelResources,
+                (Map<ResourceLocation, List<ModelBakery.LoadedJson>>)blockStateResources
+            ),
             backgroundExecutor
         );
         Map<ResourceLocation, CompletableFuture<AtlasSet.StitchResult>> map = this.atlases
@@ -125,10 +130,10 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
     private static CompletableFuture<Map<ResourceLocation, BlockModel>> loadBlockModels(ResourceManager resourceManager, Executor executor) {
         return CompletableFuture.<Map<ResourceLocation, Resource>>supplyAsync(() -> ModelBakery.MODEL_LISTER.listMatchingResources(resourceManager), executor)
             .thenCompose(
-                map -> {
-                    List<CompletableFuture<Pair<ResourceLocation, BlockModel>>> list = new ArrayList<>(map.size());
+                modelResources -> {
+                    List<CompletableFuture<Pair<ResourceLocation, BlockModel>>> list = new ArrayList<>(modelResources.size());
 
-                    for (Entry<ResourceLocation, Resource> entry : map.entrySet()) {
+                    for (Entry<ResourceLocation, Resource> entry : modelResources.entrySet()) {
                         list.add(CompletableFuture.supplyAsync(() -> {
                             try (Reader reader = entry.getValue().openAsReader()) {
                                 return Pair.of(entry.getKey(), BlockModel.fromStream(reader));
@@ -140,7 +145,11 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
                     }
 
                     return Util.sequence(list)
-                        .thenApply(listx -> listx.stream().filter(Objects::nonNull).collect(Collectors.toUnmodifiableMap(Pair::getFirst, Pair::getSecond)));
+                        .thenApply(
+                            modelResourcePairs -> modelResourcePairs.stream()
+                                .filter(Objects::nonNull)
+                                .collect(Collectors.toUnmodifiableMap(Pair::getFirst, Pair::getSecond))
+                        );
                 }
             );
     }
@@ -150,10 +159,10 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
                 () -> ModelBakery.BLOCKSTATE_LISTER.listMatchingResourceStacks(resourceManager), executor
             )
             .thenCompose(
-                map -> {
-                    List<CompletableFuture<Pair<ResourceLocation, List<ModelBakery.LoadedJson>>>> list = new ArrayList<>(map.size());
+                blockStateResources -> {
+                    List<CompletableFuture<Pair<ResourceLocation, List<ModelBakery.LoadedJson>>>> list = new ArrayList<>(blockStateResources.size());
 
-                    for (Entry<ResourceLocation, List<Resource>> entry : map.entrySet()) {
+                    for (Entry<ResourceLocation, List<Resource>> entry : blockStateResources.entrySet()) {
                         list.add(CompletableFuture.supplyAsync(() -> {
                             List<Resource> listx = entry.getValue();
                             List<ModelBakery.LoadedJson> list2 = new ArrayList<>(listx.size());
@@ -172,7 +181,11 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
                     }
 
                     return Util.sequence(list)
-                        .thenApply(listx -> listx.stream().filter(Objects::nonNull).collect(Collectors.toUnmodifiableMap(Pair::getFirst, Pair::getSecond)));
+                        .thenApply(
+                            loadedBlockStates -> loadedBlockStates.stream()
+                                .filter(Objects::nonNull)
+                                .collect(Collectors.toUnmodifiableMap(Pair::getFirst, Pair::getSecond))
+                        );
                 }
             );
     }
@@ -183,24 +196,24 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
         profilerFiller.push("load");
         profilerFiller.popPush("baking");
         Multimap<ResourceLocation, Material> multimap = HashMultimap.create();
-        modelBakery.bakeModels((resourceLocation, material) -> {
+        modelBakery.bakeModels((path, material) -> {
             AtlasSet.StitchResult stitchResult = atlasPreparations.get(material.atlasLocation());
             TextureAtlasSprite textureAtlasSprite = stitchResult.getSprite(material.texture());
             if (textureAtlasSprite != null) {
                 return textureAtlasSprite;
             }
 
-            multimap.put(resourceLocation, material);
+            multimap.put(path, material);
             return stitchResult.missing();
         });
         multimap.asMap()
             .forEach(
-                (resourceLocation, collection) -> LOGGER.warn(
+                (path, material) -> LOGGER.warn(
                     "Missing textures in model {}:\n{}",
-                    resourceLocation,
-                    collection.stream()
+                    path,
+                    material.stream()
                         .sorted(Material.COMPARATOR)
-                        .map(material -> "    " + material.atlasLocation() + ":" + material.texture())
+                        .map(materialx -> "    " + materialx.atlasLocation() + ":" + materialx.texture())
                         .collect(Collectors.joining("\n"))
                 )
             );
@@ -210,10 +223,10 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
         Map<BlockState, BakedModel> map2 = new IdentityHashMap<>();
 
         for (Block block : BuiltInRegistries.BLOCK) {
-            block.getStateDefinition().getPossibleStates().forEach(blockState -> {
-                ResourceLocation resourceLocation = blockState.getBlock().builtInRegistryHolder().key().location();
-                BakedModel bakedModel2 = map.getOrDefault(BlockModelShaper.stateToModelLocation(resourceLocation, blockState), bakedModel);
-                map2.put(blockState, bakedModel2);
+            block.getStateDefinition().getPossibleStates().forEach(possibleState -> {
+                ResourceLocation resourceLocation = possibleState.getBlock().builtInRegistryHolder().key().location();
+                BakedModel bakedModel2 = map.getOrDefault(BlockModelShaper.stateToModelLocation(resourceLocation, possibleState), bakedModel);
+                map2.put(possibleState, bakedModel2);
             });
         }
 

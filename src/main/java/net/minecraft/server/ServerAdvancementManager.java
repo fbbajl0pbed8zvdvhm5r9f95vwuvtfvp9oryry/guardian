@@ -41,13 +41,13 @@ public class ServerAdvancementManager extends SimpleJsonResourceReloadListener {
 
     protected void apply(Map<ResourceLocation, JsonElement> object, ResourceManager resourceManager, ProfilerFiller profiler) {
         Builder<ResourceLocation, AdvancementHolder> builder = ImmutableMap.builder();
-        object.forEach((resourceLocation, jsonElement) -> {
+        object.forEach((path, json) -> {
             try {
-                Advancement advancement = Util.getOrThrow(Advancement.CODEC.parse(JsonOps.INSTANCE, jsonElement), JsonParseException::new);
-                this.validate(resourceLocation, advancement);
-                builder.put(resourceLocation, new AdvancementHolder(resourceLocation, advancement));
+                Advancement advancement = Util.getOrThrow(Advancement.CODEC.parse(JsonOps.INSTANCE, json), JsonParseException::new);
+                this.validate(path, advancement);
+                builder.put(path, new AdvancementHolder(path, advancement));
             } catch (Exception exception) {
-                LOGGER.error("Parsing error loading custom advancement {}: {}", resourceLocation, exception.getMessage());
+                LOGGER.error("Parsing error loading custom advancement {}: {}", path, exception.getMessage());
             }
         });
         this.advancements = builder.buildOrThrow();

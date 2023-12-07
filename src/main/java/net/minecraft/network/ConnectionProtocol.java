@@ -553,7 +553,7 @@ public enum ConnectionProtocol {
 
         Int2ObjectMap<Class<? extends Packet<?>>> packetsByIds() {
             Int2ObjectMap<Class<? extends Packet<?>>> int2ObjectMap = new Int2ObjectOpenHashMap<>();
-            this.packetSet.classToId.forEach((class_, integer) -> int2ObjectMap.put(integer.intValue(), (Class<? extends Packet<?>>)class_));
+            this.packetSet.classToId.forEach((clazz, id) -> int2ObjectMap.put(id.intValue(), (Class<? extends Packet<?>>)clazz));
             return int2ObjectMap;
         }
 
@@ -595,7 +595,7 @@ public enum ConnectionProtocol {
             }
 
             BundleDelimiterPacket<T> bundleDelimiterPacket = new BundleDelimiterPacket<>();
-            this.addPacket(BundleDelimiterPacket.class, friendlyByteBuf -> bundleDelimiterPacket);
+            this.addPacket(BundleDelimiterPacket.class, buffer -> bundleDelimiterPacket);
             this.bundlerInfo = BundlerInfo.createForPacket(packetClass, bundler, bundleDelimiterPacket);
             this.extraClasses.add(packetClass);
             return this;

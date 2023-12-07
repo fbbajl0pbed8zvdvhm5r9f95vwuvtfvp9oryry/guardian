@@ -589,13 +589,13 @@ public class GameTestHelper {
 
     public <E extends Entity & InventoryCarrier> void assertEntityInventoryContains(BlockPos pos, EntityType<E> entityType, Item item) {
         BlockPos blockPos = this.absolutePos(pos);
-        List<E> list = this.getLevel().getEntities(entityType, new AABB(blockPos), object -> object.isAlive());
+        List<E> list = this.getLevel().getEntities(entityType, new AABB(blockPos), entityx -> ((Entity)entityx).isAlive());
         if (list.isEmpty()) {
             throw new GameTestAssertPosException("Expected " + entityType.toShortString() + " to exist", blockPos, pos, this.getTick());
         }
 
         for (E entity : list) {
-            if (entity.getInventory().hasAnyMatching(itemStack -> itemStack.is(item))) {
+            if (entity.getInventory().hasAnyMatching(stack -> stack.is(item))) {
                 return;
             }
         }
@@ -624,15 +624,10 @@ public class GameTestHelper {
     }
 
     public void assertSameBlockStates(BoundingBox boundingBox, BlockPos pos) {
-        BlockPos.betweenClosedStream(boundingBox)
-            .forEach(
-                blockPos2 -> {
-                    BlockPos blockPos3 = pos.offset(
-                        blockPos2.getX() - boundingBox.minX(), blockPos2.getY() - boundingBox.minY(), blockPos2.getZ() - boundingBox.minZ()
-                    );
-                    this.assertSameBlockState(blockPos2, blockPos3);
-                }
-            );
+        BlockPos.betweenClosedStream(boundingBox).forEach(blockPos -> {
+            BlockPos blockPos3 = pos.offset(blockPos.getX() - boundingBox.minX(), blockPos.getY() - boundingBox.minY(), blockPos.getZ() - boundingBox.minZ());
+            this.assertSameBlockState(blockPos, blockPos3);
+        });
     }
 
     public void assertSameBlockState(BlockPos testPos, BlockPos comparisonPos) {

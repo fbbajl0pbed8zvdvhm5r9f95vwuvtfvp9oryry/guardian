@@ -25,7 +25,7 @@ public interface ResourceProvider {
     }
 
     static ResourceProvider fromMap(Map<ResourceLocation, Resource> resources) {
-        return resourceLocation -> Optional.ofNullable(resources.get(resourceLocation));
+        return resource -> Optional.ofNullable(resources.get(resource));
     }
 }
 

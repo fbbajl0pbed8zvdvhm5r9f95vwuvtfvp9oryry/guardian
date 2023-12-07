@@ -70,7 +70,7 @@ public class EditBox extends AbstractWidget implements Renderable {
      * Called to check if the text is valid
      */
     private Predicate<String> filter = Objects::nonNull;
-    private BiFunction<String, Integer, FormattedCharSequence> formatter = (string, integer) -> FormattedCharSequence.forward(string, Style.EMPTY);
+    private BiFunction<String, Integer, FormattedCharSequence> formatter = (text, codePoint) -> FormattedCharSequence.forward(text, Style.EMPTY);
     @Nullable
     private Component hint;
     private long focusedTime = Util.getMillis();

@@ -117,7 +117,7 @@ public record ItemPredicate(
         }
 
         public ItemPredicate.Builder of(ItemLike... items) {
-            this.items = Optional.of(HolderSet.direct(itemLike -> itemLike.asItem().builtInRegistryHolder(), items));
+            this.items = Optional.of(HolderSet.direct(item -> item.asItem().builtInRegistryHolder(), items));
             return this;
         }
 

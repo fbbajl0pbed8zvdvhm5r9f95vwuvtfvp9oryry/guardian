@@ -29,7 +29,7 @@ public record AnimationDefinition(float lengthInSeconds, boolean looping, Map<St
         }
 
         public AnimationDefinition.Builder addAnimation(String bone, AnimationChannel animationChannel) {
-            this.animationByBone.computeIfAbsent(bone, string -> Lists.newArrayList()).add(animationChannel);
+            this.animationByBone.computeIfAbsent(bone, bonex -> Lists.newArrayList()).add(animationChannel);
             return this;
         }
 

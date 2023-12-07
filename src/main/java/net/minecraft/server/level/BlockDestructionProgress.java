@@ -67,10 +67,8 @@ public class BlockDestructionProgress implements Comparable<BlockDestructionProg
         return Integer.hashCode(this.id);
     }
 
-    public int compareTo(BlockDestructionProgress blockDestructionProgress) {
-        return this.progress != blockDestructionProgress.progress
-            ? Integer.compare(this.progress, blockDestructionProgress.progress)
-            : Integer.compare(this.id, blockDestructionProgress.id);
+    public int compareTo(BlockDestructionProgress other) {
+        return this.progress != other.progress ? Integer.compare(this.progress, other.progress) : Integer.compare(this.id, other.id);
     }
 }
 

@@ -10,8 +10,7 @@ import net.minecraft.network.FriendlyByteBuf;
 
 public class ShriekParticleOption implements ParticleOptions {
     public static final Codec<ShriekParticleOption> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(Codec.INT.fieldOf("delay").forGetter(shriekParticleOption -> shriekParticleOption.delay))
-            .apply(instance, ShriekParticleOption::new)
+        instance -> instance.group(Codec.INT.fieldOf("delay").forGetter(shriekOption -> shriekOption.delay)).apply(instance, ShriekParticleOption::new)
     );
     public static final ParticleOptions.Deserializer<ShriekParticleOption> DESERIALIZER = new ParticleOptions.Deserializer<ShriekParticleOption>() {
         public ShriekParticleOption fromCommand(ParticleType<ShriekParticleOption> particleType, StringReader stringReader) throws CommandSyntaxException {

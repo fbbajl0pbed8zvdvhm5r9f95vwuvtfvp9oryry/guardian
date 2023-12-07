@@ -108,8 +108,8 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     public void addBoundingBox(BoundingBox boundingBox, List<StructuresDebugPayload.PieceInfo> pieces, ResourceKey<Level> dimension) {
-        this.postMainBoxes.computeIfAbsent(dimension, resourceKey -> new HashMap<>()).put(boundingBox.toString(), boundingBox);
-        Map<String, StructuresDebugPayload.PieceInfo> map = this.postPieces.computeIfAbsent(dimension, resourceKey -> new HashMap<>());
+        this.postMainBoxes.computeIfAbsent(dimension, dimensionx -> new HashMap<>()).put(boundingBox.toString(), boundingBox);
+        Map<String, StructuresDebugPayload.PieceInfo> map = this.postPieces.computeIfAbsent(dimension, dimensionx -> new HashMap<>());
 
         for (StructuresDebugPayload.PieceInfo pieceInfo : pieces) {
             map.put(pieceInfo.boundingBox().toString(), pieceInfo);

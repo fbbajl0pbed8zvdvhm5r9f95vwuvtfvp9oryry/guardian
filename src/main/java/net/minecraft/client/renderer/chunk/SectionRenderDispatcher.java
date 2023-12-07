@@ -535,9 +535,9 @@ public class SectionRenderDispatcher {
                             list.add(SectionRenderDispatcher.this.uploadSectionLayer(renderedBuffer, RenderSection.this.getBuffer(renderType)));
                             compiledSection.hasBlocks.add(renderType);
                         });
-                        return Util.sequenceFailFast(list).handle((listx, throwable) -> {
-                            if (throwable != null && !(throwable instanceof CancellationException) && !(throwable instanceof InterruptedException)) {
-                                Minecraft.getInstance().delayCrash(CrashReport.forThrowable(throwable, "Rendering section"));
+                        return Util.sequenceFailFast(list).handle((listx, exception) -> {
+                            if (exception != null && !(exception instanceof CancellationException) && !(exception instanceof InterruptedException)) {
+                                Minecraft.getInstance().delayCrash(CrashReport.forThrowable(exception, "Rendering section"));
                             }
 
                             if (this.isCancelled.get()) {
@@ -715,9 +715,9 @@ public class SectionRenderDispatcher {
                             )
                             .thenApply(void_ -> SectionRenderDispatcher.SectionTaskResult.CANCELLED);
                         return completableFuture.handle(
-                            (sectionTaskResult, throwable) -> {
-                                if (throwable != null && !(throwable instanceof CancellationException) && !(throwable instanceof InterruptedException)) {
-                                    Minecraft.getInstance().delayCrash(CrashReport.forThrowable(throwable, "Rendering section"));
+                            (result, exception) -> {
+                                if (exception != null && !(exception instanceof CancellationException) && !(exception instanceof InterruptedException)) {
+                                    Minecraft.getInstance().delayCrash(CrashReport.forThrowable(exception, "Rendering section"));
                                 }
 
                                 return this.isCancelled.get()

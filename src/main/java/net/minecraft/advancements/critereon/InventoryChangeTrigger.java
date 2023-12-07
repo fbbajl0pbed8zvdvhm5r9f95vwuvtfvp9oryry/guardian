@@ -107,7 +107,7 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChan
 
                     ItemStack itemStack = inventory.getItem(j);
                     if (!itemStack.isEmpty()) {
-                        list.removeIf(itemPredicate -> itemPredicate.matches(itemStack));
+                        list.removeIf(item -> item.matches(itemStack));
                     }
                 }
 

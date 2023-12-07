@@ -51,39 +51,39 @@ public class VanillaPackResources implements PackResources {
     }
 
     public void listRawPaths(PackType packType, ResourceLocation packLocation, Consumer<Path> output) {
-        FileUtil.decomposePath(packLocation.getPath()).get().ifLeft(list -> {
+        FileUtil.decomposePath(packLocation.getPath()).get().ifLeft(elements -> {
             String string = packLocation.getNamespace();
 
             for (Path path : this.pathsForType.get(packType)) {
                 Path path2 = path.resolve(string);
-                output.accept(FileUtil.resolvePath(path2, (List<String>)list));
+                output.accept(FileUtil.resolvePath(path2, (List<String>)elements));
             }
-        }).ifRight(partialResult -> LOGGER.error("Invalid path {}: {}", packLocation, partialResult.message()));
+        }).ifRight(result -> LOGGER.error("Invalid path {}: {}", packLocation, result.message()));
     }
 
     @Override
     public void listResources(PackType packType, String namespace, String path, PackResources.ResourceOutput resourceOutput) {
-        FileUtil.decomposePath(path).get().ifLeft(list -> {
-            List<Path> list2 = this.pathsForType.get(packType);
-            int i = list2.size();
+        FileUtil.decomposePath(path).get().ifLeft(paths -> {
+            List<Path> list = this.pathsForType.get(packType);
+            int i = list.size();
             if (i == 1) {
-                getResources(resourceOutput, namespace, list2.get(0), (List<String>)list);
+                getResources(resourceOutput, namespace, list.get(0), (List<String>)paths);
             } else if (i > 1) {
                 Map<ResourceLocation, IoSupplier<InputStream>> map = new HashMap<>();
 
                 for (int j = 0; j < i - 1; j++) {
-                    getResources(map::putIfAbsent, namespace, list2.get(j), (List<String>)list);
+                    getResources(map::putIfAbsent, namespace, list.get(j), (List<String>)paths);
                 }
 
-                Path pathx = list2.get(i - 1);
+                Path pathx = list.get(i - 1);
                 if (map.isEmpty()) {
-                    getResources(resourceOutput, namespace, pathx, (List<String>)list);
+                    getResources(resourceOutput, namespace, pathx, (List<String>)paths);
                 } else {
-                    getResources(map::putIfAbsent, namespace, pathx, (List<String>)list);
+                    getResources(map::putIfAbsent, namespace, pathx, (List<String>)paths);
                     map.forEach(resourceOutput);
                 }
             }
-        }).ifRight(partialResult -> LOGGER.error("Invalid path {}: {}", path, partialResult.message()));
+        }).ifRight(result -> LOGGER.error("Invalid path {}: {}", path, result.message()));
     }
 
     private static void getResources(PackResources.ResourceOutput resourceOutput, String namespace, Path root, List<String> paths) {
@@ -94,19 +94,19 @@ public class VanillaPackResources implements PackResources {
     @Nullable
     @Override
     public IoSupplier<InputStream> getResource(PackType packType, ResourceLocation location) {
-        return FileUtil.decomposePath(location.getPath()).get().map(list -> {
+        return FileUtil.decomposePath(location.getPath()).get().map(paths -> {
             String string = location.getNamespace();
 
             for (Path path : this.pathsForType.get(packType)) {
-                Path path2 = FileUtil.resolvePath(path.resolve(string), (List<String>)list);
+                Path path2 = FileUtil.resolvePath(path.resolve(string), (List<String>)paths);
                 if (Files.exists(path2) && PathPackResources.validatePath(path2)) {
                     return IoSupplier.create(path2);
                 }
             }
 
             return null;
-        }, partialResult -> {
-            LOGGER.error("Invalid path {}: {}", location, partialResult.message());
+        }, result -> {
+            LOGGER.error("Invalid path {}: {}", location, result.message());
             return null;
         });
     }
@@ -148,7 +148,7 @@ public class VanillaPackResources implements PackResources {
     }
 
     public ResourceProvider asProvider() {
-        return resourceLocation -> Optional.ofNullable(this.getResource(PackType.CLIENT_RESOURCES, resourceLocation))
+        return location -> Optional.ofNullable(this.getResource(PackType.CLIENT_RESOURCES, location))
             .map(ioSupplier -> new Resource(this, (IoSupplier<InputStream>)ioSupplier));
     }
 }

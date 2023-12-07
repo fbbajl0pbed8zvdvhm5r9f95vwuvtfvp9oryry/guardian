@@ -17,7 +17,7 @@ public class RecipeUnlockedTrigger extends SimpleCriterionTrigger<RecipeUnlocked
     }
 
     public void trigger(ServerPlayer player, RecipeHolder<?> recipe) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(recipe));
+        this.trigger(player, trigger -> trigger.matches(recipe));
     }
 
     public static Criterion<RecipeUnlockedTrigger.TriggerInstance> unlocked(ResourceLocation recipeId) {

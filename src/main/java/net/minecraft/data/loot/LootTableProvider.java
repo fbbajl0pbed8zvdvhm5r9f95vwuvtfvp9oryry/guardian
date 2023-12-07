@@ -45,15 +45,15 @@ public class LootTableProvider implements DataProvider {
     public CompletableFuture<?> run(CachedOutput output) {
         final Map<ResourceLocation, LootTable> map = Maps.newHashMap();
         Map<RandomSupport.Seed128bit, ResourceLocation> map2 = new Object2ObjectOpenHashMap<>();
-        this.subProviders.forEach(subProviderEntry -> subProviderEntry.provider().get().generate((resourceLocationx, builder) -> {
-            ResourceLocation resourceLocation2 = map2.put(RandomSequence.seedForKey(resourceLocationx), resourceLocationx);
-            if (resourceLocation2 != null) {
-                Util.logAndPauseIfInIde("Loot table random sequence seed collision on " + resourceLocation2 + " and " + resourceLocationx);
+        this.subProviders.forEach(subProvider -> subProvider.provider().get().generate((path, builder) -> {
+            ResourceLocation resourceLocationx = map2.put(RandomSequence.seedForKey(path), path);
+            if (resourceLocationx != null) {
+                Util.logAndPauseIfInIde("Loot table random sequence seed collision on " + resourceLocationx + " and " + path);
             }
 
-            builder.setRandomSequence(resourceLocationx);
-            if (map.put(resourceLocationx, builder.setParamSet(subProviderEntry.paramSet).build()) != null) {
-                throw new IllegalStateException("Duplicate loot table " + resourceLocationx);
+            builder.setRandomSequence(path);
+            if (map.put(path, builder.setParamSet(subProvider.paramSet).build()) != null) {
+                throw new IllegalStateException("Duplicate loot table " + path);
             }
         }));
         ProblemReporter.Collector collector = new ProblemReporter.Collector();
@@ -70,9 +70,8 @@ public class LootTableProvider implements DataProvider {
         }
 
         map.forEach(
-            (resourceLocationx, lootTable) -> lootTable.validate(
-                validationContext.setParams(lootTable.getParamSet())
-                    .enterElement("{" + resourceLocationx + "}", new LootDataId<>(LootDataType.TABLE, resourceLocationx))
+            (path, lootTable) -> lootTable.validate(
+                validationContext.setParams(lootTable.getParamSet()).enterElement("{" + path + "}", new LootDataId<>(LootDataType.TABLE, path))
             )
         );
         Multimap<String, String> multimap = collector.get();

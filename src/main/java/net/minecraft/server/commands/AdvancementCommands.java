@@ -26,17 +26,17 @@ import net.minecraft.server.level.ServerPlayer;
 public class AdvancementCommands {
     private static final DynamicCommandExceptionType ERROR_NO_ACTION_PERFORMED = new DynamicCommandExceptionType(object -> (Component)object);
     private static final Dynamic2CommandExceptionType ERROR_CRITERION_NOT_FOUND = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatable("commands.advancement.criterionNotFound", object, object2)
+        (criteriaName, criterion) -> Component.translatable("commands.advancement.criterionNotFound", criteriaName, criterion)
     );
-    private static final SuggestionProvider<CommandSourceStack> SUGGEST_ADVANCEMENTS = (commandContext, suggestionsBuilder) -> {
-        Collection<AdvancementHolder> collection = commandContext.getSource().getServer().getAdvancements().getAllAdvancements();
-        return SharedSuggestionProvider.suggestResource(collection.stream().map(AdvancementHolder::id), suggestionsBuilder);
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_ADVANCEMENTS = (context, suggestions) -> {
+        Collection<AdvancementHolder> collection = context.getSource().getServer().getAdvancements().getAllAdvancements();
+        return SharedSuggestionProvider.suggestResource(collection.stream().map(AdvancementHolder::id), suggestions);
     };
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("advancement")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(stack -> stack.hasPermission(2))
                 .then(
                     Commands.literal("grant")
                         .then(

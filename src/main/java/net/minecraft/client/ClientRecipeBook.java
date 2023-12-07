@@ -36,17 +36,20 @@ public class ClientRecipeBook extends RecipeBook {
         Map<RecipeBookCategories, List<RecipeCollection>> map2 = Maps.newHashMap();
         Builder<RecipeCollection> builder = ImmutableList.builder();
         map.forEach(
-            (recipeBookCategories, list) -> map2.put(
-                recipeBookCategories,
-                list.stream().map(listx -> new RecipeCollection(registryAccess, listx)).peek(builder::add).collect(ImmutableList.toImmutableList())
+            (categories, recipeHolderList) -> map2.put(
+                categories,
+                recipeHolderList.stream()
+                    .map(recipeHolders -> new RecipeCollection(registryAccess, (List<RecipeHolder<?>>)recipeHolders))
+                    .peek(builder::add)
+                    .collect(ImmutableList.toImmutableList())
             )
         );
         RecipeBookCategories.AGGREGATE_CATEGORIES
             .forEach(
-                (recipeBookCategories, list) -> map2.put(
-                    recipeBookCategories,
-                    list.stream()
-                        .flatMap(recipeBookCategoriesx -> map2.getOrDefault(recipeBookCategoriesx, ImmutableList.of()).stream())
+                (aggregatedCategory, categories) -> map2.put(
+                    aggregatedCategory,
+                    categories.stream()
+                        .flatMap(categoriesx -> map2.getOrDefault(categoriesx, ImmutableList.of()).stream())
                         .collect(ImmutableList.toImmutableList())
                 )
             );
@@ -70,7 +73,7 @@ public class ClientRecipeBook extends RecipeBook {
                     if (list == null) {
                         list = Lists.newArrayList();
                         table.put(recipeBookCategories, string, list);
-                        map.computeIfAbsent(recipeBookCategories, recipeBookCategoriesx -> Lists.newArrayList()).add(list);
+                        map.computeIfAbsent(recipeBookCategories, categories -> Lists.newArrayList()).add(list);
                     }
 
                     list.add(recipeHolder);

@@ -33,14 +33,14 @@ public class TranslatableContents implements ComponentContents {
     private static final Codec<Object> PRIMITIVE_ARG_CODEC = ExtraCodecs.validate(ExtraCodecs.JAVA, TranslatableContents::filterAllowedArguments);
     private static final Codec<Object> ARG_CODEC = Codec.either(PRIMITIVE_ARG_CODEC, ComponentSerialization.CODEC)
         .xmap(
-            either -> either.map(object -> object, component -> Objects.requireNonNullElse(component.tryCollapseToString(), component)),
-            object -> object instanceof Component component ? Either.right(component) : Either.left(object)
+            arg -> arg.map(argx -> argx, text -> Objects.requireNonNullElse(text.tryCollapseToString(), text)),
+            arg -> arg instanceof Component component ? Either.right(component) : Either.left(arg)
         );
     public static final MapCodec<TranslatableContents> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                Codec.STRING.fieldOf("translate").forGetter(translatableContents -> translatableContents.key),
-                Codec.STRING.optionalFieldOf("fallback").forGetter(translatableContents -> Optional.ofNullable(translatableContents.fallback)),
-                ExtraCodecs.strictOptionalField(ARG_CODEC.listOf(), "with").forGetter(translatableContents -> adjustArgs(translatableContents.args))
+                Codec.STRING.fieldOf("translate").forGetter(contents -> contents.key),
+                Codec.STRING.optionalFieldOf("fallback").forGetter(contents -> Optional.ofNullable(contents.fallback)),
+                ExtraCodecs.strictOptionalField(ARG_CODEC.listOf(), "with").forGetter(contents -> adjustArgs(contents.args))
             )
             .apply(instance, TranslatableContents::create)
     );
@@ -72,7 +72,7 @@ public class TranslatableContents implements ComponentContents {
     }
 
     private static Object[] adjustArgs(Optional<List<Object>> args) {
-        return args.<Object[]>map(list -> list.isEmpty() ? NO_ARGS : list.toArray()).orElse(NO_ARGS);
+        return args.<Object[]>map(arg -> arg.isEmpty() ? NO_ARGS : arg.toArray()).orElse(NO_ARGS);
     }
 
     private static TranslatableContents create(String key, Optional<String> fallback, Optional<List<Object>> args) {

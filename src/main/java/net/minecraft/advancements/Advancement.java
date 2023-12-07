@@ -33,7 +33,7 @@ public record Advancement(
 ) {
     private static final Codec<Map<String, Criterion<?>>> CRITERIA_CODEC = ExtraCodecs.validate(
         Codec.unboundedMap(Codec.STRING, Criterion.CODEC),
-        map -> map.isEmpty() ? DataResult.error(() -> "Advancement criteria cannot be empty") : DataResult.success(map)
+        criteria -> criteria.isEmpty() ? DataResult.error(() -> "Advancement criteria cannot be empty") : DataResult.success(criteria)
     );
     public static final Codec<Advancement> CODEC = ExtraCodecs.validate(
         RecordCodecBuilder.create(
@@ -46,9 +46,9 @@ public record Advancement(
                         .forGetter(advancement -> Optional.of(advancement.requirements())),
                     ExtraCodecs.strictOptionalField(Codec.BOOL, "sends_telemetry_event", false).forGetter(Advancement::sendsTelemetryEvent)
                 )
-                .apply(instance, (optional, optional2, advancementRewards, map, optional3, boolean_) -> {
-                    AdvancementRequirements advancementRequirements = optional3.orElseGet(() -> AdvancementRequirements.allOf(map.keySet()));
-                    return new Advancement(optional, optional2, advancementRewards, map, advancementRequirements, boolean_);
+                .apply(instance, (parent, displayInfo, rewards, criteria, requirements, sendsTelemetryEvent) -> {
+                    AdvancementRequirements advancementRequirements = requirements.orElseGet(() -> AdvancementRequirements.allOf(criteria.keySet()));
+                    return new Advancement(parent, displayInfo, rewards, criteria, advancementRequirements, sendsTelemetryEvent);
                 })
         ),
         Advancement::validate
@@ -66,7 +66,7 @@ public record Advancement(
     }
 
     private static DataResult<Advancement> validate(Advancement advancement) {
-        return advancement.requirements().validate(advancement.criteria().keySet()).map(advancementRequirements -> advancement);
+        return advancement.requirements().validate(advancement.criteria().keySet()).map(requirements -> advancement);
     }
 
     private static Component decorateName(DisplayInfo display) {
@@ -85,7 +85,7 @@ public record Advancement(
 
     public void write(FriendlyByteBuf buffer) {
         buffer.writeOptional(this.parent, FriendlyByteBuf::writeResourceLocation);
-        buffer.writeOptional(this.display, (friendlyByteBuf, displayInfo) -> displayInfo.serializeToNetwork(friendlyByteBuf));
+        buffer.writeOptional(this.display, (bufferx, display) -> display.serializeToNetwork(bufferx));
         this.requirements.write(buffer);
         buffer.writeBoolean(this.sendsTelemetryEvent);
     }
@@ -106,8 +106,8 @@ public record Advancement(
     }
 
     public void validate(ProblemReporter problemReporter, LootDataResolver lootDataResolver) {
-        this.criteria.forEach((string, criterion) -> {
-            CriterionValidator criterionValidator = new CriterionValidator(problemReporter.forChild(string), lootDataResolver);
+        this.criteria.forEach((criteriaName, criterion) -> {
+            CriterionValidator criterionValidator = new CriterionValidator(problemReporter.forChild(criteriaName), lootDataResolver);
             criterion.triggerInstance().validate(criterionValidator);
         });
     }

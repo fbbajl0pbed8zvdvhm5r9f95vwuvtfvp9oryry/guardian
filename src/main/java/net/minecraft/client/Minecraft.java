@@ -622,14 +622,17 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         Minecraft.GameLoadCookie gameLoadCookie = new Minecraft.GameLoadCookie(realmsClient, gameConfig.quickPlay);
         this.setOverlay(
             new LoadingOverlay(
-                this, reloadInstance, optional -> Util.ifElse(optional, throwable -> this.rollbackResourcePacks(throwable, gameLoadCookie), () -> {
+                this,
+                reloadInstance,
+                onFinishCallback -> Util.ifElse(onFinishCallback, exception -> this.rollbackResourcePacks(exception, gameLoadCookie), () -> {
                     if (SharedConstants.IS_RUNNING_IN_IDE) {
                         this.selfTest();
                     }
 
                     this.reloadStateTracker.finishReload();
                     this.onResourceLoadFinished(gameLoadCookie);
-                }), false
+                }),
+                false
             )
         );
         this.quickPlayLog = QuickPlayLog.of(gameConfig.quickPlay.path());
@@ -680,12 +683,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         BanDetails banDetails = this.multiplayerBan();
         if (banDetails != null) {
-            output.add(runnable -> BanNoticeScreens.create(bl -> {
-                if (bl) {
+            output.add(onCloseByScreen -> BanNoticeScreens.create(callback -> {
+                if (callback) {
                     Util.getPlatform().openUri("https://aka.ms/mcjavamoderation");
                 }
 
-                runnable.run();
+                onCloseByScreen.run();
             }, banDetails));
         }
 
@@ -694,7 +697,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             GameProfile gameProfile = profileResult.profile();
             Set<ProfileActionType> set = profileResult.actions();
             if (set.contains(ProfileActionType.FORCED_NAME_CHANGE)) {
-                output.add(runnable -> BanNoticeScreens.createNameBan(gameProfile.getName(), runnable));
+                output.add(onCloseByScreen -> BanNoticeScreens.createNameBan(gameProfile.getName(), onCloseByScreen));
             }
 
             if (set.contains(ProfileActionType.USING_BANNED_SKIN)) {
@@ -838,39 +841,34 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.searchRegistry
             .register(
                 SearchRegistry.CREATIVE_NAMES,
-                list -> new FullTextSearchTree<>(
-                    itemStack -> itemStack.getTooltipLines(null, TooltipFlag.Default.NORMAL.asCreative())
+                items -> new FullTextSearchTree<>(
+                    stack -> stack.getTooltipLines(null, TooltipFlag.Default.NORMAL.asCreative())
                         .stream()
                         .map(component -> ChatFormatting.stripFormatting(component.getString()).trim())
-                        .filter(string -> !string.isEmpty()),
-                    itemStack -> Stream.of(BuiltInRegistries.ITEM.getKey(itemStack.getItem())),
-                    list
+                        .filter(name -> !name.isEmpty()),
+                    stack -> Stream.of(BuiltInRegistries.ITEM.getKey(stack.getItem())),
+                    items
                 )
             );
-        this.searchRegistry.register(SearchRegistry.CREATIVE_TAGS, list -> new IdSearchTree<>(itemStack -> itemStack.getTags().map(TagKey::location), list));
+        this.searchRegistry.register(SearchRegistry.CREATIVE_TAGS, items -> new IdSearchTree<>(stack -> stack.getTags().map(TagKey::location), items));
         this.searchRegistry
             .register(
                 SearchRegistry.RECIPE_COLLECTIONS,
-                list -> new FullTextSearchTree<>(
-                    recipeCollection -> recipeCollection.getRecipes()
+                items -> new FullTextSearchTree<>(
+                    collection -> collection.getRecipes()
                         .stream()
-                        .flatMap(
-                            recipeHolder -> recipeHolder.value()
-                                .getResultItem(recipeCollection.registryAccess())
-                                .getTooltipLines(null, TooltipFlag.Default.NORMAL)
-                                .stream()
-                        )
+                        .flatMap(recipe -> recipe.value().getResultItem(collection.registryAccess()).getTooltipLines(null, TooltipFlag.Default.NORMAL).stream())
                         .map(component -> ChatFormatting.stripFormatting(component.getString()).trim())
-                        .filter(string -> !string.isEmpty()),
-                    recipeCollection -> recipeCollection.getRecipes()
+                        .filter(stackName -> !stackName.isEmpty()),
+                    collection -> collection.getRecipes()
                         .stream()
-                        .map(recipeHolder -> BuiltInRegistries.ITEM.getKey(recipeHolder.value().getResultItem(recipeCollection.registryAccess()).getItem())),
-                    list
+                        .map(recipe -> BuiltInRegistries.ITEM.getKey(recipe.value().getResultItem(collection.registryAccess()).getItem())),
+                    items
                 )
             );
-        CreativeModeTabs.searchTab().setSearchTreeBuilder(list -> {
-            this.populateSearchTree(SearchRegistry.CREATIVE_NAMES, list);
-            this.populateSearchTree(SearchRegistry.CREATIVE_TAGS, list);
+        CreativeModeTabs.searchTab().setSearchTreeBuilder(itemStacks -> {
+            this.populateSearchTree(SearchRegistry.CREATIVE_NAMES, itemStacks);
+            this.populateSearchTree(SearchRegistry.CREATIVE_TAGS, itemStacks);
         });
     }
 
@@ -1055,8 +1053,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         if (!chatStatus.isChatAllowed(this.isLocalServer())) {
             if (this.gui.isShowingChatDisabledByPlayer()) {
                 this.gui.setChatDisabledByPlayerShown(false);
-                this.setScreen(new ConfirmLinkScreen(bl -> {
-                    if (bl) {
+                this.setScreen(new ConfirmLinkScreen(callback -> {
+                    if (callback) {
                         Util.getPlatform().openUri("https://aka.ms/JavaAccountSettings");
                     }
 
@@ -1259,7 +1257,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.mainRenderTarget.blitToScreen(this.window.getWidth(), this.window.getHeight());
         this.frameTimeNs = Util.getNanos() - m;
         if (bl2) {
-            TimerQuery.getInstance().ifPresent(timerQuery -> this.currentFrameProfile = timerQuery.endProfile());
+            TimerQuery.getInstance().ifPresent(query -> this.currentFrameProfile = query.endProfile());
         }
 
         this.profiler.popPush("updateDisplay");
@@ -1431,10 +1429,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             return false;
         }
 
-        Consumer<ProfileResults> consumer = profileResults -> {
-            if (profileResults != EmptyProfileResults.EMPTY) {
-                int i = profileResults.getTickDuration();
-                double d = (double)profileResults.getNanoDuration() / TimeUtil.NANOSECONDS_PER_SECOND;
+        Consumer<ProfileResults> consumer = results -> {
+            if (results != EmptyProfileResults.EMPTY) {
+                int i = results.getTickDuration();
+                double d = (double)results.getNanoDuration() / TimeUtil.NANOSECONDS_PER_SECOND;
                 this.execute(
                     () -> logger.accept(
                         Component.translatable("commands.debug.stopped", String.format(Locale.ROOT, "%.2f", d), i, String.format(Locale.ROOT, "%.2f", i / d))
@@ -1449,8 +1447,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.execute(() -> logger.accept(Component.translatable("debug.profiling.stop", component)));
         };
         SystemReport systemReport = fillSystemReport(new SystemReport(), this, this.languageManager, this.launchedVersion, this.options);
-        Consumer<List<Path>> consumer3 = list -> {
-            Path path = this.archiveProfilingReport(systemReport, list);
+        Consumer<List<Path>> consumer3 = paths -> {
+            Path path = this.archiveProfilingReport(systemReport, paths);
             consumer2.accept(path);
         };
         Consumer<Path> consumer4;
@@ -1462,7 +1460,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             CompletableFuture<Path> completableFuture2 = new CompletableFuture<>();
             CompletableFuture.allOf(completableFuture, completableFuture2)
                 .thenRunAsync(() -> consumer3.accept(ImmutableList.of(completableFuture.join(), completableFuture2.join())), Util.ioPool());
-            this.singleplayerServer.startRecordingMetrics(profileResults -> {}, completableFuture2::complete);
+            this.singleplayerServer.startRecordingMetrics(results -> {}, completableFuture2::complete);
             consumer4 = completableFuture::complete;
         }
 
@@ -1471,9 +1469,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             Util.timeSource,
             Util.ioPool(),
             new MetricsPersister("client"),
-            profileResults -> {
+            results -> {
                 this.metricsRecorder = InactiveMetricsRecorder.INSTANCE;
-                consumer.accept(profileResults);
+                consumer.accept(results);
             },
             consumer4
         );
@@ -2112,8 +2110,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             SkullBlockEntity.setup(services, this);
             GameProfileCache.setUsesAuthentication(false);
             this.singleplayerServer = MinecraftServer.spin(
-                thread -> new IntegratedServer(thread, this, levelStorage, packRepository, worldStem, services, i -> {
-                    StoringChunkProgressListener storingChunkProgressListener = new StoringChunkProgressListener(i + 0);
+                thread -> new IntegratedServer(thread, this, levelStorage, packRepository, worldStem, services, radius -> {
+                    StoringChunkProgressListener storingChunkProgressListener = new StoringChunkProgressListener(radius + 0);
                     this.progressListener.set(storingChunkProgressListener);
                     return ProcessorChunkProgressListener.createStarted(storingChunkProgressListener, this.progressTasks::add);
                 })
@@ -2552,7 +2550,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     public CompletableFuture<Void> delayTextureReload() {
-        return this.<CompletableFuture<Void>>submit(this::reloadResourcePacks).thenCompose(completableFuture -> (CompletionStage<Void>)completableFuture);
+        return this.<CompletableFuture<Void>>submit(this::reloadResourcePacks).thenCompose(future -> (CompletionStage<Void>)future);
     }
 
     public void updateReportEnvironment(ReportEnvironment reportEnvironment) {

@@ -29,25 +29,25 @@ public class ChunkTaskPriorityQueue<T> {
         this.maxTasks = maxTasks;
     }
 
-    protected void resortChunkTasks(int i, ChunkPos chunkPos, int j) {
-        if (i < PRIORITY_LEVEL_COUNT) {
-            Long2ObjectLinkedOpenHashMap<List<Optional<T>>> long2ObjectLinkedOpenHashMap = this.taskQueue.get(i);
+    protected void resortChunkTasks(int queueLevel, ChunkPos chunkPos, int ticketLevel) {
+        if (queueLevel < PRIORITY_LEVEL_COUNT) {
+            Long2ObjectLinkedOpenHashMap<List<Optional<T>>> long2ObjectLinkedOpenHashMap = this.taskQueue.get(queueLevel);
             List<Optional<T>> list = long2ObjectLinkedOpenHashMap.remove(chunkPos.toLong());
-            if (i == this.firstQueue) {
+            if (queueLevel == this.firstQueue) {
                 while (this.hasWork() && this.taskQueue.get(this.firstQueue).isEmpty()) {
                     this.firstQueue++;
                 }
             }
 
             if (list != null && !list.isEmpty()) {
-                this.taskQueue.get(j).computeIfAbsent(chunkPos.toLong(), l -> Lists.newArrayList()).addAll(list);
-                this.firstQueue = Math.min(this.firstQueue, j);
+                this.taskQueue.get(ticketLevel).computeIfAbsent(chunkPos.toLong(), chunkPosx -> Lists.newArrayList()).addAll(list);
+                this.firstQueue = Math.min(this.firstQueue, ticketLevel);
             }
         }
     }
 
     protected void submit(Optional<T> task, long chunkPos, int chunkLevel) {
-        this.taskQueue.get(chunkLevel).computeIfAbsent(chunkPos, l -> Lists.newArrayList()).add(task);
+        this.taskQueue.get(chunkLevel).computeIfAbsent(chunkPos, chunkPosx -> Lists.newArrayList()).add(task);
         this.firstQueue = Math.min(this.firstQueue, chunkLevel);
     }
 
@@ -58,7 +58,7 @@ public class ChunkTaskPriorityQueue<T> {
                 if (fullClear) {
                     list.clear();
                 } else {
-                    list.removeIf(optional -> optional.isEmpty());
+                    list.removeIf(queues -> queues.isEmpty());
                 }
 
                 if (list.isEmpty()) {
@@ -74,8 +74,8 @@ public class ChunkTaskPriorityQueue<T> {
         this.acquired.remove(chunkPos);
     }
 
-    private Runnable acquire(long l) {
-        return () -> this.acquired.add(l);
+    private Runnable acquire(long chunkPos) {
+        return () -> this.acquired.add(chunkPos);
     }
 
     @Nullable

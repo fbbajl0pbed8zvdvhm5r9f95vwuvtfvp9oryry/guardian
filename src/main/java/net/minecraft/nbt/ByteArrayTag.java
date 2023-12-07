@@ -124,8 +124,8 @@ public class ByteArrayTag extends CollectionTag<ByteTag> {
         return this.data.length;
     }
 
-    public ByteTag get(int i) {
-        return ByteTag.valueOf(this.data[i]);
+    public ByteTag get(int index) {
+        return ByteTag.valueOf(this.data[index]);
     }
 
     public ByteTag set(int index, ByteTag tag) {

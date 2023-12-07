@@ -88,7 +88,7 @@ public class GameTestInfo {
                         if (this.error != null) {
                             this.listeners.forEach(listener -> listener.testFailed(this));
                         } else {
-                            this.listeners.forEach(gameTestListener -> gameTestListener.testPassed(this));
+                            this.listeners.forEach(listener -> listener.testPassed(this));
                         }
                     }
                 }
@@ -128,7 +128,7 @@ public class GameTestInfo {
                     }
                 }
             } else {
-                this.sequences.forEach(gameTestSequence -> gameTestSequence.tickAndContinue(this.tickCount));
+                this.sequences.forEach(sequence -> sequence.tickAndContinue(this.tickCount));
             }
         }
     }
@@ -247,7 +247,7 @@ public class GameTestInfo {
         this.structureBlockEntity = StructureUtils.prepareTestStructure(this, blockPos, this.getRotation(), this.level);
         this.structureBlockPos = this.structureBlockEntity.getBlockPos();
         StructureUtils.addCommandBlockAndButtonToStartTest(this.structureBlockPos, new BlockPos(1, 0, -1), this.getRotation(), this.level);
-        this.listeners.forEach(gameTestListener -> gameTestListener.testStructureLoaded(this));
+        this.listeners.forEach(listener -> listener.testStructureLoaded(this));
     }
 
     public void clearStructure() {

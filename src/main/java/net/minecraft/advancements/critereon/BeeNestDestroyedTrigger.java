@@ -20,7 +20,7 @@ public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<BeeNestDestr
     }
 
     public void trigger(ServerPlayer player, BlockState state, ItemStack stack, int numBees) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(state, stack, numBees));
+        this.trigger(player, trigger -> trigger.matches(state, stack, numBees));
     }
 
     public record TriggerInstance(

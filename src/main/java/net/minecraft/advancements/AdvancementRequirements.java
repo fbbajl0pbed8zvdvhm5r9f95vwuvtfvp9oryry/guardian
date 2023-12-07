@@ -18,11 +18,11 @@ public record AdvancementRequirements(List<List<String>> requirements) {
     public static final AdvancementRequirements EMPTY = new AdvancementRequirements(List.of());
 
     public AdvancementRequirements(FriendlyByteBuf buffer) {
-        this(buffer.readList(friendlyByteBuf -> friendlyByteBuf.readList(FriendlyByteBuf::readUtf)));
+        this(buffer.readList(bufferx -> bufferx.readList(FriendlyByteBuf::readUtf)));
     }
 
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeCollection(this.requirements, (friendlyByteBuf, list) -> friendlyByteBuf.writeCollection(list, FriendlyByteBuf::writeUtf));
+        buffer.writeCollection(this.requirements, (bufferx, requirements) -> bufferx.writeCollection(requirements, FriendlyByteBuf::writeUtf));
     }
 
     public static AdvancementRequirements allOf(Collection<String> requirements) {

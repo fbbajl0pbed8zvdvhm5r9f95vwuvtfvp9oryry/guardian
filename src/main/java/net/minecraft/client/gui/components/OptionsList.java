@@ -97,9 +97,9 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry>
         public void render(
             GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
-            this.children.forEach(abstractWidget -> {
-                abstractWidget.setY(top);
-                abstractWidget.render(guiGraphics, mouseX, mouseY, partialTick);
+            this.children.forEach(widget -> {
+                widget.setY(top);
+                widget.render(guiGraphics, mouseX, mouseY, partialTick);
             });
         }
 

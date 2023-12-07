@@ -23,15 +23,15 @@ public class TagNetworkSerialization {
         LayeredRegistryAccess<RegistryLayer> registryAccess
     ) {
         return RegistrySynchronization.networkSafeRegistries(registryAccess)
-            .map(registryEntry -> Pair.of(registryEntry.key(), serializeToNetwork(registryEntry.value())))
+            .map(registry -> Pair.of(registry.key(), serializeToNetwork(registry.value())))
             .filter(pair -> !pair.getSecond().isEmpty())
             .collect(Collectors.toMap(Pair::getFirst, Pair::getSecond));
     }
 
     private static <T> TagNetworkSerialization.NetworkPayload serializeToNetwork(Registry<T> registry) {
         Map<ResourceLocation, IntList> map = new HashMap<>();
-        registry.getTags().forEach(pair -> {
-            HolderSet<T> holderSet = pair.getSecond();
+        registry.getTags().forEach(tag -> {
+            HolderSet<T> holderSet = tag.getSecond();
             IntList intList = new IntArrayList(holderSet.size());
 
             for (Holder<T> holder : holderSet) {
@@ -42,7 +42,7 @@ public class TagNetworkSerialization {
                 intList.add(registry.getId(holder.value()));
             }
 
-            map.put(pair.getFirst().location(), intList);
+            map.put(tag.getFirst().location(), intList);
         });
         return new TagNetworkSerialization.NetworkPayload(map);
     }
@@ -53,9 +53,9 @@ public class TagNetworkSerialization {
         TagNetworkSerialization.NetworkPayload networkPayload,
         TagNetworkSerialization.TagOutput<T> output
     ) {
-        networkPayload.tags.forEach((resourceLocation, intList) -> {
-            TagKey<T> tagKey = TagKey.create(registryKey, resourceLocation);
-            List<Holder<T>> list = intList.intStream().mapToObj(registry::getHolder).flatMap(Optional::stream).collect(Collectors.toUnmodifiableList());
+        networkPayload.tags.forEach((path, ints) -> {
+            TagKey<T> tagKey = TagKey.create(registryKey, path);
+            List<Holder<T>> list = ints.intStream().mapToObj(registry::getHolder).flatMap(Optional::stream).collect(Collectors.toUnmodifiableList());
             output.accept(tagKey, list);
         });
     }
@@ -82,7 +82,7 @@ public class TagNetworkSerialization {
 
     @FunctionalInterface
     public interface TagOutput<T> {
-        void accept(TagKey<T> tagKey, List<Holder<T>> list);
+        void accept(TagKey<T> tagKey, List<Holder<T>> holders);
     }
 }
 

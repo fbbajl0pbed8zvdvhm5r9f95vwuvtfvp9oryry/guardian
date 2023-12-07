@@ -33,16 +33,16 @@ public class DefaultPlayerSkin {
         return DEFAULT_SKINS[6].texture();
     }
 
-    public static PlayerSkin get(UUID uUID) {
-        return DEFAULT_SKINS[Math.floorMod(uUID.hashCode(), DEFAULT_SKINS.length)];
+    public static PlayerSkin get(UUID uuid) {
+        return DEFAULT_SKINS[Math.floorMod(uuid.hashCode(), DEFAULT_SKINS.length)];
     }
 
-    public static PlayerSkin get(GameProfile gameProfile) {
-        return get(gameProfile.getId());
+    public static PlayerSkin get(GameProfile profile) {
+        return get(profile.getId());
     }
 
-    private static PlayerSkin create(String string, PlayerSkin.Model model) {
-        return new PlayerSkin(new ResourceLocation(string), null, null, null, model, true);
+    private static PlayerSkin create(String path, PlayerSkin.Model skinModel) {
+        return new PlayerSkin(new ResourceLocation(path), null, null, null, skinModel, true);
     }
 }
 

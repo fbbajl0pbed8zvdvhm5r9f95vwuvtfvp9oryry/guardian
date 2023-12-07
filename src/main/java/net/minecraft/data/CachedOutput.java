@@ -7,9 +7,9 @@ import java.nio.file.Path;
 import net.minecraft.FileUtil;
 
 public interface CachedOutput {
-    CachedOutput NO_CACHE = (path, bs, hashCode) -> {
-        FileUtil.createDirectoriesSafe(path.getParent());
-        Files.write(path, bs);
+    CachedOutput NO_CACHE = (filePath, data, hashCode) -> {
+        FileUtil.createDirectoriesSafe(filePath.getParent());
+        Files.write(filePath, data);
     };
 
     void writeIfNeeded(Path filePath, byte[] data, HashCode hashCode) throws IOException;

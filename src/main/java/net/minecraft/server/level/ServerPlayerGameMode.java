@@ -125,7 +125,7 @@ public class ServerPlayerGameMode {
         return f;
     }
 
-    private void debugLogging(BlockPos pos, boolean bl, int sequence, String message) {
+    private void debugLogging(BlockPos pos, boolean terminate, int sequence, String message) {
     }
 
     public void handleBlockBreakAction(BlockPos pos, ServerboundPlayerActionPacket.Action action, Direction face, int maxBuildHeight, int sequence) {

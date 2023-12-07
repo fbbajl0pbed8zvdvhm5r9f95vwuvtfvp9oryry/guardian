@@ -42,19 +42,19 @@ public class BreezeDebugRenderer {
                 breeze -> {
                     Optional<BreezeDebugPayload.BreezeInfo> optional = Optional.ofNullable(this.perEntity.get(breeze.getId()));
                     optional.map(BreezeDebugPayload.BreezeInfo::attackTarget)
-                        .map(integer -> localPlayer.level().getEntity(integer))
+                        .map(attackTarget -> localPlayer.level().getEntity(attackTarget))
                         .map(entity -> entity.getPosition(this.minecraft.getFrameTime()))
                         .ifPresent(
-                            vec3 -> {
-                                drawLine(poseStack, buffer, xOffset, yOffset, zOffset, breeze.position(), vec3, TARGET_LINE_COLOR);
-                                Vec3 vec32 = vec3.add(0.0, 0.01F, 0.0);
+                            vector -> {
+                                drawLine(poseStack, buffer, xOffset, yOffset, zOffset, breeze.position(), vector, TARGET_LINE_COLOR);
+                                Vec3 vec3 = vector.add(0.0, 0.01F, 0.0);
                                 drawCircle(
                                     poseStack.last().pose(),
                                     xOffset,
                                     yOffset,
                                     zOffset,
                                     buffer.getBuffer(RenderType.debugLineStrip(2.0)),
-                                    vec32,
+                                    vec3,
                                     4.0F,
                                     INNER_CIRCLE_COLOR
                                 );
@@ -64,7 +64,7 @@ public class BreezeDebugRenderer {
                                     yOffset,
                                     zOffset,
                                     buffer.getBuffer(RenderType.debugLineStrip(2.0)),
-                                    vec32,
+                                    vec3,
                                     8.0F,
                                     MIDDLE_CIRCLE_COLOR
                                 );
@@ -74,7 +74,7 @@ public class BreezeDebugRenderer {
                                     yOffset,
                                     zOffset,
                                     buffer.getBuffer(RenderType.debugLineStrip(2.0)),
-                                    vec32,
+                                    vec3,
                                     20.0F,
                                     OUTER_CIRCLE_COLOR
                                 );

@@ -38,11 +38,11 @@ public interface EntityDataSerializer<T> {
     }
 
     static <T extends Enum<T>> EntityDataSerializer<T> simpleEnum(Class<T> enumType) {
-        return simple(FriendlyByteBuf::writeEnum, friendlyByteBuf -> friendlyByteBuf.readEnum(enumType));
+        return simple(FriendlyByteBuf::writeEnum, buffer -> buffer.readEnum(enumType));
     }
 
     static <T> EntityDataSerializer<T> simpleId(IdMap<T> map) {
-        return simple((friendlyByteBuf, object) -> friendlyByteBuf.writeId(map, (T)object), friendlyByteBuf -> friendlyByteBuf.readById(map));
+        return simple((writtenElement, readValue) -> writtenElement.writeId(map, (T)readValue), buffer -> buffer.readById(map));
     }
 
     interface ForValueType<T> extends EntityDataSerializer<T> {

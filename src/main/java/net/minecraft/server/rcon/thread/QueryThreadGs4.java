@@ -228,7 +228,7 @@ public class QueryThreadGs4 extends GenericThread {
             long l = Util.getMillis();
             if (l >= this.lastChallengeCheck + 30000L) {
                 this.lastChallengeCheck = l;
-                this.validChallenges.values().removeIf(requestChallenge -> requestChallenge.before(l));
+                this.validChallenges.values().removeIf(challenge -> challenge.before(l));
             }
         }
     }

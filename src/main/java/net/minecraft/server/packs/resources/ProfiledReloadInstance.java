@@ -29,27 +29,27 @@ public class ProfiledReloadInstance extends SimpleReloadInstance<ProfiledReloadI
             gameExecutor,
             resourceManager,
             listeners,
-            (preparationBarrier, resourceManagerx, preparableReloadListener, executor2, executor3) -> {
+            (barrier, resourceManagerx, listener, backgroundExecutorx, gameExecutorx) -> {
                 AtomicLong atomicLong = new AtomicLong();
                 AtomicLong atomicLong2 = new AtomicLong();
                 ActiveProfiler activeProfiler = new ActiveProfiler(Util.timeSource, () -> 0, false);
                 ActiveProfiler activeProfiler2 = new ActiveProfiler(Util.timeSource, () -> 0, false);
-                CompletableFuture<Void> completableFuture = preparableReloadListener.reload(
-                    preparationBarrier, resourceManagerx, activeProfiler, activeProfiler2, runnable -> executor2.execute(() -> {
+                CompletableFuture<Void> completableFuture = listener.reload(
+                    barrier, resourceManagerx, activeProfiler, activeProfiler2, task -> backgroundExecutorx.execute(() -> {
                         long l = Util.getNanos();
-                        runnable.run();
+                        task.run();
                         atomicLong.addAndGet(Util.getNanos() - l);
-                    }), runnable -> executor3.execute(() -> {
+                    }), task -> gameExecutorx.execute(() -> {
                         long l = Util.getNanos();
-                        runnable.run();
+                        task.run();
                         atomicLong2.addAndGet(Util.getNanos() - l);
                     })
                 );
                 return completableFuture.thenApplyAsync(
-                    void_ -> {
-                        LOGGER.debug("Finished reloading " + preparableReloadListener.getName());
+                    result -> {
+                        LOGGER.debug("Finished reloading " + listener.getName());
                         return new ProfiledReloadInstance.State(
-                            preparableReloadListener.getName(), activeProfiler.getResults(), activeProfiler2.getResults(), atomicLong, atomicLong2
+                            listener.getName(), activeProfiler.getResults(), activeProfiler2.getResults(), atomicLong, atomicLong2
                         );
                     },
                     gameExecutor

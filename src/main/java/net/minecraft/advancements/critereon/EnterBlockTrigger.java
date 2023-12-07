@@ -20,7 +20,7 @@ public class EnterBlockTrigger extends SimpleCriterionTrigger<EnterBlockTrigger.
     }
 
     public void trigger(ServerPlayer player, BlockState state) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(state));
+        this.trigger(player, trigger -> trigger.matches(state));
     }
 
     public record TriggerInstance(Optional<ContextAwarePredicate> player, Optional<Holder<Block>> block, Optional<StatePropertiesPredicate> state)

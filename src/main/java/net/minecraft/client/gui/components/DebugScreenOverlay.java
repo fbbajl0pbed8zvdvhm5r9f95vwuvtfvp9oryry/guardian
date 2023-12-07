@@ -435,7 +435,7 @@ public class DebugScreenOverlay {
     }
 
     private static String printBiome(Holder<Biome> biomeHolder) {
-        return biomeHolder.unwrap().map(resourceKey -> resourceKey.location().toString(), biome -> "[unregistered " + biome + "]");
+        return biomeHolder.unwrap().map(biomeKey -> biomeKey.location().toString(), biome -> "[unregistered " + biome + "]");
     }
 
     @Nullable

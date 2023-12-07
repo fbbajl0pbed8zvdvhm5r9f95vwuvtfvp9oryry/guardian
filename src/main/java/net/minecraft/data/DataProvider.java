@@ -21,10 +21,10 @@ import net.minecraft.util.GsonHelper;
 import org.slf4j.Logger;
 
 public interface DataProvider {
-    ToIntFunction<String> FIXED_ORDER_FIELDS = Util.make(new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> {
-        object2IntOpenHashMap.put("type", 0);
-        object2IntOpenHashMap.put("parent", 1);
-        object2IntOpenHashMap.defaultReturnValue(2);
+    ToIntFunction<String> FIXED_ORDER_FIELDS = Util.make(new Object2IntOpenHashMap<>(), map -> {
+        map.put("type", 0);
+        map.put("parent", 1);
+        map.defaultReturnValue(2);
     });
     Comparator<String> KEY_COMPARATOR = Comparator.comparingInt(FIXED_ORDER_FIELDS).thenComparing(string -> (String)string);
     Logger LOGGER = LogUtils.getLogger();

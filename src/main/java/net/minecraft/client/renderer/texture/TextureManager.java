@@ -197,7 +197,7 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
             }
 
             Minecraft.getInstance().tell(() -> completableFuture.complete(null));
-        }, runnable -> RenderSystem.recordRenderCall(runnable::run));
+        }, renderCall -> RenderSystem.recordRenderCall(renderCall::run));
         return completableFuture;
     }
 
@@ -217,12 +217,12 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
             return;
         }
 
-        this.byPath.forEach((resourceLocation, abstractTexture) -> {
-            if (abstractTexture instanceof Dumpable dumpable) {
+        this.byPath.forEach((pathx, texture) -> {
+            if (texture instanceof Dumpable dumpable) {
                 try {
-                    dumpable.dumpContents(resourceLocation, path);
+                    dumpable.dumpContents(pathx, path);
                 } catch (IOException iOException) {
-                    LOGGER.error("Failed to dump texture {}", resourceLocation, iOException);
+                    LOGGER.error("Failed to dump texture {}", pathx, iOException);
                 }
             }
         });

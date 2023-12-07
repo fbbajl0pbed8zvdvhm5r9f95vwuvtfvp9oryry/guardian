@@ -22,7 +22,7 @@ public class TickingTracker extends ChunkTracker {
     }
 
     private SortedArraySet<Ticket<?>> getTickets(long chunkPos) {
-        return this.tickets.computeIfAbsent(chunkPos, l -> SortedArraySet.create(4));
+        return this.tickets.computeIfAbsent(chunkPos, chunkPosx -> SortedArraySet.create(4));
     }
 
     private int getTicketLevelAt(SortedArraySet<Ticket<?>> tickets) {

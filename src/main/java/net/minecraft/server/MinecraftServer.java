@@ -185,7 +185,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private final List<Runnable> tickables = Lists.newArrayList();
     private MetricsRecorder metricsRecorder = InactiveMetricsRecorder.INSTANCE;
     private ProfilerFiller profiler = this.metricsRecorder.getProfiler();
-    private Consumer<ProfileResults> onMetricsRecordingStopped = profileResults -> this.stopRecordingMetrics();
+    private Consumer<ProfileResults> onMetricsRecordingStopped = results -> this.stopRecordingMetrics();
     private Consumer<Path> onMetricsRecordingFinished = path -> {};
     private boolean willStartRecordingMetrics;
     @Nullable
@@ -251,7 +251,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     public static <S extends MinecraftServer> S spin(Function<Thread, S> threadFunction) {
         AtomicReference<S> atomicReference = new AtomicReference<>();
         Thread thread = new Thread(() -> atomicReference.get().runServer(), "Server thread");
-        thread.setUncaughtExceptionHandler((threadx, throwable) -> LOGGER.error("Uncaught exception in server thread", throwable));
+        thread.setUncaughtExceptionHandler((threadx, exception) -> LOGGER.error("Uncaught exception in server thread", exception));
         if (Runtime.getRuntime().availableProcessors() > 4) {
             thread.setPriority(8);
         }
@@ -457,7 +457,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                     .registry(Registries.CONFIGURED_FEATURE)
                     .flatMap(registry -> registry.getHolder(MiscOverworldFeatures.BONUS_CHEST))
                     .ifPresent(
-                        reference -> reference.value()
+                        holder -> holder.value()
                             .place(
                                 level,
                                 serverChunkCache.getGenerator(),
@@ -604,7 +604,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             }
         }
 
-        while (this.levels.values().stream().anyMatch(serverLevel -> serverLevel.getChunkSource().chunkMap.hasWork())) {
+        while (this.levels.values().stream().anyMatch(level -> level.getChunkSource().chunkMap.hasWork())) {
             this.nextTickTimeNanos = Util.getNanos() + TimeUtil.NANOSECONDS_PER_MILLISECOND;
 
             for (ServerLevel serverLevel2 : this.getAllLevels()) {
@@ -948,7 +948,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     public void tickChildren(BooleanSupplier hasTimeLeft) {
-        this.getPlayerList().getPlayers().forEach(serverPlayerx -> serverPlayerx.connection.suspendFlushing());
+        this.getPlayerList().getPlayers().forEach(player -> player.connection.suspendFlushing());
         this.profiler.push("commandFunctions");
         this.getFunctions().tick();
         this.profiler.popPush("levels");
@@ -1459,8 +1459,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 this
             )
             .thenCompose(
-                immutableList -> {
-                    CloseableResourceManager closeableResourceManager = new MultiPackResourceManager(PackType.SERVER_DATA, immutableList);
+                resources -> {
+                    CloseableResourceManager closeableResourceManager = new MultiPackResourceManager(PackType.SERVER_DATA, resources);
                     return ReloadableServerResources.loadResources(
                             closeableResourceManager,
                             frozen,
@@ -1470,18 +1470,18 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                             this.executor,
                             this
                         )
-                        .whenComplete((reloadableServerResources, throwable) -> {
-                            if (throwable != null) {
+                        .whenComplete((reloadableServerResources, exception) -> {
+                            if (exception != null) {
                                 closeableResourceManager.close();
                             }
                         })
-                        .thenApply(reloadableServerResources -> new MinecraftServer.ReloadableResources(closeableResourceManager, reloadableServerResources));
+                        .thenApply(resourcesx -> new MinecraftServer.ReloadableResources(closeableResourceManager, resourcesx));
                 }
             )
             .thenAcceptAsync(
-                reloadableResources -> {
+                resources -> {
                     this.resources.close();
-                    this.resources = reloadableResources;
+                    this.resources = resources;
                     this.packRepository.setSelected(selectedIds);
                     WorldDataConfiguration worldDataConfiguration = new WorldDataConfiguration(
                         getSelectedPacks(this.packRepository), this.worldData.enabledFeatures()
@@ -1564,7 +1564,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private static DataPackConfig getSelectedPacks(PackRepository packRepository) {
         Collection<String> collection = packRepository.getSelectedIds();
         List<String> list = ImmutableList.copyOf(collection);
-        List<String> list2 = packRepository.getAvailableIds().stream().filter(string -> !collection.contains(string)).collect(ImmutableList.toImmutableList());
+        List<String> list2 = packRepository.getAvailableIds().stream().filter(id -> !collection.contains(id)).collect(ImmutableList.toImmutableList());
         return new DataPackConfig(list, list2);
     }
 
@@ -1778,7 +1778,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 return;
             }
 
-            list.sort(Comparator.comparing(nativeModuleInfox -> nativeModuleInfox.name));
+            list.sort(Comparator.comparing(moduleInfo -> moduleInfo.name));
 
             for (NativeModuleLister.NativeModuleInfo nativeModuleInfo : list) {
                 writer.write(nativeModuleInfo.toString());
@@ -1818,9 +1818,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     public void startRecordingMetrics(Consumer<ProfileResults> output, Consumer<Path> onMetricsRecordingFinished) {
-        this.onMetricsRecordingStopped = profileResults -> {
+        this.onMetricsRecordingStopped = results -> {
             this.stopRecordingMetrics();
-            output.accept(profileResults);
+            output.accept(results);
         };
         this.onMetricsRecordingFinished = onMetricsRecordingFinished;
         this.willStartRecordingMetrics = true;

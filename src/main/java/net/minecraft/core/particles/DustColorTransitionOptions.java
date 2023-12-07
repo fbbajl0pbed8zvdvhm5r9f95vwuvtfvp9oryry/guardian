@@ -18,9 +18,9 @@ public class DustColorTransitionOptions extends DustParticleOptionsBase {
     );
     public static final Codec<DustColorTransitionOptions> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                ExtraCodecs.VECTOR3F.fieldOf("fromColor").forGetter(dustColorTransitionOptions -> dustColorTransitionOptions.color),
-                ExtraCodecs.VECTOR3F.fieldOf("toColor").forGetter(dustColorTransitionOptions -> dustColorTransitionOptions.toColor),
-                Codec.FLOAT.fieldOf("scale").forGetter(dustColorTransitionOptions -> dustColorTransitionOptions.scale)
+                ExtraCodecs.VECTOR3F.fieldOf("fromColor").forGetter(transitionOptions -> transitionOptions.color),
+                ExtraCodecs.VECTOR3F.fieldOf("toColor").forGetter(transitionOptions -> transitionOptions.toColor),
+                Codec.FLOAT.fieldOf("scale").forGetter(transitionOptions -> transitionOptions.scale)
             )
             .apply(instance, DustColorTransitionOptions::new)
     );

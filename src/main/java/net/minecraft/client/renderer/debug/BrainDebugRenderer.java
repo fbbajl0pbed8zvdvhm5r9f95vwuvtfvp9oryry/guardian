@@ -102,7 +102,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     public void removeBrainDump(int id) {
-        this.brainDumpsPerEntity.values().removeIf(brainDump -> brainDump.id() == id);
+        this.brainDumpsPerEntity.values().removeIf(dump -> dump.id() == id);
     }
 
     @Override
@@ -123,9 +123,9 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
     private void doRender(PoseStack poseStack, MultiBufferSource buffer, double x, double y, double z) {
         BlockPos blockPos = BlockPos.containing(x, y, z);
-        this.brainDumpsPerEntity.values().forEach(brainDump -> {
-            if (this.isPlayerCloseEnoughToMob(brainDump)) {
-                this.renderBrainInfo(poseStack, buffer, brainDump, x, y, z);
+        this.brainDumpsPerEntity.values().forEach(dump -> {
+            if (this.isPlayerCloseEnoughToMob(dump)) {
+                this.renderBrainInfo(poseStack, buffer, dump, x, y, z);
             }
         });
 
@@ -135,14 +135,14 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             }
         }
 
-        this.pois.values().forEach(poiInfo -> {
-            if (blockPos.closerThan(poiInfo.pos, 30.0)) {
-                this.renderPoiInfo(poseStack, buffer, poiInfo);
+        this.pois.values().forEach(poi -> {
+            if (blockPos.closerThan(poi.pos, 30.0)) {
+                this.renderPoiInfo(poseStack, buffer, poi);
             }
         });
-        this.getGhostPois().forEach((blockPos2x, list) -> {
-            if (blockPos.closerThan(blockPos2x, 30.0)) {
-                this.renderGhostPoi(poseStack, buffer, blockPos2x, (List<String>)list);
+        this.getGhostPois().forEach((blockPosx, poiName) -> {
+            if (blockPos.closerThan(blockPosx, 30.0)) {
+                this.renderGhostPoi(poseStack, buffer, blockPosx, (List<String>)poiName);
             }
         });
     }
@@ -152,10 +152,10 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         DebugRenderer.renderFilledBox(poseStack, buffer, pos, 0.05F, 0.2F, 0.2F, 1.0F, 0.3F);
     }
 
-    private void renderGhostPoi(PoseStack poseStack, MultiBufferSource buffer, BlockPos pos, List<String> list) {
+    private void renderGhostPoi(PoseStack poseStack, MultiBufferSource buffer, BlockPos pos, List<String> poiName) {
         float f = 0.05F;
         DebugRenderer.renderFilledBox(poseStack, buffer, pos, 0.05F, 0.2F, 0.2F, 1.0F, 0.3F);
-        renderTextOverPos(poseStack, buffer, list + "", pos, 0, -256);
+        renderTextOverPos(poseStack, buffer, poiName + "", pos, 0, -256);
         renderTextOverPos(poseStack, buffer, "Ghost POI", pos, 1, -65536);
     }
 
@@ -307,19 +307,14 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     private Collection<UUID> getTicketHolders(BlockPos pos) {
-        return this.brainDumpsPerEntity
-            .values()
-            .stream()
-            .filter(brainDump -> brainDump.hasPoi(pos))
-            .map(BrainDebugPayload.BrainDump::uuid)
-            .collect(Collectors.toSet());
+        return this.brainDumpsPerEntity.values().stream().filter(dump -> dump.hasPoi(pos)).map(BrainDebugPayload.BrainDump::uuid).collect(Collectors.toSet());
     }
 
     private Collection<UUID> getPotentialTicketHolders(BlockPos pos) {
         return this.brainDumpsPerEntity
             .values()
             .stream()
-            .filter(brainDump -> brainDump.hasPotentialPoi(pos))
+            .filter(drump -> drump.hasPotentialPoi(pos))
             .map(BrainDebugPayload.BrainDump::uuid)
             .collect(Collectors.toSet());
     }

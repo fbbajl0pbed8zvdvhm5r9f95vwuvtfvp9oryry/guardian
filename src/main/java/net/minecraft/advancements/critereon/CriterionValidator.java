@@ -18,7 +18,7 @@ public class CriterionValidator {
     }
 
     public void validateEntity(Optional<ContextAwarePredicate> entity, String name) {
-        entity.ifPresent(contextAwarePredicate -> this.validateEntity(contextAwarePredicate, name));
+        entity.ifPresent(predicate -> this.validateEntity(predicate, name));
     }
 
     public void validateEntities(List<ContextAwarePredicate> entities, String name) {

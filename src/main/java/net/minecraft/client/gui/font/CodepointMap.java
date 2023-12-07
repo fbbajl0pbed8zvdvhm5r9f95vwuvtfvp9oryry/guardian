@@ -74,16 +74,16 @@ public class CodepointMap<T> {
     }
 
     @Nullable
-    public T remove(int index) {
-        int i = index >> 8;
-        int j = index & 0xFF;
-        T[] objects = this.blockMap[i];
+    public T remove(int i) {
+        int j = i >> 8;
+        int k = i & 0xFF;
+        T[] objects = this.blockMap[j];
         if (objects == this.empty) {
             return null;
         }
 
-        T object = objects[j];
-        objects[j] = null;
+        T object = objects[k];
+        objects[k] = null;
         return object;
     }
 
@@ -104,14 +104,14 @@ public class CodepointMap<T> {
 
     public IntSet keySet() {
         IntOpenHashSet intOpenHashSet = new IntOpenHashSet();
-        this.forEach((i, object) -> intOpenHashSet.add(i));
+        this.forEach((index, object) -> intOpenHashSet.add(index));
         return intOpenHashSet;
     }
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface Output<T> {
-        void accept(int i, T object);
+        void accept(int index, T object);
     }
 }
 

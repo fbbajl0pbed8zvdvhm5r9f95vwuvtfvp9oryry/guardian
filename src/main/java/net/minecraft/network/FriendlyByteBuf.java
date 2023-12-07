@@ -102,12 +102,12 @@ public class FriendlyByteBuf extends ByteBuf {
     @Deprecated
     public <T> T readWithCodec(DynamicOps<Tag> ops, Codec<T> codec, NbtAccounter nbtAccounter) {
         Tag tag = this.readNbt(nbtAccounter);
-        return Util.getOrThrow(codec.parse(ops, tag), string -> new DecoderException("Failed to decode: " + string + " " + tag));
+        return Util.getOrThrow(codec.parse(ops, tag), exception -> new DecoderException("Failed to decode: " + exception + " " + tag));
     }
 
     @Deprecated
     public <T> FriendlyByteBuf writeWithCodec(DynamicOps<Tag> ops, Codec<T> codec, T value) {
-        Tag tag = Util.getOrThrow(codec.encodeStart(ops, value), string -> new EncoderException("Failed to encode: " + string + " " + value));
+        Tag tag = Util.getOrThrow(codec.encodeStart(ops, value), exception -> new EncoderException("Failed to encode: " + exception + " " + value));
         this.writeNbt(tag);
         return this;
     }
@@ -115,12 +115,12 @@ public class FriendlyByteBuf extends ByteBuf {
     public <T> T readJsonWithCodec(Codec<T> codec) {
         JsonElement jsonElement = GsonHelper.fromJson(GSON, this.readUtf(), JsonElement.class);
         DataResult<T> dataResult = codec.parse(JsonOps.INSTANCE, jsonElement);
-        return Util.getOrThrow(dataResult, string -> new DecoderException("Failed to decode json: " + string));
+        return Util.getOrThrow(dataResult, exception -> new DecoderException("Failed to decode json: " + exception));
     }
 
     public <T> void writeJsonWithCodec(Codec<T> codec, T value) {
         DataResult<JsonElement> dataResult = codec.encodeStart(JsonOps.INSTANCE, value);
-        this.writeUtf(GSON.toJson(Util.getOrThrow(dataResult, string -> new EncoderException("Failed to encode: " + string + " " + value))));
+        this.writeUtf(GSON.toJson(Util.getOrThrow(dataResult, exception -> new EncoderException("Failed to encode: " + exception + " " + value))));
     }
 
     public <T> void writeId(IdMap<T> idMap, T value) {
@@ -169,11 +169,11 @@ public class FriendlyByteBuf extends ByteBuf {
     }
 
     public static <T> IntFunction<T> limitValue(IntFunction<T> function, int limit) {
-        return j -> {
-            if (j > limit) {
-                throw new DecoderException("Value " + j + " is larger than limit " + limit);
+        return value -> {
+            if (value > limit) {
+                throw new DecoderException("Value " + value + " is larger than limit " + limit);
             } else {
-                return function.apply(j);
+                return function.apply(value);
             }
         };
     }
@@ -281,9 +281,9 @@ public class FriendlyByteBuf extends ByteBuf {
      */
     public <K, V> void writeMap(Map<K, V> map, FriendlyByteBuf.Writer<K> keyWriter, FriendlyByteBuf.Writer<V> valueWriter) {
         this.writeVarInt(map.size());
-        map.forEach((object, object2) -> {
-            keyWriter.accept(this, (K)object);
-            valueWriter.accept(this, (V)object2);
+        map.forEach((key, value) -> {
+            keyWriter.accept(this, (K)key);
+            valueWriter.accept(this, (V)value);
         });
     }
 
@@ -351,12 +351,12 @@ public class FriendlyByteBuf extends ByteBuf {
     }
 
     public <L, R> void writeEither(Either<L, R> value, FriendlyByteBuf.Writer<L> leftWriter, FriendlyByteBuf.Writer<R> rightWriter) {
-        value.ifLeft(object -> {
+        value.ifLeft(valuex -> {
             this.writeBoolean(true);
-            leftWriter.accept(this, (L)object);
-        }).ifRight(object -> {
+            leftWriter.accept(this, (L)valuex);
+        }).ifRight(valuex -> {
             this.writeBoolean(false);
-            rightWriter.accept(this, (R)object);
+            rightWriter.accept(this, (R)valuex);
         });
     }
 
@@ -958,7 +958,7 @@ public class FriendlyByteBuf extends ByteBuf {
 
     public PropertyMap readGameProfileProperties() {
         PropertyMap propertyMap = new PropertyMap();
-        this.readWithCount(friendlyByteBuf -> {
+        this.readWithCount(buffer -> {
             Property property = this.readProperty();
             propertyMap.put(property.name(), property);
         });

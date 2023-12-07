@@ -107,12 +107,12 @@ public class CollectToTag implements StreamTagVisitor {
     }
 
     @Override
-    public StreamTagVisitor.ValueResult visitList(TagType<?> type, int i) {
+    public StreamTagVisitor.ValueResult visitList(TagType<?> type, int size) {
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    public StreamTagVisitor.EntryResult visitElement(TagType<?> type, int i) {
+    public StreamTagVisitor.EntryResult visitElement(TagType<?> type, int size) {
         this.enterContainerIfNeeded(type);
         return StreamTagVisitor.EntryResult.ENTER;
     }

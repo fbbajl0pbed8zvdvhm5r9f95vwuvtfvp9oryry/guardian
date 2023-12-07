@@ -65,14 +65,14 @@ public class AccountProfileKeyPairManager implements ProfileKeyPairManager {
             : false;
     }
 
-    private CompletableFuture<Optional<ProfileKeyPair>> readOrFetchProfileKeyPair(Optional<ProfileKeyPair> optional) {
+    private CompletableFuture<Optional<ProfileKeyPair>> readOrFetchProfileKeyPair(Optional<ProfileKeyPair> pair) {
         return CompletableFuture.supplyAsync(() -> {
-            if (optional.isPresent() && !optional.get().dueRefresh()) {
+            if (pair.isPresent() && !pair.get().dueRefresh()) {
                 if (!SharedConstants.IS_RUNNING_IN_IDE) {
                     this.writeProfileKeyPair(null);
                 }
 
-                return optional;
+                return pair;
             } else {
                 try {
                     ProfileKeyPair profileKeyPair = this.fetchProfileKeyPair(this.userApiService);
@@ -81,7 +81,7 @@ public class AccountProfileKeyPairManager implements ProfileKeyPairManager {
                 } catch (IOException | CryptException | MinecraftClientException exception) {
                     LOGGER.error("Failed to retrieve profile key pair", exception);
                     this.writeProfileKeyPair(null);
-                    return optional;
+                    return pair;
                 }
             }
         }, Util.backgroundExecutor());
@@ -109,10 +109,10 @@ public class AccountProfileKeyPairManager implements ProfileKeyPairManager {
 
         if (profileKeyPair != null) {
             if (SharedConstants.IS_RUNNING_IN_IDE) {
-                ProfileKeyPair.CODEC.encodeStart(JsonOps.INSTANCE, profileKeyPair).result().ifPresent(jsonElement -> {
+                ProfileKeyPair.CODEC.encodeStart(JsonOps.INSTANCE, profileKeyPair).result().ifPresent(pairJson -> {
                     try {
                         Files.createDirectories(this.profileKeyPairPath.getParent());
-                        Files.writeString(this.profileKeyPairPath, jsonElement.toString());
+                        Files.writeString(this.profileKeyPairPath, pairJson.toString());
                     } catch (Exception exception) {
                         LOGGER.error("Failed to write profile key pair file {}", this.profileKeyPairPath, exception);
                     }

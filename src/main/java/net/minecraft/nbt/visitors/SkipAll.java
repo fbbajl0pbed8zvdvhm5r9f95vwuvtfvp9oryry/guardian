@@ -62,12 +62,12 @@ public interface SkipAll extends StreamTagVisitor {
     }
 
     @Override
-    default StreamTagVisitor.ValueResult visitList(TagType<?> type, int i) {
+    default StreamTagVisitor.ValueResult visitList(TagType<?> type, int size) {
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    default StreamTagVisitor.EntryResult visitElement(TagType<?> type, int i) {
+    default StreamTagVisitor.EntryResult visitElement(TagType<?> type, int size) {
         return StreamTagVisitor.EntryResult.SKIP;
     }
 

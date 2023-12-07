@@ -14,8 +14,8 @@ public class DustParticleOptions extends DustParticleOptionsBase {
     public static final DustParticleOptions REDSTONE = new DustParticleOptions(REDSTONE_PARTICLE_COLOR, 1.0F);
     public static final Codec<DustParticleOptions> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                ExtraCodecs.VECTOR3F.fieldOf("color").forGetter(dustParticleOptions -> dustParticleOptions.color),
-                Codec.FLOAT.fieldOf("scale").forGetter(dustParticleOptions -> dustParticleOptions.scale)
+                ExtraCodecs.VECTOR3F.fieldOf("color").forGetter(dustOptions -> dustOptions.color),
+                Codec.FLOAT.fieldOf("scale").forGetter(dustOptions -> dustOptions.scale)
             )
             .apply(instance, DustParticleOptions::new)
     );
@@ -32,8 +32,8 @@ public class DustParticleOptions extends DustParticleOptionsBase {
         }
     };
 
-    public DustParticleOptions(Vector3f vector3f, float f) {
-        super(vector3f, f);
+    public DustParticleOptions(Vector3f color, float scale) {
+        super(color, scale);
     }
 
     @Override

@@ -163,9 +163,9 @@ public class ServerChunkCache extends ChunkSource {
             chunkX, chunkZ, requiredStatus, load
         );
         this.mainThreadProcessor.managedBlock(completableFuture::isDone);
-        ChunkAccess chunkAccess2 = completableFuture.join().map(chunkAccess -> (ChunkAccess)chunkAccess, chunkLoadingFailure -> {
+        ChunkAccess chunkAccess2 = completableFuture.join().map(chunkAccess -> (ChunkAccess)chunkAccess, loadingFailure -> {
             if (load) {
-                throw (IllegalStateException)Util.pauseInIde(new IllegalStateException("Chunk not there when requested: " + chunkLoadingFailure));
+                throw (IllegalStateException)Util.pauseInIde(new IllegalStateException("Chunk not there when requested: " + loadingFailure));
             } else {
                 return null;
             }

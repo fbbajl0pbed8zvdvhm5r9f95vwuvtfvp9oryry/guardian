@@ -76,7 +76,7 @@ import org.slf4j.Logger;
 
 public interface DispenseItemBehavior {
     Logger LOGGER = LogUtils.getLogger();
-    DispenseItemBehavior NOOP = (blockSource, itemStack) -> itemStack;
+    DispenseItemBehavior NOOP = (blockSource, item) -> item;
 
     ItemStack dispense(BlockSource blockSource, ItemStack item);
 

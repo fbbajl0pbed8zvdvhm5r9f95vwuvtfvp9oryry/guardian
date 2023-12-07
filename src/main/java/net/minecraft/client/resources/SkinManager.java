@@ -62,9 +62,7 @@ public class SkinManager {
 
                                 return minecraftProfileTextures;
                             }, Util.backgroundExecutor())
-                            .thenComposeAsync(
-                                minecraftProfileTextures -> SkinManager.this.registerTextures(cacheKey.profileId(), minecraftProfileTextures), executor
-                            );
+                            .thenComposeAsync(profileTextures -> SkinManager.this.registerTextures(cacheKey.profileId(), profileTextures), executor);
                     }
                 }
             );
@@ -86,25 +84,25 @@ public class SkinManager {
         return this.skinCache.getUnchecked(new SkinManager.CacheKey(profile.getId(), property));
     }
 
-    CompletableFuture<PlayerSkin> registerTextures(UUID uUID, MinecraftProfileTextures minecraftProfileTextures) {
-        MinecraftProfileTexture minecraftProfileTexture = minecraftProfileTextures.skin();
+    CompletableFuture<PlayerSkin> registerTextures(UUID uuid, MinecraftProfileTextures textures) {
+        MinecraftProfileTexture minecraftProfileTexture = textures.skin();
         CompletableFuture<ResourceLocation> completableFuture;
         PlayerSkin.Model model;
         if (minecraftProfileTexture != null) {
             completableFuture = this.skinTextures.getOrLoad(minecraftProfileTexture);
             model = PlayerSkin.Model.byName(minecraftProfileTexture.getMetadata("model"));
         } else {
-            PlayerSkin playerSkin = DefaultPlayerSkin.get(uUID);
+            PlayerSkin playerSkin = DefaultPlayerSkin.get(uuid);
             completableFuture = CompletableFuture.completedFuture(playerSkin.texture());
             model = playerSkin.model();
         }
 
         String string = Optionull.map(minecraftProfileTexture, MinecraftProfileTexture::getUrl);
-        MinecraftProfileTexture minecraftProfileTexture2 = minecraftProfileTextures.cape();
+        MinecraftProfileTexture minecraftProfileTexture2 = textures.cape();
         CompletableFuture<ResourceLocation> completableFuture3 = minecraftProfileTexture2 != null
             ? this.capeTextures.getOrLoad(minecraftProfileTexture2)
             : CompletableFuture.completedFuture(null);
-        MinecraftProfileTexture minecraftProfileTexture3 = minecraftProfileTextures.elytra();
+        MinecraftProfileTexture minecraftProfileTexture3 = textures.elytra();
         CompletableFuture<ResourceLocation> completableFuture4 = minecraftProfileTexture3 != null
             ? this.elytraTextures.getOrLoad(minecraftProfileTexture3)
             : CompletableFuture.completedFuture(null);
@@ -116,7 +114,7 @@ public class SkinManager {
                     completableFuture3.join(),
                     completableFuture4.join(),
                     model,
-                    minecraftProfileTextures.signatureState() == SignatureState.SIGNED
+                    textures.signatureState() == SignatureState.SIGNED
                 )
             );
     }

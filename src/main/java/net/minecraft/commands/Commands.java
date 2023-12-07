@@ -371,7 +371,7 @@ public class Commands {
         for (CommandNode<CommandSourceStack> commandNode : rootCommandSource.getChildren()) {
             if (commandNode.canUse(source)) {
                 ArgumentBuilder<SharedSuggestionProvider, ?> argumentBuilder = commandNode.createBuilder();
-                argumentBuilder.requires(sharedSuggestionProvider -> true);
+                argumentBuilder.requires(suggestions -> true);
                 if (argumentBuilder.getCommand() != null) {
                     argumentBuilder.executes(commandContext -> 0);
                 }
@@ -410,9 +410,9 @@ public class Commands {
     }
 
     public static Predicate<String> createValidator(Commands.ParseFunction parser) {
-        return string -> {
+        return contents -> {
             try {
-                parser.parse(new StringReader(string));
+                parser.parse(new StringReader(contents));
                 return true;
             } catch (CommandSyntaxException commandSyntaxException) {
                 return false;

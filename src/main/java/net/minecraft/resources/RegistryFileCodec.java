@@ -50,7 +50,7 @@ public final class RegistryFileCodec<E> implements Codec<Holder<E>> {
                 return input.unwrap()
                     .map(
                         resourceKey -> ResourceLocation.CODEC.encode(resourceKey.location(), ops, prefix),
-                        object2 -> this.elementCodec.encode((E)object2, ops, prefix)
+                        element -> this.elementCodec.encode((E)element, ops, prefix)
                     );
             }
         }
@@ -79,7 +79,7 @@ public final class RegistryFileCodec<E> implements Codec<Holder<E>> {
             return holderGetter.get(resourceKey)
                 .map(DataResult::success)
                 .orElseGet(() -> DataResult.error(() -> "Failed to get element " + resourceKey))
-                .<Pair<Holder<E>, T>>map(reference -> Pair.of(reference, pair.getSecond()))
+                .<Pair<Holder<E>, T>>map(holder -> Pair.of(holder, pair.getSecond()))
                 .setLifecycle(Lifecycle.stable());
         } else {
             return this.elementCodec.decode(ops, input).map(pairx -> pairx.mapFirst(Holder::direct));

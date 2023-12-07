@@ -138,9 +138,9 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
             pair.getFirst()
                 .unwrapKey()
                 .map(
-                    resourceKey -> banner
-                        ? Sheets.getBannerMaterial((ResourceKey<BannerPattern>)resourceKey)
-                        : Sheets.getShieldMaterial((ResourceKey<BannerPattern>)resourceKey)
+                    bannerPattern -> banner
+                        ? Sheets.getBannerMaterial((ResourceKey<BannerPattern>)bannerPattern)
+                        : Sheets.getShieldMaterial((ResourceKey<BannerPattern>)bannerPattern)
                 )
                 .ifPresent(
                     material -> flagPart.render(

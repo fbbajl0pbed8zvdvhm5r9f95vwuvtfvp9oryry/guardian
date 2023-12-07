@@ -77,18 +77,18 @@ public class ServerStatusPinger {
                             server.version = Component.translatable("multiplayer.status.old");
                             server.protocol = 0;
                         });
-                        serverStatus.players().ifPresentOrElse(players -> {
-                            server.status = ServerStatusPinger.formatPlayerCount(players.online(), players.max());
-                            server.players = players;
-                            if (!players.sample().isEmpty()) {
-                                List<Component> list = new ArrayList<>(players.sample().size());
+                        serverStatus.players().ifPresentOrElse(player -> {
+                            server.status = ServerStatusPinger.formatPlayerCount(player.online(), player.max());
+                            server.players = player;
+                            if (!player.sample().isEmpty()) {
+                                List<Component> list = new ArrayList<>(player.sample().size());
 
-                                for (GameProfile gameProfile : players.sample()) {
+                                for (GameProfile gameProfile : player.sample()) {
                                     list.add(Component.literal(gameProfile.getName()));
                                 }
 
-                                if (players.sample().size() < players.online()) {
-                                    list.add(Component.translatable("multiplayer.status.and_more", players.online() - players.sample().size()));
+                                if (player.sample().size() < player.online()) {
+                                    list.add(Component.translatable("multiplayer.status.and_more", player.online() - player.sample().size()));
                                 }
 
                                 server.playerList = list;
@@ -116,6 +116,9 @@ public class ServerStatusPinger {
                     connection.disconnect(Component.translatable("multiplayer.status.finished"));
                 }
 
+                /**
+                 * Invoked when disconnecting, the parameter is a Component describing the reason for termination
+                 */
                 @Override
                 public void onDisconnect(Component reason) {
                     if (!this.success) {

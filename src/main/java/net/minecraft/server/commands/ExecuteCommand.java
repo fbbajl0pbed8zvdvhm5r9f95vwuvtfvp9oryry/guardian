@@ -125,9 +125,9 @@ public class ExecuteCommand {
     public static final Dynamic2CommandExceptionType ERROR_FUNCTION_CONDITION_INSTANTATION_FAILURE = new Dynamic2CommandExceptionType(
         (object, object2) -> Component.translatableEscape("commands.execute.function.instantiationFailure", object, object2)
     );
-    private static final SuggestionProvider<CommandSourceStack> SUGGEST_PREDICATE = (commandContext, suggestionsBuilder) -> {
-        LootDataManager lootDataManager = commandContext.getSource().getServer().getLootData();
-        return SharedSuggestionProvider.suggestResource(lootDataManager.getKeys(LootDataType.PREDICATE), suggestionsBuilder);
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_PREDICATE = (context, suggestions) -> {
+        LootDataManager lootDataManager = context.getSource().getServer().getLootData();
+        return SharedSuggestionProvider.suggestResource(lootDataManager.getKeys(LootDataType.PREDICATE), suggestions);
     };
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
@@ -188,28 +188,28 @@ public class ExecuteCommand {
                                         .withAnchor(EntityAnchorArgument.Anchor.FEET)
                                 )
                         )
-                        .then(Commands.literal("as").then(Commands.argument("targets", EntityArgument.entities()).fork(literalCommandNode, commandContext -> {
+                        .then(Commands.literal("as").then(Commands.argument("targets", EntityArgument.entities()).fork(literalCommandNode, contextx -> {
                             List<CommandSourceStack> list = Lists.newArrayList();
 
-                            for (Entity entity : EntityArgument.getOptionalEntities(commandContext, "targets")) {
-                                list.add(commandContext.getSource().withPosition(entity.position()));
+                            for (Entity entity : EntityArgument.getOptionalEntities(contextx, "targets")) {
+                                list.add(((CommandSourceStack)contextx.getSource()).withPosition(entity.position()));
                             }
 
                             return list;
                         })))
                         .then(
                             Commands.literal("over")
-                                .then(Commands.argument("heightmap", HeightmapTypeArgument.heightmap()).redirect(literalCommandNode, commandContext -> {
-                                    Vec3 vec3 = commandContext.getSource().getPosition();
-                                    ServerLevel serverLevel = commandContext.getSource().getLevel();
+                                .then(Commands.argument("heightmap", HeightmapTypeArgument.heightmap()).redirect(literalCommandNode, contextx -> {
+                                    Vec3 vec3 = ((CommandSourceStack)contextx.getSource()).getPosition();
+                                    ServerLevel serverLevel = ((CommandSourceStack)contextx.getSource()).getLevel();
                                     double d = vec3.x();
                                     double e = vec3.z();
                                     if (!serverLevel.hasChunk(SectionPos.blockToSectionCoord(d), SectionPos.blockToSectionCoord(e))) {
                                         throw BlockPosArgument.ERROR_NOT_LOADED.create();
                                     }
 
-                                    int i = serverLevel.getHeight(HeightmapTypeArgument.getHeightmap(commandContext, "heightmap"), Mth.floor(d), Mth.floor(e));
-                                    return commandContext.getSource().withPosition(new Vec3(d, i, e));
+                                    int i = serverLevel.getHeight(HeightmapTypeArgument.getHeightmap(contextx, "heightmap"), Mth.floor(d), Mth.floor(e));
+                                    return ((CommandSourceStack)contextx.getSource()).withPosition(new Vec3(d, i, e));
                                 }))
                         )
                 )
@@ -223,11 +223,11 @@ public class ExecuteCommand {
                                         .withRotation(RotationArgument.getRotation(contextx, "rot").getRotation((CommandSourceStack)contextx.getSource()))
                                 )
                         )
-                        .then(Commands.literal("as").then(Commands.argument("targets", EntityArgument.entities()).fork(literalCommandNode, commandContext -> {
+                        .then(Commands.literal("as").then(Commands.argument("targets", EntityArgument.entities()).fork(literalCommandNode, contextx -> {
                             List<CommandSourceStack> list = Lists.newArrayList();
 
-                            for (Entity entity : EntityArgument.getOptionalEntities(commandContext, "targets")) {
-                                list.add(commandContext.getSource().withRotation(entity.getRotationVector()));
+                            for (Entity entity : EntityArgument.getOptionalEntities(contextx, "targets")) {
+                                list.add(((CommandSourceStack)contextx.getSource()).withRotation(entity.getRotationVector()));
                             }
 
                             return list;
@@ -253,7 +253,9 @@ public class ExecuteCommand {
                         )
                         .then(
                             Commands.argument("pos", Vec3Argument.vec3())
-                                .redirect(literalCommandNode, commandContext -> commandContext.getSource().facing(Vec3Argument.getVec3(commandContext, "pos")))
+                                .redirect(
+                                    literalCommandNode, contextx -> ((CommandSourceStack)contextx.getSource()).facing(Vec3Argument.getVec3(contextx, "pos"))
+                                )
                         )
                 )
                 .then(
@@ -454,22 +456,22 @@ public class ExecuteCommand {
 
     private static CommandSourceStack storeValue(CommandSourceStack source, Collection<ScoreHolder> targets, Objective objective, boolean storingResult) {
         Scoreboard scoreboard = source.getServer().getScoreboard();
-        return source.withCallback((bl2, i) -> {
+        return source.withCallback((success, result) -> {
             for (ScoreHolder scoreHolder : targets) {
                 ScoreAccess scoreAccess = scoreboard.getOrCreatePlayerScore(scoreHolder, objective);
-                int j = storingResult ? i : (bl2 ? 1 : 0);
-                scoreAccess.set(j);
+                int i = storingResult ? result : (success ? 1 : 0);
+                scoreAccess.set(i);
             }
         }, CommandResultCallback::chain);
     }
 
     private static CommandSourceStack storeValue(CommandSourceStack source, CustomBossEvent bar, boolean storingValue, boolean storingResult) {
-        return source.withCallback((bl3, i) -> {
-            int j = storingResult ? i : (bl3 ? 1 : 0);
+        return source.withCallback((success, result) -> {
+            int i = storingResult ? result : (success ? 1 : 0);
             if (storingValue) {
-                bar.setValue(j);
+                bar.setValue(i);
             } else {
-                bar.setMax(j);
+                bar.setMax(i);
             }
         }, CommandResultCallback::chain);
     }
@@ -477,11 +479,11 @@ public class ExecuteCommand {
     private static CommandSourceStack storeData(
         CommandSourceStack source, DataAccessor accessor, NbtPathArgument.NbtPath path, IntFunction<Tag> tagConverter, boolean storingResult
     ) {
-        return source.withCallback((bl2, i) -> {
+        return source.withCallback((success, result) -> {
             try {
                 CompoundTag compoundTag = accessor.getData();
-                int j = storingResult ? i : (bl2 ? 1 : 0);
-                path.set(compoundTag, tagConverter.apply(j));
+                int i = storingResult ? result : (success ? 1 : 0);
+                path.set(compoundTag, tagConverter.apply(i));
                 accessor.setData(compoundTag);
             } catch (CommandSyntaxException var8) {
             }

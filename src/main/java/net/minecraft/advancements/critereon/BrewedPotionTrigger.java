@@ -18,7 +18,7 @@ public class BrewedPotionTrigger extends SimpleCriterionTrigger<BrewedPotionTrig
     }
 
     public void trigger(ServerPlayer player, Holder<Potion> potion) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(potion));
+        this.trigger(player, trigger -> trigger.matches(potion));
     }
 
     public record TriggerInstance(Optional<ContextAwarePredicate> player, Optional<Holder<Potion>> potion) implements SimpleCriterionTrigger.SimpleInstance {

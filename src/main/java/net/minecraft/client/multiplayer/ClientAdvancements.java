@@ -95,10 +95,10 @@ public class ClientAdvancements {
         this.listener = listener;
         this.tree.setListener(listener);
         if (listener != null) {
-            this.progress.forEach((advancementHolder, advancementProgress) -> {
-                AdvancementNode advancementNode = this.tree.get(advancementHolder);
+            this.progress.forEach((holder, progress) -> {
+                AdvancementNode advancementNode = this.tree.get(holder);
                 if (advancementNode != null) {
-                    listener.onUpdateAdvancementProgress(advancementNode, advancementProgress);
+                    listener.onUpdateAdvancementProgress(advancementNode, progress);
                 }
             });
             listener.onSelectedTabChanged(this.selectedTab);

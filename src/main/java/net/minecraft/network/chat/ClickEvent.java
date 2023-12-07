@@ -10,9 +10,7 @@ import net.minecraft.util.StringRepresentable;
 
 public class ClickEvent {
     public static final Codec<ClickEvent> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                ClickEvent.Action.CODEC.forGetter(clickEvent -> clickEvent.action), Codec.STRING.fieldOf("value").forGetter(clickEvent -> clickEvent.value)
-            )
+        instance -> instance.group(ClickEvent.Action.CODEC.forGetter(event -> event.action), Codec.STRING.fieldOf("value").forGetter(event -> event.value))
             .apply(instance, ClickEvent::new)
     );
     private final ClickEvent.Action action;

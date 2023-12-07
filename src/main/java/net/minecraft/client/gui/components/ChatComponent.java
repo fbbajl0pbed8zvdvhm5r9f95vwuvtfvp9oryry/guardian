@@ -243,12 +243,7 @@ public class ChatComponent {
 
     private void processMessageDeletionQueue() {
         int i = this.minecraft.gui.getGuiTicks();
-        this.messageDeletionQueue
-            .removeIf(
-                delayedMessageDeletion -> i >= delayedMessageDeletion.deletableAfter()
-                    ? this.deleteMessageOrDelay(delayedMessageDeletion.signature()) == null
-                    : false
-            );
+        this.messageDeletionQueue.removeIf(message -> i >= message.deletableAfter() ? this.deleteMessageOrDelay(message.signature()) == null : false);
     }
 
     public void deleteMessage(MessageSignature messageSignature) {

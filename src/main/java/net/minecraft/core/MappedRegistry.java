@@ -36,9 +36,7 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
     private static final Logger LOGGER = LogUtils.getLogger();
     final ResourceKey<? extends Registry<T>> key;
     private final ObjectList<Holder.Reference<T>> byId = new ObjectArrayList<>(256);
-    private final Reference2IntMap<T> toId = Util.make(
-        new Reference2IntOpenHashMap<>(), reference2IntOpenHashMap -> reference2IntOpenHashMap.defaultReturnValue(-1)
-    );
+    private final Reference2IntMap<T> toId = Util.make(new Reference2IntOpenHashMap<>(), map -> map.defaultReturnValue(-1));
     private final Map<ResourceLocation, Holder.Reference<T>> byLocation = new HashMap<>();
     private final Map<ResourceKey<T>, Holder.Reference<T>> byKey = new HashMap<>();
     private final Map<T, Holder.Reference<T>> byValue = new IdentityHashMap<>();
@@ -146,7 +144,7 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
 
             reference.bindKey(key);
         } else {
-            reference = this.byKey.computeIfAbsent(key, resourceKey -> Holder.Reference.createStandAlone(this.holderOwner(), (ResourceKey<T>)resourceKey));
+            reference = this.byKey.computeIfAbsent(key, keyx -> Holder.Reference.createStandAlone(this.holderOwner(), keyx));
         }
 
         this.byKey.put(key, reference);
@@ -222,13 +220,13 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
     }
 
     Holder.Reference<T> getOrCreateHolderOrThrow(ResourceKey<T> key) {
-        return this.byKey.computeIfAbsent(key, resourceKey -> {
+        return this.byKey.computeIfAbsent(key, keyx -> {
             if (this.unregisteredIntrusiveHolders != null) {
                 throw new IllegalStateException("This registry can't create new holders without value");
             }
 
-            this.validateWrite((ResourceKey<T>)resourceKey);
-            return Holder.Reference.createStandAlone(this.holderOwner(), (ResourceKey<T>)resourceKey);
+            this.validateWrite(keyx);
+            return Holder.Reference.createStandAlone(this.holderOwner(), keyx);
         });
     }
 

@@ -154,12 +154,12 @@ public class StructureUtils {
     }
 
     public static Optional<BlockPos> findStructureBlockContainingPos(BlockPos pos, int radius, ServerLevel serverLevel) {
-        return findStructureBlocks(pos, radius, serverLevel).stream().filter(blockPos2 -> doesStructureContain(blockPos2, pos, serverLevel)).findFirst();
+        return findStructureBlocks(pos, radius, serverLevel).stream().filter(structurePos -> doesStructureContain(structurePos, pos, serverLevel)).findFirst();
     }
 
     @Nullable
     public static BlockPos findNearestStructureBlock(BlockPos pos, int radius, ServerLevel serverLevel) {
-        Comparator<BlockPos> comparator = Comparator.comparingInt(blockPos2 -> blockPos2.distManhattan(pos));
+        Comparator<BlockPos> comparator = Comparator.comparingInt(blockPos -> blockPos.distManhattan(pos));
         Collection<BlockPos> collection = findStructureBlocks(pos, radius, serverLevel);
         Optional<BlockPos> optional = collection.stream().min(comparator);
         return optional.orElse(null);
@@ -168,9 +168,9 @@ public class StructureUtils {
     public static Collection<BlockPos> findStructureBlocks(BlockPos pos, int radius, ServerLevel serverLevel) {
         Collection<BlockPos> collection = Lists.newArrayList();
         BoundingBox boundingBox = new BoundingBox(pos).inflatedBy(radius);
-        BlockPos.betweenClosedStream(boundingBox).forEach(blockPos -> {
-            if (serverLevel.getBlockState(blockPos).is(Blocks.STRUCTURE_BLOCK)) {
-                collection.add(blockPos.immutable());
+        BlockPos.betweenClosedStream(boundingBox).forEach(structurePos -> {
+            if (serverLevel.getBlockState(structurePos).is(Blocks.STRUCTURE_BLOCK)) {
+                collection.add(structurePos.immutable());
             }
         });
         return collection;

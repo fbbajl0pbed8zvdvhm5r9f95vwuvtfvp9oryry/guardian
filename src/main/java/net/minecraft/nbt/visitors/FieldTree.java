@@ -15,7 +15,7 @@ public record FieldTree(int depth, Map<String, TagType<?>> selectedFields, Map<S
 
     public void addEntry(FieldSelector selector) {
         if (this.depth <= selector.path().size()) {
-            this.fieldsToRecurse.computeIfAbsent(selector.path().get(this.depth - 1), string -> new FieldTree(this.depth + 1)).addEntry(selector);
+            this.fieldsToRecurse.computeIfAbsent(selector.path().get(this.depth - 1), fieldName -> new FieldTree(this.depth + 1)).addEntry(selector);
         } else {
             this.selectedFields.put(selector.name(), selector.type());
         }

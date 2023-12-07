@@ -16,8 +16,8 @@ import net.minecraft.world.phys.Vec3;
 public class VibrationParticleOption implements ParticleOptions {
     public static final Codec<VibrationParticleOption> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                PositionSource.CODEC.fieldOf("destination").forGetter(vibrationParticleOption -> vibrationParticleOption.destination),
-                Codec.INT.fieldOf("arrival_in_ticks").forGetter(vibrationParticleOption -> vibrationParticleOption.arrivalInTicks)
+                PositionSource.CODEC.fieldOf("destination").forGetter(vibrationOption -> vibrationOption.destination),
+                Codec.INT.fieldOf("arrival_in_ticks").forGetter(vibrationOption -> vibrationOption.arrivalInTicks)
             )
             .apply(instance, VibrationParticleOption::new)
     );

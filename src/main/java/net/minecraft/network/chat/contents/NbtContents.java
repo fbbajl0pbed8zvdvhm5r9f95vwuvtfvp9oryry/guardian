@@ -107,9 +107,9 @@ public class NbtContents implements ComponentContents {
     @Override
     public MutableComponent resolve(@Nullable CommandSourceStack nbtPathPattern, @Nullable Entity entity, int recursionDepth) throws CommandSyntaxException {
         if (nbtPathPattern != null && this.compiledNbtPath != null) {
-            Stream<String> stream = this.dataSource.getData(nbtPathPattern).flatMap(compoundTag -> {
+            Stream<String> stream = this.dataSource.getData(nbtPathPattern).flatMap(tag -> {
                 try {
-                    return this.compiledNbtPath.get(compoundTag).stream();
+                    return this.compiledNbtPath.get(tag).stream();
                 } catch (CommandSyntaxException commandSyntaxException) {
                     return Stream.empty();
                 }
@@ -118,20 +118,20 @@ public class NbtContents implements ComponentContents {
                 Component component = DataFixUtils.orElse(
                     ComponentUtils.updateForEntity(nbtPathPattern, this.separator, entity, recursionDepth), ComponentUtils.DEFAULT_NO_STYLE_SEPARATOR
                 );
-                return stream.flatMap(string -> {
+                return stream.flatMap(text -> {
                     try {
-                        MutableComponent mutableComponent = Component.Serializer.fromJson(string);
+                        MutableComponent mutableComponent = Component.Serializer.fromJson(text);
                         return Stream.of(ComponentUtils.updateForEntity(nbtPathPattern, mutableComponent, entity, recursionDepth));
                     } catch (Exception exception) {
-                        LOGGER.warn("Failed to parse component: {}", string, exception);
+                        LOGGER.warn("Failed to parse component: {}", text, exception);
                         return Stream.of();
                     }
-                }).reduce((mutableComponent, mutableComponent2) -> mutableComponent.append(component).append(mutableComponent2)).orElseGet(Component::empty);
+                }).reduce((mutableComponent, componentx) -> mutableComponent.append(component).append(componentx)).orElseGet(Component::empty);
             } else {
                 return ComponentUtils.updateForEntity(nbtPathPattern, this.separator, entity, recursionDepth)
                     .map(
                         mutableComponent -> stream.map(Component::literal)
-                            .reduce((mutableComponent2, mutableComponent3) -> mutableComponent2.append(mutableComponent).append(mutableComponent3))
+                            .reduce((mutableComponentx, otherMutableComponent) -> mutableComponentx.append(mutableComponent).append(otherMutableComponent))
                             .orElseGet(Component::empty)
                     )
                     .orElseGet(() -> Component.literal(stream.collect(Collectors.joining(", "))));

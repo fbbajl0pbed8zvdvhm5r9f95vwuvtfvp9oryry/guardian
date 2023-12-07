@@ -116,7 +116,7 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
                     serverLevel.sendParticles(ParticleTypes.DUST_PLUME, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 7, 0.0, 0.0, 0.0, 0.0);
                 }
 
-                level.updateNeighbourForOutputSignal(pos, this);
+                decoratedPotBlockEntity.setChanged();
             } else {
                 level.playSound((Player)null, pos, SoundEvents.DECORATED_POT_INSERT_FAIL, SoundSource.BLOCKS, 1.0F, 1.0F);
                 decoratedPotBlockEntity.wobble(DecoratedPotBlockEntity.WobbleStyle.NEGATIVE);

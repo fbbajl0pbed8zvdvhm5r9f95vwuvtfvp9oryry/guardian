@@ -74,7 +74,7 @@ public class PeriodicNotificationManager
     protected void apply(Map<String, List<PeriodicNotificationManager.Notification>> object, ResourceManager resourceManager, ProfilerFiller profiler) {
         List<PeriodicNotificationManager.Notification> list = object.entrySet()
             .stream()
-            .filter(entry -> this.selector.apply(entry.getKey()))
+            .filter(notification -> this.selector.apply(notification.getKey()))
             .map(Entry::getValue)
             .flatMap(Collection::stream)
             .collect(Collectors.toList());

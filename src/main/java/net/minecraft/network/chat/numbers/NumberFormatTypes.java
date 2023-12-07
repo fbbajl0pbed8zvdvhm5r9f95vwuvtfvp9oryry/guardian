@@ -9,7 +9,7 @@ import net.minecraft.network.FriendlyByteBuf;
 public class NumberFormatTypes {
     public static final MapCodec<NumberFormat> MAP_CODEC = BuiltInRegistries.NUMBER_FORMAT_TYPE
         .byNameCodec()
-        .dispatchMap(NumberFormat::type, numberFormatType -> (Codec<? extends NumberFormat>)numberFormatType.mapCodec().codec());
+        .dispatchMap(NumberFormat::type, format -> (Codec<? extends NumberFormat>)format.mapCodec().codec());
     public static final Codec<NumberFormat> CODEC = MAP_CODEC.codec();
 
     public static NumberFormatType<?> bootstrap(Registry<NumberFormatType<?>> regsitry) {

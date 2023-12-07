@@ -5,7 +5,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 @FunctionalInterface
 public interface ChatDecorator {
-    ChatDecorator PLAIN = (serverPlayer, component) -> component;
+    ChatDecorator PLAIN = (player, message) -> message;
 
     Component decorate(@Nullable ServerPlayer player, Component message);
 }

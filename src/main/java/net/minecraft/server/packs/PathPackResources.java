@@ -53,11 +53,11 @@ public class PathPackResources extends AbstractPackResources {
     }
 
     public static IoSupplier<InputStream> getResource(ResourceLocation location, Path path) {
-        return FileUtil.decomposePath(location.getPath()).get().map(list -> {
-            Path path2 = FileUtil.resolvePath(path, (List<String>)list);
+        return FileUtil.decomposePath(location.getPath()).get().map(elements -> {
+            Path path2 = FileUtil.resolvePath(path, (List<String>)elements);
             return returnFileIfExists(path2);
-        }, partialResult -> {
-            LOGGER.error("Invalid path {}: {}", location, partialResult.message());
+        }, result -> {
+            LOGGER.error("Invalid path {}: {}", location, result.message());
             return null;
         });
     }
@@ -69,23 +69,23 @@ public class PathPackResources extends AbstractPackResources {
 
     @Override
     public void listResources(PackType packType, String namespace, String path, PackResources.ResourceOutput resourceOutput) {
-        FileUtil.decomposePath(path).get().ifLeft(list -> {
+        FileUtil.decomposePath(path).get().ifLeft(tets -> {
             Path pathx = this.root.resolve(packType.getDirectory()).resolve(namespace);
-            listPath(namespace, pathx, (List<String>)list, resourceOutput);
-        }).ifRight(partialResult -> LOGGER.error("Invalid path {}: {}", path, partialResult.message()));
+            listPath(namespace, pathx, (List<String>)tets, resourceOutput);
+        }).ifRight(result -> LOGGER.error("Invalid path {}: {}", path, result.message()));
     }
 
     public static void listPath(String namespace, Path namespacePath, List<String> decomposedPath, PackResources.ResourceOutput resourceOutput) {
         Path path = FileUtil.resolvePath(namespacePath, decomposedPath);
 
-        try (Stream<Path> stream = Files.find(path, Integer.MAX_VALUE, (pathx, basicFileAttributes) -> basicFileAttributes.isRegularFile())) {
-            stream.forEach(path2 -> {
-                String string2 = PATH_JOINER.join(namespacePath.relativize(path2));
+        try (Stream<Path> stream = Files.find(path, Integer.MAX_VALUE, (pathx, file) -> file.isRegularFile())) {
+            stream.forEach(pathx -> {
+                String string2 = PATH_JOINER.join(namespacePath.relativize(pathx));
                 ResourceLocation resourceLocation = ResourceLocation.tryBuild(namespace, string2);
                 if (resourceLocation == null) {
                     Util.logAndPauseIfInIde(String.format(Locale.ROOT, "Invalid path in pack: %s:%s, ignoring", namespace, string2));
                 } else {
-                    resourceOutput.accept(resourceLocation, IoSupplier.create(path2));
+                    resourceOutput.accept(resourceLocation, IoSupplier.create(pathx));
                 }
             });
         } catch (NoSuchFileException | NotDirectoryException var10) {

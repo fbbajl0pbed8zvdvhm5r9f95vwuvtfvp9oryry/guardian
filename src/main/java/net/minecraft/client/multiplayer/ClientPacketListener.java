@@ -439,7 +439,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         this.lastSeenMessages = new LastSeenMessagesTracker(20);
         this.messageSignatureCache = MessageSignatureCache.createDefault();
         if (this.connection.isEncrypted()) {
-            this.minecraft.getProfileKeyPairManager().prepareKeyPair().thenAcceptAsync(optional -> optional.ifPresent(this::setKeyPair), this.minecraft);
+            this.minecraft.getProfileKeyPairManager().prepareKeyPair().thenAcceptAsync(keyPair -> keyPair.ifPresent(this::setKeyPair), this.minecraft);
         }
 
         this.telemetryManager.onPlayerInfoReceived(commonPlayerSpawnInfo.gameType(), packet.hardcore());
@@ -629,7 +629,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     @Override
     public void handleRemoveEntities(ClientboundRemoveEntitiesPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
-        packet.getEntityIds().forEach(i -> this.level.removeEntity(i, Entity.RemovalReason.DISCARDED));
+        packet.getEntityIds().forEach(entityId -> this.level.removeEntity(entityId, Entity.RemovalReason.DISCARDED));
     }
 
     @Override
@@ -1330,7 +1330,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         Entity entity = this.level.getEntity(packet.getEntity());
         if (entity != null) {
-            packet.getSlots().forEach(pair -> entity.setItemSlot(pair.getFirst(), pair.getSecond()));
+            packet.getSlots().forEach(equipmentSlot -> entity.setItemSlot(equipmentSlot.getFirst(), equipmentSlot.getSecond()));
         }
     }
 
@@ -1584,7 +1584,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                 }
         }
 
-        clientRecipeBook.getCollections().forEach(recipeCollection -> recipeCollection.updateKnownRecipes(clientRecipeBook));
+        clientRecipeBook.getCollections().forEach(collection -> collection.updateKnownRecipes(clientRecipeBook));
         if (this.minecraft.screen instanceof RecipeUpdateListener) {
             ((RecipeUpdateListener)this.minecraft.screen).recipesUpdated();
         }
@@ -2440,8 +2440,8 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         Instant instant = Instant.now();
         long l = Crypt.SaltSupplier.getLong();
         LastSeenMessagesTracker.Update update = this.lastSeenMessages.generateAndApplyUpdate();
-        ArgumentSignatures argumentSignatures = ArgumentSignatures.signCommand(SignableCommand.of(this.parseCommand(command)), string -> {
-            SignedMessageBody signedMessageBody = new SignedMessageBody(string, instant, l, update.lastSeen());
+        ArgumentSignatures argumentSignatures = ArgumentSignatures.signCommand(SignableCommand.of(this.parseCommand(command)), content -> {
+            SignedMessageBody signedMessageBody = new SignedMessageBody(content, instant, l, update.lastSeen());
             return this.signedMessageEncoder.pack(signedMessageBody);
         });
         this.send(new ServerboundChatCommandPacket(command, instant, l, argumentSignatures, update.update()));
@@ -2466,7 +2466,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         if (this.connection.isEncrypted()) {
             ProfileKeyPairManager profileKeyPairManager = this.minecraft.getProfileKeyPairManager();
             if (profileKeyPairManager.shouldRefreshKeyPair()) {
-                profileKeyPairManager.prepareKeyPair().thenAcceptAsync(optional -> optional.ifPresent(this::setKeyPair), this.minecraft);
+                profileKeyPairManager.prepareKeyPair().thenAcceptAsync(pair -> pair.ifPresent(this::setKeyPair), this.minecraft);
             }
         }
 

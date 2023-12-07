@@ -77,23 +77,23 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
                 () -> LISTER.listMatchingResources(resourceManager), backgroundExecutor
             )
             .thenCompose(
-                map -> {
-                    Map<ResourceLocation, CompletableFuture<CommandFunction<CommandSourceStack>>> map2 = Maps.newHashMap();
+                resources -> {
+                    Map<ResourceLocation, CompletableFuture<CommandFunction<CommandSourceStack>>> map = Maps.newHashMap();
                     CommandSourceStack commandSourceStack = new CommandSourceStack(
                         CommandSource.NULL, Vec3.ZERO, Vec2.ZERO, null, this.functionCompilationLevel, "", CommonComponents.EMPTY, null, null
                     );
 
-                    for (Entry<ResourceLocation, Resource> entry : map.entrySet()) {
+                    for (Entry<ResourceLocation, Resource> entry : resources.entrySet()) {
                         ResourceLocation resourceLocation = entry.getKey();
                         ResourceLocation resourceLocation2 = LISTER.fileToId(resourceLocation);
-                        map2.put(resourceLocation2, CompletableFuture.supplyAsync(() -> {
+                        map.put(resourceLocation2, CompletableFuture.supplyAsync(() -> {
                             List<String> list = readLines(entry.getValue());
                             return CommandFunction.fromLines(resourceLocation2, this.dispatcher, commandSourceStack, list);
                         }, backgroundExecutor));
                     }
 
-                    CompletableFuture<?>[] completableFutures = map2.values().toArray(new CompletableFuture[0]);
-                    return CompletableFuture.allOf(completableFutures).handle((void_, throwable) -> map2);
+                    CompletableFuture<?>[] completableFutures = map.values().toArray(new CompletableFuture[0]);
+                    return CompletableFuture.allOf(completableFutures).handle((result, exception) -> map);
                 }
             );
         return completableFuture.thenCombine(completableFuture2, Pair::of)
@@ -102,11 +102,11 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
                 pair -> {
                     Map<ResourceLocation, CompletableFuture<CommandFunction<CommandSourceStack>>> map = (Map<ResourceLocation, CompletableFuture<CommandFunction<CommandSourceStack>>>)pair.getSecond();
                     Builder<ResourceLocation, CommandFunction<CommandSourceStack>> builder = ImmutableMap.builder();
-                    map.forEach((resourceLocation, completableFuturex) -> completableFuturex.handle((commandFunction, throwable) -> {
-                        if (throwable != null) {
-                            LOGGER.error("Failed to load function {}", resourceLocation, throwable);
+                    map.forEach((path, future) -> future.handle((function, exception) -> {
+                        if (exception != null) {
+                            LOGGER.error("Failed to load function {}", path, exception);
                         } else {
-                            builder.put(resourceLocation, commandFunction);
+                            builder.put(path, function);
                         }
 
                         return null;

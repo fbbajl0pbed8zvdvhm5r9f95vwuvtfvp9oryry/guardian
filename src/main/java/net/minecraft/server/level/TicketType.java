@@ -10,8 +10,8 @@ public class TicketType<T> {
     private final String name;
     private final Comparator<T> comparator;
     private final long timeout;
-    public static final TicketType<Unit> START = create("start", (unit, unit2) -> 0);
-    public static final TicketType<Unit> DRAGON = create("dragon", (unit, unit2) -> 0);
+    public static final TicketType<Unit> START = create("start", (unit1, unit2) -> 0);
+    public static final TicketType<Unit> DRAGON = create("dragon", (unit1, unit2) -> 0);
     public static final TicketType<ChunkPos> PLAYER = create("player", Comparator.comparingLong(ChunkPos::toLong));
     public static final TicketType<ChunkPos> FORCED = create("forced", Comparator.comparingLong(ChunkPos::toLong));
     public static final TicketType<ChunkPos> LIGHT = create("light", Comparator.comparingLong(ChunkPos::toLong));

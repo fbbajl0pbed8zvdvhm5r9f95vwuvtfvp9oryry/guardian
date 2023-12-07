@@ -57,9 +57,9 @@ public record ChatTypeDecoration(String translationKey, List<ChatTypeDecoration.
     }
 
     public enum Parameter implements StringRepresentable {
-        SENDER("sender", (component, bound) -> bound.name()),
-        TARGET("target", (component, bound) -> bound.targetName()),
-        CONTENT("content", (component, bound) -> component);
+        SENDER("sender", (content, boundChatType) -> boundChatType.name()),
+        TARGET("target", (content, boundChatType) -> boundChatType.targetName()),
+        CONTENT("content", (content, boundChatType) -> content);
 
         public static final Codec<ChatTypeDecoration.Parameter> CODEC = StringRepresentable.fromEnum(ChatTypeDecoration.Parameter::values);
         private final String name;

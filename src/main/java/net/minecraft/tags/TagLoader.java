@@ -49,14 +49,14 @@ public class TagLoader<T> {
             for (Resource resource : entry.getValue()) {
                 try (Reader reader = resource.openAsReader()) {
                     JsonElement jsonElement = JsonParser.parseReader(reader);
-                    List<TagLoader.EntryWithSource> list = map.computeIfAbsent(resourceLocation2, resourceLocationx -> new ArrayList<>());
+                    List<TagLoader.EntryWithSource> list = map.computeIfAbsent(resourceLocation2, path -> new ArrayList<>());
                     TagFile tagFile = TagFile.CODEC.parse(new Dynamic<>(JsonOps.INSTANCE, jsonElement)).getOrThrow(false, LOGGER::error);
                     if (tagFile.replace()) {
                         list.clear();
                     }
 
                     String string = resource.sourcePackId();
-                    tagFile.entries().forEach(tagEntry -> list.add(new TagLoader.EntryWithSource(tagEntry, string)));
+                    tagFile.entries().forEach(entryx -> list.add(new TagLoader.EntryWithSource(entryx, string)));
                 } catch (Exception exception) {
                     LOGGER.error("Couldn't read tag list {} from {} in data pack {}", resourceLocation2, resourceLocation, resource.sourcePackId(), exception);
                 }
@@ -95,19 +95,17 @@ public class TagLoader<T> {
             }
         };
         DependencySorter<ResourceLocation, TagLoader.SortingEntry> dependencySorter = new DependencySorter<>();
-        builders.forEach(
-            (resourceLocation, list) -> dependencySorter.addEntry(resourceLocation, new TagLoader.SortingEntry((List<TagLoader.EntryWithSource>)list))
-        );
+        builders.forEach((path, entries) -> dependencySorter.addEntry(path, new TagLoader.SortingEntry((List<TagLoader.EntryWithSource>)entries)));
         dependencySorter.orderByDependencies(
-            (resourceLocation, sortingEntry) -> this.build(lookup, sortingEntry.entries)
+            (path, sortingEntry) -> this.build(lookup, sortingEntry.entries)
                 .ifLeft(
-                    collection -> LOGGER.error(
+                    entries -> LOGGER.error(
                         "Couldn't load tag {} as it is missing following references: {}",
-                        resourceLocation,
-                        collection.stream().map(Objects::toString).collect(Collectors.joining(", "))
+                        path,
+                        entries.stream().map(Objects::toString).collect(Collectors.joining(", "))
                     )
                 )
-                .ifRight(collection -> map.put(resourceLocation, (Collection<T>)collection))
+                .ifRight(element -> map.put(path, (Collection<T>)element))
         );
         return map;
     }
@@ -126,12 +124,12 @@ public class TagLoader<T> {
     record SortingEntry(List<TagLoader.EntryWithSource> entries) implements DependencySorter.Entry<ResourceLocation> {
         @Override
         public void visitRequiredDependencies(Consumer<ResourceLocation> visitor) {
-            this.entries.forEach(entryWithSource -> entryWithSource.entry.visitRequiredDependencies(visitor));
+            this.entries.forEach(entry -> entry.entry.visitRequiredDependencies(visitor));
         }
 
         @Override
         public void visitOptionalDependencies(Consumer<ResourceLocation> visitor) {
-            this.entries.forEach(entryWithSource -> entryWithSource.entry.visitOptionalDependencies(visitor));
+            this.entries.forEach(entry -> entry.entry.visitOptionalDependencies(visitor));
         }
     }
 }

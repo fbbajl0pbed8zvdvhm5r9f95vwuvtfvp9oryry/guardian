@@ -196,17 +196,17 @@ public class FogRenderer {
     }
 
     @Nullable
-    private static FogRenderer.MobEffectFogFunction getPriorityFogFunction(Entity entity, float f) {
+    private static FogRenderer.MobEffectFogFunction getPriorityFogFunction(Entity entity, float partialTick) {
         return entity instanceof LivingEntity livingEntity
-            ? MOB_EFFECT_FOG.stream().filter(effect -> effect.isEnabled(livingEntity, f)).findFirst().orElse(null)
+            ? MOB_EFFECT_FOG.stream().filter(effect -> effect.isEnabled(livingEntity, partialTick)).findFirst().orElse(null)
             : null;
     }
 
-    public static void setupFog(Camera camera, FogRenderer.FogMode fogMode, float farPlaneDistance, boolean bl, float f) {
+    public static void setupFog(Camera camera, FogRenderer.FogMode fogMode, float farPlaneDistance, boolean shouldCreateFog, float partialTick) {
         FogType fogType = camera.getFluidInCamera();
         Entity entity = camera.getEntity();
         FogRenderer.FogData fogData = new FogRenderer.FogData(fogMode);
-        FogRenderer.MobEffectFogFunction mobEffectFogFunction = getPriorityFogFunction(entity, f);
+        FogRenderer.MobEffectFogFunction mobEffectFogFunction = getPriorityFogFunction(entity, partialTick);
         if (fogType == FogType.LAVA) {
             if (entity.isSpectator()) {
                 fogData.start = -8.0F;
@@ -230,7 +230,7 @@ public class FogRenderer {
             LivingEntity livingEntity = (LivingEntity)entity;
             MobEffectInstance mobEffectInstance = livingEntity.getEffect(mobEffectFogFunction.getMobEffect());
             if (mobEffectInstance != null) {
-                mobEffectFogFunction.setupFog(fogData, livingEntity, mobEffectInstance, farPlaneDistance, f);
+                mobEffectFogFunction.setupFog(fogData, livingEntity, mobEffectInstance, farPlaneDistance, partialTick);
             }
         } else if (fogType == FogType.WATER) {
             fogData.start = -8.0F;
@@ -247,7 +247,7 @@ public class FogRenderer {
                 fogData.end = farPlaneDistance;
                 fogData.shape = FogShape.CYLINDER;
             }
-        } else if (bl) {
+        } else if (shouldCreateFog) {
             fogData.start = farPlaneDistance * 0.05F;
             fogData.end = Math.min(farPlaneDistance, 192.0F) * 0.5F;
         } else if (fogMode == FogRenderer.FogMode.FOG_SKY) {
@@ -255,8 +255,8 @@ public class FogRenderer {
             fogData.end = farPlaneDistance;
             fogData.shape = FogShape.CYLINDER;
         } else {
-            float g = Mth.clamp(farPlaneDistance / 10.0F, 4.0F, 64.0F);
-            fogData.start = farPlaneDistance - g;
+            float f = Mth.clamp(farPlaneDistance / 10.0F, 4.0F, 64.0F);
+            fogData.start = farPlaneDistance - f;
             fogData.end = farPlaneDistance;
             fogData.shape = FogShape.CYLINDER;
         }

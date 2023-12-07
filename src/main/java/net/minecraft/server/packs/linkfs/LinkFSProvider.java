@@ -79,13 +79,13 @@ class LinkFSProvider extends FileSystemProvider {
             return new DirectoryStream<Path>() {
                 @Override
                 public Iterator<Path> iterator() {
-                    return directoryContents.children().values().stream().filter(linkFSPath -> {
+                    return directoryContents.children().values().stream().filter(path -> {
                         try {
-                            return filter.accept(linkFSPath);
+                            return filter.accept(path);
                         } catch (IOException iOException) {
                             throw new DirectoryIteratorException(iOException);
                         }
-                    }).map(linkFSPath -> (Path)linkFSPath).iterator();
+                    }).map(path -> (Path)path).iterator();
                 }
 
                 @Override

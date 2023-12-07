@@ -336,12 +336,12 @@ public class ServerGamePacketListenerImpl
     }
 
     private <T, R> CompletableFuture<R> filterTextPacket(T message, BiFunction<TextFilter, T, CompletableFuture<R>> processor) {
-        return processor.apply(this.player.getTextFilter(), message).thenApply(object -> {
+        return processor.apply(this.player.getTextFilter(), message).thenApply(result -> {
             if (!this.isAcceptingMessages()) {
                 LOGGER.debug("Ignoring packet due to disconnection");
                 throw new CancellationException("disconnected");
             } else {
-                return (R)object;
+                return (R)result;
             }
         });
     }
@@ -747,8 +747,8 @@ public class ServerGamePacketListenerImpl
             optional.ifPresent(list::add);
             packet.getPages().stream().limit(100L).forEach(list::add);
             Consumer<List<FilteredText>> consumer = optional.isPresent()
-                ? listx -> this.signBook((FilteredText)listx.get(0), listx.subList(1, listx.size()), i)
-                : listx -> this.updateBookContents(listx, i);
+                ? texts -> this.signBook(texts.get(0), texts.subList(1, texts.size()), i)
+                : texts -> this.updateBookContents(texts, i);
             this.filterTextPacket(list).thenAcceptAsync(consumer, this.server);
         }
     }
@@ -777,7 +777,7 @@ public class ServerGamePacketListenerImpl
                 itemStack2.addTagElement("title", StringTag.valueOf(title.raw()));
             }
 
-            this.updateBookPages(pages, string -> Component.Serializer.toJson(Component.literal(string)), itemStack2);
+            this.updateBookPages(pages, text -> Component.Serializer.toJson(Component.literal(text)), itemStack2);
             this.player.getInventory().setItem(index, itemStack2);
         }
     }
@@ -785,7 +785,7 @@ public class ServerGamePacketListenerImpl
     private void updateBookPages(List<FilteredText> pages, UnaryOperator<String> updater, ItemStack book) {
         ListTag listTag = new ListTag();
         if (this.player.isTextFilteringEnabled()) {
-            pages.stream().map(filteredTextx -> StringTag.valueOf(updater.apply(filteredTextx.filteredOrEmpty()))).forEach(listTag::add);
+            pages.stream().map(text -> StringTag.valueOf(updater.apply(text.filteredOrEmpty()))).forEach(listTag::add);
         } else {
             CompoundTag compoundTag = new CompoundTag();
             int i = 0;
@@ -1236,8 +1236,8 @@ public class ServerGamePacketListenerImpl
 
                     CompletableFuture<FilteredText> completableFuture = this.filterTextPacket(playerChatMessage.signedContent());
                     Component component = this.server.getChatDecorator().decorate(this.player, playerChatMessage.decoratedContent());
-                    this.chatMessageChain.append(completableFuture, filteredText -> {
-                        PlayerChatMessage playerChatMessage2x = playerChatMessage.withUnsignedContent(component).filter(filteredText.mask());
+                    this.chatMessageChain.append(completableFuture, text -> {
+                        PlayerChatMessage playerChatMessage2x = playerChatMessage.withUnsignedContent(component).filter(text.mask());
                         this.broadcastChatMessage(playerChatMessage2x);
                     });
                 });
@@ -1272,9 +1272,7 @@ public class ServerGamePacketListenerImpl
         }
 
         CommandSigningContext commandSigningContext = new CommandSigningContext.SignedArguments(map);
-        parseResults = Commands.mapSource(
-            parseResults, commandSourceStack -> commandSourceStack.withSigningContext(commandSigningContext, this.chatMessageChain)
-        );
+        parseResults = Commands.mapSource(parseResults, source -> source.withSigningContext(commandSigningContext, this.chatMessageChain));
         this.server.getCommands().performCommand(parseResults, packet.command());
     }
 
@@ -1518,7 +1516,7 @@ public class ServerGamePacketListenerImpl
                         @Override
                         public void onInteraction(InteractionHand hand, Vec3 interactionLocation) {
                             this.performInteraction(
-                                hand, (serverPlayer, entityxx, interactionHand) -> entityxx.interactAt(serverPlayer, interactionLocation, interactionHand)
+                                hand, (player, entityxx, interactionHand) -> entityxx.interactAt(player, interactionLocation, interactionHand)
                             );
                         }
 
@@ -1702,7 +1700,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleSignUpdate(ServerboundSignUpdatePacket packet) {
         List<String> list = Stream.of(packet.getLines()).map(ChatFormatting::stripFormatting).collect(Collectors.toList());
-        this.filterTextPacket(list).thenAcceptAsync(listx -> this.updateSignText(packet, listx), this.server);
+        this.filterTextPacket(list).thenAcceptAsync(texts -> this.updateSignText(packet, (List<FilteredText>)texts), this.server);
     }
 
     private void updateSignText(ServerboundSignUpdatePacket packet, List<FilteredText> filteredText) {

@@ -70,15 +70,15 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
             for (GameEventListenerRenderer.TrackedListener trackedListener2 : this.trackedListeners) {
                 trackedListener2.getPosition(level)
                     .ifPresent(
-                        vec3x -> LevelRenderer.addChainedFilledBoxVertices(
+                        position -> LevelRenderer.addChainedFilledBoxVertices(
                             poseStack,
                             vertexConsumer2,
-                            vec3x.x() - 0.25 - camX,
-                            vec3x.y() - camY,
-                            vec3x.z() - 0.25 - camZ,
-                            vec3x.x() + 0.25 - camX,
-                            vec3x.y() - camY + 1.0,
-                            vec3x.z() + 0.25 - camZ,
+                            position.x() - 0.25 - camX,
+                            position.y() - camY,
+                            position.z() - 0.25 - camZ,
+                            position.x() + 0.25 - camX,
+                            position.y() - camY + 1.0,
+                            position.z() + 0.25 - camZ,
                             1.0F,
                             1.0F,
                             0.0F,
@@ -90,10 +90,10 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
             for (GameEventListenerRenderer.TrackedListener trackedListener3 : this.trackedListeners) {
                 trackedListener3.getPosition(level)
                     .ifPresent(
-                        vec3x -> {
-                            DebugRenderer.renderFloatingText(poseStack, buffer, "Listener Origin", vec3x.x(), vec3x.y() + 1.8F, vec3x.z(), -1, 0.025F);
+                        position -> {
+                            DebugRenderer.renderFloatingText(poseStack, buffer, "Listener Origin", position.x(), position.y() + 1.8F, position.z(), -1, 0.025F);
                             DebugRenderer.renderFloatingText(
-                                poseStack, buffer, BlockPos.containing(vec3x).toString(), vec3x.x(), vec3x.y() + 1.5, vec3x.z(), -6959665, 0.025F
+                                poseStack, buffer, BlockPos.containing(position).toString(), position.x(), position.y() + 1.5, position.z(), -6959665, 0.025F
                             );
                         }
                     );
@@ -150,7 +150,7 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
         }
 
         public boolean isExpired(Level level, Vec3 pos) {
-            return this.listenerSource.getPosition(level).filter(vec32 -> vec32.distanceToSqr(pos) <= 1024.0).isPresent();
+            return this.listenerSource.getPosition(level).filter(position -> position.distanceToSqr(pos) <= 1024.0).isPresent();
         }
 
         public Optional<Vec3> getPosition(Level level) {

@@ -24,14 +24,12 @@ public class MultiPackResourceManager implements CloseableResourceManager {
     public MultiPackResourceManager(PackType type, List<PackResources> packs) {
         this.packs = List.copyOf(packs);
         Map<String, FallbackResourceManager> map = new HashMap<>();
-        List<String> list = packs.stream().flatMap(packResourcesx -> packResourcesx.getNamespaces(type).stream()).distinct().toList();
+        List<String> list = packs.stream().flatMap(resources -> resources.getNamespaces(type).stream()).distinct().toList();
 
         for (PackResources packResources : packs) {
             ResourceFilterSection resourceFilterSection = this.getPackFilterSection(packResources);
             Set<String> set = packResources.getNamespaces(type);
-            Predicate<ResourceLocation> predicate = resourceFilterSection != null
-                ? resourceLocation -> resourceFilterSection.isPathFiltered(resourceLocation.getPath())
-                : null;
+            Predicate<ResourceLocation> predicate = resourceFilterSection != null ? location -> resourceFilterSection.isPathFiltered(location.getPath()) : null;
 
             for (String string : list) {
                 boolean bl = set.contains(string);

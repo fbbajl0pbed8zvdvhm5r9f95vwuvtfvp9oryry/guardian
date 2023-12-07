@@ -161,7 +161,7 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
             super.setLightEnabled(chunkPos, lightEnabled);
             super.retainData(chunkPos, false);
             return chunk;
-        }, runnable -> this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.POST_UPDATE, runnable));
+        }, task -> this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.POST_UPDATE, task));
     }
 
     public CompletableFuture<ChunkAccess> lightChunk(ChunkAccess chunk, boolean isLighted) {
@@ -176,7 +176,7 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
             chunk.setLightCorrect(true);
             this.chunkMap.releaseLightTicket(chunkPos);
             return chunk;
-        }, runnable -> this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.POST_UPDATE, runnable));
+        }, task -> this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.POST_UPDATE, task));
     }
 
     public void tryScheduleUpdate() {
@@ -214,7 +214,7 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
     }
 
     public CompletableFuture<?> waitForPendingTasks(int x, int z) {
-        return CompletableFuture.runAsync(() -> {}, runnable -> this.addTask(x, z, ThreadedLevelLightEngine.TaskType.POST_UPDATE, runnable));
+        return CompletableFuture.runAsync(() -> {}, task -> this.addTask(x, z, ThreadedLevelLightEngine.TaskType.POST_UPDATE, task));
     }
 
     enum TaskType {

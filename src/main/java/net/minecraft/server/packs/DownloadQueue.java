@@ -46,40 +46,40 @@ public class DownloadQueue implements AutoCloseable {
     private DownloadQueue.BatchResult runDownload(DownloadQueue.BatchConfig batchConfig, Map<UUID, DownloadQueue.DownloadRequest> downloads) {
         DownloadQueue.BatchResult batchResult = new DownloadQueue.BatchResult();
         downloads.forEach(
-            (uUID, downloadRequest) -> {
-                Path path = this.cacheDir.resolve(uUID.toString());
+            (uuid, request) -> {
+                Path path = this.cacheDir.resolve(uuid.toString());
                 Path path2 = null;
 
                 try {
                     path2 = HttpUtil.downloadFile(
                         path,
-                        downloadRequest.url,
+                        request.url,
                         batchConfig.headers,
                         batchConfig.hashFunction,
-                        downloadRequest.hash,
+                        request.hash,
                         batchConfig.maxSize,
                         batchConfig.proxy,
                         batchConfig.listener
                     );
-                    batchResult.downloaded.put(uUID, path2);
+                    batchResult.downloaded.put(uuid, path2);
                 } catch (Exception exception) {
-                    LOGGER.error("Failed to download {}", downloadRequest.url, exception);
-                    batchResult.failed.add(uUID);
+                    LOGGER.error("Failed to download {}", request.url, exception);
+                    batchResult.failed.add(uuid);
                 }
 
                 try {
                     this.eventLog
                         .write(
                             new DownloadQueue.LogEntry(
-                                uUID,
-                                downloadRequest.url.toString(),
+                                uuid,
+                                request.url.toString(),
                                 Instant.now(),
-                                Optional.ofNullable(downloadRequest.hash).map(HashCode::toString),
+                                Optional.ofNullable(request.hash).map(HashCode::toString),
                                 path2 != null ? this.getFileInfo(path2) : Either.left("download_failed")
                             )
                         );
                 } catch (Exception exception2) {
-                    LOGGER.error("Failed to log download of {}", downloadRequest.url, exception2);
+                    LOGGER.error("Failed to log download of {}", request.url, exception2);
                 }
             }
         );

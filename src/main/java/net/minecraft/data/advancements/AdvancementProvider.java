@@ -28,7 +28,7 @@ public class AdvancementProvider implements DataProvider {
 
     @Override
     public CompletableFuture<?> run(CachedOutput output) {
-        return this.registries.thenCompose(provider -> {
+        return this.registries.thenCompose(lookupProvider -> {
             Set<ResourceLocation> set = new HashSet<>();
             List<CompletableFuture<?>> list = new ArrayList<>();
             Consumer<AdvancementHolder> consumer = advancementHolder -> {
@@ -41,7 +41,7 @@ public class AdvancementProvider implements DataProvider {
             };
 
             for (AdvancementSubProvider advancementSubProvider : this.subProviders) {
-                advancementSubProvider.generate(provider, consumer);
+                advancementSubProvider.generate(lookupProvider, consumer);
             }
 
             return CompletableFuture.allOf(list.toArray(CompletableFuture[]::new));

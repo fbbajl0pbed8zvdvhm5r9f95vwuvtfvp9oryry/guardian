@@ -11,7 +11,7 @@ public record Criterion<T extends CriterionTriggerInstance>(CriterionTrigger<T> 
     public static final Codec<Criterion<?>> CODEC = MAP_CODEC.codec();
 
     private static <T extends CriterionTriggerInstance> Codec<Criterion<T>> criterionCodec(CriterionTrigger<T> trigger) {
-        return trigger.codec().xmap(criterionTriggerInstance -> new Criterion<>(trigger, (T)criterionTriggerInstance), Criterion::triggerInstance);
+        return trigger.codec().xmap(criterionTrigger -> new Criterion<>(trigger, (T)criterionTrigger), Criterion::triggerInstance);
     }
 }
 

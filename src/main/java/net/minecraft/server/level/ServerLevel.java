@@ -444,7 +444,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     private void wakeUpAllPlayers() {
         this.sleepStatus.removeAllSleepers();
-        this.players.stream().filter(LivingEntity::isSleeping).collect(Collectors.toList()).forEach(serverPlayer -> serverPlayer.stopSleepInBed(false, false));
+        this.players.stream().filter(LivingEntity::isSleeping).collect(Collectors.toList()).forEach(player -> player.stopSleepInBed(false, false));
     }
 
     public void tickChunk(LevelChunk chunk, int randomTickSpeed) {
@@ -556,7 +556,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     private Optional<BlockPos> findLightningRod(BlockPos pos) {
         Optional<BlockPos> optional = this.getPoiManager()
             .findClosest(
-                holder -> holder.is(PoiTypes.LIGHTNING_ROD),
+                pointOfInterestType -> pointOfInterestType.is(PoiTypes.LIGHTNING_ROD),
                 blockPos -> blockPos.getY() == this.getHeight(Heightmap.Types.WORLD_SURFACE, blockPos.getX(), blockPos.getZ()) - 1,
                 pos,
                 128,
@@ -574,7 +574,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         AABB aABB = AABB.encapsulatingFullBlocks(blockPos, new BlockPos(blockPos.atY(this.getMaxBuildHeight()))).inflate(3.0);
         List<LivingEntity> list = this.getEntitiesOfClass(
-            LivingEntity.class, aABB, livingEntity -> livingEntity != null && livingEntity.isAlive() && this.canSeeSky(livingEntity.blockPosition())
+            LivingEntity.class, aABB, entity -> entity != null && entity.isAlive() && this.canSeeSky(entity.blockPosition())
         );
         if (!list.isEmpty()) {
             return list.get(this.random.nextInt(list.size())).blockPosition();

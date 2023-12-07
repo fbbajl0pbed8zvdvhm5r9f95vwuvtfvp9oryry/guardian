@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public interface RefreshableSearchTree<T> extends SearchTree<T> {
     static <T> RefreshableSearchTree<T> empty() {
-        return string -> List.of();
+        return contents -> List.of();
     }
 
     default void refresh() {

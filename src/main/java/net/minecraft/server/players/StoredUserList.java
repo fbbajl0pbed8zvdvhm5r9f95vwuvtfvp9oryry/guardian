@@ -113,7 +113,7 @@ public abstract class StoredUserList<K, V extends StoredUserEntry<K>> {
 
     public void save() throws IOException {
         JsonArray jsonArray = new JsonArray();
-        this.map.values().stream().map(storedUserEntry -> Util.make(new JsonObject(), storedUserEntry::serialize)).forEach(jsonArray::add);
+        this.map.values().stream().map(storedEntry -> Util.make(new JsonObject(), storedEntry::serialize)).forEach(jsonArray::add);
 
         try (BufferedWriter bufferedWriter = Files.newWriter(this.file, StandardCharsets.UTF_8)) {
             GSON.toJson(jsonArray, bufferedWriter);

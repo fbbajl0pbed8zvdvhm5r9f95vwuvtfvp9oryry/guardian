@@ -56,8 +56,8 @@ public abstract class BuiltInPackSource implements RepositorySource {
     private void listBundledPacks(Consumer<Pack> packConsumer) {
         Map<String, Function<String, Pack>> map = new HashMap<>();
         this.populatePackList(map::put);
-        map.forEach((string, function) -> {
-            Pack pack = function.apply(string);
+        map.forEach((string, packGetter) -> {
+            Pack pack = packGetter.apply(string);
             if (pack != null) {
                 packConsumer.accept(pack);
             }
@@ -68,16 +68,14 @@ public abstract class BuiltInPackSource implements RepositorySource {
         this.vanillaPack.listRawPaths(this.packType, this.packDir, path -> this.discoverPacksInPath(path, populator));
     }
 
-    protected void discoverPacksInPath(@Nullable Path directoryPath, BiConsumer<String, Function<String, Pack>> biConsumer) {
+    protected void discoverPacksInPath(@Nullable Path directoryPath, BiConsumer<String, Function<String, Pack>> packGetter) {
         if (directoryPath != null && Files.isDirectory(directoryPath)) {
             try {
                 FolderRepositorySource.discoverPacks(
                     directoryPath,
                     this.validator,
                     true,
-                    (path, resourcesSupplier) -> biConsumer.accept(
-                        pathToId(path), string -> this.createBuiltinPack(string, resourcesSupplier, this.getPackTitle(string))
-                    )
+                    (path, resources) -> packGetter.accept(pathToId(path), string -> this.createBuiltinPack(string, resources, this.getPackTitle(string)))
                 );
             } catch (IOException iOException) {
                 LOGGER.warn("Failed to discover packs in {}", directoryPath, iOException);

@@ -55,8 +55,8 @@ public interface GuiSpriteScaling {
         @Environment(EnvType.CLIENT)
         public record Border(int left, int top, int right, int bottom) {
             private static final Codec<GuiSpriteScaling.NineSlice.Border> VALUE_CODEC = ExtraCodecs.POSITIVE_INT
-                .flatComapMap(integer -> new GuiSpriteScaling.NineSlice.Border(integer, integer, integer, integer), border -> {
-                    OptionalInt optionalInt = border.unpackValue();
+                .flatComapMap(integer -> new GuiSpriteScaling.NineSlice.Border(integer, integer, integer, integer), nineSliceBorder -> {
+                    OptionalInt optionalInt = nineSliceBorder.unpackValue();
                     return optionalInt.isPresent() ? DataResult.success(optionalInt.getAsInt()) : DataResult.error(() -> "Border has different side sizes");
                 });
             private static final Codec<GuiSpriteScaling.NineSlice.Border> RECORD_CODEC = RecordCodecBuilder.create(

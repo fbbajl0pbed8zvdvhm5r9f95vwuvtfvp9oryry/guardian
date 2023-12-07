@@ -96,11 +96,11 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
         dumpSpriteNames(path, string, this.texturesByName);
     }
 
-    private static void dumpSpriteNames(Path outputDir, String outputFilename, Map<ResourceLocation, TextureAtlasSprite> map) {
+    private static void dumpSpriteNames(Path outputDir, String outputFilename, Map<ResourceLocation, TextureAtlasSprite> sprites) {
         Path path = outputDir.resolve(outputFilename + ".txt");
 
         try (Writer writer = Files.newBufferedWriter(path)) {
-            for (Entry<ResourceLocation, TextureAtlasSprite> entry : map.entrySet().stream().sorted(Entry.comparingByKey()).toList()) {
+            for (Entry<ResourceLocation, TextureAtlasSprite> entry : sprites.entrySet().stream().sorted(Entry.comparingByKey()).toList()) {
                 TextureAtlasSprite textureAtlasSprite = entry.getValue();
                 writer.write(
                     String.format(

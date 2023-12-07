@@ -105,17 +105,17 @@ public class SystemToast implements Toast {
         return !this.forceHide && o < d ? Toast.Visibility.SHOW : Toast.Visibility.HIDE;
     }
 
-    private void renderBackgroundRow(GuiGraphics guiGraphics, int width, int i, int y, int height) {
-        int j = i == 0 ? 20 : 5;
-        int k = Math.min(60, width - j);
+    private void renderBackgroundRow(GuiGraphics guiGraphics, int width, int vOffset, int y, int height) {
+        int i = vOffset == 0 ? 20 : 5;
+        int j = Math.min(60, width - i);
         ResourceLocation resourceLocation = BACKGROUND_SPRITE;
-        guiGraphics.blitSprite(resourceLocation, 160, 32, 0, i, 0, y, j, height);
+        guiGraphics.blitSprite(resourceLocation, 160, 32, 0, vOffset, 0, y, i, height);
 
-        for (int l = j; l < width - k; l += 64) {
-            guiGraphics.blitSprite(resourceLocation, 160, 32, 32, i, l, y, Math.min(64, width - l - k), height);
+        for (int k = i; k < width - j; k += 64) {
+            guiGraphics.blitSprite(resourceLocation, 160, 32, 32, vOffset, k, y, Math.min(64, width - k - j), height);
         }
 
-        guiGraphics.blitSprite(resourceLocation, 160, 32, 160 - k, i, width - k, y, k, height);
+        guiGraphics.blitSprite(resourceLocation, 160, 32, 160 - j, vOffset, width - j, y, j, height);
     }
 
     public void reset(Component title, @Nullable Component message) {

@@ -28,8 +28,8 @@ import net.minecraft.world.item.ItemStack;
 public class HoverEvent {
     public static final Codec<HoverEvent> CODEC = Codec.either(HoverEvent.TypedHoverEvent.CODEC.codec(), HoverEvent.TypedHoverEvent.LEGACY_CODEC.codec())
         .xmap(
-            either -> new HoverEvent(either.map(typedHoverEvent -> typedHoverEvent, typedHoverEvent -> typedHoverEvent)),
-            hoverEvent -> Either.left(hoverEvent.event)
+            either -> new HoverEvent(either.map(hoverEventCodec -> hoverEventCodec, legacyHoverEventCodec -> legacyHoverEventCodec)),
+            either -> Either.left(either.event)
         );
     private final HoverEvent.TypedHoverEvent<?> event;
 
@@ -91,15 +91,15 @@ public class HoverEvent {
         final Codec<HoverEvent.TypedHoverEvent<T>> codec;
         final Codec<HoverEvent.TypedHoverEvent<T>> legacyCodec;
 
-        public Action(String name, boolean allowFromServer, Codec<T> codec, Function<Component, DataResult<T>> function) {
+        public Action(String name, boolean allowFromServer, Codec<T> codec, Function<Component, DataResult<T>> dataResultGetter) {
             this.name = name;
             this.allowFromServer = allowFromServer;
-            this.codec = codec.xmap(object -> new HoverEvent.TypedHoverEvent<>(this, (T)object), typedHoverEvent -> typedHoverEvent.value)
+            this.codec = codec.xmap(component -> new HoverEvent.TypedHoverEvent<>(this, (T)component), component -> component.value)
                 .fieldOf("contents")
                 .codec();
             this.legacyCodec = Codec.of(
                 Encoder.error("Can't encode in legacy format"),
-                ComponentSerialization.CODEC.flatMap(function).map(object -> new HoverEvent.TypedHoverEvent<>(this, (T)object))
+                ComponentSerialization.CODEC.flatMap(dataResultGetter).map(component -> new HoverEvent.TypedHoverEvent<>(this, (T)component))
             );
         }
 
@@ -136,9 +136,9 @@ public class HoverEvent {
     public static class EntityTooltipInfo {
         public static final Codec<HoverEvent.EntityTooltipInfo> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("type").forGetter(entityTooltipInfo -> entityTooltipInfo.type),
-                    UUIDUtil.LENIENT_CODEC.fieldOf("id").forGetter(entityTooltipInfo -> entityTooltipInfo.id),
-                    ExtraCodecs.strictOptionalField(ComponentSerialization.CODEC, "name").forGetter(entityTooltipInfo -> entityTooltipInfo.name)
+                    BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("type").forGetter(info -> info.type),
+                    UUIDUtil.LENIENT_CODEC.fieldOf("id").forGetter(info -> info.id),
+                    ExtraCodecs.strictOptionalField(ComponentSerialization.CODEC, "name").forGetter(info -> info.name)
                 )
                 .apply(instance, HoverEvent.EntityTooltipInfo::new)
         );
@@ -204,17 +204,14 @@ public class HoverEvent {
     public static class ItemStackInfo {
         public static final Codec<HoverEvent.ItemStackInfo> FULL_CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    BuiltInRegistries.ITEM.byNameCodec().fieldOf("id").forGetter(itemStackInfo -> itemStackInfo.item),
-                    ExtraCodecs.strictOptionalField(Codec.INT, "count", 1).forGetter(itemStackInfo -> itemStackInfo.count),
-                    ExtraCodecs.strictOptionalField(TagParser.AS_CODEC, "tag").forGetter(itemStackInfo -> itemStackInfo.tag)
+                    BuiltInRegistries.ITEM.byNameCodec().fieldOf("id").forGetter(stackInfo -> stackInfo.item),
+                    ExtraCodecs.strictOptionalField(Codec.INT, "count", 1).forGetter(stackInfo -> stackInfo.count),
+                    ExtraCodecs.strictOptionalField(TagParser.AS_CODEC, "tag").forGetter(stackInfo -> stackInfo.tag)
                 )
                 .apply(instance, HoverEvent.ItemStackInfo::new)
         );
         public static final Codec<HoverEvent.ItemStackInfo> CODEC = Codec.either(BuiltInRegistries.ITEM.byNameCodec(), FULL_CODEC)
-            .xmap(
-                either -> either.map(item -> new HoverEvent.ItemStackInfo(item, 1, Optional.empty()), itemStackInfo -> (HoverEvent.ItemStackInfo)itemStackInfo),
-                Either::right
-            );
+            .xmap(either -> either.map(eitherx -> new HoverEvent.ItemStackInfo(eitherx, 1, Optional.empty()), eitherx -> eitherx), Either::right);
         private final Item item;
         private final int count;
         private final Optional<CompoundTag> tag;
@@ -275,9 +272,9 @@ public class HoverEvent {
 
     record TypedHoverEvent<T>(HoverEvent.Action<T> action, T value) {
         public static final MapCodec<HoverEvent.TypedHoverEvent<?>> CODEC = HoverEvent.Action.CODEC
-            .dispatchMap("action", HoverEvent.TypedHoverEvent::action, action -> action.codec);
+            .dispatchMap("action", HoverEvent.TypedHoverEvent::action, hoverEvent -> hoverEvent.codec);
         public static final MapCodec<HoverEvent.TypedHoverEvent<?>> LEGACY_CODEC = HoverEvent.Action.CODEC
-            .dispatchMap("action", HoverEvent.TypedHoverEvent::action, action -> action.legacyCodec);
+            .dispatchMap("action", HoverEvent.TypedHoverEvent::action, hoverEvent -> hoverEvent.legacyCodec);
     }
 }
 

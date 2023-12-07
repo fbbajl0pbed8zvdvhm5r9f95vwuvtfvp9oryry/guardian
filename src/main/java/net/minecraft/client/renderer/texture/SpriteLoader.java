@@ -90,7 +90,7 @@ public class SpriteLoader {
                 "Sprites",
                 stitcherException.getAllSprites()
                     .stream()
-                    .map(entry -> String.format(Locale.ROOT, "%s[%dx%d]", entry.name(), entry.width(), entry.height()))
+                    .map(sprite -> String.format(Locale.ROOT, "%s[%dx%d]", sprite.name(), sprite.width(), sprite.height()))
                     .collect(Collectors.joining(","))
             );
             crashReportCategory.setDetail("Max Texture Size", i);
@@ -103,9 +103,7 @@ public class SpriteLoader {
         TextureAtlasSprite textureAtlasSprite = map.get(MissingTextureAtlasSprite.getLocation());
         CompletableFuture<Void> completableFuture;
         if (o > 0) {
-            completableFuture = CompletableFuture.runAsync(
-                () -> map.values().forEach(textureAtlasSpritex -> textureAtlasSpritex.contents().increaseMipLevel(o)), executor
-            );
+            completableFuture = CompletableFuture.runAsync(() -> map.values().forEach(sprite -> sprite.contents().increaseMipLevel(o)), executor);
         } else {
             completableFuture = CompletableFuture.completedFuture(null);
         }
@@ -114,12 +112,12 @@ public class SpriteLoader {
     }
 
     public static CompletableFuture<List<SpriteContents>> runSpriteSuppliers(
-        SpriteResourceLoader spriteResourceLoader, List<Function<SpriteResourceLoader, SpriteContents>> list, Executor executor
+        SpriteResourceLoader spriteResourceLoader, List<Function<SpriteResourceLoader, SpriteContents>> factories, Executor executor
     ) {
-        List<CompletableFuture<SpriteContents>> list2 = list.stream()
-            .map(function -> CompletableFuture.supplyAsync(() -> (SpriteContents)function.apply(spriteResourceLoader), executor))
+        List<CompletableFuture<SpriteContents>> list = factories.stream()
+            .map(factory -> CompletableFuture.supplyAsync(() -> (SpriteContents)factory.apply(spriteResourceLoader), executor))
             .toList();
-        return Util.sequence(list2).thenApply(listx -> listx.stream().filter(Objects::nonNull).toList());
+        return Util.sequence(list).thenApply(contentsList -> contentsList.stream().filter(Objects::nonNull).toList());
     }
 
     public CompletableFuture<SpriteLoader.Preparations> loadAndStitch(
@@ -139,13 +137,13 @@ public class SpriteLoader {
         return CompletableFuture.<List<Function<SpriteResourceLoader, SpriteContents>>>supplyAsync(
                 () -> SpriteSourceList.load(resourceManager, location).list(resourceManager), executor
             )
-            .thenCompose(list -> runSpriteSuppliers(spriteResourceLoader, (List<Function<SpriteResourceLoader, SpriteContents>>)list, executor))
-            .thenApply(list -> this.stitch((List<SpriteContents>)list, mipLevel, executor));
+            .thenCompose(factories -> runSpriteSuppliers(spriteResourceLoader, (List<Function<SpriteResourceLoader, SpriteContents>>)factories, executor))
+            .thenApply(contentsList -> this.stitch((List<SpriteContents>)contentsList, mipLevel, executor));
     }
 
     private Map<ResourceLocation, TextureAtlasSprite> getStitchedSprites(Stitcher<SpriteContents> stitcher, int x, int y) {
         Map<ResourceLocation, TextureAtlasSprite> map = new HashMap<>();
-        stitcher.gatherSprites((spriteContents, k, l) -> map.put(spriteContents.name(), new TextureAtlasSprite(this.location, spriteContents, x, y, k, l)));
+        stitcher.gatherSprites((contents, xx, yx) -> map.put(contents.name(), new TextureAtlasSprite(this.location, contents, x, y, xx, yx)));
         return map;
     }
 

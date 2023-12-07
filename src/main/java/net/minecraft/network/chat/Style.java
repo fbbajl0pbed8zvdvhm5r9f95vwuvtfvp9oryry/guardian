@@ -598,16 +598,16 @@ public class Style {
     public static class Serializer {
         public static final MapCodec<Style> MAP_CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
-                    ExtraCodecs.strictOptionalField(TextColor.CODEC, "color").forGetter(style -> Optional.ofNullable(style.color)),
-                    ExtraCodecs.strictOptionalField(Codec.BOOL, "bold").forGetter(style -> Optional.ofNullable(style.bold)),
-                    ExtraCodecs.strictOptionalField(Codec.BOOL, "italic").forGetter(style -> Optional.ofNullable(style.italic)),
-                    ExtraCodecs.strictOptionalField(Codec.BOOL, "underlined").forGetter(style -> Optional.ofNullable(style.underlined)),
-                    ExtraCodecs.strictOptionalField(Codec.BOOL, "strikethrough").forGetter(style -> Optional.ofNullable(style.strikethrough)),
-                    ExtraCodecs.strictOptionalField(Codec.BOOL, "obfuscated").forGetter(style -> Optional.ofNullable(style.obfuscated)),
-                    ExtraCodecs.strictOptionalField(ClickEvent.CODEC, "clickEvent").forGetter(style -> Optional.ofNullable(style.clickEvent)),
-                    ExtraCodecs.strictOptionalField(HoverEvent.CODEC, "hoverEvent").forGetter(style -> Optional.ofNullable(style.hoverEvent)),
-                    ExtraCodecs.strictOptionalField(Codec.STRING, "insertion").forGetter(style -> Optional.ofNullable(style.insertion)),
-                    ExtraCodecs.strictOptionalField(ResourceLocation.CODEC, "font").forGetter(style -> Optional.ofNullable(style.font))
+                    ExtraCodecs.strictOptionalField(TextColor.CODEC, "color").forGetter(serializer -> Optional.ofNullable(serializer.color)),
+                    ExtraCodecs.strictOptionalField(Codec.BOOL, "bold").forGetter(serializer -> Optional.ofNullable(serializer.bold)),
+                    ExtraCodecs.strictOptionalField(Codec.BOOL, "italic").forGetter(serializer -> Optional.ofNullable(serializer.italic)),
+                    ExtraCodecs.strictOptionalField(Codec.BOOL, "underlined").forGetter(serializer -> Optional.ofNullable(serializer.underlined)),
+                    ExtraCodecs.strictOptionalField(Codec.BOOL, "strikethrough").forGetter(serializer -> Optional.ofNullable(serializer.strikethrough)),
+                    ExtraCodecs.strictOptionalField(Codec.BOOL, "obfuscated").forGetter(serializer -> Optional.ofNullable(serializer.obfuscated)),
+                    ExtraCodecs.strictOptionalField(ClickEvent.CODEC, "clickEvent").forGetter(serializer -> Optional.ofNullable(serializer.clickEvent)),
+                    ExtraCodecs.strictOptionalField(HoverEvent.CODEC, "hoverEvent").forGetter(serializer -> Optional.ofNullable(serializer.hoverEvent)),
+                    ExtraCodecs.strictOptionalField(Codec.STRING, "insertion").forGetter(serializer -> Optional.ofNullable(serializer.insertion)),
+                    ExtraCodecs.strictOptionalField(ResourceLocation.CODEC, "font").forGetter(serializer -> Optional.ofNullable(serializer.font))
                 )
                 .apply(instance, Style::create)
         );

@@ -132,10 +132,10 @@ public class GameTestRegistry {
     }
 
     private static Consumer<?> turnMethodIntoConsumer(Method testMethod) {
-        return object -> {
+        return args -> {
             try {
-                Object object2 = testMethod.getDeclaringClass().newInstance();
-                testMethod.invoke(object2, object);
+                Object object = testMethod.getDeclaringClass().newInstance();
+                testMethod.invoke(object, args);
             } catch (InvocationTargetException invocationTargetException) {
                 if (invocationTargetException.getCause() instanceof RuntimeException) {
                     throw (RuntimeException)invocationTargetException.getCause();

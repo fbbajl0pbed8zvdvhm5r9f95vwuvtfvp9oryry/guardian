@@ -171,7 +171,7 @@ public class CycleButton<T> extends AbstractButton {
         @Nullable
         private T initialValue;
         private final Function<T, Component> valueStringifier;
-        private OptionInstance.TooltipSupplier<T> tooltipSupplier = object -> null;
+        private OptionInstance.TooltipSupplier<T> tooltipSupplier = tooltip -> null;
         private Function<CycleButton<T>, MutableComponent> narrationProvider = CycleButton::createDefaultNarrationMessage;
         private CycleButton.ValueListSupplier<T> values = CycleButton.ValueListSupplier.create(ImmutableList.of());
         private boolean displayOnlyValue;

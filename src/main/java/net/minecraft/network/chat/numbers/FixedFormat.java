@@ -8,21 +8,19 @@ import net.minecraft.network.chat.MutableComponent;
 
 public class FixedFormat implements NumberFormat {
     public static final NumberFormatType<FixedFormat> TYPE = new NumberFormatType<FixedFormat>() {
-        private static final MapCodec<FixedFormat> CODEC = ComponentSerialization.CODEC
-            .fieldOf("value")
-            .xmap(FixedFormat::new, fixedFormat -> fixedFormat.value);
+        private static final MapCodec<FixedFormat> CODEC = ComponentSerialization.CODEC.fieldOf("value").xmap(FixedFormat::new, format -> format.value);
 
         @Override
         public MapCodec<FixedFormat> mapCodec() {
             return CODEC;
         }
 
-        public void writeToStream(FriendlyByteBuf friendlyByteBuf, FixedFormat fixedFormat) {
-            friendlyByteBuf.writeComponent(fixedFormat.value);
+        public void writeToStream(FriendlyByteBuf buffer, FixedFormat format) {
+            buffer.writeComponent(format.value);
         }
 
-        public FixedFormat readFromStream(FriendlyByteBuf friendlyByteBuf) {
-            Component component = friendlyByteBuf.readComponentTrusted();
+        public FixedFormat readFromStream(FriendlyByteBuf buffer) {
+            Component component = buffer.readComponentTrusted();
             return new FixedFormat(component);
         }
     };

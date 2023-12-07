@@ -36,15 +36,15 @@ public class DataGenerator {
         HashCache hashCache = new HashCache(this.rootOutputFolder, this.allProviderIds, this.version);
         Stopwatch stopwatch = Stopwatch.createStarted();
         Stopwatch stopwatch2 = Stopwatch.createUnstarted();
-        this.providersToRun.forEach((string, dataProvider) -> {
-            if (!this.alwaysGenerate && !hashCache.shouldRunInThisVersion(string)) {
-                LOGGER.debug("Generator {} already run for version {}", string, this.version.getName());
+        this.providersToRun.forEach((providerName, dataProvider) -> {
+            if (!this.alwaysGenerate && !hashCache.shouldRunInThisVersion(providerName)) {
+                LOGGER.debug("Generator {} already run for version {}", providerName, this.version.getName());
             } else {
-                LOGGER.info("Starting provider: {}", string);
+                LOGGER.info("Starting provider: {}", providerName);
                 stopwatch2.start();
-                hashCache.applyUpdate(hashCache.generateUpdate(string, dataProvider::run).join());
+                hashCache.applyUpdate(hashCache.generateUpdate(providerName, dataProvider::run).join());
                 stopwatch2.stop();
-                LOGGER.info("{} finished after {} ms", string, stopwatch2.elapsed(TimeUnit.MILLISECONDS));
+                LOGGER.info("{} finished after {} ms", providerName, stopwatch2.elapsed(TimeUnit.MILLISECONDS));
                 stopwatch2.reset();
             }
         });

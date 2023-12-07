@@ -60,7 +60,7 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
             .replaceFrom(ClientRegistryLayer.REMOTE, packet.registryHolder())
             .compositeAccess();
         if (!this.connection.isMemoryConnection()) {
-            frozen.registries().forEach(registryEntry -> registryEntry.value().resetTags());
+            frozen.registries().forEach(holder -> holder.value().resetTags());
         }
 
         this.receivedRegistries = frozen;

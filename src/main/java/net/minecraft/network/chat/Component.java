@@ -55,13 +55,13 @@ public interface Component extends Message, FormattedText {
      */
     default String getString(int maxLength) {
         StringBuilder stringBuilder = new StringBuilder();
-        this.visit(string -> {
+        this.visit(content -> {
             int j = maxLength - stringBuilder.length();
             if (j <= 0) {
                 return STOP_ITERATION;
             }
 
-            stringBuilder.append(string.length() <= j ? string : string.substring(0, j));
+            stringBuilder.append(content.length() <= j ? content : content.substring(0, j));
             return Optional.empty();
         });
         return stringBuilder.toString();

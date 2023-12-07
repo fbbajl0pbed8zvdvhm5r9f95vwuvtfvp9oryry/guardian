@@ -33,9 +33,7 @@ import org.joml.Vector3f;
  */
 public class EntityDataSerializers {
     private static final CrudeIncrementalIntIdentityHashBiMap<EntityDataSerializer<?>> SERIALIZERS = CrudeIncrementalIntIdentityHashBiMap.create(16);
-    public static final EntityDataSerializer<Byte> BYTE = EntityDataSerializer.simple(
-        (friendlyByteBuf, byte_) -> friendlyByteBuf.writeByte(byte_), FriendlyByteBuf::readByte
-    );
+    public static final EntityDataSerializer<Byte> BYTE = EntityDataSerializer.simple((buffer, abyte) -> buffer.writeByte(abyte), FriendlyByteBuf::readByte);
     public static final EntityDataSerializer<Integer> INT = EntityDataSerializer.simple(FriendlyByteBuf::writeVarInt, FriendlyByteBuf::readVarInt);
     public static final EntityDataSerializer<Long> LONG = EntityDataSerializer.simple(FriendlyByteBuf::writeVarLong, FriendlyByteBuf::readVarLong);
     public static final EntityDataSerializer<Float> FLOAT = EntityDataSerializer.simple(FriendlyByteBuf::writeFloat, FriendlyByteBuf::readFloat);

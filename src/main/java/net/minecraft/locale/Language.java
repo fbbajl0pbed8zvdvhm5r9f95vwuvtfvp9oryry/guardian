@@ -58,10 +58,8 @@ public abstract class Language {
 
             @Override
             public FormattedCharSequence getVisualOrder(FormattedText text) {
-                return formattedCharSink -> text.visit(
-                        (style, string) -> StringDecomposer.iterateFormatted(string, style, formattedCharSink)
-                            ? Optional.empty()
-                            : FormattedText.STOP_ITERATION,
+                return sink -> text.visit(
+                        (style, content) -> StringDecomposer.iterateFormatted(content, style, sink) ? Optional.empty() : FormattedText.STOP_ITERATION,
                         Style.EMPTY
                     )
                     .isPresent();

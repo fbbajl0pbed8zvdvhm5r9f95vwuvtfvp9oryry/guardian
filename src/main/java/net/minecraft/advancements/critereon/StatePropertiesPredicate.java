@@ -20,8 +20,11 @@ public record StatePropertiesPredicate(List<StatePropertiesPredicate.PropertyMat
             Codec.STRING, StatePropertiesPredicate.ValueMatcher.CODEC
         )
         .xmap(
-            map -> map.entrySet().stream().map(entry -> new StatePropertiesPredicate.PropertyMatcher(entry.getKey(), entry.getValue())).toList(),
-            list -> list.stream()
+            stateProperties -> stateProperties.entrySet()
+                .stream()
+                .map(propertyName -> new StatePropertiesPredicate.PropertyMatcher(propertyName.getKey(), propertyName.getValue()))
+                .toList(),
+            properties -> properties.stream()
                 .collect(Collectors.toMap(StatePropertiesPredicate.PropertyMatcher::name, StatePropertiesPredicate.PropertyMatcher::valueMatcher))
         );
     public static final Codec<StatePropertiesPredicate> CODEC = PROPERTIES_CODEC.xmap(StatePropertiesPredicate::new, StatePropertiesPredicate::properties);

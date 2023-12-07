@@ -20,21 +20,21 @@ public class CompressionEncoder extends MessageToByteEncoder<ByteBuf> {
         this.deflater = new Deflater();
     }
 
-    protected void encode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, ByteBuf byteBuf2) {
-        int i = byteBuf.readableBytes();
+    protected void encode(ChannelHandlerContext context, ByteBuf encodingByteBuf, ByteBuf byteBuf) {
+        int i = encodingByteBuf.readableBytes();
         if (i < this.threshold) {
-            VarInt.write(byteBuf2, 0);
-            byteBuf2.writeBytes(byteBuf);
+            VarInt.write(byteBuf, 0);
+            byteBuf.writeBytes(encodingByteBuf);
         } else {
             byte[] bs = new byte[i];
-            byteBuf.readBytes(bs);
-            VarInt.write(byteBuf2, bs.length);
+            encodingByteBuf.readBytes(bs);
+            VarInt.write(byteBuf, bs.length);
             this.deflater.setInput(bs, 0, i);
             this.deflater.finish();
 
             while (!this.deflater.finished()) {
                 int j = this.deflater.deflate(this.encodeBuf);
-                byteBuf2.writeBytes(this.encodeBuf, 0, j);
+                byteBuf.writeBytes(this.encodeBuf, 0, j);
             }
 
             this.deflater.reset();

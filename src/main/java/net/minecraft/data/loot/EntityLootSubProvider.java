@@ -65,8 +65,8 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
         BuiltInRegistries.ENTITY_TYPE
             .holders()
             .forEach(
-                reference -> {
-                    EntityType<?> entityType = reference.value();
+                holder -> {
+                    EntityType<?> entityType = holder.value();
                     if (entityType.isEnabled(this.allowed)) {
                         if (canHaveLootTable(entityType)) {
                             Map<ResourceLocation, LootTable.Builder> map = this.map.remove(entityType);
@@ -75,20 +75,20 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
                                 && entityType.isEnabled(this.required)
                                 && (map == null || !map.containsKey(resourceLocation))) {
                                 throw new IllegalStateException(
-                                    String.format(Locale.ROOT, "Missing loottable '%s' for '%s'", resourceLocation, reference.key().location())
+                                    String.format(Locale.ROOT, "Missing loottable '%s' for '%s'", resourceLocation, holder.key().location())
                                 );
                             }
 
                             if (map != null) {
                                 map.forEach(
-                                    (resourceLocationx, builder) -> {
-                                        if (!set.add(resourceLocationx)) {
+                                    (path, builder) -> {
+                                        if (!set.add(path)) {
                                             throw new IllegalStateException(
-                                                String.format(Locale.ROOT, "Duplicate loottable '%s' for '%s'", resourceLocationx, reference.key().location())
+                                                String.format(Locale.ROOT, "Duplicate loottable '%s' for '%s'", path, holder.key().location())
                                             );
                                         }
 
-                                        output.accept(resourceLocationx, builder);
+                                        output.accept(path, builder);
                                     }
                                 );
                             }
@@ -100,7 +100,7 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
                                         Locale.ROOT,
                                         "Weird loottables '%s' for '%s', not a LivingEntity so should not have loot",
                                         map2.keySet().stream().map(ResourceLocation::toString).collect(Collectors.joining(",")),
-                                        reference.key().location()
+                                        holder.key().location()
                                     )
                                 );
                             }
@@ -133,7 +133,7 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
     }
 
     protected void add(EntityType<?> entityType, ResourceLocation lootTableLocation, LootTable.Builder builder) {
-        this.map.computeIfAbsent(entityType, entityTypex -> new HashMap<>()).put(lootTableLocation, builder);
+        this.map.computeIfAbsent(entityType, type -> new HashMap<>()).put(lootTableLocation, builder);
     }
 }
 

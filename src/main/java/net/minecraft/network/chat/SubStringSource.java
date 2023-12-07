@@ -53,18 +53,18 @@ public class SubStringSource {
     }
 
     public static SubStringSource create(FormattedText formattedText) {
-        return create(formattedText, i -> i, string -> string);
+        return create(formattedText, modifier -> modifier, text -> text);
     }
 
     public static SubStringSource create(FormattedText formattedText, Int2IntFunction reverseCharModifier, UnaryOperator<String> textTransformer) {
         StringBuilder stringBuilder = new StringBuilder();
         List<Style> list = Lists.newArrayList();
-        formattedText.visit((style, string) -> {
-            StringDecomposer.iterateFormatted(string, style, (i, stylex, j) -> {
-                stringBuilder.appendCodePoint(j);
-                int k = Character.charCount(j);
+        formattedText.visit((style, content) -> {
+            StringDecomposer.iterateFormatted(content, style, (positionInCurrentSequence, stylex, codePoint) -> {
+                stringBuilder.appendCodePoint(codePoint);
+                int i = Character.charCount(codePoint);
 
-                for (int l = 0; l < k; l++) {
+                for (int j = 0; j < i; j++) {
                     list.add(stylex);
                 }
 

@@ -75,7 +75,7 @@ public interface RegistryAccess extends HolderLookup.Provider {
     }
 
     default Lifecycle allRegistriesLifecycle() {
-        return this.registries().map(registryEntry -> registryEntry.value.registryLifecycle()).reduce(Lifecycle.stable(), Lifecycle::add);
+        return this.registries().map(registry -> registry.value.registryLifecycle()).reduce(Lifecycle.stable(), Lifecycle::add);
     }
 
     interface Frozen extends RegistryAccess {

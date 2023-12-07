@@ -32,7 +32,8 @@ import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.phys.Vec3;
 
 public interface EntitySubPredicate {
-    Codec<EntitySubPredicate> CODEC = EntitySubPredicate.Types.TYPE_CODEC.dispatch(EntitySubPredicate::type, type -> type.codec().codec());
+    Codec<EntitySubPredicate> CODEC = EntitySubPredicate.Types.TYPE_CODEC
+        .dispatch(EntitySubPredicate::type, subPredicateType -> subPredicateType.codec().codec());
 
     boolean matches(Entity entity, ServerLevel level, @Nullable Vec3 position);
 
@@ -75,7 +76,7 @@ public interface EntitySubPredicate {
             Axolotl.Variant.CODEC, entity -> entity instanceof Axolotl axolotl ? Optional.of(axolotl.getVariant()) : Optional.empty()
         );
         public static final EntityVariantPredicate<Boat.Type> BOAT = EntityVariantPredicate.create(
-            Boat.Type.CODEC, entity -> entity instanceof Boat boat ? Optional.of(boat.getVariant()) : Optional.empty()
+            Boat.Type.CODEC, boat -> boat instanceof Boat boat2 ? Optional.of(boat2.getVariant()) : Optional.empty()
         );
         public static final EntityVariantPredicate<Fox.Type> FOX = EntityVariantPredicate.create(
             Fox.Type.CODEC, entity -> entity instanceof Fox fox ? Optional.of(fox.getVariant()) : Optional.empty()

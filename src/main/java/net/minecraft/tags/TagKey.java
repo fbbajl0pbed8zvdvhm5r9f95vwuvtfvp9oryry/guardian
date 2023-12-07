@@ -17,14 +17,14 @@ public record TagKey<T>(ResourceKey<? extends Registry<T>> registry, ResourceLoc
     }
 
     public static <T> Codec<TagKey<T>> codec(ResourceKey<? extends Registry<T>> registry) {
-        return ResourceLocation.CODEC.xmap(resourceLocation -> create(registry, resourceLocation), TagKey::location);
+        return ResourceLocation.CODEC.xmap(path -> create(registry, path), TagKey::location);
     }
 
     public static <T> Codec<TagKey<T>> hashedCodec(ResourceKey<? extends Registry<T>> registry) {
         return Codec.STRING
             .comapFlatMap(
-                string -> string.startsWith("#")
-                    ? ResourceLocation.read(string.substring(1)).map(resourceLocation -> create(registry, resourceLocation))
+                location -> location.startsWith("#")
+                    ? ResourceLocation.read(location.substring(1)).map(path -> create(registry, path))
                     : DataResult.error(() -> "Not a tag id"),
                 tagKey -> "#" + tagKey.location
             );

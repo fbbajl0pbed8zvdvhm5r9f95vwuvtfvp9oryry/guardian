@@ -20,7 +20,7 @@ public class RecipeCraftedTrigger extends SimpleCriterionTrigger<RecipeCraftedTr
     }
 
     public void trigger(ServerPlayer player, ResourceLocation recipeId, List<ItemStack> items) {
-        this.trigger(player, triggerInstance -> triggerInstance.matches(recipeId, items));
+        this.trigger(player, trigger -> trigger.matches(recipeId, items));
     }
 
     public record TriggerInstance(Optional<ContextAwarePredicate> player, ResourceLocation recipeId, List<ItemPredicate> ingredients)

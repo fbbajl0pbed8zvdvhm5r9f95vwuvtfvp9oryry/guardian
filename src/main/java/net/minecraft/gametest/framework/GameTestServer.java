@@ -90,9 +90,9 @@ public class GameTestServer extends MinecraftServer {
             WorldStem worldStem = Util.<WorldStem>blockUntilDone(
                     executor -> WorldLoader.load(
                         initConfig,
-                        dataLoadContext -> {
+                        context -> {
                             Registry<LevelStem> registry = new MappedRegistry<>(Registries.LEVEL_STEM, Lifecycle.stable()).freeze();
-                            WorldDimensions.Complete complete = dataLoadContext.datapackWorldgen()
+                            WorldDimensions.Complete complete = context.datapackWorldgen()
                                 .registryOrThrow(Registries.WORLD_PRESET)
                                 .getHolderOrThrow(WorldPresets.FLAT)
                                 .value()

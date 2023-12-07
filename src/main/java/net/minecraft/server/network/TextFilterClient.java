@@ -37,8 +37,8 @@ import org.slf4j.Logger;
 public class TextFilterClient implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final AtomicInteger WORKER_COUNT = new AtomicInteger(1);
-    private static final ThreadFactory THREAD_FACTORY = runnable -> {
-        Thread thread = new Thread(runnable);
+    private static final ThreadFactory THREAD_FACTORY = task -> {
+        Thread thread = new Thread(task);
         thread.setName("Chat-Filter-Worker-" + WORKER_COUNT.getAndIncrement());
         return thread;
     };
@@ -109,37 +109,37 @@ public class TextFilterClient implements AutoCloseable {
             URL uRL = uRI.resolve("/" + string4).toURL();
             URL uRL2 = getEndpoint(uRI, jsonObject2, "join", "v1/join");
             URL uRL3 = getEndpoint(uRI, jsonObject2, "leave", "v1/leave");
-            TextFilterClient.JoinOrLeaveEncoder joinOrLeaveEncoder = gameProfile -> {
+            TextFilterClient.JoinOrLeaveEncoder joinOrLeaveEncoder = profile -> {
                 JsonObject jsonObjectx = new JsonObject();
                 jsonObjectx.addProperty("server", string2);
                 jsonObjectx.addProperty("room", string3);
-                jsonObjectx.addProperty("user_id", gameProfile.getId().toString());
-                jsonObjectx.addProperty("user_display_name", gameProfile.getName());
+                jsonObjectx.addProperty("user_id", profile.getId().toString());
+                jsonObjectx.addProperty("user_display_name", profile.getName());
                 return jsonObjectx;
             };
             TextFilterClient.MessageEncoder messageEncoder;
             if (bl) {
-                messageEncoder = (gameProfile, string3x) -> {
+                messageEncoder = (profile, text) -> {
                     JsonObject jsonObjectx = new JsonObject();
                     jsonObjectx.addProperty("rule", i);
                     jsonObjectx.addProperty("server", string2);
                     jsonObjectx.addProperty("room", string3);
-                    jsonObjectx.addProperty("player", gameProfile.getId().toString());
-                    jsonObjectx.addProperty("player_display_name", gameProfile.getName());
-                    jsonObjectx.addProperty("text", string3x);
+                    jsonObjectx.addProperty("player", profile.getId().toString());
+                    jsonObjectx.addProperty("player_display_name", profile.getName());
+                    jsonObjectx.addProperty("text", text);
                     jsonObjectx.addProperty("language", "*");
                     return jsonObjectx;
                 };
             } else {
                 String string5 = String.valueOf(i);
-                messageEncoder = (gameProfile, string4x) -> {
+                messageEncoder = (profile, text) -> {
                     JsonObject jsonObjectx = new JsonObject();
                     jsonObjectx.addProperty("rule_id", string5);
                     jsonObjectx.addProperty("category", string2);
                     jsonObjectx.addProperty("subcategory", string3);
-                    jsonObjectx.addProperty("user_id", gameProfile.getId().toString());
-                    jsonObjectx.addProperty("user_display_name", gameProfile.getName());
-                    jsonObjectx.addProperty("text", string4x);
+                    jsonObjectx.addProperty("user_id", profile.getId().toString());
+                    jsonObjectx.addProperty("user_display_name", profile.getName());
+                    jsonObjectx.addProperty("text", text);
                     jsonObjectx.addProperty("language", "*");
                     return jsonObjectx;
                 };
@@ -289,11 +289,11 @@ public class TextFilterClient implements AutoCloseable {
 
     @FunctionalInterface
     public interface IgnoreStrategy {
-        TextFilterClient.IgnoreStrategy NEVER_IGNORE = (string, i) -> false;
-        TextFilterClient.IgnoreStrategy IGNORE_FULLY_FILTERED = (string, i) -> string.length() == i;
+        TextFilterClient.IgnoreStrategy NEVER_IGNORE = (text, threshold) -> false;
+        TextFilterClient.IgnoreStrategy IGNORE_FULLY_FILTERED = (text, threshold) -> text.length() == threshold;
 
         static TextFilterClient.IgnoreStrategy ignoreOverThreshold(int threshold) {
-            return (string, j) -> j >= threshold;
+            return (text, thresholdx) -> thresholdx >= threshold;
         }
 
         static TextFilterClient.IgnoreStrategy select(int threshold) {
@@ -304,17 +304,17 @@ public class TextFilterClient implements AutoCloseable {
             };
         }
 
-        boolean shouldIgnore(String string, int i);
+        boolean shouldIgnore(String text, int threshold);
     }
 
     @FunctionalInterface
     interface JoinOrLeaveEncoder {
-        JsonObject encode(GameProfile gameProfile);
+        JsonObject encode(GameProfile profile);
     }
 
     @FunctionalInterface
     interface MessageEncoder {
-        JsonObject encode(GameProfile gameProfile, String string);
+        JsonObject encode(GameProfile profile, String text);
     }
 
     class PlayerContext implements TextFilter {

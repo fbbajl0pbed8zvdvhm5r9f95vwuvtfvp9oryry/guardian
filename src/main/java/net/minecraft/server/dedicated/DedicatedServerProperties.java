@@ -85,12 +85,12 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final int networkCompressionThreshold = this.get("network-compression-threshold", 256);
     public final boolean broadcastRconToOps = this.get("broadcast-rcon-to-ops", true);
     public final boolean broadcastConsoleToOps = this.get("broadcast-console-to-ops", true);
-    public final int maxWorldSize = this.get("max-world-size", integer -> Mth.clamp(integer, 1, 29999984), 29999984);
+    public final int maxWorldSize = this.get("max-world-size", property -> Mth.clamp(property, 1, 29999984), 29999984);
     public final boolean syncChunkWrites = this.get("sync-chunk-writes", true);
     public final boolean enableJmxMonitoring = this.get("enable-jmx-monitoring", false);
     public final boolean enableStatus = this.get("enable-status", true);
     public final boolean hideOnlinePlayers = this.get("hide-online-players", false);
-    public final int entityBroadcastRangePercentage = this.get("entity-broadcast-range-percentage", integer -> Mth.clamp(integer, 10, 1000), 100);
+    public final int entityBroadcastRangePercentage = this.get("entity-broadcast-range-percentage", property -> Mth.clamp(property, 10, 1000), 100);
     public final String textFilteringConfig = this.get("text-filtering-config", "");
     public final Optional<MinecraftServer.ServerResourcePackInfo> serverResourcePackInfo;
     public final DataPackConfig initialDataPackConfiguration;
@@ -108,7 +108,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         long l = WorldOptions.parseSeed(string).orElse(WorldOptions.randomSeed());
         this.worldOptions = new WorldOptions(l, bl, false);
         this.worldDimensionData = new DedicatedServerProperties.WorldDimensionData(
-            this.get("generator-settings", stringx -> GsonHelper.parse(!stringx.isEmpty() ? stringx : "{}"), new JsonObject()),
+            this.get("generator-settings", property -> GsonHelper.parse(!property.isEmpty() ? property : "{}"), new JsonObject()),
             this.get("level-type", stringx -> stringx.toLowerCase(Locale.ROOT), WorldPresets.NORMAL.location().toString())
         );
         this.serverResourcePackInfo = getServerPackInfo(
@@ -212,7 +212,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
                 .or(() -> registry.holders().findAny())
                 .orElseThrow(() -> new IllegalStateException("Invalid datapack contents: can't find default preset"));
             Holder<WorldPreset> holder = Optional.ofNullable(ResourceLocation.tryParse(this.levelType))
-                .map(resourceLocation -> ResourceKey.create(Registries.WORLD_PRESET, resourceLocation))
+                .map(presetPath -> ResourceKey.create(Registries.WORLD_PRESET, presetPath))
                 .or(() -> Optional.ofNullable(LEGACY_PRESET_NAMES.get(this.levelType)))
                 .flatMap(registry::getHolder)
                 .orElseGet(() -> {

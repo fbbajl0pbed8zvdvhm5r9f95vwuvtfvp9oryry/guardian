@@ -58,21 +58,19 @@ public class ServerFunctionManager {
         this.server.getProfiler().pop();
     }
 
-    public void execute(CommandFunction<CommandSourceStack> commandFunction, CommandSourceStack commandSourceStack) {
+    public void execute(CommandFunction<CommandSourceStack> function, CommandSourceStack source) {
         ProfilerFiller profilerFiller = this.server.getProfiler();
-        profilerFiller.push(() -> "function " + commandFunction.id());
+        profilerFiller.push(() -> "function " + function.id());
 
         try {
-            InstantiatedFunction<CommandSourceStack> instantiatedFunction = commandFunction.instantiate(null, this.getDispatcher(), commandSourceStack);
+            InstantiatedFunction<CommandSourceStack> instantiatedFunction = function.instantiate(null, this.getDispatcher(), source);
             Commands.executeCommandInContext(
-                commandSourceStack,
-                executionContext -> ExecutionContext.queueInitialFunctionCall(
-                    executionContext, instantiatedFunction, commandSourceStack, CommandResultCallback.EMPTY
-                )
+                source,
+                contextConsumer -> ExecutionContext.queueInitialFunctionCall(contextConsumer, instantiatedFunction, source, CommandResultCallback.EMPTY)
             );
         } catch (FunctionInstantiationException var9) {
         } catch (Exception exception) {
-            LOGGER.warn("Failed to execute function {}", commandFunction.id(), exception);
+            LOGGER.warn("Failed to execute function {}", function.id(), exception);
         } finally {
             profilerFiller.pop();
         }

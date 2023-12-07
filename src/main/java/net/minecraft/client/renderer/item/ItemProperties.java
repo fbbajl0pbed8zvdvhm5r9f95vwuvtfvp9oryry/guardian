@@ -114,11 +114,9 @@ public class ItemProperties {
         register(
             Items.BOW,
             new ResourceLocation("pulling"),
-            (itemStack, clientLevel, livingEntity, i) -> livingEntity != null && livingEntity.isUsingItem() && livingEntity.getUseItem() == itemStack
-                ? 1.0F
-                : 0.0F
+            (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F
         );
-        register(Items.BUNDLE, new ResourceLocation("filled"), (itemStack, clientLevel, livingEntity, i) -> BundleItem.getFullnessDisplay(itemStack));
+        register(Items.BUNDLE, new ResourceLocation("filled"), (stack, level, entity, seed) -> BundleItem.getFullnessDisplay(stack));
         register(Items.CLOCK, new ResourceLocation("time"), new ClampedItemPropertyFunction() {
             private double rotation;
             private double rota;
@@ -167,17 +165,15 @@ public class ItemProperties {
             Items.COMPASS,
             new ResourceLocation("angle"),
             new CompassItemPropertyFunction(
-                (clientLevel, itemStack, entity) -> CompassItem.isLodestoneCompass(itemStack)
-                    ? CompassItem.getLodestonePosition(itemStack.getOrCreateTag())
-                    : CompassItem.getSpawnPosition(clientLevel)
+                (level, stack, entity) -> CompassItem.isLodestoneCompass(stack)
+                    ? CompassItem.getLodestonePosition(stack.getOrCreateTag())
+                    : CompassItem.getSpawnPosition(level)
             )
         );
         register(
             Items.RECOVERY_COMPASS,
             new ResourceLocation("angle"),
-            new CompassItemPropertyFunction(
-                (clientLevel, itemStack, entity) -> entity instanceof Player player ? player.getLastDeathLocation().orElse(null) : null
-            )
+            new CompassItemPropertyFunction((level, stack, entity) -> entity instanceof Player player ? player.getLastDeathLocation().orElse(null) : null)
         );
         register(
             Items.CROSSBOW,
@@ -206,35 +202,31 @@ public class ItemProperties {
             (stack, level, entity, seed) -> CrossbowItem.isCharged(stack) && CrossbowItem.containsChargedProjectile(stack, Items.FIREWORK_ROCKET) ? 1.0F : 0.0F
         );
         register(Items.ELYTRA, new ResourceLocation("broken"), (stack, level, entity, seed) -> ElytraItem.isFlyEnabled(stack) ? 0.0F : 1.0F);
-        register(Items.FISHING_ROD, new ResourceLocation("cast"), (itemStack, clientLevel, livingEntity, i) -> {
-            if (livingEntity == null) {
+        register(Items.FISHING_ROD, new ResourceLocation("cast"), (stack, level, entity, seed) -> {
+            if (entity == null) {
                 return 0.0F;
             }
 
-            boolean bl = livingEntity.getMainHandItem() == itemStack;
-            boolean bl2 = livingEntity.getOffhandItem() == itemStack;
-            if (livingEntity.getMainHandItem().getItem() instanceof FishingRodItem) {
+            boolean bl = entity.getMainHandItem() == stack;
+            boolean bl2 = entity.getOffhandItem() == stack;
+            if (entity.getMainHandItem().getItem() instanceof FishingRodItem) {
                 bl2 = false;
             }
 
-            return (bl || bl2) && livingEntity instanceof Player && ((Player)livingEntity).fishing != null ? 1.0F : 0.0F;
+            return (bl || bl2) && entity instanceof Player && ((Player)entity).fishing != null ? 1.0F : 0.0F;
         });
         register(
             Items.SHIELD,
             new ResourceLocation("blocking"),
-            (itemStack, clientLevel, livingEntity, i) -> livingEntity != null && livingEntity.isUsingItem() && livingEntity.getUseItem() == itemStack
-                ? 1.0F
-                : 0.0F
+            (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F
         );
         register(
             Items.TRIDENT,
             new ResourceLocation("throwing"),
-            (itemStack, clientLevel, livingEntity, i) -> livingEntity != null && livingEntity.isUsingItem() && livingEntity.getUseItem() == itemStack
-                ? 1.0F
-                : 0.0F
+            (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F
         );
-        register(Items.LIGHT, new ResourceLocation("level"), (itemStack, clientLevel, livingEntity, i) -> {
-            CompoundTag compoundTag = itemStack.getTagElement("BlockStateTag");
+        register(Items.LIGHT, new ResourceLocation("level"), (stack, level, entity, seed) -> {
+            CompoundTag compoundTag = stack.getTagElement("BlockStateTag");
 
             try {
                 if (compoundTag != null) {
@@ -251,9 +243,7 @@ public class ItemProperties {
         register(
             Items.GOAT_HORN,
             new ResourceLocation("tooting"),
-            (itemStack, clientLevel, livingEntity, i) -> livingEntity != null && livingEntity.isUsingItem() && livingEntity.getUseItem() == itemStack
-                ? 1.0F
-                : 0.0F
+            (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F
         );
     }
 }
