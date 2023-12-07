@@ -21,7 +21,7 @@ import net.minecraft.data.DataProvider;
 import net.minecraft.data.DataWriter;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.NbtTagSizeTracker;
+import net.minecraft.nbt.NbtSizeTracker;
 import net.minecraft.util.Util;
 import org.slf4j.Logger;
 
@@ -82,7 +82,7 @@ public class NbtProvider implements DataProvider {
     public static Path convertNbtToSnbt(DataWriter writer, Path inputPath, String filename, Path outputPath) {
         try (InputStream inputStream = Files.newInputStream(inputPath)) {
             Path path = outputPath.resolve(filename + ".snbt");
-            writeTo(writer, path, NbtHelper.toNbtProviderString(NbtIo.readCompressed(inputStream, NbtTagSizeTracker.ofUnlimitedBytes())));
+            writeTo(writer, path, NbtHelper.toNbtProviderString(NbtIo.readCompressed(inputStream, NbtSizeTracker.ofUnlimitedBytes())));
             LOGGER.info("Converted {} from NBT to SNBT", filename);
             return path;
         } catch (IOException iOException) {

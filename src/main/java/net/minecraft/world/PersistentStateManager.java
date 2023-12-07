@@ -16,7 +16,7 @@ import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.NbtTagSizeTracker;
+import net.minecraft.nbt.NbtSizeTracker;
 import org.slf4j.Logger;
 
 public class PersistentStateManager {
@@ -84,7 +84,7 @@ public class PersistentStateManager {
         ) {
             NbtCompound nbtCompound;
             if (this.isCompressed(pushbackInputStream)) {
-                nbtCompound = NbtIo.readCompressed(pushbackInputStream, NbtTagSizeTracker.ofUnlimitedBytes());
+                nbtCompound = NbtIo.readCompressed(pushbackInputStream, NbtSizeTracker.ofUnlimitedBytes());
             } else {
                 try (DataInputStream dataInputStream = new DataInputStream(pushbackInputStream)) {
                     nbtCompound = NbtIo.readCompound(dataInputStream);
