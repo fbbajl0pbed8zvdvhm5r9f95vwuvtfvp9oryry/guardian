@@ -63,7 +63,7 @@ public class ServerFunctionManager {
         profilerFiller.push(() -> "function " + commandFunction.id());
 
         try {
-            InstantiatedFunction<CommandSourceStack> instantiatedFunction = commandFunction.instantiate(null, this.getDispatcher(), commandSourceStack);
+            InstantiatedFunction<CommandSourceStack> instantiatedFunction = commandFunction.instantiate(null, this.getDispatcher());
             Commands.executeCommandInContext(
                 commandSourceStack,
                 executionContext -> ExecutionContext.queueInitialFunctionCall(

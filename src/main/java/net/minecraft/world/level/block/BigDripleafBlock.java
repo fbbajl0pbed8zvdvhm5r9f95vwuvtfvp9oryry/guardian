@@ -251,7 +251,7 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
         Tilt tilt2 = blockState.getValue(TILT);
         level.setBlock(blockPos, blockState.setValue(TILT, tilt), 2);
         if (tilt.causesVibration() && tilt != tilt2) {
-            level.gameEvent((Entity)null, GameEvent.BLOCK_CHANGE, blockPos);
+            level.gameEvent(null, GameEvent.BLOCK_CHANGE, blockPos);
         }
     }
 

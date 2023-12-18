@@ -3,7 +3,6 @@ package net.minecraft.world.level.block;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -44,10 +43,10 @@ public class CauldronBlock extends AbstractCauldronBlock {
         if (shouldHandlePrecipitation(level, precipitation)) {
             if (precipitation == Biome.Precipitation.RAIN) {
                 level.setBlockAndUpdate(blockPos, Blocks.WATER_CAULDRON.defaultBlockState());
-                level.gameEvent((Entity)null, GameEvent.BLOCK_CHANGE, blockPos);
+                level.gameEvent(null, GameEvent.BLOCK_CHANGE, blockPos);
             } else if (precipitation == Biome.Precipitation.SNOW) {
                 level.setBlockAndUpdate(blockPos, Blocks.POWDER_SNOW_CAULDRON.defaultBlockState());
-                level.gameEvent((Entity)null, GameEvent.BLOCK_CHANGE, blockPos);
+                level.gameEvent(null, GameEvent.BLOCK_CHANGE, blockPos);
             }
         }
     }

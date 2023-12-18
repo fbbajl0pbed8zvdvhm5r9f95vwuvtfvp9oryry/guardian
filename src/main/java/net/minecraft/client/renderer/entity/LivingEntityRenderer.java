@@ -51,67 +51,69 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
 
     public void render(T livingEntity, float f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
         poseStack.pushPose();
+        float h = livingEntity.getScale();
+        poseStack.scale(h, h, h);
         this.model.attackTime = this.getAttackAnim(livingEntity, g);
         this.model.riding = livingEntity.isPassenger();
         this.model.young = livingEntity.isBaby();
-        float h = Mth.rotLerp(g, livingEntity.yBodyRotO, livingEntity.yBodyRot);
-        float j = Mth.rotLerp(g, livingEntity.yHeadRotO, livingEntity.yHeadRot);
-        float k = j - h;
+        float j = Mth.rotLerp(g, livingEntity.yBodyRotO, livingEntity.yBodyRot);
+        float k = Mth.rotLerp(g, livingEntity.yHeadRotO, livingEntity.yHeadRot);
+        float l = k - j;
         if (livingEntity.isPassenger() && livingEntity.getVehicle() instanceof LivingEntity livingEntity2) {
-            h = Mth.rotLerp(g, livingEntity2.yBodyRotO, livingEntity2.yBodyRot);
-            k = j - h;
-            float l = Mth.wrapDegrees(k);
-            if (l < -85.0F) {
-                l = -85.0F;
+            j = Mth.rotLerp(g, livingEntity2.yBodyRotO, livingEntity2.yBodyRot);
+            l = k - j;
+            float m = Mth.wrapDegrees(l);
+            if (m < -85.0F) {
+                m = -85.0F;
             }
 
-            if (l >= 85.0F) {
-                l = 85.0F;
+            if (m >= 85.0F) {
+                m = 85.0F;
             }
 
-            h = j - l;
-            if (l * l > 2500.0F) {
-                h += l * 0.2F;
+            j = k - m;
+            if (m * m > 2500.0F) {
+                j += m * 0.2F;
             }
 
-            k = j - h;
+            l = k - j;
         }
 
-        float m = Mth.lerp(g, livingEntity.xRotO, livingEntity.getXRot());
+        float n = Mth.lerp(g, livingEntity.xRotO, livingEntity.getXRot());
         if (isEntityUpsideDown(livingEntity)) {
-            m *= -1.0F;
-            k *= -1.0F;
+            n *= -1.0F;
+            l *= -1.0F;
         }
 
         if (livingEntity.hasPose(Pose.SLEEPING)) {
             Direction direction = livingEntity.getBedOrientation();
             if (direction != null) {
-                float n = livingEntity.getEyeHeight(Pose.STANDING) - 0.1F;
-                poseStack.translate(-direction.getStepX() * n, 0.0F, -direction.getStepZ() * n);
+                float o = livingEntity.getEyeHeight(Pose.STANDING) - 0.1F;
+                poseStack.translate(-direction.getStepX() * o, 0.0F, -direction.getStepZ() * o);
             }
         }
 
-        float o = this.getBob(livingEntity, g);
-        this.setupRotations(livingEntity, poseStack, o, h, g);
+        float p = this.getBob(livingEntity, g);
+        this.setupRotations(livingEntity, poseStack, p, j, g);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         this.scale(livingEntity, poseStack, g);
         poseStack.translate(0.0F, -1.501F, 0.0F);
-        float p = 0.0F;
         float q = 0.0F;
+        float r = 0.0F;
         if (!livingEntity.isPassenger() && livingEntity.isAlive()) {
-            p = livingEntity.walkAnimation.speed(g);
-            q = livingEntity.walkAnimation.position(g);
+            q = livingEntity.walkAnimation.speed(g);
+            r = livingEntity.walkAnimation.position(g);
             if (livingEntity.isBaby()) {
-                q *= 3.0F;
+                r *= 3.0F;
             }
 
-            if (p > 1.0F) {
-                p = 1.0F;
+            if (q > 1.0F) {
+                q = 1.0F;
             }
         }
 
-        this.model.prepareMobModel(livingEntity, q, p, g);
-        this.model.setupAnim(livingEntity, q, p, o, k, m);
+        this.model.prepareMobModel(livingEntity, r, q, g);
+        this.model.setupAnim(livingEntity, r, q, p, l, n);
         Minecraft minecraft = Minecraft.getInstance();
         boolean bl = this.isBodyVisible(livingEntity);
         boolean bl2 = !bl && !livingEntity.isInvisibleTo(minecraft.player);
@@ -119,13 +121,13 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         RenderType renderType = this.getRenderType(livingEntity, bl, bl2, bl3);
         if (renderType != null) {
             VertexConsumer vertexConsumer = multiBufferSource.getBuffer(renderType);
-            int r = getOverlayCoords(livingEntity, this.getWhiteOverlayProgress(livingEntity, g));
-            this.model.renderToBuffer(poseStack, vertexConsumer, i, r, 1.0F, 1.0F, 1.0F, bl2 ? 0.15F : 1.0F);
+            int s = getOverlayCoords(livingEntity, this.getWhiteOverlayProgress(livingEntity, g));
+            this.model.renderToBuffer(poseStack, vertexConsumer, i, s, 1.0F, 1.0F, 1.0F, bl2 ? 0.15F : 1.0F);
         }
 
         if (!livingEntity.isSpectator()) {
             for (RenderLayer<T, M> renderLayer : this.layers) {
-                renderLayer.render(poseStack, multiBufferSource, i, livingEntity, q, p, g, o, k, m);
+                renderLayer.render(poseStack, multiBufferSource, i, livingEntity, r, q, g, p, l, n);
             }
         }
 
@@ -265,6 +267,10 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         }
 
         return false;
+    }
+
+    protected float getShadowRadius(T livingEntity) {
+        return super.getShadowRadius(livingEntity) * livingEntity.getScale();
     }
 }
 

@@ -42,7 +42,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 public class Slime extends Mob implements Enemy {
     private static final EntityDataAccessor<Integer> ID_SIZE = SynchedEntityData.defineId(Slime.class, EntityDataSerializers.INT);
@@ -252,13 +251,8 @@ public class Slime extends Mob implements Enemy {
     }
 
     @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions entityDimensions) {
-        return 0.625F * entityDimensions.height;
-    }
-
-    @Override
-    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions entityDimensions, float f) {
-        return new Vector3f(0.0F, entityDimensions.height - 0.015625F * this.getSize() * f, 0.0F);
+    protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions entityDimensions, float f) {
+        return new Vec3(0.0, entityDimensions.height() - 0.015625 * this.getSize() * f, 0.0);
     }
 
     protected boolean isDealsDamage() {
@@ -369,8 +363,8 @@ public class Slime extends Mob implements Enemy {
     }
 
     @Override
-    public EntityDimensions getDimensions(Pose pose) {
-        return super.getDimensions(pose).scale(0.255F * this.getSize());
+    public EntityDimensions getDefaultDimensions(Pose pose) {
+        return super.getDefaultDimensions(pose).scale(0.255F * this.getSize());
     }
 
     static class SlimeAttackGoal extends Goal {
