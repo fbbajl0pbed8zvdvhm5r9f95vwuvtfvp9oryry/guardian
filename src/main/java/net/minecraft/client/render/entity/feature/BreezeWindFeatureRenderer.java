@@ -36,7 +36,7 @@ public class BreezeWindFeatureRenderer extends FeatureRenderer<BreezeEntity, Bre
         float m = breezeEntity.age + h;
         VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getBreezeWind(texture, this.getXOffset(m) % 1.0F, 0.0F));
         model.setAngles(breezeEntity, f, g, j, k, l);
-        BreezeEntityRenderer.method_55830(model, model.method_55822())
+        BreezeEntityRenderer.updatePartVisibility(model, model.getWindBody())
             .render(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
     }
 

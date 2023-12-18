@@ -112,7 +112,7 @@ public class Schema100 extends Schema {
             )
         );
         schema.registerType(false, TypeReferences.BLOCK_STATE, DSL::remainder);
-        schema.registerType(false, TypeReferences.field_47727, DSL::remainder);
+        schema.registerType(false, TypeReferences.FLAT_BLOCK_STATE, DSL::remainder);
     }
 }
 

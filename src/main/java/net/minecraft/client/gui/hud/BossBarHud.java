@@ -55,23 +55,23 @@ public class BossBarHud {
         this.client = client;
     }
 
-    public void render(DrawContext drawContext) {
+    public void render(DrawContext context) {
         if (!this.bossBars.isEmpty()) {
             this.client.getProfiler().push("bossHealth");
-            int i = drawContext.getScaledWindowWidth();
+            int i = context.getScaledWindowWidth();
             int j = 12;
 
             for (ClientBossBar clientBossBar : this.bossBars.values()) {
                 int k = i / 2 - 91;
                 int l = j;
-                this.renderBossBar(drawContext, k, l, clientBossBar);
+                this.renderBossBar(context, k, l, clientBossBar);
                 Text text = clientBossBar.getName();
                 int m = this.client.textRenderer.getWidth(text);
                 int n = i / 2 - m / 2;
                 int o = l - 9;
-                drawContext.drawTextWithShadow(this.client.textRenderer, text, n, o, 16777215);
+                context.drawTextWithShadow(this.client.textRenderer, text, n, o, 16777215);
                 j += 10 + 9;
-                if (j >= drawContext.getScaledWindowHeight() / 3) {
+                if (j >= context.getScaledWindowHeight() / 3) {
                     break;
                 }
             }
