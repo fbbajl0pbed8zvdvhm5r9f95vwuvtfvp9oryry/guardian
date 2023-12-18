@@ -63,12 +63,9 @@ public class SleepingChatScreen extends ChatScreen {
             return super.keyPressed(keyCode, scanCode, modifiers);
         }
 
-        if (this.sendMessage(this.chatField.getText(), true)) {
-            this.client.setScreen(null);
-            this.chatField.setText("");
-            this.client.inGameHud.getChatHud().resetScroll();
-        }
-
+        this.sendMessage(this.chatField.getText(), true);
+        this.chatField.setText("");
+        this.client.inGameHud.getChatHud().resetScroll();
         return true;
     }
 

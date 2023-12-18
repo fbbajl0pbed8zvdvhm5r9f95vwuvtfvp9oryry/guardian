@@ -34,7 +34,6 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonPart;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.SynchronousResourceReloader;
@@ -154,11 +153,14 @@ public class EntityRenderDispatcher implements SynchronousResourceReloader {
             }
 
             matrices.translate(-vec3d.getX(), -vec3d.getY(), -vec3d.getZ());
-            if (this.gameOptions.getEntityShadows().getValue() && this.renderShadows && entityRenderer.shadowRadius > 0.0F && !entity.isInvisible()) {
-                double g = this.getSquaredDistanceToCamera(entity.getX(), entity.getY(), entity.getZ());
-                float h = (float)((1.0 - g / 256.0) * entityRenderer.shadowOpacity);
-                if (h > 0.0F) {
-                    renderShadow(matrices, vertexConsumers, entity, h, tickDelta, this.world, Math.min(entityRenderer.shadowRadius, 32.0F));
+            if (this.gameOptions.getEntityShadows().getValue() && this.renderShadows && !entity.isInvisible()) {
+                float g = entityRenderer.method_55831(entity);
+                if (g > 0.0F) {
+                    double h = this.getSquaredDistanceToCamera(entity.getX(), entity.getY(), entity.getZ());
+                    float i = (float)((1.0 - h / 256.0) * entityRenderer.shadowOpacity);
+                    if (i > 0.0F) {
+                        renderShadow(matrices, vertexConsumers, entity, i, tickDelta, this.world, Math.min(g, 32.0F));
+                    }
                 }
             }
 
@@ -302,21 +304,16 @@ public class EntityRenderDispatcher implements SynchronousResourceReloader {
     private static void renderShadow(
         MatrixStack matrices, VertexConsumerProvider vertexConsumers, Entity entity, float opacity, float tickDelta, WorldView world, float radius
     ) {
-        float f = radius;
-        if (entity instanceof MobEntity mobEntity && mobEntity.isBaby()) {
-            f *= 0.5F;
-        }
-
         double d = MathHelper.lerp(tickDelta, entity.lastRenderX, entity.getX());
         double e = MathHelper.lerp(tickDelta, entity.lastRenderY, entity.getY());
-        double g = MathHelper.lerp(tickDelta, entity.lastRenderZ, entity.getZ());
-        float h = Math.min(opacity / 0.5F, f);
-        int i = MathHelper.floor(d - f);
-        int j = MathHelper.floor(d + f);
-        int k = MathHelper.floor(e - h);
+        double f = MathHelper.lerp(tickDelta, entity.lastRenderZ, entity.getZ());
+        float g = Math.min(opacity / 0.5F, radius);
+        int i = MathHelper.floor(d - radius);
+        int j = MathHelper.floor(d + radius);
+        int k = MathHelper.floor(e - g);
         int l = MathHelper.floor(e);
-        int m = MathHelper.floor(g - f);
-        int n = MathHelper.floor(g + f);
+        int m = MathHelper.floor(f - radius);
+        int n = MathHelper.floor(f + radius);
         MatrixStack.Entry entry = matrices.peek();
         VertexConsumer vertexConsumer = vertexConsumers.getBuffer(SHADOW_LAYER);
         BlockPos.Mutable mutable = new BlockPos.Mutable();
@@ -328,8 +325,8 @@ public class EntityRenderDispatcher implements SynchronousResourceReloader {
 
                 for (int q = k; q <= l; q++) {
                     mutable.setY(q);
-                    float r = opacity - (float)(e - mutable.getY()) * 0.5F;
-                    renderShadowPart(entry, vertexConsumer, chunk, world, mutable, d, e, g, f, r);
+                    float h = opacity - (float)(e - mutable.getY()) * 0.5F;
+                    renderShadowPart(entry, vertexConsumer, chunk, world, mutable, d, e, f, radius, h);
                 }
             }
         }

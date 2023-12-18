@@ -245,7 +245,7 @@ public class BigDripleafBlock extends HorizontalFacingBlock implements Fertiliza
         Tilt tilt2 = state.get(TILT);
         world.setBlockState(pos, state.with(TILT, tilt), Block.NOTIFY_LISTENERS);
         if (tilt.isStable() && tilt != tilt2) {
-            world.emitGameEvent((Entity)null, GameEvent.BLOCK_CHANGE, pos);
+            world.emitGameEvent(null, GameEvent.BLOCK_CHANGE, pos);
         }
     }
 

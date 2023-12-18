@@ -88,22 +88,14 @@ public class ChatScreen extends Screen {
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (this.chatInputSuggestor.keyPressed(keyCode, scanCode, modifiers)) {
             return true;
-        }
-
-        if (super.keyPressed(keyCode, scanCode, modifiers)) {
+        } else if (super.keyPressed(keyCode, scanCode, modifiers)) {
             return true;
-        }
-
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+        } else if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
             this.client.setScreen(null);
             return true;
-        }
-
-        if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
-            if (this.sendMessage(this.chatField.getText(), true)) {
-                this.client.setScreen(null);
-            }
-
+        } else if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+            this.sendMessage(this.chatField.getText(), true);
+            this.client.setScreen(null);
             return true;
         } else if (keyCode == GLFW.GLFW_KEY_UP) {
             this.setChatFromHistory(-1);
@@ -190,10 +182,14 @@ public class ChatScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        this.client.inGameHud.getChatHud().render(context, this.client.inGameHud.getTicks(), mouseX, mouseY, true);
         context.fill(2, this.height - 14, this.width - 2, this.height - 2, this.client.options.getTextBackgroundColor(Integer.MIN_VALUE));
         this.chatField.render(context, mouseX, mouseY, delta);
         super.render(context, mouseX, mouseY, delta);
+        context.getMatrices().push();
+        context.getMatrices().translate(0.0F, 0.0F, 200.0F);
         this.chatInputSuggestor.render(context, mouseX, mouseY);
+        context.getMatrices().pop();
         MessageIndicator messageIndicator = this.client.inGameHud.getChatHud().getIndicatorAt(mouseX, mouseY);
         if (messageIndicator != null && messageIndicator.text() != null) {
             context.drawOrderedTooltip(this.textRenderer, this.textRenderer.wrapLines(messageIndicator.text(), 210), mouseX, mouseY);
@@ -233,23 +229,19 @@ public class ChatScreen extends Screen {
         return this.client.inGameHud.getChatHud().getTextStyleAt(x, y);
     }
 
-    public boolean sendMessage(String chatText, boolean addToHistory) {
+    public void sendMessage(String chatText, boolean addToHistory) {
         chatText = this.normalize(chatText);
-        if (chatText.isEmpty()) {
-            return true;
-        }
+        if (!chatText.isEmpty()) {
+            if (addToHistory) {
+                this.client.inGameHud.getChatHud().addToMessageHistory(chatText);
+            }
 
-        if (addToHistory) {
-            this.client.inGameHud.getChatHud().addToMessageHistory(chatText);
+            if (chatText.startsWith("/")) {
+                this.client.player.networkHandler.sendChatCommand(chatText.substring(1));
+            } else {
+                this.client.player.networkHandler.sendChatMessage(chatText);
+            }
         }
-
-        if (chatText.startsWith("/")) {
-            this.client.player.networkHandler.sendChatCommand(chatText.substring(1));
-        } else {
-            this.client.player.networkHandler.sendChatMessage(chatText);
-        }
-
-        return true;
     }
 
     /**

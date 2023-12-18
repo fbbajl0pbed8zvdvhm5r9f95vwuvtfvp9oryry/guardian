@@ -37,14 +37,13 @@ public class HorseArmorFeatureRenderer extends FeatureRenderer<HorseEntity, Hors
         float l
     ) {
         ItemStack itemStack = horseEntity.getArmorType();
-        if (itemStack.getItem() instanceof HorseArmorItem) {
-            HorseArmorItem horseArmorItem = (HorseArmorItem)itemStack.getItem();
+        if (itemStack.getItem() instanceof HorseArmorItem horseArmorItem && horseArmorItem.method_55756() == HorseArmorItem.class_9076.EQUESTRIAN) {
             this.getContextModel().copyStateTo(this.model);
             this.model.animateModel(horseEntity, f, g, h);
             this.model.setAngles(horseEntity, f, g, j, k, l);
-            float n;
             float o;
             float p;
+            float n;
             if (horseArmorItem instanceof DyeableHorseArmorItem) {
                 int m = ((DyeableHorseArmorItem)horseArmorItem).getColor(itemStack);
                 n = (m >> 16 & 0xFF) / 255.0F;

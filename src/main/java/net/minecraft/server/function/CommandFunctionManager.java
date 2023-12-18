@@ -82,7 +82,7 @@ public class CommandFunctionManager {
         profiler.push(() -> "function " + function.id());
 
         try {
-            Procedure<ServerCommandSource> procedure = function.withMacroReplaced(null, this.getDispatcher(), source);
+            Procedure<ServerCommandSource> procedure = function.withMacroReplaced(null, this.getDispatcher());
             CommandManager.callWithContext(
                 source, context -> CommandExecutionContext.enqueueProcedureCall(context, procedure, source, ReturnValueConsumer.EMPTY)
             );

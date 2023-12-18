@@ -3041,9 +3041,6 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     this.world.addParticle(ParticleTypes.FLAME, u, v, w, 0.0, 0.0, 0.0);
                 }
                 break;
-            case 2005:
-                BoneMealItem.createParticles(this.world, pos, data);
-                break;
             case 2006:
                 for (int wb = 0; wb < 200; wb++) {
                     float xb = random.nextFloat() * 4.0F;
@@ -3077,6 +3074,12 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 break;
             case 2010:
                 this.shootParticles(data, pos, random, ParticleTypes.WHITE_SMOKE);
+                break;
+            case 2011:
+                ParticleUtil.method_55636(this.world, pos, data, ParticleTypes.HAPPY_VILLAGER);
+                break;
+            case 2012:
+                ParticleUtil.method_55636(this.world, pos, data, ParticleTypes.HAPPY_VILLAGER);
                 break;
             case 3000:
                 this.world.addParticle(ParticleTypes.EXPLOSION_EMITTER, true, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);

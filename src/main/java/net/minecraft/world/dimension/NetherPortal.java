@@ -176,12 +176,12 @@ public class NetherPortal {
     }
 
     public static Vec3d entityPosInPortal(BlockLocating.Rectangle portalRect, Direction.Axis portalAxis, Vec3d entityPos, EntityDimensions entityDimensions) {
-        double d = (double)portalRect.width - entityDimensions.width;
-        double e = (double)portalRect.height - entityDimensions.height;
+        double d = (double)portalRect.width - entityDimensions.width();
+        double e = (double)portalRect.height - entityDimensions.height();
         BlockPos blockPos = portalRect.lowerLeft;
         double g;
         if (d > 0.0) {
-            double f = blockPos.getComponentAlongAxis(portalAxis) + entityDimensions.width / 2.0;
+            double f = blockPos.getComponentAlongAxis(portalAxis) + entityDimensions.width() / 2.0;
             g = MathHelper.clamp(MathHelper.getLerpProgress(entityPos.getComponentAlongAxis(portalAxis) - f, 0.0, d), 0.0, 1.0);
         } else {
             g = 0.5;
@@ -223,8 +223,8 @@ public class NetherPortal {
         EntityDimensions entityDimensions = entity.getDimensions(entity.getPose());
         int i = portalAxis == axis ? 0 : 90;
         Vec3d vec3d = portalAxis == axis ? velocity : new Vec3d(velocity.z, velocity.y, -velocity.x);
-        double f = entityDimensions.width / 2.0 + (d - entityDimensions.width) * offset.getX();
-        double g = (e - entityDimensions.height) * offset.getY();
+        double f = entityDimensions.width() / 2.0 + (d - entityDimensions.width()) * offset.getX();
+        double g = (e - entityDimensions.height()) * offset.getY();
         double h = 0.5 + offset.getZ();
         boolean bl = axis == Direction.Axis.X;
         Vec3d vec3d2 = new Vec3d(blockPos.getX() + (bl ? f : h), blockPos.getY() + g, blockPos.getZ() + (bl ? h : f));
@@ -233,11 +233,11 @@ public class NetherPortal {
     }
 
     private static Vec3d findOpenPosition(Vec3d fallback, ServerWorld world, Entity entity, EntityDimensions dimensions) {
-        if (!(dimensions.width > 4.0F) && !(dimensions.height > 4.0F)) {
-            double d = dimensions.height / 2.0;
+        if (!(dimensions.width() > 4.0F) && !(dimensions.height() > 4.0F)) {
+            double d = dimensions.height() / 2.0;
             Vec3d vec3d = fallback.add(0.0, d, 0.0);
-            VoxelShape voxelShape = VoxelShapes.cuboid(Box.of(vec3d, dimensions.width, 0.0, dimensions.width).stretch(0.0, 1.0, 0.0).expand(1.0E-6));
-            Optional<Vec3d> optional = world.findClosestCollision(entity, voxelShape, vec3d, dimensions.width, dimensions.height, dimensions.width);
+            VoxelShape voxelShape = VoxelShapes.cuboid(Box.of(vec3d, dimensions.width(), 0.0, dimensions.width()).stretch(0.0, 1.0, 0.0).expand(1.0E-6));
+            Optional<Vec3d> optional = world.findClosestCollision(entity, voxelShape, vec3d, dimensions.width(), dimensions.height(), dimensions.width());
             Optional<Vec3d> optional2 = optional.map(pos -> pos.subtract(0.0, d, 0.0));
             return optional2.orElse(fallback);
         } else {

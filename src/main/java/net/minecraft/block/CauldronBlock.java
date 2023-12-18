@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.cauldron.CauldronBehavior;
-import net.minecraft.entity.Entity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
@@ -46,10 +45,10 @@ public class CauldronBlock extends AbstractCauldronBlock {
         if (canFillWithPrecipitation(world, precipitation)) {
             if (precipitation == Biome.Precipitation.RAIN) {
                 world.setBlockState(pos, Blocks.WATER_CAULDRON.getDefaultState());
-                world.emitGameEvent((Entity)null, GameEvent.BLOCK_CHANGE, pos);
+                world.emitGameEvent(null, GameEvent.BLOCK_CHANGE, pos);
             } else if (precipitation == Biome.Precipitation.SNOW) {
                 world.setBlockState(pos, Blocks.POWDER_SNOW_CAULDRON.getDefaultState());
-                world.emitGameEvent((Entity)null, GameEvent.BLOCK_CHANGE, pos);
+                world.emitGameEvent(null, GameEvent.BLOCK_CHANGE, pos);
             }
         }
     }

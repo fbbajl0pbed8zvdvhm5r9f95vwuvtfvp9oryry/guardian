@@ -211,6 +211,11 @@ public class SimpleRegistry<T> implements MutableRegistry<T> {
     }
 
     @Override
+    public Optional<RegistryEntry.Reference<T>> method_55841(Identifier identifier) {
+        return Optional.ofNullable(this.idToEntry.get(identifier));
+    }
+
+    @Override
     public Optional<RegistryEntry.Reference<T>> getEntry(RegistryKey<T> key) {
         return Optional.ofNullable(this.keyToEntry.get(key));
     }

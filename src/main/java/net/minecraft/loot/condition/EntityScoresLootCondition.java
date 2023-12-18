@@ -44,7 +44,7 @@ public record EntityScoresLootCondition(Map<String, BoundedIntUnaryOperator> sco
             return false;
         }
 
-        Scoreboard scoreboard = entity.getWorld().getScoreboard();
+        Scoreboard scoreboard = lootContext.getWorld().getScoreboard();
 
         for (Entry<String, BoundedIntUnaryOperator> entry : this.scores.entrySet()) {
             if (!this.entityScoreIsInRange(lootContext, entity, scoreboard, entry.getKey(), entry.getValue())) {

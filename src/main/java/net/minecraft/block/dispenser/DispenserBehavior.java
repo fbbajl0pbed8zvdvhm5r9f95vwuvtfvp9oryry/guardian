@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import net.minecraft.class_9069;
 import net.minecraft.block.AbstractFireBlock;
 import net.minecraft.block.BeehiveBlock;
 import net.minecraft.block.Block;
@@ -23,7 +24,6 @@ import net.minecraft.block.WitherSkullBlock;
 import net.minecraft.block.entity.BeehiveBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Saddleable;
@@ -55,6 +55,7 @@ import net.minecraft.item.SpawnEggItem;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.potion.PotionUtil;
 import net.minecraft.potion.Potions;
+import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
@@ -433,10 +434,10 @@ public interface DispenserBehavior {
                 BlockState blockState = world.getBlockState(blockPos);
                 if (AbstractFireBlock.canPlaceAt(world, blockPos, direction)) {
                     world.setBlockState(blockPos, AbstractFireBlock.getState(world, blockPos));
-                    world.emitGameEvent((Entity)null, GameEvent.BLOCK_PLACE, blockPos);
+                    world.emitGameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
                 } else if (CampfireBlock.canBeLit(blockState) || CandleBlock.canBeLit(blockState) || CandleCakeBlock.canBeLit(blockState)) {
                     world.setBlockState(blockPos, blockState.with(Properties.LIT, true));
-                    world.emitGameEvent((Entity)null, GameEvent.BLOCK_CHANGE, blockPos);
+                    world.emitGameEvent(null, GameEvent.BLOCK_CHANGE, blockPos);
                 } else if (blockState.getBlock() instanceof TntBlock) {
                     TntBlock.primeTnt(world, blockPos);
                     world.removeBlock(blockPos, false);
@@ -460,7 +461,7 @@ public interface DispenserBehavior {
                 if (!BoneMealItem.useOnFertilizable(stack, world, blockPos) && !BoneMealItem.useOnGround(stack, world, blockPos, null)) {
                     this.setSuccess(false);
                 } else if (!world.isClient) {
-                    world.syncWorldEvent(WorldEvents.BONE_MEAL_USED, blockPos, 0);
+                    world.syncWorldEvent(WorldEvents.BONE_MEAL_USED, blockPos, 15);
                 }
 
                 return stack;
@@ -474,7 +475,7 @@ public interface DispenserBehavior {
                 TntEntity tntEntity = new TntEntity(world, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, null);
                 world.spawnEntity(tntEntity);
                 world.playSound(null, tntEntity.getX(), tntEntity.getY(), tntEntity.getZ(), SoundEvents.ENTITY_TNT_PRIMED, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                world.emitGameEvent((Entity)null, GameEvent.ENTITY_PLACE, blockPos);
+                world.emitGameEvent(null, GameEvent.ENTITY_PLACE, blockPos);
                 stack.decrement(1);
                 return stack;
             }
@@ -506,7 +507,7 @@ public interface DispenserBehavior {
                             Blocks.WITHER_SKELETON_SKULL.getDefaultState().with(SkullBlock.ROTATION, RotationPropertyHelper.fromDirection(direction)),
                             Block.NOTIFY_ALL
                         );
-                        world.emitGameEvent((Entity)null, GameEvent.BLOCK_PLACE, blockPos);
+                        world.emitGameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
                         BlockEntity blockEntity = world.getBlockEntity(blockPos);
                         if (blockEntity instanceof SkullBlockEntity) {
                             WitherSkullBlock.onPlaced(world, blockPos, (SkullBlockEntity)blockEntity);
@@ -531,7 +532,7 @@ public interface DispenserBehavior {
                 if (world.isAir(blockPos) && carvedPumpkinBlock.canDispense(world, blockPos)) {
                     if (!world.isClient) {
                         world.setBlockState(blockPos, carvedPumpkinBlock.getDefaultState(), Block.NOTIFY_ALL);
-                        world.emitGameEvent((Entity)null, GameEvent.BLOCK_PLACE, blockPos);
+                        world.emitGameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
                     }
 
                     stack.decrement(1);
@@ -611,6 +612,26 @@ public interface DispenserBehavior {
             }
         });
         DispenserBlock.registerBehavior(Items.SHEARS.asItem(), new ShearsDispenserBehavior());
+        DispenserBlock.registerBehavior(Items.BRUSH.asItem(), new FallibleItemDispenserBehavior() {
+            @Override
+            protected ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
+                ServerWorld serverWorld = pointer.world();
+                BlockPos blockPos = pointer.pos().offset(pointer.state().get(DispenserBlock.FACING));
+                List<class_9069> list = serverWorld.getEntitiesByClass(class_9069.class, new Box(blockPos), EntityPredicates.EXCEPT_SPECTATOR);
+                if (list.isEmpty()) {
+                    this.setSuccess(false);
+                    return stack;
+                }
+
+                list.get(0).method_55716();
+                if (stack.damage(16, serverWorld.getRandom(), null)) {
+                    stack.decrement(1);
+                    stack.setDamage(0);
+                }
+
+                return stack;
+            }
+        });
         DispenserBlock.registerBehavior(Items.HONEYCOMB, new FallibleItemDispenserBehavior() {
             @Override
             public ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
@@ -636,7 +657,7 @@ public interface DispenserBehavior {
 
                 @Override
                 public ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
-                    if (PotionUtil.getPotion(stack) != Potions.WATER) {
+                    if (!PotionUtil.getPotion(stack).method_55838(Potions.WATER)) {
                         return this.fallback.dispense(pointer, stack);
                     }
 

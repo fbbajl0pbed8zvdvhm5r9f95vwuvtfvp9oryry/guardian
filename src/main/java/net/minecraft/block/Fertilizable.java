@@ -12,5 +12,21 @@ public interface Fertilizable {
     boolean canGrow(World world, Random random, BlockPos pos, BlockState state);
 
     void grow(ServerWorld world, Random random, BlockPos pos, BlockState state);
+
+    default BlockPos method_55769(BlockPos blockPos) {
+        return switch (this.method_55770()) {
+            case NEIGHBOR_SPREADER -> blockPos.up();
+            case GROWER -> blockPos;
+        };
+    }
+
+    default Fertilizable.class_9077 method_55770() {
+        return Fertilizable.class_9077.GROWER;
+    }
+
+    enum class_9077 {
+        NEIGHBOR_SPREADER,
+        GROWER;
+    }
 }
 

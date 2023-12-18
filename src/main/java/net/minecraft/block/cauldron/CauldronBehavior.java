@@ -5,13 +5,13 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 import java.util.function.Predicate;
+import net.minecraft.class_9062;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeveledCauldronBlock;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.block.entity.BannerBlockEntity;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.DyeableItem;
 import net.minecraft.item.Item;
@@ -24,7 +24,6 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
-import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.BlockPos;
@@ -131,7 +130,7 @@ public interface CauldronBehavior {
     CauldronBehavior CLEAN_SHULKER_BOX = (state, world, pos, player, hand, stack) -> {
         Block block = Block.getBlockFromItem(stack.getItem());
         if (!(block instanceof ShulkerBoxBlock)) {
-            return ActionResult.PASS;
+            return class_9062.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         if (!world.isClient) {
@@ -145,14 +144,14 @@ public interface CauldronBehavior {
             LeveledCauldronBlock.decrementFluidLevel(state, world, pos);
         }
 
-        return ActionResult.success(world.isClient);
+        return class_9062.method_55644(world.isClient);
     };
     /**
      * A behavior that cleans banners with patterns.
      */
     CauldronBehavior CLEAN_BANNER = (state, world, pos, player, hand, stack) -> {
         if (BannerBlockEntity.getPatternCount(stack) <= 0) {
-            return ActionResult.PASS;
+            return class_9062.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         if (!world.isClient) {
@@ -174,17 +173,17 @@ public interface CauldronBehavior {
             LeveledCauldronBlock.decrementFluidLevel(state, world, pos);
         }
 
-        return ActionResult.success(world.isClient);
+        return class_9062.method_55644(world.isClient);
     };
     /**
      * A behavior that cleans {@linkplain net.minecraft.item.DyeableItem dyeable items}.
      */
     CauldronBehavior CLEAN_DYEABLE_ITEM = (state, world, pos, player, hand, stack) -> {
         if (!(stack.getItem() instanceof DyeableItem dyeableItem)) {
-            return ActionResult.PASS;
+            return class_9062.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         } else {
             if (!dyeableItem.hasColor(stack)) {
-                return ActionResult.PASS;
+                return class_9062.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
 
             if (!world.isClient) {
@@ -193,7 +192,7 @@ public interface CauldronBehavior {
                 LeveledCauldronBlock.decrementFluidLevel(state, world, pos);
             }
 
-            return ActionResult.success(world.isClient);
+            return class_9062.method_55644(world.isClient);
         }
     };
 
@@ -208,7 +207,7 @@ public interface CauldronBehavior {
      */
     static CauldronBehavior.CauldronBehaviorMap createMap(String name) {
         Object2ObjectOpenHashMap<Item, CauldronBehavior> object2ObjectOpenHashMap = new Object2ObjectOpenHashMap<>();
-        object2ObjectOpenHashMap.defaultReturnValue((state, world, pos, player, hand, stack) -> ActionResult.PASS);
+        object2ObjectOpenHashMap.defaultReturnValue((state, world, pos, player, hand, stack) -> class_9062.PASS_TO_DEFAULT_BLOCK_INTERACTION);
         CauldronBehavior.CauldronBehaviorMap cauldronBehaviorMap = new CauldronBehavior.CauldronBehaviorMap(name, object2ObjectOpenHashMap);
         BEHAVIOR_MAPS.put(name, cauldronBehaviorMap);
         return cauldronBehaviorMap;
@@ -227,7 +226,7 @@ public interface CauldronBehavior {
      * @param hand the hand interacting with the cauldron
      * @param stack the stack in the player's hand
      */
-    ActionResult interact(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, ItemStack stack);
+    class_9062 interact(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, ItemStack stack);
 
     /**
      * Registers the vanilla cauldron behaviors.
@@ -236,8 +235,8 @@ public interface CauldronBehavior {
         Map<Item, CauldronBehavior> map = EMPTY_CAULDRON_BEHAVIOR.map();
         registerBucketBehavior(map);
         map.put(Items.POTION, (state, world, pos, player, hand, stack) -> {
-            if (PotionUtil.getPotion(stack) != Potions.WATER) {
-                return ActionResult.PASS;
+            if (!PotionUtil.getPotion(stack).method_55838(Potions.WATER)) {
+                return class_9062.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
 
             if (!world.isClient) {
@@ -247,10 +246,10 @@ public interface CauldronBehavior {
                 player.incrementStat(Stats.USED.getOrCreateStat(item));
                 world.setBlockState(pos, Blocks.WATER_CAULDRON.getDefaultState());
                 world.playSound((PlayerEntity)null, pos, SoundEvents.ITEM_BOTTLE_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                world.emitGameEvent((Entity)null, GameEvent.FLUID_PLACE, pos);
+                world.emitGameEvent(null, GameEvent.FLUID_PLACE, pos);
             }
 
-            return ActionResult.success(world.isClient);
+            return class_9062.method_55644(world.isClient);
         });
         Map<Item, CauldronBehavior> map2 = WATER_CAULDRON_BEHAVIOR.map();
         registerBucketBehavior(map2);
@@ -276,25 +275,25 @@ public interface CauldronBehavior {
                 player.incrementStat(Stats.USED.getOrCreateStat(item));
                 LeveledCauldronBlock.decrementFluidLevel(state, world, pos);
                 world.playSound((PlayerEntity)null, pos, SoundEvents.ITEM_BOTTLE_FILL, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                world.emitGameEvent((Entity)null, GameEvent.FLUID_PICKUP, pos);
+                world.emitGameEvent(null, GameEvent.FLUID_PICKUP, pos);
             }
 
-            return ActionResult.success(world.isClient);
+            return class_9062.method_55644(world.isClient);
         });
         map2.put(Items.POTION, (state, world, pos, player, hand, stack) -> {
-            if (state.get(LeveledCauldronBlock.LEVEL) != 3 && PotionUtil.getPotion(stack) == Potions.WATER) {
+            if (state.get(LeveledCauldronBlock.LEVEL) != 3 && PotionUtil.getPotion(stack).method_55838(Potions.WATER)) {
                 if (!world.isClient) {
                     player.setStackInHand(hand, ItemUsage.exchangeStack(stack, player, new ItemStack(Items.GLASS_BOTTLE)));
                     player.incrementStat(Stats.USE_CAULDRON);
                     player.incrementStat(Stats.USED.getOrCreateStat(stack.getItem()));
                     world.setBlockState(pos, state.cycle(LeveledCauldronBlock.LEVEL));
                     world.playSound((PlayerEntity)null, pos, SoundEvents.ITEM_BOTTLE_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                    world.emitGameEvent((Entity)null, GameEvent.FLUID_PLACE, pos);
+                    world.emitGameEvent(null, GameEvent.FLUID_PLACE, pos);
                 }
 
-                return ActionResult.success(world.isClient);
+                return class_9062.method_55644(world.isClient);
             } else {
-                return ActionResult.PASS;
+                return class_9062.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
         });
         map2.put(Items.LEATHER_BOOTS, CLEAN_DYEABLE_ITEM);
@@ -384,7 +383,7 @@ public interface CauldronBehavior {
      * @param fullPredicate a predicate used to check if the cauldron can be emptied into the output stack
      * @param soundEvent the sound produced by emptying
      */
-    static ActionResult emptyCauldron(
+    static class_9062 emptyCauldron(
         BlockState state,
         World world,
         BlockPos pos,
@@ -396,7 +395,7 @@ public interface CauldronBehavior {
         SoundEvent soundEvent
     ) {
         if (!fullPredicate.test(state)) {
-            return ActionResult.PASS;
+            return class_9062.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         if (!world.isClient) {
@@ -406,10 +405,10 @@ public interface CauldronBehavior {
             player.incrementStat(Stats.USED.getOrCreateStat(item));
             world.setBlockState(pos, Blocks.CAULDRON.getDefaultState());
             world.playSound((PlayerEntity)null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
-            world.emitGameEvent((Entity)null, GameEvent.FLUID_PICKUP, pos);
+            world.emitGameEvent(null, GameEvent.FLUID_PICKUP, pos);
         }
 
-        return ActionResult.success(world.isClient);
+        return class_9062.method_55644(world.isClient);
     }
 
     /**
@@ -428,7 +427,7 @@ public interface CauldronBehavior {
      * @param state the filled cauldron state
      * @param soundEvent the sound produced by filling
      */
-    static ActionResult fillCauldron(World world, BlockPos pos, PlayerEntity player, Hand hand, ItemStack stack, BlockState state, SoundEvent soundEvent) {
+    static class_9062 fillCauldron(World world, BlockPos pos, PlayerEntity player, Hand hand, ItemStack stack, BlockState state, SoundEvent soundEvent) {
         if (!world.isClient) {
             Item item = stack.getItem();
             player.setStackInHand(hand, ItemUsage.exchangeStack(stack, player, new ItemStack(Items.BUCKET)));
@@ -436,10 +435,10 @@ public interface CauldronBehavior {
             player.incrementStat(Stats.USED.getOrCreateStat(item));
             world.setBlockState(pos, state);
             world.playSound((PlayerEntity)null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
-            world.emitGameEvent((Entity)null, GameEvent.FLUID_PLACE, pos);
+            world.emitGameEvent(null, GameEvent.FLUID_PLACE, pos);
         }
 
-        return ActionResult.success(world.isClient);
+        return class_9062.method_55644(world.isClient);
     }
 
     record CauldronBehaviorMap(String name, Map<Item, CauldronBehavior> map) {
