@@ -15,11 +15,12 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Saddleable;
+import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -437,10 +438,10 @@ public interface DispenseItemBehavior {
                 BlockState blockState = level.getBlockState(blockPos);
                 if (BaseFireBlock.canBePlacedAt(level, blockPos, direction)) {
                     level.setBlockAndUpdate(blockPos, BaseFireBlock.getState(level, blockPos));
-                    level.gameEvent((Entity)null, GameEvent.BLOCK_PLACE, blockPos);
+                    level.gameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
                 } else if (CampfireBlock.canLight(blockState) || CandleBlock.canLight(blockState) || CandleCakeBlock.canLight(blockState)) {
                     level.setBlockAndUpdate(blockPos, blockState.setValue(BlockStateProperties.LIT, true));
-                    level.gameEvent((Entity)null, GameEvent.BLOCK_CHANGE, blockPos);
+                    level.gameEvent(null, GameEvent.BLOCK_CHANGE, blockPos);
                 } else if (blockState.getBlock() instanceof TntBlock) {
                     TntBlock.explode(level, blockPos);
                     level.removeBlock(blockPos, false);
@@ -464,7 +465,7 @@ public interface DispenseItemBehavior {
                 if (!BoneMealItem.growCrop(itemStack, level, blockPos) && !BoneMealItem.growWaterPlant(itemStack, level, blockPos, null)) {
                     this.setSuccess(false);
                 } else if (!level.isClientSide) {
-                    level.levelEvent(1505, blockPos, 0);
+                    level.levelEvent(1505, blockPos, 15);
                 }
 
                 return itemStack;
@@ -478,7 +479,7 @@ public interface DispenseItemBehavior {
                 PrimedTnt primedTnt = new PrimedTnt(level, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, null);
                 level.addFreshEntity(primedTnt);
                 level.playSound(null, primedTnt.getX(), primedTnt.getY(), primedTnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
-                level.gameEvent((Entity)null, GameEvent.ENTITY_PLACE, blockPos);
+                level.gameEvent(null, GameEvent.ENTITY_PLACE, blockPos);
                 itemStack.shrink(1);
                 return itemStack;
             }
@@ -510,7 +511,7 @@ public interface DispenseItemBehavior {
                             Blocks.WITHER_SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, RotationSegment.convertToSegment(direction)),
                             3
                         );
-                        level.gameEvent((Entity)null, GameEvent.BLOCK_PLACE, blockPos);
+                        level.gameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
                         BlockEntity blockEntity = level.getBlockEntity(blockPos);
                         if (blockEntity instanceof SkullBlockEntity) {
                             WitherSkullBlock.checkSpawn(level, blockPos, (SkullBlockEntity)blockEntity);
@@ -535,7 +536,7 @@ public interface DispenseItemBehavior {
                 if (level.isEmptyBlock(blockPos) && carvedPumpkinBlock.canSpawnGolem(level, blockPos)) {
                     if (!level.isClientSide) {
                         level.setBlock(blockPos, carvedPumpkinBlock.defaultBlockState(), 3);
-                        level.gameEvent((Entity)null, GameEvent.BLOCK_PLACE, blockPos);
+                        level.gameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
                     }
 
                     itemStack.shrink(1);
@@ -619,6 +620,26 @@ public interface DispenseItemBehavior {
             }
         });
         DispenserBlock.registerBehavior(Items.SHEARS.asItem(), new ShearsDispenseItemBehavior());
+        DispenserBlock.registerBehavior(Items.BRUSH.asItem(), new OptionalDispenseItemBehavior() {
+            @Override
+            protected ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
+                ServerLevel serverLevel = blockSource.level();
+                BlockPos blockPos = blockSource.pos().relative(blockSource.state().getValue(DispenserBlock.FACING));
+                List<Armadillo> list = serverLevel.getEntitiesOfClass(Armadillo.class, new AABB(blockPos), EntitySelector.NO_SPECTATORS);
+                if (list.isEmpty()) {
+                    this.setSuccess(false);
+                    return itemStack;
+                }
+
+                list.get(0).brushOffScute();
+                if (itemStack.hurt(16, serverLevel.getRandom(), null)) {
+                    itemStack.shrink(1);
+                    itemStack.setDamageValue(0);
+                }
+
+                return itemStack;
+            }
+        });
         DispenserBlock.registerBehavior(Items.HONEYCOMB, new OptionalDispenseItemBehavior() {
             @Override
             public ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
@@ -644,7 +665,7 @@ public interface DispenseItemBehavior {
 
                 @Override
                 public ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
-                    if (PotionUtils.getPotion(itemStack) != Potions.WATER) {
+                    if (!PotionUtils.getPotion(itemStack).is(Potions.WATER)) {
                         return this.defaultDispenseItemBehavior.dispense(blockSource, itemStack);
                     }
 

@@ -44,7 +44,7 @@ public record EntityHasScoreCondition(Map<String, IntRange> scores, LootContext.
             return false;
         }
 
-        Scoreboard scoreboard = entity.level().getScoreboard();
+        Scoreboard scoreboard = lootContext.getLevel().getScoreboard();
 
         for (Entry<String, IntRange> entry : this.scores.entrySet()) {
             if (!this.hasScore(lootContext, entity, scoreboard, entry.getKey(), entry.getValue())) {

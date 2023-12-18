@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -199,9 +198,7 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public InteractionResult use(
-        BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult
-    ) {
+    public InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
         if (!this.type.canOpenByHand()) {
             return InteractionResult.PASS;
         }
@@ -232,7 +229,7 @@ public class DoorBlock extends Block {
         if (!this.defaultBlockState().is(block) && bl2 != blockState.getValue(POWERED)) {
             if (bl2 != blockState.getValue(OPEN)) {
                 this.playSound(null, level, blockPos, bl2);
-                level.gameEvent((Entity)null, bl2 ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, blockPos);
+                level.gameEvent(null, bl2 ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, blockPos);
             }
 
             level.setBlock(blockPos, blockState.setValue(POWERED, bl2).setValue(OPEN, bl2), 2);

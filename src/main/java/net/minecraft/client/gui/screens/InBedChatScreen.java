@@ -62,12 +62,9 @@ public class InBedChatScreen extends ChatScreen {
             return super.keyPressed(i, j, k);
         }
 
-        if (this.handleChatInput(this.input.getValue(), true)) {
-            this.minecraft.setScreen(null);
-            this.input.setValue("");
-            this.minecraft.gui.getChat().resetChatScroll();
-        }
-
+        this.handleChatInput(this.input.getValue(), true);
+        this.input.setValue("");
+        this.minecraft.gui.getChat().resetChatScroll();
         return true;
     }
 
