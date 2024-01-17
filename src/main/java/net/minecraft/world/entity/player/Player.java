@@ -63,7 +63,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SlotAccess;
@@ -879,7 +878,7 @@ public abstract class Player extends LivingEntity {
     protected void blockUsingShield(LivingEntity livingEntity) {
         super.blockUsingShield(livingEntity);
         if (livingEntity.canDisableShield()) {
-            this.disableShield(true);
+            this.disableShield();
         }
     }
 
@@ -918,7 +917,7 @@ public abstract class Player extends LivingEntity {
             if (f >= 3.0F) {
                 int i = 1 + Mth.floor(f);
                 InteractionHand interactionHand = this.getUsedItemHand();
-                this.useItem.hurtAndBreak(i, this, player -> player.broadcastBreakEvent(interactionHand));
+                this.useItem.hurtAndBreak(i, this, getSlotForHand(interactionHand));
                 if (this.useItem.isEmpty()) {
                     if (interactionHand == InteractionHand.MAIN_HAND) {
                         this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
@@ -1116,26 +1115,20 @@ public abstract class Player extends LivingEntity {
         if (entity.isAttackable()) {
             if (!entity.skipAttackInteraction(this)) {
                 float f = (float)this.getAttributeValue(Attributes.ATTACK_DAMAGE);
-                float g;
-                if (entity instanceof LivingEntity) {
-                    g = EnchantmentHelper.getDamageBonus(this.getMainHandItem(), ((LivingEntity)entity).getMobType());
-                } else {
-                    g = EnchantmentHelper.getDamageBonus(this.getMainHandItem(), MobType.UNDEFINED);
-                }
-
-                float i = this.getAttackStrengthScale(0.5F);
-                f *= 0.2F + i * i * 0.8F;
-                g *= i;
+                float g = EnchantmentHelper.getDamageBonus(this.getMainHandItem(), entity.getType());
+                float h = this.getAttackStrengthScale(0.5F);
+                f *= 0.2F + h * h * 0.8F;
+                g *= h;
                 this.resetAttackStrengthTicker();
                 if (f > 0.0F || g > 0.0F) {
-                    boolean bl = i > 0.9F;
+                    boolean bl = h > 0.9F;
                     boolean bl2 = false;
-                    int j = 0;
-                    j += EnchantmentHelper.getKnockbackBonus(this);
+                    int i = 0;
+                    i += EnchantmentHelper.getKnockbackBonus(this);
                     if (this.isSprinting() && bl) {
                         this.level()
                             .playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, this.getSoundSource(), 1.0F, 1.0F);
-                        j++;
+                        i++;
                         bl2 = true;
                     }
 
@@ -1162,31 +1155,31 @@ public abstract class Player extends LivingEntity {
                         }
                     }
 
-                    float k = 0.0F;
+                    float j = 0.0F;
                     boolean bl5 = false;
-                    int l = EnchantmentHelper.getFireAspect(this);
+                    int k = EnchantmentHelper.getFireAspect(this);
                     if (entity instanceof LivingEntity) {
-                        k = ((LivingEntity)entity).getHealth();
-                        if (l > 0 && !entity.isOnFire()) {
+                        j = ((LivingEntity)entity).getHealth();
+                        if (k > 0 && !entity.isOnFire()) {
                             bl5 = true;
-                            entity.setSecondsOnFire(1);
+                            entity.igniteForSeconds(1);
                         }
                     }
 
                     Vec3 vec3 = entity.getDeltaMovement();
                     boolean bl6 = entity.hurt(this.damageSources().playerAttack(this), f);
                     if (bl6) {
-                        if (j > 0) {
+                        if (i > 0) {
                             if (entity instanceof LivingEntity) {
                                 ((LivingEntity)entity)
                                     .knockback(
-                                        j * 0.5F, Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)), -Mth.cos(this.getYRot() * (float) (Math.PI / 180.0))
+                                        i * 0.5F, Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)), -Mth.cos(this.getYRot() * (float) (Math.PI / 180.0))
                                     );
                             } else {
                                 entity.push(
-                                    -Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)) * j * 0.5F,
+                                    -Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)) * i * 0.5F,
                                     0.1,
-                                    Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)) * j * 0.5F
+                                    Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)) * i * 0.5F
                                 );
                             }
 
@@ -1195,7 +1188,7 @@ public abstract class Player extends LivingEntity {
                         }
 
                         if (bl4) {
-                            float m = 1.0F + EnchantmentHelper.getSweepingDamageRatio(this) * f;
+                            float l = 1.0F + EnchantmentHelper.getSweepingDamageRatio(this) * f;
 
                             for (LivingEntity livingEntity : this.level()
                                 .getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(1.0, 0.25, 1.0))) {
@@ -1207,7 +1200,7 @@ public abstract class Player extends LivingEntity {
                                     livingEntity.knockback(
                                         0.4F, Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)), -Mth.cos(this.getYRot() * (float) (Math.PI / 180.0))
                                     );
-                                    livingEntity.hurt(this.damageSources().playerAttack(this), m);
+                                    livingEntity.hurt(this.damageSources().playerAttack(this), l);
                                 }
                             }
 
@@ -1262,16 +1255,16 @@ public abstract class Player extends LivingEntity {
                         }
 
                         if (entity instanceof LivingEntity) {
-                            float n = k - ((LivingEntity)entity).getHealth();
-                            this.awardStat(Stats.DAMAGE_DEALT, Math.round(n * 10.0F));
-                            if (l > 0) {
-                                entity.setSecondsOnFire(l * 4);
+                            float m = j - ((LivingEntity)entity).getHealth();
+                            this.awardStat(Stats.DAMAGE_DEALT, Math.round(m * 10.0F));
+                            if (k > 0) {
+                                entity.igniteForSeconds(k * 4);
                             }
 
-                            if (this.level() instanceof ServerLevel && n > 2.0F) {
-                                int o = (int)(n * 0.5);
+                            if (this.level() instanceof ServerLevel && m > 2.0F) {
+                                int n = (int)(m * 0.5);
                                 ((ServerLevel)this.level())
-                                    .sendParticles(ParticleTypes.DAMAGE_INDICATOR, entity.getX(), entity.getY(0.5), entity.getZ(), o, 0.1, 0.0, 0.1, 0.2);
+                                    .sendParticles(ParticleTypes.DAMAGE_INDICATOR, entity.getX(), entity.getY(0.5), entity.getZ(), n, 0.1, 0.0, 0.1, 0.2);
                             }
                         }
 
@@ -1293,17 +1286,10 @@ public abstract class Player extends LivingEntity {
         this.attack(livingEntity);
     }
 
-    public void disableShield(boolean bl) {
-        float f = 0.25F + EnchantmentHelper.getBlockEfficiency(this) * 0.05F;
-        if (bl) {
-            f += 0.75F;
-        }
-
-        if (this.random.nextFloat() < f) {
-            this.getCooldowns().addCooldown(Items.SHIELD, 100);
-            this.stopUsingItem();
-            this.level().broadcastEntityEvent(this, (byte)30);
-        }
+    public void disableShield() {
+        this.getCooldowns().addCooldown(Items.SHIELD, 100);
+        this.stopUsingItem();
+        this.level().broadcastEntityEvent(this, (byte)30);
     }
 
     public void crit(Entity entity) {
@@ -2073,6 +2059,20 @@ public abstract class Player extends LivingEntity {
 
     public double entityInteractionRange() {
         return this.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
+    }
+
+    public boolean canInteractWithEntity(Entity entity, double d) {
+        return entity.isRemoved() ? false : this.canInteractWithEntity(entity.getBoundingBox(), d);
+    }
+
+    public boolean canInteractWithEntity(AABB aABB, double d) {
+        double e = this.entityInteractionRange() + d;
+        return aABB.distanceToSqr(this.getEyePosition()) < e * e;
+    }
+
+    public boolean canInteractWithBlock(BlockPos blockPos, double d) {
+        double e = this.blockInteractionRange() + d;
+        return new AABB(blockPos).distanceToSqr(this.getEyePosition()) < e * e;
     }
 
     public enum BedSleepingProblem {

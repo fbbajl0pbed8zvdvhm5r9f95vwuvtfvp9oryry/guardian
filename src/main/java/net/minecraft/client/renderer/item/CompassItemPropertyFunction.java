@@ -56,7 +56,7 @@ public class CompassItemPropertyFunction implements ClampedItemPropertyFunction 
         double d = this.getAngleFromEntityToPos(entity, blockPos);
         double e = this.getWrappedVisualRotationY(entity);
         double f;
-        if (entity instanceof Player player && player.isLocalPlayer()) {
+        if (entity instanceof Player player && player.isLocalPlayer() && player.level().tickRateManager().runsNormally()) {
             if (this.wobble.shouldUpdate(l)) {
                 this.wobble.update(l, 0.5 - (e - 0.25));
             }

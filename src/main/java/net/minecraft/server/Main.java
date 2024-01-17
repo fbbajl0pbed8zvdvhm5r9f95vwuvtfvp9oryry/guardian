@@ -251,7 +251,7 @@ public class Main {
                         dedicatedServerSettings,
                         DataFixers.getDataFixer(),
                         services,
-                        LoggerChunkProgressListener::new
+                        LoggerChunkProgressListener::createFromGameruleRadius
                     );
                     dedicatedServerx.setPort(optionSet.valueOf(optionSpec11));
                     dedicatedServerx.setDemo(optionSet.has(optionSpec3));

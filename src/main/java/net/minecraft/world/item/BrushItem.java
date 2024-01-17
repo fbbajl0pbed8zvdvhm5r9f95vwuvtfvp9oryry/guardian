@@ -83,7 +83,7 @@ public class BrushItem extends Item {
                             EquipmentSlot equipmentSlot = itemStack.equals(player.getItemBySlot(EquipmentSlot.OFFHAND))
                                 ? EquipmentSlot.OFFHAND
                                 : EquipmentSlot.MAINHAND;
-                            itemStack.hurtAndBreak(1, livingEntity, livingEntityx -> livingEntityx.broadcastBreakEvent(equipmentSlot));
+                            itemStack.hurtAndBreak(1, livingEntity, equipmentSlot);
                         }
                     }
                 }

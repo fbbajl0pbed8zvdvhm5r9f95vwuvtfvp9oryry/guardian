@@ -206,8 +206,8 @@ public class BitmapProvider implements GlyphProvider {
                 }
 
                 @Override
-                public float getBearingY() {
-                    return SheetGlyphInfo.super.getBearingY() + 7.0F - Glyph.this.ascent;
+                public float getBearingTop() {
+                    return Glyph.this.ascent;
                 }
 
                 @Override

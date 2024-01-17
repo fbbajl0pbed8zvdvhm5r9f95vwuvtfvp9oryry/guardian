@@ -135,14 +135,15 @@ public class Slime extends Mob implements Enemy {
         this.oSquish = this.squish;
         super.tick();
         if (this.onGround() && !this.wasOnGround) {
-            int i = this.getSize();
+            float f = this.getDimensions(this.getPose()).width() * 2.0F;
+            float g = f / 2.0F;
 
-            for (int j = 0; j < i * 8; j++) {
-                float f = this.random.nextFloat() * (float) (Math.PI * 2);
-                float g = this.random.nextFloat() * 0.5F + 0.5F;
-                float h = Mth.sin(f) * i * 0.5F * g;
-                float k = Mth.cos(f) * i * 0.5F * g;
-                this.level().addParticle(this.getParticleType(), this.getX() + h, this.getY(), this.getZ() + k, 0.0, 0.0, 0.0);
+            for (int i = 0; i < f * 16.0F; i++) {
+                float h = this.random.nextFloat() * (float) (Math.PI * 2);
+                float j = this.random.nextFloat() * 0.5F + 0.5F;
+                float k = Mth.sin(h) * g * j;
+                float l = Mth.cos(h) * g * j;
+                this.level().addParticle(this.getParticleType(), this.getX() + k, this.getY(), this.getZ() + l, 0.0, 0.0, 0.0);
             }
 
             this.playSound(this.getSquishSound(), this.getSoundVolume(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) / 0.8F);
@@ -197,13 +198,14 @@ public class Slime extends Mob implements Enemy {
         if (!this.level().isClientSide && i > 1 && this.isDeadOrDying()) {
             Component component = this.getCustomName();
             boolean bl = this.isNoAi();
-            float f = i / 4.0F;
+            float f = this.getDimensions(this.getPose()).width();
+            float g = f / 2.0F;
             int j = i / 2;
             int k = 2 + this.random.nextInt(3);
 
             for (int l = 0; l < k; l++) {
-                float g = (l % 2 - 0.5F) * f;
-                float h = (l / 2 - 0.5F) * f;
+                float h = (l % 2 - 0.5F) * g;
+                float m = (l / 2 - 0.5F) * g;
                 Slime slime = this.getType().create(this.level());
                 if (slime != null) {
                     if (this.isPersistenceRequired()) {
@@ -214,7 +216,7 @@ public class Slime extends Mob implements Enemy {
                     slime.setNoAi(bl);
                     slime.setInvulnerable(this.isInvulnerable());
                     slime.setSize(j, true);
-                    slime.moveTo(this.getX() + g, this.getY() + 0.5, this.getZ() + h, this.random.nextFloat() * 360.0F, 0.0F);
+                    slime.moveTo(this.getX() + h, this.getY() + 0.5, this.getZ() + m, this.random.nextFloat() * 360.0F, 0.0F);
                     this.level().addFreshEntity(slime);
                 }
             }
@@ -364,7 +366,7 @@ public class Slime extends Mob implements Enemy {
 
     @Override
     public EntityDimensions getDefaultDimensions(Pose pose) {
-        return super.getDefaultDimensions(pose).scale(0.255F * this.getSize());
+        return super.getDefaultDimensions(pose).scale(this.getSize());
     }
 
     static class SlimeAttackGoal extends Goal {

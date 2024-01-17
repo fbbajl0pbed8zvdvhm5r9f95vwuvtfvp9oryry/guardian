@@ -73,6 +73,7 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
         Vec3i vec3i = Direction.SOUTH.getNormal();
         return new Vector3f(vec3i.getX(), vec3i.getY(), vec3i.getZ());
     });
+    private static final float MAX_SCALE = 3.0F;
     private float currentPeekAmountO;
     private float currentPeekAmount;
     @Nullable
@@ -197,8 +198,8 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
     protected AABB makeBoundingBox() {
         float f = getPhysicalPeek(this.currentPeekAmount);
         Direction direction = this.getAttachFace().getOpposite();
-        float g = this.getType().getWidth() / 2.0F;
-        return getProgressAabb(direction, f).move(this.getX() - g, this.getY(), this.getZ() - g);
+        float g = this.getBbWidth() / 2.0F;
+        return getProgressAabb(this.getScale(), direction, f).move(this.getX() - g, this.getY(), this.getZ() - g);
     }
 
     private static float getPhysicalPeek(float f) {
@@ -226,12 +227,12 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
         float f = getPhysicalPeek(this.currentPeekAmount);
         float g = getPhysicalPeek(this.currentPeekAmountO);
         Direction direction = this.getAttachFace().getOpposite();
-        float h = f - g;
+        float h = (f - g) * this.getScale();
         if (!(h <= 0.0F)) {
             for (Entity entity : this.level()
                 .getEntities(
                     this,
-                    getProgressDeltaAabb(direction, g, f).move(this.getX() - 0.5, this.getY(), this.getZ() - 0.5),
+                    getProgressDeltaAabb(this.getScale(), direction, g, f).move(this.getX() - 0.5, this.getY(), this.getZ() - 0.5),
                     EntitySelector.NO_SPECTATORS.and(entityx -> !entityx.isPassengerOfSameVehicle(this))
                 )) {
                 if (!(entity instanceof Shulker) && !entity.noPhysics) {
@@ -241,16 +242,16 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
         }
     }
 
-    public static AABB getProgressAabb(Direction direction, float f) {
-        return getProgressDeltaAabb(direction, -1.0F, f);
+    public static AABB getProgressAabb(float f, Direction direction, float g) {
+        return getProgressDeltaAabb(f, direction, -1.0F, g);
     }
 
-    public static AABB getProgressDeltaAabb(Direction direction, float f, float g) {
-        double d = Math.max(f, g);
-        double e = Math.min(f, g);
-        return new AABB(BlockPos.ZERO)
-            .expandTowards(direction.getStepX() * d, direction.getStepY() * d, direction.getStepZ() * d)
-            .contract(-direction.getStepX() * (1.0 + e), -direction.getStepY() * (1.0 + e), -direction.getStepZ() * (1.0 + e));
+    public static AABB getProgressDeltaAabb(float f, Direction direction, float g, float h) {
+        AABB aABB = new AABB(0.0, 0.0, 0.0, f, f, f);
+        double d = Math.max(g, h);
+        double e = Math.min(g, h);
+        return aABB.expandTowards(direction.getStepX() * d * f, direction.getStepY() * d * f, direction.getStepZ() * d * f)
+            .contract(-direction.getStepX() * (1.0 + e) * f, -direction.getStepY() * (1.0 + e) * f, -direction.getStepZ() * (1.0 + e) * f);
     }
 
     @Override
@@ -354,7 +355,7 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
             return false;
         }
 
-        AABB aABB = getProgressAabb(direction2, 1.0F).move(blockPos).deflate(1.0E-6);
+        AABB aABB = getProgressAabb(this.getScale(), direction2, 1.0F).move(blockPos).deflate(1.0E-6);
         return this.level().noCollision(this, aABB);
     }
 
@@ -534,6 +535,11 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
         } else {
             return Optional.empty();
         }
+    }
+
+    @Override
+    protected float sanitizeScale(float f) {
+        return Math.min(f, 3.0F);
     }
 
     public void setVariant(Optional<DyeColor> optional) {

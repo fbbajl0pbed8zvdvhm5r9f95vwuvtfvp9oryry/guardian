@@ -62,7 +62,8 @@ public class RealmsConnect {
                             RealmsConnect.this.onlineScreen,
                             false,
                             null,
-                            component -> {}
+                            component -> {},
+                            null
                         );
                         if (realmsServer.worldType == RealmsServer.WorldType.MINIGAME) {
                             clientHandshakePacketListenerImpl.setMinigameName(realmsServer.minigameName);

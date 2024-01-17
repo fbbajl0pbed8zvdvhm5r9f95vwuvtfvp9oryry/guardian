@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 
-public interface Equipable extends Vanishable {
+public interface Equipable {
     EquipmentSlot getEquipmentSlot();
 
     default SoundEvent getEquipSound() {
