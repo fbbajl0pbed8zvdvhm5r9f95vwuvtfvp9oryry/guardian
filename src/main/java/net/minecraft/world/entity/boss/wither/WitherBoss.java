@@ -18,6 +18,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
@@ -27,7 +28,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.PowerableMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -72,7 +72,7 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
             this.getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS
         )
         .setDarkenScreen(true);
-    private static final Predicate<LivingEntity> LIVING_ENTITY_SELECTOR = livingEntity -> livingEntity.getMobType() != MobType.UNDEAD
+    private static final Predicate<LivingEntity> LIVING_ENTITY_SELECTOR = livingEntity -> !livingEntity.getType().is(EntityTypeTags.WITHER_FRIENDS)
         && livingEntity.attackable();
     private static final TargetingConditions TARGETING_CONDITIONS = TargetingConditions.forCombat().range(20.0).selector(LIVING_ENTITY_SELECTOR);
 
@@ -211,12 +211,13 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
             double r = this.getHeadX(q);
             double s = this.getHeadY(q);
             double t = this.getHeadZ(q);
+            float u = 0.3F * this.getScale();
             this.level()
                 .addParticle(
                     ParticleTypes.SMOKE,
-                    r + this.random.nextGaussian() * 0.3F,
-                    s + this.random.nextGaussian() * 0.3F,
-                    t + this.random.nextGaussian() * 0.3F,
+                    r + this.random.nextGaussian() * u,
+                    s + this.random.nextGaussian() * u,
+                    t + this.random.nextGaussian() * u,
                     0.0,
                     0.0,
                     0.0
@@ -225,9 +226,9 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
                 this.level()
                     .addParticle(
                         ParticleTypes.ENTITY_EFFECT,
-                        r + this.random.nextGaussian() * 0.3F,
-                        s + this.random.nextGaussian() * 0.3F,
-                        t + this.random.nextGaussian() * 0.3F,
+                        r + this.random.nextGaussian() * u,
+                        s + this.random.nextGaussian() * u,
+                        t + this.random.nextGaussian() * u,
                         0.7F,
                         0.7F,
                         0.5
@@ -236,12 +237,14 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
         }
 
         if (this.getInvulnerableTicks() > 0) {
-            for (int u = 0; u < 3; u++) {
+            float v = 3.3F * this.getScale();
+
+            for (int w = 0; w < 3; w++) {
                 this.level()
                     .addParticle(
                         ParticleTypes.ENTITY_EFFECT,
                         this.getX() + this.random.nextGaussian(),
-                        this.getY() + this.random.nextFloat() * 3.3F,
+                        this.getY() + this.random.nextFloat() * v,
                         this.getZ() + this.random.nextGaussian(),
                         0.7F,
                         0.7F,
@@ -317,23 +320,16 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
             if (this.destroyBlocksTick > 0) {
                 this.destroyBlocksTick--;
                 if (this.destroyBlocksTick == 0 && this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
-                    int l = Mth.floor(this.getY());
-                    int m = Mth.floor(this.getX());
-                    int n = Mth.floor(this.getZ());
                     boolean bl = false;
+                    int l = Mth.floor(this.getBbWidth() / 2.0F + 1.0F);
+                    int m = Mth.floor(this.getBbHeight());
 
-                    for (int o = -1; o <= 1; o++) {
-                        for (int p = -1; p <= 1; p++) {
-                            for (int q = 0; q <= 3; q++) {
-                                int r = m + o;
-                                int s = l + q;
-                                int t = n + p;
-                                BlockPos blockPos = new BlockPos(r, s, t);
-                                BlockState blockState = this.level().getBlockState(blockPos);
-                                if (canDestroy(blockState)) {
-                                    bl = this.level().destroyBlock(blockPos, true, this) || bl;
-                                }
-                            }
+                    for (BlockPos blockPos : BlockPos.betweenClosed(
+                        this.getBlockX() - l, this.getBlockY(), this.getBlockZ() - l, this.getBlockX() + l, this.getBlockY() + m, this.getBlockZ() + l
+                    )) {
+                        BlockState blockState = this.level().getBlockState(blockPos);
+                        if (canDestroy(blockState)) {
+                            bl = this.level().destroyBlock(blockPos, true, this) || bl;
                         }
                     }
 
@@ -384,11 +380,12 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
 
         float f = (this.yBodyRot + 180 * (i - 1)) * (float) (Math.PI / 180.0);
         float g = Mth.cos(f);
-        return this.getX() + g * 1.3;
+        return this.getX() + g * 1.3 * this.getScale();
     }
 
     private double getHeadY(int i) {
-        return i <= 0 ? this.getY() + 3.0 : this.getY() + 2.2;
+        float f = i <= 0 ? 3.0F : 2.2F;
+        return this.getY() + f * this.getScale();
     }
 
     private double getHeadZ(int i) {
@@ -398,7 +395,7 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
 
         float f = (this.yBodyRot + 180 * (i - 1)) * (float) (Math.PI / 180.0);
         float g = Mth.sin(f);
-        return this.getZ() + g * 1.3;
+        return this.getZ() + g * 1.3 * this.getScale();
     }
 
     private float rotlerp(float f, float g, float h) {
@@ -468,7 +465,7 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
         }
 
         Entity entity2 = damageSource.getEntity();
-        if (entity2 != null && !(entity2 instanceof Player) && entity2 instanceof LivingEntity && ((LivingEntity)entity2).getMobType() == this.getMobType()) {
+        if (entity2 != null && entity2.getType().is(EntityTypeTags.WITHER_FRIENDS)) {
             return false;
         }
 
@@ -542,11 +539,6 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
     @Override
     public boolean isPowered() {
         return this.getHealth() <= this.getMaxHealth() / 2.0F;
-    }
-
-    @Override
-    public MobType getMobType() {
-        return MobType.UNDEAD;
     }
 
     @Override

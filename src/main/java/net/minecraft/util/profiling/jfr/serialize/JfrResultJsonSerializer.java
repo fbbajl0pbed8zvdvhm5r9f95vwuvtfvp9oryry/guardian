@@ -169,7 +169,6 @@ public class JfrResultJsonSerializer {
             NetworkPacketSummary.PacketCountAndSize packetCountAndSize = pair.getSecond();
             jsonObjectx.addProperty("protocolId", packetIdentification.protocolId());
             jsonObjectx.addProperty("packetId", packetIdentification.packetId());
-            jsonObjectx.addProperty("packetName", packetIdentification.packetName());
             jsonObjectx.addProperty("totalBytes", packetCountAndSize.totalSize());
             jsonObjectx.addProperty("count", packetCountAndSize.totalCount());
         });

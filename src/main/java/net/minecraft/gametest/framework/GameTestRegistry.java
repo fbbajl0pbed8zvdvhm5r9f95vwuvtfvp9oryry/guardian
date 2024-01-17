@@ -14,8 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+import java.util.stream.Stream;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Rotation;
 
@@ -24,7 +23,7 @@ public class GameTestRegistry {
     private static final Set<String> TEST_CLASS_NAMES = Sets.newHashSet();
     private static final Map<String, Consumer<ServerLevel>> BEFORE_BATCH_FUNCTIONS = Maps.newHashMap();
     private static final Map<String, Consumer<ServerLevel>> AFTER_BATCH_FUNCTIONS = Maps.newHashMap();
-    private static final Collection<TestFunction> LAST_FAILED_TESTS = Sets.newHashSet();
+    private static final Set<TestFunction> LAST_FAILED_TESTS = Sets.newHashSet();
 
     public static void register(Class<?> class_) {
         Arrays.stream(class_.getDeclaredMethods()).sorted(Comparator.comparing(Method::getName)).forEach(GameTestRegistry::register);
@@ -61,8 +60,8 @@ public class GameTestRegistry {
         }
     }
 
-    public static Collection<TestFunction> getTestFunctionsForClassName(String string) {
-        return TEST_FUNCTIONS.stream().filter(testFunction -> isTestFunctionPartOfClass(testFunction, string)).collect(Collectors.toList());
+    public static Stream<TestFunction> getTestFunctionsForClassName(String string) {
+        return TEST_FUNCTIONS.stream().filter(testFunction -> isTestFunctionPartOfClass(testFunction, string));
     }
 
     public static Collection<TestFunction> getAllTestFunctions() {
@@ -77,18 +76,16 @@ public class GameTestRegistry {
         return TEST_CLASS_NAMES.contains(string);
     }
 
-    @Nullable
     public static Consumer<ServerLevel> getBeforeBatchFunction(String string) {
-        return BEFORE_BATCH_FUNCTIONS.get(string);
+        return BEFORE_BATCH_FUNCTIONS.getOrDefault(string, serverLevel -> {});
     }
 
-    @Nullable
     public static Consumer<ServerLevel> getAfterBatchFunction(String string) {
-        return AFTER_BATCH_FUNCTIONS.get(string);
+        return AFTER_BATCH_FUNCTIONS.getOrDefault(string, serverLevel -> {});
     }
 
     public static Optional<TestFunction> findTestFunction(String string) {
-        return getAllTestFunctions().stream().filter(testFunction -> testFunction.getTestName().equalsIgnoreCase(string)).findFirst();
+        return getAllTestFunctions().stream().filter(testFunction -> testFunction.testName().equalsIgnoreCase(string)).findFirst();
     }
 
     public static TestFunction getTestFunction(String string) {
@@ -149,11 +146,11 @@ public class GameTestRegistry {
     }
 
     private static boolean isTestFunctionPartOfClass(TestFunction testFunction, String string) {
-        return testFunction.getTestName().toLowerCase().startsWith(string.toLowerCase() + ".");
+        return testFunction.testName().toLowerCase().startsWith(string.toLowerCase() + ".");
     }
 
-    public static Collection<TestFunction> getLastFailedTests() {
-        return LAST_FAILED_TESTS;
+    public static Stream<TestFunction> getLastFailedTests() {
+        return LAST_FAILED_TESTS.stream();
     }
 
     public static void rememberFailedTest(TestFunction testFunction) {

@@ -89,7 +89,7 @@ public class TradeRebalanceChestLoot implements LootTableSubProvider {
                         .add(
                             LootItem.lootTableItem(Items.BOOK)
                                 .setWeight(1)
-                                .apply(new EnchantRandomlyFunction.Builder().withEnchantment(Enchantments.BLOCK_EFFICIENCY))
+                                .apply(new EnchantRandomlyFunction.Builder().withEnchantment(Enchantments.EFFICIENCY))
                         )
                 )
         );

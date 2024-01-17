@@ -62,17 +62,17 @@ public class ConduitBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     }
 
     @Override
-    public RenderShape getRenderShape(BlockState blockState) {
+    protected RenderShape getRenderShape(BlockState blockState) {
         return RenderShape.ENTITYBLOCK_ANIMATED;
     }
 
     @Override
-    public FluidState getFluidState(BlockState blockState) {
+    protected FluidState getFluidState(BlockState blockState) {
         return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
     }
 
     @Override
-    public BlockState updateShape(
+    protected BlockState updateShape(
         BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2
     ) {
         if (blockState.getValue(WATERLOGGED)) {
@@ -83,7 +83,7 @@ public class ConduitBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
         return SHAPE;
     }
 
@@ -105,7 +105,7 @@ public class ConduitBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     }
 
     @Override
-    public boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
         return false;
     }
 }

@@ -303,7 +303,7 @@ public class PiglinAi {
         );
         Activity activity2 = brain.getActiveNonCoreActivity().orElse(null);
         if (activity != activity2) {
-            getSoundForCurrentActivity(piglin).ifPresent(piglin::playSoundEvent);
+            getSoundForCurrentActivity(piglin).ifPresent(piglin::makeSound);
         }
 
         piglin.setAggressive(brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET));
