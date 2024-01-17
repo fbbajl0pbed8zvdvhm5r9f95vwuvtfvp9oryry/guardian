@@ -77,6 +77,10 @@ public class SelectWorldScreen extends Screen {
                 .build()
         );
         this.worldSelected(null);
+    }
+
+    @Override
+    protected void method_56131() {
         this.setInitialFocus(this.searchBox);
     }
 

@@ -32,7 +32,7 @@ public class SleepTask extends MultiTickTask<LivingEntity> {
 
         Brain<?> brain = entity.getBrain();
         GlobalPos globalPos = brain.getOptionalRegisteredMemory(MemoryModuleType.HOME).get();
-        if (world.getRegistryKey() != globalPos.getDimension()) {
+        if (world.getRegistryKey() != globalPos.dimension()) {
             return false;
         }
 
@@ -44,8 +44,8 @@ public class SleepTask extends MultiTickTask<LivingEntity> {
             }
         }
 
-        BlockState blockState = world.getBlockState(globalPos.getPos());
-        return globalPos.getPos().isWithinDistance(entity.getPos(), 2.0) && blockState.isIn(BlockTags.BEDS) && !blockState.get(BedBlock.OCCUPIED);
+        BlockState blockState = world.getBlockState(globalPos.pos());
+        return globalPos.pos().isWithinDistance(entity.getPos(), 2.0) && blockState.isIn(BlockTags.BEDS) && !blockState.get(BedBlock.OCCUPIED);
     }
 
     @Override
@@ -55,7 +55,7 @@ public class SleepTask extends MultiTickTask<LivingEntity> {
             return false;
         }
 
-        BlockPos blockPos = optional.get().getPos();
+        BlockPos blockPos = optional.get().pos();
         return entity.getBrain().hasActivity(Activity.REST) && entity.getY() > blockPos.getY() + 0.4 && blockPos.isWithinDistance(entity.getPos(), 1.14);
     }
 
@@ -75,7 +75,7 @@ public class SleepTask extends MultiTickTask<LivingEntity> {
                 OpenDoorsTask.pathToDoor(world, entity, null, null, set, optional);
             }
 
-            entity.sleep(entity.getBrain().getOptionalRegisteredMemory(MemoryModuleType.HOME).get().getPos());
+            entity.sleep(entity.getBrain().getOptionalRegisteredMemory(MemoryModuleType.HOME).get().pos());
         }
     }
 

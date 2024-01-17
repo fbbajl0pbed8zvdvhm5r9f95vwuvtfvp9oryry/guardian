@@ -165,7 +165,7 @@ public class DebugInfoSender {
         }
 
         if (object instanceof GlobalPos) {
-            return format(world, ((GlobalPos)object).getPos());
+            return format(world, ((GlobalPos)object).pos());
         }
 
         if (object instanceof BlockPosLookTarget) {

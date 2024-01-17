@@ -51,50 +51,51 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
 
     public void render(T livingEntity, float f, float g, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
         matrixStack.push();
-        float h = livingEntity.getScale();
-        matrixStack.scale(h, h, h);
         this.model.handSwingProgress = this.getHandSwingProgress(livingEntity, g);
         this.model.riding = livingEntity.hasVehicle();
         this.model.child = livingEntity.isBaby();
-        float j = MathHelper.lerpAngleDegrees(g, livingEntity.prevBodyYaw, livingEntity.bodyYaw);
-        float k = MathHelper.lerpAngleDegrees(g, livingEntity.prevHeadYaw, livingEntity.headYaw);
-        float l = k - j;
+        float h = MathHelper.lerpAngleDegrees(g, livingEntity.prevBodyYaw, livingEntity.bodyYaw);
+        float j = MathHelper.lerpAngleDegrees(g, livingEntity.prevHeadYaw, livingEntity.headYaw);
+        float k = j - h;
         if (livingEntity.hasVehicle() && livingEntity.getVehicle() instanceof LivingEntity livingEntity2) {
-            j = MathHelper.lerpAngleDegrees(g, livingEntity2.prevBodyYaw, livingEntity2.bodyYaw);
-            l = k - j;
-            float m = MathHelper.wrapDegrees(l);
-            if (m < -85.0F) {
-                m = -85.0F;
+            h = MathHelper.lerpAngleDegrees(g, livingEntity2.prevBodyYaw, livingEntity2.bodyYaw);
+            k = j - h;
+            float l = MathHelper.wrapDegrees(k);
+            if (l < -85.0F) {
+                l = -85.0F;
             }
 
-            if (m >= 85.0F) {
-                m = 85.0F;
+            if (l >= 85.0F) {
+                l = 85.0F;
             }
 
-            j = k - m;
-            if (m * m > 2500.0F) {
-                j += m * 0.2F;
+            h = j - l;
+            if (l * l > 2500.0F) {
+                h += l * 0.2F;
             }
 
-            l = k - j;
+            k = j - h;
         }
 
-        float n = MathHelper.lerp(g, livingEntity.prevPitch, livingEntity.getPitch());
+        float m = MathHelper.lerp(g, livingEntity.prevPitch, livingEntity.getPitch());
         if (shouldFlipUpsideDown(livingEntity)) {
-            n *= -1.0F;
-            l *= -1.0F;
+            m *= -1.0F;
+            k *= -1.0F;
         }
 
+        k = MathHelper.wrapDegrees(k);
         if (livingEntity.isInPose(EntityPose.SLEEPING)) {
             Direction direction = livingEntity.getSleepingDirection();
             if (direction != null) {
-                float o = livingEntity.getEyeHeight(EntityPose.STANDING) - 0.1F;
-                matrixStack.translate(-direction.getOffsetX() * o, 0.0F, -direction.getOffsetZ() * o);
+                float n = livingEntity.getEyeHeight(EntityPose.STANDING) - 0.1F;
+                matrixStack.translate(-direction.getOffsetX() * n, 0.0F, -direction.getOffsetZ() * n);
             }
         }
 
+        float o = livingEntity.getScale();
+        matrixStack.scale(o, o, o);
         float p = this.getAnimationProgress(livingEntity, g);
-        this.setupTransforms(livingEntity, matrixStack, p, j, g);
+        this.setupTransforms(livingEntity, matrixStack, p, h, g, o);
         matrixStack.scale(-1.0F, -1.0F, 1.0F);
         this.scale(livingEntity, matrixStack, g);
         matrixStack.translate(0.0F, -1.501F, 0.0F);
@@ -113,7 +114,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         }
 
         this.model.animateModel(livingEntity, r, q, g);
-        this.model.setAngles(livingEntity, r, q, p, l, n);
+        this.model.setAngles(livingEntity, r, q, p, k, m);
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         boolean bl = this.isVisible(livingEntity);
         boolean bl2 = !bl && !livingEntity.isInvisibleTo(minecraftClient.player);
@@ -127,7 +128,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
 
         if (!livingEntity.isSpectator()) {
             for (FeatureRenderer<T, M> featureRenderer : this.features) {
-                featureRenderer.render(matrixStack, vertexConsumerProvider, i, livingEntity, r, q, g, p, l, n);
+                featureRenderer.render(matrixStack, vertexConsumerProvider, i, livingEntity, r, q, g, p, k, m);
             }
         }
 
@@ -184,7 +185,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         return entity.isFrozen();
     }
 
-    protected void setupTransforms(T entity, MatrixStack matrices, float animationProgress, float bodyYaw, float tickDelta) {
+    protected void setupTransforms(T entity, MatrixStack matrices, float animationProgress, float bodyYaw, float tickDelta, float scale) {
         if (this.isShaking(entity)) {
             bodyYaw += (float)(Math.cos(entity.age * 3.25) * Math.PI * 0.4F);
         }
@@ -211,7 +212,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(this.getLyingAngle(entity)));
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(270.0F));
         } else if (shouldFlipUpsideDown(entity)) {
-            matrices.translate(0.0F, entity.getHeight() + 0.1F, 0.0F);
+            matrices.translate(0.0F, (entity.getHeight() + 0.1F) / scale, 0.0F);
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
         }
     }

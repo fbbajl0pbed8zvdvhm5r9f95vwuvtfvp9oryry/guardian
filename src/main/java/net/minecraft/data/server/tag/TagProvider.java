@@ -26,6 +26,7 @@ import net.minecraft.registry.tag.TagFile;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.registry.tag.TagManagerLoader;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Util;
 import org.slf4j.Logger;
 
 public abstract class TagProvider<T> implements DataProvider {
@@ -72,7 +73,9 @@ public abstract class TagProvider<T> implements DataProvider {
                 this.registryLoadFuture.complete(null);
                 return (RegistryWrapper.WrapperLookup)registryLookupFuture;
             })
-            .thenCombineAsync(this.parentTagLookupFuture, (lookup, parent) -> new RegistryInfo<>(lookup, (TagProvider.TagLookup<T>)parent))
+            .thenCombineAsync(
+                this.parentTagLookupFuture, (lookup, parent) -> new RegistryInfo<>(lookup, (TagProvider.TagLookup<T>)parent), Util.getMainWorkerExecutor()
+            )
             .thenCompose(
                 info -> {
                     RegistryWrapper.Impl<T> impl = info.contents.getWrapperOrThrow(this.registryRef);

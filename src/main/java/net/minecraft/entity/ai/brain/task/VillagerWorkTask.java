@@ -30,14 +30,14 @@ public class VillagerWorkTask extends MultiTickTask<VillagerEntity> {
 
         this.lastCheckedTime = serverWorld.getTime();
         GlobalPos globalPos = villagerEntity.getBrain().getOptionalRegisteredMemory(MemoryModuleType.JOB_SITE).get();
-        return globalPos.getDimension() == serverWorld.getRegistryKey() && globalPos.getPos().isWithinDistance(villagerEntity.getPos(), 1.73);
+        return globalPos.dimension() == serverWorld.getRegistryKey() && globalPos.pos().isWithinDistance(villagerEntity.getPos(), 1.73);
     }
 
     protected void run(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
         Brain<VillagerEntity> brain = villagerEntity.getBrain();
         brain.remember(MemoryModuleType.LAST_WORKED_AT_POI, l);
         brain.getOptionalRegisteredMemory(MemoryModuleType.JOB_SITE)
-            .ifPresent(pos -> brain.remember(MemoryModuleType.LOOK_TARGET, new BlockPosLookTarget(pos.getPos())));
+            .ifPresent(pos -> brain.remember(MemoryModuleType.LOOK_TARGET, new BlockPosLookTarget(pos.pos())));
         villagerEntity.playWorkSound();
         this.performAdditionalWork(serverWorld, villagerEntity);
         if (villagerEntity.shouldRestock()) {
@@ -55,7 +55,7 @@ public class VillagerWorkTask extends MultiTickTask<VillagerEntity> {
         }
 
         GlobalPos globalPos = optional.get();
-        return globalPos.getDimension() == serverWorld.getRegistryKey() && globalPos.getPos().isWithinDistance(villagerEntity.getPos(), 1.73);
+        return globalPos.dimension() == serverWorld.getRegistryKey() && globalPos.pos().isWithinDistance(villagerEntity.getPos(), 1.73);
     }
 }
 

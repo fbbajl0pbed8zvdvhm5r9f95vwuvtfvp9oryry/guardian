@@ -119,7 +119,7 @@ public abstract class FishEntity extends WaterCreatureEntity implements Bucketab
             this.setVelocity(this.getVelocity().add((this.random.nextFloat() * 2.0F - 1.0F) * 0.05F, 0.4F, (this.random.nextFloat() * 2.0F - 1.0F) * 0.05F));
             this.setOnGround(false);
             this.velocityDirty = true;
-            this.playSound(this.getFlopSound(), this.getSoundVolume(), this.getSoundPitch());
+            this.playSound(this.getFlopSound());
         }
 
         super.tickMovement();

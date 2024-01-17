@@ -445,8 +445,8 @@ public interface DispenserBehavior {
                     this.setSuccess(false);
                 }
 
-                if (this.isSuccess() && stack.damage(1, world.random, null)) {
-                    stack.setCount(0);
+                if (this.isSuccess()) {
+                    stack.damage(1, world.getRandom(), null, () -> stack.setCount(0));
                 }
 
                 return stack;
@@ -621,15 +621,14 @@ public interface DispenserBehavior {
                 if (list.isEmpty()) {
                     this.setSuccess(false);
                     return stack;
+                } else {
+                    list.get(0).brushScute();
+                    stack.damage(16, serverWorld.getRandom(), null, () -> {
+                        stack.decrement(1);
+                        stack.setDamage(0);
+                    });
+                    return stack;
                 }
-
-                list.get(0).brushScute();
-                if (stack.damage(16, serverWorld.getRandom(), null)) {
-                    stack.decrement(1);
-                    stack.setDamage(0);
-                }
-
-                return stack;
             }
         });
         DispenserBlock.registerBehavior(Items.HONEYCOMB, new FallibleItemDispenserBehavior() {

@@ -696,7 +696,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
         World.ExplosionSourceType explosionSourceType,
         ParticleEffect particle,
         ParticleEffect emitterParticle,
-        SoundEvent soundEvent
+        RegistryEntry<SoundEvent> soundEvent
     ) {
         return this.createExplosion(
             entity, damageSource, behavior, x, y, z, power, createFire, explosionSourceType, true, particle, emitterParticle, soundEvent
@@ -716,7 +716,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
         boolean particles,
         ParticleEffect particle,
         ParticleEffect emitterParticle,
-        SoundEvent soundEvent
+        RegistryEntry<SoundEvent> soundEvent
     ) {
         Explosion.DestructionType destructionType = switch (explosionSourceType) {
             case NONE -> Explosion.DestructionType.KEEP;
@@ -800,7 +800,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
     }
 
     public BlockPos getSpawnPos() {
-        BlockPos blockPos = new BlockPos(this.properties.getSpawnX(), this.properties.getSpawnY(), this.properties.getSpawnZ());
+        BlockPos blockPos = this.properties.getSpawnPos();
         if (!this.getWorldBorder().contains(blockPos)) {
             blockPos = this.getTopPosition(
                 Heightmap.Type.MOTION_BLOCKING, BlockPos.ofFloored(this.getWorldBorder().getCenterX(), 0.0, this.getWorldBorder().getCenterZ())

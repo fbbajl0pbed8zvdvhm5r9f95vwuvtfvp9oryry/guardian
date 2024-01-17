@@ -35,62 +35,62 @@ public class PandaEntityRenderer extends MobEntityRenderer<PandaEntity, PandaEnt
         return TEXTURES.getOrDefault(pandaEntity.getProductGene(), TEXTURES.get(PandaEntity.Gene.NORMAL));
     }
 
-    protected void setupTransforms(PandaEntity pandaEntity, MatrixStack matrixStack, float f, float g, float h) {
-        super.setupTransforms(pandaEntity, matrixStack, f, g, h);
+    protected void setupTransforms(PandaEntity pandaEntity, MatrixStack matrixStack, float f, float g, float h, float i) {
+        super.setupTransforms(pandaEntity, matrixStack, f, g, h, i);
         if (pandaEntity.playingTicks > 0) {
-            int i = pandaEntity.playingTicks;
-            int j = i + 1;
-            float k = 7.0F;
-            float l = pandaEntity.isBaby() ? 0.3F : 0.8F;
-            if (i < 8) {
-                float m = 90 * i / 7.0F;
+            int j = pandaEntity.playingTicks;
+            int k = j + 1;
+            float l = 7.0F;
+            float m = pandaEntity.isBaby() ? 0.3F : 0.8F;
+            if (j < 8) {
                 float n = 90 * j / 7.0F;
-                float o = this.getAngle(m, n, j, h, 8.0F);
-                matrixStack.translate(0.0F, (l + 0.2F) * (o / 90.0F), 0.0F);
-                matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-o));
-            } else if (i < 16) {
-                float p = (i - 8.0F) / 7.0F;
-                float q = 90.0F + 90.0F * p;
-                float r = 90.0F + 90.0F * (j - 8.0F) / 7.0F;
-                float s = this.getAngle(q, r, j, h, 16.0F);
-                matrixStack.translate(0.0F, l + 0.2F + (l - 0.2F) * (s - 90.0F) / 90.0F, 0.0F);
-                matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-s));
-            } else if (i < 24.0F) {
-                float t = (i - 16.0F) / 7.0F;
-                float u = 180.0F + 90.0F * t;
-                float v = 180.0F + 90.0F * (j - 16.0F) / 7.0F;
-                float w = this.getAngle(u, v, j, h, 24.0F);
-                matrixStack.translate(0.0F, l + l * (270.0F - w) / 90.0F, 0.0F);
-                matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-w));
-            } else if (i < 32) {
-                float x = (i - 24.0F) / 7.0F;
-                float y = 270.0F + 90.0F * x;
-                float z = 270.0F + 90.0F * (j - 24.0F) / 7.0F;
-                float ab = this.getAngle(y, z, j, h, 32.0F);
-                matrixStack.translate(0.0F, l * ((360.0F - ab) / 90.0F), 0.0F);
-                matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-ab));
+                float o = 90 * k / 7.0F;
+                float p = this.getAngle(n, o, k, h, 8.0F);
+                matrixStack.translate(0.0F, (m + 0.2F) * (p / 90.0F), 0.0F);
+                matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-p));
+            } else if (j < 16) {
+                float q = (j - 8.0F) / 7.0F;
+                float r = 90.0F + 90.0F * q;
+                float s = 90.0F + 90.0F * (k - 8.0F) / 7.0F;
+                float t = this.getAngle(r, s, k, h, 16.0F);
+                matrixStack.translate(0.0F, m + 0.2F + (m - 0.2F) * (t - 90.0F) / 90.0F, 0.0F);
+                matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-t));
+            } else if (j < 24.0F) {
+                float u = (j - 16.0F) / 7.0F;
+                float v = 180.0F + 90.0F * u;
+                float w = 180.0F + 90.0F * (k - 16.0F) / 7.0F;
+                float x = this.getAngle(v, w, k, h, 24.0F);
+                matrixStack.translate(0.0F, m + m * (270.0F - x) / 90.0F, 0.0F);
+                matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-x));
+            } else if (j < 32) {
+                float y = (j - 24.0F) / 7.0F;
+                float z = 270.0F + 90.0F * y;
+                float ab = 270.0F + 90.0F * (k - 24.0F) / 7.0F;
+                float bb = this.getAngle(z, ab, k, h, 32.0F);
+                matrixStack.translate(0.0F, m * ((360.0F - bb) / 90.0F), 0.0F);
+                matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-bb));
             }
         }
 
-        float bb = pandaEntity.getSittingAnimationProgress(h);
-        if (bb > 0.0F) {
-            matrixStack.translate(0.0F, 0.8F * bb, 0.0F);
-            matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(MathHelper.lerp(bb, pandaEntity.getPitch(), pandaEntity.getPitch() + 90.0F)));
-            matrixStack.translate(0.0F, -1.0F * bb, 0.0F);
+        float cb = pandaEntity.getSittingAnimationProgress(h);
+        if (cb > 0.0F) {
+            matrixStack.translate(0.0F, 0.8F * cb, 0.0F);
+            matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(MathHelper.lerp(cb, pandaEntity.getPitch(), pandaEntity.getPitch() + 90.0F)));
+            matrixStack.translate(0.0F, -1.0F * cb, 0.0F);
             if (pandaEntity.isScaredByThunderstorm()) {
-                float cb = (float)(Math.cos(pandaEntity.age * 1.25) * Math.PI * 0.05F);
-                matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(cb));
+                float db = (float)(Math.cos(pandaEntity.age * 1.25) * Math.PI * 0.05F);
+                matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(db));
                 if (pandaEntity.isBaby()) {
                     matrixStack.translate(0.0F, 0.8F, 0.55F);
                 }
             }
         }
 
-        float db = pandaEntity.getLieOnBackAnimationProgress(h);
-        if (db > 0.0F) {
-            float eb = pandaEntity.isBaby() ? 0.5F : 1.3F;
-            matrixStack.translate(0.0F, eb * db, 0.0F);
-            matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(MathHelper.lerp(db, pandaEntity.getPitch(), pandaEntity.getPitch() + 180.0F)));
+        float eb = pandaEntity.getLieOnBackAnimationProgress(h);
+        if (eb > 0.0F) {
+            float fb = pandaEntity.isBaby() ? 0.5F : 1.3F;
+            matrixStack.translate(0.0F, fb * eb, 0.0F);
+            matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(MathHelper.lerp(eb, pandaEntity.getPitch(), pandaEntity.getPitch() + 180.0F)));
         }
     }
 

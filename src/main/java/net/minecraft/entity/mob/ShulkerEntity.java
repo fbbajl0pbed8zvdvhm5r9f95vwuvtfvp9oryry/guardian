@@ -73,6 +73,7 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
         Vec3i vec3i = Direction.SOUTH.getVector();
         return new Vector3f(vec3i.getX(), vec3i.getY(), vec3i.getZ());
     });
+    private static final float field_48343 = 3.0F;
     private float prevOpenProgress;
     private float openProgress;
     @Nullable
@@ -197,8 +198,8 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
     protected Box calculateBoundingBox() {
         float f = getExtraLength(this.openProgress);
         Direction direction = this.getAttachedFace().getOpposite();
-        float g = this.getType().getWidth() / 2.0F;
-        return calculateBoundingBox(direction, f).offset(this.getX() - g, this.getY(), this.getZ() - g);
+        float g = this.getWidth() / 2.0F;
+        return calculateBoundingBox(this.getScale(), direction, f).offset(this.getX() - g, this.getY(), this.getZ() - g);
     }
 
     private static float getExtraLength(float openProgress) {
@@ -226,12 +227,12 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
         float f = getExtraLength(this.openProgress);
         float g = getExtraLength(this.prevOpenProgress);
         Direction direction = this.getAttachedFace().getOpposite();
-        float h = f - g;
+        float h = (f - g) * this.getScale();
         if (!(h <= 0.0F)) {
             for (Entity entity : this.getWorld()
                 .getOtherEntities(
                     this,
-                    calculateBoundingBox(direction, g, f).offset(this.getX() - 0.5, this.getY(), this.getZ() - 0.5),
+                    calculateBoundingBox(this.getScale(), direction, g, f).offset(this.getX() - 0.5, this.getY(), this.getZ() - 0.5),
                     EntityPredicates.EXCEPT_SPECTATOR.and(entityx -> !entityx.isConnectedThroughVehicle(this))
                 )) {
                 if (!(entity instanceof ShulkerEntity) && !entity.noClip) {
@@ -241,16 +242,16 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
         }
     }
 
-    public static Box calculateBoundingBox(Direction direction, float extraLength) {
-        return calculateBoundingBox(direction, -1.0F, extraLength);
+    public static Box calculateBoundingBox(float scale, Direction facing, float extraLength) {
+        return calculateBoundingBox(scale, facing, -1.0F, extraLength);
     }
 
-    public static Box calculateBoundingBox(Direction direction, float prevExtraLength, float extraLength) {
+    public static Box calculateBoundingBox(float scale, Direction facing, float prevExtraLength, float extraLength) {
+        Box box = new Box(0.0, 0.0, 0.0, scale, scale, scale);
         double d = Math.max(prevExtraLength, extraLength);
         double e = Math.min(prevExtraLength, extraLength);
-        return new Box(BlockPos.ORIGIN)
-            .stretch(direction.getOffsetX() * d, direction.getOffsetY() * d, direction.getOffsetZ() * d)
-            .shrink(-direction.getOffsetX() * (1.0 + e), -direction.getOffsetY() * (1.0 + e), -direction.getOffsetZ() * (1.0 + e));
+        return box.stretch(facing.getOffsetX() * d * scale, facing.getOffsetY() * d * scale, facing.getOffsetZ() * d * scale)
+            .shrink(-facing.getOffsetX() * (1.0 + e) * scale, -facing.getOffsetY() * (1.0 + e) * scale, -facing.getOffsetZ() * (1.0 + e) * scale);
     }
 
     @Override
@@ -350,7 +351,7 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
             return false;
         }
 
-        Box box = calculateBoundingBox(direction2, 1.0F).offset(pos).contract(1.0E-6);
+        Box box = calculateBoundingBox(this.getScale(), direction2, 1.0F).offset(pos).contract(1.0E-6);
         return this.getWorld().isSpaceEmpty(this, box);
     }
 
@@ -528,6 +529,11 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
         } else {
             return Optional.empty();
         }
+    }
+
+    @Override
+    protected float method_56077(float f) {
+        return Math.min(f, 3.0F);
     }
 
     public void setVariant(Optional<DyeColor> optional) {

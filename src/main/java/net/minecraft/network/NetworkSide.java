@@ -1,11 +1,21 @@
 package net.minecraft.network;
 
 public enum NetworkSide {
-    SERVERBOUND,
-    CLIENTBOUND;
+    SERVERBOUND("serverbound"),
+    CLIENTBOUND("clientbound");
+
+    private final String name;
+
+    NetworkSide(String name) {
+        this.name = name;
+    }
 
     public NetworkSide getOpposite() {
         return this == CLIENTBOUND ? SERVERBOUND : CLIENTBOUND;
+    }
+
+    public String getName() {
+        return this.name;
     }
 }
 

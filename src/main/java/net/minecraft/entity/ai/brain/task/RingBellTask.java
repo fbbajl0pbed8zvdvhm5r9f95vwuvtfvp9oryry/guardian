@@ -18,7 +18,7 @@ public class RingBellTask {
                     return false;
                 }
 
-                BlockPos blockPos = context.getValue(meetingPoint).getPos();
+                BlockPos blockPos = context.getValue(meetingPoint).pos();
                 if (blockPos.isWithinDistance(entity.getBlockPos(), 3.0)) {
                     BlockState blockState = world.getBlockState(blockPos);
                     if (blockState.isOf(Blocks.BELL)) {

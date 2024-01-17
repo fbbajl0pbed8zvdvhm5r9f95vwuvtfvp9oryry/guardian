@@ -67,6 +67,7 @@ dependencies {
     implementation("org.apache.logging.log4j:log4j-core:2.19.0")
     implementation("org.apache.logging.log4j:log4j-slf4j2-impl:2.19.0")
     implementation("org.joml:joml:1.10.5")
+    implementation("org.lwjgl:lwjgl-freetype:3.3.2")
     implementation("org.lwjgl:lwjgl-glfw:3.3.2")
     implementation("org.lwjgl:lwjgl-jemalloc:3.3.2")
     implementation("org.lwjgl:lwjgl-openal:3.3.2")
@@ -78,6 +79,8 @@ dependencies {
 
     if (os_name == "osx") {
         implementation("ca.weblite:java-objc-bridge:1.1")
+        implementation("org.lwjgl:lwjgl-freetype:3.3.2:natives-macos")
+        implementation("org.lwjgl:lwjgl-freetype:3.3.2:natives-macos-arm64")
         implementation("org.lwjgl:lwjgl-glfw:3.3.2:natives-macos")
         implementation("org.lwjgl:lwjgl-glfw:3.3.2:natives-macos-arm64")
         implementation("org.lwjgl:lwjgl-jemalloc:3.3.2:natives-macos")
@@ -97,6 +100,7 @@ dependencies {
     if (os_name == "linux") {
         implementation("io.netty:netty-transport-native-epoll:4.1.97.Final:linux-aarch_64")
         implementation("io.netty:netty-transport-native-epoll:4.1.97.Final:linux-x86_64")
+        implementation("org.lwjgl:lwjgl-freetype:3.3.2:natives-linux")
         implementation("org.lwjgl:lwjgl-glfw:3.3.2:natives-linux")
         implementation("org.lwjgl:lwjgl-jemalloc:3.3.2:natives-linux")
         implementation("org.lwjgl:lwjgl-openal:3.3.2:natives-linux")
@@ -107,6 +111,9 @@ dependencies {
     }
 
     if (os_name == "windows") {
+        implementation("org.lwjgl:lwjgl-freetype:3.3.2:natives-windows")
+        implementation("org.lwjgl:lwjgl-freetype:3.3.2:natives-windows-arm64")
+        implementation("org.lwjgl:lwjgl-freetype:3.3.2:natives-windows-x86")
         implementation("org.lwjgl:lwjgl-glfw:3.3.2:natives-windows")
         implementation("org.lwjgl:lwjgl-glfw:3.3.2:natives-windows-arm64")
         implementation("org.lwjgl:lwjgl-glfw:3.3.2:natives-windows-x86")

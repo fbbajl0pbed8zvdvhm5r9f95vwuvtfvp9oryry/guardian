@@ -11,13 +11,16 @@ import java.nio.ByteBuffer;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_9111;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.dynamic.Codecs;
-import org.lwjgl.stb.STBTTFontinfo;
-import org.lwjgl.stb.STBTruetype;
+import org.lwjgl.PointerBuffer;
+import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
+import org.lwjgl.util.freetype.FT_Face;
+import org.lwjgl.util.freetype.FreeType;
 
 @Environment(EnvType.CLIENT)
 public record TrueTypeFontLoader(Identifier location, float size, float oversample, TrueTypeFontLoader.Shift shift, String skip) implements FontLoader {
@@ -44,21 +47,29 @@ public record TrueTypeFontLoader(Identifier location, float size, float oversamp
     }
 
     private Font load(ResourceManager resourceManager) throws IOException {
-        STBTTFontinfo sTBTTFontinfo = null;
+        FT_Face fT_Face = null;
         ByteBuffer byteBuffer = null;
 
         try (InputStream inputStream = resourceManager.open(this.location.withPrefixedPath("font/"))) {
-            sTBTTFontinfo = STBTTFontinfo.malloc();
             byteBuffer = TextureUtil.readResource(inputStream);
             byteBuffer.flip();
-            if (!STBTruetype.stbtt_InitFont(sTBTTFontinfo, byteBuffer)) {
-                throw new IOException("Invalid ttf");
-            } else {
-                return new TrueTypeFont(byteBuffer, sTBTTFontinfo, this.size, this.oversample, this.shift.x, this.shift.y, this.skip);
+
+            try (MemoryStack memoryStack = MemoryStack.stackPush()) {
+                PointerBuffer pointerBuffer = memoryStack.mallocPointer(1);
+                class_9111.method_56145(FreeType.FT_New_Memory_Face(class_9111.method_56143(), byteBuffer, 0L, pointerBuffer), "Initializing font face");
+                fT_Face = FT_Face.create(pointerBuffer.get());
             }
+
+            String string = FreeType.FT_Get_Font_Format(fT_Face);
+            if (!"TrueType".equals(string)) {
+                throw new IOException("Font is not in TTF format, was " + string);
+            }
+
+            class_9111.method_56145(FreeType.FT_Select_Charmap(fT_Face, FreeType.FT_ENCODING_UNICODE), "Find unicode charmap");
+            return new TrueTypeFont(byteBuffer, fT_Face, this.size, this.oversample, this.shift.x, this.shift.y, this.skip);
         } catch (Exception exception) {
-            if (sTBTTFontinfo != null) {
-                sTBTTFontinfo.free();
+            if (fT_Face != null) {
+                FreeType.FT_Done_Face(fT_Face);
             }
 
             MemoryUtil.memFree(byteBuffer);

@@ -81,7 +81,7 @@ public class BrushItem extends Item {
                             EquipmentSlot equipmentSlot = stack.equals(playerEntity.getEquippedStack(EquipmentSlot.OFFHAND))
                                 ? EquipmentSlot.OFFHAND
                                 : EquipmentSlot.MAINHAND;
-                            stack.damage(1, user, userx -> userx.sendEquipmentBreakStatus(equipmentSlot));
+                            stack.damage(1, user, equipmentSlot);
                         }
                     }
                 }

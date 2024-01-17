@@ -109,7 +109,7 @@ public class MooshroomEntity extends CowEntity implements Shearable, VariantHold
             this.sheared(SoundCategory.PLAYERS);
             this.emitGameEvent(GameEvent.SHEAR, player);
             if (!this.method_48926().isClient) {
-                itemStack.damage(1, player, playerx -> playerx.sendToolBreakStatus(hand));
+                itemStack.damage(1, player, getSlotForHand(hand));
             }
 
             return ActionResult.success(this.method_48926().isClient);

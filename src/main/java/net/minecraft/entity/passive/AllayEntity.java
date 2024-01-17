@@ -633,7 +633,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
             }
 
             GlobalPos globalPos = optional.get();
-            return globalPos.getDimension().equals(world.getRegistryKey()) && globalPos.getPos().equals(pos);
+            return globalPos.dimension().equals(world.getRegistryKey()) && globalPos.pos().equals(pos);
         }
 
         @Override

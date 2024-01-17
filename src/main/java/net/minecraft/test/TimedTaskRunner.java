@@ -37,7 +37,7 @@ public class TimedTaskRunner {
     public TimedTaskRunner expectMinDurationAndRun(int minDuration, Runnable task) {
         this.tasks.add(TimedTask.create(() -> {
             if (this.test.getTick() < this.tick + minDuration) {
-                throw new GameTestException("Waiting");
+                throw new GameTestException("Test timed out before sequence completed");
             }
 
             this.tryRun(task);
@@ -49,7 +49,7 @@ public class TimedTaskRunner {
         this.tasks.add(TimedTask.create(() -> {
             if (this.test.getTick() < this.tick + minDuration) {
                 this.tryRun(task);
-                throw new GameTestException("Waiting");
+                throw new GameTestException("Test timed out before sequence completed");
             }
         }));
         return this;

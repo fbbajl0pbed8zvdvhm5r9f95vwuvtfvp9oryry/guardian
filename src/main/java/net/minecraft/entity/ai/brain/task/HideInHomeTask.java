@@ -42,7 +42,7 @@ public class HideInHomeTask {
                                         entity.getRandom()
                                     )
                             )
-                            .or(() -> context.<GlobalPos>getOptionalValue(home).map(GlobalPos::getPos))
+                            .or(() -> context.<GlobalPos>getOptionalValue(home).map(GlobalPos::pos))
                             .ifPresent(pos -> {
                                 path.forget();
                                 lookTarget.forget();

@@ -48,7 +48,7 @@ public class MushroomBlock extends Block {
     }
 
     @Override
-    public BlockState getStateForNeighborUpdate(
+    protected BlockState getStateForNeighborUpdate(
         BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos
     ) {
         return neighborState.isOf(this)
@@ -57,7 +57,7 @@ public class MushroomBlock extends Block {
     }
 
     @Override
-    public BlockState rotate(BlockState state, BlockRotation rotation) {
+    protected BlockState rotate(BlockState state, BlockRotation rotation) {
         return state.with(FACING_PROPERTIES.get(rotation.rotate(Direction.NORTH)), state.get(NORTH))
             .with(FACING_PROPERTIES.get(rotation.rotate(Direction.SOUTH)), state.get(SOUTH))
             .with(FACING_PROPERTIES.get(rotation.rotate(Direction.EAST)), state.get(EAST))
@@ -67,7 +67,7 @@ public class MushroomBlock extends Block {
     }
 
     @Override
-    public BlockState mirror(BlockState state, BlockMirror mirror) {
+    protected BlockState mirror(BlockState state, BlockMirror mirror) {
         return state.with(FACING_PROPERTIES.get(mirror.apply(Direction.NORTH)), state.get(NORTH))
             .with(FACING_PROPERTIES.get(mirror.apply(Direction.SOUTH)), state.get(SOUTH))
             .with(FACING_PROPERTIES.get(mirror.apply(Direction.EAST)), state.get(EAST))

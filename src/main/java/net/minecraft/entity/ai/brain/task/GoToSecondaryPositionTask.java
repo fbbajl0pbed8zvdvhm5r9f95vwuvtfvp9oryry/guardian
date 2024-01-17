@@ -33,10 +33,10 @@ public class GoToSecondaryPositionTask {
 
                         GlobalPos globalPos2 = list.get(world.getRandom().nextInt(list.size()));
                         if (globalPos2 != null
-                            && world.getRegistryKey() == globalPos2.getDimension()
-                            && globalPos.getPos().isWithinDistance(entity.getPos(), primaryPositionActivationDistance)) {
+                            && world.getRegistryKey() == globalPos2.dimension()
+                            && globalPos.pos().isWithinDistance(entity.getPos(), primaryPositionActivationDistance)) {
                             if (time > mutableLong.getValue()) {
-                                walkTarget.remember(new WalkTarget(globalPos2.getPos(), speed, completionRange));
+                                walkTarget.remember(new WalkTarget(globalPos2.pos(), speed, completionRange));
                                 mutableLong.setValue(time + 100L);
                             }
 

@@ -919,16 +919,17 @@ public class TradeOffers {
                             VillagerType.SWAMP
                         ),
                         TradeOffers.TypedWrapperFactory.of(
-                            new TradeOffers.ProcessItemFactory(Items.DIAMOND_BOOTS, 1, 4, Items.DIAMOND_LEGGINGS, 1, 3, 15, 0.05F), VillagerType.TAIGA
+                            new TradeOffers.ProcessItemFactory(Items.DIAMOND_BOOTS, 1, 4, Items.DIAMOND_LEGGINGS, 1, 3, 15, 0.05F, true), VillagerType.TAIGA
                         ),
                         TradeOffers.TypedWrapperFactory.of(
-                            new TradeOffers.ProcessItemFactory(Items.DIAMOND_LEGGINGS, 1, 4, Items.DIAMOND_CHESTPLATE, 1, 3, 15, 0.05F), VillagerType.TAIGA
+                            new TradeOffers.ProcessItemFactory(Items.DIAMOND_LEGGINGS, 1, 4, Items.DIAMOND_CHESTPLATE, 1, 3, 15, 0.05F, true),
+                            VillagerType.TAIGA
                         ),
                         TradeOffers.TypedWrapperFactory.of(
-                            new TradeOffers.ProcessItemFactory(Items.DIAMOND_HELMET, 1, 4, Items.DIAMOND_BOOTS, 1, 3, 15, 0.05F), VillagerType.TAIGA
+                            new TradeOffers.ProcessItemFactory(Items.DIAMOND_HELMET, 1, 4, Items.DIAMOND_BOOTS, 1, 3, 15, 0.05F, true), VillagerType.TAIGA
                         ),
                         TradeOffers.TypedWrapperFactory.of(
-                            new TradeOffers.ProcessItemFactory(Items.DIAMOND_CHESTPLATE, 1, 2, Items.DIAMOND_HELMET, 1, 3, 15, 0.05F), VillagerType.TAIGA
+                            new TradeOffers.ProcessItemFactory(Items.DIAMOND_CHESTPLATE, 1, 2, Items.DIAMOND_HELMET, 1, 3, 15, 0.05F, true), VillagerType.TAIGA
                         )
                     }
                 )
@@ -1220,7 +1221,7 @@ public class TradeOffers {
                 )
                 .put(
                     VillagerType.SAVANNA,
-                    new TradeOffers.EnchantBookFactory(experience, Enchantments.KNOCKBACK, Enchantments.BINDING_CURSE, Enchantments.SWEEPING)
+                    new TradeOffers.EnchantBookFactory(experience, Enchantments.KNOCKBACK, Enchantments.BINDING_CURSE, Enchantments.SWEEPING_EDGE)
                 )
                 .put(
                     VillagerType.SNOW,
@@ -1363,13 +1364,34 @@ public class TradeOffers {
         private final int maxUses;
         private final int experience;
         private final float multiplier;
+        private final boolean ignoreNbt;
 
-        public ProcessItemFactory(ItemConvertible item, int count, int price, Item processed, int processedCount, int maxUses, int experience, float multiplier) {
-            this(item, count, price, new ItemStack(processed), processedCount, maxUses, experience, multiplier);
+        public ProcessItemFactory(ItemConvertible item, int count, int price, Item processed, int processedCount, int maxUses, int experience, float mutiplier) {
+            this(item, count, price, new ItemStack(processed), processedCount, maxUses, experience, mutiplier, false);
+        }
+
+        public ProcessItemFactory(
+            ItemConvertible item, int count, int price, Item processed, int processedCount, int maxUses, int experience, float multiplier, boolean ignoreNbt
+        ) {
+            this(item, count, price, new ItemStack(processed), processedCount, maxUses, experience, multiplier, ignoreNbt);
         }
 
         public ProcessItemFactory(
             ItemConvertible item, int count, int price, ItemStack processed, int processedCount, int maxUses, int experience, float multiplier
+        ) {
+            this(item, count, price, processed, processedCount, maxUses, experience, multiplier, false);
+        }
+
+        private ProcessItemFactory(
+            ItemConvertible item,
+            int count,
+            int price,
+            ItemStack processed,
+            int processedCount,
+            int maxUses,
+            int experience,
+            float multiplier,
+            boolean ignoreNbt
         ) {
             this.toBeProcessed = new ItemStack(item, count);
             this.price = price;
@@ -1377,13 +1399,22 @@ public class TradeOffers {
             this.maxUses = maxUses;
             this.experience = experience;
             this.multiplier = multiplier;
+            this.ignoreNbt = ignoreNbt;
         }
 
         @Nullable
         @Override
         public TradeOffer create(Entity entity, Random random) {
             return new TradeOffer(
-                new ItemStack(Items.EMERALD, this.price), this.toBeProcessed.copy(), this.processed.copy(), this.maxUses, this.experience, this.multiplier
+                new ItemStack(Items.EMERALD, this.price),
+                this.toBeProcessed.copy(),
+                this.processed.copy(),
+                0,
+                this.maxUses,
+                this.experience,
+                this.multiplier,
+                0,
+                this.ignoreNbt
             );
         }
     }

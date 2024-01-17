@@ -20,7 +20,7 @@ public class GoToIfNearbyTask {
             context -> context.group(context.queryMemoryOptional(MemoryModuleType.WALK_TARGET), context.queryMemoryValue(posModule))
                 .apply(context, (walkTarget, pos) -> (world, entity, time) -> {
                     GlobalPos globalPos = context.getValue(pos);
-                    if (world.getRegistryKey() != globalPos.getDimension() || !globalPos.getPos().isWithinDistance(entity.getPos(), maxDistance)) {
+                    if (world.getRegistryKey() != globalPos.dimension() || !globalPos.pos().isWithinDistance(entity.getPos(), maxDistance)) {
                         return false;
                     }
 
