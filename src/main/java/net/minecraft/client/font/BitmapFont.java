@@ -76,7 +76,7 @@ public class BitmapFont implements Font {
                     }
 
                     @Override
-                    public float method_56130() {
+                    public float getAscent() {
                         return BitmapFontGlyph.this.ascent;
                     }
 

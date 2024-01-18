@@ -9,20 +9,18 @@ import net.minecraft.network.listener.PacketListener;
 import net.minecraft.network.packet.BundlePacket;
 import net.minecraft.network.packet.BundleSplitterPacket;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.PacketIdentifier;
+import net.minecraft.network.packet.PacketType;
 
 public interface PacketBundleHandler {
     int MAX_PACKETS = 4096;
 
     static <T extends PacketListener, P extends BundlePacket<? super T>> PacketBundleHandler create(
-        final PacketIdentifier<P> packetIdentifier,
-        final Function<Iterable<Packet<? super T>>, P> bundleFunction,
-        final BundleSplitterPacket<? super T> splitter
+        final PacketType<P> id, final Function<Iterable<Packet<? super T>>, P> bundleFunction, final BundleSplitterPacket<? super T> splitter
     ) {
         return new PacketBundleHandler() {
             @Override
             public void forEachPacket(Packet<?> packet, Consumer<Packet<?>> consumer) {
-                if (packet.getPacketId() == packetIdentifier) {
+                if (packet.getPacketId() == id) {
                     P bundlePacket = (P)packet;
                     consumer.accept(splitter);
                     bundlePacket.getPackets().forEach(consumer);

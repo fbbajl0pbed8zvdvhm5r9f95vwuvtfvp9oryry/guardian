@@ -371,7 +371,7 @@ public interface CauldronBehavior {
     /**
      * Empties a cauldron if it's full.
      * 
-     * @return a {@linkplain ItemActionResult#isAccepted successful} action result if emptied, {@link ItemActionResult#ASS_TO_DEFAULT_BLOCK_INTERACTION} otherwise
+     * @return a {@linkplain ItemActionResult#isAccepted successful} action result if emptied, {@link ItemActionResult#PASS_TO_DEFAULT_BLOCK_INTERACTION} otherwise
      * 
      * @param state the cauldron block state
      * @param world the world where the cauldron is located

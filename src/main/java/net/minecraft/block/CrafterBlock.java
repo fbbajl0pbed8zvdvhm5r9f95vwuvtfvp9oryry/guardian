@@ -154,19 +154,29 @@ public class CrafterBlock extends BlockWithEntity {
             if (optional.isEmpty()) {
                 world.syncWorldEvent(WorldEvents.CRAFTER_FAILS, pos, 0);
             } else {
-                crafterBlockEntity.setCraftingTicksRemaining(6);
-                world.setBlockState(pos, state.with(CRAFTING, true), Block.NOTIFY_LISTENERS);
                 CraftingRecipe craftingRecipe = optional.get();
                 ItemStack itemStack = craftingRecipe.craft(crafterBlockEntity, world.getRegistryManager());
-                itemStack.onCraftByCrafter(world);
-                this.transferOrSpawnStack(world, pos, crafterBlockEntity, itemStack, state);
-                craftingRecipe.getRemainder(crafterBlockEntity).forEach(stack -> this.transferOrSpawnStack(world, pos, crafterBlockEntity, stack, state));
-                crafterBlockEntity.getHeldStacks().forEach(stack -> {
-                    if (!stack.isEmpty()) {
-                        stack.decrement(1);
+                if (itemStack.isEmpty()) {
+                    world.syncWorldEvent(WorldEvents.CRAFTER_FAILS, pos, 0);
+                } else {
+                    crafterBlockEntity.setCraftingTicksRemaining(6);
+                    world.setBlockState(pos, state.with(CRAFTING, true), Block.NOTIFY_LISTENERS);
+                    itemStack.onCraftByCrafter(world);
+                    this.transferOrSpawnStack(world, pos, crafterBlockEntity, itemStack, state);
+
+                    for (ItemStack itemStack2 : craftingRecipe.getRemainder(crafterBlockEntity)) {
+                        if (!itemStack2.isEmpty()) {
+                            this.transferOrSpawnStack(world, pos, crafterBlockEntity, itemStack2, state);
+                        }
                     }
-                });
-                crafterBlockEntity.markDirty();
+
+                    crafterBlockEntity.getHeldStacks().forEach(stack -> {
+                        if (!stack.isEmpty()) {
+                            stack.decrement(1);
+                        }
+                    });
+                    crafterBlockEntity.markDirty();
+                }
             }
         }
     }
