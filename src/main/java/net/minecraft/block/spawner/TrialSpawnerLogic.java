@@ -137,6 +137,13 @@ public final class TrialSpawnerLogic {
             return Optional.empty();
         }
 
+        if (mobSpawnerEntry.getCustomSpawnRules().isPresent()) {
+            MobSpawnerEntry.CustomSpawnRules customSpawnRules = mobSpawnerEntry.getCustomSpawnRules().get();
+            if (!customSpawnRules.canSpawn(blockPos, world)) {
+                return Optional.empty();
+            }
+        }
+
         Entity entity = EntityType.loadEntityWithPassengers(nbtCompound, world, entityx -> {
             entityx.refreshPositionAndAngles(d, e, f, random.nextFloat() * 360.0F, 0.0F);
             return entityx;

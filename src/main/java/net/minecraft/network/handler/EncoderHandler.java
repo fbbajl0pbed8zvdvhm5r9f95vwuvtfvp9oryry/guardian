@@ -36,7 +36,7 @@ public class EncoderHandler<T extends PacketListener> extends MessageToByteEncod
 
             FlightProfiler.INSTANCE.onPacketSent(this.state.id(), packetType, channelHandlerContext.channel().remoteAddress(), j);
         } catch (Throwable throwable) {
-            LOGGER.error("Error receiving packet {}", packetType, throwable);
+            LOGGER.error("Error sending packet {}", packetType, throwable);
             if (packet.isWritingErrorSkippable()) {
                 throw new PacketEncoderException(throwable);
             }

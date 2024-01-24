@@ -12,7 +12,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.GameRules;
-import net.minecraft.world.SpawnHelper;
 import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.poi.PointOfInterestTypes;
 
@@ -49,7 +48,7 @@ public class CatSpawner implements SpecialSpawner {
                 return 0;
             }
 
-            if (SpawnHelper.canSpawn(SpawnRestriction.Location.ON_GROUND, world, blockPos, EntityType.CAT)) {
+            if (SpawnRestriction.isSpawnPosAllowed(EntityType.CAT, world, blockPos)) {
                 if (world.isNearOccupiedPointOfInterest(blockPos, 2)) {
                     return this.spawnInHouse(world, blockPos);
                 }

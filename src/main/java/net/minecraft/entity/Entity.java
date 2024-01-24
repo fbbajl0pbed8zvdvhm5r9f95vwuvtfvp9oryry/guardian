@@ -3873,8 +3873,8 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput, Sco
 
             WorldBorder worldBorder = destination.getWorldBorder();
             double d = DimensionType.getCoordinateScaleFactor(this.getWorld().getDimension(), destination.getDimension());
-            BlockPos blockPos3 = worldBorder.clamp(this.getX() * d, this.getY(), this.getZ() * d);
-            return this.getPortalRect(destination, blockPos3, bl3, worldBorder)
+            BlockPos blockPos2 = worldBorder.clamp(this.getX() * d, this.getY(), this.getZ() * d);
+            return this.getPortalRect(destination, blockPos2, bl3, worldBorder)
                 .map(
                     rect -> {
                         BlockState blockState = this.getWorld().getBlockState(this.lastNetherPortalPosition);
@@ -3896,17 +3896,16 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput, Sco
                 )
                 .orElse(null);
         } else {
-            BlockPos blockPos;
+            BlockPos blockPos = bl2 ? ServerWorld.END_SPAWN_POS : destination.getSpawnPos();
+            destination.getChunkManager().addTicket(ChunkTicketType.PORTAL, new ChunkPos(blockPos), 3, blockPos);
+            int i;
             if (bl2) {
-                blockPos = ServerWorld.END_SPAWN_POS;
+                i = blockPos.getY();
             } else {
-                blockPos = destination.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, destination.getSpawnPos());
+                i = destination.getWorldChunk(blockPos).sampleHeightmap(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, blockPos.getX(), blockPos.getZ()) + 1;
             }
 
-            destination.getChunkManager().addTicket(ChunkTicketType.PORTAL, new ChunkPos(blockPos), 3, blockPos);
-            return new TeleportTarget(
-                new Vec3d(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5), this.getVelocity(), this.getYaw(), this.getPitch()
-            );
+            return new TeleportTarget(new Vec3d(blockPos.getX() + 0.5, i, blockPos.getZ() + 0.5), this.getVelocity(), this.getYaw(), this.getPitch());
         }
     }
 
