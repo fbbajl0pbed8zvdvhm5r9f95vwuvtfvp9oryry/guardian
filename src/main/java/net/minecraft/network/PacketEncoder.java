@@ -33,7 +33,7 @@ public class PacketEncoder<T extends PacketListener> extends MessageToByteEncode
 
             JvmProfiler.INSTANCE.onPacketSent(this.protocolInfo.id(), packetType, channelHandlerContext.channel().remoteAddress(), j);
         } catch (Throwable throwable) {
-            LOGGER.error("Error receiving packet {}", packetType, throwable);
+            LOGGER.error("Error sending packet {}", packetType, throwable);
             if (packet.isSkippable()) {
                 throw new SkipPacketException(throwable);
             }
