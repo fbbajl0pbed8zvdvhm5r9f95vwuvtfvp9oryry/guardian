@@ -135,6 +135,13 @@ public final class TrialSpawner {
             return Optional.empty();
         }
 
+        if (spawnData.getCustomSpawnRules().isPresent()) {
+            SpawnData.CustomSpawnRules customSpawnRules = spawnData.getCustomSpawnRules().get();
+            if (!customSpawnRules.isValidPosition(blockPos2, serverLevel)) {
+                return Optional.empty();
+            }
+        }
+
         Entity entity = EntityType.loadEntityRecursive(compoundTag, serverLevel, entityx -> {
             entityx.moveTo(d, e, f, randomSource.nextFloat() * 360.0F, 0.0F);
             return entityx;

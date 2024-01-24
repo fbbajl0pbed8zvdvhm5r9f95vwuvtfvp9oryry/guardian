@@ -2513,8 +2513,8 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource, S
 
             WorldBorder worldBorder = serverLevel.getWorldBorder();
             double d = DimensionType.getTeleportationScale(this.level().dimensionType(), serverLevel.dimensionType());
-            BlockPos blockPos3 = worldBorder.clampToBounds(this.getX() * d, this.getY(), this.getZ() * d);
-            return this.getExitPortal(serverLevel, blockPos3, bl3, worldBorder)
+            BlockPos blockPos2 = worldBorder.clampToBounds(this.getX() * d, this.getY(), this.getZ() * d);
+            return this.getExitPortal(serverLevel, blockPos2, bl3, worldBorder)
                 .map(
                     foundRectangle -> {
                         BlockState blockState = this.level().getBlockState(this.portalEntrancePos);
@@ -2538,17 +2538,16 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource, S
                 )
                 .orElse(null);
         } else {
-            BlockPos blockPos;
+            BlockPos blockPos = bl2 ? ServerLevel.END_SPAWN_POINT : serverLevel.getSharedSpawnPos();
+            serverLevel.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(blockPos), 3, blockPos);
+            int i;
             if (bl2) {
-                blockPos = ServerLevel.END_SPAWN_POINT;
+                i = blockPos.getY();
             } else {
-                blockPos = serverLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, serverLevel.getSharedSpawnPos());
+                i = serverLevel.getChunkAt(blockPos).getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, blockPos.getX(), blockPos.getZ()) + 1;
             }
 
-            serverLevel.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(blockPos), 3, blockPos);
-            return new PortalInfo(
-                new Vec3(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5), this.getDeltaMovement(), this.getYRot(), this.getXRot()
-            );
+            return new PortalInfo(new Vec3(blockPos.getX() + 0.5, i, blockPos.getZ() + 0.5), this.getDeltaMovement(), this.getYRot(), this.getXRot());
         }
     }
 

@@ -99,7 +99,6 @@ public class RealmsBackupScreen extends RealmsScreen {
                 .build()
         );
         this.backupObjectSelectionList = this.addRenderableWidget(new RealmsBackupScreen.BackupObjectSelectionList());
-        this.magicalSpecialHackyFocus(this.backupObjectSelectionList);
         this.updateButtonStates();
     }
 
