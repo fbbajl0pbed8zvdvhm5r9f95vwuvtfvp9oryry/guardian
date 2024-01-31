@@ -53,7 +53,7 @@ public record BlockPredicate(
 
         if (this.nbt.isPresent()) {
             BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos);
-            if (blockEntity == null || !this.nbt.get().matches(blockEntity.saveWithFullMetadata())) {
+            if (blockEntity == null || !this.nbt.get().matches(blockEntity.saveWithFullMetadata(serverLevel.registryAccess()))) {
                 return false;
             }
         }

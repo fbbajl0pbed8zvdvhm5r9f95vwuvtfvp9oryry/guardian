@@ -351,7 +351,7 @@ public class ChunkSerializer {
         ListTag listTag2 = new ListTag();
 
         for (BlockPos blockPos : chunkAccess.getBlockEntitiesPos()) {
-            CompoundTag compoundTag3 = chunkAccess.getBlockEntityNbtForSaving(blockPos);
+            CompoundTag compoundTag3 = chunkAccess.getBlockEntityNbtForSaving(blockPos, serverLevel.registryAccess());
             if (compoundTag3 != null) {
                 listTag2.add(compoundTag3);
             }
@@ -407,27 +407,31 @@ public class ChunkSerializer {
     private static LevelChunk.PostLoadProcessor postLoadChunk(ServerLevel serverLevel, CompoundTag compoundTag) {
         ListTag listTag = getListOfCompoundsOrNull(compoundTag, "entities");
         ListTag listTag2 = getListOfCompoundsOrNull(compoundTag, "block_entities");
-        return listTag == null && listTag2 == null ? null : levelChunk -> {
-            if (listTag != null) {
-                serverLevel.addLegacyChunkEntities(EntityType.loadEntitiesRecursive(listTag, serverLevel));
-            }
+        return listTag == null && listTag2 == null
+            ? null
+            : levelChunk -> {
+                if (listTag != null) {
+                    serverLevel.addLegacyChunkEntities(EntityType.loadEntitiesRecursive(listTag, serverLevel));
+                }
 
-            if (listTag2 != null) {
-                for (int i = 0; i < listTag2.size(); i++) {
-                    CompoundTag compoundTagx = listTag2.getCompound(i);
-                    boolean bl = compoundTagx.getBoolean("keepPacked");
-                    if (bl) {
-                        levelChunk.setBlockEntityNbt(compoundTagx);
-                    } else {
-                        BlockPos blockPos = BlockEntity.getPosFromTag(compoundTagx);
-                        BlockEntity blockEntity = BlockEntity.loadStatic(blockPos, levelChunk.getBlockState(blockPos), compoundTagx);
-                        if (blockEntity != null) {
-                            levelChunk.setBlockEntity(blockEntity);
+                if (listTag2 != null) {
+                    for (int i = 0; i < listTag2.size(); i++) {
+                        CompoundTag compoundTagx = listTag2.getCompound(i);
+                        boolean bl = compoundTagx.getBoolean("keepPacked");
+                        if (bl) {
+                            levelChunk.setBlockEntityNbt(compoundTagx);
+                        } else {
+                            BlockPos blockPos = BlockEntity.getPosFromTag(compoundTagx);
+                            BlockEntity blockEntity = BlockEntity.loadStatic(
+                                blockPos, levelChunk.getBlockState(blockPos), compoundTagx, serverLevel.registryAccess()
+                            );
+                            if (blockEntity != null) {
+                                levelChunk.setBlockEntity(blockEntity);
+                            }
                         }
                     }
                 }
-            }
-        };
+            };
     }
 
     @Nullable

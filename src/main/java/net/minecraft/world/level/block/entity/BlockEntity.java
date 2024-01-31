@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -47,27 +48,27 @@ public abstract class BlockEntity {
         return this.level != null;
     }
 
-    public void load(CompoundTag compoundTag) {
+    public void load(CompoundTag compoundTag, HolderLookup.Provider provider) {
     }
 
-    protected void saveAdditional(CompoundTag compoundTag) {
+    protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
     }
 
-    public final CompoundTag saveWithFullMetadata() {
-        CompoundTag compoundTag = this.saveWithoutMetadata();
+    public final CompoundTag saveWithFullMetadata(HolderLookup.Provider provider) {
+        CompoundTag compoundTag = this.saveWithoutMetadata(provider);
         this.saveMetadata(compoundTag);
         return compoundTag;
     }
 
-    public final CompoundTag saveWithId() {
-        CompoundTag compoundTag = this.saveWithoutMetadata();
+    public final CompoundTag saveWithId(HolderLookup.Provider provider) {
+        CompoundTag compoundTag = this.saveWithoutMetadata(provider);
         this.saveId(compoundTag);
         return compoundTag;
     }
 
-    public final CompoundTag saveWithoutMetadata() {
+    public final CompoundTag saveWithoutMetadata(HolderLookup.Provider provider) {
         CompoundTag compoundTag = new CompoundTag();
-        this.saveAdditional(compoundTag);
+        this.saveAdditional(compoundTag, provider);
         return compoundTag;
     }
 
@@ -84,8 +85,8 @@ public abstract class BlockEntity {
         compoundTag.putString("id", BlockEntityType.getKey(blockEntityType).toString());
     }
 
-    public void saveToItem(ItemStack itemStack) {
-        BlockItem.setBlockEntityData(itemStack, this.getType(), this.saveWithoutMetadata());
+    public void saveToItem(ItemStack itemStack, HolderLookup.Provider provider) {
+        BlockItem.setBlockEntityData(itemStack, this.getType(), this.saveWithoutMetadata(provider));
     }
 
     private void saveMetadata(CompoundTag compoundTag) {
@@ -96,7 +97,7 @@ public abstract class BlockEntity {
     }
 
     @Nullable
-    public static BlockEntity loadStatic(BlockPos blockPos, BlockState blockState, CompoundTag compoundTag) {
+    public static BlockEntity loadStatic(BlockPos blockPos, BlockState blockState, CompoundTag compoundTag, HolderLookup.Provider provider) {
         String string = compoundTag.getString("id");
         ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
         if (resourceLocation == null) {
@@ -112,7 +113,7 @@ public abstract class BlockEntity {
                 }
             }).map(blockEntity -> {
                 try {
-                    blockEntity.load(compoundTag);
+                    blockEntity.load(compoundTag, provider);
                     return (BlockEntity)blockEntity;
                 } catch (Throwable throwable) {
                     LOGGER.error("Failed to load data for block entity {}", string, throwable);
@@ -151,7 +152,7 @@ public abstract class BlockEntity {
         return null;
     }
 
-    public CompoundTag getUpdateTag() {
+    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
         return new CompoundTag();
     }
 

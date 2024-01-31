@@ -98,7 +98,7 @@ public class VillageSiege implements CustomSpawner {
             Zombie zombie;
             try {
                 zombie = new Zombie(serverLevel);
-                zombie.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(zombie.blockPosition()), MobSpawnType.EVENT, null, null);
+                zombie.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(zombie.blockPosition()), MobSpawnType.EVENT, null);
             } catch (Exception exception) {
                 LOGGER.warn("Failed to create zombie for village siege at {}", vec3, exception);
                 return;

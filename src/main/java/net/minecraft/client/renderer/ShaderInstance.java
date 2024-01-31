@@ -60,8 +60,6 @@ public class ShaderInstance implements Shader, AutoCloseable {
     private final String name;
     private boolean dirty;
     private final BlendMode blend;
-    private final List<Integer> attributes;
-    private final List<String> attributeNames;
     private final Program vertexProgram;
     private final Program fragmentProgram;
     private final VertexFormat vertexFormat;
@@ -69,8 +67,6 @@ public class ShaderInstance implements Shader, AutoCloseable {
     public final Uniform MODEL_VIEW_MATRIX;
     @Nullable
     public final Uniform PROJECTION_MATRIX;
-    @Nullable
-    public final Uniform INVERSE_VIEW_ROTATION_MATRIX;
     @Nullable
     public final Uniform TEXTURE_MATRIX;
     @Nullable
@@ -124,42 +120,20 @@ public class ShaderInstance implements Shader, AutoCloseable {
                 }
             }
 
-            JsonArray jsonArray2 = GsonHelper.getAsJsonArray(jsonObject, "attributes", null);
+            JsonArray jsonArray2 = GsonHelper.getAsJsonArray(jsonObject, "uniforms", null);
             if (jsonArray2 != null) {
                 int j = 0;
-                this.attributes = Lists.newArrayListWithCapacity(jsonArray2.size());
-                this.attributeNames = Lists.newArrayListWithCapacity(jsonArray2.size());
 
                 for (JsonElement jsonElement2 : jsonArray2) {
                     try {
-                        this.attributeNames.add(GsonHelper.convertToString(jsonElement2, "attribute"));
+                        this.parseUniformNode(jsonElement2);
                     } catch (Exception exception2) {
                         ChainedJsonException chainedJsonException2 = ChainedJsonException.forException(exception2);
-                        chainedJsonException2.prependJsonKey("attributes[" + j + "]");
+                        chainedJsonException2.prependJsonKey("uniforms[" + j + "]");
                         throw chainedJsonException2;
                     }
 
                     j++;
-                }
-            } else {
-                this.attributes = null;
-                this.attributeNames = null;
-            }
-
-            JsonArray jsonArray3 = GsonHelper.getAsJsonArray(jsonObject, "uniforms", null);
-            if (jsonArray3 != null) {
-                int k = 0;
-
-                for (JsonElement jsonElement3 : jsonArray3) {
-                    try {
-                        this.parseUniformNode(jsonElement3);
-                    } catch (Exception exception3) {
-                        ChainedJsonException chainedJsonException3 = ChainedJsonException.forException(exception3);
-                        chainedJsonException3.prependJsonKey("uniforms[" + k + "]");
-                        throw chainedJsonException3;
-                    }
-
-                    k++;
                 }
             }
 
@@ -167,28 +141,24 @@ public class ShaderInstance implements Shader, AutoCloseable {
             this.vertexProgram = getOrCreate(resourceProvider, Program.Type.VERTEX, string2);
             this.fragmentProgram = getOrCreate(resourceProvider, Program.Type.FRAGMENT, string3);
             this.programId = ProgramManager.createProgram();
-            if (this.attributeNames != null) {
-                int l = 0;
+            int k = 0;
 
-                for (String string4 : vertexFormat.getElementAttributeNames()) {
-                    Uniform.glBindAttribLocation(this.programId, l, string4);
-                    this.attributes.add(l);
-                    l++;
-                }
+            for (String string4 : vertexFormat.getElementAttributeNames()) {
+                Uniform.glBindAttribLocation(this.programId, k, string4);
+                k++;
             }
 
             ProgramManager.linkShader(this);
             this.updateLocations();
-        } catch (Exception exception4) {
-            ChainedJsonException chainedJsonException4 = ChainedJsonException.forException(exception4);
-            chainedJsonException4.setFilenameAndFlush(resourceLocation.getPath());
-            throw chainedJsonException4;
+        } catch (Exception exception3) {
+            ChainedJsonException chainedJsonException3 = ChainedJsonException.forException(exception3);
+            chainedJsonException3.setFilenameAndFlush(resourceLocation.getPath());
+            throw chainedJsonException3;
         }
 
         this.markDirty();
         this.MODEL_VIEW_MATRIX = this.getUniform("ModelViewMat");
         this.PROJECTION_MATRIX = this.getUniform("ProjMat");
-        this.INVERSE_VIEW_ROTATION_MATRIX = this.getUniform("IViewRotMat");
         this.TEXTURE_MATRIX = this.getUniform("TextureMat");
         this.SCREEN_SIZE = this.getUniform("ScreenSize");
         this.COLOR_MODULATOR = this.getUniform("ColorModulator");

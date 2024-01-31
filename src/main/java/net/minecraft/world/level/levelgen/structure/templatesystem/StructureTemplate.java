@@ -101,7 +101,7 @@ public class StructureTemplate {
                     BlockEntity blockEntity = level.getBlockEntity(blockPos5);
                     StructureTemplate.StructureBlockInfo structureBlockInfo;
                     if (blockEntity != null) {
-                        structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos6, blockState, blockEntity.saveWithId());
+                        structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos6, blockState, blockEntity.saveWithId(level.registryAccess()));
                     } else {
                         structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos6, blockState, null);
                     }
@@ -269,7 +269,7 @@ public class StructureTemplate {
                                     structureBlockInfo.nbt.putLong("LootTableSeed", randomSource.nextLong());
                                 }
 
-                                blockEntity2.load(structureBlockInfo.nbt);
+                                blockEntity2.load(structureBlockInfo.nbt, serverLevelAccessor.registryAccess());
                             }
                         }
 
@@ -458,8 +458,7 @@ public class StructureTemplate {
                                         serverLevelAccessor,
                                         serverLevelAccessor.getCurrentDifficultyAt(BlockPos.containing(vec32)),
                                         MobSpawnType.STRUCTURE,
-                                        null,
-                                        compoundTag
+                                        null
                                     );
                             }
 

@@ -37,7 +37,7 @@ public class AdvancementProvider implements DataProvider {
                 }
 
                 Path path = this.pathProvider.json(advancementHolder.id());
-                list.add(DataProvider.saveStable(cachedOutput, Advancement.CODEC, advancementHolder.value(), path));
+                list.add(DataProvider.saveStable(cachedOutput, provider, Advancement.CODEC, advancementHolder.value(), path));
             };
 
             for (AdvancementSubProvider advancementSubProvider : this.subProviders) {

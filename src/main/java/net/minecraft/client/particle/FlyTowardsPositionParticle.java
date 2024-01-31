@@ -1,18 +1,31 @@
 package net.minecraft.client.particle;
 
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.SimpleParticleType;
 
 @Environment(EnvType.CLIENT)
-public class EnchantmentTableParticle extends TextureSheetParticle {
+public class FlyTowardsPositionParticle extends TextureSheetParticle {
     private final double xStart;
     private final double yStart;
     private final double zStart;
+    private final boolean isGlowing;
+    private final Particle.LifetimeAlpha lifetimeAlpha;
 
-    EnchantmentTableParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
+    FlyTowardsPositionParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
+        this(clientLevel, d, e, f, g, h, i, false, Particle.LifetimeAlpha.ALWAYS_OPAQUE);
+    }
+
+    FlyTowardsPositionParticle(
+        ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, boolean bl, Particle.LifetimeAlpha lifetimeAlpha
+    ) {
         super(clientLevel, d, e, f);
+        this.isGlowing = bl;
+        this.lifetimeAlpha = lifetimeAlpha;
+        this.setAlpha(lifetimeAlpha.startAlpha());
         this.xd = g;
         this.yd = h;
         this.zd = i;
@@ -36,7 +49,7 @@ public class EnchantmentTableParticle extends TextureSheetParticle {
 
     @Override
     public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+        return this.lifetimeAlpha.isOpaque() ? ParticleRenderType.PARTICLE_SHEET_OPAQUE : ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
     }
 
     @Override
@@ -47,6 +60,10 @@ public class EnchantmentTableParticle extends TextureSheetParticle {
 
     @Override
     public int getLightColor(float f) {
+        if (this.isGlowing) {
+            return 240;
+        }
+
         int i = super.getLightColor(f);
         float g = (float)this.age / this.lifetime;
         g *= g;
@@ -80,6 +97,29 @@ public class EnchantmentTableParticle extends TextureSheetParticle {
         }
     }
 
+    @Override
+    public void render(VertexConsumer vertexConsumer, Camera camera, float f) {
+        this.setAlpha(this.lifetimeAlpha.currentAlphaForAge(this.age, this.lifetime, f));
+        super.render(vertexConsumer, camera, f);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class EnchantProvider implements ParticleProvider<SimpleParticleType> {
+        private final SpriteSet sprite;
+
+        public EnchantProvider(SpriteSet spriteSet) {
+            this.sprite = spriteSet;
+        }
+
+        public Particle createParticle(
+            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+        ) {
+            FlyTowardsPositionParticle flyTowardsPositionParticle = new FlyTowardsPositionParticle(clientLevel, d, e, f, g, h, i);
+            flyTowardsPositionParticle.pickSprite(this.sprite);
+            return flyTowardsPositionParticle;
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     public static class NautilusProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
@@ -91,26 +131,29 @@ public class EnchantmentTableParticle extends TextureSheetParticle {
         public Particle createParticle(
             SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
         ) {
-            EnchantmentTableParticle enchantmentTableParticle = new EnchantmentTableParticle(clientLevel, d, e, f, g, h, i);
-            enchantmentTableParticle.pickSprite(this.sprite);
-            return enchantmentTableParticle;
+            FlyTowardsPositionParticle flyTowardsPositionParticle = new FlyTowardsPositionParticle(clientLevel, d, e, f, g, h, i);
+            flyTowardsPositionParticle.pickSprite(this.sprite);
+            return flyTowardsPositionParticle;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Provider implements ParticleProvider<SimpleParticleType> {
+    public static class VaultConnectionProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet spriteSet) {
+        public VaultConnectionProvider(SpriteSet spriteSet) {
             this.sprite = spriteSet;
         }
 
         public Particle createParticle(
             SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
         ) {
-            EnchantmentTableParticle enchantmentTableParticle = new EnchantmentTableParticle(clientLevel, d, e, f, g, h, i);
-            enchantmentTableParticle.pickSprite(this.sprite);
-            return enchantmentTableParticle;
+            FlyTowardsPositionParticle flyTowardsPositionParticle = new FlyTowardsPositionParticle(
+                clientLevel, d, e, f, g, h, i, true, new Particle.LifetimeAlpha(0.0F, 0.6F, 0.25F, 1.0F)
+            );
+            flyTowardsPositionParticle.scale(1.5F);
+            flyTowardsPositionParticle.pickSprite(this.sprite);
+            return flyTowardsPositionParticle;
         }
     }
 }

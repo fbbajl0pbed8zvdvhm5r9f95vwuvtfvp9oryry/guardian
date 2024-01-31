@@ -1,7 +1,6 @@
 package net.minecraft.world.item.crafting;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.RegistryAccess;
@@ -72,19 +71,14 @@ public class RepairItemRecipe extends CustomRecipe {
 
                 ItemStack itemStack5 = new ItemStack(itemStack3.getItem());
                 itemStack5.setDamageValue(m);
-                Map<Enchantment, Integer> map = Maps.newHashMap();
-                Map<Enchantment, Integer> map2 = EnchantmentHelper.getEnchantments(itemStack3);
-                Map<Enchantment, Integer> map3 = EnchantmentHelper.getEnchantments(itemStack4);
+                Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(itemStack3);
+                Map<Enchantment, Integer> map2 = EnchantmentHelper.getEnchantments(itemStack4);
                 BuiltInRegistries.ENCHANTMENT.stream().filter(Enchantment::isCurse).forEach(enchantment -> {
-                    int ix = Math.max(map2.getOrDefault(enchantment, 0), map3.getOrDefault(enchantment, 0));
+                    int ix = Math.max(map.getOrDefault(enchantment, 0), map2.getOrDefault(enchantment, 0));
                     if (ix > 0) {
-                        map.put(enchantment, ix);
+                        itemStack5.enchant(enchantment, ix);
                     }
                 });
-                if (!map.isEmpty()) {
-                    EnchantmentHelper.setEnchantments(map, itemStack5);
-                }
-
                 return itemStack5;
             }
         }
