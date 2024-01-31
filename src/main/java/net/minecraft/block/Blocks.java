@@ -6824,6 +6824,21 @@ public class Blocks {
                 .requires(FeatureFlags.UPDATE_1_21)
         )
     );
+    public static final Block VAULT = register(
+        "vault",
+        new VaultBlock(
+            AbstractBlock.Settings.create()
+                .mapColor(MapColor.STONE_GRAY)
+                .instrument(Instrument.BASEDRUM)
+                .nonOpaque()
+                .requiresTool()
+                .sounds(BlockSoundGroup.VAULT)
+                .luminance(state -> state.get(VaultBlock.VAULT_STATE).getLuminance())
+                .strength(50.0F)
+                .blockVision(Blocks::never)
+                .requires(FeatureFlags.UPDATE_1_21)
+        )
+    );
 
     private static ToIntFunction<BlockState> createLightLevelFromLitBlockState(int litLevel) {
         return state -> state.get(Properties.LIT) ? litLevel : 0;

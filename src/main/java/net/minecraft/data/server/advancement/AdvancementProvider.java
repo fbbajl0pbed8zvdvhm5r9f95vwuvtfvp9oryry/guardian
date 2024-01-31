@@ -39,7 +39,7 @@ public class AdvancementProvider implements DataProvider {
                 }
 
                 Path path = this.pathResolver.resolveJson(advancement.id());
-                list.add(DataProvider.writeCodecToPath(writer, Advancement.CODEC, advancement.value(), path));
+                list.add(DataProvider.writeCodecToPath(writer, lookup, Advancement.CODEC, advancement.value(), path));
             };
 
             for (AdvancementTabGenerator advancementTabGenerator : this.tabGenerators) {

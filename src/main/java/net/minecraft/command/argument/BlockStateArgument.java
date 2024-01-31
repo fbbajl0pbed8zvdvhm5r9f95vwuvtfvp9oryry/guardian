@@ -50,7 +50,8 @@ public class BlockStateArgument implements Predicate<CachedBlockPosition> {
         }
 
         BlockEntity blockEntity = cachedBlockPosition.getBlockEntity();
-        return blockEntity != null && NbtHelper.matches(this.data, blockEntity.createNbtWithIdentifyingData(), true);
+        return blockEntity != null
+            && NbtHelper.matches(this.data, blockEntity.createNbtWithIdentifyingData(cachedBlockPosition.getWorld().getRegistryManager()), true);
     }
 
     public boolean test(ServerWorld world, BlockPos pos) {
@@ -70,7 +71,7 @@ public class BlockStateArgument implements Predicate<CachedBlockPosition> {
         if (this.data != null) {
             BlockEntity blockEntity = world.getBlockEntity(pos);
             if (blockEntity != null) {
-                blockEntity.readNbt(this.data);
+                blockEntity.readNbt(this.data, world.getRegistryManager());
             }
         }
 

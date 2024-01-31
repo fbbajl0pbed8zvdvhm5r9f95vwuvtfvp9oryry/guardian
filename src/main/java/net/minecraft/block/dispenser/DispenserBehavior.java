@@ -210,25 +210,21 @@ public interface DispenserBehavior {
             DispenserBlock.registerBehavior(spawnEggItem, itemDispenserBehavior);
         }
 
-        DispenserBlock.registerBehavior(
-            Items.ARMOR_STAND,
-            new ItemDispenserBehavior() {
-                @Override
-                public ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
-                    Direction direction = pointer.state().get(DispenserBlock.FACING);
-                    BlockPos blockPos = pointer.pos().offset(direction);
-                    ServerWorld serverWorld = pointer.world();
-                    Consumer<ArmorStandEntity> consumer = EntityType.copier(entity -> entity.setYaw(direction.asRotation()), serverWorld, stack, null);
-                    ArmorStandEntity armorStandEntity = EntityType.ARMOR_STAND
-                        .spawn(serverWorld, stack.getNbt(), consumer, blockPos, SpawnReason.DISPENSER, false, false);
-                    if (armorStandEntity != null) {
-                        stack.decrement(1);
-                    }
-
-                    return stack;
+        DispenserBlock.registerBehavior(Items.ARMOR_STAND, new ItemDispenserBehavior() {
+            @Override
+            public ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
+                Direction direction = pointer.state().get(DispenserBlock.FACING);
+                BlockPos blockPos = pointer.pos().offset(direction);
+                ServerWorld serverWorld = pointer.world();
+                Consumer<ArmorStandEntity> consumer = EntityType.copier(entity -> entity.setYaw(direction.asRotation()), serverWorld, stack, null);
+                ArmorStandEntity armorStandEntity = EntityType.ARMOR_STAND.spawn(serverWorld, consumer, blockPos, SpawnReason.DISPENSER, false, false);
+                if (armorStandEntity != null) {
+                    stack.decrement(1);
                 }
+
+                return stack;
             }
-        );
+        });
         DispenserBlock.registerBehavior(
             Items.SADDLE,
             new FallibleItemDispenserBehavior() {
@@ -259,8 +255,8 @@ public interface DispenserBehavior {
 
                 for (AbstractHorseEntity abstractHorseEntity : pointer.world()
                     .getEntitiesByClass(AbstractHorseEntity.class, new Box(blockPos), entity -> entity.isAlive() && entity.hasArmorSlot())) {
-                    if (abstractHorseEntity.isHorseArmor(stack) && !abstractHorseEntity.hasArmorInSlot() && abstractHorseEntity.isTame()) {
-                        abstractHorseEntity.getStackReference(401).set(stack.split(1));
+                    if (abstractHorseEntity.isHorseArmor(stack) && !abstractHorseEntity.isWearingBodyArmor() && abstractHorseEntity.isTame()) {
+                        abstractHorseEntity.equipBodyArmor(stack.split(1));
                         this.setSuccess(true);
                         return stack;
                     }

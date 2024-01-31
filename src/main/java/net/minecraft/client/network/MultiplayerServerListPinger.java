@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_9191;
 import net.minecraft.client.gui.screen.multiplayer.ConnectScreen;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.listener.ClientQueryPacketListener;
@@ -32,7 +33,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Util;
-import net.minecraft.util.profiler.PerformanceLog;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -48,7 +48,7 @@ public class MultiplayerServerListPinger {
             this.showError(ConnectScreen.BLOCKED_HOST_TEXT, entry);
         } else {
             final InetSocketAddress inetSocketAddress = optional.get();
-            final ClientConnection clientConnection = ClientConnection.connect(inetSocketAddress, false, (PerformanceLog)null);
+            final ClientConnection clientConnection = ClientConnection.connect(inetSocketAddress, false, (class_9191)null);
             this.clientConnections.add(clientConnection);
             entry.label = Text.translatable("multiplayer.status.pinging");
             entry.playerListSummary = Collections.emptyList();

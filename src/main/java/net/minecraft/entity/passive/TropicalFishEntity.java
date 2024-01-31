@@ -169,17 +169,18 @@ public class TropicalFishEntity extends SchoolingFishEntity implements VariantHo
         return SoundEvents.ENTITY_TROPICAL_FISH_FLOP;
     }
 
+    @Override
+    public void copyDataFromNbt(NbtCompound nbt) {
+        super.copyDataFromNbt(nbt);
+        if (nbt.contains("BucketVariantTag", NbtElement.INT_TYPE)) {
+            this.setTropicalFishVariant(nbt.getInt("BucketVariantTag"));
+        }
+    }
+
     @Nullable
     @Override
-    public EntityData initialize(
-        ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData, @Nullable NbtCompound entityNbt
-    ) {
-        entityData = super.initialize(world, difficulty, spawnReason, entityData, entityNbt);
-        if (spawnReason == SpawnReason.BUCKET && entityNbt != null && entityNbt.contains("BucketVariantTag", NbtElement.INT_TYPE)) {
-            this.setTropicalFishVariant(entityNbt.getInt("BucketVariantTag"));
-            return entityData;
-        }
-
+    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+        entityData = super.initialize(world, difficulty, spawnReason, entityData);
         Random random = world.getRandom();
         TropicalFishEntity.Variant variant;
         if (entityData instanceof TropicalFishEntity.TropicalFishData tropicalFishData) {

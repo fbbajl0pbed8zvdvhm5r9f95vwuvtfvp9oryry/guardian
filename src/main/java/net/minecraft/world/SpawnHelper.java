@@ -172,9 +172,7 @@ public final class SpawnHelper {
 
                                 mobEntity.refreshPositionAndAngles(d, i, e, world.random.nextFloat() * 360.0F, 0.0F);
                                 if (isValidSpawn(world, mobEntity, f)) {
-                                    entityData = mobEntity.initialize(
-                                        world, world.getLocalDifficulty(mobEntity.getBlockPos()), SpawnReason.NATURAL, entityData, null
-                                    );
+                                    entityData = mobEntity.initialize(world, world.getLocalDifficulty(mobEntity.getBlockPos()), SpawnReason.NATURAL, entityData);
                                     j++;
                                     p++;
                                     world.spawnEntityAndPassengers(mobEntity);
@@ -367,7 +365,7 @@ public final class SpawnHelper {
                                     && mobEntity.canSpawn(world, SpawnReason.CHUNK_GENERATION)
                                     && mobEntity.canSpawn(world)) {
                                     entityData = mobEntity.initialize(
-                                        world, world.getLocalDifficulty(mobEntity.getBlockPos()), SpawnReason.CHUNK_GENERATION, entityData, null
+                                        world, world.getLocalDifficulty(mobEntity.getBlockPos()), SpawnReason.CHUNK_GENERATION, entityData
                                     );
                                     world.spawnEntityAndPassengers(mobEntity);
                                     bl = true;

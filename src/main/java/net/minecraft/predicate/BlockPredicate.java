@@ -51,7 +51,7 @@ public record BlockPredicate(Optional<TagKey<Block>> tag, Optional<RegistryEntry
 
         if (this.nbt.isPresent()) {
             BlockEntity blockEntity = world.getBlockEntity(pos);
-            if (blockEntity == null || !this.nbt.get().test(blockEntity.createNbtWithIdentifyingData())) {
+            if (blockEntity == null || !this.nbt.get().test(blockEntity.createNbtWithIdentifyingData(world.getRegistryManager()))) {
                 return false;
             }
         }

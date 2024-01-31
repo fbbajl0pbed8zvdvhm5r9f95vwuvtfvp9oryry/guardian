@@ -103,7 +103,9 @@ public class StructureTemplate {
                     BlockEntity blockEntity = world.getBlockEntity(blockPos4);
                     StructureTemplate.StructureBlockInfo structureBlockInfo;
                     if (blockEntity != null) {
-                        structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos5, blockState, blockEntity.createNbtWithId());
+                        structureBlockInfo = new StructureTemplate.StructureBlockInfo(
+                            blockPos5, blockState, blockEntity.createNbtWithId(world.getRegistryManager())
+                        );
                     } else {
                         structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos5, blockState, null);
                     }
@@ -284,7 +286,7 @@ public class StructureTemplate {
                                     structureBlockInfo.nbt.putLong("LootTableSeed", random.nextLong());
                                 }
 
-                                blockEntity2.readNbt(structureBlockInfo.nbt);
+                                blockEntity2.readNbt(structureBlockInfo.nbt, world.getRegistryManager());
                             }
                         }
 
@@ -455,7 +457,7 @@ public class StructureTemplate {
                     f += entity.applyMirror(mirror) - entity.getYaw();
                     entity.refreshPositionAndAngles(vec3d2.x, vec3d2.y, vec3d2.z, f, entity.getPitch());
                     if (initializeMobs && entity instanceof MobEntity) {
-                        ((MobEntity)entity).initialize(world, world.getLocalDifficulty(BlockPos.ofFloored(vec3d2)), SpawnReason.STRUCTURE, null, nbtCompound);
+                        ((MobEntity)entity).initialize(world, world.getLocalDifficulty(BlockPos.ofFloored(vec3d2)), SpawnReason.STRUCTURE, null);
                     }
 
                     world.spawnEntityAndPassengers(entity);

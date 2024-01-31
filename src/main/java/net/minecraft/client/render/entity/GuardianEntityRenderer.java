@@ -19,8 +19,6 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
-import org.joml.Matrix3f;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, GuardianEntityModel> {
@@ -110,48 +108,36 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
             float rb = m * 2.5F + qb;
             VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(LAYER);
             MatrixStack.Entry entry = matrixStack.peek();
-            Matrix4f matrix4f = entry.getPositionMatrix();
-            Matrix3f matrix3f = entry.getNormalMatrix();
-            vertex(vertexConsumer, matrix4f, matrix3f, fb, nb, gb, s, t, u, 0.4999F, rb);
-            vertex(vertexConsumer, matrix4f, matrix3f, fb, 0.0F, gb, s, t, u, 0.4999F, qb);
-            vertex(vertexConsumer, matrix4f, matrix3f, hb, 0.0F, ib, s, t, u, 0.0F, qb);
-            vertex(vertexConsumer, matrix4f, matrix3f, hb, nb, ib, s, t, u, 0.0F, rb);
-            vertex(vertexConsumer, matrix4f, matrix3f, jb, nb, kb, s, t, u, 0.4999F, rb);
-            vertex(vertexConsumer, matrix4f, matrix3f, jb, 0.0F, kb, s, t, u, 0.4999F, qb);
-            vertex(vertexConsumer, matrix4f, matrix3f, lb, 0.0F, mb, s, t, u, 0.0F, qb);
-            vertex(vertexConsumer, matrix4f, matrix3f, lb, nb, mb, s, t, u, 0.0F, rb);
+            vertex(vertexConsumer, entry, fb, nb, gb, s, t, u, 0.4999F, rb);
+            vertex(vertexConsumer, entry, fb, 0.0F, gb, s, t, u, 0.4999F, qb);
+            vertex(vertexConsumer, entry, hb, 0.0F, ib, s, t, u, 0.0F, qb);
+            vertex(vertexConsumer, entry, hb, nb, ib, s, t, u, 0.0F, rb);
+            vertex(vertexConsumer, entry, jb, nb, kb, s, t, u, 0.4999F, rb);
+            vertex(vertexConsumer, entry, jb, 0.0F, kb, s, t, u, 0.4999F, qb);
+            vertex(vertexConsumer, entry, lb, 0.0F, mb, s, t, u, 0.0F, qb);
+            vertex(vertexConsumer, entry, lb, nb, mb, s, t, u, 0.0F, rb);
             float sb = 0.0F;
             if (guardianEntity.age % 2 == 0) {
                 sb = 0.5F;
             }
 
-            vertex(vertexConsumer, matrix4f, matrix3f, x, nb, y, s, t, u, 0.5F, sb + 0.5F);
-            vertex(vertexConsumer, matrix4f, matrix3f, z, nb, ab, s, t, u, 1.0F, sb + 0.5F);
-            vertex(vertexConsumer, matrix4f, matrix3f, db, nb, eb, s, t, u, 1.0F, sb);
-            vertex(vertexConsumer, matrix4f, matrix3f, bb, nb, cb, s, t, u, 0.5F, sb);
+            vertex(vertexConsumer, entry, x, nb, y, s, t, u, 0.5F, sb + 0.5F);
+            vertex(vertexConsumer, entry, z, nb, ab, s, t, u, 1.0F, sb + 0.5F);
+            vertex(vertexConsumer, entry, db, nb, eb, s, t, u, 1.0F, sb);
+            vertex(vertexConsumer, entry, bb, nb, cb, s, t, u, 0.5F, sb);
             matrixStack.pop();
         }
     }
 
     private static void vertex(
-        VertexConsumer vertexConsumer,
-        Matrix4f positionMatrix,
-        Matrix3f normalMatrix,
-        float x,
-        float y,
-        float z,
-        int red,
-        int green,
-        int blue,
-        float u,
-        float v
+        VertexConsumer vertexConsumer, MatrixStack.Entry matrix, float x, float y, float z, int red, int green, int blue, float u, float v
     ) {
-        vertexConsumer.vertex(positionMatrix, x, y, z)
+        vertexConsumer.vertex(matrix, x, y, z)
             .color(red, green, blue, 255)
             .texture(u, v)
             .overlay(OverlayTexture.DEFAULT_UV)
             .light(LightmapTextureManager.MAX_LIGHT_COORDINATE)
-            .normal(normalMatrix, 0.0F, 1.0F, 0.0F)
+            .normal(matrix, 0.0F, 1.0F, 0.0F)
             .next();
     }
 

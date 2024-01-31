@@ -2,15 +2,16 @@ package net.minecraft.particle;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.registry.RegistryWrapper;
 
 public interface ParticleEffect {
     ParticleType<?> getType();
 
-    String asString();
+    String asString(RegistryWrapper.WrapperLookup registryLookup);
 
     @Deprecated
     interface Factory<T extends ParticleEffect> {
-        T read(ParticleType<T> type, StringReader reader) throws CommandSyntaxException;
+        T read(ParticleType<T> type, StringReader reader, RegistryWrapper.WrapperLookup registryLookup) throws CommandSyntaxException;
     }
 }
 

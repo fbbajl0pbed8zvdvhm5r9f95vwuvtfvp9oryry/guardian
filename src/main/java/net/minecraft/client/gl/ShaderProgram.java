@@ -65,8 +65,6 @@ public class ShaderProgram implements ShaderProgramSetupView, AutoCloseable {
     private final String name;
     private boolean dirty;
     private final GlBlendState blendState;
-    private final List<Integer> loadedAttributeIds;
-    private final List<String> attributeNames;
     private final ShaderStage vertexShader;
     private final ShaderStage fragmentShader;
     private final VertexFormat format;
@@ -74,8 +72,6 @@ public class ShaderProgram implements ShaderProgramSetupView, AutoCloseable {
     public final GlUniform modelViewMat;
     @Nullable
     public final GlUniform projectionMat;
-    @Nullable
-    public final GlUniform viewRotationMat;
     @Nullable
     public final GlUniform textureMat;
     @Nullable
@@ -129,42 +125,20 @@ public class ShaderProgram implements ShaderProgramSetupView, AutoCloseable {
                 }
             }
 
-            JsonArray jsonArray2 = JsonHelper.getArray(jsonObject, "attributes", null);
+            JsonArray jsonArray2 = JsonHelper.getArray(jsonObject, "uniforms", null);
             if (jsonArray2 != null) {
                 int j = 0;
-                this.loadedAttributeIds = Lists.newArrayListWithCapacity(jsonArray2.size());
-                this.attributeNames = Lists.newArrayListWithCapacity(jsonArray2.size());
 
                 for (JsonElement jsonElement2 : jsonArray2) {
                     try {
-                        this.attributeNames.add(JsonHelper.asString(jsonElement2, "attribute"));
+                        this.addUniform(jsonElement2);
                     } catch (Exception exception2) {
                         InvalidHierarchicalFileException invalidHierarchicalFileException2 = InvalidHierarchicalFileException.wrap(exception2);
-                        invalidHierarchicalFileException2.addInvalidKey("attributes[" + j + "]");
+                        invalidHierarchicalFileException2.addInvalidKey("uniforms[" + j + "]");
                         throw invalidHierarchicalFileException2;
                     }
 
                     j++;
-                }
-            } else {
-                this.loadedAttributeIds = null;
-                this.attributeNames = null;
-            }
-
-            JsonArray jsonArray3 = JsonHelper.getArray(jsonObject, "uniforms", null);
-            if (jsonArray3 != null) {
-                int k = 0;
-
-                for (JsonElement jsonElement3 : jsonArray3) {
-                    try {
-                        this.addUniform(jsonElement3);
-                    } catch (Exception exception3) {
-                        InvalidHierarchicalFileException invalidHierarchicalFileException3 = InvalidHierarchicalFileException.wrap(exception3);
-                        invalidHierarchicalFileException3.addInvalidKey("uniforms[" + k + "]");
-                        throw invalidHierarchicalFileException3;
-                    }
-
-                    k++;
                 }
             }
 
@@ -172,28 +146,24 @@ public class ShaderProgram implements ShaderProgramSetupView, AutoCloseable {
             this.vertexShader = loadShader(factory, ShaderStage.Type.VERTEX, string);
             this.fragmentShader = loadShader(factory, ShaderStage.Type.FRAGMENT, string2);
             this.glRef = GlProgramManager.createProgram();
-            if (this.attributeNames != null) {
-                int l = 0;
+            int k = 0;
 
-                for (String string3 : format.getAttributeNames()) {
-                    GlUniform.bindAttribLocation(this.glRef, l, string3);
-                    this.loadedAttributeIds.add(l);
-                    l++;
-                }
+            for (String string3 : format.getAttributeNames()) {
+                GlUniform.bindAttribLocation(this.glRef, k, string3);
+                k++;
             }
 
             GlProgramManager.linkProgram(this);
             this.loadReferences();
-        } catch (Exception exception4) {
-            InvalidHierarchicalFileException invalidHierarchicalFileException4 = InvalidHierarchicalFileException.wrap(exception4);
-            invalidHierarchicalFileException4.addInvalidFile(identifier.getPath());
-            throw invalidHierarchicalFileException4;
+        } catch (Exception exception3) {
+            InvalidHierarchicalFileException invalidHierarchicalFileException3 = InvalidHierarchicalFileException.wrap(exception3);
+            invalidHierarchicalFileException3.addInvalidFile(identifier.getPath());
+            throw invalidHierarchicalFileException3;
         }
 
         this.markUniformsDirty();
         this.modelViewMat = this.getUniform("ModelViewMat");
         this.projectionMat = this.getUniform("ProjMat");
-        this.viewRotationMat = this.getUniform("IViewRotMat");
         this.textureMat = this.getUniform("TextureMat");
         this.screenSize = this.getUniform("ScreenSize");
         this.colorModulator = this.getUniform("ColorModulator");

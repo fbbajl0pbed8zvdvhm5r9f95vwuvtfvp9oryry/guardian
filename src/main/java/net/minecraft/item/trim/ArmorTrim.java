@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.item.ArmorMaterial;
-import net.minecraft.item.ArmorMaterials;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
@@ -37,8 +36,8 @@ public class ArmorTrim {
         .formatted(Formatting.GRAY);
     private final RegistryEntry<ArmorTrimMaterial> material;
     private final RegistryEntry<ArmorTrimPattern> pattern;
-    private final Function<ArmorMaterial, Identifier> leggingsModelIdGetter;
-    private final Function<ArmorMaterial, Identifier> genericModelIdGetter;
+    private final Function<RegistryEntry<ArmorMaterial>, Identifier> leggingsModelIdGetter;
+    private final Function<RegistryEntry<ArmorMaterial>, Identifier> genericModelIdGetter;
 
     public ArmorTrim(RegistryEntry<ArmorTrimMaterial> material, RegistryEntry<ArmorTrimPattern> pattern) {
         this.material = material;
@@ -55,9 +54,10 @@ public class ArmorTrim {
         });
     }
 
-    private String getMaterialAssetNameFor(ArmorMaterial armorMaterial) {
-        Map<ArmorMaterials, String> map = this.material.value().overrideArmorMaterials();
-        return armorMaterial instanceof ArmorMaterials && map.containsKey(armorMaterial) ? map.get(armorMaterial) : this.material.value().assetName();
+    private String getMaterialAssetNameFor(RegistryEntry<ArmorMaterial> armorMaterial) {
+        Map<RegistryEntry<ArmorMaterial>, String> map = this.material.value().overrideArmorMaterials();
+        String string = map.get(armorMaterial);
+        return string != null ? string : this.material.value().assetName();
     }
 
     public boolean equals(RegistryEntry<ArmorTrimPattern> pattern, RegistryEntry<ArmorTrimMaterial> material) {
@@ -72,11 +72,11 @@ public class ArmorTrim {
         return this.material;
     }
 
-    public Identifier getLeggingsModelId(ArmorMaterial armorMaterial) {
+    public Identifier getLeggingsModelId(RegistryEntry<ArmorMaterial> armorMaterial) {
         return this.leggingsModelIdGetter.apply(armorMaterial);
     }
 
-    public Identifier getGenericModelId(ArmorMaterial armorMaterial) {
+    public Identifier getGenericModelId(RegistryEntry<ArmorMaterial> armorMaterial) {
         return this.genericModelIdGetter.apply(armorMaterial);
     }
 

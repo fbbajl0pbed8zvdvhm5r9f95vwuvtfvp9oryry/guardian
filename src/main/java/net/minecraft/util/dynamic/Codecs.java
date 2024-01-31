@@ -430,6 +430,10 @@ public class Codecs {
         return new Codecs.Recursive<>(name, codecFunction);
     }
 
+    public static <T> MapCodec<T> createRecursiveMap(Function<Codec<T>, MapCodec<T>> codecFunction) {
+        return new Codecs.RecursiveMap<>(codecFunction);
+    }
+
     public static <A> Codec<A> createLazy(Supplier<Codec<A>> supplier) {
         return new Codecs.Recursive<>(supplier.toString(), codec -> supplier.get());
     }
@@ -657,6 +661,34 @@ public class Codecs {
         @Override
         public String toString() {
             return "RecursiveCodec[" + this.name + "]";
+        }
+    }
+
+    static class RecursiveMap<T> extends MapCodec<T> {
+        private final Supplier<MapCodec<T>> supplier;
+
+        RecursiveMap(Function<Codec<T>, MapCodec<T>> codecFunction) {
+            this.supplier = Suppliers.memoize(() -> codecFunction.apply(this.codec()));
+        }
+
+        @Override
+        public <S> RecordBuilder<S> encode(T input, DynamicOps<S> ops, RecordBuilder<S> recordBuilder) {
+            return this.supplier.get().encode(input, ops, recordBuilder);
+        }
+
+        @Override
+        public <S> DataResult<T> decode(DynamicOps<S> ops, MapLike<S> input) {
+            return this.supplier.get().decode(ops, input);
+        }
+
+        @Override
+        public <S> Stream<S> keys(DynamicOps<S> ops) {
+            return this.supplier.get().keys(ops);
+        }
+
+        @Override
+        public String toString() {
+            return "RecursiveMapCodec[" + this.supplier + "]";
         }
     }
 
