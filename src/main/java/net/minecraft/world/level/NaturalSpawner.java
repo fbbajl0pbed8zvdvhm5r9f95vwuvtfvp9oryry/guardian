@@ -184,7 +184,7 @@ public final class NaturalSpawner {
                                 mob.moveTo(d, i, e, serverLevel.random.nextFloat() * 360.0F, 0.0F);
                                 if (isValidPositionForMob(serverLevel, mob, f)) {
                                     spawnGroupData = mob.finalizeSpawn(
-                                        serverLevel, serverLevel.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.NATURAL, spawnGroupData, null
+                                        serverLevel, serverLevel.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.NATURAL, spawnGroupData
                                     );
                                     j++;
                                     p++;
@@ -393,8 +393,7 @@ public final class NaturalSpawner {
                                         serverLevelAccessor,
                                         serverLevelAccessor.getCurrentDifficultyAt(mob.blockPosition()),
                                         MobSpawnType.CHUNK_GENERATION,
-                                        spawnGroupData,
-                                        null
+                                        spawnGroupData
                                     );
                                     serverLevelAccessor.addFreshEntityWithPassengers(mob);
                                     bl = true;

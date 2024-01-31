@@ -167,21 +167,20 @@ public class TropicalFish extends AbstractSchoolingFish implements VariantHolder
         return SoundEvents.TROPICAL_FISH_FLOP;
     }
 
+    @Override
+    public void loadFromBucketTag(CompoundTag compoundTag) {
+        super.loadFromBucketTag(compoundTag);
+        if (compoundTag.contains("BucketVariantTag", 3)) {
+            this.setPackedVariant(compoundTag.getInt("BucketVariantTag"));
+        }
+    }
+
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        MobSpawnType mobSpawnType,
-        @Nullable SpawnGroupData spawnGroupData,
-        @Nullable CompoundTag compoundTag
+        ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
-        spawnGroupData = super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
-        if (mobSpawnType == MobSpawnType.BUCKET && compoundTag != null && compoundTag.contains("BucketVariantTag", 3)) {
-            this.setPackedVariant(compoundTag.getInt("BucketVariantTag"));
-            return spawnGroupData;
-        }
-
+        spawnGroupData = super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawnGroupData);
         RandomSource randomSource = serverLevelAccessor.getRandom();
         TropicalFish.Variant variant;
         if (spawnGroupData instanceof TropicalFish.TropicalFishGroupData tropicalFishGroupData) {

@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -55,7 +56,7 @@ public class TrimMaterials {
         Item item,
         Style style,
         float f,
-        Map<ArmorMaterials, String> map
+        Map<Holder<ArmorMaterial>, String> map
     ) {
         TrimMaterial trimMaterial = TrimMaterial.create(
             resourceKey.location().getPath(),

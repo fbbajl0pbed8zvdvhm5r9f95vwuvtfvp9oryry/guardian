@@ -536,7 +536,7 @@ public class Raid {
             raider.setTicksOutsideRaid(0);
             if (!bl && blockPos != null) {
                 raider.setPos(blockPos.getX() + 0.5, blockPos.getY() + 1.0, blockPos.getZ() + 0.5);
-                raider.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(blockPos), MobSpawnType.EVENT, null, null);
+                raider.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(blockPos), MobSpawnType.EVENT, null);
                 raider.applyRaidBuffs(i, false);
                 raider.setOnGround(true);
                 this.level.addFreshEntityWithPassengers(raider);

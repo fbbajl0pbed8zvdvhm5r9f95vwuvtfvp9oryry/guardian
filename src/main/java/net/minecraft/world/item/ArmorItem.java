@@ -1,11 +1,14 @@
 package net.minecraft.world.item;
 
+import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.ImmutableMultimap.Builder;
+import com.mojang.serialization.Codec;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -13,6 +16,7 @@ import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EntitySelector;
@@ -33,6 +37,7 @@ public class ArmorItem extends Item implements Equipable {
         enumMap.put(ArmorItem.Type.LEGGINGS, UUID.fromString("D8499B04-0E66-4726-AB29-64469D734E0D"));
         enumMap.put(ArmorItem.Type.CHESTPLATE, UUID.fromString("9F3D476D-C118-4544-8365-64846904B48E"));
         enumMap.put(ArmorItem.Type.HELMET, UUID.fromString("2AD3F246-FEE1-4E67-B886-69FD380BB150"));
+        enumMap.put(ArmorItem.Type.BODY, UUID.fromString("C1C72771-8B8E-BA4A-ACE0-81A93C8928B2"));
     });
     public static final DispenseItemBehavior DISPENSE_ITEM_BEHAVIOR = new DefaultDispenseItemBehavior() {
         @Override
@@ -41,11 +46,8 @@ public class ArmorItem extends Item implements Equipable {
         }
     };
     protected final ArmorItem.Type type;
-    private final int defense;
-    private final float toughness;
-    protected final float knockbackResistance;
-    protected final ArmorMaterial material;
-    private final Multimap<Holder<Attribute>, AttributeModifier> defaultModifiers;
+    protected final Holder<ArmorMaterial> material;
+    private final Supplier<Multimap<Holder<Attribute>, AttributeModifier>> defaultModifiers;
 
     public static boolean dispenseArmor(BlockSource blockSource, ItemStack itemStack) {
         BlockPos blockPos = blockSource.pos().relative(blockSource.state().getValue(DispenserBlock.FACING));
@@ -69,26 +71,29 @@ public class ArmorItem extends Item implements Equipable {
         return true;
     }
 
-    public ArmorItem(ArmorMaterial armorMaterial, ArmorItem.Type type, Item.Properties properties) {
-        super(properties.defaultDurability(armorMaterial.getDurabilityForType(type)));
-        this.material = armorMaterial;
+    public ArmorItem(Holder<ArmorMaterial> holder, ArmorItem.Type type, Item.Properties properties) {
+        super(properties);
+        this.material = holder;
         this.type = type;
-        this.defense = armorMaterial.getDefenseForType(type);
-        this.toughness = armorMaterial.getToughness();
-        this.knockbackResistance = armorMaterial.getKnockbackResistance();
         DispenserBlock.registerBehavior(this, DISPENSE_ITEM_BEHAVIOR);
-        Builder<Holder<Attribute>, AttributeModifier> builder = ImmutableMultimap.builder();
-        UUID uUID = ARMOR_MODIFIER_UUID_PER_TYPE.get(type);
-        builder.put(Attributes.ARMOR, new AttributeModifier(uUID, "Armor modifier", this.defense, AttributeModifier.Operation.ADDITION));
-        builder.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(uUID, "Armor toughness", this.toughness, AttributeModifier.Operation.ADDITION));
-        if (armorMaterial == ArmorMaterials.NETHERITE) {
-            builder.put(
-                Attributes.KNOCKBACK_RESISTANCE,
-                new AttributeModifier(uUID, "Armor knockback resistance", this.knockbackResistance, AttributeModifier.Operation.ADDITION)
-            );
-        }
+        this.defaultModifiers = Suppliers.memoize(
+            () -> {
+                int i = holder.value().getDefense(type);
+                float f = holder.value().toughness();
+                Builder<Holder<Attribute>, AttributeModifier> builder = ImmutableMultimap.builder();
+                UUID uUID = ARMOR_MODIFIER_UUID_PER_TYPE.get(type);
+                builder.put(Attributes.ARMOR, new AttributeModifier(uUID, "Armor modifier", i, AttributeModifier.Operation.ADDITION));
+                builder.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(uUID, "Armor toughness", f, AttributeModifier.Operation.ADDITION));
+                float g = holder.value().knockbackResistance();
+                if (g > 0.0F) {
+                    builder.put(
+                        Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(uUID, "Armor knockback resistance", g, AttributeModifier.Operation.ADDITION)
+                    );
+                }
 
-        this.defaultModifiers = builder.build();
+                return builder.build();
+            }
+        );
     }
 
     public ArmorItem.Type getType() {
@@ -97,16 +102,16 @@ public class ArmorItem extends Item implements Equipable {
 
     @Override
     public int getEnchantmentValue() {
-        return this.material.getEnchantmentValue();
+        return this.material.value().enchantmentValue();
     }
 
-    public ArmorMaterial getMaterial() {
+    public Holder<ArmorMaterial> getMaterial() {
         return this.material;
     }
 
     @Override
     public boolean isValidRepairItem(ItemStack itemStack, ItemStack itemStack2) {
-        return this.material.getRepairIngredient().test(itemStack2) || super.isValidRepairItem(itemStack, itemStack2);
+        return this.material.value().repairIngredient().get().test(itemStack2) || super.isValidRepairItem(itemStack, itemStack2);
     }
 
     @Override
@@ -116,15 +121,15 @@ public class ArmorItem extends Item implements Equipable {
 
     @Override
     public Multimap<Holder<Attribute>, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot equipmentSlot) {
-        return equipmentSlot == this.type.getSlot() ? this.defaultModifiers : super.getDefaultAttributeModifiers(equipmentSlot);
+        return equipmentSlot == this.type.getSlot() ? this.defaultModifiers.get() : super.getDefaultAttributeModifiers(equipmentSlot);
     }
 
     public int getDefense() {
-        return this.defense;
+        return this.material.value().getDefense(this.type);
     }
 
     public float getToughness() {
-        return this.toughness;
+        return this.material.value().toughness();
     }
 
     @Override
@@ -133,16 +138,18 @@ public class ArmorItem extends Item implements Equipable {
     }
 
     @Override
-    public SoundEvent getEquipSound() {
-        return this.getMaterial().getEquipSound();
+    public Holder<SoundEvent> getEquipSound() {
+        return this.getMaterial().value().equipSound();
     }
 
-    public enum Type {
+    public enum Type implements StringRepresentable {
         HELMET(EquipmentSlot.HEAD, "helmet"),
         CHESTPLATE(EquipmentSlot.CHEST, "chestplate"),
         LEGGINGS(EquipmentSlot.LEGS, "leggings"),
-        BOOTS(EquipmentSlot.FEET, "boots");
+        BOOTS(EquipmentSlot.FEET, "boots"),
+        BODY(EquipmentSlot.BODY, "body");
 
+        public static final Codec<ArmorItem.Type> CODEC = StringRepresentable.fromValues(ArmorItem.Type::values);
         private final EquipmentSlot slot;
         private final String name;
 
@@ -151,11 +158,30 @@ public class ArmorItem extends Item implements Equipable {
             this.name = string;
         }
 
+        public int getDurability(int i) {
+            return switch (this) {
+                case HELMET -> 11;
+                case CHESTPLATE -> 16;
+                case LEGGINGS -> 15;
+                case BOOTS -> 13;
+                case BODY -> 20;
+            } * i;
+        }
+
         public EquipmentSlot getSlot() {
             return this.slot;
         }
 
         public String getName() {
+            return this.name;
+        }
+
+        public boolean hasTrims() {
+            return this == HELMET || this == CHESTPLATE || this == LEGGINGS || this == BOOTS;
+        }
+
+        @Override
+        public String getSerializedName() {
             return this.name;
         }
     }

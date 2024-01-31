@@ -83,7 +83,7 @@ public class CatSpawner implements CustomSpawner {
             return 0;
         }
 
-        cat.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(blockPos), MobSpawnType.NATURAL, null, null);
+        cat.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(blockPos), MobSpawnType.NATURAL, null);
         cat.moveTo(blockPos, 0.0F, 0.0F);
         serverLevel.addFreshEntityWithPassengers(cat);
         return 1;

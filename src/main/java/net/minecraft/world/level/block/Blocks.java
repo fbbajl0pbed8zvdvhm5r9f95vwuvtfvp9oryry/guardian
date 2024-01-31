@@ -7625,6 +7625,21 @@ public class Blocks {
                 .requiredFeatures(FeatureFlags.UPDATE_1_21)
         )
     );
+    public static final Block VAULT = register(
+        "vault",
+        new VaultBlock(
+            BlockBehaviour.Properties.of()
+                .mapColor(MapColor.STONE)
+                .instrument(NoteBlockInstrument.BASEDRUM)
+                .noOcclusion()
+                .requiresCorrectToolForDrops()
+                .sound(SoundType.VAULT)
+                .lightLevel(blockStatex -> blockStatex.getValue(VaultBlock.STATE).lightLevel())
+                .strength(50.0F)
+                .isViewBlocking(Blocks::never)
+                .requiredFeatures(FeatureFlags.UPDATE_1_21)
+        )
+    );
 
     private static ToIntFunction<BlockState> litBlockEmission(int i) {
         return blockState -> blockState.getValue(BlockStateProperties.LIT) ? i : 0;
