@@ -45,7 +45,7 @@ public class ChunkCompressionFormat {
             stream -> new BufferedOutputStream(new LZ4BlockOutputStream(stream))
         )
     );
-    public static final ChunkCompressionFormat field_48916 = add(new ChunkCompressionFormat(127, null, stream -> {
+    public static final ChunkCompressionFormat CUSTOM = add(new ChunkCompressionFormat(127, null, stream -> {
         throw new UnsupportedOperationException();
     }, stream -> {
         throw new UnsupportedOperationException();

@@ -2503,7 +2503,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     }
 
     public void addParticle(
-        ParticleEffect particleEffect,
+        ParticleEffect parameters,
         boolean shouldAlwaysSpawn,
         boolean important,
         double x,
@@ -2514,12 +2514,12 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         double velocityZ
     ) {
         try {
-            this.spawnParticle(particleEffect, shouldAlwaysSpawn, important, x, y, z, velocityX, velocityY, velocityZ);
+            this.spawnParticle(parameters, shouldAlwaysSpawn, important, x, y, z, velocityX, velocityY, velocityZ);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Exception while adding particle");
             CrashReportSection crashReportSection = crashReport.addElement("Particle being added");
-            crashReportSection.add("ID", Registries.PARTICLE_TYPE.getId(particleEffect.getType()));
-            crashReportSection.add("Parameters", () -> particleEffect.asString(this.world.getRegistryManager()));
+            crashReportSection.add("ID", Registries.PARTICLE_TYPE.getId(parameters.getType()));
+            crashReportSection.add("Parameters", () -> parameters.asString(this.world.getRegistryManager()));
             crashReportSection.add("Position", () -> CrashReportSection.createPositionString(this.world, x, y, z));
             throw new CrashException(crashReport);
         }
