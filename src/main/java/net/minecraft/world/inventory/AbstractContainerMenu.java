@@ -472,7 +472,7 @@ public abstract class AbstractContainerMenu {
                     }
                 }
             }
-        } else if (clickType == ClickType.CLONE && player.getAbilities().instabuild && this.getCarried().isEmpty() && i >= 0) {
+        } else if (clickType == ClickType.CLONE && player.hasInfiniteMaterials() && this.getCarried().isEmpty() && i >= 0) {
             Slot slot6 = this.slots.get(i);
             if (slot6.hasItem()) {
                 ItemStack itemStack9 = slot6.getItem();
@@ -673,7 +673,7 @@ public abstract class AbstractContainerMenu {
         if (i == 0) {
             return true;
         } else {
-            return i == 1 ? true : i == 2 && player.getAbilities().instabuild;
+            return i == 1 ? true : i == 2 && player.hasInfiniteMaterials();
         }
     }
 

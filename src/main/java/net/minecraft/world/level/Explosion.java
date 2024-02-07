@@ -263,7 +263,7 @@ public class Explosion {
                             entity.hurt(this.damageSource, this.damageCalculator.getEntityDamageAmount(this, entity));
                         }
 
-                        double cb = (1.0 - x) * getSeenPercent(vec3, entity);
+                        double cb = (1.0 - x) * getSeenPercent(vec3, entity) * this.damageCalculator.getKnockbackMultiplier();
                         double db;
                         if (entity instanceof LivingEntity livingEntity) {
                             db = ProtectionEnchantment.getExplosionKnockbackAfterDampener(livingEntity, cb);
@@ -279,6 +279,8 @@ public class Explosion {
                         if (entity instanceof Player player && !player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {
                             this.hitPlayers.put(player, vec32);
                         }
+
+                        entity.onExplosionHit(this.source);
                     }
                 }
             }

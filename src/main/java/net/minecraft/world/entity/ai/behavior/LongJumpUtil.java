@@ -18,14 +18,14 @@ public final class LongJumpUtil {
         double e = vec35.subtract(0.0, vec35.y, 0.0).lengthSqr();
         double h = Math.sqrt(e);
         double j = vec35.y;
-        double k = 0.08;
+        double k = mob.getGravity();
         double l = Math.sin(2.0F * g);
         double m = Math.pow(Math.cos(g), 2.0);
         double n = Math.sin(g);
         double o = Math.cos(g);
         double p = Math.sin(d);
         double q = Math.cos(d);
-        double r = e * 0.08 / (h * l - 2.0 * j * m);
+        double r = e * k / (h * l - 2.0 * j * m);
         if (r < 0.0) {
             return Optional.empty();
         }
@@ -45,7 +45,7 @@ public final class LongJumpUtil {
 
             for (int x = 0; x < v - 1; x++) {
                 w += h / v;
-                double y = n / o * w - Math.pow(w, 2.0) * 0.08 / (2.0 * r * Math.pow(o, 2.0));
+                double y = n / o * w - Math.pow(w, 2.0) * k / (2.0 * r * Math.pow(o, 2.0));
                 double z = w * q;
                 double ab = w * p;
                 Vec3 vec37 = new Vec3(vec32.x + z, vec32.y + y, vec32.z + ab);
