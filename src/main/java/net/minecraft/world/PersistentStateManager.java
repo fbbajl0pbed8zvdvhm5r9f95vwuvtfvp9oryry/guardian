@@ -7,6 +7,7 @@ import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.PushbackInputStream;
 import java.util.Map;
 import java.util.function.BiFunction;
@@ -18,6 +19,7 @@ import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtSizeTracker;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.util.FixedBufferInputStream;
 import org.slf4j.Logger;
 
 public class PersistentStateManager {
@@ -84,8 +86,8 @@ public class PersistentStateManager {
         File file = this.getFile(id);
 
         try (
-            FileInputStream fileInputStream = new FileInputStream(file);
-            PushbackInputStream pushbackInputStream = new PushbackInputStream(fileInputStream, 2);
+            InputStream inputStream = new FileInputStream(file);
+            PushbackInputStream pushbackInputStream = new PushbackInputStream(new FixedBufferInputStream(inputStream), 2);
         ) {
             NbtCompound nbtCompound;
             if (this.isCompressed(pushbackInputStream)) {

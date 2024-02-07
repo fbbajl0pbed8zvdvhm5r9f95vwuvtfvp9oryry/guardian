@@ -72,9 +72,9 @@ public class PhantomEntity extends FlyingEntity implements Monster {
     }
 
     @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
-        this.dataTracker.startTracking(SIZE, 0);
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(SIZE, 0);
     }
 
     public void setPhantomSize(int size) {
@@ -91,12 +91,12 @@ public class PhantomEntity extends FlyingEntity implements Monster {
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
+    public void method_5674(TrackedData<?> data) {
         if (SIZE.equals(data)) {
             this.onSizeChanged();
         }
 
-        super.onTrackedDataSet(data);
+        super.method_5674(data);
     }
 
     public int getWingFlapTickOffset() {

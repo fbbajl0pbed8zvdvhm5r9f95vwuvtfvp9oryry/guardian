@@ -83,7 +83,7 @@ public class BreezeEntity extends HostileEntity {
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
+    public void method_5674(TrackedData<?> data) {
         if (this.getWorld().isClient() && POSE.equals(data)) {
             this.stopAnimations();
             EntityPose entityPose = this.getPose();
@@ -99,7 +99,7 @@ public class BreezeEntity extends HostileEntity {
             }
         }
 
-        super.onTrackedDataSet(data);
+        super.method_5674(data);
     }
 
     private void stopAnimations() {
@@ -183,13 +183,7 @@ public class BreezeEntity extends HostileEntity {
 
     @Override
     public ProjectileDeflector getProjectileDeflector(ProjectileEntity projectile) {
-        return projectile.getType() == EntityType.WIND_CHARGE
-                && Optional.ofNullable(projectile.getOwner())
-                    .map(Entity::getType)
-                    .map(projectileOwnerType -> projectileOwnerType == EntityType.PLAYER)
-                    .orElse(false)
-            ? ProjectileDeflector.NONE
-            : PROJECTILE_DEFLECTOR;
+        return projectile.getType() == EntityType.WIND_CHARGE ? ProjectileDeflector.NONE : PROJECTILE_DEFLECTOR;
     }
 
     @Override

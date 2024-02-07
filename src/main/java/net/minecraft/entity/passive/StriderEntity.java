@@ -106,20 +106,20 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
+    public void method_5674(TrackedData<?> data) {
         if (BOOST_TIME.equals(data) && this.method_48926().isClient) {
             this.saddledComponent.boost();
         }
 
-        super.onTrackedDataSet(data);
+        super.method_5674(data);
     }
 
     @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
-        this.dataTracker.startTracking(BOOST_TIME, 0);
-        this.dataTracker.startTracking(COLD, false);
-        this.dataTracker.startTracking(SADDLED, false);
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(BOOST_TIME, 0);
+        builder.add(COLD, false);
+        builder.add(SADDLED, false);
     }
 
     @Override

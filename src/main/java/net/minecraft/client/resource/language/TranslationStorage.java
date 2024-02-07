@@ -53,7 +53,7 @@ public class TranslationStorage extends Language {
             try (InputStream inputStream = resource.getInputStream()) {
                 Language.load(inputStream, translations::put);
             } catch (IOException iOException) {
-                LOGGER.warn("Failed to load translations for {} from pack {}", langCode, resource.getResourcePackName(), iOException);
+                LOGGER.warn("Failed to load translations for {} from pack {}", langCode, resource.getPackId(), iOException);
             }
         }
     }

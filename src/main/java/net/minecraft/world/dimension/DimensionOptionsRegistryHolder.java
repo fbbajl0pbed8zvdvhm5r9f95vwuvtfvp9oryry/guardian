@@ -1,22 +1,27 @@
 package net.minecraft.world.dimension;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.ImmutableMap.Builder;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.MutableRegistry;
 import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryCodecs;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.SimpleRegistry;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.entry.RegistryEntryInfo;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.source.MultiNoiseBiomeSource;
 import net.minecraft.world.biome.source.MultiNoiseBiomeSourceParameterLists;
@@ -28,10 +33,10 @@ import net.minecraft.world.gen.chunk.FlatChunkGenerator;
 import net.minecraft.world.gen.chunk.NoiseChunkGenerator;
 import net.minecraft.world.level.LevelProperties;
 
-public record DimensionOptionsRegistryHolder(Registry<DimensionOptions> dimensions) {
+public record DimensionOptionsRegistryHolder(Map<RegistryKey<DimensionOptions>, DimensionOptions> dimensions) {
     public static final MapCodec<DimensionOptionsRegistryHolder> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                RegistryCodecs.createKeyedRegistryCodec(RegistryKeys.DIMENSION, Lifecycle.stable(), DimensionOptions.CODEC)
+                Codec.unboundedMap(RegistryKey.createCodec(RegistryKeys.DIMENSION), DimensionOptions.CODEC)
                     .fieldOf("dimensions")
                     .forGetter(DimensionOptionsRegistryHolder::dimensions)
             )
@@ -49,40 +54,37 @@ public record DimensionOptionsRegistryHolder(Registry<DimensionOptions> dimensio
         }
     }
 
+    public DimensionOptionsRegistryHolder(Registry<DimensionOptions> registry) {
+        this(registry.streamEntries().collect(Collectors.toMap(RegistryEntry.Reference::registryKey, RegistryEntry.Reference::value)));
+    }
+
     public static Stream<RegistryKey<DimensionOptions>> streamAll(Stream<RegistryKey<DimensionOptions>> otherKeys) {
         return Stream.concat(VANILLA_KEYS.stream(), otherKeys.filter(key -> !VANILLA_KEYS.contains(key)));
     }
 
     public DimensionOptionsRegistryHolder with(DynamicRegistryManager dynamicRegistryManager, ChunkGenerator chunkGenerator) {
         Registry<DimensionType> registry = dynamicRegistryManager.get(RegistryKeys.DIMENSION_TYPE);
-        Registry<DimensionOptions> registry2 = createRegistry(registry, this.dimensions, chunkGenerator);
-        return new DimensionOptionsRegistryHolder(registry2);
+        Map<RegistryKey<DimensionOptions>, DimensionOptions> map = createRegistry(registry, this.dimensions, chunkGenerator);
+        return new DimensionOptionsRegistryHolder(map);
     }
 
-    public static Registry<DimensionOptions> createRegistry(
-        Registry<DimensionType> dynamicRegistry, Registry<DimensionOptions> currentRegistry, ChunkGenerator chunkGenerator
+    public static Map<RegistryKey<DimensionOptions>, DimensionOptions> createRegistry(
+        Registry<DimensionType> dynamicRegistry, Map<RegistryKey<DimensionOptions>, DimensionOptions> map, ChunkGenerator chunkGenerator
     ) {
-        DimensionOptions dimensionOptions = currentRegistry.get(DimensionOptions.OVERWORLD);
+        DimensionOptions dimensionOptions = map.get(DimensionOptions.OVERWORLD);
         RegistryEntry<DimensionType> registryEntry = dimensionOptions == null
             ? dynamicRegistry.entryOf(DimensionTypes.OVERWORLD)
             : dimensionOptions.dimensionTypeEntry();
-        return createRegistry(currentRegistry, registryEntry, chunkGenerator);
+        return createRegistry(map, registryEntry, chunkGenerator);
     }
 
-    public static Registry<DimensionOptions> createRegistry(
-        Registry<DimensionOptions> currentRegistry, RegistryEntry<DimensionType> overworldEntry, ChunkGenerator chunkGenerator
+    public static Map<RegistryKey<DimensionOptions>, DimensionOptions> createRegistry(
+        Map<RegistryKey<DimensionOptions>, DimensionOptions> map, RegistryEntry<DimensionType> registryEntry, ChunkGenerator chunkGenerator
     ) {
-        MutableRegistry<DimensionOptions> mutableRegistry = new SimpleRegistry<>(RegistryKeys.DIMENSION, Lifecycle.experimental());
-        mutableRegistry.add(DimensionOptions.OVERWORLD, new DimensionOptions(overworldEntry, chunkGenerator), Lifecycle.stable());
-
-        for (java.util.Map.Entry<RegistryKey<DimensionOptions>, DimensionOptions> entry : currentRegistry.getEntrySet()) {
-            RegistryKey<DimensionOptions> registryKey = entry.getKey();
-            if (registryKey != DimensionOptions.OVERWORLD) {
-                mutableRegistry.add(registryKey, entry.getValue(), currentRegistry.getEntryLifecycle(entry.getValue()));
-            }
-        }
-
-        return mutableRegistry.freeze();
+        Builder<RegistryKey<DimensionOptions>, DimensionOptions> builder = ImmutableMap.builder();
+        builder.putAll(map);
+        builder.put(DimensionOptions.OVERWORLD, new DimensionOptions(registryEntry, chunkGenerator));
+        return builder.buildKeepingLast();
     }
 
     public ChunkGenerator getChunkGenerator() {
@@ -95,11 +97,11 @@ public record DimensionOptionsRegistryHolder(Registry<DimensionOptions> dimensio
     }
 
     public Optional<DimensionOptions> getOrEmpty(RegistryKey<DimensionOptions> key) {
-        return this.dimensions.getOrEmpty(key);
+        return Optional.ofNullable(this.dimensions.get(key));
     }
 
     public ImmutableSet<RegistryKey<World>> getWorldKeys() {
-        return this.dimensions().getEntrySet().stream().map(java.util.Map.Entry::getKey).map(RegistryKeys::toWorldKey).collect(ImmutableSet.toImmutableSet());
+        return this.dimensions().keySet().stream().map(RegistryKeys::toWorldKey).collect(ImmutableSet.toImmutableSet());
     }
 
     public boolean isDebug() {
@@ -157,11 +159,11 @@ public record DimensionOptionsRegistryHolder(Registry<DimensionOptions> dimensio
     }
 
     public DimensionOptionsRegistryHolder.DimensionsConfig toConfig(Registry<DimensionOptions> existingRegistry) {
-        Stream<RegistryKey<DimensionOptions>> stream = Stream.concat(existingRegistry.getKeys().stream(), this.dimensions.getKeys().stream()).distinct();
+        Stream<RegistryKey<DimensionOptions>> stream = Stream.concat(existingRegistry.getKeys().stream(), this.dimensions.keySet().stream()).distinct();
 
         record Entry(RegistryKey<DimensionOptions> key, DimensionOptions value) {
-            Lifecycle getLifecycle() {
-                return DimensionOptionsRegistryHolder.getLifecycle(this.key, this.value);
+            RegistryEntryInfo method_57014() {
+                return new RegistryEntryInfo(Optional.empty(), DimensionOptionsRegistryHolder.getLifecycle(this.key, this.value));
             }
         }
 
@@ -169,12 +171,12 @@ public record DimensionOptionsRegistryHolder(Registry<DimensionOptions> dimensio
         streamAll(stream)
             .forEach(
                 key -> existingRegistry.getOrEmpty((RegistryKey<DimensionOptions>)key)
-                    .or(() -> this.dimensions.getOrEmpty(key))
+                    .or(() -> Optional.ofNullable(this.dimensions.get(key)))
                     .ifPresent(dimensionOptions -> list.add(new Entry(key, dimensionOptions)))
             );
         Lifecycle lifecycle = list.size() == VANILLA_KEY_COUNT ? Lifecycle.stable() : Lifecycle.experimental();
         MutableRegistry<DimensionOptions> mutableRegistry = new SimpleRegistry<>(RegistryKeys.DIMENSION, lifecycle);
-        list.forEach(entry -> mutableRegistry.add(entry.key, entry.value, entry.getLifecycle()));
+        list.forEach(entry -> mutableRegistry.add(entry.key, entry.value, entry.method_57014()));
         Registry<DimensionOptions> registry = mutableRegistry.freeze();
         LevelProperties.SpecialProperty specialProperty = getSpecialProperty(registry);
         return new DimensionOptionsRegistryHolder.DimensionsConfig(registry.freeze(), specialProperty);

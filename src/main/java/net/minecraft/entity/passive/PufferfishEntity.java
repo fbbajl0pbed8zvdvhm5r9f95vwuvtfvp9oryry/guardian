@@ -47,9 +47,9 @@ public class PufferfishEntity extends FishEntity {
     }
 
     @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
-        this.dataTracker.startTracking(PUFF_STATE, 0);
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(PUFF_STATE, 0);
     }
 
     public int getPuffState() {
@@ -61,12 +61,12 @@ public class PufferfishEntity extends FishEntity {
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
+    public void method_5674(TrackedData<?> data) {
         if (PUFF_STATE.equals(data)) {
             this.calculateDimensions();
         }
 
-        super.onTrackedDataSet(data);
+        super.method_5674(data);
     }
 
     @Override

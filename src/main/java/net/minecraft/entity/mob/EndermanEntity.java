@@ -136,11 +136,11 @@ public class EndermanEntity extends HostileEntity implements Angerable {
     }
 
     @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
-        this.dataTracker.startTracking(CARRIED_BLOCK, Optional.empty());
-        this.dataTracker.startTracking(ANGRY, false);
-        this.dataTracker.startTracking(PROVOKED, false);
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(CARRIED_BLOCK, Optional.empty());
+        builder.add(ANGRY, false);
+        builder.add(PROVOKED, false);
     }
 
     @Override
@@ -180,12 +180,12 @@ public class EndermanEntity extends HostileEntity implements Angerable {
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
+    public void method_5674(TrackedData<?> data) {
         if (ANGRY.equals(data) && this.isProvoked() && this.getWorld().isClient) {
             this.playAngrySound();
         }
 
-        super.onTrackedDataSet(data);
+        super.method_5674(data);
     }
 
     @Override

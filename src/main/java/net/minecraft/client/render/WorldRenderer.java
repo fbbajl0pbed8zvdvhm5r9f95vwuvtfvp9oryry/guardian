@@ -522,12 +522,12 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             String string = exception instanceof JsonSyntaxException ? "parse" : "load";
             String string2 = "Failed to " + string + " shader: " + identifier;
             WorldRenderer.ProgramInitException programInitException = new WorldRenderer.ProgramInitException(string2, exception);
-            if (this.client.getResourcePackManager().getEnabledNames().size() > 1) {
+            if (this.client.getResourcePackManager().getEnabledIds().size() > 1) {
                 Text text = this.client
                     .getResourceManager()
                     .streamResourcePacks()
                     .findFirst()
-                    .map(resourcePack -> Text.literal(resourcePack.getName()))
+                    .map(resourcePack -> Text.literal(resourcePack.getId()))
                     .orElse(null);
                 this.client.options.getGraphicsMode().setValue(GraphicsMode.FANCY);
                 this.client.onResourceReloadFailure(programInitException, text, null);
@@ -1691,7 +1691,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     bufferBuilder.vertex(matrix4f3, s, -100.0F, -s).texture(w, x).next();
                     bufferBuilder.vertex(matrix4f3, -s, -100.0F, -s).texture(y, x).next();
                     BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
-                    float ab = this.world.method_23787(tickDelta) * r;
+                    float ab = this.world.getStarBrightness(tickDelta) * r;
                     if (ab > 0.0F) {
                         RenderSystem.setShaderColor(ab, ab, ab, ab);
                         BackgroundRenderer.clearFog();

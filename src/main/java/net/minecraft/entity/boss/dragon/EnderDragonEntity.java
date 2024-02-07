@@ -158,9 +158,9 @@ public class EnderDragonEntity extends MobEntity implements Monster {
     }
 
     @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
-        this.getDataTracker().startTracking(PHASE_TYPE, PhaseType.HOVER.getTypeId());
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(PHASE_TYPE, PhaseType.HOVER.getTypeId());
     }
 
     public double[] getSegmentProperties(int segmentNumber, float tickDelta) {
@@ -898,12 +898,12 @@ public class EnderDragonEntity extends MobEntity implements Monster {
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
+    public void method_5674(TrackedData<?> data) {
         if (PHASE_TYPE.equals(data) && this.getWorld().isClient) {
             this.phaseManager.setPhase(PhaseType.getFromId(this.getDataTracker().get(PHASE_TYPE)));
         }
 
-        super.onTrackedDataSet(data);
+        super.method_5674(data);
     }
 
     public PhaseManager getPhaseManager() {

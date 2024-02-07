@@ -77,7 +77,7 @@ public class AtlasLoader {
                 Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, JsonParser.parseReader(bufferedReader));
                 list.addAll(AtlasSourceManager.LIST_CODEC.parse(dynamic).getOrThrow(false, LOGGER::error));
             } catch (Exception exception) {
-                LOGGER.warn("Failed to parse atlas definition {} in pack {}", identifier, resource.getResourcePackName(), exception);
+                LOGGER.warn("Failed to parse atlas definition {} in pack {}", identifier, resource.getPackId(), exception);
             }
         }
 

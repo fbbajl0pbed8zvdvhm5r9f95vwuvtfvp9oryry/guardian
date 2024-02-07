@@ -6,8 +6,8 @@ public enum ResourceType {
 
     private final String directory;
 
-    ResourceType(String name) {
-        this.directory = name;
+    ResourceType(String directory) {
+        this.directory = directory;
     }
 
     public String getDirectory() {

@@ -55,10 +55,10 @@ public class TagGroupLoader<T> {
                         list.clear();
                     }
 
-                    String string = resource.getResourcePackName();
+                    String string = resource.getPackId();
                     tagFile.entries().forEach(entryx -> list.add(new TagGroupLoader.TrackedEntry(entryx, string)));
                 } catch (Exception exception) {
-                    LOGGER.error("Couldn't read tag list {} from {} in data pack {}", identifier2, identifier, resource.getResourcePackName(), exception);
+                    LOGGER.error("Couldn't read tag list {} from {} in data pack {}", identifier2, identifier, resource.getPackId(), exception);
                 }
             }
         }

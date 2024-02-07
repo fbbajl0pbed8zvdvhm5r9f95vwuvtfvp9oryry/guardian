@@ -28,6 +28,10 @@ public interface Equipment {
     default TypedActionResult<ItemStack> equipAndSwap(Item item, World world, PlayerEntity user, Hand hand) {
         ItemStack itemStack = user.getStackInHand(hand);
         EquipmentSlot equipmentSlot = MobEntity.getPreferredEquipmentSlot(itemStack);
+        if (!user.canUseSlot(equipmentSlot)) {
+            return TypedActionResult.pass(itemStack);
+        }
+
         ItemStack itemStack2 = user.getEquippedStack(equipmentSlot);
         if ((!EnchantmentHelper.hasBindingCurse(itemStack2) || user.isCreative()) && !ItemStack.areEqual(itemStack, itemStack2)) {
             if (!world.isClient()) {

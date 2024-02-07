@@ -36,7 +36,7 @@ public class HoneyBottleItem extends Item {
             return new ItemStack(Items.GLASS_BOTTLE);
         }
 
-        if (user instanceof PlayerEntity playerEntity && !playerEntity.getAbilities().creativeMode) {
+        if (user instanceof PlayerEntity playerEntity && !playerEntity.isInCreativeMode()) {
             ItemStack itemStack = new ItemStack(Items.GLASS_BOTTLE);
             if (!playerEntity.getInventory().insertStack(itemStack)) {
                 playerEntity.dropItem(itemStack, false);

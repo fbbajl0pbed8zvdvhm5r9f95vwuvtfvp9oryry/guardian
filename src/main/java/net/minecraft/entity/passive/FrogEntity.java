@@ -122,10 +122,10 @@ public class FrogEntity extends AnimalEntity implements VariantHolder<FrogVarian
     }
 
     @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
-        this.dataTracker.startTracking(VARIANT, FrogVariant.TEMPERATE);
-        this.dataTracker.startTracking(TARGET, OptionalInt.empty());
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(VARIANT, FrogVariant.TEMPERATE);
+        builder.add(TARGET, OptionalInt.empty());
     }
 
     public void clearFrogTarget() {
@@ -194,7 +194,7 @@ public class FrogEntity extends AnimalEntity implements VariantHolder<FrogVarian
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
+    public void method_5674(TrackedData<?> data) {
         if (POSE.equals(data)) {
             EntityPose entityPose = this.getPose();
             if (entityPose == EntityPose.LONG_JUMPING) {
@@ -216,7 +216,7 @@ public class FrogEntity extends AnimalEntity implements VariantHolder<FrogVarian
             }
         }
 
-        super.onTrackedDataSet(data);
+        super.method_5674(data);
     }
 
     @Override

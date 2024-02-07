@@ -47,8 +47,11 @@ public class NbtIo {
      * @see #readCompressed(InputStream, NbtSizeTracker)
      */
     public static NbtCompound readCompressed(Path path, NbtSizeTracker tagSizeTracker) throws IOException {
-        try (InputStream inputStream = Files.newInputStream(path)) {
-            return readCompressed(inputStream, tagSizeTracker);
+        try (
+            InputStream inputStream = Files.newInputStream(path);
+            InputStream inputStream2 = new FixedBufferInputStream(inputStream);
+        ) {
+            return readCompressed(inputStream2, tagSizeTracker);
         }
     }
 
@@ -93,8 +96,11 @@ public class NbtIo {
      * @see #scanCompressed(InputStream, NbtScanner, NbtSizeTracker)
      */
     public static void scanCompressed(Path path, NbtScanner scanner, NbtSizeTracker tracker) throws IOException {
-        try (InputStream inputStream = Files.newInputStream(path)) {
-            scanCompressed(inputStream, scanner, tracker);
+        try (
+            InputStream inputStream = Files.newInputStream(path);
+            InputStream inputStream2 = new FixedBufferInputStream(inputStream);
+        ) {
+            scanCompressed(inputStream2, scanner, tracker);
         }
     }
 

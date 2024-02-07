@@ -1,7 +1,6 @@
 package net.minecraft.test;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Iterables;
+import com.google.common.collect.Lists;
 import com.google.common.collect.Streams;
 import java.util.Collection;
 import java.util.List;
@@ -10,7 +9,6 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import net.minecraft.server.world.ServerWorld;
-import org.apache.commons.lang3.mutable.MutableInt;
 
 public class Batches {
     private static final int BATCH_SIZE = 50;
@@ -22,17 +20,14 @@ public class Batches {
             .flatMap(
                 entry -> {
                     String string = entry.getKey();
-                    Collection<TestFunction> collection = entry.getValue();
-                    MutableInt mutableInt = new MutableInt();
-                    return Streams.stream(Iterables.partition(collection, 50))
-                        .map(
-                            batchedFunctions -> create(
-                                batchedFunctions.stream().map(testFunction -> createState(testFunction, 0, world)).toList(), string, mutableInt
-                            )
-                        );
+                    List<TestFunction> list = entry.getValue();
+                    return Streams.mapWithIndex(
+                        Lists.partition(list, 50).stream(),
+                        (states, index) -> create(states.stream().map(testFunction -> createState(testFunction, 0, world)).toList(), string, index)
+                    );
                 }
             )
-            .collect(ImmutableList.toImmutableList());
+            .toList();
     }
 
     public static GameTestState createState(TestFunction testFunction, int rotationSteps, ServerWorld world) {
@@ -44,25 +39,18 @@ public class Batches {
             Map<String, List<GameTestState>> map = states.stream()
                 .filter(Objects::nonNull)
                 .collect(Collectors.groupingBy(state -> state.getTestFunction().batchId()));
-            return map.entrySet()
-                .stream()
-                .flatMap(
-                    entry -> {
-                        String string = entry.getKey();
-                        Collection<GameTestState> collection = entry.getValue();
-                        MutableInt mutableInt = new MutableInt();
-                        return Streams.stream(Iterables.partition(collection, 50))
-                            .map(batchStates -> create(ImmutableList.copyOf((Collection<? extends GameTestState>)batchStates), string, mutableInt));
-                    }
-                )
-                .collect(ImmutableList.toImmutableList());
+            return map.entrySet().stream().flatMap(entry -> {
+                String string = entry.getKey();
+                List<GameTestState> list = entry.getValue();
+                return Streams.mapWithIndex(Lists.partition(list, 50).stream(), (statesx, index) -> create(List.copyOf(statesx), string, index));
+            }).toList();
         };
     }
 
-    private static GameTestBatch create(List<GameTestState> states, String batchId, MutableInt index) {
+    private static GameTestBatch create(List<GameTestState> states, String batchId, long index) {
         Consumer<ServerWorld> consumer = TestFunctions.getBeforeBatchConsumer(batchId);
         Consumer<ServerWorld> consumer2 = TestFunctions.getAfterBatchConsumer(batchId);
-        return new GameTestBatch(batchId + ":" + index.incrementAndGet(), states, consumer, consumer2);
+        return new GameTestBatch(batchId + ":" + index, states, consumer, consumer2);
     }
 }
 

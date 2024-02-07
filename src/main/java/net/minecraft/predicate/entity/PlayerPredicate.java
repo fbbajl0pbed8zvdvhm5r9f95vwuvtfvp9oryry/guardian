@@ -246,7 +246,7 @@ public record PlayerPredicate(
             return RecordCodecBuilder.create(
                 instance -> instance.group(
                         (App<Mu<? extends PlayerPredicate.StatMatcher<?>>, RegistryEntry<T>>)type.getRegistry()
-                            .createEntryCodec()
+                            .getEntryCodec()
                             .fieldOf("stat")
                             .forGetter(PlayerPredicate.StatMatcher::value),
                         (App<Mu<? extends PlayerPredicate.StatMatcher<?>>, NumberRange.IntRange>)Codecs.createStrictOptionalFieldCodec(

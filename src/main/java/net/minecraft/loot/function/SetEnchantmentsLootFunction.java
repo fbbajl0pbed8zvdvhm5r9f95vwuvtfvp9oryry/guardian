@@ -28,7 +28,7 @@ public class SetEnchantmentsLootFunction extends ConditionalLootFunction {
             .and(
                 instance.group(
                     Codecs.createStrictOptionalFieldCodec(
-                            Codec.unboundedMap(Registries.ENCHANTMENT.createEntryCodec(), LootNumberProviderTypes.CODEC), "enchantments", Map.of()
+                            Codec.unboundedMap(Registries.ENCHANTMENT.getEntryCodec(), LootNumberProviderTypes.CODEC), "enchantments", Map.of()
                         )
                         .forGetter(function -> function.enchantments),
                     Codec.BOOL.fieldOf("add").orElse(false).forGetter(function -> function.add)

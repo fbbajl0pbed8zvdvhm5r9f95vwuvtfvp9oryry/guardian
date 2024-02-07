@@ -181,12 +181,13 @@ public class CrafterBlockEntity extends LootableContainerBlockEntity implements 
         return Inventory.canPlayerUse(this, player);
     }
 
+    @Override
     public DefaultedList<ItemStack> getHeldStacks() {
         return this.inputStacks;
     }
 
     @Override
-    protected void setInvStackList(DefaultedList<ItemStack> list) {
+    protected void setHeldStacks(DefaultedList<ItemStack> list) {
         this.inputStacks = list;
     }
 

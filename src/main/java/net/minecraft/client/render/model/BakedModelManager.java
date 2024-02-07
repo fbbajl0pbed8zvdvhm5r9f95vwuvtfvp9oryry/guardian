@@ -165,9 +165,9 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
                             for (Resource resource : listx) {
                                 try (Reader reader = resource.getReader()) {
                                     JsonObject jsonObject = JsonHelper.deserialize(reader);
-                                    list2.add(new ModelLoader.SourceTrackedData(resource.getResourcePackName(), jsonObject));
+                                    list2.add(new ModelLoader.SourceTrackedData(resource.getPackId(), jsonObject));
                                 } catch (Exception exception) {
-                                    LOGGER.error("Failed to load blockstate {} from pack {}", entry.getKey(), resource.getResourcePackName(), exception);
+                                    LOGGER.error("Failed to load blockstate {} from pack {}", entry.getKey(), resource.getPackId(), exception);
                                 }
                             }
 

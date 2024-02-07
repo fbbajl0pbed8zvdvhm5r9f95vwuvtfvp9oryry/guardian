@@ -92,7 +92,7 @@ public class PostEffectProcessor implements AutoCloseable {
             }
         } catch (Exception exception3) {
             InvalidHierarchicalFileException invalidHierarchicalFileException3 = InvalidHierarchicalFileException.wrap(exception3);
-            invalidHierarchicalFileException3.addInvalidFile(id.getPath() + " (" + resource.getResourcePackName() + ")");
+            invalidHierarchicalFileException3.addInvalidFile(id.getPath() + " (" + resource.getPackId() + ")");
             throw invalidHierarchicalFileException3;
         }
     }

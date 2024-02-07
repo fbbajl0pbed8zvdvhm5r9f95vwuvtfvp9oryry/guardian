@@ -731,7 +731,7 @@ public abstract class ScreenHandler {
                     }
                 }
             }
-        } else if (actionType == SlotActionType.CLONE && player.getAbilities().creativeMode && this.getCursorStack().isEmpty() && slotIndex >= 0) {
+        } else if (actionType == SlotActionType.CLONE && player.isInCreativeMode() && this.getCursorStack().isEmpty() && slotIndex >= 0) {
             Slot slot6 = this.slots.get(slotIndex);
             if (slot6.hasStack()) {
                 ItemStack itemStack9 = slot6.getStack();
@@ -981,7 +981,7 @@ public abstract class ScreenHandler {
         if (stage == 0) {
             return true;
         } else {
-            return stage == 1 ? true : stage == 2 && player.getAbilities().creativeMode;
+            return stage == 1 ? true : stage == 2 && player.isInCreativeMode();
         }
     }
 

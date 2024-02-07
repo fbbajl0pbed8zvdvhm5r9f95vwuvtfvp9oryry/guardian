@@ -84,12 +84,17 @@ public class SnifferEntity extends AnimalEntity {
 
     public SnifferEntity(EntityType<? extends AnimalEntity> entityType, World world) {
         super(entityType, world);
-        this.dataTracker.startTracking(STATE, SnifferEntity.State.IDLING);
-        this.dataTracker.startTracking(FINISH_DIG_TIME, 0);
         this.getNavigation().setCanSwim(true);
         this.setPathfindingPenalty(PathNodeType.WATER, -1.0F);
         this.setPathfindingPenalty(PathNodeType.DANGER_POWDER_SNOW, -1.0F);
         this.setPathfindingPenalty(PathNodeType.DAMAGE_CAUTIOUS, -1.0F);
+    }
+
+    @Override
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(STATE, SnifferEntity.State.IDLING);
+        builder.add(FINISH_DIG_TIME, 0);
     }
 
     @Override
@@ -107,9 +112,7 @@ public class SnifferEntity extends AnimalEntity {
 
     @Override
     public EntityDimensions getBaseDimensions(EntityPose pose) {
-        return this.dataTracker.containsKey(STATE) && this.getState() == SnifferEntity.State.DIGGING
-            ? DIMENSIONS.scaled(this.getScaleFactor())
-            : super.getBaseDimensions(pose);
+        return this.getState() == SnifferEntity.State.DIGGING ? DIMENSIONS.scaled(this.getScaleFactor()) : super.getBaseDimensions(pose);
     }
 
     public boolean isSearching() {
@@ -153,7 +156,7 @@ public class SnifferEntity extends AnimalEntity {
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
+    public void method_5674(TrackedData<?> data) {
         if (STATE.equals(data)) {
             SnifferEntity.State state = this.getState();
             this.stopAnimations();
@@ -177,7 +180,7 @@ public class SnifferEntity extends AnimalEntity {
             this.calculateDimensions();
         }
 
-        super.onTrackedDataSet(data);
+        super.method_5674(data);
     }
 
     private void stopAnimations() {

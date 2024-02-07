@@ -37,6 +37,7 @@ import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.resource.ResourceFinder;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.test.StructureTestUtil;
+import net.minecraft.util.FixedBufferInputStream;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.InvalidIdentifierException;
 import net.minecraft.util.PathUtil;
@@ -199,8 +200,11 @@ public class StructureTemplateManager {
     }
 
     private Optional<StructureTemplate> loadTemplate(StructureTemplateManager.TemplateFileOpener opener, Consumer<Throwable> exceptionConsumer) {
-        try (InputStream inputStream = opener.open()) {
-            return Optional.of(this.readTemplate(inputStream));
+        try (
+            InputStream inputStream = opener.open();
+            InputStream inputStream2 = new FixedBufferInputStream(inputStream);
+        ) {
+            return Optional.of(this.readTemplate(inputStream2));
         } catch (FileNotFoundException fileNotFoundException) {
             return Optional.empty();
         } catch (Throwable throwable) {

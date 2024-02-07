@@ -81,19 +81,19 @@ public class PigEntity extends AnimalEntity implements ItemSteerable, Saddleable
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
+    public void method_5674(TrackedData<?> data) {
         if (BOOST_TIME.equals(data) && this.method_48926().isClient) {
             this.saddledComponent.boost();
         }
 
-        super.onTrackedDataSet(data);
+        super.method_5674(data);
     }
 
     @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
-        this.dataTracker.startTracking(SADDLED, false);
-        this.dataTracker.startTracking(BOOST_TIME, 0);
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(SADDLED, false);
+        builder.add(BOOST_TIME, 0);
     }
 
     @Override

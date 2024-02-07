@@ -130,7 +130,7 @@ public class JsonEffectShaderProgram implements EffectShaderProgram, AutoCloseab
             }
         } catch (Exception exception4) {
             InvalidHierarchicalFileException invalidHierarchicalFileException4 = InvalidHierarchicalFileException.wrap(exception4);
-            invalidHierarchicalFileException4.addInvalidFile(identifier.getPath() + " (" + resource2.getResourcePackName() + ")");
+            invalidHierarchicalFileException4.addInvalidFile(identifier.getPath() + " (" + resource2.getPackId() + ")");
             throw invalidHierarchicalFileException4;
         }
 
@@ -149,7 +149,7 @@ public class JsonEffectShaderProgram implements EffectShaderProgram, AutoCloseab
             Resource resource = resourceManager.getResourceOrThrow(identifier);
 
             try (InputStream inputStream = resource.getInputStream()) {
-                effectShaderStage = EffectShaderStage.createFromResource(type, name, inputStream, resource.getResourcePackName());
+                effectShaderStage = EffectShaderStage.createFromResource(type, name, inputStream, resource.getPackId());
             }
         } else {
             effectShaderStage = (EffectShaderStage)shaderStage;

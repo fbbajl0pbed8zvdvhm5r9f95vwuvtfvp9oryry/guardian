@@ -98,10 +98,10 @@ public class GuardianEntity extends HostileEntity {
     }
 
     @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
-        this.dataTracker.startTracking(SPIKES_RETRACTED, false);
-        this.dataTracker.startTracking(BEAM_TARGET_ID, 0);
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(SPIKES_RETRACTED, false);
+        builder.add(BEAM_TARGET_ID, 0);
     }
 
     public boolean areSpikesRetracted() {
@@ -148,8 +148,8 @@ public class GuardianEntity extends HostileEntity {
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
-        super.onTrackedDataSet(data);
+    public void method_5674(TrackedData<?> data) {
+        super.method_5674(data);
         if (BEAM_TARGET_ID.equals(data)) {
             this.beamTicks = 0;
             this.cachedBeamTarget = null;

@@ -78,7 +78,7 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
 
             try {
                 for (Resource resource : resourceManager.getAllResources(new Identifier(string, "sounds.json"))) {
-                    profiler.push(resource.getResourcePackName());
+                    profiler.push(resource.getPackId());
 
                     try (Reader reader = resource.getReader()) {
                         profiler.push("parse");
@@ -91,7 +91,7 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
 
                         profiler.pop();
                     } catch (RuntimeException runtimeException) {
-                        LOGGER.warn("Invalid {} in resourcepack: '{}'", "sounds.json", resource.getResourcePackName(), runtimeException);
+                        LOGGER.warn("Invalid {} in resourcepack: '{}'", "sounds.json", resource.getPackId(), runtimeException);
                     }
 
                     profiler.pop();

@@ -91,9 +91,7 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
             Optional<RecipeEntry<CampfireCookingRecipe>> optional = campfireBlockEntity.getRecipeFor(itemStack);
             if (optional.isPresent()) {
                 if (!world.isClient
-                    && campfireBlockEntity.addItem(
-                        player, player.getAbilities().creativeMode ? itemStack.copy() : itemStack, optional.get().value().getCookingTime()
-                    )) {
+                    && campfireBlockEntity.addItem(player, player.isInCreativeMode() ? itemStack.copy() : itemStack, optional.get().value().getCookingTime())) {
                     player.incrementStat(Stats.INTERACT_WITH_CAMPFIRE);
                     return ItemActionResult.SUCCESS;
                 }

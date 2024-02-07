@@ -74,9 +74,9 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
-        this.dataTracker.startTracking(SLIME_SIZE, 1);
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(SLIME_SIZE, 1);
     }
 
     @VisibleForTesting
@@ -171,7 +171,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
+    public void method_5674(TrackedData<?> data) {
         if (SLIME_SIZE.equals(data)) {
             this.calculateDimensions();
             this.setYaw(this.headYaw);
@@ -181,7 +181,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             }
         }
 
-        super.onTrackedDataSet(data);
+        super.method_5674(data);
     }
 
     @Override
