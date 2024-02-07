@@ -33,6 +33,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import net.minecraft.world.level.chunk.storage.SectionStorage;
 import net.minecraft.world.level.chunk.storage.SimpleRegionStorage;
 
@@ -42,9 +43,11 @@ public class PoiManager extends SectionStorage<PoiSection> {
     private final PoiManager.DistanceTracker distanceTracker;
     private final LongSet loadedChunks = new LongOpenHashSet();
 
-    public PoiManager(Path path, DataFixer dataFixer, boolean bl, RegistryAccess registryAccess, LevelHeightAccessor levelHeightAccessor) {
+    public PoiManager(
+        RegionStorageInfo regionStorageInfo, Path path, DataFixer dataFixer, boolean bl, RegistryAccess registryAccess, LevelHeightAccessor levelHeightAccessor
+    ) {
         super(
-            new SimpleRegionStorage(path, dataFixer, bl, "poi", DataFixTypes.POI_CHUNK),
+            new SimpleRegionStorage(regionStorageInfo, path, dataFixer, bl, DataFixTypes.POI_CHUNK),
             PoiSection::codec,
             PoiSection::new,
             registryAccess,

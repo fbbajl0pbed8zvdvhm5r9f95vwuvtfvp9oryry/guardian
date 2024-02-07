@@ -98,7 +98,7 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
             if (optional.isPresent()) {
                 if (!level.isClientSide
                     && campfireBlockEntity.placeFood(
-                        player, player.getAbilities().instabuild ? itemStack2.copy() : itemStack2, optional.get().value().getCookingTime()
+                        player, player.hasInfiniteMaterials() ? itemStack2.copy() : itemStack2, optional.get().value().getCookingTime()
                     )) {
                     player.awardStat(Stats.INTERACT_WITH_CAMPFIRE);
                     return ItemInteractionResult.SUCCESS;

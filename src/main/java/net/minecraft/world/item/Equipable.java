@@ -23,6 +23,10 @@ public interface Equipable {
     default InteractionResultHolder<ItemStack> swapWithEquipmentSlot(Item item, Level level, Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
         EquipmentSlot equipmentSlot = Mob.getEquipmentSlotForItem(itemStack);
+        if (!player.canUseSlot(equipmentSlot)) {
+            return InteractionResultHolder.pass(itemStack);
+        }
+
         ItemStack itemStack2 = player.getItemBySlot(equipmentSlot);
         if ((!EnchantmentHelper.hasBindingCurse(itemStack2) || player.isCreative()) && !ItemStack.matches(itemStack, itemStack2)) {
             if (!level.isClientSide()) {

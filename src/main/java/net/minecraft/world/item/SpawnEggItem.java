@@ -116,10 +116,7 @@ public class SpawnEggItem extends Item {
                 return InteractionResultHolder.pass(itemStack);
             }
 
-            if (!player.getAbilities().instabuild) {
-                itemStack.shrink(1);
-            }
-
+            itemStack.consume(1, player);
             player.awardStat(Stats.ITEM_USED.get(this));
             level.gameEvent(player, GameEvent.ENTITY_PLACE, entity.position());
             return InteractionResultHolder.consume(itemStack);
@@ -190,10 +187,7 @@ public class SpawnEggItem extends Item {
             mob2.setCustomName(itemStack.getHoverName());
         }
 
-        if (!player.getAbilities().instabuild) {
-            itemStack.shrink(1);
-        }
-
+        itemStack.consume(1, player);
         return Optional.of(mob2);
     }
 }

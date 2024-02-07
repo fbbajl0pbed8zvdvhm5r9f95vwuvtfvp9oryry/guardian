@@ -303,6 +303,7 @@ public class RealmsUploadScreen extends RealmsScreen {
                                             uploadInfo,
                                             this.minecraft.getUser(),
                                             SharedConstants.getCurrentVersion().getName(),
+                                            this.selectedLevel.levelVersion().minecraftVersionName(),
                                             this.uploadStatus
                                         );
                                         fileUpload.upload(uploadResult -> {

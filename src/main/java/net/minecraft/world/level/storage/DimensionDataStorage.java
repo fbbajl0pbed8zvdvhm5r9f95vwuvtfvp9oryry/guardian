@@ -7,6 +7,7 @@ import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.PushbackInputStream;
 import java.util.Map;
 import java.util.function.BiFunction;
@@ -17,6 +18,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.util.FastBufferedInputStream;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.slf4j.Logger;
@@ -83,8 +85,8 @@ public class DimensionDataStorage {
         File file = this.getDataFile(string);
 
         try (
-            FileInputStream fileInputStream = new FileInputStream(file);
-            PushbackInputStream pushbackInputStream = new PushbackInputStream(fileInputStream, 2);
+            InputStream inputStream = new FileInputStream(file);
+            PushbackInputStream pushbackInputStream = new PushbackInputStream(new FastBufferedInputStream(inputStream), 2);
         ) {
             CompoundTag compoundTag;
             if (this.isGzip(pushbackInputStream)) {

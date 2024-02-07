@@ -45,6 +45,12 @@ public class AnimationState {
         }
     }
 
+    public void fastForward(int i, float f) {
+        if (this.isStarted()) {
+            this.accumulatedTime += (long)(i * 1000 * f) / 20L;
+        }
+    }
+
     public long getAccumulatedTime() {
         return this.accumulatedTime;
     }
