@@ -1664,6 +1664,7 @@ public class CreativeModeTabs {
                     output.accept(Items.BAT_SPAWN_EGG);
                     output.accept(Items.BEE_SPAWN_EGG);
                     output.accept(Items.BLAZE_SPAWN_EGG);
+                    output.accept(Items.BOGGED_SPAWN_EGG);
                     output.accept(Items.BREEZE_SPAWN_EGG);
                     output.accept(Items.CAMEL_SPAWN_EGG);
                     output.accept(Items.CAT_SPAWN_EGG);

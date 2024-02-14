@@ -15,7 +15,7 @@ public class UpdateOneTwentyOneAdventureAdvancements implements AdvancementSubPr
         VanillaAdventureAdvancements.createMonsterHunterAdvancement(
             advancementHolder,
             consumer,
-            Stream.concat(VanillaAdventureAdvancements.MOBS_TO_KILL.stream(), Stream.of(EntityType.BREEZE)).collect(Collectors.toList())
+            Stream.concat(VanillaAdventureAdvancements.MOBS_TO_KILL.stream(), Stream.of(EntityType.BREEZE, EntityType.BOGGED)).collect(Collectors.toList())
         );
     }
 }

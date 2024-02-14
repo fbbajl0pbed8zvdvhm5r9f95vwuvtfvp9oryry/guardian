@@ -10,7 +10,6 @@ import com.mojang.serialization.JsonOps;
 import java.lang.reflect.Field;
 import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.resources.RegistryOps;
 
 public class ParserUtils {
     private static final Field JSON_READER_POS = Util.make(() -> {
@@ -46,7 +45,7 @@ public class ParserUtils {
 
         try {
             JsonElement jsonElement = Streams.parse(jsonReader);
-            return Util.getOrThrow(codec.parse(RegistryOps.create(JsonOps.INSTANCE, provider), jsonElement), JsonParseException::new);
+            return Util.getOrThrow(codec.parse(provider.createSerializationContext(JsonOps.INSTANCE), jsonElement), JsonParseException::new);
         } catch (StackOverflowError stackOverflowError) {
             throw new JsonParseException(stackOverflowError);
         } finally {
