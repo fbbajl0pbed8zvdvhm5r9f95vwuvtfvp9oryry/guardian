@@ -23,6 +23,7 @@ public class OneTwentyOneEntityTypeTagProvider extends ValueLookupTagProvider<En
             .add(
                 EntityType.BREEZE,
                 EntityType.SKELETON,
+                EntityType.BOGGED,
                 EntityType.STRAY,
                 EntityType.ZOMBIE,
                 EntityType.HUSK,
@@ -30,6 +31,7 @@ public class OneTwentyOneEntityTypeTagProvider extends ValueLookupTagProvider<En
                 EntityType.CAVE_SPIDER,
                 EntityType.SLIME
             );
+        this.getOrCreateTagBuilder(EntityTypeTags.SKELETONS).add(EntityType.BOGGED);
     }
 }
 

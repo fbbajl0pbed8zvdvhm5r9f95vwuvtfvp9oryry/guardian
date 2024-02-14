@@ -16,7 +16,8 @@ public class OneTwentyOneAdventureTabAdvancementGenerator implements Advancement
         VanillaAdventureTabAdvancementGenerator.createKillMobAdvancements(
             advancementEntry,
             exporter,
-            Stream.concat(VanillaAdventureTabAdvancementGenerator.MONSTERS.stream(), Stream.of(EntityType.BREEZE)).collect(Collectors.toList())
+            Stream.concat(VanillaAdventureTabAdvancementGenerator.MONSTERS.stream(), Stream.of(EntityType.BREEZE, EntityType.BOGGED))
+                .collect(Collectors.toList())
         );
     }
 }

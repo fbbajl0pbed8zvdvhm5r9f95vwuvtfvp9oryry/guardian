@@ -8,7 +8,6 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import java.lang.reflect.Field;
-import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryWrapper;
 
 public class JsonReaderUtils {
@@ -45,7 +44,7 @@ public class JsonReaderUtils {
 
         try {
             JsonElement jsonElement = Streams.parse(jsonReader);
-            return Util.getResult(codec.parse(RegistryOps.of(JsonOps.INSTANCE, registryLookup), jsonElement), JsonParseException::new);
+            return Util.getResult(codec.parse(registryLookup.getOps(JsonOps.INSTANCE), jsonElement), JsonParseException::new);
         } catch (StackOverflowError stackOverflowError) {
             throw new JsonParseException(stackOverflowError);
         } finally {
