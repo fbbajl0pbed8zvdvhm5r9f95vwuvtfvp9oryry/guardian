@@ -22,6 +22,7 @@ public class UpdateOneTwentyOneEntityTypeTagsProvider extends IntrinsicHolderTag
             .add(
                 EntityType.BREEZE,
                 EntityType.SKELETON,
+                EntityType.BOGGED,
                 EntityType.STRAY,
                 EntityType.ZOMBIE,
                 EntityType.HUSK,
@@ -29,6 +30,7 @@ public class UpdateOneTwentyOneEntityTypeTagsProvider extends IntrinsicHolderTag
                 EntityType.CAVE_SPIDER,
                 EntityType.SLIME
             );
+        this.tag(EntityTypeTags.SKELETONS).add(EntityType.BOGGED);
     }
 }
 
