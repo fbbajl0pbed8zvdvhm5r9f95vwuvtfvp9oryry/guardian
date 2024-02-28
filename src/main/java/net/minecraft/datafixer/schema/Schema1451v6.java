@@ -13,6 +13,7 @@ import com.mojang.serialization.DynamicOps;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
+import net.minecraft.datafixer.FixUtil;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.util.Identifier;
 
@@ -99,27 +100,16 @@ public class Schema1451v6 extends IdentifierNormalizingSchema {
             TypeReferences.STATS,
             () -> DSL.optionalFields(
                 "stats",
-                DSL.optionalFields(
-                    "minecraft:mined",
-                    DSL.compoundList(TypeReferences.BLOCK_NAME.in(schema), DSL.constType(DSL.intType())),
-                    "minecraft:crafted",
-                    supplier.get(),
-                    "minecraft:used",
-                    supplier.get(),
-                    "minecraft:broken",
-                    supplier.get(),
-                    "minecraft:picked_up",
-                    supplier.get(),
-                    DSL.optionalFields(
-                        "minecraft:dropped",
-                        supplier.get(),
-                        "minecraft:killed",
-                        DSL.compoundList(TypeReferences.ENTITY_NAME.in(schema), DSL.constType(DSL.intType())),
-                        "minecraft:killed_by",
-                        DSL.compoundList(TypeReferences.ENTITY_NAME.in(schema), DSL.constType(DSL.intType())),
-                        "minecraft:custom",
-                        DSL.compoundList(DSL.constType(getIdentifierType()), DSL.constType(DSL.intType()))
-                    )
+                FixUtil.method_57188(
+                    Pair.of("minecraft:mined", DSL.compoundList(TypeReferences.BLOCK_NAME.in(schema), DSL.constType(DSL.intType()))),
+                    Pair.of("minecraft:crafted", supplier.get()),
+                    Pair.of("minecraft:used", supplier.get()),
+                    Pair.of("minecraft:broken", supplier.get()),
+                    Pair.of("minecraft:picked_up", supplier.get()),
+                    Pair.of("minecraft:dropped", supplier.get()),
+                    Pair.of("minecraft:killed", DSL.compoundList(TypeReferences.ENTITY_NAME.in(schema), DSL.constType(DSL.intType()))),
+                    Pair.of("minecraft:killed_by", DSL.compoundList(TypeReferences.ENTITY_NAME.in(schema), DSL.constType(DSL.intType()))),
+                    Pair.of("minecraft:custom", DSL.compoundList(DSL.constType(getIdentifierType()), DSL.constType(DSL.intType())))
                 )
             )
         );

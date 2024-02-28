@@ -26,6 +26,7 @@ import net.minecraft.predicate.entity.EntityFlagsPredicate;
 import net.minecraft.predicate.entity.EntityPredicate;
 import net.minecraft.predicate.entity.TypeSpecificPredicate;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.util.Identifier;
 
@@ -57,7 +58,7 @@ public abstract class EntityLootTableGenerator implements LootTableGenerator {
     public abstract void generate();
 
     @Override
-    public void accept(BiConsumer<Identifier, LootTable.Builder> exporter) {
+    public void accept(RegistryWrapper.WrapperLookup registryLookup, BiConsumer<Identifier, LootTable.Builder> consumer) {
         this.generate();
         Set<Identifier> set = Sets.newHashSet();
         Registries.ENTITY_TYPE
@@ -88,7 +89,7 @@ public abstract class EntityLootTableGenerator implements LootTableGenerator {
                                             );
                                         }
 
-                                        exporter.accept(lootTableId, lootTableBuilder);
+                                        consumer.accept(lootTableId, lootTableBuilder);
                                     }
                                 );
                             }

@@ -539,7 +539,7 @@
         {pos: [6, 10, 4], state: "minecraft:air"},
         {pos: [6, 10, 5], state: "minecraft:air"},
         {pos: [6, 10, 6], state: "minecraft:air"},
-        {pos: [6, 1, 6], state: "minecraft:chest{waterlogged:false,facing:north,type:single}", nbt: {Items: [{Count: 1b, Slot: 8b, id: "minecraft:allium"}, {Count: 1b, Slot: 10b, id: "minecraft:allium"}, {Count: 1b, Slot: 11b, id: "minecraft:allium"}, {Count: 1b, Slot: 12b, id: "minecraft:allium"}, {Count: 1b, Slot: 14b, id: "minecraft:allium"}, {Count: 1b, Slot: 15b, id: "minecraft:allium"}, {Count: 1b, Slot: 16b, id: "minecraft:allium"}, {Count: 1b, Slot: 18b, id: "minecraft:allium"}], id: "minecraft:chest"}}
+        {pos: [6, 1, 6], state: "minecraft:chest{waterlogged:false,facing:north,type:single}", nbt: {Items: [{Slot: 8b, count: 1, id: "minecraft:allium"}, {Slot: 10b, count: 1, id: "minecraft:allium"}, {Slot: 11b, count: 1, id: "minecraft:allium"}, {Slot: 12b, count: 1, id: "minecraft:allium"}, {Slot: 14b, count: 1, id: "minecraft:allium"}, {Slot: 15b, count: 1, id: "minecraft:allium"}, {Slot: 16b, count: 1, id: "minecraft:allium"}, {Slot: 18b, count: 1, id: "minecraft:allium"}], id: "minecraft:chest"}}
     ],
     entities: [],
     palette: [

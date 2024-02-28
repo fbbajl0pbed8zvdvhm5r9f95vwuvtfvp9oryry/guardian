@@ -29,8 +29,12 @@ public abstract class AbstractFireballEntity extends ExplosiveProjectileEntity i
         super(entityType, livingEntity, d, e, f, world);
     }
 
-    public void setItem(ItemStack stack) {
-        this.getDataTracker().set(ITEM, stack.copyWithCount(1));
+    public void setItem(ItemStack itemStack) {
+        if (itemStack.isEmpty()) {
+            this.getDataTracker().set(ITEM, this.getItem());
+        } else {
+            this.getDataTracker().set(ITEM, itemStack.copyWithCount(1));
+        }
     }
 
     @Override
@@ -46,14 +50,14 @@ public abstract class AbstractFireballEntity extends ExplosiveProjectileEntity i
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        nbt.put("Item", this.getStack().writeNbt(new NbtCompound()));
+        nbt.put("Item", this.getStack().encode(this.getRegistryManager()));
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         if (nbt.contains("Item", NbtElement.COMPOUND_TYPE)) {
-            this.setItem(ItemStack.fromNbt(nbt.getCompound("Item")));
+            this.setItem(ItemStack.fromNbt(this.getRegistryManager(), nbt.getCompound("Item")).orElse(this.getItem()));
         } else {
             this.setItem(this.getItem());
         }

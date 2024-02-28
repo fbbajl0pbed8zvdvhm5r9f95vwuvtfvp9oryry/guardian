@@ -190,6 +190,9 @@ public final class NbtHelper {
 
         if (standard instanceof NbtCompound nbtCompound) {
             NbtCompound nbtCompound2 = (NbtCompound)subject;
+            if (nbtCompound2.getSize() < nbtCompound.getSize()) {
+                return false;
+            }
 
             for (String string : nbtCompound.getKeys()) {
                 NbtElement nbtElement = nbtCompound.get(string);
@@ -203,6 +206,10 @@ public final class NbtHelper {
             NbtList nbtList2 = (NbtList)subject;
             if (nbtList.isEmpty()) {
                 return nbtList2.isEmpty();
+            }
+
+            if (nbtList2.size() < nbtList.size()) {
+                return false;
             }
 
             for (NbtElement nbtElement2 : nbtList) {

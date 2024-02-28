@@ -121,9 +121,7 @@ public class MoveControl implements Control {
         if (entityNavigation != null) {
             PathNodeMaker pathNodeMaker = entityNavigation.getNodeMaker();
             if (pathNodeMaker != null
-                && pathNodeMaker.getDefaultNodeType(
-                        this.entity.getWorld(), MathHelper.floor(this.entity.getX() + x), this.entity.getBlockY(), MathHelper.floor(this.entity.getZ() + z)
-                    )
+                && pathNodeMaker.getDefaultNodeType(this.entity, BlockPos.ofFloored(this.entity.getX() + x, this.entity.getBlockY(), this.entity.getZ() + z))
                     != PathNodeType.WALKABLE) {
                 return false;
             }

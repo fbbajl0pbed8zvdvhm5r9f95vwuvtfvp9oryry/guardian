@@ -2,13 +2,15 @@ package net.minecraft.recipe;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Predicate;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.PotionItem;
 import net.minecraft.potion.Potion;
-import net.minecraft.potion.PotionUtil;
 import net.minecraft.potion.Potions;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -77,10 +79,13 @@ public class BrewingRecipeRegistry {
     }
 
     protected static boolean hasPotionRecipe(ItemStack input, ItemStack ingredient) {
-        RegistryEntry<Potion> registryEntry = PotionUtil.getPotion(input);
+        Optional<RegistryEntry<Potion>> optional = input.getOrDefault(DataComponentTypes.POTION_CONTENTS, PotionContentsComponent.DEFAULT).potion();
+        if (optional.isEmpty()) {
+            return false;
+        }
 
         for (BrewingRecipeRegistry.Recipe<Potion> recipe : POTION_RECIPES) {
-            if (recipe.from.matches(registryEntry) && recipe.ingredient.test(ingredient)) {
+            if (recipe.from.matches(optional.get()) && recipe.ingredient.test(ingredient)) {
                 return true;
             }
         }
@@ -93,17 +98,20 @@ public class BrewingRecipeRegistry {
             return input;
         }
 
-        RegistryEntry<Potion> registryEntry = PotionUtil.getPotion(input);
+        Optional<RegistryEntry<Potion>> optional = input.getOrDefault(DataComponentTypes.POTION_CONTENTS, PotionContentsComponent.DEFAULT).potion();
+        if (optional.isEmpty()) {
+            return input;
+        }
 
         for (BrewingRecipeRegistry.Recipe<Item> recipe : ITEM_RECIPES) {
             if (input.itemMatches(recipe.from) && recipe.ingredient.test(ingredient)) {
-                return PotionUtil.setPotion(new ItemStack(recipe.to), registryEntry);
+                return PotionContentsComponent.createStack(recipe.to.value(), optional.get());
             }
         }
 
         for (BrewingRecipeRegistry.Recipe<Potion> recipe2 : POTION_RECIPES) {
-            if (recipe2.from.matches(registryEntry) && recipe2.ingredient.test(ingredient)) {
-                return PotionUtil.setPotion(new ItemStack(input.getItem()), recipe2.to);
+            if (recipe2.from.matches(optional.get()) && recipe2.ingredient.test(ingredient)) {
+                return PotionContentsComponent.createStack(input.getItem(), recipe2.to);
             }
         }
 

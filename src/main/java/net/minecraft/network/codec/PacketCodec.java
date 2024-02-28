@@ -1,11 +1,15 @@
 package net.minecraft.network.codec;
 
+import com.google.common.base.Suppliers;
 import com.mojang.datafixers.util.Function3;
 import com.mojang.datafixers.util.Function4;
 import com.mojang.datafixers.util.Function5;
+import com.mojang.datafixers.util.Function6;
 import io.netty.buffer.ByteBuf;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 /**
  * A codec that is used for serializing a packet.
@@ -342,6 +346,64 @@ public interface PacketCodec<B, V> extends PacketDecoder<B, V>, PacketEncoder<B,
                 codec3.encode(buf, from3.apply(value));
                 codec4.encode(buf, from4.apply(value));
                 codec5.encode(buf, from5.apply(value));
+            }
+        };
+    }
+
+    /**
+     * {@return a codec for encoding six values}
+     */
+    static <B, C, T1, T2, T3, T4, T5, T6> PacketCodec<B, C> tuple(
+        final PacketCodec<? super B, T1> codec1,
+        final Function<C, T1> from1,
+        final PacketCodec<? super B, T2> codec2,
+        final Function<C, T2> from2,
+        final PacketCodec<? super B, T3> codec3,
+        final Function<C, T3> from3,
+        final PacketCodec<? super B, T4> codec4,
+        final Function<C, T4> from4,
+        final PacketCodec<? super B, T5> codec5,
+        final Function<C, T5> from5,
+        final PacketCodec<? super B, T6> codec6,
+        final Function<C, T6> from6,
+        final Function6<T1, T2, T3, T4, T5, T6, C> to
+    ) {
+        return new PacketCodec<B, C>() {
+            @Override
+            public C decode(B buf) {
+                T1 object = codec1.decode(buf);
+                T2 object2 = codec2.decode(buf);
+                T3 object3 = codec3.decode(buf);
+                T4 object4 = codec4.decode(buf);
+                T5 object5 = codec5.decode(buf);
+                T6 object6 = codec6.decode(buf);
+                return to.apply(object, object2, object3, object4, object5, object6);
+            }
+
+            @Override
+            public void encode(B buf, C value) {
+                codec1.encode(buf, from1.apply(value));
+                codec2.encode(buf, from2.apply(value));
+                codec3.encode(buf, from3.apply(value));
+                codec4.encode(buf, from4.apply(value));
+                codec5.encode(buf, from5.apply(value));
+                codec6.encode(buf, from6.apply(value));
+            }
+        };
+    }
+
+    static <B, T> PacketCodec<B, T> recursive(final UnaryOperator<PacketCodec<B, T>> codecGetter) {
+        return new PacketCodec<B, T>() {
+            private final Supplier<PacketCodec<B, T>> codecSupplier = Suppliers.memoize(() -> codecGetter.apply(this));
+
+            @Override
+            public T decode(B buf) {
+                return this.codecSupplier.get().decode(buf);
+            }
+
+            @Override
+            public void encode(B buf, T value) {
+                this.codecSupplier.get().encode(buf, value);
             }
         };
     }

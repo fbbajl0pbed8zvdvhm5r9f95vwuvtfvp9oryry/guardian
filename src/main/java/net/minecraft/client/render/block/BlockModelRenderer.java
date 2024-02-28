@@ -213,6 +213,7 @@ public class BlockModelRenderer {
             f,
             g,
             h,
+            1.0F,
             new int[]{light0, light1, light2, light3},
             overlay,
             true
@@ -348,7 +349,7 @@ public class BlockModelRenderer {
                 h = 1.0F;
             }
 
-            vertexConsumer.quad(entry, bakedQuad, f, g, h, light, overlay);
+            vertexConsumer.quad(entry, bakedQuad, f, g, h, 1.0F, light, overlay);
         }
     }
 

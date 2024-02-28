@@ -16,13 +16,11 @@ import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.ParentElement;
 import net.minecraft.client.gui.Selectable;
 import net.minecraft.client.gui.navigation.NavigationDirection;
-import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
@@ -30,6 +28,8 @@ import net.minecraft.util.math.MathHelper;
 public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extends ContainerWidget {
     protected static final int field_45909 = 6;
     private static final Identifier SCROLLER_TEXTURE = new Identifier("widget/scroller");
+    private static final Identifier SCROLLER_BACKGROUND_TEXTURE = new Identifier("widget/scroller_background");
+    private static final Identifier MENU_LIST_BACKGROUND_TEXTURE = new Identifier("textures/gui/menu_list_background.png");
     protected final MinecraftClient client;
     protected final int itemHeight;
     private final List<E> children = new EntryListWidget.Entries();
@@ -40,7 +40,6 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     private boolean scrolling;
     @Nullable
     private E selected;
-    private boolean renderBackground = true;
     @Nullable
     private E hoveredEntry;
 
@@ -76,10 +75,6 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
 
     public E getFirst() {
         return this.children.get(0);
-    }
-
-    public void setRenderBackground(boolean renderBackground) {
-        this.renderBackground = renderBackground;
     }
 
     @Nullable
@@ -140,7 +135,16 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         int l = j + i;
         int m = MathHelper.floor(y - this.getY()) - this.headerHeight + (int)this.getScrollAmount() - 4;
         int n = m / this.itemHeight;
-        return x < this.getScrollbarPositionX() && x >= k && x <= l && n >= 0 && m >= 0 && n < this.getEntryCount() ? this.children().get(n) : null;
+        return x >= k && x <= l && n >= 0 && m >= 0 && n < this.getEntryCount() ? this.children().get(n) : null;
+    }
+
+    public void position(int width, ThreePartsLayoutWidget layout) {
+        this.position(width, layout.getContentHeight(), layout.getHeaderHeight());
+    }
+
+    public void position(int width, int height, int y) {
+        this.setDimensions(width, height);
+        this.setPosition(0, y);
     }
 
     protected int getMaxPosition() {
@@ -165,53 +169,60 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     @Override
     public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
         this.hoveredEntry = this.isMouseOver(mouseX, mouseY) ? this.getEntryAtPosition(mouseX, mouseY) : null;
-        if (this.renderBackground) {
-            context.setShaderColor(0.125F, 0.125F, 0.125F, 1.0F);
-            int i = 32;
-            context.drawTexture(
-                Screen.OPTIONS_BACKGROUND_TEXTURE,
-                this.getX(),
-                this.getY(),
-                this.getRight(),
-                this.getBottom() + (int)this.getScrollAmount(),
-                this.width,
-                this.height,
-                32,
-                32
-            );
-            context.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        }
-
+        this.drawMenuListBackground(context);
         this.enableScissor(context);
         if (this.renderHeader) {
-            int j = this.getRowLeft();
-            int k = this.getY() + 4 - (int)this.getScrollAmount();
-            this.renderHeader(context, j, k);
+            int i = this.getRowLeft();
+            int j = this.getY() + 4 - (int)this.getScrollAmount();
+            this.renderHeader(context, i, j);
         }
 
         this.renderList(context, mouseX, mouseY, delta);
         context.disableScissor();
-        if (this.renderBackground) {
-            int l = 4;
-            context.fillGradient(RenderLayer.getGuiOverlay(), this.getX(), this.getY(), this.getRight(), this.getY() + 4, Colors.BLACK, 0, 0);
-            context.fillGradient(RenderLayer.getGuiOverlay(), this.getX(), this.getBottom() - 4, this.getRight(), this.getBottom(), 0, Colors.BLACK, 0);
-        }
-
-        int m = this.getMaxScroll();
-        if (m > 0) {
-            int n = this.getScrollbarPositionX();
-            int o = (int)((float)(this.height * this.height) / this.getMaxPosition());
-            o = MathHelper.clamp(o, 32, this.height - 8);
-            int p = (int)this.getScrollAmount() * (this.height - o) / m + this.getY();
-            if (p < this.getY()) {
-                p = this.getY();
+        this.drawHeaderAndFooterSeparators(context);
+        if (this.isScrollbarVisible()) {
+            int k = this.getScrollbarPositionX();
+            int l = (int)((float)(this.height * this.height) / this.getMaxPosition());
+            l = MathHelper.clamp(l, 32, this.height - 8);
+            int m = (int)this.getScrollAmount() * (this.height - l) / this.getMaxScroll() + this.getY();
+            if (m < this.getY()) {
+                m = this.getY();
             }
 
-            context.fill(n, this.getY(), n + 6, this.getBottom(), -16777216);
-            context.drawGuiTexture(SCROLLER_TEXTURE, n, p, 6, o);
+            RenderSystem.enableBlend();
+            context.drawGuiTexture(SCROLLER_BACKGROUND_TEXTURE, k, this.getY(), 6, this.getHeight());
+            context.drawGuiTexture(SCROLLER_TEXTURE, k, m, 6, l);
+            RenderSystem.disableBlend();
         }
 
         this.renderDecorations(context, mouseX, mouseY);
+        RenderSystem.disableBlend();
+    }
+
+    protected boolean isScrollbarVisible() {
+        return this.getMaxScroll() > 0;
+    }
+
+    protected void drawHeaderAndFooterSeparators(DrawContext context) {
+        RenderSystem.enableBlend();
+        context.drawTexture(CreateWorldScreen.HEADER_SEPARATOR_TEXTURE, this.getX(), this.getY() - 2, 0.0F, 0.0F, this.getWidth(), 2, 32, 2);
+        context.drawTexture(CreateWorldScreen.FOOTER_SEPARATOR_TEXTURE, this.getX(), this.getBottom(), 0.0F, 0.0F, this.getWidth(), 2, 32, 2);
+        RenderSystem.disableBlend();
+    }
+
+    protected void drawMenuListBackground(DrawContext context) {
+        RenderSystem.enableBlend();
+        context.drawTexture(
+            MENU_LIST_BACKGROUND_TEXTURE,
+            this.getX(),
+            this.getY(),
+            this.getRight(),
+            this.getBottom() + (int)this.getScrollAmount(),
+            this.getWidth(),
+            this.getHeight(),
+            32,
+            32
+        );
         RenderSystem.disableBlend();
     }
 
@@ -257,7 +268,15 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     protected int getScrollbarPositionX() {
-        return this.width / 2 + 124;
+        return this.method_57718();
+    }
+
+    protected int method_57718() {
+        return this.method_57711() + this.method_57716();
+    }
+
+    private int method_57716() {
+        return 10;
     }
 
     protected boolean isSelectButton(int button) {
@@ -427,8 +446,16 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         return this.getX() + this.width / 2 - this.getRowWidth() / 2 + 2;
     }
 
+    private int method_57710() {
+        return this.getX() + this.width / 2 - this.getRowWidth() / 2;
+    }
+
     public int getRowRight() {
         return this.getRowLeft() + this.getRowWidth();
+    }
+
+    private int method_57711() {
+        return this.method_57710() + this.getRowWidth();
     }
 
     protected int getRowTop(int index) {

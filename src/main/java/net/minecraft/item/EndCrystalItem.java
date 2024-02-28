@@ -54,10 +54,5 @@ public class EndCrystalItem extends Item {
         context.getStack().decrement(1);
         return ActionResult.success(world.isClient);
     }
-
-    @Override
-    public boolean hasGlint(ItemStack stack) {
-        return true;
-    }
 }
 

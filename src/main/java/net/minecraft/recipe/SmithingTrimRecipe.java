@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.stream.Stream;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -42,17 +43,14 @@ public class SmithingTrimRecipe implements SmithingRecipe {
             Optional<RegistryEntry.Reference<ArmorTrimMaterial>> optional = ArmorTrimMaterials.get(registryManager, inventory.getStack(2));
             Optional<RegistryEntry.Reference<ArmorTrimPattern>> optional2 = ArmorTrimPatterns.get(registryManager, inventory.getStack(0));
             if (optional.isPresent() && optional2.isPresent()) {
-                Optional<ArmorTrim> optional3 = ArmorTrim.getTrim(registryManager, itemStack, false);
-                if (optional3.isPresent() && optional3.get().equals(optional2.get(), optional.get())) {
+                ArmorTrim armorTrim = itemStack.get(DataComponentTypes.TRIM);
+                if (armorTrim != null && armorTrim.equals(optional2.get(), optional.get())) {
                     return ItemStack.EMPTY;
                 }
 
-                ItemStack itemStack2 = itemStack.copy();
-                itemStack2.setCount(1);
-                ArmorTrim armorTrim = new ArmorTrim(optional.get(), optional2.get());
-                if (ArmorTrim.apply(registryManager, itemStack2, armorTrim)) {
-                    return itemStack2;
-                }
+                ItemStack itemStack2 = itemStack.copyWithCount(1);
+                itemStack2.set(DataComponentTypes.TRIM, new ArmorTrim(optional.get(), optional2.get()));
+                return itemStack2;
             }
         }
 
@@ -63,13 +61,9 @@ public class SmithingTrimRecipe implements SmithingRecipe {
     public ItemStack getResult(DynamicRegistryManager registryManager) {
         ItemStack itemStack = new ItemStack(Items.IRON_CHESTPLATE);
         Optional<RegistryEntry.Reference<ArmorTrimPattern>> optional = registryManager.get(RegistryKeys.TRIM_PATTERN).streamEntries().findFirst();
-        if (optional.isPresent()) {
-            Optional<RegistryEntry.Reference<ArmorTrimMaterial>> optional2 = registryManager.get(RegistryKeys.TRIM_MATERIAL)
-                .getEntry(ArmorTrimMaterials.REDSTONE);
-            if (optional2.isPresent()) {
-                ArmorTrim armorTrim = new ArmorTrim(optional2.get(), optional.get());
-                ArmorTrim.apply(registryManager, itemStack, armorTrim);
-            }
+        Optional<RegistryEntry.Reference<ArmorTrimMaterial>> optional2 = registryManager.get(RegistryKeys.TRIM_MATERIAL).getEntry(ArmorTrimMaterials.REDSTONE);
+        if (optional.isPresent() && optional2.isPresent()) {
+            itemStack.set(DataComponentTypes.TRIM, new ArmorTrim(optional2.get(), optional.get()));
         }
 
         return itemStack;

@@ -249,6 +249,16 @@ public class DrawContext {
         vertexConsumer.vertex(matrix4f, endX, startY, z).color(g, h, i, f).next();
     }
 
+    public void fillWithLayer(RenderLayer layer, int startX, int startY, int endX, int endY, int z) {
+        Matrix4f matrix4f = this.matrices.peek().getPositionMatrix();
+        VertexConsumer vertexConsumer = this.vertexConsumers.getBuffer(layer);
+        vertexConsumer.vertex(matrix4f, startX, startY, z).next();
+        vertexConsumer.vertex(matrix4f, startX, endY, z).next();
+        vertexConsumer.vertex(matrix4f, endX, endY, z).next();
+        vertexConsumer.vertex(matrix4f, endX, startY, z).next();
+        this.tryDraw();
+    }
+
     public void drawCenteredTextWithShadow(TextRenderer textRenderer, String text, int centerX, int y, int color) {
         this.drawTextWithShadow(textRenderer, text, centerX - textRenderer.getWidth(text) / 2, y, color);
     }
@@ -631,8 +641,7 @@ public class DrawContext {
                 CrashReport crashReport = CrashReport.create(throwable, "Rendering item");
                 CrashReportSection crashReportSection = crashReport.addElement("Item being rendered");
                 crashReportSection.add("Item Type", () -> String.valueOf(stack.getItem()));
-                crashReportSection.add("Item Damage", () -> String.valueOf(stack.getDamage()));
-                crashReportSection.add("Item NBT", () -> String.valueOf(stack.getNbt()));
+                crashReportSection.add("Item Components", () -> String.valueOf(stack.getComponents()));
                 crashReportSection.add("Item Foil", () -> String.valueOf(stack.hasGlint()));
                 throw new CrashException(crashReport);
             }

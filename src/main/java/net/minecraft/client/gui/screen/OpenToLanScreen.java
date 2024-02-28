@@ -84,10 +84,13 @@ public class OpenToLanScreen extends Screen {
         this.addDrawableChild(this.portField);
         this.addDrawableChild(buttonWidget);
         this.addDrawableChild(
-            ButtonWidget.builder(ScreenTexts.CANCEL, button -> this.client.setScreen(this.parent))
-                .dimensions(this.width / 2 + 5, this.height - 28, 150, 20)
-                .build()
+            ButtonWidget.builder(ScreenTexts.CANCEL, button -> this.close()).dimensions(this.width / 2 + 5, this.height - 28, 150, 20).build()
         );
+    }
+
+    @Override
+    public void close() {
+        this.client.setScreen(this.parent);
     }
 
     @Nullable

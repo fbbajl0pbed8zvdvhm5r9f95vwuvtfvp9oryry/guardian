@@ -712,10 +712,10 @@
         {pos: [10, 1, 5], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:street", pool: "minecraft:village/savanna/zombie/streets", target: "minecraft:street"}},
         {pos: [1, 2, 1], state: "minecraft:bell{attachment:floor,powered:false,facing:east}", nbt: {id: "minecraft:bell"}},
         {pos: [9, 2, 9], state: "minecraft:bell{attachment:floor,powered:false,facing:west}", nbt: {id: "minecraft:bell"}},
-        {pos: [4, 4, 5], state: "minecraft:brown_wall_banner{facing:west}", nbt: {Patterns: [], id: "minecraft:banner"}},
-        {pos: [5, 4, 4], state: "minecraft:brown_wall_banner{facing:north}", nbt: {Patterns: [], id: "minecraft:banner"}},
-        {pos: [5, 4, 6], state: "minecraft:brown_wall_banner{facing:south}", nbt: {Patterns: [], id: "minecraft:banner"}},
-        {pos: [6, 4, 5], state: "minecraft:brown_wall_banner{facing:east}", nbt: {Patterns: [], id: "minecraft:banner"}}
+        {pos: [4, 4, 5], state: "minecraft:brown_wall_banner{facing:west}", nbt: {id: "minecraft:banner", patterns: []}},
+        {pos: [5, 4, 4], state: "minecraft:brown_wall_banner{facing:north}", nbt: {id: "minecraft:banner", patterns: []}},
+        {pos: [5, 4, 6], state: "minecraft:brown_wall_banner{facing:south}", nbt: {id: "minecraft:banner", patterns: []}},
+        {pos: [6, 4, 5], state: "minecraft:brown_wall_banner{facing:east}", nbt: {id: "minecraft:banner", patterns: []}}
     ],
     entities: [],
     palette: [

@@ -3,12 +3,10 @@ package net.minecraft.server.world;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.DataFixer;
-import com.mojang.datafixers.util.Either;
 import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
@@ -121,7 +119,7 @@ public class ServerChunkManager extends ChunkManager {
         return this.threadedAnvilChunkStorage.getTotalChunksLoadedCount();
     }
 
-    private void putInCache(long pos, Chunk chunk, ChunkStatus status) {
+    private void putInCache(long pos, @Nullable Chunk chunk, ChunkStatus status) {
         for (int i = 3; i > 0; i--) {
             this.chunkPosCache[i] = this.chunkPosCache[i - 1];
             this.chunkStatusCache[i] = this.chunkStatusCache[i - 1];
@@ -154,15 +152,14 @@ public class ServerChunkManager extends ChunkManager {
         }
 
         profiler.visit("getChunkCacheMiss");
-        CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> completableFuture = this.getChunkFuture(x, z, leastStatus, create);
+        CompletableFuture<OptionalChunk<Chunk>> completableFuture = this.getChunkFuture(x, z, leastStatus, create);
         this.mainThreadExecutor.runTasks(completableFuture::isDone);
-        Chunk chunk2 = completableFuture.join().map(chunk -> (Chunk)chunk, unloaded -> {
-            if (create) {
-                throw (IllegalStateException)Util.throwOrPause(new IllegalStateException("Chunk not there when requested: " + unloaded));
-            } else {
-                return null;
-            }
-        });
+        OptionalChunk<Chunk> optionalChunk = completableFuture.join();
+        Chunk chunk2 = optionalChunk.orElse(null);
+        if (chunk2 == null && create) {
+            throw (IllegalStateException)Util.throwOrPause(new IllegalStateException("Chunk not there when requested: " + optionalChunk.getError()));
+        }
+
         this.putInCache(l, chunk2, leastStatus);
         return chunk2;
     }
@@ -189,12 +186,12 @@ public class ServerChunkManager extends ChunkManager {
             return null;
         }
 
-        Either<Chunk, ChunkHolder.Unloaded> either = chunkHolder.getValidFutureFor(ChunkStatus.FULL).getNow(null);
-        if (either == null) {
+        OptionalChunk<Chunk> optionalChunk = chunkHolder.getValidFutureFor(ChunkStatus.FULL).getNow(null);
+        if (optionalChunk == null) {
             return null;
         }
 
-        Chunk chunk2 = either.left().orElse(null);
+        Chunk chunk2 = optionalChunk.orElse(null);
         if (chunk2 != null) {
             this.putInCache(l, chunk2, ChunkStatus.FULL);
             if (chunk2 instanceof WorldChunk) {
@@ -211,25 +208,23 @@ public class ServerChunkManager extends ChunkManager {
         Arrays.fill(this.chunkCache, null);
     }
 
-    public CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> getChunkFutureSyncOnMainThread(
-        int chunkX, int chunkZ, ChunkStatus leastStatus, boolean create
-    ) {
+    public CompletableFuture<OptionalChunk<Chunk>> getChunkFutureSyncOnMainThread(int chunkX, int chunkZ, ChunkStatus leastStatus, boolean create) {
         boolean bl = Thread.currentThread() == this.serverThread;
-        CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> completableFuture;
+        CompletableFuture<OptionalChunk<Chunk>> completableFuture;
         if (bl) {
             completableFuture = this.getChunkFuture(chunkX, chunkZ, leastStatus, create);
             this.mainThreadExecutor.runTasks(completableFuture::isDone);
         } else {
-            completableFuture = CompletableFuture.<CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>>>supplyAsync(
+            completableFuture = CompletableFuture.<CompletableFuture<OptionalChunk<Chunk>>>supplyAsync(
                     () -> this.getChunkFuture(chunkX, chunkZ, leastStatus, create), this.mainThreadExecutor
                 )
-                .thenCompose(completableFuturex -> (CompletionStage<Either<Chunk, ChunkHolder.Unloaded>>)completableFuturex);
+                .thenCompose(completableFuturex -> (CompletionStage<OptionalChunk<Chunk>>)completableFuturex);
         }
 
         return completableFuture;
     }
 
-    private CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> getChunkFuture(int chunkX, int chunkZ, ChunkStatus leastStatus, boolean create) {
+    private CompletableFuture<OptionalChunk<Chunk>> getChunkFuture(int chunkX, int chunkZ, ChunkStatus leastStatus, boolean create) {
         ChunkPos chunkPos = new ChunkPos(chunkX, chunkZ);
         long l = chunkPos.toLong();
         int i = ChunkLevels.getLevelFromStatus(leastStatus);
@@ -275,9 +270,9 @@ public class ServerChunkManager extends ChunkManager {
 
         while (true) {
             ChunkStatus chunkStatus = CHUNK_STATUSES.get(i);
-            Optional<Chunk> optional = chunkHolder.getFutureFor(chunkStatus).getNow(ChunkHolder.UNLOADED_CHUNK).left();
-            if (optional.isPresent()) {
-                return optional.get();
+            Chunk chunk = chunkHolder.getFutureFor(chunkStatus).getNow(ChunkHolder.UNLOADED_CHUNK).orElse(null);
+            if (chunk != null) {
+                return chunk;
             }
 
             if (chunkStatus == ChunkStatus.INITIALIZE_LIGHT.getPrevious()) {
@@ -314,14 +309,9 @@ public class ServerChunkManager extends ChunkManager {
         ChunkHolder chunkHolder = this.getChunkHolder(pos);
         if (chunkHolder == null) {
             return false;
+        } else {
+            return !this.world.shouldTickBlocksInChunk(pos) ? false : chunkHolder.getTickingFuture().getNow(ChunkHolder.UNLOADED_WORLD_CHUNK).isPresent();
         }
-
-        if (!this.world.shouldTickBlocksInChunk(pos)) {
-            return false;
-        }
-
-        Either<WorldChunk, ChunkHolder.Unloaded> either = chunkHolder.getTickingFuture().getNow(null);
-        return either != null && either.left().isPresent();
     }
 
     public void save(boolean flush) {
@@ -417,7 +407,7 @@ public class ServerChunkManager extends ChunkManager {
     private void ifChunkLoaded(long pos, Consumer<WorldChunk> chunkConsumer) {
         ChunkHolder chunkHolder = this.getChunkHolder(pos);
         if (chunkHolder != null) {
-            chunkHolder.getAccessibleFuture().getNow(ChunkHolder.UNLOADED_WORLD_CHUNK).left().ifPresent(chunkConsumer);
+            chunkHolder.getAccessibleFuture().getNow(ChunkHolder.UNLOADED_WORLD_CHUNK).ifPresent(chunkConsumer);
         }
     }
 

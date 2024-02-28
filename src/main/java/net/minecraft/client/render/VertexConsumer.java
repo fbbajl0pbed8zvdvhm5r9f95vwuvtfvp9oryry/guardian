@@ -214,8 +214,8 @@ public interface VertexConsumer {
      * @throws IllegalStateException if a color has been set in {@link
      * #fixedColor}.
      */
-    default void quad(MatrixStack.Entry matrixEntry, BakedQuad quad, float red, float green, float blue, int light, int overlay) {
-        this.quad(matrixEntry, quad, new float[]{1.0F, 1.0F, 1.0F, 1.0F}, red, green, blue, new int[]{light, light, light, light}, overlay, false);
+    default void quad(MatrixStack.Entry matrixEntry, BakedQuad quad, float red, float green, float blue, float f, int i, int j) {
+        this.quad(matrixEntry, quad, new float[]{1.0F, 1.0F, 1.0F, 1.0F}, red, green, blue, f, new int[]{i, i, i, i}, j, false);
     }
 
     /**
@@ -226,56 +226,48 @@ public interface VertexConsumer {
      * #fixedColor}.
      */
     default void quad(
-        MatrixStack.Entry matrixEntry,
-        BakedQuad quad,
-        float[] brightnesses,
-        float red,
-        float green,
-        float blue,
-        int[] lights,
-        int overlay,
-        boolean useQuadColorData
+        MatrixStack.Entry matrixEntry, BakedQuad quad, float[] brightnesses, float red, float green, float blue, float f, int[] is, int i, boolean bl
     ) {
         float[] fs = new float[]{brightnesses[0], brightnesses[1], brightnesses[2], brightnesses[3]};
-        int[] is = new int[]{lights[0], lights[1], lights[2], lights[3]};
-        int[] js = quad.getVertexData();
+        int[] js = new int[]{is[0], is[1], is[2], is[3]};
+        int[] ks = quad.getVertexData();
         Vec3i vec3i = quad.getFace().getVector();
         Matrix4f matrix4f = matrixEntry.getPositionMatrix();
         Vector3f vector3f = matrixEntry.transformNormal(vec3i.getX(), vec3i.getY(), vec3i.getZ(), new Vector3f());
-        int i = 8;
-        int j = js.length / 8;
+        int j = 8;
+        int k = ks.length / 8;
 
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             ByteBuffer byteBuffer = memoryStack.malloc(VertexFormats.POSITION_COLOR_TEXTURE_LIGHT_NORMAL.getVertexSizeByte());
             IntBuffer intBuffer = byteBuffer.asIntBuffer();
 
-            for (int k = 0; k < j; k++) {
+            for (int l = 0; l < k; l++) {
                 intBuffer.clear();
-                intBuffer.put(js, k * 8, 8);
-                float f = byteBuffer.getFloat(0);
-                float g = byteBuffer.getFloat(4);
-                float h = byteBuffer.getFloat(8);
-                float o;
-                float p;
+                intBuffer.put(ks, l * 8, 8);
+                float g = byteBuffer.getFloat(0);
+                float h = byteBuffer.getFloat(4);
+                float m = byteBuffer.getFloat(8);
                 float q;
-                if (useQuadColorData) {
-                    float l = (byteBuffer.get(12) & 0xFF) / 255.0F;
-                    float m = (byteBuffer.get(13) & 0xFF) / 255.0F;
-                    float n = (byteBuffer.get(14) & 0xFF) / 255.0F;
-                    o = l * fs[k] * red;
-                    p = m * fs[k] * green;
-                    q = n * fs[k] * blue;
+                float r;
+                float s;
+                if (bl) {
+                    float n = (byteBuffer.get(12) & 0xFF) / 255.0F;
+                    float o = (byteBuffer.get(13) & 0xFF) / 255.0F;
+                    float p = (byteBuffer.get(14) & 0xFF) / 255.0F;
+                    q = n * fs[l] * red;
+                    r = o * fs[l] * green;
+                    s = p * fs[l] * blue;
                 } else {
-                    o = fs[k] * red;
-                    p = fs[k] * green;
-                    q = fs[k] * blue;
+                    q = fs[l] * red;
+                    r = fs[l] * green;
+                    s = fs[l] * blue;
                 }
 
-                int u = is[k];
-                float v = byteBuffer.getFloat(16);
-                float w = byteBuffer.getFloat(20);
-                Vector4f vector4f = matrix4f.transform(new Vector4f(f, g, h, 1.0F));
-                this.vertex(vector4f.x(), vector4f.y(), vector4f.z(), o, p, q, 1.0F, v, w, overlay, u, vector3f.x(), vector3f.y(), vector3f.z());
+                int w = js[l];
+                float x = byteBuffer.getFloat(16);
+                float y = byteBuffer.getFloat(20);
+                Vector4f vector4f = matrix4f.transform(new Vector4f(g, h, m, 1.0F));
+                this.vertex(vector4f.x(), vector4f.y(), vector4f.z(), q, r, s, f, x, y, i, w, vector3f.x(), vector3f.y(), vector3f.z());
             }
         }
     }

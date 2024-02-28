@@ -1,14 +1,12 @@
 package net.minecraft.item;
 
-import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.recipe.RecipeManager;
 import net.minecraft.stat.Stats;
@@ -19,7 +17,6 @@ import net.minecraft.world.World;
 import org.slf4j.Logger;
 
 public class KnowledgeBookItem extends Item {
-    private static final String RECIPES_KEY = "Recipes";
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public KnowledgeBookItem(Item.Settings settings) {
@@ -29,37 +26,34 @@ public class KnowledgeBookItem extends Item {
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack itemStack = user.getStackInHand(hand);
-        NbtCompound nbtCompound = itemStack.getNbt();
         if (!user.isInCreativeMode()) {
             user.setStackInHand(hand, ItemStack.EMPTY);
         }
 
-        if (nbtCompound != null && nbtCompound.contains("Recipes", NbtElement.LIST_TYPE)) {
-            if (!world.isClient) {
-                NbtList nbtList = nbtCompound.getList("Recipes", NbtElement.STRING_TYPE);
-                List<RecipeEntry<?>> list = Lists.newArrayList();
-                RecipeManager recipeManager = world.getServer().getRecipeManager();
-
-                for (int i = 0; i < nbtList.size(); i++) {
-                    String string = nbtList.getString(i);
-                    Optional<RecipeEntry<?>> optional = recipeManager.get(new Identifier(string));
-                    if (!optional.isPresent()) {
-                        LOGGER.error("Invalid recipe: {}", string);
-                        return TypedActionResult.fail(itemStack);
-                    }
-
-                    list.add(optional.get());
-                }
-
-                user.unlockRecipes((Collection<RecipeEntry<?>>)list);
-                user.incrementStat(Stats.USED.getOrCreateStat(this));
-            }
-
-            return TypedActionResult.success(itemStack, world.isClient());
-        } else {
-            LOGGER.error("Tag not valid: {}", nbtCompound);
+        List<Identifier> list = itemStack.getOrDefault(DataComponentTypes.RECIPES, List.of());
+        if (list.isEmpty()) {
             return TypedActionResult.fail(itemStack);
         }
+
+        if (!world.isClient) {
+            RecipeManager recipeManager = world.getServer().getRecipeManager();
+            List<RecipeEntry<?>> list2 = new ArrayList<>(list.size());
+
+            for (Identifier identifier : list) {
+                Optional<RecipeEntry<?>> optional = recipeManager.get(identifier);
+                if (!optional.isPresent()) {
+                    LOGGER.error("Invalid recipe: {}", identifier);
+                    return TypedActionResult.fail(itemStack);
+                }
+
+                list2.add(optional.get());
+            }
+
+            user.unlockRecipes((Collection<RecipeEntry<?>>)list2);
+            user.incrementStat(Stats.USED.getOrCreateStat(this));
+        }
+
+        return TypedActionResult.success(itemStack, world.isClient());
     }
 }
 

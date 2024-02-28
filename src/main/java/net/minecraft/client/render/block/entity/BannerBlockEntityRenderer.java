@@ -1,7 +1,5 @@
 package net.minecraft.client.render.block.entity;
 
-import com.mojang.datafixers.util.Pair;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BannerBlock;
@@ -23,9 +21,8 @@ import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.model.ModelLoader;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.component.type.BannerPatternsComponent;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.util.DyeColor;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
@@ -60,7 +57,7 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
     }
 
     public void render(BannerBlockEntity bannerBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j) {
-        List<Pair<RegistryEntry<BannerPattern>, DyeColor>> list = bannerBlockEntity.getPatterns();
+        BannerPatternsComponent bannerPatternsComponent = bannerBlockEntity.getPatterns();
         float g = 0.6666667F;
         boolean bl = bannerBlockEntity.getWorld() == null;
         matrixStack.push();
@@ -95,7 +92,7 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
         float n = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + f) / 100.0F;
         this.banner.pitch = (-0.0125F + 0.01F * MathHelper.cos((float) (Math.PI * 2) * n)) * (float) Math.PI;
         this.banner.pivotY = -32.0F;
-        renderCanvas(matrixStack, vertexConsumerProvider, i, j, this.banner, ModelLoader.BANNER_BASE, true, list);
+        renderCanvas(matrixStack, vertexConsumerProvider, i, j, this.banner, ModelLoader.BANNER_BASE, true, bannerPatternsComponent);
         matrixStack.pop();
         matrixStack.pop();
     }
@@ -108,9 +105,9 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
         ModelPart canvas,
         SpriteIdentifier baseSprite,
         boolean isBanner,
-        List<Pair<RegistryEntry<BannerPattern>, DyeColor>> patterns
+        BannerPatternsComponent bannerPatternsComponent
     ) {
-        renderCanvas(matrices, vertexConsumers, light, overlay, canvas, baseSprite, isBanner, patterns, false);
+        renderCanvas(matrices, vertexConsumers, light, overlay, canvas, baseSprite, isBanner, bannerPatternsComponent, false);
     }
 
     public static void renderCanvas(
@@ -121,15 +118,15 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
         ModelPart canvas,
         SpriteIdentifier baseSprite,
         boolean isBanner,
-        List<Pair<RegistryEntry<BannerPattern>, DyeColor>> patterns,
+        BannerPatternsComponent bannerPatternsComponent,
         boolean glint
     ) {
         canvas.render(matrices, baseSprite.getVertexConsumer(vertexConsumers, RenderLayer::getEntitySolid, glint), light, overlay);
 
-        for (int i = 0; i < 17 && i < patterns.size(); i++) {
-            Pair<RegistryEntry<BannerPattern>, DyeColor> pair = patterns.get(i);
-            float[] fs = pair.getSecond().getColorComponents();
-            pair.getFirst()
+        for (int i = 0; i < 17 && i < bannerPatternsComponent.layers().size(); i++) {
+            BannerPatternsComponent.Layer layer = bannerPatternsComponent.layers().get(i);
+            float[] fs = layer.color().getColorComponents();
+            layer.pattern()
                 .getKey()
                 .map(
                     key -> isBanner

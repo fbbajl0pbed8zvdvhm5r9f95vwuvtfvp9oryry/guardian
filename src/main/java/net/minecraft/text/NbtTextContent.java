@@ -111,7 +111,7 @@ public class NbtTextContent implements TextContent {
                 Text text = DataFixUtils.orElse(Texts.parse(source, this.separator, sender, depth), Texts.DEFAULT_SEPARATOR_TEXT);
                 return stream.flatMap(textx -> {
                     try {
-                        MutableText mutableText = Text.Serialization.fromJson(textx);
+                        MutableText mutableText = Text.Serialization.fromJson(textx, source.getRegistryManager());
                         return Stream.of(Texts.parse(source, mutableText, sender, depth));
                     } catch (Exception exception) {
                         LOGGER.warn("Failed to parse component: {}", textx, exception);

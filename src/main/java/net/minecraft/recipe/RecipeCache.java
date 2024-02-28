@@ -76,7 +76,7 @@ public class RecipeCache {
             }
 
             for (int i = 0; i < this.key.size(); i++) {
-                if (!ItemStack.areItemsAndNbtEqual(this.key.get(i), inputs.get(i))) {
+                if (!ItemStack.areItemsAndComponentsEqual(this.key.get(i), inputs.get(i))) {
                     return false;
                 }
             }

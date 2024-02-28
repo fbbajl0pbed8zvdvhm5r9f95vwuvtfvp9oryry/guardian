@@ -673,14 +673,14 @@ public abstract class ScreenHandler {
                                 slot4.onTakeItem(player, stack);
                             });
                         } else if (slot4.canInsert(itemStack6)) {
-                            if (ItemStack.areItemsAndNbtEqual(itemStack5, itemStack6)) {
+                            if (ItemStack.areItemsAndComponentsEqual(itemStack5, itemStack6)) {
                                 int q = clickType == ClickType.LEFT ? itemStack6.getCount() : 1;
                                 this.setCursorStack(slot4.insertStack(itemStack6, q));
                             } else if (itemStack6.getCount() <= slot4.getMaxItemCount(itemStack6)) {
                                 this.setCursorStack(itemStack5);
                                 slot4.setStack(itemStack6);
                             }
-                        } else if (ItemStack.areItemsAndNbtEqual(itemStack5, itemStack6)) {
+                        } else if (ItemStack.areItemsAndComponentsEqual(itemStack5, itemStack6)) {
                             Optional<ItemStack> optional2 = slot4.tryTakeStackRange(
                                 itemStack5.getCount(), itemStack6.getMaxCount() - itemStack6.getCount(), player
                             );
@@ -909,7 +909,7 @@ public abstract class ScreenHandler {
             while (!stack.isEmpty() && (fromLast ? i >= startIndex : i < endIndex)) {
                 Slot slot = this.slots.get(i);
                 ItemStack itemStack = slot.getStack();
-                if (!itemStack.isEmpty() && ItemStack.areItemsAndNbtEqual(stack, itemStack)) {
+                if (!itemStack.isEmpty() && ItemStack.areItemsAndComponentsEqual(stack, itemStack)) {
                     int j = itemStack.getCount() + stack.getCount();
                     if (j <= stack.getMaxCount()) {
                         stack.setCount(0);
@@ -992,7 +992,7 @@ public abstract class ScreenHandler {
 
     public static boolean canInsertItemIntoSlot(@Nullable Slot slot, ItemStack stack, boolean allowOverflow) {
         boolean bl = slot == null || !slot.hasStack();
-        return !bl && ItemStack.areItemsAndNbtEqual(stack, slot.getStack())
+        return !bl && ItemStack.areItemsAndComponentsEqual(stack, slot.getStack())
             ? slot.getStack().getCount() + (allowOverflow ? 0 : stack.getCount()) <= stack.getMaxCount()
             : bl;
     }
