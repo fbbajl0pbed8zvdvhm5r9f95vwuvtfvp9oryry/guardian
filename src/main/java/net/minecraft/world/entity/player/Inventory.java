@@ -7,19 +7,16 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Nameable;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -119,7 +116,7 @@ public class Inventory implements Container, Nameable {
                 && ItemStack.isSameItemSameTags(itemStack, this.items.get(i))
                 && !this.items.get(i).isDamaged()
                 && !itemStack2.isEnchanted()
-                && !itemStack2.hasCustomHoverName()) {
+                && !itemStack2.has(DataComponents.CUSTOM_NAME)) {
                 return i;
             }
         }
@@ -388,8 +385,7 @@ public class Inventory implements Container, Nameable {
             if (!this.items.get(i).isEmpty()) {
                 CompoundTag compoundTag = new CompoundTag();
                 compoundTag.putByte("Slot", (byte)i);
-                this.items.get(i).save(compoundTag);
-                listTag.add(compoundTag);
+                listTag.add(this.items.get(i).save(this.player.registryAccess(), compoundTag));
             }
         }
 
@@ -397,8 +393,7 @@ public class Inventory implements Container, Nameable {
             if (!this.armor.get(j).isEmpty()) {
                 CompoundTag compoundTag2 = new CompoundTag();
                 compoundTag2.putByte("Slot", (byte)(j + 100));
-                this.armor.get(j).save(compoundTag2);
-                listTag.add(compoundTag2);
+                listTag.add(this.armor.get(j).save(this.player.registryAccess(), compoundTag2));
             }
         }
 
@@ -406,8 +401,7 @@ public class Inventory implements Container, Nameable {
             if (!this.offhand.get(k).isEmpty()) {
                 CompoundTag compoundTag3 = new CompoundTag();
                 compoundTag3.putByte("Slot", (byte)(k + 150));
-                this.offhand.get(k).save(compoundTag3);
-                listTag.add(compoundTag3);
+                listTag.add(this.offhand.get(k).save(this.player.registryAccess(), compoundTag3));
             }
         }
 
@@ -422,15 +416,13 @@ public class Inventory implements Container, Nameable {
         for (int i = 0; i < listTag.size(); i++) {
             CompoundTag compoundTag = listTag.getCompound(i);
             int j = compoundTag.getByte("Slot") & 255;
-            ItemStack itemStack = ItemStack.of(compoundTag);
-            if (!itemStack.isEmpty()) {
-                if (j >= 0 && j < this.items.size()) {
-                    this.items.set(j, itemStack);
-                } else if (j >= 100 && j < this.armor.size() + 100) {
-                    this.armor.set(j - 100, itemStack);
-                } else if (j >= 150 && j < this.offhand.size() + 150) {
-                    this.offhand.set(j - 150, itemStack);
-                }
+            ItemStack itemStack = ItemStack.parse(this.player.registryAccess(), compoundTag).orElse(ItemStack.EMPTY);
+            if (j >= 0 && j < this.items.size()) {
+                this.items.set(j, itemStack);
+            } else if (j >= 100 && j < this.armor.size() + 100) {
+                this.armor.set(j - 100, itemStack);
+            } else if (j >= 150 && j < this.offhand.size() + 150) {
+                this.offhand.set(j - 150, itemStack);
             }
         }
     }
@@ -486,22 +478,6 @@ public class Inventory implements Container, Nameable {
 
     public ItemStack getArmor(int i) {
         return this.armor.get(i);
-    }
-
-    public void hurtArmor(DamageSource damageSource, float f, int[] is) {
-        if (!(f <= 0.0F)) {
-            f /= 4.0F;
-            if (f < 1.0F) {
-                f = 1.0F;
-            }
-
-            for (int i : is) {
-                ItemStack itemStack = this.armor.get(i);
-                if ((!damageSource.is(DamageTypeTags.IS_FIRE) || !itemStack.getItem().isFireResistant()) && itemStack.getItem() instanceof ArmorItem) {
-                    itemStack.hurtAndBreak((int)f, this.player, EquipmentSlot.byTypeAndIndex(EquipmentSlot.Type.ARMOR, i));
-                }
-            }
-        }
     }
 
     public void dropAll() {

@@ -338,7 +338,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
         return false;
     }
 

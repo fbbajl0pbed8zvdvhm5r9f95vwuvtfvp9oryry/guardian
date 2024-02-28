@@ -247,6 +247,16 @@ public class GuiGraphics {
         vertexConsumer.vertex(matrix4f, k, j, m).color(g, h, p, f).endVertex();
     }
 
+    public void fillRenderType(RenderType renderType, int i, int j, int k, int l, int m) {
+        Matrix4f matrix4f = this.pose.last().pose();
+        VertexConsumer vertexConsumer = this.bufferSource.getBuffer(renderType);
+        vertexConsumer.vertex(matrix4f, i, j, m).endVertex();
+        vertexConsumer.vertex(matrix4f, i, l, m).endVertex();
+        vertexConsumer.vertex(matrix4f, k, l, m).endVertex();
+        vertexConsumer.vertex(matrix4f, k, j, m).endVertex();
+        this.flushIfUnmanaged();
+    }
+
     public void drawCenteredString(Font font, String string, int i, int j, int k) {
         this.drawString(font, string, i - font.width(string) / 2, j, k);
     }
@@ -584,8 +594,7 @@ public class GuiGraphics {
                 CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering item");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Item being rendered");
                 crashReportCategory.setDetail("Item Type", () -> String.valueOf(itemStack.getItem()));
-                crashReportCategory.setDetail("Item Damage", () -> String.valueOf(itemStack.getDamageValue()));
-                crashReportCategory.setDetail("Item NBT", () -> String.valueOf(itemStack.getTag()));
+                crashReportCategory.setDetail("Item Components", () -> String.valueOf(itemStack.getComponents()));
                 crashReportCategory.setDetail("Item Foil", () -> String.valueOf(itemStack.hasFoil()));
                 throw new ReportedException(crashReport);
             }

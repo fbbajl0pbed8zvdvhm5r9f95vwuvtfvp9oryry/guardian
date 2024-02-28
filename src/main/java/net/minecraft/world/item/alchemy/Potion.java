@@ -1,23 +1,15 @@
 package net.minecraft.world.item.alchemy;
 
 import java.util.List;
-import java.util.function.Function;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 
 public class Potion {
     @Nullable
     private final String name;
     private final List<MobEffectInstance> effects;
-
-    public static Holder<Potion> byName(String string) {
-        ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
-        return resourceLocation == null ? Potions.EMPTY : BuiltInRegistries.POTION.getHolder(resourceLocation).map(Function.identity()).orElse(Potions.EMPTY);
-    }
 
     public Potion(MobEffectInstance... mobEffectInstances) {
         this(null, mobEffectInstances);
@@ -28,14 +20,16 @@ public class Potion {
         this.effects = List.of(mobEffectInstances);
     }
 
-    public static String getName(Holder<Potion> holder, String string) {
-        String string2 = holder.value().name;
-        if (string2 != null) {
-            return string + string2;
+    public static String getName(Optional<Holder<Potion>> optional, String string) {
+        if (optional.isPresent()) {
+            String string2 = optional.get().value().name;
+            if (string2 != null) {
+                return string + string2;
+            }
         }
 
-        ResourceKey<Potion> resourceKey = holder.unwrapKey().orElse(Potions.EMPTY_ID);
-        return string + resourceKey.location().getPath();
+        String string3 = optional.flatMap(Holder::unwrapKey).map(resourceKey -> resourceKey.location().getPath()).orElse("empty");
+        return string + string3;
     }
 
     public List<MobEffectInstance> getEffects() {

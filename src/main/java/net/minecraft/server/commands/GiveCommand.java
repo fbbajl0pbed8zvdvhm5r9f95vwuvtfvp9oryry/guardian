@@ -55,7 +55,7 @@ public class GiveCommand {
     private static int giveItem(CommandSourceStack commandSourceStack, ItemInput itemInput, Collection<ServerPlayer> collection, int i) throws CommandSyntaxException {
         int j = itemInput.getItem().getMaxStackSize();
         int k = j * 100;
-        ItemStack itemStack = itemInput.createItemStack(i, false);
+        ItemStack itemStack = itemInput.createItemStack(1, false);
         if (i > k) {
             commandSourceStack.sendFailure(Component.translatable("commands.give.failed.toomanyitems", k, itemStack.getDisplayName()));
             return 0;
@@ -70,8 +70,7 @@ public class GiveCommand {
                 ItemStack itemStack2 = itemInput.createItemStack(m, false);
                 boolean bl = serverPlayer.getInventory().add(itemStack2);
                 if (bl && itemStack2.isEmpty()) {
-                    itemStack2.setCount(1);
-                    ItemEntity itemEntity2 = serverPlayer.drop(itemStack2, false);
+                    ItemEntity itemEntity2 = serverPlayer.drop(itemStack, false);
                     if (itemEntity2 != null) {
                         itemEntity2.makeFakeItem();
                     }

@@ -82,12 +82,12 @@ public class ArmorItem extends Item implements Equipable {
                 float f = holder.value().toughness();
                 Builder<Holder<Attribute>, AttributeModifier> builder = ImmutableMultimap.builder();
                 UUID uUID = ARMOR_MODIFIER_UUID_PER_TYPE.get(type);
-                builder.put(Attributes.ARMOR, new AttributeModifier(uUID, "Armor modifier", i, AttributeModifier.Operation.ADDITION));
-                builder.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(uUID, "Armor toughness", f, AttributeModifier.Operation.ADDITION));
+                builder.put(Attributes.ARMOR, new AttributeModifier(uUID, "Armor modifier", i, AttributeModifier.Operation.ADD_VALUE));
+                builder.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(uUID, "Armor toughness", f, AttributeModifier.Operation.ADD_VALUE));
                 float g = holder.value().knockbackResistance();
                 if (g > 0.0F) {
                     builder.put(
-                        Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(uUID, "Armor knockback resistance", g, AttributeModifier.Operation.ADDITION)
+                        Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(uUID, "Armor knockback resistance", g, AttributeModifier.Operation.ADD_VALUE)
                     );
                 }
 
@@ -143,29 +143,25 @@ public class ArmorItem extends Item implements Equipable {
     }
 
     public enum Type implements StringRepresentable {
-        HELMET(EquipmentSlot.HEAD, "helmet"),
-        CHESTPLATE(EquipmentSlot.CHEST, "chestplate"),
-        LEGGINGS(EquipmentSlot.LEGS, "leggings"),
-        BOOTS(EquipmentSlot.FEET, "boots"),
-        BODY(EquipmentSlot.BODY, "body");
+        HELMET(EquipmentSlot.HEAD, 11, "helmet"),
+        CHESTPLATE(EquipmentSlot.CHEST, 16, "chestplate"),
+        LEGGINGS(EquipmentSlot.LEGS, 15, "leggings"),
+        BOOTS(EquipmentSlot.FEET, 13, "boots"),
+        BODY(EquipmentSlot.BODY, 16, "body");
 
         public static final Codec<ArmorItem.Type> CODEC = StringRepresentable.fromValues(ArmorItem.Type::values);
         private final EquipmentSlot slot;
         private final String name;
+        private final int durability;
 
-        Type(EquipmentSlot equipmentSlot, String string) {
+        Type(EquipmentSlot equipmentSlot, int i, String string) {
             this.slot = equipmentSlot;
             this.name = string;
+            this.durability = i;
         }
 
         public int getDurability(int i) {
-            return switch (this) {
-                case HELMET -> 11;
-                case CHESTPLATE -> 16;
-                case LEGGINGS -> 15;
-                case BOOTS -> 13;
-                case BODY -> 20;
-            } * i;
+            return this.durability * i;
         }
 
         public EquipmentSlot getSlot() {

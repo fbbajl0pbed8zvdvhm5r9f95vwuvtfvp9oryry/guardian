@@ -2,8 +2,10 @@ package net.minecraft.world.item.alchemy;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -75,10 +77,13 @@ public class PotionBrewing {
     }
 
     protected static boolean hasPotionMix(ItemStack itemStack, ItemStack itemStack2) {
-        Holder<Potion> holder = PotionUtils.getPotion(itemStack);
+        Optional<Holder<Potion>> optional = itemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion();
+        if (optional.isEmpty()) {
+            return false;
+        }
 
         for (PotionBrewing.Mix<Potion> mix : POTION_MIXES) {
-            if (mix.from.is(holder) && mix.ingredient.test(itemStack2)) {
+            if (mix.from.is(optional.get()) && mix.ingredient.test(itemStack2)) {
                 return true;
             }
         }
@@ -91,17 +96,20 @@ public class PotionBrewing {
             return itemStack2;
         }
 
-        Holder<Potion> holder = PotionUtils.getPotion(itemStack2);
+        Optional<Holder<Potion>> optional = itemStack2.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion();
+        if (optional.isEmpty()) {
+            return itemStack2;
+        }
 
         for (PotionBrewing.Mix<Item> mix : CONTAINER_MIXES) {
             if (itemStack2.is(mix.from) && mix.ingredient.test(itemStack)) {
-                return PotionUtils.setPotion(new ItemStack(mix.to), holder);
+                return PotionContents.createItemStack(mix.to.value(), optional.get());
             }
         }
 
         for (PotionBrewing.Mix<Potion> mix2 : POTION_MIXES) {
-            if (mix2.from.is(holder) && mix2.ingredient.test(itemStack)) {
-                return PotionUtils.setPotion(new ItemStack(itemStack2.getItem()), mix2.to);
+            if (mix2.from.is(optional.get()) && mix2.ingredient.test(itemStack)) {
+                return PotionContents.createItemStack(itemStack2.getItem(), mix2.to);
             }
         }
 

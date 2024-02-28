@@ -79,7 +79,7 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
         super.load(compoundTag, provider);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         if (!this.tryLoadLootTable(compoundTag)) {
-            ContainerHelper.loadAllItems(compoundTag, this.items);
+            ContainerHelper.loadAllItems(compoundTag, this.items, provider);
         }
     }
 
@@ -87,7 +87,7 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
     protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.saveAdditional(compoundTag, provider);
         if (!this.trySaveLootTable(compoundTag)) {
-            ContainerHelper.saveAllItems(compoundTag, this.items);
+            ContainerHelper.saveAllItems(compoundTag, this.items, provider);
         }
     }
 

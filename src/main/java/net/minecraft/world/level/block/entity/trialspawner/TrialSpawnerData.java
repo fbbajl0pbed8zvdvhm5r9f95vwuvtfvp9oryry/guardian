@@ -87,8 +87,8 @@ public class TrialSpawnerData {
         this.currentMobs.clear();
     }
 
-    public boolean hasMobToSpawn() {
-        boolean bl = this.nextSpawnData.isPresent() && this.nextSpawnData.get().getEntityToSpawn().contains("id", 8);
+    public boolean hasMobToSpawn(TrialSpawner trialSpawner, RandomSource randomSource) {
+        boolean bl = this.getOrCreateNextSpawnData(trialSpawner, randomSource).getEntityToSpawn().contains("id", 8);
         return bl || !this.spawnPotentials.isEmpty();
     }
 
@@ -146,9 +146,10 @@ public class TrialSpawnerData {
             return this.nextSpawnData.get();
         }
 
-        this.nextSpawnData = Optional.of(this.spawnPotentials.getRandom(randomSource).map(WeightedEntry.Wrapper::getData).orElseGet(SpawnData::new));
+        SpawnData spawnData = this.spawnPotentials.getRandom(randomSource).map(WeightedEntry.Wrapper::getData).orElseGet(SpawnData::new);
+        this.nextSpawnData = Optional.of(spawnData);
         trialSpawner.markUpdated();
-        return this.nextSpawnData.get();
+        return spawnData;
     }
 
     @Nullable

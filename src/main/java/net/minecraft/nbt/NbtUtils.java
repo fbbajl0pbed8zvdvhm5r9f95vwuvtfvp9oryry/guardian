@@ -149,6 +149,9 @@ public final class NbtUtils {
 
         if (tag instanceof CompoundTag compoundTag) {
             CompoundTag compoundTag2 = (CompoundTag)tag2;
+            if (compoundTag2.size() < compoundTag.size()) {
+                return false;
+            }
 
             for (String string : compoundTag.getAllKeys()) {
                 Tag tag3 = compoundTag.get(string);
@@ -162,6 +165,10 @@ public final class NbtUtils {
             ListTag listTag2 = (ListTag)tag2;
             if (listTag.isEmpty()) {
                 return listTag2.isEmpty();
+            }
+
+            if (listTag2.size() < listTag.size()) {
+                return false;
             }
 
             for (Tag tag4 : listTag) {

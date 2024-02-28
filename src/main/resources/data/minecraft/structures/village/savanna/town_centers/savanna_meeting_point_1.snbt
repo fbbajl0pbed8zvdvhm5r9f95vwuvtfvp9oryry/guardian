@@ -835,12 +835,12 @@
         {pos: [6, 1, 6], state: "minecraft:bell{attachment:floor,powered:false,facing:east}", nbt: {id: "minecraft:bell"}},
         {pos: [7, 1, 0], state: "minecraft:jigsaw{orientation:north_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:street", pool: "minecraft:village/savanna/streets", target: "minecraft:street"}},
         {pos: [8, 1, 11], state: "minecraft:jigsaw{orientation:south_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:street", pool: "minecraft:village/savanna/streets", target: "minecraft:street"}},
-        {pos: [2, 4, 0], state: "minecraft:brown_wall_banner{facing:north}", nbt: {Patterns: [], id: "minecraft:banner"}},
-        {pos: [2, 4, 11], state: "minecraft:brown_wall_banner{facing:south}", nbt: {Patterns: [], id: "minecraft:banner"}},
-        {pos: [3, 4, 0], state: "minecraft:brown_wall_banner{facing:north}", nbt: {Patterns: [], id: "minecraft:banner"}},
-        {pos: [3, 4, 11], state: "minecraft:brown_wall_banner{facing:south}", nbt: {Patterns: [], id: "minecraft:banner"}},
-        {pos: [13, 4, 5], state: "minecraft:brown_wall_banner{facing:east}", nbt: {Patterns: [], id: "minecraft:banner"}},
-        {pos: [13, 4, 6], state: "minecraft:brown_wall_banner{facing:east}", nbt: {Patterns: [], id: "minecraft:banner"}}
+        {pos: [2, 4, 0], state: "minecraft:brown_wall_banner{facing:north}", nbt: {id: "minecraft:banner", patterns: []}},
+        {pos: [2, 4, 11], state: "minecraft:brown_wall_banner{facing:south}", nbt: {id: "minecraft:banner", patterns: []}},
+        {pos: [3, 4, 0], state: "minecraft:brown_wall_banner{facing:north}", nbt: {id: "minecraft:banner", patterns: []}},
+        {pos: [3, 4, 11], state: "minecraft:brown_wall_banner{facing:south}", nbt: {id: "minecraft:banner", patterns: []}},
+        {pos: [13, 4, 5], state: "minecraft:brown_wall_banner{facing:east}", nbt: {id: "minecraft:banner", patterns: []}},
+        {pos: [13, 4, 6], state: "minecraft:brown_wall_banner{facing:east}", nbt: {id: "minecraft:banner", patterns: []}}
     ],
     entities: [],
     palette: [
