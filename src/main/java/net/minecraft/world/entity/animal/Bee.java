@@ -636,6 +636,10 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         return blockPos.closerThan(this.blockPosition(), i);
     }
 
+    public void setHivePos(BlockPos blockPos) {
+        this.hivePos = blockPos;
+    }
+
     abstract class BaseBeeGoal extends Goal {
         public abstract boolean canBeeUse();
 
@@ -720,7 +724,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         @Override
         public void start() {
             if (Bee.this.level().getBlockEntity(Bee.this.hivePos) instanceof BeehiveBlockEntity beehiveBlockEntity) {
-                beehiveBlockEntity.addOccupant(Bee.this, Bee.this.hasNectar());
+                beehiveBlockEntity.addOccupant(Bee.this);
             }
         }
     }

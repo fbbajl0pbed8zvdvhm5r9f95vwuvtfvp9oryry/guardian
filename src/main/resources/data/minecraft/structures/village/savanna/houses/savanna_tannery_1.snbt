@@ -431,8 +431,8 @@
         {pos: [7, 5, 8], state: "minecraft:air"},
         {pos: [2, 1, 6], state: "minecraft:chest{waterlogged:false,facing:north,type:single}", nbt: {LootTable: "minecraft:chests/village/village_tannery", id: "minecraft:chest"}},
         {pos: [6, 1, 4], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:building_entrance", pool: "minecraft:empty", target: "minecraft:building_entrance"}},
-        {pos: [7, 3, 3], state: "minecraft:brown_wall_banner{facing:east}", nbt: {Patterns: [], id: "minecraft:banner"}},
-        {pos: [7, 3, 5], state: "minecraft:brown_wall_banner{facing:east}", nbt: {Patterns: [], id: "minecraft:banner"}}
+        {pos: [7, 3, 3], state: "minecraft:brown_wall_banner{facing:east}", nbt: {id: "minecraft:banner", patterns: []}},
+        {pos: [7, 3, 5], state: "minecraft:brown_wall_banner{facing:east}", nbt: {id: "minecraft:banner", patterns: []}}
     ],
     entities: [],
     palette: [

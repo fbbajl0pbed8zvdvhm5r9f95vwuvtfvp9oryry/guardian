@@ -118,7 +118,7 @@ public class NbtContents implements ComponentContents {
                 );
                 return stream.flatMap(string -> {
                     try {
-                        MutableComponent mutableComponent = Component.Serializer.fromJson(string);
+                        MutableComponent mutableComponent = Component.Serializer.fromJson(string, commandSourceStack.registryAccess());
                         return Stream.of(ComponentUtils.updateForEntity(commandSourceStack, mutableComponent, entity, i));
                     } catch (Exception exception) {
                         LOGGER.warn("Failed to parse component: {}", string, exception);

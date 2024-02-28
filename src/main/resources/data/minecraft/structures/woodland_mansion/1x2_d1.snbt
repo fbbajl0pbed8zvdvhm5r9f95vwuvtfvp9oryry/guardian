@@ -1153,9 +1153,9 @@
         {pos: [6, 10, 12], state: "minecraft:air"},
         {pos: [6, 10, 13], state: "minecraft:air"},
         {pos: [6, 10, 14], state: "minecraft:air"},
-        {pos: [2, 7, 13], state: "minecraft:light_gray_wall_banner{facing:north}", nbt: {Patterns: [{Color: 0, Pattern: "flo"}], id: "minecraft:banner"}},
-        {pos: [4, 7, 13], state: "minecraft:light_gray_wall_banner{facing:north}", nbt: {Patterns: [{Color: 0, Pattern: "flo"}], id: "minecraft:banner"}},
-        {pos: [3, 8, 13], state: "minecraft:light_gray_wall_banner{facing:north}", nbt: {Patterns: [{Color: 0, Pattern: "flo"}], id: "minecraft:banner"}}
+        {pos: [2, 7, 13], state: "minecraft:light_gray_wall_banner{facing:north}", nbt: {id: "minecraft:banner", patterns: [{color: "white", pattern: "minecraft:flower"}]}},
+        {pos: [4, 7, 13], state: "minecraft:light_gray_wall_banner{facing:north}", nbt: {id: "minecraft:banner", patterns: [{color: "white", pattern: "minecraft:flower"}]}},
+        {pos: [3, 8, 13], state: "minecraft:light_gray_wall_banner{facing:north}", nbt: {id: "minecraft:banner", patterns: [{color: "white", pattern: "minecraft:flower"}]}}
     ],
     entities: [],
     palette: [

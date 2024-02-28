@@ -13,7 +13,7 @@ public class FixedFormat implements NumberFormat {
             .fieldOf("value")
             .xmap(FixedFormat::new, fixedFormat -> fixedFormat.value);
         private static final StreamCodec<RegistryFriendlyByteBuf, FixedFormat> STREAM_CODEC = StreamCodec.composite(
-            ComponentSerialization.STREAM_CODEC, fixedFormat -> fixedFormat.value, FixedFormat::new
+            ComponentSerialization.TRUSTED_STREAM_CODEC, fixedFormat -> fixedFormat.value, FixedFormat::new
         );
 
         @Override

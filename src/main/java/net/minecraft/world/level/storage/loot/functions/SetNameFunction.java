@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.ComponentUtils;
@@ -73,7 +74,10 @@ public class SetNameFunction extends LootItemConditionalFunction {
 
     @Override
     public ItemStack run(ItemStack itemStack, LootContext lootContext) {
-        this.name.ifPresent(component -> itemStack.setHoverName(createResolver(lootContext, this.resolutionContext.orElse(null)).apply(component)));
+        this.name
+            .ifPresent(
+                component -> itemStack.set(DataComponents.CUSTOM_NAME, createResolver(lootContext, this.resolutionContext.orElse(null)).apply(component))
+            );
         return itemStack;
     }
 

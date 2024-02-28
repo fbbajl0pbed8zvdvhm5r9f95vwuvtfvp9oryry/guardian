@@ -14,12 +14,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.ScreenDirection;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -29,6 +29,8 @@ import net.minecraft.util.Mth;
 public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entry<E>> extends AbstractContainerWidget {
     protected static final int SCROLLBAR_WIDTH = 6;
     private static final ResourceLocation SCROLLER_SPRITE = new ResourceLocation("widget/scroller");
+    private static final ResourceLocation SCROLLER_BACKGROUND_SPRITE = new ResourceLocation("widget/scroller_background");
+    private static final ResourceLocation MENU_LIST_BACKGROUND = new ResourceLocation("textures/gui/menu_list_background.png");
     protected final Minecraft minecraft;
     protected final int itemHeight;
     private final List<E> children = new AbstractSelectionList.TrackedList();
@@ -39,7 +41,6 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     private boolean scrolling;
     @Nullable
     private E selected;
-    private boolean renderBackground = true;
     @Nullable
     private E hovered;
 
@@ -72,10 +73,6 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
 
     public E getFirstElement() {
         return this.children.get(0);
-    }
-
-    public void setRenderBackground(boolean bl) {
-        this.renderBackground = bl;
     }
 
     @Nullable
@@ -136,7 +133,16 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         int l = j + i;
         int m = Mth.floor(e - this.getY()) - this.headerHeight + (int)this.getScrollAmount() - 4;
         int n = m / this.itemHeight;
-        return d < this.getScrollbarPosition() && d >= k && d <= l && n >= 0 && m >= 0 && n < this.getItemCount() ? this.children().get(n) : null;
+        return d >= k && d <= l && n >= 0 && m >= 0 && n < this.getItemCount() ? this.children().get(n) : null;
+    }
+
+    public void updateSize(int i, HeaderAndFooterLayout headerAndFooterLayout) {
+        this.updateSizeAndPosition(i, headerAndFooterLayout.getContentHeight(), headerAndFooterLayout.getHeaderHeight());
+    }
+
+    public void updateSizeAndPosition(int i, int j, int k) {
+        this.setSize(i, j);
+        this.setPosition(0, k);
     }
 
     protected int getMaxPosition() {
@@ -156,53 +162,60 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     @Override
     public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
         this.hovered = this.isMouseOver(i, j) ? this.getEntryAtPosition(i, j) : null;
-        if (this.renderBackground) {
-            guiGraphics.setColor(0.125F, 0.125F, 0.125F, 1.0F);
-            int k = 32;
-            guiGraphics.blit(
-                Screen.BACKGROUND_LOCATION,
-                this.getX(),
-                this.getY(),
-                this.getRight(),
-                this.getBottom() + (int)this.getScrollAmount(),
-                this.width,
-                this.height,
-                32,
-                32
-            );
-            guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-        }
-
+        this.renderListBackground(guiGraphics);
         this.enableScissor(guiGraphics);
         if (this.renderHeader) {
-            int l = this.getRowLeft();
-            int m = this.getY() + 4 - (int)this.getScrollAmount();
-            this.renderHeader(guiGraphics, l, m);
+            int k = this.getRowLeft();
+            int l = this.getY() + 4 - (int)this.getScrollAmount();
+            this.renderHeader(guiGraphics, k, l);
         }
 
-        this.renderList(guiGraphics, i, j, f);
+        this.renderListItems(guiGraphics, i, j, f);
         guiGraphics.disableScissor();
-        if (this.renderBackground) {
-            int n = 4;
-            guiGraphics.fillGradient(RenderType.guiOverlay(), this.getX(), this.getY(), this.getRight(), this.getY() + 4, -16777216, 0, 0);
-            guiGraphics.fillGradient(RenderType.guiOverlay(), this.getX(), this.getBottom() - 4, this.getRight(), this.getBottom(), 0, -16777216, 0);
-        }
-
-        int o = this.getMaxScroll();
-        if (o > 0) {
-            int p = this.getScrollbarPosition();
-            int q = (int)((float)(this.height * this.height) / this.getMaxPosition());
-            q = Mth.clamp(q, 32, this.height - 8);
-            int r = (int)this.getScrollAmount() * (this.height - q) / o + this.getY();
-            if (r < this.getY()) {
-                r = this.getY();
+        this.renderListSeparators(guiGraphics);
+        if (this.scrollbarVisible()) {
+            int m = this.getScrollbarPosition();
+            int n = (int)((float)(this.height * this.height) / this.getMaxPosition());
+            n = Mth.clamp(n, 32, this.height - 8);
+            int o = (int)this.getScrollAmount() * (this.height - n) / this.getMaxScroll() + this.getY();
+            if (o < this.getY()) {
+                o = this.getY();
             }
 
-            guiGraphics.fill(p, this.getY(), p + 6, this.getBottom(), -16777216);
-            guiGraphics.blitSprite(SCROLLER_SPRITE, p, r, 6, q);
+            RenderSystem.enableBlend();
+            guiGraphics.blitSprite(SCROLLER_BACKGROUND_SPRITE, m, this.getY(), 6, this.getHeight());
+            guiGraphics.blitSprite(SCROLLER_SPRITE, m, o, 6, n);
+            RenderSystem.disableBlend();
         }
 
         this.renderDecorations(guiGraphics, i, j);
+        RenderSystem.disableBlend();
+    }
+
+    protected boolean scrollbarVisible() {
+        return this.getMaxScroll() > 0;
+    }
+
+    protected void renderListSeparators(GuiGraphics guiGraphics) {
+        RenderSystem.enableBlend();
+        guiGraphics.blit(CreateWorldScreen.HEADER_SEPARATOR, this.getX(), this.getY() - 2, 0.0F, 0.0F, this.getWidth(), 2, 32, 2);
+        guiGraphics.blit(CreateWorldScreen.FOOTER_SEPARATOR, this.getX(), this.getBottom(), 0.0F, 0.0F, this.getWidth(), 2, 32, 2);
+        RenderSystem.disableBlend();
+    }
+
+    protected void renderListBackground(GuiGraphics guiGraphics) {
+        RenderSystem.enableBlend();
+        guiGraphics.blit(
+            MENU_LIST_BACKGROUND,
+            this.getX(),
+            this.getY(),
+            this.getRight(),
+            this.getBottom() + (int)this.getScrollAmount(),
+            this.getWidth(),
+            this.getHeight(),
+            32,
+            32
+        );
         RenderSystem.disableBlend();
     }
 
@@ -248,7 +261,15 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     }
 
     protected int getScrollbarPosition() {
-        return this.width / 2 + 124;
+        return this.getDefaultScrollbarPosition();
+    }
+
+    protected int getDefaultScrollbarPosition() {
+        return this.getRealRowRight() + this.getListOutlinePadding();
+    }
+
+    private int getListOutlinePadding() {
+        return 10;
     }
 
     protected boolean isValidMouseClick(int i) {
@@ -381,7 +402,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return e >= this.getY() && e <= this.getBottom() && d >= this.getX() && d <= this.getRight();
     }
 
-    protected void renderList(GuiGraphics guiGraphics, int i, int j, float f) {
+    protected void renderListItems(GuiGraphics guiGraphics, int i, int j, float f) {
         int k = this.getRowLeft();
         int l = this.getRowWidth();
         int m = this.itemHeight - 4;
@@ -418,8 +439,16 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return this.getX() + this.width / 2 - this.getRowWidth() / 2 + 2;
     }
 
+    private int getRealRowLeft() {
+        return this.getX() + this.width / 2 - this.getRowWidth() / 2;
+    }
+
     public int getRowRight() {
         return this.getRowLeft() + this.getRowWidth();
+    }
+
+    private int getRealRowRight() {
+        return this.getRealRowLeft() + this.getRowWidth();
     }
 
     protected int getRowTop(int i) {

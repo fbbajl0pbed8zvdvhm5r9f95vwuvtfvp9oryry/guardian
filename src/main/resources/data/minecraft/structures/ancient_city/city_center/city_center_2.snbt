@@ -7897,10 +7897,10 @@
         {pos: [8, 3, 9], state: "minecraft:comparator{mode:compare,powered:false,facing:west}", nbt: {OutputSignal: 0, id: "minecraft:comparator"}},
         {pos: [8, 3, 10], state: "minecraft:comparator{mode:compare,powered:false,facing:east}", nbt: {OutputSignal: 0, id: "minecraft:comparator"}},
         {pos: [8, 3, 14], state: "minecraft:comparator{mode:compare,powered:true,facing:east}", nbt: {OutputSignal: 7, id: "minecraft:comparator"}},
-        {pos: [9, 3, 14], state: "minecraft:furnace{lit:false,facing:north}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 200s, Items: [{Count: 1b, Slot: 1b, id: "minecraft:wooden_shovel", tag: {Damage: 0}}, {Count: 24b, Slot: 2b, id: "minecraft:deepslate"}], RecipesUsed: {"minecraft:deepslate": 24}, id: "minecraft:furnace"}},
+        {pos: [9, 3, 14], state: "minecraft:furnace{lit:false,facing:north}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 200s, Items: [{Slot: 1b, count: 1, id: "minecraft:wooden_shovel"}, {Slot: 2b, count: 24, id: "minecraft:deepslate"}], RecipesUsed: {"minecraft:deepslate": 24}, id: "minecraft:furnace"}},
         {pos: [15, 3, 14], state: "minecraft:lectern{has_book:false,powered:false,facing:north}", nbt: {id: "minecraft:lectern"}},
         {pos: [15, 3, 15], state: "minecraft:comparator{mode:compare,powered:false,facing:north}", nbt: {OutputSignal: 0, id: "minecraft:comparator"}},
-        {pos: [9, 8, 20], state: "minecraft:chest{waterlogged:false,facing:west,type:single}", nbt: {Items: [{Count: 1b, Slot: 13b, id: "minecraft:golden_apple"}], id: "minecraft:chest"}},
+        {pos: [9, 8, 20], state: "minecraft:chest{waterlogged:false,facing:west,type:single}", nbt: {Items: [{Slot: 13b, count: 1, id: "minecraft:golden_apple"}], id: "minecraft:chest"}},
         {pos: [13, 24, 20], state: "minecraft:jigsaw{orientation:down_west}", nbt: {final_state: "minecraft:reinforced_deepslate", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:city_anchor", pool: "minecraft:empty", target: "minecraft:empty"}}
     ],
     entities: [],
