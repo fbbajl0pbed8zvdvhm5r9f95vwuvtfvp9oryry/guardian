@@ -177,7 +177,7 @@ public abstract class PlayerManager {
             player.getZ()
         );
         WorldProperties worldProperties = serverWorld2.getLevelProperties();
-        player.setGameMode(optional2.orElse(null));
+        player.readGameModeNbt(optional2.orElse(null));
         ServerPlayNetworkHandler serverPlayNetworkHandler = new ServerPlayNetworkHandler(this.server, connection, player, clientData);
         connection.transitionInbound(PlayStateFactories.C2S.bind(RegistryByteBuf.makeFactory(this.server.getRegistryManager())), serverPlayNetworkHandler);
         GameRules gameRules = serverWorld2.getGameRules();

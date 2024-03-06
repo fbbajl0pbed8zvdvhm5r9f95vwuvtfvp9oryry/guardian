@@ -110,7 +110,7 @@ public interface RegistryEntryList<T> extends Iterable<RegistryEntry<T>> {
     /**
      * A direct registry entry list that holds the values directly, instead of using tags.
      */
-    class Direct<T> extends RegistryEntryList.ListBacked<T> {
+    final class Direct<T> extends RegistryEntryList.ListBacked<T> {
         private final List<RegistryEntry<T>> entries;
         @Nullable
         private Set<RegistryEntry<T>> entrySet;
@@ -146,6 +146,16 @@ public interface RegistryEntryList<T> extends Iterable<RegistryEntry<T>> {
         @Override
         public String toString() {
             return "DirectSet[" + this.entries + "]";
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return this == o ? true : o instanceof RegistryEntryList.Direct<?> direct && this.entries.equals(direct.entries);
+        }
+
+        @Override
+        public int hashCode() {
+            return this.entries.hashCode();
         }
     }
 

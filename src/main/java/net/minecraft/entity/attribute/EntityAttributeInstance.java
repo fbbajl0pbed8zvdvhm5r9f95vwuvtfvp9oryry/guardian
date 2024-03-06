@@ -1,12 +1,11 @@
 package net.minecraft.entity.attribute;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
-import it.unimi.dsi.fastutil.objects.ObjectArraySet;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -23,11 +22,11 @@ import net.minecraft.registry.entry.RegistryEntry;
  */
 public class EntityAttributeInstance {
     private final RegistryEntry<EntityAttribute> type;
-    private final Map<EntityAttributeModifier.Operation, Set<EntityAttributeModifier>> operationToModifiers = Maps.newEnumMap(
+    private final Map<EntityAttributeModifier.Operation, Map<UUID, EntityAttributeModifier>> operationToModifiers = Maps.newEnumMap(
         EntityAttributeModifier.Operation.class
     );
     private final Map<UUID, EntityAttributeModifier> idToModifiers = new Object2ObjectArrayMap<>();
-    private final Set<EntityAttributeModifier> persistentModifiers = new ObjectArraySet<>();
+    private final Map<UUID, EntityAttributeModifier> persistentModifiers = new Object2ObjectArrayMap<>();
     private double baseValue;
     private boolean dirty = true;
     private double value;
@@ -58,8 +57,9 @@ public class EntityAttributeInstance {
         }
     }
 
-    public Set<EntityAttributeModifier> getModifiers(EntityAttributeModifier.Operation operation) {
-        return this.operationToModifiers.computeIfAbsent(operation, operationx -> Sets.newHashSet());
+    @VisibleForTesting
+    Map<UUID, EntityAttributeModifier> getModifiers(EntityAttributeModifier.Operation operation) {
+        return this.operationToModifiers.computeIfAbsent(operation, operationx -> new Object2ObjectOpenHashMap<>());
     }
 
     public Set<EntityAttributeModifier> getModifiers() {
@@ -72,28 +72,23 @@ public class EntityAttributeInstance {
     }
 
     public boolean hasModifier(EntityAttributeModifier modifier) {
-        return this.idToModifiers.get(modifier.getId()) != null;
+        return this.idToModifiers.get(modifier.uuid()) != null;
     }
 
     private void addModifier(EntityAttributeModifier modifier) {
-        EntityAttributeModifier entityAttributeModifier = this.idToModifiers.putIfAbsent(modifier.getId(), modifier);
+        EntityAttributeModifier entityAttributeModifier = this.idToModifiers.putIfAbsent(modifier.uuid(), modifier);
         if (entityAttributeModifier != null) {
             throw new IllegalArgumentException("Modifier is already applied on this attribute!");
         }
 
-        this.getModifiers(modifier.getOperation()).add(modifier);
+        this.getModifiers(modifier.operation()).put(modifier.uuid(), modifier);
         this.onUpdate();
     }
 
     public void updateModifier(EntityAttributeModifier modifier) {
-        EntityAttributeModifier entityAttributeModifier = this.idToModifiers.putIfAbsent(modifier.getId(), modifier);
+        EntityAttributeModifier entityAttributeModifier = this.idToModifiers.put(modifier.uuid(), modifier);
         if (modifier != entityAttributeModifier) {
-            Set<EntityAttributeModifier> set = this.getModifiers(modifier.getOperation());
-            if (entityAttributeModifier != null) {
-                set.remove(entityAttributeModifier);
-            }
-
-            set.add(modifier);
+            this.getModifiers(modifier.operation()).put(modifier.uuid(), modifier);
             this.onUpdate();
         }
     }
@@ -108,7 +103,7 @@ public class EntityAttributeInstance {
 
     public void addPersistentModifier(EntityAttributeModifier modifier) {
         this.addModifier(modifier);
-        this.persistentModifiers.add(modifier);
+        this.persistentModifiers.put(modifier.uuid(), modifier);
     }
 
     protected void onUpdate() {
@@ -117,27 +112,28 @@ public class EntityAttributeInstance {
     }
 
     public void removeModifier(EntityAttributeModifier modifier) {
-        this.getModifiers(modifier.getOperation()).remove(modifier);
-        this.idToModifiers.remove(modifier.getId());
-        this.persistentModifiers.remove(modifier);
-        this.onUpdate();
+        this.removeModifier(modifier.uuid());
     }
 
     public void removeModifier(UUID uuid) {
-        EntityAttributeModifier entityAttributeModifier = this.getModifier(uuid);
+        EntityAttributeModifier entityAttributeModifier = this.idToModifiers.remove(uuid);
         if (entityAttributeModifier != null) {
-            this.removeModifier(entityAttributeModifier);
+            this.getModifiers(entityAttributeModifier.operation()).remove(uuid);
+            this.persistentModifiers.remove(uuid);
+            this.onUpdate();
         }
     }
 
     public boolean tryRemoveModifier(UUID uuid) {
-        EntityAttributeModifier entityAttributeModifier = this.getModifier(uuid);
-        if (entityAttributeModifier != null && this.persistentModifiers.contains(entityAttributeModifier)) {
-            this.removeModifier(entityAttributeModifier);
-            return true;
-        } else {
+        EntityAttributeModifier entityAttributeModifier = this.persistentModifiers.remove(uuid);
+        if (entityAttributeModifier == null) {
             return false;
         }
+
+        this.getModifiers(entityAttributeModifier.operation()).remove(entityAttributeModifier.uuid());
+        this.idToModifiers.remove(uuid);
+        this.onUpdate();
+        return true;
     }
 
     public void clearModifiers() {
@@ -167,25 +163,25 @@ public class EntityAttributeInstance {
     private double computeValue() {
         double d = this.getBaseValue();
 
-        for (EntityAttributeModifier entityAttributeModifier : this.getModifiersByOperation(EntityAttributeModifier.Operation.ADDITION)) {
-            d += entityAttributeModifier.getValue();
+        for (EntityAttributeModifier entityAttributeModifier : this.getModifiersByOperation(EntityAttributeModifier.Operation.ADD_VALUE)) {
+            d += entityAttributeModifier.value();
         }
 
         double e = d;
 
-        for (EntityAttributeModifier entityAttributeModifier2 : this.getModifiersByOperation(EntityAttributeModifier.Operation.MULTIPLY_BASE)) {
-            e += d * entityAttributeModifier2.getValue();
+        for (EntityAttributeModifier entityAttributeModifier2 : this.getModifiersByOperation(EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE)) {
+            e += d * entityAttributeModifier2.value();
         }
 
-        for (EntityAttributeModifier entityAttributeModifier3 : this.getModifiersByOperation(EntityAttributeModifier.Operation.MULTIPLY_TOTAL)) {
-            e *= 1.0 + entityAttributeModifier3.getValue();
+        for (EntityAttributeModifier entityAttributeModifier3 : this.getModifiersByOperation(EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)) {
+            e *= 1.0 + entityAttributeModifier3.value();
         }
 
         return this.type.value().clamp(e);
     }
 
     private Collection<EntityAttributeModifier> getModifiersByOperation(EntityAttributeModifier.Operation operation) {
-        return this.operationToModifiers.getOrDefault(operation, Collections.emptySet());
+        return this.operationToModifiers.getOrDefault(operation, Map.of()).values();
     }
 
     /**
@@ -198,10 +194,10 @@ public class EntityAttributeInstance {
         this.idToModifiers.clear();
         this.idToModifiers.putAll(other.idToModifiers);
         this.persistentModifiers.clear();
-        this.persistentModifiers.addAll(other.persistentModifiers);
+        this.persistentModifiers.putAll(other.persistentModifiers);
         this.operationToModifiers.clear();
         other.operationToModifiers
-            .forEach((operation, modifiers) -> this.getModifiers(operation).addAll((Collection<? extends EntityAttributeModifier>)modifiers));
+            .forEach((operation, modifiers) -> this.getModifiers(operation).putAll((Map<? extends UUID, ? extends EntityAttributeModifier>)modifiers));
         this.onUpdate();
     }
 
@@ -213,7 +209,7 @@ public class EntityAttributeInstance {
         if (!this.persistentModifiers.isEmpty()) {
             NbtList nbtList = new NbtList();
 
-            for (EntityAttributeModifier entityAttributeModifier : this.persistentModifiers) {
+            for (EntityAttributeModifier entityAttributeModifier : this.persistentModifiers.values()) {
                 nbtList.add(entityAttributeModifier.toNbt());
             }
 
@@ -231,9 +227,9 @@ public class EntityAttributeInstance {
             for (int i = 0; i < nbtList.size(); i++) {
                 EntityAttributeModifier entityAttributeModifier = EntityAttributeModifier.fromNbt(nbtList.getCompound(i));
                 if (entityAttributeModifier != null) {
-                    this.idToModifiers.put(entityAttributeModifier.getId(), entityAttributeModifier);
-                    this.getModifiers(entityAttributeModifier.getOperation()).add(entityAttributeModifier);
-                    this.persistentModifiers.add(entityAttributeModifier);
+                    this.idToModifiers.put(entityAttributeModifier.uuid(), entityAttributeModifier);
+                    this.getModifiers(entityAttributeModifier.operation()).put(entityAttributeModifier.uuid(), entityAttributeModifier);
+                    this.persistentModifiers.put(entityAttributeModifier.uuid(), entityAttributeModifier);
                 }
             }
         }

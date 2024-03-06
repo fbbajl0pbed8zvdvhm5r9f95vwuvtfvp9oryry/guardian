@@ -103,7 +103,9 @@ public class RegistryEntryArgumentType<T> implements ArgumentType<RegistryEntry.
     public RegistryEntry.Reference<T> parse(StringReader stringReader) throws CommandSyntaxException {
         Identifier identifier = Identifier.fromCommandInput(stringReader);
         RegistryKey<T> registryKey = RegistryKey.of(this.registryRef, identifier);
-        return this.registryWrapper.getOptional(registryKey).orElseThrow(() -> NOT_FOUND_EXCEPTION.create(identifier, this.registryRef.getValue()));
+        return this.registryWrapper
+            .getOptional(registryKey)
+            .orElseThrow(() -> NOT_FOUND_EXCEPTION.createWithContext(stringReader, identifier, this.registryRef.getValue()));
     }
 
     @Override

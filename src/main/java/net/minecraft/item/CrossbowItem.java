@@ -132,7 +132,8 @@ public class CrossbowItem extends RangedWeaponItem {
 
         projectileEntity.setVelocity(vector3f.x(), vector3f.y(), vector3f.z(), f, soundPitch);
         float k = getSoundPitch(shooter.getRandom(), i);
-        shooter.playSound(SoundEvents.ITEM_CROSSBOW_SHOOT, 1.0F, k);
+        shooter.getWorld()
+            .playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), SoundEvents.ITEM_CROSSBOW_SHOOT, shooter.getSoundCategory(), 1.0F, k);
     }
 
     private static Vector3f calcVelocity(LivingEntity shooter, Vec3d direction, float yaw) {
