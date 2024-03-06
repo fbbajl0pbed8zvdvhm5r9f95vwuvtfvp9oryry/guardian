@@ -15,7 +15,9 @@ public class PlayerHeadItem extends StandingAndWallBlockItem {
     @Override
     public Component getName(ItemStack itemStack) {
         ResolvableProfile resolvableProfile = itemStack.get(DataComponents.PROFILE);
-        return resolvableProfile != null ? Component.translatable(this.getDescriptionId() + ".named", resolvableProfile.name()) : super.getName(itemStack);
+        return resolvableProfile != null && resolvableProfile.name().isPresent()
+            ? Component.translatable(this.getDescriptionId() + ".named", resolvableProfile.name().get())
+            : super.getName(itemStack);
     }
 
     @Override

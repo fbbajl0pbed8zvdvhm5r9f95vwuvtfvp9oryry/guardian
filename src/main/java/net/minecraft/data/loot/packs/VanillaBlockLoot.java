@@ -990,6 +990,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                                         CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                                             .copy(DataComponents.PROFILE)
                                             .copy(DataComponents.NOTE_BLOCK_SOUND)
+                                            .copy(DataComponents.CUSTOM_NAME)
                                     )
                             )
                     )

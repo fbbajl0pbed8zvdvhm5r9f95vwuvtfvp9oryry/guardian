@@ -49,11 +49,26 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
                 HolderGetter<E> holderGetter = optional.get();
                 return this.registryAwareCodec
                     .decode(dynamicOps, object)
-                    .map(pair -> pair.mapFirst(either -> either.map(holderGetter::getOrThrow, HolderSet::direct)));
+                    .flatMap(
+                        pair -> {
+                            DataResult<HolderSet<E>> dataResult = pair.getFirst()
+                                .map(
+                                    tagKey -> lookupTag(holderGetter, (TagKey<E>)tagKey),
+                                    list -> DataResult.success(HolderSet.direct((List<? extends Holder<E>>)list))
+                                );
+                            return dataResult.map(holderSet -> Pair.of((HolderSet<E>)holderSet, (T)pair.getSecond()));
+                        }
+                    );
             }
         }
 
         return this.decodeWithoutRegistry(dynamicOps, object);
+    }
+
+    private static <E> DataResult<HolderSet<E>> lookupTag(HolderGetter<E> holderGetter, TagKey<E> tagKey) {
+        return holderGetter.get(tagKey)
+            .map(DataResult::success)
+            .orElseGet(() -> DataResult.error(() -> "Missing tag: '" + tagKey.location() + "' in '" + tagKey.registry().location() + "'"));
     }
 
     public <T> DataResult<T> encode(HolderSet<E> holderSet, DynamicOps<T> dynamicOps, T object) {

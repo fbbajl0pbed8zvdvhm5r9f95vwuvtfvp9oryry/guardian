@@ -416,14 +416,14 @@ public abstract class AbstractContainerMenu {
                                 slot4.onTake(player, itemStack);
                             });
                         } else if (slot4.mayPlace(itemStack6)) {
-                            if (ItemStack.isSameItemSameTags(itemStack5, itemStack6)) {
+                            if (ItemStack.isSameItemSameComponents(itemStack5, itemStack6)) {
                                 int s = clickAction == ClickAction.PRIMARY ? itemStack6.getCount() : 1;
                                 this.setCarried(slot4.safeInsert(itemStack6, s));
                             } else if (itemStack6.getCount() <= slot4.getMaxStackSize(itemStack6)) {
                                 this.setCarried(itemStack5);
                                 slot4.setByPlayer(itemStack6);
                             }
-                        } else if (ItemStack.isSameItemSameTags(itemStack5, itemStack6)) {
+                        } else if (ItemStack.isSameItemSameComponents(itemStack5, itemStack6)) {
                             Optional<ItemStack> optional2 = slot4.tryRemove(itemStack5.getCount(), itemStack6.getMaxStackSize() - itemStack6.getCount(), player);
                             optional2.ifPresent(itemStack2 -> {
                                 itemStack6.grow(itemStack2.getCount());
@@ -601,7 +601,7 @@ public abstract class AbstractContainerMenu {
             while (!itemStack.isEmpty() && (bl ? k >= i : k < j)) {
                 Slot slot = this.slots.get(k);
                 ItemStack itemStack2 = slot.getItem();
-                if (!itemStack2.isEmpty() && ItemStack.isSameItemSameTags(itemStack, itemStack2)) {
+                if (!itemStack2.isEmpty() && ItemStack.isSameItemSameComponents(itemStack, itemStack2)) {
                     int l = itemStack2.getCount() + itemStack.getCount();
                     if (l <= itemStack.getMaxStackSize()) {
                         itemStack.setCount(0);
@@ -684,7 +684,7 @@ public abstract class AbstractContainerMenu {
 
     public static boolean canItemQuickReplace(@Nullable Slot slot, ItemStack itemStack, boolean bl) {
         boolean bl2 = slot == null || !slot.hasItem();
-        return !bl2 && ItemStack.isSameItemSameTags(itemStack, slot.getItem())
+        return !bl2 && ItemStack.isSameItemSameComponents(itemStack, slot.getItem())
             ? slot.getItem().getCount() + (bl ? 0 : itemStack.getCount()) <= itemStack.getMaxStackSize()
             : bl2;
     }
@@ -693,7 +693,7 @@ public abstract class AbstractContainerMenu {
         return switch (i) {
             case 0 -> Mth.floor((float)itemStack.getCount() / set.size());
             case 1 -> 1;
-            case 2 -> itemStack.getItem().getMaxStackSize();
+            case 2 -> itemStack.getMaxStackSize();
             default -> itemStack.getCount();
         };
     }

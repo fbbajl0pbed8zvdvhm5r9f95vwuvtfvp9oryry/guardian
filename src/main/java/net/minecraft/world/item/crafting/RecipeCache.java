@@ -76,7 +76,7 @@ public class RecipeCache {
             }
 
             for (int i = 0; i < this.key.size(); i++) {
-                if (!ItemStack.isSameItemSameTags(this.key.get(i), list.get(i))) {
+                if (!ItemStack.isSameItemSameComponents(this.key.get(i), list.get(i))) {
                     return false;
                 }
             }

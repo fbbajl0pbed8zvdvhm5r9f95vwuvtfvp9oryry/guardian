@@ -61,7 +61,7 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
         return direct(collection.stream().map(function).toList());
     }
 
-    class Direct<T> extends HolderSet.ListBacked<T> {
+    final class Direct<T> extends HolderSet.ListBacked<T> {
         private final List<Holder<T>> contents;
         @Nullable
         private Set<Holder<T>> contentsSet;
@@ -97,6 +97,16 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
         @Override
         public String toString() {
             return "DirectSet[" + this.contents + "]";
+        }
+
+        @Override
+        public boolean equals(Object object) {
+            return this == object ? true : object instanceof HolderSet.Direct<?> direct && this.contents.equals(direct.contents);
+        }
+
+        @Override
+        public int hashCode() {
+            return this.contents.hashCode();
         }
     }
 
