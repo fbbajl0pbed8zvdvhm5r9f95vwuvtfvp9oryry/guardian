@@ -487,9 +487,9 @@ public abstract class AbstractArrow extends Projectile {
 
         this.setShotFromCrossbow(compoundTag.getBoolean("ShotFromCrossbow"));
         if (compoundTag.contains("item", 10)) {
-            this.pickupItemStack = ItemStack.parse(this.registryAccess(), compoundTag.getCompound("item")).orElse(this.getDefaultPickupItem());
+            this.setPickupItemStack(ItemStack.parse(this.registryAccess(), compoundTag.getCompound("item")).orElse(this.getDefaultPickupItem()));
         } else {
-            this.pickupItemStack = this.getDefaultPickupItem();
+            this.setPickupItemStack(this.pickupItemStack);
         }
     }
 

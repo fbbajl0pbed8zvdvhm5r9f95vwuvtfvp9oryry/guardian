@@ -255,7 +255,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                     return;
                 }
 
-                if (!itemStack3.isEmpty() && !itemStack4.isEmpty() && ItemStack.isSameItemSameTags(itemStack3, itemStack4)) {
+                if (!itemStack3.isEmpty() && !itemStack4.isEmpty() && ItemStack.isSameItemSameComponents(itemStack3, itemStack4)) {
                     if (j == 0) {
                         if (bl) {
                             itemStack3.setCount(itemStack3.getMaxStackSize());

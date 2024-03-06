@@ -101,7 +101,9 @@ public class ResourceArgument<T> implements ArgumentType<Holder.Reference<T>> {
     public Holder.Reference<T> parse(StringReader stringReader) throws CommandSyntaxException {
         ResourceLocation resourceLocation = ResourceLocation.read(stringReader);
         ResourceKey<T> resourceKey = ResourceKey.create(this.registryKey, resourceLocation);
-        return this.registryLookup.get(resourceKey).orElseThrow(() -> ERROR_UNKNOWN_RESOURCE.create(resourceLocation, this.registryKey.location()));
+        return this.registryLookup
+            .get(resourceKey)
+            .orElseThrow(() -> ERROR_UNKNOWN_RESOURCE.createWithContext(stringReader, resourceLocation, this.registryKey.location()));
     }
 
     @Override

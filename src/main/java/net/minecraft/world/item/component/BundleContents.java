@@ -114,7 +114,7 @@ public final class BundleContents implements TooltipComponent {
             }
 
             for (int i = 0; i < this.items.size(); i++) {
-                if (ItemStack.isSameItemSameTags(this.items.get(i), itemStack)) {
+                if (ItemStack.isSameItemSameComponents(this.items.get(i), itemStack)) {
                     return i;
                 }
             }

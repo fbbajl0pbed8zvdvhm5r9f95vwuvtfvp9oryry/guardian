@@ -16,7 +16,7 @@ public class ItemStackLinkedSet {
                 || itemStack != null
                     && itemStack2 != null
                     && itemStack.isEmpty() == itemStack2.isEmpty()
-                    && ItemStack.isSameItemSameTags(itemStack, itemStack2);
+                    && ItemStack.isSameItemSameComponents(itemStack, itemStack2);
         }
     };
 

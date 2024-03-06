@@ -33,7 +33,7 @@ public class OperationArgument implements ArgumentType<OperationArgument.Operati
 
     public OperationArgument.Operation parse(StringReader stringReader) throws CommandSyntaxException {
         if (!stringReader.canRead()) {
-            throw ERROR_INVALID_OPERATION.create();
+            throw ERROR_INVALID_OPERATION.createWithContext(stringReader);
         }
 
         int i = stringReader.getCursor();
