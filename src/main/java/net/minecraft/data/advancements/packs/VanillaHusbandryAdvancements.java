@@ -19,11 +19,13 @@ import net.minecraft.advancements.critereon.EffectsChangedTrigger;
 import net.minecraft.advancements.critereon.EnchantmentPredicate;
 import net.minecraft.advancements.critereon.EntityFlagsPredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.EntitySubPredicate;
+import net.minecraft.advancements.critereon.EntitySubPredicates;
 import net.minecraft.advancements.critereon.FilledBucketTrigger;
 import net.minecraft.advancements.critereon.FishingRodHookedTrigger;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
+import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate;
 import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.critereon.ItemSubPredicates;
 import net.minecraft.advancements.critereon.ItemUsedOnLocationTrigger;
 import net.minecraft.advancements.critereon.LocationPredicate;
 import net.minecraft.advancements.critereon.MinMaxBounds;
@@ -401,7 +403,11 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                 "silk_touch_nest",
                 BeeNestDestroyedTrigger.TriggerInstance.destroyedBeeNest(
                     Blocks.BEE_NEST,
-                    ItemPredicate.Builder.item().hasEnchantment(new EnchantmentPredicate(Enchantments.SILK_TOUCH, MinMaxBounds.Ints.atLeast(1))),
+                    ItemPredicate.Builder.item()
+                        .withSubPredicate(
+                            ItemSubPredicates.ENCHANTMENTS,
+                            ItemEnchantmentsPredicate.enchantments(List.of(new EnchantmentPredicate(Enchantments.SILK_TOUCH, MinMaxBounds.Ints.atLeast(1))))
+                        ),
                     MinMaxBounds.Ints.exactly(3)
                 )
             )
@@ -580,7 +586,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                         ItemPredicate.Builder.item().of(Items.LEAD),
                         Optional.of(
                             EntityPredicate.wrap(
-                                EntityPredicate.Builder.entity().of(EntityType.FROG).subPredicate(EntitySubPredicate.variant(reference.value()))
+                                EntityPredicate.Builder.entity().of(EntityType.FROG).subPredicate(EntitySubPredicates.variant(reference.value()))
                             )
                         )
                     )
@@ -648,7 +654,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
             .forEach(
                 entry -> builder.addCriterion(
                     entry.getKey().location().toString(),
-                    TameAnimalTrigger.TriggerInstance.tamedAnimal(EntityPredicate.Builder.entity().subPredicate(EntitySubPredicate.variant(entry.getValue())))
+                    TameAnimalTrigger.TriggerInstance.tamedAnimal(EntityPredicate.Builder.entity().subPredicate(EntitySubPredicates.variant(entry.getValue())))
                 )
             );
         return builder;

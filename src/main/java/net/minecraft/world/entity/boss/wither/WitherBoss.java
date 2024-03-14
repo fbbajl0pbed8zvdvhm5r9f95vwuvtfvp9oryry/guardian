@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -225,13 +226,13 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
             if (bl && this.level().random.nextInt(4) == 0) {
                 this.level()
                     .addParticle(
-                        ParticleTypes.ENTITY_EFFECT,
+                        ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0.7F, 0.7F, 0.5F),
                         r + this.random.nextGaussian() * u,
                         s + this.random.nextGaussian() * u,
                         t + this.random.nextGaussian() * u,
-                        0.7F,
-                        0.7F,
-                        0.5
+                        0.0,
+                        0.0,
+                        0.0
                     );
             }
         }
@@ -242,13 +243,13 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
             for (int w = 0; w < 3; w++) {
                 this.level()
                     .addParticle(
-                        ParticleTypes.ENTITY_EFFECT,
+                        ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0.7F, 0.7F, 0.9F),
                         this.getX() + this.random.nextGaussian(),
                         this.getY() + this.random.nextFloat() * v,
                         this.getZ() + this.random.nextGaussian(),
-                        0.7F,
-                        0.7F,
-                        0.9F
+                        0.0,
+                        0.0,
+                        0.0
                     );
             }
         }

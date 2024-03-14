@@ -130,8 +130,8 @@ public record PlayerPredicate(
     }
 
     @Override
-    public EntitySubPredicate.Type type() {
-        return EntitySubPredicate.Types.PLAYER;
+    public MapCodec<PlayerPredicate> codec() {
+        return EntitySubPredicates.PLAYER;
     }
 
     record AdvancementCriterionsPredicate(Object2BooleanMap<String> criterions) implements PlayerPredicate.AdvancementPredicate {
