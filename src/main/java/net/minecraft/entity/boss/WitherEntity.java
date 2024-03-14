@@ -37,6 +37,7 @@ import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.particle.EntityEffectParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.DamageTypeTags;
@@ -222,13 +223,13 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
             if (bl && this.getWorld().random.nextInt(4) == 0) {
                 this.getWorld()
                     .addParticle(
-                        ParticleTypes.ENTITY_EFFECT,
+                        EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, 0.7F, 0.7F, 0.5F),
                         r + this.random.nextGaussian() * u,
                         s + this.random.nextGaussian() * u,
                         t + this.random.nextGaussian() * u,
-                        0.7F,
-                        0.7F,
-                        0.5
+                        0.0,
+                        0.0,
+                        0.0
                     );
             }
         }
@@ -239,13 +240,13 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
             for (int w = 0; w < 3; w++) {
                 this.getWorld()
                     .addParticle(
-                        ParticleTypes.ENTITY_EFFECT,
+                        EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, 0.7F, 0.7F, 0.9F),
                         this.getX() + this.random.nextGaussian(),
                         this.getY() + this.random.nextFloat() * v,
                         this.getZ() + this.random.nextGaussian(),
-                        0.7F,
-                        0.7F,
-                        0.9F
+                        0.0,
+                        0.0,
+                        0.0
                     );
             }
         }

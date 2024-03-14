@@ -20,6 +20,7 @@ import net.minecraft.client.gui.screen.option.KeybindsScreen;
 import net.minecraft.client.gui.screen.option.SimpleOptionsScreen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.option.NarratorMode;
 import net.minecraft.client.util.Clipboard;
@@ -386,19 +387,23 @@ public class Keyboard {
                 }
             }
 
-            if (this.client.getNarratorManager().isActive() && this.client.options.getNarratorHotkey().getValue()) {
-                boolean bl2 = screen == null || !(screen.getFocused() instanceof TextFieldWidget textFieldWidget && textFieldWidget.isActive());
-                if (action != 0 && key == GLFW.GLFW_KEY_B && Screen.hasControlDown() && bl2) {
-                    boolean bl3 = this.client.options.getNarrator().getValue() == NarratorMode.OFF;
-                    this.client.options.getNarrator().setValue(NarratorMode.byId(this.client.options.getNarrator().getValue().getId() + 1));
-                    this.client.options.write();
-                    if (screen instanceof SimpleOptionsScreen) {
-                        ((SimpleOptionsScreen)screen).updateNarratorButtonText();
+            if (action != 0) {
+                boolean bl2 = screen == null || !(screen.getFocused() instanceof TextFieldWidget) || !((TextFieldWidget)screen.getFocused()).isActive();
+                if (bl2) {
+                    if (Screen.hasControlDown() && key == GLFW.GLFW_KEY_B && this.client.getNarratorManager().isActive()) {
+                        boolean bl3 = this.client.options.getNarrator().getValue() == NarratorMode.OFF;
+                        this.client.options.getNarrator().setValue(NarratorMode.byId(this.client.options.getNarrator().getValue().getId() + 1));
+                        this.client.options.write();
+                        if (screen instanceof SimpleOptionsScreen) {
+                            ((SimpleOptionsScreen)screen).updateNarratorButtonText();
+                        }
+
+                        if (bl3 && screen != null) {
+                            screen.applyNarratorModeChangeDelay();
+                        }
                     }
 
-                    if (bl3 && screen != null) {
-                        screen.applyNarratorModeChangeDelay();
-                    }
+                    ClientPlayerEntity var16 = this.client.player;
                 }
             }
 

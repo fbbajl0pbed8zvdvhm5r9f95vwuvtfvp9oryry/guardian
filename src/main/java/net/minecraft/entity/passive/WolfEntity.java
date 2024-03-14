@@ -39,6 +39,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.mob.AbstractSkeletonEntity;
 import net.minecraft.entity.mob.Angerable;
 import net.minecraft.entity.mob.CreeperEntity;
@@ -424,81 +425,84 @@ public class WolfEntity extends TameableEntity implements Angerable, VariantHold
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
         Item item = itemStack.getItem();
-        if (this.method_48926().isClient) {
-            boolean bl = this.isOwner(player) || this.isTamed() || itemStack.isOf(Items.BONE) && !this.isTamed() && !this.hasAngerTime();
-            return bl ? ActionResult.CONSUME : ActionResult.PASS;
-        }
+        if (!this.method_48926().isClient || this.isBaby() && this.isBreedingItem(itemStack)) {
+            if (this.isTamed()) {
+                if (this.isBreedingItem(itemStack) && this.getHealth() < this.getMaxHealth()) {
+                    itemStack.decrementUnlessCreative(1, player);
+                    this.heal(2.0F * item.getFoodComponent().getHunger());
+                    return ActionResult.success(this.method_48926().isClient());
+                }
 
-        if (this.isTamed()) {
-            if (this.isBreedingItem(itemStack) && this.getHealth() < this.getMaxHealth()) {
-                itemStack.decrementUnlessCreative(1, player);
-                this.heal(2.0F * item.getFoodComponent().getHunger());
-                return ActionResult.SUCCESS;
-            }
+                if (!(item instanceof DyeItem dyeItem && this.isOwner(player))) {
+                    if (itemStack.isOf(Items.WOLF_ARMOR) && this.isOwner(player) && !this.hasArmor() && !this.isBaby()) {
+                        this.equipBodyArmor(itemStack.copyWithCount(1));
+                        itemStack.decrementUnlessCreative(1, player);
+                        return ActionResult.SUCCESS;
+                    }
 
-            if (!(item instanceof DyeItem dyeItem && this.isOwner(player))) {
-                if (itemStack.isOf(Items.WOLF_ARMOR) && this.isOwner(player) && !this.hasArmor() && !this.isBaby()) {
-                    this.equipBodyArmor(itemStack.copyWithCount(1));
+                    if (itemStack.isOf(Items.SHEARS) && this.isOwner(player) && this.hasArmor() && !EnchantmentHelper.hasBindingCurse(this.getBodyArmor())) {
+                        itemStack.damage(1, player, getSlotForHand(hand));
+                        this.playSoundIfNotSilent(SoundEvents.ITEM_ARMOR_UNEQUIP_WOLF);
+                        ItemStack itemStack2 = this.getBodyArmor();
+                        this.equipBodyArmor(ItemStack.EMPTY);
+                        this.dropStack(itemStack2);
+                        return ActionResult.SUCCESS;
+                    }
+
+                    if (ArmorMaterials.ARMADILLO.value().repairIngredient().get().test(itemStack)
+                        && this.isInSittingPose()
+                        && this.hasArmor()
+                        && this.isOwner(player)
+                        && this.getBodyArmor().isDamaged()) {
+                        itemStack.decrement(1);
+                        this.playSoundIfNotSilent(SoundEvents.ITEM_WOLF_ARMOR_REPAIR);
+                        ItemStack itemStack3 = this.getBodyArmor();
+                        int i = (int)(itemStack3.getMaxDamage() * 0.125F);
+                        itemStack3.setDamage(Math.max(0, itemStack3.getDamage() - i));
+                        return ActionResult.SUCCESS;
+                    }
+
+                    ActionResult actionResult = super.interactMob(player, hand);
+                    if (!actionResult.isAccepted() && this.isOwner(player)) {
+                        this.setSitting(!this.isSitting());
+                        this.jumping = false;
+                        this.navigation.stop();
+                        this.setTarget(null);
+                        return ActionResult.SUCCESS;
+                    }
+
+                    return actionResult;
+                }
+
+                DyeColor dyeColor = dyeItem.getColor();
+                if (dyeColor != this.getCollarColor()) {
+                    this.setCollarColor(dyeColor);
                     itemStack.decrementUnlessCreative(1, player);
                     return ActionResult.SUCCESS;
                 }
-
-                if (itemStack.isOf(Items.SHEARS) && this.isOwner(player) && this.hasArmor() && !EnchantmentHelper.hasBindingCurse(this.getBodyArmor())) {
-                    itemStack.damage(1, player, getSlotForHand(hand));
-                    this.playSoundIfNotSilent(SoundEvents.ITEM_ARMOR_UNEQUIP_WOLF);
-                    ItemStack itemStack2 = this.getBodyArmor();
-                    this.equipBodyArmor(ItemStack.EMPTY);
-                    this.dropStack(itemStack2);
-                    return ActionResult.SUCCESS;
-                }
-
-                if (ArmorMaterials.ARMADILLO.value().getRepairIngredient().get().test(itemStack)
-                    && this.isInSittingPose()
-                    && this.hasArmor()
-                    && this.isOwner(player)
-                    && this.getBodyArmor().isDamaged()) {
-                    itemStack.decrement(1);
-                    this.playSoundIfNotSilent(SoundEvents.ITEM_WOLF_ARMOR_REPAIR);
-                    ItemStack itemStack3 = this.getBodyArmor();
-                    int i = (int)(itemStack3.getMaxDamage() * 0.125F);
-                    itemStack3.setDamage(Math.max(0, itemStack3.getDamage() - i));
-                    return ActionResult.SUCCESS;
-                }
-
-                ActionResult actionResult = super.interactMob(player, hand);
-                if ((!actionResult.isAccepted() || this.isBaby()) && this.isOwner(player)) {
-                    this.setSitting(!this.isSitting());
-                    this.jumping = false;
-                    this.navigation.stop();
-                    this.setTarget(null);
-                    return ActionResult.SUCCESS;
-                }
-
-                return actionResult;
-            }
-
-            DyeColor dyeColor = dyeItem.getColor();
-            if (dyeColor != this.getCollarColor()) {
-                this.setCollarColor(dyeColor);
+            } else if (itemStack.isOf(Items.BONE) && !this.hasAngerTime()) {
                 itemStack.decrementUnlessCreative(1, player);
+                this.tryTame(player);
                 return ActionResult.SUCCESS;
             }
-        } else if (itemStack.isOf(Items.BONE) && !this.hasAngerTime()) {
-            itemStack.decrementUnlessCreative(1, player);
-            if (this.random.nextInt(3) == 0) {
-                this.setOwner(player);
-                this.navigation.stop();
-                this.setTarget(null);
-                this.setSitting(true);
-                this.method_48926().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
-            } else {
-                this.method_48926().sendEntityStatus(this, EntityStatuses.ADD_NEGATIVE_PLAYER_REACTION_PARTICLES);
-            }
 
-            return ActionResult.SUCCESS;
+            return super.interactMob(player, hand);
+        } else {
+            boolean bl = this.isOwner(player) || this.isTamed() || itemStack.isOf(Items.BONE) && !this.isTamed() && !this.hasAngerTime();
+            return bl ? ActionResult.CONSUME : ActionResult.PASS;
         }
+    }
 
-        return super.interactMob(player, hand);
+    private void tryTame(PlayerEntity player) {
+        if (this.random.nextInt(3) == 0) {
+            this.setOwner(player);
+            this.navigation.stop();
+            this.setTarget(null);
+            this.setSitting(true);
+            this.method_48926().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
+        } else {
+            this.method_48926().sendEntityStatus(this, EntityStatuses.ADD_NEGATIVE_PLAYER_REACTION_PARTICLES);
+        }
     }
 
     @Override
@@ -571,7 +575,7 @@ public class WolfEntity extends TameableEntity implements Angerable, VariantHold
         return !this.getBodyArmor().isEmpty();
     }
 
-    public void setCollarColor(DyeColor color) {
+    private void setCollarColor(DyeColor color) {
         this.dataTracker.set(COLLAR_COLOR, color.getId());
     }
 
@@ -624,16 +628,18 @@ public class WolfEntity extends TameableEntity implements Angerable, VariantHold
 
     @Override
     public boolean canAttackWithOwner(LivingEntity target, LivingEntity owner) {
-        if (target instanceof CreeperEntity || target instanceof GhastEntity) {
+        if (target instanceof CreeperEntity || target instanceof GhastEntity || target instanceof ArmorStandEntity) {
             return false;
         } else if (target instanceof WolfEntity wolfEntity) {
             return !wolfEntity.isTamed() || wolfEntity.getOwner() != owner;
-        } else if (target instanceof PlayerEntity && owner instanceof PlayerEntity && !((PlayerEntity)owner).shouldDamagePlayer((PlayerEntity)target)) {
+        } else if (target instanceof PlayerEntity playerEntity
+            && owner instanceof PlayerEntity playerEntity2
+            && !playerEntity2.shouldDamagePlayer(playerEntity)) {
             return false;
         } else {
-            return target instanceof AbstractHorseEntity && ((AbstractHorseEntity)target).isTame()
+            return target instanceof AbstractHorseEntity abstractHorseEntity && abstractHorseEntity.isTame()
                 ? false
-                : !(target instanceof TameableEntity) || !((TameableEntity)target).isTamed();
+                : !(target instanceof TameableEntity tameableEntity && tameableEntity.isTamed());
         }
     }
 

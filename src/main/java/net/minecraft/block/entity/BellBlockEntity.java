@@ -7,13 +7,13 @@ import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.particle.EntityEffectParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -160,10 +160,7 @@ public class BellBlockEntity extends BlockEntity {
 
             for (int k = 0; k < j; k++) {
                 int l = mutableInt.addAndGet(5);
-                double h = ColorHelper.Argb.getRed(l) / 255.0;
-                double m = ColorHelper.Argb.getGreen(l) / 255.0;
-                double n = ColorHelper.Argb.getBlue(l) / 255.0;
-                world.addParticle(ParticleTypes.ENTITY_EFFECT, e, pos.getY() + 0.5F, g, h, m, n);
+                world.addParticle(EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, l), e, pos.getY() + 0.5F, g, 0.0, 0.0, 0.0);
             }
         });
     }
