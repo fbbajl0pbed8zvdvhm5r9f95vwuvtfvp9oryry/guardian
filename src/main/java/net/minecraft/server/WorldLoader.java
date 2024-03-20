@@ -46,10 +46,9 @@ public class WorldLoader {
             LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess3 = layeredRegistryAccess2.replaceFrom(
                 RegistryLayer.DIMENSIONS, dataLoadOutput.finalDimensions
             );
-            RegistryAccess.Frozen frozen3 = layeredRegistryAccess3.getAccessForLoading(RegistryLayer.RELOADABLE);
             return ReloadableServerResources.loadResources(
                     closeableResourceManager,
-                    frozen3,
+                    layeredRegistryAccess3,
                     worldDataConfiguration.enabledFeatures(),
                     initConfig.commandSelection(),
                     initConfig.functionCompilationLevel(),
@@ -62,7 +61,7 @@ public class WorldLoader {
                     }
                 })
                 .thenApplyAsync(reloadableServerResources -> {
-                    reloadableServerResources.updateRegistryTags(frozen3);
+                    reloadableServerResources.updateRegistryTags();
                     return resultFactory.create(closeableResourceManager, reloadableServerResources, layeredRegistryAccess3, dataLoadOutput.cookie);
                 }, executor2);
         } catch (Exception exception) {
