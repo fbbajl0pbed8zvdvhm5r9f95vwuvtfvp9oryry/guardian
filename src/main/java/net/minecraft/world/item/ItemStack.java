@@ -48,6 +48,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
@@ -55,6 +56,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -351,7 +353,7 @@ public final class ItemStack implements DataComponentHolder {
     }
 
     public int getMaxStackSize() {
-        return this.getItem().getMaxStackSize();
+        return this.getOrDefault(DataComponents.MAX_STACK_SIZE, 1);
     }
 
     public boolean isStackable() {
@@ -359,7 +361,7 @@ public final class ItemStack implements DataComponentHolder {
     }
 
     public boolean isDamageableItem() {
-        return !this.isEmpty() && this.getItem().canBeDepleted() ? !this.has(DataComponents.UNBREAKABLE) && this.has(DataComponents.DAMAGE) : false;
+        return this.has(DataComponents.MAX_DAMAGE) && !this.has(DataComponents.UNBREAKABLE) && this.has(DataComponents.DAMAGE);
     }
 
     public boolean isDamaged() {
@@ -375,7 +377,7 @@ public final class ItemStack implements DataComponentHolder {
     }
 
     public int getMaxDamage() {
-        return this.getItem().getMaxDamage();
+        return this.getOrDefault(DataComponents.MAX_DAMAGE, 0);
     }
 
     public void hurtAndBreak(int i, RandomSource randomSource, @Nullable ServerPlayer serverPlayer, Runnable runnable) {
@@ -458,7 +460,7 @@ public final class ItemStack implements DataComponentHolder {
     }
 
     public boolean isCorrectToolForDrops(BlockState blockState) {
-        return this.getItem().isCorrectToolForDrops(blockState);
+        return this.getItem().isCorrectToolForDrops(this, blockState);
     }
 
     public InteractionResult interactLivingEntity(Player player, LivingEntity livingEntity, InteractionHand interactionHand) {
@@ -641,8 +643,12 @@ public final class ItemStack implements DataComponentHolder {
     }
 
     public List<Component> getTooltipLines(@Nullable Player player, TooltipFlag tooltipFlag) {
+        if (!tooltipFlag.isCreative() && this.has(DataComponents.HIDE_TOOLTIP)) {
+            return List.of();
+        }
+
         List<Component> list = Lists.newArrayList();
-        MutableComponent mutableComponent = Component.empty().append(this.getHoverName()).withStyle(this.getRarity().color);
+        MutableComponent mutableComponent = Component.empty().append(this.getHoverName()).withStyle(this.getRarity().color());
         if (this.has(DataComponents.CUSTOM_NAME)) {
             mutableComponent.withStyle(ChatFormatting.ITALIC);
         }
@@ -781,7 +787,16 @@ public final class ItemStack implements DataComponentHolder {
     }
 
     public Rarity getRarity() {
-        return this.getItem().getRarity(this);
+        Rarity rarity = this.getOrDefault(DataComponents.RARITY, Rarity.COMMON);
+        if (!this.isEnchanted()) {
+            return rarity;
+        }
+
+        return switch (rarity) {
+            case COMMON, UNCOMMON -> Rarity.RARE;
+            case RARE -> Rarity.EPIC;
+            default -> rarity;
+        };
     }
 
     public boolean isEnchantable() {
@@ -838,7 +853,7 @@ public final class ItemStack implements DataComponentHolder {
 
         MutableComponent mutableComponent2 = ComponentUtils.wrapInSquareBrackets(mutableComponent);
         if (!this.isEmpty()) {
-            mutableComponent2.withStyle(this.getRarity().color)
+            mutableComponent2.withStyle(this.getRarity().color())
                 .withStyle(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new HoverEvent.ItemStackInfo(this))));
         }
 
@@ -871,6 +886,12 @@ public final class ItemStack implements DataComponentHolder {
         this.count = i;
     }
 
+    public void limitSize(int i) {
+        if (!this.isEmpty() && this.getCount() > i) {
+            this.setCount(i);
+        }
+    }
+
     public void grow(int i) {
         this.setCount(this.getCount() + i);
     }
@@ -893,10 +914,6 @@ public final class ItemStack implements DataComponentHolder {
         this.getItem().onDestroyed(itemEntity);
     }
 
-    public boolean isEdible() {
-        return this.getItem().isEdible();
-    }
-
     public SoundEvent getDrinkingSound() {
         return this.getItem().getDrinkingSound();
     }
@@ -907,6 +924,10 @@ public final class ItemStack implements DataComponentHolder {
 
     public SoundEvent getBreakingSound() {
         return this.getItem().getBreakingSound();
+    }
+
+    public boolean canBeHurtBy(DamageSource damageSource) {
+        return !this.has(DataComponents.FIRE_RESISTANT) || !damageSource.is(DamageTypeTags.IS_FIRE);
     }
 }
 

@@ -4,6 +4,7 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -11,6 +12,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
 
 public enum TrialSpawnerState implements StringRepresentable {
@@ -101,7 +103,8 @@ public enum TrialSpawnerState implements StringRepresentable {
                         trialSpawnerData.ejectingLootTable = trialSpawnerConfig.lootTablesToEject().getRandomValue(serverLevel.getRandom());
                     }
 
-                    trialSpawnerData.ejectingLootTable.ifPresent(resourceLocation -> trialSpawner.ejectReward(serverLevel, blockPos, resourceLocation));
+                    trialSpawnerData.ejectingLootTable
+                        .ifPresent(resourceKey -> trialSpawner.ejectReward(serverLevel, blockPos, (ResourceKey<LootTable>)resourceKey));
                     trialSpawnerData.detectedPlayers.remove(trialSpawnerData.detectedPlayers.iterator().next());
                     yield this;
                 }

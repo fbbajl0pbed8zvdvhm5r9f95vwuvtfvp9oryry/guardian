@@ -115,7 +115,7 @@ public class CrafterMenu extends AbstractContainerMenu implements ContainerListe
         if (this.player instanceof ServerPlayer serverPlayer) {
             Level level = serverPlayer.level();
             ItemStack itemStack = CrafterBlock.getPotentialResults(level, this.container)
-                .map(craftingRecipe -> craftingRecipe.assemble(this.container, level.registryAccess()))
+                .map(recipeHolder -> recipeHolder.value().assemble(this.container, level.registryAccess()))
                 .orElse(ItemStack.EMPTY);
             this.resultContainer.setItem(0, itemStack);
         }

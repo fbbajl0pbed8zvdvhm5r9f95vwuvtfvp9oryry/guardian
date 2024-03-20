@@ -62,6 +62,10 @@ public class ResourceKey<T> {
         return this.registryName;
     }
 
+    public ResourceKey<Registry<T>> registryKey() {
+        return createRegistryKey(this.registryName);
+    }
+
     record InternKey(ResourceLocation registry, ResourceLocation location) {
     }
 }
