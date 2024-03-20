@@ -6,7 +6,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.argument.EntityArgumentType;
-import net.minecraft.command.argument.RegistryEntryArgumentType;
+import net.minecraft.command.argument.RegistryEntryReferenceArgumentType;
 import net.minecraft.command.argument.Vec3ArgumentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
@@ -33,13 +33,17 @@ public class DamageCommand {
                                     )
                                 )
                                 .then(
-                                    CommandManager.argument("damageType", RegistryEntryArgumentType.registryEntry(registryAccess, RegistryKeys.DAMAGE_TYPE))
+                                    CommandManager.argument(
+                                            "damageType", RegistryEntryReferenceArgumentType.registryEntry(registryAccess, RegistryKeys.DAMAGE_TYPE)
+                                        )
                                         .executes(
                                             context -> execute(
                                                 context.getSource(),
                                                 EntityArgumentType.getEntity(context, "target"),
                                                 FloatArgumentType.getFloat(context, "amount"),
-                                                new DamageSource(RegistryEntryArgumentType.getRegistryEntry(context, "damageType", RegistryKeys.DAMAGE_TYPE))
+                                                new DamageSource(
+                                                    RegistryEntryReferenceArgumentType.getRegistryEntry(context, "damageType", RegistryKeys.DAMAGE_TYPE)
+                                                )
                                             )
                                         )
                                         .then(
@@ -52,7 +56,9 @@ public class DamageCommand {
                                                                 EntityArgumentType.getEntity(context, "target"),
                                                                 FloatArgumentType.getFloat(context, "amount"),
                                                                 new DamageSource(
-                                                                    RegistryEntryArgumentType.getRegistryEntry(context, "damageType", RegistryKeys.DAMAGE_TYPE),
+                                                                    RegistryEntryReferenceArgumentType.getRegistryEntry(
+                                                                        context, "damageType", RegistryKeys.DAMAGE_TYPE
+                                                                    ),
                                                                     Vec3ArgumentType.getVec3(context, "location")
                                                                 )
                                                             )
@@ -69,7 +75,9 @@ public class DamageCommand {
                                                                 EntityArgumentType.getEntity(context, "target"),
                                                                 FloatArgumentType.getFloat(context, "amount"),
                                                                 new DamageSource(
-                                                                    RegistryEntryArgumentType.getRegistryEntry(context, "damageType", RegistryKeys.DAMAGE_TYPE),
+                                                                    RegistryEntryReferenceArgumentType.getRegistryEntry(
+                                                                        context, "damageType", RegistryKeys.DAMAGE_TYPE
+                                                                    ),
                                                                     EntityArgumentType.getEntity(context, "entity")
                                                                 )
                                                             )
@@ -84,7 +92,7 @@ public class DamageCommand {
                                                                                 EntityArgumentType.getEntity(context, "target"),
                                                                                 FloatArgumentType.getFloat(context, "amount"),
                                                                                 new DamageSource(
-                                                                                    RegistryEntryArgumentType.getRegistryEntry(
+                                                                                    RegistryEntryReferenceArgumentType.getRegistryEntry(
                                                                                         context, "damageType", RegistryKeys.DAMAGE_TYPE
                                                                                     ),
                                                                                     EntityArgumentType.getEntity(context, "entity"),

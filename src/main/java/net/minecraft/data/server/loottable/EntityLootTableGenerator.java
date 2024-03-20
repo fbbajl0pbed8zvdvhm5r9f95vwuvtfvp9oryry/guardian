@@ -2,8 +2,8 @@ package net.minecraft.data.server.loottable;
 
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -26,9 +26,9 @@ import net.minecraft.predicate.entity.EntityFlagsPredicate;
 import net.minecraft.predicate.entity.EntityPredicate;
 import net.minecraft.predicate.entity.EntitySubPredicateTypes;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.resource.featuretoggle.FeatureSet;
-import net.minecraft.util.Identifier;
 
 public abstract class EntityLootTableGenerator implements LootTableGenerator {
     protected static final EntityPredicate.Builder NEEDS_ENTITY_ON_FIRE = EntityPredicate.Builder.create()
@@ -38,7 +38,7 @@ public abstract class EntityLootTableGenerator implements LootTableGenerator {
     );
     private final FeatureSet requiredFeatures;
     private final FeatureSet featureSet;
-    private final Map<EntityType<?>, Map<Identifier, LootTable.Builder>> lootTables = Maps.newHashMap();
+    private final Map<EntityType<?>, Map<RegistryKey<LootTable>, LootTable.Builder>> lootTables = Maps.newHashMap();
 
     protected EntityLootTableGenerator(FeatureSet requiredFeatures) {
         this(requiredFeatures, requiredFeatures);
@@ -58,9 +58,9 @@ public abstract class EntityLootTableGenerator implements LootTableGenerator {
     public abstract void generate();
 
     @Override
-    public void accept(RegistryWrapper.WrapperLookup registryLookup, BiConsumer<Identifier, LootTable.Builder> consumer) {
+    public void accept(RegistryWrapper.WrapperLookup registryLookup, BiConsumer<RegistryKey<LootTable>, LootTable.Builder> consumer) {
         this.generate();
-        Set<Identifier> set = Sets.newHashSet();
+        Set<RegistryKey<LootTable>> set = new HashSet<>();
         Registries.ENTITY_TYPE
             .streamEntries()
             .forEach(
@@ -68,39 +68,35 @@ public abstract class EntityLootTableGenerator implements LootTableGenerator {
                     EntityType<?> entityType2 = entityType.value();
                     if (entityType2.isEnabled(this.requiredFeatures)) {
                         if (shouldCheck(entityType2)) {
-                            Map<Identifier, LootTable.Builder> map = this.lootTables.remove(entityType2);
-                            Identifier identifier = entityType2.getLootTableId();
-                            if (!identifier.equals(LootTables.EMPTY) && entityType2.isEnabled(this.featureSet) && (map == null || !map.containsKey(identifier))
-                                )
-                             {
+                            Map<RegistryKey<LootTable>, LootTable.Builder> map = this.lootTables.remove(entityType2);
+                            RegistryKey<LootTable> registryKey = entityType2.getLootTableId();
+                            if (registryKey != LootTables.EMPTY && entityType2.isEnabled(this.featureSet) && (map == null || !map.containsKey(registryKey))) {
                                 throw new IllegalStateException(
-                                    String.format(Locale.ROOT, "Missing loottable '%s' for '%s'", identifier, entityType.registryKey().getValue())
+                                    String.format(Locale.ROOT, "Missing loottable '%s' for '%s'", registryKey, entityType.registryKey().getValue())
                                 );
                             }
 
                             if (map != null) {
                                 map.forEach(
-                                    (lootTableId, lootTableBuilder) -> {
-                                        if (!set.add(lootTableId)) {
+                                    (tableKey, lootTableBuilder) -> {
+                                        if (!set.add((RegistryKey<LootTable>)tableKey)) {
                                             throw new IllegalStateException(
-                                                String.format(
-                                                    Locale.ROOT, "Duplicate loottable '%s' for '%s'", lootTableId, entityType.registryKey().getValue()
-                                                )
+                                                String.format(Locale.ROOT, "Duplicate loottable '%s' for '%s'", tableKey, entityType.registryKey().getValue())
                                             );
                                         }
 
-                                        consumer.accept(lootTableId, lootTableBuilder);
+                                        consumer.accept((RegistryKey<LootTable>)tableKey, lootTableBuilder);
                                     }
                                 );
                             }
                         } else {
-                            Map<Identifier, LootTable.Builder> map2 = this.lootTables.remove(entityType2);
+                            Map<RegistryKey<LootTable>, LootTable.Builder> map2 = this.lootTables.remove(entityType2);
                             if (map2 != null) {
                                 throw new IllegalStateException(
                                     String.format(
                                         Locale.ROOT,
                                         "Weird loottables '%s' for '%s', not a LivingEntity so should not have loot",
-                                        map2.keySet().stream().map(Identifier::toString).collect(Collectors.joining(",")),
+                                        map2.keySet().stream().map(registryKeyx -> registryKeyx.getValue().toString()).collect(Collectors.joining(",")),
                                         entityType.registryKey().getValue()
                                     )
                                 );
@@ -124,10 +120,14 @@ public abstract class EntityLootTableGenerator implements LootTableGenerator {
         );
     }
 
-    protected LootCondition.Builder killedByFrog(FrogVariant variant) {
+    protected LootCondition.Builder killedByFrog(RegistryKey<FrogVariant> frogVariant) {
         return DamageSourcePropertiesLootCondition.builder(
             DamageSourcePredicate.Builder.create()
-                .sourceEntity(EntityPredicate.Builder.create().type(EntityType.FROG).typeSpecific(EntitySubPredicateTypes.frogVariant(variant)))
+                .sourceEntity(
+                    EntityPredicate.Builder.create()
+                        .type(EntityType.FROG)
+                        .typeSpecific(EntitySubPredicateTypes.frogVariant(Registries.FROG_VARIANT.entryOf(frogVariant)))
+                )
         );
     }
 
@@ -135,8 +135,8 @@ public abstract class EntityLootTableGenerator implements LootTableGenerator {
         this.register(entityType, entityType.getLootTableId(), lootTable);
     }
 
-    protected void register(EntityType<?> entityType, Identifier entityId, LootTable.Builder lootTable) {
-        this.lootTables.computeIfAbsent(entityType, type -> new HashMap<>()).put(entityId, lootTable);
+    protected void register(EntityType<?> entityType, RegistryKey<LootTable> tableKey, LootTable.Builder lootTable) {
+        this.lootTables.computeIfAbsent(entityType, type -> new HashMap<>()).put(tableKey, lootTable);
     }
 }
 

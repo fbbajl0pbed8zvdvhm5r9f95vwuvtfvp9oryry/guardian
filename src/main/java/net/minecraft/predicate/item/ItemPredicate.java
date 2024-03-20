@@ -34,7 +34,7 @@ public record ItemPredicate(
     );
 
     public boolean test(ItemStack stack) {
-        if (this.items.isPresent() && !stack.itemMatches(this.items.get())) {
+        if (this.items.isPresent() && !stack.isIn(this.items.get())) {
             return false;
         }
 

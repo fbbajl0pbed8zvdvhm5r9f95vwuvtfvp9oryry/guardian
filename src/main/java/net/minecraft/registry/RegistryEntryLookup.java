@@ -24,6 +24,10 @@ public interface RegistryEntryLookup<T> {
         default <T> RegistryEntryLookup<T> getOrThrow(RegistryKey<? extends Registry<? extends T>> registryRef) {
             return this.getOptional(registryRef).orElseThrow(() -> new IllegalStateException("Registry " + registryRef.getValue() + " not found"));
         }
+
+        default <T> Optional<RegistryEntry.Reference<T>> getOptionalEntry(RegistryKey<? extends Registry<? extends T>> registryRef, RegistryKey<T> key) {
+            return this.getOptional(registryRef).flatMap(registryEntryLookup -> registryEntryLookup.getOptional(key));
+        }
     }
 }
 

@@ -3,7 +3,6 @@ package net.minecraft.data.server.advancement.vanilla;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import net.minecraft.advancement.Advancement;
@@ -41,7 +40,6 @@ import net.minecraft.predicate.item.EnchantmentsPredicate;
 import net.minecraft.predicate.item.ItemPredicate;
 import net.minecraft.predicate.item.ItemSubPredicateTypes;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.ItemTags;
@@ -118,7 +116,7 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
         Items.HONEY_BOTTLE,
         Items.GLOW_BERRIES
     };
-    private static final Item[] AXE_ITEMS = new Item[]{
+    public static final Item[] AXE_ITEMS = new Item[]{
         Items.WOODEN_AXE, Items.GOLDEN_AXE, Items.STONE_AXE, Items.IRON_AXE, Items.DIAMOND_AXE, Items.NETHERITE_AXE
     };
 
@@ -586,7 +584,7 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
                         ItemPredicate.Builder.create().items(Items.LEAD),
                         Optional.of(
                             EntityPredicate.contextPredicateFromEntityPredicate(
-                                EntityPredicate.Builder.create().type(EntityType.FROG).typeSpecific(EntitySubPredicateTypes.frogVariant(variant.value()))
+                                EntityPredicate.Builder.create().type(EntityType.FROG).typeSpecific(EntitySubPredicateTypes.frogVariant(variant))
                             )
                         )
                     )
@@ -646,13 +644,12 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
 
     private static Advancement.Builder requireAllCatsTamed(Advancement.Builder builder) {
         Registries.CAT_VARIANT
-            .getEntrySet()
-            .stream()
-            .sorted(Entry.comparingByKey(Comparator.comparing(RegistryKey::getValue)))
+            .streamEntries()
+            .sorted(Comparator.comparing(entry -> entry.registryKey().getValue()))
             .forEach(
                 entry -> builder.criterion(
-                    entry.getKey().getValue().toString(),
-                    TameAnimalCriterion.Conditions.create(EntityPredicate.Builder.create().typeSpecific(EntitySubPredicateTypes.catVariant(entry.getValue())))
+                    entry.registryKey().getValue().toString(),
+                    TameAnimalCriterion.Conditions.create(EntityPredicate.Builder.create().typeSpecific(EntitySubPredicateTypes.catVariant(entry)))
                 )
             );
         return builder;

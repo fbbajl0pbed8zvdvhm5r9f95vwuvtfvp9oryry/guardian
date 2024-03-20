@@ -111,6 +111,10 @@ public class RegistryKey<T> {
         return this.registry;
     }
 
+    public RegistryKey<Registry<T>> getRegistryRef() {
+        return ofRegistry(this.registry);
+    }
+
     record RegistryIdPair(Identifier registry, Identifier id) {
     }
 }
