@@ -269,7 +269,7 @@ public class StructureTemplate {
                                     structureBlockInfo.nbt.putLong("LootTableSeed", randomSource.nextLong());
                                 }
 
-                                blockEntity2.load(structureBlockInfo.nbt, serverLevelAccessor.registryAccess());
+                                blockEntity2.loadWithComponents(structureBlockInfo.nbt, serverLevelAccessor.registryAccess());
                             }
                         }
 

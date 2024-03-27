@@ -46,7 +46,7 @@ public class ParserUtils {
 
         try {
             JsonElement jsonElement = Streams.parse(jsonReader);
-            return Util.getOrThrow(codec.parse(provider.createSerializationContext(JsonOps.INSTANCE), jsonElement), JsonParseException::new);
+            return codec.parse(provider.createSerializationContext(JsonOps.INSTANCE), jsonElement).getOrThrow(JsonParseException::new);
         } catch (StackOverflowError stackOverflowError) {
             throw new JsonParseException(stackOverflowError);
         } finally {

@@ -12,15 +12,15 @@ public class MerchantOffer {
     public static final Codec<MerchantOffer> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 ItemCost.CODEC.fieldOf("buy").forGetter(merchantOffer -> merchantOffer.baseCostA),
-                ItemCost.CODEC.optionalFieldOf("buyB").forGetter(merchantOffer -> merchantOffer.costB),
+                ItemCost.CODEC.lenientOptionalFieldOf("buyB").forGetter(merchantOffer -> merchantOffer.costB),
                 ItemStack.CODEC.fieldOf("sell").forGetter(merchantOffer -> merchantOffer.result),
-                Codec.INT.optionalFieldOf("uses", 0).forGetter(merchantOffer -> merchantOffer.uses),
-                Codec.INT.optionalFieldOf("maxUses", 4).forGetter(merchantOffer -> merchantOffer.maxUses),
-                Codec.BOOL.optionalFieldOf("rewardExp", true).forGetter(merchantOffer -> merchantOffer.rewardExp),
-                Codec.INT.optionalFieldOf("specialPrice", 0).forGetter(merchantOffer -> merchantOffer.specialPriceDiff),
-                Codec.INT.optionalFieldOf("demand", 0).forGetter(merchantOffer -> merchantOffer.demand),
-                Codec.FLOAT.optionalFieldOf("priceMultiplier", 0.0F).forGetter(merchantOffer -> merchantOffer.priceMultiplier),
-                Codec.INT.optionalFieldOf("xp", 1).forGetter(merchantOffer -> merchantOffer.xp)
+                Codec.INT.lenientOptionalFieldOf("uses", 0).forGetter(merchantOffer -> merchantOffer.uses),
+                Codec.INT.lenientOptionalFieldOf("maxUses", 4).forGetter(merchantOffer -> merchantOffer.maxUses),
+                Codec.BOOL.lenientOptionalFieldOf("rewardExp", true).forGetter(merchantOffer -> merchantOffer.rewardExp),
+                Codec.INT.lenientOptionalFieldOf("specialPrice", 0).forGetter(merchantOffer -> merchantOffer.specialPriceDiff),
+                Codec.INT.lenientOptionalFieldOf("demand", 0).forGetter(merchantOffer -> merchantOffer.demand),
+                Codec.FLOAT.lenientOptionalFieldOf("priceMultiplier", 0.0F).forGetter(merchantOffer -> merchantOffer.priceMultiplier),
+                Codec.INT.lenientOptionalFieldOf("xp", 1).forGetter(merchantOffer -> merchantOffer.xp)
             )
             .apply(instance, MerchantOffer::new)
     );

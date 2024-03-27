@@ -194,7 +194,7 @@ public class RegistryDataLoader {
         try (Reader reader = resource.openAsReader()) {
             JsonElement jsonElement = JsonParser.parseReader(reader);
             DataResult<E> dataResult = decoder.parse(registryOps, jsonElement);
-            E object = dataResult.getOrThrow(false, string -> {});
+            E object = dataResult.getOrThrow();
             writableRegistry.register(resourceKey, object, registrationInfo);
         }
     }
@@ -250,7 +250,7 @@ public class RegistryDataLoader {
                 if (optional.isPresent()) {
                     try {
                         DataResult<E> dataResult = decoder.parse(registryOps, optional.get());
-                        E object = dataResult.getOrThrow(false, stringx -> {});
+                        E object = dataResult.getOrThrow();
                         writableRegistry.register(resourceKey, object, NETWORK_REGISTRATION_INFO);
                     } catch (Exception exception) {
                         map2.put(

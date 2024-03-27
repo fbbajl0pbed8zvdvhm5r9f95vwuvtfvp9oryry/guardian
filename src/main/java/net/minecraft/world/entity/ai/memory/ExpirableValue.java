@@ -55,7 +55,7 @@ public class ExpirableValue<T> {
             instance -> instance.group(
                     codec.fieldOf("value").forGetter(expirableValue -> expirableValue.value),
                     Codec.LONG
-                        .optionalFieldOf("ttl")
+                        .lenientOptionalFieldOf("ttl")
                         .forGetter(expirableValue -> expirableValue.canExpire() ? Optional.of(expirableValue.timeToLive) : Optional.empty())
                 )
                 .apply(instance, (object, optional) -> new ExpirableValue<>(object, optional.orElse(Long.MAX_VALUE)))

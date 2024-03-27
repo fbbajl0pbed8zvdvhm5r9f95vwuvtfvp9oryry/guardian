@@ -6,13 +6,12 @@ import java.util.Map;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.Property;
 
 public record DebugStickState(Map<Holder<Block>, Property<?>> properties) {
     public static final DebugStickState EMPTY = new DebugStickState(Map.of());
-    public static final Codec<DebugStickState> CODEC = ExtraCodecs.<Holder<Block>, Property<?>>unboundedDispatchMap(
+    public static final Codec<DebugStickState> CODEC = Codec.<Holder<Block>, Property<?>>dispatchedMap(
             BuiltInRegistries.BLOCK.holderByNameCodec(),
             holder -> Codec.STRING
                 .comapFlatMap(

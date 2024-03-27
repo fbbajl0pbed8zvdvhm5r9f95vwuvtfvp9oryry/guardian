@@ -11,7 +11,6 @@ import java.io.EOFException;
 import java.io.IOException;
 import java.io.Reader;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
 
 public interface JsonEventLogReader<T> extends Closeable {
     static <T> JsonEventLogReader<T> create(final Codec<T> codec, Reader reader) {
@@ -27,7 +26,7 @@ public interface JsonEventLogReader<T> extends Closeable {
                     }
 
                     JsonElement jsonElement = JsonParser.parseReader(jsonReader);
-                    return Util.getOrThrow(codec.parse(JsonOps.INSTANCE, jsonElement), IOException::new);
+                    return codec.parse(JsonOps.INSTANCE, jsonElement).getOrThrow(IOException::new);
                 } catch (JsonParseException jsonParseException) {
                     throw new IOException(jsonParseException);
                 } catch (EOFException eOFException) {
