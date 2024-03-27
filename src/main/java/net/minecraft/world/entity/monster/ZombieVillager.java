@@ -89,11 +89,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
             .ifPresent(tag -> compoundTag.put("VillagerData", tag));
         if (this.tradeOffers != null) {
             compoundTag.put(
-                "Offers",
-                Util.getOrThrow(
-                    MerchantOffers.CODEC.encodeStart(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), this.tradeOffers),
-                    IllegalStateException::new
-                )
+                "Offers", MerchantOffers.CODEC.encodeStart(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), this.tradeOffers).getOrThrow()
             );
         }
 

@@ -14337,7 +14337,6 @@
         {pos: [18, 9, 31], state: "minecraft:air"},
         {pos: [19, 9, 2], state: "minecraft:air"},
         {pos: [19, 9, 3], state: "minecraft:air"},
-        {pos: [19, 9, 4], state: "minecraft:air"},
         {pos: [19, 9, 5], state: "minecraft:air"},
         {pos: [19, 9, 6], state: "minecraft:air"},
         {pos: [19, 9, 7], state: "minecraft:air"},
@@ -16183,6 +16182,7 @@
         {pos: [14, 8, 16], state: "minecraft:jigsaw{orientation:south_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/chamber/addon", selection_priority: 0, target: "minecraft:upper_addon_extension"}},
         {pos: [16, 8, 14], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/chamber/addon", selection_priority: 0, target: "minecraft:upper_addon_extension"}},
         {pos: [33, 8, 19], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:in_connector", placement_priority: 0, pool: "minecraft:trial_chambers/chamber/entrance_cap", selection_priority: 0, target: "minecraft:entrance_cap"}},
+        {pos: [19, 9, 4], state: "minecraft:jigsaw{orientation:north_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/reward/ominous_vault", selection_priority: 0, target: "minecraft:ominous_vault"}},
         {pos: [33, 9, 19], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:empty", placement_priority: 1, pool: "minecraft:trial_chambers/chamber/addon", selection_priority: 1, target: "minecraft:full_room_side_platform"}},
         {pos: [29, 10, 19], state: "minecraft:dispenser{triggered:false,facing:down}", nbt: {LootTable: "minecraft:dispensers/trial_chambers/water", id: "minecraft:dispenser"}}
     ],

@@ -29,19 +29,7 @@ public interface WeightedEntry {
         }
     }
 
-    class Wrapper<T> implements WeightedEntry {
-        private final T data;
-        private final Weight weight;
-
-        Wrapper(T object, Weight weight) {
-            this.data = object;
-            this.weight = weight;
-        }
-
-        public T getData() {
-            return this.data;
-        }
-
+    record Wrapper<T>(T data, Weight weight) implements WeightedEntry {
         @Override
         public Weight getWeight() {
             return this.weight;
@@ -50,8 +38,8 @@ public interface WeightedEntry {
         public static <E> Codec<WeightedEntry.Wrapper<E>> codec(Codec<E> codec) {
             return RecordCodecBuilder.create(
                 instance -> instance.group(
-                        codec.fieldOf("data").forGetter((Function<WeightedEntry.Wrapper<E>, E>)(WeightedEntry.Wrapper::getData)),
-                        Weight.CODEC.fieldOf("weight").forGetter(WeightedEntry.Wrapper::getWeight)
+                        codec.fieldOf("data").forGetter((Function<WeightedEntry.Wrapper<E>, E>)(WeightedEntry.Wrapper::data)),
+                        Weight.CODEC.fieldOf("weight").forGetter(WeightedEntry.Wrapper::weight)
                     )
                     .apply(instance, (BiFunction<E, Weight, WeightedEntry.Wrapper<E>>)(WeightedEntry.Wrapper::new))
             );

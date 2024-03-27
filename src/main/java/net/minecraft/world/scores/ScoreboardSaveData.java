@@ -204,8 +204,7 @@ public class ScoreboardSaveData extends SavedData {
             if (numberFormat != null) {
                 NumberFormatTypes.CODEC
                     .encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), numberFormat)
-                    .result()
-                    .ifPresent(tag -> compoundTag.put("format", tag));
+                    .ifSuccess(tag -> compoundTag.put("format", tag));
             }
 
             listTag.add(compoundTag);

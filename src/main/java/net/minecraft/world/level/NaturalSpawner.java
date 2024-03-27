@@ -240,7 +240,7 @@ public final class NaturalSpawner {
         } else {
             return !SpawnPlacements.checkSpawnRules(entityType, serverLevel, MobSpawnType.NATURAL, mutableBlockPos, serverLevel.random)
                 ? false
-                : serverLevel.noCollision(entityType.getAABB(mutableBlockPos.getX() + 0.5, mutableBlockPos.getY(), mutableBlockPos.getZ() + 0.5));
+                : serverLevel.noCollision(entityType.getSpawnAABB(mutableBlockPos.getX() + 0.5, mutableBlockPos.getY(), mutableBlockPos.getZ() + 0.5));
         }
     }
 
@@ -362,7 +362,7 @@ public final class NaturalSpawner {
                                 float f = spawnerData.type.getWidth();
                                 double d = Mth.clamp(l, (double)i + f, i + 16.0 - f);
                                 double e = Mth.clamp(m, (double)j + f, j + 16.0 - f);
-                                if (!serverLevelAccessor.noCollision(spawnerData.type.getAABB(d, blockPos.getY(), e))
+                                if (!serverLevelAccessor.noCollision(spawnerData.type.getSpawnAABB(d, blockPos.getY(), e))
                                     || !SpawnPlacements.checkSpawnRules(
                                         spawnerData.type,
                                         serverLevelAccessor,

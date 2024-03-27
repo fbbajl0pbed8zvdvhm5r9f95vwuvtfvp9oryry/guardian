@@ -34,7 +34,7 @@ public class PoiSection {
         return RecordCodecBuilder.<PoiSection>create(
                 instance -> instance.group(
                         RecordCodecBuilder.point(runnable),
-                        Codec.BOOL.optionalFieldOf("Valid", false).forGetter(poiSection -> poiSection.isValid),
+                        Codec.BOOL.lenientOptionalFieldOf("Valid", false).forGetter(poiSection -> poiSection.isValid),
                         PoiRecord.codec(runnable).listOf().fieldOf("Records").forGetter(poiSection -> ImmutableList.copyOf(poiSection.records.values()))
                     )
                     .apply(instance, PoiSection::new)
