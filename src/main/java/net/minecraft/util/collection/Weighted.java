@@ -29,19 +29,7 @@ public interface Weighted {
         }
     }
 
-    class Present<T> implements Weighted {
-        private final T data;
-        private final Weight weight;
-
-        Present(T data, Weight weight) {
-            this.data = data;
-            this.weight = weight;
-        }
-
-        public T getData() {
-            return this.data;
-        }
-
+    record Present<T>(T data, Weight weight) implements Weighted {
         @Override
         public Weight getWeight() {
             return this.weight;
@@ -50,8 +38,8 @@ public interface Weighted {
         public static <E> Codec<Weighted.Present<E>> createCodec(Codec<E> dataCodec) {
             return RecordCodecBuilder.create(
                 instance -> instance.group(
-                        dataCodec.fieldOf("data").forGetter((Function<Weighted.Present<E>, E>)(Weighted.Present::getData)),
-                        Weight.CODEC.fieldOf("weight").forGetter(Weighted.Present::getWeight)
+                        dataCodec.fieldOf("data").forGetter((Function<Weighted.Present<E>, E>)(Weighted.Present::data)),
+                        Weight.CODEC.fieldOf("weight").forGetter(Weighted.Present::weight)
                     )
                     .apply(instance, (BiFunction<E, Weight, Weighted.Present<E>>)(Weighted.Present::new))
             );

@@ -109,7 +109,7 @@ public class Enchantments {
         "sharpness",
         new DamageEnchantment(
             Enchantment.properties(
-                ItemTags.WEAPON_ENCHANTABLE,
+                ItemTags.SHARP_WEAPON_ENCHANTABLE,
                 ItemTags.SWORD_ENCHANTABLE,
                 10,
                 5,
@@ -163,7 +163,7 @@ public class Enchantments {
         "fire_aspect",
         new Enchantment(
             Enchantment.properties(
-                ItemTags.SWORD_ENCHANTABLE, 2, 2, Enchantment.leveledCost(10, 20), Enchantment.leveledCost(60, 20), 4, EquipmentSlot.MAINHAND
+                ItemTags.FIRE_ASPECT_ENCHANTABLE, 2, 2, Enchantment.leveledCost(10, 20), Enchantment.leveledCost(60, 20), 4, EquipmentSlot.MAINHAND
             )
         )
     );
@@ -298,6 +298,9 @@ public class Enchantments {
             )
         )
     );
+    public static final Enchantment DENSITY = register("density", new DensityEnchantment());
+    public static final Enchantment BREACH = register("breach", new BreachEnchantment());
+    public static final Enchantment WIND_BURST = register("wind_burst", new WindBurstEnchantment());
     public static final Enchantment MENDING = register(
         "mending",
         new MendingEnchantment(

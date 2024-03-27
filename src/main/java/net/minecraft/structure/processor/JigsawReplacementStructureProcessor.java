@@ -2,7 +2,7 @@ package net.minecraft.structure.processor;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -16,7 +16,7 @@ import org.slf4j.Logger;
 
 public class JigsawReplacementStructureProcessor extends StructureProcessor {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final Codec<JigsawReplacementStructureProcessor> CODEC = Codec.unit(() -> JigsawReplacementStructureProcessor.INSTANCE);
+    public static final MapCodec<JigsawReplacementStructureProcessor> CODEC = MapCodec.unit(() -> JigsawReplacementStructureProcessor.INSTANCE);
     public static final JigsawReplacementStructureProcessor INSTANCE = new JigsawReplacementStructureProcessor();
 
     private JigsawReplacementStructureProcessor() {

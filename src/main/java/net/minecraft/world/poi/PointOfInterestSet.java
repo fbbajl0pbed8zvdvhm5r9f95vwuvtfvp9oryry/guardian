@@ -34,7 +34,7 @@ public class PointOfInterestSet {
         return RecordCodecBuilder.<PointOfInterestSet>create(
                 instance -> instance.group(
                         RecordCodecBuilder.point(updateListener),
-                        Codec.BOOL.optionalFieldOf("Valid", false).forGetter(poiSet -> poiSet.valid),
+                        Codec.BOOL.lenientOptionalFieldOf("Valid", false).forGetter(poiSet -> poiSet.valid),
                         PointOfInterest.createCodec(updateListener)
                             .listOf()
                             .fieldOf("Records")

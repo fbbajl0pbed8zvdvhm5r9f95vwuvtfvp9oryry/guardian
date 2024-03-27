@@ -21,21 +21,6 @@ public record ArgumentSignatureDataMap(List<ArgumentSignatureDataMap.Entry> entr
         this(buf.readCollection(PacketByteBuf.getMaxValidator(ArrayList::new, 8), ArgumentSignatureDataMap.Entry::new));
     }
 
-    /**
-     * {@return the signature data for {@code argumentName}, or {@code null} if the
-     * argument name is not present in this signatures}
-     */
-    @Nullable
-    public MessageSignatureData get(String argumentName) {
-        for (ArgumentSignatureDataMap.Entry entry : this.entries) {
-            if (entry.name.equals(argumentName)) {
-                return entry.signature;
-            }
-        }
-
-        return null;
-    }
-
     public void write(PacketByteBuf buf) {
         buf.writeCollection(this.entries, (buf2, entry) -> entry.write(buf2));
     }

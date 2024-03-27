@@ -201,8 +201,7 @@ public class ScoreboardState extends PersistentState {
             if (numberFormat != null) {
                 NumberFormatTypes.CODEC
                     .encodeStart(registries.getOps(NbtOps.INSTANCE), numberFormat)
-                    .result()
-                    .ifPresent(nbtElement -> nbtCompound.put("format", nbtElement));
+                    .ifSuccess(nbtElement -> nbtCompound.put("format", nbtElement));
             }
 
             nbtList.add(nbtCompound);

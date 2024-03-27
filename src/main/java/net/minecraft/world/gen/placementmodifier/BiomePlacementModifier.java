@@ -1,6 +1,6 @@
 package net.minecraft.world.gen.placementmodifier;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
@@ -10,7 +10,7 @@ import net.minecraft.world.gen.feature.PlacedFeature;
 
 public class BiomePlacementModifier extends AbstractConditionalPlacementModifier {
     private static final BiomePlacementModifier INSTANCE = new BiomePlacementModifier();
-    public static Codec<BiomePlacementModifier> MODIFIER_CODEC = Codec.unit(() -> INSTANCE);
+    public static MapCodec<BiomePlacementModifier> MODIFIER_CODEC = MapCodec.unit(() -> INSTANCE);
 
     private BiomePlacementModifier() {
     }

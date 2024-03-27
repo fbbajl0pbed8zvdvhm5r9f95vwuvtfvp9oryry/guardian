@@ -3,7 +3,9 @@ package net.minecraft.util.collection;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.util.math.random.Random;
 
 public class Pool<E extends Weighted> {
@@ -47,6 +49,23 @@ public class Pool<E extends Weighted> {
 
     public static <E extends Weighted> Codec<Pool<E>> createCodec(Codec<E> entryCodec) {
         return entryCodec.listOf().xmap(Pool::of, Pool::getEntries);
+    }
+
+    @Override
+    public boolean equals(@Nullable Object o) {
+        if (this == o) {
+            return true;
+        } else if (o != null && this.getClass() == o.getClass()) {
+            Pool<?> pool = (Pool<?>)o;
+            return this.totalWeight == pool.totalWeight && Objects.equals(this.entries, pool.entries);
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.totalWeight, this.entries);
     }
 }
 

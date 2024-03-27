@@ -23,7 +23,6 @@ import net.minecraft.particle.EntityEffectParticleEffect;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import org.slf4j.Logger;
@@ -32,7 +31,6 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int field_29972 = 5;
     private static final TrackedData<Float> RADIUS = DataTracker.registerData(AreaEffectCloudEntity.class, TrackedDataHandlerRegistry.FLOAT);
-    private static final TrackedData<Integer> COLOR = DataTracker.registerData(AreaEffectCloudEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Boolean> WAITING = DataTracker.registerData(AreaEffectCloudEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<ParticleEffect> PARTICLE_ID = DataTracker.registerData(AreaEffectCloudEntity.class, TrackedDataHandlerRegistry.PARTICLE);
     private static final float MAX_RADIUS = 32.0F;
@@ -65,10 +63,9 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
 
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
-        builder.add(COLOR, 0);
         builder.add(RADIUS, 3.0F);
         builder.add(WAITING, false);
-        builder.add(PARTICLE_ID, EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, 0.0F, 0.0F, 0.0F));
+        builder.add(PARTICLE_ID, EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, -1));
     }
 
     public void setRadius(float radius) {
@@ -96,15 +93,12 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     }
 
     private void updateColor() {
-        this.dataTracker.set(COLOR, this.potionContentsComponent.equals(PotionContentsComponent.DEFAULT) ? 0 : this.potionContentsComponent.getColor());
+        int i = this.potionContentsComponent.equals(PotionContentsComponent.DEFAULT) ? 0 : this.potionContentsComponent.getColor();
+        this.dataTracker.set(PARTICLE_ID, EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, i));
     }
 
     public void addEffect(StatusEffectInstance effect) {
         this.setPotionContents(this.potionContentsComponent.with(effect));
-    }
-
-    public int getColor() {
-        return this.getDataTracker().get(COLOR);
     }
 
     public ParticleEffect getParticleType() {
@@ -158,25 +152,11 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
                 double d = this.getX() + MathHelper.cos(l) * m;
                 double e = this.getY();
                 double n = this.getZ() + MathHelper.sin(l) * m;
-                double p;
-                double q;
-                double r;
-                if (particleEffect.getType() == ParticleTypes.ENTITY_EFFECT) {
-                    int o = bl && this.random.nextBoolean() ? 16777215 : this.getColor();
-                    p = (o >> 16 & 0xFF) / 255.0F;
-                    q = (o >> 8 & 0xFF) / 255.0F;
-                    r = (o & 0xFF) / 255.0F;
-                } else if (bl) {
-                    p = 0.0;
-                    q = 0.0;
-                    r = 0.0;
+                if (bl && this.random.nextBoolean()) {
+                    this.getWorld().addImportantParticle(EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, -1), d, e, n, 0.0, 0.0, 0.0);
                 } else {
-                    p = (0.5 - this.random.nextDouble()) * 0.15;
-                    q = 0.01F;
-                    r = (0.5 - this.random.nextDouble()) * 0.15;
+                    this.getWorld().addImportantParticle(particleEffect, d, e, n, 0.0, 0.0, 0.0);
                 }
-
-                this.getWorld().addImportantParticle(particleEffect, d, e, n, p, q, r);
             }
         } else {
             if (this.age >= this.waitTime + this.duration) {
@@ -214,7 +194,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
                             list.add(
                                 new StatusEffectInstance(
                                     statusEffectInstance.getEffectType(),
-                                    statusEffectInstance.mapDuration(i -> i / 4),
+                                    statusEffectInstance.mapDuration(duration -> duration / 4),
                                     statusEffectInstance.getAmplifier(),
                                     statusEffectInstance.isAmbient(),
                                     statusEffectInstance.shouldShowParticles()
@@ -228,10 +208,10 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
                     if (!list2.isEmpty()) {
                         for (LivingEntity livingEntity : list2) {
                             if (!this.affectedEntities.containsKey(livingEntity) && livingEntity.isAffectedBySplashPotions()) {
-                                double y = livingEntity.getX() - this.getX();
-                                double z = livingEntity.getZ() - this.getZ();
-                                double ab = y * y + z * z;
-                                if (ab <= f * f) {
+                                double o = livingEntity.getX() - this.getX();
+                                double p = livingEntity.getZ() - this.getZ();
+                                double q = o * o + p * p;
+                                if (q <= f * f) {
                                     this.affectedEntities.put(livingEntity, this.age + this.reapplicationDelay);
 
                                     for (StatusEffectInstance statusEffectInstance2 : list) {
@@ -365,9 +345,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
         }
 
         if (!this.potionContentsComponent.equals(PotionContentsComponent.DEFAULT)) {
-            NbtElement nbtElement = Util.getResult(
-                PotionContentsComponent.CODEC.encodeStart(NbtOps.INSTANCE, this.potionContentsComponent), IllegalStateException::new
-            );
+            NbtElement nbtElement = PotionContentsComponent.CODEC.encodeStart(NbtOps.INSTANCE, this.potionContentsComponent).getOrThrow();
             nbt.put("potion_contents", nbtElement);
         }
     }

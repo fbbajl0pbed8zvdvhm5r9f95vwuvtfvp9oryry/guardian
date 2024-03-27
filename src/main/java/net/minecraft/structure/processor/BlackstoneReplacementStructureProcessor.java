@@ -1,7 +1,7 @@
 package net.minecraft.structure.processor;
 
 import com.google.common.collect.Maps;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import java.util.Map;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -15,7 +15,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
 
 public class BlackstoneReplacementStructureProcessor extends StructureProcessor {
-    public static final Codec<BlackstoneReplacementStructureProcessor> CODEC = Codec.unit(() -> BlackstoneReplacementStructureProcessor.INSTANCE);
+    public static final MapCodec<BlackstoneReplacementStructureProcessor> CODEC = MapCodec.unit(() -> BlackstoneReplacementStructureProcessor.INSTANCE);
     public static final BlackstoneReplacementStructureProcessor INSTANCE = new BlackstoneReplacementStructureProcessor();
     private final Map<Block, Block> replacementMap = Util.make(Maps.newHashMap(), replacements -> {
         replacements.put(Blocks.COBBLESTONE, Blocks.BLACKSTONE);

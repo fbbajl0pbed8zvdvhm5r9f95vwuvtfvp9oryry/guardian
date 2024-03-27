@@ -1,12 +1,12 @@
 package net.minecraft.world.gen.treedecorator;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.block.VineBlock;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 
 public class TrunkVineTreeDecorator extends TreeDecorator {
-    public static final Codec<TrunkVineTreeDecorator> CODEC = Codec.unit(() -> TrunkVineTreeDecorator.INSTANCE);
+    public static final MapCodec<TrunkVineTreeDecorator> CODEC = MapCodec.unit(() -> TrunkVineTreeDecorator.INSTANCE);
     public static final TrunkVineTreeDecorator INSTANCE = new TrunkVineTreeDecorator();
 
     @Override

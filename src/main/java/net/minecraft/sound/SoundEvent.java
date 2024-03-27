@@ -16,7 +16,7 @@ public class SoundEvent {
     public static final Codec<SoundEvent> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 Identifier.CODEC.fieldOf("sound_id").forGetter(SoundEvent::getId),
-                Codec.FLOAT.optionalFieldOf("range").forGetter(SoundEvent::getStaticDistanceToTravel)
+                Codec.FLOAT.lenientOptionalFieldOf("range").forGetter(SoundEvent::getStaticDistanceToTravel)
             )
             .apply(instance, SoundEvent::of)
     );

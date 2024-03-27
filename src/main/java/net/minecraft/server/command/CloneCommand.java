@@ -20,6 +20,7 @@ import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.argument.BlockPosArgumentType;
 import net.minecraft.command.argument.BlockPredicateArgumentType;
 import net.minecraft.command.argument.DimensionArgumentType;
+import net.minecraft.component.ComponentMap;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -102,7 +103,7 @@ public class CloneCommand {
                     argumentGetter.apply(context),
                     argumentGetter2.apply(context),
                     argumentGetter3.apply(context),
-                    cachedBlockPosition -> true,
+                    pos -> true,
                     CloneCommand.Mode.NORMAL
                 )
             )
@@ -119,7 +120,7 @@ public class CloneCommand {
                                 argumentGetter.apply(context),
                                 argumentGetter2.apply(context),
                                 argumentGetter3.apply(context),
-                                cachedBlockPosition -> true,
+                                pos -> true,
                                 CloneCommand.Mode.NORMAL
                             )
                         )
@@ -261,8 +262,10 @@ public class CloneCommand {
                         if (filter.test(cachedBlockPosition)) {
                             BlockEntity blockEntity = serverWorld.getBlockEntity(blockPos6);
                             if (blockEntity != null) {
-                                NbtCompound nbtCompound = blockEntity.createNbt(source.getRegistryManager());
-                                list2.add(new CloneCommand.BlockInfo(blockPos7, blockState, nbtCompound));
+                                CloneCommand.BlockEntityInfo blockEntityInfo = new CloneCommand.BlockEntityInfo(
+                                    blockEntity.createComponentlessNbt(source.getRegistryManager()), blockEntity.getComponents()
+                                );
+                                list2.add(new CloneCommand.BlockInfo(blockPos7, blockState, blockEntityInfo));
                                 deque.addLast(blockPos6);
                             } else if (!blockState.isOpaqueFullCube(serverWorld, blockPos6) && !blockState.isFullCube(serverWorld, blockPos6)) {
                                 list3.add(new CloneCommand.BlockInfo(blockPos7, blockState, null));
@@ -310,8 +313,9 @@ public class CloneCommand {
 
             for (CloneCommand.BlockInfo blockInfo3 : list2) {
                 BlockEntity blockEntity4 = serverWorld2.getBlockEntity(blockInfo3.pos);
-                if (blockInfo3.blockEntityNbt != null && blockEntity4 != null) {
-                    blockEntity4.readNbt(blockInfo3.blockEntityNbt, serverWorld2.getRegistryManager());
+                if (blockInfo3.blockEntityInfo != null && blockEntity4 != null) {
+                    blockEntity4.readComponentlessNbt(blockInfo3.blockEntityInfo.nbt, serverWorld2.getRegistryManager());
+                    blockEntity4.setComponents(blockInfo3.blockEntityInfo.components);
                     blockEntity4.markDirty();
                 }
 
@@ -340,17 +344,10 @@ public class CloneCommand {
         R apply(T value) throws CommandSyntaxException;
     }
 
-    static class BlockInfo {
-        public final BlockPos pos;
-        public final BlockState state;
-        @Nullable
-        public final NbtCompound blockEntityNbt;
+    record BlockEntityInfo(NbtCompound nbt, ComponentMap components) {
+    }
 
-        public BlockInfo(BlockPos pos, BlockState state, @Nullable NbtCompound blockEntityNbt) {
-            this.pos = pos;
-            this.state = state;
-            this.blockEntityNbt = blockEntityNbt;
-        }
+    record BlockInfo(BlockPos pos, BlockState state, @Nullable CloneCommand.BlockEntityInfo blockEntityInfo) {
     }
 
     record DimensionalPos(ServerWorld dimension, BlockPos position) {

@@ -1,6 +1,6 @@
 package net.minecraft.structure.processor;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -10,7 +10,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
 
 public class LavaSubmergedBlockStructureProcessor extends StructureProcessor {
-    public static final Codec<LavaSubmergedBlockStructureProcessor> CODEC = Codec.unit(() -> LavaSubmergedBlockStructureProcessor.INSTANCE);
+    public static final MapCodec<LavaSubmergedBlockStructureProcessor> CODEC = MapCodec.unit(() -> LavaSubmergedBlockStructureProcessor.INSTANCE);
     public static final LavaSubmergedBlockStructureProcessor INSTANCE = new LavaSubmergedBlockStructureProcessor();
 
     @Nullable

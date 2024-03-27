@@ -183,7 +183,7 @@ public class RegistryLoader {
         try (Reader reader = resource.getReader()) {
             JsonElement jsonElement = JsonParser.parseReader(reader);
             DataResult<E> dataResult = decoder.parse(ops, jsonElement);
-            E object = dataResult.getOrThrow(false, error -> {});
+            E object = dataResult.getOrThrow();
             registry.add(key, object, entryInfo);
         }
     }
@@ -237,7 +237,7 @@ public class RegistryLoader {
                 if (optional.isPresent()) {
                     try {
                         DataResult<E> dataResult = decoder.parse(registryOps, optional.get());
-                        E object = dataResult.getOrThrow(false, error -> {});
+                        E object = dataResult.getOrThrow();
                         registry.add(registryKey, object, EXPERIMENTAL_ENTRY_INFO);
                     } catch (Exception exception) {
                         loadingErrors.put(

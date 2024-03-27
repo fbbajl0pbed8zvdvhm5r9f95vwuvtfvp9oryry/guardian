@@ -12,15 +12,15 @@ public class TradeOffer {
     public static final Codec<TradeOffer> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 TradedItem.CODEC.fieldOf("buy").forGetter(tradeOffer -> tradeOffer.firstBuyItem),
-                TradedItem.CODEC.optionalFieldOf("buyB").forGetter(tradeOffer -> tradeOffer.secondBuyItem),
+                TradedItem.CODEC.lenientOptionalFieldOf("buyB").forGetter(tradeOffer -> tradeOffer.secondBuyItem),
                 ItemStack.CODEC.fieldOf("sell").forGetter(tradeOffer -> tradeOffer.sellItem),
-                Codec.INT.optionalFieldOf("uses", 0).forGetter(tradeOffer -> tradeOffer.uses),
-                Codec.INT.optionalFieldOf("maxUses", 4).forGetter(tradeOffer -> tradeOffer.maxUses),
-                Codec.BOOL.optionalFieldOf("rewardExp", true).forGetter(tradeOffer -> tradeOffer.rewardingPlayerExperience),
-                Codec.INT.optionalFieldOf("specialPrice", 0).forGetter(tradeOffer -> tradeOffer.specialPrice),
-                Codec.INT.optionalFieldOf("demand", 0).forGetter(tradeOffer -> tradeOffer.demandBonus),
-                Codec.FLOAT.optionalFieldOf("priceMultiplier", 0.0F).forGetter(tradeOffer -> tradeOffer.priceMultiplier),
-                Codec.INT.optionalFieldOf("xp", 1).forGetter(tradeOffer -> tradeOffer.merchantExperience)
+                Codec.INT.lenientOptionalFieldOf("uses", 0).forGetter(tradeOffer -> tradeOffer.uses),
+                Codec.INT.lenientOptionalFieldOf("maxUses", 4).forGetter(tradeOffer -> tradeOffer.maxUses),
+                Codec.BOOL.lenientOptionalFieldOf("rewardExp", true).forGetter(tradeOffer -> tradeOffer.rewardingPlayerExperience),
+                Codec.INT.lenientOptionalFieldOf("specialPrice", 0).forGetter(tradeOffer -> tradeOffer.specialPrice),
+                Codec.INT.lenientOptionalFieldOf("demand", 0).forGetter(tradeOffer -> tradeOffer.demandBonus),
+                Codec.FLOAT.lenientOptionalFieldOf("priceMultiplier", 0.0F).forGetter(tradeOffer -> tradeOffer.priceMultiplier),
+                Codec.INT.lenientOptionalFieldOf("xp", 1).forGetter(tradeOffer -> tradeOffer.merchantExperience)
             )
             .apply(instance, TradeOffer::new)
     );

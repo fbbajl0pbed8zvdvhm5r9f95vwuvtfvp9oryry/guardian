@@ -225,7 +225,7 @@ public final class SpawnHelper {
         } else {
             return !SpawnRestriction.canSpawn(entityType, world, SpawnReason.NATURAL, pos, world.random)
                 ? false
-                : world.isSpaceEmpty(entityType.createSimpleBoundingBox(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5));
+                : world.isSpaceEmpty(entityType.getSpawnBox(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5));
         }
     }
 
@@ -341,7 +341,7 @@ public final class SpawnHelper {
                                 float f = spawnEntry.type.getWidth();
                                 double d = MathHelper.clamp(l, (double)i + f, i + 16.0 - f);
                                 double e = MathHelper.clamp(m, (double)j + f, j + 16.0 - f);
-                                if (!world.isSpaceEmpty(spawnEntry.type.createSimpleBoundingBox(d, blockPos.getY(), e))
+                                if (!world.isSpaceEmpty(spawnEntry.type.getSpawnBox(d, blockPos.getY(), e))
                                     || !SpawnRestriction.canSpawn(
                                         spawnEntry.type, world, SpawnReason.CHUNK_GENERATION, BlockPos.ofFloored(d, blockPos.getY(), e), world.getRandom()
                                     )) {

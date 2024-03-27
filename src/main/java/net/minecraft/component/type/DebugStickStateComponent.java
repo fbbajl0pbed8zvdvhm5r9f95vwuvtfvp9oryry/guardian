@@ -8,11 +8,10 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.state.property.Property;
 import net.minecraft.util.Util;
-import net.minecraft.util.dynamic.Codecs;
 
 public record DebugStickStateComponent(Map<RegistryEntry<Block>, Property<?>> properties) {
     public static final DebugStickStateComponent DEFAULT = new DebugStickStateComponent(Map.of());
-    public static final Codec<DebugStickStateComponent> CODEC = Codecs.<RegistryEntry<Block>, Property<?>>keyDispatching(
+    public static final Codec<DebugStickStateComponent> CODEC = Codec.<RegistryEntry<Block>, Property<?>>dispatchedMap(
             Registries.BLOCK.getEntryCodec(),
             block -> Codec.STRING
                 .comapFlatMap(

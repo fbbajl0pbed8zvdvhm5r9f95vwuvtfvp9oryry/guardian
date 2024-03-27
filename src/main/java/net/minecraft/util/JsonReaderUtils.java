@@ -45,7 +45,7 @@ public class JsonReaderUtils {
 
         try {
             JsonElement jsonElement = Streams.parse(jsonReader);
-            return Util.getResult(codec.parse(registryLookup.getOps(JsonOps.INSTANCE), jsonElement), JsonParseException::new);
+            return codec.parse(registryLookup.getOps(JsonOps.INSTANCE), jsonElement).getOrThrow(JsonParseException::new);
         } catch (StackOverflowError stackOverflowError) {
             throw new JsonParseException(stackOverflowError);
         } finally {

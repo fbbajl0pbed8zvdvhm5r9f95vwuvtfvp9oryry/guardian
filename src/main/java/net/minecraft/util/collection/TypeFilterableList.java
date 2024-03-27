@@ -11,7 +11,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.stream.Collectors;
+import net.minecraft.util.Util;
 
 /**
  * A collection allowing getting all elements of a specific type. Backed
@@ -90,7 +90,7 @@ public class TypeFilterableList<T> extends AbstractCollection<T> {
         }
 
         List<? extends T> list = this.elementsByType
-            .computeIfAbsent(type, typeClass -> this.allElements.stream().filter(typeClass::isInstance).collect(Collectors.toList()));
+            .computeIfAbsent(type, typeClass -> this.allElements.stream().filter(typeClass::isInstance).collect(Util.toArrayList()));
         return (Collection<S>)Collections.unmodifiableCollection(list);
     }
 

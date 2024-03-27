@@ -62,7 +62,7 @@ public class ArmorItem extends Item implements Equipment {
         ItemStack itemStack = armor.split(1);
         livingEntity.equipStack(equipmentSlot, itemStack);
         if (livingEntity instanceof MobEntity) {
-            ((MobEntity)livingEntity).setEquipmentDropChance(equipmentSlot, 2.0F);
+            ((MobEntity)livingEntity).method_5946(equipmentSlot, 2.0F);
             ((MobEntity)livingEntity).setPersistent();
         }
 

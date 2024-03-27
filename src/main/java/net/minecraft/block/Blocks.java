@@ -694,6 +694,7 @@ public class Blocks {
         new CobwebBlock(
             AbstractBlock.Settings.create()
                 .mapColor(MapColor.WHITE_GRAY)
+                .sounds(BlockSoundGroup.COBWEB)
                 .solid()
                 .noCollision()
                 .requiresTool()
@@ -7048,7 +7049,7 @@ public class Blocks {
                 blockState.initShapeCache();
             }
 
-            block.getLootTableId();
+            block.getLootTableKey();
         }
     }
 }

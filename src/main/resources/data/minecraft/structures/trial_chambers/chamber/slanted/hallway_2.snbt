@@ -208,7 +208,7 @@
         {pos: [0, 2, 2], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/chamber/slanted", selection_priority: 0, target: "minecraft:quadrant"}},
         {pos: [0, 2, 7], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/chamber/slanted", selection_priority: 0, target: "minecraft:quadrant"}},
         {pos: [2, 2, 0], state: "minecraft:jigsaw{orientation:north_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:lower_arm", placement_priority: 0, pool: "minecraft:empty", selection_priority: 0, target: "minecraft:empty"}},
-        {pos: [2, 2, 7], state: "minecraft:jigsaw{orientation:south_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/reward/all", selection_priority: 0, target: "minecraft:reward_connector"}},
+        {pos: [2, 2, 7], state: "minecraft:jigsaw{orientation:north_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/reward/all", selection_priority: 0, target: "minecraft:reward_connector"}},
         {pos: [4, 2, 2], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/chamber/slanted", selection_priority: 0, target: "minecraft:quadrant"}},
         {pos: [4, 2, 7], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/chamber/slanted", selection_priority: 0, target: "minecraft:quadrant"}}
     ],
@@ -223,7 +223,6 @@
         "minecraft:air",
         "minecraft:jigsaw{orientation:west_up}",
         "minecraft:jigsaw{orientation:north_up}",
-        "minecraft:jigsaw{orientation:south_up}",
         "minecraft:jigsaw{orientation:east_up}"
     ]
 }
