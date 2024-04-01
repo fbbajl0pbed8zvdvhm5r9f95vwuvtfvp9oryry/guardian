@@ -5554,8 +5554,6 @@
   "options.percent_add_value": "%s: +%s%%",
   "options.percent_value": "%s: %s%%",
   "options.pixel_value": "%s: %spx",
-  "options.potatoFont": "Potato Font",
-  "options.potatoFont.tooltip": "Makes the font potato",
   "options.prioritizeChunkUpdates": "Chunk Builder",
   "options.prioritizeChunkUpdates.byPlayer": "Semi Blocking",
   "options.prioritizeChunkUpdates.byPlayer.tooltip": "Some actions within a chunk will recompile the chunk immediately. This includes block placing & destroying.",
