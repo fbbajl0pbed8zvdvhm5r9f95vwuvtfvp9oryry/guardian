@@ -1,6 +1,7 @@
 {
   "type": "minecraft:large_dripstone",
   "config": {
+    "block": "minecraft:pointed_dripstone",
     "column_radius": {
       "type": "minecraft:uniform",
       "value": {

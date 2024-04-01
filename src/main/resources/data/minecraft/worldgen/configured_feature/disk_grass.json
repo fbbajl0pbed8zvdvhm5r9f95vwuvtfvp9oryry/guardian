@@ -59,6 +59,7 @@
       "type": "minecraft:matching_blocks",
       "blocks": [
         "minecraft:dirt",
+        "minecraft:terredepomme",
         "minecraft:mud"
       ]
     }

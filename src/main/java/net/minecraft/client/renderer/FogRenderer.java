@@ -122,7 +122,7 @@ public class FogRenderer {
             fogRed = fogRed + (v - fogRed) * u;
             fogGreen = fogGreen + (w - fogGreen) * u;
             fogBlue = fogBlue + (x - fogBlue) * u;
-            float bb = clientLevel.getRainLevel(f);
+            float bb = clientLevel.getRainLevel(f, camera.getPosition().y);
             if (bb > 0.0F) {
                 float cb = 1.0F - bb * 0.5F;
                 float db = 1.0F - bb * 0.4F;
@@ -131,7 +131,7 @@ public class FogRenderer {
                 fogBlue *= db;
             }
 
-            float eb = clientLevel.getThunderLevel(f);
+            float eb = clientLevel.getThunderLevel(f, camera.getPosition().y);
             if (eb > 0.0F) {
                 float fb = 1.0F - eb * 0.5F;
                 fogRed *= fb;

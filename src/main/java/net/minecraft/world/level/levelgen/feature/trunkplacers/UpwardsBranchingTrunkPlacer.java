@@ -34,7 +34,8 @@ public class UpwardsBranchingTrunkPlacer extends TrunkPlacer {
                         .forGetter(upwardsBranchingTrunkPlacer -> upwardsBranchingTrunkPlacer.extraBranchLength),
                     RegistryCodecs.homogeneousList(Registries.BLOCK)
                         .fieldOf("can_grow_through")
-                        .forGetter(upwardsBranchingTrunkPlacer -> upwardsBranchingTrunkPlacer.canGrowThrough)
+                        .forGetter(upwardsBranchingTrunkPlacer -> upwardsBranchingTrunkPlacer.canGrowThrough),
+                    Codec.BOOL.fieldOf("megabush").forGetter(upwardsBranchingTrunkPlacer -> upwardsBranchingTrunkPlacer.megabush)
                 )
             )
             .apply(instance, UpwardsBranchingTrunkPlacer::new)
@@ -43,13 +44,15 @@ public class UpwardsBranchingTrunkPlacer extends TrunkPlacer {
     private final float placeBranchPerLogProbability;
     private final IntProvider extraBranchLength;
     private final HolderSet<Block> canGrowThrough;
+    private final boolean megabush;
 
-    public UpwardsBranchingTrunkPlacer(int i, int j, int k, IntProvider intProvider, float f, IntProvider intProvider2, HolderSet<Block> holderSet) {
+    public UpwardsBranchingTrunkPlacer(int i, int j, int k, IntProvider intProvider, float f, IntProvider intProvider2, HolderSet<Block> holderSet, boolean bl) {
         super(i, j, k);
         this.extraBranchSteps = intProvider;
         this.placeBranchPerLogProbability = f;
         this.extraBranchLength = intProvider2;
         this.canGrowThrough = holderSet;
+        this.megabush = bl;
     }
 
     @Override
@@ -117,7 +120,9 @@ public class UpwardsBranchingTrunkPlacer extends TrunkPlacer {
                     m++;
                 }
 
-                list.add(new FoliagePlacer.FoliageAttachment(mutableBlockPos.immutable(), 0, false));
+                if (this.megabush) {
+                    list.add(new FoliagePlacer.FoliageAttachment(mutableBlockPos.immutable(), 0, false));
+                }
             }
 
             p++;
@@ -127,7 +132,9 @@ public class UpwardsBranchingTrunkPlacer extends TrunkPlacer {
         if (m - j > 1) {
             BlockPos blockPos = new BlockPos(n, m, o);
             list.add(new FoliagePlacer.FoliageAttachment(blockPos, 0, false));
-            list.add(new FoliagePlacer.FoliageAttachment(blockPos.below(2), 0, false));
+            if (this.megabush) {
+                list.add(new FoliagePlacer.FoliageAttachment(blockPos.below(2), 0, false));
+            }
         }
     }
 

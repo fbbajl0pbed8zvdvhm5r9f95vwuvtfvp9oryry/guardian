@@ -175,5 +175,7 @@ public interface BlockGetter extends LevelHeightAccessor {
 
         return function.apply(object);
     }
+
+    boolean isPotato();
 }
 

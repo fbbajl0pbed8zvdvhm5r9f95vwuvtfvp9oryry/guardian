@@ -8,6 +8,12 @@
         "min_inclusive": 1
       }
     },
-    "reach": 1
+    "reach": 1,
+    "state": {
+      "Name": "minecraft:basalt",
+      "Properties": {
+        "axis": "y"
+      }
+    }
   }
 }

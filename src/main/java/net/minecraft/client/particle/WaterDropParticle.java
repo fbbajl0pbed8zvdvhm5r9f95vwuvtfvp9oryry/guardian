@@ -73,6 +73,10 @@ public class WaterDropParticle extends TextureSheetParticle {
         ) {
             WaterDropParticle waterDropParticle = new WaterDropParticle(clientLevel, d, e, f);
             waterDropParticle.pickSprite(this.sprite);
+            if (clientLevel.isPotato()) {
+                waterDropParticle.setColor(1.0F, 1.0F, 0.0F);
+            }
+
             return waterDropParticle;
         }
     }

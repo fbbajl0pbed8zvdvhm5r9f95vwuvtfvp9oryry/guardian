@@ -16,7 +16,7 @@ public class DropExperienceBlock extends Block {
             )
             .apply(instance, DropExperienceBlock::new)
     );
-    private final IntProvider xpRange;
+    protected final IntProvider xpRange;
 
     @Override
     public MapCodec<? extends DropExperienceBlock> codec() {

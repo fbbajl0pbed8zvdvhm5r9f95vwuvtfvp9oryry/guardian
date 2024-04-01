@@ -88,9 +88,9 @@ public class LevelLightEngine implements LightEventListener {
 
     public LayerLightEventListener getLayerListener(LightLayer lightLayer) {
         if (lightLayer == LightLayer.BLOCK) {
-            return this.blockEngine == null ? LayerLightEventListener.DummyLightLayerEventListener.INSTANCE : this.blockEngine;
+            return this.blockEngine == null ? LayerLightEventListener.ConstantLayer.ZERO : this.blockEngine;
         } else {
-            return this.skyEngine == null ? LayerLightEventListener.DummyLightLayerEventListener.INSTANCE : this.skyEngine;
+            return this.skyEngine == null ? LayerLightEventListener.ConstantLayer.ZERO : this.skyEngine;
         }
     }
 

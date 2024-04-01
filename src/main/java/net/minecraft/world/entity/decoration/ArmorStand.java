@@ -309,6 +309,10 @@ public class ArmorStand extends LivingEntity {
             return InteractionResult.SUCCESS;
         }
 
+        if (itemStack.is(Items.POTATO_PEELER)) {
+            return InteractionResult.PASS;
+        }
+
         if (player.level().isClientSide) {
             return InteractionResult.CONSUME;
         }

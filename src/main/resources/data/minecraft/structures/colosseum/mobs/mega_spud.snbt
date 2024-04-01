@@ -1,0 +1,24 @@
+{
+    size: [2, 3, 2],
+    data: [
+        {pos: [0, 0, 0], state: "minecraft:air"},
+        {pos: [1, 0, 0], state: "minecraft:air"},
+        {pos: [1, 0, 1], state: "minecraft:air"},
+        {pos: [0, 1, 0], state: "minecraft:air"},
+        {pos: [0, 1, 1], state: "minecraft:air"},
+        {pos: [1, 1, 0], state: "minecraft:air"},
+        {pos: [1, 1, 1], state: "minecraft:air"},
+        {pos: [0, 2, 0], state: "minecraft:air"},
+        {pos: [0, 2, 1], state: "minecraft:air"},
+        {pos: [1, 2, 0], state: "minecraft:air"},
+        {pos: [1, 2, 1], state: "minecraft:air"},
+        {pos: [0, 0, 1], state: "minecraft:jigsaw{orientation:down_north}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:mob_connector", pool: "minecraft:empty", target: "minecraft:empty"}}
+    ],
+    entities: [
+        {blockPos: [1, 1, 1], pos: [1.073411384585281d, 1.0d, 1.1394129662400587d], nbt: {id: "minecraft:mega_spud"}}
+    ],
+    palette: [
+        "minecraft:air",
+        "minecraft:jigsaw{orientation:down_north}"
+    ]
+}

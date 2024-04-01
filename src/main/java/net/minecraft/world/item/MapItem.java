@@ -119,7 +119,11 @@ public class MapItem extends ComplexItem {
                                             int x = levelChunk.getHeight(Heightmap.Types.WORLD_SURFACE, mutableBlockPos.getX(), mutableBlockPos.getZ()) + 1;
                                             BlockState blockState3;
                                             if (x <= level.getMinBuildHeight() + 1) {
-                                                blockState3 = Blocks.BEDROCK.defaultBlockState();
+                                                if (level.isPotato()) {
+                                                    blockState3 = Blocks.WARPED_WART_BLOCK.defaultBlockState();
+                                                } else {
+                                                    blockState3 = Blocks.BEDROCK.defaultBlockState();
+                                                }
                                             } else {
                                                 do {
                                                     mutableBlockPos.setY(--x);

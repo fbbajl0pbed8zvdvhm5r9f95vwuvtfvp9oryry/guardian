@@ -93,10 +93,17 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
     }
 
     public void renderLiquid(
-        BlockPos blockPos, BlockAndTintGetter blockAndTintGetter, VertexConsumer vertexConsumer, BlockState blockState, FluidState fluidState
+        BlockPos blockPos,
+        BlockAndTintGetter blockAndTintGetter,
+        VertexConsumer vertexConsumer,
+        BlockState blockState,
+        FluidState fluidState,
+        int i,
+        int j,
+        int k
     ) {
         try {
-            this.liquidBlockRenderer.tesselate(blockAndTintGetter, blockPos, vertexConsumer, blockState, fluidState);
+            this.liquidBlockRenderer.tesselate(blockAndTintGetter, blockPos, vertexConsumer, blockState, fluidState, i, j, k);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Tesselating liquid in world");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being tesselated");

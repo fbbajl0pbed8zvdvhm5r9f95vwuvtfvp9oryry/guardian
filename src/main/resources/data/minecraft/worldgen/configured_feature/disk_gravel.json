@@ -22,7 +22,10 @@
       "type": "minecraft:matching_blocks",
       "blocks": [
         "minecraft:dirt",
-        "minecraft:grass_block"
+        "minecraft:grass_block",
+        "minecraft:terredepomme",
+        "minecraft:peelgrass_block",
+        "minecraft:corrupted_peelgrass_block"
       ]
     }
   }

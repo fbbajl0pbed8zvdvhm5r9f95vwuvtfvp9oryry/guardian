@@ -38,6 +38,7 @@ public class ServerboundClientCommandPacket implements Packet<ServerGamePacketLi
 
     public enum Action {
         PERFORM_RESPAWN,
+        SPROUT_RESPAWN,
         REQUEST_STATS;
     }
 }

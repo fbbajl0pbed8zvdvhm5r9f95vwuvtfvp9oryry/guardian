@@ -104,6 +104,10 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
         }
 
         BlockState blockState3 = configuration.barrier().getState(randomSource, blockPos);
+        if (blockState3.is(Blocks.STONE) && worldGenLevel.isPotato()) {
+            blockState3 = Blocks.TATERSTONE.defaultBlockState();
+        }
+
         if (!blockState3.isAir()) {
             for (int y = 0; y < 16; y++) {
                 for (int z = 0; z < 16; z++) {

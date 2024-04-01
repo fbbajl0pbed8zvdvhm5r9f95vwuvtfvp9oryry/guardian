@@ -142,24 +142,25 @@ public class GeodeFeature extends Feature<GeodeConfiguration> {
         }
 
         List<BlockState> list4 = geodeBlockSettings.innerPlacements;
+        if (!list4.isEmpty()) {
+            for (BlockPos blockPos6 : list3) {
+                BlockState blockState2 = Util.getRandom(list4, randomSource);
 
-        for (BlockPos blockPos6 : list3) {
-            BlockState blockState2 = Util.getRandom(list4, randomSource);
+                for (Direction direction2 : DIRECTIONS) {
+                    if (blockState2.hasProperty(BlockStateProperties.FACING)) {
+                        blockState2 = blockState2.setValue(BlockStateProperties.FACING, direction2);
+                    }
 
-            for (Direction direction2 : DIRECTIONS) {
-                if (blockState2.hasProperty(BlockStateProperties.FACING)) {
-                    blockState2 = blockState2.setValue(BlockStateProperties.FACING, direction2);
-                }
+                    BlockPos blockPos7 = blockPos6.relative(direction2);
+                    BlockState blockState3 = worldGenLevel.getBlockState(blockPos7);
+                    if (blockState2.hasProperty(BlockStateProperties.WATERLOGGED)) {
+                        blockState2 = blockState2.setValue(BlockStateProperties.WATERLOGGED, blockState3.getFluidState().isSource());
+                    }
 
-                BlockPos blockPos7 = blockPos6.relative(direction2);
-                BlockState blockState3 = worldGenLevel.getBlockState(blockPos7);
-                if (blockState2.hasProperty(BlockStateProperties.WATERLOGGED)) {
-                    blockState2 = blockState2.setValue(BlockStateProperties.WATERLOGGED, blockState3.getFluidState().isSource());
-                }
-
-                if (BuddingAmethystBlock.canClusterGrowAtState(blockState3)) {
-                    this.safeSetBlock(worldGenLevel, blockPos7, blockState2, predicate);
-                    break;
+                    if (BuddingAmethystBlock.canClusterGrowAtState(blockState3)) {
+                        this.safeSetBlock(worldGenLevel, blockPos7, blockState2, predicate);
+                        break;
+                    }
                 }
             }
         }

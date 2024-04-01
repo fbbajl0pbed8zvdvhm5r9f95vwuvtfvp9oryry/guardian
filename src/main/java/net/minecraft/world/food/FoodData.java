@@ -38,12 +38,15 @@ public class FoodData {
             if (this.saturationLevel > 0.0F) {
                 this.saturationLevel = Math.max(this.saturationLevel - 1.0F, 0.0F);
             } else if (difficulty != Difficulty.PEACEFUL) {
-                this.foodLevel = Math.max(this.foodLevel - 1, 0);
+                boolean bl = player.tryEatArmor();
+                if (!bl) {
+                    this.foodLevel = Math.max(this.foodLevel - 1, 0);
+                }
             }
         }
 
-        boolean bl = player.level().getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION);
-        if (bl && this.saturationLevel > 0.0F && player.isHurt() && this.foodLevel >= 20) {
+        boolean bl2 = player.level().getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION);
+        if (bl2 && this.saturationLevel > 0.0F && player.isHurt() && this.foodLevel >= 20) {
             this.tickTimer++;
             if (this.tickTimer >= 10) {
                 float f = Math.min(this.saturationLevel, 6.0F);
@@ -51,7 +54,7 @@ public class FoodData {
                 this.addExhaustion(f);
                 this.tickTimer = 0;
             }
-        } else if (bl && this.foodLevel >= 18 && player.isHurt()) {
+        } else if (bl2 && this.foodLevel >= 18 && player.isHurt()) {
             this.tickTimer++;
             if (this.tickTimer >= 80) {
                 player.heal(1.0F);

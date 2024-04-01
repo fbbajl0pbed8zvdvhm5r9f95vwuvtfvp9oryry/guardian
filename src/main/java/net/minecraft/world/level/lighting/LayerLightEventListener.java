@@ -12,8 +12,9 @@ public interface LayerLightEventListener extends LightEventListener {
 
     int getLightValue(BlockPos blockPos);
 
-    enum DummyLightLayerEventListener implements LayerLightEventListener {
-        INSTANCE;
+    record ConstantLayer(int lightLevel) implements LayerLightEventListener {
+        public static final LayerLightEventListener.ConstantLayer ZERO = new LayerLightEventListener.ConstantLayer(0);
+        public static final LayerLightEventListener.ConstantLayer FULL_BRIGHT = new LayerLightEventListener.ConstantLayer(15);
 
         @Nullable
         @Override
@@ -23,7 +24,7 @@ public interface LayerLightEventListener extends LightEventListener {
 
         @Override
         public int getLightValue(BlockPos blockPos) {
-            return 0;
+            return this.lightLevel;
         }
 
         @Override

@@ -11,6 +11,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.font.FontSet;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
@@ -361,24 +362,33 @@ public class Font {
                 l = this.b;
             }
 
-            if (!(bakedGlyph instanceof EmptyGlyph)) {
-                float p = bl ? glyphInfo.getBoldOffset() : 0.0F;
-                float q = this.dropShadow ? glyphInfo.getShadowOffset() : 0.0F;
-                VertexConsumer vertexConsumer = this.bufferSource.getBuffer(bakedGlyph.renderType(this.mode));
-                Font.this.renderChar(bakedGlyph, bl, style.isItalic(), p, this.x + q, this.y + q, this.pose, vertexConsumer, g, h, l, f, this.packedLightCoords);
+            float p;
+            if (j == 129364) {
+                p = 1.5F * Mth.sin(this.x + (float)Util.getNanos() / 1.0E8F);
+            } else {
+                p = 0.0F;
             }
 
-            float r = glyphInfo.getAdvance(bl);
-            float s = this.dropShadow ? 1.0F : 0.0F;
+            if (!(bakedGlyph instanceof EmptyGlyph)) {
+                float r = bl ? glyphInfo.getBoldOffset() : 0.0F;
+                float s = this.dropShadow ? glyphInfo.getShadowOffset() : 0.0F;
+                VertexConsumer vertexConsumer = this.bufferSource.getBuffer(bakedGlyph.renderType(this.mode));
+                Font.this.renderChar(
+                    bakedGlyph, bl, style.isItalic(), r, this.x + s, this.y + s + p, this.pose, vertexConsumer, g, h, l, f, this.packedLightCoords
+                );
+            }
+
+            float t = glyphInfo.getAdvance(bl);
+            float u = this.dropShadow ? 1.0F : 0.0F;
             if (style.isStrikethrough()) {
-                this.addEffect(new BakedGlyph.Effect(this.x + s - 1.0F, this.y + s + 4.5F, this.x + s + r, this.y + s + 4.5F - 1.0F, 0.01F, g, h, l, f));
+                this.addEffect(new BakedGlyph.Effect(this.x + u - 1.0F, this.y + u + 4.5F, this.x + u + t, this.y + u + 4.5F - 1.0F, 0.01F, g, h, l, f));
             }
 
             if (style.isUnderlined()) {
-                this.addEffect(new BakedGlyph.Effect(this.x + s - 1.0F, this.y + s + 9.0F, this.x + s + r, this.y + s + 9.0F - 1.0F, 0.01F, g, h, l, f));
+                this.addEffect(new BakedGlyph.Effect(this.x + u - 1.0F, this.y + u + 9.0F, this.x + u + t, this.y + u + 9.0F - 1.0F, 0.01F, g, h, l, f));
             }
 
-            this.x += r;
+            this.x += t;
             return true;
         }
 

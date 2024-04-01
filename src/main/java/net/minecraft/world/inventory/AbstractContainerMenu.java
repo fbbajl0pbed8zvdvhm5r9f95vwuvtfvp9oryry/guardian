@@ -18,6 +18,7 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -399,6 +400,10 @@ public abstract class AbstractContainerMenu {
 
                 Slot slot4 = this.slots.get(i);
                 ItemStack itemStack5 = slot4.getItem();
+                if (itemStack5.has(DataComponents.CLICKS)) {
+                    itemStack5.set(DataComponents.CLICKS, itemStack5.getOrDefault(DataComponents.CLICKS, 0) + 1);
+                }
+
                 ItemStack itemStack6 = this.getCarried();
                 player.updateTutorialInventoryAction(itemStack6, slot4.getItem(), clickAction);
                 if (!this.tryItemClickBehaviourOverride(player, clickAction, slot4, itemStack5, itemStack6)) {
@@ -603,12 +608,13 @@ public abstract class AbstractContainerMenu {
                 ItemStack itemStack2 = slot.getItem();
                 if (!itemStack2.isEmpty() && ItemStack.isSameItemSameComponents(itemStack, itemStack2)) {
                     int l = itemStack2.getCount() + itemStack.getCount();
-                    if (l <= itemStack.getMaxStackSize()) {
+                    int m = slot.getMaxStackSize(itemStack);
+                    if (l <= m) {
                         itemStack.setCount(0);
                         itemStack2.setCount(l);
                         slot.setChanged();
                         bl2 = true;
-                    } else if (itemStack2.getCount() < itemStack.getMaxStackSize()) {
+                    } else if (itemStack2.getCount() < m) {
                         itemStack.shrink(itemStack.getMaxStackSize() - itemStack2.getCount());
                         itemStack2.setCount(itemStack.getMaxStackSize());
                         slot.setChanged();
@@ -635,8 +641,8 @@ public abstract class AbstractContainerMenu {
                 Slot slot2 = this.slots.get(k);
                 ItemStack itemStack3 = slot2.getItem();
                 if (itemStack3.isEmpty() && slot2.mayPlace(itemStack)) {
-                    int m = slot2.getMaxStackSize(itemStack);
-                    slot2.setByPlayer(itemStack.split(Math.min(itemStack.getCount(), m)));
+                    int n = slot2.getMaxStackSize(itemStack);
+                    slot2.setByPlayer(itemStack.split(Math.min(itemStack.getCount(), n)));
                     slot2.setChanged();
                     bl2 = true;
                     break;
