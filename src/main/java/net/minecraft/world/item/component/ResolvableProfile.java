@@ -46,10 +46,17 @@ public record ResolvableProfile(Optional<String> name, Optional<UUID> id, Proper
     }
 
     public CompletableFuture<ResolvableProfile> resolve() {
-        return this.isResolved() ? CompletableFuture.completedFuture(this) : SkullBlockEntity.fetchGameProfile(this.name.orElseThrow()).thenApply(optional -> {
-            GameProfile gameProfile = optional.orElseGet(() -> new GameProfile(Util.NIL_UUID, this.name.get()));
-            return new ResolvableProfile(gameProfile);
-        });
+        if (this.isResolved()) {
+            return CompletableFuture.completedFuture(this);
+        } else {
+            return this.id.isPresent() ? SkullBlockEntity.fetchGameProfile(this.id.get()).thenApply(optional -> {
+                GameProfile gameProfile = optional.orElseGet(() -> new GameProfile(this.id.get(), this.name.orElse("")));
+                return new ResolvableProfile(gameProfile);
+            }) : SkullBlockEntity.fetchGameProfile(this.name.orElseThrow()).thenApply(optional -> {
+                GameProfile gameProfile = optional.orElseGet(() -> new GameProfile(Util.NIL_UUID, this.name.get()));
+                return new ResolvableProfile(gameProfile);
+            });
+        }
     }
 
     private static GameProfile createProfile(Optional<String> optional, Optional<UUID> optional2, PropertyMap propertyMap) {
@@ -59,7 +66,7 @@ public record ResolvableProfile(Optional<String> name, Optional<UUID> id, Proper
     }
 
     public boolean isResolved() {
-        return this.id.isPresent() || !this.properties.isEmpty() || this.name.isEmpty();
+        return !this.properties.isEmpty() ? true : this.id.isPresent() == this.name.isPresent();
     }
 }
 

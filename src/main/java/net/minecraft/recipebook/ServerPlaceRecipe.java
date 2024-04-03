@@ -80,9 +80,12 @@ public class ServerPlaceRecipe<C extends Container> implements PlaceRecipe<Integ
             int l = k;
 
             for (int m : intList) {
-                int n = StackedContents.fromStackingIndex(m).getMaxStackSize();
-                if (n < l) {
-                    l = n;
+                ItemStack itemStack2 = StackedContents.fromStackingIndex(m);
+                if (!itemStack2.isEmpty()) {
+                    int n = itemStack2.getMaxStackSize();
+                    if (n < l) {
+                        l = n;
+                    }
                 }
             }
 

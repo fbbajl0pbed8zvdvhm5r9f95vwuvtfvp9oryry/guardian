@@ -1,19 +1,17 @@
 package net.minecraft.util;
 
 import com.google.common.annotations.VisibleForTesting;
-import java.io.Serializable;
 import java.util.AbstractList;
-import java.util.Deque;
 import java.util.Iterator;
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
-import java.util.RandomAccess;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 
-public class ArrayListDeque<T> extends AbstractList<T> implements Serializable, Cloneable, Deque<T>, RandomAccess {
+public class ArrayListDeque<T> extends AbstractList<T> implements ListAndDeque<T> {
     private static final int MIN_GROWTH = 1;
     private Object[] contents;
     private int head;
@@ -214,6 +212,11 @@ public class ArrayListDeque<T> extends AbstractList<T> implements Serializable, 
         }
     }
 
+    @Override
+    public ListAndDeque<T> reversed() {
+        return new ArrayListDeque.ReversedView(this);
+    }
+
     @Nullable
     @Override
     public T pollFirst() {
@@ -283,43 +286,6 @@ public class ArrayListDeque<T> extends AbstractList<T> implements Serializable, 
     }
 
     @Override
-    public boolean offer(T object) {
-        return this.offerLast(object);
-    }
-
-    @Override
-    public T remove() {
-        return this.removeFirst();
-    }
-
-    @Nullable
-    @Override
-    public T poll() {
-        return this.pollFirst();
-    }
-
-    @Override
-    public T element() {
-        return this.getFirst();
-    }
-
-    @Nullable
-    @Override
-    public T peek() {
-        return this.peekFirst();
-    }
-
-    @Override
-    public void push(T object) {
-        this.addFirst(object);
-    }
-
-    @Override
-    public T pop() {
-        return this.removeFirst();
-    }
-
-    @Override
     public Iterator<T> descendingIterator() {
         return new ArrayListDeque.DescendingIterator();
     }
@@ -343,6 +309,158 @@ public class ArrayListDeque<T> extends AbstractList<T> implements Serializable, 
         @Override
         public void remove() {
             ArrayListDeque.this.remove(this.index + 1);
+        }
+    }
+
+    class ReversedView extends AbstractList<T> implements ListAndDeque<T> {
+        private final ArrayListDeque<T> source;
+
+        public ReversedView(ArrayListDeque<T> arrayListDeque) {
+            this.source = arrayListDeque;
+        }
+
+        @Override
+        public ListAndDeque<T> reversed() {
+            return this.source;
+        }
+
+        @Override
+        public T getFirst() {
+            return this.source.getLast();
+        }
+
+        @Override
+        public T getLast() {
+            return this.source.getFirst();
+        }
+
+        @Override
+        public void addFirst(T object) {
+            this.source.addLast(object);
+        }
+
+        @Override
+        public void addLast(T object) {
+            this.source.addFirst(object);
+        }
+
+        @Override
+        public boolean offerFirst(T object) {
+            return this.source.offerLast(object);
+        }
+
+        @Override
+        public boolean offerLast(T object) {
+            return this.source.offerFirst(object);
+        }
+
+        @Override
+        public T pollFirst() {
+            return this.source.pollLast();
+        }
+
+        @Override
+        public T pollLast() {
+            return this.source.pollFirst();
+        }
+
+        @Override
+        public T peekFirst() {
+            return this.source.peekLast();
+        }
+
+        @Override
+        public T peekLast() {
+            return this.source.peekFirst();
+        }
+
+        @Override
+        public T removeFirst() {
+            return this.source.removeLast();
+        }
+
+        @Override
+        public T removeLast() {
+            return this.source.removeFirst();
+        }
+
+        @Override
+        public boolean removeFirstOccurrence(Object object) {
+            return this.source.removeLastOccurrence(object);
+        }
+
+        @Override
+        public boolean removeLastOccurrence(Object object) {
+            return this.source.removeFirstOccurrence(object);
+        }
+
+        @Override
+        public Iterator<T> descendingIterator() {
+            return this.source.iterator();
+        }
+
+        @Override
+        public int size() {
+            return this.source.size();
+        }
+
+        @Override
+        public boolean isEmpty() {
+            return this.source.isEmpty();
+        }
+
+        @Override
+        public boolean contains(Object object) {
+            return this.source.contains(object);
+        }
+
+        @Override
+        public T get(int i) {
+            return this.source.get(this.reverseIndex(i));
+        }
+
+        @Override
+        public T set(int i, T object) {
+            return this.source.set(this.reverseIndex(i), object);
+        }
+
+        @Override
+        public void add(int i, T object) {
+            this.source.add(this.reverseIndex(i) + 1, object);
+        }
+
+        @Override
+        public T remove(int i) {
+            return this.source.remove(this.reverseIndex(i));
+        }
+
+        @Override
+        public int indexOf(Object object) {
+            return this.reverseIndex(this.source.lastIndexOf(object));
+        }
+
+        @Override
+        public int lastIndexOf(Object object) {
+            return this.reverseIndex(this.source.indexOf(object));
+        }
+
+        @Override
+        public List<T> subList(int i, int j) {
+            return this.source.subList(this.reverseIndex(j) + 1, this.reverseIndex(i) + 1).reversed();
+        }
+
+        @Override
+        public Iterator<T> iterator() {
+            return this.source.descendingIterator();
+        }
+
+        @Override
+        public void clear() {
+            this.source.clear();
+        }
+
+        private int reverseIndex(int i) {
+            return i == -1 ? -1 : this.source.size() - 1 - i;
         }
     }
 }

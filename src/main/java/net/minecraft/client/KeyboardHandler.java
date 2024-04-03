@@ -389,7 +389,7 @@ public class KeyboardHandler {
             if (k != 0) {
                 boolean bl2 = screen == null || !(screen.getFocused() instanceof EditBox) || !((EditBox)screen.getFocused()).canConsumeInput();
                 if (bl2) {
-                    if (Screen.hasControlDown() && i == 66 && this.minecraft.getNarrator().isActive()) {
+                    if (Screen.hasControlDown() && i == 66 && this.minecraft.getNarrator().isActive() && this.minecraft.options.narratorHotkey().get()) {
                         boolean bl3 = this.minecraft.options.narrator().get() == NarratorStatus.OFF;
                         this.minecraft.options.narrator().set(NarratorStatus.byId(this.minecraft.options.narrator().get().getId() + 1));
                         this.minecraft.options.save();

@@ -95,7 +95,7 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
             this.layout.addTitleHeader(TITLE, this.font);
             this.list = this.layout
                 .addToContents(
-                    new ConfirmExperimentalFeaturesScreen.DetailsScreen.PackList(this.minecraft, ConfirmExperimentalFeaturesScreen.this.enabledPacks)
+                    new ConfirmExperimentalFeaturesScreen.DetailsScreen.PackList(this, this.minecraft, ConfirmExperimentalFeaturesScreen.this.enabledPacks)
                 );
             this.layout.addToFooter(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).build());
             this.layout.visitWidgets(guiEventListener -> {
@@ -120,21 +120,15 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
 
         @Environment(EnvType.CLIENT)
         class PackList extends ObjectSelectionList<ConfirmExperimentalFeaturesScreen.DetailsScreen.PackListEntry> {
-            public PackList(Minecraft minecraft, Collection<Pack> collection) {
-                super(
-                    minecraft, DetailsScreen.this.width, DetailsScreen.this.layout.getContentHeight(), DetailsScreen.this.layout.getHeaderHeight(), (9 + 2) * 3
-                );
+            public PackList(ConfirmExperimentalFeaturesScreen.DetailsScreen var1, Minecraft minecraft, Collection collection) {
+                super(minecraft, var1.width, var1.layout.getContentHeight(), var1.layout.getHeaderHeight(), (9 + 2) * 3);
 
                 for (Pack pack : collection) {
                     String string = FeatureFlags.printMissingFlags(FeatureFlags.VANILLA_SET, pack.getRequestedFeatures());
                     if (!string.isEmpty()) {
                         Component component = ComponentUtils.mergeStyles(pack.getTitle().copy(), Style.EMPTY.withBold(true));
                         Component component2 = Component.translatable("selectWorld.experimental.details.entry", string);
-                        this.addEntry(
-                            DetailsScreen.this.new PackListEntry(
-                                component, component2, MultiLineLabel.create(DetailsScreen.this.font, component2, this.getRowWidth())
-                            )
-                        );
+                        this.addEntry(var1.new PackListEntry(component, component2, MultiLineLabel.create(var1.font, component2, this.getRowWidth())));
                     }
                 }
             }
