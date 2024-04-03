@@ -1,19 +1,17 @@
 package net.minecraft.util.collection;
 
 import com.google.common.annotations.VisibleForTesting;
-import java.io.Serializable;
 import java.util.AbstractList;
-import java.util.Deque;
 import java.util.Iterator;
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
-import java.util.RandomAccess;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 
-public class ArrayListDeque<T> extends AbstractList<T> implements Serializable, Cloneable, Deque<T>, RandomAccess {
+public class ArrayListDeque<T> extends AbstractList<T> implements ListDeque<T> {
     private static final int MISSING = 1;
     private Object[] array;
     private int startIndex;
@@ -214,6 +212,11 @@ public class ArrayListDeque<T> extends AbstractList<T> implements Serializable, 
         }
     }
 
+    @Override
+    public ListDeque<T> reversed() {
+        return new ArrayListDeque.ReversedWrapper(this);
+    }
+
     @Nullable
     @Override
     public T pollFirst() {
@@ -283,43 +286,6 @@ public class ArrayListDeque<T> extends AbstractList<T> implements Serializable, 
     }
 
     @Override
-    public boolean offer(T value) {
-        return this.offerLast(value);
-    }
-
-    @Override
-    public T remove() {
-        return this.removeFirst();
-    }
-
-    @Nullable
-    @Override
-    public T poll() {
-        return this.pollFirst();
-    }
-
-    @Override
-    public T element() {
-        return this.getFirst();
-    }
-
-    @Nullable
-    @Override
-    public T peek() {
-        return this.peekFirst();
-    }
-
-    @Override
-    public void push(T value) {
-        this.addFirst(value);
-    }
-
-    @Override
-    public T pop() {
-        return this.removeFirst();
-    }
-
-    @Override
     public Iterator<T> descendingIterator() {
         return new ArrayListDeque.IteratorImpl();
     }
@@ -343,6 +309,158 @@ public class ArrayListDeque<T> extends AbstractList<T> implements Serializable, 
         @Override
         public void remove() {
             ArrayListDeque.this.remove(this.currentIndex + 1);
+        }
+    }
+
+    class ReversedWrapper extends AbstractList<T> implements ListDeque<T> {
+        private final ArrayListDeque<T> original;
+
+        public ReversedWrapper(ArrayListDeque<T> original) {
+            this.original = original;
+        }
+
+        @Override
+        public ListDeque<T> reversed() {
+            return this.original;
+        }
+
+        @Override
+        public T getFirst() {
+            return this.original.getLast();
+        }
+
+        @Override
+        public T getLast() {
+            return this.original.getFirst();
+        }
+
+        @Override
+        public void addFirst(T value) {
+            this.original.addLast(value);
+        }
+
+        @Override
+        public void addLast(T value) {
+            this.original.addFirst(value);
+        }
+
+        @Override
+        public boolean offerFirst(T value) {
+            return this.original.offerLast(value);
+        }
+
+        @Override
+        public boolean offerLast(T value) {
+            return this.original.offerFirst(value);
+        }
+
+        @Override
+        public T pollFirst() {
+            return this.original.pollLast();
+        }
+
+        @Override
+        public T pollLast() {
+            return this.original.pollFirst();
+        }
+
+        @Override
+        public T peekFirst() {
+            return this.original.peekLast();
+        }
+
+        @Override
+        public T peekLast() {
+            return this.original.peekFirst();
+        }
+
+        @Override
+        public T removeFirst() {
+            return this.original.removeLast();
+        }
+
+        @Override
+        public T removeLast() {
+            return this.original.removeFirst();
+        }
+
+        @Override
+        public boolean removeFirstOccurrence(Object value) {
+            return this.original.removeLastOccurrence(value);
+        }
+
+        @Override
+        public boolean removeLastOccurrence(Object value) {
+            return this.original.removeFirstOccurrence(value);
+        }
+
+        @Override
+        public Iterator<T> descendingIterator() {
+            return this.original.iterator();
+        }
+
+        @Override
+        public int size() {
+            return this.original.size();
+        }
+
+        @Override
+        public boolean isEmpty() {
+            return this.original.isEmpty();
+        }
+
+        @Override
+        public boolean contains(Object value) {
+            return this.original.contains(value);
+        }
+
+        @Override
+        public T get(int index) {
+            return this.original.get(this.getReversedIndex(index));
+        }
+
+        @Override
+        public T set(int index, T value) {
+            return this.original.set(this.getReversedIndex(index), value);
+        }
+
+        @Override
+        public void add(int index, T value) {
+            this.original.add(this.getReversedIndex(index) + 1, value);
+        }
+
+        @Override
+        public T remove(int index) {
+            return this.original.remove(this.getReversedIndex(index));
+        }
+
+        @Override
+        public int indexOf(Object value) {
+            return this.getReversedIndex(this.original.lastIndexOf(value));
+        }
+
+        @Override
+        public int lastIndexOf(Object value) {
+            return this.getReversedIndex(this.original.indexOf(value));
+        }
+
+        @Override
+        public List<T> subList(int start, int end) {
+            return this.original.subList(this.getReversedIndex(end) + 1, this.getReversedIndex(start) + 1).reversed();
+        }
+
+        @Override
+        public Iterator<T> iterator() {
+            return this.original.descendingIterator();
+        }
+
+        @Override
+        public void clear() {
+            this.original.clear();
+        }
+
+        private int getReversedIndex(int index) {
+            return index == -1 ? -1 : this.original.size() - 1 - index;
         }
     }
 }

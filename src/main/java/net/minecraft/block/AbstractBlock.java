@@ -1994,6 +1994,16 @@ public abstract class AbstractBlock implements ToggleableFeature {
 
         public AbstractBlock.Settings offset(AbstractBlock.OffsetType offsetType) {
             switch (offsetType) {
+                case XZ:
+                    this.offsetter = Optional.of((state, world, pos) -> {
+                        Block block = state.getBlock();
+                        long l = MathHelper.hashCode(pos.getX(), 0, pos.getZ());
+                        float f = block.getMaxHorizontalModelOffset();
+                        double d = MathHelper.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);
+                        double e = MathHelper.clamp(((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5, -f, f);
+                        return new Vec3d(d, 0.0, e);
+                    });
+                    break;
                 case XYZ:
                     this.offsetter = Optional.of((state, world, pos) -> {
                         Block block = state.getBlock();
@@ -2003,16 +2013,6 @@ public abstract class AbstractBlock implements ToggleableFeature {
                         double e = MathHelper.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);
                         double g = MathHelper.clamp(((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5, -f, f);
                         return new Vec3d(e, d, g);
-                    });
-                    break;
-                case XZ:
-                    this.offsetter = Optional.of((state, world, pos) -> {
-                        Block block = state.getBlock();
-                        long l = MathHelper.hashCode(pos.getX(), 0, pos.getZ());
-                        float f = block.getMaxHorizontalModelOffset();
-                        double d = MathHelper.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);
-                        double e = MathHelper.clamp(((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5, -f, f);
-                        return new Vec3d(d, 0.0, e);
                     });
                     break;
                 default:

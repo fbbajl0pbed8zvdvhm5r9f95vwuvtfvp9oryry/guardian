@@ -3,7 +3,7 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.particle.DefaultParticleType;
+import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -46,7 +46,7 @@ public class DamageParticle extends SpriteBillboardParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class DefaultFactory implements ParticleFactory<DefaultParticleType> {
+    public static class DefaultFactory implements ParticleFactory<SimpleParticleType> {
         private final SpriteProvider spriteProvider;
 
         public DefaultFactory(SpriteProvider spriteProvider) {
@@ -54,7 +54,7 @@ public class DamageParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            DefaultParticleType defaultParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
         ) {
             DamageParticle damageParticle = new DamageParticle(clientWorld, d, e, f, g, h + 1.0, i);
             damageParticle.setMaxAge(20);
@@ -64,7 +64,7 @@ public class DamageParticle extends SpriteBillboardParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class EnchantedHitFactory implements ParticleFactory<DefaultParticleType> {
+    public static class EnchantedHitFactory implements ParticleFactory<SimpleParticleType> {
         private final SpriteProvider spriteProvider;
 
         public EnchantedHitFactory(SpriteProvider spriteProvider) {
@@ -72,7 +72,7 @@ public class DamageParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            DefaultParticleType defaultParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
         ) {
             DamageParticle damageParticle = new DamageParticle(clientWorld, d, e, f, g, h, i);
             damageParticle.red *= 0.3F;
@@ -83,7 +83,7 @@ public class DamageParticle extends SpriteBillboardParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory<DefaultParticleType> {
+    public static class Factory implements ParticleFactory<SimpleParticleType> {
         private final SpriteProvider spriteProvider;
 
         public Factory(SpriteProvider spriteProvider) {
@@ -91,7 +91,7 @@ public class DamageParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            DefaultParticleType defaultParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
         ) {
             DamageParticle damageParticle = new DamageParticle(clientWorld, d, e, f, g, h, i);
             damageParticle.setSprite(this.spriteProvider);

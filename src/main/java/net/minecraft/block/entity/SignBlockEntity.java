@@ -261,7 +261,7 @@ public class SignBlockEntity extends BlockEntity {
 
     public boolean isPlayerTooFarToEdit(UUID uuid) {
         PlayerEntity playerEntity = this.world.getPlayerByUuid(uuid);
-        return playerEntity == null || playerEntity.squaredDistanceTo(this.getPos().getX(), this.getPos().getY(), this.getPos().getZ()) > 64.0;
+        return playerEntity == null || !playerEntity.canInteractWithBlockAt(this.getPos(), 4.0);
     }
 
     public static void tick(World world, BlockPos pos, BlockState state, SignBlockEntity blockEntity) {

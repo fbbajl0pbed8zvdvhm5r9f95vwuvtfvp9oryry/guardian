@@ -77,9 +77,12 @@ public class InputSlotFiller<C extends Inventory> implements RecipeGridAligner<I
             int l = k;
 
             for (int m : intList) {
-                int n = RecipeMatcher.getStackFromId(m).getMaxCount();
-                if (n < l) {
-                    l = n;
+                ItemStack itemStack2 = RecipeMatcher.getStackFromId(m);
+                if (!itemStack2.isEmpty()) {
+                    int n = itemStack2.getMaxCount();
+                    if (n < l) {
+                        l = n;
+                    }
                 }
             }
 

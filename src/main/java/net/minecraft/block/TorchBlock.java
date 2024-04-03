@@ -3,20 +3,20 @@ package net.minecraft.block;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.particle.DefaultParticleType;
 import net.minecraft.particle.ParticleType;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 
 public class TorchBlock extends AbstractTorchBlock {
-    protected static final MapCodec<DefaultParticleType> PARTICLE_TYPE_CODEC = Registries.PARTICLE_TYPE
+    protected static final MapCodec<SimpleParticleType> PARTICLE_TYPE_CODEC = Registries.PARTICLE_TYPE
         .getCodec()
         .comapFlatMap(
-            particleType -> particleType instanceof DefaultParticleType defaultParticleType
-                ? DataResult.success(defaultParticleType)
+            particleType -> particleType instanceof SimpleParticleType simpleParticleType
+                ? DataResult.success(simpleParticleType)
                 : DataResult.error(() -> "Not a SimpleParticleType: " + particleType),
             particleType -> (ParticleType<?>)particleType
         )
@@ -24,14 +24,14 @@ public class TorchBlock extends AbstractTorchBlock {
     public static final MapCodec<TorchBlock> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(PARTICLE_TYPE_CODEC.forGetter(block -> block.particle), createSettingsCodec()).apply(instance, TorchBlock::new)
     );
-    protected final DefaultParticleType particle;
+    protected final SimpleParticleType particle;
 
     @Override
     public MapCodec<? extends TorchBlock> getCodec() {
         return CODEC;
     }
 
-    protected TorchBlock(DefaultParticleType particle, AbstractBlock.Settings settings) {
+    protected TorchBlock(SimpleParticleType particle, AbstractBlock.Settings settings) {
         super(settings);
         this.particle = particle;
     }

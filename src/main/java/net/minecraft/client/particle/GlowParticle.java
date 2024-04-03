@@ -3,7 +3,7 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.particle.DefaultParticleType;
+import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 
@@ -49,7 +49,7 @@ public class GlowParticle extends SpriteBillboardParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class ElectricSparkFactory implements ParticleFactory<DefaultParticleType> {
+    public static class ElectricSparkFactory implements ParticleFactory<SimpleParticleType> {
         private final double velocityMultiplier = 0.25;
         private final SpriteProvider spriteProvider;
 
@@ -58,7 +58,7 @@ public class GlowParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            DefaultParticleType defaultParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
         ) {
             GlowParticle glowParticle = new GlowParticle(clientWorld, d, e, f, 0.0, 0.0, 0.0, this.spriteProvider);
             glowParticle.setColor(1.0F, 0.9F, 1.0F);
@@ -71,7 +71,7 @@ public class GlowParticle extends SpriteBillboardParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class GlowFactory implements ParticleFactory<DefaultParticleType> {
+    public static class GlowFactory implements ParticleFactory<SimpleParticleType> {
         private final SpriteProvider spriteProvider;
 
         public GlowFactory(SpriteProvider spriteProvider) {
@@ -79,7 +79,7 @@ public class GlowParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            DefaultParticleType defaultParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
         ) {
             GlowParticle glowParticle = new GlowParticle(
                 clientWorld, d, e, f, 0.5 - GlowParticle.RANDOM.nextDouble(), h, 0.5 - GlowParticle.RANDOM.nextDouble(), this.spriteProvider
@@ -102,7 +102,7 @@ public class GlowParticle extends SpriteBillboardParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class ScrapeFactory implements ParticleFactory<DefaultParticleType> {
+    public static class ScrapeFactory implements ParticleFactory<SimpleParticleType> {
         private final double velocityMultiplier = 0.01;
         private final SpriteProvider spriteProvider;
 
@@ -111,7 +111,7 @@ public class GlowParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            DefaultParticleType defaultParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
         ) {
             GlowParticle glowParticle = new GlowParticle(clientWorld, d, e, f, 0.0, 0.0, 0.0, this.spriteProvider);
             if (clientWorld.random.nextBoolean()) {
@@ -129,7 +129,7 @@ public class GlowParticle extends SpriteBillboardParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class WaxOffFactory implements ParticleFactory<DefaultParticleType> {
+    public static class WaxOffFactory implements ParticleFactory<SimpleParticleType> {
         private final double velocityMultiplier = 0.01;
         private final SpriteProvider spriteProvider;
 
@@ -138,7 +138,7 @@ public class GlowParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            DefaultParticleType defaultParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
         ) {
             GlowParticle glowParticle = new GlowParticle(clientWorld, d, e, f, 0.0, 0.0, 0.0, this.spriteProvider);
             glowParticle.setColor(1.0F, 0.9F, 1.0F);
@@ -151,7 +151,7 @@ public class GlowParticle extends SpriteBillboardParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class WaxOnFactory implements ParticleFactory<DefaultParticleType> {
+    public static class WaxOnFactory implements ParticleFactory<SimpleParticleType> {
         private final double velocityMultiplier = 0.01;
         private final SpriteProvider spriteProvider;
 
@@ -160,7 +160,7 @@ public class GlowParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            DefaultParticleType defaultParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
         ) {
             GlowParticle glowParticle = new GlowParticle(clientWorld, d, e, f, 0.0, 0.0, 0.0, this.spriteProvider);
             glowParticle.setColor(0.91F, 0.55F, 0.08F);

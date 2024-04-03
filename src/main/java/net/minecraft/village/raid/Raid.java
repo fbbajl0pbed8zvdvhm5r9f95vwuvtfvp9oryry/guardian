@@ -717,15 +717,8 @@ public class Raid {
         boolean bl2 = difficulty == Difficulty.NORMAL;
         int j;
         switch (member) {
-            case WITCH:
-                if (bl || wave <= 2 || wave == 4) {
-                    return 0;
-                }
-
-                j = 1;
-                break;
-            case PILLAGER:
             case VINDICATOR:
+            case PILLAGER:
                 if (bl) {
                     j = random.nextInt(2);
                 } else if (bl2) {
@@ -734,11 +727,18 @@ public class Raid {
                     j = 2;
                 }
                 break;
-            case RAVAGER:
-                j = !bl && extra ? 1 : 0;
-                break;
+            case EVOKER:
             default:
                 return 0;
+            case WITCH:
+                if (bl || wave <= 2 || wave == 4) {
+                    return 0;
+                }
+
+                j = 1;
+                break;
+            case RAVAGER:
+                j = !bl && extra ? 1 : 0;
         }
 
         return j > 0 ? random.nextInt(j + 1) : 0;

@@ -3,7 +3,7 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.particle.DefaultParticleType;
+import net.minecraft.particle.SimpleParticleType;
 
 @Environment(EnvType.CLIENT)
 public class CampfireSmokeParticle extends SpriteBillboardParticle {
@@ -47,7 +47,7 @@ public class CampfireSmokeParticle extends SpriteBillboardParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class CosySmokeFactory implements ParticleFactory<DefaultParticleType> {
+    public static class CosySmokeFactory implements ParticleFactory<SimpleParticleType> {
         private final SpriteProvider spriteProvider;
 
         public CosySmokeFactory(SpriteProvider spriteProvider) {
@@ -55,7 +55,7 @@ public class CampfireSmokeParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            DefaultParticleType defaultParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
         ) {
             CampfireSmokeParticle campfireSmokeParticle = new CampfireSmokeParticle(clientWorld, d, e, f, g, h, i, false);
             campfireSmokeParticle.setAlpha(0.9F);
@@ -65,7 +65,7 @@ public class CampfireSmokeParticle extends SpriteBillboardParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class SignalSmokeFactory implements ParticleFactory<DefaultParticleType> {
+    public static class SignalSmokeFactory implements ParticleFactory<SimpleParticleType> {
         private final SpriteProvider spriteProvider;
 
         public SignalSmokeFactory(SpriteProvider spriteProvider) {
@@ -73,7 +73,7 @@ public class CampfireSmokeParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            DefaultParticleType defaultParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
         ) {
             CampfireSmokeParticle campfireSmokeParticle = new CampfireSmokeParticle(clientWorld, d, e, f, g, h, i, true);
             campfireSmokeParticle.setAlpha(0.95F);

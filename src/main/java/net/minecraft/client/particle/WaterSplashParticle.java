@@ -3,7 +3,7 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.particle.DefaultParticleType;
+import net.minecraft.particle.SimpleParticleType;
 
 @Environment(EnvType.CLIENT)
 public class WaterSplashParticle extends RainSplashParticle {
@@ -18,7 +18,7 @@ public class WaterSplashParticle extends RainSplashParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class SplashFactory implements ParticleFactory<DefaultParticleType> {
+    public static class SplashFactory implements ParticleFactory<SimpleParticleType> {
         private final SpriteProvider spriteProvider;
 
         public SplashFactory(SpriteProvider spriteProvider) {
@@ -26,7 +26,7 @@ public class WaterSplashParticle extends RainSplashParticle {
         }
 
         public Particle createParticle(
-            DefaultParticleType defaultParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
         ) {
             WaterSplashParticle waterSplashParticle = new WaterSplashParticle(clientWorld, d, e, f, g, h, i);
             waterSplashParticle.setSprite(this.spriteProvider);

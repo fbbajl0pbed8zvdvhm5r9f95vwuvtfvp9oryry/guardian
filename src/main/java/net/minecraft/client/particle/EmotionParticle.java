@@ -3,7 +3,7 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.particle.DefaultParticleType;
+import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -32,7 +32,7 @@ public class EmotionParticle extends SpriteBillboardParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class AngryVillagerFactory implements ParticleFactory<DefaultParticleType> {
+    public static class AngryVillagerFactory implements ParticleFactory<SimpleParticleType> {
         private final SpriteProvider spriteProvider;
 
         public AngryVillagerFactory(SpriteProvider spriteProvider) {
@@ -40,7 +40,7 @@ public class EmotionParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            DefaultParticleType defaultParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
         ) {
             EmotionParticle emotionParticle = new EmotionParticle(clientWorld, d, e + 0.5, f);
             emotionParticle.setSprite(this.spriteProvider);
@@ -50,7 +50,7 @@ public class EmotionParticle extends SpriteBillboardParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class HeartFactory implements ParticleFactory<DefaultParticleType> {
+    public static class HeartFactory implements ParticleFactory<SimpleParticleType> {
         private final SpriteProvider spriteProvider;
 
         public HeartFactory(SpriteProvider spriteProvider) {
@@ -58,7 +58,7 @@ public class EmotionParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            DefaultParticleType defaultParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
         ) {
             EmotionParticle emotionParticle = new EmotionParticle(clientWorld, d, e, f);
             emotionParticle.setSprite(this.spriteProvider);
