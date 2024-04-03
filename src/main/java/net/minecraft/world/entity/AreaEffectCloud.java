@@ -93,8 +93,11 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     }
 
     private void updateColor() {
-        int i = this.potionContents.equals(PotionContents.EMPTY) ? 0 : this.potionContents.getColor();
-        this.entityData.set(DATA_PARTICLE, ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, i));
+        ParticleOptions particleOptions = this.entityData.get(DATA_PARTICLE);
+        if (particleOptions instanceof ColorParticleOption colorParticleOption) {
+            int i = this.potionContents.equals(PotionContents.EMPTY) ? 0 : this.potionContents.getColor();
+            this.entityData.set(DATA_PARTICLE, ColorParticleOption.create(colorParticleOption.getType(), i));
+        }
     }
 
     public void addEffect(MobEffectInstance mobEffectInstance) {
@@ -152,10 +155,19 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
                 double d = this.getX() + Mth.cos(l) * m;
                 double e = this.getY();
                 double n = this.getZ() + Mth.sin(l) * m;
-                if (bl && this.random.nextBoolean()) {
-                    this.level().addAlwaysVisibleParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, -1), d, e, n, 0.0, 0.0, 0.0);
-                } else {
+                if (particleOptions.getType() == ParticleTypes.ENTITY_EFFECT) {
+                    if (bl && this.random.nextBoolean()) {
+                        this.level().addAlwaysVisibleParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, -1), d, e, n, 0.0, 0.0, 0.0);
+                    } else {
+                        this.level().addAlwaysVisibleParticle(particleOptions, d, e, n, 0.0, 0.0, 0.0);
+                    }
+                } else if (bl) {
                     this.level().addAlwaysVisibleParticle(particleOptions, d, e, n, 0.0, 0.0, 0.0);
+                } else {
+                    this.level()
+                        .addAlwaysVisibleParticle(
+                            particleOptions, d, e, n, (0.5 - this.random.nextDouble()) * 0.15, 0.01F, (0.5 - this.random.nextDouble()) * 0.15
+                        );
                 }
             }
         } else {

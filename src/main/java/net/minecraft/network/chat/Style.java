@@ -480,6 +480,9 @@ public class Style {
         class Collector {
             private boolean isNotFirst;
 
+            Collector(Style style) {
+            }
+
             private void prependSeparator() {
                 if (this.isNotFirst) {
                     stringBuilder.append(',');
@@ -509,7 +512,7 @@ public class Style {
             }
         }
 
-        Collector collector = new Collector();
+        Collector collector = new Collector(this);
         collector.addValueString("color", this.color);
         collector.addFlagString("bold", this.bold);
         collector.addFlagString("italic", this.italic);

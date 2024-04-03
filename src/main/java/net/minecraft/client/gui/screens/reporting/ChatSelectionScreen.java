@@ -161,9 +161,9 @@ public class ChatSelectionScreen extends Screen {
 
         @Override
         public void acceptDivider(Component component) {
-            this.addEntryToTop(new ChatSelectionScreen.ChatSelectionList.PaddingEntry());
+            this.addEntryToTop(new ChatSelectionScreen.ChatSelectionList.PaddingEntry(this));
             this.addEntryToTop(new ChatSelectionScreen.ChatSelectionList.DividerEntry(component));
-            this.addEntryToTop(new ChatSelectionScreen.ChatSelectionList.PaddingEntry());
+            this.addEntryToTop(new ChatSelectionScreen.ChatSelectionList.PaddingEntry(this));
             this.previousHeading = null;
         }
 
@@ -228,6 +228,7 @@ public class ChatSelectionScreen extends Screen {
             private final Component text;
 
             public DividerEntry(Component component) {
+                super(ChatSelectionList.this);
                 this.text = component;
             }
 
@@ -249,6 +250,9 @@ public class ChatSelectionScreen extends Screen {
 
         @Environment(EnvType.CLIENT)
         public abstract class Entry extends ObjectSelectionList.Entry<ChatSelectionScreen.ChatSelectionList.Entry> {
+            public Entry(ChatSelectionScreen.ChatSelectionList chatSelectionList) {
+            }
+
             @Override
             public Component getNarration() {
                 return CommonComponents.EMPTY;
@@ -293,6 +297,7 @@ public class ChatSelectionScreen extends Screen {
             private final boolean playerMessage;
 
             public MessageEntry(int i, Component component, Component component2, @Nullable GuiMessageTag guiMessageTag, boolean bl, boolean bl2) {
+                super(ChatSelectionList.this);
                 this.chatId = i;
                 this.tagIcon = Optionull.map(guiMessageTag, GuiMessageTag::icon);
                 this.tagHoverText = guiMessageTag != null && guiMessageTag.text() != null
@@ -408,6 +413,7 @@ public class ChatSelectionScreen extends Screen {
             private final boolean canReport;
 
             public MessageHeadingEntry(GameProfile gameProfile, Component component, boolean bl) {
+                super(ChatSelectionList.this);
                 this.heading = component;
                 this.canReport = bl;
                 this.skin = ChatSelectionList.this.minecraft.getSkinManager().lookupInsecure(gameProfile);
@@ -425,6 +431,10 @@ public class ChatSelectionScreen extends Screen {
 
         @Environment(EnvType.CLIENT)
         public class PaddingEntry extends ChatSelectionScreen.ChatSelectionList.Entry {
+            public PaddingEntry(ChatSelectionScreen.ChatSelectionList chatSelectionList) {
+                super(chatSelectionList);
+            }
+
             @Override
             public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             }

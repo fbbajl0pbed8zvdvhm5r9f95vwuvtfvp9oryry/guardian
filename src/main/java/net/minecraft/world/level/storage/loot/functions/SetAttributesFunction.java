@@ -34,17 +34,22 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
     public static final MapCodec<SetAttributesFunction> CODEC = RecordCodecBuilder.mapCodec(
         instance -> commonFields(instance)
             .and(
-                ExtraCodecs.nonEmptyList(SetAttributesFunction.Modifier.CODEC.listOf())
-                    .fieldOf("modifiers")
-                    .forGetter(setAttributesFunction -> setAttributesFunction.modifiers)
+                instance.group(
+                    ExtraCodecs.nonEmptyList(SetAttributesFunction.Modifier.CODEC.listOf())
+                        .fieldOf("modifiers")
+                        .forGetter(setAttributesFunction -> setAttributesFunction.modifiers),
+                    Codec.BOOL.optionalFieldOf("replace", true).forGetter(setAttributesFunction -> setAttributesFunction.replace)
+                )
             )
             .apply(instance, SetAttributesFunction::new)
     );
     private final List<SetAttributesFunction.Modifier> modifiers;
+    private final boolean replace;
 
-    SetAttributesFunction(List<LootItemCondition> list, List<SetAttributesFunction.Modifier> list2) {
+    SetAttributesFunction(List<LootItemCondition> list, List<SetAttributesFunction.Modifier> list2, boolean bl) {
         super(list);
         this.modifiers = List.copyOf(list2);
+        this.replace = bl;
     }
 
     @Override
@@ -59,26 +64,33 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
 
     @Override
     public ItemStack run(ItemStack itemStack, LootContext lootContext) {
-        itemStack.update(
-            DataComponents.ATTRIBUTE_MODIFIERS,
-            ItemAttributeModifiers.EMPTY,
-            itemAttributeModifiers -> {
-                RandomSource randomSource = lootContext.getRandom();
+        if (this.replace) {
+            itemStack.set(DataComponents.ATTRIBUTE_MODIFIERS, this.updateModifiers(lootContext, ItemAttributeModifiers.EMPTY));
+        } else {
+            itemStack.update(
+                DataComponents.ATTRIBUTE_MODIFIERS,
+                ItemAttributeModifiers.EMPTY,
+                itemAttributeModifiers -> itemAttributeModifiers.modifiers().isEmpty()
+                    ? this.updateModifiers(lootContext, itemStack.getItem().getDefaultAttributeModifiers())
+                    : this.updateModifiers(lootContext, itemAttributeModifiers)
+            );
+        }
 
-                for (SetAttributesFunction.Modifier modifier : this.modifiers) {
-                    UUID uUID = modifier.id.orElseGet(UUID::randomUUID);
-                    EquipmentSlotGroup equipmentSlotGroup = Util.getRandom(modifier.slots, randomSource);
-                    itemAttributeModifiers = itemAttributeModifiers.withModifierAdded(
-                        modifier.attribute,
-                        new AttributeModifier(uUID, modifier.name, modifier.amount.getFloat(lootContext), modifier.operation),
-                        equipmentSlotGroup
-                    );
-                }
-
-                return itemAttributeModifiers;
-            }
-        );
         return itemStack;
+    }
+
+    private ItemAttributeModifiers updateModifiers(LootContext lootContext, ItemAttributeModifiers itemAttributeModifiers) {
+        RandomSource randomSource = lootContext.getRandom();
+
+        for (SetAttributesFunction.Modifier modifier : this.modifiers) {
+            UUID uUID = modifier.id.orElseGet(UUID::randomUUID);
+            EquipmentSlotGroup equipmentSlotGroup = Util.getRandom(modifier.slots, randomSource);
+            itemAttributeModifiers = itemAttributeModifiers.withModifierAdded(
+                modifier.attribute, new AttributeModifier(uUID, modifier.name, modifier.amount.getFloat(lootContext), modifier.operation), equipmentSlotGroup
+            );
+        }
+
+        return itemAttributeModifiers;
     }
 
     public static SetAttributesFunction.ModifierBuilder modifier(
@@ -92,7 +104,16 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<SetAttributesFunction.Builder> {
+        private final boolean replace;
         private final List<SetAttributesFunction.Modifier> modifiers = Lists.newArrayList();
+
+        public Builder(boolean bl) {
+            this.replace = bl;
+        }
+
+        public Builder() {
+            this(false);
+        }
 
         protected SetAttributesFunction.Builder getThis() {
             return this;
@@ -105,7 +126,7 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
 
         @Override
         public LootItemFunction build() {
-            return new SetAttributesFunction(this.getConditions(), this.modifiers);
+            return new SetAttributesFunction(this.getConditions(), this.modifiers, this.replace);
         }
     }
 
@@ -121,7 +142,7 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
             Codec.either(EquipmentSlotGroup.CODEC, EquipmentSlotGroup.CODEC.listOf())
                 .xmap(
                     either -> either.map(List::of, Function.identity()),
-                    list -> list.size() == 1 ? Either.left(list.get(0)) : Either.right((List<EquipmentSlotGroup>)list)
+                    list -> list.size() == 1 ? Either.left(list.getFirst()) : Either.right((List<EquipmentSlotGroup>)list)
                 )
         );
         public static final Codec<SetAttributesFunction.Modifier> CODEC = RecordCodecBuilder.create(
