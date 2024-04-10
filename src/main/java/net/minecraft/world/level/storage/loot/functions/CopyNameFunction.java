@@ -29,7 +29,7 @@ public class CopyNameFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public LootItemFunctionType getType() {
+    public LootItemFunctionType<CopyNameFunction> getType() {
         return LootItemFunctions.COPY_NAME;
     }
 
@@ -61,7 +61,7 @@ public class CopyNameFunction extends LootItemConditionalFunction {
         private final String name;
         final LootContextParam<?> param;
 
-        NameSource(String string, LootContextParam<?> lootContextParam) {
+        NameSource(final String string, final LootContextParam<?> lootContextParam) {
             this.name = string;
             this.param = lootContextParam;
         }

@@ -18,7 +18,7 @@ public enum Rotation implements StringRepresentable {
     private final String id;
     private final OctahedralGroup rotation;
 
-    Rotation(String string, OctahedralGroup octahedralGroup) {
+    Rotation(final String string, final OctahedralGroup octahedralGroup) {
         this.id = string;
         this.rotation = octahedralGroup;
     }

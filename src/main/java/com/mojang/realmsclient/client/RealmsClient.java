@@ -446,7 +446,7 @@ public class RealmsClient {
         public final String baseUrl;
         public final String protocol;
 
-        Environment(String string, String string2) {
+        Environment(final String string, final String string2) {
             this.baseUrl = string;
             this.protocol = string2;
         }

@@ -319,7 +319,7 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
 
         private final String display;
 
-        SectionType(String string) {
+        SectionType(final String string) {
             this.display = string;
         }
 

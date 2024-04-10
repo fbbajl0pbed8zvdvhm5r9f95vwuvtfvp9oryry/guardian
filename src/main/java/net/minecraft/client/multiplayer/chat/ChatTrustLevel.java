@@ -21,7 +21,7 @@ public enum ChatTrustLevel implements StringRepresentable {
     public static final Codec<ChatTrustLevel> CODEC = StringRepresentable.fromEnum(ChatTrustLevel::values);
     private final String serializedName;
 
-    ChatTrustLevel(String string) {
+    ChatTrustLevel(final String string) {
         this.serializedName = string;
     }
 

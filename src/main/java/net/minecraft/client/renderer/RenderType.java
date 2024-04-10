@@ -1422,7 +1422,7 @@ public abstract class RenderType extends RenderStateShard {
 
         private final String name;
 
-        OutlineProperty(String string) {
+        OutlineProperty(final String string) {
             this.name = string;
         }
 

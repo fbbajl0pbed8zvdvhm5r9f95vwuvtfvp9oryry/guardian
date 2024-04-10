@@ -220,7 +220,7 @@ public class TropicalFish extends AbstractSchoolingFish implements VariantHolder
 
         final int id;
 
-        Base(int i) {
+        Base(final int i) {
             this.id = i;
         }
     }
@@ -246,7 +246,7 @@ public class TropicalFish extends AbstractSchoolingFish implements VariantHolder
         private final TropicalFish.Base base;
         private final int packedId;
 
-        Pattern(String string, TropicalFish.Base base, int i) {
+        Pattern(final String string, final TropicalFish.Base base, final int i) {
             this.name = string;
             this.base = base;
             this.packedId = base.id | i << 8;

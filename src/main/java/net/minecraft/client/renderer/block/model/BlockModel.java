@@ -413,7 +413,7 @@ public class BlockModel implements UnbakedModel {
 
         private final String name;
 
-        GuiLight(String string) {
+        GuiLight(final String string) {
             this.name = string;
         }
 

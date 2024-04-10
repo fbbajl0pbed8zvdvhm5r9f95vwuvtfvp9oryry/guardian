@@ -486,7 +486,7 @@ public class Sniffer extends Animal {
         public static final StreamCodec<ByteBuf, Sniffer.State> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Sniffer.State::id);
         private final int id;
 
-        State(int i) {
+        State(final int i) {
             this.id = i;
         }
 

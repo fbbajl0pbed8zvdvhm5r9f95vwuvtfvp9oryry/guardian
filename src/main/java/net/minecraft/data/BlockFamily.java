@@ -189,7 +189,7 @@ public class BlockFamily {
 
         private final String recipeGroup;
 
-        Variant(String string) {
+        Variant(final String string) {
             this.recipeGroup = string;
         }
 

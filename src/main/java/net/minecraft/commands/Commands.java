@@ -510,7 +510,7 @@ public class Commands {
         final boolean includeIntegrated;
         final boolean includeDedicated;
 
-        CommandSelection(boolean bl, boolean bl2) {
+        CommandSelection(final boolean bl, final boolean bl2) {
             this.includeIntegrated = bl;
             this.includeDedicated = bl2;
         }

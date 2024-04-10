@@ -42,9 +42,7 @@ public class TradeTrigger extends SimpleCriterionTrigger<TradeTrigger.TriggerIns
         }
 
         public boolean matches(LootContext lootContext, ItemStack itemStack) {
-            return this.villager.isPresent() && !this.villager.get().matches(lootContext)
-                ? false
-                : !this.item.isPresent() || this.item.get().matches(itemStack);
+            return this.villager.isPresent() && !this.villager.get().matches(lootContext) ? false : !this.item.isPresent() || this.item.get().test(itemStack);
         }
 
         @Override

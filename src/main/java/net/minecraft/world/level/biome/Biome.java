@@ -368,7 +368,7 @@ public final class Biome {
         public static final Codec<Biome.Precipitation> CODEC = StringRepresentable.fromEnum(Biome.Precipitation::values);
         private final String name;
 
-        Precipitation(String string) {
+        Precipitation(final String string) {
             this.name = string;
         }
 
@@ -407,7 +407,7 @@ public final class Biome {
 
         public abstract float modifyTemperature(BlockPos blockPos, float f);
 
-        TemperatureModifier(String string) {
+        TemperatureModifier(final String string) {
             this.name = string;
         }
 

@@ -11,7 +11,7 @@ public enum DamageScaling implements StringRepresentable {
     public static final Codec<DamageScaling> CODEC = StringRepresentable.fromEnum(DamageScaling::values);
     private final String id;
 
-    DamageScaling(String string) {
+    DamageScaling(final String string) {
         this.id = string;
     }
 

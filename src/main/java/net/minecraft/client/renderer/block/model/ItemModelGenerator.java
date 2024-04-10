@@ -251,7 +251,7 @@ public class ItemModelGenerator {
         private final int xOffset;
         private final int yOffset;
 
-        SpanFacing(Direction direction, int i, int j) {
+        SpanFacing(final Direction direction, final int i, final int j) {
             this.direction = direction;
             this.xOffset = i;
             this.yOffset = j;

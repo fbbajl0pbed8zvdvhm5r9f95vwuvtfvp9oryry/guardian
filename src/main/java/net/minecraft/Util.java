@@ -931,7 +931,7 @@ public class Util {
 
         private final String telemetryName;
 
-        OS(String string) {
+        OS(final String string) {
             this.telemetryName = string;
         }
 

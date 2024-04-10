@@ -146,7 +146,7 @@ public class JigsawBlockEntity extends BlockEntity {
 
         private final String name;
 
-        JointType(String string) {
+        JointType(final String string) {
             this.name = string;
         }
 

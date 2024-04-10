@@ -348,7 +348,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         );
         private final String name;
 
-        VerticalPlacement(String string) {
+        VerticalPlacement(final String string) {
             this.name = string;
         }
 

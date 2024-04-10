@@ -7,12 +7,13 @@ public enum TerrainAdjustment implements StringRepresentable {
     NONE("none"),
     BURY("bury"),
     BEARD_THIN("beard_thin"),
-    BEARD_BOX("beard_box");
+    BEARD_BOX("beard_box"),
+    ENCAPSULATE("encapsulate");
 
     public static final Codec<TerrainAdjustment> CODEC = StringRepresentable.fromEnum(TerrainAdjustment::values);
     private final String id;
 
-    TerrainAdjustment(String string) {
+    TerrainAdjustment(final String string) {
         this.id = string;
     }
 

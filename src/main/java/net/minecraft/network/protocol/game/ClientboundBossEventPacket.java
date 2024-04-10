@@ -210,7 +210,7 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
 
         final StreamDecoder<RegistryFriendlyByteBuf, ClientboundBossEventPacket.Operation> reader;
 
-        OperationType(StreamDecoder<RegistryFriendlyByteBuf, ClientboundBossEventPacket.Operation> streamDecoder) {
+        OperationType(final StreamDecoder<RegistryFriendlyByteBuf, ClientboundBossEventPacket.Operation> streamDecoder) {
             this.reader = streamDecoder;
         }
     }

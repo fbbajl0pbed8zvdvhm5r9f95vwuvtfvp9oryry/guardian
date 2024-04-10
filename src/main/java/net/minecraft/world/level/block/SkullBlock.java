@@ -87,7 +87,7 @@ public class SkullBlock extends AbstractSkullBlock {
 
         private final String name;
 
-        Types(String string) {
+        Types(final String string) {
             this.name = string;
             TYPES.put(string, this);
         }

@@ -93,7 +93,7 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
         public final int w;
         public final int h;
 
-        Texture(ResourceLocation resourceLocation, int i, int j) {
+        Texture(final ResourceLocation resourceLocation, final int i, final int j) {
             this.sprite = resourceLocation;
             this.w = i;
             this.h = j;

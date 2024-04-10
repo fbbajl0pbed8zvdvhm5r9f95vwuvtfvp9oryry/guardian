@@ -44,7 +44,7 @@ public class PlayerInteractTrigger extends SimpleCriterionTrigger<PlayerInteract
         }
 
         public boolean matches(ItemStack itemStack, LootContext lootContext) {
-            return this.item.isPresent() && !this.item.get().matches(itemStack) ? false : this.entity.isEmpty() || this.entity.get().matches(lootContext);
+            return this.item.isPresent() && !this.item.get().test(itemStack) ? false : this.entity.isEmpty() || this.entity.get().matches(lootContext);
         }
 
         @Override

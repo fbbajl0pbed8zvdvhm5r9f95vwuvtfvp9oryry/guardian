@@ -32,7 +32,7 @@ public enum DisplaySlot implements StringRepresentable {
     private final int id;
     private final String name;
 
-    DisplaySlot(int i, String string) {
+    DisplaySlot(final int i, final String string) {
         this.id = i;
         this.name = string;
     }

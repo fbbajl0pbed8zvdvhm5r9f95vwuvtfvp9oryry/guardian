@@ -258,7 +258,7 @@ public class WanderingTrader extends AbstractVillager {
         final double stopDistance;
         final double speedModifier;
 
-        WanderToPositionGoal(WanderingTrader wanderingTrader, double d, double e) {
+        WanderToPositionGoal(final WanderingTrader wanderingTrader, final double d, final double e) {
             this.trader = wanderingTrader;
             this.stopDistance = d;
             this.speedModifier = e;

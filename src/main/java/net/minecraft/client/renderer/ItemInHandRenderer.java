@@ -601,7 +601,7 @@ public class ItemInHandRenderer {
         final boolean renderMainHand;
         final boolean renderOffHand;
 
-        HandRenderSelection(boolean bl, boolean bl2) {
+        HandRenderSelection(final boolean bl, final boolean bl2) {
             this.renderMainHand = bl;
             this.renderOffHand = bl2;
         }

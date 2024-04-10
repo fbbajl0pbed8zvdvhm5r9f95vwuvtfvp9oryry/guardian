@@ -18,7 +18,7 @@ public enum PrioritizeChunkUpdates implements OptionEnum {
     private final int id;
     private final String key;
 
-    PrioritizeChunkUpdates(int i, String string) {
+    PrioritizeChunkUpdates(final int i, final String string) {
         this.id = i;
         this.key = string;
     }

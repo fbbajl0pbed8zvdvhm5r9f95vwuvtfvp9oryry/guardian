@@ -210,7 +210,7 @@ public class VertexBuffer implements AutoCloseable {
 
         final int id;
 
-        Usage(int i) {
+        Usage(final int i) {
             this.id = i;
         }
     }

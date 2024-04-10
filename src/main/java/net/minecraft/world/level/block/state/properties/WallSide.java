@@ -9,7 +9,7 @@ public enum WallSide implements StringRepresentable {
 
     private final String name;
 
-    WallSide(String string) {
+    WallSide(final String string) {
         this.name = string;
     }
 

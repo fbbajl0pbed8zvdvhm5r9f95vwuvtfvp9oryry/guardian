@@ -83,7 +83,7 @@ public class Program {
         private final int glType;
         private final Map<String, Program> programs = Maps.newHashMap();
 
-        Type(String string, String string2, int i) {
+        Type(final String string, final String string2, final int i) {
             this.name = string;
             this.extension = string2;
             this.glType = i;

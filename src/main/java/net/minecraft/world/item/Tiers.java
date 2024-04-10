@@ -23,7 +23,7 @@ public enum Tiers implements Tier {
     private final int enchantmentValue;
     private final Supplier<Ingredient> repairIngredient;
 
-    Tiers(TagKey<Block> tagKey, int i, float f, float g, int j, Supplier<Ingredient> supplier) {
+    Tiers(final TagKey<Block> tagKey, final int i, final float f, final float g, final int j, final Supplier<Ingredient> supplier) {
         this.incorrectBlocksForDrops = tagKey;
         this.uses = i;
         this.speed = f;

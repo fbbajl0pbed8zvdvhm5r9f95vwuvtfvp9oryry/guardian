@@ -17,7 +17,7 @@ public enum DamageEffects implements StringRepresentable {
     private final String id;
     private final SoundEvent sound;
 
-    DamageEffects(String string, SoundEvent soundEvent) {
+    DamageEffects(final String string, final SoundEvent soundEvent) {
         this.id = string;
         this.sound = soundEvent;
     }

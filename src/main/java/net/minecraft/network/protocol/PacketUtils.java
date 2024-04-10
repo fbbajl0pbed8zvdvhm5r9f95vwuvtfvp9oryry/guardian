@@ -2,6 +2,7 @@ package net.minecraft.network.protocol;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.network.PacketListener;
 import net.minecraft.server.RunningOnDifferentThreadException;
@@ -27,12 +28,12 @@ public class PacketUtils {
                             if (exception instanceof ReportedException reportedException && reportedException.getCause() instanceof OutOfMemoryError
                                 || packetListener.shouldPropagateHandlingExceptions()) {
                                 if (exception instanceof ReportedException reportedException2) {
-                                    packetListener.fillCrashReport(reportedException2.getReport());
+                                    fillCrashReport(reportedException2.getReport(), packetListener, packet);
                                     throw exception;
                                 }
 
                                 CrashReport crashReport = CrashReport.forThrowable(exception, "Main thread packet handler");
-                                packetListener.fillCrashReport(crashReport);
+                                fillCrashReport(crashReport, packetListener, packet);
                                 throw new ReportedException(crashReport);
                             }
 
@@ -45,6 +46,14 @@ public class PacketUtils {
             );
             throw RunningOnDifferentThreadException.RUNNING_ON_DIFFERENT_THREAD;
         }
+    }
+
+    private static <T extends PacketListener> void fillCrashReport(CrashReport crashReport, T packetListener, Packet<T> packet) {
+        CrashReportCategory crashReportCategory = crashReport.addCategory("Incoming Packet");
+        crashReportCategory.setDetail("Type", () -> packet.type().toString());
+        crashReportCategory.setDetail("Is Terminal", () -> Boolean.toString(packet.isTerminal()));
+        crashReportCategory.setDetail("Is Skippable", () -> Boolean.toString(packet.isSkippable()));
+        packetListener.fillCrashReport(crashReport);
     }
 }
 

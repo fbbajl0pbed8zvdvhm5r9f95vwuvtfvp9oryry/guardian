@@ -600,14 +600,15 @@ public abstract class AbstractContainerMenu {
                 ItemStack itemStack2 = slot.getItem();
                 if (!itemStack2.isEmpty() && ItemStack.isSameItemSameComponents(itemStack, itemStack2)) {
                     int l = itemStack2.getCount() + itemStack.getCount();
-                    if (l <= itemStack.getMaxStackSize()) {
+                    int m = slot.getMaxStackSize(itemStack2);
+                    if (l <= m) {
                         itemStack.setCount(0);
                         itemStack2.setCount(l);
                         slot.setChanged();
                         bl2 = true;
-                    } else if (itemStack2.getCount() < itemStack.getMaxStackSize()) {
-                        itemStack.shrink(itemStack.getMaxStackSize() - itemStack2.getCount());
-                        itemStack2.setCount(itemStack.getMaxStackSize());
+                    } else if (itemStack2.getCount() < m) {
+                        itemStack.shrink(m - itemStack2.getCount());
+                        itemStack2.setCount(m);
                         slot.setChanged();
                         bl2 = true;
                     }
@@ -632,8 +633,8 @@ public abstract class AbstractContainerMenu {
                 Slot slot2 = this.slots.get(k);
                 ItemStack itemStack3 = slot2.getItem();
                 if (itemStack3.isEmpty() && slot2.mayPlace(itemStack)) {
-                    int m = slot2.getMaxStackSize(itemStack);
-                    slot2.setByPlayer(itemStack.split(Math.min(itemStack.getCount(), m)));
+                    int n = slot2.getMaxStackSize(itemStack);
+                    slot2.setByPlayer(itemStack.split(Math.min(itemStack.getCount(), n)));
                     slot2.setChanged();
                     bl2 = true;
                     break;

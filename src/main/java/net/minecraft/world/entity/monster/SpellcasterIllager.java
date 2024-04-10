@@ -118,7 +118,7 @@ public abstract class SpellcasterIllager extends AbstractIllager {
         final int id;
         final double[] spellColor;
 
-        IllagerSpell(int i, double d, double e, double f) {
+        IllagerSpell(final int i, final double d, final double e, final double f) {
             this.id = i;
             this.spellColor = new double[]{d, e, f};
         }

@@ -61,7 +61,7 @@ public record ChatTypeDecoration(String translationKey, List<ChatTypeDecoration.
         private final String name;
         private final ChatTypeDecoration.Parameter.Selector selector;
 
-        Parameter(String string, ChatTypeDecoration.Parameter.Selector selector) {
+        Parameter(final String string, final ChatTypeDecoration.Parameter.Selector selector) {
             this.name = string;
             this.selector = selector;
         }

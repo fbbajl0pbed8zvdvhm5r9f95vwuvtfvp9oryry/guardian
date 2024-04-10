@@ -82,7 +82,7 @@ public class ResourceLoadStateTracker {
 
         final String name;
 
-        ReloadReason(String string) {
+        ReloadReason(final String string) {
             this.name = string;
         }
     }

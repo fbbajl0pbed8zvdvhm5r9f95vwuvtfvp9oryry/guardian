@@ -730,7 +730,7 @@ public class Panda extends Animal {
         private final String name;
         private final boolean isRecessive;
 
-        Gene(int i, String string, boolean bl) {
+        Gene(final int i, final String string, final boolean bl) {
             this.id = i;
             this.name = string;
             this.isRecessive = bl;

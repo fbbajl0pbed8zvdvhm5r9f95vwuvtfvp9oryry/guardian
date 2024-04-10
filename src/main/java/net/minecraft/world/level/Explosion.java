@@ -263,7 +263,7 @@ public class Explosion {
                             entity.hurt(this.damageSource, this.damageCalculator.getEntityDamageAmount(this, entity));
                         }
 
-                        double cb = (1.0 - x) * getSeenPercent(vec3, entity) * this.damageCalculator.getKnockbackMultiplier();
+                        double cb = (1.0 - x) * getSeenPercent(vec3, entity) * this.damageCalculator.getKnockbackMultiplier(entity);
                         double db;
                         if (entity instanceof LivingEntity livingEntity) {
                             db = ProtectionEnchantment.getExplosionKnockbackAfterDampener(livingEntity, cb);

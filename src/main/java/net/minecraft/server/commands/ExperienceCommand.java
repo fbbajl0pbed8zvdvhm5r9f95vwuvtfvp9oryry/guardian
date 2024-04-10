@@ -202,10 +202,10 @@ public class ExperienceCommand {
         final ToIntFunction<ServerPlayer> query;
 
         Type(
-            String string,
-            BiConsumer<ServerPlayer, Integer> biConsumer,
-            BiPredicate<ServerPlayer, Integer> biPredicate,
-            ToIntFunction<ServerPlayer> toIntFunction
+            final String string,
+            final BiConsumer<ServerPlayer, Integer> biConsumer,
+            final BiPredicate<ServerPlayer, Integer> biPredicate,
+            final ToIntFunction<ServerPlayer> toIntFunction
         ) {
             this.add = biConsumer;
             this.name = string;

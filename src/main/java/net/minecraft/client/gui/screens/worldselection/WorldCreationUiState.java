@@ -280,7 +280,7 @@ public class WorldCreationUiState {
         public final Component displayName;
         private final Component info;
 
-        SelectedGameMode(String string, GameType gameType) {
+        SelectedGameMode(final String string, final GameType gameType) {
             this.gameType = gameType;
             this.displayName = Component.translatable("selectWorld.gameMode." + string);
             this.info = Component.translatable("selectWorld.gameMode." + string + ".info");

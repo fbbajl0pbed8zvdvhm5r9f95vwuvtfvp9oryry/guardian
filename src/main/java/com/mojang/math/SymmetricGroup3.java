@@ -36,7 +36,7 @@ public enum SymmetricGroup3 {
         }
     );
 
-    SymmetricGroup3(int i, int j, int k) {
+    SymmetricGroup3(final int i, final int j, final int k) {
         this.permutation = new int[]{i, j, k};
         this.transformation = new Matrix3f();
         this.transformation.set(this.permutation(0), 0, 1.0F);

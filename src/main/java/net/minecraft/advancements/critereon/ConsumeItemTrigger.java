@@ -41,7 +41,7 @@ public class ConsumeItemTrigger extends SimpleCriterionTrigger<ConsumeItemTrigge
         }
 
         public boolean matches(ItemStack itemStack) {
-            return this.item.isEmpty() || this.item.get().matches(itemStack);
+            return this.item.isEmpty() || this.item.get().test(itemStack);
         }
     }
 }

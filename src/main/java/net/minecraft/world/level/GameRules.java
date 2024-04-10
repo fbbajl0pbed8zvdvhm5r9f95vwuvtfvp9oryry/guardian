@@ -347,7 +347,7 @@ public class GameRules {
 
         private final String descriptionId;
 
-        Category(String string) {
+        Category(final String string) {
             this.descriptionId = string;
         }
 

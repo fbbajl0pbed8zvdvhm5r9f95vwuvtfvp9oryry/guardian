@@ -16,7 +16,7 @@ public enum Mirror implements StringRepresentable {
     private final Component symbol;
     private final OctahedralGroup rotation;
 
-    Mirror(String string, OctahedralGroup octahedralGroup) {
+    Mirror(final String string, final OctahedralGroup octahedralGroup) {
         this.id = string;
         this.symbol = Component.translatable("mirror." + string);
         this.rotation = octahedralGroup;

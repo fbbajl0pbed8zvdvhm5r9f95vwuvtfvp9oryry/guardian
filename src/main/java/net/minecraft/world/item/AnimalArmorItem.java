@@ -50,7 +50,7 @@ public class AnimalArmorItem extends ArmorItem {
         final Function<ResourceLocation, ResourceLocation> textureLocator;
         final SoundEvent breakingSound;
 
-        BodyType(Function<ResourceLocation, ResourceLocation> function, SoundEvent soundEvent) {
+        BodyType(final Function<ResourceLocation, ResourceLocation> function, final SoundEvent soundEvent) {
             this.textureLocator = function;
             this.breakingSound = soundEvent;
         }

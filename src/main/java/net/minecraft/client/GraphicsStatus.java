@@ -16,7 +16,7 @@ public enum GraphicsStatus implements OptionEnum {
     private final int id;
     private final String key;
 
-    GraphicsStatus(int i, String string) {
+    GraphicsStatus(final int i, final String string) {
         this.id = i;
         this.key = string;
     }

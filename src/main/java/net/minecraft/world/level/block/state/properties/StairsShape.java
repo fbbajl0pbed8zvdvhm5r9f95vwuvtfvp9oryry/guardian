@@ -11,7 +11,7 @@ public enum StairsShape implements StringRepresentable {
 
     private final String name;
 
-    StairsShape(String string) {
+    StairsShape(final String string) {
         this.name = string;
     }
 

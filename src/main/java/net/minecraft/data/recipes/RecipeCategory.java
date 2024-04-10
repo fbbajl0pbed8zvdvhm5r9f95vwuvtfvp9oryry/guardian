@@ -13,7 +13,7 @@ public enum RecipeCategory {
 
     private final String recipeFolderName;
 
-    RecipeCategory(String string) {
+    RecipeCategory(final String string) {
         this.recipeFolderName = string;
     }
 

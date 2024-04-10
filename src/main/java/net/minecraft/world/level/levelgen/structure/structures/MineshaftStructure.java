@@ -85,7 +85,7 @@ public class MineshaftStructure extends Structure {
         private final BlockState planksState;
         private final BlockState fenceState;
 
-        Type(String string, Block block, Block block2, Block block3) {
+        Type(final String string, final Block block, final Block block2, final Block block3) {
             this.name = string;
             this.woodState = block.defaultBlockState();
             this.planksState = block2.defaultBlockState();

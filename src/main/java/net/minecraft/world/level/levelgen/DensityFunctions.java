@@ -640,7 +640,7 @@ public final class DensityFunctions {
                 densityFunction -> DensityFunctions.Mapped.create(this, densityFunction), DensityFunctions.Mapped::input
             );
 
-            Type(String string) {
+            Type(final String string) {
                 this.name = string;
             }
 
@@ -684,7 +684,7 @@ public final class DensityFunctions {
                 densityFunction -> new DensityFunctions.Marker(this, densityFunction), DensityFunctions.MarkerOrMarked::wrapped
             );
 
-            Type(String string) {
+            Type(final String string) {
                 this.name = string;
             }
 
@@ -1222,7 +1222,7 @@ public final class DensityFunctions {
             );
             private final String name;
 
-            Type(String string) {
+            Type(final String string) {
                 this.name = string;
             }
 
@@ -1285,7 +1285,7 @@ public final class DensityFunctions {
             final Double2DoubleFunction mapper;
             final double maxRarity;
 
-            RarityValueMapper(String string, Double2DoubleFunction double2DoubleFunction, double d) {
+            RarityValueMapper(final String string, final Double2DoubleFunction double2DoubleFunction, final double d) {
                 this.name = string;
                 this.mapper = double2DoubleFunction;
                 this.maxRarity = d;

@@ -559,7 +559,7 @@ public class ChunkPalettedStorageFix extends DataFix {
         private final ChunkPalettedStorageFix.Direction.Axis axis;
         private final ChunkPalettedStorageFix.Direction.AxisDirection axisDirection;
 
-        Direction(ChunkPalettedStorageFix.Direction.AxisDirection axisDirection, ChunkPalettedStorageFix.Direction.Axis axis) {
+        Direction(final ChunkPalettedStorageFix.Direction.AxisDirection axisDirection, final ChunkPalettedStorageFix.Direction.Axis axis) {
             this.axis = axis;
             this.axisDirection = axisDirection;
         }
@@ -584,7 +584,7 @@ public class ChunkPalettedStorageFix extends DataFix {
 
             private final int step;
 
-            AxisDirection(int i) {
+            AxisDirection(final int i) {
                 this.step = i;
             }
 

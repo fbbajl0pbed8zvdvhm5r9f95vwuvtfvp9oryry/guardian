@@ -30,7 +30,7 @@ public enum Pose {
     public static final StreamCodec<ByteBuf, Pose> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Pose::id);
     private final int id;
 
-    Pose(int i) {
+    Pose(final int i) {
         this.id = i;
     }
 

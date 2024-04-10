@@ -46,7 +46,7 @@ public class FishingRodHookedTrigger extends SimpleCriterionTrigger<FishingRodHo
         }
 
         public boolean matches(ItemStack itemStack, LootContext lootContext, Collection<ItemStack> collection) {
-            if (this.rod.isPresent() && !this.rod.get().matches(itemStack)) {
+            if (this.rod.isPresent() && !this.rod.get().test(itemStack)) {
                 return false;
             }
 
@@ -57,12 +57,12 @@ public class FishingRodHookedTrigger extends SimpleCriterionTrigger<FishingRodHo
             if (this.item.isPresent()) {
                 boolean bl = false;
                 Entity entity = lootContext.getParamOrNull(LootContextParams.THIS_ENTITY);
-                if (entity instanceof ItemEntity itemEntity && this.item.get().matches(itemEntity.getItem())) {
+                if (entity instanceof ItemEntity itemEntity && this.item.get().test(itemEntity.getItem())) {
                     bl = true;
                 }
 
                 for (ItemStack itemStack2 : collection) {
-                    if (this.item.get().matches(itemStack2)) {
+                    if (this.item.get().test(itemStack2)) {
                         bl = true;
                         break;
                     }

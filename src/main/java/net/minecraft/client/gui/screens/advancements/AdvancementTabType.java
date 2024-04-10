@@ -75,7 +75,7 @@ enum AdvancementTabType {
     private final int height;
     private final int max;
 
-    AdvancementTabType(AdvancementTabType.Sprites sprites, AdvancementTabType.Sprites sprites2, int i, int j, int k) {
+    AdvancementTabType(final AdvancementTabType.Sprites sprites, final AdvancementTabType.Sprites sprites2, final int i, final int j, final int k) {
         this.selectedSprites = sprites;
         this.unselectedSprites = sprites2;
         this.width = i;

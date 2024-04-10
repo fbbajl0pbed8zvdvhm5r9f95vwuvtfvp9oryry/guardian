@@ -157,7 +157,7 @@ public class ArmorItem extends Item implements Equipable {
         private final String name;
         private final int durability;
 
-        Type(EquipmentSlot equipmentSlot, int i, String string) {
+        Type(final EquipmentSlot equipmentSlot, final int i, final String string) {
             this.slot = equipmentSlot;
             this.name = string;
             this.durability = i;

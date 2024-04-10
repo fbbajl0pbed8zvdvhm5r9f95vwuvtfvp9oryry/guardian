@@ -73,7 +73,7 @@ public class Ping {
         final String name;
         final String endpoint;
 
-        Region(String string, String string2) {
+        Region(final String string, final String string2) {
             this.name = string;
             this.endpoint = string2;
         }

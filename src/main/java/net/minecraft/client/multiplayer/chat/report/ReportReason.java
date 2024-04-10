@@ -22,7 +22,7 @@ public enum ReportReason {
     private final Component title;
     private final Component description;
 
-    ReportReason(String string) {
+    ReportReason(final String string) {
         this.backendName = string.toUpperCase(Locale.ROOT);
         String string2 = "gui.abuseReport.reason." + string;
         this.title = Component.translatable(string2);

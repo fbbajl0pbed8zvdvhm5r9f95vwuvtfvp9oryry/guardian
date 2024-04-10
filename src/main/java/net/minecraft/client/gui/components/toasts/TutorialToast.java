@@ -82,7 +82,7 @@ public class TutorialToast implements Toast {
 
         private final ResourceLocation sprite;
 
-        Icons(ResourceLocation resourceLocation) {
+        Icons(final ResourceLocation resourceLocation) {
             this.sprite = resourceLocation;
         }
 

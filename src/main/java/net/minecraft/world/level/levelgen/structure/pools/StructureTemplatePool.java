@@ -118,7 +118,7 @@ public class StructureTemplatePool {
         private final String name;
         private final ImmutableList<StructureProcessor> processors;
 
-        Projection(String string, ImmutableList<StructureProcessor> immutableList) {
+        Projection(final String string, final ImmutableList<StructureProcessor> immutableList) {
             this.name = string;
             this.processors = immutableList;
         }

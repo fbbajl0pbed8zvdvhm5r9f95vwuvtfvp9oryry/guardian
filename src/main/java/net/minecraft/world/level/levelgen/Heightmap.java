@@ -151,7 +151,7 @@ public class Heightmap {
         private final Heightmap.Usage usage;
         private final Predicate<BlockState> isOpaque;
 
-        Types(String string, Heightmap.Usage usage, Predicate<BlockState> predicate) {
+        Types(final String string, final Heightmap.Usage usage, final Predicate<BlockState> predicate) {
             this.serializationKey = string;
             this.usage = usage;
             this.isOpaque = predicate;

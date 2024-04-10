@@ -279,7 +279,7 @@ public class Squid extends WaterAnimal {
     class SquidRandomMovementGoal extends Goal {
         private final Squid squid;
 
-        public SquidRandomMovementGoal(Squid squid) {
+        public SquidRandomMovementGoal(final Squid squid) {
             this.squid = squid;
         }
 

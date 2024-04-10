@@ -257,7 +257,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         final Component message;
         final Set<ClientHandshakePacketListenerImpl.State> fromStates;
 
-        State(Component component, Set<ClientHandshakePacketListenerImpl.State> set) {
+        State(final Component component, final Set<ClientHandshakePacketListenerImpl.State> set) {
             this.message = component;
             this.fromStates = set;
         }

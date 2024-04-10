@@ -10,7 +10,7 @@ public enum BellAttachType implements StringRepresentable {
 
     private final String name;
 
-    BellAttachType(String string) {
+    BellAttachType(final String string) {
         this.name = string;
     }
 
