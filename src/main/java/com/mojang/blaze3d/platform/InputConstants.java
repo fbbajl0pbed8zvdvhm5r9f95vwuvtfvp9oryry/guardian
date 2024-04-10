@@ -335,7 +335,7 @@ public class InputConstants {
             type.map.put(i, key);
         }
 
-        Type(String string, BiFunction<Integer, String, Component> biFunction) {
+        Type(final String string, final BiFunction<Integer, String, Component> biFunction) {
             this.defaultPrefix = string;
             this.displayTextSupplier = biFunction;
         }

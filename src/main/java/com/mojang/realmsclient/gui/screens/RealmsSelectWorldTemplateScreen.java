@@ -269,7 +269,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         @Nullable
         private ImageButton trailerButton;
 
-        public Entry(WorldTemplate worldTemplate) {
+        public Entry(final WorldTemplate worldTemplate) {
             this.template = worldTemplate;
             if (!worldTemplate.link.isBlank()) {
                 this.websiteButton = new ImageButton(
@@ -358,7 +358,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             this(Collections.emptyList());
         }
 
-        public WorldTemplateList(Iterable<WorldTemplate> iterable) {
+        public WorldTemplateList(final Iterable<WorldTemplate> iterable) {
             super(
                 RealmsSelectWorldTemplateScreen.this.width,
                 RealmsSelectWorldTemplateScreen.this.height - 33 - RealmsSelectWorldTemplateScreen.this.getHeaderHeight(),

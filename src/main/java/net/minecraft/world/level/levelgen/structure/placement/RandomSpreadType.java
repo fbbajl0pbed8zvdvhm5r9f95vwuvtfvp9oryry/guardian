@@ -11,7 +11,7 @@ public enum RandomSpreadType implements StringRepresentable {
     public static final Codec<RandomSpreadType> CODEC = StringRepresentable.fromEnum(RandomSpreadType::values);
     private final String id;
 
-    RandomSpreadType(String string) {
+    RandomSpreadType(final String string) {
         this.id = string;
     }
 

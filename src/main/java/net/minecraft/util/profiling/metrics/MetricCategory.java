@@ -13,7 +13,7 @@ public enum MetricCategory {
 
     private final String description;
 
-    MetricCategory(String string) {
+    MetricCategory(final String string) {
         this.description = string;
     }
 

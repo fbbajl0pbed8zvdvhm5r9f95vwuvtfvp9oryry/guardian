@@ -153,7 +153,7 @@ public abstract class BaseSpawner {
                                     .finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(entity.blockPosition()), MobSpawnType.SPAWNER, null);
                             }
 
-                            spawnData.getEquipmentLootTable().ifPresent(mob::equip);
+                            spawnData.getEquipment().ifPresent(mob::equip);
                         }
 
                         if (!serverLevel.tryAddFreshEntityWithPassengers(entity)) {

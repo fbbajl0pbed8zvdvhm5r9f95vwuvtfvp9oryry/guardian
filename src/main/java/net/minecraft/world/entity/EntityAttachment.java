@@ -11,7 +11,7 @@ public enum EntityAttachment {
 
     private final EntityAttachment.Fallback fallback;
 
-    EntityAttachment(EntityAttachment.Fallback fallback) {
+    EntityAttachment(final EntityAttachment.Fallback fallback) {
         this.fallback = fallback;
     }
 

@@ -145,7 +145,7 @@ public class V705 extends NamespacedSchema {
     @Override
     public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = Maps.newHashMap();
-        schema.registerSimple(map, "minecraft:area_effect_cloud");
+        schema.register(map, "minecraft:area_effect_cloud", string -> DSL.optionalFields("Particle", References.PARTICLE.in(schema)));
         registerMob(schema, map, "minecraft:armor_stand");
         schema.register(map, "minecraft:arrow", string -> DSL.optionalFields("inTile", References.BLOCK_NAME.in(schema)));
         registerMob(schema, map, "minecraft:bat");
@@ -249,14 +249,7 @@ public class V705 extends NamespacedSchema {
                 "Inventory",
                 DSL.list(References.ITEM_STACK.in(schema)),
                 "Offers",
-                DSL.optionalFields(
-                    "Recipes",
-                    DSL.list(
-                        DSL.optionalFields(
-                            "buy", References.ITEM_STACK.in(schema), "buyB", References.ITEM_STACK.in(schema), "sell", References.ITEM_STACK.in(schema)
-                        )
-                    )
-                ),
+                DSL.optionalFields("Recipes", DSL.list(References.VILLAGER_TRADE.in(schema))),
                 V100.equipment(schema)
             )
         );
@@ -271,7 +264,11 @@ public class V705 extends NamespacedSchema {
         registerMob(schema, map, "minecraft:zombie");
         schema.register(map, "minecraft:zombie_horse", string -> DSL.optionalFields("SaddleItem", References.ITEM_STACK.in(schema), V100.equipment(schema)));
         registerMob(schema, map, "minecraft:zombie_pigman");
-        registerMob(schema, map, "minecraft:zombie_villager");
+        schema.register(
+            map,
+            "minecraft:zombie_villager",
+            string -> DSL.optionalFields("Offers", DSL.optionalFields("Recipes", DSL.list(References.VILLAGER_TRADE.in(schema))), V100.equipment(schema))
+        );
         schema.registerSimple(map, "minecraft:evocation_fangs");
         registerMob(schema, map, "minecraft:evocation_illager");
         schema.registerSimple(map, "minecraft:illusion_illager");

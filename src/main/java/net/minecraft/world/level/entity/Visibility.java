@@ -10,7 +10,7 @@ public enum Visibility {
     private final boolean accessible;
     private final boolean ticking;
 
-    Visibility(boolean bl, boolean bl2) {
+    Visibility(final boolean bl, final boolean bl2) {
         this.accessible = bl;
         this.ticking = bl2;
     }

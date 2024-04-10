@@ -97,7 +97,7 @@ public abstract class BossEvent {
         private final String name;
         private final ChatFormatting formatting;
 
-        BossBarColor(String string, ChatFormatting chatFormatting) {
+        BossBarColor(final String string, final ChatFormatting chatFormatting) {
             this.name = string;
             this.formatting = chatFormatting;
         }
@@ -130,7 +130,7 @@ public abstract class BossEvent {
 
         private final String name;
 
-        BossBarOverlay(String string) {
+        BossBarOverlay(final String string) {
             this.name = string;
         }
 

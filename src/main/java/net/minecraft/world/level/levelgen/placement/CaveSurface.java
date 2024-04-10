@@ -13,7 +13,7 @@ public enum CaveSurface implements StringRepresentable {
     private final int y;
     private final String id;
 
-    CaveSurface(Direction direction, int i, String string) {
+    CaveSurface(final Direction direction, final int i, final String string) {
         this.direction = direction;
         this.y = i;
         this.id = string;

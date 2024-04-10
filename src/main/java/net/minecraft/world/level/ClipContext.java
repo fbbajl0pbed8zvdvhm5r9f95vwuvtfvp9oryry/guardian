@@ -58,7 +58,7 @@ public class ClipContext {
 
         private final ClipContext.ShapeGetter shapeGetter;
 
-        Block(ClipContext.ShapeGetter shapeGetter) {
+        Block(final ClipContext.ShapeGetter shapeGetter) {
             this.shapeGetter = shapeGetter;
         }
 
@@ -76,7 +76,7 @@ public class ClipContext {
 
         private final Predicate<FluidState> canPick;
 
-        Fluid(Predicate<FluidState> predicate) {
+        Fluid(final Predicate<FluidState> predicate) {
             this.canPick = predicate;
         }
 

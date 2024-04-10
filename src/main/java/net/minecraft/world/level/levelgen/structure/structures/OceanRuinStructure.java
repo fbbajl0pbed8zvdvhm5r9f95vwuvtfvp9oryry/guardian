@@ -58,7 +58,7 @@ public class OceanRuinStructure extends Structure {
         public static final Codec<OceanRuinStructure.Type> CODEC = StringRepresentable.fromEnum(OceanRuinStructure.Type::values);
         private final String name;
 
-        Type(String string) {
+        Type(final String string) {
             this.name = string;
         }
 

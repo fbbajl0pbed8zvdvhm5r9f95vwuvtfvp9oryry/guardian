@@ -162,7 +162,7 @@ public record TelemetryProperty<T>(String id, String exportKey, Codec<T> codec, 
         private final String key;
         private final int id;
 
-        GameMode(String string, int i) {
+        GameMode(final String string, final int i) {
             this.key = string;
             this.id = i;
         }
@@ -186,7 +186,7 @@ public record TelemetryProperty<T>(String id, String exportKey, Codec<T> codec, 
         public static final Codec<TelemetryProperty.ServerType> CODEC = StringRepresentable.fromEnum(TelemetryProperty.ServerType::values);
         private final String key;
 
-        ServerType(String string) {
+        ServerType(final String string) {
             this.key = string;
         }
 

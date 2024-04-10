@@ -22,7 +22,7 @@ public enum Rarity implements StringRepresentable {
     private final String name;
     private final ChatFormatting color;
 
-    Rarity(int i, String string, ChatFormatting chatFormatting) {
+    Rarity(final int i, final String string, final ChatFormatting chatFormatting) {
         this.id = i;
         this.name = string;
         this.color = chatFormatting;

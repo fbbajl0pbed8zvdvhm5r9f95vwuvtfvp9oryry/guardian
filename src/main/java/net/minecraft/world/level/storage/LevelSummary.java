@@ -201,7 +201,7 @@ public class LevelSummary implements Comparable<LevelSummary> {
         private final boolean severe;
         private final String translationKey;
 
-        BackupStatus(boolean bl, boolean bl2, String string) {
+        BackupStatus(final boolean bl, final boolean bl2, final String string) {
             this.shouldBackup = bl;
             this.severe = bl2;
             this.translationKey = string;

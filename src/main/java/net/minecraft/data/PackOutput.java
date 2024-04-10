@@ -47,7 +47,7 @@ public class PackOutput {
 
         final String directory;
 
-        Target(String string) {
+        Target(final String string) {
             this.directory = string;
         }
     }

@@ -40,7 +40,7 @@ public enum BlockModelRotation implements ModelState {
         return i * 360 + j;
     }
 
-    BlockModelRotation(int i, int j) {
+    BlockModelRotation(final int i, final int j) {
         this.index = getIndex(i, j);
         Quaternionf quaternionf = new Quaternionf().rotateYXZ(-j * (float) (Math.PI / 180.0), -i * (float) (Math.PI / 180.0), 0.0F);
         OctahedralGroup octahedralGroup = OctahedralGroup.IDENTITY;

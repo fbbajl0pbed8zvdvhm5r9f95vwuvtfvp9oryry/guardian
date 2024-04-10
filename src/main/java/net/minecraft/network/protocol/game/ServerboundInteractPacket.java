@@ -103,7 +103,7 @@ public class ServerboundInteractPacket implements Packet<ServerGamePacketListene
 
         final Function<FriendlyByteBuf, ServerboundInteractPacket.Action> reader;
 
-        ActionType(Function<FriendlyByteBuf, ServerboundInteractPacket.Action> function) {
+        ActionType(final Function<FriendlyByteBuf, ServerboundInteractPacket.Action> function) {
             this.reader = function;
         }
     }

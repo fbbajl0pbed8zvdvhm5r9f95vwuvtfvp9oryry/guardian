@@ -107,7 +107,7 @@ public class VertexFormatElement {
         private final String name;
         private final int glType;
 
-        Type(int i, String string, int j) {
+        Type(final int i, final String string, final int j) {
             this.size = i;
             this.name = string;
             this.glType = j;
@@ -158,7 +158,7 @@ public class VertexFormatElement {
         private final VertexFormatElement.Usage.SetupState setupState;
         private final VertexFormatElement.Usage.ClearState clearState;
 
-        Usage(String string, VertexFormatElement.Usage.SetupState setupState, VertexFormatElement.Usage.ClearState clearState) {
+        Usage(final String string, final VertexFormatElement.Usage.SetupState setupState, final VertexFormatElement.Usage.ClearState clearState) {
             this.name = string;
             this.setupState = setupState;
             this.clearState = clearState;

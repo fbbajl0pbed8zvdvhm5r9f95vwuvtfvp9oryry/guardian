@@ -177,7 +177,7 @@ public class BuiltInRegistries {
     public static final Registry<Schedule> SCHEDULE = registerSimple(Registries.SCHEDULE, registry -> Schedule.EMPTY);
     public static final Registry<Activity> ACTIVITY = registerSimple(Registries.ACTIVITY, registry -> Activity.IDLE);
     public static final Registry<LootPoolEntryType> LOOT_POOL_ENTRY_TYPE = registerSimple(Registries.LOOT_POOL_ENTRY_TYPE, registry -> LootPoolEntries.EMPTY);
-    public static final Registry<LootItemFunctionType> LOOT_FUNCTION_TYPE = registerSimple(
+    public static final Registry<LootItemFunctionType<?>> LOOT_FUNCTION_TYPE = registerSimple(
         Registries.LOOT_FUNCTION_TYPE, registry -> LootItemFunctions.SET_COUNT
     );
     public static final Registry<LootItemConditionType> LOOT_CONDITION_TYPE = registerSimple(

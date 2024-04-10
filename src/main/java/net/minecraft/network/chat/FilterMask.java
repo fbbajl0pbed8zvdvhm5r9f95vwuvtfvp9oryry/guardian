@@ -151,7 +151,7 @@ public class FilterMask {
         private final String serializedName;
         private final Supplier<MapCodec<FilterMask>> codec;
 
-        Type(String string, Supplier<MapCodec<FilterMask>> supplier) {
+        Type(final String string, final Supplier<MapCodec<FilterMask>> supplier) {
             this.serializedName = string;
             this.codec = supplier;
         }

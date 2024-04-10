@@ -78,7 +78,7 @@ public class RealmsLongConfirmationScreen extends RealmsScreen {
         public final int colorCode;
         public final Component text;
 
-        Type(Component component, int i) {
+        Type(final Component component, final int i) {
             this.text = component;
             this.colorCode = i;
         }

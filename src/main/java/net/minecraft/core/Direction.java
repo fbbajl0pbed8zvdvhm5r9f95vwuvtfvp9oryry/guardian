@@ -55,7 +55,9 @@ public enum Direction implements StringRepresentable {
         .sorted(Comparator.comparingInt(direction -> direction.data2d))
         .toArray(Direction[]::new);
 
-    Direction(int i, int j, int k, String string, Direction.AxisDirection axisDirection, Direction.Axis axis, Vec3i vec3i) {
+    Direction(
+        final int i, final int j, final int k, final String string, final Direction.AxisDirection axisDirection, final Direction.Axis axis, final Vec3i vec3i
+    ) {
         this.data3d = i;
         this.data2d = k;
         this.oppositeIndex = j;
@@ -408,7 +410,7 @@ public enum Direction implements StringRepresentable {
         public static final StringRepresentable.EnumCodec<Direction.Axis> CODEC = StringRepresentable.fromEnum(Direction.Axis::values);
         private final String name;
 
-        Axis(String string) {
+        Axis(final String string) {
             this.name = string;
         }
 
@@ -466,7 +468,7 @@ public enum Direction implements StringRepresentable {
         private final int step;
         private final String name;
 
-        AxisDirection(int i, String string) {
+        AxisDirection(final int i, final String string) {
             this.step = i;
             this.name = string;
         }
@@ -496,7 +498,7 @@ public enum Direction implements StringRepresentable {
         private final Direction[] faces;
         private final Direction.Axis[] axis;
 
-        Plane(Direction[] directions, Direction.Axis[] axiss) {
+        Plane(final Direction[] directions, final Direction.Axis[] axiss) {
             this.faces = directions;
             this.axis = axiss;
         }

@@ -14,7 +14,7 @@ public enum SoundSource {
 
     private final String name;
 
-    SoundSource(String string) {
+    SoundSource(final String string) {
         this.name = string;
     }
 

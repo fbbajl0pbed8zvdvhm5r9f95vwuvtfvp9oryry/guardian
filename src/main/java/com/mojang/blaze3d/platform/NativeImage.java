@@ -659,7 +659,21 @@ public final class NativeImage implements AutoCloseable {
         private final int alphaOffset;
         private final boolean supportedByStb;
 
-        Format(int i, int j, boolean bl, boolean bl2, boolean bl3, boolean bl4, boolean bl5, int k, int l, int m, int n, int o, boolean bl6) {
+        Format(
+            final int i,
+            final int j,
+            final boolean bl,
+            final boolean bl2,
+            final boolean bl3,
+            final boolean bl4,
+            final boolean bl5,
+            final int k,
+            final int l,
+            final int m,
+            final int n,
+            final int o,
+            final boolean bl6
+        ) {
             this.components = i;
             this.glFormat = j;
             this.hasRed = bl;
@@ -793,7 +807,7 @@ public final class NativeImage implements AutoCloseable {
 
         private final int glFormat;
 
-        InternalGlFormat(int i) {
+        InternalGlFormat(final int i) {
             this.glFormat = i;
         }
 

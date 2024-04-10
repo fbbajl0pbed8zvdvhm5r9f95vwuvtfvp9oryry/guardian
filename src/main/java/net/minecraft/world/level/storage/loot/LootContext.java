@@ -128,7 +128,7 @@ public class LootContext {
         private final String name;
         private final LootContextParam<? extends Entity> param;
 
-        EntityTarget(String string, LootContextParam<? extends Entity> lootContextParam) {
+        EntityTarget(final String string, final LootContextParam<? extends Entity> lootContextParam) {
             this.name = string;
             this.param = lootContextParam;
         }

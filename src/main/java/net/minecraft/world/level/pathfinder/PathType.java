@@ -30,7 +30,7 @@ public enum PathType {
 
     private final float malus;
 
-    PathType(float f) {
+    PathType(final float f) {
         this.malus = f;
     }
 

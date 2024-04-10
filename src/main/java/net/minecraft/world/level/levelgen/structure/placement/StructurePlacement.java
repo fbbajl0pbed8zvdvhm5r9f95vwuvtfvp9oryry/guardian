@@ -158,7 +158,7 @@ public abstract class StructurePlacement {
         private final String name;
         private final StructurePlacement.FrequencyReducer reducer;
 
-        FrequencyReductionMethod(String string, StructurePlacement.FrequencyReducer frequencyReducer) {
+        FrequencyReductionMethod(final String string, final StructurePlacement.FrequencyReducer frequencyReducer) {
             this.name = string;
             this.reducer = frequencyReducer;
         }

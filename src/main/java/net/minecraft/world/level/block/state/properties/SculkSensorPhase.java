@@ -9,7 +9,7 @@ public enum SculkSensorPhase implements StringRepresentable {
 
     private final String name;
 
-    SculkSensorPhase(String string) {
+    SculkSensorPhase(final String string) {
         this.name = string;
     }
 

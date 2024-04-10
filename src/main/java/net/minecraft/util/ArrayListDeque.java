@@ -315,7 +315,7 @@ public class ArrayListDeque<T> extends AbstractList<T> implements ListAndDeque<T
     class ReversedView extends AbstractList<T> implements ListAndDeque<T> {
         private final ArrayListDeque<T> source;
 
-        public ReversedView(ArrayListDeque<T> arrayListDeque) {
+        public ReversedView(final ArrayListDeque<T> arrayListDeque) {
             this.source = arrayListDeque;
         }
 

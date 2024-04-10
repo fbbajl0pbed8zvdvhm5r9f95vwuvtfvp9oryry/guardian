@@ -295,7 +295,7 @@ public class PoiManager extends SectionStorage<PoiSection> {
 
         private final Predicate<? super PoiRecord> test;
 
-        Occupancy(Predicate<? super PoiRecord> predicate) {
+        Occupancy(final Predicate<? super PoiRecord> predicate) {
             this.test = predicate;
         }
 

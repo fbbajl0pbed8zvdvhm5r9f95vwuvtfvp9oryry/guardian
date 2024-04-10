@@ -262,7 +262,7 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
         final String type;
         final BlockState blockState;
 
-        MushroomType(String string, BlockState blockState) {
+        MushroomType(final String string, final BlockState blockState) {
             this.type = string;
             this.blockState = blockState;
         }

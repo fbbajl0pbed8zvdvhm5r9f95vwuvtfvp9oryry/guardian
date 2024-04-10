@@ -69,7 +69,7 @@ public class EntityAnchorArgument implements ArgumentType<EntityAnchorArgument.A
         private final String name;
         private final BiFunction<Vec3, Entity, Vec3> transform;
 
-        Anchor(String string, BiFunction<Vec3, Entity, Vec3> biFunction) {
+        Anchor(final String string, final BiFunction<Vec3, Entity, Vec3> biFunction) {
             this.name = string;
             this.transform = biFunction;
         }

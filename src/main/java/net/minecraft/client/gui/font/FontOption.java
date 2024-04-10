@@ -17,7 +17,7 @@ public enum FontOption implements StringRepresentable {
     public static final Codec<FontOption> CODEC = StringRepresentable.fromEnum(FontOption::values);
     private final String name;
 
-    FontOption(String string) {
+    FontOption(final String string) {
         this.name = string;
     }
 

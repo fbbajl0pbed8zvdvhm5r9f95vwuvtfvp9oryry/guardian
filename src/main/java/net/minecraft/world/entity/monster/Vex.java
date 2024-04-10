@@ -287,7 +287,7 @@ public class Vex extends Monster implements TraceableEntity {
     class VexCopyOwnerTargetGoal extends TargetGoal {
         private final TargetingConditions copyOwnerTargeting = TargetingConditions.forNonCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
 
-        public VexCopyOwnerTargetGoal(PathfinderMob pathfinderMob) {
+        public VexCopyOwnerTargetGoal(final PathfinderMob pathfinderMob) {
             super(pathfinderMob, false);
         }
 
@@ -304,7 +304,7 @@ public class Vex extends Monster implements TraceableEntity {
     }
 
     class VexMoveControl extends MoveControl {
-        public VexMoveControl(Vex vex) {
+        public VexMoveControl(final Vex vex) {
             super(vex);
         }
 

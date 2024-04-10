@@ -146,7 +146,7 @@ public record EntityPredicate(
             }
         }
 
-        return this.nbt.isPresent() && !this.nbt.get().matches(entity) ? false : !this.slots.isPresent() || this.slots.get().matches(entity);
+        return this.slots.isPresent() && !this.slots.get().matches(entity) ? false : !this.nbt.isPresent() || this.nbt.get().matches(entity);
     }
 
     public static LootContext createContext(ServerPlayer serverPlayer, Entity entity) {

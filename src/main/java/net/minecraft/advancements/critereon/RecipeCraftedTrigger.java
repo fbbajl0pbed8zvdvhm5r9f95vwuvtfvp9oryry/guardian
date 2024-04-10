@@ -61,7 +61,7 @@ public class RecipeCraftedTrigger extends SimpleCriterionTrigger<RecipeCraftedTr
                 Iterator<ItemStack> iterator = list2.iterator();
 
                 while (iterator.hasNext()) {
-                    if (itemPredicate.matches(iterator.next())) {
+                    if (itemPredicate.test(iterator.next())) {
                         iterator.remove();
                         bl = true;
                         break;

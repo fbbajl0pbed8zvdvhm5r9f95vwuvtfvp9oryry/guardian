@@ -8,7 +8,7 @@ public enum Environment {
 
     private final String description;
 
-    Environment(String string) {
+    Environment(final String string) {
         this.description = string;
     }
 

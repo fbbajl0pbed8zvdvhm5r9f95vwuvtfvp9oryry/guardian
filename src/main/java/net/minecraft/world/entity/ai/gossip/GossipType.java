@@ -20,7 +20,7 @@ public enum GossipType implements StringRepresentable {
     public final int decayPerTransfer;
     public static final Codec<GossipType> CODEC = StringRepresentable.fromEnum(GossipType::values);
 
-    GossipType(String string, int i, int j, int k, int l) {
+    GossipType(final String string, final int i, final int j, final int k, final int l) {
         this.id = string;
         this.weight = i;
         this.max = j;

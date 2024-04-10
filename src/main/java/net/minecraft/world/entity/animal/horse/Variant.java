@@ -19,7 +19,7 @@ public enum Variant implements StringRepresentable {
     private final int id;
     private final String name;
 
-    Variant(int i, String string) {
+    Variant(final int i, final String string) {
         this.id = i;
         this.name = string;
     }

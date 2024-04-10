@@ -357,7 +357,7 @@ public class ServerPackManager {
         @Nullable
         final PackLoadFeedback.FinalResult serverResponse;
 
-        RemovalReason(@Nullable PackLoadFeedback.FinalResult finalResult) {
+        RemovalReason(@Nullable final PackLoadFeedback.FinalResult finalResult) {
             this.serverResponse = finalResult;
         }
     }

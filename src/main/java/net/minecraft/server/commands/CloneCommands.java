@@ -365,7 +365,7 @@ public class CloneCommands {
 
         private final boolean canOverlap;
 
-        Mode(boolean bl) {
+        Mode(final boolean bl) {
             this.canOverlap = bl;
         }
 

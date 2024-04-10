@@ -80,7 +80,7 @@ public record AttributeModifier(UUID id, String name, double amount, AttributeMo
         private final String name;
         private final int id;
 
-        Operation(String string, int i) {
+        Operation(final String string, final int i) {
             this.name = string;
             this.id = i;
         }

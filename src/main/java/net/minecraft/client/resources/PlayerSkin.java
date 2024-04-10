@@ -21,7 +21,7 @@ public record PlayerSkin(
 
         private final String id;
 
-        Model(String string) {
+        Model(final String string) {
             this.id = string;
         }
 

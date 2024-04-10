@@ -113,7 +113,7 @@ public interface GuiSpriteScaling {
         private final String key;
         private final MapCodec<? extends GuiSpriteScaling> codec;
 
-        Type(String string, MapCodec<? extends GuiSpriteScaling> mapCodec) {
+        Type(final String string, final MapCodec<? extends GuiSpriteScaling> mapCodec) {
             this.key = string;
             this.codec = mapCodec;
         }

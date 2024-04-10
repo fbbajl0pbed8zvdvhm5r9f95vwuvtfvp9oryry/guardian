@@ -30,13 +30,13 @@ public enum EquipmentSlotGroup implements StringRepresentable {
     private final String key;
     private final Predicate<EquipmentSlot> predicate;
 
-    EquipmentSlotGroup(int i, String string, Predicate<EquipmentSlot> predicate) {
+    EquipmentSlotGroup(final int i, final String string, final Predicate<EquipmentSlot> predicate) {
         this.id = i;
         this.key = string;
         this.predicate = predicate;
     }
 
-    EquipmentSlotGroup(int i, String string, EquipmentSlot equipmentSlot) {
+    EquipmentSlotGroup(final int i, final String string, final EquipmentSlot equipmentSlot) {
         this(i, string, equipmentSlot2 -> equipmentSlot2 == equipmentSlot);
     }
 

@@ -19,7 +19,7 @@ public enum GlyphProviderType implements StringRepresentable {
     private final String name;
     private final MapCodec<? extends GlyphProviderDefinition> codec;
 
-    GlyphProviderType(String string, MapCodec<? extends GlyphProviderDefinition> mapCodec) {
+    GlyphProviderType(final String string, final MapCodec<? extends GlyphProviderDefinition> mapCodec) {
         this.name = string;
         this.codec = mapCodec;
     }

@@ -21,7 +21,7 @@ public enum ItemDisplayContext implements StringRepresentable {
     private final byte id;
     private final String name;
 
-    ItemDisplayContext(int i, String string) {
+    ItemDisplayContext(final int i, final String string) {
         this.name = string;
         this.id = (byte)i;
     }

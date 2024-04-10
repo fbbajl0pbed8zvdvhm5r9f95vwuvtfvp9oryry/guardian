@@ -620,7 +620,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Saddl
     }
 
     class CamelBodyRotationControl extends BodyRotationControl {
-        public CamelBodyRotationControl(Camel camel) {
+        public CamelBodyRotationControl(final Camel camel) {
             super(camel);
         }
 

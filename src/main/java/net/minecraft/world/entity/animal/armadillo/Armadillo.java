@@ -424,7 +424,7 @@ public class Armadillo extends Animal {
         private final int animationDuration;
         private final int id;
 
-        ArmadilloState(String string, boolean bl, int i, int j) {
+        ArmadilloState(final String string, final boolean bl, final int i, final int j) {
             this.name = string;
             this.isThreatened = bl;
             this.animationDuration = i;

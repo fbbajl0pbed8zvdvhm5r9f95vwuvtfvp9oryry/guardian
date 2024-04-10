@@ -9,7 +9,7 @@ public enum BambooLeaves implements StringRepresentable {
 
     private final String name;
 
-    BambooLeaves(String string) {
+    BambooLeaves(final String string) {
         this.name = string;
     }
 

@@ -460,7 +460,7 @@ public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> i
 
         private final boolean twoHanded;
 
-        ArmPose(boolean bl) {
+        ArmPose(final boolean bl) {
             this.twoHanded = bl;
         }
 

@@ -54,7 +54,7 @@ public class CopyComponentsFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public LootItemFunctionType getType() {
+    public LootItemFunctionType<CopyComponentsFunction> getType() {
         return LootItemFunctions.COPY_COMPONENTS;
     }
 
@@ -119,7 +119,7 @@ public class CopyComponentsFunction extends LootItemConditionalFunction {
         public static final Codec<CopyComponentsFunction.Source> CODEC = StringRepresentable.fromValues(CopyComponentsFunction.Source::values);
         private final String name;
 
-        Source(String string) {
+        Source(final String string) {
             this.name = string;
         }
 

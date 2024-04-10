@@ -8,7 +8,7 @@ public enum BedPart implements StringRepresentable {
 
     private final String name;
 
-    BedPart(String string) {
+    BedPart(final String string) {
         this.name = string;
     }
 

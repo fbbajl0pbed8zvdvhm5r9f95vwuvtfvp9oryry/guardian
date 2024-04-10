@@ -44,7 +44,7 @@ public enum DyeColor implements StringRepresentable {
     private final int fireworkColor;
     private final int textColor;
 
-    DyeColor(int i, String string, int j, MapColor mapColor, int k, int l) {
+    DyeColor(final int i, final String string, final int j, final MapColor mapColor, final int k, final int l) {
         this.id = i;
         this.name = string;
         this.mapColor = mapColor;

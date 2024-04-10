@@ -21,7 +21,7 @@ public interface LoggedChatEvent {
         private final String serializedName;
         private final Supplier<MapCodec<? extends LoggedChatEvent>> codec;
 
-        Type(String string, Supplier<MapCodec<? extends LoggedChatEvent>> supplier) {
+        Type(final String string, final Supplier<MapCodec<? extends LoggedChatEvent>> supplier) {
             this.serializedName = string;
             this.codec = supplier;
         }

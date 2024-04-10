@@ -6,7 +6,7 @@ public enum PacketFlow {
 
     private final String id;
 
-    PacketFlow(String string) {
+    PacketFlow(final String string) {
         this.id = string;
     }
 

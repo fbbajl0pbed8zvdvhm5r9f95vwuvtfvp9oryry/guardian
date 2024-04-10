@@ -57,7 +57,7 @@ public interface Condition extends Supplier<JsonElement> {
 
         final String id;
 
-        Operation(String string) {
+        Operation(final String string) {
             this.id = string;
         }
     }

@@ -76,7 +76,7 @@ public class WorldgenRandom extends LegacyRandomSource {
 
         private final LongFunction<RandomSource> constructor;
 
-        Algorithm(LongFunction<RandomSource> longFunction) {
+        Algorithm(final LongFunction<RandomSource> longFunction) {
             this.constructor = longFunction;
         }
 

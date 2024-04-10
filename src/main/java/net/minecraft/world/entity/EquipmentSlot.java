@@ -17,7 +17,7 @@ public enum EquipmentSlot implements StringRepresentable {
     private final int filterFlag;
     private final String name;
 
-    EquipmentSlot(EquipmentSlot.Type type, int i, int j, String string) {
+    EquipmentSlot(final EquipmentSlot.Type type, final int i, final int j, final String string) {
         this.type = type;
         this.index = i;
         this.filterFlag = j;

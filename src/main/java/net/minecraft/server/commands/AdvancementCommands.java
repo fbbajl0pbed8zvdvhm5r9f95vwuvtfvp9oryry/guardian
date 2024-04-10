@@ -467,7 +467,7 @@ public class AdvancementCommands {
 
         private final String key;
 
-        Action(String string) {
+        Action(final String string) {
             this.key = "commands.advancement." + string;
         }
 
@@ -502,7 +502,7 @@ public class AdvancementCommands {
         final boolean parents;
         final boolean children;
 
-        Mode(boolean bl, boolean bl2) {
+        Mode(final boolean bl, final boolean bl2) {
             this.parents = bl;
             this.children = bl2;
         }

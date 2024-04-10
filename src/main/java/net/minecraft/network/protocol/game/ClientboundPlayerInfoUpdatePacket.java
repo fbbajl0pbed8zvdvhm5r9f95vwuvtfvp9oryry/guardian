@@ -138,7 +138,7 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
         final ClientboundPlayerInfoUpdatePacket.Action.Reader reader;
         final ClientboundPlayerInfoUpdatePacket.Action.Writer writer;
 
-        Action(ClientboundPlayerInfoUpdatePacket.Action.Reader reader, ClientboundPlayerInfoUpdatePacket.Action.Writer writer) {
+        Action(final ClientboundPlayerInfoUpdatePacket.Action.Reader reader, final ClientboundPlayerInfoUpdatePacket.Action.Writer writer) {
             this.reader = reader;
             this.writer = writer;
         }

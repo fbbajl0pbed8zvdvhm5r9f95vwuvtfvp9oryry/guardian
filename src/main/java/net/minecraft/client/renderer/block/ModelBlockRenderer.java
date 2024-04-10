@@ -631,13 +631,13 @@ public class ModelBlockRenderer {
         });
 
         AdjacencyInfo(
-            Direction[] directions,
-            float f,
-            boolean bl,
-            ModelBlockRenderer.SizeInfo[] sizeInfos,
-            ModelBlockRenderer.SizeInfo[] sizeInfos2,
-            ModelBlockRenderer.SizeInfo[] sizeInfos3,
-            ModelBlockRenderer.SizeInfo[] sizeInfos4
+            final Direction[] directions,
+            final float f,
+            final boolean bl,
+            final ModelBlockRenderer.SizeInfo[] sizeInfos,
+            final ModelBlockRenderer.SizeInfo[] sizeInfos2,
+            final ModelBlockRenderer.SizeInfo[] sizeInfos3,
+            final ModelBlockRenderer.SizeInfo[] sizeInfos4
         ) {
             this.corners = directions;
             this.doNonCubicWeight = bl;
@@ -856,7 +856,7 @@ public class ModelBlockRenderer {
             }
         );
 
-        AmbientVertexRemap(int i, int j, int k, int l) {
+        AmbientVertexRemap(final int i, final int j, final int k, final int l) {
             this.vert0 = i;
             this.vert1 = j;
             this.vert2 = k;
@@ -963,7 +963,7 @@ public class ModelBlockRenderer {
 
         final int shape;
 
-        SizeInfo(Direction direction, boolean bl) {
+        SizeInfo(final Direction direction, final boolean bl) {
             this.shape = direction.get3DDataValue() + (bl ? ModelBlockRenderer.DIRECTIONS.length : 0);
         }
     }

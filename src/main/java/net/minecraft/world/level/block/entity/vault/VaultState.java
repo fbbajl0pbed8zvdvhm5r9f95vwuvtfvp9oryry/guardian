@@ -54,7 +54,7 @@ public enum VaultState implements StringRepresentable {
     private final String stateName;
     private final VaultState.LightLevel lightLevel;
 
-    VaultState(String string, VaultState.LightLevel lightLevel) {
+    VaultState(final String string, final VaultState.LightLevel lightLevel) {
         this.stateName = string;
         this.lightLevel = lightLevel;
     }
@@ -128,7 +128,7 @@ public enum VaultState implements StringRepresentable {
 
         final int value;
 
-        LightLevel(int i) {
+        LightLevel(final int i) {
             this.value = i;
         }
     }

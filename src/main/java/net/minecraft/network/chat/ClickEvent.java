@@ -66,7 +66,7 @@ public class ClickEvent {
         private final boolean allowFromServer;
         private final String name;
 
-        Action(String string, boolean bl) {
+        Action(final String string, final boolean bl) {
             this.name = string;
             this.allowFromServer = bl;
         }

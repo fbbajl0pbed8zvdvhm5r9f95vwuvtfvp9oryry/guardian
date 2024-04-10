@@ -125,7 +125,7 @@ public class VertexFormat {
         public final int asGLType;
         public final int bytes;
 
-        IndexType(int i, int j) {
+        IndexType(final int i, final int j) {
             this.asGLType = i;
             this.bytes = j;
         }
@@ -151,7 +151,7 @@ public class VertexFormat {
         public final int primitiveStride;
         public final boolean connectedPrimitives;
 
-        Mode(int i, int j, int k, boolean bl) {
+        Mode(final int i, final int j, final int k, final boolean bl) {
             this.asGLMode = i;
             this.primitiveLength = j;
             this.primitiveStride = k;

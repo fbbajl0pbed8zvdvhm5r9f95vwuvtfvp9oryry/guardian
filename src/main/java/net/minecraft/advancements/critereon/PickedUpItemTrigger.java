@@ -47,7 +47,7 @@ public class PickedUpItemTrigger extends SimpleCriterionTrigger<PickedUpItemTrig
         }
 
         public boolean matches(ServerPlayer serverPlayer, ItemStack itemStack, LootContext lootContext) {
-            return this.item.isPresent() && !this.item.get().matches(itemStack) ? false : !this.entity.isPresent() || this.entity.get().matches(lootContext);
+            return this.item.isPresent() && !this.item.get().test(itemStack) ? false : !this.entity.isPresent() || this.entity.get().matches(lootContext);
         }
 
         @Override

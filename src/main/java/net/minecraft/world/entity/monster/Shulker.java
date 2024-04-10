@@ -640,7 +640,7 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
     }
 
     class ShulkerLookControl extends LookControl {
-        public ShulkerLookControl(Mob mob) {
+        public ShulkerLookControl(final Mob mob) {
             super(mob);
         }
 
@@ -671,7 +671,7 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
     }
 
     class ShulkerNearestAttackGoal extends NearestAttackableTargetGoal<Player> {
-        public ShulkerNearestAttackGoal(Shulker shulker) {
+        public ShulkerNearestAttackGoal(final Shulker shulker) {
             super(shulker, Player.class, true);
         }
 
