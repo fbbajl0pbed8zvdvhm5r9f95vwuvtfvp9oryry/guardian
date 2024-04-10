@@ -8,7 +8,7 @@ public enum BlockHalf implements StringIdentifiable {
 
     private final String name;
 
-    BlockHalf(String name) {
+    BlockHalf(final String name) {
         this.name = name;
     }
 

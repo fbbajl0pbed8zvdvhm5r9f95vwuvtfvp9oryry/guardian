@@ -411,7 +411,7 @@ public class GameRules {
 
         private final String category;
 
-        Category(String category) {
+        Category(final String category) {
             this.category = category;
         }
 

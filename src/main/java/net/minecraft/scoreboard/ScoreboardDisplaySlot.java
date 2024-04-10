@@ -34,7 +34,7 @@ public enum ScoreboardDisplaySlot implements StringIdentifiable {
     private final int id;
     private final String name;
 
-    ScoreboardDisplaySlot(int id, String name) {
+    ScoreboardDisplaySlot(final int id, final String name) {
         this.id = id;
         this.name = name;
     }

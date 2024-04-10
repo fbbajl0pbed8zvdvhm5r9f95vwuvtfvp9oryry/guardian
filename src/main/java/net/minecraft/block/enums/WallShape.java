@@ -9,7 +9,7 @@ public enum WallShape implements StringIdentifiable {
 
     private final String name;
 
-    WallShape(String name) {
+    WallShape(final String name) {
         this.name = name;
     }
 

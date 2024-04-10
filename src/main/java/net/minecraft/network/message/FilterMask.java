@@ -156,7 +156,7 @@ public class FilterMask {
         private final String id;
         private final Supplier<MapCodec<FilterMask>> codecSupplier;
 
-        FilterStatus(String id, Supplier<MapCodec<FilterMask>> codecSupplier) {
+        FilterStatus(final String id, final Supplier<MapCodec<FilterMask>> codecSupplier) {
             this.id = id;
             this.codecSupplier = codecSupplier;
         }

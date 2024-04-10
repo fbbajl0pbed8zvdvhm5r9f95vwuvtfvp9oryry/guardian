@@ -87,7 +87,7 @@ public interface Oxidizable extends Degradable<Oxidizable.OxidationLevel> {
         public static final Codec<Oxidizable.OxidationLevel> CODEC = StringIdentifiable.createCodec(Oxidizable.OxidationLevel::values);
         private final String id;
 
-        OxidationLevel(String id) {
+        OxidationLevel(final String id) {
             this.id = id;
         }
 

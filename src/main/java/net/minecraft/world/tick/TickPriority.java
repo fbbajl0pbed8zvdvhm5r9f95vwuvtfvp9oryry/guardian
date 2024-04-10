@@ -11,7 +11,7 @@ public enum TickPriority {
 
     private final int index;
 
-    TickPriority(int index) {
+    TickPriority(final int index) {
         this.index = index;
     }
 

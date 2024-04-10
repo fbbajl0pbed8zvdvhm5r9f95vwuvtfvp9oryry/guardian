@@ -14,7 +14,7 @@ public enum SoundCategory {
 
     private final String name;
 
-    SoundCategory(String name) {
+    SoundCategory(final String name) {
         this.name = name;
     }
 

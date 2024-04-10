@@ -53,7 +53,7 @@ public abstract class AbstractTeam {
             return COLLISION_RULES.get(name);
         }
 
-        CollisionRule(String name, int value) {
+        CollisionRule(final String name, final int value) {
             this.name = name;
             this.value = value;
         }
@@ -83,7 +83,7 @@ public abstract class AbstractTeam {
             return VISIBILITY_RULES.get(name);
         }
 
-        VisibilityRule(String name, int value) {
+        VisibilityRule(final String name, final int value) {
             this.name = name;
             this.value = value;
         }

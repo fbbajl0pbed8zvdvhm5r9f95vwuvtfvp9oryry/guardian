@@ -17,7 +17,7 @@ public enum Difficulty implements StringIdentifiable {
     private final int id;
     private final String name;
 
-    Difficulty(int id, String name) {
+    Difficulty(final int id, final String name) {
         this.id = id;
         this.name = name;
     }

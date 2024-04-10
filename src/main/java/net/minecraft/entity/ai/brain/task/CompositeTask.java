@@ -97,7 +97,7 @@ public class CompositeTask<E extends LivingEntity> implements Task<E> {
 
         private final Consumer<WeightedList<?>> listModifier;
 
-        Order(Consumer<WeightedList<?>> listModifier) {
+        Order(final Consumer<WeightedList<?>> listModifier) {
             this.listModifier = listModifier;
         }
 

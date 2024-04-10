@@ -9,7 +9,7 @@ public enum ChestType implements StringIdentifiable {
 
     private final String name;
 
-    ChestType(String name) {
+    ChestType(final String name) {
         this.name = name;
     }
 

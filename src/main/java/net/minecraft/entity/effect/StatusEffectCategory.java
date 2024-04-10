@@ -9,7 +9,7 @@ public enum StatusEffectCategory {
 
     private final Formatting formatting;
 
-    StatusEffectCategory(Formatting format) {
+    StatusEffectCategory(final Formatting format) {
         this.formatting = format;
     }
 

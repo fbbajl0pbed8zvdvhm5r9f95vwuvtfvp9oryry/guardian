@@ -109,7 +109,7 @@ public enum DirectionTransformation implements StringIdentifiable {
         )
         .toArray(DirectionTransformation[]::new);
 
-    DirectionTransformation(String name, AxisTransformation axisTransformation, boolean flipX, boolean flipY, boolean flipZ) {
+    DirectionTransformation(final String name, final AxisTransformation axisTransformation, final boolean flipX, final boolean flipY, final boolean flipZ) {
         this.name = name;
         this.flipX = flipX;
         this.flipY = flipY;

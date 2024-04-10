@@ -9,7 +9,7 @@ public enum BambooLeaves implements StringIdentifiable {
 
     private final String name;
 
-    BambooLeaves(String name) {
+    BambooLeaves(final String name) {
         this.name = name;
     }
 

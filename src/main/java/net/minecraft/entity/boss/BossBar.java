@@ -97,7 +97,7 @@ public abstract class BossBar {
         private final String name;
         private final Formatting format;
 
-        Color(String name, Formatting format) {
+        Color(final String name, final Formatting format) {
             this.name = name;
             this.format = format;
         }
@@ -130,7 +130,7 @@ public abstract class BossBar {
 
         private final String name;
 
-        Style(String name) {
+        Style(final String name) {
             this.name = name;
         }
 

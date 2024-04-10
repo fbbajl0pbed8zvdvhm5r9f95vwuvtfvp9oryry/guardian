@@ -305,7 +305,7 @@ public class PointOfInterestStorage extends SerializingRegionBasedStorage<PointO
 
         private final Predicate<? super PointOfInterest> predicate;
 
-        OccupationStatus(Predicate<? super PointOfInterest> predicate) {
+        OccupationStatus(final Predicate<? super PointOfInterest> predicate) {
             this.predicate = predicate;
         }
 

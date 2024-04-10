@@ -11,7 +11,7 @@ public enum Thickness implements StringIdentifiable {
 
     private final String name;
 
-    Thickness(String name) {
+    Thickness(final String name) {
         this.name = name;
     }
 

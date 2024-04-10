@@ -906,14 +906,15 @@ public abstract class ScreenHandler {
                 ItemStack itemStack = slot.getStack();
                 if (!itemStack.isEmpty() && ItemStack.areItemsAndComponentsEqual(stack, itemStack)) {
                     int j = itemStack.getCount() + stack.getCount();
-                    if (j <= stack.getMaxCount()) {
+                    int k = slot.getMaxItemCount(itemStack);
+                    if (j <= k) {
                         stack.setCount(0);
                         itemStack.setCount(j);
                         slot.markDirty();
                         bl = true;
-                    } else if (itemStack.getCount() < stack.getMaxCount()) {
-                        stack.decrement(stack.getMaxCount() - itemStack.getCount());
-                        itemStack.setCount(stack.getMaxCount());
+                    } else if (itemStack.getCount() < k) {
+                        stack.decrement(k - itemStack.getCount());
+                        itemStack.setCount(k);
                         slot.markDirty();
                         bl = true;
                     }
@@ -938,8 +939,8 @@ public abstract class ScreenHandler {
                 Slot slot2 = this.slots.get(i);
                 ItemStack itemStack2 = slot2.getStack();
                 if (itemStack2.isEmpty() && slot2.canInsert(stack)) {
-                    int k = slot2.getMaxItemCount(stack);
-                    slot2.setStack(stack.split(Math.min(stack.getCount(), k)));
+                    int l = slot2.getMaxItemCount(stack);
+                    slot2.setStack(stack.split(Math.min(stack.getCount(), l)));
                     slot2.markDirty();
                     bl = true;
                     break;

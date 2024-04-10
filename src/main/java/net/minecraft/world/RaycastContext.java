@@ -56,7 +56,7 @@ public class RaycastContext {
 
         private final Predicate<FluidState> predicate;
 
-        FluidHandling(Predicate<FluidState> predicate) {
+        FluidHandling(final Predicate<FluidState> predicate) {
             this.predicate = predicate;
         }
 
@@ -77,7 +77,7 @@ public class RaycastContext {
 
         private final RaycastContext.ShapeProvider provider;
 
-        ShapeType(RaycastContext.ShapeProvider provider) {
+        ShapeType(final RaycastContext.ShapeProvider provider) {
             this.provider = provider;
         }
 

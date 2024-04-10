@@ -64,7 +64,7 @@ public class ClickEvent {
         private final boolean userDefinable;
         private final String name;
 
-        Action(String name, boolean userDefinable) {
+        Action(final String name, final boolean userDefinable) {
             this.name = name;
             this.userDefinable = userDefinable;
         }

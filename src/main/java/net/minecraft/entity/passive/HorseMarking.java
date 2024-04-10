@@ -15,7 +15,7 @@ public enum HorseMarking {
     );
     private final int id;
 
-    HorseMarking(int id) {
+    HorseMarking(final int id) {
         this.id = id;
     }
 

@@ -11,7 +11,7 @@ public enum Tilt implements StringIdentifiable {
     private final String name;
     private final boolean stable;
 
-    Tilt(String name, boolean stable) {
+    Tilt(final String name, final boolean stable) {
         this.name = name;
         this.stable = stable;
     }

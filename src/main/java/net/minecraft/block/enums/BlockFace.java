@@ -9,7 +9,7 @@ public enum BlockFace implements StringIdentifiable {
 
     private final String name;
 
-    BlockFace(String name) {
+    BlockFace(final String name) {
         this.name = name;
     }
 

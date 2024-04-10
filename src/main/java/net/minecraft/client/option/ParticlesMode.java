@@ -18,7 +18,7 @@ public enum ParticlesMode implements TranslatableOption {
     private final int id;
     private final String translationKey;
 
-    ParticlesMode(int id, String translationKey) {
+    ParticlesMode(final int id, final String translationKey) {
         this.id = id;
         this.translationKey = translationKey;
     }

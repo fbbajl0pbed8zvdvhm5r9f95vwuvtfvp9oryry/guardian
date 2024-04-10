@@ -360,7 +360,7 @@ public class CloneCommand {
 
         private final boolean allowsOverlap;
 
-        Mode(boolean allowsOverlap) {
+        Mode(final boolean allowsOverlap) {
             this.allowsOverlap = allowsOverlap;
         }
 

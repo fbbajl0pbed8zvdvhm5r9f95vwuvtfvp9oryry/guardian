@@ -144,7 +144,7 @@ public record TelemetryEventProperty<T>(String id, String exportKey, Codec<T> co
         private final String id;
         private final int rawId;
 
-        GameMode(String id, int rawId) {
+        GameMode(final String id, final int rawId) {
             this.id = id;
             this.rawId = rawId;
         }
@@ -173,7 +173,7 @@ public record TelemetryEventProperty<T>(String id, String exportKey, Codec<T> co
         public static final Codec<TelemetryEventProperty.ServerType> CODEC = StringIdentifiable.createCodec(TelemetryEventProperty.ServerType::values);
         private final String id;
 
-        ServerType(String id) {
+        ServerType(final String id) {
             this.id = id;
         }
 

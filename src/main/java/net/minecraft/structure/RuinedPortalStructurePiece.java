@@ -341,7 +341,7 @@ public class RuinedPortalStructurePiece extends SimpleStructurePiece {
         );
         private final String id;
 
-        VerticalPlacement(String id) {
+        VerticalPlacement(final String id) {
             this.id = id;
         }
 

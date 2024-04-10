@@ -881,7 +881,7 @@ public class BoatEntity extends VehicleEntity implements VariantHolder<BoatEntit
             Enum::ordinal, values(), ValueLists.OutOfBoundsHandling.ZERO
         );
 
-        Type(Block baseBlock, String name) {
+        Type(final Block baseBlock, final String name) {
             this.name = name;
             this.baseBlock = baseBlock;
         }

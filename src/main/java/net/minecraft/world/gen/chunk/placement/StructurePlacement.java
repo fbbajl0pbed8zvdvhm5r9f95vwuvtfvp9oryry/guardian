@@ -156,7 +156,7 @@ public abstract class StructurePlacement {
         private final String name;
         private final StructurePlacement.GenerationPredicate generationPredicate;
 
-        FrequencyReductionMethod(String name, StructurePlacement.GenerationPredicate generationPredicate) {
+        FrequencyReductionMethod(final String name, final StructurePlacement.GenerationPredicate generationPredicate) {
             this.name = name;
             this.generationPredicate = generationPredicate;
         }

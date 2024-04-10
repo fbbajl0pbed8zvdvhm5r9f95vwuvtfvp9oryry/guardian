@@ -18,7 +18,7 @@ public enum AttackIndicator implements TranslatableOption {
     private final int id;
     private final String translationKey;
 
-    AttackIndicator(int id, String translationKey) {
+    AttackIndicator(final int id, final String translationKey) {
         this.id = id;
         this.translationKey = translationKey;
     }

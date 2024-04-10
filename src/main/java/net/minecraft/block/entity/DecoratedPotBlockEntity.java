@@ -186,7 +186,7 @@ public class DecoratedPotBlockEntity extends BlockEntity implements LootableInve
 
         public final int lengthInTicks;
 
-        WobbleType(int lengthInTicks) {
+        WobbleType(final int lengthInTicks) {
             this.lengthInTicks = lengthInTicks;
         }
     }

@@ -21,7 +21,7 @@ public record SkinTextures(
 
         private final String name;
 
-        Model(String name) {
+        Model(final String name) {
             this.name = name;
         }
 

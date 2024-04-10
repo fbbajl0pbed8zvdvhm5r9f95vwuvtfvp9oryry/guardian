@@ -17,7 +17,7 @@ public enum DamageEffects implements StringIdentifiable {
     private final String id;
     private final SoundEvent sound;
 
-    DamageEffects(String id, SoundEvent sound) {
+    DamageEffects(final String id, final SoundEvent sound) {
         this.id = id;
         this.sound = sound;
     }

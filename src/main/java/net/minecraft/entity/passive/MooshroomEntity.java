@@ -262,7 +262,7 @@ public class MooshroomEntity extends CowEntity implements Shearable, VariantHold
         final String name;
         final BlockState mushroom;
 
-        Type(String name, BlockState mushroom) {
+        Type(final String name, final BlockState mushroom) {
             this.name = name;
             this.mushroom = mushroom;
         }

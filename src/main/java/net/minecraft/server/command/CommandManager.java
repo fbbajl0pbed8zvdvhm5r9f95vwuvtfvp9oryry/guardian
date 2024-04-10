@@ -449,7 +449,7 @@ public class CommandManager {
         final boolean integrated;
         final boolean dedicated;
 
-        RegistrationEnvironment(boolean integrated, boolean dedicated) {
+        RegistrationEnvironment(final boolean integrated, final boolean dedicated) {
             this.integrated = integrated;
             this.dedicated = dedicated;
         }

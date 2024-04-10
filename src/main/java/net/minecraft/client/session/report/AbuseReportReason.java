@@ -22,7 +22,7 @@ public enum AbuseReportReason {
     private final Text text;
     private final Text description;
 
-    AbuseReportReason(String id) {
+    AbuseReportReason(final String id) {
         this.id = id.toUpperCase(Locale.ROOT);
         String string = "gui.abuseReport.reason." + id;
         this.text = Text.translatable(string);

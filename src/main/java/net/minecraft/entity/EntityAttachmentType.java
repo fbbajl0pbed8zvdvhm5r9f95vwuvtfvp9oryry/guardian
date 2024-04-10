@@ -11,7 +11,7 @@ public enum EntityAttachmentType {
 
     private final EntityAttachmentType.Point point;
 
-    EntityAttachmentType(EntityAttachmentType.Point point) {
+    EntityAttachmentType(final EntityAttachmentType.Point point) {
         this.point = point;
     }
 

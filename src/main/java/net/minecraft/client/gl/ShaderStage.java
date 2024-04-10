@@ -101,7 +101,7 @@ public class ShaderStage {
         private final int glType;
         private final Map<String, ShaderStage> loadedShaders = Maps.newHashMap();
 
-        Type(String name, String extension, int glType) {
+        Type(final String name, final String extension, final int glType) {
             this.name = name;
             this.fileExtension = extension;
             this.glType = glType;

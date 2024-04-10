@@ -30,7 +30,7 @@ public enum PathNodeType {
 
     private final float defaultPenalty;
 
-    PathNodeType(float defaultPenalty) {
+    PathNodeType(final float defaultPenalty) {
         this.defaultPenalty = defaultPenalty;
     }
 

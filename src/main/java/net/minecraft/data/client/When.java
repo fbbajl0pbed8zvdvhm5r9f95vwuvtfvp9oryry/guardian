@@ -57,7 +57,7 @@ public interface When extends Supplier<JsonElement> {
 
         final String name;
 
-        LogicalOperator(String name) {
+        LogicalOperator(final String name) {
             this.name = name;
         }
     }

@@ -50,7 +50,7 @@ public enum RecipeBookGroup {
     );
     private final List<ItemStack> icons;
 
-    RecipeBookGroup(ItemStack... entries) {
+    RecipeBookGroup(final ItemStack... entries) {
         this.icons = ImmutableList.copyOf(entries);
     }
 

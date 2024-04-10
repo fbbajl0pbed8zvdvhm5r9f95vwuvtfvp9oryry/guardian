@@ -29,7 +29,7 @@ public class DataOutput {
 
         final String path;
 
-        OutputType(String path) {
+        OutputType(final String path) {
             this.path = path;
         }
     }

@@ -10,7 +10,7 @@ public enum CookingRecipeCategory implements StringIdentifiable {
     public static final StringIdentifiable.EnumCodec<CookingRecipeCategory> CODEC = StringIdentifiable.createCodec(CookingRecipeCategory::values);
     private final String id;
 
-    CookingRecipeCategory(String id) {
+    CookingRecipeCategory(final String id) {
         this.id = id;
     }
 

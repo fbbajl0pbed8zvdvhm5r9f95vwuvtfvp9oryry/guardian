@@ -1498,7 +1498,7 @@ public abstract class RenderLayer extends RenderPhase {
 
         private final String name;
 
-        OutlineMode(String name) {
+        OutlineMode(final String name) {
             this.name = name;
         }
 

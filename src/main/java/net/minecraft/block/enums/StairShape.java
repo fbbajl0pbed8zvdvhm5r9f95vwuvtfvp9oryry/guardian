@@ -11,7 +11,7 @@ public enum StairShape implements StringIdentifiable {
 
     private final String name;
 
-    StairShape(String name) {
+    StairShape(final String name) {
         this.name = name;
     }
 

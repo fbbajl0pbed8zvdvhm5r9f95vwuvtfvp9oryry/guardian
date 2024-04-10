@@ -39,7 +39,7 @@ public interface Toast {
 
         private final SoundEvent sound;
 
-        Visibility(SoundEvent sound) {
+        Visibility(final SoundEvent sound) {
             this.sound = sound;
         }
 

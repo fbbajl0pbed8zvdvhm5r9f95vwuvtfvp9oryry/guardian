@@ -13,7 +13,7 @@ public enum SampleType {
 
     private final String name;
 
-    SampleType(String name) {
+    SampleType(final String name) {
         this.name = name;
     }
 

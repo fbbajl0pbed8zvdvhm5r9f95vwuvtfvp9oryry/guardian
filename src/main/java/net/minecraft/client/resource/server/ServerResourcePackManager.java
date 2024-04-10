@@ -341,7 +341,7 @@ public class ServerResourcePackManager {
         @Nullable
         final PackStateChangeCallback.FinishState state;
 
-        DiscardReason(@Nullable PackStateChangeCallback.FinishState state) {
+        DiscardReason(@Nullable final PackStateChangeCallback.FinishState state) {
             this.state = state;
         }
     }

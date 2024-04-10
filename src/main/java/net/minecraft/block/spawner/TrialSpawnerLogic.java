@@ -237,7 +237,7 @@ public final class TrialSpawnerLogic {
             }
 
             mobEntity.setPersistent();
-            mobSpawnerEntry.getEquipmentLootTable().ifPresent(mobEntity::setEquipmentFromLootTable);
+            mobSpawnerEntry.getEquipment().ifPresent(mobEntity::setEquipmentFromTable);
         }
 
         if (!world.spawnNewEntityAndPassengers(entity)) {
@@ -394,7 +394,7 @@ public final class TrialSpawnerLogic {
 
         public final SimpleParticleType particle;
 
-        Type(SimpleParticleType particle) {
+        Type(final SimpleParticleType particle) {
             this.particle = particle;
         }
 

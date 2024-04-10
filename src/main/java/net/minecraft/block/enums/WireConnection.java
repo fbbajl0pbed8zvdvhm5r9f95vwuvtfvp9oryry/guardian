@@ -9,7 +9,7 @@ public enum WireConnection implements StringIdentifiable {
 
     private final String name;
 
-    WireConnection(String name) {
+    WireConnection(final String name) {
         this.name = name;
     }
 

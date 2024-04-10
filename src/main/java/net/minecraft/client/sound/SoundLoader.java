@@ -27,14 +27,14 @@ public class SoundLoader {
         return this.loadedSounds.computeIfAbsent(id, id2 -> CompletableFuture.supplyAsync(() -> {
             try (
                 InputStream inputStream = this.resourceFactory.open(id2);
-                OggAudioStream oggAudioStream = new OggAudioStream(inputStream);
+                NonRepeatingAudioStream nonRepeatingAudioStream = new OggAudioStream(inputStream);
             ) {
-                ByteBuffer byteBuffer = oggAudioStream.getBuffer();
-                return new StaticSound(byteBuffer, oggAudioStream.getFormat());
+                ByteBuffer byteBuffer = nonRepeatingAudioStream.readAll();
+                return new StaticSound(byteBuffer, nonRepeatingAudioStream.getFormat());
             } catch (IOException iOException) {
                 throw new CompletionException(iOException);
             }
-        }, Util.getMainWorkerExecutor()));
+        }, Util.getDownloadWorkerExecutor()));
     }
 
     public CompletableFuture<AudioStream> loadStreamed(Identifier id, boolean repeatInstantly) {
@@ -45,7 +45,7 @@ public class SoundLoader {
             } catch (IOException iOException) {
                 throw new CompletionException(iOException);
             }
-        }, Util.getMainWorkerExecutor());
+        }, Util.getDownloadWorkerExecutor());
     }
 
     public void close() {

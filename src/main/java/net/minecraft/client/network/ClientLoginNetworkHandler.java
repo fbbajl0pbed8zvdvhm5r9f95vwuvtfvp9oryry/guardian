@@ -257,7 +257,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
         final Text name;
         final Set<ClientLoginNetworkHandler.State> prevStates;
 
-        State(Text name, Set<ClientLoginNetworkHandler.State> prevStates) {
+        State(final Text name, final Set<ClientLoginNetworkHandler.State> prevStates) {
             this.name = name;
             this.prevStates = prevStates;
         }

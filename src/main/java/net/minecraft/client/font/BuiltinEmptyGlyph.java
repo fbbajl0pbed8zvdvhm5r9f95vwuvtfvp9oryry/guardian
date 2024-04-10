@@ -33,7 +33,7 @@ public enum BuiltinEmptyGlyph implements Glyph {
         return nativeImage;
     }
 
-    BuiltinEmptyGlyph(Supplier<NativeImage> imageSupplier) {
+    BuiltinEmptyGlyph(final Supplier<NativeImage> imageSupplier) {
         this.image = imageSupplier.get();
     }
 

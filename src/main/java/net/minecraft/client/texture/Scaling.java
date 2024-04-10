@@ -112,7 +112,7 @@ public interface Scaling {
         private final String name;
         private final MapCodec<? extends Scaling> codec;
 
-        Type(String name, MapCodec<? extends Scaling> codec) {
+        Type(final String name, final MapCodec<? extends Scaling> codec) {
             this.name = name;
             this.codec = codec;
         }

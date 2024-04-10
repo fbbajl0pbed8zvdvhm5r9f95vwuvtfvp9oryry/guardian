@@ -271,7 +271,7 @@ public class Explosion {
                             entity.damage(this.damageSource, this.behavior.calculateDamage(this, entity));
                         }
 
-                        double cb = (1.0 - x) * getExposure(vec3d, entity) * this.behavior.getKnockbackModifier();
+                        double cb = (1.0 - x) * getExposure(vec3d, entity) * this.behavior.getKnockbackModifier(entity);
                         double db;
                         if (entity instanceof LivingEntity livingEntity) {
                             db = ProtectionEnchantment.transformExplosionKnockback(livingEntity, cb);

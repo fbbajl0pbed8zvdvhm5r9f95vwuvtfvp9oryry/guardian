@@ -198,7 +198,7 @@ public class BossBarS2CPacket implements Packet<ClientPlayPacketListener> {
 
         final PacketDecoder<RegistryByteBuf, BossBarS2CPacket.Action> parser;
 
-        Type(PacketDecoder<RegistryByteBuf, BossBarS2CPacket.Action> parser) {
+        Type(final PacketDecoder<RegistryByteBuf, BossBarS2CPacket.Action> parser) {
             this.parser = parser;
         }
     }

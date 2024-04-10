@@ -35,7 +35,7 @@ public enum NarratorMode {
     private final int id;
     private final Text name;
 
-    NarratorMode(int id, String name) {
+    NarratorMode(final int id, final String name) {
         this.id = id;
         this.name = Text.translatable(name);
     }

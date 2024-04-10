@@ -489,7 +489,7 @@ public class BipedEntityModel<T extends LivingEntity> extends AnimalModel<T> imp
 
         private final boolean twoHanded;
 
-        ArmPose(boolean twoHanded) {
+        ArmPose(final boolean twoHanded) {
             this.twoHanded = twoHanded;
         }
 

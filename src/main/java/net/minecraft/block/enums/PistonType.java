@@ -8,7 +8,7 @@ public enum PistonType implements StringIdentifiable {
 
     private final String name;
 
-    PistonType(String name) {
+    PistonType(final String name) {
         this.name = name;
     }
 

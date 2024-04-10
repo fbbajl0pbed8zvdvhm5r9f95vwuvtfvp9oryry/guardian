@@ -79,7 +79,7 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
 
     @Environment(EnvType.CLIENT)
     class BackupInfoList extends AlwaysSelectedEntryListWidget<RealmsBackupInfoScreen.BackupInfoListEntry> {
-        public BackupInfoList(MinecraftClient client) {
+        public BackupInfoList(final MinecraftClient client) {
             super(
                 client,
                 RealmsBackupInfoScreen.this.width,
@@ -111,7 +111,7 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
         private final String key;
         private final String value;
 
-        public BackupInfoListEntry(String key, String value) {
+        public BackupInfoListEntry(final String key, final String value) {
             this.key = key;
             this.value = value;
         }

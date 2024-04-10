@@ -255,7 +255,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             this(Collections.emptyList());
         }
 
-        public WorldTemplateObjectSelectionList(Iterable<WorldTemplate> templates) {
+        public WorldTemplateObjectSelectionList(final Iterable<WorldTemplate> templates) {
             super(
                 RealmsSelectWorldTemplateScreen.this.width,
                 RealmsSelectWorldTemplateScreen.this.height - 33 - RealmsSelectWorldTemplateScreen.this.getTemplateListTop(),
@@ -322,7 +322,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         @Nullable
         private TexturedButtonWidget trailerButton;
 
-        public WorldTemplateObjectSelectionListEntry(WorldTemplate template) {
+        public WorldTemplateObjectSelectionListEntry(final WorldTemplate template) {
             this.mTemplate = template;
             if (!template.link.isBlank()) {
                 this.infoButton = new TexturedButtonWidget(

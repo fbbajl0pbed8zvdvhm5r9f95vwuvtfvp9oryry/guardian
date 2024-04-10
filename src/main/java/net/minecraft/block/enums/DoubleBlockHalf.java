@@ -9,7 +9,7 @@ public enum DoubleBlockHalf implements StringIdentifiable {
 
     private final Direction oppositeDirection;
 
-    DoubleBlockHalf(Direction oppositeDirection) {
+    DoubleBlockHalf(final Direction oppositeDirection) {
         this.oppositeDirection = oppositeDirection;
     }
 

@@ -80,7 +80,7 @@ public class ResourceReloadLogger {
 
         final String name;
 
-        ReloadReason(String name) {
+        ReloadReason(final String name) {
             this.name = name;
         }
     }

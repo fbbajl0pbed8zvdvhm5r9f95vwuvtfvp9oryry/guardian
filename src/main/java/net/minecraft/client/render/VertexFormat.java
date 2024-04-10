@@ -155,7 +155,7 @@ public class VertexFormat {
          */
         public final boolean shareVertices;
 
-        DrawMode(int glMode, int firstVertexCount, int additionalVertexCount, boolean shareVertices) {
+        DrawMode(final int glMode, final int firstVertexCount, final int additionalVertexCount, final boolean shareVertices) {
             this.glMode = glMode;
             this.firstVertexCount = firstVertexCount;
             this.additionalVertexCount = additionalVertexCount;
@@ -179,7 +179,7 @@ public class VertexFormat {
         public final int glType;
         public final int size;
 
-        IndexType(int glType, int size) {
+        IndexType(final int glType, final int size) {
             this.glType = glType;
             this.size = size;
         }

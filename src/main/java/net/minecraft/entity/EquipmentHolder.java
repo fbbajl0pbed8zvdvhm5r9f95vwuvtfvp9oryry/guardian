@@ -2,6 +2,7 @@ package net.minecraft.entity;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.item.Equipment;
 import net.minecraft.item.ItemStack;
@@ -9,8 +10,6 @@ import net.minecraft.loot.LootTable;
 import net.minecraft.loot.LootTables;
 import net.minecraft.loot.context.LootContextParameterSet;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.util.Identifier;
 
 public interface EquipmentHolder {
     void equipStack(EquipmentSlot slot, ItemStack stack);
@@ -19,16 +18,21 @@ public interface EquipmentHolder {
 
     void setEquipmentDropChance(EquipmentSlot slot, float dropChance);
 
-    default void setEquipmentFromLootTable(Identifier lootTableId, LootContextParameterSet parameters) {
-        this.setEquipmentFromLootTable(lootTableId, parameters, 0L);
+    default void setEquipmentFromTable(EquipmentTable equipmentTable, LootContextParameterSet parameters) {
+        this.setEquipmentFromTable(equipmentTable.lootTable(), parameters, equipmentTable.slotDropChances());
     }
 
-    default void setEquipmentFromLootTable(Identifier lootTableId, LootContextParameterSet parameters, long seed) {
-        RegistryKey<LootTable> registryKey = RegistryKey.of(RegistryKeys.LOOT_TABLE, lootTableId);
-        if (!registryKey.equals(LootTables.EMPTY)) {
-            LootTable lootTable = parameters.getWorld().getServer().getReloadableRegistries().getLootTable(registryKey);
-            if (lootTable != LootTable.EMPTY) {
-                List<ItemStack> list = lootTable.generateLoot(parameters, seed);
+    default void setEquipmentFromTable(RegistryKey<LootTable> lootTable, LootContextParameterSet parameters, Map<EquipmentSlot, Float> slotDropChances) {
+        this.setEquipmentFromTable(lootTable, parameters, 0L, slotDropChances);
+    }
+
+    default void setEquipmentFromTable(
+        RegistryKey<LootTable> lootTable, LootContextParameterSet parameters, long seed, Map<EquipmentSlot, Float> slotDropChances
+    ) {
+        if (!lootTable.equals(LootTables.EMPTY)) {
+            LootTable lootTable2 = parameters.getWorld().getServer().getReloadableRegistries().getLootTable(lootTable);
+            if (lootTable2 != LootTable.EMPTY) {
+                List<ItemStack> list = lootTable2.generateLoot(parameters, seed);
                 List<EquipmentSlot> list2 = new ArrayList<>();
 
                 for (ItemStack itemStack : list) {
@@ -36,7 +40,11 @@ public interface EquipmentHolder {
                     if (equipmentSlot != null) {
                         ItemStack itemStack2 = equipmentSlot.isArmorSlot() ? itemStack.copyWithCount(1) : itemStack;
                         this.equipStack(equipmentSlot, itemStack2);
-                        this.setEquipmentDropChance(equipmentSlot, 0.085F);
+                        Float float_ = slotDropChances.get(equipmentSlot);
+                        if (float_ != null) {
+                            this.setEquipmentDropChance(equipmentSlot, float_);
+                        }
+
                         list2.add(equipmentSlot);
                     }
                 }
@@ -46,6 +54,10 @@ public interface EquipmentHolder {
 
     @Nullable
     default EquipmentSlot getSlotForStack(ItemStack stack, List<EquipmentSlot> slotBlacklist) {
+        if (stack.isEmpty()) {
+            return null;
+        }
+
         Equipment equipment = Equipment.fromStack(stack);
         if (equipment != null) {
             EquipmentSlot equipmentSlot = equipment.getSlotType();

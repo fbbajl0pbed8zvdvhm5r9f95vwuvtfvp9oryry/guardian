@@ -117,7 +117,7 @@ public class ChunkRandom extends CheckedRandom {
 
         private final LongFunction<Random> provider;
 
-        RandomProvider(LongFunction<Random> provider) {
+        RandomProvider(final LongFunction<Random> provider) {
             this.provider = provider;
         }
 

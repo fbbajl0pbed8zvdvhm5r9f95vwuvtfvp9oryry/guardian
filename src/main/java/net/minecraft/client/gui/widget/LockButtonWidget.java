@@ -57,7 +57,7 @@ public class LockButtonWidget extends ButtonWidget {
 
         final Identifier texture;
 
-        Icon(Identifier texture) {
+        Icon(final Identifier texture) {
             this.texture = texture;
         }
     }

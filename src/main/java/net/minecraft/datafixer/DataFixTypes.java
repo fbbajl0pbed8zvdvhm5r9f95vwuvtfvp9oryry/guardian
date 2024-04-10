@@ -36,7 +36,7 @@ public enum DataFixTypes {
     public static final Set<TypeReference> REQUIRED_TYPES;
     private final TypeReference typeReference;
 
-    DataFixTypes(TypeReference typeReference) {
+    DataFixTypes(final TypeReference typeReference) {
         this.typeReference = typeReference;
     }
 

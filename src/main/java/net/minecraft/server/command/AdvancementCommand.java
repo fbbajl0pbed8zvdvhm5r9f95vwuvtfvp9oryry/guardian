@@ -469,7 +469,7 @@ public class AdvancementCommand {
 
         private final String commandPrefix;
 
-        Operation(String name) {
+        Operation(final String name) {
             this.commandPrefix = "commands.advancement." + name;
         }
 
@@ -504,7 +504,7 @@ public class AdvancementCommand {
         final boolean before;
         final boolean after;
 
-        Selection(boolean before, boolean after) {
+        Selection(final boolean before, final boolean after) {
             this.before = before;
             this.after = after;
         }

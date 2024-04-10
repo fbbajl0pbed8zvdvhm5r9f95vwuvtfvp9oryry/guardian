@@ -215,7 +215,7 @@ public class TropicalFishEntity extends SchoolingFishEntity implements VariantHo
 
         final int id;
 
-        Size(int id) {
+        Size(final int id) {
             this.id = id;
         }
     }
@@ -264,7 +264,7 @@ public class TropicalFishEntity extends SchoolingFishEntity implements VariantHo
         private final TropicalFishEntity.Size size;
         private final int id;
 
-        Variety(String name, TropicalFishEntity.Size size, int id) {
+        Variety(final String name, final TropicalFishEntity.Size size, final int id) {
             this.name = name;
             this.size = size;
             this.id = size.id | id << 8;

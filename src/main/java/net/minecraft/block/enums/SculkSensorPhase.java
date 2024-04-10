@@ -9,7 +9,7 @@ public enum SculkSensorPhase implements StringIdentifiable {
 
     private final String name;
 
-    SculkSensorPhase(String name) {
+    SculkSensorPhase(final String name) {
         this.name = name;
     }
 

@@ -810,7 +810,7 @@ public class GlStateManager {
 
         public final int value;
 
-        DstFactor(int value) {
+        DstFactor(final int value) {
             this.value = value;
         }
     }
@@ -836,7 +836,7 @@ public class GlStateManager {
 
         public final int value;
 
-        LogicOp(int value) {
+        LogicOp(final int value) {
             this.value = value;
         }
     }
@@ -881,7 +881,7 @@ public class GlStateManager {
 
         public final int value;
 
-        SrcFactor(int value) {
+        SrcFactor(final int value) {
             this.value = value;
         }
     }

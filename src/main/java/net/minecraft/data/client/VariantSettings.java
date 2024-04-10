@@ -18,7 +18,7 @@ public class VariantSettings {
 
         final int degrees;
 
-        Rotation(int degrees) {
+        Rotation(final int degrees) {
             this.degrees = degrees;
         }
     }

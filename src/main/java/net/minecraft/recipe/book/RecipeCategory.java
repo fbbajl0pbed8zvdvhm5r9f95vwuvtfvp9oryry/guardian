@@ -13,7 +13,7 @@ public enum RecipeCategory {
 
     private final String name;
 
-    RecipeCategory(String name) {
+    RecipeCategory(final String name) {
         this.name = name;
     }
 

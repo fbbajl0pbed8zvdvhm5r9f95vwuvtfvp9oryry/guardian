@@ -338,7 +338,7 @@ public abstract class LightStorage<M extends ChunkToNibbleArrayMap<M>> {
 
         private final String sigil;
 
-        Status(String sigil) {
+        Status(final String sigil) {
             this.sigil = sigil;
         }
 

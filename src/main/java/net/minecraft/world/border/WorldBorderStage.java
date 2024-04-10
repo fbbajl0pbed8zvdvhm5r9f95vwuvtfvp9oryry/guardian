@@ -7,7 +7,7 @@ public enum WorldBorderStage {
 
     private final int color;
 
-    WorldBorderStage(int color) {
+    WorldBorderStage(final int color) {
         this.color = color;
     }
 

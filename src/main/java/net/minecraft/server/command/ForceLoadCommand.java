@@ -171,11 +171,12 @@ public class ForceLoadCommand {
             }
 
             ChunkPos chunkPos2 = chunkPos;
-            if (r == 0) {
+            int u = r;
+            if (u == 0) {
                 throw (forceLoaded ? ADDED_FAILURE_EXCEPTION : REMOVED_FAILURE_EXCEPTION).create();
             }
 
-            if (r == 1) {
+            if (u == 1) {
                 source.sendFeedback(
                     () -> Text.translatable(
                         "commands.forceload." + (forceLoaded ? "added" : "removed") + ".single", Text.of(chunkPos2), Text.of(registryKey.getValue())
@@ -188,7 +189,7 @@ public class ForceLoadCommand {
                 source.sendFeedback(
                     () -> Text.translatable(
                         "commands.forceload." + (forceLoaded ? "added" : "removed") + ".multiple",
-                        Text.of(chunkPos2),
+                        u,
                         Text.of(registryKey.getValue()),
                         Text.of(chunkPos3),
                         Text.of(chunkPos4)
@@ -197,7 +198,7 @@ public class ForceLoadCommand {
                 );
             }
 
-            return r;
+            return u;
         } else {
             throw BlockPosArgumentType.OUT_OF_WORLD_EXCEPTION.create();
         }

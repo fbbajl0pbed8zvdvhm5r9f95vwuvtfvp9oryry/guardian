@@ -192,7 +192,7 @@ public class ServerInfo {
 
         private final Text name;
 
-        ResourcePackPolicy(String name) {
+        ResourcePackPolicy(final String name) {
             this.name = Text.translatable("addServer.resourcePack." + name);
         }
 

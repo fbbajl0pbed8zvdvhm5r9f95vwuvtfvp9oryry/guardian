@@ -337,7 +337,7 @@ public class InputUtil {
             type.map.put(keyCode, key);
         }
 
-        Type(String name, BiFunction<Integer, String, Text> textTranslator) {
+        Type(final String name, final BiFunction<Integer, String, Text> textTranslator) {
             this.name = name;
             this.textTranslator = textTranslator;
         }

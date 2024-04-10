@@ -604,7 +604,7 @@ public class HeldItemRenderer {
         final boolean renderMainHand;
         final boolean renderOffHand;
 
-        HandRenderType(boolean renderMainHand, boolean renderOffHand) {
+        HandRenderType(final boolean renderMainHand, final boolean renderOffHand) {
             this.renderMainHand = renderMainHand;
             this.renderOffHand = renderOffHand;
         }

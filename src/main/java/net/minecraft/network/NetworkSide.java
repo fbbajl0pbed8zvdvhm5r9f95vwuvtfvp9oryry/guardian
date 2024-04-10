@@ -6,7 +6,7 @@ public enum NetworkSide {
 
     private final String name;
 
-    NetworkSide(String name) {
+    NetworkSide(final String name) {
         this.name = name;
     }
 

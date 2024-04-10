@@ -83,7 +83,7 @@ public class TutorialToast implements Toast {
 
         private final Identifier texture;
 
-        Type(Identifier texture) {
+        Type(final Identifier texture) {
             this.texture = texture;
         }
 

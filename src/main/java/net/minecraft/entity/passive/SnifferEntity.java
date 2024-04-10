@@ -495,7 +495,7 @@ public class SnifferEntity extends AnimalEntity {
         public static final PacketCodec<ByteBuf, SnifferEntity.State> PACKET_CODEC = PacketCodecs.indexed(INDEX_TO_VALUE, SnifferEntity.State::getIndex);
         private final int index;
 
-        State(int index) {
+        State(final int index) {
             this.index = index;
         }
 

@@ -58,7 +58,7 @@ public enum CubeFace {
         return DIRECTION_LOOKUP[direction.getId()];
     }
 
-    CubeFace(CubeFace.Corner... corners) {
+    CubeFace(final CubeFace.Corner... corners) {
         this.corners = corners;
     }
 

@@ -9,7 +9,7 @@ public enum NetworkPhase {
 
     private final String id;
 
-    NetworkPhase(String id) {
+    NetworkPhase(final String id) {
         this.id = id;
     }
 

@@ -10,7 +10,7 @@ public enum FogShape {
 
     private final int id;
 
-    FogShape(int id) {
+    FogShape(final int id) {
         this.id = id;
     }
 

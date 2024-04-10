@@ -22,7 +22,7 @@ public enum CraftingRecipeCategory implements StringIdentifiable {
     private final String id;
     private final int index;
 
-    CraftingRecipeCategory(String id, int index) {
+    CraftingRecipeCategory(final String id, final int index) {
         this.id = id;
         this.index = index;
     }

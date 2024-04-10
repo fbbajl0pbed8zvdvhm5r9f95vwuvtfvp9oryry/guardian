@@ -204,7 +204,7 @@ public class LevelSummary implements Comparable<LevelSummary> {
         private final boolean dangerous;
         private final String translationKeySuffix;
 
-        ConversionWarning(boolean backup, boolean dangerous, String translationKeySuffix) {
+        ConversionWarning(final boolean backup, final boolean dangerous, final String translationKeySuffix) {
             this.backup = backup;
             this.dangerous = dangerous;
             this.translationKeySuffix = translationKeySuffix;

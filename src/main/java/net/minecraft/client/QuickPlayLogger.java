@@ -113,7 +113,7 @@ public class QuickPlayLogger {
         static final Codec<QuickPlayLogger.WorldType> CODEC = StringIdentifiable.createCodec(QuickPlayLogger.WorldType::values);
         private final String id;
 
-        WorldType(String id) {
+        WorldType(final String id) {
             this.id = id;
         }
 

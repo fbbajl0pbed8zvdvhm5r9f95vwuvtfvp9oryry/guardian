@@ -145,7 +145,7 @@ public class Schema705 extends IdentifierNormalizingSchema {
     @Override
     public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = Maps.newHashMap();
-        schema.registerSimple(map, "minecraft:area_effect_cloud");
+        schema.register(map, "minecraft:area_effect_cloud", string -> DSL.optionalFields("Particle", TypeReferences.PARTICLE.in(schema)));
         targetEntityItems(schema, map, "minecraft:armor_stand");
         schema.register(map, "minecraft:arrow", name -> DSL.optionalFields("inTile", TypeReferences.BLOCK_NAME.in(schema)));
         targetEntityItems(schema, map, "minecraft:bat");
@@ -253,19 +253,7 @@ public class Schema705 extends IdentifierNormalizingSchema {
                 "Inventory",
                 DSL.list(TypeReferences.ITEM_STACK.in(schema)),
                 "Offers",
-                DSL.optionalFields(
-                    "Recipes",
-                    DSL.list(
-                        DSL.optionalFields(
-                            "buy",
-                            TypeReferences.ITEM_STACK.in(schema),
-                            "buyB",
-                            TypeReferences.ITEM_STACK.in(schema),
-                            "sell",
-                            TypeReferences.ITEM_STACK.in(schema)
-                        )
-                    )
-                ),
+                DSL.optionalFields("Recipes", DSL.list(TypeReferences.VILLAGER_TRADE.in(schema))),
                 Schema100.targetItems(schema)
             )
         );
@@ -282,7 +270,13 @@ public class Schema705 extends IdentifierNormalizingSchema {
             map, "minecraft:zombie_horse", name -> DSL.optionalFields("SaddleItem", TypeReferences.ITEM_STACK.in(schema), Schema100.targetItems(schema))
         );
         targetEntityItems(schema, map, "minecraft:zombie_pigman");
-        targetEntityItems(schema, map, "minecraft:zombie_villager");
+        schema.register(
+            map,
+            "minecraft:zombie_villager",
+            string -> DSL.optionalFields(
+                "Offers", DSL.optionalFields("Recipes", DSL.list(TypeReferences.VILLAGER_TRADE.in(schema))), Schema100.targetItems(schema)
+            )
+        );
         schema.registerSimple(map, "minecraft:evocation_fangs");
         targetEntityItems(schema, map, "minecraft:evocation_illager");
         schema.registerSimple(map, "minecraft:illusion_illager");

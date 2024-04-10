@@ -10,7 +10,7 @@ public enum Attachment implements StringIdentifiable {
 
     private final String name;
 
-    Attachment(String name) {
+    Attachment(final String name) {
         this.name = name;
     }
 

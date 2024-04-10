@@ -407,7 +407,7 @@ public class JsonUnbakedModel implements UnbakedModel {
 
         private final String name;
 
-        GuiLight(String name) {
+        GuiLight(final String name) {
             this.name = name;
         }
 

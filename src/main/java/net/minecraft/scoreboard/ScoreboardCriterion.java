@@ -138,7 +138,7 @@ public class ScoreboardCriterion {
             ScoreboardCriterion.RenderType::values
         );
 
-        RenderType(String name) {
+        RenderType(final String name) {
             this.name = name;
         }
 

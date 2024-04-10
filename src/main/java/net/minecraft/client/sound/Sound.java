@@ -100,7 +100,7 @@ public class Sound implements SoundContainer<Sound> {
 
         private final String name;
 
-        RegistrationType(String name) {
+        RegistrationType(final String name) {
             this.name = name;
         }
 

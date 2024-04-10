@@ -30,7 +30,7 @@ public class OneTwentyOneStructures {
                     Arrays.stream(SpawnGroup.values())
                         .collect(Collectors.toMap(group -> (SpawnGroup)group, group -> new StructureSpawns(StructureSpawns.BoundingBox.PIECE, Pool.empty()))),
                     GenerationStep.Feature.UNDERGROUND_STRUCTURES,
-                    StructureTerrainAdaptation.BURY
+                    StructureTerrainAdaptation.ENCAPSULATE
                 ),
                 registryEntryLookup2.getOrThrow(TrialChamberData.CHAMBER_END_POOL_KEY),
                 Optional.empty(),

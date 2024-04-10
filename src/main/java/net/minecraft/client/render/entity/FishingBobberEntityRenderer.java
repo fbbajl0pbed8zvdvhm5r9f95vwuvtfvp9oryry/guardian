@@ -43,57 +43,46 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
             vertex(vertexConsumer, entry, i, 1.0F, 1, 1, 0);
             vertex(vertexConsumer, entry, i, 0.0F, 1, 0, 0);
             matrixStack.pop();
-            int j = playerEntity.getMainArm() == Arm.RIGHT ? 1 : -1;
-            ItemStack itemStack = playerEntity.getMainHandStack();
-            if (!itemStack.isOf(Items.FISHING_ROD)) {
-                j = -j;
-            }
-
             float h = playerEntity.getHandSwingProgress(g);
-            float k = MathHelper.sin(MathHelper.sqrt(h) * (float) Math.PI);
-            float l = MathHelper.lerp(g, playerEntity.prevBodyYaw, playerEntity.bodyYaw) * (float) (Math.PI / 180.0);
-            double d = MathHelper.sin(l);
-            double e = MathHelper.cos(l);
-            double m = j * 0.35;
-            double n = 0.8;
-            double t;
-            double u;
-            double v;
-            float w;
-            if ((this.dispatcher.gameOptions == null || this.dispatcher.gameOptions.getPerspective().isFirstPerson())
-                && playerEntity == MinecraftClient.getInstance().player) {
-                double s = 960.0 / this.dispatcher.gameOptions.getFov().getValue().intValue();
-                Vec3d vec3d = this.dispatcher.camera.getProjection().getPosition(j * 0.525F, -0.1F);
-                vec3d = vec3d.multiply(s);
-                vec3d = vec3d.rotateY(k * 0.5F);
-                vec3d = vec3d.rotateX(-k * 0.7F);
-                t = MathHelper.lerp(g, playerEntity.prevX, playerEntity.getX()) + vec3d.x;
-                u = MathHelper.lerp(g, playerEntity.prevY, playerEntity.getY()) + vec3d.y;
-                v = MathHelper.lerp(g, playerEntity.prevZ, playerEntity.getZ()) + vec3d.z;
-                w = playerEntity.getStandingEyeHeight();
-            } else {
-                t = MathHelper.lerp(g, playerEntity.prevX, playerEntity.getX()) - e * m - d * 0.8;
-                u = playerEntity.prevY + playerEntity.getStandingEyeHeight() + (playerEntity.getY() - playerEntity.prevY) * g - 0.45;
-                v = MathHelper.lerp(g, playerEntity.prevZ, playerEntity.getZ()) - d * m + e * 0.8;
-                w = playerEntity.isInSneakingPose() ? -0.1875F : 0.0F;
-            }
-
-            double x = MathHelper.lerp(g, fishingBobberEntity.prevX, fishingBobberEntity.getX());
-            double y = MathHelper.lerp(g, fishingBobberEntity.prevY, fishingBobberEntity.getY()) + 0.25;
-            double z = MathHelper.lerp(g, fishingBobberEntity.prevZ, fishingBobberEntity.getZ());
-            float ab = (float)(t - x);
-            float bb = (float)(u - y) + w;
-            float cb = (float)(v - z);
+            float j = MathHelper.sin(MathHelper.sqrt(h) * (float) Math.PI);
+            Vec3d vec3d = this.getHandPos(playerEntity, j, g);
+            Vec3d vec3d2 = fishingBobberEntity.getLerpedPos(g).add(0.0, 0.25, 0.0);
+            float k = (float)(vec3d.x - vec3d2.x);
+            float l = (float)(vec3d.y - vec3d2.y);
+            float m = (float)(vec3d.z - vec3d2.z);
             VertexConsumer vertexConsumer2 = vertexConsumerProvider.getBuffer(RenderLayer.getLineStrip());
             MatrixStack.Entry entry2 = matrixStack.peek();
-            int db = 16;
+            int n = 16;
 
-            for (int eb = 0; eb <= 16; eb++) {
-                renderFishingLine(ab, bb, cb, vertexConsumer2, entry2, percentage(eb, 16), percentage(eb + 1, 16));
+            for (int o = 0; o <= 16; o++) {
+                renderFishingLine(k, l, m, vertexConsumer2, entry2, percentage(o, 16), percentage(o + 1, 16));
             }
 
             matrixStack.pop();
             super.render(fishingBobberEntity, f, g, matrixStack, vertexConsumerProvider, i);
+        }
+    }
+
+    private Vec3d getHandPos(PlayerEntity player, float f, float tickDelta) {
+        int i = player.getMainArm() == Arm.RIGHT ? 1 : -1;
+        ItemStack itemStack = player.getMainHandStack();
+        if (!itemStack.isOf(Items.FISHING_ROD)) {
+            i = -i;
+        }
+
+        if (this.dispatcher.gameOptions.getPerspective().isFirstPerson() && player == MinecraftClient.getInstance().player) {
+            double m = 960.0 / this.dispatcher.gameOptions.getFov().getValue().intValue();
+            Vec3d vec3d = this.dispatcher.camera.getProjection().getPosition(i * 0.525F, -0.1F).multiply(m).rotateY(f * 0.5F).rotateX(-f * 0.7F);
+            return player.getCameraPosVec(tickDelta).add(vec3d);
+        } else {
+            float g = MathHelper.lerp(tickDelta, player.prevBodyYaw, player.bodyYaw) * (float) (Math.PI / 180.0);
+            double d = MathHelper.sin(g);
+            double e = MathHelper.cos(g);
+            float h = player.getScale();
+            double j = i * 0.35 * h;
+            double k = 0.8 * h;
+            float l = player.isInSneakingPose() ? -0.1875F : 0.0F;
+            return player.getCameraPosVec(tickDelta).add(-e * j - d * k, l - 0.45 * h, -d * j + e * k);
         }
     }
 

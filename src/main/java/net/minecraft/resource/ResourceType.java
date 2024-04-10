@@ -6,7 +6,7 @@ public enum ResourceType {
 
     private final String directory;
 
-    ResourceType(String directory) {
+    ResourceType(final String directory) {
         this.directory = directory;
     }
 

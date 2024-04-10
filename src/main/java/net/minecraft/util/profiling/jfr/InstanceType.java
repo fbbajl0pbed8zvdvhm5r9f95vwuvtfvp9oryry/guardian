@@ -8,7 +8,7 @@ public enum InstanceType {
 
     private final String name;
 
-    InstanceType(String name) {
+    InstanceType(final String name) {
         this.name = name;
     }
 

@@ -50,7 +50,7 @@ public class AnimalArmorItem extends ArmorItem {
         final Function<Identifier, Identifier> textureIdFunction;
         final SoundEvent breakSound;
 
-        Type(Function<Identifier, Identifier> textureIdFunction, SoundEvent breakSound) {
+        Type(final Function<Identifier, Identifier> textureIdFunction, final SoundEvent breakSound) {
             this.textureIdFunction = textureIdFunction;
             this.breakSound = breakSound;
         }
