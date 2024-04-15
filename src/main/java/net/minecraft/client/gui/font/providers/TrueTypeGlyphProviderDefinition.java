@@ -56,23 +56,26 @@ public record TrueTypeGlyphProviderDefinition(ResourceLocation location, float s
         try (InputStream inputStream = resourceManager.open(this.location.withPrefix("font/"))) {
             byteBuffer = TextureUtil.readResource(inputStream);
             byteBuffer.flip();
+            synchronized (FreeTypeUtil.LIBRARY_LOCK) {
+                try (MemoryStack memoryStack = MemoryStack.stackPush()) {
+                    PointerBuffer pointerBuffer = memoryStack.mallocPointer(1);
+                    FreeTypeUtil.assertError(FreeType.FT_New_Memory_Face(FreeTypeUtil.getLibrary(), byteBuffer, 0L, pointerBuffer), "Initializing font face");
+                    fT_Face = FT_Face.create(pointerBuffer.get());
+                }
 
-            try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-                PointerBuffer pointerBuffer = memoryStack.mallocPointer(1);
-                FreeTypeUtil.checkError(FreeType.FT_New_Memory_Face(FreeTypeUtil.getLibrary(), byteBuffer, 0L, pointerBuffer), "Initializing font face");
-                fT_Face = FT_Face.create(pointerBuffer.get());
+                String string = FreeType.FT_Get_Font_Format(fT_Face);
+                if (!"TrueType".equals(string)) {
+                    throw new IOException("Font is not in TTF format, was " + string);
+                }
+
+                FreeTypeUtil.assertError(FreeType.FT_Select_Charmap(fT_Face, FreeType.FT_ENCODING_UNICODE), "Find unicode charmap");
+                return new TrueTypeGlyphProvider(byteBuffer, fT_Face, this.size, this.oversample, this.shift.x, this.shift.y, this.skip);
             }
-
-            String string = FreeType.FT_Get_Font_Format(fT_Face);
-            if (!"TrueType".equals(string)) {
-                throw new IOException("Font is not in TTF format, was " + string);
-            }
-
-            FreeTypeUtil.checkError(FreeType.FT_Select_Charmap(fT_Face, FreeType.FT_ENCODING_UNICODE), "Find unicode charmap");
-            return new TrueTypeGlyphProvider(byteBuffer, fT_Face, this.size, this.oversample, this.shift.x, this.shift.y, this.skip);
         } catch (Exception exception) {
-            if (fT_Face != null) {
-                FreeType.FT_Done_Face(fT_Face);
+            synchronized (FreeTypeUtil.LIBRARY_LOCK) {
+                if (fT_Face != null) {
+                    FreeType.FT_Done_Face(fT_Face);
+                }
             }
 
             MemoryUtil.memFree(byteBuffer);
@@ -83,7 +86,7 @@ public record TrueTypeGlyphProviderDefinition(ResourceLocation location, float s
     @Environment(EnvType.CLIENT)
     public record Shift(float x, float y) {
         public static final TrueTypeGlyphProviderDefinition.Shift NONE = new TrueTypeGlyphProviderDefinition.Shift(0.0F, 0.0F);
-        public static final Codec<TrueTypeGlyphProviderDefinition.Shift> CODEC = Codec.FLOAT
+        public static final Codec<TrueTypeGlyphProviderDefinition.Shift> CODEC = Codec.floatRange(-100.0F, 100.0F)
             .listOf()
             .comapFlatMap(
                 list -> Util.fixedSize((List<Float>)list, 2).map(listx -> new TrueTypeGlyphProviderDefinition.Shift((Float)listx.get(0), (Float)listx.get(1))),

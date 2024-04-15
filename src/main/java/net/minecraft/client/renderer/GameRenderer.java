@@ -331,13 +331,13 @@ public class GameRenderer implements AutoCloseable {
         }
     }
 
-    public void loadBlurEffect() {
+    private void loadBlurEffect(ResourceProvider resourceProvider) {
         if (this.blurEffect != null) {
             this.blurEffect.close();
         }
 
         try {
-            this.blurEffect = new PostChain(this.minecraft.getTextureManager(), this.resourceManager, this.minecraft.getMainRenderTarget(), BLUR_LOCATION);
+            this.blurEffect = new PostChain(this.minecraft.getTextureManager(), resourceProvider, this.minecraft.getMainRenderTarget(), BLUR_LOCATION);
             this.blurEffect.resize(this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight());
         } catch (IOException iOException) {
             LOGGER.warn("Failed to load shader: {}", BLUR_LOCATION, iOException);
@@ -781,7 +781,7 @@ public class GameRenderer implements AutoCloseable {
                     shaderInstance -> rendertypeBreezeWindShader = shaderInstance
                 )
             );
-            this.loadBlurEffect();
+            this.loadBlurEffect(resourceProvider);
         } catch (IOException iOException) {
             list2.forEach(pair -> pair.getFirst().close());
             throw new RuntimeException("could not reload shaders", iOException);

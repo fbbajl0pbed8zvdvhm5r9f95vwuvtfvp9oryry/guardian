@@ -322,7 +322,7 @@ public class Wolf extends TamableAnimal implements NeutralMob, VariantHolder<Hol
     }
 
     public float getWetShade(float f) {
-        return Math.min(0.5F + Mth.lerp(f, this.shakeAnimO, this.shakeAnim) / 2.0F * 0.5F, 1.0F);
+        return Math.min(0.75F + Mth.lerp(f, this.shakeAnimO, this.shakeAnim) / 2.0F * 0.25F, 1.0F);
     }
 
     public float getBodyRollAngle(float f, float g) {
@@ -436,38 +436,41 @@ public class Wolf extends TamableAnimal implements NeutralMob, VariantHolder<Hol
                         return InteractionResult.SUCCESS;
                     }
 
-                    if (itemStack.is(Items.SHEARS) && this.isOwnedBy(player) && this.hasArmor() && !EnchantmentHelper.hasBindingCurse(this.getBodyArmorItem())) {
-                        itemStack.hurtAndBreak(1, player, getSlotForHand(interactionHand));
-                        this.playSound(SoundEvents.ARMOR_UNEQUIP_WOLF);
-                        ItemStack itemStack2 = this.getBodyArmorItem();
-                        this.setBodyArmorItem(ItemStack.EMPTY);
-                        this.spawnAtLocation(itemStack2);
-                        return InteractionResult.SUCCESS;
+                    if (!itemStack.is(Items.SHEARS)
+                        || !this.isOwnedBy(player)
+                        || !this.hasArmor()
+                        || EnchantmentHelper.hasBindingCurse(this.getBodyArmorItem()) && !player.isCreative()) {
+                        if (ArmorMaterials.ARMADILLO.value().repairIngredient().get().test(itemStack)
+                            && this.isInSittingPose()
+                            && this.hasArmor()
+                            && this.isOwnedBy(player)
+                            && this.getBodyArmorItem().isDamaged()) {
+                            itemStack.shrink(1);
+                            this.playSound(SoundEvents.WOLF_ARMOR_REPAIR);
+                            ItemStack itemStack3 = this.getBodyArmorItem();
+                            int i = (int)(itemStack3.getMaxDamage() * 0.125F);
+                            itemStack3.setDamageValue(Math.max(0, itemStack3.getDamageValue() - i));
+                            return InteractionResult.SUCCESS;
+                        }
+
+                        InteractionResult interactionResult = super.mobInteract(player, interactionHand);
+                        if (!interactionResult.consumesAction() && this.isOwnedBy(player)) {
+                            this.setOrderedToSit(!this.isOrderedToSit());
+                            this.jumping = false;
+                            this.navigation.stop();
+                            this.setTarget(null);
+                            return InteractionResult.SUCCESS_NO_ITEM_USED;
+                        }
+
+                        return interactionResult;
                     }
 
-                    if (ArmorMaterials.ARMADILLO.value().repairIngredient().get().test(itemStack)
-                        && this.isInSittingPose()
-                        && this.hasArmor()
-                        && this.isOwnedBy(player)
-                        && this.getBodyArmorItem().isDamaged()) {
-                        itemStack.shrink(1);
-                        this.playSound(SoundEvents.WOLF_ARMOR_REPAIR);
-                        ItemStack itemStack3 = this.getBodyArmorItem();
-                        int i = (int)(itemStack3.getMaxDamage() * 0.125F);
-                        itemStack3.setDamageValue(Math.max(0, itemStack3.getDamageValue() - i));
-                        return InteractionResult.SUCCESS;
-                    }
-
-                    InteractionResult interactionResult = super.mobInteract(player, interactionHand);
-                    if (!interactionResult.consumesAction() && this.isOwnedBy(player)) {
-                        this.setOrderedToSit(!this.isOrderedToSit());
-                        this.jumping = false;
-                        this.navigation.stop();
-                        this.setTarget(null);
-                        return InteractionResult.SUCCESS_NO_ITEM_USED;
-                    }
-
-                    return interactionResult;
+                    itemStack.hurtAndBreak(1, player, getSlotForHand(interactionHand));
+                    this.playSound(SoundEvents.ARMOR_UNEQUIP_WOLF);
+                    ItemStack itemStack2 = this.getBodyArmorItem();
+                    this.setBodyArmorItem(ItemStack.EMPTY);
+                    this.spawnAtLocation(itemStack2);
+                    return InteractionResult.SUCCESS;
                 }
 
                 DyeColor dyeColor = dyeItem.getDyeColor();

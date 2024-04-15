@@ -41,7 +41,7 @@ public class WolfArmorLayer extends RenderLayer<Wolf, WolfModel<Wolf>> {
     public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, Wolf wolf, float f, float g, float h, float j, float k, float l) {
         if (wolf.hasArmor()) {
             ItemStack itemStack = wolf.getBodyArmorItem();
-            if (itemStack.getItem() instanceof AnimalArmorItem animalArmorItem) {
+            if (itemStack.getItem() instanceof AnimalArmorItem animalArmorItem && animalArmorItem.getBodyType() == AnimalArmorItem.BodyType.CANINE) {
                 this.getParentModel().copyPropertiesTo(this.model);
                 this.model.prepareMobModel(wolf, f, g, h);
                 this.model.setupAnim(wolf, f, g, j, k, l);
