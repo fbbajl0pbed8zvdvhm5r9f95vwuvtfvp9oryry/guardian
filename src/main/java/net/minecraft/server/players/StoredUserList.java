@@ -107,7 +107,7 @@ public abstract class StoredUserList<K, V extends StoredUserEntry<K>> {
         this.map.values().stream().map(storedUserEntry -> Util.make(new JsonObject(), storedUserEntry::serialize)).forEach(jsonArray::add);
 
         try (BufferedWriter bufferedWriter = Files.newWriter(this.file, StandardCharsets.UTF_8)) {
-            GSON.toJson(jsonArray, bufferedWriter);
+            GSON.toJson(jsonArray, GSON.newJsonWriter(bufferedWriter));
         }
     }
 

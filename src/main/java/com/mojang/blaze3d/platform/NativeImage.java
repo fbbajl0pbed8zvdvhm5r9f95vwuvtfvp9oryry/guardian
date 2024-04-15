@@ -490,33 +490,33 @@ public final class NativeImage implements AutoCloseable {
         this.writeToFile(file.toPath());
     }
 
-    public void copyFromFont(FT_Face fT_Face, int i) {
+    public boolean copyFromFont(FT_Face fT_Face, int i) {
         if (this.format.components() != 1) {
             throw new IllegalArgumentException("Can only write fonts into 1-component images.");
-        }
-
-        FreeTypeUtil.checkError(FreeType.FT_Load_Glyph(fT_Face, i, 4), "Loading glyph");
-        FT_GlyphSlot fT_GlyphSlot = Objects.requireNonNull(fT_Face.glyph(), "Glyph not initialized");
-        FT_Bitmap fT_Bitmap = fT_GlyphSlot.bitmap();
-        if (fT_Bitmap.pixel_mode() != 2) {
-            throw new IllegalStateException("Rendered glyph was not 8-bit grayscale");
-        }
-
-        if (fT_Bitmap.width() == this.getWidth() && fT_Bitmap.rows() == this.getHeight()) {
-            int j = fT_Bitmap.width() * fT_Bitmap.rows();
-            ByteBuffer byteBuffer = Objects.requireNonNull(fT_Bitmap.buffer(j), "Glyph has no bitmap");
-            MemoryUtil.memCopy(MemoryUtil.memAddress(byteBuffer), this.pixels, j);
+        } else if (FreeTypeUtil.checkError(FreeType.FT_Load_Glyph(fT_Face, i, 4), "Loading glyph")) {
+            return false;
         } else {
-            throw new IllegalArgumentException(
-                String.format(
-                    Locale.ROOT,
-                    "Glyph bitmap of size %sx%s does not match image of size: %sx%s",
-                    fT_Bitmap.width(),
-                    fT_Bitmap.rows(),
-                    this.getWidth(),
-                    this.getHeight()
-                )
-            );
+            FT_GlyphSlot fT_GlyphSlot = Objects.requireNonNull(fT_Face.glyph(), "Glyph not initialized");
+            FT_Bitmap fT_Bitmap = fT_GlyphSlot.bitmap();
+            if (fT_Bitmap.pixel_mode() != 2) {
+                throw new IllegalStateException("Rendered glyph was not 8-bit grayscale");
+            } else if (fT_Bitmap.width() == this.getWidth() && fT_Bitmap.rows() == this.getHeight()) {
+                int j = fT_Bitmap.width() * fT_Bitmap.rows();
+                ByteBuffer byteBuffer = Objects.requireNonNull(fT_Bitmap.buffer(j), "Glyph has no bitmap");
+                MemoryUtil.memCopy(MemoryUtil.memAddress(byteBuffer), this.pixels, j);
+                return true;
+            } else {
+                throw new IllegalArgumentException(
+                    String.format(
+                        Locale.ROOT,
+                        "Glyph bitmap of size %sx%s does not match image of size: %sx%s",
+                        fT_Bitmap.width(),
+                        fT_Bitmap.rows(),
+                        this.getWidth(),
+                        this.getHeight()
+                    )
+                );
+            }
         }
     }
 

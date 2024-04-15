@@ -343,6 +343,10 @@ public class WorldOpenFlows {
         WorldStem worldStem;
         try {
             worldStem = this.loadWorldStem(dynamic, bl, packRepository);
+
+            for (LevelStem levelStem : worldStem.registries().compositeAccess().registryOrThrow(Registries.LEVEL_STEM)) {
+                levelStem.generator().validate();
+            }
         } catch (Exception exception) {
             LOGGER.warn("Failed to load level data or datapacks, can't proceed with server load", exception);
             if (!bl) {
