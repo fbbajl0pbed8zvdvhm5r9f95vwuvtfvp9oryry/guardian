@@ -223,6 +223,11 @@ public class ShulkerBoxBlock extends BlockWithEntity {
     }
 
     @Override
+    protected boolean isTransparent(BlockState state, BlockView world, BlockPos pos) {
+        return false;
+    }
+
+    @Override
     protected boolean hasComparatorOutput(BlockState state) {
         return true;
     }

@@ -32,8 +32,8 @@ public interface ListOperation {
 
     ListOperation.Mode getMode();
 
-    default <T> List<T> method_59742(List<T> list, List<T> list2) {
-        return this.apply(list, list2, Integer.MAX_VALUE);
+    default <T> List<T> apply(List<T> current, List<T> values) {
+        return this.apply(current, values, Integer.MAX_VALUE);
     }
 
     <T> List<T> apply(List<T> current, List<T> values, int maxSize);
@@ -178,6 +178,22 @@ public interface ListOperation {
             } else {
                 return list;
             }
+        }
+    }
+
+    record Values<T>(List<T> value, ListOperation operation) {
+        public static <T> Codec<ListOperation.Values<T>> createCodec(Codec<T> codec, int maxSize) {
+            return RecordCodecBuilder.create(
+                instance -> instance.group(
+                        codec.sizeLimitedListOf(maxSize).fieldOf("values").forGetter(values -> values.value),
+                        ListOperation.createCodec(maxSize).forGetter(values -> values.operation)
+                    )
+                    .apply(instance, ListOperation.Values::new)
+            );
+        }
+
+        public List<T> apply(List<T> current) {
+            return this.operation.apply(current, this.value);
         }
     }
 }

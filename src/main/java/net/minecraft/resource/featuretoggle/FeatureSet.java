@@ -67,6 +67,12 @@ public final class FeatureSet {
         }
     }
 
+    public boolean intersects(FeatureSet features) {
+        return this.universe != null && features.universe != null && this.universe == features.universe
+            ? (this.featuresMask & features.featuresMask) != 0L
+            : false;
+    }
+
     public FeatureSet combine(FeatureSet features) {
         if (this.universe == null) {
             return features;
@@ -77,6 +83,19 @@ public final class FeatureSet {
         } else {
             return new FeatureSet(this.universe, this.featuresMask | features.featuresMask);
         }
+    }
+
+    public FeatureSet subtract(FeatureSet features) {
+        if (this.universe == null || features.universe == null) {
+            return this;
+        }
+
+        if (this.universe != features.universe) {
+            throw new IllegalArgumentException("Mismatched set elements: '" + this.universe + "' != '" + features.universe + "'");
+        }
+
+        long l = this.featuresMask & ~features.featuresMask;
+        return l == 0L ? EMPTY : new FeatureSet(this.universe, l);
     }
 
     @Override

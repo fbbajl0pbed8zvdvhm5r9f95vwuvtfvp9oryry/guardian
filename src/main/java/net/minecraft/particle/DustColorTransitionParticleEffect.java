@@ -1,6 +1,5 @@
 package net.minecraft.particle;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.RegistryByteBuf;
@@ -15,30 +14,32 @@ public class DustColorTransitionParticleEffect extends AbstractDustParticleEffec
     public static final DustColorTransitionParticleEffect DEFAULT = new DustColorTransitionParticleEffect(SCULK_BLUE, DustParticleEffect.RED, 1.0F);
     public static final MapCodec<DustColorTransitionParticleEffect> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                Codecs.VECTOR_3F.fieldOf("from_color").forGetter(effect -> effect.color),
+                Codecs.VECTOR_3F.fieldOf("from_color").forGetter(effect -> effect.fromColor),
                 Codecs.VECTOR_3F.fieldOf("to_color").forGetter(effect -> effect.toColor),
-                Codec.FLOAT.fieldOf("scale").forGetter(effect -> effect.scale)
+                SCALE_CODEC.fieldOf("scale").forGetter(AbstractDustParticleEffect::getScale)
             )
             .apply(instance, DustColorTransitionParticleEffect::new)
     );
     public static final PacketCodec<RegistryByteBuf, DustColorTransitionParticleEffect> PACKET_CODEC = PacketCodec.tuple(
         PacketCodecs.VECTOR3F,
-        effect -> effect.color,
+        effect -> effect.fromColor,
         PacketCodecs.VECTOR3F,
         effect -> effect.toColor,
         PacketCodecs.FLOAT,
-        effect -> effect.scale,
+        AbstractDustParticleEffect::getScale,
         DustColorTransitionParticleEffect::new
     );
+    private final Vector3f fromColor;
     private final Vector3f toColor;
 
     public DustColorTransitionParticleEffect(Vector3f fromColor, Vector3f toColor, float scale) {
-        super(fromColor, scale);
+        super(scale);
+        this.fromColor = fromColor;
         this.toColor = toColor;
     }
 
     public Vector3f getFromColor() {
-        return this.color;
+        return this.fromColor;
     }
 
     public Vector3f getToColor() {

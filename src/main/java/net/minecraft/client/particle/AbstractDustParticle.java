@@ -20,10 +20,6 @@ public class AbstractDustParticle<T extends AbstractDustParticleEffect> extends 
         this.velocityX *= 0.1F;
         this.velocityY *= 0.1F;
         this.velocityZ *= 0.1F;
-        float f = this.random.nextFloat() * 0.4F + 0.6F;
-        this.red = this.darken(parameters.getColor().x(), f);
-        this.green = this.darken(parameters.getColor().y(), f);
-        this.blue = this.darken(parameters.getColor().z(), f);
         this.scale = this.scale * (0.75F * parameters.getScale());
         int i = (int)(8.0 / (this.random.nextDouble() * 0.8 + 0.2));
         this.maxAge = (int)Math.max(i * parameters.getScale(), 1.0F);

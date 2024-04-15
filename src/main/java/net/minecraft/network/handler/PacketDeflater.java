@@ -18,6 +18,10 @@ public class PacketDeflater extends MessageToByteEncoder<ByteBuf> {
 
     protected void encode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, ByteBuf byteBuf2) {
         int i = byteBuf.readableBytes();
+        if (i > 8388608) {
+            throw new IllegalArgumentException("Packet too big (is " + i + ", should be less than 8388608)");
+        }
+
         if (i < this.compressionThreshold) {
             VarInts.write(byteBuf2, 0);
             byteBuf2.writeBytes(byteBuf);

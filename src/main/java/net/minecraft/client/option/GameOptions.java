@@ -240,7 +240,7 @@ public class GameOptions {
     private final SimpleOption<Double> menuBackgroundBlurriness = new SimpleOption<>(
         "options.accessibility.menu_background_blurriness",
         SimpleOption.constantTooltip(MENU_BACKGROUND_BLURRINESS_TOOLTIP),
-        GameOptions::getPercentValueText,
+        GameOptions::getPercentOrOffValueText,
         SimpleOption.DoubleSliderCallbacks.INSTANCE,
         0.5,
         double_ -> {}
@@ -707,7 +707,7 @@ public class GameOptions {
     private final SimpleOption<Double> distortionEffectScale = new SimpleOption<>(
         "options.screenEffectScale",
         SimpleOption.constantTooltip(SCREEN_EFFECT_SCALE_TOOLTIP),
-        (optionText, value) -> value == 0.0 ? getGenericValueText(optionText, ScreenTexts.OFF) : getPercentValueText(optionText, value),
+        GameOptions::getPercentOrOffValueText,
         SimpleOption.DoubleSliderCallbacks.INSTANCE,
         1.0,
         value -> {}
@@ -716,7 +716,7 @@ public class GameOptions {
     private final SimpleOption<Double> fovEffectScale = new SimpleOption<>(
         "options.fovEffectScale",
         SimpleOption.constantTooltip(FOV_EFFECT_SCALE_TOOLTIP),
-        (optionText, value) -> value == 0.0 ? getGenericValueText(optionText, ScreenTexts.OFF) : getPercentValueText(optionText, value),
+        GameOptions::getPercentOrOffValueText,
         SimpleOption.DoubleSliderCallbacks.INSTANCE.withModifier(MathHelper::square, Math::sqrt),
         Codec.doubleRange(0.0, 1.0),
         1.0,
@@ -726,7 +726,7 @@ public class GameOptions {
     private final SimpleOption<Double> darknessEffectScale = new SimpleOption<>(
         "options.darknessEffectScale",
         SimpleOption.constantTooltip(DARKNESS_EFFECT_SCALE_TOOLTIP),
-        (optionText, value) -> value == 0.0 ? getGenericValueText(optionText, ScreenTexts.OFF) : getPercentValueText(optionText, value),
+        GameOptions::getPercentOrOffValueText,
         SimpleOption.DoubleSliderCallbacks.INSTANCE.withModifier(MathHelper::square, Math::sqrt),
         1.0,
         value -> {}
@@ -735,7 +735,7 @@ public class GameOptions {
     private final SimpleOption<Double> glintSpeed = new SimpleOption<>(
         "options.glintSpeed",
         SimpleOption.constantTooltip(GLINT_SPEED_TOOLTIP),
-        (optionText, value) -> value == 0.0 ? getGenericValueText(optionText, ScreenTexts.OFF) : getPercentValueText(optionText, value),
+        GameOptions::getPercentOrOffValueText,
         SimpleOption.DoubleSliderCallbacks.INSTANCE,
         0.5,
         value -> {}
@@ -744,7 +744,7 @@ public class GameOptions {
     private final SimpleOption<Double> glintStrength = new SimpleOption<>(
         "options.glintStrength",
         SimpleOption.constantTooltip(GLINT_STRENGTH_TOOLTIP),
-        (optionText, value) -> value == 0.0 ? getGenericValueText(optionText, ScreenTexts.OFF) : getPercentValueText(optionText, value),
+        GameOptions::getPercentOrOffValueText,
         SimpleOption.DoubleSliderCallbacks.INSTANCE,
         0.75,
         RenderSystem::setShaderGlintAlpha
@@ -753,7 +753,7 @@ public class GameOptions {
     private final SimpleOption<Double> damageTiltStrength = new SimpleOption<>(
         "options.damageTiltStrength",
         SimpleOption.constantTooltip(DAMAGE_TILT_STRENGTH_TOOLTIP),
-        (optionText, value) -> value == 0.0 ? getGenericValueText(optionText, ScreenTexts.OFF) : getPercentValueText(optionText, value),
+        GameOptions::getPercentOrOffValueText,
         SimpleOption.DoubleSliderCallbacks.INSTANCE,
         1.0,
         value -> {}
@@ -1072,7 +1072,7 @@ public class GameOptions {
         return new SimpleOption<>(
             key,
             SimpleOption.emptyTooltip(),
-            (prefix, value) -> value == 0.0 ? getGenericValueText(prefix, ScreenTexts.OFF) : getPercentValueText(prefix, value),
+            GameOptions::getPercentOrOffValueText,
             SimpleOption.DoubleSliderCallbacks.INSTANCE,
             1.0,
             value -> MinecraftClient.getInstance().getSoundManager().updateSoundVolume(category, value.floatValue())
@@ -1678,6 +1678,10 @@ public class GameOptions {
 
     public static Text getGenericValueText(Text prefix, Text value) {
         return Text.translatable("options.generic_value", prefix, value);
+    }
+
+    private static Text getPercentOrOffValueText(Text prefix, double value) {
+        return value == 0.0 ? getGenericValueText(prefix, ScreenTexts.OFF) : getPercentValueText(prefix, value);
     }
 
     public static Text getGenericValueText(Text prefix, int value) {

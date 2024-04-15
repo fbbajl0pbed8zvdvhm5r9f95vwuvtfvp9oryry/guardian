@@ -351,6 +351,10 @@ public class IntegratedServerLoader {
         SaveLoader saveLoader;
         try {
             saveLoader = this.load(levelProperties, safeMode, resourcePackManager);
+
+            for (DimensionOptions dimensionOptions : saveLoader.combinedDynamicRegistries().getCombinedRegistryManager().get(RegistryKeys.DIMENSION)) {
+                dimensionOptions.chunkGenerator().method_59825();
+            }
         } catch (Exception exception) {
             LOGGER.warn("Failed to load level data or datapacks, can't proceed with server load", exception);
             if (!safeMode) {

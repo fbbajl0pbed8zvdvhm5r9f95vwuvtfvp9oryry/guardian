@@ -13,6 +13,7 @@ import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -1156,14 +1157,8 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             );
         }
 
-        details.addSection(
-            "Data Packs",
-            () -> this.dataPackManager
-                .getEnabledProfiles()
-                .stream()
-                .map(profile -> profile.getId() + (profile.getCompatibility().isCompatible() ? "" : " (incompatible)"))
-                .collect(Collectors.joining(", "))
-        );
+        details.addSection("Active Data Packs", () -> ResourcePackManager.listPacks(this.dataPackManager.getEnabledProfiles()));
+        details.addSection("Available Data Packs", () -> ResourcePackManager.listPacks(this.dataPackManager.getProfiles()));
         details.addSection(
             "Enabled Feature Flags",
             () -> FeatureFlags.FEATURE_MANAGER
@@ -1573,7 +1568,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
                     this.resourceManagerHolder = resourceManagerHolder;
                     this.dataPackManager.setEnabledProfiles(dataPacks);
                     DataConfiguration dataConfiguration = new DataConfiguration(
-                        createDataPackSettings(this.dataPackManager), this.saveProperties.getEnabledFeatures()
+                        createDataPackSettings(this.dataPackManager, true), this.saveProperties.getEnabledFeatures()
                     );
                     this.saveProperties.updateLevelInfo(dataConfiguration);
                     this.resourceManagerHolder.dataPackContents.refresh();
@@ -1592,12 +1587,14 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     }
 
     public static DataConfiguration loadDataPacks(
-        ResourcePackManager resourcePackManager, DataPackSettings dataPackSettings, boolean safeMode, FeatureSet enabledFeatures
+        ResourcePackManager resourcePackManager, DataConfiguration dataConfiguration, boolean initMode, boolean safeMode
     ) {
+        DataPackSettings dataPackSettings = dataConfiguration.dataPacks();
+        FeatureSet featureSet = initMode ? FeatureSet.empty() : dataConfiguration.enabledFeatures();
+        FeatureSet featureSet2 = initMode ? FeatureFlags.FEATURE_MANAGER.getFeatureSet() : dataConfiguration.enabledFeatures();
         resourcePackManager.scanPacks();
         if (safeMode) {
-            resourcePackManager.setEnabledProfiles(Collections.singleton("vanilla"));
-            return DataConfiguration.SAFE_MODE;
+            return loadDataPacks(resourcePackManager, List.of("vanilla"), featureSet, false);
         }
 
         Set<String> set = Sets.newLinkedHashSet();
@@ -1612,39 +1609,30 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
 
         for (ResourcePackProfile resourcePackProfile : resourcePackManager.getProfiles()) {
             String string2 = resourcePackProfile.getId();
-            FeatureSet featureSet = resourcePackProfile.getRequestedFeatures();
-            FeatureSet featureSet2 = resourcePackManager.getRequestedFeatures();
-            if (resourcePackProfile.getSource() == ResourcePackSource.FEATURE
-                && !featureSet.isEmpty()
-                && featureSet.isSubsetOf(featureSet2)
-                && !set.contains(string2)) {
-                LOGGER.info("Found feature pack for requested feature, forcing to enabled");
-                set.add(string2);
-            } else if (dataPackSettings.getDisabled().contains(string2)) {
-                continue;
-            }
-
-            boolean bl = set.contains(string2);
-            if (!bl && resourcePackProfile.getSource().canBeEnabledLater()) {
-                if (featureSet.isSubsetOf(enabledFeatures)) {
-                    LOGGER.info("Found new data pack {}, loading it automatically", string2);
-                    set.add(string2);
-                } else {
-                    LOGGER.info(
-                        "Found new data pack {}, but can't load it due to missing features {}",
-                        string2,
-                        FeatureFlags.printMissingFlags(enabledFeatures, featureSet)
-                    );
+            if (!dataPackSettings.getDisabled().contains(string2)) {
+                FeatureSet featureSet3 = resourcePackProfile.getRequestedFeatures();
+                boolean bl = set.contains(string2);
+                if (!bl && resourcePackProfile.getSource().canBeEnabledLater()) {
+                    if (featureSet3.isSubsetOf(featureSet2)) {
+                        LOGGER.info("Found new data pack {}, loading it automatically", string2);
+                        set.add(string2);
+                    } else {
+                        LOGGER.info(
+                            "Found new data pack {}, but can't load it due to missing features {}",
+                            string2,
+                            FeatureFlags.printMissingFlags(featureSet2, featureSet3)
+                        );
+                    }
                 }
-            }
 
-            if (bl && !featureSet.isSubsetOf(enabledFeatures)) {
-                LOGGER.warn(
-                    "Pack {} requires features {} that are not enabled for this world, disabling pack.",
-                    string2,
-                    FeatureFlags.printMissingFlags(enabledFeatures, featureSet)
-                );
-                set.remove(string2);
+                if (bl && !featureSet3.isSubsetOf(featureSet2)) {
+                    LOGGER.warn(
+                        "Pack {} requires features {} that are not enabled for this world, disabling pack.",
+                        string2,
+                        FeatureFlags.printMissingFlags(featureSet2, featureSet3)
+                    );
+                    set.remove(string2);
+                }
             }
         }
 
@@ -1653,16 +1641,52 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             set.add("vanilla");
         }
 
-        resourcePackManager.setEnabledProfiles(set);
-        DataPackSettings dataPackSettings2 = createDataPackSettings(resourcePackManager);
-        FeatureSet featureSet3 = resourcePackManager.getRequestedFeatures();
-        return new DataConfiguration(dataPackSettings2, featureSet3);
+        return loadDataPacks(resourcePackManager, set, featureSet, true);
     }
 
-    private static DataPackSettings createDataPackSettings(ResourcePackManager dataPackManager) {
+    private static DataConfiguration loadDataPacks(
+        ResourcePackManager resourcePackManager, Collection<String> enabledProfiles, FeatureSet enabledFeatures, boolean allowEnabling
+    ) {
+        resourcePackManager.setEnabledProfiles(enabledProfiles);
+        forceEnableRequestedFeatures(resourcePackManager, enabledFeatures);
+        DataPackSettings dataPackSettings = createDataPackSettings(resourcePackManager, allowEnabling);
+        FeatureSet featureSet = resourcePackManager.getRequestedFeatures().combine(enabledFeatures);
+        return new DataConfiguration(dataPackSettings, featureSet);
+    }
+
+    private static void forceEnableRequestedFeatures(ResourcePackManager resourcePackManager, FeatureSet enabledFeatures) {
+        FeatureSet featureSet = resourcePackManager.getRequestedFeatures();
+        FeatureSet featureSet2 = enabledFeatures.subtract(featureSet);
+        if (!featureSet2.isEmpty()) {
+            Set<String> set = new ObjectArraySet<>(resourcePackManager.getEnabledIds());
+
+            for (ResourcePackProfile resourcePackProfile : resourcePackManager.getProfiles()) {
+                if (featureSet2.isEmpty()) {
+                    break;
+                }
+
+                if (resourcePackProfile.getSource() == ResourcePackSource.FEATURE) {
+                    String string = resourcePackProfile.getId();
+                    FeatureSet featureSet3 = resourcePackProfile.getRequestedFeatures();
+                    if (!featureSet3.isEmpty() && featureSet3.intersects(featureSet2) && featureSet3.isSubsetOf(enabledFeatures)) {
+                        if (!set.add(string)) {
+                            throw new IllegalStateException("Tried to force '" + string + "', but it was already enabled");
+                        }
+
+                        LOGGER.info("Found feature pack ('{}') for requested feature, forcing to enabled", string);
+                        featureSet2 = featureSet2.subtract(featureSet3);
+                    }
+                }
+            }
+
+            resourcePackManager.setEnabledProfiles(set);
+        }
+    }
+
+    private static DataPackSettings createDataPackSettings(ResourcePackManager dataPackManager, boolean allowEnabling) {
         Collection<String> collection = dataPackManager.getEnabledIds();
         List<String> list = ImmutableList.copyOf(collection);
-        List<String> list2 = dataPackManager.getIds().stream().filter(name -> !collection.contains(name)).collect(ImmutableList.toImmutableList());
+        List<String> list2 = allowEnabling ? dataPackManager.getIds().stream().filter(name -> !collection.contains(name)).toList() : List.of();
         return new DataPackSettings(list, list2);
     }
 

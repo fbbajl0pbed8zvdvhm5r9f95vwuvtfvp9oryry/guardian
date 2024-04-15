@@ -335,15 +335,13 @@ public class GameRenderer implements AutoCloseable {
         }
     }
 
-    public void loadBlurPostProcessor() {
+    private void loadBlurPostProcessor(ResourceFactory resourceFactory) {
         if (this.blurPostProcessor != null) {
             this.blurPostProcessor.close();
         }
 
         try {
-            this.blurPostProcessor = new PostEffectProcessor(
-                this.client.getTextureManager(), this.resourceManager, this.client.getFramebuffer(), BLUR_PROCESSOR
-            );
+            this.blurPostProcessor = new PostEffectProcessor(this.client.getTextureManager(), resourceFactory, this.client.getFramebuffer(), BLUR_PROCESSOR);
             this.blurPostProcessor.setupDimensions(this.client.getWindow().getFramebufferWidth(), this.client.getWindow().getFramebufferHeight());
         } catch (IOException iOException) {
             LOGGER.warn("Failed to load shader: {}", BLUR_PROCESSOR, iOException);
@@ -714,7 +712,7 @@ public class GameRenderer implements AutoCloseable {
                     program -> renderTypeBreezeWindProgram = program
                 )
             );
-            this.loadBlurPostProcessor();
+            this.loadBlurPostProcessor(factory);
         } catch (IOException iOException) {
             list2.forEach(pair -> pair.getFirst().close());
             throw new RuntimeException("could not reload shaders", iOException);

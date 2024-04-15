@@ -3,6 +3,7 @@ package net.minecraft.advancement;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonIOException;
 import com.google.gson.JsonParseException;
 import com.google.gson.internal.Streams;
 import com.google.gson.stream.JsonReader;
@@ -113,10 +114,10 @@ public class PlayerAdvancementTracker {
                     .parse(JsonOps.INSTANCE, jsonElement)
                     .getOrThrow(JsonParseException::new);
                 this.loadProgressMap(advancementLoader, progressMap);
+            } catch (IOException | JsonIOException exception) {
+                LOGGER.error("Couldn't access player advancements in {}", this.filePath, exception);
             } catch (JsonParseException jsonParseException) {
                 LOGGER.error("Couldn't parse player advancements in {}", this.filePath, jsonParseException);
-            } catch (IOException iOException) {
-                LOGGER.error("Couldn't access player advancements in {}", this.filePath, iOException);
             }
         }
 
@@ -131,7 +132,7 @@ public class PlayerAdvancementTracker {
             PathUtil.createDirectories(this.filePath.getParent());
 
             try (Writer writer = Files.newBufferedWriter(this.filePath, StandardCharsets.UTF_8)) {
-                GSON.toJson(jsonElement, writer);
+                GSON.toJson(jsonElement, GSON.newJsonWriter(writer));
             }
         } catch (IOException iOException) {
             LOGGER.error("Couldn't save player advancements to {}", this.filePath, iOException);

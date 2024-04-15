@@ -104,6 +104,10 @@ public abstract class ChunkGenerator {
         );
     }
 
+    public void method_59825() {
+        this.indexedFeaturesListSupplier.get();
+    }
+
     protected abstract MapCodec<? extends ChunkGenerator> getCodec();
 
     public StructurePlacementCalculator createStructurePlacementCalculator(

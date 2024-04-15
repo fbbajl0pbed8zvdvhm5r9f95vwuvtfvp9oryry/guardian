@@ -84,6 +84,13 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
     }
 
     @Override
+    public void onPacketException(Packet packet, Exception exception) {
+        LOGGER.error("Failed to handle packet {}, disconnecting", packet, exception);
+        ClientCommonPacketListener.super.onPacketException(packet, exception);
+        this.connection.disconnect(Text.translatable("disconnect.packetError"));
+    }
+
+    @Override
     public void onKeepAlive(KeepAliveS2CPacket packet) {
         this.send(new KeepAliveC2SPacket(packet.getId()), () -> !RenderSystem.isFrozenAtPollEvents(), Duration.ofMinutes(1L));
     }

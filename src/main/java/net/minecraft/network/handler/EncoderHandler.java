@@ -22,19 +22,17 @@ public class EncoderHandler<T extends PacketListener> extends MessageToByteEncod
 
     protected void encode(ChannelHandlerContext channelHandlerContext, Packet<T> packet, ByteBuf byteBuf) throws Exception {
         PacketType<? extends Packet<? super T>> packetType = packet.getPacketId();
-        if (LOGGER.isDebugEnabled()) {
-            LOGGER.debug(ClientConnection.PACKET_SENT_MARKER, "OUT: [{}:{}] {}", this.state.id().getId(), packetType, packet.getClass().getName());
-        }
 
         try {
-            int i = byteBuf.writerIndex();
             this.state.codec().encode(byteBuf, packet);
-            int j = byteBuf.writerIndex() - i;
-            if (j > 8388608) {
-                throw new IllegalArgumentException("Packet too big (is " + j + ", should be less than 8388608): " + packet);
+            int i = byteBuf.readableBytes();
+            if (LOGGER.isDebugEnabled()) {
+                LOGGER.debug(
+                    ClientConnection.PACKET_SENT_MARKER, "OUT: [{}:{}] {} -> {} bytes", this.state.id().getId(), packetType, packet.getClass().getName(), i
+                );
             }
 
-            FlightProfiler.INSTANCE.onPacketSent(this.state.id(), packetType, channelHandlerContext.channel().remoteAddress(), j);
+            FlightProfiler.INSTANCE.onPacketSent(this.state.id(), packetType, channelHandlerContext.channel().remoteAddress(), i);
         } catch (Throwable throwable) {
             LOGGER.error("Error sending packet {}", packetType, throwable);
             if (packet.isWritingErrorSkippable()) {

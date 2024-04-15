@@ -642,6 +642,10 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         this.setScreenNarrationDelay(NARRATOR_MODE_CHANGE_DELAY, false);
     }
 
+    protected void clearTooltip() {
+        this.tooltip = null;
+    }
+
     public void setTooltip(List<OrderedText> tooltip) {
         this.setTooltip(tooltip, HoveredTooltipPositioner.INSTANCE, true);
     }

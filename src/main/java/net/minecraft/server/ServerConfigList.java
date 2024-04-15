@@ -107,7 +107,7 @@ public abstract class ServerConfigList<K, V extends ServerConfigEntry<K>> {
         this.map.values().stream().map(entry -> Util.make(new JsonObject(), entry::write)).forEach(jsonArray::add);
 
         try (BufferedWriter bufferedWriter = Files.newWriter(this.file, StandardCharsets.UTF_8)) {
-            GSON.toJson(jsonArray, bufferedWriter);
+            GSON.toJson(jsonArray, GSON.newJsonWriter(bufferedWriter));
         }
     }
 

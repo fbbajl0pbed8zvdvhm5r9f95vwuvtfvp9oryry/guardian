@@ -19,32 +19,33 @@ public class NetworkThreadUtils {
 
     public static <T extends PacketListener> void forceMainThread(Packet<T> packet, T listener, ThreadExecutor<?> engine) throws OffThreadException {
         if (!engine.isOnThread()) {
-            engine.executeSync(
-                () -> {
-                    if (listener.accepts(packet)) {
-                        try {
-                            packet.apply(listener);
-                        } catch (Exception exception) {
-                            if (exception instanceof CrashException crashException && crashException.getCause() instanceof OutOfMemoryError
-                                || listener.shouldCrashOnException()) {
-                                if (exception instanceof CrashException crashException2) {
-                                    fillCrashReport(crashException2.getReport(), listener, packet);
-                                    throw exception;
-                                }
-
-                                CrashReport crashReport = CrashReport.create(exception, "Main thread packet handler");
-                                fillCrashReport(crashReport, listener, packet);
-                                throw new CrashException(crashReport);
-                            }
-
-                            LOGGER.error("Failed to handle packet {}, suppressing error", packet, exception);
+            engine.executeSync(() -> {
+                if (listener.accepts(packet)) {
+                    try {
+                        packet.apply(listener);
+                    } catch (Exception exception) {
+                        if (exception instanceof CrashException crashException && crashException.getCause() instanceof OutOfMemoryError) {
+                            throw createCrashException(exception, packet, listener);
                         }
-                    } else {
-                        LOGGER.debug("Ignoring packet due to disconnection: {}", packet);
+
+                        listener.onPacketException(packet, exception);
                     }
+                } else {
+                    LOGGER.debug("Ignoring packet due to disconnection: {}", packet);
                 }
-            );
+            });
             throw OffThreadException.INSTANCE;
+        }
+    }
+
+    public static <T extends PacketListener> CrashException createCrashException(Exception exception, Packet<T> packet, T listener) {
+        if (exception instanceof CrashException crashException) {
+            fillCrashReport(crashException.getReport(), listener, packet);
+            return crashException;
+        } else {
+            CrashReport crashReport = CrashReport.create(exception, "Main thread packet handler");
+            fillCrashReport(crashReport, listener, packet);
+            return new CrashException(crashReport);
         }
     }
 

@@ -18,24 +18,23 @@ public class SetFireworksLootFunction extends ConditionalLootFunction {
         instance -> addConditionsField(instance)
             .and(
                 instance.group(
-                    FireworkExplosionComponent.CODEC.sizeLimitedListOf(256).optionalFieldOf("explosions", List.of()).forGetter(function -> function.explosions),
-                    ListOperation.createCodec(256).forGetter(function -> function.operation),
+                    ListOperation.Values.createCodec(FireworkExplosionComponent.CODEC, 256)
+                        .optionalFieldOf("explosions")
+                        .forGetter(function -> function.explosions),
                     Codecs.UNSIGNED_BYTE.optionalFieldOf("flight_duration").forGetter(function -> function.flightDuration)
                 )
             )
             .apply(instance, SetFireworksLootFunction::new)
     );
     public static final FireworksComponent DEFAULT_FIREWORKS = new FireworksComponent(0, List.of());
-    private final List<FireworkExplosionComponent> explosions;
-    private final ListOperation operation;
+    private final Optional<ListOperation.Values<FireworkExplosionComponent>> explosions;
     private final Optional<Integer> flightDuration;
 
     protected SetFireworksLootFunction(
-        List<LootCondition> conditions, List<FireworkExplosionComponent> explosions, ListOperation operation, Optional<Integer> flightDuration
+        List<LootCondition> conditions, Optional<ListOperation.Values<FireworkExplosionComponent>> explosions, Optional<Integer> flightDuration
     ) {
         super(conditions);
         this.explosions = explosions;
-        this.operation = operation;
         this.flightDuration = flightDuration;
     }
 
@@ -45,9 +44,13 @@ public class SetFireworksLootFunction extends ConditionalLootFunction {
         return stack;
     }
 
-    private FireworksComponent apply(FireworksComponent current) {
-        List<FireworkExplosionComponent> list = this.operation.apply(current.explosions(), this.explosions, 256);
-        return new FireworksComponent(this.flightDuration.orElseGet(current::flightDuration), list);
+    private FireworksComponent apply(FireworksComponent fireworksComponent) {
+        return new FireworksComponent(
+            this.flightDuration.orElseGet(fireworksComponent::flightDuration),
+            this.explosions
+                .<List<FireworkExplosionComponent>>map(values -> values.apply(fireworksComponent.explosions()))
+                .orElse(fireworksComponent.explosions())
+        );
     }
 
     @Override

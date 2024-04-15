@@ -51,7 +51,7 @@ public class WolfArmorFeatureRenderer extends FeatureRenderer<WolfEntity, WolfEn
     ) {
         if (wolfEntity.hasArmor()) {
             ItemStack itemStack = wolfEntity.getBodyArmor();
-            if (itemStack.getItem() instanceof AnimalArmorItem animalArmorItem) {
+            if (itemStack.getItem() instanceof AnimalArmorItem animalArmorItem && animalArmorItem.getType() == AnimalArmorItem.Type.CANINE) {
                 this.getContextModel().copyStateTo(this.model);
                 this.model.animateModel(wolfEntity, f, g, h);
                 this.model.setAngles(wolfEntity, f, g, j, k, l);
