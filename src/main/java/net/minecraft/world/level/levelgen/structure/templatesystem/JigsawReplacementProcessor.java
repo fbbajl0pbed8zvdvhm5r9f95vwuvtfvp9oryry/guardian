@@ -44,7 +44,8 @@ public class JigsawReplacementProcessor extends StructureProcessor {
                 BlockStateParser.BlockResult blockResult = BlockStateParser.parseForBlock(levelReader.holderLookup(Registries.BLOCK), string, true);
                 blockState2 = blockResult.blockState();
             } catch (CommandSyntaxException commandSyntaxException) {
-                throw new RuntimeException(commandSyntaxException);
+                LOGGER.error("Failed to parse jigsaw replacement state '{}' at {}: {}", string, blockPos, commandSyntaxException.getMessage());
+                return null;
             }
 
             return blockState2.is(Blocks.STRUCTURE_VOID) ? null : new StructureTemplate.StructureBlockInfo(structureBlockInfo2.pos(), blockState2, null);
