@@ -127,7 +127,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.FutureChain;
 import net.minecraft.util.Mth;
 import net.minecraft.util.SignatureValidator;
@@ -1601,7 +1600,7 @@ public class ServerGamePacketListenerImpl
                             if (!(entity instanceof ItemEntity)
                                 && !(entity instanceof ExperienceOrb)
                                 && entity != ServerGamePacketListenerImpl.this.player
-                                && (!(entity instanceof AbstractArrow) || entity.getType().is(EntityTypeTags.PUNCHABLE_PROJECTILES))) {
+                                && !(entity instanceof AbstractArrow abstractArrow && !abstractArrow.isAttackable())) {
                                 ItemStack itemStack = ServerGamePacketListenerImpl.this.player.getItemInHand(InteractionHand.MAIN_HAND);
                                 if (itemStack.isItemEnabled(serverLevel.enabledFeatures())) {
                                     ServerGamePacketListenerImpl.this.player.attack(entity);

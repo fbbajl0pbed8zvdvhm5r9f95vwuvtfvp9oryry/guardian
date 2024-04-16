@@ -24,6 +24,7 @@ public final class ItemContainerContents {
         .apply(ByteBufCodecs.list(256))
         .map(ItemContainerContents::new, itemContainerContents -> itemContainerContents.items);
     private final NonNullList<ItemStack> items;
+    private final int hashCode;
 
     private ItemContainerContents(NonNullList<ItemStack> nonNullList) {
         if (nonNullList.size() > 256) {
@@ -31,6 +32,7 @@ public final class ItemContainerContents {
         }
 
         this.items = nonNullList;
+        this.hashCode = ItemStack.hashStackList(nonNullList);
     }
 
     private ItemContainerContents(int i) {
@@ -134,7 +136,7 @@ public final class ItemContainerContents {
 
     @Override
     public int hashCode() {
-        return ItemStack.hashStackList(this.items);
+        return this.hashCode;
     }
 
     record Slot(int index, ItemStack item) {
