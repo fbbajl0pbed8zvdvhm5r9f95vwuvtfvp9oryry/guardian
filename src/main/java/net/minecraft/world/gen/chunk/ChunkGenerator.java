@@ -104,7 +104,7 @@ public abstract class ChunkGenerator {
         );
     }
 
-    public void method_59825() {
+    public void initializeIndexedFeaturesList() {
         this.indexedFeaturesListSupplier.get();
     }
 

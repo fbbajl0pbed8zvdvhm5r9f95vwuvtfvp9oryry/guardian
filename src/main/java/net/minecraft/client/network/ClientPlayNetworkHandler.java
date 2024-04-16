@@ -1506,7 +1506,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
         this.recipeManager.setRecipes(packet.getRecipes());
         ClientRecipeBook clientRecipeBook = this.client.player.getRecipeBook();
-        clientRecipeBook.reload(this.recipeManager.method_59822(), this.client.world.getRegistryManager());
+        clientRecipeBook.reload(this.recipeManager.sortedValues(), this.client.world.getRegistryManager());
         this.client.reloadSearchProvider(SearchManager.RECIPE_OUTPUT, clientRecipeBook.getOrderedResults());
     }
 

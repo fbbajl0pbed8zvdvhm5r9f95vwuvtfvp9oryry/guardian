@@ -91,6 +91,13 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
     }
 
     @Override
+    public boolean accepts(Packet<?> packet) {
+        return ClientCommonPacketListener.super.accepts(packet)
+            ? true
+            : this.transferring && (packet instanceof StoreCookieS2CPacket || packet instanceof ServerTransferS2CPacket);
+    }
+
+    @Override
     public void onKeepAlive(KeepAliveS2CPacket packet) {
         this.send(new KeepAliveC2SPacket(packet.getId()), () -> !RenderSystem.isFrozenAtPollEvents(), Duration.ofMinutes(1L));
     }
@@ -174,28 +181,24 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
 
     @Override
     public void onServerTransfer(ServerTransferS2CPacket packet) {
+        this.transferring = true;
+        NetworkThreadUtils.forceMainThread(packet, this, this.client);
         if (this.serverInfo == null) {
             throw new IllegalStateException("Cannot transfer to server from singleplayer");
         }
 
-        this.transferring = true;
         this.connection.disconnect(Text.translatable("disconnect.transfer"));
-        this.client
-            .executeSync(
-                () -> {
-                    this.connection.tryDisableAutoRead();
-                    this.connection.handleDisconnection();
-                    ServerAddress serverAddress = new ServerAddress(packet.host(), packet.port());
-                    ConnectScreen.connect(
-                        Objects.requireNonNullElseGet(this.postDisconnectScreen, TitleScreen::new),
-                        this.client,
-                        serverAddress,
-                        this.serverInfo,
-                        false,
-                        new CookieStorage(this.serverCookies)
-                    );
-                }
-            );
+        this.connection.tryDisableAutoRead();
+        this.connection.handleDisconnection();
+        ServerAddress serverAddress = new ServerAddress(packet.host(), packet.port());
+        ConnectScreen.connect(
+            Objects.requireNonNullElseGet(this.postDisconnectScreen, TitleScreen::new),
+            this.client,
+            serverAddress,
+            this.serverInfo,
+            false,
+            new CookieStorage(this.serverCookies)
+        );
     }
 
     @Override

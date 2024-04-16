@@ -153,7 +153,6 @@ import net.minecraft.network.state.ConfigurationStates;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.screen.AbstractRecipeScreenHandler;
 import net.minecraft.screen.AnvilScreenHandler;
 import net.minecraft.screen.BeaconScreenHandler;
@@ -1562,7 +1561,7 @@ public class ServerPlayNetworkHandler
                             if (!(entity instanceof ItemEntity)
                                 && !(entity instanceof ExperienceOrbEntity)
                                 && entity != ServerPlayNetworkHandler.this.player
-                                && (!(entity instanceof PersistentProjectileEntity) || entity.getType().isIn(EntityTypeTags.PUNCHABLE_PROJECTILES))) {
+                                && !(entity instanceof PersistentProjectileEntity persistentProjectileEntity && !persistentProjectileEntity.isAttackable())) {
                                 ItemStack itemStack = ServerPlayNetworkHandler.this.player.getStackInHand(Hand.MAIN_HAND);
                                 if (itemStack.isItemEnabled(serverWorld.getEnabledFeatures())) {
                                     ServerPlayNetworkHandler.this.player.attack(entity);

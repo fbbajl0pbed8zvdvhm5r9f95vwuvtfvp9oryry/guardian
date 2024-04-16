@@ -432,7 +432,7 @@ public class CreateWorldScreen extends Screen {
             )
             .thenApplyAsync(generatorOptionsHolder -> {
                 for (DimensionOptions dimensionOptions : generatorOptionsHolder.dimensionOptionsRegistry()) {
-                    dimensionOptions.chunkGenerator().method_59825();
+                    dimensionOptions.chunkGenerator().initializeIndexedFeaturesList();
                 }
 
                 return (GeneratorOptionsHolder)generatorOptionsHolder;

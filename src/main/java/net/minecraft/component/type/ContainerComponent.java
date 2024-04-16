@@ -24,6 +24,7 @@ public final class ContainerComponent {
         .collect(PacketCodecs.toList(256))
         .xmap(ContainerComponent::new, component -> component.stacks);
     private final DefaultedList<ItemStack> stacks;
+    private final int hashCode;
 
     private ContainerComponent(DefaultedList<ItemStack> stacks) {
         if (stacks.size() > 256) {
@@ -31,6 +32,7 @@ public final class ContainerComponent {
         }
 
         this.stacks = stacks;
+        this.hashCode = ItemStack.listHashCode(stacks);
     }
 
     private ContainerComponent(int size) {
@@ -132,7 +134,7 @@ public final class ContainerComponent {
 
     @Override
     public int hashCode() {
-        return ItemStack.listHashCode(this.stacks);
+        return this.hashCode;
     }
 
     record Slot(int index, ItemStack item) {

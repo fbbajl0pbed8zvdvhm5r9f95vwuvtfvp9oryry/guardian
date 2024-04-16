@@ -208,7 +208,7 @@ public class RecipeManager extends JsonDataLoader {
         return (RecipeEntry<T>)(recipeEntry != null && recipeEntry.value().getType().equals(type) ? recipeEntry : null);
     }
 
-    public Collection<RecipeEntry<?>> method_59822() {
+    public Collection<RecipeEntry<?>> sortedValues() {
         return this.recipesByType.values();
     }
 

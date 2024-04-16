@@ -376,7 +376,7 @@ public class GameOptions {
     private final SimpleOption<Integer> biomeBlendRadius = new SimpleOption<>("options.biomeBlendRadius", SimpleOption.emptyTooltip(), (optionText, value) -> {
         int i = value * 2 + 1;
         return getGenericValueText(optionText, Text.translatable("options.biomeBlendRadius." + i));
-    }, new SimpleOption.ValidatingIntSliderCallbacks(0, 7), 2, value -> MinecraftClient.getInstance().worldRenderer.reload());
+    }, new SimpleOption.ValidatingIntSliderCallbacks(0, 7, false), 2, value -> MinecraftClient.getInstance().worldRenderer.reload());
     private final SimpleOption<Double> mouseWheelSensitivity = new SimpleOption<>(
         "options.mouseWheelSensitivity",
         SimpleOption.emptyTooltip(),
@@ -1183,7 +1183,7 @@ public class GameOptions {
             "options.renderDistance",
             SimpleOption.emptyTooltip(),
             (optionText, value) -> getGenericValueText(optionText, Text.translatable("options.chunks", value)),
-            new SimpleOption.ValidatingIntSliderCallbacks(2, bl ? 32 : 16),
+            new SimpleOption.ValidatingIntSliderCallbacks(2, bl ? 32 : 16, false),
             12,
             value -> MinecraftClient.getInstance().worldRenderer.scheduleTerrainUpdate()
         );
@@ -1191,7 +1191,7 @@ public class GameOptions {
             "options.simulationDistance",
             SimpleOption.emptyTooltip(),
             (optionText, value) -> getGenericValueText(optionText, Text.translatable("options.chunks", value)),
-            new SimpleOption.ValidatingIntSliderCallbacks(5, bl ? 32 : 16),
+            new SimpleOption.ValidatingIntSliderCallbacks(5, bl ? 32 : 16, false),
             12,
             value -> {}
         );
