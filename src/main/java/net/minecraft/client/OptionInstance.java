@@ -284,11 +284,19 @@ public final class OptionInstance<T> {
         int maxInclusive();
 
         default double toSliderValue(Integer integer) {
-            return Mth.map(integer.intValue(), this.minInclusive(), this.maxInclusive(), 0.0F, 1.0F);
+            if (integer == this.minInclusive()) {
+                return 0.0;
+            } else {
+                return integer == this.maxInclusive() ? 1.0 : Mth.map(integer.intValue() + 0.5, this.minInclusive(), this.maxInclusive() + 1.0, 0.0, 1.0);
+            }
         }
 
         default Integer fromSliderValue(double d) {
-            return Mth.floor(Mth.map(d, 0.0, 1.0, this.minInclusive(), this.maxInclusive()));
+            if (d >= 1.0) {
+                d = 0.99999F;
+            }
+
+            return Mth.floor(Mth.map(d, 0.0, 1.0, this.minInclusive(), this.maxInclusive() + 1.0));
         }
 
         default <R> OptionInstance.SliderableValueSet<R> xmap(final IntFunction<? extends R> intFunction, final ToIntFunction<? super R> toIntFunction) {
